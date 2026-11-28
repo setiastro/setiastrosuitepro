@@ -616,7 +616,8 @@ class LunarSolverDialog(QDialog):
         self.lbl_zoom = QLabel("")
         self.lbl_zoom.setMinimumWidth(48)
         for b in (self.btn_fit, self.btn_one):
-            b.setFixedWidth(48)
+            # compact, but as wide as the translated text needs ("Einpassen")
+            b.setFixedWidth(max(48, b.fontMetrics().horizontalAdvance(b.text()) + 20))
             zrow.addWidget(b)
         zrow.addWidget(self.lbl_zoom)
         self.lbl_hover = QLabel(" ")
@@ -838,7 +839,7 @@ class LunarSolverDialog(QDialog):
                             QTime(when.hour, when.minute, when.second), _utc_zone())
             self.dt_edit.setDateTime(qdt)
             self.chk_unknown.setChecked(False)
-            self.lbl_time_src.setText(src)
+            self.lbl_time_src.setText(LS.capture_time_text(src))    # src itself stays English (FITS HISTORY)
         else:
             self.chk_unknown.setChecked(True)
             self.lbl_time_src.setText(self.tr("No capture time found in the image. Enter it, or leave "
@@ -1385,7 +1386,7 @@ class LunarSolverDialog(QDialog):
         if kind == "site":
             name, country, year, mk, slat, slon, approx = t
             title = self.tr("{0} landing site").format(name)
-            rows += [(self.tr("Mission"), "%s, %s, %d" % (country, mk, year)),
+            rows += [(self.tr("Mission"), "%s, %s, %d" % (self.tr(country), self.tr(mk), year)),
                      (self.tr("Position"), self._fmt_latlon(slat, slon, 4)),
                      (self.tr("Accuracy"), self.tr("as announced at the time, not confirmed from orbit") if approx
                       else self.tr("measured from Lunar Reconnaissance Orbiter images (tens of metres)"))]
@@ -1442,7 +1443,7 @@ class LunarSolverDialog(QDialog):
                     best = (d, name, country, year, kind, approx)
             if best is not None:
                 d, name, country, year, kind, approx = best
-                txt = self.tr("{0} landing site ({1}, {2}, {3})").format(name, country, kind, year)
+                txt = self.tr("{0} landing site ({1}, {2}, {3})").format(name, self.tr(country), self.tr(kind), year)
                 if approx:
                     txt += self.tr(", position as announced, not confirmed from orbit")
                 return txt

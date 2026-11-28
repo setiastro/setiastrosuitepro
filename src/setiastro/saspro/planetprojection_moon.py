@@ -455,10 +455,14 @@ class MoonRelief(QObject):
             dlg.moon_dt.setDateTime(QDateTime(when.year, when.month, when.day, when.hour,
                                               when.minute, when.second))
             dlg.moon_chk_unknown.setChecked(False)
-            src = (src or "").strip().rstrip(".")
-            if src[:5].lower() == "from ":
-                src = src[5:]
-            self._time_note = _tr("Capture time from {0}.").format(src or _tr("the image"))
+            # capture_time's note is English (the stacker writes it into FITS HISTORY);
+            # capture_time_text is the same note in the user's language
+            try:
+                from setiastro.saspro.lunar_solver import capture_time_text
+                note = capture_time_text(src) if src else ""
+            except ImportError:
+                note = str(src or "")
+            self._time_note = _tr("Capture time: {0}").format(note) if note else _tr("Capture time from the image.")
         elif silent:
             # opening the tool: never guess "now" -- solve the date from the image
             dlg.moon_chk_unknown.setChecked(True)

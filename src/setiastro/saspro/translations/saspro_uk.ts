@@ -5030,6 +5030,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Never saved:</source>
       <translation>Жодного разу не збережені:</translation>
     </message>
+    <message>
+      <source>Lunar Solver...</source>
+      <translation>Lunar Solver...</translation>
+    </message>
+    <message>
+      <source>Find where a lunar image sits on the Moon and label its features</source>
+      <translation>Визначити, де на Місяці розташоване зображення, і підписати його деталі</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -44120,6 +44128,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Variable Stars &amp; Exoplanets</source>
       <translation>Змінні зорі та екзопланети</translation>
     </message>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -53292,6 +53304,356 @@ Tip: Dual gives nebulae "bulk" even where brightness is flatter.</source>
     <message>
       <source>Wiggle stereo (toggle L/R)</source>
       <translation>Стерео з похитуванням (перемикання L/R)</translation>
+    </message>
+    <message>
+      <source>Moon relief</source>
+      <translation>Рельєф Місяця</translation>
+    </message>
+    <message>
+      <source>Use the Lunar Solver's placement stored with this image</source>
+      <translation>Використати розміщення Lunar Solver, збережене з цим зображенням</translation>
+    </message>
+    <message>
+      <source>This image was already placed on the Moon by Tools &gt; Lunar Solver, so no capture time
+is needed here. Untick to place it again from the capture time below.</source>
+      <translation>Це зображення вже розміщено на Місяці через Інструменти &gt; Lunar Solver, тож час зйомки
+тут не потрібен. Зніміть позначку, щоб розмістити його знову за часом зйомки нижче.</translation>
+    </message>
+    <message>
+      <source>Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.</source>
+      <translation>Час зйомки в UTC (середина експозиції). Він задає кут Сонця та лібрацію Місяця.</translation>
+    </message>
+    <message>
+      <source>From image</source>
+      <translation>Із зображення</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the header, EXIF or a SharpCap file name.</source>
+      <translation>Зчитати час зйомки із заголовка, EXIF або імені файлу SharpCap.</translation>
+    </message>
+    <message>
+      <source>Captured:</source>
+      <translation>Знято:</translation>
+    </message>
+    <message>
+      <source>Date unknown - solve it from the image (slower)</source>
+      <translation>Дата невідома - визначити її із зображення (повільніше)</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Місце</translation>
+    </message>
+    <message>
+      <source>Your observing location. Without it the libration is fitted from the image.</source>
+      <translation>Ваше місце спостереження. Без нього лібрація підганяється за зображенням.</translation>
+    </message>
+    <message>
+      <source>LOLA terrain (NASA laser altimeter)</source>
+      <translation>Рельєф LOLA (лазерний альтиметр NASA)</translation>
+    </message>
+    <message>
+      <source>Derived from this image (shadows + shading, experimental)</source>
+      <translation>Отримано з цього зображення (тіні + світлотінь, експериментально)</translation>
+    </message>
+    <message>
+      <source>Where the heights come from.
+LOLA: NASA's measured terrain, draped with your image.
+Derived: measured from your own image - shadow lengths with the Sun angle for the
+capture time, plus slope from shading near the terminator. Works best on a linear
+(unstretched) image with the terminator in frame. It is scored against LOLA.</source>
+      <translation>Звідки беруться висоти.
+LOLA: виміряний NASA рельєф, вкритий вашим зображенням.
+Отримано: виміряно з вашого зображення - довжини тіней за кутом Сонця на момент
+зйомки, плюс нахили за світлотінню біля термінатора. Найкраще працює на лінійному
+(нерозтягнутому) зображенні з термінатором у кадрі. Результат порівнюється з LOLA.</translation>
+    </message>
+    <message>
+      <source>Heights:</source>
+      <translation>Висоти:</translation>
+    </message>
+    <message>
+      <source>Starting height exaggeration (the viewer has a slider for it).
+Lunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.</source>
+      <translation>Початкове перебільшення висот (у переглядачі для цього є повзунок).
+Рельєф Місяця становить ~0.3% радіуса; x5-x10 робить його добре помітним.</translation>
+    </message>
+    <message>
+      <source>Terrain mesh detail. The picture itself is always shown at full
+resolution; more vertices give finer terrain but a heavier page.</source>
+      <translation>Деталізація сітки рельєфу. Саме зображення завжди показується в повній
+роздільності; більше вершин дає точніший рельєф, але важчу сторінку.</translation>
+    </message>
+    <message>
+      <source>Terrain vertices:</source>
+      <translation>Вершин рельєфу:</translation>
+    </message>
+    <message>
+      <source>Exaggeration (x):</source>
+      <translation>Перебільшення (x):</translation>
+    </message>
+    <message>
+      <source>Show the rest of the Moon around the image</source>
+      <translation>Показати решту Місяця навколо зображення</translation>
+    </message>
+    <message>
+      <source>Completes the globe from NASA LOLA terrain and Clementine albedo, lit by
+the same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).</source>
+      <translation>Доповнює глобус рельєфом NASA LOLA та альбедо Clementine, освітленими
+тим самим Сонцем, тож зображення лежить на цілому Місяці (у переглядачі це можна приховати).</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer…</source>
+      <translation>Зберегти 3D-переглядач…</translation>
+    </message>
+    <message>
+      <source>Save the explorer as one HTML file. It opens offline in any browser
+and can be shared.</source>
+      <translation>Зберегти переглядач як один файл HTML. Він відкривається офлайн у будь-якому браузері,
+і ним можна поділитися.</translation>
+    </message>
+    <message>
+      <source>Save Mesh…</source>
+      <translation>Зберегти сітку…</translation>
+    </message>
+    <message>
+      <source>Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.</source>
+      <translation>Зберегти текстуровану сітку рельєфу (PLY + OBJ) для Blender / MeshLab.</translation>
+    </message>
+    <message>
+      <source>Could not download the lunar terrain data: {0}.
+
+Check the internet connection and Generate again. Each download is cached, so it is needed only once per area.</source>
+      <translation>Не вдалося завантажити дані рельєфу Місяця: {0}.
+
+Перевірте підключення до інтернету та натисніть «Згенерувати» ще раз. Кожне завантаження кешується, тож для кожної ділянки воно потрібне лише раз.</translation>
+    </message>
+    <message>
+      <source>Capture time from the Lunar Solver's solution.</source>
+      <translation>Час зйомки з рішення Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>date solved blind, colongitude {0:.1f}°</source>
+      <translation>дату визначено сліпим пошуком, колонгітуда {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>повний диск</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>фрагмент диска</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>сліпий пошук</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).</source>
+      <translation>Розміщено Lunar Solver ({0}, RMS {1:.2f} px; {2}).</translation>
+    </message>
+    <message>
+      <source>Capture time: {0}</source>
+      <translation>Час зйомки: {0}</translation>
+    </message>
+    <message>
+      <source>Capture time from the image.</source>
+      <translation>Час зйомки із зображення.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.</source>
+      <translation>У зображенні не знайдено часу зйомки, тож дату буде визначено із зображення (повільніше). Зніміть позначку «Дата невідома», щоб ввести її в UTC.</translation>
+    </message>
+    <message>
+      <source>Lunar Relief</source>
+      <translation>Рельєф Місяця</translation>
+    </message>
+    <message>
+      <source>No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.</source>
+      <translation>У цьому зображенні не знайдено часу зйомки. Введіть його в UTC або позначте «Дата невідома», щоб визначити його із зображення.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image - enter it (UTC) or tick 'Date unknown'.</source>
+      <translation>У зображенні не знайдено часу зйомки - введіть його (UTC) або позначте «Дата невідома».</translation>
+    </message>
+    <message>
+      <source>The lunar solver is not available in this build, so the image cannot be placed on the globe yet.</source>
+      <translation>Lunar Solver недоступний у цій збірці, тому зображення поки не можна розмістити на глобусі.</translation>
+    </message>
+    <message>
+      <source>Placing the image on the lunar globe...</source>
+      <translation>Розміщення зображення на місячному глобусі...</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Lunar Relief - terrain data</source>
+      <translation>Рельєф Місяця - дані висот</translation>
+    </message>
+    <message>
+      <source>Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in
+{0}
+
+About 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups
+cover (whole-disc work uses the 35 MB set only).
+
+Download when needed?</source>
+      <translation>Режим «Рельєф Місяця» використовує дані висот і альбедо NASA LRO, що завантажуються один раз і кешуються в
+{0}
+
+Спочатку близько 35 MB, потім ~12 MB на кожну 4° смугу широти, яку охоплюють ваші фрагменти
+диска (для повного диска потрібен лише набір 35 MB).
+
+Завантажувати за потреби?</translation>
+    </message>
+    <message>
+      <source>Mesh saved: {0}.ply and .obj</source>
+      <translation>Сітку збережено: {0}.ply і .obj</translation>
+    </message>
+    <message>
+      <source>Date solved blind from the image: colongitude {0:.1f}°.</source>
+      <translation>Дату визначено сліпим пошуком за зображенням: колонгітуда {0:.1f}°.</translation>
+    </message>
+    <message>
+      <source>Could not write the 3D viewer:
+{0}
+
+Use Save 3D Viewer to put it somewhere else.</source>
+      <translation>Не вдалося записати 3D-переглядач:
+{0}
+
+Скористайтеся «Зберегти 3D-переглядач», щоб зберегти його в іншому місці.</translation>
+    </message>
+    <message>
+      <source>Open this file in your web browser:
+{0}</source>
+      <translation>Відкрийте цей файл у веббраузері:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer As</source>
+      <translation>Зберегти 3D-переглядач як</translation>
+    </message>
+    <message>
+      <source>HTML Files (*.html)</source>
+      <translation>Файли HTML (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the viewer:
+{0}</source>
+      <translation>Не вдалося зберегти переглядач:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save Mesh As</source>
+      <translation>Зберегти сітку як</translation>
+    </message>
+    <message>
+      <source>PLY mesh (*.ply)</source>
+      <translation>Сітка PLY (*.ply)</translation>
+    </message>
+    <message>
+      <source>Building the mesh...</source>
+      <translation>Побудова сітки...</translation>
+    </message>
+    <message>
+      <source>Writing {0}...</source>
+      <translation>Запис {0}...</translation>
+    </message>
+    <message>
+      <source>Saving the mesh...</source>
+      <translation>Збереження сітки...</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Розміщено Lunar Solver ({0}): RMS {1:.2f} px, збігів: {2}; колонгітуда {3:.1f}°; {4:.2f} км/px.</translation>
+    </message>
+    <message>
+      <source>Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Розміщено на глобусі ({0}): RMS {1:.2f} px, збігів: {2}; колонгітуда {3:.1f}°; {4:.2f} км/px.</translation>
+    </message>
+    <message>
+      <source>The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.</source>
+      <translation>Дату визначено сліпим пошуком, і кут Сонця лише приблизний, тому отримані висоти теж приблизні. Введіть час зйомки та вирішіть ще раз.</translation>
+    </message>
+    <message>
+      <source>Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.</source>
+      <translation>Отримана ділянка: квадрат {0:.0f} км навколо {1:.1f}°{2}, {3:.1f}°{4}; прив'язано за тінями: {5}.</translation>
+    </message>
+    <message>
+      <source>Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.</source>
+      <translation>Перевірка за LOLA: кореляція місцевого рельєфу {0:.2f} при амплітуді {1:.0%}; кореляція нахилу до Сонця {2:.2f}.</translation>
+    </message>
+    <message>
+      <source>Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.</source>
+      <translation>Слабкий збіг: світлотінь дає справжні нахили лише з лінійного, незагостреного стеку. Спробуйте необроблений результат стекінгу.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain for this area ({0} of {1} MB)...</source>
+      <translation>Завантаження рельєфу LOLA для цієї ділянки ({0} з {1} MB)...</translation>
+    </message>
+    <message>
+      <source>This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.</source>
+      <translation>У цьому зображенні рівнів яскравості лише {0} (8-бітні або оброблені дані), що обмежує нахили, отримані зі світлотіні.</translation>
+    </message>
+    <message>
+      <source>Measuring shadows and shading...</source>
+      <translation>Вимірювання тіней і світлотіні...</translation>
+    </message>
+    <message>
+      <source>No lunar surface in this image.</source>
+      <translation>На цьому зображенні немає місячної поверхні.</translation>
+    </message>
+    <message>
+      <source>The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.</source>
+      <translation>Не вдалося завантажити детальний рельєф LOLA для цієї ділянки ({0}), тому використано грубіший глобальний рельєф 1.9 км. Згенеруйте ще раз, коли буде підключення, щоб отримати повну деталізацію.</translation>
+    </message>
+    <message>
+      <source>Building the 3D terrain...</source>
+      <translation>Побудова 3D-рельєфу...</translation>
+    </message>
+    <message>
+      <source>heights derived from this image (shadows + shading)</source>
+      <translation>висоти, отримані з цього зображення (тіні + світлотінь)</translation>
+    </message>
+    <message>
+      <source>NASA LOLA terrain, {0:g} px/deg</source>
+      <translation>Рельєф NASA LOLA, {0:g} px/°</translation>
+    </message>
+    <message>
+      <source>Preparing the 3D viewer...</source>
+      <translation>Підготовка 3D-переглядача...</translation>
+    </message>
+    <message>
+      <source>date unknown (colongitude {0:.1f}°)</source>
+      <translation>дата невідома (колонгітуда {0:.1f}°)</translation>
+    </message>
+    <message>
+      <source>{0:.2f} km/px</source>
+      <translation>{0:.2f} км/px</translation>
+    </message>
+    <message>
+      <source>placed to {0:.2f} px RMS</source>
+      <translation>розміщено з RMS {0:.2f} px</translation>
+    </message>
+    <message>
+      <source>Derived heights agree poorly with LOLA here (corr {0:.2f}).</source>
+      <translation>Отримані висоти тут погано узгоджуються з LOLA (кореляція {0:.2f}).</translation>
+    </message>
+    <message>
+      <source>Moon (true relief: LOLA or from this image)</source>
+      <translation>Місяць (справжній рельєф: LOLA або з цього зображення)</translation>
+    </message>
+    <message>
+      <source>Explore the Moon in 3D: your image laid on real terrain heights.
+• Placement: the Lunar Solver's solution stored with the image, or solved here
+• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading
+• Opens in your web browser (works offline): rotate, zoom and fly over the surface</source>
+      <translation>Досліджуйте Місяць у 3D: ваше зображення, накладене на справжні висоти рельєфу.
+• Розміщення: рішення Lunar Solver, збережене із зображенням, або вирішене тут
+• Висоти: рельєф LOLA від NASA або отримані з тіней і світлотіні цього зображення
+• Відкривається у веббраузері (працює офлайн): обертайте, масштабуйте та пролітайте над поверхнею</translation>
     </message>
   </context>
   <context>
@@ -75956,6 +76318,876 @@ Drop it on an image to open {0} for that image.</source>
     <message>
       <source>Error</source>
       <translation>Помилка</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolver</name>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Неочікувана помилка: {0}</translation>
+    </message>
+    <message>
+      <source>Open a lunar image</source>
+      <translation>Відкрийте зображення Місяця</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image.</source>
+      <translation>У зображенні не знайдено часу зйомки.</translation>
+    </message>
+    <message>
+      <source>From the WinJUPOS-style file name (UTC).</source>
+      <translation>З імені файлу у стилі WinJUPOS (UTC).</translation>
+    </message>
+    <message>
+      <source>From the DATE-LOC header keyword (local time, converted with this computer's time zone).</source>
+      <translation>З ключового слова заголовка DATE-LOC (місцевий час, перетворений за часовим поясом цього комп'ютера).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (local time, converted with this computer's time zone).</source>
+      <translation>З часу зйомки EXIF (місцевий час, перетворений за часовим поясом цього комп'ютера).</translation>
+    </message>
+    <message>
+      <source>From the SharpCap folder and file name (local time, converted with this computer's time zone).</source>
+      <translation>З назви папки та імені файлу SharpCap (місцевий час, перетворений за часовим поясом цього комп'ютера).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (UTC offset in the file).</source>
+      <translation>З часу зйомки EXIF (зміщення UTC у файлі).</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer</source>
+      <translation>Детальні карти є на цьому комп'ютері</translation>
+    </message>
+    <message>
+      <source>Unsupported capture time {0}.</source>
+      <translation>Непідтримуваний час зйомки {0}.</translation>
+    </message>
+    <message>
+      <source>Loading the detailed map of this area</source>
+      <translation>Завантаження детальної карти цієї ділянки</translation>
+    </message>
+    <message>
+      <source>Matching the surface on the detailed map</source>
+      <translation>Зіставлення поверхні з детальною картою</translation>
+    </message>
+    <message>
+      <source>Finding the rotation and mirror</source>
+      <translation>Визначення повороту та віддзеркалення</translation>
+    </message>
+    <message>
+      <source>Rendering the reference Moon</source>
+      <translation>Рендеринг еталонного Місяця</translation>
+    </message>
+    <message>
+      <source>Matching the surface</source>
+      <translation>Зіставлення поверхні</translation>
+    </message>
+    <message>
+      <source>Locating the image on the Moon</source>
+      <translation>Пошук положення зображення на Місяці</translation>
+    </message>
+    <message>
+      <source>Checking the Sun angle</source>
+      <translation>Перевірка кута Сонця</translation>
+    </message>
+    <message>
+      <source>Final fit</source>
+      <translation>Остаточна підгонка</translation>
+    </message>
+    <message>
+      <source>Computing the Moon's geometry</source>
+      <translation>Обчислення геометрії Місяця</translation>
+    </message>
+    <message>
+      <source>Searching with the Sun-free maps</source>
+      <translation>Пошук за картами, незалежними від освітлення</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Скасовано.</translation>
+    </message>
+    <message>
+      <source>The albedo map download from the USGS map server was not a valid image. Try again later.</source>
+      <translation>Карта альбедо, завантажена з картографічного сервера USGS, не є коректним зображенням. Спробуйте пізніше.</translation>
+    </message>
+    <message>
+      <source>The detailed maps could not be downloaded.</source>
+      <translation>Не вдалося завантажити детальні карти.</translation>
+    </message>
+    <message>
+      <source>What was downloaded is kept: download again to continue.</source>
+      <translation>Завантажене збережено: завантажте ще раз, щоб продовжити.</translation>
+    </message>
+    <message>
+      <source>The image is blank.</source>
+      <translation>Зображення порожнє.</translation>
+    </message>
+    <message>
+      <source>From the {0} header keyword (UTC).</source>
+      <translation>З ключового слова заголовка {0} (UTC).</translation>
+    </message>
+    <message>
+      <source>{0}: the surface matching found too few matches to trust.</source>
+      <translation>{0}: зіставлення поверхні знайшло замало збігів, щоб йому довіряти.</translation>
+    </message>
+    <message>
+      <source>{0}: only {1} surface matches; at least 40 are needed.</source>
+      <translation>{0}: збігів поверхні лише {1}; потрібно щонайменше 40.</translation>
+    </message>
+    <message>
+      <source>{0}: the fit is too loose ({1:.1f} px RMS).</source>
+      <translation>{0}: підгонка надто неточна (RMS {1:.1f} px).</translation>
+    </message>
+    <message>
+      <source>Matching surface features</source>
+      <translation>Зіставлення деталей поверхні</translation>
+    </message>
+    <message>
+      <source>Searching around the limb</source>
+      <translation>Пошук уздовж лімбу</translation>
+    </message>
+    <message>
+      <source>OpenCV is not available.</source>
+      <translation>OpenCV недоступний.</translation>
+    </message>
+    <message>
+      <source>No capture time: searching the Sun angle</source>
+      <translation>Немає часу зйомки: пошук кута Сонця</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}</source>
+      <translation>Не вдалося завантажити еталонні дані: {0}</translation>
+    </message>
+    <message>
+      <source>The albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>Карта альбедо в {0} не читається. Видаліть її, щоб завантажити знову.</translation>
+    </message>
+    <message>
+      <source>Loading the reference maps</source>
+      <translation>Завантаження еталонних карт</translation>
+    </message>
+    <message>
+      <source>The detailed map of this area could not be downloaded.</source>
+      <translation>Не вдалося завантажити детальну карту цієї ділянки.</translation>
+    </message>
+    <message>
+      <source>Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.</source>
+      <translation>Підключіться до інтернету або завантажте детальні карти для офлайн-використання у вікні Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Could not read the capture time {0}.</source>
+      <translation>Не вдалося прочитати час зйомки {0}.</translation>
+    </message>
+    <message>
+      <source>Searching the whole near side</source>
+      <translation>Пошук по всьому видимому боці Місяця</translation>
+    </message>
+    <message>
+      <source>Checking the best placements</source>
+      <translation>Перевірка найкращих розміщень</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.</source>
+      <translation>Не вдалося розмістити зображення на Місяці без часу зйомки. Введіть дату й час зйомки та вирішіть ще раз.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain ({0} of {1} MB)</source>
+      <translation>Завантаження рельєфу LOLA ({0} з {1} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the albedo map ({0} of 2)</source>
+      <translation>Завантаження карти альбедо ({0} з 2)</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}. Check the internet connection and try again.</source>
+      <translation>Не вдалося завантажити еталонні дані: {0}. Перевірте підключення до інтернету та спробуйте ще раз.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed maps ({0} of {1} MB)</source>
+      <translation>Завантаження детальних карт ({0} з {1} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed albedo of this area ({0} of {1})</source>
+      <translation>Завантаження детального альбедо цієї ділянки ({0} з {1})</translation>
+    </message>
+    <message>
+      <source>Preparing the blind search, one time only ({0} of {1})</source>
+      <translation>Підготовка сліпого пошуку, лише один раз ({0} з {1})</translation>
+    </message>
+    <message>
+      <source>Final fit with the capture time</source>
+      <translation>Остаточна підгонка з часом зйомки</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon.</source>
+      <translation>Не вдалося розмістити зображення на Місяці.</translation>
+    </message>
+    <message>
+      <source>The albedo map could not be downloaded: {0}. Check the internet connection and try again.</source>
+      <translation>Не вдалося завантажити карту альбедо: {0}. Перевірте підключення до інтернету та спробуйте ще раз.</translation>
+    </message>
+    <message>
+      <source>Check the internet connection.</source>
+      <translation>Перевірте підключення до інтернету.</translation>
+    </message>
+    <message>
+      <source>Full disc</source>
+      <translation>Повний диск</translation>
+    </message>
+    <message>
+      <source>Close-up</source>
+      <translation>Фрагмент диска</translation>
+    </message>
+    <message>
+      <source>Blind search</source>
+      <translation>Сліпий пошук</translation>
+    </message>
+    <message>
+      <source>A detailed albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>Детальна карта альбедо в {0} не читається. Видаліть її, щоб завантажити знову.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed map of this area ({0} of {1} MB)</source>
+      <translation>Завантаження детальної карти цієї ділянки ({0} з {1} MB)</translation>
+    </message>
+    <message>
+      <source>No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.</source>
+      <translation>Жодна його частина не збіглася з передбаченим Місяцем на цей час. Перевірте дату й час зйомки; якщо вони невідомі, позначте «Дата невідома» та вирішіть ще раз.</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolverDialog</name>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Capture time (UTC)</source>
+      <translation>Час зйомки (UTC)</translation>
+    </message>
+    <message>
+      <source>Date unknown (slower blind search)</source>
+      <translation>Дата невідома (повільніший сліпий пошук)</translation>
+    </message>
+    <message>
+      <source>Solve without a capture time: the Sun angle and libration are searched for.
+Takes two or three times as long as a dated solve.</source>
+      <translation>Вирішення без часу зйомки: кут Сонця та лібрація знаходяться пошуком.
+Триває вдвічі-втричі довше, ніж вирішення з відомою датою.</translation>
+    </message>
+    <message>
+      <source>Read From Image</source>
+      <translation>Зчитати із зображення</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the image's header or file name again</source>
+      <translation>Знову зчитати час зйомки із заголовка зображення або імені файлу</translation>
+    </message>
+    <message>
+      <source>Observing site</source>
+      <translation>Місце спостереження</translation>
+    </message>
+    <message>
+      <source>Your site refines the libration by up to 1 degree.
+Without it the Earth's centre is used and the fit absorbs the difference.</source>
+      <translation>Ваше місце спостереження уточнює лібрацію до 1 градуса.
+Без нього використовується центр Землі, а підгонка компенсує різницю.</translation>
+    </message>
+    <message>
+      <source>East positive (west longitudes are negative)</source>
+      <translation>Схід додатний (західні довготи від'ємні)</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Широта:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Довгота (Сх+):</translation>
+    </message>
+    <message>
+      <source>Image scale (helps small fields)</source>
+      <translation>Масштаб зображення (допомагає малим полям)</translation>
+    </message>
+    <message>
+      <source>Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find
+by matching alone; with the scale known, every rotation and position on the near side is searched.
+Read from the image's FITS header when it has one, otherwise taken from your last solve.</source>
+      <translation>Кутові секунди на піксель. Поля, менші за ~200 км, мають замало деталей поверхні, щоб знайти їх
+лише зіставленням; за відомого масштабу перебираються всі повороти й положення на видимому боці Місяця.
+Зчитується із заголовка FITS зображення, якщо він є, інакше береться з вашого останнього вирішення.</translation>
+    </message>
+    <message>
+      <source>Detailed maps (small fields)</source>
+      <translation>Детальні карти (малі поля)</translation>
+    </message>
+    <message>
+      <source>Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.
+Each area is downloaded the first time a solve needs it and kept. Download them all to solve
+small fields without an internet connection.</source>
+      <translation>Малі чіткі поля перевіряються за картами 64 px/° (0.47 км на піксель) їхньої власної ділянки.
+Кожна ділянка завантажується, коли вперше потрібна для вирішення, і зберігається. Завантажте всі,
+щоб вирішувати малі поля без підключення до інтернету.</translation>
+    </message>
+    <message>
+      <source>Download for Offline Use</source>
+      <translation>Завантажити для офлайн-використання</translation>
+    </message>
+    <message>
+      <source>Labels</source>
+      <translation>Підписи</translation>
+    </message>
+    <message>
+      <source>Named craters</source>
+      <translation>Кратери з назвами</translation>
+    </message>
+    <message>
+      <source>Maria, mountains and valleys</source>
+      <translation>Моря, гори та долини</translation>
+    </message>
+    <message>
+      <source>Rilles, ridges and crater chains</source>
+      <translation>Борозни, гряди та ланцюжки кратерів</translation>
+    </message>
+    <message>
+      <source>Lettered craters (Copernicus A, ...)</source>
+      <translation>Кратери з літерами (Copernicus A, ...)</translation>
+    </message>
+    <message>
+      <source>Spacecraft landing sites</source>
+      <translation>Місця посадки космічних апаратів</translation>
+    </message>
+    <message>
+      <source>Label the unlit side too</source>
+      <translation>Підписувати й неосвітлений бік</translation>
+    </message>
+    <message>
+      <source>Smallest feature:</source>
+      <translation>Найменша деталь:</translation>
+    </message>
+    <message>
+      <source>Label only features at least this wide in the image</source>
+      <translation>Підписувати лише деталі, не вужчі за це значення на зображенні</translation>
+    </message>
+    <message>
+      <source>Solve</source>
+      <translation>Вирішити</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Solution</source>
+      <translation>Рішення</translation>
+    </message>
+    <message>
+      <source>Fit:</source>
+      <translation>Підгонка:</translation>
+    </message>
+    <message>
+      <source>Confidence:</source>
+      <translation>Впевненість:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>Масштаб:</translation>
+    </message>
+    <message>
+      <source>Lunar north:</source>
+      <translation>Північ Місяця:</translation>
+    </message>
+    <message>
+      <source>Mirrored:</source>
+      <translation>Віддзеркалено:</translation>
+    </message>
+    <message>
+      <source>Libration:</source>
+      <translation>Лібрація:</translation>
+    </message>
+    <message>
+      <source>Sun:</source>
+      <translation>Сонце:</translation>
+    </message>
+    <message>
+      <source>Phase:</source>
+      <translation>Фаза:</translation>
+    </message>
+    <message>
+      <source>Frame centre:</source>
+      <translation>Центр кадру:</translation>
+    </message>
+    <message>
+      <source>Solved for:</source>
+      <translation>Розраховано на:</translation>
+    </message>
+    <message>
+      <source>Create Annotated Image</source>
+      <translation>Створити анотоване зображення</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels drawn in, as a new view</source>
+      <translation>Відкрити копію зображення з нанесеними підписами як новий вид</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.</source>
+      <translation>Коліщатко: масштаб. Перетягування: панорамування. Подвійний клік: вписати. Клацніть правою кнопкою на деталі, щоб побачити відомості про неї.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view (double-click the image does the same)</source>
+      <translation>Вписати все зображення у вікно перегляду (подвійний клік на зображенні робить те саме)</translation>
+    </message>
+    <message>
+      <source>1:1</source>
+      <translation>1:1</translation>
+    </message>
+    <message>
+      <source>One image pixel per screen pixel</source>
+      <translation>Один піксель зображення на піксель екрана</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Без назви</translation>
+    </message>
+    <message>
+      <source>No image open.</source>
+      <translation>Немає відкритого зображення.</translation>
+    </message>
+    <message>
+      <source>Image: {0}</source>
+      <translation>Зображення: {0}</translation>
+    </message>
+    <message>
+      <source>This image already has a lunar solution. Solve again to replace it.</source>
+      <translation>Це зображення вже має місячне рішення. Вирішіть ще раз, щоб замінити його.</translation>
+    </message>
+    <message>
+      <source>From the image header.</source>
+      <translation>Із заголовка зображення.</translation>
+    </message>
+    <message>
+      <source>From your last solve. Uncheck if this image was taken with a different telescope or camera.</source>
+      <translation>З вашого останнього вирішення. Зніміть позначку, якщо це зображення знято іншим телескопом або камерою.</translation>
+    </message>
+    <message>
+      <source>Not in the image. Enter it if you know it.</source>
+      <translation>У зображенні його немає. Введіть його, якщо знаєте.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.</source>
+      <translation>У зображенні не знайдено часу зйомки. Введіть його або залиште позначку «Дата невідома» для сліпого пошуку.</translation>
+    </message>
+    <message>
+      <source>Starting…</source>
+      <translation>Запуск…</translation>
+    </message>
+    <message>
+      <source>All {0} MB are on this computer: small fields solve offline.</source>
+      <translation>Усі {0} MB є на цьому комп'ютері: малі поля вирішуються офлайн.</translation>
+    </message>
+    <message>
+      <source>None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.</source>
+      <translation>На цьому комп'ютері їх ще немає (усього {0} MB). Кожна ділянка завантажується, коли вперше потрібна для вирішення.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.</source>
+      <translation>{0} з {1} MB на цьому комп'ютері. Кожна відсутня ділянка завантажується, коли вперше потрібна для вирішення.</translation>
+    </message>
+    <message>
+      <source>Starting the download…</source>
+      <translation>Початок завантаження…</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer.</source>
+      <translation>Детальні карти є на цьому комп'ютері.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What was downloaded is kept: press the button again to continue.</source>
+      <translation>Завантаження зупинено. Завантажене збережено: натисніть кнопку ще раз, щоб продовжити.</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Скасування…</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Скасовано.</translation>
+    </message>
+    <message>
+      <source>The image changed while it was being solved, so the solution was not stored. Solve again.</source>
+      <translation>Зображення змінилося під час вирішення, тому рішення не збережено. Вирішіть ще раз.</translation>
+    </message>
+    <message>
+      <source>Solved ({0}). The solution is stored with the image.</source>
+      <translation>Вирішено ({0}). Рішення збережено разом із зображенням.</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>повний диск</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>фрагмент диска</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>сліпий пошук</translation>
+    </message>
+    <message>
+      <source>{0} matches, {1:.2f} px RMS ({2})</source>
+      <translation>збігів: {0}, RMS {1:.2f} px ({2})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} % of the photo explained</source>
+      <translation>пояснено {0:.0f} % знімка</translation>
+    </message>
+    <message>
+      <source>; runner-up {0:.1f} %</source>
+      <translation>; наступний кандидат {0:.1f} %</translation>
+    </message>
+    <message>
+      <source>How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.</source>
+      <translation>Яку частку смугово відфільтрованого знімка пояснюють карти альбедо й нахилів Місяця за цього розміщення та найкраще підібраного Сонця. Наступний кандидат — найкраще інше розміщення, знайдене пошуком.</translation>
+    </message>
+    <message>
+      <source>off the Moon</source>
+      <translation>поза Місяцем</translation>
+    </message>
+    <message>
+      <source>{0:.2f}° {1}, {2:.2f}° {3}</source>
+      <translation>{0:.2f}° {1}, {2:.2f}° {3}</translation>
+    </message>
+    <message>
+      <source>{0:.3f}″/px, {1:.3f} km/px at disc centre</source>
+      <translation>{0:.3f}″/px, {1:.3f} км/px у центрі диска</translation>
+    </message>
+    <message>
+      <source>{0:.3f} km/px at disc centre</source>
+      <translation>{0:.3f} км/px у центрі диска</translation>
+    </message>
+    <message>
+      <source>{0:.1f}° clockwise from up</source>
+      <translation>{0:.1f}° за годинниковою стрілкою від верху</translation>
+    </message>
+    <message>
+      <source>Yes (mirror image of the sky)</source>
+      <translation>Так (дзеркальне відображення неба)</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Ні</translation>
+    </message>
+    <message>
+      <source>{0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>{0:+.2f}° за широтою, {1:+.2f}° за довготою</translation>
+    </message>
+    <message>
+      <source>colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)</source>
+      <translation>колонгітуда ≈ {0:.0f}° (приблизно: замало світлотіні в полі зору, щоб визначити точно)</translation>
+    </message>
+    <message>
+      <source>colongitude {0:.1f}°</source>
+      <translation>колонгітуда {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>Підсонячна точка {0:+.2f}° за широтою, {1:+.2f}° за довготою</translation>
+    </message>
+    <message>
+      <source>no date (Sun angle and libration found by search)</source>
+      <translation>без дати (кут Сонця та лібрацію знайдено пошуком)</translation>
+    </message>
+    <message>
+      <source>New Moon</source>
+      <translation>Новий місяць</translation>
+    </message>
+    <message>
+      <source>Full Moon</source>
+      <translation>Повний місяць</translation>
+    </message>
+    <message>
+      <source>First quarter</source>
+      <translation>Перша чверть</translation>
+    </message>
+    <message>
+      <source>Last quarter</source>
+      <translation>Остання чверть</translation>
+    </message>
+    <message>
+      <source>Waxing crescent</source>
+      <translation>Зростаючий серп</translation>
+    </message>
+    <message>
+      <source>Waxing gibbous</source>
+      <translation>Зростаючий опуклий місяць</translation>
+    </message>
+    <message>
+      <source>Waning crescent</source>
+      <translation>Спадний серп</translation>
+    </message>
+    <message>
+      <source>Waning gibbous</source>
+      <translation>Спадний опуклий місяць</translation>
+    </message>
+    <message>
+      <source>{0}, {1:.0f} % lit, phase angle {2:.1f}°</source>
+      <translation>{0}, освітлено {1:.0f} %, фазовий кут {2:.1f}°</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   off the Moon</source>
+      <translation>x {0:.0f}  y {1:.0f}   поза Місяцем</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</source>
+      <translation>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</translation>
+    </message>
+    <message>
+      <source>Solve the image to identify features</source>
+      <translation>Вирішіть зображення, щоб розпізнати деталі</translation>
+    </message>
+    <message>
+      <source>Off the Moon</source>
+      <translation>Поза Місяцем</translation>
+    </message>
+    <message>
+      <source>{0} landing site</source>
+      <translation>Місце посадки {0}</translation>
+    </message>
+    <message>
+      <source>Details…</source>
+      <translation>Відомості…</translation>
+    </message>
+    <message>
+      <source>Zoom to it</source>
+      <translation>Наблизити до нього</translation>
+    </message>
+    <message>
+      <source>Copy name</source>
+      <translation>Копіювати назву</translation>
+    </message>
+    <message>
+      <source>Copy its coordinates</source>
+      <translation>Копіювати його координати</translation>
+    </message>
+    <message>
+      <source>Look up on Wikipedia</source>
+      <translation>Знайти у Wikipedia</translation>
+    </message>
+    <message>
+      <source>This point: {0}</source>
+      <translation>Ця точка: {0}</translation>
+    </message>
+    <message>
+      <source>Copy this point's coordinates</source>
+      <translation>Копіювати координати цієї точки</translation>
+    </message>
+    <message>
+      <source>Zoom in here</source>
+      <translation>Збільшити тут</translation>
+    </message>
+    <message>
+      <source>Fit the image</source>
+      <translation>Вписати зображення</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>Місія</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>Положення</translation>
+    </message>
+    <message>
+      <source>Accuracy</source>
+      <translation>Точність</translation>
+    </message>
+    <message>
+      <source>as announced at the time, not confirmed from orbit</source>
+      <translation>як оголошено на той час, не підтверджено з орбіти</translation>
+    </message>
+    <message>
+      <source>measured from Lunar Reconnaissance Orbiter images (tens of metres)</source>
+      <translation>виміряно за знімками Lunar Reconnaissance Orbiter (десятки метрів)</translation>
+    </message>
+    <message>
+      <source>Kind</source>
+      <translation>Тип</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Розмір</translation>
+    </message>
+    <message>
+      <source>{0:.1f} km across ({1:.0f} px in this image)</source>
+      <translation>{0:.1f} км у поперечнику ({1:.0f} px на цьому зображенні)</translation>
+    </message>
+    <message>
+      <source>Centre</source>
+      <translation>Центр</translation>
+    </message>
+    <message>
+      <source>lit, Sun {0:.1f}° above the horizon</source>
+      <translation>освітлено, Сонце на {0:.1f}° над горизонтом</translation>
+    </message>
+    <message>
+      <source>on the terminator (Sun on the horizon)</source>
+      <translation>на термінаторі (Сонце на горизонті)</translation>
+    </message>
+    <message>
+      <source>in darkness, Sun {0:.1f}° below the horizon</source>
+      <translation>у темряві, Сонце на {0:.1f}° під горизонтом</translation>
+    </message>
+    <message>
+      <source>(from the approximate Sun angle of an undated solve)</source>
+      <translation>(за приблизним кутом Сонця з вирішення без дати)</translation>
+    </message>
+    <message>
+      <source>Lighting</source>
+      <translation>Освітлення</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>Висота</translation>
+    </message>
+    <message>
+      <source>{0:+.2f} km against the 1737.4 km sphere (LOLA)</source>
+      <translation>{0:+.2f} км відносно сфери 1737.4 км (LOLA)</translation>
+    </message>
+    <message>
+      <source>You clicked</source>
+      <translation>Ви клацнули</translation>
+    </message>
+    <message>
+      <source>{0} landing site ({1}, {2}, {3})</source>
+      <translation>Місце посадки {0} ({1}, {2}, {3})</translation>
+    </message>
+    <message>
+      <source>, position as announced, not confirmed from orbit</source>
+      <translation>, положення як оголошено, не підтверджено з орбіти</translation>
+    </message>
+    <message>
+      <source>{0} (lunar labels)</source>
+      <translation>{0} (місячні підписи)</translation>
+    </message>
+    <message>
+      <source>Could not open the annotated image: {0}</source>
+      <translation>Не вдалося відкрити анотоване зображення: {0}</translation>
+    </message>
+    <message>
+      <source>crater</source>
+      <translation>кратер</translation>
+    </message>
+    <message>
+      <source>satellite crater</source>
+      <translation>кратер-супутник</translation>
+    </message>
+    <message>
+      <source>rille (rima)</source>
+      <translation>борозна (rima)</translation>
+    </message>
+    <message>
+      <source>mountain (mons, montes)</source>
+      <translation>гора (mons, montes)</translation>
+    </message>
+    <message>
+      <source>wrinkle ridge (dorsum)</source>
+      <translation>гряда (dorsum)</translation>
+    </message>
+    <message>
+      <source>sea (mare)</source>
+      <translation>море (mare)</translation>
+    </message>
+    <message>
+      <source>lake (lacus)</source>
+      <translation>озеро (lacus)</translation>
+    </message>
+    <message>
+      <source>crater chain (catena)</source>
+      <translation>ланцюжок кратерів (catena)</translation>
+    </message>
+    <message>
+      <source>valley (vallis)</source>
+      <translation>долина (vallis)</translation>
+    </message>
+    <message>
+      <source>bay (sinus)</source>
+      <translation>затока (sinus)</translation>
+    </message>
+    <message>
+      <source>cape (promontorium)</source>
+      <translation>мис (promontorium)</translation>
+    </message>
+    <message>
+      <source>scarp (rupes)</source>
+      <translation>уступ (rupes)</translation>
+    </message>
+    <message>
+      <source>station (statio)</source>
+      <translation>станція (statio)</translation>
+    </message>
+    <message>
+      <source>marsh (palus)</source>
+      <translation>болото (palus)</translation>
+    </message>
+    <message>
+      <source>ocean (oceanus)</source>
+      <translation>океан (oceanus)</translation>
+    </message>
+    <message>
+      <source>plain (planitia)</source>
+      <translation>рівнина (planitia)</translation>
+    </message>
+    <message>
+      <source>landing-site name</source>
+      <translation>назва місця посадки</translation>
+    </message>
+    <message>
+      <source>albedo feature</source>
+      <translation>деталь альбедо</translation>
+    </message>
+    <message>
+      <source>China</source>
+      <translation>Китай</translation>
+    </message>
+    <message>
+      <source>India</source>
+      <translation>Індія</translation>
+    </message>
+    <message>
+      <source>Japan</source>
+      <translation>Японія</translation>
+    </message>
+    <message>
+      <source>USA</source>
+      <translation>США</translation>
+    </message>
+    <message>
+      <source>USSR</source>
+      <translation>СРСР</translation>
+    </message>
+    <message>
+      <source>crewed</source>
+      <translation>з екіпажем</translation>
+    </message>
+    <message>
+      <source>lander</source>
+      <translation>посадковий модуль</translation>
+    </message>
+    <message>
+      <source>lander and rover</source>
+      <translation>посадковий модуль і місяцехід</translation>
+    </message>
+    <message>
+      <source>rover</source>
+      <translation>місяцехід</translation>
+    </message>
+    <message>
+      <source>sample return</source>
+      <translation>повернення зразків</translation>
     </message>
   </context>
 </TS>

@@ -4739,6 +4739,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Never saved:</source>
       <translation>कभी सहेजी नहीं गईं:</translation>
     </message>
+    <message>
+      <source>Lunar Solver...</source>
+      <translation>Lunar Solver...</translation>
+    </message>
+    <message>
+      <source>Find where a lunar image sits on the Moon and label its features</source>
+      <translation>पता लगाएँ कि चंद्र छवि चंद्रमा पर कहाँ स्थित है और उसकी संरचनाओं पर लेबल लगाएँ</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -43042,6 +43050,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Variable Stars &amp; Exoplanets</source>
       <translation>परिवर्ती तारे और एक्सोप्लैनेट</translation>
     </message>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -52214,6 +52226,356 @@ Tip: Dual gives nebulae "bulk" even where brightness is flatter.</source>
     <message>
       <source>Wiggle stereo (toggle L/R)</source>
       <translation>विगल स्टीरियो (L/R टॉगल)</translation>
+    </message>
+    <message>
+      <source>Moon relief</source>
+      <translation>चंद्र उच्चावच</translation>
+    </message>
+    <message>
+      <source>Use the Lunar Solver's placement stored with this image</source>
+      <translation>इस छवि के साथ संग्रहीत Lunar Solver का स्थान-निर्धारण उपयोग करें</translation>
+    </message>
+    <message>
+      <source>This image was already placed on the Moon by Tools &gt; Lunar Solver, so no capture time
+is needed here. Untick to place it again from the capture time below.</source>
+      <translation>यह छवि उपकरण &gt; Lunar Solver द्वारा पहले ही चंद्रमा पर स्थापित की जा चुकी है, इसलिए यहाँ कैप्चर समय की
+आवश्यकता नहीं है। नीचे दिए गए कैप्चर समय से इसे फिर से स्थापित करने के लिए अनचेक करें।</translation>
+    </message>
+    <message>
+      <source>Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.</source>
+      <translation>UTC में कैप्चर समय (एक्सपोज़र का मध्य)। यह सूर्य कोण और चंद्र लिब्रेशन निर्धारित करता है।</translation>
+    </message>
+    <message>
+      <source>From image</source>
+      <translation>छवि से</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the header, EXIF or a SharpCap file name.</source>
+      <translation>हेडर, EXIF या SharpCap फ़ाइल नाम से कैप्चर समय पढ़ें।</translation>
+    </message>
+    <message>
+      <source>Captured:</source>
+      <translation>कैप्चर किया गया:</translation>
+    </message>
+    <message>
+      <source>Date unknown - solve it from the image (slower)</source>
+      <translation>दिनांक अज्ञात - इसे छवि से सॉल्व करें (धीमा)</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>स्थल</translation>
+    </message>
+    <message>
+      <source>Your observing location. Without it the libration is fitted from the image.</source>
+      <translation>आपका अवलोकन स्थान। इसके बिना लिब्रेशन छवि से फिट किया जाता है।</translation>
+    </message>
+    <message>
+      <source>LOLA terrain (NASA laser altimeter)</source>
+      <translation>LOLA भू-भाग (NASA लेज़र ऊंचाईमापी)</translation>
+    </message>
+    <message>
+      <source>Derived from this image (shadows + shading, experimental)</source>
+      <translation>इस छवि से व्युत्पन्न (छायाएँ + छायांकन, प्रायोगिक)</translation>
+    </message>
+    <message>
+      <source>Where the heights come from.
+LOLA: NASA's measured terrain, draped with your image.
+Derived: measured from your own image - shadow lengths with the Sun angle for the
+capture time, plus slope from shading near the terminator. Works best on a linear
+(unstretched) image with the terminator in frame. It is scored against LOLA.</source>
+      <translation>ऊंचाइयाँ कहाँ से आती हैं।
+LOLA: NASA का मापा गया भू-भाग, जिस पर आपकी छवि चढ़ाई जाती है।
+व्युत्पन्न: आपकी अपनी छवि से मापा गया - कैप्चर समय के सूर्य कोण के साथ छायाओं की लंबाई,
+साथ ही टर्मिनेटर के पास छायांकन से ढलान। फ़्रेम में टर्मिनेटर वाली रैखिक
+(बिना स्ट्रेच की गई) छवि पर सबसे अच्छा काम करता है। इसे LOLA के विरुद्ध आंका जाता है।</translation>
+    </message>
+    <message>
+      <source>Heights:</source>
+      <translation>ऊंचाई:</translation>
+    </message>
+    <message>
+      <source>Starting height exaggeration (the viewer has a slider for it).
+Lunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.</source>
+      <translation>प्रारंभिक ऊंचाई अतिशयोक्ति (व्यूअर में इसके लिए एक स्लाइडर है)।
+चंद्र उच्चावच त्रिज्या का ~0.3% है; x5-x10 से इसे देखना आसान हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Terrain mesh detail. The picture itself is always shown at full
+resolution; more vertices give finer terrain but a heavier page.</source>
+      <translation>भू-भाग मेश का विवरण। चित्र स्वयं हमेशा पूर्ण
+रिजोल्यूशन पर दिखाया जाता है; अधिक वर्टिसेस से बारीक भू-भाग मिलता है, पर पेज भारी हो जाता है।</translation>
+    </message>
+    <message>
+      <source>Terrain vertices:</source>
+      <translation>भू-भाग वर्टिसेस:</translation>
+    </message>
+    <message>
+      <source>Exaggeration (x):</source>
+      <translation>अतिशयोक्ति (x):</translation>
+    </message>
+    <message>
+      <source>Show the rest of the Moon around the image</source>
+      <translation>छवि के चारों ओर बाकी चंद्रमा दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Completes the globe from NASA LOLA terrain and Clementine albedo, lit by
+the same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).</source>
+      <translation>NASA LOLA भू-भाग और Clementine एल्बीडो से, उसी सूर्य से प्रकाशित, गोले को
+पूरा करता है ताकि छवि पूरे चंद्रमा पर बैठे (इसे व्यूअर में छिपाया जा सकता है)।</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer…</source>
+      <translation>3D व्यूअर सहेजें…</translation>
+    </message>
+    <message>
+      <source>Save the explorer as one HTML file. It opens offline in any browser
+and can be shared.</source>
+      <translation>एक्सप्लोरर को एक HTML फ़ाइल के रूप में सहेजें। यह किसी भी ब्राउज़र में ऑफलाइन खुलती है
+और साझा की जा सकती है।</translation>
+    </message>
+    <message>
+      <source>Save Mesh…</source>
+      <translation>मेश सहेजें…</translation>
+    </message>
+    <message>
+      <source>Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.</source>
+      <translation>Blender / MeshLab के लिए टेक्सचर युक्त भू-भाग मेश (PLY + OBJ) सहेजें।</translation>
+    </message>
+    <message>
+      <source>Could not download the lunar terrain data: {0}.
+
+Check the internet connection and Generate again. Each download is cached, so it is needed only once per area.</source>
+      <translation>चंद्र भू-भाग डेटा डाउनलोड नहीं किया जा सका: {0}।
+
+इंटरनेट कनेक्शन जाँचें और फिर से जेनरेट करें। हर डाउनलोड कैश किया जाता है, इसलिए प्रति क्षेत्र इसकी केवल एक बार आवश्यकता होती है।</translation>
+    </message>
+    <message>
+      <source>Capture time from the Lunar Solver's solution.</source>
+      <translation>Lunar Solver के समाधान से कैप्चर समय।</translation>
+    </message>
+    <message>
+      <source>date solved blind, colongitude {0:.1f}°</source>
+      <translation>दिनांक ब्लाइंड सॉल्व किया गया, सह-देशांतर {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>पूर्ण डिस्क</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>क्लोज़-अप</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>ब्लाइंड खोज</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).</source>
+      <translation>Lunar Solver द्वारा स्थापित ({0}, {1:.2f} px RMS; {2})।</translation>
+    </message>
+    <message>
+      <source>Capture time: {0}</source>
+      <translation>कैप्चर समय: {0}</translation>
+    </message>
+    <message>
+      <source>Capture time from the image.</source>
+      <translation>छवि से कैप्चर समय।</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.</source>
+      <translation>छवि में कोई कैप्चर समय नहीं मिला, इसलिए दिनांक छवि से सॉल्व किया जाएगा (धीमा)। इसे UTC में दर्ज करने के लिए 'दिनांक अज्ञात' अनचेक करें।</translation>
+    </message>
+    <message>
+      <source>Lunar Relief</source>
+      <translation>चंद्र उच्चावच</translation>
+    </message>
+    <message>
+      <source>No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.</source>
+      <translation>इस छवि में कोई कैप्चर समय नहीं मिला। इसे UTC में दर्ज करें, या छवि से सॉल्व करने के लिए 'दिनांक अज्ञात' चेक करें।</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image - enter it (UTC) or tick 'Date unknown'.</source>
+      <translation>छवि में कोई कैप्चर समय नहीं मिला - इसे (UTC) दर्ज करें या 'दिनांक अज्ञात' चेक करें।</translation>
+    </message>
+    <message>
+      <source>The lunar solver is not available in this build, so the image cannot be placed on the globe yet.</source>
+      <translation>इस बिल्ड में Lunar Solver उपलब्ध नहीं है, इसलिए छवि को अभी गोले पर स्थापित नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+      <source>Placing the image on the lunar globe...</source>
+      <translation>छवि को चंद्र गोले पर स्थापित किया जा रहा है...</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Lunar Relief - terrain data</source>
+      <translation>चंद्र उच्चावच - भू-भाग डेटा</translation>
+    </message>
+    <message>
+      <source>Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in
+{0}
+
+About 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups
+cover (whole-disc work uses the 35 MB set only).
+
+Download when needed?</source>
+      <translation>चंद्र उच्चावच NASA LRO भू-भाग और एल्बीडो डेटा का उपयोग करता है, जो एक बार डाउनलोड होकर यहाँ कैश होता है:
+{0}
+
+शुरुआत में लगभग 35 MB, फिर आपके क्लोज़-अप द्वारा कवर की गई अक्षांश की प्रत्येक 4° पट्टी के लिए
+~12 MB (पूर्ण-डिस्क कार्य केवल 35 MB सेट का उपयोग करता है)।
+
+आवश्यकता होने पर डाउनलोड करें?</translation>
+    </message>
+    <message>
+      <source>Mesh saved: {0}.ply and .obj</source>
+      <translation>मेश सहेजा गया: {0}.ply और .obj</translation>
+    </message>
+    <message>
+      <source>Date solved blind from the image: colongitude {0:.1f}°.</source>
+      <translation>छवि से दिनांक ब्लाइंड सॉल्व किया गया: सह-देशांतर {0:.1f}°।</translation>
+    </message>
+    <message>
+      <source>Could not write the 3D viewer:
+{0}
+
+Use Save 3D Viewer to put it somewhere else.</source>
+      <translation>3D व्यूअर नहीं लिखा जा सका:
+{0}
+
+इसे कहीं और रखने के लिए '3D व्यूअर सहेजें' का उपयोग करें।</translation>
+    </message>
+    <message>
+      <source>Open this file in your web browser:
+{0}</source>
+      <translation>इस फ़ाइल को अपने वेब ब्राउज़र में खोलें:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer As</source>
+      <translation>3D व्यूअर इस रूप में सहेजें</translation>
+    </message>
+    <message>
+      <source>HTML Files (*.html)</source>
+      <translation>HTML फ़ाइलें (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the viewer:
+{0}</source>
+      <translation>व्यूअर सहेजा नहीं जा सका:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save Mesh As</source>
+      <translation>मेश इस रूप में सहेजें</translation>
+    </message>
+    <message>
+      <source>PLY mesh (*.ply)</source>
+      <translation>PLY मेश (*.ply)</translation>
+    </message>
+    <message>
+      <source>Building the mesh...</source>
+      <translation>मेश बनाया जा रहा है...</translation>
+    </message>
+    <message>
+      <source>Writing {0}...</source>
+      <translation>{0} लिखा जा रहा है...</translation>
+    </message>
+    <message>
+      <source>Saving the mesh...</source>
+      <translation>मेश सहेजा जा रहा है...</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Lunar Solver द्वारा स्थापित ({0}): {2} मिलानों पर {1:.2f} px rms; सह-देशांतर {3:.1f}°; {4:.2f} km/px।</translation>
+    </message>
+    <message>
+      <source>Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>गोले पर स्थापित ({0}): {2} मिलानों पर {1:.2f} px rms; सह-देशांतर {3:.1f}°; {4:.2f} km/px।</translation>
+    </message>
+    <message>
+      <source>The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.</source>
+      <translation>दिनांक ब्लाइंड सॉल्व किया गया था और सूर्य कोण केवल अनुमानित है, इसलिए व्युत्पन्न ऊंचाइयाँ भी अनुमानित हैं। कैप्चर समय दर्ज करें और फिर से सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.</source>
+      <translation>व्युत्पन्न क्षेत्र: {1:.1f}°{2}, {3:.1f}°{4} के आसपास {0:.0f} km वर्ग; {5} छायाएँ इसे आधार देती हैं।</translation>
+    </message>
+    <message>
+      <source>Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.</source>
+      <translation>LOLA से तुलना: स्थानीय उच्चावच सहसंबंध {0:.2f} ({1:.0%} आयाम पर); सूर्य की ओर ढलान सहसंबंध {2:.2f}।</translation>
+    </message>
+    <message>
+      <source>Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.</source>
+      <translation>कम सहमति: छायांकन केवल रैखिक, बिना शार्प किए गए स्टैक से ही वास्तविक ढलान पढ़ता है। स्टैकर का कच्चा आउटपुट आज़माएँ।</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain for this area ({0} of {1} MB)...</source>
+      <translation>इस क्षेत्र के लिए LOLA भू-भाग डाउनलोड किया जा रहा है ({1} में से {0} MB)...</translation>
+    </message>
+    <message>
+      <source>This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.</source>
+      <translation>इस छवि में केवल {0} चमक स्तर हैं (8-बिट या संसाधित डेटा), जो छायांकन से व्युत्पन्न ढलानों को सीमित करता है।</translation>
+    </message>
+    <message>
+      <source>Measuring shadows and shading...</source>
+      <translation>छायाएँ और छायांकन मापे जा रहे हैं...</translation>
+    </message>
+    <message>
+      <source>No lunar surface in this image.</source>
+      <translation>इस छवि में कोई चंद्र सतह नहीं है।</translation>
+    </message>
+    <message>
+      <source>The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.</source>
+      <translation>इस क्षेत्र का विस्तृत LOLA भू-भाग डाउनलोड नहीं किया जा सका ({0}), इसलिए कम विस्तृत 1.9 km वैश्विक भू-भाग का उपयोग किया गया। पूर्ण विवरण के लिए ऑनलाइन होने पर फिर से जेनरेट करें।</translation>
+    </message>
+    <message>
+      <source>Building the 3D terrain...</source>
+      <translation>3D भू-भाग बनाया जा रहा है...</translation>
+    </message>
+    <message>
+      <source>heights derived from this image (shadows + shading)</source>
+      <translation>इस छवि से व्युत्पन्न ऊंचाइयाँ (छायाएँ + छायांकन)</translation>
+    </message>
+    <message>
+      <source>NASA LOLA terrain, {0:g} px/deg</source>
+      <translation>NASA LOLA भू-भाग, {0:g} px/डिग्री</translation>
+    </message>
+    <message>
+      <source>Preparing the 3D viewer...</source>
+      <translation>3D व्यूअर तैयार किया जा रहा है...</translation>
+    </message>
+    <message>
+      <source>date unknown (colongitude {0:.1f}°)</source>
+      <translation>दिनांक अज्ञात (सह-देशांतर {0:.1f}°)</translation>
+    </message>
+    <message>
+      <source>{0:.2f} km/px</source>
+      <translation>{0:.2f} km/px</translation>
+    </message>
+    <message>
+      <source>placed to {0:.2f} px RMS</source>
+      <translation>{0:.2f} px RMS तक स्थापित</translation>
+    </message>
+    <message>
+      <source>Derived heights agree poorly with LOLA here (corr {0:.2f}).</source>
+      <translation>यहाँ व्युत्पन्न ऊंचाइयाँ LOLA से कम मेल खाती हैं (सहसंबंध {0:.2f})।</translation>
+    </message>
+    <message>
+      <source>Moon (true relief: LOLA or from this image)</source>
+      <translation>चंद्रमा (वास्तविक उच्चावच: LOLA या इस छवि से)</translation>
+    </message>
+    <message>
+      <source>Explore the Moon in 3D: your image laid on real terrain heights.
+• Placement: the Lunar Solver's solution stored with the image, or solved here
+• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading
+• Opens in your web browser (works offline): rotate, zoom and fly over the surface</source>
+      <translation>चंद्रमा को 3D में देखें: वास्तविक भू-भाग ऊंचाइयों पर बिछाई गई आपकी छवि।
+• स्थान-निर्धारण: छवि के साथ संग्रहीत Lunar Solver का समाधान, या यहीं सॉल्व किया गया
+• ऊंचाइयाँ: NASA का LOLA भू-भाग, या इस छवि की छायाओं और छायांकन से व्युत्पन्न
+• आपके वेब ब्राउज़र में खुलता है (ऑफलाइन काम करता है): घुमाएँ, ज़ूम करें और सतह के ऊपर उड़ान भरें</translation>
     </message>
   </context>
   <context>
@@ -74638,6 +75000,876 @@ Drop it on an image to open {0} for that image.</source>
     <message>
       <source>Error</source>
       <translation>त्रुटि</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolver</name>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>अप्रत्याशित त्रुटि: {0}</translation>
+    </message>
+    <message>
+      <source>Open a lunar image</source>
+      <translation>एक चंद्र छवि खोलें</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image.</source>
+      <translation>छवि में कोई कैप्चर समय नहीं मिला।</translation>
+    </message>
+    <message>
+      <source>From the WinJUPOS-style file name (UTC).</source>
+      <translation>WinJUPOS-शैली के फ़ाइल नाम से (UTC)।</translation>
+    </message>
+    <message>
+      <source>From the DATE-LOC header keyword (local time, converted with this computer's time zone).</source>
+      <translation>DATE-LOC हेडर कीवर्ड से (स्थानीय समय, इस कंप्यूटर के समय क्षेत्र से रूपांतरित)।</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (local time, converted with this computer's time zone).</source>
+      <translation>EXIF कैप्चर समय से (स्थानीय समय, इस कंप्यूटर के समय क्षेत्र से रूपांतरित)।</translation>
+    </message>
+    <message>
+      <source>From the SharpCap folder and file name (local time, converted with this computer's time zone).</source>
+      <translation>SharpCap फ़ोल्डर और फ़ाइल नाम से (स्थानीय समय, इस कंप्यूटर के समय क्षेत्र से रूपांतरित)।</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (UTC offset in the file).</source>
+      <translation>EXIF कैप्चर समय से (फ़ाइल में UTC ऑफ़सेट)।</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer</source>
+      <translation>विस्तृत मैप इस कंप्यूटर पर हैं</translation>
+    </message>
+    <message>
+      <source>Unsupported capture time {0}.</source>
+      <translation>असमर्थित कैप्चर समय {0}।</translation>
+    </message>
+    <message>
+      <source>Loading the detailed map of this area</source>
+      <translation>इस क्षेत्र का विस्तृत मैप लोड किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Matching the surface on the detailed map</source>
+      <translation>विस्तृत मैप पर सतह का मिलान किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Finding the rotation and mirror</source>
+      <translation>रोटेशन और दर्पण का पता लगाया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Rendering the reference Moon</source>
+      <translation>संदर्भ चंद्रमा रेंडर किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Matching the surface</source>
+      <translation>सतह का मिलान किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Locating the image on the Moon</source>
+      <translation>चंद्रमा पर छवि का स्थान निर्धारित किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Checking the Sun angle</source>
+      <translation>सूर्य कोण की जाँच की जा रही है</translation>
+    </message>
+    <message>
+      <source>Final fit</source>
+      <translation>अंतिम फिट</translation>
+    </message>
+    <message>
+      <source>Computing the Moon's geometry</source>
+      <translation>चंद्रमा की ज्यामिति की गणना की जा रही है</translation>
+    </message>
+    <message>
+      <source>Searching with the Sun-free maps</source>
+      <translation>सूर्य-निरपेक्ष मैप से खोज की जा रही है</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>रद्द कर दिया गया।</translation>
+    </message>
+    <message>
+      <source>The albedo map download from the USGS map server was not a valid image. Try again later.</source>
+      <translation>USGS मैप सर्वर से डाउनलोड किया गया एल्बीडो मैप एक मान्य छवि नहीं था। बाद में फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>The detailed maps could not be downloaded.</source>
+      <translation>विस्तृत मैप डाउनलोड नहीं किए जा सके।</translation>
+    </message>
+    <message>
+      <source>What was downloaded is kept: download again to continue.</source>
+      <translation>जो डाउनलोड हो चुका है वह रखा गया है: जारी रखने के लिए फिर से डाउनलोड करें।</translation>
+    </message>
+    <message>
+      <source>The image is blank.</source>
+      <translation>छवि रिक्त है।</translation>
+    </message>
+    <message>
+      <source>From the {0} header keyword (UTC).</source>
+      <translation>{0} हेडर कीवर्ड से (UTC)।</translation>
+    </message>
+    <message>
+      <source>{0}: the surface matching found too few matches to trust.</source>
+      <translation>{0}: सतह मिलान में भरोसे लायक बहुत कम मिलान मिले।</translation>
+    </message>
+    <message>
+      <source>{0}: only {1} surface matches; at least 40 are needed.</source>
+      <translation>{0}: केवल {1} सतह मिलान; कम से कम 40 आवश्यक हैं।</translation>
+    </message>
+    <message>
+      <source>{0}: the fit is too loose ({1:.1f} px RMS).</source>
+      <translation>{0}: फिट बहुत ढीला है ({1:.1f} px RMS)।</translation>
+    </message>
+    <message>
+      <source>Matching surface features</source>
+      <translation>सतही संरचनाओं का मिलान किया जा रहा है</translation>
+    </message>
+    <message>
+      <source>Searching around the limb</source>
+      <translation>चंद्र किनारे (limb) के आसपास खोज की जा रही है</translation>
+    </message>
+    <message>
+      <source>OpenCV is not available.</source>
+      <translation>OpenCV उपलब्ध नहीं है।</translation>
+    </message>
+    <message>
+      <source>No capture time: searching the Sun angle</source>
+      <translation>कोई कैप्चर समय नहीं: सूर्य कोण खोजा जा रहा है</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}</source>
+      <translation>संदर्भ डेटा डाउनलोड विफल रहा: {0}</translation>
+    </message>
+    <message>
+      <source>The albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>{0} में एल्बीडो मैप अपठनीय है। इसे फिर से डाउनलोड करने के लिए इसे हटा दें।</translation>
+    </message>
+    <message>
+      <source>Loading the reference maps</source>
+      <translation>संदर्भ मैप लोड किए जा रहे हैं</translation>
+    </message>
+    <message>
+      <source>The detailed map of this area could not be downloaded.</source>
+      <translation>इस क्षेत्र का विस्तृत मैप डाउनलोड नहीं किया जा सका।</translation>
+    </message>
+    <message>
+      <source>Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.</source>
+      <translation>इंटरनेट से कनेक्ट करें, या Lunar Solver विंडो में ऑफलाइन उपयोग के लिए विस्तृत मैप डाउनलोड करें।</translation>
+    </message>
+    <message>
+      <source>Could not read the capture time {0}.</source>
+      <translation>कैप्चर समय {0} पढ़ा नहीं जा सका।</translation>
+    </message>
+    <message>
+      <source>Searching the whole near side</source>
+      <translation>पूरे निकट पक्ष में खोज की जा रही है</translation>
+    </message>
+    <message>
+      <source>Checking the best placements</source>
+      <translation>सर्वश्रेष्ठ स्थान-निर्धारणों की जाँच की जा रही है</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.</source>
+      <translation>कैप्चर समय के बिना छवि को चंद्रमा पर स्थापित नहीं किया जा सका। कैप्चर का दिनांक और समय दर्ज करें और फिर से सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain ({0} of {1} MB)</source>
+      <translation>LOLA भू-भाग डाउनलोड किया जा रहा है ({1} में से {0} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the albedo map ({0} of 2)</source>
+      <translation>एल्बीडो मैप डाउनलोड किया जा रहा है (2 में से {0})</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}. Check the internet connection and try again.</source>
+      <translation>संदर्भ डेटा डाउनलोड विफल रहा: {0}। इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed maps ({0} of {1} MB)</source>
+      <translation>विस्तृत मैप डाउनलोड किए जा रहे हैं ({1} में से {0} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed albedo of this area ({0} of {1})</source>
+      <translation>इस क्षेत्र का विस्तृत एल्बीडो डाउनलोड किया जा रहा है ({1} में से {0})</translation>
+    </message>
+    <message>
+      <source>Preparing the blind search, one time only ({0} of {1})</source>
+      <translation>ब्लाइंड खोज तैयार की जा रही है, केवल एक बार ({1} में से {0})</translation>
+    </message>
+    <message>
+      <source>Final fit with the capture time</source>
+      <translation>कैप्चर समय के साथ अंतिम फिट</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon.</source>
+      <translation>छवि को चंद्रमा पर स्थापित नहीं किया जा सका।</translation>
+    </message>
+    <message>
+      <source>The albedo map could not be downloaded: {0}. Check the internet connection and try again.</source>
+      <translation>एल्बीडो मैप डाउनलोड नहीं किया जा सका: {0}। इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+      <source>Check the internet connection.</source>
+      <translation>इंटरनेट कनेक्शन जाँचें।</translation>
+    </message>
+    <message>
+      <source>Full disc</source>
+      <translation>पूर्ण डिस्क</translation>
+    </message>
+    <message>
+      <source>Close-up</source>
+      <translation>क्लोज़-अप</translation>
+    </message>
+    <message>
+      <source>Blind search</source>
+      <translation>ब्लाइंड खोज</translation>
+    </message>
+    <message>
+      <source>A detailed albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>{0} में एक विस्तृत एल्बीडो मैप अपठनीय है। इसे फिर से डाउनलोड करने के लिए इसे हटा दें।</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed map of this area ({0} of {1} MB)</source>
+      <translation>इस क्षेत्र का विस्तृत मैप डाउनलोड किया जा रहा है ({1} में से {0} MB)</translation>
+    </message>
+    <message>
+      <source>No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.</source>
+      <translation>इसका कोई भी भाग उस समय के पूर्वानुमानित चंद्रमा से मेल नहीं खाया। कैप्चर दिनांक और समय जाँचें; यदि वे अज्ञात हैं, तो 'दिनांक अज्ञात' चेक करें और फिर से सॉल्व करें।</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolverDialog</name>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Capture time (UTC)</source>
+      <translation>कैप्चर समय (UTC)</translation>
+    </message>
+    <message>
+      <source>Date unknown (slower blind search)</source>
+      <translation>दिनांक अज्ञात (धीमी ब्लाइंड खोज)</translation>
+    </message>
+    <message>
+      <source>Solve without a capture time: the Sun angle and libration are searched for.
+Takes two or three times as long as a dated solve.</source>
+      <translation>कैप्चर समय के बिना सॉल्व करें: सूर्य कोण और लिब्रेशन खोजे जाते हैं।
+दिनांक वाले सॉल्व से दो या तीन गुना अधिक समय लगता है।</translation>
+    </message>
+    <message>
+      <source>Read From Image</source>
+      <translation>छवि से पढ़ें</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the image's header or file name again</source>
+      <translation>छवि के हेडर या फ़ाइल नाम से कैप्चर समय फिर से पढ़ें</translation>
+    </message>
+    <message>
+      <source>Observing site</source>
+      <translation>अवलोकन स्थल</translation>
+    </message>
+    <message>
+      <source>Your site refines the libration by up to 1 degree.
+Without it the Earth's centre is used and the fit absorbs the difference.</source>
+      <translation>आपका स्थल लिब्रेशन को 1 डिग्री तक परिष्कृत करता है।
+इसके बिना पृथ्वी के केंद्र का उपयोग होता है और फिट इस अंतर को समाहित कर लेता है।</translation>
+    </message>
+    <message>
+      <source>East positive (west longitudes are negative)</source>
+      <translation>पूर्व धनात्मक (पश्चिमी देशांतर ऋणात्मक होते हैं)</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>अक्षांश:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>देशांतर (E+):</translation>
+    </message>
+    <message>
+      <source>Image scale (helps small fields)</source>
+      <translation>छवि स्केल (छोटे फ़ील्ड में सहायक)</translation>
+    </message>
+    <message>
+      <source>Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find
+by matching alone; with the scale known, every rotation and position on the near side is searched.
+Read from the image's FITS header when it has one, otherwise taken from your last solve.</source>
+      <translation>आर्कसेकंड प्रति पिक्सेल। लगभग 200 km से छोटे फ़ील्ड में केवल मिलान से खोजने के लिए बहुत कम
+सतही संरचनाएँ होती हैं; स्केल ज्ञात होने पर निकट पक्ष पर हर रोटेशन और स्थिति खोजी जाती है।
+छवि में FITS हेडर हो तो उससे पढ़ा जाता है, अन्यथा आपके पिछले सॉल्व से लिया जाता है।</translation>
+    </message>
+    <message>
+      <source>Detailed maps (small fields)</source>
+      <translation>विस्तृत मैप (छोटे फ़ील्ड)</translation>
+    </message>
+    <message>
+      <source>Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.
+Each area is downloaded the first time a solve needs it and kept. Download them all to solve
+small fields without an internet connection.</source>
+      <translation>छोटे, तीक्ष्ण फ़ील्ड का मिलान उनके अपने क्षेत्र के 64 px/° मैप (0.47 km प्रति पिक्सेल) से किया जाता है।
+हर क्षेत्र पहली बार किसी सॉल्व को आवश्यकता होने पर डाउनलोड होकर रखा जाता है। इंटरनेट कनेक्शन के बिना
+छोटे फ़ील्ड सॉल्व करने के लिए सभी डाउनलोड करें।</translation>
+    </message>
+    <message>
+      <source>Download for Offline Use</source>
+      <translation>ऑफलाइन उपयोग के लिए डाउनलोड करें</translation>
+    </message>
+    <message>
+      <source>Labels</source>
+      <translation>लेबल</translation>
+    </message>
+    <message>
+      <source>Named craters</source>
+      <translation>नामित क्रेटर</translation>
+    </message>
+    <message>
+      <source>Maria, mountains and valleys</source>
+      <translation>सागर (maria), पर्वत और घाटियाँ</translation>
+    </message>
+    <message>
+      <source>Rilles, ridges and crater chains</source>
+      <translation>रिल, कटक और क्रेटर श्रृंखलाएँ</translation>
+    </message>
+    <message>
+      <source>Lettered craters (Copernicus A, ...)</source>
+      <translation>अक्षरांकित क्रेटर (Copernicus A, ...)</translation>
+    </message>
+    <message>
+      <source>Spacecraft landing sites</source>
+      <translation>अंतरिक्ष यान लैंडिंग स्थल</translation>
+    </message>
+    <message>
+      <source>Label the unlit side too</source>
+      <translation>अप्रकाशित भाग पर भी लेबल लगाएँ</translation>
+    </message>
+    <message>
+      <source>Smallest feature:</source>
+      <translation>सबसे छोटी संरचना:</translation>
+    </message>
+    <message>
+      <source>Label only features at least this wide in the image</source>
+      <translation>केवल उन संरचनाओं पर लेबल लगाएँ जो छवि में कम से कम इतनी चौड़ी हों</translation>
+    </message>
+    <message>
+      <source>Solve</source>
+      <translation>सॉल्व करें</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Solution</source>
+      <translation>समाधान</translation>
+    </message>
+    <message>
+      <source>Fit:</source>
+      <translation>मॉडल फिट:</translation>
+    </message>
+    <message>
+      <source>Confidence:</source>
+      <translation>विश्वसनीयता:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>स्केल:</translation>
+    </message>
+    <message>
+      <source>Lunar north:</source>
+      <translation>चंद्र उत्तर:</translation>
+    </message>
+    <message>
+      <source>Mirrored:</source>
+      <translation>दर्पण छवि:</translation>
+    </message>
+    <message>
+      <source>Libration:</source>
+      <translation>लिब्रेशन:</translation>
+    </message>
+    <message>
+      <source>Sun:</source>
+      <translation>सूर्य:</translation>
+    </message>
+    <message>
+      <source>Phase:</source>
+      <translation>कला:</translation>
+    </message>
+    <message>
+      <source>Frame centre:</source>
+      <translation>फ़्रेम केंद्र:</translation>
+    </message>
+    <message>
+      <source>Solved for:</source>
+      <translation>सॉल्व का समय:</translation>
+    </message>
+    <message>
+      <source>Create Annotated Image</source>
+      <translation>एनोटेटेड छवि बनाएँ</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels drawn in, as a new view</source>
+      <translation>लेबल अंकित छवि की एक प्रति नए दृश्य के रूप में खोलें</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.</source>
+      <translation>व्हील: ज़ूम। खींचें: पैन। डबल-क्लिक: फिट। विवरण के लिए किसी संरचना पर राइट-क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>फिट</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view (double-click the image does the same)</source>
+      <translation>पूरी छवि को दृश्य में फिट करें (छवि पर डबल-क्लिक करने से भी यही होता है)</translation>
+    </message>
+    <message>
+      <source>1:1</source>
+      <translation>1:1</translation>
+    </message>
+    <message>
+      <source>One image pixel per screen pixel</source>
+      <translation>प्रति स्क्रीन पिक्सेल एक छवि पिक्सेल</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>अशीर्षित</translation>
+    </message>
+    <message>
+      <source>No image open.</source>
+      <translation>कोई छवि खुली नहीं है।</translation>
+    </message>
+    <message>
+      <source>Image: {0}</source>
+      <translation>छवि: {0}</translation>
+    </message>
+    <message>
+      <source>This image already has a lunar solution. Solve again to replace it.</source>
+      <translation>इस छवि का पहले से एक चंद्र समाधान है। इसे बदलने के लिए फिर से सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>From the image header.</source>
+      <translation>छवि हेडर से।</translation>
+    </message>
+    <message>
+      <source>From your last solve. Uncheck if this image was taken with a different telescope or camera.</source>
+      <translation>आपके पिछले सॉल्व से। यदि यह छवि किसी अन्य टेलीस्कोप या कैमरे से ली गई थी तो अनचेक करें।</translation>
+    </message>
+    <message>
+      <source>Not in the image. Enter it if you know it.</source>
+      <translation>छवि में नहीं है। यदि आप जानते हैं तो इसे दर्ज करें।</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.</source>
+      <translation>छवि में कोई कैप्चर समय नहीं मिला। इसे दर्ज करें, या ब्लाइंड खोज के लिए “दिनांक अज्ञात” चेक रहने दें।</translation>
+    </message>
+    <message>
+      <source>Starting…</source>
+      <translation>शुरू हो रहा है…</translation>
+    </message>
+    <message>
+      <source>All {0} MB are on this computer: small fields solve offline.</source>
+      <translation>सभी {0} MB इस कंप्यूटर पर हैं: छोटे फ़ील्ड ऑफलाइन सॉल्व होते हैं।</translation>
+    </message>
+    <message>
+      <source>None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.</source>
+      <translation>इस कंप्यूटर पर अभी कुछ नहीं है (कुल {0} MB)। हर क्षेत्र तब डाउनलोड होता है जब किसी सॉल्व को पहली बार उसकी आवश्यकता होती है।</translation>
+    </message>
+    <message>
+      <source>{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.</source>
+      <translation>{1} में से {0} MB इस कंप्यूटर पर हैं। हर अनुपलब्ध क्षेत्र तब डाउनलोड होता है जब किसी सॉल्व को पहली बार उसकी आवश्यकता होती है।</translation>
+    </message>
+    <message>
+      <source>Starting the download…</source>
+      <translation>डाउनलोड शुरू हो रहा है…</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer.</source>
+      <translation>विस्तृत मैप इस कंप्यूटर पर हैं।</translation>
+    </message>
+    <message>
+      <source>Download stopped. What was downloaded is kept: press the button again to continue.</source>
+      <translation>डाउनलोड रुक गया। जो डाउनलोड हो चुका है वह रखा गया है: जारी रखने के लिए बटन फिर से दबाएँ।</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>रद्द किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>रद्द कर दिया गया।</translation>
+    </message>
+    <message>
+      <source>The image changed while it was being solved, so the solution was not stored. Solve again.</source>
+      <translation>सॉल्व होते समय छवि बदल गई, इसलिए समाधान संग्रहीत नहीं किया गया। फिर से सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Solved ({0}). The solution is stored with the image.</source>
+      <translation>सॉल्व हो गया ({0})। समाधान छवि के साथ संग्रहीत है।</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>पूर्ण डिस्क</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>क्लोज़-अप</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>ब्लाइंड खोज</translation>
+    </message>
+    <message>
+      <source>{0} matches, {1:.2f} px RMS ({2})</source>
+      <translation>{0} मिलान, {1:.2f} px RMS ({2})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} % of the photo explained</source>
+      <translation>फ़ोटो का {0:.0f} % व्याख्यायित</translation>
+    </message>
+    <message>
+      <source>; runner-up {0:.1f} %</source>
+      <translation>; दूसरा सर्वश्रेष्ठ {0:.1f} %</translation>
+    </message>
+    <message>
+      <source>How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.</source>
+      <translation>सर्वश्रेष्ठ-फिट सूर्य के अंतर्गत, इस स्थान-निर्धारण पर चंद्रमा के एल्बीडो और ढलान मैप बैंड-पास की गई फ़ोटो का कितना भाग व्याख्यायित करते हैं। दूसरा सर्वश्रेष्ठ वह सबसे अच्छा अन्य स्थान-निर्धारण है जो खोज में मिला।</translation>
+    </message>
+    <message>
+      <source>off the Moon</source>
+      <translation>चंद्रमा से बाहर</translation>
+    </message>
+    <message>
+      <source>{0:.2f}° {1}, {2:.2f}° {3}</source>
+      <translation>{0:.2f}° {1}, {2:.2f}° {3}</translation>
+    </message>
+    <message>
+      <source>{0:.3f}″/px, {1:.3f} km/px at disc centre</source>
+      <translation>{0:.3f}″/px, डिस्क केंद्र पर {1:.3f} km/px</translation>
+    </message>
+    <message>
+      <source>{0:.3f} km/px at disc centre</source>
+      <translation>डिस्क केंद्र पर {0:.3f} km/px</translation>
+    </message>
+    <message>
+      <source>{0:.1f}° clockwise from up</source>
+      <translation>ऊपर से {0:.1f}° दक्षिणावर्त</translation>
+    </message>
+    <message>
+      <source>Yes (mirror image of the sky)</source>
+      <translation>हाँ (आकाश की दर्पण छवि)</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>नहीं</translation>
+    </message>
+    <message>
+      <source>{0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>{0:+.2f}° अक्षांश, {1:+.2f}° देशांतर</translation>
+    </message>
+    <message>
+      <source>colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)</source>
+      <translation>सह-देशांतर ≈ {0:.0f}° (अनुमानित: इसे सटीक रूप से निर्धारित करने के लिए दृश्य में बहुत कम छायांकन)</translation>
+    </message>
+    <message>
+      <source>colongitude {0:.1f}°</source>
+      <translation>सह-देशांतर {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>उप-सौर बिंदु {0:+.2f}° अक्षांश, {1:+.2f}° देशांतर</translation>
+    </message>
+    <message>
+      <source>no date (Sun angle and libration found by search)</source>
+      <translation>कोई दिनांक नहीं (सूर्य कोण और लिब्रेशन खोज द्वारा प्राप्त)</translation>
+    </message>
+    <message>
+      <source>New Moon</source>
+      <translation>अमावस्या</translation>
+    </message>
+    <message>
+      <source>Full Moon</source>
+      <translation>पूर्णिमा</translation>
+    </message>
+    <message>
+      <source>First quarter</source>
+      <translation>प्रथम चतुर्थांश</translation>
+    </message>
+    <message>
+      <source>Last quarter</source>
+      <translation>अंतिम चतुर्थांश</translation>
+    </message>
+    <message>
+      <source>Waxing crescent</source>
+      <translation>वर्धमान अर्धचंद्र</translation>
+    </message>
+    <message>
+      <source>Waxing gibbous</source>
+      <translation>वर्धमान उत्तल चंद्र</translation>
+    </message>
+    <message>
+      <source>Waning crescent</source>
+      <translation>क्षीयमान अर्धचंद्र</translation>
+    </message>
+    <message>
+      <source>Waning gibbous</source>
+      <translation>क्षीयमान उत्तल चंद्र</translation>
+    </message>
+    <message>
+      <source>{0}, {1:.0f} % lit, phase angle {2:.1f}°</source>
+      <translation>{0}, {1:.0f} % प्रकाशित, कला कोण {2:.1f}°</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   off the Moon</source>
+      <translation>x {0:.0f}  y {1:.0f}   चंद्रमा से बाहर</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</source>
+      <translation>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</translation>
+    </message>
+    <message>
+      <source>Solve the image to identify features</source>
+      <translation>संरचनाओं की पहचान के लिए छवि को सॉल्व करें</translation>
+    </message>
+    <message>
+      <source>Off the Moon</source>
+      <translation>चंद्रमा से बाहर</translation>
+    </message>
+    <message>
+      <source>{0} landing site</source>
+      <translation>{0} लैंडिंग स्थल</translation>
+    </message>
+    <message>
+      <source>Details…</source>
+      <translation>विवरण…</translation>
+    </message>
+    <message>
+      <source>Zoom to it</source>
+      <translation>इस पर ज़ूम करें</translation>
+    </message>
+    <message>
+      <source>Copy name</source>
+      <translation>नाम कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Copy its coordinates</source>
+      <translation>इसके निर्देशांक कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Look up on Wikipedia</source>
+      <translation>Wikipedia पर देखें</translation>
+    </message>
+    <message>
+      <source>This point: {0}</source>
+      <translation>यह बिंदु: {0}</translation>
+    </message>
+    <message>
+      <source>Copy this point's coordinates</source>
+      <translation>इस बिंदु के निर्देशांक कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Zoom in here</source>
+      <translation>यहाँ ज़ूम इन करें</translation>
+    </message>
+    <message>
+      <source>Fit the image</source>
+      <translation>छवि फिट करें</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>मिशन</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>स्थिति</translation>
+    </message>
+    <message>
+      <source>Accuracy</source>
+      <translation>सटीकता</translation>
+    </message>
+    <message>
+      <source>as announced at the time, not confirmed from orbit</source>
+      <translation>उस समय घोषित स्थिति, कक्षा से पुष्टि नहीं की गई</translation>
+    </message>
+    <message>
+      <source>measured from Lunar Reconnaissance Orbiter images (tens of metres)</source>
+      <translation>Lunar Reconnaissance Orbiter की छवियों से मापा गया (दसियों मीटर)</translation>
+    </message>
+    <message>
+      <source>Kind</source>
+      <translation>प्रकार</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>आकार</translation>
+    </message>
+    <message>
+      <source>{0:.1f} km across ({1:.0f} px in this image)</source>
+      <translation>{0:.1f} km चौड़ा (इस छवि में {1:.0f} px)</translation>
+    </message>
+    <message>
+      <source>Centre</source>
+      <translation>केंद्र</translation>
+    </message>
+    <message>
+      <source>lit, Sun {0:.1f}° above the horizon</source>
+      <translation>प्रकाशित, सूर्य क्षितिज से {0:.1f}° ऊपर</translation>
+    </message>
+    <message>
+      <source>on the terminator (Sun on the horizon)</source>
+      <translation>टर्मिनेटर पर (सूर्य क्षितिज पर)</translation>
+    </message>
+    <message>
+      <source>in darkness, Sun {0:.1f}° below the horizon</source>
+      <translation>अंधेरे में, सूर्य क्षितिज से {0:.1f}° नीचे</translation>
+    </message>
+    <message>
+      <source>(from the approximate Sun angle of an undated solve)</source>
+      <translation>(बिना दिनांक वाले सॉल्व के अनुमानित सूर्य कोण से)</translation>
+    </message>
+    <message>
+      <source>Lighting</source>
+      <translation>प्रकाश</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>ऊंचाई</translation>
+    </message>
+    <message>
+      <source>{0:+.2f} km against the 1737.4 km sphere (LOLA)</source>
+      <translation>1737.4 km गोले के सापेक्ष {0:+.2f} km (LOLA)</translation>
+    </message>
+    <message>
+      <source>You clicked</source>
+      <translation>आपका क्लिक</translation>
+    </message>
+    <message>
+      <source>{0} landing site ({1}, {2}, {3})</source>
+      <translation>{0} लैंडिंग स्थल ({1}, {2}, {3})</translation>
+    </message>
+    <message>
+      <source>, position as announced, not confirmed from orbit</source>
+      <translation>, घोषित स्थिति, कक्षा से पुष्टि नहीं की गई</translation>
+    </message>
+    <message>
+      <source>{0} (lunar labels)</source>
+      <translation>{0} (चंद्र लेबल)</translation>
+    </message>
+    <message>
+      <source>Could not open the annotated image: {0}</source>
+      <translation>एनोटेटेड छवि नहीं खोली जा सकी: {0}</translation>
+    </message>
+    <message>
+      <source>crater</source>
+      <translation>क्रेटर</translation>
+    </message>
+    <message>
+      <source>satellite crater</source>
+      <translation>उपग्रह क्रेटर</translation>
+    </message>
+    <message>
+      <source>rille (rima)</source>
+      <translation>रिल (rima)</translation>
+    </message>
+    <message>
+      <source>mountain (mons, montes)</source>
+      <translation>पर्वत (mons, montes)</translation>
+    </message>
+    <message>
+      <source>wrinkle ridge (dorsum)</source>
+      <translation>झुर्रीदार कटक (dorsum)</translation>
+    </message>
+    <message>
+      <source>sea (mare)</source>
+      <translation>सागर (mare)</translation>
+    </message>
+    <message>
+      <source>lake (lacus)</source>
+      <translation>झील (lacus)</translation>
+    </message>
+    <message>
+      <source>crater chain (catena)</source>
+      <translation>क्रेटर श्रृंखला (catena)</translation>
+    </message>
+    <message>
+      <source>valley (vallis)</source>
+      <translation>घाटी (vallis)</translation>
+    </message>
+    <message>
+      <source>bay (sinus)</source>
+      <translation>खाड़ी (sinus)</translation>
+    </message>
+    <message>
+      <source>cape (promontorium)</source>
+      <translation>अंतरीप (promontorium)</translation>
+    </message>
+    <message>
+      <source>scarp (rupes)</source>
+      <translation>कगार (rupes)</translation>
+    </message>
+    <message>
+      <source>station (statio)</source>
+      <translation>स्टेशन (statio)</translation>
+    </message>
+    <message>
+      <source>marsh (palus)</source>
+      <translation>दलदल (palus)</translation>
+    </message>
+    <message>
+      <source>ocean (oceanus)</source>
+      <translation>महासागर (oceanus)</translation>
+    </message>
+    <message>
+      <source>plain (planitia)</source>
+      <translation>मैदान (planitia)</translation>
+    </message>
+    <message>
+      <source>landing-site name</source>
+      <translation>लैंडिंग स्थल का नाम</translation>
+    </message>
+    <message>
+      <source>albedo feature</source>
+      <translation>एल्बीडो संरचना</translation>
+    </message>
+    <message>
+      <source>China</source>
+      <translation>चीन</translation>
+    </message>
+    <message>
+      <source>India</source>
+      <translation>भारत</translation>
+    </message>
+    <message>
+      <source>Japan</source>
+      <translation>जापान</translation>
+    </message>
+    <message>
+      <source>USA</source>
+      <translation>अमेरिका</translation>
+    </message>
+    <message>
+      <source>USSR</source>
+      <translation>सोवियत संघ</translation>
+    </message>
+    <message>
+      <source>crewed</source>
+      <translation>मानवयुक्त</translation>
+    </message>
+    <message>
+      <source>lander</source>
+      <translation>लैंडर</translation>
+    </message>
+    <message>
+      <source>lander and rover</source>
+      <translation>लैंडर और रोवर</translation>
+    </message>
+    <message>
+      <source>rover</source>
+      <translation>रोवर</translation>
+    </message>
+    <message>
+      <source>sample return</source>
+      <translation>नमूना वापसी</translation>
     </message>
   </context>
 </TS>

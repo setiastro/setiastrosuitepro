@@ -65,7 +65,7 @@ __all__ = [
     "solve_moon", "ensure_data", "data_ready", "capture_time", "load_features",
     "visible_features", "feature_outlines", "LANDING_SITES", "visible_sites",
     "detailed_maps_status", "detailed_maps_ready", "download_detailed_maps", "DETAILED_MAPS_MB",
-    "solution_from_metadata", "store_solution_in_metadata", "lunar_solution_after_geometry",
+    "solution_from_metadata", "store_solution_in_metadata", "lunar_solution_after_geometry", "capture_time_text",
 ]
 
 # --------------------------------------------------------------------------
@@ -73,8 +73,39 @@ __all__ = [
 # --------------------------------------------------------------------------
 
 
+_TR_CONTEXT = "LunarSolver"
+
+
+def _t(text: str) -> str:
+    """On-screen text in the user's language: SASpro's translator, context
+    LunarSolver (thread-safe, so workers may call it). Qt is optional here;
+    without it the English comes back. Notes, header cards and anything
+    written to a file stay English: never pass those through this."""
+    try:
+        from PyQt6.QtCore import QCoreApplication
+        return QCoreApplication.translate(_TR_CONTEXT, text)
+    except Exception:
+        return text
+
+
+def _tf(template: str, *args) -> str:
+    """_t, then {0} {1} ... filled in (a translation with broken placeholders
+    falls back to the English)."""
+    text = _t(template)
+    if not args:
+        return text
+    try:
+        return text.format(*args)
+    except Exception:
+        return template.format(*args)
+
+
 class LunarSolveError(RuntimeError):
-    """The image could not be placed on the Moon. The message is for the user."""
+    """The image could not be placed on the Moon. The message is for the user:
+    LunarSolveError(template, *args) translates the template, then fills {0}..."""
+
+    def __init__(self, msg="", *args):
+        super().__init__(_tf(str(msg), *args))
 
 
 class LunarSolveCancelled(LunarSolveError):
@@ -86,10 +117,11 @@ def _check(cancel):
         raise LunarSolveCancelled("Cancelled.")
 
 
-def _report(progress, frac, msg):
+def _report(progress, frac, msg, *args):
+    """progress(fraction, message): the message translated (_tf), args fill {0}..."""
     if progress is not None:
         try:
-            progress(float(frac), str(msg))
+            progress(float(frac), _tf(str(msg), *args))
         except Exception:
             pass
 
@@ -139,8 +171,8 @@ def _fetch_png(url, dest: Path, cancel=None, attempts=4, shape=(2880, 2880)):
                 raise
             if attempt == attempts - 1:
                 tmp.unlink(missing_ok=True)
-                raise LunarSolveError("The albedo map could not be downloaded: %s. Check the internet "
-                                      "connection and try again." % network_reason(ex))
+                raise LunarSolveError("The albedo map could not be downloaded: {0}. Check the internet "
+                                      "connection and try again.", network_reason(ex))
             for _ in range(10 * (1, 3, 6)[min(attempt, 2)]):
                 _check(cancel)
                 time.sleep(0.1)
@@ -161,23 +193,25 @@ def ensure_data(progress=None, cancel=None, data_dir=None) -> Path:
     try:
         if not dem.has_global16():
             def _p(got, total):
-                _report(progress, 0.8 * got / max(total, 1), "Downloading LOLA terrain (%d of %d MB)" % (
-                    got >> 20, total >> 20))
+                _report(progress, 0.8 * got / max(total, 1), "Downloading LOLA terrain ({0} of {1} MB)",
+                        got >> 20, total >> 20)
             dem.global16(progress=_p, cancel=cancel)
         for i, (name, bbox) in enumerate(_ALBEDO_TILES):
             if not (d / name).is_file():
-                _report(progress, 0.8 + 0.1 * i, "Downloading the albedo map (%d of 2)" % (i + 1))
+                _report(progress, 0.8 + 0.1 * i, "Downloading the albedo map ({0} of 2)", i + 1)
                 _fetch_png(_ALBEDO_WMS.format(bbox=bbox), d / name, cancel=cancel)
     except LunarSolveError:
         raise
     except RuntimeError as ex:
         if "cancel" in str(ex).lower():
             raise LunarSolveCancelled("Cancelled.")
-        raise LunarSolveError("Reference data download failed: %s" % ex)
+        raise LunarSolveError("Reference data download failed: {0}", ex)
     except OSError as ex:
         from setiastro.saspro.lunar_relief import is_network_error, network_reason
-        raise LunarSolveError("Reference data download failed: %s" % (
-            network_reason(ex) + ". Check the internet connection and try again" if is_network_error(ex) else ex))
+        if is_network_error(ex):
+            raise LunarSolveError("Reference data download failed: {0}. Check the internet connection and try "
+                                  "again.", network_reason(ex))
+        raise LunarSolveError("Reference data download failed: {0}", ex)
     return d
 
 
@@ -195,7 +229,7 @@ class _Maps:
         self.h = (dem.data.astype(np.float32) * np.float32(0.5e-3))
         tiles = [cv2.imread(str(d / n), cv2.IMREAD_GRAYSCALE) for n, _ in _ALBEDO_TILES]
         if any(t is None for t in tiles):
-            raise LunarSolveError("The albedo map in %s is unreadable. Delete it to download it again." % d)
+            raise LunarSolveError("The albedo map in {0} is unreadable. Delete it to download it again.", d)
         a8 = np.hstack(tiles)
         # Clementine has small no-data gaps (0): fill them from their neighbours
         hole = cv2.dilate((a8 < 3).astype(np.uint8), np.ones((3, 3), np.uint8))
@@ -246,9 +280,10 @@ _ALBEDO_WMS_HI = ("https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/eart
 
 
 @contextlib.contextmanager
-def _download_errors(what, after=""):
-    """Downloads in plain words: cancel -> LunarSolveCancelled, network
-    trouble -> LunarSolveError with the reason and what to do."""
+def _download_errors(failed, after=""):
+    """Downloads in plain words: cancel -> LunarSolveCancelled, trouble ->
+    LunarSolveError: the failed sentence, the reason, what to do. Whole
+    sentences, each translated on its own."""
     from setiastro.saspro.lunar_relief import is_network_error, network_reason
     try:
         yield
@@ -257,10 +292,16 @@ def _download_errors(what, after=""):
     except RuntimeError as ex:
         if "cancel" in str(ex).lower():
             raise LunarSolveCancelled("Cancelled.")
-        raise LunarSolveError(("%s could not be downloaded: %s. " % (what, ex)) + after)
+        raise LunarSolveError(" ".join(p for p in (_t(failed), "(%s)" % ex, _t(after) if after else "") if p))
     except OSError as ex:
-        why = network_reason(ex) + ". Check the internet connection" if is_network_error(ex) else str(ex)
-        raise LunarSolveError(("%s could not be downloaded: %s. " % (what, why)) + after)
+        parts = [_t(failed)]
+        if is_network_error(ex):
+            parts += ["(%s)" % network_reason(ex), _t("Check the internet connection.")]
+        else:
+            parts.append("(%s)" % ex)
+        if after:
+            parts.append(_t(after))
+        raise LunarSolveError(" ".join(parts))
 
 
 def _hi_albedo_path(d, band, block) -> Path:
@@ -312,13 +353,14 @@ def download_detailed_maps(progress=None, cancel=None, data_dir=None) -> Path:
     sizes = [_HI_DEM_MB if kind == "dem" else _HI_ALB_MB for kind, _, _ in todo]
     total = max(sum(sizes), 1e-6)
     done = 0.0
-    with _download_errors("The detailed maps", "What was downloaded is kept: download again to continue."):
+    with _download_errors("The detailed maps could not be downloaded.",
+                          "What was downloaded is kept: download again to continue."):
         for (kind, b, k), mb in zip(todo, sizes):
             _check(cancel)
 
             def _p(got, tot, _d=done, _mb=mb):
                 x = _d + _mb * got / max(tot, 1)
-                _report(progress, x / total, "Downloading the detailed maps (%d of %d MB)" % (int(x), int(round(total))))
+                _report(progress, x / total, "Downloading the detailed maps ({0} of {1} MB)", int(x), int(round(total)))
             _p(0, 1)
             if kind == "dem":
                 lat_hi = 90.0 - b * _HI_BAND
@@ -351,14 +393,15 @@ class _RegionMaps:
         need = dem.missing64(lat_lo, lat_hi)
         alb_todo = [(b, k) for b in bands for k in blocks if k in _HI_NEAR and not _hi_albedo_path(d, b, k).is_file()]
         mb = max(1, int(round(len(need) * _HI_DEM_MB + len(alb_todo) * _HI_ALB_MB)))
-        with _download_errors("The detailed map of this area",
+        with _download_errors("The detailed map of this area could not be downloaded.",
                               "Connect to the internet, or download the detailed maps for use offline in the "
                               "Lunar Solver window."):
             if need:
                 dem.fetch64(lat_lo, lat_hi, cancel=cancel, progress=lambda g, t: _report(
-                    progress, frac, "Downloading the detailed map of this area (%d of %d MB)" % (g >> 20, mb)))
+                    progress, frac, "Downloading the detailed map of this area ({0} of {1} MB)", g >> 20, mb))
             for i, (b, k) in enumerate(alb_todo):
-                _report(progress, frac, "Downloading the detailed albedo of this area (%d of %d)" % (i + 1, len(alb_todo)))
+                _report(progress, frac, "Downloading the detailed albedo of this area ({0} of {1})", i + 1,
+                        len(alb_todo))
                 _hi_albedo_fetch(d, b, k, cancel=cancel)
         band = dem.band64(lat_lo, lat_hi, cancel=cancel)
         r0, rows = int(band.row0), band.data.shape[0]
@@ -371,8 +414,8 @@ class _RegionMaps:
                 if k in _HI_NEAR:
                     t = cv2.imread(str(_hi_albedo_path(d, b, k)), cv2.IMREAD_GRAYSCALE)
                     if t is None:
-                        raise LunarSolveError("A detailed albedo map in %s is unreadable. Delete it to download "
-                                              "it again." % d)
+                        raise LunarSolveError("A detailed albedo map in {0} is unreadable. Delete it to download "
+                                              "it again.", d)
                 else:
                     a16 = maps16.alb[b * _HI_BAND * PPD:(b + 1) * _HI_BAND * PPD,
                                      k * _HI_BLOCK * PPD:(k + 1) * _HI_BLOCK * PPD]
@@ -1680,19 +1723,33 @@ def capture_time(meta_or_header, path=None):
     return None, "No capture time found in the image."
 
 
+_TIME_KEY_NOTE = re.compile(r"^From the (\S+) header keyword \(UTC\)\.$")
+
+
+def capture_time_text(src) -> str:
+    """capture_time's note on where the time came from, in the user's language.
+    capture_time itself returns English: the Planetary Stacker writes it into
+    the stack's FITS HISTORY."""
+    s = str(src or "")
+    m = _TIME_KEY_NOTE.match(s)
+    if m:
+        return _tf("From the {0} header keyword (UTC).", m.group(1))
+    return _t(s)
+
+
 def _as_utc(when) -> Optional[_dt.datetime]:
     if when is None:
         return None
     if isinstance(when, str):
         t = _parse_iso(when)
         if t is None:
-            raise LunarSolveError("Could not read the capture time %r." % when)
+            raise LunarSolveError("Could not read the capture time {0}.", repr(when))
         return t
     if isinstance(when, _dt.datetime):
         if when.tzinfo is not None:
             return when.astimezone(_dt.timezone.utc).replace(tzinfo=None)
         return when
-    raise LunarSolveError("Unsupported capture time %r." % (when,))
+    raise LunarSolveError("Unsupported capture time {0}.", repr(when))
 
 
 # --------------------------------------------------------------------------
@@ -1706,12 +1763,12 @@ def _rms_limit(R_img):
 def _accept(params, res, label):
     """Validation: a non-solution is never an output."""
     if res is None:
-        raise LunarSolveError("%s: the surface matching found too few matches to trust." % label)
+        raise LunarSolveError("{0}: the surface matching found too few matches to trust.", label)
     rms = float(np.sqrt(np.mean(res ** 2)))
     if len(res) < 40:
-        raise LunarSolveError("%s: only %d surface matches; at least 40 are needed." % (label, len(res)))
+        raise LunarSolveError("{0}: only {1} surface matches; at least 40 are needed.", label, len(res))
     if rms > _rms_limit(params[2]):
-        raise LunarSolveError("%s: the fit is too loose (%.1f px RMS)." % (label, rms))
+        raise LunarSolveError("{0}: the fit is too loose ({1:.1f} px RMS).", label, rms)
     return rms
 
 
@@ -1849,7 +1906,7 @@ def _scan_features(maps, data_dir=None, progress=None, cancel=None) -> dict:
             for i, c in enumerate(_SCAN_COLONGS):
                 _check(cancel)
                 _report(progress, 0.2 + 0.3 * i / len(_SCAN_COLONGS),
-                        "Preparing the blind search, one time only (%d of %d)" % (i + 1, len(_SCAN_COLONGS)))
+                        "Preparing the blind search, one time only ({0} of {1})", i + 1, len(_SCAN_COLONGS))
                 ref, rmask, _ = _render(_mean_view(c), _SCAN_R, maps)
                 feats[c] = _ref_features(ref, rmask)
             arrays = {}
@@ -2732,7 +2789,8 @@ def solve_moon(image, when_utc=None, site=None, *, progress: Optional[Callable] 
     notes = []
 
     def _build(mode, params, parity, res, view):
-        rms = _accept(params, res, {"disc": "Full disc", "closeup": "Close-up", "blind": "Blind search"}[mode])
+        rms = _accept(params, res, {"disc": _t("Full disc"), "closeup": _t("Close-up"),
+                                    "blind": _t("Blind search")}[mode])
         B = _rot_small(params[4], params[5]) @ view.B
         n_ = list(notes)
         n_.append("solved in %.1f s" % (time.perf_counter() - t0))
@@ -2797,7 +2855,8 @@ def solve_moon(image, when_utc=None, site=None, *, progress: Optional[Callable] 
             raise
         except LunarSolveError as ex:
             errors.append(str(ex))
-    raise LunarSolveError(
-        "Could not place the image on the Moon." + (" " + " ".join(errors) if errors else
-        " No part of it matched the predicted Moon for that time. Check the capture date and time; "
-        "if they are unknown, clear the date and solve again."))
+    # separate sentences, each translated on its own (the errors already are)
+    raise LunarSolveError(_t("Could not place the image on the Moon.") + " " + (
+        " ".join(errors) if errors else
+        _t("No part of it matched the predicted Moon for that time. Check the capture date and time; if they are "
+           "unknown, tick “Date unknown” and solve again.")))

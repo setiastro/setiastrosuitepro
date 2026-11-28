@@ -4955,6 +4955,14 @@ Gli strumenti aggiunti vengono tolti, quelli rimossi tornano e l'ordine torna qu
       <source>Never saved:</source>
       <translation>Mai salvate:</translation>
     </message>
+    <message>
+      <source>Lunar Solver...</source>
+      <translation>Lunar Solver...</translation>
+    </message>
+    <message>
+      <source>Find where a lunar image sits on the Moon and label its features</source>
+      <translation>Trova la posizione di un'immagine lunare sulla Luna ed etichettane le formazioni</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -47020,6 +47028,10 @@ Rilascia direttamente su un'immagine per applicarle senza interfaccia.</translat
       <source>Variable Stars &amp; Exoplanets</source>
       <translation>Stelle variabili ed esopianeti</translation>
     </message>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -56192,6 +56204,356 @@ Suggerimento: Doppia dà "corpo" alle nebulose anche dove la luminosità è più
     <message>
       <source>Wiggle stereo (toggle L/R)</source>
       <translation>Stereo wiggle (alterna S/D)</translation>
+    </message>
+    <message>
+      <source>Moon relief</source>
+      <translation>Rilievo lunare</translation>
+    </message>
+    <message>
+      <source>Use the Lunar Solver's placement stored with this image</source>
+      <translation>Usa il posizionamento del Lunar Solver salvato con questa immagine</translation>
+    </message>
+    <message>
+      <source>This image was already placed on the Moon by Tools &gt; Lunar Solver, so no capture time
+is needed here. Untick to place it again from the capture time below.</source>
+      <translation>Questa immagine è già stata posizionata sulla Luna da Strumenti &gt; Lunar Solver, quindi qui non serve
+l'ora di acquisizione. Deseleziona per posizionarla di nuovo dall'ora di acquisizione qui sotto.</translation>
+    </message>
+    <message>
+      <source>Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.</source>
+      <translation>Ora di acquisizione in UTC (a metà esposizione). Determina l'angolo del Sole e la librazione lunare.</translation>
+    </message>
+    <message>
+      <source>From image</source>
+      <translation>Dall'immagine</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the header, EXIF or a SharpCap file name.</source>
+      <translation>Leggi l'ora di acquisizione dall'header, dai dati EXIF o da un nome file SharpCap.</translation>
+    </message>
+    <message>
+      <source>Captured:</source>
+      <translation>Acquisizione:</translation>
+    </message>
+    <message>
+      <source>Date unknown - solve it from the image (slower)</source>
+      <translation>Data sconosciuta - ricavala dall'immagine (più lento)</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Sito</translation>
+    </message>
+    <message>
+      <source>Your observing location. Without it the libration is fitted from the image.</source>
+      <translation>La tua posizione di osservazione. Senza di essa la librazione viene stimata dall'immagine.</translation>
+    </message>
+    <message>
+      <source>LOLA terrain (NASA laser altimeter)</source>
+      <translation>Terreno LOLA (altimetro laser NASA)</translation>
+    </message>
+    <message>
+      <source>Derived from this image (shadows + shading, experimental)</source>
+      <translation>Ricavato da questa immagine (ombre + ombreggiatura, sperimentale)</translation>
+    </message>
+    <message>
+      <source>Where the heights come from.
+LOLA: NASA's measured terrain, draped with your image.
+Derived: measured from your own image - shadow lengths with the Sun angle for the
+capture time, plus slope from shading near the terminator. Works best on a linear
+(unstretched) image with the terminator in frame. It is scored against LOLA.</source>
+      <translation>Da dove provengono le altezze.
+LOLA: il terreno misurato dalla NASA, rivestito con la tua immagine.
+Ricavato: misurato dalla tua immagine - lunghezze delle ombre con l'angolo del Sole per l'ora
+di acquisizione, più la pendenza dall'ombreggiatura vicino al terminatore. Funziona meglio su un'immagine
+lineare (senza stretch) con il terminatore nel campo. Viene valutato rispetto a LOLA.</translation>
+    </message>
+    <message>
+      <source>Heights:</source>
+      <translation>Altezze:</translation>
+    </message>
+    <message>
+      <source>Starting height exaggeration (the viewer has a slider for it).
+Lunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.</source>
+      <translation>Esagerazione iniziale delle altezze (il visualizzatore ha un cursore apposito).
+Il rilievo lunare è ~0.3% del raggio; x5-x10 lo rende ben visibile.</translation>
+    </message>
+    <message>
+      <source>Terrain mesh detail. The picture itself is always shown at full
+resolution; more vertices give finer terrain but a heavier page.</source>
+      <translation>Dettaglio della mesh del terreno. L'immagine è sempre mostrata a piena
+risoluzione; più vertici danno un terreno più fine ma una pagina più pesante.</translation>
+    </message>
+    <message>
+      <source>Terrain vertices:</source>
+      <translation>Vertici del terreno:</translation>
+    </message>
+    <message>
+      <source>Exaggeration (x):</source>
+      <translation>Esagerazione (x):</translation>
+    </message>
+    <message>
+      <source>Show the rest of the Moon around the image</source>
+      <translation>Mostra il resto della Luna attorno all'immagine</translation>
+    </message>
+    <message>
+      <source>Completes the globe from NASA LOLA terrain and Clementine albedo, lit by
+the same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).</source>
+      <translation>Completa il globo con il terreno NASA LOLA e l'albedo Clementine, illuminati dallo
+stesso Sole, così l'immagine poggia su una Luna intera (il globo può essere nascosto nel visualizzatore).</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer…</source>
+      <translation>Salva visualizzatore 3D…</translation>
+    </message>
+    <message>
+      <source>Save the explorer as one HTML file. It opens offline in any browser
+and can be shared.</source>
+      <translation>Salva l'esploratore come un unico file HTML. Si apre offline in qualsiasi browser
+e può essere condiviso.</translation>
+    </message>
+    <message>
+      <source>Save Mesh…</source>
+      <translation>Salva mesh…</translation>
+    </message>
+    <message>
+      <source>Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.</source>
+      <translation>Salva la mesh del terreno con texture (PLY + OBJ) per Blender / MeshLab.</translation>
+    </message>
+    <message>
+      <source>Could not download the lunar terrain data: {0}.
+
+Check the internet connection and Generate again. Each download is cached, so it is needed only once per area.</source>
+      <translation>Impossibile scaricare i dati del terreno lunare: {0}.
+
+Controlla la connessione a Internet e premi di nuovo Genera. Ogni download viene messo in cache, quindi serve una sola volta per area.</translation>
+    </message>
+    <message>
+      <source>Capture time from the Lunar Solver's solution.</source>
+      <translation>Ora di acquisizione dalla soluzione del Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>date solved blind, colongitude {0:.1f}°</source>
+      <translation>data ricavata alla cieca, colongitudine {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>disco intero</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>campo parziale</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>ricerca cieca</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).</source>
+      <translation>Posizionata dal Lunar Solver ({0}, {1:.2f} px RMS; {2}).</translation>
+    </message>
+    <message>
+      <source>Capture time: {0}</source>
+      <translation>Ora di acquisizione: {0}</translation>
+    </message>
+    <message>
+      <source>Capture time from the image.</source>
+      <translation>Ora di acquisizione dall'immagine.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.</source>
+      <translation>Nessuna ora di acquisizione trovata nell'immagine, quindi la data verrà ricavata dall'immagine (più lento). Deseleziona 'Data sconosciuta' per inserirla in UTC.</translation>
+    </message>
+    <message>
+      <source>Lunar Relief</source>
+      <translation>Rilievo lunare</translation>
+    </message>
+    <message>
+      <source>No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.</source>
+      <translation>Nessuna ora di acquisizione trovata in questa immagine. Inseriscila in UTC, oppure seleziona 'Data sconosciuta' per ricavarla dall'immagine.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image - enter it (UTC) or tick 'Date unknown'.</source>
+      <translation>Nessuna ora di acquisizione trovata nell'immagine - inseriscila (UTC) o seleziona 'Data sconosciuta'.</translation>
+    </message>
+    <message>
+      <source>The lunar solver is not available in this build, so the image cannot be placed on the globe yet.</source>
+      <translation>Il Lunar Solver non è disponibile in questa build, quindi l'immagine non può ancora essere posizionata sul globo.</translation>
+    </message>
+    <message>
+      <source>Placing the image on the lunar globe...</source>
+      <translation>Posizionamento dell'immagine sul globo lunare...</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annulla</translation>
+    </message>
+    <message>
+      <source>Lunar Relief - terrain data</source>
+      <translation>Rilievo lunare - dati del terreno</translation>
+    </message>
+    <message>
+      <source>Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in
+{0}
+
+About 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups
+cover (whole-disc work uses the 35 MB set only).
+
+Download when needed?</source>
+      <translation>La modalità Rilievo lunare usa i dati di terreno e albedo NASA LRO, scaricati una volta e messi in cache in
+{0}
+
+Circa 35 MB subito, poi ~12 MB per ogni fascia di latitudine di 4° coperta dai tuoi campi
+parziali (le riprese del disco intero usano solo il set da 35 MB).
+
+Scaricare quando necessario?</translation>
+    </message>
+    <message>
+      <source>Mesh saved: {0}.ply and .obj</source>
+      <translation>Mesh salvata: {0}.ply e .obj</translation>
+    </message>
+    <message>
+      <source>Date solved blind from the image: colongitude {0:.1f}°.</source>
+      <translation>Data ricavata alla cieca dall'immagine: colongitudine {0:.1f}°.</translation>
+    </message>
+    <message>
+      <source>Could not write the 3D viewer:
+{0}
+
+Use Save 3D Viewer to put it somewhere else.</source>
+      <translation>Impossibile scrivere il visualizzatore 3D:
+{0}
+
+Usa Salva visualizzatore 3D per salvarlo altrove.</translation>
+    </message>
+    <message>
+      <source>Open this file in your web browser:
+{0}</source>
+      <translation>Apri questo file nel tuo browser web:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer As</source>
+      <translation>Salva visualizzatore 3D con nome</translation>
+    </message>
+    <message>
+      <source>HTML Files (*.html)</source>
+      <translation>File HTML (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the viewer:
+{0}</source>
+      <translation>Impossibile salvare il visualizzatore:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save Mesh As</source>
+      <translation>Salva mesh con nome</translation>
+    </message>
+    <message>
+      <source>PLY mesh (*.ply)</source>
+      <translation>Mesh PLY (*.ply)</translation>
+    </message>
+    <message>
+      <source>Building the mesh...</source>
+      <translation>Creazione della mesh...</translation>
+    </message>
+    <message>
+      <source>Writing {0}...</source>
+      <translation>Scrittura di {0}...</translation>
+    </message>
+    <message>
+      <source>Saving the mesh...</source>
+      <translation>Salvataggio della mesh...</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Posizionata dal Lunar Solver ({0}): {1:.2f} px rms su {2} corrispondenze; colongitudine {3:.1f}°; {4:.2f} km/px.</translation>
+    </message>
+    <message>
+      <source>Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Posizionata sul globo ({0}): {1:.2f} px rms su {2} corrispondenze; colongitudine {3:.1f}°; {4:.2f} km/px.</translation>
+    </message>
+    <message>
+      <source>The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.</source>
+      <translation>La data è stata ricavata alla cieca e l'angolo del Sole è solo approssimato, quindi lo sono anche le altezze ricavate. Inserisci l'ora di acquisizione e risolvi di nuovo.</translation>
+    </message>
+    <message>
+      <source>Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.</source>
+      <translation>Area ricavata: quadrato di {0:.0f} km attorno a {1:.1f}°{2}, {3:.1f}°{4}; ancorata da {5} ombre.</translation>
+    </message>
+    <message>
+      <source>Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.</source>
+      <translation>Confronto con LOLA: corr. rilievo locale {0:.2f} con ampiezza {1:.0%}; corr. pendenza verso il Sole {2:.2f}.</translation>
+    </message>
+    <message>
+      <source>Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.</source>
+      <translation>Accordo scarso: l'ombreggiatura rileva le vere pendenze solo da uno stack lineare e non nitidizzato. Prova l'output grezzo dello stacker.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain for this area ({0} of {1} MB)...</source>
+      <translation>Download del terreno LOLA per quest'area ({0} di {1} MB)...</translation>
+    </message>
+    <message>
+      <source>This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.</source>
+      <translation>Questa immagine ha solo {0} livelli di luminosità (dati a 8 bit o elaborati), il che limita le pendenze ricavate dall'ombreggiatura.</translation>
+    </message>
+    <message>
+      <source>Measuring shadows and shading...</source>
+      <translation>Misura di ombre e ombreggiatura...</translation>
+    </message>
+    <message>
+      <source>No lunar surface in this image.</source>
+      <translation>Nessuna superficie lunare in questa immagine.</translation>
+    </message>
+    <message>
+      <source>The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.</source>
+      <translation>Impossibile scaricare il terreno LOLA dettagliato per quest'area ({0}), quindi è stato usato il terreno globale più grossolano da 1.9 km. Premi di nuovo Genera quando sei online per il dettaglio completo.</translation>
+    </message>
+    <message>
+      <source>Building the 3D terrain...</source>
+      <translation>Creazione del terreno 3D...</translation>
+    </message>
+    <message>
+      <source>heights derived from this image (shadows + shading)</source>
+      <translation>altezze ricavate da questa immagine (ombre + ombreggiatura)</translation>
+    </message>
+    <message>
+      <source>NASA LOLA terrain, {0:g} px/deg</source>
+      <translation>terreno NASA LOLA, {0:g} px/grado</translation>
+    </message>
+    <message>
+      <source>Preparing the 3D viewer...</source>
+      <translation>Preparazione del visualizzatore 3D...</translation>
+    </message>
+    <message>
+      <source>date unknown (colongitude {0:.1f}°)</source>
+      <translation>data sconosciuta (colongitudine {0:.1f}°)</translation>
+    </message>
+    <message>
+      <source>{0:.2f} km/px</source>
+      <translation>{0:.2f} km/px</translation>
+    </message>
+    <message>
+      <source>placed to {0:.2f} px RMS</source>
+      <translation>posizionamento a {0:.2f} px RMS</translation>
+    </message>
+    <message>
+      <source>Derived heights agree poorly with LOLA here (corr {0:.2f}).</source>
+      <translation>Qui le altezze ricavate concordano poco con LOLA (corr. {0:.2f}).</translation>
+    </message>
+    <message>
+      <source>Moon (true relief: LOLA or from this image)</source>
+      <translation>Luna (rilievo reale: LOLA o da questa immagine)</translation>
+    </message>
+    <message>
+      <source>Explore the Moon in 3D: your image laid on real terrain heights.
+• Placement: the Lunar Solver's solution stored with the image, or solved here
+• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading
+• Opens in your web browser (works offline): rotate, zoom and fly over the surface</source>
+      <translation>Esplora la Luna in 3D: la tua immagine stesa sulle altezze reali del terreno.
+• Posizionamento: la soluzione del Lunar Solver salvata con l'immagine, o risolta qui
+• Altezze: il terreno LOLA della NASA, o ricavate dalle ombre e dall'ombreggiatura di questa immagine
+• Si apre nel tuo browser web (funziona offline): ruota, ingrandisci e sorvola la superficie</translation>
     </message>
   </context>
   <context>
@@ -78810,6 +79172,876 @@ Rilascia su un'immagine per aprire {0} per quell'immagine.</translation>
     <message>
       <source>Error</source>
       <translation>Errore</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolver</name>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Errore imprevisto: {0}</translation>
+    </message>
+    <message>
+      <source>Open a lunar image</source>
+      <translation>Apri un'immagine lunare</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image.</source>
+      <translation>Nessuna ora di acquisizione trovata nell'immagine.</translation>
+    </message>
+    <message>
+      <source>From the WinJUPOS-style file name (UTC).</source>
+      <translation>Dal nome file in stile WinJUPOS (UTC).</translation>
+    </message>
+    <message>
+      <source>From the DATE-LOC header keyword (local time, converted with this computer's time zone).</source>
+      <translation>Dalla parola chiave header DATE-LOC (ora locale, convertita con il fuso orario di questo computer).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (local time, converted with this computer's time zone).</source>
+      <translation>Dall'ora di acquisizione EXIF (ora locale, convertita con il fuso orario di questo computer).</translation>
+    </message>
+    <message>
+      <source>From the SharpCap folder and file name (local time, converted with this computer's time zone).</source>
+      <translation>Dalla cartella e dal nome file SharpCap (ora locale, convertita con il fuso orario di questo computer).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (UTC offset in the file).</source>
+      <translation>Dall'ora di acquisizione EXIF (scostamento UTC nel file).</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer</source>
+      <translation>Le mappe dettagliate sono su questo computer</translation>
+    </message>
+    <message>
+      <source>Unsupported capture time {0}.</source>
+      <translation>Ora di acquisizione non supportata {0}.</translation>
+    </message>
+    <message>
+      <source>Loading the detailed map of this area</source>
+      <translation>Caricamento della mappa dettagliata di quest'area</translation>
+    </message>
+    <message>
+      <source>Matching the surface on the detailed map</source>
+      <translation>Confronto della superficie sulla mappa dettagliata</translation>
+    </message>
+    <message>
+      <source>Finding the rotation and mirror</source>
+      <translation>Ricerca della rotazione e della specularità</translation>
+    </message>
+    <message>
+      <source>Rendering the reference Moon</source>
+      <translation>Rendering della Luna di riferimento</translation>
+    </message>
+    <message>
+      <source>Matching the surface</source>
+      <translation>Confronto della superficie</translation>
+    </message>
+    <message>
+      <source>Locating the image on the Moon</source>
+      <translation>Localizzazione dell'immagine sulla Luna</translation>
+    </message>
+    <message>
+      <source>Checking the Sun angle</source>
+      <translation>Verifica dell'angolo del Sole</translation>
+    </message>
+    <message>
+      <source>Final fit</source>
+      <translation>Adattamento finale</translation>
+    </message>
+    <message>
+      <source>Computing the Moon's geometry</source>
+      <translation>Calcolo della geometria della Luna</translation>
+    </message>
+    <message>
+      <source>Searching with the Sun-free maps</source>
+      <translation>Ricerca con le mappe indipendenti dall'illuminazione</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Annullato.</translation>
+    </message>
+    <message>
+      <source>The albedo map download from the USGS map server was not a valid image. Try again later.</source>
+      <translation>La mappa di albedo scaricata dal server cartografico USGS non era un'immagine valida. Riprova più tardi.</translation>
+    </message>
+    <message>
+      <source>The detailed maps could not be downloaded.</source>
+      <translation>Impossibile scaricare le mappe dettagliate.</translation>
+    </message>
+    <message>
+      <source>What was downloaded is kept: download again to continue.</source>
+      <translation>Ciò che è stato scaricato viene conservato: scarica di nuovo per continuare.</translation>
+    </message>
+    <message>
+      <source>The image is blank.</source>
+      <translation>L'immagine è vuota.</translation>
+    </message>
+    <message>
+      <source>From the {0} header keyword (UTC).</source>
+      <translation>Dalla parola chiave header {0} (UTC).</translation>
+    </message>
+    <message>
+      <source>{0}: the surface matching found too few matches to trust.</source>
+      <translation>{0}: il confronto della superficie ha trovato troppo poche corrispondenze per essere attendibile.</translation>
+    </message>
+    <message>
+      <source>{0}: only {1} surface matches; at least 40 are needed.</source>
+      <translation>{0}: solo {1} corrispondenze di superficie; ne servono almeno 40.</translation>
+    </message>
+    <message>
+      <source>{0}: the fit is too loose ({1:.1f} px RMS).</source>
+      <translation>{0}: l'adattamento è troppo impreciso ({1:.1f} px RMS).</translation>
+    </message>
+    <message>
+      <source>Matching surface features</source>
+      <translation>Confronto delle formazioni superficiali</translation>
+    </message>
+    <message>
+      <source>Searching around the limb</source>
+      <translation>Ricerca lungo il lembo</translation>
+    </message>
+    <message>
+      <source>OpenCV is not available.</source>
+      <translation>OpenCV non è disponibile.</translation>
+    </message>
+    <message>
+      <source>No capture time: searching the Sun angle</source>
+      <translation>Nessuna ora di acquisizione: ricerca dell'angolo del Sole</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}</source>
+      <translation>Download dei dati di riferimento fallito: {0}</translation>
+    </message>
+    <message>
+      <source>The albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>La mappa di albedo in {0} è illeggibile. Eliminala per scaricarla di nuovo.</translation>
+    </message>
+    <message>
+      <source>Loading the reference maps</source>
+      <translation>Caricamento delle mappe di riferimento</translation>
+    </message>
+    <message>
+      <source>The detailed map of this area could not be downloaded.</source>
+      <translation>Impossibile scaricare la mappa dettagliata di quest'area.</translation>
+    </message>
+    <message>
+      <source>Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.</source>
+      <translation>Connettiti a Internet, oppure scarica le mappe dettagliate per l'uso offline nella finestra del Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Could not read the capture time {0}.</source>
+      <translation>Impossibile leggere l'ora di acquisizione {0}.</translation>
+    </message>
+    <message>
+      <source>Searching the whole near side</source>
+      <translation>Ricerca sull'intera faccia visibile</translation>
+    </message>
+    <message>
+      <source>Checking the best placements</source>
+      <translation>Verifica delle posizioni migliori</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.</source>
+      <translation>Impossibile posizionare l'immagine sulla Luna senza ora di acquisizione. Inserisci data e ora dell'acquisizione e risolvi di nuovo.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain ({0} of {1} MB)</source>
+      <translation>Download del terreno LOLA ({0} di {1} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the albedo map ({0} of 2)</source>
+      <translation>Download della mappa di albedo ({0} di 2)</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}. Check the internet connection and try again.</source>
+      <translation>Download dei dati di riferimento fallito: {0}. Controlla la connessione a Internet e riprova.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed maps ({0} of {1} MB)</source>
+      <translation>Download delle mappe dettagliate ({0} di {1} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed albedo of this area ({0} of {1})</source>
+      <translation>Download dell'albedo dettagliato di quest'area ({0} di {1})</translation>
+    </message>
+    <message>
+      <source>Preparing the blind search, one time only ({0} of {1})</source>
+      <translation>Preparazione della ricerca cieca, solo la prima volta ({0} di {1})</translation>
+    </message>
+    <message>
+      <source>Final fit with the capture time</source>
+      <translation>Adattamento finale con l'ora di acquisizione</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon.</source>
+      <translation>Impossibile posizionare l'immagine sulla Luna.</translation>
+    </message>
+    <message>
+      <source>The albedo map could not be downloaded: {0}. Check the internet connection and try again.</source>
+      <translation>Impossibile scaricare la mappa di albedo: {0}. Controlla la connessione a Internet e riprova.</translation>
+    </message>
+    <message>
+      <source>Check the internet connection.</source>
+      <translation>Controlla la connessione a Internet.</translation>
+    </message>
+    <message>
+      <source>Full disc</source>
+      <translation>Disco intero</translation>
+    </message>
+    <message>
+      <source>Close-up</source>
+      <translation>Campo parziale</translation>
+    </message>
+    <message>
+      <source>Blind search</source>
+      <translation>Ricerca cieca</translation>
+    </message>
+    <message>
+      <source>A detailed albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>Una mappa di albedo dettagliata in {0} è illeggibile. Eliminala per scaricarla di nuovo.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed map of this area ({0} of {1} MB)</source>
+      <translation>Download della mappa dettagliata di quest'area ({0} di {1} MB)</translation>
+    </message>
+    <message>
+      <source>No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.</source>
+      <translation>Nessuna parte corrispondeva alla Luna prevista per quell'ora. Controlla data e ora di acquisizione; se non sono note, seleziona 'Data sconosciuta' e risolvi di nuovo.</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolverDialog</name>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Capture time (UTC)</source>
+      <translation>Ora di acquisizione (UTC)</translation>
+    </message>
+    <message>
+      <source>Date unknown (slower blind search)</source>
+      <translation>Data sconosciuta (ricerca cieca, più lenta)</translation>
+    </message>
+    <message>
+      <source>Solve without a capture time: the Sun angle and libration are searched for.
+Takes two or three times as long as a dated solve.</source>
+      <translation>Risolvi senza ora di acquisizione: l'angolo del Sole e la librazione vengono cercati.
+Richiede da due a tre volte il tempo di una risoluzione con data.</translation>
+    </message>
+    <message>
+      <source>Read From Image</source>
+      <translation>Leggi dall'immagine</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the image's header or file name again</source>
+      <translation>Rileggi l'ora di acquisizione dall'header o dal nome file dell'immagine</translation>
+    </message>
+    <message>
+      <source>Observing site</source>
+      <translation>Sito di osservazione</translation>
+    </message>
+    <message>
+      <source>Your site refines the libration by up to 1 degree.
+Without it the Earth's centre is used and the fit absorbs the difference.</source>
+      <translation>Il tuo sito affina la librazione fino a 1 grado.
+Senza di esso si usa il centro della Terra e il fit assorbe la differenza.</translation>
+    </message>
+    <message>
+      <source>East positive (west longitudes are negative)</source>
+      <translation>Est positivo (le longitudini ovest sono negative)</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Latitudine:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Longitudine (E+):</translation>
+    </message>
+    <message>
+      <source>Image scale (helps small fields)</source>
+      <translation>Scala immagine (aiuta i campi piccoli)</translation>
+    </message>
+    <message>
+      <source>Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find
+by matching alone; with the scale known, every rotation and position on the near side is searched.
+Read from the image's FITS header when it has one, otherwise taken from your last solve.</source>
+      <translation>Arcosecondi per pixel. I campi più piccoli di circa 200 km hanno troppo pochi dettagli superficiali per essere trovati
+solo con il confronto; con la scala nota si cercano tutte le rotazioni e posizioni sulla faccia visibile.
+Letta dall'header FITS dell'immagine quando presente, altrimenti presa dalla tua ultima risoluzione.</translation>
+    </message>
+    <message>
+      <source>Detailed maps (small fields)</source>
+      <translation>Mappe dettagliate (campi piccoli)</translation>
+    </message>
+    <message>
+      <source>Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.
+Each area is downloaded the first time a solve needs it and kept. Download them all to solve
+small fields without an internet connection.</source>
+      <translation>I campi piccoli e nitidi vengono confrontati con mappe a 64 px/° (0.47 km per pixel) della propria area.
+Ogni area viene scaricata e conservata la prima volta che una risoluzione ne ha bisogno. Scaricale tutte per risolvere
+i campi piccoli senza connessione a Internet.</translation>
+    </message>
+    <message>
+      <source>Download for Offline Use</source>
+      <translation>Scarica per l'uso offline</translation>
+    </message>
+    <message>
+      <source>Labels</source>
+      <translation>Etichette</translation>
+    </message>
+    <message>
+      <source>Named craters</source>
+      <translation>Crateri con nome</translation>
+    </message>
+    <message>
+      <source>Maria, mountains and valleys</source>
+      <translation>Mari, montagne e valli</translation>
+    </message>
+    <message>
+      <source>Rilles, ridges and crater chains</source>
+      <translation>Solchi, dorsali e catene di crateri</translation>
+    </message>
+    <message>
+      <source>Lettered craters (Copernicus A, ...)</source>
+      <translation>Crateri con lettera (Copernicus A, ...)</translation>
+    </message>
+    <message>
+      <source>Spacecraft landing sites</source>
+      <translation>Siti di allunaggio</translation>
+    </message>
+    <message>
+      <source>Label the unlit side too</source>
+      <translation>Etichetta anche il lato non illuminato</translation>
+    </message>
+    <message>
+      <source>Smallest feature:</source>
+      <translation>Formazione più piccola:</translation>
+    </message>
+    <message>
+      <source>Label only features at least this wide in the image</source>
+      <translation>Etichetta solo le formazioni larghe almeno così nell'immagine</translation>
+    </message>
+    <message>
+      <source>Solve</source>
+      <translation>Risolvi</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annulla</translation>
+    </message>
+    <message>
+      <source>Solution</source>
+      <translation>Soluzione</translation>
+    </message>
+    <message>
+      <source>Fit:</source>
+      <translation>Adattamento:</translation>
+    </message>
+    <message>
+      <source>Confidence:</source>
+      <translation>Affidabilità:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>Scala:</translation>
+    </message>
+    <message>
+      <source>Lunar north:</source>
+      <translation>Nord lunare:</translation>
+    </message>
+    <message>
+      <source>Mirrored:</source>
+      <translation>Speculare:</translation>
+    </message>
+    <message>
+      <source>Libration:</source>
+      <translation>Librazione:</translation>
+    </message>
+    <message>
+      <source>Sun:</source>
+      <translation>Sole:</translation>
+    </message>
+    <message>
+      <source>Phase:</source>
+      <translation>Fase:</translation>
+    </message>
+    <message>
+      <source>Frame centre:</source>
+      <translation>Centro immagine:</translation>
+    </message>
+    <message>
+      <source>Solved for:</source>
+      <translation>Risolto per:</translation>
+    </message>
+    <message>
+      <source>Create Annotated Image</source>
+      <translation>Crea immagine annotata</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels drawn in, as a new view</source>
+      <translation>Apri una copia dell'immagine con le etichette disegnate, come nuova vista</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.</source>
+      <translation>Rotellina: zoom. Trascina: panoramica. Doppio clic: adatta. Clic destro su una formazione per i dettagli.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Adatta</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view (double-click the image does the same)</source>
+      <translation>Adatta l'intera immagine alla vista (anche il doppio clic sull'immagine fa lo stesso)</translation>
+    </message>
+    <message>
+      <source>1:1</source>
+      <translation>1:1</translation>
+    </message>
+    <message>
+      <source>One image pixel per screen pixel</source>
+      <translation>Un pixel dell'immagine per pixel dello schermo</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Senza titolo</translation>
+    </message>
+    <message>
+      <source>No image open.</source>
+      <translation>Nessuna immagine aperta.</translation>
+    </message>
+    <message>
+      <source>Image: {0}</source>
+      <translation>Immagine: {0}</translation>
+    </message>
+    <message>
+      <source>This image already has a lunar solution. Solve again to replace it.</source>
+      <translation>Questa immagine ha già una soluzione lunare. Risolvi di nuovo per sostituirla.</translation>
+    </message>
+    <message>
+      <source>From the image header.</source>
+      <translation>Dall'header dell'immagine.</translation>
+    </message>
+    <message>
+      <source>From your last solve. Uncheck if this image was taken with a different telescope or camera.</source>
+      <translation>Dalla tua ultima risoluzione. Deseleziona se questa immagine è stata ripresa con un telescopio o una camera diversi.</translation>
+    </message>
+    <message>
+      <source>Not in the image. Enter it if you know it.</source>
+      <translation>Non presente nell'immagine. Inseriscila se la conosci.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.</source>
+      <translation>Nessuna ora di acquisizione trovata nell'immagine. Inseriscila, oppure lascia selezionato “Data sconosciuta” per una ricerca cieca.</translation>
+    </message>
+    <message>
+      <source>Starting…</source>
+      <translation>Avvio…</translation>
+    </message>
+    <message>
+      <source>All {0} MB are on this computer: small fields solve offline.</source>
+      <translation>Tutti i {0} MB sono su questo computer: i campi piccoli si risolvono offline.</translation>
+    </message>
+    <message>
+      <source>None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.</source>
+      <translation>Ancora nessuna su questo computer ({0} MB in tutto). Ogni area viene scaricata la prima volta che una risoluzione ne ha bisogno.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.</source>
+      <translation>{0} di {1} MB su questo computer. Ogni area mancante viene scaricata la prima volta che una risoluzione ne ha bisogno.</translation>
+    </message>
+    <message>
+      <source>Starting the download…</source>
+      <translation>Avvio del download…</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer.</source>
+      <translation>Le mappe dettagliate sono su questo computer.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What was downloaded is kept: press the button again to continue.</source>
+      <translation>Download interrotto. Ciò che è stato scaricato viene conservato: premi di nuovo il pulsante per continuare.</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Annullamento…</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Annullato.</translation>
+    </message>
+    <message>
+      <source>The image changed while it was being solved, so the solution was not stored. Solve again.</source>
+      <translation>L'immagine è cambiata durante la risoluzione, quindi la soluzione non è stata salvata. Risolvi di nuovo.</translation>
+    </message>
+    <message>
+      <source>Solved ({0}). The solution is stored with the image.</source>
+      <translation>Risolto ({0}). La soluzione è salvata con l'immagine.</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>disco intero</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>campo parziale</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>ricerca cieca</translation>
+    </message>
+    <message>
+      <source>{0} matches, {1:.2f} px RMS ({2})</source>
+      <translation>{0} corrispondenze, {1:.2f} px RMS ({2})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} % of the photo explained</source>
+      <translation>foto spiegata al {0:.0f} %</translation>
+    </message>
+    <message>
+      <source>; runner-up {0:.1f} %</source>
+      <translation>; seconda migliore {0:.1f} %</translation>
+    </message>
+    <message>
+      <source>How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.</source>
+      <translation>Quanta parte della foto filtrata passa-banda è spiegata dalle mappe di albedo e pendenza della Luna in questa posizione, con il Sole che si adatta meglio. La seconda migliore è la migliore posizione alternativa trovata dalla ricerca.</translation>
+    </message>
+    <message>
+      <source>off the Moon</source>
+      <translation>fuori dalla Luna</translation>
+    </message>
+    <message>
+      <source>{0:.2f}° {1}, {2:.2f}° {3}</source>
+      <translation>{0:.2f}° {1}, {2:.2f}° {3}</translation>
+    </message>
+    <message>
+      <source>{0:.3f}″/px, {1:.3f} km/px at disc centre</source>
+      <translation>{0:.3f}″/px, {1:.3f} km/px al centro del disco</translation>
+    </message>
+    <message>
+      <source>{0:.3f} km/px at disc centre</source>
+      <translation>{0:.3f} km/px al centro del disco</translation>
+    </message>
+    <message>
+      <source>{0:.1f}° clockwise from up</source>
+      <translation>{0:.1f}° in senso orario dall'alto</translation>
+    </message>
+    <message>
+      <source>Yes (mirror image of the sky)</source>
+      <translation>Sì (immagine speculare del cielo)</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>No</translation>
+    </message>
+    <message>
+      <source>{0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>{0:+.2f}° di latitudine, {1:+.2f}° di longitudine</translation>
+    </message>
+    <message>
+      <source>colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)</source>
+      <translation>colongitudine ≈ {0:.0f}° (approssimata: troppo poca ombreggiatura visibile per determinarla)</translation>
+    </message>
+    <message>
+      <source>colongitude {0:.1f}°</source>
+      <translation>colongitudine {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>Punto subsolare {0:+.2f}° di latitudine, {1:+.2f}° di longitudine</translation>
+    </message>
+    <message>
+      <source>no date (Sun angle and libration found by search)</source>
+      <translation>nessuna data (angolo del Sole e librazione trovati con la ricerca)</translation>
+    </message>
+    <message>
+      <source>New Moon</source>
+      <translation>Luna nuova</translation>
+    </message>
+    <message>
+      <source>Full Moon</source>
+      <translation>Luna piena</translation>
+    </message>
+    <message>
+      <source>First quarter</source>
+      <translation>Primo quarto</translation>
+    </message>
+    <message>
+      <source>Last quarter</source>
+      <translation>Ultimo quarto</translation>
+    </message>
+    <message>
+      <source>Waxing crescent</source>
+      <translation>Falce crescente</translation>
+    </message>
+    <message>
+      <source>Waxing gibbous</source>
+      <translation>Gibbosa crescente</translation>
+    </message>
+    <message>
+      <source>Waning crescent</source>
+      <translation>Falce calante</translation>
+    </message>
+    <message>
+      <source>Waning gibbous</source>
+      <translation>Gibbosa calante</translation>
+    </message>
+    <message>
+      <source>{0}, {1:.0f} % lit, phase angle {2:.1f}°</source>
+      <translation>{0}, {1:.0f} % illuminata, angolo di fase {2:.1f}°</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   off the Moon</source>
+      <translation>x {0:.0f}  y {1:.0f}   fuori dalla Luna</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</source>
+      <translation>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</translation>
+    </message>
+    <message>
+      <source>Solve the image to identify features</source>
+      <translation>Risolvi l'immagine per identificare le formazioni</translation>
+    </message>
+    <message>
+      <source>Off the Moon</source>
+      <translation>Fuori dalla Luna</translation>
+    </message>
+    <message>
+      <source>{0} landing site</source>
+      <translation>Sito di allunaggio di {0}</translation>
+    </message>
+    <message>
+      <source>Details…</source>
+      <translation>Dettagli…</translation>
+    </message>
+    <message>
+      <source>Zoom to it</source>
+      <translation>Zoom sull'elemento</translation>
+    </message>
+    <message>
+      <source>Copy name</source>
+      <translation>Copia nome</translation>
+    </message>
+    <message>
+      <source>Copy its coordinates</source>
+      <translation>Copia le sue coordinate</translation>
+    </message>
+    <message>
+      <source>Look up on Wikipedia</source>
+      <translation>Cerca su Wikipedia</translation>
+    </message>
+    <message>
+      <source>This point: {0}</source>
+      <translation>Questo punto: {0}</translation>
+    </message>
+    <message>
+      <source>Copy this point's coordinates</source>
+      <translation>Copia le coordinate di questo punto</translation>
+    </message>
+    <message>
+      <source>Zoom in here</source>
+      <translation>Ingrandisci qui</translation>
+    </message>
+    <message>
+      <source>Fit the image</source>
+      <translation>Adatta l'immagine</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>Missione</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>Posizione</translation>
+    </message>
+    <message>
+      <source>Accuracy</source>
+      <translation>Precisione</translation>
+    </message>
+    <message>
+      <source>as announced at the time, not confirmed from orbit</source>
+      <translation>come annunciata all'epoca, non confermata dall'orbita</translation>
+    </message>
+    <message>
+      <source>measured from Lunar Reconnaissance Orbiter images (tens of metres)</source>
+      <translation>misurata dalle immagini del Lunar Reconnaissance Orbiter (decine di metri)</translation>
+    </message>
+    <message>
+      <source>Kind</source>
+      <translation>Tipo</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Dimensione</translation>
+    </message>
+    <message>
+      <source>{0:.1f} km across ({1:.0f} px in this image)</source>
+      <translation>{0:.1f} km di diametro ({1:.0f} px in questa immagine)</translation>
+    </message>
+    <message>
+      <source>Centre</source>
+      <translation>Centro</translation>
+    </message>
+    <message>
+      <source>lit, Sun {0:.1f}° above the horizon</source>
+      <translation>illuminato, Sole {0:.1f}° sopra l'orizzonte</translation>
+    </message>
+    <message>
+      <source>on the terminator (Sun on the horizon)</source>
+      <translation>sul terminatore (Sole all'orizzonte)</translation>
+    </message>
+    <message>
+      <source>in darkness, Sun {0:.1f}° below the horizon</source>
+      <translation>al buio, Sole {0:.1f}° sotto l'orizzonte</translation>
+    </message>
+    <message>
+      <source>(from the approximate Sun angle of an undated solve)</source>
+      <translation>(dall'angolo approssimato del Sole di una risoluzione senza data)</translation>
+    </message>
+    <message>
+      <source>Lighting</source>
+      <translation>Illuminazione</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>Altezza</translation>
+    </message>
+    <message>
+      <source>{0:+.2f} km against the 1737.4 km sphere (LOLA)</source>
+      <translation>{0:+.2f} km rispetto alla sfera di 1737.4 km (LOLA)</translation>
+    </message>
+    <message>
+      <source>You clicked</source>
+      <translation>Punto cliccato</translation>
+    </message>
+    <message>
+      <source>{0} landing site ({1}, {2}, {3})</source>
+      <translation>Sito di allunaggio di {0} ({1}, {2}, {3})</translation>
+    </message>
+    <message>
+      <source>, position as announced, not confirmed from orbit</source>
+      <translation>, posizione come annunciata, non confermata dall'orbita</translation>
+    </message>
+    <message>
+      <source>{0} (lunar labels)</source>
+      <translation>{0} (etichette lunari)</translation>
+    </message>
+    <message>
+      <source>Could not open the annotated image: {0}</source>
+      <translation>Impossibile aprire l'immagine annotata: {0}</translation>
+    </message>
+    <message>
+      <source>crater</source>
+      <translation>cratere</translation>
+    </message>
+    <message>
+      <source>satellite crater</source>
+      <translation>cratere satellite</translation>
+    </message>
+    <message>
+      <source>rille (rima)</source>
+      <translation>solco (rima)</translation>
+    </message>
+    <message>
+      <source>mountain (mons, montes)</source>
+      <translation>montagna (mons, montes)</translation>
+    </message>
+    <message>
+      <source>wrinkle ridge (dorsum)</source>
+      <translation>dorsale (dorsum)</translation>
+    </message>
+    <message>
+      <source>sea (mare)</source>
+      <translation>mare</translation>
+    </message>
+    <message>
+      <source>lake (lacus)</source>
+      <translation>lago (lacus)</translation>
+    </message>
+    <message>
+      <source>crater chain (catena)</source>
+      <translation>catena di crateri (catena)</translation>
+    </message>
+    <message>
+      <source>valley (vallis)</source>
+      <translation>valle (vallis)</translation>
+    </message>
+    <message>
+      <source>bay (sinus)</source>
+      <translation>baia (sinus)</translation>
+    </message>
+    <message>
+      <source>cape (promontorium)</source>
+      <translation>promontorio (promontorium)</translation>
+    </message>
+    <message>
+      <source>scarp (rupes)</source>
+      <translation>scarpata (rupes)</translation>
+    </message>
+    <message>
+      <source>station (statio)</source>
+      <translation>stazione (statio)</translation>
+    </message>
+    <message>
+      <source>marsh (palus)</source>
+      <translation>palude (palus)</translation>
+    </message>
+    <message>
+      <source>ocean (oceanus)</source>
+      <translation>oceano (oceanus)</translation>
+    </message>
+    <message>
+      <source>plain (planitia)</source>
+      <translation>pianura (planitia)</translation>
+    </message>
+    <message>
+      <source>landing-site name</source>
+      <translation>nome di sito di allunaggio</translation>
+    </message>
+    <message>
+      <source>albedo feature</source>
+      <translation>formazione di albedo</translation>
+    </message>
+    <message>
+      <source>China</source>
+      <translation>Cina</translation>
+    </message>
+    <message>
+      <source>India</source>
+      <translation>India</translation>
+    </message>
+    <message>
+      <source>Japan</source>
+      <translation>Giappone</translation>
+    </message>
+    <message>
+      <source>USA</source>
+      <translation>USA</translation>
+    </message>
+    <message>
+      <source>USSR</source>
+      <translation>URSS</translation>
+    </message>
+    <message>
+      <source>crewed</source>
+      <translation>con equipaggio</translation>
+    </message>
+    <message>
+      <source>lander</source>
+      <translation>lander</translation>
+    </message>
+    <message>
+      <source>lander and rover</source>
+      <translation>lander e rover</translation>
+    </message>
+    <message>
+      <source>rover</source>
+      <translation>rover</translation>
+    </message>
+    <message>
+      <source>sample return</source>
+      <translation>ritorno di campioni</translation>
     </message>
   </context>
 </TS>

@@ -4739,6 +4739,14 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Never saved:</source>
       <translation>Hazijawahi kuhifadhiwa:</translation>
     </message>
+    <message>
+      <source>Lunar Solver...</source>
+      <translation>Lunar Solver...</translation>
+    </message>
+    <message>
+      <source>Find where a lunar image sits on the Moon and label its features</source>
+      <translation>Tafuta mahali picha ya Mwezi ilipo kwenye Mwezi na uweke lebo kwenye sifa zake</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -43387,6 +43395,10 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>Variable Stars &amp; Exoplanets</source>
       <translation>Nyota Zinazobadilika na Exoplanet</translation>
     </message>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -52559,6 +52571,356 @@ Dokezo: Mbili huipa nebula "ujazo" hata pale ambapo mwangaza ni bapa zaidi.</tra
     <message>
       <source>Wiggle stereo (toggle L/R)</source>
       <translation>Wiggle stereo (badilisha L/R)</translation>
+    </message>
+    <message>
+      <source>Moon relief</source>
+      <translation>Mwinuko wa uso wa Mwezi</translation>
+    </message>
+    <message>
+      <source>Use the Lunar Solver's placement stored with this image</source>
+      <translation>Tumia uwekaji wa Lunar Solver uliohifadhiwa pamoja na picha hii</translation>
+    </message>
+    <message>
+      <source>This image was already placed on the Moon by Tools &gt; Lunar Solver, so no capture time
+is needed here. Untick to place it again from the capture time below.</source>
+      <translation>Picha hii tayari iliwekwa kwenye Mwezi na Zana &gt; Lunar Solver, kwa hivyo wakati wa kunasa
+hauhitajiki hapa. Ondoa alama ili kuiweka tena kutoka wakati wa kunasa ulio hapa chini.</translation>
+    </message>
+    <message>
+      <source>Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.</source>
+      <translation>Wakati wa kunasa katika UTC (katikati ya mfiduo). Huamua pembe ya Jua na kuyumba kwa Mwezi (libration).</translation>
+    </message>
+    <message>
+      <source>From image</source>
+      <translation>Kutoka picha</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the header, EXIF or a SharpCap file name.</source>
+      <translation>Soma wakati wa kunasa kutoka kichwa, EXIF au jina la faili la SharpCap.</translation>
+    </message>
+    <message>
+      <source>Captured:</source>
+      <translation>Imenaswa:</translation>
+    </message>
+    <message>
+      <source>Date unknown - solve it from the image (slower)</source>
+      <translation>Tarehe haijulikani - itatue kutoka picha (polepole zaidi)</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Mahali</translation>
+    </message>
+    <message>
+      <source>Your observing location. Without it the libration is fitted from the image.</source>
+      <translation>Mahali pako pa uchunguzi. Bila hapo, kuyumba kwa Mwezi (libration) hupatikana kwa ufaaji kutoka picha.</translation>
+    </message>
+    <message>
+      <source>LOLA terrain (NASA laser altimeter)</source>
+      <translation>Topografia ya LOLA (altimita ya leza ya NASA)</translation>
+    </message>
+    <message>
+      <source>Derived from this image (shadows + shading, experimental)</source>
+      <translation>Imetokana na picha hii (vivuli + utiaji kivuli, ya majaribio)</translation>
+    </message>
+    <message>
+      <source>Where the heights come from.
+LOLA: NASA's measured terrain, draped with your image.
+Derived: measured from your own image - shadow lengths with the Sun angle for the
+capture time, plus slope from shading near the terminator. Works best on a linear
+(unstretched) image with the terminator in frame. It is scored against LOLA.</source>
+      <translation>Chanzo cha miinuko.
+LOLA: topografia iliyopimwa na NASA, ikifunikwa na picha yako.
+Imetokana: imepimwa kutoka picha yako mwenyewe - urefu wa vivuli pamoja na pembe ya Jua kwa
+wakati wa kunasa, na mteremko kutoka utiaji kivuli karibu na terminator. Hufanya kazi vizuri zaidi kwenye picha
+linear (isiyo na stretch) yenye terminator ndani ya fremu. Hupimwa dhidi ya LOLA.</translation>
+    </message>
+    <message>
+      <source>Heights:</source>
+      <translation>Miinuko:</translation>
+    </message>
+    <message>
+      <source>Starting height exaggeration (the viewer has a slider for it).
+Lunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.</source>
+      <translation>Ukuzaji wa awali wa miinuko (kitazamaji kina kitelezi chake).
+Mwinuko wa uso wa Mwezi ni ~0.3% ya nusukipenyo; x5-x10 huufanya uonekane kwa urahisi.</translation>
+    </message>
+    <message>
+      <source>Terrain mesh detail. The picture itself is always shown at full
+resolution; more vertices give finer terrain but a heavier page.</source>
+      <translation>Undani wa mesh ya topografia. Picha yenyewe huonyeshwa kila mara kwa azimio
+kamili; vipeo zaidi hutoa topografia yenye undani zaidi lakini ukurasa mzito zaidi.</translation>
+    </message>
+    <message>
+      <source>Terrain vertices:</source>
+      <translation>Vipeo vya topografia:</translation>
+    </message>
+    <message>
+      <source>Exaggeration (x):</source>
+      <translation>Ukuzaji (x):</translation>
+    </message>
+    <message>
+      <source>Show the rest of the Moon around the image</source>
+      <translation>Onyesha sehemu nyingine ya Mwezi kuzunguka picha</translation>
+    </message>
+    <message>
+      <source>Completes the globe from NASA LOLA terrain and Clementine albedo, lit by
+the same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).</source>
+      <translation>Hukamilisha tufe kutoka topografia ya NASA LOLA na albedo ya Clementine, likiangazwa na
+Jua lilelile, ili picha ikae kwenye Mwezi mzima (sehemu hiyo inaweza kufichwa kwenye kitazamaji).</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer…</source>
+      <translation>Hifadhi Kitazamaji cha 3D…</translation>
+    </message>
+    <message>
+      <source>Save the explorer as one HTML file. It opens offline in any browser
+and can be shared.</source>
+      <translation>Hifadhi kitazamaji kama faili moja ya HTML. Hufunguka bila mtandao kwenye kivinjari chochote
+na inaweza kushirikiwa.</translation>
+    </message>
+    <message>
+      <source>Save Mesh…</source>
+      <translation>Hifadhi Mesh…</translation>
+    </message>
+    <message>
+      <source>Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.</source>
+      <translation>Hifadhi mesh ya topografia yenye texture (PLY + OBJ) kwa Blender / MeshLab.</translation>
+    </message>
+    <message>
+      <source>Could not download the lunar terrain data: {0}.
+
+Check the internet connection and Generate again. Each download is cached, so it is needed only once per area.</source>
+      <translation>Haikuweza kupakua data ya topografia ya Mwezi: {0}.
+
+Angalia muunganisho wa intaneti kisha Tengeneza tena. Kila upakuaji huhifadhiwa kwenye cache, kwa hivyo unahitajika mara moja tu kwa kila eneo.</translation>
+    </message>
+    <message>
+      <source>Capture time from the Lunar Solver's solution.</source>
+      <translation>Wakati wa kunasa kutoka suluhisho la Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>date solved blind, colongitude {0:.1f}°</source>
+      <translation>tarehe imetatuliwa kutoka picha, pembe ya Jua (colongitude) {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>diski nzima</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>picha ya karibu</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>utafutaji bila tarehe</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).</source>
+      <translation>Imewekwa na Lunar Solver ({0}, {1:.2f} px RMS; {2}).</translation>
+    </message>
+    <message>
+      <source>Capture time: {0}</source>
+      <translation>Wakati wa kunasa: {0}</translation>
+    </message>
+    <message>
+      <source>Capture time from the image.</source>
+      <translation>Wakati wa kunasa kutoka picha.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.</source>
+      <translation>Hakuna wakati wa kunasa uliopatikana kwenye picha, kwa hivyo tarehe itatatuliwa kutoka picha (polepole zaidi). Ondoa alama kwenye 'Tarehe haijulikani' ili kuiweka katika UTC.</translation>
+    </message>
+    <message>
+      <source>Lunar Relief</source>
+      <translation>Mwinuko wa Uso wa Mwezi</translation>
+    </message>
+    <message>
+      <source>No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.</source>
+      <translation>Hakuna wakati wa kunasa uliopatikana kwenye picha hii. Uweke katika UTC, au weka alama kwenye 'Tarehe haijulikani' ili kutatua tarehe kutoka picha.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image - enter it (UTC) or tick 'Date unknown'.</source>
+      <translation>Hakuna wakati wa kunasa uliopatikana kwenye picha - uweke (UTC) au weka alama kwenye 'Tarehe haijulikani'.</translation>
+    </message>
+    <message>
+      <source>The lunar solver is not available in this build, so the image cannot be placed on the globe yet.</source>
+      <translation>Lunar Solver haipatikani katika toleo hili, kwa hivyo picha haiwezi kuwekwa kwenye tufe bado.</translation>
+    </message>
+    <message>
+      <source>Placing the image on the lunar globe...</source>
+      <translation>Inaweka picha kwenye tufe la Mwezi...</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Lunar Relief - terrain data</source>
+      <translation>Mwinuko wa Uso wa Mwezi - data ya topografia</translation>
+    </message>
+    <message>
+      <source>Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in
+{0}
+
+About 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups
+cover (whole-disc work uses the 35 MB set only).
+
+Download when needed?</source>
+      <translation>Mwinuko wa Uso wa Mwezi hutumia data ya topografia na albedo ya NASA LRO, inayopakuliwa mara moja na kuhifadhiwa kwenye cache katika
+{0}
+
+Takriban 35 MB mwanzoni, kisha ~12 MB kwa kila bendi ya latitudo ya 4° ambayo picha zako za karibu
+zinafunika (kazi ya diski nzima hutumia seti ya 35 MB pekee).
+
+Pakua inapohitajika?</translation>
+    </message>
+    <message>
+      <source>Mesh saved: {0}.ply and .obj</source>
+      <translation>Mesh imehifadhiwa: {0}.ply na .obj</translation>
+    </message>
+    <message>
+      <source>Date solved blind from the image: colongitude {0:.1f}°.</source>
+      <translation>Tarehe imetatuliwa kutoka picha bila wakati wa kunasa: pembe ya Jua (colongitude) {0:.1f}°.</translation>
+    </message>
+    <message>
+      <source>Could not write the 3D viewer:
+{0}
+
+Use Save 3D Viewer to put it somewhere else.</source>
+      <translation>Haikuweza kuandika kitazamaji cha 3D:
+{0}
+
+Tumia Hifadhi Kitazamaji cha 3D ili kukiweka mahali pengine.</translation>
+    </message>
+    <message>
+      <source>Open this file in your web browser:
+{0}</source>
+      <translation>Fungua faili hii kwenye kivinjari chako cha wavuti:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer As</source>
+      <translation>Hifadhi Kitazamaji cha 3D Kama</translation>
+    </message>
+    <message>
+      <source>HTML Files (*.html)</source>
+      <translation>Faili za HTML (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the viewer:
+{0}</source>
+      <translation>Haikuweza kuhifadhi kitazamaji:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save Mesh As</source>
+      <translation>Hifadhi Mesh Kama</translation>
+    </message>
+    <message>
+      <source>PLY mesh (*.ply)</source>
+      <translation>Mesh ya PLY (*.ply)</translation>
+    </message>
+    <message>
+      <source>Building the mesh...</source>
+      <translation>Inajenga mesh...</translation>
+    </message>
+    <message>
+      <source>Writing {0}...</source>
+      <translation>Inaandika {0}...</translation>
+    </message>
+    <message>
+      <source>Saving the mesh...</source>
+      <translation>Inahifadhi mesh...</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Imewekwa na Lunar Solver ({0}): {1:.2f} px rms juu ya ulinganisho {2}; pembe ya Jua (colongitude) {3:.1f}°; {4:.2f} km/px.</translation>
+    </message>
+    <message>
+      <source>Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Imewekwa kwenye tufe ({0}): {1:.2f} px rms juu ya ulinganisho {2}; pembe ya Jua (colongitude) {3:.1f}°; {4:.2f} km/px.</translation>
+    </message>
+    <message>
+      <source>The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.</source>
+      <translation>Tarehe ilitatuliwa bila wakati wa kunasa na pembe ya Jua ni ya takriban tu, kwa hivyo miinuko iliyotokana nayo pia ni ya takriban. Weka wakati wa kunasa kisha utatue tena.</translation>
+    </message>
+    <message>
+      <source>Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.</source>
+      <translation>Eneo lililotokana: mraba wa {0:.0f} km kuzunguka {1:.1f}°{2}, {3:.1f}°{4}; vivuli {5} vinalitia nanga.</translation>
+    </message>
+    <message>
+      <source>Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.</source>
+      <translation>Ukaguzi dhidi ya LOLA: corr ya mwinuko wa eneo {0:.2f} kwa amplitudi {1:.0%}; corr ya mteremko kuelekea Jua {2:.2f}.</translation>
+    </message>
+    <message>
+      <source>Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.</source>
+      <translation>Ulinganifu mdogo: utiaji kivuli husoma miteremko halisi kutoka stack linear isiyonolewa pekee. Jaribu matokeo ghafi ya stacker.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain for this area ({0} of {1} MB)...</source>
+      <translation>Inapakua topografia ya LOLA kwa eneo hili ({0} kati ya {1} MB)...</translation>
+    </message>
+    <message>
+      <source>This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.</source>
+      <translation>Picha hii ina viwango {0} tu vya mwangaza (data ya 8-bit au iliyochakatwa), jambo linalopunguza miteremko inayotokana na utiaji kivuli.</translation>
+    </message>
+    <message>
+      <source>Measuring shadows and shading...</source>
+      <translation>Inapima vivuli na utiaji kivuli...</translation>
+    </message>
+    <message>
+      <source>No lunar surface in this image.</source>
+      <translation>Hakuna uso wa Mwezi kwenye picha hii.</translation>
+    </message>
+    <message>
+      <source>The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.</source>
+      <translation>Topografia ya kina ya LOLA kwa eneo hili haikuweza kupakuliwa ({0}), kwa hivyo topografia ya Mwezi mzima ya 1.9 km, yenye undani mdogo zaidi, ilitumika. Tengeneza tena ukiwa mtandaoni kwa undani kamili.</translation>
+    </message>
+    <message>
+      <source>Building the 3D terrain...</source>
+      <translation>Inajenga topografia ya 3D...</translation>
+    </message>
+    <message>
+      <source>heights derived from this image (shadows + shading)</source>
+      <translation>miinuko iliyotokana na picha hii (vivuli + utiaji kivuli)</translation>
+    </message>
+    <message>
+      <source>NASA LOLA terrain, {0:g} px/deg</source>
+      <translation>Topografia ya NASA LOLA, {0:g} px/deg</translation>
+    </message>
+    <message>
+      <source>Preparing the 3D viewer...</source>
+      <translation>Inaandaa kitazamaji cha 3D...</translation>
+    </message>
+    <message>
+      <source>date unknown (colongitude {0:.1f}°)</source>
+      <translation>tarehe haijulikani (pembe ya Jua {0:.1f}°)</translation>
+    </message>
+    <message>
+      <source>{0:.2f} km/px</source>
+      <translation>{0:.2f} km/px</translation>
+    </message>
+    <message>
+      <source>placed to {0:.2f} px RMS</source>
+      <translation>imewekwa kwa usahihi wa {0:.2f} px RMS</translation>
+    </message>
+    <message>
+      <source>Derived heights agree poorly with LOLA here (corr {0:.2f}).</source>
+      <translation>Miinuko iliyotokana hapa inalingana vibaya na LOLA (corr {0:.2f}).</translation>
+    </message>
+    <message>
+      <source>Moon (true relief: LOLA or from this image)</source>
+      <translation>Mwezi (mwinuko halisi: LOLA au kutoka picha hii)</translation>
+    </message>
+    <message>
+      <source>Explore the Moon in 3D: your image laid on real terrain heights.
+• Placement: the Lunar Solver's solution stored with the image, or solved here
+• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading
+• Opens in your web browser (works offline): rotate, zoom and fly over the surface</source>
+      <translation>Chunguza Mwezi kwa 3D: picha yako ikiwa imelazwa juu ya miinuko halisi ya topografia.
+• Uwekaji: suluhisho la Lunar Solver lililohifadhiwa pamoja na picha, au linalotatuliwa hapa
+• Miinuko: topografia ya LOLA ya NASA, au iliyotokana na vivuli na utiaji kivuli wa picha hii
+• Hufunguka kwenye kivinjari chako cha wavuti (hufanya kazi bila mtandao): zungusha, kuza na ruka juu ya uso</translation>
     </message>
   </context>
   <context>
@@ -75188,6 +75550,876 @@ Idondoshe kwenye picha ili kufungua {0} kwa picha hiyo.</translation>
     <message>
       <source>Error</source>
       <translation>Hitilafu</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolver</name>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Hitilafu isiyotarajiwa: {0}</translation>
+    </message>
+    <message>
+      <source>Open a lunar image</source>
+      <translation>Fungua picha ya Mwezi</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image.</source>
+      <translation>Hakuna wakati wa kunasa uliopatikana kwenye picha.</translation>
+    </message>
+    <message>
+      <source>From the WinJUPOS-style file name (UTC).</source>
+      <translation>Kutoka jina la faili la mtindo wa WinJUPOS (UTC).</translation>
+    </message>
+    <message>
+      <source>From the DATE-LOC header keyword (local time, converted with this computer's time zone).</source>
+      <translation>Kutoka neno kuu la kichwa DATE-LOC (saa za ndani, zimebadilishwa kwa ukanda wa saa wa kompyuta hii).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (local time, converted with this computer's time zone).</source>
+      <translation>Kutoka wakati wa kunasa wa EXIF (saa za ndani, zimebadilishwa kwa ukanda wa saa wa kompyuta hii).</translation>
+    </message>
+    <message>
+      <source>From the SharpCap folder and file name (local time, converted with this computer's time zone).</source>
+      <translation>Kutoka folda na jina la faili la SharpCap (saa za ndani, zimebadilishwa kwa ukanda wa saa wa kompyuta hii).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (UTC offset in the file).</source>
+      <translation>Kutoka wakati wa kunasa wa EXIF (tofauti ya UTC iliyo kwenye faili).</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer</source>
+      <translation>Ramani za kina ziko kwenye kompyuta hii</translation>
+    </message>
+    <message>
+      <source>Unsupported capture time {0}.</source>
+      <translation>Wakati wa kunasa {0} hautumiki.</translation>
+    </message>
+    <message>
+      <source>Loading the detailed map of this area</source>
+      <translation>Inapakia ramani ya kina ya eneo hili</translation>
+    </message>
+    <message>
+      <source>Matching the surface on the detailed map</source>
+      <translation>Inalinganisha uso kwenye ramani ya kina</translation>
+    </message>
+    <message>
+      <source>Finding the rotation and mirror</source>
+      <translation>Inatafuta mzunguko na uakisi</translation>
+    </message>
+    <message>
+      <source>Rendering the reference Moon</source>
+      <translation>Inachora Mwezi wa marejeo</translation>
+    </message>
+    <message>
+      <source>Matching the surface</source>
+      <translation>Inalinganisha uso</translation>
+    </message>
+    <message>
+      <source>Locating the image on the Moon</source>
+      <translation>Inatafuta mahali pa picha kwenye Mwezi</translation>
+    </message>
+    <message>
+      <source>Checking the Sun angle</source>
+      <translation>Inakagua pembe ya Jua</translation>
+    </message>
+    <message>
+      <source>Final fit</source>
+      <translation>Ufaaji wa mwisho</translation>
+    </message>
+    <message>
+      <source>Computing the Moon's geometry</source>
+      <translation>Inakokotoa jiometri ya Mwezi</translation>
+    </message>
+    <message>
+      <source>Searching with the Sun-free maps</source>
+      <translation>Inatafuta kwa ramani zisizotegemea Jua</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>The albedo map download from the USGS map server was not a valid image. Try again later.</source>
+      <translation>Ramani ya albedo iliyopakuliwa kutoka seva ya ramani ya USGS haikuwa picha halali. Jaribu tena baadaye.</translation>
+    </message>
+    <message>
+      <source>The detailed maps could not be downloaded.</source>
+      <translation>Ramani za kina hazikuweza kupakuliwa.</translation>
+    </message>
+    <message>
+      <source>What was downloaded is kept: download again to continue.</source>
+      <translation>Kilichopakuliwa kimehifadhiwa: pakua tena ili kuendelea.</translation>
+    </message>
+    <message>
+      <source>The image is blank.</source>
+      <translation>Picha ni tupu.</translation>
+    </message>
+    <message>
+      <source>From the {0} header keyword (UTC).</source>
+      <translation>Kutoka neno kuu la kichwa {0} (UTC).</translation>
+    </message>
+    <message>
+      <source>{0}: the surface matching found too few matches to trust.</source>
+      <translation>{0}: ulinganishaji wa uso ulipata ulinganisho mchache mno kuaminika.</translation>
+    </message>
+    <message>
+      <source>{0}: only {1} surface matches; at least 40 are needed.</source>
+      <translation>{0}: ulinganisho {1} tu wa uso; angalau 40 unahitajika.</translation>
+    </message>
+    <message>
+      <source>{0}: the fit is too loose ({1:.1f} px RMS).</source>
+      <translation>{0}: ufaaji ni legevu mno ({1:.1f} px RMS).</translation>
+    </message>
+    <message>
+      <source>Matching surface features</source>
+      <translation>Inalinganisha sifa za uso</translation>
+    </message>
+    <message>
+      <source>Searching around the limb</source>
+      <translation>Inatafuta kuzunguka ukingo wa Mwezi</translation>
+    </message>
+    <message>
+      <source>OpenCV is not available.</source>
+      <translation>OpenCV haipatikani.</translation>
+    </message>
+    <message>
+      <source>No capture time: searching the Sun angle</source>
+      <translation>Hakuna wakati wa kunasa: inatafuta pembe ya Jua</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}</source>
+      <translation>Upakuaji wa data ya marejeo umeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>The albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>Ramani ya albedo katika {0} haisomeki. Ifute ili kuipakua tena.</translation>
+    </message>
+    <message>
+      <source>Loading the reference maps</source>
+      <translation>Inapakia ramani za marejeo</translation>
+    </message>
+    <message>
+      <source>The detailed map of this area could not be downloaded.</source>
+      <translation>Ramani ya kina ya eneo hili haikuweza kupakuliwa.</translation>
+    </message>
+    <message>
+      <source>Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.</source>
+      <translation>Unganisha kwenye intaneti, au pakua ramani za kina kwa matumizi bila mtandao katika dirisha la Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Could not read the capture time {0}.</source>
+      <translation>Haikuweza kusoma wakati wa kunasa {0}.</translation>
+    </message>
+    <message>
+      <source>Searching the whole near side</source>
+      <translation>Inatafuta upande wote wa Mwezi unaotazama Dunia</translation>
+    </message>
+    <message>
+      <source>Checking the best placements</source>
+      <translation>Inakagua uwekaji bora zaidi</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.</source>
+      <translation>Haikuweza kuweka picha kwenye Mwezi bila wakati wa kunasa. Weka tarehe na saa ya kunasa kisha utatue tena.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain ({0} of {1} MB)</source>
+      <translation>Inapakua topografia ya LOLA ({0} kati ya {1} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the albedo map ({0} of 2)</source>
+      <translation>Inapakua ramani ya albedo ({0} kati ya 2)</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}. Check the internet connection and try again.</source>
+      <translation>Upakuaji wa data ya marejeo umeshindwa: {0}. Angalia muunganisho wa intaneti na ujaribu tena.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed maps ({0} of {1} MB)</source>
+      <translation>Inapakua ramani za kina ({0} kati ya {1} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed albedo of this area ({0} of {1})</source>
+      <translation>Inapakua albedo ya kina ya eneo hili ({0} kati ya {1})</translation>
+    </message>
+    <message>
+      <source>Preparing the blind search, one time only ({0} of {1})</source>
+      <translation>Inaandaa utafutaji bila tarehe, mara moja tu ({0} kati ya {1})</translation>
+    </message>
+    <message>
+      <source>Final fit with the capture time</source>
+      <translation>Ufaaji wa mwisho kwa wakati wa kunasa</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon.</source>
+      <translation>Haikuweza kuweka picha kwenye Mwezi.</translation>
+    </message>
+    <message>
+      <source>The albedo map could not be downloaded: {0}. Check the internet connection and try again.</source>
+      <translation>Ramani ya albedo haikuweza kupakuliwa: {0}. Angalia muunganisho wa intaneti na ujaribu tena.</translation>
+    </message>
+    <message>
+      <source>Check the internet connection.</source>
+      <translation>Angalia muunganisho wa intaneti.</translation>
+    </message>
+    <message>
+      <source>Full disc</source>
+      <translation>Diski nzima</translation>
+    </message>
+    <message>
+      <source>Close-up</source>
+      <translation>Picha ya karibu</translation>
+    </message>
+    <message>
+      <source>Blind search</source>
+      <translation>Utafutaji bila tarehe</translation>
+    </message>
+    <message>
+      <source>A detailed albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>Ramani ya albedo ya kina katika {0} haisomeki. Ifute ili kuipakua tena.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed map of this area ({0} of {1} MB)</source>
+      <translation>Inapakua ramani ya kina ya eneo hili ({0} kati ya {1} MB)</translation>
+    </message>
+    <message>
+      <source>No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.</source>
+      <translation>Hakuna sehemu yake iliyolingana na Mwezi uliotabiriwa kwa wakati huo. Angalia tarehe na saa ya kunasa; ikiwa hazijulikani, weka alama kwenye 'Tarehe haijulikani' kisha utatue tena.</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolverDialog</name>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Capture time (UTC)</source>
+      <translation>Wakati wa kunasa (UTC)</translation>
+    </message>
+    <message>
+      <source>Date unknown (slower blind search)</source>
+      <translation>Tarehe haijulikani (utafutaji wa polepole)</translation>
+    </message>
+    <message>
+      <source>Solve without a capture time: the Sun angle and libration are searched for.
+Takes two or three times as long as a dated solve.</source>
+      <translation>Tatua bila wakati wa kunasa: pembe ya Jua na kuyumba kwa Mwezi (libration) hutafutwa.
+Huchukua muda mara mbili au tatu ya utatuzi wenye tarehe.</translation>
+    </message>
+    <message>
+      <source>Read From Image</source>
+      <translation>Soma Kutoka kwa Picha</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the image's header or file name again</source>
+      <translation>Soma tena wakati wa kunasa kutoka kichwa cha picha au jina la faili</translation>
+    </message>
+    <message>
+      <source>Observing site</source>
+      <translation>Mahali pa uchunguzi</translation>
+    </message>
+    <message>
+      <source>Your site refines the libration by up to 1 degree.
+Without it the Earth's centre is used and the fit absorbs the difference.</source>
+      <translation>Mahali pako huboresha kuyumba kwa Mwezi (libration) hadi digrii 1.
+Bila hapo, kitovu cha Dunia hutumika na ufaaji hufyonza tofauti.</translation>
+    </message>
+    <message>
+      <source>East positive (west longitudes are negative)</source>
+      <translation>Mashariki ni chanya (longitudo za magharibi ni hasi)</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Latitudo:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Longitudo (E+):</translation>
+    </message>
+    <message>
+      <source>Image scale (helps small fields)</source>
+      <translation>Scale ya picha (husaidia uga mdogo)</translation>
+    </message>
+    <message>
+      <source>Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find
+by matching alone; with the scale known, every rotation and position on the near side is searched.
+Read from the image's FITS header when it has one, otherwise taken from your last solve.</source>
+      <translation>Arcseconds kwa kila pikseli. Uga mdogo kuliko takriban 200 km una sifa chache mno za uso kupatikana
+kwa ulinganishaji pekee; scale ikijulikana, kila mzunguko na nafasi kwenye upande wa Mwezi unaotazama Dunia hutafutwa.
+Husomwa kutoka kichwa cha FITS cha picha kikiwepo, vinginevyo huchukuliwa kutoka utatuzi wako wa mwisho.</translation>
+    </message>
+    <message>
+      <source>Detailed maps (small fields)</source>
+      <translation>Ramani za kina (uga mdogo)</translation>
+    </message>
+    <message>
+      <source>Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.
+Each area is downloaded the first time a solve needs it and kept. Download them all to solve
+small fields without an internet connection.</source>
+      <translation>Uga mdogo na mkali hulinganishwa na ramani za 64 px/° (0.47 km kwa pikseli) za eneo lake lenyewe.
+Kila eneo hupakuliwa mara ya kwanza utatuzi unapolihitaji, kisha huhifadhiwa. Zipakue zote ili kutatua
+uga mdogo bila muunganisho wa intaneti.</translation>
+    </message>
+    <message>
+      <source>Download for Offline Use</source>
+      <translation>Pakua kwa Matumizi Bila Mtandao</translation>
+    </message>
+    <message>
+      <source>Labels</source>
+      <translation>Lebo</translation>
+    </message>
+    <message>
+      <source>Named craters</source>
+      <translation>Kreta zenye majina</translation>
+    </message>
+    <message>
+      <source>Maria, mountains and valleys</source>
+      <translation>Bahari (maria), milima na mabonde</translation>
+    </message>
+    <message>
+      <source>Rilles, ridges and crater chains</source>
+      <translation>Mifereji, matuta na minyororo ya kreta</translation>
+    </message>
+    <message>
+      <source>Lettered craters (Copernicus A, ...)</source>
+      <translation>Kreta zenye herufi (Copernicus A, ...)</translation>
+    </message>
+    <message>
+      <source>Spacecraft landing sites</source>
+      <translation>Maeneo ya kutua ya vyombo vya anga</translation>
+    </message>
+    <message>
+      <source>Label the unlit side too</source>
+      <translation>Weka lebo pia kwenye upande usio na mwanga</translation>
+    </message>
+    <message>
+      <source>Smallest feature:</source>
+      <translation>Sifa ndogo zaidi:</translation>
+    </message>
+    <message>
+      <source>Label only features at least this wide in the image</source>
+      <translation>Weka lebo tu kwa sifa zenye upana huu au zaidi kwenye picha</translation>
+    </message>
+    <message>
+      <source>Solve</source>
+      <translation>Tatua</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Solution</source>
+      <translation>Suluhisho</translation>
+    </message>
+    <message>
+      <source>Fit:</source>
+      <translation>Ufaaji:</translation>
+    </message>
+    <message>
+      <source>Confidence:</source>
+      <translation>Uhakika:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>Scale:</translation>
+    </message>
+    <message>
+      <source>Lunar north:</source>
+      <translation>Kaskazini ya Mwezi:</translation>
+    </message>
+    <message>
+      <source>Mirrored:</source>
+      <translation>Imeakisiwa:</translation>
+    </message>
+    <message>
+      <source>Libration:</source>
+      <translation>Kuyumba kwa Mwezi:</translation>
+    </message>
+    <message>
+      <source>Sun:</source>
+      <translation>Jua:</translation>
+    </message>
+    <message>
+      <source>Phase:</source>
+      <translation>Awamu:</translation>
+    </message>
+    <message>
+      <source>Frame centre:</source>
+      <translation>Katikati ya fremu:</translation>
+    </message>
+    <message>
+      <source>Solved for:</source>
+      <translation>Imetatuliwa kwa:</translation>
+    </message>
+    <message>
+      <source>Create Annotated Image</source>
+      <translation>Unda Picha yenye Lebo</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels drawn in, as a new view</source>
+      <translation>Fungua nakala ya picha yenye lebo zilizochorwa, kama mwonekano mpya</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.</source>
+      <translation>Gurudumu: kuza. Vuta: sogeza. Bofya mara mbili: toshea. Bofya-kulia sifa ili kuona maelezo yake.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view (double-click the image does the same)</source>
+      <translation>Toshea picha nzima kwenye mwonekano (kubofya picha mara mbili hufanya vivyo hivyo)</translation>
+    </message>
+    <message>
+      <source>1:1</source>
+      <translation>1:1</translation>
+    </message>
+    <message>
+      <source>One image pixel per screen pixel</source>
+      <translation>Pikseli moja ya picha kwa kila pikseli ya skrini</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Isiyo na jina</translation>
+    </message>
+    <message>
+      <source>No image open.</source>
+      <translation>Hakuna picha iliyofunguliwa.</translation>
+    </message>
+    <message>
+      <source>Image: {0}</source>
+      <translation>Picha: {0}</translation>
+    </message>
+    <message>
+      <source>This image already has a lunar solution. Solve again to replace it.</source>
+      <translation>Picha hii tayari ina suluhisho la Mwezi. Tatua tena ili kulibadilisha.</translation>
+    </message>
+    <message>
+      <source>From the image header.</source>
+      <translation>Kutoka kichwa cha picha.</translation>
+    </message>
+    <message>
+      <source>From your last solve. Uncheck if this image was taken with a different telescope or camera.</source>
+      <translation>Kutoka utatuzi wako wa mwisho. Ondoa alama ikiwa picha hii ilipigwa kwa darubini au kamera tofauti.</translation>
+    </message>
+    <message>
+      <source>Not in the image. Enter it if you know it.</source>
+      <translation>Haipo kwenye picha. Iweke ikiwa unaijua.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.</source>
+      <translation>Hakuna wakati wa kunasa uliopatikana kwenye picha. Uweke, au acha “Tarehe haijulikani” ikiwa na alama kwa utafutaji bila tarehe.</translation>
+    </message>
+    <message>
+      <source>Starting…</source>
+      <translation>Inaanza…</translation>
+    </message>
+    <message>
+      <source>All {0} MB are on this computer: small fields solve offline.</source>
+      <translation>MB zote {0} ziko kwenye kompyuta hii: uga mdogo hutatuliwa bila mtandao.</translation>
+    </message>
+    <message>
+      <source>None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.</source>
+      <translation>Bado hakuna kwenye kompyuta hii ({0} MB kwa jumla). Kila eneo hupakuliwa utatuzi unapolihitaji kwa mara ya kwanza.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.</source>
+      <translation>{0} kati ya {1} MB ziko kwenye kompyuta hii. Kila eneo linalokosekana hupakuliwa utatuzi unapolihitaji kwa mara ya kwanza.</translation>
+    </message>
+    <message>
+      <source>Starting the download…</source>
+      <translation>Inaanza kupakua…</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer.</source>
+      <translation>Ramani za kina ziko kwenye kompyuta hii.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What was downloaded is kept: press the button again to continue.</source>
+      <translation>Upakuaji umesimama. Kilichopakuliwa kimehifadhiwa: bonyeza kitufe tena ili kuendelea.</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Inaghairi…</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>The image changed while it was being solved, so the solution was not stored. Solve again.</source>
+      <translation>Picha ilibadilika wakati ikitatuliwa, kwa hivyo suluhisho halikuhifadhiwa. Tatua tena.</translation>
+    </message>
+    <message>
+      <source>Solved ({0}). The solution is stored with the image.</source>
+      <translation>Imetatuliwa ({0}). Suluhisho limehifadhiwa pamoja na picha.</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>diski nzima</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>picha ya karibu</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>utafutaji bila tarehe</translation>
+    </message>
+    <message>
+      <source>{0} matches, {1:.2f} px RMS ({2})</source>
+      <translation>Ulinganisho {0}, {1:.2f} px RMS ({2})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} % of the photo explained</source>
+      <translation>{0:.0f} % ya picha imeelezwa</translation>
+    </message>
+    <message>
+      <source>; runner-up {0:.1f} %</source>
+      <translation>; ya pili bora {0:.1f} %</translation>
+    </message>
+    <message>
+      <source>How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.</source>
+      <translation>Kiasi cha picha iliyochujwa kwa bandpass ambacho ramani za albedo na mteremko za Mwezi zinakieleza katika uwekaji huu, chini ya Jua linalofaa zaidi. Ya pili bora ni uwekaji mwingine bora zaidi ambao utafutaji ulipata.</translation>
+    </message>
+    <message>
+      <source>off the Moon</source>
+      <translation>nje ya Mwezi</translation>
+    </message>
+    <message>
+      <source>{0:.2f}° {1}, {2:.2f}° {3}</source>
+      <translation>{0:.2f}° {1}, {2:.2f}° {3}</translation>
+    </message>
+    <message>
+      <source>{0:.3f}″/px, {1:.3f} km/px at disc centre</source>
+      <translation>{0:.3f}″/px, {1:.3f} km/px katikati ya diski</translation>
+    </message>
+    <message>
+      <source>{0:.3f} km/px at disc centre</source>
+      <translation>{0:.3f} km/px katikati ya diski</translation>
+    </message>
+    <message>
+      <source>{0:.1f}° clockwise from up</source>
+      <translation>{0:.1f}° mwelekeo wa saa kutoka juu</translation>
+    </message>
+    <message>
+      <source>Yes (mirror image of the sky)</source>
+      <translation>Ndiyo (taswira ya kioo ya anga)</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Hapana</translation>
+    </message>
+    <message>
+      <source>{0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>latitudo {0:+.2f}°, longitudo {1:+.2f}°</translation>
+    </message>
+    <message>
+      <source>colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)</source>
+      <translation>pembe ya Jua (colongitude) ≈ {0:.0f}° (takriban: utiaji kivuli unaoonekana ni mdogo mno kuibainisha)</translation>
+    </message>
+    <message>
+      <source>colongitude {0:.1f}°</source>
+      <translation>pembe ya Jua (colongitude) {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>Nukta iliyo chini ya Jua: latitudo {0:+.2f}°, longitudo {1:+.2f}°</translation>
+    </message>
+    <message>
+      <source>no date (Sun angle and libration found by search)</source>
+      <translation>hakuna tarehe (pembe ya Jua na kuyumba kwa Mwezi vimepatikana kwa utafutaji)</translation>
+    </message>
+    <message>
+      <source>New Moon</source>
+      <translation>Mwezi mwandamo</translation>
+    </message>
+    <message>
+      <source>Full Moon</source>
+      <translation>Mwezi mpevu</translation>
+    </message>
+    <message>
+      <source>First quarter</source>
+      <translation>Robo ya kwanza</translation>
+    </message>
+    <message>
+      <source>Last quarter</source>
+      <translation>Robo ya mwisho</translation>
+    </message>
+    <message>
+      <source>Waxing crescent</source>
+      <translation>Hilali inayoongezeka</translation>
+    </message>
+    <message>
+      <source>Waxing gibbous</source>
+      <translation>Mwezi unaoongezeka (zaidi ya nusu)</translation>
+    </message>
+    <message>
+      <source>Waning crescent</source>
+      <translation>Hilali inayopungua</translation>
+    </message>
+    <message>
+      <source>Waning gibbous</source>
+      <translation>Mwezi unaopungua (zaidi ya nusu)</translation>
+    </message>
+    <message>
+      <source>{0}, {1:.0f} % lit, phase angle {2:.1f}°</source>
+      <translation>{0}, {1:.0f} % imeangazwa, pembe ya awamu {2:.1f}°</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   off the Moon</source>
+      <translation>x {0:.0f}  y {1:.0f}   nje ya Mwezi</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</source>
+      <translation>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</translation>
+    </message>
+    <message>
+      <source>Solve the image to identify features</source>
+      <translation>Tatua picha ili kutambua sifa</translation>
+    </message>
+    <message>
+      <source>Off the Moon</source>
+      <translation>Nje ya Mwezi</translation>
+    </message>
+    <message>
+      <source>{0} landing site</source>
+      <translation>Eneo la kutua la {0}</translation>
+    </message>
+    <message>
+      <source>Details…</source>
+      <translation>Maelezo…</translation>
+    </message>
+    <message>
+      <source>Zoom to it</source>
+      <translation>Kuza hadi hapo</translation>
+    </message>
+    <message>
+      <source>Copy name</source>
+      <translation>Nakili jina</translation>
+    </message>
+    <message>
+      <source>Copy its coordinates</source>
+      <translation>Nakili viwianishi vyake</translation>
+    </message>
+    <message>
+      <source>Look up on Wikipedia</source>
+      <translation>Tafuta kwenye Wikipedia</translation>
+    </message>
+    <message>
+      <source>This point: {0}</source>
+      <translation>Nukta hii: {0}</translation>
+    </message>
+    <message>
+      <source>Copy this point's coordinates</source>
+      <translation>Nakili viwianishi vya nukta hii</translation>
+    </message>
+    <message>
+      <source>Zoom in here</source>
+      <translation>Kuza hapa</translation>
+    </message>
+    <message>
+      <source>Fit the image</source>
+      <translation>Toshea picha</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>Misheni</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>Nafasi</translation>
+    </message>
+    <message>
+      <source>Accuracy</source>
+      <translation>Usahihi</translation>
+    </message>
+    <message>
+      <source>as announced at the time, not confirmed from orbit</source>
+      <translation>kama ilivyotangazwa wakati huo, haijathibitishwa kutoka obiti</translation>
+    </message>
+    <message>
+      <source>measured from Lunar Reconnaissance Orbiter images (tens of metres)</source>
+      <translation>imepimwa kutoka picha za Lunar Reconnaissance Orbiter (makumi ya mita)</translation>
+    </message>
+    <message>
+      <source>Kind</source>
+      <translation>Aina</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Ukubwa</translation>
+    </message>
+    <message>
+      <source>{0:.1f} km across ({1:.0f} px in this image)</source>
+      <translation>upana wa {0:.1f} km ({1:.0f} px kwenye picha hii)</translation>
+    </message>
+    <message>
+      <source>Centre</source>
+      <translation>Katikati</translation>
+    </message>
+    <message>
+      <source>lit, Sun {0:.1f}° above the horizon</source>
+      <translation>imeangazwa, Jua {0:.1f}° juu ya upeo wa macho</translation>
+    </message>
+    <message>
+      <source>on the terminator (Sun on the horizon)</source>
+      <translation>kwenye terminator (Jua kwenye upeo wa macho)</translation>
+    </message>
+    <message>
+      <source>in darkness, Sun {0:.1f}° below the horizon</source>
+      <translation>gizani, Jua {0:.1f}° chini ya upeo wa macho</translation>
+    </message>
+    <message>
+      <source>(from the approximate Sun angle of an undated solve)</source>
+      <translation>(kutoka pembe ya Jua ya takriban ya utatuzi usio na tarehe)</translation>
+    </message>
+    <message>
+      <source>Lighting</source>
+      <translation>Uangazaji</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>Mwinuko</translation>
+    </message>
+    <message>
+      <source>{0:+.2f} km against the 1737.4 km sphere (LOLA)</source>
+      <translation>{0:+.2f} km ukilinganisha na tufe la 1737.4 km (LOLA)</translation>
+    </message>
+    <message>
+      <source>You clicked</source>
+      <translation>Ulibofya</translation>
+    </message>
+    <message>
+      <source>{0} landing site ({1}, {2}, {3})</source>
+      <translation>Eneo la kutua la {0} ({1}, {2}, {3})</translation>
+    </message>
+    <message>
+      <source>, position as announced, not confirmed from orbit</source>
+      <translation>, nafasi kama ilivyotangazwa, haijathibitishwa kutoka obiti</translation>
+    </message>
+    <message>
+      <source>{0} (lunar labels)</source>
+      <translation>{0} (lebo za Mwezi)</translation>
+    </message>
+    <message>
+      <source>Could not open the annotated image: {0}</source>
+      <translation>Haikuweza kufungua picha yenye lebo: {0}</translation>
+    </message>
+    <message>
+      <source>crater</source>
+      <translation>kreta</translation>
+    </message>
+    <message>
+      <source>satellite crater</source>
+      <translation>kreta tanzu</translation>
+    </message>
+    <message>
+      <source>rille (rima)</source>
+      <translation>mfereji (rima)</translation>
+    </message>
+    <message>
+      <source>mountain (mons, montes)</source>
+      <translation>mlima (mons, montes)</translation>
+    </message>
+    <message>
+      <source>wrinkle ridge (dorsum)</source>
+      <translation>tuta la mikunjo (dorsum)</translation>
+    </message>
+    <message>
+      <source>sea (mare)</source>
+      <translation>bahari (mare)</translation>
+    </message>
+    <message>
+      <source>lake (lacus)</source>
+      <translation>ziwa (lacus)</translation>
+    </message>
+    <message>
+      <source>crater chain (catena)</source>
+      <translation>mnyororo wa kreta (catena)</translation>
+    </message>
+    <message>
+      <source>valley (vallis)</source>
+      <translation>bonde (vallis)</translation>
+    </message>
+    <message>
+      <source>bay (sinus)</source>
+      <translation>ghuba (sinus)</translation>
+    </message>
+    <message>
+      <source>cape (promontorium)</source>
+      <translation>rasi (promontorium)</translation>
+    </message>
+    <message>
+      <source>scarp (rupes)</source>
+      <translation>genge (rupes)</translation>
+    </message>
+    <message>
+      <source>station (statio)</source>
+      <translation>kituo (statio)</translation>
+    </message>
+    <message>
+      <source>marsh (palus)</source>
+      <translation>kinamasi (palus)</translation>
+    </message>
+    <message>
+      <source>ocean (oceanus)</source>
+      <translation>bahari kuu (oceanus)</translation>
+    </message>
+    <message>
+      <source>plain (planitia)</source>
+      <translation>uwanda (planitia)</translation>
+    </message>
+    <message>
+      <source>landing-site name</source>
+      <translation>jina la eneo la kutua</translation>
+    </message>
+    <message>
+      <source>albedo feature</source>
+      <translation>sifa ya albedo</translation>
+    </message>
+    <message>
+      <source>China</source>
+      <translation>China</translation>
+    </message>
+    <message>
+      <source>India</source>
+      <translation>India</translation>
+    </message>
+    <message>
+      <source>Japan</source>
+      <translation>Japani</translation>
+    </message>
+    <message>
+      <source>USA</source>
+      <translation>Marekani</translation>
+    </message>
+    <message>
+      <source>USSR</source>
+      <translation>Umoja wa Kisovyeti</translation>
+    </message>
+    <message>
+      <source>crewed</source>
+      <translation>yenye wanaanga</translation>
+    </message>
+    <message>
+      <source>lander</source>
+      <translation>chombo cha kutua</translation>
+    </message>
+    <message>
+      <source>lander and rover</source>
+      <translation>chombo cha kutua na gari la uchunguzi</translation>
+    </message>
+    <message>
+      <source>rover</source>
+      <translation>gari la uchunguzi</translation>
+    </message>
+    <message>
+      <source>sample return</source>
+      <translation>kurudisha sampuli</translation>
     </message>
   </context>
 </TS>
