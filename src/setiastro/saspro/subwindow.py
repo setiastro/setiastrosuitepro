@@ -4354,7 +4354,7 @@ class ImageSubWindow(QWidget):
         try:
             from setiastro.saspro.imageops.tiled_canvas import (
                 TILE_DIM, mip_level_for_scale, visible_tile_range,
-                tile_source_rect, level_tile_out_size,
+                tile_raster_rect,
             )
             vr = lbl.visibleRegion().boundingRect()
         except Exception:
@@ -4373,13 +4373,10 @@ class ImageSubWindow(QWidget):
         jobs = []
         for ty in range(ty0, ty1 + 1):
             for tx in range(tx0, tx1 + 1):
-                rect = tile_source_rect(tx, ty, dim, src_w, src_h)
-                if rect is None:
-                    continue
-                if level <= 0:
-                    jobs.append(tuple(rect) + (None, None))
-                else:
-                    jobs.append(tuple(rect) + tuple(level_tile_out_size(rect[2], rect[3], level)))
+                # the canvas's own tile rect, apron included, so keys match
+                job = tile_raster_rect(tx, ty, level, TILE_DIM, src_w, src_h)
+                if job is not None:
+                    jobs.append(job)
         if len(jobs) < 4:
             return
 

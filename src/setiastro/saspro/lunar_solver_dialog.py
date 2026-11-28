@@ -1059,6 +1059,15 @@ class LunarSolverDialog(QDialog):
             _snapshot_header_for_metadata(meta)
         except Exception:
             pass
+        # tell the document's listeners: the Header Viewer rebuilds only on
+        # doc.changed (its set_document is a no-op for the document it already
+        # shows), and 3D Projection re-reads the stored placement. This window
+        # ignores the echo while its worker is still set.
+        if hasattr(doc, "changed"):
+            try:
+                doc.changed.emit()
+            except Exception:
+                pass
         if self._main is not None and hasattr(self._main, "_refresh_header_viewer"):
             try:
                 self._main._refresh_header_viewer(doc)
