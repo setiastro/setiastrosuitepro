@@ -1147,11 +1147,12 @@ class LunarSolverDialog(QDialog):
             types += list(_LINEAR_TYPES)
         if self.chk_lettered.isChecked():
             types += list(_LETTERED_TYPES)
+        sites = self._site_items(sol)        # landing sites don't depend on the feature boxes
         if not types:
-            return []
+            return sites
         feats = LS.visible_features(sol, min_px=float(min_px), types=tuple(types), max_count=1500)
         if not feats:
-            return []
+            return sites
         F = LS.load_features()
         index = {n: i for i, n in enumerate(F["name"])}
         if not self.chk_night.isChecked():
@@ -1174,7 +1175,7 @@ class LunarSolverDialog(QDialog):
             # a region's name sits on its centre: only label regions centred in frame
             if f[1] in _AREA_SET and 0 <= f[2] < W and 0 <= f[3] < H:
                 items.append(dict(name=f[0], area=True, anchor=(f[2], f[3]), r=f[4], poly=None, vis=None))
-        return items + self._site_items(sol)
+        return items + sites
 
     def _site_items(self, sol):
         if not self.chk_sites.isChecked():
