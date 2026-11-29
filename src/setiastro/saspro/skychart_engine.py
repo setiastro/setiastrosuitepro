@@ -362,6 +362,8 @@ class ChartData:
                     alias = [key.upper()]
                     if pre in ("NGC", "IC") and mnum:
                         alias.append(f"{pre}{num}{suf}".upper())
+                    for c in re.findall(r"(?:^|,)\s*C\s*0*(\d+)\s*(?=,|$)", r.get("Identifiers", "") or ""):
+                        alias.append(f"C{int(c)}")                     # Caldwell number
                     common = r.get("Common names", "").strip()
                     rows.append((layer, label, _sex2deg(r["RA"]) * 15.0, _sex2deg(r["Dec"]), mag,
                                  maj, mnr, _f(r["PosAng"]), kind, common, alias))
@@ -378,6 +380,7 @@ class ChartData:
     def _load_saspro_catalog(self):
         """Optional extra layers from SASpro's bundled celestial_catalog.csv."""
         self.extra = {}
+        self.caldwell = {}
         path = None
         try:
             from setiastro.saspro.resources import get_data_path
@@ -387,10 +390,14 @@ class ChartData:
         if path is None or not path.exists():
             return
         want = {"Sharpless": "Sharpless", "LBN": "LBN", "LDN": "LDN", "Abell": "Abell", "PNG": "PNG"}
+        cald = []
         try:
             with open(path, newline="", encoding="utf-8", errors="replace") as f:
                 for r in csv.DictReader(f):
                     cat = (r.get("Catalog") or "").strip()
+                    if cat == "Caldwell":
+                        cald.append(r)
+                        continue
                     if cat not in want:
                         continue
                     t = (r.get("Type") or "").lower()
@@ -420,6 +427,59 @@ class ChartData:
                          maj, mnr, float("nan"), kind, "", []))
         except Exception as e:
             self.log(f"SASpro catalog not loaded: {e}")
+        self._load_caldwell(cald)
+
+    _CALDWELL_KIND = {"open cluster": K_OC, "globular cluster": K_GC, "planetary nebula": K_PN,
+                      "bright nebula": K_NEB, "supernova remnant": K_NEB, "dark nebula": K_DARK}
+
+    def _load_caldwell(self, rows):
+        """Caldwell numbers (SASpro catalog): self.caldwell maps OpenNGC aliases
+        ('NGC869') to the number; the objects OpenNGC lacks (C41 Hyades, C99 Coalsack,
+        C9 Sh2-155) become rows of their own in self.extra['Caldwell']."""
+        self.caldwell = {}
+        own = []
+        done = set()
+        for r in self.dsos:                       # OpenNGC's own identifiers ('C 037')
+            for a in r[10]:
+                if re.fullmatch(r"C\d+", a):
+                    self.caldwell.setdefault(r[10][0], int(a[1:]))
+                    done.add(int(a[1:]))
+        for r in rows:
+            try:
+                m = re.match(r"\s*Caldwell\s*0*(\d+)", r.get("Name") or "")
+                if not m:
+                    continue
+                n = int(m.group(1))
+                if n in done:
+                    continue
+                alt = (r.get("Alt Name") or "").strip()
+                ids = []
+                # 'NGC 869/884', 'NGC 6992/5', 'NGC 2237-9', 'IC 342'
+                for pre, a, b in re.findall(r"\b(NGC|IC)\s*(\d+)(?:\s*[/-]\s*(\d+))?", alt):
+                    ids.append(f"{pre}{a}")
+                    if b:
+                        ids.append(f"{pre}{a[:len(a) - len(b)]}{b}" if len(b) < len(a) else f"{pre}{b}")
+                hit = False
+                for a in ids:
+                    if a in self.dso_index:
+                        self.caldwell.setdefault(a, n)
+                        hit = True
+                if hit:
+                    continue
+                ra, dec = _f(r.get("RA", "")), _f(r.get("Dec", ""))
+                t = (r.get("Type") or "").strip().lower()
+                info = (r.get("Info") or "").strip()
+                sz = [float(v) for v in re.findall(r"\d+(?:\.\d+)?", info)]
+                maj = sz[0] if sz else float("nan")
+                mnr = sz[1] if len(sz) > 1 else maj
+                al = [f"C{n}"] + [canon_id(alt)] if canon_id(alt) else [f"C{n}"]
+                self.caldwell[f"C{n}"] = n
+                own.append(("Caldwell", f"C{n}", ra, dec, _lead_mag(r.get("Magnitude", "")), maj, mnr,
+                            float("nan"), self._CALDWELL_KIND.get(t, K_NEB), "", al))
+            except Exception:
+                continue
+        if own:
+            self.extra["Caldwell"] = own
 
     # ---- names for the nebula shapes of the maps ---------------------------------
     # Bundled VizieR extracts (verbatim TSV):
@@ -480,6 +540,54 @@ class ChartData:
                 self.extra["DarkNeb"] = out
         except Exception as e:
             self.log(f"Nebula names not loaded: {e}")
+        self._load_vdb_ced(d)
+
+    # Cederblad's nebular spectrum: c continuous (reflection), e / E emission lines
+    def _load_vdb_ced(self, d: Path):
+        """Reflection nebulae of van den Bergh (1966, VII/21) and bright diffuse nebulae
+        of Cederblad (1946, VII/231): layers of their own, and names for the shapes."""
+        try:
+            if (d / "vdb.tsv").exists():
+                out = []
+                for r in self._tsv_rows(d / "vdb.tsv"):
+                    ra, dec = _f(r.get("_RAJ2000", "")), _f(r.get("_DEJ2000", ""))
+                    n = r.get("VdB", "").strip()
+                    if ra != ra or dec != dec or not n:
+                        continue
+                    # radii on the blue and red prints; the larger one is the extent
+                    rad = [v for v in (_f(r.get("BRadMax", "")), _f(r.get("RRadMax", ""))) if v == v]
+                    maj = 2.0 * max(rad) if rad else float("nan")
+                    out.append(("vdB", f"vdB {n}", ra, dec, float("nan"), maj, maj, float("nan"),
+                                K_RFN, "", [f"VDB{n}"]))
+                self.extra["vdB"] = out
+            if (d / "ced.tsv").exists():
+                out = []
+                for r in self._tsv_rows(d / "ced.tsv"):
+                    ra, dec = _f(r.get("_RAJ2000", "")), _f(r.get("_DEJ2000", ""))
+                    n = r.get("Ced", "").strip()
+                    if ra != ra or dec != dec or not n:
+                        continue
+                    sub = r.get("m_Ced", "").strip()
+                    sp = r.get("SpNeb", "").strip().lower()
+                    cls = r.get("Class", "").strip()
+                    if "e" in sp:
+                        kind = K_NEB
+                    elif "c" in sp:
+                        kind = K_RFN
+                    else:
+                        kind = K_RFN if cls.startswith("B") else K_NEB
+                    al = [f"CED{n}{sub}".upper()]
+                    nm = re.sub(r"\s+", " ", r.get("Name", "").strip())
+                    cid = canon_id(nm.split("/")[0]) if re.match(r"(NGC|IC)\s*\d", nm) else ""
+                    if cid:
+                        al.append(cid)
+                    common = nm if re.fullmatch(r"[A-Z][a-z]+(?: [A-Za-z]+)*", nm) else ""
+                    maj, mnr = _f(r.get("Dim1", "")), _f(r.get("Dim2", ""))
+                    out.append(("Ced", f"Ced {n}{sub}", ra, dec, float("nan"), maj,
+                                mnr if mnr == mnr else maj, float("nan"), kind, common, al))
+                self.extra["Ced"] = out
+        except Exception as e:
+            self.log(f"vdB / Cederblad not loaded: {e}")
 
     # ---- constellations --------------------------------------------------
     def _load_constellations(self, d: Path):
@@ -658,6 +766,65 @@ class ChartData:
             except Exception as e:
                 self.log(f"Could not read {DARK_MAP_FILE}: {e}")
         return self._dark
+
+    def _dark_at(self, ra, dec):
+        """Dobashi excess (mag) at sky positions, NaN beyond the map."""
+        A, (b0, db, l0, dl, step, margin, bmax) = self._dark
+        l, b = equ_to_gal(ra, dec)
+        l, b = np.degrees(l), np.degrees(b)
+        lw = (l + 180.0) % 360.0 - 180.0
+        i = np.clip(np.round((b - b0) / db).astype(int), 0, A.shape[0] - 1)
+        j = np.clip(np.round((lw - l0) / dl).astype(int), 0, A.shape[1] - 1)
+        return np.where(np.abs(b) <= bmax - 0.05, A[i, j] * step - margin, np.nan)
+
+    def dark_artefacts(self):
+        """Spurious dark spots of the 2MASS extinction map on bright stars (their halo
+        in the near infrared reads as reddening): (ra, dec, radius deg, fill excess).
+
+        Each star brighter than V 4.5 whose map pixel shows an excess is followed
+        outwards ring by ring; when the rings fall to the background within a radius
+        that its brightness allows, the spot is the star's and is filled with the
+        background. A star inside a real, extended cloud never reaches it and keeps
+        its cloud."""
+        if hasattr(self, "_dark_art"):
+            return self._dark_art
+        empty = (np.zeros(0),) * 4
+        self._dark_art = empty
+        if self.dark_map() is None:
+            return empty
+        try:
+            sel = np.nonzero(self.s_mag < 4.5)[0]
+            ra, dec, mag = self.s_ra[sel], self.s_dec[sel], self.s_mag[sel]
+            c0 = self._dark_at(ra, dec)
+            hit = np.nonzero(np.nan_to_num(c0, nan=-9.0) > 0.2)[0]
+            ra, dec, mag = ra[hit], dec[hit], mag[hit]
+            if not len(ra):
+                return empty
+            # the largest spot a star of that brightness makes (red giants are brighter
+            # in J than V tells: Betelgeuse ~20', Rasalgethi ~14', Propus ~7')
+            r_max = np.clip(30.0 * 10.0 ** (-0.12 * mag), 6.0, 32.0) / 60.0
+            radii = np.arange(2.0, 33.0, 1.0) / 60.0
+            pa = np.radians(np.arange(0.0, 360.0, 15.0))
+            # ring points around every star at every radius: (star, radius, angle)
+            rra, rdec = sky_offset(ra[:, None, None], dec[:, None, None],
+                                   np.degrees(pa)[None, None, :], radii[None, :, None])
+            shp = rra.shape
+            v = self._dark_at(rra.ravel() % 360.0, rdec.ravel()).reshape(shp)
+            ring_max = np.nanmax(np.where(np.isnan(v), -9.0, v), axis=2)
+            ring_med = np.nanmedian(np.where(np.isnan(v), 0.0, v), axis=2)
+            out = []
+            for k in range(len(ra)):
+                ok = np.nonzero((ring_max[k] <= 0.15) & (radii <= r_max[k]))[0]
+                if not len(ok):
+                    continue                          # a real cloud around the star
+                j = int(ok[0])
+                out.append((ra[k], dec[k], float(radii[j]), float(min(ring_med[k, j], 0.0))))
+            if out:
+                a = np.array(out, dtype=np.float64)
+                self._dark_art = (a[:, 0], a[:, 1], a[:, 2], a[:, 3])
+        except Exception as e:
+            self.log(f"Dark map star spots not filtered: {e}")
+        return self._dark_art
 
     # ---- Gaia DR3 all-sky bright cache ------------------------------------
     def gaia_bright(self, gaia_dir: Path):
@@ -1042,6 +1209,15 @@ class ChartData:
                                     put_name(piece, ra, dec, piece)
         except Exception as e:
             self.log(f"SASpro catalog not indexed for search: {e}")
+        # name-only and extra catalogs: RCW (with Gum numbers), vdB, Cederblad, dark nebulae
+        for cat, rows in self.extra.items():
+            for r in rows:
+                for a in [r[1]] + list(r[10]):
+                    put(canon_id(str(a)), r[2], r[3], str(r[1]))
+                for c in str(r[9] or "").split(","):
+                    c = c.strip()
+                    if c:
+                        put(canon_id(c), r[2], r[3], f"{c} ({r[1]})")
         # constellations and named stars
         for cid, (nm, ra, dec, _rk) in self.con_names.items():
             put(norm_name(nm), ra, dec, nm, force=True)
@@ -1113,6 +1289,13 @@ class ChartData:
         names = sorted({str(n) for n in self.s_name if str(n)})
         for nm in names:
             add(f"{nm} \u2014 star")
+        cald = {}
+        for a, n in getattr(self, "caldwell", {}).items():
+            cald.setdefault(n, a)
+        for n in sorted(cald):
+            a = cald[n]
+            a = re.sub(r"^(NGC|IC)", r"\1 ", a)
+            add(f"Caldwell {n}" + ("" if a.startswith("C") else f" — {a}"))
         for cat, rows in self.extra.items():
             for r in rows:
                 lab = re.sub(r"^SH2-", "Sh2-", r[1])
@@ -1246,6 +1429,9 @@ _ID_PATTERNS = [
     (r"abell\s*0*(\d+)", "ABELL{}"),
     (r"arp\s*0*(\d+)\s*([a-z]?)", "ARP{}{}"),
     (r"(?:vdb|van\s*den\s*bergh)\s*0*(\d+)", "VDB{}"),
+    (r"(?:ced|cederblad)\s*0*(\d+)\s*([a-z]?)", "CED{}{}"),
+    (r"rcw\s*0*(\d+)", "RCW{}"),
+    (r"gum\s*0*(\d+)", "GUM{}"),
     (r"(?:ugc)\s*0*(\d+)", "UGC{}"),
     (r"(?:pgc)\s*0*(\d+)", "PGC{}"),
     (r"(?:hcg)\s*0*(\d+)", "HCG{}"),
@@ -1927,6 +2113,12 @@ LAYERS = [
      QT_TRANSLATE_NOOP("SkychartEngine", "Abell galaxy clusters (SASpro catalog)"), False),
     ("png", "PNG",
      QT_TRANSLATE_NOOP("SkychartEngine", "Galactic planetary nebulae (SASpro catalog)"), False),
+    ("caldwell", "Caldwell",
+     QT_TRANSLATE_NOOP("SkychartEngine", "Caldwell catalog (109 objects): Caldwell numbers on their labels"), False),
+    ("vdb", "vdB",
+     QT_TRANSLATE_NOOP("SkychartEngine", "Van den Bergh reflection nebulae (1966)"), False),
+    ("ced", "Cederblad",
+     QT_TRANSLATE_NOOP("SkychartEngine", "Cederblad bright diffuse nebulae (1946)"), False),
     ("outlines", QT_TRANSLATE_NOOP("SkychartEngine", "Nebula Outlines"),
      QT_TRANSLATE_NOOP("SkychartEngine", "Real outlines of nebulae at three brightness levels (OpenNGC)"), True),
     ("stars", QT_TRANSLATE_NOOP("SkychartEngine", "Bright Stars"),
@@ -2031,6 +2223,10 @@ class ChartParams:
     res_unit: str = "pixels per inch"
     image_id: str = ""
     match_image: bool = False    # image output on the reference image's own pixel grid
+    # atlas: multi-page PDF of a region (see render_atlas_pdf)
+    atlas_region: str = "constellation"
+    atlas_fov: float = 15.0      # horizontal field of every page, degrees
+    atlas_overlap: float = 10.0  # percent
     # Drawn over a survey photograph (Finder Chart): dark-sky palette, transparent
     # page, no fills, frame, edge labels or legend. Set by render_overlay().
     overlay: bool = False
@@ -2440,6 +2636,32 @@ class ChartRenderer:
             if self.ra_hi - self.ra_lo > 300:
                 self.ra_lo, self.ra_hi = 0.0, 360.0
 
+    def _atlas_tags(self, ts):
+        """Boxes inside the frame of an atlas page that give the page beyond each side:
+        (x, y, w, h, text, size)."""
+        refs = getattr(self, "atlas_refs", None) or {}
+        if not refs:
+            return []
+        x0, y0, x1, y1 = self.frame
+        s = 2.4 * ts
+        arrow = {"top": "↑", "bottom": "↓", "left": "←", "right": "→"}
+        g = 0.9 * ts
+        out = []
+        for side, n in refs.items():
+            text = f"{arrow[side]} {n}"
+            w = self.T.width(text, s, True) + 1.6 * ts
+            h = s + 1.0 * ts
+            if side == "top":
+                bx, by = (x0 + x1 - w) / 2.0, y0 + g
+            elif side == "bottom":
+                bx, by = (x0 + x1 - w) / 2.0, y1 - g - h
+            elif side == "left":
+                bx, by = x0 + g, (y0 + y1 - h) / 2.0
+            else:
+                bx, by = x1 - g - w, (y0 + y1 - h) / 2.0
+            out.append((bx, by, w, h, text, s))
+        return out
+
     def inside(self, x, y, pad=0.0):
         x0, y0, x1, y1 = self.frame
         return (x >= x0 + pad) & (x <= x1 - pad) & (y >= y0 + pad) & (y <= y1 - pad)
@@ -2512,6 +2734,9 @@ class ChartRenderer:
             self._stroke_sky(painter, o[:, 0], o[:, 1], C["outline"], 0.30 * gs)
         if P.marks("stars") or P.marks("gaia"):
             self._draw_stars(painter, self._marked_stars(stars), gs)
+        tags = self._atlas_tags(ts)
+        for bx, by, bw, bh, _t, _s in tags:            # labels keep off the page references
+            self.placer.add((bx, by, bx + bw, by + bh), ("atlas", 0), hard=True)
         self._draw_labels(painter, stars, dsos, ts)
 
         # frame + coordinate labels (an overlay has the host chart's own axes)
@@ -2522,6 +2747,13 @@ class ChartRenderer:
             painter.setPen(pen)
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(QRectF(x0, y0, x1 - x0, y1 - y0))
+            for bx, by, bw, bh, text, s in tags:
+                painter.setPen(QPen(QColor(C["frame"]), 0.18 * gs))
+                painter.setBrush(QBrush(QColor(C["map"])))
+                painter.drawRect(QRectF(bx, by, bw, bh))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                self.T.draw(painter, bx + bw / 2.0, by + bh / 2.0 + 0.36 * s, text, s, C["text"],
+                            bold=True, align="c")
             self._draw_edge_labels(painter, ts, gs)
             if P.legend:
                 self._draw_legend(painter, ts, gs)
@@ -2823,7 +3055,36 @@ class ChartRenderer:
             inside = np.abs(b) <= bmax - 0.05
             v[ok] = np.where(inside, q * step - margin, -margin)
             cov[ok] = inside
-        return v.reshape(X.shape), cov.reshape(X.shape)
+        v = v.reshape(X.shape)
+        self._fill_dark_artefacts(v, xs, ys)
+        return v, cov.reshape(X.shape)
+
+    def _fill_dark_artefacts(self, v, xs, ys):
+        """Fill the map's spurious spots on bright stars (ChartData.dark_artefacts)
+        with the background around them, in place on the chart grid v[ys, xs]."""
+        ra, dec, rad, fill = self.d.dark_artefacts()
+        if not len(ra):
+            return
+        x, y, th = self.proj.project(ra, dec)
+        x0, y0, x1, y1 = self.frame
+        near = np.nonzero((th < self.proj.tmax) & np.isfinite(x) & (x > x0 - 50) & (x < x1 + 50)
+                          & (y > y0 - 50) & (y < y1 + 50))[0]
+        if not len(near):
+            return
+        # radius on the chart: to a point that far north (or south near the pole)
+        ra, dec, rad, fill = ra[near], dec[near], rad[near], fill[near]
+        x, y = x[near], y[near]
+        ex, ey, _t = self.proj.project(*sky_offset(ra, dec, np.where(dec > 80, 180.0, 0.0), rad))
+        r_mm = 1.1 * np.hypot(ex - x, ey - y)                  # the smoothing spreads them
+        for k in np.nonzero(np.isfinite(r_mm))[0]:
+            i0, i1 = np.searchsorted(ys, [y[k] - r_mm[k], y[k] + r_mm[k]])
+            j0, j1 = np.searchsorted(xs, [x[k] - r_mm[k], x[k] + r_mm[k]])
+            if i0 >= i1 or j0 >= j1:
+                continue
+            gy, gx = np.meshgrid(ys[i0:i1], xs[j0:j1], indexing="ij")
+            m = (gx - x[k]) ** 2 + (gy - y[k]) ** 2 <= r_mm[k] ** 2
+            sub = v[i0:i1, j0:j1]
+            sub[m] = np.minimum(sub[m], fill[k])
 
     # ---- nebulae: one clean profile per nebula ---------------------------------
     @staticmethod
@@ -3586,10 +3847,13 @@ class ChartRenderer:
         L, d = self.p.layers, self.d
         rows = []
         want = {"Messier": L.get("messier"), "NGC": L.get("ngc"), "IC": L.get("ic"), "Other": L.get("other")}
-        if any(want.values()):
-            rows += [r for r in d.dsos if want.get(r[0])]
+        cald = getattr(d, "caldwell", {}) if L.get("caldwell") else {}
+        if any(want.values()) or cald:
+            # Caldwell objects are shown even when their own catalog layer is off
+            rows += [r for r in d.dsos if want.get(r[0]) or (cald and any(a in cald for a in r[10]))]
         for key, cat in (("sharpless", "Sharpless"), ("lbn", "LBN"), ("ldn", "LDN"),
-                         ("abell", "Abell"), ("png", "PNG")):
+                         ("abell", "Abell"), ("png", "PNG"), ("caldwell", "Caldwell"),
+                         ("vdb", "vdB"), ("ced", "Ced")):
             if L.get(key):
                 rows += d.extra.get(cat, [])
         if not rows:
@@ -3603,19 +3867,21 @@ class ChartRenderer:
         for i in keep:
             layer, label, ra_i, dec_i, mag, maj, mnr, pa, kind, common, _al = rows[i]
             a_mm = (maj / 120.0 * self.mm_per_deg) if maj == maj else 0.0      # semi-major, mm
+            cn = next((cald[a] for a in _al if a in cald), 0) if cald else 0
+            star = layer == "Messier" or cn             # always on the chart, like Messier
             if mag == mag:
                 # a nebula whose real shape is on the chart keeps its label whatever its
                 # catalog magnitude (IC 443 on wide fields)
-                if mag > self.dso_mag and layer != "Messier" and not (
+                if mag > self.dso_mag and not star and not (
                         kind in (K_NEB, K_CLNEB, K_RFN, K_DARK) and self._shape_at(kind, _al, x[i], y[i])):
                     continue
-            elif (layer != "Messier" and a_mm < 0.9 * rmin and not common
+            elif (not star and a_mm < 0.9 * rmin and not common
                   and not any(a in self.outlined for a in _al)):
                 continue
             has_outline = any(a in self.outlined for a in _al)
             out.append(dict(layer=layer, label=label, ra=ra_i, dec=dec_i, x=float(x[i]), y=float(y[i]),
                             mag=mag, maj=maj, mnr=mnr, pa=pa, kind=kind, a=a_mm, outlined=has_outline,
-                            common=common))
+                            common=common, cald=cn))
         for o in out:
             if o["layer"] == "Sharpless":
                 o["label"] = re.sub(r"^SH2[-\s]*", "Sh2-", o["label"], flags=re.I)
@@ -3649,20 +3915,23 @@ class ChartRenderer:
                     o["mapped"] = True
                 elif small and o["layer"] in ("Messier", "NGC", "IC", "Other"):
                     pass                                 # compact: ellipse symbol
+                elif o["cald"]:
+                    pass                                 # a Caldwell object stays on the chart
                 else:
                     o["hide"] = True
-            elif k == K_RFN and not L.get("outlines"):
+            elif k == K_RFN and not L.get("outlines") and o["layer"] not in ("vdB", "Ced") \
+                    and not o["cald"]:
                 o["hide"] = True
         out = [o for o in out if not o["hide"]]
         for o in out:
             # Lynds / Sharpless entries crowd wide fields: label only those that are
             # not tiny on the chart
-            if o["mapped"] and o["layer"] in ("LBN", "LDN", "Sharpless"):
+            if o["mapped"] and o["layer"] in ("LBN", "LDN", "Sharpless", "Ced"):
                 if 2.0 * o["a"] < (1.5 if o["layer"] == "Sharpless" else 4.0):
                     o["skip_label"] = True
         out = [o for o in out if not o.get("skip_label")]
-        # Messier first, then brighter / larger
-        out.sort(key=lambda o: (0 if o["layer"] == "Messier" else 1,
+        # Messier (and Caldwell) first, then brighter / larger
+        out.sort(key=lambda o: (0 if o["layer"] == "Messier" or o["cald"] else 1,
                                 o["mag"] if o["mag"] == o["mag"] else 99.0, -o["a"]))
         if len(out) > 2500:
             self.log(f"DSO layer limited to 2500 of {len(out)} objects.")
@@ -3713,8 +3982,8 @@ class ChartRenderer:
                 o["map_hides_edge"] = True
         return out
 
-    _LAYER_PRIO = {"Messier": 0, "NGC": 1, "IC": 2, "Other": 3, "Sharpless": 4, "LBN": 5,
-                   "LDN": 6, "PNG": 7, "Abell": 8}
+    _LAYER_PRIO = {"Messier": 0, "Caldwell": 0.5, "NGC": 1, "IC": 2, "Other": 3, "Sharpless": 4,
+                   "LBN": 5, "vdB": 5.3, "Ced": 5.6, "LDN": 6, "PNG": 7, "Abell": 8}
     _FAMILY = {K_NEB: "n", K_CLNEB: "n", K_RFN: "n", K_DARK: "d", K_PN: "p", K_OC: "c",
                K_GC: "c", K_ASSOC: "c", K_GALAXY: "g", K_GROUP: "g"}
 
@@ -3797,7 +4066,16 @@ class ChartRenderer:
             painter.setBrush(Qt.BrushStyle.NoBrush)
 
     _CAT_LAYER = {"Messier": "messier", "NGC": "ngc", "IC": "ic", "Other": "other",
-                  "Sharpless": "sharpless", "LBN": "lbn", "LDN": "ldn", "Abell": "abell", "PNG": "png"}
+                  "Sharpless": "sharpless", "LBN": "lbn", "LDN": "ldn", "Abell": "abell", "PNG": "png",
+                  "Caldwell": "caldwell", "vdB": "vdb", "Ced": "ced"}
+
+    def _layer_key(self, o):
+        """The layer whose marks / labels settings apply to an object: a Caldwell
+        object follows the Caldwell layer when its own catalog layer is off."""
+        k = self._CAT_LAYER.get(o["layer"]) or "ngc"
+        if o.get("cald") and not self.p.layers.get(k):
+            return "caldwell"
+        return k
 
     def _draw_dsos(self, painter, dsos, gs):
         # large objects first so that small ones remain visible on top
@@ -3805,7 +4083,7 @@ class ChartRenderer:
             if o["outlined"] or (o.get("mapped") and not o.get("map_hides_edge")):
                 self.kinds_drawn.add(K_NEB if o["kind"] == K_CLNEB else o["kind"])
                 continue                 # its real shape is already on the chart
-            if not self.p.marks(self._CAT_LAYER.get(o["layer"], "ngc")):
+            if not self.p.marks(self._layer_key(o)):
                 continue
             self._symbol(painter, o["kind"], o["x"], o["y"], o["sa"], o["sb"], o["ang"], gs,
                          ghost=bool(o.get("map_hides_edge")))
@@ -3841,8 +4119,8 @@ class ChartRenderer:
 
     # ---- names for the nebula regions -----------------------------------------
     _REGION_FAMILY = {K_NEB: (K_NEB, K_CLNEB), K_DARK: (K_DARK,), K_RFN: (K_RFN, K_NEB)}
-    _REGION_PRIO = {"Messier": 0, "NGC": 1, "IC": 2, "Sharpless": 3, "RCW": 3.5, "Other": 4, "LBN": 5,
-                    "LDN": 6, "DarkNeb": 7}
+    _REGION_PRIO = {"Messier": 0, "Caldwell": 0.5, "NGC": 1, "IC": 2, "Sharpless": 3, "RCW": 3.5,
+                    "Other": 4, "vdB": 4.3, "Ced": 4.6, "LBN": 5, "LDN": 6, "DarkNeb": 7}
 
     def _neb_catalog(self):
         """Every catalogued nebula (all catalogs, whatever layers are on), cached."""
@@ -3851,7 +4129,7 @@ class ChartRenderer:
         if cat is None:
             kinds = (K_NEB, K_CLNEB, K_RFN, K_DARK)
             rows = [r for r in d.dsos if r[8] in kinds]
-            for c in ("Sharpless", "RCW", "LBN", "LDN", "DarkNeb"):
+            for c in ("Caldwell", "Sharpless", "RCW", "vdB", "Ced", "LBN", "LDN", "DarkNeb"):
                 rows += [r for r in d.extra.get(c, []) if r[8] in kinds]
             cat = d._neb_cat = (np.array([r[2] for r in rows], dtype=np.float64),
                                 np.array([r[3] for r in rows], dtype=np.float64), rows)
@@ -3929,7 +4207,7 @@ class ChartRenderer:
 
         # objects already named on the chart
         named = [(float(o["x"]), float(o["y"]), o["kind"]) for o in dsos
-                 if P.labels(self._CAT_LAYER.get(o["layer"], "ngc"))]
+                 if P.labels(self._layer_key(o))]
         ra, dec, rows = self._neb_catalog()
         if not rows:
             return []
@@ -4014,27 +4292,31 @@ class ChartRenderer:
         # deep sky
         s_m, s_n = 2.5 * ts, 2.15 * ts
         for n, o in enumerate(dsos):
-            if not P.labels(self._CAT_LAYER.get(o["layer"], "ngc")):
+            if not P.labels(self._layer_key(o)):
                 continue
             mes = o["layer"] == "Messier"
-            size = s_m if mes else s_n
+            cn = o.get("cald") if L.get("caldwell") else 0
+            size = s_m if (mes or cn) else s_n
             rad = min(max(o["sa"], o["sb"]) * (0.75 if o["ang"] else 1.0), 5.0)
             if o["outlined"] or o.get("mapped"):
                 rad = 0.6
-            pr = 0 if mes else (2 if o["layer"] in ("NGC", "IC", "Other", "Sharpless") else 4)
-            # always label Messier objects, and NGC/IC objects that are big on the chart
-            # or drawn with their own outline (in rich star fields they may cover stars)
-            must = mes or (o["layer"] in ("NGC", "IC") and
-                           (o["outlined"] or o.get("mapped") or max(o["sa"], o["sb"]) >= 2.0))
+            pr = 0 if mes else (1 if cn else (2 if o["layer"] in ("NGC", "IC", "Other", "Sharpless") else 4))
+            # always label Messier and Caldwell objects, and NGC/IC objects that are big on
+            # the chart or drawn with their own outline (in rich star fields they may cover stars)
+            must = mes or bool(cn) or (o["layer"] in ("NGC", "IC") and
+                                       (o["outlined"] or o.get("mapped") or max(o["sa"], o["sb"]) >= 2.0))
             text = str(o["label"])
             if narrow and o["layer"] == "NGC" and text[:1].isdigit():
                 text = f"NGC {text}"
             elif narrow and o["layer"] == "IC" and re.match(r"^I(C)?\s*\d", text):
                 text = "IC " + re.sub(r"^I(C)?\s*", "", text)
+            if cn and o["layer"] != "Caldwell":
+                # wide fields: the Caldwell number alone, as Messier; narrow ones: both
+                text = f"{text} \u00b7 C{cn}" if narrow else f"C{cn}"
             alts = [text]
             common = popular_name(o["layer"], str(o["label"]), str(o.get("common") or ""))
             if with_common and common and common.lower() not in text.lower() and \
-                    o["layer"] in ("Messier", "NGC", "IC", "Other"):
+                    (o["layer"] in ("Messier", "NGC", "IC", "Other", "Ced") or cn):
                 alts = [f"{text}  {common}", text]
             ax, ay = o["x"], o["y"]
             if (o["outlined"] or o.get("mapped")) and o["kind"] in (K_NEB, K_CLNEB, K_RFN, K_DARK):
@@ -4183,6 +4465,8 @@ class ChartRenderer:
         bb, bi = P.text_bold, P.text_italic
         # --- left block: title and chart data
         title = P.title.strip() or self.d.constellation_at(P.ra, P.dec)
+        if getattr(self, "page_tag", ""):
+            title = f"{title}  ·  {self.page_tag}"          # atlas page
         y = top + 1.5 * ts + tsz
         TT.draw(painter, x0, y, title, tsz, col, bold=tb, italic=ti)
         lines = [
@@ -4303,6 +4587,347 @@ def render_pdf(params: ChartParams, data: ChartData, path: str, log=print) -> Ch
     return r
 
 
+# -----------------------------------------------------------------------------
+# Atlas: a region covered by pages of one field, in a multi-page PDF
+# -----------------------------------------------------------------------------
+ATLAS_REGIONS = ("constellation", "field")
+
+
+def _unit(ra, dec):
+    ra, dec = np.asarray(ra, dtype=np.float64) * D2R, np.asarray(dec, dtype=np.float64) * D2R
+    return np.vstack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
+
+
+def _constellation_test(data: ChartData, cid: str):
+    """contains(ra, dec) -> bool array for one constellation (all its border rings),
+    and its densified border (ra, dec)."""
+    parts, bra, bdec = [], [], []
+    for ring in data.con_polys.get(cid) or []:
+        ring = np.asarray(ring, dtype=np.float64)
+        if len(ring) < 3:
+            continue
+        if np.any(ring[0] != ring[-1]):
+            ring = np.vstack([ring, ring[:1]])
+        r1, d1 = ChartRenderer._densify(ring, 0.5)
+        bra.append(r1)
+        bdec.append(d1)
+        # the ring in the stereographic plane around its mean direction, where the
+        # constellation (smaller than a hemisphere) is the ring's inside
+        v = _unit(r1, d1)
+        m = v.mean(axis=1)
+        m /= np.linalg.norm(m)
+        e = np.cross([0.0, 0.0, 1.0], m)
+        if np.linalg.norm(e) < 1e-9:
+            e = np.array([0.0, 1.0, 0.0])
+        e /= np.linalg.norm(e)
+        n = np.cross(m, e)
+        k = 2.0 / (1.0 + m @ v)
+        cos_r = float((m @ v).min())
+        parts.append((m, e, n, k * (e @ v), k * (n @ v), cos_r))
+
+    def contains(ra, dec):
+        u = _unit(np.atleast_1d(ra), np.atleast_1d(dec))
+        out = np.zeros(u.shape[1], dtype=bool)
+        for m, e, n, qx, qy, cos_r in parts:
+            c = m @ u
+            near = np.nonzero(c >= cos_r - 0.01)[0]
+            if not len(near):
+                continue
+            k = 2.0 / np.maximum(1.0 + c[near], 1e-6)
+            px, py = k * (e @ u[:, near]), k * (n @ u[:, near])
+            out[near] |= ChartRenderer._pip(px, py, qx, qy)
+        return out
+
+    if not bra:
+        return None, None, []
+    return contains, (np.concatenate(bra), np.concatenate(bdec)), list(zip(bra, bdec))
+
+
+def _atlas_base(params: ChartParams) -> ChartParams:
+    """The chart settings every atlas page shares: north up, no image outline."""
+    return replace(params, rotation=0.0, mirrored=False, outline=[], outline_name="", image_mag=0.0,
+                   match_image=False, ref_grid={}, overlay=False)
+
+
+def _page_box(r: "ChartRenderer", n=9):
+    """Sky positions of an n x n grid over a page's map frame."""
+    x0, y0, x1, y1 = r.frame
+    gx, gy = np.meshgrid(np.linspace(x0, x1, n), np.linspace(y0, y1, n))
+    return r.proj.inverse(gx.ravel(), gy.ravel())
+
+
+def _in_page(r: "ChartRenderer", ra, dec, pad=0.0):
+    x, y, th = r.proj.project(np.atleast_1d(np.asarray(ra, dtype=np.float64)),
+                              np.atleast_1d(np.asarray(dec, dtype=np.float64)))
+    return (th < r.proj.tmax) & np.isfinite(x) & r.inside(x, y, pad)
+
+
+def atlas_layout(params: ChartParams, data: ChartData, region: str = "constellation",
+                 page_fov: float = 15.0, overlap: float = 0.10, log=print):
+    """Pages that cover a region of the sky with charts of one field.
+
+    region: 'constellation' (the constellation at the chart centre, or the one the
+    title names) or 'field' (the area of the chart as set up). The pages are north
+    up, in declination bands from north to south; a band's step in right ascension
+    follows its declination, a region with a celestial pole in it gets a polar
+    page, and pages that do not reach the region are left out. The overlap grows
+    until every point of the region is on a page.
+
+    Returns (overview ChartParams, [page ChartParams], region name, the region's
+    border rings as [(ra, dec)] for a constellation)."""
+    base = _atlas_base(params)
+    page_fov = float(min(max(page_fov, 0.5), 90.0))
+    probe = ChartRenderer(replace(base, ra=0.0, dec=0.0, fov=page_fov), data, log)
+    fw, fh = probe.fov_w, probe.fov_h
+    x0, y0, x1, y1 = probe.frame
+    aspect = (x1 - x0) / max(y1 - y0, 1e-6)
+    if region == "constellation":
+        cid = data._constellation_id(params.title) if params.title.strip() else None
+        cid = cid or data._constellation_id(data.constellation_at(params.ra, params.dec))
+        contains, border, rings = _constellation_test(data, cid) if cid else (None, None, [])
+        if contains is None:
+            raise ValueError("No constellation found for the atlas.")
+        name = next((nm for k, (nm, _a, _b, _r) in data.con_names.items() if k[:3] == cid), cid)
+        v = data.constellation_view(cid, aspect, params.projection)
+        over = replace(base, ra=v[0], dec=v[1], fov=v[2], title=params.title or name)
+        bra, bdec = border
+    else:
+        if region != "field":
+            raise ValueError(f"Unknown atlas region: {region}")
+        rings = []
+        over = replace(base, title=params.title)
+        ro = ChartRenderer(over, data, log)
+        name = params.title.strip() or data.constellation_at(params.ra, params.dec)
+
+        def contains(ra, dec, _r=ro):
+            return _in_page(_r, ra, dec)
+
+        bra, bdec = _page_box(ro, 41)
+        bra, bdec = bra[np.isfinite(bra)], bdec[np.isfinite(bdec)]
+    pole_n, pole_s = bool(contains(0.0, 90.0)[0]), bool(contains(0.0, -90.0)[0])
+    dec_lo = -90.0 if pole_s else float(np.min(bdec))
+    dec_hi = 90.0 if pole_n else float(np.max(bdec))
+    c = _unit(bra, bdec).mean(axis=1)
+    ra_c = math.degrees(math.atan2(c[1], c[0])) % 360.0
+    dra = (bra - ra_c + 180.0) % 360.0 - 180.0
+    ra_lo, ra_hi = ra_c + float(dra.min()), ra_c + float(dra.max())
+    full = pole_n or pole_s or ra_hi - ra_lo > 300.0
+    # points of the region, to check the coverage
+    sp = max(fh / 6.0, 0.25)
+    gd = np.arange(dec_lo, dec_hi + sp, sp)
+    pts_ra, pts_dec = [], []
+    for d in np.clip(gd, -89.9, 89.9):
+        s = sp / max(math.cos(d * D2R), 0.02)
+        rr = np.arange(0.0, 360.0, s) if full else np.arange(ra_lo, ra_hi + s, s)
+        pts_ra.append(rr % 360.0)
+        pts_dec.append(np.full(len(rr), d))
+    pts_ra, pts_dec = np.concatenate(pts_ra), np.concatenate(pts_dec)
+    keep = contains(pts_ra, pts_dec)
+    pts_ra = np.concatenate([pts_ra[keep], bra[::4] % 360.0])
+    pts_dec = np.concatenate([pts_dec[keep], bdec[::4]])
+
+    def tile(ov):
+        centres = []
+        # a page's straight top and bottom edges cut the curved parallels at the
+        # corners: the outer bands reach a little beyond the region
+        lo, hi = dec_lo - 0.5 * ov * fh, dec_hi + 0.5 * ov * fh
+        if pole_n:
+            centres.append((0.0, 90.0))
+            hi = 90.0 - fh / 2.0 + ov * fh
+        if pole_s:
+            lo = -90.0 + fh / 2.0 - ov * fh
+        step_d = fh * (1.0 - ov)
+        span = hi - lo
+        nb = 1 if span <= fh else int(math.ceil((span - fh) / step_d)) + 1
+        bands = [(lo + hi) / 2.0] if nb == 1 else list(np.linspace(hi - fh / 2.0, lo + fh / 2.0, nb))
+        for dc in bands:
+            a, b = dc - fh / 2.0, dc + fh / 2.0
+            d_eq = 0.0 if a < 0.0 < b else min(abs(a), abs(b))
+            cosd = max(math.cos(min(d_eq, 89.0) * D2R), 0.02)
+            cover = fw / cosd
+            step = cover * (1.0 - ov)
+            if full:
+                n = max(1, int(math.ceil(360.0 / step)))
+                ras = [(360.0 / n) * (i + 0.5) for i in range(n)]
+            else:
+                w = ra_hi - ra_lo + ov * cover
+                n = 1 if w <= cover else int(math.ceil((w - cover) / step)) + 1
+                mid = (ra_lo + ra_hi) / 2.0
+                ras = [mid + (i - (n - 1) / 2.0) * step for i in range(n)]
+            for r_ in sorted(ras, reverse=True):          # east is left: right ascension falls
+                centres.append((r_ % 360.0, float(np.clip(dc, -89.999, 89.999))))
+        if pole_s:
+            centres.append((0.0, -90.0))
+        rs = []
+        for ra0, dec0 in centres:
+            pr = ChartRenderer(replace(base, ra=ra0, dec=dec0, fov=page_fov), data, log)
+            gra, gdec = _page_box(pr)
+            ok = np.isfinite(gra)
+            if contains(gra[ok], gdec[ok]).any() or _in_page(pr, pts_ra, pts_dec).any():
+                rs.append(pr)
+        if not len(pts_ra):
+            return rs, 1.0
+        M = np.array([_in_page(pr, pts_ra, pts_dec) for pr in rs], dtype=bool).reshape(len(rs), -1)
+        # drop the pages whose part of the region the others already show (near the
+        # poles the bands overlap a lot), the least useful first
+        alive = np.ones(len(rs), dtype=bool)
+        while True:
+            cnt = M[alive].sum(axis=0)
+            best = None
+            for i in np.nonzero(alive)[0]:
+                mine = M[i]
+                if not mine.any() or np.all(cnt[mine] >= 2):
+                    u = int(mine.sum())
+                    if best is None or u < best[0]:
+                        best = (u, i)
+            if best is None:
+                break
+            alive[best[1]] = False
+        rs = [r for r, a in zip(rs, alive) if a]
+        covered = M[alive].any(axis=0) if alive.any() else np.zeros(M.shape[1], dtype=bool)
+        return rs, float(np.mean(covered))
+
+    ov = min(max(float(overlap), 0.0), 0.5)
+    pages, cov = tile(ov)
+    while cov < 1.0 and ov < 0.5:
+        ov = min(ov + 0.05, 0.5)
+        pages, cov = tile(ov)
+    if cov < 1.0:
+        log(f"Atlas: {100.0 * (1.0 - cov):.1f}% of the region is not on any page.")
+    elif ov > overlap + 1e-6:
+        log(f"Atlas: overlap raised to {100.0 * ov:.0f}% to cover the whole region.")
+    # the overview takes in every page
+    if pages:
+        ro = ChartRenderer(over, data, log)
+        cx, cy = (ro.frame[0] + ro.frame[2]) / 2.0, (ro.frame[1] + ro.frame[3]) / 2.0
+        hw, hh = (ro.frame[2] - ro.frame[0]) / 2.0, (ro.frame[3] - ro.frame[1]) / 2.0
+        f = 1.0
+        for pr in pages:
+            gra, gdec = _page_box(pr, 5)
+            x, y, th = ro.proj.project(gra, gdec)
+            ok = np.isfinite(x) & (th < ro.proj.tmax)
+            if ok.any():
+                f = max(f, float(np.max(np.abs(x[ok] - cx))) / hw, float(np.max(np.abs(y[ok] - cy))) / hh)
+        if f > 1.0:
+            over = replace(over, fov=min(over.fov * f * 1.04, _PROJ_FOVMAX.get(over.projection, 240.0)))
+    return over, [pr.p for pr in pages], name, rings
+
+
+def _atlas_neighbours(rs):
+    """{page index: {side: number of the page beyond that side}}."""
+    out = {}
+    for i, r in enumerate(rs):
+        x0, y0, x1, y1 = r.frame
+        cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        sides = {"top": (cx, y0 - 3.0), "bottom": (cx, y1 + 3.0), "left": (x0 - 3.0, cy),
+                 "right": (x1 + 3.0, cy)}
+        refs = {}
+        for side, (sx, sy) in sides.items():
+            ra, dec = r.proj.inverse(np.array([sx]), np.array([sy]))
+            if not np.isfinite(ra[0]):
+                continue
+            best = None
+            for j, q in enumerate(rs):
+                if j == i or not _in_page(q, ra, dec, pad=1.0)[0]:
+                    continue
+                x, y, _t = q.proj.project(ra, dec)
+                qx, qy = (q.frame[0] + q.frame[2]) / 2.0, (q.frame[1] + q.frame[3]) / 2.0
+                dd = float(np.hypot(x[0] - qx, y[0] - qy))
+                if best is None or dd < best[0]:
+                    best = (dd, j)
+            if best is not None:
+                refs[side] = str(best[1] + 1)
+        out[i] = refs
+    return out
+
+
+def _draw_atlas_index(painter, ro: "ChartRenderer", rs, outline=None):
+    """Outline and number every page on the overview chart, over the region's outline."""
+    x0, y0, x1, y1 = ro.frame
+    painter.save()
+    painter.setClipRect(QRectF(x0, y0, x1 - x0, y1 - y0))
+    col = QColor("#000000" if ro.p.black_white else "#b03a2e")
+    pen = QPen(col, 0.30 * ro.p.graphics_scale)
+    painter.setPen(pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    ts = ro.p.text_scale
+    T = getattr(ro, "T", None) or TextEngine(ro.p.font or QApplication.font().family(), ro.p.text_as_paths)
+    if outline:
+        hl = QColor(col)
+        hl.setAlpha(110)
+        for ra, dec in outline:
+            ro._stroke_sky(painter, np.asarray(ra), np.asarray(dec), hl, 0.9 * ro.p.graphics_scale)
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+    for k, pr in enumerate(rs):
+        a0, b0, a1, b1 = pr.frame
+        t = np.linspace(0.0, 1.0, 40)
+        ex = np.concatenate([a0 + (a1 - a0) * t, np.full(40, a1), a1 - (a1 - a0) * t, np.full(40, a0)])
+        ey = np.concatenate([np.full(40, b0), b0 + (b1 - b0) * t, np.full(40, b1), b1 - (b1 - b0) * t])
+        ra, dec = pr.proj.inverse(ex, ey)
+        x, y, th = ro.proj.project(ra, dec)
+        ok = np.isfinite(x) & (th < ro.proj.tmax)
+        path = QPainterPath()
+        pen_down = False
+        for u, v, g in zip(x.tolist(), y.tolist(), ok.tolist()):
+            if not g:
+                pen_down = False
+                continue
+            if pen_down:
+                path.lineTo(u, v)
+            else:
+                path.moveTo(u, v)
+                pen_down = True
+        painter.drawPath(path)
+        cx, cy, cth = ro.proj.project(np.array([pr.p.ra]), np.array([pr.p.dec]))
+        if np.isfinite(cx[0]) and cth[0] < ro.proj.tmax:
+            T.draw(painter, float(cx[0]), float(cy[0]) + 1.6 * ts, str(k + 1), 4.5 * ts, col, bold=True,
+                   halo=ro.C["map"], halo_w=0.9 * ts, align="c")
+    painter.restore()
+
+
+def render_atlas_pdf(params: ChartParams, data: ChartData, path: str, region: str = "constellation",
+                     page_fov: float = 15.0, overlap: float = 0.10, log=print, progress=None) -> int:
+    """A multi-page PDF: an index chart of the region with the pages outlined and
+    numbered, then one chart per page, each telling which page continues it beyond
+    every side. progress(done, total) may return False to stop. Returns the page count."""
+    over, pages, name, outline = atlas_layout(params, data, region, page_fov, overlap, log)
+    if not pages:
+        raise ValueError("The atlas has no page.")
+    rs = [ChartRenderer(p, data, log) for p in pages]
+    refs = _atlas_neighbours(rs)
+    n = len(rs)
+    ro = ChartRenderer(over, data, log)
+    ro.page_tag = _tr("Atlas index, {0} pages").format(n)
+    w = QPdfWriter(path)
+    w.setPageSize(QPageSize(QSizeF(ro.pw, ro.ph), QPageSize.Unit.Millimeter))
+    w.setPageMargins(QMarginsF(0, 0, 0, 0))
+    w.setResolution(1200)
+    w.setTitle(_tr("Atlas of {0}").format(params.title or name))
+    w.setCreator("Seti Astro Suite Pro")
+    p = QPainter(w)
+    try:
+        k = 1200.0 / 25.4
+        p.scale(k, k)
+        ro.render(p)
+        _draw_atlas_index(p, ro, rs, outline)
+        done = 0
+        for i, r in enumerate(rs):
+            if progress is not None and progress(i, n) is False:
+                log("Atlas stopped.")
+                break
+            w.newPage()
+            r.page_tag = f"{i + 1} / {n}"
+            r.atlas_refs = refs.get(i, {})
+            r.render(p)
+            done += 1
+        if progress is not None and done == n:
+            progress(n, n)
+    finally:
+        p.end()
+    return done
+
+
 def render_image(params: ChartParams, data: ChartData, dpi: float = 300.0, log=print):
     """-> (QImage, renderer)"""
     r = ChartRenderer(params, data, log)
@@ -4326,7 +4951,8 @@ def render_image(params: ChartParams, data: ChartData, dpi: float = 300.0, log=p
 # the Milky Way, the nebulae and the stars themselves, so those are labelled,
 # never painted; the grid is the host chart's own.
 OVERLAY_LAYERS = ("ecliptic", "galactic", "borders", "lines", "connames", "messier", "ngc", "ic",
-                  "other", "sharpless", "lbn", "ldn", "abell", "png", "starnames", "bayer",
+                  "other", "sharpless", "lbn", "ldn", "abell", "png", "caldwell", "vdb", "ced",
+                  "starnames", "bayer",
                   "variable", "double")
 OVERLAY_DEFAULTS = {"borders": True, "lines": True, "connames": True, "messier": True,
                     "ngc": True, "ic": True, "starnames": True, "bayer": True}
@@ -4504,7 +5130,8 @@ class WcsProjection:
 # Layers the image-view overlay offers (the RA/Dec grid is the view's own).
 WCS_OVERLAY_GROUPS = {
     "constellations": ("borders", "lines", "connames"),
-    "dso": ("messier", "ngc", "ic", "other", "sharpless", "lbn", "ldn", "abell", "png"),
+    "dso": ("messier", "ngc", "ic", "other", "sharpless", "lbn", "ldn", "abell", "png", "caldwell",
+            "vdb", "ced"),
     "stars": ("starnames", "bayer"),
 }
 

@@ -858,6 +858,32 @@ class SkyChartPanel(QWidget):
         f.addRow("", self.ck_match)
         for gb in (self.gb_svg, self.gb_pdf, self.gb_png, self.gb_image):
             v.addWidget(gb)
+        # atlas: the region covered by pages of one field, in one PDF
+        ga = QGroupBox(self.tr("Atlas (multi-page PDF)"))
+        fa = QFormLayout(ga)
+        self.cb_atlas = QComboBox()
+        self.cb_atlas.addItem(self.tr("Constellation at the chart centre (or named in the title)"), "constellation")
+        self.cb_atlas.addItem(self.tr("Area of the chart"), "field")
+        fa.addRow(self.tr("Region:"), self.cb_atlas)
+        self.sp_atlas_fov = self._dspin(1.0, 90.0, 1.0, 1, "°")
+        self.sp_atlas_fov.setToolTip(self.tr("Horizontal field of every page"))
+        fa.addRow(self.tr("Page field:"), self.sp_atlas_fov)
+        self.sp_atlas_ov = self._dspin(0.0, 50.0, 5.0, 0, " %")
+        self.sp_atlas_ov.setToolTip(self.tr("Overlap between neighbouring pages. It grows by itself\n"
+                                            "where it is needed to leave no gap."))
+        fa.addRow(self.tr("Overlap:"), self.sp_atlas_ov)
+        row = QHBoxLayout()
+        self.bt_atlas = QPushButton(self.tr("Make Atlas PDF..."))
+        self.bt_atlas.setToolTip(self.tr("An index chart of the region with the pages numbered, then one\n"
+                                         "chart per page, north up, with the current settings. Each page\n"
+                                         "tells which page continues it beyond every side."))
+        self.bt_atlas.clicked.connect(self.make_atlas)
+        self.lb_atlas = QLabel("")
+        self.lb_atlas.setStyleSheet("color: gray;")
+        row.addWidget(self.bt_atlas)
+        row.addWidget(self.lb_atlas, 1)
+        fa.addRow("", row)
+        v.addWidget(ga)
         g = QGroupBox(self.tr("Raster resolution (PNG and image)"))
         f = QFormLayout(g)
         self.sp_res = self._dspin(10.0, 2400.0, 10.0, 2)
@@ -875,7 +901,8 @@ class SkyChartPanel(QWidget):
                       "Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, "
                       "names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), "
                       "Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS "
-                      "extinction (dark clouds), RCW and Dutra & Bica 2002 (nebula names, VizieR), "
+                      "extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & "
+                      "Bica 2002 (nebulae, VizieR), "
                       "d3-celestial (constellations, BSD), SASpro catalogs."))
         note.setWordWrap(True)
         note.setStyleSheet("color: gray;")
@@ -1046,6 +1073,9 @@ class SkyChartPanel(QWidget):
         self.sp_res.valueChanged.connect(lambda *_: self._schedule_save())
         self.cb_resunit.currentTextChanged.connect(lambda *_: self._schedule_save())
         self.ck_auto.toggled.connect(lambda *_: self._schedule_save())
+        self.cb_atlas.currentIndexChanged.connect(lambda *_: self._atlas_changed())
+        self.sp_atlas_fov.valueChanged.connect(lambda *_: self._atlas_changed())
+        self.sp_atlas_ov.valueChanged.connect(lambda *_: self._atlas_changed())
 
     def _manual_limit(self, ck):
         if self._loading or not ck.isChecked():
@@ -1162,6 +1192,10 @@ class SkyChartPanel(QWidget):
         self.sp_res.setValue(p.resolution)
         self.cb_resunit.setCurrentText(p.res_unit)
         self.ck_paths.setChecked(p.text_as_paths)
+        i = self.cb_atlas.findData(p.atlas_region)
+        self.cb_atlas.setCurrentIndex(max(i, 0))
+        self.sp_atlas_fov.setValue(float(p.atlas_fov))
+        self.sp_atlas_ov.setValue(float(p.atlas_overlap))
         if keep is not None:
             p.outline, p.outline_name = keep.outline, keep.outline_name
             p.image_mag, p.image_stars = keep.image_mag, keep.image_stars
@@ -1221,6 +1255,8 @@ class SkyChartPanel(QWidget):
         p.match_image = self.ck_match.isChecked()
         p.resolution, p.res_unit = self.sp_res.value(), self.cb_resunit.currentText()
         p.text_as_paths = self.ck_paths.isChecked()
+        p.atlas_region = self.cb_atlas.currentData() or "constellation"
+        p.atlas_fov, p.atlas_overlap = self.sp_atlas_fov.value(), self.sp_atlas_ov.value()
         cur = self.params
         p.star_names = list(cur.star_names or [])
         p.dso_styles = dict(cur.dso_styles or {})
@@ -1846,6 +1882,62 @@ class SkyChartPanel(QWidget):
         if fn:
             self._last_dir = str(Path(fn).parent)
         return fn
+
+    # ---- atlas ------------------------------------------------------------
+    def _atlas_changed(self):
+        self.lb_atlas.setText("")
+        self._schedule_save()
+
+    def make_atlas(self):
+        """Write the atlas of the chosen region as one multi-page PDF."""
+        p = self._get_params()
+        if p is None or not self._ensure_data():
+            return
+        self.params = p
+        try:
+            _over, pages, name, _ol = atlas_layout(p, self.data, p.atlas_region, p.atlas_fov,
+                                                   p.atlas_overlap / 100.0, self.log)
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Sky Chart"), self.tr("No atlas for this region:\n\n{0}").format(e))
+            return
+        n = len(pages)
+        if n > 60:
+            ans = QMessageBox.question(
+                self, self.tr("Sky Chart"),
+                self.tr("The atlas of {0} needs {1} pages at this field. Make it anyway?").format(name, n))
+            if ans != QMessageBox.StandardButton.Yes:
+                return
+        base = re.sub(r"[^\w\-]+", "_", f"{p.title or name} atlas").strip("_") or "atlas"
+        fn = self._ask_file("pdf", "", base)
+        if not fn:
+            return
+        from PyQt6.QtWidgets import QProgressDialog
+        dlg = QProgressDialog(self.tr("Drawing the atlas of {0}...").format(name), self.tr("Cancel"), 0, n + 1, self)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        dlg.setMinimumDuration(0)
+        dlg.setValue(0)
+
+        def progress(i, total):
+            dlg.setMaximum(total + 1)
+            dlg.setValue(i + 1)
+            dlg.setLabelText(self.tr("Drawing the atlas of {0}: page {1} of {2}").format(name, min(i + 1, total), total))
+            QApplication.processEvents()
+            return not dlg.wasCanceled()
+
+        try:
+            n = render_atlas_pdf(p, self.data, fn, p.atlas_region, p.atlas_fov, p.atlas_overlap / 100.0,
+                                 self.log, progress)
+        except Exception as e:
+            import traceback
+            self.log(traceback.format_exc())
+            QMessageBox.critical(self, self.tr("Sky Chart"), self.tr("Could not write the atlas:\n\n{0}").format(e))
+            return
+        finally:
+            dlg.close()
+        self.lb_atlas.setText(self.tr("{0} pages + index").format(n))
+        self.status.setText(self.tr("Atlas written: {0}").format(fn))
+        self.log(f"Atlas written: {fn} ({n} pages and the index)")
+        self._save_settings()
 
     def run(self):
         p = self._get_params()

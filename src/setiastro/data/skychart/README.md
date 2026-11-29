@@ -20,6 +20,8 @@ to SASpro.
 | `dust_map.npz` | Schlegel, Finkbeiner & Davis 1998 E(B-V) dust map, NASA LAMBDA (`lambda_sfd_ebv.fits`) | NASA data |
 | `dobashi_dark.npz` | Dobashi et al. 2011 (PASJ 63, S1) 2MASS extinction A_J, reduced to dark-cloud excess by J. d'Hooghvorst | Published data |
 | `rcw.tsv` | RCW H-alpha regions (Rodgers, Campbell & Whiteoak 1960), VizieR VII/216, verbatim | VizieR / CDS |
+| `vdb.tsv` | Van den Bergh 1966 reflection nebulae, VizieR VII/21 (positions from SIMBAD), verbatim | VizieR / CDS |
+| `ced.tsv` | Cederblad 1946 bright diffuse nebulae, VizieR VII/231, verbatim | VizieR / CDS |
 | `darkneb.tsv` | Dark nebulae merged from 21 catalogs (Dutra & Bica 2002), VizieR J/A+A/383/631, verbatim | VizieR / CDS |
 | `milkyway_gaia.npy` | Integrated G-band starlight of Gaia DR3 (ESA/Gaia/DPAC), built by J. d'Hooghvorst | Gaia data: CC BY-SA 3.0 IGO |
 
@@ -39,5 +41,13 @@ Encodings:
   dust map for the dark nebulae.
 - `rcw.tsv`, `darkneb.tsv`: names only (labels for the shapes the H-alpha and dust
   maps draw), never drawn as layers.
+- `vdb.tsv`, `ced.tsv`: the vdB and Cederblad layers, and names for the shapes too.
+  Cederblad nebulae are emission or reflection by their spectrum (`SpNeb`: `e`/`E`
+  emission, `c`/`C` continuous), else by their class (`B` reflection).
+- `dobashi_dark.npz` shows spurious dark spots on bright stars (their near-infrared
+  halo reads as extinction). The engine finds them at run time
+  (`ChartData.dark_artefacts`): stars brighter than V 4.5 whose excess falls to the
+  background within a radius their brightness allows (up to ~30'), and fills them
+  with that background. A star inside a real extended cloud keeps it.
 - `milkyway_gaia.npy`: HEALPix nside 128, NESTED, ICRS, float32. The Milky Way
   contour levels in the engine are tuned to this file's scale.
