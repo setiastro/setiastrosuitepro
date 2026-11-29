@@ -5002,6 +5002,42 @@ Les outils que vous avez ajoutés sont retirés, ceux que vous avez retirés rev
       <source>All Analysis Tools</source>
       <translation>Tous les outils d'analyse</translation>
     </message>
+    <message>
+      <source>Scripts &amp;&amp; &amp;Workflows</source>
+      <translation>Scripts &amp;&amp; flu&amp;x de travail</translation>
+    </message>
+    <message>
+      <source>Help</source>
+      <translation>Aide</translation>
+    </message>
+    <message>
+      <source>Variable Stars &amp;&amp; Exoplanets...</source>
+      <translation>Étoiles variables et exoplanètes...</translation>
+    </message>
+    <message>
+      <source>Find variable stars and exoplanet transits in time-series subs</source>
+      <translation>Trouver les étoiles variables et les transits d'exoplanètes dans des séries temporelles de sous-images</translation>
+    </message>
+    <message>
+      <source>Don't ask again unless there are unsaved images</source>
+      <translation>Ne plus demander, sauf s'il y a des images non enregistrées</translation>
+    </message>
+    <message>
+      <source>Preferences &gt; Always ask before exiting turns it back on.</source>
+      <translation>Préférences &gt; Toujours demander avant de quitter le réactive.</translation>
+    </message>
+    <message>
+      <source>Never saved:</source>
+      <translation>Jamais enregistrées:</translation>
+    </message>
+    <message>
+      <source>Lunar Solver...</source>
+      <translation>Lunar Solver...</translation>
+    </message>
+    <message>
+      <source>Find where a lunar image sits on the Moon and label its features</source>
+      <translation>Situer une image lunaire sur la Lune et étiqueter ses formations</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -14872,6 +14908,118 @@ du bord) ou l'image ne la couvre pas.</translation>
       <source>⚠️ Using approximate XISF WCS (star matching may be imprecise)</source>
       <translation>⚠️ Utilisation du WCS XISF approximatif (la correspondance des étoiles peut être imprécise)</translation>
     </message>
+    <message>
+      <source>Variable Stars &amp; Exoplanets</source>
+      <translation>Étoiles variables et exoplanètes</translation>
+    </message>
+    <message>
+      <source>Calibrated Subs</source>
+      <translation>Sous-images Calibrées</translation>
+    </message>
+    <message>
+      <source>Load Frames</source>
+      <translation>Charger des images</translation>
+    </message>
+    <message>
+      <source>Frames already loaded: {0}
+New frames selected: {1}</source>
+      <translation>Images déjà chargées: {0}
+Nouvelles images sélectionnées: {1}</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Ajouter</translation>
+    </message>
+    <message>
+      <source>Replace</source>
+      <translation>Remplacer</translation>
+    </message>
+    <message>
+      <source>Select Calibrated Frames</source>
+      <translation>Sélectionner les images calibrées</translation>
+    </message>
+    <message>
+      <source>Fold at:</source>
+      <translation>Replier sur:</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle peak</source>
+      <translation>Pic de Lomb-Scargle</translation>
+    </message>
+    <message>
+      <source>2 × Lomb-Scargle peak</source>
+      <translation>2 × pic de Lomb-Scargle</translation>
+    </message>
+    <message>
+      <source>BLS period</source>
+      <translation>Période BLS</translation>
+    </message>
+    <message>
+      <source>2 × BLS period</source>
+      <translation>2 × période BLS</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>Personnalisée</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>Période:</translation>
+    </message>
+    <message>
+      <source>Detrended</source>
+      <translation>Tendance retirée</translation>
+    </message>
+    <message>
+      <source>Phase (0 = minimum light)</source>
+      <translation>Phase (0 = minimum de lumière)</translation>
+    </message>
+    <message>
+      <source>No usable points to fold.</source>
+      <translation>Aucun point utilisable à replier.</translation>
+    </message>
+    <message>
+      <source>data</source>
+      <translation>données</translation>
+    </message>
+    <message>
+      <source>phase bins (0.02)</source>
+      <translation>intervalles de phase (0.02)</translation>
+    </message>
+    <message>
+      <source>{0} — folded at P = {1:.6f} d</source>
+      <translation>{0} — repliée à P = {1:.6f} j</translation>
+    </message>
+    <message>
+      <source>Variable Star Fold</source>
+      <translation>Repliement (étoile variable)</translation>
+    </message>
+    <message>
+      <source>Add the new frames to the loaded ones (another night, or another folder), or replace them?</source>
+      <translation>Ajouter les nouvelles images à celles déjà chargées (une autre nuit, ou un autre dossier), ou les remplacer?</translation>
+    </message>
+    <message>
+      <source>Period to fold at.  Lomb-Scargle suits smooth variation (pulsating
+stars); BLS suits eclipses.  An EW binary's two minima put both at
+half its period: use the 2 × choices.  Type a period for Custom.</source>
+      <translation>Période de repliement.  Lomb-Scargle convient à une variation régulière (étoiles
+pulsantes); BLS aux éclipses.  Les deux minima d'une binaire EW placent les deux à
+la moitié de sa période: utilisez les choix 2 ×.  Saisissez une période pour Personnalisée.</translation>
+    </message>
+    <message>
+      <source>Off: the differential flux before detrending, every night at its own
+level.  A trend fit can take part of a slow variation with it.
+On: the curve with the main window's Detrend applied, which also
+divides out the step at a meridian flip.</source>
+      <translation>Désactivé: le flux différentiel avant le retrait de tendance, chaque nuit à son propre
+niveau.  Un ajustement de tendance peut emporter une partie d'une variation lente.
+Activé: la courbe avec le retrait de tendance de la fenêtre principale, qui divise
+aussi le saut à un retournement au méridien.</translation>
+    </message>
+    <message>
+      <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
+      <translation>P = {0:.6f} j ({1:.3f} h)   Minimum de lumière JD {2:.5f} (UTC)   Amplitude (intervalles) {3:.3f} mag   {4:.1f} cycles couverts</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21462,6 +21610,14 @@ Molette pour zoomer.</translation>
       <source>🖱️ &lt;b&gt;Click&lt;/b&gt;: show hue  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Shift+Click&lt;/b&gt;: select that color  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+Drag&lt;/b&gt;: pan  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+Drag&lt;/b&gt;: draw region mask  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Wheel&lt;/b&gt;: zoom</source>
       <translation>🖱️ &lt;b&gt;Clic&lt;/b&gt;: afficher la teinte  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Maj+clic&lt;/b&gt;: sélectionner cette couleur  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+glisser&lt;/b&gt;: déplacer  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+glisser&lt;/b&gt;: dessiner un masque de région  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Molette&lt;/b&gt;: zoom</translation>
     </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Chromaticité</translation>
+    </message>
+    <message>
+      <source>Lightness</source>
+      <translation>Clarté</translation>
+    </message>
   </context>
   <context>
     <name>SettingsDialog</name>
@@ -22632,6 +22788,22 @@ Veuillez redémarrer SASpro pour activer l'accélération GPU.</translation>
     <message>
       <source>Gray</source>
       <translation>Gris</translation>
+    </message>
+    <message>
+      <source>This is already being installed by the setup window. Help &gt; Welcome and Setup shows its progress.</source>
+      <translation>L'installation est déjà en cours dans la fenêtre de configuration. Aide &gt; Bienvenue et configuration affiche sa progression.</translation>
+    </message>
+    <message>
+      <source>Always ask before exiting</source>
+      <translation>Toujours demander avant de quitter</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro asks before it closes.
+Unchecked, it only asks when an image has unsaved edits or was
+never saved, or an install or download is still running.</source>
+      <translation>Coché, SASpro demande confirmation avant de se fermer.
+Décoché, il ne demande que si une image a des modifications non enregistrées ou n'a jamais
+été enregistrée, ou si une installation ou un téléchargement est encore en cours.</translation>
     </message>
   </context>
   <context>
@@ -29447,6 +29619,58 @@ Cela concerne cette fenêtre et les options des onglets de Stacking Suite: calib
 
 Conservés: le dossier d'empilement et les autres chemins, les images chargées, les masters et leurs choix Dark/Flat, les ensembles d'alignement et les images de référence, vos profils enregistrés, et ce qu'Optimiser… a mesuré. Une tolérance de regroupement est conservée tant que les images sont regroupées selon elle.</translation>
     </message>
+    <message>
+      <source>New master after a gap of:</source>
+      <translation>Nouveau master après un écart de:</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> jours</translation>
+    </message>
+    <message>
+      <source>every night</source>
+      <translation>chaque nuit</translation>
+    </message>
+    <message>
+      <source>Darks with the same exposure, temperature, gain and offset make one master
+until there is a gap of more than this many days between the nights they
+were shot. A dark library shot over a few nights stays one master; darks
+from other months or years become separate masters, and each light uses
+the master nearest its own date.
+Every night: one master per night. Darks with no date combine as before.</source>
+      <translation>Les darks de même exposition, température, gain et offset forment un master
+jusqu'à ce qu'un écart de plus de ce nombre de jours sépare leurs nuits de prise de vue.
+Une bibliothèque de darks prise sur quelques nuits reste un seul master ; les darks
+d'autres mois ou années deviennent des masters séparés, et chaque light utilise
+le master le plus proche de sa propre date.
+Chaque nuit : un master par nuit. Les darks sans date sont combinés comme avant.</translation>
+    </message>
+    <message>
+      <source>Shared session-detection toggle (also affects Lights and Flats).
+Darks don't use sessions: they combine by exposure, image size,
+temperature, gain and offset, and split only by 'New master after
+a gap of', so this setting does not change how darks are combined.</source>
+      <translation>Option partagée de détection de session (affecte aussi Lights et Flats).
+Les darks n'utilisent pas de sessions : ils sont combinés par exposition, taille d'image,
+température, gain et offset, et séparés uniquement par « Nouveau master après un écart de »,
+cette option ne change donc pas la façon dont les darks sont combinés.</translation>
+    </message>
+    <message>
+      <source>⚠ darks from {0}, {1} days from these frames</source>
+      <translation>⚠ darks du {0}, à {1} jours de ces images</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure, date and temperature. Each flat group's Dark row shows its pick: choose another master, or None, there.</source>
+      <translation>Auto choisit par taille, puis gain, exposition, date et température. La ligne Dark de chaque groupe de flats montre son choix: choisissez-y un autre master, ou Aucun.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only. Right-click frames to give them their own.</source>
+      <translation>Auto choisit par taille, puis gain, exposition, date et température. Choisissez un autre master, ou Aucun, pour ce groupe uniquement. Clic droit sur des images pour leur donner le leur.</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
+      <translation>Auto choisit par taille, puis gain, exposition, date et température. Choisissez un autre master, ou Aucun, pour ce groupe uniquement.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -32456,6 +32680,14 @@ Les images ouvertes, réglages des outils, préréglages et raccourcis ne sont p
     <message>
       <source>analyze dither offsets from a set of frames or a completed stack run</source>
       <translation>analyser les décalages de dithering d'une série d'images ou d'un empilement terminé</translation>
+    </message>
+    <message>
+      <source>Variable Stars &amp;&amp; Exoplanets...</source>
+      <translation>Étoiles variables et exoplanètes...</translation>
+    </message>
+    <message>
+      <source>Find variable stars and exoplanet transits in time-series subs</source>
+      <translation>Trouver les étoiles variables et les transits d'exoplanètes dans des séries temporelles de sous-images</translation>
     </message>
   </context>
   <context>
@@ -40526,6 +40758,46 @@ SASpro vérifie ces emplacements:
 
 L'affichage et le balisage à l'export utiliseront sRGB jusqu'à l'installation du profil.</translation>
     </message>
+    <message>
+      <source>FITS options</source>
+      <translation>Options FITS</translation>
+    </message>
+    <message>
+      <source>Same as source file</source>
+      <translation>Comme le fichier source</translation>
+    </message>
+    <message>
+      <source>Same as source file (bottom-up)</source>
+      <translation>Comme le fichier source (de bas en haut)</translation>
+    </message>
+    <message>
+      <source>Same as source file (top-down)</source>
+      <translation>Comme le fichier source (de haut en bas)</translation>
+    </message>
+    <message>
+      <source>Top-down</source>
+      <translation>De haut en bas</translation>
+    </message>
+    <message>
+      <source>Bottom-up</source>
+      <translation>De bas en haut</translation>
+    </message>
+    <message>
+      <source>The order the image rows are stored in. SASpro and PixInsight read both,
+using the ROWORDER keyword. Siril shows top-down files upside down, so
+use Bottom-up for files going to Siril.
+Same as source file: bottom-up when the image came from a bottom-up
+FITS (Siril's own files), top-down otherwise.</source>
+      <translation>L'ordre dans lequel les lignes de l'image sont enregistrées. SASpro et PixInsight lisent les deux
+grâce au mot-clé ROWORDER. Siril affiche à l'envers les fichiers de haut en bas ;
+choisissez De bas en haut pour les fichiers destinés à Siril.
+Comme le fichier source : de bas en haut si l'image provient d'un FITS de bas en haut
+(les fichiers de Siril), de haut en bas sinon.</translation>
+    </message>
+    <message>
+      <source>Row order</source>
+      <translation>Ordre des lignes</translation>
+    </message>
   </context>
   <context>
     <name>FXDialog</name>
@@ -41658,6 +41930,14 @@ Carte dessinée: une carte stellaire vectorielle (SVG / PDF / PNG / nouvelle ima
       <source>💡 The Icon Cheat Sheet under View → Shortcuts shows every toolbar icon with its function at a glance.</source>
       <translation>💡 L'aide-mémoire des icônes dans Vue → Raccourcis montre d'un coup d'œil chaque icône de la barre d'outils avec sa fonction.</translation>
     </message>
+    <message>
+      <source>💡 Bored? Check under the Help menu. You're welcome. 🙂</source>
+      <translation>💡 Vous vous ennuyez? Jetez un œil dans le menu Aide. De rien. 🙂</translation>
+    </message>
+    <message>
+      <source>💡 Press F1 (Help → Documentation) to browse and search every SASpro help page.</source>
+      <translation>💡 Appuyez sur F1 (Aide → Documentation) pour parcourir et rechercher toutes les pages d'aide de SASpro.</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -41824,6 +42104,14 @@ Recadrer se trouve dans Fonctions → Réparation &amp; retouche → Recadrer. F
     <message>
       <source>First Steps</source>
       <translation>Premiers pas</translation>
+    </message>
+    <message>
+      <source>Ctrl+Z undoes any step, and Edit → History Explorer lists them all.
+
+A full workflow removes gradients and calibrates colour before stretching. The beginner tutorial walks through it.</source>
+      <translation>Ctrl+Z annule n'importe quelle étape, et Édition → Explorateur historique les liste toutes.
+
+Un flux complet supprime les gradients et calibre les couleurs avant l'étirement. Le tutoriel débutant le présente pas à pas.</translation>
     </message>
   </context>
   <context>
@@ -43617,6 +43905,14 @@ Déposez directement sur une image pour les appliquer sans interface.</translati
     <message>
       <source>Workflow Assistant</source>
       <translation>Assistant de flux de travail</translation>
+    </message>
+    <message>
+      <source>Variable Stars &amp; Exoplanets</source>
+      <translation>Étoiles variables et exoplanètes</translation>
+    </message>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
     </message>
   </context>
   <context>
@@ -52791,6 +53087,356 @@ Astuce: Double donne du « volume » aux nébuleuses même là où la luminosit�
       <source>Wiggle stereo (toggle L/R)</source>
       <translation>Stéréo wiggle (alterner G/D)</translation>
     </message>
+    <message>
+      <source>Moon relief</source>
+      <translation>Relief lunaire</translation>
+    </message>
+    <message>
+      <source>Use the Lunar Solver's placement stored with this image</source>
+      <translation>Utiliser le placement du Lunar Solver stocké avec cette image</translation>
+    </message>
+    <message>
+      <source>This image was already placed on the Moon by Tools &gt; Lunar Solver, so no capture time
+is needed here. Untick to place it again from the capture time below.</source>
+      <translation>Cette image a déjà été placée sur la Lune par Outils &gt; Lunar Solver, aucune heure de capture
+n'est donc nécessaire ici. Décochez pour la replacer d'après l'heure de capture ci-dessous.</translation>
+    </message>
+    <message>
+      <source>Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.</source>
+      <translation>Heure de capture en UTC (milieu de pose). Elle détermine l'angle du Soleil et la libration lunaire.</translation>
+    </message>
+    <message>
+      <source>From image</source>
+      <translation>Depuis l'image</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the header, EXIF or a SharpCap file name.</source>
+      <translation>Lire l'heure de capture depuis l'en-tête, les données EXIF ou un nom de fichier SharpCap.</translation>
+    </message>
+    <message>
+      <source>Captured:</source>
+      <translation>Prise de vue:</translation>
+    </message>
+    <message>
+      <source>Date unknown - solve it from the image (slower)</source>
+      <translation>Date inconnue - la déduire de l'image (plus lent)</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>Site</translation>
+    </message>
+    <message>
+      <source>Your observing location. Without it the libration is fitted from the image.</source>
+      <translation>Votre lieu d'observation. Sans lui, la libration est ajustée d'après l'image.</translation>
+    </message>
+    <message>
+      <source>LOLA terrain (NASA laser altimeter)</source>
+      <translation>Terrain LOLA (altimètre laser de la NASA)</translation>
+    </message>
+    <message>
+      <source>Derived from this image (shadows + shading, experimental)</source>
+      <translation>Déduit de cette image (ombres + ombrage, expérimental)</translation>
+    </message>
+    <message>
+      <source>Where the heights come from.
+LOLA: NASA's measured terrain, draped with your image.
+Derived: measured from your own image - shadow lengths with the Sun angle for the
+capture time, plus slope from shading near the terminator. Works best on a linear
+(unstretched) image with the terminator in frame. It is scored against LOLA.</source>
+      <translation>Origine des altitudes.
+LOLA: le terrain mesuré par la NASA, recouvert de votre image.
+Déduit: mesuré sur votre propre image - longueurs d'ombre avec l'angle du Soleil à l'heure de
+capture, plus la pente d'après l'ombrage près du terminateur. Fonctionne mieux sur une image linéaire
+(non étirée) avec le terminateur dans le champ. Le résultat est évalué par rapport à LOLA.</translation>
+    </message>
+    <message>
+      <source>Heights:</source>
+      <translation>Altitudes:</translation>
+    </message>
+    <message>
+      <source>Starting height exaggeration (the viewer has a slider for it).
+Lunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.</source>
+      <translation>Exagération verticale initiale (la visionneuse a un curseur pour la régler).
+Le relief lunaire représente ~0.3% du rayon; x5-x10 le rend bien visible.</translation>
+    </message>
+    <message>
+      <source>Terrain mesh detail. The picture itself is always shown at full
+resolution; more vertices give finer terrain but a heavier page.</source>
+      <translation>Détail du maillage du terrain. L'image elle-même est toujours affichée en pleine
+résolution; plus de sommets donnent un terrain plus fin mais une page plus lourde.</translation>
+    </message>
+    <message>
+      <source>Terrain vertices:</source>
+      <translation>Sommets du terrain:</translation>
+    </message>
+    <message>
+      <source>Exaggeration (x):</source>
+      <translation>Exagération (x):</translation>
+    </message>
+    <message>
+      <source>Show the rest of the Moon around the image</source>
+      <translation>Afficher le reste de la Lune autour de l'image</translation>
+    </message>
+    <message>
+      <source>Completes the globe from NASA LOLA terrain and Clementine albedo, lit by
+the same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).</source>
+      <translation>Complète le globe avec le terrain LOLA de la NASA et l'albédo Clementine, éclairés par
+le même Soleil, pour que l'image repose sur une Lune entière (masquable dans la visionneuse).</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer…</source>
+      <translation>Enregistrer la visionneuse 3D…</translation>
+    </message>
+    <message>
+      <source>Save the explorer as one HTML file. It opens offline in any browser
+and can be shared.</source>
+      <translation>Enregistrer l'explorateur dans un seul fichier HTML. Il s'ouvre hors ligne dans n'importe quel navigateur
+et peut être partagé.</translation>
+    </message>
+    <message>
+      <source>Save Mesh…</source>
+      <translation>Enregistrer le maillage…</translation>
+    </message>
+    <message>
+      <source>Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.</source>
+      <translation>Enregistrer le maillage texturé du terrain (PLY + OBJ) pour Blender / MeshLab.</translation>
+    </message>
+    <message>
+      <source>Could not download the lunar terrain data: {0}.
+
+Check the internet connection and Generate again. Each download is cached, so it is needed only once per area.</source>
+      <translation>Impossible de télécharger les données de terrain lunaire: {0}.
+
+Vérifiez la connexion Internet et cliquez à nouveau sur Générer. Chaque téléchargement est mis en cache: il n'est nécessaire qu'une fois par zone.</translation>
+    </message>
+    <message>
+      <source>Capture time from the Lunar Solver's solution.</source>
+      <translation>Heure de capture issue de la solution du Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>date solved blind, colongitude {0:.1f}°</source>
+      <translation>date résolue à l'aveugle, colongitude {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>disque entier</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>gros plan</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>recherche à l'aveugle</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).</source>
+      <translation>Placée par le Lunar Solver ({0}, {1:.2f} px RMS; {2}).</translation>
+    </message>
+    <message>
+      <source>Capture time: {0}</source>
+      <translation>Heure de capture: {0}</translation>
+    </message>
+    <message>
+      <source>Capture time from the image.</source>
+      <translation>Heure de capture issue de l'image.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.</source>
+      <translation>Aucune heure de capture trouvée dans l'image: la date sera déduite de l'image (plus lent). Décochez « Date inconnue » pour la saisir en UTC.</translation>
+    </message>
+    <message>
+      <source>Lunar Relief</source>
+      <translation>Relief lunaire</translation>
+    </message>
+    <message>
+      <source>No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.</source>
+      <translation>Aucune heure de capture trouvée dans cette image. Saisissez-la en UTC, ou cochez « Date inconnue » pour la déduire de l'image.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image - enter it (UTC) or tick 'Date unknown'.</source>
+      <translation>Aucune heure de capture trouvée dans l'image - saisissez-la (UTC) ou cochez « Date inconnue ».</translation>
+    </message>
+    <message>
+      <source>The lunar solver is not available in this build, so the image cannot be placed on the globe yet.</source>
+      <translation>Le Lunar Solver n'est pas disponible dans cette version: l'image ne peut pas encore être placée sur le globe.</translation>
+    </message>
+    <message>
+      <source>Placing the image on the lunar globe...</source>
+      <translation>Placement de l'image sur le globe lunaire...</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annuler</translation>
+    </message>
+    <message>
+      <source>Lunar Relief - terrain data</source>
+      <translation>Relief lunaire - données de terrain</translation>
+    </message>
+    <message>
+      <source>Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in
+{0}
+
+About 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups
+cover (whole-disc work uses the 35 MB set only).
+
+Download when needed?</source>
+      <translation>Le mode Relief lunaire utilise les données de terrain et d'albédo LRO de la NASA, téléchargées une fois et mises en cache dans
+{0}
+
+Environ 35 Mo au départ, puis ~12 Mo pour chaque bande de latitude de 4° couverte par vos gros plans
+(le travail sur le disque entier n'utilise que le jeu de 35 Mo).
+
+Télécharger lorsque nécessaire?</translation>
+    </message>
+    <message>
+      <source>Mesh saved: {0}.ply and .obj</source>
+      <translation>Maillage enregistré: {0}.ply et .obj</translation>
+    </message>
+    <message>
+      <source>Date solved blind from the image: colongitude {0:.1f}°.</source>
+      <translation>Date résolue à l'aveugle d'après l'image: colongitude {0:.1f}°.</translation>
+    </message>
+    <message>
+      <source>Could not write the 3D viewer:
+{0}
+
+Use Save 3D Viewer to put it somewhere else.</source>
+      <translation>Impossible d'écrire la visionneuse 3D:
+{0}
+
+Utilisez Enregistrer la visionneuse 3D pour la placer ailleurs.</translation>
+    </message>
+    <message>
+      <source>Open this file in your web browser:
+{0}</source>
+      <translation>Ouvrez ce fichier dans votre navigateur web:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer As</source>
+      <translation>Enregistrer la visionneuse 3D sous</translation>
+    </message>
+    <message>
+      <source>HTML Files (*.html)</source>
+      <translation>Fichiers HTML (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the viewer:
+{0}</source>
+      <translation>Impossible d'enregistrer la visionneuse:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save Mesh As</source>
+      <translation>Enregistrer le maillage sous</translation>
+    </message>
+    <message>
+      <source>PLY mesh (*.ply)</source>
+      <translation>Maillage PLY (*.ply)</translation>
+    </message>
+    <message>
+      <source>Building the mesh...</source>
+      <translation>Construction du maillage...</translation>
+    </message>
+    <message>
+      <source>Writing {0}...</source>
+      <translation>Écriture de {0}...</translation>
+    </message>
+    <message>
+      <source>Saving the mesh...</source>
+      <translation>Enregistrement du maillage...</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Placée par le Lunar Solver ({0}): {1:.2f} px rms sur {2} correspondances; colongitude {3:.1f}°; {4:.2f} km/px.</translation>
+    </message>
+    <message>
+      <source>Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Placée sur le globe ({0}): {1:.2f} px rms sur {2} correspondances; colongitude {3:.1f}°; {4:.2f} km/px.</translation>
+    </message>
+    <message>
+      <source>The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.</source>
+      <translation>La date a été résolue à l'aveugle et l'angle du Soleil n'est qu'approximatif, tout comme les altitudes déduites. Saisissez l'heure de capture et résolvez à nouveau.</translation>
+    </message>
+    <message>
+      <source>Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.</source>
+      <translation>Zone déduite: carré de {0:.0f} km autour de {1:.1f}°{2}, {3:.1f}°{4}; {5} ombres l'ancrent.</translation>
+    </message>
+    <message>
+      <source>Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.</source>
+      <translation>Contrôle par rapport à LOLA: corr. du relief local {0:.2f} à {1:.0%} d'amplitude; corr. de la pente vers le Soleil {2:.2f}.</translation>
+    </message>
+    <message>
+      <source>Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.</source>
+      <translation>Faible concordance: l'ombrage ne restitue les vraies pentes qu'à partir d'un empilement linéaire non accentué. Essayez la sortie brute de l'empileur.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain for this area ({0} of {1} MB)...</source>
+      <translation>Téléchargement du terrain LOLA pour cette zone ({0} sur {1} Mo)...</translation>
+    </message>
+    <message>
+      <source>This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.</source>
+      <translation>Cette image n'a que {0} niveaux de luminosité (données 8 bits ou traitées), ce qui limite les pentes déduites de l'ombrage.</translation>
+    </message>
+    <message>
+      <source>Measuring shadows and shading...</source>
+      <translation>Mesure des ombres et de l'ombrage...</translation>
+    </message>
+    <message>
+      <source>No lunar surface in this image.</source>
+      <translation>Aucune surface lunaire dans cette image.</translation>
+    </message>
+    <message>
+      <source>The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.</source>
+      <translation>Le terrain LOLA détaillé de cette zone n'a pas pu être téléchargé ({0}): le terrain global plus grossier à 1.9 km a été utilisé. Relancez Générer une fois en ligne pour le détail complet.</translation>
+    </message>
+    <message>
+      <source>Building the 3D terrain...</source>
+      <translation>Construction du terrain 3D...</translation>
+    </message>
+    <message>
+      <source>heights derived from this image (shadows + shading)</source>
+      <translation>altitudes déduites de cette image (ombres + ombrage)</translation>
+    </message>
+    <message>
+      <source>NASA LOLA terrain, {0:g} px/deg</source>
+      <translation>terrain LOLA de la NASA, {0:g} px/deg</translation>
+    </message>
+    <message>
+      <source>Preparing the 3D viewer...</source>
+      <translation>Préparation de la visionneuse 3D...</translation>
+    </message>
+    <message>
+      <source>date unknown (colongitude {0:.1f}°)</source>
+      <translation>date inconnue (colongitude {0:.1f}°)</translation>
+    </message>
+    <message>
+      <source>{0:.2f} km/px</source>
+      <translation>{0:.2f} km/px</translation>
+    </message>
+    <message>
+      <source>placed to {0:.2f} px RMS</source>
+      <translation>placée à {0:.2f} px RMS près</translation>
+    </message>
+    <message>
+      <source>Derived heights agree poorly with LOLA here (corr {0:.2f}).</source>
+      <translation>Les altitudes déduites concordent mal avec LOLA ici (corr. {0:.2f}).</translation>
+    </message>
+    <message>
+      <source>Moon (true relief: LOLA or from this image)</source>
+      <translation>Lune (relief réel: LOLA ou d'après cette image)</translation>
+    </message>
+    <message>
+      <source>Explore the Moon in 3D: your image laid on real terrain heights.
+• Placement: the Lunar Solver's solution stored with the image, or solved here
+• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading
+• Opens in your web browser (works offline): rotate, zoom and fly over the surface</source>
+      <translation>Explorez la Lune en 3D: votre image posée sur les altitudes réelles du terrain.
+• Placement: la solution du Lunar Solver stockée avec l'image, ou résolue ici
+• Altitudes: le terrain LOLA de la NASA, ou déduites des ombres et de l'ombrage de cette image
+• S'ouvre dans votre navigateur web (fonctionne hors ligne): faites pivoter, zoomez et survolez la surface</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionPreviewDialog</name>
@@ -56692,6 +57338,84 @@ Si le résultat semble surcorrigé, essayez 'poly2' au lieu de '{7}'.</translati
       <source>Step 1: Fetch Stars &amp;&amp; Spectra from Current View</source>
       <translation>Étape 1: Récupérer les étoiles et spectres depuis la vue actuelle</translation>
     </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>Chaîne optique</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>Options</translation>
+    </message>
+    <message>
+      <source>Calibrate</source>
+      <translation>Calibrer</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters in the light path, if any.</source>
+      <translation>Filtres anti-pollution lumineuse ou UV/IR-cut sur le trajet optique, le cas échéant.</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>Rend aussi le fond de ciel gris neutre après la calibration.</translation>
+    </message>
+    <message>
+      <source>The camera's sensor (its QE curve).</source>
+      <translation>Le capteur de la caméra (sa courbe QE).</translation>
+    </message>
+    <message>
+      <source>Plot the filter, sensor and star curves against each other.</source>
+      <translation>Afficher ensemble les courbes des filtres, du capteur et des étoiles.</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice;
+an average spiral galaxy is close to it.</source>
+      <translation>L'étoile qui doit ressortir blanche. G2V (le Soleil) est le choix habituel;
+une galaxie spirale moyenne en est proche.</translation>
+    </message>
+    <message>
+      <source>Calibrates the colour of the active view from the spectra of the stars in it. It needs a plate solution and offers to make one.</source>
+      <translation>Calibre la couleur de la vue active à partir des spectres de ses étoiles. Une solution astrométrique est nécessaire; l'outil propose de la calculer.</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their spectra, measure them and correct the colour
+of the active view, all in one go.</source>
+      <translation>Trouve les étoiles, récupère leurs spectres, les mesure et corrige la couleur
+de la vue active, en une seule fois.</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.&lt;br&gt;Model: {4} · R ratio @ x=1: {5:.4f} · B ratio @ x=1: {6:.4f}</source>
+      <translation>&lt;b&gt;Calibré&lt;/b&gt; avec {0} étoiles ({1} spectres Gaia XP, {2} modèles Pickles) en {3:.1f} s.&lt;br&gt;Modèle: {4} · Ratio R @ x=1: {5:.4f} · Ratio B @ x=1: {6:.4f}</translation>
+    </message>
+    <message>
+      <source>No Image</source>
+      <translation>Pas d'Image</translation>
+    </message>
+    <message>
+      <source>Open an image and make it the active view first.</source>
+      <translation>Ouvrez une image et faites-en d'abord la vue active.</translation>
+    </message>
+    <message>
+      <source>This image isn't plate-solved yet. Run the plate solver now?</source>
+      <translation>Cette image n'est pas encore résolue astrométriquement. Lancer la résolution maintenant?</translation>
+    </message>
+    <message>
+      <source>Plate Solve Error</source>
+      <translation>Erreur de résolution astrométrique</translation>
+    </message>
+    <message>
+      <source>Plate Solve Failed</source>
+      <translation>Échec de la résolution astrométrique</translation>
+    </message>
+    <message>
+      <source>Calibrated ✓</source>
+      <translation>Calibré ✓</translation>
+    </message>
+    <message>
+      <source>Applied to this image. It turns back into Calibrate when you change a setting,
+switch to another image or undo.</source>
+      <translation>Appliqué à cette image. Redevient « Calibrer » quand vous modifiez un réglage,
+passez à une autre image ou annulez.</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -58126,6 +58850,402 @@ Les étoiles sont sélectionnées des plus brillantes aux plus faibles, les éto
       <source>🔬  Step 2: Run SSSC Calibration</source>
       <translation>🔬  Étape 2: Lancer la calibration SSSC</translation>
     </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>Chaîne optique</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>Options</translation>
+    </message>
+    <message>
+      <source>Calibrate</source>
+      <translation>Calibrer</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters in the light path, if any.</source>
+      <translation>Filtres anti-pollution lumineuse ou UV/IR-cut sur le trajet optique, le cas échéant.</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>Rend aussi le fond de ciel gris neutre après la calibration.</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice.</source>
+      <translation>L'étoile qui doit ressortir blanche. G2V (le Soleil) est le choix habituel.</translation>
+    </message>
+    <message>
+      <source>No sensor curve: SSSC solves the sensor's response from the stars.</source>
+      <translation>Pas de courbe de capteur: SSSC déduit la réponse du capteur à partir des étoiles.</translation>
+    </message>
+    <message>
+      <source>Session History</source>
+      <translation>Historique des sessions</translation>
+    </message>
+    <message>
+      <source>Max stars:</source>
+      <translation>Étoiles max:</translation>
+    </message>
+    <message>
+      <source>Calibrates the colour of the active view from Gaia XP star spectra, solving the sensor's response instead of assuming it. It needs a plate solution and offers to make one.</source>
+      <translation>Calibre la couleur de la vue active à partir des spectres stellaires Gaia XP, en déduisant la réponse du capteur au lieu de la supposer. Une solution astrométrique est nécessaire; l'outil propose de la calculer.</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their spectra, measure them, solve the system
+response and correct the colour of the active view, all in one go.</source>
+      <translation>Trouve les étoiles, récupère leurs spectres, les mesure, détermine la réponse
+du système et corrige la couleur de la vue active, en une seule fois.</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.&lt;br&gt;{4} · B-V {5:.2f} – {6:.2f} · residual RMS {7:.4f} · session runs {8}&lt;br&gt;Gains: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}</source>
+      <translation>&lt;b&gt;Calibré&lt;/b&gt; avec {0} étoiles ({1} spectres Gaia XP, {2} modèles Pickles) en {3:.1f} s.&lt;br&gt;{4} · B-V {5:.2f} – {6:.2f} · RMS résiduel {7:.4f} · exécutions de la session {8}&lt;br&gt;Gains: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}</translation>
+    </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; DR4 + multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia DR3?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 provides continuous XP spectra for stars to about G&amp;nbsp;&amp;le;&amp;nbsp;15.5.
+On a typical wide-field image (0.5&amp;ndash;2&amp;deg; FOV) this yields 200&amp;ndash;600
+calibrator stars, comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2 class="future"&gt;What will SSSC do with Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 is expected to extend XP spectra to G&amp;nbsp;&amp;le;&amp;nbsp;16.5, roughly
+&lt;b&gt;tripling the calibrator star count&lt;/b&gt; in most fields. This means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that currently reach Stage 2 will reliably reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points becomes well-constrained (&amp;gt;1000 stars)&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation becomes feasible &amp;mdash; enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;Qu&amp;rsquo;est-ce que SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) est la calibration couleur empirique
+de nouvelle génération de SetiAstro, dérivée directement du pipeline de calibration photométrique
+utilisé en interne par la mission spatiale Gaia (Riello et al. 2021). Le même cadre
+mathématique que Gaia utilise pour auto-calibrer un milliard d&amp;rsquo;étoiles est appliqué ici pour calibrer
+votre image &amp;mdash; en utilisant les propres spectres stellaires XP de Gaia comme étalon de référence.
+&lt;/p&gt;
+&lt;p&gt;
+Les outils de calibration traditionnels exigent une &lt;b&gt;courbe QE du capteur&lt;/b&gt; en entrée. Le problème est
+que la plupart des courbes QE publiées sont des documents promotionnels &amp;mdash; mesurées à température ambiante
+sur une puce nue, représentant souvent un échantillon idéal plutôt qu&amp;rsquo;une réponse vérifiée
+indépendamment pour votre lot de capteurs. Elles ignorent tout de votre traitement antireflet, de votre
+train optique, de votre atmosphère ou de votre chaîne électronique. La courbe que vous appliquez est rarement
+celle que votre caméra possède réellement en pratique.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandonne totalement la courbe QE.&lt;/b&gt; À la place, il calcule le véritable rendement
+effectif du système R(&amp;lambda;) directement à partir des données de votre image, en utilisant les spectres
+stellaires Gaia XP comme références de calibration. Aucune hypothèse. Aucune fiche technique. Uniquement votre système réel,
+mesuré empiriquement à partir des étoiles de votre champ.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Comment ça marche?&lt;/h2&gt;
+&lt;p&gt;
+Pour chaque étoile de calibration, Gaia a mesuré un spectre de flux continu de ~330&amp;ndash;1050&amp;nbsp;nm
+à une résolution de ~2.5&amp;nbsp;nm. SSSC intègre ces spectres à travers les courbes de transmission
+de vos filtres et calcule le R(&amp;lambda;) qui explique le mieux la différence entre ce que Gaia
+prédit et ce que votre caméra a réellement mesuré. L&amp;rsquo;équation centrale est:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+mesuré&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filtre&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbe tout ce que la fiche technique ne peut pas vous dire: la vraie QE du capteur à
+température de fonctionnement, la transmission des miroirs et lentilles, le traitement antireflet, l&amp;rsquo;aplanisseur de champ
+et l&amp;rsquo;extinction atmosphérique. Les courbes de transmission des filtres restent des entrées &amp;mdash;
+les fabricants publient pour celles-ci des mesures interférométriques fiables.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Étapes d&amp;rsquo;amorçage&lt;/h2&gt;
+&lt;p&gt;
+La qualité de la solution s&amp;rsquo;améliore automatiquement à mesure que davantage d&amp;rsquo;étoiles de calibration sont disponibles.
+SSSC sélectionne l&amp;rsquo;étape la plus élevée que votre champ permet:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Étape 1 (&amp;lt;50 étoiles):&lt;/span&gt;
+      Gains scalaires par canal k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      Équivalent au SPCC scalaire traditionnel &amp;mdash; une seule correction de balance
+      des blancs par canal. Toujours exécutée comme référence de base.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Étape 2 (50&amp;ndash;200 étoiles):&lt;/span&gt;
+      Gain dépendant de la couleur dans chaque bande, ajusté en pente, affine ou quadratique
+      selon ce qui décrit le mieux vos données. Capture la dépendance dominante à la longueur
+      d&amp;rsquo;onde dans chaque bande passante de filtre. Comparable à l&amp;rsquo;ajustement SPCC polynomial
+      de SASpro, qui dépasse déjà la qualité du SPCC scalaire traditionnel sur la plupart des champs
+      stellaires normaux &amp;mdash; et SSSC y parvient sans aucune hypothèse de courbe QE.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Étape 3 (200+ étoiles, étendue B&amp;minus;V &amp;ge; 1.5):&lt;/span&gt;
+      Forme complète de R(&amp;lambda;) calculée par canal sur des points de contrôle linéaires par morceaux, par un ajustement exact aux moindres carrés. Les étoiles bleues chaudes contraignent le bord bleu de chaque filtre; les étoiles rouges froides contraignent le bord rouge. La solution de chaque exécution est enregistrée dans l&amp;rsquo;historique de session, que l&amp;rsquo;étape 4 multi-nuits combinera.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Étape 4 (future &amp;mdash; DR4 + multi-nuits):&lt;/span&gt;
+      Décorrélation atmosphère/matériel. En imageant sur plusieurs nuits à différentes
+      masses d&amp;rsquo;air, R(&amp;lambda;) se sépare en une composante matérielle stable et une composante
+      atmosphérique variable. Une fois convergée, votre courbe QE mesurée empiriquement est fixée
+      définitivement &amp;mdash; la calibration revient à la vitesse de l&amp;rsquo;étape 2 avec la précision de l&amp;rsquo;étape 3+,
+      en utilisant votre courbe réelle au lieu d&amp;rsquo;une estimation du fabricant.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Que peut faire SSSC aujourd&amp;rsquo;hui avec Gaia DR3?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 fournit des spectres XP continus pour les étoiles jusqu&amp;rsquo;à environ G&amp;nbsp;&amp;le;&amp;nbsp;15.5.
+Sur une image grand champ typique (champ de 0.5&amp;ndash;2&amp;deg;), cela donne 200&amp;ndash;600
+étoiles de calibration, largement dans le domaine de l&amp;rsquo;étape 3 pour la plupart des champs.
+&lt;/p&gt;
+&lt;p&gt;
+Lors de tests sur des données réelles, les couleurs stellaires de SSSC correspondent à un standard spectrophotométrique complet à 1&amp;ndash;2&amp;nbsp;% près, sans aucune courbe QE. Le RMS résiduel de chaque étape exécutée s&amp;rsquo;affiche dans le panneau en cascade Qualité de calibration à chaque exécution.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Astuce: exécutez SSSC sur des images du même équipement sur plusieurs nuits. La R(&amp;lambda;) de chaque exécution est enregistrée dans l&amp;rsquo;historique de session, prête pour l&amp;rsquo;étape 4 multi-nuits. Le champ d&amp;rsquo;étiquette Caméra&amp;nbsp;/&amp;nbsp;Équipement sépare l&amp;rsquo;historique par capteur afin que les solutions ne se mélangent pas entre différents trains d&amp;rsquo;imagerie.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2 class="future"&gt;Que fera SSSC avec Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 devrait étendre les spectres XP jusqu&amp;rsquo;à G&amp;nbsp;&amp;le;&amp;nbsp;16.5, soit environ
+&lt;b&gt;trois fois plus d&amp;rsquo;étoiles de calibration&lt;/b&gt; dans la plupart des champs. Cela signifie:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Les champs qui atteignent actuellement l&amp;rsquo;étape 2 atteindront de manière fiable l&amp;rsquo;étape 3&lt;/li&gt;
+  &lt;li&gt;L&amp;rsquo;étape 3 avec 16+ points de contrôle devient bien contrainte (&amp;gt;1000 étoiles)&lt;/li&gt;
+  &lt;li&gt;La décorrélation atmosphérique de l&amp;rsquo;étape 4 devient réalisable &amp;mdash; assez d&amp;rsquo;étoiles par
+      session pour résoudre la composante de R(&amp;lambda;) dépendant de la masse d&amp;rsquo;air&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+L&amp;rsquo;aboutissement de l&amp;rsquo;étape 4: une fois que le R(&amp;lambda;) de votre matériel a convergé à partir de données
+multi-nuits, il est enregistré définitivement dans votre cache de session. Chaque calibration ultérieure
+charge cette courbe comme entrée connue &amp;mdash; aucun solveur nécessaire, vitesse de l&amp;rsquo;étape 2,
+précision empiriquement correcte. La courbe s&amp;rsquo;entretient aussi d&amp;rsquo;elle-même: oxydation des miroirs,
+vieillissement du capteur, changements de filtres apparaissent tous comme une dérive de R(&amp;lambda;) et déclenchent une mise à jour.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Références&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; le pipeline de calibration que SSSC reproduit&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC fait partie de SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
+    <message>
+      <source>  ✓ Stage 3 (full R(λ)) solved from {0} stars.
+  Saved to the session history of this filter+camera combination.</source>
+      <translation>  ✓ Étape 3 (R(λ) complet) résolue à partir de {0} étoiles.
+  Enregistrée dans l'historique de session de cette combinaison filtre+caméra.</translation>
+    </message>
+    <message>
+      <source>The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the filters chosen: an OSC camera behind a UV/IR cut needs the UV/IR-cut curves, or the cut filter as LP/Cut.</source>
+      <translation>Les étoiles ne suivent pas bien ces courbes de filtres (résidu de l'ajustement scalaire {0:.0%}). Vérifiez les filtres choisis: une caméra OSC derrière un filtre UV/IR-cut nécessite les courbes UV/IR-cut, ou le filtre de coupure en LP/Cut.</translation>
+    </message>
+    <message>
+      <source>Calibrated ✓</source>
+      <translation>Calibré ✓</translation>
+    </message>
+    <message>
+      <source>Applied to this image. It turns back into Calibrate when you change a setting,
+switch to another image or undo.</source>
+      <translation>Appliqué à cette image. Redevient « Calibrer » quand vous modifiez un réglage,
+passez à une autre image ou annulez.</translation>
+    </message>
+    <message>
+      <source>Every calibration is saved under a session: the R/G/B filters, LP filters and
+camera / rig name together. Each run is solved on its own stars; the saved
+R(λ) curves and their uncertainties are the record the multi-night Stage 4
+will combine.</source>
+      <translation>Chaque calibration est enregistrée dans une session: filtres R/G/B, filtres LP et
+nom de la caméra / de l'équipement ensemble. Chaque exécution est résolue sur ses propres étoiles;
+les courbes R(λ) enregistrées et leurs incertitudes forment l'historique que l'étape 4
+multi-nuits combinera.</translation>
+    </message>
+    <message>
+      <source>View History…</source>
+      <translation>Voir l'historique…</translation>
+    </message>
+    <message>
+      <source>Every saved run of this session and the others: the R(λ) curves Stage 3
+measured, the channel gains run by run, and deleting a single bad run</source>
+      <translation>Chaque exécution enregistrée de cette session et des autres: les courbes R(λ) mesurées
+par l'étape 3, les gains des canaux exécution par exécution, et la suppression d'une seule exécution ratée</translation>
+    </message>
+    <message>
+      <source>Session history unavailable: {0}</source>
+      <translation>Historique des sessions indisponible: {0}</translation>
+    </message>
+    <message>
+      <source>Session {0}</source>
+      <translation>Session {0}</translation>
+    </message>
+    <message>
+      <source>Last: {0}  ·  Stage {1}  ·  {2} stars  ·  RMS {3}</source>
+      <translation>Dernière: {0}  ·  Étape {1}  ·  {2} étoiles  ·  RMS {3}</translation>
+    </message>
+    <message>
+      <source>No runs yet: the first calibration starts this setup's history.</source>
+      <translation>Aucune exécution: la première calibration démarre l'historique de cet équipement.</translation>
+    </message>
+    <message>
+      <source>{0} other session(s) use these filters under a different camera name: see View History.</source>
+      <translation>{0} autre(s) session(s) utilisent ces filtres sous un autre nom de caméra (bouton Voir l'historique).</translation>
+    </message>
+    <message>
+      <source>Name the camera / rig to keep each setup's history apart.</source>
+      <translation>Nommez la caméra / l'équipement pour séparer l'historique de chaque configuration.</translation>
+    </message>
+    <message>
+      <source>1 run</source>
+      <translation>1 exécution</translation>
+    </message>
+    <message>
+      <source>{0} runs</source>
+      <translation>{0} exécutions</translation>
+    </message>
+    <message>
+      <source>nights unknown (no DATE-OBS)</source>
+      <translation>nuits inconnues (pas de DATE-OBS)</translation>
+    </message>
+    <message>
+      <source>1 night</source>
+      <translation>1 nuit</translation>
+    </message>
+    <message>
+      <source>{0} nights</source>
+      <translation>{0} nuits</translation>
+    </message>
+    <message>
+      <source>{0}, {1}  ·  best: Stage {2} from {3} stars</source>
+      <translation>{0}, {1}  ·  meilleure: étape {2} avec {3} étoiles</translation>
+    </message>
+    <message>
+      <source>LP: {0}</source>
+      <translation>LP: {0}</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -58959,6 +60079,14 @@ Rechargez les scripts pour voir les nouveaux.</translation>
       <source>🖱️ &lt;b&gt;Click&lt;/b&gt;: show luminance &amp;nbsp;•&amp;nbsp; &lt;b&gt;Shift+Click&lt;/b&gt;: select that band &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+Drag&lt;/b&gt;: pan &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+Drag&lt;/b&gt;: draw region mask &amp;nbsp;•&amp;nbsp; &lt;b&gt;Wheel&lt;/b&gt;: zoom</source>
       <translation>🖱️ &lt;b&gt;Clic&lt;/b&gt;: afficher la luminance &amp;nbsp;•&amp;nbsp; &lt;b&gt;Maj+clic&lt;/b&gt;: sélectionner cette bande &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+glisser&lt;/b&gt;: déplacer &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+glisser&lt;/b&gt;: dessiner un masque de région &amp;nbsp;•&amp;nbsp; &lt;b&gt;Molette&lt;/b&gt;: zoom</translation>
     </message>
+    <message>
+      <source>Low:</source>
+      <translation>Basse:</translation>
+    </message>
+    <message>
+      <source>High:</source>
+      <translation>Haute:</translation>
+    </message>
   </context>
   <context>
     <name>SerStackerDialog</name>
@@ -59643,6 +60771,10 @@ Merci de faire partie de cette aventure. Bon ciel.</translation>
     <message>
       <source>{0} of {1} recommended layers</source>
       <translation>{0} couches recommandées sur {1}</translation>
+    </message>
+    <message>
+      <source>Close this window. Help &gt; Welcome and Setup opens it again.</source>
+      <translation>Fermez cette fenêtre. Aide &gt; Bienvenue et configuration la rouvre.</translation>
     </message>
   </context>
   <context>
@@ -68133,6 +69265,14 @@ Il n'y a rien à redresser — la solution est déjà linéaire.</translation>
       <source>WaveScale Dark Enhancer — Preset</source>
       <translation>WaveScale Dark Enhancer — Préréglage</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Quantité:</translation>
+    </message>
+    <message>
+      <source>Blend with the original image: 100% is the full effect, 0% leaves it unchanged.</source>
+      <translation>Mélange avec l'image d'origine: 100% correspond à l'effet complet, 0% la laisse inchangée.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleDarkEnhancerDialogPro</name>
@@ -68239,6 +69379,22 @@ Déposez directement sur une image pour les appliquer sans interface.</translati
     <message>
       <source>Zoom Out</source>
       <translation>Zoom Arrière</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Quantité:</translation>
+    </message>
+    <message>
+      <source>Amount (0-100%)
+
+Blends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.
+
+Changing it after a Preview re-blends the preview without recomputing. Default: 100%.</source>
+      <translation>Quantité (0-100%)
+
+Mélange le résultat final avec l'image d'origine. 100% correspond à l'effet complet, 0% laisse l'image inchangée.
+
+La modifier après un Aperçu remélange l'aperçu sans recalcul. Par défaut: 100%.</translation>
     </message>
   </context>
   <context>
@@ -68375,6 +69531,22 @@ Plus élevé -&gt; structures à plus grande échelle renforcées. Par défaut: 
       <source>Zoom Out</source>
       <translation>Zoom Arrière</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Quantité:</translation>
+    </message>
+    <message>
+      <source>Amount (0-100%)
+
+Blends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.
+
+Changing it after a Preview re-blends the preview without recomputing. Default: 100%.</source>
+      <translation>Quantité (0-100%)
+
+Mélange le résultat final avec l'image d'origine. 100% correspond à l'effet complet, 0% laisse l'image inchangée.
+
+La modifier après un Aperçu remélange l'aperçu sans recalcul. Par défaut: 100%.</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -68397,6 +69569,14 @@ Plus élevé -&gt; structures à plus grande échelle renforcées. Par défaut: 
     <message>
       <source>WaveScale HDR — Preset</source>
       <translation>WaveScale HDR — Préréglage</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>Quantité:</translation>
+    </message>
+    <message>
+      <source>Blend with the original image: 100% is the full effect, 0% leaves it unchanged.</source>
+      <translation>Mélange avec l'image d'origine: 100% correspond à l'effet complet, 0% la laisse inchangée.</translation>
     </message>
   </context>
   <context>
@@ -74769,6 +75949,992 @@ Déposer directement sur une image pour les appliquer sans ouvrir l'outil.</tran
     <message>
       <source>Open an image first.</source>
       <translation>Ouvrez d'abord une image.</translation>
+    </message>
+  </context>
+  <context>
+    <name>ShortcutGrip</name>
+    <message>
+      <source>Drag to the canvas to create a shortcut to {0}, or onto Essentials to add it.
+Drop it on an image to open {0} for that image.</source>
+      <translation>Glisser sur le canevas pour créer un raccourci {0}, ou sur les Essentiels pour l'y ajouter.
+Déposer sur une image pour ouvrir {0} pour cette image.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SSSCHistoryDialog</name>
+    <message>
+      <source>1 run</source>
+      <translation>1 exécution</translation>
+    </message>
+    <message>
+      <source>{0} runs</source>
+      <translation>{0} exécutions</translation>
+    </message>
+    <message>
+      <source>nights unknown (no DATE-OBS)</source>
+      <translation>nuits inconnues (pas de DATE-OBS)</translation>
+    </message>
+    <message>
+      <source>1 night</source>
+      <translation>1 nuit</translation>
+    </message>
+    <message>
+      <source>{0} nights</source>
+      <translation>{0} nuits</translation>
+    </message>
+    <message>
+      <source>{0}, {1}  ·  best: Stage {2} from {3} stars</source>
+      <translation>{0}, {1}  ·  meilleure: étape {2} avec {3} étoiles</translation>
+    </message>
+    <message>
+      <source>LP: {0}</source>
+      <translation>LP: {0}</translation>
+    </message>
+    <message>
+      <source>SSSC Session History</source>
+      <translation>Historique des sessions SSSC</translation>
+    </message>
+    <message>
+      <source>Session:</source>
+      <translation>Session:</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>Date</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>Image</translation>
+    </message>
+    <message>
+      <source>Stage</source>
+      <translation>Étape</translation>
+    </message>
+    <message>
+      <source>Stars</source>
+      <translation>Étoiles</translation>
+    </message>
+    <message>
+      <source>B−V range</source>
+      <translation>Plage B−V</translation>
+    </message>
+    <message>
+      <source>RMS</source>
+      <translation>RMS</translation>
+    </message>
+    <message>
+      <source>White ref.</source>
+      <translation>Réf. blanc</translation>
+    </message>
+    <message>
+      <source>Airmass</source>
+      <translation>Masse d'air</translation>
+    </message>
+    <message>
+      <source>DATE-AVG / DATE-OBS from the image header, else when the run was calibrated</source>
+      <translation>DATE-AVG / DATE-OBS de l'en-tête de l'image, sinon la date de calibration de l'exécution</translation>
+    </message>
+    <message>
+      <source>Delete Run</source>
+      <translation>Supprimer l'exécution</translation>
+    </message>
+    <message>
+      <source>Remove the selected run(s) from this session's history</source>
+      <translation>Retire la ou les exécutions sélectionnées de l'historique de cette session</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fermer</translation>
+    </message>
+    <message>
+      <source>(current settings)</source>
+      <translation>(réglages actuels)</translation>
+    </message>
+    <message>
+      <source>No runs saved for this session yet.</source>
+      <translation>Aucune exécution enregistrée pour cette session.</translation>
+    </message>
+    <message>
+      <source>Select a run in the table first.</source>
+      <translation>Sélectionnez d'abord une exécution dans le tableau.</translation>
+    </message>
+    <message>
+      <source>Delete {0} run(s) from this session's history? This cannot be undone.</source>
+      <translation>Supprimer {0} exécution(s) de l'historique de cette session? Cette action est irréversible.</translation>
+    </message>
+    <message>
+      <source>Error</source>
+      <translation>Erreur</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolver</name>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>Erreur inattendue: {0}</translation>
+    </message>
+    <message>
+      <source>Open a lunar image</source>
+      <translation>Ouvrez une image lunaire</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image.</source>
+      <translation>Aucune heure de capture trouvée dans l'image.</translation>
+    </message>
+    <message>
+      <source>From the WinJUPOS-style file name (UTC).</source>
+      <translation>D'après le nom de fichier de style WinJUPOS (UTC).</translation>
+    </message>
+    <message>
+      <source>From the DATE-LOC header keyword (local time, converted with this computer's time zone).</source>
+      <translation>D'après le mot-clé d'en-tête DATE-LOC (heure locale, convertie avec le fuseau horaire de cet ordinateur).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (local time, converted with this computer's time zone).</source>
+      <translation>D'après l'heure de capture EXIF (heure locale, convertie avec le fuseau horaire de cet ordinateur).</translation>
+    </message>
+    <message>
+      <source>From the SharpCap folder and file name (local time, converted with this computer's time zone).</source>
+      <translation>D'après le dossier et le nom de fichier SharpCap (heure locale, convertie avec le fuseau horaire de cet ordinateur).</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (UTC offset in the file).</source>
+      <translation>D'après l'heure de capture EXIF (décalage UTC indiqué dans le fichier).</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer</source>
+      <translation>Les cartes détaillées sont sur cet ordinateur</translation>
+    </message>
+    <message>
+      <source>Unsupported capture time {0}.</source>
+      <translation>Heure de capture non prise en charge {0}.</translation>
+    </message>
+    <message>
+      <source>Loading the detailed map of this area</source>
+      <translation>Chargement de la carte détaillée de cette zone</translation>
+    </message>
+    <message>
+      <source>Matching the surface on the detailed map</source>
+      <translation>Mise en correspondance de la surface sur la carte détaillée</translation>
+    </message>
+    <message>
+      <source>Finding the rotation and mirror</source>
+      <translation>Recherche de la rotation et de l'effet miroir</translation>
+    </message>
+    <message>
+      <source>Rendering the reference Moon</source>
+      <translation>Rendu de la Lune de référence</translation>
+    </message>
+    <message>
+      <source>Matching the surface</source>
+      <translation>Mise en correspondance de la surface</translation>
+    </message>
+    <message>
+      <source>Locating the image on the Moon</source>
+      <translation>Localisation de l'image sur la Lune</translation>
+    </message>
+    <message>
+      <source>Checking the Sun angle</source>
+      <translation>Vérification de l'angle du Soleil</translation>
+    </message>
+    <message>
+      <source>Final fit</source>
+      <translation>Ajustement final</translation>
+    </message>
+    <message>
+      <source>Computing the Moon's geometry</source>
+      <translation>Calcul de la géométrie de la Lune</translation>
+    </message>
+    <message>
+      <source>Searching with the Sun-free maps</source>
+      <translation>Recherche avec les cartes indépendantes de l'éclairage</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Annulé.</translation>
+    </message>
+    <message>
+      <source>The albedo map download from the USGS map server was not a valid image. Try again later.</source>
+      <translation>La carte d'albédo téléchargée depuis le serveur cartographique de l'USGS n'est pas une image valide. Réessayez plus tard.</translation>
+    </message>
+    <message>
+      <source>The detailed maps could not be downloaded.</source>
+      <translation>Les cartes détaillées n'ont pas pu être téléchargées.</translation>
+    </message>
+    <message>
+      <source>What was downloaded is kept: download again to continue.</source>
+      <translation>Ce qui a été téléchargé est conservé: relancez le téléchargement pour continuer.</translation>
+    </message>
+    <message>
+      <source>The image is blank.</source>
+      <translation>L'image est vide.</translation>
+    </message>
+    <message>
+      <source>From the {0} header keyword (UTC).</source>
+      <translation>D'après le mot-clé d'en-tête {0} (UTC).</translation>
+    </message>
+    <message>
+      <source>{0}: the surface matching found too few matches to trust.</source>
+      <translation>{0}: la mise en correspondance de la surface a trouvé trop peu de correspondances fiables.</translation>
+    </message>
+    <message>
+      <source>{0}: only {1} surface matches; at least 40 are needed.</source>
+      <translation>{0}: seulement {1} correspondances de surface; il en faut au moins 40.</translation>
+    </message>
+    <message>
+      <source>{0}: the fit is too loose ({1:.1f} px RMS).</source>
+      <translation>{0}: l'ajustement est trop imprécis ({1:.1f} px RMS).</translation>
+    </message>
+    <message>
+      <source>Matching surface features</source>
+      <translation>Mise en correspondance des formations de surface</translation>
+    </message>
+    <message>
+      <source>Searching around the limb</source>
+      <translation>Recherche le long du limbe</translation>
+    </message>
+    <message>
+      <source>OpenCV is not available.</source>
+      <translation>OpenCV n'est pas disponible.</translation>
+    </message>
+    <message>
+      <source>No capture time: searching the Sun angle</source>
+      <translation>Pas d'heure de capture: recherche de l'angle du Soleil</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}</source>
+      <translation>Échec du téléchargement des données de référence: {0}</translation>
+    </message>
+    <message>
+      <source>The albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>La carte d'albédo dans {0} est illisible. Supprimez-la pour la télécharger à nouveau.</translation>
+    </message>
+    <message>
+      <source>Loading the reference maps</source>
+      <translation>Chargement des cartes de référence</translation>
+    </message>
+    <message>
+      <source>The detailed map of this area could not be downloaded.</source>
+      <translation>La carte détaillée de cette zone n'a pas pu être téléchargée.</translation>
+    </message>
+    <message>
+      <source>Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.</source>
+      <translation>Connectez-vous à Internet, ou téléchargez les cartes détaillées pour un usage hors ligne dans la fenêtre du Lunar Solver.</translation>
+    </message>
+    <message>
+      <source>Could not read the capture time {0}.</source>
+      <translation>Impossible de lire l'heure de capture {0}.</translation>
+    </message>
+    <message>
+      <source>Searching the whole near side</source>
+      <translation>Recherche sur toute la face visible</translation>
+    </message>
+    <message>
+      <source>Checking the best placements</source>
+      <translation>Vérification des meilleurs placements</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.</source>
+      <translation>Impossible de placer l'image sur la Lune sans heure de capture. Saisissez la date et l'heure de la capture et résolvez à nouveau.</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain ({0} of {1} MB)</source>
+      <translation>Téléchargement du terrain LOLA ({0} sur {1} Mo)</translation>
+    </message>
+    <message>
+      <source>Downloading the albedo map ({0} of 2)</source>
+      <translation>Téléchargement de la carte d'albédo ({0} sur 2)</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}. Check the internet connection and try again.</source>
+      <translation>Échec du téléchargement des données de référence: {0}. Vérifiez la connexion Internet et réessayez.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed maps ({0} of {1} MB)</source>
+      <translation>Téléchargement des cartes détaillées ({0} sur {1} Mo)</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed albedo of this area ({0} of {1})</source>
+      <translation>Téléchargement de l'albédo détaillé de cette zone ({0} sur {1})</translation>
+    </message>
+    <message>
+      <source>Preparing the blind search, one time only ({0} of {1})</source>
+      <translation>Préparation de la recherche à l'aveugle, une seule fois ({0} sur {1})</translation>
+    </message>
+    <message>
+      <source>Final fit with the capture time</source>
+      <translation>Ajustement final avec l'heure de capture</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon.</source>
+      <translation>Impossible de placer l'image sur la Lune.</translation>
+    </message>
+    <message>
+      <source>The albedo map could not be downloaded: {0}. Check the internet connection and try again.</source>
+      <translation>La carte d'albédo n'a pas pu être téléchargée: {0}. Vérifiez la connexion Internet et réessayez.</translation>
+    </message>
+    <message>
+      <source>Check the internet connection.</source>
+      <translation>Vérifiez la connexion Internet.</translation>
+    </message>
+    <message>
+      <source>Full disc</source>
+      <translation>Disque entier</translation>
+    </message>
+    <message>
+      <source>Close-up</source>
+      <translation>Gros plan</translation>
+    </message>
+    <message>
+      <source>Blind search</source>
+      <translation>Recherche à l'aveugle</translation>
+    </message>
+    <message>
+      <source>A detailed albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>Une carte d'albédo détaillée dans {0} est illisible. Supprimez-la pour la télécharger à nouveau.</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed map of this area ({0} of {1} MB)</source>
+      <translation>Téléchargement de la carte détaillée de cette zone ({0} sur {1} Mo)</translation>
+    </message>
+    <message>
+      <source>No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.</source>
+      <translation>Aucune partie ne correspond à la Lune prévue pour cette heure. Vérifiez la date et l'heure de capture; si elles sont inconnues, cochez « Date inconnue » et résolvez à nouveau.</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolverDialog</name>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Capture time (UTC)</source>
+      <translation>Heure de capture (UTC)</translation>
+    </message>
+    <message>
+      <source>Date unknown (slower blind search)</source>
+      <translation>Date inconnue (recherche à l'aveugle, plus lente)</translation>
+    </message>
+    <message>
+      <source>Solve without a capture time: the Sun angle and libration are searched for.
+Takes two or three times as long as a dated solve.</source>
+      <translation>Résoudre sans heure de capture: l'angle du Soleil et la libration sont recherchés.
+Prend deux à trois fois plus de temps qu'une résolution datée.</translation>
+    </message>
+    <message>
+      <source>Read From Image</source>
+      <translation>Lire depuis l'image</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the image's header or file name again</source>
+      <translation>Relire l'heure de capture depuis l'en-tête ou le nom de fichier de l'image</translation>
+    </message>
+    <message>
+      <source>Observing site</source>
+      <translation>Site d'observation</translation>
+    </message>
+    <message>
+      <source>Your site refines the libration by up to 1 degree.
+Without it the Earth's centre is used and the fit absorbs the difference.</source>
+      <translation>Votre site affine la libration jusqu'à 1 degré.
+Sans lui, le centre de la Terre est utilisé et l'ajustement absorbe la différence.</translation>
+    </message>
+    <message>
+      <source>East positive (west longitudes are negative)</source>
+      <translation>Est positif (les longitudes ouest sont négatives)</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>Latitude:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>Longitude (E+):</translation>
+    </message>
+    <message>
+      <source>Image scale (helps small fields)</source>
+      <translation>Échelle de l'image (aide les petits champs)</translation>
+    </message>
+    <message>
+      <source>Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find
+by matching alone; with the scale known, every rotation and position on the near side is searched.
+Read from the image's FITS header when it has one, otherwise taken from your last solve.</source>
+      <translation>Secondes d'arc par pixel. Les champs de moins d'environ 200 km ont trop peu de formations de surface pour être trouvés
+par simple correspondance; avec l'échelle connue, chaque rotation et chaque position sur la face visible sont explorées.
+Lue dans l'en-tête FITS de l'image quand il existe, sinon reprise de votre dernière résolution.</translation>
+    </message>
+    <message>
+      <source>Detailed maps (small fields)</source>
+      <translation>Cartes détaillées (petits champs)</translation>
+    </message>
+    <message>
+      <source>Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.
+Each area is downloaded the first time a solve needs it and kept. Download them all to solve
+small fields without an internet connection.</source>
+      <translation>Les petits champs nets sont comparés à des cartes à 64 px/° (0.47 km par pixel) de leur propre zone.
+Chaque zone est téléchargée la première fois qu'une résolution en a besoin, puis conservée. Téléchargez-les toutes pour résoudre
+les petits champs sans connexion Internet.</translation>
+    </message>
+    <message>
+      <source>Download for Offline Use</source>
+      <translation>Télécharger pour usage hors ligne</translation>
+    </message>
+    <message>
+      <source>Labels</source>
+      <translation>Étiquettes</translation>
+    </message>
+    <message>
+      <source>Named craters</source>
+      <translation>Cratères nommés</translation>
+    </message>
+    <message>
+      <source>Maria, mountains and valleys</source>
+      <translation>Mers, montagnes et vallées</translation>
+    </message>
+    <message>
+      <source>Rilles, ridges and crater chains</source>
+      <translation>Rainures, dorsales et chaînes de cratères</translation>
+    </message>
+    <message>
+      <source>Lettered craters (Copernicus A, ...)</source>
+      <translation>Cratères à lettre (Copernicus A, ...)</translation>
+    </message>
+    <message>
+      <source>Spacecraft landing sites</source>
+      <translation>Sites d'alunissage des engins spatiaux</translation>
+    </message>
+    <message>
+      <source>Label the unlit side too</source>
+      <translation>Étiqueter aussi la partie non éclairée</translation>
+    </message>
+    <message>
+      <source>Smallest feature:</source>
+      <translation>Plus petite formation:</translation>
+    </message>
+    <message>
+      <source>Label only features at least this wide in the image</source>
+      <translation>N'étiqueter que les formations d'au moins cette largeur dans l'image</translation>
+    </message>
+    <message>
+      <source>Solve</source>
+      <translation>Résoudre</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annuler</translation>
+    </message>
+    <message>
+      <source>Solution</source>
+      <translation>Solution</translation>
+    </message>
+    <message>
+      <source>Fit:</source>
+      <translation>Ajustement:</translation>
+    </message>
+    <message>
+      <source>Confidence:</source>
+      <translation>Confiance:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>Échelle:</translation>
+    </message>
+    <message>
+      <source>Lunar north:</source>
+      <translation>Nord lunaire:</translation>
+    </message>
+    <message>
+      <source>Mirrored:</source>
+      <translation>En miroir:</translation>
+    </message>
+    <message>
+      <source>Libration:</source>
+      <translation>Libration:</translation>
+    </message>
+    <message>
+      <source>Sun:</source>
+      <translation>Soleil:</translation>
+    </message>
+    <message>
+      <source>Phase:</source>
+      <translation>Phase:</translation>
+    </message>
+    <message>
+      <source>Frame centre:</source>
+      <translation>Centre du champ:</translation>
+    </message>
+    <message>
+      <source>Solved for:</source>
+      <translation>Résolu pour:</translation>
+    </message>
+    <message>
+      <source>Create Annotated Image</source>
+      <translation>Créer une image annotée</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels drawn in, as a new view</source>
+      <translation>Ouvrir une copie de l'image avec les étiquettes dessinées, dans une nouvelle vue</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.</source>
+      <translation>Molette: zoom. Glisser: déplacer. Double-clic: ajuster. Clic droit sur une formation pour ses détails.</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Ajuster</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view (double-click the image does the same)</source>
+      <translation>Ajuster toute l'image à la vue (un double-clic sur l'image fait de même)</translation>
+    </message>
+    <message>
+      <source>1:1</source>
+      <translation>1:1</translation>
+    </message>
+    <message>
+      <source>One image pixel per screen pixel</source>
+      <translation>Un pixel d'image par pixel d'écran</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>Sans titre</translation>
+    </message>
+    <message>
+      <source>No image open.</source>
+      <translation>Aucune image ouverte.</translation>
+    </message>
+    <message>
+      <source>Image: {0}</source>
+      <translation>Image: {0}</translation>
+    </message>
+    <message>
+      <source>This image already has a lunar solution. Solve again to replace it.</source>
+      <translation>Cette image a déjà une solution lunaire. Résolvez à nouveau pour la remplacer.</translation>
+    </message>
+    <message>
+      <source>From the image header.</source>
+      <translation>Depuis l'en-tête de l'image.</translation>
+    </message>
+    <message>
+      <source>From your last solve. Uncheck if this image was taken with a different telescope or camera.</source>
+      <translation>D'après votre dernière résolution. Décochez si cette image a été prise avec un autre télescope ou une autre caméra.</translation>
+    </message>
+    <message>
+      <source>Not in the image. Enter it if you know it.</source>
+      <translation>Absente de l'image. Saisissez-la si vous la connaissez.</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.</source>
+      <translation>Aucune heure de capture trouvée dans l'image. Saisissez-la, ou laissez « Date inconnue » coché pour une recherche à l'aveugle.</translation>
+    </message>
+    <message>
+      <source>Starting…</source>
+      <translation>Démarrage…</translation>
+    </message>
+    <message>
+      <source>All {0} MB are on this computer: small fields solve offline.</source>
+      <translation>Les {0} Mo sont tous sur cet ordinateur: les petits champs se résolvent hors ligne.</translation>
+    </message>
+    <message>
+      <source>None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.</source>
+      <translation>Rien sur cet ordinateur pour l'instant ({0} Mo au total). Chaque zone est téléchargée la première fois qu'une résolution en a besoin.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.</source>
+      <translation>{0} sur {1} Mo présents sur cet ordinateur. Chaque zone manquante est téléchargée la première fois qu'une résolution en a besoin.</translation>
+    </message>
+    <message>
+      <source>Starting the download…</source>
+      <translation>Démarrage du téléchargement…</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer.</source>
+      <translation>Les cartes détaillées sont sur cet ordinateur.</translation>
+    </message>
+    <message>
+      <source>Download stopped. What was downloaded is kept: press the button again to continue.</source>
+      <translation>Téléchargement interrompu. Ce qui a été téléchargé est conservé: appuyez de nouveau sur le bouton pour continuer.</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>Annulation…</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>Annulé.</translation>
+    </message>
+    <message>
+      <source>The image changed while it was being solved, so the solution was not stored. Solve again.</source>
+      <translation>L'image a changé pendant sa résolution, la solution n'a donc pas été stockée. Résolvez à nouveau.</translation>
+    </message>
+    <message>
+      <source>Solved ({0}). The solution is stored with the image.</source>
+      <translation>Résolu ({0}). La solution est stockée avec l'image.</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>disque entier</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>gros plan</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>recherche à l'aveugle</translation>
+    </message>
+    <message>
+      <source>{0} matches, {1:.2f} px RMS ({2})</source>
+      <translation>{0} correspondances, {1:.2f} px RMS ({2})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} % of the photo explained</source>
+      <translation>Photo expliquée à {0:.0f} %</translation>
+    </message>
+    <message>
+      <source>; runner-up {0:.1f} %</source>
+      <translation>; deuxième {0:.1f} %</translation>
+    </message>
+    <message>
+      <source>How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.</source>
+      <translation>Part de la photo filtrée passe-bande qu'expliquent les cartes d'albédo et de pente de la Lune à ce placement, sous le Soleil le mieux ajusté. Le « deuxième » est le meilleur des autres placements trouvés par la recherche.</translation>
+    </message>
+    <message>
+      <source>off the Moon</source>
+      <translation>hors de la Lune</translation>
+    </message>
+    <message>
+      <source>{0:.2f}° {1}, {2:.2f}° {3}</source>
+      <translation>{0:.2f}° {1}, {2:.2f}° {3}</translation>
+    </message>
+    <message>
+      <source>{0:.3f}″/px, {1:.3f} km/px at disc centre</source>
+      <translation>{0:.3f}″/px, {1:.3f} km/px au centre du disque</translation>
+    </message>
+    <message>
+      <source>{0:.3f} km/px at disc centre</source>
+      <translation>{0:.3f} km/px au centre du disque</translation>
+    </message>
+    <message>
+      <source>{0:.1f}° clockwise from up</source>
+      <translation>{0:.1f}° dans le sens horaire depuis le haut</translation>
+    </message>
+    <message>
+      <source>Yes (mirror image of the sky)</source>
+      <translation>Oui (image miroir du ciel)</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Non</translation>
+    </message>
+    <message>
+      <source>{0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>{0:+.2f}° en latitude, {1:+.2f}° en longitude</translation>
+    </message>
+    <message>
+      <source>colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)</source>
+      <translation>colongitude ≈ {0:.0f}° (approximative: trop peu d'ombrage visible pour la déterminer précisément)</translation>
+    </message>
+    <message>
+      <source>colongitude {0:.1f}°</source>
+      <translation>colongitude {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>Point subsolaire {0:+.2f}° en latitude, {1:+.2f}° en longitude</translation>
+    </message>
+    <message>
+      <source>no date (Sun angle and libration found by search)</source>
+      <translation>pas de date (angle du Soleil et libration trouvés par recherche)</translation>
+    </message>
+    <message>
+      <source>New Moon</source>
+      <translation>Nouvelle Lune</translation>
+    </message>
+    <message>
+      <source>Full Moon</source>
+      <translation>Pleine Lune</translation>
+    </message>
+    <message>
+      <source>First quarter</source>
+      <translation>Premier quartier</translation>
+    </message>
+    <message>
+      <source>Last quarter</source>
+      <translation>Dernier quartier</translation>
+    </message>
+    <message>
+      <source>Waxing crescent</source>
+      <translation>Premier croissant</translation>
+    </message>
+    <message>
+      <source>Waxing gibbous</source>
+      <translation>Gibbeuse croissante</translation>
+    </message>
+    <message>
+      <source>Waning crescent</source>
+      <translation>Dernier croissant</translation>
+    </message>
+    <message>
+      <source>Waning gibbous</source>
+      <translation>Gibbeuse décroissante</translation>
+    </message>
+    <message>
+      <source>{0}, {1:.0f} % lit, phase angle {2:.1f}°</source>
+      <translation>{0}, éclairée à {1:.0f} %, angle de phase {2:.1f}°</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   off the Moon</source>
+      <translation>x {0:.0f}  y {1:.0f}   hors de la Lune</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</source>
+      <translation>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</translation>
+    </message>
+    <message>
+      <source>Solve the image to identify features</source>
+      <translation>Résolvez l'image pour identifier les formations</translation>
+    </message>
+    <message>
+      <source>Off the Moon</source>
+      <translation>Hors de la Lune</translation>
+    </message>
+    <message>
+      <source>{0} landing site</source>
+      <translation>{0} — site d'alunissage</translation>
+    </message>
+    <message>
+      <source>Details…</source>
+      <translation>Détails…</translation>
+    </message>
+    <message>
+      <source>Zoom to it</source>
+      <translation>Zoomer dessus</translation>
+    </message>
+    <message>
+      <source>Copy name</source>
+      <translation>Copier le nom</translation>
+    </message>
+    <message>
+      <source>Copy its coordinates</source>
+      <translation>Copier ses coordonnées</translation>
+    </message>
+    <message>
+      <source>Look up on Wikipedia</source>
+      <translation>Rechercher sur Wikipedia</translation>
+    </message>
+    <message>
+      <source>This point: {0}</source>
+      <translation>Ce point: {0}</translation>
+    </message>
+    <message>
+      <source>Copy this point's coordinates</source>
+      <translation>Copier les coordonnées de ce point</translation>
+    </message>
+    <message>
+      <source>Zoom in here</source>
+      <translation>Zoomer ici</translation>
+    </message>
+    <message>
+      <source>Fit the image</source>
+      <translation>Ajuster l'image à la vue</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>Mission</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>Position</translation>
+    </message>
+    <message>
+      <source>Accuracy</source>
+      <translation>Précision</translation>
+    </message>
+    <message>
+      <source>as announced at the time, not confirmed from orbit</source>
+      <translation>telle qu'annoncée à l'époque, non confirmée depuis l'orbite</translation>
+    </message>
+    <message>
+      <source>measured from Lunar Reconnaissance Orbiter images (tens of metres)</source>
+      <translation>mesurée sur des images du Lunar Reconnaissance Orbiter (à quelques dizaines de mètres près)</translation>
+    </message>
+    <message>
+      <source>Kind</source>
+      <translation>Type</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Taille</translation>
+    </message>
+    <message>
+      <source>{0:.1f} km across ({1:.0f} px in this image)</source>
+      <translation>{0:.1f} km de diamètre ({1:.0f} px dans cette image)</translation>
+    </message>
+    <message>
+      <source>Centre</source>
+      <translation>Centre</translation>
+    </message>
+    <message>
+      <source>lit, Sun {0:.1f}° above the horizon</source>
+      <translation>éclairé, Soleil à {0:.1f}° au-dessus de l'horizon</translation>
+    </message>
+    <message>
+      <source>on the terminator (Sun on the horizon)</source>
+      <translation>sur le terminateur (Soleil à l'horizon)</translation>
+    </message>
+    <message>
+      <source>in darkness, Sun {0:.1f}° below the horizon</source>
+      <translation>dans l'obscurité, Soleil à {0:.1f}° sous l'horizon</translation>
+    </message>
+    <message>
+      <source>(from the approximate Sun angle of an undated solve)</source>
+      <translation>(d'après l'angle approximatif du Soleil d'une résolution non datée)</translation>
+    </message>
+    <message>
+      <source>Lighting</source>
+      <translation>Éclairage</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>Altitude</translation>
+    </message>
+    <message>
+      <source>{0:+.2f} km against the 1737.4 km sphere (LOLA)</source>
+      <translation>{0:+.2f} km par rapport à la sphère de 1737.4 km (LOLA)</translation>
+    </message>
+    <message>
+      <source>You clicked</source>
+      <translation>Point cliqué</translation>
+    </message>
+    <message>
+      <source>{0} landing site ({1}, {2}, {3})</source>
+      <translation>{0} — site d'alunissage ({1}, {2}, {3})</translation>
+    </message>
+    <message>
+      <source>, position as announced, not confirmed from orbit</source>
+      <translation>, position annoncée, non confirmée depuis l'orbite</translation>
+    </message>
+    <message>
+      <source>{0} (lunar labels)</source>
+      <translation>{0} (étiquettes lunaires)</translation>
+    </message>
+    <message>
+      <source>Could not open the annotated image: {0}</source>
+      <translation>Impossible d'ouvrir l'image annotée: {0}</translation>
+    </message>
+    <message>
+      <source>crater</source>
+      <translation>cratère</translation>
+    </message>
+    <message>
+      <source>satellite crater</source>
+      <translation>cratère satellite</translation>
+    </message>
+    <message>
+      <source>rille (rima)</source>
+      <translation>rainure (rima)</translation>
+    </message>
+    <message>
+      <source>mountain (mons, montes)</source>
+      <translation>montagne (mons, montes)</translation>
+    </message>
+    <message>
+      <source>wrinkle ridge (dorsum)</source>
+      <translation>dorsale (dorsum)</translation>
+    </message>
+    <message>
+      <source>sea (mare)</source>
+      <translation>mer (mare)</translation>
+    </message>
+    <message>
+      <source>lake (lacus)</source>
+      <translation>lac (lacus)</translation>
+    </message>
+    <message>
+      <source>crater chain (catena)</source>
+      <translation>chaîne de cratères (catena)</translation>
+    </message>
+    <message>
+      <source>valley (vallis)</source>
+      <translation>vallée (vallis)</translation>
+    </message>
+    <message>
+      <source>bay (sinus)</source>
+      <translation>baie (sinus)</translation>
+    </message>
+    <message>
+      <source>cape (promontorium)</source>
+      <translation>cap (promontorium)</translation>
+    </message>
+    <message>
+      <source>scarp (rupes)</source>
+      <translation>escarpement (rupes)</translation>
+    </message>
+    <message>
+      <source>station (statio)</source>
+      <translation>station (statio)</translation>
+    </message>
+    <message>
+      <source>marsh (palus)</source>
+      <translation>marais (palus)</translation>
+    </message>
+    <message>
+      <source>ocean (oceanus)</source>
+      <translation>océan (oceanus)</translation>
+    </message>
+    <message>
+      <source>plain (planitia)</source>
+      <translation>plaine (planitia)</translation>
+    </message>
+    <message>
+      <source>landing-site name</source>
+      <translation>nom de site d'alunissage</translation>
+    </message>
+    <message>
+      <source>albedo feature</source>
+      <translation>formation d'albédo</translation>
+    </message>
+    <message>
+      <source>China</source>
+      <translation>Chine</translation>
+    </message>
+    <message>
+      <source>India</source>
+      <translation>Inde</translation>
+    </message>
+    <message>
+      <source>Japan</source>
+      <translation>Japon</translation>
+    </message>
+    <message>
+      <source>USA</source>
+      <translation>États-Unis</translation>
+    </message>
+    <message>
+      <source>USSR</source>
+      <translation>URSS</translation>
+    </message>
+    <message>
+      <source>crewed</source>
+      <translation>habitée</translation>
+    </message>
+    <message>
+      <source>lander</source>
+      <translation>atterrisseur</translation>
+    </message>
+    <message>
+      <source>lander and rover</source>
+      <translation>atterrisseur et rover</translation>
+    </message>
+    <message>
+      <source>rover</source>
+      <translation>rover</translation>
+    </message>
+    <message>
+      <source>sample return</source>
+      <translation>retour d'échantillons</translation>
     </message>
   </context>
 </TS>

@@ -136,6 +136,7 @@ declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Mouse wheel"), QT_TRANSLATE_NOO
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Space+click or Space+drag"), QT_TRANSLATE_NOOP("CheatSheet", "Image view"),
                 QT_TRANSLATE_NOOP("CheatSheet", "Read pixel values (and WCS) under the cursor"))
 from setiastro.saspro.widgets.image_utils import ensure_contiguous
+from setiastro.saspro.widgets.theme_colors import MASK_ACTIVE
 from setiastro.saspro.imageops.viewport_render import resize_for_display, to_uint8_rgb
 from setiastro.saspro.imageops.viewport_canvas import ViewportImageCanvas
 from setiastro.saspro.imageops.tiled_canvas import TiledImageCanvas
@@ -247,6 +248,13 @@ DECORATION_PREFIXES = (
 )
 
 _GLYPH_RE = re.compile(f"[{re.escape(GLYPHS)}]")
+
+# A maximized view has no title bar: its title shows in its toolbar instead,
+# burgundy while the image has a mask, like a masked view's title bar.
+_INLINE_TITLE_QSS = ("QLabel { padding-left: 8px; padding-right: 6px; font-size: 11px;"
+                     " color: rgba(255,255,255,0.80); }")
+_INLINE_TITLE_MASKED_QSS = ("QLabel { padding: 1px 6px 1px 8px; font-size: 11px; color: #ffffff;"
+                            f" background-color: {MASK_ACTIVE}; border-radius: 3px; }}")
 
 def _strip_ui_decorations(title: str) -> str:
     if not title:
@@ -964,14 +972,8 @@ class ImageSubWindow(QWidget):
         self._inline_title.setToolTip(self.tr("Active view"))
         self._inline_title.setVisible(False)
         self._inline_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self._inline_title.setStyleSheet("""
-            QLabel {
-                padding-left: 8px;
-                padding-right: 6px;
-                font-size: 11px;
-                color: rgba(255,255,255,0.80);
-            }
-        """)
+        self._inline_title.setStyleSheet(_INLINE_TITLE_QSS)
+        self._inline_title_masked = False
         self._inline_title.setSizePolicy(
             self._inline_title.sizePolicy().horizontalPolicy(),
             self._inline_title.sizePolicy().verticalPolicy(),
@@ -1451,6 +1453,10 @@ class ImageSubWindow(QWidget):
             self._inline_title.setVisible(maximized)
             if maximized:
                 self._inline_title.setText(self._current_view_title_for_inline() or "Untitled")
+            masked = bool(getattr(self, "_mask_dot_enabled", False))
+            if masked != self._inline_title_masked:
+                self._inline_title_masked = masked
+                self._inline_title.setStyleSheet(_INLINE_TITLE_MASKED_QSS if masked else _INLINE_TITLE_QSS)
         except Exception:
             pass
 
@@ -2565,6 +2571,7 @@ class ImageSubWindow(QWidget):
     def _set_mask_highlight(self, on: bool):
         self._mask_dot_enabled = bool(on)
         self._rebuild_title()
+        self._update_inline_title_and_buttons()   # a maximized view's title shows the mask too
 
     def _sync_host_title(self):
         # document renamed → rebuild from flags + new base
@@ -3362,6 +3369,19 @@ class ImageSubWindow(QWidget):
         return title or "Untitled"
 
 
+    def _file_drop_layer(self):
+        """The workspace's shortcut layer, which opens dropped image files.
+        Views used to refuse files, so dropping one on an image -- or anywhere
+        while a view filled the workspace -- did nothing."""
+        mw = self._find_main_window()
+        return getattr(getattr(mw, "shortcuts", None), "canvas", None)
+
+    def _accepts_file_drag(self, md) -> bool:
+        if not md.hasUrls():
+            return False
+        layer = self._file_drop_layer()
+        return layer is not None and layer._md_has_openable_urls(md)
+
     # accept view-state drops anywhere in the view
     def dragEnterEvent(self, ev):
         md = ev.mimeData()
@@ -3370,7 +3390,8 @@ class ImageSubWindow(QWidget):
                 or md.hasFormat(MIME_ASTROMETRY)
                 or md.hasFormat(MIME_MASK)
                 or md.hasFormat(MIME_CMD)
-                or md.hasFormat(MIME_LINKVIEW)):
+                or md.hasFormat(MIME_LINKVIEW)
+                or self._accepts_file_drag(md)):
             ev.acceptProposedAction()
         else:
             ev.ignore()
@@ -3382,7 +3403,8 @@ class ImageSubWindow(QWidget):
                 or md.hasFormat(MIME_ASTROMETRY)
                 or md.hasFormat(MIME_MASK)
                 or md.hasFormat(MIME_CMD)
-                or md.hasFormat(MIME_LINKVIEW)):
+                or md.hasFormat(MIME_LINKVIEW)
+                or self._accepts_file_drag(md)):
             ev.acceptProposedAction()
         else:
             ev.ignore()
@@ -3458,6 +3480,14 @@ class ImageSubWindow(QWidget):
             else:
                 ev.ignore()
             return
+
+        # 5) image files from Explorer / Finder: opened as new views, the same
+        #    as a drop on the empty workspace
+        if md.hasUrls():
+            layer = self._file_drop_layer()
+            if layer is not None and layer.open_dropped_files(md):
+                ev.acceptProposedAction()
+                return
 
         ev.ignore()
 
@@ -4324,7 +4354,7 @@ class ImageSubWindow(QWidget):
         try:
             from setiastro.saspro.imageops.tiled_canvas import (
                 TILE_DIM, mip_level_for_scale, visible_tile_range,
-                tile_source_rect, level_tile_out_size,
+                tile_raster_rect,
             )
             vr = lbl.visibleRegion().boundingRect()
         except Exception:
@@ -4343,13 +4373,10 @@ class ImageSubWindow(QWidget):
         jobs = []
         for ty in range(ty0, ty1 + 1):
             for tx in range(tx0, tx1 + 1):
-                rect = tile_source_rect(tx, ty, dim, src_w, src_h)
-                if rect is None:
-                    continue
-                if level <= 0:
-                    jobs.append(tuple(rect) + (None, None))
-                else:
-                    jobs.append(tuple(rect) + tuple(level_tile_out_size(rect[2], rect[3], level)))
+                # the canvas's own tile rect, apron included, so keys match
+                job = tile_raster_rect(tx, ty, level, TILE_DIM, src_w, src_h)
+                if job is not None:
+                    jobs.append(job)
         if len(jobs) < 4:
             return
 

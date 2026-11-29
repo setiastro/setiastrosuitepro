@@ -224,12 +224,14 @@ from setiastro.saspro.runtime_torch import add_runtime_to_sys_path
 from setiastro.saspro.free_torch_memory import _free_torch_memory
 from setiastro.saspro.stacking_gpu_pipeline import TileSession
 from setiastro.saspro.stacking_gpu_mem import (
+    days_beyond_gap,
     gpu_flat_cache_key,
     is_cuda_oom,
     is_master_flat_key,
     reap_completed,
     session_from_manual_keyword,
     set_name_from_filename_keyword,
+    split_by_night_gap,
     submit_bounded,
 )
 from setiastro.saspro.torch_rejection import (
@@ -338,12 +340,23 @@ def _rejection_gpu_ok(status_cb=None) -> bool:
     return ok
 # --------------------------------------------------------------------------
 
-# Darks are session/date-agnostic. Master darks bucket only by exposure,
-# image size, temperature, gain and offset — never by capture date/session.
-# We stamp every master dark with this single constant session token so that
-# (a) darks from all nights combine, and (b) the existing MasterDark filename
-# parser (which expects a session field) keeps working.
+# Darks don't use sessions. Master darks bucket by exposure, image size,
+# temperature, gain and offset, and across nights until a gap in their
+# capture dates: darks shot more than "stacking/dark_split_days" apart make
+# separate masters (split_by_night_gap), so a library shot over a few nights
+# stays one master while darks from other months or years don't mix. A dated
+# master's session field is its first night; this token is the ingest key's
+# constant session and the session of darks with no capture date.
 _DARK_SESSION = "All"
+_DARK_SPLIT_DAYS_DEFAULT = 30
+
+# Darks tab temperature rows group by bucket ("stacking/temp_group_step", 15 °C
+# on a fresh install), but show the real temperatures of their darks: a bucket
+# centre such as -15 is no dark's temperature. The bucket label stays on the
+# row as its cache key; each dark row carries its own temperature.
+_ROLE_DARK_TEMP_KEY = int(Qt.ItemDataRole.UserRole) + 50      # bucket label (cache key)
+_ROLE_DARK_TEMP_RANGE = int(Qt.ItemDataRole.UserRole) + 51    # [lo, hi] of its darks
+_ROLE_DARK_TEMP = int(Qt.ItemDataRole.UserRole) + 52          # a dark row's own temperature
 
 
 def _safe_torch_inference_ctx():
@@ -3404,7 +3417,10 @@ _DEFAULT_BAND_ROWS = 16
 #   0 -> 1  re-homes the pre-band chunk_height (a TILE height like 256/512/
 #           2048) onto a safe band height.
 #   1 -> 2  re-homes esd_threshold after esd_critical_values was recalibrated.
-_STACKING_SCHEMA_VERSION = 2
+#   2 -> 3  re-homes kappa: the recommended table seeded 1.0, at which
+#           Kappa-Sigma rejected 75-94% of every pixel stack.
+_STACKING_SCHEMA_VERSION = 3
+_KAPPA_RECOMMENDED = 3.0
 
 # Frank's recommended stacking configuration. ONE table, two consumers:
 #   * the built-in "Frank's Settings (Recommended)" profile, and
@@ -3422,7 +3438,7 @@ _STACKING_SCHEMA_VERSION = 2
 # Bump _RECOMMENDED_STACKING_VERSION whenever this table changes, or installs
 # that already have the profile keep the old one.
 _RECOMMENDED_STACKING_PROFILE = "Frank's Settings (Recommended)"
-_RECOMMENDED_STACKING_VERSION = 3
+_RECOMMENDED_STACKING_VERSION = 4
 _RECOMMENDED_STACKING_VERSION_KEY = "stacking/profiles/_builtin_version"
 _RECOMMENDED_STACKING = {
     # General / performance
@@ -3514,7 +3530,7 @@ _RECOMMENDED_STACKING = {
     "esd_bonferroni": False,
     "sigma_high": 3.0,
     "sigma_low": 3.0,
-    "kappa": 1.0,
+    "kappa": _KAPPA_RECOMMENDED,
     "iterations": 3,
     "biweight_constant": 6.0,
     "trim_fraction": 0.1,
@@ -3757,6 +3773,76 @@ def _frame_out_bytes(h, w, channels, itemsize=4) -> int:
 
 
 _DIM_RE = re.compile(r"\s*\(\d+\s*x\s*\d+\)\s*")
+
+
+def _rej_code_np(ts, union):
+    """CPU twin of torch_rejection._finalize's collapsed map.
+
+    ts is the (N, th, tw[, C]) tile, union the reducer's per-frame "left out"
+    map (rejected or no data). Returns uint8 (N, th, tw): 0 used, 1 rejected,
+    2 no data (0.0 or non-finite in any channel).
+    """
+    t = np.asarray(ts)
+    ok = np.isfinite(t) & (t != 0.0)
+    nod = ~ok.all(axis=-1) if t.ndim == 4 else ~ok
+    u = np.asarray(union, dtype=bool)
+    if u.ndim == 4:
+        u = u.any(axis=-1)
+    return (u & ~nod).astype(np.uint8) + nod.astype(np.uint8) * 2
+
+
+def _accumulate_tile_rejections(tile_rej_map, rej_any, rej_count, nod_count,
+                                y0, y1, x0, x1):
+    """Fold one tile's rejection map into the group maps (REJ_COMB/CNT/FRAC).
+
+    Accepts the GPU's reduced (rejected-any, rejected-count, no-data-count),
+    the 0/1/2 uint8 per-frame code, or a plain bool map. Only real rejections
+    are counted; samples with no data (alignment borders, trails blanked at
+    calibration) go to nod_count, so REJ_FRAC can be a fraction of the frames
+    that had data. Returns the per-frame map for drizzle/MFDeconv (nonzero =
+    left out of that frame), or None when the GPU already reduced it.
+    """
+    if isinstance(tile_rej_map, tuple):
+        rej_any[y0:y1, x0:x1] |= tile_rej_map[0]
+        rej_count[y0:y1, x0:x1] += np.asarray(tile_rej_map[1]).astype(np.uint16)
+        if len(tile_rej_map) > 2:
+            nod_count[y0:y1, x0:x1] += np.asarray(tile_rej_map[2]).astype(np.uint16)
+        return None
+    trm = np.asarray(tile_rej_map)
+    if trm.dtype == np.uint8:
+        alg = trm == 1
+        nod_count[y0:y1, x0:x1] += (trm == 2).sum(axis=0, dtype=np.uint16)
+    else:
+        trm = trm.astype(bool, copy=False)
+        if trm.ndim == 4:
+            trm = np.any(trm, axis=-1)
+        alg = trm
+    rej_any[y0:y1, x0:x1] |= np.any(alg, axis=0)
+    rej_count[y0:y1, x0:x1] += alg.sum(axis=0, dtype=np.uint16)
+    return trm
+
+
+def _keep_tile_rejections(per_file, frame_bufs, file_list, trm, y0, x0, frame_shape):
+    """Store one tile's per-frame rejection masks: trm is (N, th, tw) bool.
+
+    Each tile is kept as a view into one full-frame buffer per frame, not as a
+    copy per tile. Thousands of medium-sized copies fragment the Windows heap
+    while the reader threads churn AFN temporaries of a similar size, and each
+    band then takes longer than the last: 581 frames with AFN on went from 29 s
+    to 225 s. Tiles never overlap, and every consumer only reads the masks, so
+    the stored (x0, y0, mask) entries are the same as before.
+    """
+    for i, fpath in enumerate(file_list):
+        m = trm[i]
+        if np.any(m):
+            fb = frame_bufs[i]
+            if fb is None:
+                # uint8 when trm is the 0/1/2 code, so the per-frame masks
+                # keep "rejected" and "no data" apart; consumers test != 0.
+                fb = frame_bufs[i] = np.zeros(frame_shape, dtype=trm.dtype)
+            v = fb[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]
+            v[...] = m
+            per_file[fpath].append((x0, y0, v))
 
 
 def build_rejection_layers(
@@ -8767,6 +8853,13 @@ class StackingSuiteDialog(QDialog):
                 self.settings.setValue("stacking/esd_threshold",
                                        _ESD_DEFAULT_THRESHOLD)
                 self.esd_threshold = _ESD_DEFAULT_THRESHOLD
+        if _schema_now < 3:
+            # The recommended table seeded kappa = 1.0: a 1-sigma clip that
+            # threw out 75-94% of every pixel stack. Re-home that seeded value
+            # only; a kappa someone dialled in themselves stays.
+            if abs(float(self.settings.value("stacking/kappa", 2.5, type=float)) - 1.0) < 1e-9:
+                self.settings.setValue("stacking/kappa", _KAPPA_RECOMMENDED)
+                self.kappa = _KAPPA_RECOMMENDED
         if _schema_now < _STACKING_SCHEMA_VERSION:
             self.settings.setValue("stacking/settings_schema_version", _STACKING_SCHEMA_VERSION)
             try: self.settings.sync()
@@ -8904,9 +8997,15 @@ class StackingSuiteDialog(QDialog):
         self.monitor_btn.clicked.connect(self._show_exec_monitor)
         header_row.addWidget(self.monitor_btn)
 
-        # In-tool documentation button, flush right of Open Log
+        # Grip + help: their own row under the stacking-folder bar
+        from setiastro.saspro.shortcuts import ShortcutGrip
         self.btn_help = make_help_button("stacking_suite", self)
-        header_row.addWidget(self.btn_help)
+        grip_row = QHBoxLayout()
+        grip_row.setContentsMargins(0, 0, 0, 0)
+        grip_row.addWidget(ShortcutGrip("stacking_suite", self))
+        grip_row.addStretch(1)
+        grip_row.addWidget(self.btn_help)
+        layout.addLayout(grip_row)
 
         self.tabs.currentChanged.connect(self.on_tab_changed)
         self.tabs.currentChanged.connect(lambda *_: self._refresh_quick_stack_summary_later())
@@ -10829,7 +10928,7 @@ class StackingSuiteDialog(QDialog):
         "comet/save_starless", "mfdeconv/sr_enabled", "mfdeconv/sr_factor",
         "mfdeconv/save_intermediate", "mfdeconv/iters", "mfdeconv/min_iters",
         "mfdeconv/color_mode", "mfdeconv/rho", "mfdeconv/use_star_masks",
-        "mfdeconv/use_noise_maps",
+        "mfdeconv/use_noise_maps", "save_rejection_frames",
     )
 
     # The tab options their builders read from QSettings: (attribute, key,
@@ -10862,9 +10961,11 @@ class StackingSuiteDialog(QDialog):
         ("comet_blend_cb", "stacking/comet/blend", True),
         ("comet_save_starless_cb", "stacking/comet/save_starless", False),
         ("save_rejection_layers_cb", "stacking/save_rejection_layers", True),
+        ("save_rejection_frames_cb", "stacking/save_rejection_frames", False),
         ("reject_interactive_cb", "stacking/reject_outliers_interactive", False),
     )
     _FACTORY_TAB_VALUES = (
+        ("dark_split_days_spin", "stacking/dark_split_days", _DARK_SPLIT_DAYS_DEFAULT),
         ("pedestal_spinbox", "stacking/pedestal_value", 50),
         ("cal_satellite_workers_spin", "stacking/calibration_satellite_workers", 2),
         ("autocrop_pct", "stacking/autocrop_pct", 95.0),
@@ -13542,9 +13643,9 @@ class StackingSuiteDialog(QDialog):
         self._bind_shared_setting_checkbox("stacking/auto_session", self.dark_auto_session_cb, default=True)
         self.dark_auto_session_cb.setToolTip(self.tr(
             "Shared session-detection toggle (also affects Lights and Flats).\n"
-            "Darks themselves are session/date-agnostic: master darks always group\n"
-            "only by exposure, image size, temperature, gain and offset — never by\n"
-            "capture date — so this setting does not change how darks are combined."
+            "Darks don't use sessions: they combine by exposure, image size,\n"
+            "temperature, gain and offset, and split only by 'New master after\n"
+            "a gap of', so this setting does not change how darks are combined."
         ))
         dark_opts_row.addWidget(self.dark_recurse_cb)
         dark_opts_row.addWidget(self.dark_auto_session_cb)
@@ -13579,6 +13680,28 @@ class StackingSuiteDialog(QDialog):
         exposure_tolerance_layout.addWidget(exposure_tolerance_label)
         exposure_tolerance_layout.addWidget(self.exposure_tolerance_spinbox)
         right_controls_layout.addLayout(exposure_tolerance_layout)
+
+        # Darks combine across nights until a gap in their dates (_DARK_SESSION).
+        dark_gap_layout = QHBoxLayout()
+        dark_gap_label = QLabel(self.tr("New master after a gap of:"))
+        self.dark_split_days_spin = QSpinBox()
+        self.dark_split_days_spin.setRange(0, 3650)
+        self.dark_split_days_spin.setSuffix(self.tr(" days"))
+        self.dark_split_days_spin.setSpecialValueText(self.tr("every night"))
+        self.dark_split_days_spin.setValue(self._dark_split_days())
+        self.dark_split_days_spin.valueChanged.connect(self._on_dark_split_days_changed)
+        _gap_tip = self.tr(
+            "Darks with the same exposure, temperature, gain and offset make one master\n"
+            "until there is a gap of more than this many days between the nights they\n"
+            "were shot. A dark library shot over a few nights stays one master; darks\n"
+            "from other months or years become separate masters, and each light uses\n"
+            "the master nearest its own date.\n"
+            "Every night: one master per night. Darks with no date combine as before.")
+        dark_gap_label.setToolTip(_gap_tip)
+        self.dark_split_days_spin.setToolTip(_gap_tip)
+        dark_gap_layout.addWidget(dark_gap_label)
+        dark_gap_layout.addWidget(self.dark_split_days_spin)
+        right_controls_layout.addLayout(dark_gap_layout)
 
         # --- "Turn Those Darks Into Master Darks" Button ---
         self.create_master_dark_btn = QPushButton(self.tr("Turn Those Darks Into Master Darks"))
@@ -13649,6 +13772,38 @@ class StackingSuiteDialog(QDialog):
             return "Temp: Unknown"
         # show fewer decimals if step is 1.0
         return f"Temp: {t:+.0f}C" if step >= 1.0 else f"Temp: {t:+.1f}C"
+
+    @staticmethod
+    def _dark_temp_text(lo, hi) -> str:
+        """Real temperatures of darks: one value when they are within 1 °C
+        of each other ("Temp: -10C"), else their range."""
+        if lo is None or hi is None:
+            return "Temp: Unknown"
+
+        def _f(t):
+            return f"{float(t):+.1f}".rstrip("0").rstrip(".")
+        lo, hi = float(lo), float(hi)
+        if hi - lo <= 1.0:
+            return f"Temp: {_f(round((lo + hi) / 2.0, 1))}C"
+        return f"Temp: {_f(lo)} to {_f(hi)}C"
+
+    def _refresh_dark_temp_row(self, item):
+        """Re-show a Darks tab temperature row from the darks still under it
+        (after some were removed). `item` is that row or anything below it."""
+        while item is not None and item.data(0, _ROLE_DARK_TEMP_KEY) is None:
+            item = item.parent()
+        if item is None:
+            return
+        temps, stack = [], [item]
+        while stack:
+            cur = stack.pop()
+            t = cur.data(0, _ROLE_DARK_TEMP)
+            if t is not None:
+                temps.append(float(t))
+            stack += [cur.child(j) for j in range(cur.childCount())]
+        if temps:
+            item.setData(0, _ROLE_DARK_TEMP_RANGE, [min(temps), max(temps)])
+            item.setText(0, self._dark_temp_text(min(temps), max(temps)))
 
     def _prompt_missing_filter(self, path):
         """
@@ -13954,7 +14109,7 @@ class StackingSuiteDialog(QDialog):
         right_controls_layout.addWidget(self.auto_select_dark_checkbox)
 
         dark_info = QLabel(self.tr(
-            "Auto picks by size, then gain, exposure and temperature. "
+            "Auto picks by size, then gain, exposure, date and temperature. "
             "Each flat group's Dark row shows its pick: choose another master, or None, there."
         ))
         dark_info.setWordWrap(True)
@@ -14101,7 +14256,8 @@ class StackingSuiteDialog(QDialog):
         """Size, exposure, gain, offset and temperature (darks) or filter and
         session (flats) of one master."""
         info = {"path": path, "key": key, "kind": kind, "exposure": None, "size": None,
-                "gain": None, "offset": None, "temp": None, "filter": None, "session": None}
+                "gain": None, "offset": None, "temp": None, "filter": None, "session": None,
+                "night_lo": None, "night_hi": None}
         try:
             hdr, _ = get_valid_header(path)
         except Exception:
@@ -14145,6 +14301,7 @@ class StackingSuiteDialog(QDialog):
                 info["temp"] = self._get_master_dark_meta(path).get("temp")
             except Exception:
                 pass
+            info["night_lo"], info["night_hi"] = self._master_dark_nights(hdr)
         else:
             m = re.match(r"^(.*?) \((?:\d+x\d+|Unknown)\)", key)
             if m:
@@ -14165,7 +14322,7 @@ class StackingSuiteDialog(QDialog):
         meta = cache.get(n)
         if meta is not None:
             return meta
-        meta = {"size": "Unknown", "gain": None, "offset": None, "temp": None}
+        meta = {"size": "Unknown", "gain": None, "offset": None, "temp": None, "night": None}
         try:
             hdr, _ = get_valid_header(path)
         except Exception:
@@ -14180,6 +14337,7 @@ class StackingSuiteDialog(QDialog):
             meta["gain"] = _get_key_float(hdr, "GAIN")
             off = _get_key_float(hdr, "OFFSET")
             meta["offset"] = off if off is not None else _get_key_float(hdr, "BLKLEVEL")
+            meta["night"] = self._file_local_night_date(path, hdr)
         try:
             meta["temp"] = self._get_light_temp(path)[2]
         except Exception:
@@ -14196,21 +14354,82 @@ class StackingSuiteDialog(QDialog):
             return True
         return False
 
-    def _auto_pick_dark(self, snap, image_size, exposure, gain=None, offset=None, temp=None):
+    def _dark_split_days(self) -> int:
+        """Darks more than this many days apart make separate masters, and a
+        master that far from a frame's night loses to a nearer one."""
+        try:
+            return max(0, int(self.settings.value("stacking/dark_split_days",
+                                                  _DARK_SPLIT_DAYS_DEFAULT, type=int)))
+        except Exception:
+            return _DARK_SPLIT_DAYS_DEFAULT
+
+    def _on_dark_split_days_changed(self, value: int):
+        self.settings.setValue("stacking/dark_split_days", int(value))
+        try:
+            self._refresh_master_picks()      # Auto's dark choice depends on it
+        except Exception:
+            pass
+
+    def _master_dark_nights(self, hdr) -> tuple:
+        """(first, last) capture night of a master dark's raw darks, from the
+        DATE-OBS / DATE-END window masters carry; (None, None) if undated."""
+        if hdr is None:
+            return None, None
+        try:
+            first = self._session_token_to_date(self._session_from_dateobs_local_night(hdr))
+        except Exception:
+            first = None
+        last = None
+        try:
+            end = hdr.get("DATE-END")
+            if end not in (None, ""):
+                last = self._session_token_to_date(
+                    self._session_from_dateobs_local_night({"DATE-OBS": str(end)}))
+        except Exception:
+            last = None
+        if first is None:
+            return last, last
+        return first, (last or first)
+
+    def _unique_master_dark_key(self, base_key: str, file_path: str, night=None) -> str:
+        """A master_files key of its own for this master dark. Masters from
+        different dates share exposure, temperature and gain, and one key
+        for both silently dropped one of them."""
+        def _free(k):
+            cur = self.master_files.get(k)
+            return cur is None or _norm_path_key(cur) == _norm_path_key(file_path)
+        if _free(base_key):
+            return base_key
+        if night:
+            cand = f"{base_key} [{night}]"
+            if _free(cand):
+                return cand
+        for n in range(2, 1000):
+            cand = f"{base_key} [#{n}]"
+            if _free(cand):
+                return cand
+        return base_key
+
+    def _auto_pick_dark(self, snap, image_size, exposure, gain=None, offset=None, temp=None,
+                        night=None):
         """The master dark Auto gives frames of this size, exposure, gain /
-        offset and temperature: same size, then matching gain and offset, then
-        nearest exposure, then nearest temperature. None if none is this size."""
+        offset, temperature and capture night: same size, then matching gain
+        and offset, then nearest exposure, then nearest date, then nearest
+        temperature. Dates count only beyond the dark gap setting: darks
+        within it are one set. None if none is this size."""
         best, best_score = None, None
+        gap = self._dark_split_days()
         for m in snap["dark"]:
             if (m["size"] or "Unknown") != image_size or m["exposure"] is None:
                 continue
             go = self._go_mismatch(gain, offset, m["gain"], m["offset"])
             exp_diff = abs(float(m["exposure"]) - float(exposure or 0.0))
+            far = days_beyond_gap(night, m.get("night_lo"), m.get("night_hi"), gap)
             if temp is not None and m["temp"] is not None:
                 t_unknown, t_diff = 0, abs(float(m["temp"]) - float(temp))
             else:
                 t_unknown, t_diff = 1, 9999.0
-            score = (1 if go else 0, exp_diff, t_unknown, t_diff)
+            score = (1 if go else 0, exp_diff, far, t_unknown, t_diff)
             if best_score is None or score < best_score:
                 best, best_score = m["path"], score
         return best
@@ -14237,6 +14456,11 @@ class StackingSuiteDialog(QDialog):
         t = meta.get("temp")
         if t is not None and m["temp"] is not None and abs(t - m["temp"]) > 2.0:
             out.append(("warn", self.tr("⚠ dark {0:+.0f} °C, frames {1:+.0f} °C").format(m["temp"], t)))
+        far = days_beyond_gap(meta.get("night"), m.get("night_lo"), m.get("night_hi"),
+                              self._dark_split_days())
+        if far:
+            out.append(("warn", self.tr("⚠ darks from {0}, {1} days from these frames").format(
+                m["night_lo"].isoformat(), far)))
         return out
 
     def _filters_match(self, a, b) -> bool:
@@ -14461,7 +14685,7 @@ class StackingSuiteDialog(QDialog):
             return None
         meta = self._light_frame_meta(g["rep"]) if g.get("rep") else {}
         return self._auto_pick_dark(snap, g["size"], g["e_min"], meta.get("gain"),
-                                    meta.get("offset"), meta.get("temp"))
+                                    meta.get("offset"), meta.get("temp"), meta.get("night"))
 
     def _flat_group_dark_pick(self, group_key: str, snap) -> tuple:
         """(path or None, state) of the master dark a Flats tab group uses.
@@ -14534,7 +14758,7 @@ class StackingSuiteDialog(QDialog):
         if kind == "dark":
             exposure = self._exposure_from_label(exposure_text) or 0.0
             return self._auto_pick_dark(snap, meta["size"], exposure, meta["gain"], meta["offset"],
-                                        meta["temp"])
+                                        meta["temp"], meta.get("night"))
         if not snap["flat"]:
             return None
         return self._auto_pick_master_flat(filter_name, meta["size"], session or "Default",
@@ -14594,7 +14818,7 @@ class StackingSuiteDialog(QDialog):
             tag_w = max(fm.horizontalAdvance(t) for t in list(tags.values()) + [every]) + 8
         lw = self._pick_label_width()
         dark_tip = self.tr(
-            "Auto picks by size, then gain, exposure and temperature. Pick another master, or None, "
+            "Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, "
             "for this group only. Right-click frames to give them their own.")
         flat_tip = self.tr(
             "Auto picks by filter and size, then the flat from the same night (else the nearest night) "
@@ -16962,6 +17186,27 @@ class StackingSuiteDialog(QDialog):
         )
         output_opts_row.addWidget(self.save_rejection_layers_cb)
 
+        # Debug output: one mask per frame (see _write_rejection_frame_masks).
+        self.save_rejection_frames_cb = QCheckBox(self.tr("Save per-frame rejection masks"))
+        self.save_rejection_frames_cb.setToolTip(self.tr(
+            "Writes one small FITS mask per frame to Rejection_Masks in the stacking "
+            "directory, on the registered grid:\n"
+            "white (255) = rejected by the rejection algorithm, grey (128) = no data in "
+            "that frame (alignment borders, trails removed at calibration), black = used.\n"
+            "For checking what rejection removed from individual frames. Integration "
+            "runs a little slower while this is on."
+        ))
+        self.save_rejection_frames_cb.setChecked(
+            self.settings.value("stacking/save_rejection_frames", False, type=bool)
+        )
+        self.save_rejection_frames_cb.toggled.connect(
+            lambda v: (
+                self.settings.setValue("stacking/save_rejection_frames", bool(v)),
+                self.settings.sync()
+            )
+        )
+        output_opts_row.addWidget(self.save_rejection_frames_cb)
+
         # ─────────────────────────────────────────────────────────────
         # Interactive sub rejection (per-run toggle; initial state comes
         # from the sticky "default to interactive" setting, mirroring the
@@ -17517,8 +17762,9 @@ class StackingSuiteDialog(QDialog):
                         for j in range(cur.childCount()):
                             stack.append(cur.child(j))
 
-                # purge matching caches
-                item_text = item.text(0)
+                # purge matching caches (a temp row shows real temperatures;
+                # its cache key is the bucket label it stores)
+                item_text = item.data(0, _ROLE_DARK_TEMP_KEY) or item.text(0)
                 if hasattr(self, "_dark_temp_item"):
                     for k in [k for k in list(self._dark_temp_item.keys()) if k[1] == item_text]:
                         self._dark_temp_item.pop(k, None)
@@ -17558,6 +17804,7 @@ class StackingSuiteDialog(QDialog):
                     del file_dict[k]
 
             parent.removeChild(item)
+            self._refresh_dark_temp_row(parent)
 
         self._purge_removed_paths(removed_paths)
         self._normalize_sessioned_files_map(file_dict)
@@ -17853,7 +18100,7 @@ class StackingSuiteDialog(QDialog):
         # dark create_master_flat will use), an "N frames" row, its frames.
         lw = self._pick_label_width()
         dark_tip = self.tr(
-            "Auto picks by size, then gain, exposure and temperature. Pick another master, or None, "
+            "Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, "
             "for this group only.")
         for g in groups:
             filter_name, image_size, session = g["filter"], g["size"], g["session"]
@@ -19085,6 +19332,7 @@ class StackingSuiteDialog(QDialog):
         "master_lights",
         "master_light",
         "normalized_images",
+        "rejection_masks",
     })
 
     def _collect_fits_paths(self, root: str, recursive: bool = True) -> list[str]:
@@ -20016,7 +20264,10 @@ class StackingSuiteDialog(QDialog):
                     btn_cancel   = msg.addButton(self.tr("Skip file"), QMessageBox.ButtonRole.RejectRole)
 
                     from PyQt6.QtWidgets import QCheckBox
-                    apply_all_cb = QCheckBox(self.tr("Apply this choice to all remaining mismatches of this kind"))
+                    # Parented to the box: PyQt's setCheckBox doesn't take ownership, so a
+                    # parentless checkbox is freed on return while the box (a child of
+                    # self) still points at it, and the next style change crashes.
+                    apply_all_cb = QCheckBox(self.tr("Apply this choice to all remaining mismatches of this kind"), msg)
                     msg.setCheckBox(apply_all_cb)
 
                     msg.exec()
@@ -20136,13 +20387,20 @@ class StackingSuiteDialog(QDialog):
                     tree.addTopLevelItem(exposure_item)
                     self._dark_group_item[base_key] = exposure_item
 
-                # second-level: temp group
+                # second-level: temp group. Keyed by bucket, shown as the real
+                # temperatures of its darks (see _ROLE_DARK_TEMP_KEY).
                 temp_key = (base_key, temp_label)
                 temp_item = self._dark_temp_item.get(temp_key)
                 if temp_item is None:
                     temp_item = QTreeWidgetItem([temp_label, ""])
+                    temp_item.setData(0, _ROLE_DARK_TEMP_KEY, temp_label)
                     exposure_item.addChild(temp_item)
                     self._dark_temp_item[temp_key] = temp_item
+                if chosen_t is not None:
+                    rng = temp_item.data(0, _ROLE_DARK_TEMP_RANGE) or [chosen_t, chosen_t]
+                    lo, hi = min(float(rng[0]), chosen_t), max(float(rng[1]), chosen_t)
+                    temp_item.setData(0, _ROLE_DARK_TEMP_RANGE, [lo, hi])
+                    temp_item.setText(0, self._dark_temp_text(lo, hi))
 
                 # third-level: gain/offset group
                 go_key = (base_key, temp_label, go_label)
@@ -20152,20 +20410,24 @@ class StackingSuiteDialog(QDialog):
                     temp_item.addChild(go_item)
                     self._dark_go_item[go_key] = go_item
 
-                # Darks are session/date-agnostic: key ONLY by exposure/size,
-                # temperature, gain and offset. Using a constant session bucket
-                # keeps darks from all nights in the same group so they combine.
+                # Darks don't use sessions: key ONLY by exposure/size,
+                # temperature, gain and offset (constant session bucket).
+                # create_master_dark splits a group by date gaps, from the
+                # capture night cached here (see _DARK_SESSION).
                 composite_key = (base_key, _DARK_SESSION, temp_bucket, gain_val, offset_val)
                 self.dark_files.setdefault(composite_key, []).append(path)
 
-                # Note: no "Session:" shown for darks — sessions don't apply to them.
+                # No "Session:" for darks; the capture night shows instead.
+                night = self._file_local_night_date(path, header)
                 meta_text_dark = (
-                    f"Size: {image_size} | {temp_label} | {go_label}"
+                    f"Size: {image_size} | {self._dark_temp_text(chosen_t, chosen_t)} | {go_label}"
+                    + (f" | {night.isoformat()}" if night else "")
                 )
                 leaf = QTreeWidgetItem([os.path.basename(path), meta_text_dark])
                 leaf.setData(0, Qt.ItemDataRole.UserRole, path)
                 leaf.setData(0, Qt.ItemDataRole.UserRole + 1, _DARK_SESSION)
                 leaf.setData(0, Qt.ItemDataRole.UserRole + 2, temp_bucket)
+                leaf.setData(0, _ROLE_DARK_TEMP, chosen_t)
                 leaf.setData(0, Qt.ItemDataRole.UserRole + 3, gain_val)
                 leaf.setData(0, Qt.ItemDataRole.UserRole + 4, offset_val)
                 go_item.addChild(leaf)
@@ -20250,6 +20512,7 @@ class StackingSuiteDialog(QDialog):
                         "gain": _get_key_float(header, "GAIN"),
                         "offset": l_off if l_off is not None else _get_key_float(header, "BLKLEVEL"),
                         "temp": l_temp,
+                        "night": self._file_local_night_date(path, header),
                     }
                 except Exception:
                     pass
@@ -20314,7 +20577,13 @@ class StackingSuiteDialog(QDialog):
                     gain_val = _get_key_float(header, "GAIN")
                     temp_suffix = f" [{sensor_temp:+.1f}C]" if sensor_temp is not None else ""
                     gain_suffix = f" [G{int(round(gain_val))}]" if gain_val is not None else ""
-                    key = f"{exposure_text} ({image_size}){temp_suffix}{gain_suffix}"
+                    # A key of its own: two masters with the same exposure,
+                    # temp and gain (shot years apart, say) used to overwrite
+                    # each other here, so the first was never matched again.
+                    _night = self._master_dark_nights(header)[0]
+                    key = self._unique_master_dark_key(
+                        f"{exposure_text} ({image_size}){temp_suffix}{gain_suffix}",
+                        file_path, _night.isoformat() if _night else None)
                     self.master_files[key] = file_path
                     self.master_sizes[file_path] = image_size
                     self._note_master_kind(file_path, "dark")
@@ -20445,11 +20714,11 @@ class StackingSuiteDialog(QDialog):
                 offset = _get_key_float(hdr, "BLKLEVEL")
             return gain, offset
 
-        # Darks are session/date-agnostic: they bucket ONLY by exposure, image
-        # size, temperature, gain and offset. We deliberately ignore whatever
-        # session tag (e.g. a capture date) is stored on the key so darks from
-        # any/all nights combine into a single master per (exp, size, temp, gain,
-        # offset). See _DARK_SESSION.
+        # Darks don't use sessions: they bucket by exposure, image size,
+        # temperature, gain and offset, ignoring any session tag on the key.
+        # Each bucket is then split where the darks' capture dates leave a gap
+        # (below), so darks from other months or years don't mix. See
+        # _DARK_SESSION.
         for key, file_list in (self.dark_files or {}).items():
             if isinstance(key, tuple) and len(key) >= 2:
                 exposure_key = str(key[0])
@@ -20509,6 +20778,24 @@ class StackingSuiteDialog(QDialog):
                     dark_files_by_group[matched_group] = []
 
                 dark_files_by_group[matched_group].extend(paths_in_bucket)
+
+        # Split each group where its capture nights leave a gap of more than
+        # "New master after a gap of" days. The session slot carries the set's
+        # first night (or _DARK_SESSION when undated) into the master's name,
+        # SESSION card and tree label.
+        split_days = self._dark_split_days()
+        dated_groups: dict = {}
+        for (exp_t, size_t, _sess, tb, gn, of), paths in dark_files_by_group.items():
+            nights = {p: self._file_local_night_date(p) for p in paths}
+            parts = split_by_night_gap(nights, split_days, undated_label=_DARK_SESSION)
+            if len(parts) > 1:
+                self.update_status(
+                    f"🗓️ {exp_t:g}s ({size_t}) darks split by date "
+                    f"(gap > {split_days} d): "
+                    + ", ".join(f"{lbl} ({len(pp)})" for lbl, pp in parts))
+            for lbl, pp in parts:
+                dated_groups[(exp_t, size_t, lbl, tb, gn, of)] = pp
+        dark_files_by_group = dated_groups
 
         master_dir = os.path.join(self.stacking_directory, "Master_Calibration_Files")
         os.makedirs(master_dir, exist_ok=True)
@@ -20837,14 +21124,17 @@ class StackingSuiteDialog(QDialog):
                 # -------------------------------------------------------------
                 # Build output filename (include session + exposure + size + temp bucket tag)
                 # -------------------------------------------------------------
+                # The darks' real median temperature, not the grouping bucket:
+                # with the 15 °C step a fresh install uses, -10 °C darks sit in
+                # the -15 bucket and were named "m15p0C".
                 temp_tag = ""
                 try:
-                    if temp_bucket is not None:
-                        temp_tag = "_" + _temp_to_stem_tag(float(temp_bucket))
-                    elif temp_info.get("ccd_med") is not None:
+                    if temp_info.get("ccd_med") is not None:
                         temp_tag = "_" + _temp_to_stem_tag(float(temp_info["ccd_med"]))
                     elif temp_info.get("set_med") is not None:
                         temp_tag = "_" + _temp_to_stem_tag(float(temp_info["set_med"]), prefix="set")
+                    elif temp_bucket is not None:
+                        temp_tag = "_" + _temp_to_stem_tag(float(temp_bucket))
                 except Exception:
                     temp_tag = ""
 
@@ -20874,7 +21164,7 @@ class StackingSuiteDialog(QDialog):
                 if _dark_roworder:
                     master_header["ROWORDER"] = _dark_roworder
                 master_header["EXPTIME"]  = (float(exposure_time), "Exposure time (s)")
-                master_header["SESSION"]  = (str(session), "Session-agnostic dark (applies to all)")
+                master_header["SESSION"]  = (str(session), "First night of these darks (All = undated)")
                 master_header["NCOMBINE"] = (int(N), "Number of darks combined")
                 master_header["NSTACK"]   = (int(N), "Alias of NCOMBINE (SetiAstro)")
                 # Acquisition window of the raw darks. Darks are matched on
@@ -20918,8 +21208,8 @@ class StackingSuiteDialog(QDialog):
                 if channels == 3:
                     master_header["NAXIS3"] = 3
 
-                # Tree label includes temp for visibility
-                # Darks are session-agnostic — no session bracket in the label.
+                # Tree label includes temp for visibility, and the first night
+                # when the darks are dated (masters split by date gaps).
                 tree_label = f"{exposure_time:g}s ({image_size})"
                 if temp_info.get("ccd_med") is not None:
                     tree_label += f" [CCD {float(temp_info['ccd_med']):+.1f}C]"
@@ -20927,6 +21217,8 @@ class StackingSuiteDialog(QDialog):
                     tree_label += f" [SET {float(temp_info['set_med']):+.1f}C]"
                 elif temp_bucket is not None:
                     tree_label += f" [TEMP {float(temp_bucket):+.1f}C]"
+                if session != _DARK_SESSION:
+                    tree_label += f" [{session}]"
 
                 def _on_saved(_path=master_dark_path, _label=tree_label):
                     self.add_master_dark_to_tree(_label, _path)
@@ -21034,6 +21326,7 @@ class StackingSuiteDialog(QDialog):
             self.master_sizes = {}
 
         # Build gain-aware key to match what add_master_files writes
+        night = None
         try:
             hdr = fits.getheader(master_dark_path, memmap=True)
             gain_val = _get_key_float(hdr, "GAIN")
@@ -21046,12 +21339,15 @@ class StackingSuiteDialog(QDialog):
                 full_key = f"{m.group(1)}{temp_suffix}{gain_suffix}"
             else:
                 full_key = f"{exposure_key}{temp_suffix}{gain_suffix}"
+            night = self._master_dark_nights(hdr)[0]
         except Exception:
             full_key = exposure_key
 
-        # Only store if this exact key isn't already present (add_master_files may have written it)
-        if full_key not in self.master_files:
-            self.master_files[full_key] = master_dark_path
+        # Its own key: masters split by date share exposure, temp and gain, and
+        # "only if this key is free" dropped every one after the first.
+        full_key = self._unique_master_dark_key(full_key, master_dark_path,
+                                                night.isoformat() if night else None)
+        self.master_files[full_key] = master_dark_path
         self.master_sizes[master_dark_path] = size
         self._note_master_kind(master_dark_path, "dark")
 
@@ -21171,7 +21467,8 @@ class StackingSuiteDialog(QDialog):
                 return None
             meta = self._light_frame_meta(file_list[0])
             return self._auto_pick_dark(flat_master_snap, image_size, max(0.0, exp_here),
-                                        meta["gain"], meta["offset"], meta["temp"])
+                                        meta["gain"], meta["offset"], meta["temp"],
+                                        meta.get("night"))
 
         def _load_dark_normalized(path):
             """Load a dark FITS/XISF, flip ROWORDER if needed, normalise layout to
@@ -32322,7 +32619,9 @@ class StackingSuiteDialog(QDialog):
         # Preserve the same storage drizzle currently relies on.
         if not hasattr(self, "_rej_maps") or not isinstance(getattr(self, "_rej_maps"), dict):
             self._rej_maps = {}
-        need_per_file_rejections = bool(self._mf_enabled() or self._get_drizzle_enabled())
+        keep_per_file_rejections = bool(self._mf_enabled() or self._get_drizzle_enabled())
+        save_rej_frames = bool(self.settings.value("stacking/save_rejection_frames", False, type=bool))
+        need_per_file_rejections = keep_per_file_rejections or save_rej_frames
         for gi, (group_key, file_list) in enumerate(grouped_files.items(), 1):
             t0 = perf_counter()
             if not file_list:
@@ -32341,6 +32640,19 @@ class StackingSuiteDialog(QDialog):
 
             if integrated_image is None:
                 raise RuntimeError(f"normal_integration_with_rejection returned no image for group '{group_key}'")
+
+            if save_rej_frames and rejection_map:
+                try:
+                    self._write_rejection_frame_masks(
+                        group_key, file_list, rejection_map,
+                        self.rejection_algorithm, integrated_image.shape[:2],
+                        status_cb=log)
+                except Exception as e:
+                    log(f"⚠️ Could not write per-frame rejection masks for '{group_key}': {e}")
+                if not keep_per_file_rejections:
+                    # Only the masks wanted them: don't carry a full-frame
+                    # mask per frame through the rest of the run.
+                    rejection_map = None
 
             group_rej_maps = {}
             try:
@@ -32684,15 +32996,6 @@ class StackingSuiteDialog(QDialog):
                 )
                 log(f"✂️ Saved auto-cropped image for '{group_key}': {out_path_crop}")
                 autocrop_outputs.append((group_key, out_path_crop))
-
-            if drizzle_enabled_global:
-                try:
-                    sasr_path = os.path.join(self.stacking_directory, f"{group_key}_rejections.sasr")
-                    maps = group_prepass.get("rej_maps") or getattr(self, "_rej_maps", {}).get(group_key)
-                    self.save_rejection_map_sasr(maps, sasr_path)
-                    log(f"✅ Saved rejection map to {sasr_path}")
-                except Exception as e:
-                    log(f"⚠️ Failed saving rejection map for '{group_key}': {e}")
 
             group_integration_data[group_key] = {
                 "integrated_image": integrated_image,
@@ -34068,339 +34371,128 @@ class StackingSuiteDialog(QDialog):
                 self._reg_queue_abort("a set failed during integration")
 
 
-    def save_rejection_map_sasr(self, rejection_map: dict, out_path: str):
+    _REJ_MASK_DIRNAME = "Rejection_Masks"   # also in _PIPELINE_OUTPUT_DIRS
+    _REJ_MASK_REJECTED = 255
+    _REJ_MASK_NODATA = 128
+
+    def _write_rejection_frame_masks(self, group_key, file_list, rejection_map,
+                                     algo, frame_shape, status_cb=None):
         """
-        Save rejection information to .sasr (JSON).
+        Debug output: one FITS mask per frame showing which of that frame's
+        samples the integration left out, on the registered (reference) grid.
 
-        Supports ALL formats:
+            0   = used
+            255 = rejected by the rejection algorithm (in any channel)
+            128 = no data in this frame (0.0 / non-finite: alignment borders,
+                  trails already removed at calibration)
 
-        1) Old per-file XY:
-        rejection_map[file] = [(x, y), ...]
+        Built from the integration's per-frame tile masks, which carry the
+        0/1/2 code (_rej_code_np / torch _finalize). uint8, RICE-compressed:
+        ~1 MB for a 47 MP frame. 255/128 rather than 1/2 so the masks are
+        visible as loaded: SASpro scales 8-bit FITS by 1/255.
 
-        2) Per-file tile masks:
-        rejection_map[file] = [(x0, y0, mask_bool_thx_tw), ...]
-
-        3) Group-accumulated maps:
-        rejection_map = {
-            "any":   bool[H,W],
-            "frac":  float32[H,W],
-            "count": uint16/int[H,W],
-            "n":     int
-        }
-
-        For masks/maps we bit-pack booleans where appropriate to keep files smaller.
+        Returns the output folder, or None when nothing was written.
         """
-        import os
-        import json
-        import base64
-        import numpy as np
+        import re
+        from concurrent.futures import ThreadPoolExecutor
+        from astropy.io import fits
 
-        def _is_tile_item(it) -> bool:
-            return isinstance(it, (tuple, list)) and len(it) == 3
+        log = status_cb or (lambda *_: None)
+        if not rejection_map or not file_list:
+            return None
 
-        def _is_xy_item(it) -> bool:
-            return isinstance(it, (tuple, list)) and len(it) == 2
-
-        def _pack_bool_2d(mm: np.ndarray) -> dict:
-            mm = np.asarray(mm, dtype=np.bool_)
-            if mm.ndim != 2:
-                mm = np.squeeze(mm)
-                if mm.ndim != 2:
-                    raise ValueError(f"Expected 2D boolean array, got shape {mm.shape}")
-            h, w = mm.shape
-            packed = np.packbits(mm.reshape(-1).astype(np.uint8))
-            b64 = base64.b64encode(packed.tobytes()).decode("ascii")
-            return {
-                "h": int(h),
-                "w": int(w),
-                "bits": b64
-            }
-
-        def _encode_numeric_2d(arr: np.ndarray) -> dict:
-            """
-            Store numeric 2D arrays compactly as base64 raw bytes + dtype + shape.
-            """
-            aa = np.asarray(arr)
-            if aa.ndim != 2:
-                aa = np.squeeze(aa)
-                if aa.ndim != 2:
-                    raise ValueError(f"Expected 2D numeric array, got shape {aa.shape}")
-            aa = np.ascontiguousarray(aa)
-            b64 = base64.b64encode(aa.tobytes()).decode("ascii")
-            return {
-                "h": int(aa.shape[0]),
-                "w": int(aa.shape[1]),
-                "dtype": str(aa.dtype),
-                "bytes": b64
-            }
-
-        payload = {
-            "version": 3,
-            "kind": None
-        }
-
-        rm = rejection_map or {}
-
-        # ------------------------------------------------------------------
-        # Case 1: group-level accumulated maps
-        # ------------------------------------------------------------------
-        if isinstance(rm, dict) and ("any" in rm or "frac" in rm or "count" in rm):
-            rej_any = rm.get("any", None)
-            rej_frac = rm.get("frac", None)
-            rej_count = rm.get("count", None)
-            n = int(rm.get("n", 0) or 0)
-
-            payload["kind"] = "group_maps"
-            payload["n"] = n
-            payload["maps"] = {}
-
-            if rej_any is not None:
-                payload["maps"]["any"] = _pack_bool_2d(rej_any)
-
-            if rej_frac is not None:
-                payload["maps"]["frac"] = _encode_numeric_2d(np.asarray(rej_frac, dtype=np.float32))
-
-            if rej_count is not None:
-                # preserve integer map
-                rc = np.asarray(rej_count)
-                if rc.dtype.kind not in ("u", "i"):
-                    rc = rc.astype(np.uint16, copy=False)
-                payload["maps"]["count"] = _encode_numeric_2d(rc)
-
-            os.makedirs(os.path.dirname(out_path), exist_ok=True)
-            with open(out_path, "w", encoding="utf-8") as f:
-                json.dump(payload, f, indent=2)
-            return
-
-        # ------------------------------------------------------------------
-        # Case 2: per-file formats (old + tilemask)
-        # ------------------------------------------------------------------
-        payload["kind"] = "per_file"
-        payload["files"] = {}
-
-        for fpath, items in rm.items():
-            if not items:
-                continue
-
-            first = items[0]
-
-            if _is_tile_item(first):
-                out_items = []
-                for it in items:
-                    try:
-                        x0, y0, m = it
-                    except Exception:
-                        continue
-                    if m is None:
-                        continue
-
-                    mm = np.asarray(m, dtype=np.bool_)
-                    if mm.ndim != 2:
-                        mm = np.squeeze(mm)
-                        if mm.ndim != 2:
-                            continue
-
-                    th, tw = mm.shape
-                    if th <= 0 or tw <= 0:
-                        continue
-
-                    packed = np.packbits(mm.reshape(-1).astype(np.uint8))
-                    b64 = base64.b64encode(packed.tobytes()).decode("ascii")
-
-                    out_items.append({
-                        "x0": int(x0),
-                        "y0": int(y0),
-                        "h": int(th),
-                        "w": int(tw),
-                        "bits": b64
-                    })
-
-                payload["files"][os.path.normpath(fpath)] = {
-                    "format": "tilemask",
-                    "tiles": out_items
-                }
-
-            elif _is_xy_item(first):
-                xy = []
-                for it in items:
-                    try:
-                        x, y = it
-                    except Exception:
-                        continue
-                    xy.append([int(x), int(y)])
-
-                payload["files"][os.path.normpath(fpath)] = {
-                    "format": "xy",
-                    "coords": xy
-                }
-
-            else:
-                # salvage mixed junk
-                xy = []
-                tiles = []
-                for it in items:
-                    if _is_xy_item(it):
-                        x, y = it
-                        xy.append([int(x), int(y)])
-                    elif _is_tile_item(it):
-                        x0, y0, m = it
-                        mm = np.asarray(m, dtype=np.bool_)
-                        if mm.ndim != 2:
-                            mm = np.squeeze(mm)
-                            if mm.ndim != 2:
-                                continue
-                        th, tw = mm.shape
-                        if th <= 0 or tw <= 0:
-                            continue
-                        packed = np.packbits(mm.reshape(-1).astype(np.uint8))
-                        b64 = base64.b64encode(packed.tobytes()).decode("ascii")
-                        tiles.append({
-                            "x0": int(x0),
-                            "y0": int(y0),
-                            "h": int(th),
-                            "w": int(tw),
-                            "bits": b64
-                        })
-
-                if tiles:
-                    payload["files"][os.path.normpath(fpath)] = {
-                        "format": "tilemask",
-                        "tiles": tiles
-                    }
-                elif xy:
-                    payload["files"][os.path.normpath(fpath)] = {
-                        "format": "xy",
-                        "coords": xy
-                    }
-
-        os.makedirs(os.path.dirname(out_path), exist_ok=True)
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2)
-
-
-    def load_rejection_map_sasr(self, in_file):
-        """
-        Load a .sasr rejection map.
-
-        Supports:
-        - V1 legacy text format:
-            FILE: <path>
-            x, y
-            x, y
-
-            Returns: { fpath: [(x, y), ...] }
-
-        - V2 JSON format (tile masks, bit-packed):
-            Returns: { fpath: [(x0, y0, mask_bool_2d), ...] }
-
-        Notes:
-        - This function returns whatever the file contains (xy or tilemask).
-        - Your drizzle path expects tilemask format keyed by *aligned path*.
-        """
-        import os, re, json, base64
-        import numpy as np
-
-        # Read file
-        with open(in_file, "r", encoding="utf-8") as f:
-            content = f.read()
-
-        s = content.lstrip()
-
-        # -----------------------
-        # V2: JSON tilemask format
-        # -----------------------
-        if s.startswith("{") or s.startswith("["):
+        folder = re.sub(r"[^\w.\-]+", "_", str(group_key)).strip("._") or "group"
+        if getattr(self, "_reg_current_set", "Default") not in (None, "Default"):
+            set_slug = (getattr(self, "_reg_current_set_slug", None)
+                        or self._slugify_set(self._reg_current_set))
+            if set_slug:
+                folder = f"{set_slug}_{folder}"
+        out_dir = os.path.join(self.stacking_directory, self._REJ_MASK_DIRNAME, folder)
+        os.makedirs(out_dir, exist_ok=True)
+        # Masks left by an earlier run of this group would sit beside the new
+        # ones and pass for frames of this stack.
+        for old in glob.glob(os.path.join(out_dir, "*_rejmask.fit")):
             try:
-                obj = json.loads(content)
-            except Exception:
-                obj = None
+                os.remove(old)
+            except OSError:
+                pass
 
-            if isinstance(obj, dict) and "files" in obj:
-                files = obj.get("files") or {}
-                rejections = {}
+        n = len(file_list)
+        rej_v, nod_v = self._REJ_MASK_REJECTED, self._REJ_MASK_NODATA
+        log(f"🧾 Writing per-frame rejection masks for '{group_key}' ({n} frame(s))…")
 
-                for raw_path, entry in files.items():
-                    if not isinstance(entry, dict):
-                        continue
-                    fmt = (entry.get("format") or "").lower()
+        H, W = int(frame_shape[0]), int(frame_shape[1])
 
-                    if fmt == "xy":
-                        coords = []
-                        for xy in entry.get("coords") or []:
-                            try:
-                                x, y = xy
-                                coords.append((int(x), int(y)))
-                            except Exception:
-                                continue
-                        if coords:
-                            rejections[os.path.normpath(raw_path)] = coords
+        def _one(path):
+            if self._cancelled():
+                return None
+            c = np.zeros((H, W), dtype=np.uint8)      # 0 used / 1 rejected / 2 no data
+            for item in rejection_map.get(path) or ():
+                try:
+                    x0, y0, m = item
+                except Exception:
+                    continue
+                if m is None:
+                    continue
+                mm = np.asarray(m)
+                if mm.dtype != np.uint8:               # plain bool: rejected, no no-data info
+                    mm = mm.astype(bool).astype(np.uint8)
+                x0, y0 = int(x0), int(y0)
+                y1 = min(H, y0 + mm.shape[0])
+                x1 = min(W, x0 + mm.shape[1])
+                if y1 > y0 and x1 > x0:
+                    c[y0:y1, x0:x1] = mm[:y1 - y0, :x1 - x0]
+            rej, nodata = (c == 1), (c == 2)
+            code = np.zeros((H, W), dtype=np.uint8)
+            code[rej] = rej_v
+            code[nodata] = nod_v
+            n_rej = int(np.count_nonzero(rej))
+            n_nod = int(np.count_nonzero(nodata))
 
-                    elif fmt == "tilemask":
-                        tiles_out = []
-                        for t in entry.get("tiles") or []:
-                            try:
-                                x0 = int(t["x0"])
-                                y0 = int(t["y0"])
-                                h  = int(t["h"])
-                                w  = int(t["w"])
-                                b64 = t["bits"]
-                            except Exception:
-                                continue
+            hdr = fits.Header()
+            hdr["IMAGETYP"] = ("REJMASK", "Per-frame rejection mask")
+            hdr["SRCFILE"] = (os.path.basename(path), "Registered frame this mask is for")
+            hdr["REJALGO"] = (str(algo), "Rejection algorithm")
+            hdr["NFRAMES"] = (n, "Frames in the integration")
+            hdr["REJVAL"] = (rej_v, "Value: rejected by the algorithm")
+            hdr["NODATVAL"] = (nod_v, "Value: no data in this frame (0.0/NaN)")
+            hdr["NREJ"] = (n_rej, "Rejected samples")
+            hdr["NNODATA"] = (n_nod, "No-data samples")
+            hdr["CREATOR"] = "SetiAstroSuite"
+            hdr.add_comment("Registered (reference) grid. Channels combined: a pixel "
+                            "counts as rejected if any channel was.")
+            hdr.add_comment(f"Group: {group_key}")
+            stem = os.path.splitext(os.path.basename(path))[0]
+            fits.HDUList([
+                fits.PrimaryHDU(),
+                fits.CompImageHDU(data=code, header=hdr, compression_type="RICE_1"),
+            ]).writeto(os.path.join(out_dir, f"{stem}_rejmask.fit"), overwrite=True)
+            return n_rej, n_nod, H * W
 
-                            try:
-                                packed = np.frombuffer(base64.b64decode(b64.encode("ascii")), dtype=np.uint8)
-                                bits = np.unpackbits(packed)  # 1D, length >= h*w
-                                bits = bits[: (h * w)]
-                                mask = (bits.reshape(h, w).astype(bool))
-                            except Exception:
-                                continue
-
-                            tiles_out.append((x0, y0, mask))
-
-                        if tiles_out:
-                            rejections[os.path.normpath(raw_path)] = tiles_out
-
-                    else:
-                        # Unknown entry type; ignore
-                        continue
-
-                return rejections
-
-            # If JSON but not our format, fall through to legacy parse attempt
-            # (some people may have old text that starts with '{' accidentally)
-
-        # -----------------------
-        # V1: legacy text format
-        # -----------------------
-        rejections = {}
-        content = content.strip()
-        if not content:
-            return rejections
-
-        # Split on blank lines
-        blocks = re.split(r"\n\s*\n", content)
-        for block in blocks:
-            lines = [line.strip() for line in block.splitlines() if line.strip()]
-            if not lines:
-                continue
-
-            if lines[0].startswith("FILE:"):
-                raw_path = lines[0].replace("FILE:", "").strip()
-                coords = []
-                for line in lines[1:]:
-                    parts = line.split(",")
-                    if len(parts) == 2:
-                        x_str, y_str = parts
-                        try:
-                            x = int(x_str.strip())
-                            y = int(y_str.strip())
-                        except Exception:
-                            continue
-                        coords.append((x, y))
-                if coords:
-                    rejections[os.path.normpath(raw_path)] = coords
-
-        return rejections
+        written, tot_rej, tot_nod, tot_px, errors = 0, 0, 0, 0, []
+        # Compression and the file writes overlap across a few workers.
+        with ThreadPoolExecutor(max_workers=max(1, min(4, n))) as pool:
+            futs = [(p, pool.submit(_one, p)) for p in file_list]
+            for p, f in futs:
+                try:
+                    r = f.result()
+                except Exception as e:
+                    errors.append(f"{os.path.basename(p)}: {e}")
+                    continue
+                if r is None:
+                    continue
+                written += 1
+                tot_rej += r[0]
+                tot_nod += r[1]
+                tot_px += r[2]
+        for msg in errors[:3]:
+            log(f"⚠️ Rejection mask failed: {msg}")
+        if not written:
+            return None
+        log(f"🧾 Rejection masks for '{group_key}': {written}/{n} frame(s) → {out_dir} "
+            f"({100.0 * tot_rej / max(1, tot_px):.3f}% rejected, "
+            f"{100.0 * tot_nod / max(1, tot_px):.2f}% no data)")
+        return out_dir
 
     @pyqtSlot(list, dict, result=object)   # (files: list[str], initial_xy: dict[str, (x,y)]) -> dict|None
     def show_comet_preview(self, files, initial_xy):
@@ -35291,19 +35383,12 @@ class StackingSuiteDialog(QDialog):
                 except Exception:
                     pass
 
-                sasr_path = os.path.join(self.stacking_directory, f"{group_key}_rejections.sasr")
-                maps = getattr(self, "_rej_maps", {}).get(group_key)
-                self.save_rejection_map_sasr(maps, sasr_path)
-                log(f"✅ Saved rejection map to {sasr_path}")
-
             group_integration_data[group_key] = {
                 "integrated_image": integrated_image,
                 "rejection_map": rejection_map if drizzle_enabled_global else None,
                 "n_frames": n_frames_group,
                 "drizzled": False,  # <-- ALWAYS false here
             }
-            if not drizzle_enabled_global:
-                log(f"ℹ️ Skipping rejection map save for '{group_key}' (drizzle disabled).")
 
         QApplication.processEvents()
         # Build ORIGINALS list for each group (needed for true drizzle)
@@ -35496,6 +35581,7 @@ class StackingSuiteDialog(QDialog):
         DTYPE = self._dtype()
         integrated_image = np.zeros((H, W, C), dtype=DTYPE)
         per_file_rejections = {p: [] for p in file_list}
+        _rej_frame_bufs = [None] * len(file_list)
 
         # --- Chunking ---
         pref_h, pref_w = self.chunk_height, self.chunk_width
@@ -35560,6 +35646,7 @@ class StackingSuiteDialog(QDialog):
 
         rej_any   = np.zeros((H, W), dtype=np.bool_)
         rej_count = np.zeros((H, W), dtype=np.uint16)
+        nod_count = np.zeros((H, W), dtype=np.uint16)   # frames with no data here
 
         # --- Per-frame pure-translation affines (into comet space) ---
         affines = {}
@@ -35580,6 +35667,11 @@ class StackingSuiteDialog(QDialog):
 
         # --- CPU fallback reducer (comet-aware) ---
         def _comet_cpu_reduce(ts, th, tw):
+            # 0 used / 1 rejected / 2 no data, like the GPU's collapsed map.
+            res, union = _comet_cpu_reduce_union(ts, th, tw)
+            return res, _rej_code_np(ts, union)
+
+        def _comet_cpu_reduce_union(ts, th, tw):
             if algo in ("Comet Median", "Simple Median (No Rejection)"):
                 return np.median(ts, axis=0), np.zeros((len(file_list), th, tw), dtype=bool)
             elif algo == "Comet High-Clip Percentile":
@@ -35957,6 +36049,7 @@ class StackingSuiteDialog(QDialog):
                             modz_threshold=float(self.modz_threshold),
                             comet_hclip_k=float(self.settings.value("stacking/comet_hclip_k", 1.30, type=float)),
                             comet_hclip_p=float(self.settings.value("stacking/comet_hclip_p", 25.0, type=float)),
+                            collapse_rej_channels=True,
                         )
                         if hasattr(tile_result, "detach"):
                             tile_result = tile_result.detach().cpu().numpy()
@@ -35972,24 +36065,11 @@ class StackingSuiteDialog(QDialog):
                 integrated_image[y0:y1, x0:x1, :] = tile_result
 
                 if not DEBUG_INTEGRATION_ONLY:
-                    if isinstance(tile_rej_map, tuple):
-                        # GPU already reduced to (any-rejected, reject-count);
-                        # copy the two small (th,tw) maps straight in.
-                        tr_any, tr_cnt = tile_rej_map
-                        rej_any[y0:y1, x0:x1]   |= tr_any
-                        rej_count[y0:y1, x0:x1] += tr_cnt.astype(np.uint16)
-                    else:
-                        trm = np.asarray(tile_rej_map, dtype=bool)
-                        if trm.ndim == 4:
-                            trm = np.any(trm, axis=-1)
-                        rej_any[y0:y1, x0:x1]   |= np.any(trm, axis=0)
-                        rej_count[y0:y1, x0:x1] += trm.sum(axis=0).astype(np.uint16)
-
-                        if collect_per_file:
-                            for i, fpath in enumerate(file_list):
-                                m = trm[i]
-                                if np.any(m):
-                                    per_file_rejections[fpath].append((x0, y0, m.copy()))
+                    trm = _accumulate_tile_rejections(
+                        tile_rej_map, rej_any, rej_count, nod_count, y0, y1, x0, x1)
+                    if collect_per_file and trm is not None:
+                        _keep_tile_rejections(per_file_rejections, _rej_frame_bufs,
+                                              file_list, trm, y0, x0, (H, W))
 
                 dt = _time.perf_counter() - t0_tile
                 work_px = th * tw * len(file_list) * C
@@ -36026,11 +36106,14 @@ class StackingSuiteDialog(QDialog):
 
         if not hasattr(self, "_rej_maps"):
             self._rej_maps = {}
-        rej_frac = (rej_count.astype(np.float32) / float(max(1, len(file_list))))
+        # Fraction of the frames that HAD data here (borders are not rejections).
+        rej_frac = rej_count.astype(np.float32) / np.maximum(
+            len(file_list) - nod_count.astype(np.int32), 1).astype(np.float32)
         self._rej_maps[group_key + " (COMET)"] = {
             "any":   rej_any,
             "frac":  rej_frac,
             "count": rej_count,
+            "nodata": nod_count,
             "n":     len(file_list),
         }
 
@@ -40279,6 +40362,7 @@ class StackingSuiteDialog(QDialog):
 
         collect_per_file = bool(collect_per_file_rejections)
         per_file_rejections = {f: [] for f in file_list} if collect_per_file else None
+        _rej_frame_bufs = [None] * len(file_list)
         log = status_cb or (lambda *_: None)
 
         # Aperture Flux Normalization: the phase between registration and
@@ -40487,6 +40571,7 @@ class StackingSuiteDialog(QDialog):
 
         rej_any   = np.zeros((height, width), dtype=np.bool_)
         rej_count = np.zeros((height, width), dtype=np.uint16)
+        nod_count = np.zeros((height, width), dtype=np.uint16)   # frames with no data here
 
         # ── per-frame reads run in parallel ──────────────────────────
         # Reading one band means one seek + read in each of N frames. Serially
@@ -40614,6 +40699,11 @@ class StackingSuiteDialog(QDialog):
                 tiles.append((y0, y1, x0, x1))
 
         def _cpu_reduce_tile(ts, forced_reject_2d, th, tw):
+            # 0 used / 1 rejected / 2 no data, like the GPU's collapsed map.
+            res, union = _cpu_reduce_tile_union(ts, forced_reject_2d, th, tw)
+            return res, _rej_code_np(ts, union)
+
+        def _cpu_reduce_tile_union(ts, forced_reject_2d, th, tw):
             ts = np.asarray(ts, dtype=np.float32)
             forced_reject = (np.bool_(False) if forced_reject_2d is None else
                              np.asarray(forced_reject_2d, dtype=bool)[..., None])
@@ -40802,24 +40892,11 @@ class StackingSuiteDialog(QDialog):
                     integrated_image[y0:y1, x0:x1, :] = tile_result
 
                     if not DEBUG_INTEGRATION_ONLY:
-                        if isinstance(tile_rej_map, tuple):
-                            # GPU already reduced to (any-rejected, reject-count);
-                            # copy the two small (th,tw) maps straight in.
-                            tr_any, tr_cnt = tile_rej_map
-                            rej_any[y0:y1, x0:x1]   |= tr_any
-                            rej_count[y0:y1, x0:x1] += tr_cnt.astype(np.uint16)
-                        else:
-                            trm = np.asarray(tile_rej_map, dtype=bool)
-                            if trm.ndim == 4:
-                                trm = np.any(trm, axis=-1)
-                            rej_any[y0:y1, x0:x1]   |= np.any(trm, axis=0)
-                            rej_count[y0:y1, x0:x1] += trm.sum(axis=0).astype(np.uint16)
-
-                            if collect_per_file:
-                                for i, fpath in enumerate(file_list):
-                                    m = trm[i]
-                                    if np.any(m):
-                                        per_file_rejections[fpath].append((x0, y0, m.copy()))
+                        trm = _accumulate_tile_rejections(
+                            tile_rej_map, rej_any, rej_count, nod_count, y0, y1, x0, x1)
+                        if collect_per_file and trm is not None:
+                            _keep_tile_rejections(per_file_rejections, _rej_frame_bufs,
+                                                  file_list, trm, y0, x0, (height, width))
 
                     dt = time.perf_counter() - t0
                     work_px = th * tw * N * channels
@@ -40925,8 +41002,11 @@ class StackingSuiteDialog(QDialog):
         else:
             if not hasattr(self, "_rej_maps"):
                 self._rej_maps = {}
-            rej_frac = rej_count.astype(np.float32) / float(max(1, N))
-            self._rej_maps[group_key] = {"any": rej_any, "frac": rej_frac, "count": rej_count, "n": N}
+            # Fraction of the frames that HAD data here (borders are not rejections).
+            rej_frac = rej_count.astype(np.float32) / np.maximum(
+                N - nod_count.astype(np.int32), 1).astype(np.float32)
+            self._rej_maps[group_key] = {"any": rej_any, "frac": rej_frac, "count": rej_count,
+                                         "nodata": nod_count, "n": N}
 
         if NAN_PROBE:
             try:
@@ -40985,6 +41065,7 @@ class StackingSuiteDialog(QDialog):
 
         collect_per_file = bool(collect_per_file_rejections)
         per_file_rejections = {f: [] for f in file_list} if collect_per_file else None
+        _rej_frame_bufs = [None] * len(file_list)
         log = status_cb or (lambda *_: None)
 
         ref_file = file_list[0]
@@ -41134,6 +41215,7 @@ class StackingSuiteDialog(QDialog):
         # ── Rejection maps ─────────────────────────────────────────────────────
         rej_any   = np.zeros((height, width), dtype=np.bool_)
         rej_count = np.zeros((height, width), dtype=np.uint16)
+        nod_count = np.zeros((height, width), dtype=np.uint16)   # frames with no data here
 
         # ── Numba warmup ───────────────────────────────────────────────────────
         _NUMBA_CPU_ALGOS = {
@@ -41170,6 +41252,11 @@ class StackingSuiteDialog(QDialog):
 
         # ── CPU tile reducer ───────────────────────────────────────────────────
         def _cpu_reduce_tile(ts, forced_reject_2d, th, tw):
+            # 0 used / 1 rejected / 2 no data, like the GPU's collapsed map.
+            res, union = _cpu_reduce_tile_union(ts, forced_reject_2d, th, tw)
+            return res, _rej_code_np(ts, union)
+
+        def _cpu_reduce_tile_union(ts, forced_reject_2d, th, tw):
             ts = np.asarray(ts, dtype=np.float32)
             forced_reject = (np.bool_(False) if forced_reject_2d is None else
                              np.asarray(forced_reject_2d, dtype=bool)[..., None])
@@ -41323,24 +41410,11 @@ class StackingSuiteDialog(QDialog):
                     integrated_image[y0:y1, x0:x1, :] = tile_result
 
                     if not DEBUG_INTEGRATION_ONLY:
-                        if isinstance(tile_rej_map, tuple):
-                            # GPU already reduced to (any-rejected, reject-count);
-                            # copy the two small (th,tw) maps straight in.
-                            tr_any, tr_cnt = tile_rej_map
-                            rej_any[y0:y1, x0:x1]   |= tr_any
-                            rej_count[y0:y1, x0:x1] += tr_cnt.astype(np.uint16)
-                        else:
-                            trm = np.asarray(tile_rej_map, dtype=bool)
-                            if trm.ndim == 4:
-                                trm = np.any(trm, axis=-1)
-                            rej_any[y0:y1, x0:x1]   |= np.any(trm, axis=0)
-                            rej_count[y0:y1, x0:x1] += trm.sum(axis=0).astype(np.uint16)
-
-                            if collect_per_file:
-                                for i, fpath in enumerate(file_list):
-                                    m = trm[i]
-                                    if np.any(m):
-                                        per_file_rejections[fpath].append((x0, y0, m.copy()))
+                        trm = _accumulate_tile_rejections(
+                            tile_rej_map, rej_any, rej_count, nod_count, y0, y1, x0, x1)
+                        if collect_per_file and trm is not None:
+                            _keep_tile_rejections(per_file_rejections, _rej_frame_bufs,
+                                                  file_list, trm, y0, x0, (height, width))
 
                     dt = time.perf_counter() - t0
                     work_px = th * tw * N * channels
@@ -41392,9 +41466,12 @@ class StackingSuiteDialog(QDialog):
         else:
             if not hasattr(self, "_rej_maps"):
                 self._rej_maps = {}
-            rej_frac = rej_count.astype(np.float32) / float(max(1, N))
+            # Fraction of the frames that HAD data here (borders are not rejections).
+            rej_frac = rej_count.astype(np.float32) / np.maximum(
+                N - nod_count.astype(np.int32), 1).astype(np.float32)
             self._rej_maps[group_key] = {
-                "any": rej_any, "frac": rej_frac, "count": rej_count, "n": N
+                "any": rej_any, "frac": rej_frac, "count": rej_count,
+                "nodata": nod_count, "n": N
             }
 
         log(f"✅ [LowRAM] Integration complete for group '{group_key}'.")

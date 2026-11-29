@@ -18,6 +18,11 @@
 #     the long edge) is drawn first as a backdrop, so not-yet-built tiles show an
 #     approximate image rather than a gap, and a far zoom-out can skip building
 #     every tile.
+#   * Each tile is rasterized with an APRON of up to TILE_APRON pixels of the
+#     neighbouring image (tile_raster_rect) and drawn clipped to its own cell.
+#     Smooth zoom scales every tile on its own, and bilinear sampling clamps
+#     at the pixmap edge: without the apron each tile boundary showed as a
+#     seam (up to 19/255 off a whole-image draw, nothing elsewhere).
 #   * Tiles are LRU-evicted once the cache exceeds CACHE_BUDGET_BYTES.
 #   * Zoomed out, tiles come from a coarser MIP LEVEL: at level L a tile covers
 #     TILE_DIM * 2**L source px and is rasterized at ~TILE_DIM px, chosen so a
@@ -53,6 +58,7 @@ from setiastro.saspro.imageops.viewport_canvas import ViewportImageCanvas
 TILE_DIM = 256                     # source px per tile (grid cell)
 PROXY_MAX = 2048                   # long-edge cap of the backdrop proxy
 CACHE_BUDGET_BYTES = 256 * 1024 * 1024   # ~256 MB of cached tiles
+TILE_APRON = 2                     # tile px of neighbouring image around each tile
 
 
 # ---- pure geometry / budget helpers (no Qt; unit-tested) ------------------ #
@@ -108,6 +114,36 @@ def level_tile_out_size(sw, sh, level):
     """Rasterized size of a level-`level` tile whose source extent is sw x sh."""
     f = 1 << int(level)
     return max(1, -(-int(sw) // f)), max(1, -(-int(sh) // f))
+
+
+def tile_raster_rect(tx, ty, level, tile_dim, src_w, src_h, apron=TILE_APRON):
+    """What to rasterize for tile (tx, ty) at `level`: (sx, sy, sw, sh, out_w,
+    out_h), its source rect grown by up to `apron` level pixels of the
+    neighbouring image on each side (never past the image), out_w/out_h None
+    at level 0. None if the tile is outside the image.
+
+    The canvas draws the whole result over the source extent it covers and
+    clips to the tile's own cell, so bilinear sampling at the cell edge reads
+    real neighbours instead of clamping. The apron is whole level pixels
+    (2**level source px each), so an interior tile keeps exactly 2**level
+    source px per pixel and stays on its neighbours' grid. Both the canvas
+    and the owner's batch prefetch build tiles from this, so keys match."""
+    core = tile_source_rect(tx, ty, tile_dim << level, src_w, src_h)
+    if core is None:
+        return None
+    sx, sy, sw, sh = core
+    f = 1 << max(0, int(level))
+    step = max(0, int(apron)) * f
+    pl = min(step, (sx // f) * f)
+    pt = min(step, (sy // f) * f)
+    pr = min(step, ((src_w - sx - sw) // f) * f)
+    pb = min(step, ((src_h - sy - sh) // f) * f)
+    rx, ry = sx - pl, sy - pt
+    rw, rh = sw + pl + pr, sh + pt + pb
+    if level <= 0:
+        return (rx, ry, rw, rh, None, None)
+    ow, oh = level_tile_out_size(rw, rh, level)
+    return (rx, ry, rw, rh, ow, oh)
 
 
 def evict_to_budget(od: "OrderedDict", budget_bytes: int, bytes_of):
@@ -238,17 +274,17 @@ class TiledImageCanvas(ViewportImageCanvas):
         if pm is not None:
             self._tiles.move_to_end(key)         # LRU touch
             return pm
-        rect = tile_source_rect(tx, ty, TILE_DIM << level, self._src_w, self._src_h)
-        if rect is None:
+        job = tile_raster_rect(tx, ty, level, TILE_DIM, self._src_w, self._src_h)
+        if job is None:
             return None
+        rect, (ow, oh) = job[:4], job[4:]
         # Stage 2 seam: dispatch this to a QThreadPool and return None until the
         # finished tile lands (proxy covers it meanwhile). Stage 1 fills inline.
         qimg = None
         try:
-            if level <= 0:
+            if ow is None:
                 qimg = self._owner._render_source_tile(*rect)
             else:
-                ow, oh = level_tile_out_size(rect[2], rect[3], level)
                 try:
                     qimg = self._owner._render_source_tile(*rect, out_w=ow, out_h=oh)
                 except TypeError:
@@ -331,15 +367,23 @@ class TiledImageCanvas(ViewportImageCanvas):
                     if pm is None:
                         continue          #sasproxy shows through
                     src = tile_source_rect(tx, ty, dim, self._src_w, self._src_h)
-                    if src is None:
+                    job = tile_raster_rect(tx, ty, level, TILE_DIM,
+                                           self._src_w, self._src_h)
+                    if src is None or job is None:
                         continue
-                    # Destination from the SOURCE extent: a coarse-level
-                    # pixmap is smaller than the area it stands for.
+                    # Clip to the tile's own cell, then draw the whole
+                    # pixmap, apron included, over the source extent it was
+                    # rasterized from (a coarse-level pixmap is smaller than
+                    # the area it stands for). Neighbouring cells share their
+                    # edge coordinate exactly, so the clips meet with no gap.
+                    p.setClipRect(QRectF(src[0] * scale, src[1] * scale,
+                                         src[2] * scale, src[3] * scale))
                     p.drawPixmap(
-                        QRectF(src[0] * scale, src[1] * scale,
-                               src[2] * scale, src[3] * scale),
+                        QRectF(job[0] * scale, job[1] * scale,
+                               job[2] * scale, job[3] * scale),
                         pm,
                         QRectF(0.0, 0.0, float(pm.width()), float(pm.height())),
                     )
+            p.setClipping(False)
         finally:
             p.end()

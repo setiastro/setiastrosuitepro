@@ -477,6 +477,13 @@ class AtlasDialog(QDialog):
         self._share_btn.clicked.connect(self._on_share)
         btn_row.addWidget(self._share_btn)
         layout.addLayout(btn_row)
+        # Grip: its own row at the bottom left
+        from setiastro.saspro.shortcuts import ShortcutGrip
+        grip_row = QHBoxLayout()
+        grip_row.setContentsMargins(0, 0, 0, 0)
+        grip_row.addWidget(ShortcutGrip("atlas", self))
+        grip_row.addStretch(1)
+        layout.addLayout(grip_row)
         self._update_share_state()
 
     def _open_gallery_page(self):

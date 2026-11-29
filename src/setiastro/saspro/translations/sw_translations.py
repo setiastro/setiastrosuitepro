@@ -17686,3 +17686,616 @@ _ADDITIONS_2026_11_26_FACTORY_RESET = {
 for _ctx, _msgs in _ADDITIONS_2026_11_26_FACTORY_RESET.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-11-26: the grip on tool windows that only makes a shortcut.
+_ADDITIONS_2026_11_26_SHORTCUT_GRIP = {
+    'ShortcutGrip': {
+        'Drag to the canvas to create a shortcut to {0}, or onto Essentials to add it.\nDrop it on an image to open {0} for that image.': 'Vuta hadi kwenye turubai ili kuunda njia ya mkato ya {0}, au kwenye Zana Muhimu ili kuiongeza.\nIdondoshe kwenye picha ili kufungua {0} kwa picha hiyo.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_26_SHORTCUT_GRIP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: Selective Color / Luminance Correction layout overhaul.
+_ADDITIONS_2026_11_27_SELECTIVE_UI = {
+    'SelectiveColorCorrection': {
+        'Chromaticity': 'Chromaticity',
+        'Lightness': "Ung'avu",
+    },
+    'SelectiveLuminanceCorrection': {
+        'Low:': 'Chini:',
+        'High:': 'Juu:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_SELECTIVE_UI.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: the Workflows menu is titled "Scripts & Workflows" (Scripts live in it).
+_ADDITIONS_2026_11_27_SCRIPTS_MENU = {
+    'AstroSuiteProMainWindow': {
+        'Scripts && &Workflows': 'Hati na &Mitiririko ya Kazi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_SCRIPTS_MENU.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: the About menu is Help on every platform; History Explorer moved into Edit.
+_ADDITIONS_2026_11_27_HELP_MENU = {
+    'FirstRunDialog': {
+        "💡 Bored? Check under the Help menu. You're welcome. 🙂": '💡 Umechoka? Angalia chini ya menyu ya Msaada. Karibu. 🙂',
+        '💡 Press F1 (Help → Documentation) to browse and search every SASpro help page.': '💡 Bonyeza F1 (Msaada → Nyaraka) kuvinjari na kutafuta kila ukurasa wa msaada wa SASpro.',
+    },
+    'SettingsDialog': {
+        'This is already being installed by the setup window. Help > Welcome and Setup shows its progress.': 'Hii tayari inasakinishwa na dirisha la usanidi. Msaada > Karibu na Usanidi huonyesha maendeleo yake.',
+    },
+    'Setup': {
+        'Close this window. Help > Welcome and Setup opens it again.': 'Funga dirisha hili. Msaada > Karibu na Usanidi hulifungua tena.',
+    },
+    'FirstStepsTour': {
+        'Ctrl+Z undoes any step, and Edit → History Explorer lists them all.\n\nA full workflow removes gradients and calibrates colour before stretching. The beginner tutorial walks through it.': 'Ctrl+Z hutendua hatua yoyote, na Hariri → Kivinjari cha Historia huziorodhesha zote.\n\nMtiririko kamili huondoa gradients na kufanya calibration ya rangi kabla ya stretch. Mafunzo ya wanaoanza yanaeleza hatua kwa hatua.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Help': 'Msaada',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_HELP_MENU.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_27_WAVESCALE_AMOUNT = {
+    'WaveScaleHDRDialogPro': {
+        'Amount:': 'Kiasi:',
+        'Amount (0-100%)\n\nBlends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.\n\nChanging it after a Preview re-blends the preview without recomputing. Default: 100%.': 'Kiasi (0-100%)\n\nHuchanganya matokeo ya mwisho na picha asili. 100% ni athari kamili, 0% huacha picha bila mabadiliko.\n\nUkikibadilisha baada ya Muhtasari, muhtasari huchanganywa upya bila kukokotoa tena. Chaguo-msingi: 100%.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Amount:': 'Kiasi:',
+        'Amount (0-100%)\n\nBlends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.\n\nChanging it after a Preview re-blends the preview without recomputing. Default: 100%.': 'Kiasi (0-100%)\n\nHuchanganya matokeo ya mwisho na picha asili. 100% ni athari kamili, 0% huacha picha bila mabadiliko.\n\nUkikibadilisha baada ya Muhtasari, muhtasari huchanganywa upya bila kukokotoa tena. Chaguo-msingi: 100%.',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Amount:': 'Kiasi:',
+        'Blend with the original image: 100% is the full effect, 0% leaves it unchanged.': 'Changanya na picha asili: 100% ni athari kamili, 0% huiacha bila mabadiliko.',
+    },
+    'WaveScaleDSEPresetDialog': {
+        'Amount:': 'Kiasi:',
+        'Blend with the original image: 100% is the full effect, 0% leaves it unchanged.': 'Changanya na picha asili: 100% ni athari kamili, 0% huiacha bila mabadiliko.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_WAVESCALE_AMOUNT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_27_VARIABLE_STARS = {
+    'ExoPlanetWindow': {
+        'Variable Stars & Exoplanets': 'Nyota Zinazobadilika na Exoplanet',
+        'Calibrated Subs': 'Subs Zilizorekebishwa',
+        'Load Frames': 'Pakia Fremu',
+        'Frames already loaded: {0}\nNew frames selected: {1}': 'Fremu zilizopakiwa tayari: {0}\nFremu mpya zilizochaguliwa: {1}',
+        'Add': 'Ongeza',
+        'Replace': 'Badilisha',
+        'Select Calibrated Frames': 'Chagua Fremu Zilizorekebishwa',
+        'Fold at:': 'Kunja kwa:',
+        'Lomb-Scargle peak': 'Kilele cha Lomb-Scargle',
+        '2 × Lomb-Scargle peak': '2 × kilele cha Lomb-Scargle',
+        'BLS period': 'Kipindi cha BLS',
+        '2 × BLS period': '2 × kipindi cha BLS',
+        'Custom': 'Maalum',
+        'Period:': 'Kipindi:',
+        'Detrended': 'Imefanyiwa detrend',
+        'Phase (0 = minimum light)': 'Awamu (0 = mwanga wa chini kabisa)',
+        'No usable points to fold.': 'Hakuna nukta zinazofaa kukunja.',
+        'data': 'data',
+        'phase bins (0.02)': 'mapipa ya awamu (0.02)',
+        '{0} — folded at P = {1:.6f} d': '{0} — imekunjwa kwa P = {1:.6f} d',
+        'Variable Star Fold': 'Mkunjo wa Nyota Inayobadilika',
+        'Add the new frames to the loaded ones (another night, or another folder), or replace them?': 'Ongeza fremu mpya kwenye zilizopakiwa (usiku mwingine, au folda nyingine), au uzibadilishe?',
+        "Period to fold at.  Lomb-Scargle suits smooth variation (pulsating\nstars); BLS suits eclipses.  An EW binary's two minima put both at\nhalf its period: use the 2 × choices.  Type a period for Custom.": 'Kipindi cha kukunja.  Lomb-Scargle inafaa mabadiliko laini (nyota\nzinazopiga); BLS inafaa kupatwa.  Viwango viwili vya chini vya binary ya EW huweka vyote\nkwenye nusu ya kipindi chake: tumia chaguo za 2 ×.  Andika kipindi kwa Maalum.',
+        "Off: the differential flux before detrending, every night at its own\nlevel.  A trend fit can take part of a slow variation with it.\nOn: the curve with the main window's Detrend applied, which also\ndivides out the step at a meridian flip.": 'Imezimwa: flux tofautishi kabla ya detrend, kila usiku kwenye kiwango\nchake.  Ulinganishaji wa mwelekeo unaweza kuondoa sehemu ya mabadiliko ya polepole.\nImewashwa: light curve yenye Detrend ya dirisha kuu, ambayo pia\nhugawanya hatua kwenye meridian flip.',
+        'P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered': 'P = {0:.6f} d ({1:.3f} h)   Mwanga wa chini JD {2:.5f} (UTC)   Amplitudo ya mapipa {3:.3f} mag   Mizunguko {4:.1f} imefunikwa',
+    },
+    'HelpSupport': {
+        'Variable Stars & Exoplanets': 'Nyota Zinazobadilika na Exoplanet',
+    },
+    'AstroSuiteProMainWindow': {
+        'Variable Stars && Exoplanets...': 'Nyota Zinazobadilika na Exoplanet...',
+        'Find variable stars and exoplanet transits in time-series subs': 'Tafuta nyota zinazobadilika na transit za exoplanet katika subs za mfululizo wa muda',
+    },
+    'ToolbarMixin': {
+        'Variable Stars && Exoplanets...': 'Nyota Zinazobadilika na Exoplanet...',
+        'Find variable stars and exoplanet transits in time-series subs': 'Tafuta nyota zinazobadilika na transit za exoplanet katika subs za mfululizo wa muda',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_VARIABLE_STARS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: exit confirmation opt-out (exit dialog box + Preferences).
+_ADDITIONS_2026_11_28_CONFIRM_EXIT = {
+    'AstroSuiteProMainWindow': {
+        "Don't ask again unless there are unsaved images": 'Usiulize tena isipokuwa kuna picha ambazo hazijahifadhiwa',
+        'Preferences > Always ask before exiting turns it back on.': 'Mapendeleo > Uliza kila mara kabla ya kutoka huiwasha tena.',
+        'Never saved:': 'Hazijawahi kuhifadhiwa:',
+    },
+    'SettingsDialog': {
+        'Always ask before exiting': 'Uliza kila mara kabla ya kutoka',
+        'Checked, SASpro asks before it closes.\nUnchecked, it only asks when an image has unsaved edits or was\nnever saved, or an install or download is still running.': 'Ikiwa imechaguliwa, SASpro huuliza kabla ya kufunga.\nIkiwa haijachaguliwa, huuliza tu picha ikiwa na mabadiliko ambayo hayajahifadhiwa au haijawahi\nkuhifadhiwa, au usakinishaji au upakuaji bado unaendelea.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_CONFIRM_EXIT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_ONE_CLICK_CAL = {
+    'SFCCDialog': {
+        'Optical Chain': 'Mnyororo wa Optiki',
+        'Options': 'Chaguo',
+        'Calibrate': 'Fanya Calibration',
+        'Light-pollution or UV/IR-cut filters in the light path, if any.': 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut kwenye njia ya mwanga, kama vipo.',
+        'Also make the sky background neutral grey after calibrating.': 'Pia fanya mandharinyuma ya anga kuwa kijivu kisichoegemea baada ya calibration.',
+        "The camera's sensor (its QE curve).": 'Sensa ya kamera (mkunjo wake wa QE).',
+        'Plot the filter, sensor and star curves against each other.': 'Chora mikunjo ya vichujio, sensa na nyota pamoja.',
+        'The star that should come out white. G2V (the Sun) is the usual choice;\nan average spiral galaxy is close to it.': 'Nyota inayopaswa kuonekana nyeupe. G2V (Jua) ndiyo chaguo la kawaida;\ngalaksi ya ond ya wastani iko karibu nayo.',
+        'Calibrates the colour of the active view from the spectra of the stars in it. It needs a plate solution and offers to make one.': 'Husawazisha rangi ya mwonekano amilifu kutokana na spectra za nyota zilizomo. Inahitaji plate solve na itajitolea kuifanya.',
+        'Find the stars, look up their spectra, measure them and correct the colour\nof the active view, all in one go.': 'Tafuta nyota, tafuta spectra zao, zipime na urekebishe rangi\nya mwonekano amilifu, yote kwa mara moja.',
+        '<b>Calibrated</b> with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.<br>Model: {4} · R ratio @ x=1: {5:.4f} · B ratio @ x=1: {6:.4f}': '<b>Imesawazishwa</b> kwa nyota {0} (spectra {1} za Gaia XP, templates {2} za Pickles) kwa s {3:.1f}.<br>Modeli: {4} · Uwiano wa R @ x=1: {5:.4f} · Uwiano wa B @ x=1: {6:.4f}',
+        'No Image': 'Hakuna Picha',
+        'Open an image and make it the active view first.': 'Fungua picha na uifanye mwonekano amilifu kwanza.',
+        "This image isn't plate-solved yet. Run the plate solver now?": 'Picha hii bado haijafanyiwa plate solve. Endesha plate solver sasa?',
+        'Plate Solve Error': 'Hitilafu ya Plate Solve',
+        'Plate Solve Failed': 'Plate Solve Imeshindwa',
+    },
+    'SSSCDialog': {
+        'Optical Chain': 'Mnyororo wa Optiki',
+        'Options': 'Chaguo',
+        'Calibrate': 'Fanya Calibration',
+        'Light-pollution or UV/IR-cut filters in the light path, if any.': 'Vichujio vya uchafuzi wa mwanga au UV/IR-cut kwenye njia ya mwanga, kama vipo.',
+        'Also make the sky background neutral grey after calibrating.': 'Pia fanya mandharinyuma ya anga kuwa kijivu kisichoegemea baada ya calibration.',
+        'The star that should come out white. G2V (the Sun) is the usual choice.': 'Nyota inayopaswa kuonekana nyeupe. G2V (Jua) ndiyo chaguo la kawaida.',
+        "No sensor curve: SSSC solves the sensor's response from the stars.": 'Hakuna mkunjo wa sensa: SSSC hutatua mwitikio wa sensa kutoka kwa nyota.',
+        'Session History': 'Historia ya Vipindi',
+        'Max stars:': 'Nyota za juu kabisa:',
+        "Calibrates the colour of the active view from Gaia XP star spectra, solving the sensor's response instead of assuming it. It needs a plate solution and offers to make one.": 'Husawazisha rangi ya mwonekano amilifu kutokana na spectra za nyota za Gaia XP, ikitatua mwitikio wa sensa badala ya kuukisia. Inahitaji plate solve na itajitolea kuifanya.',
+        'Find the stars, look up their spectra, measure them, solve the system\nresponse and correct the colour of the active view, all in one go.': 'Tafuta nyota, tafuta spectra zao, zipime, tatua mwitikio wa mfumo\nna urekebishe rangi ya mwonekano amilifu, yote kwa mara moja.',
+        '<b>Calibrated</b> with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.<br>{4} · B-V {5:.2f} – {6:.2f} · residual RMS {7:.4f} · session runs {8}<br>Gains: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}': '<b>Imesawazishwa</b> kwa nyota {0} (spectra {1} za Gaia XP, templates {2} za Pickles) kwa s {3:.1f}.<br>{4} · B-V {5:.2f} – {6:.2f} · RMS ya mabaki {7:.4f} · mizunguko ya kipindi {8}<br>Gains: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_ONE_CLICK_CAL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_SSSC_STAGE3 = {
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; DR4 + multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia DR3?</h2>\n<p>\nGaia DR3 provides continuous XP spectra for stars to about G&nbsp;&le;&nbsp;15.5.\nOn a typical wide-field image (0.5&ndash;2&deg; FOV) this yields 200&ndash;600\ncalibrator stars, comfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2 class="future">What will SSSC do with Gaia DR4?</h2>\n<p>\nGaia DR4 is expected to extend XP spectra to G&nbsp;&le;&nbsp;16.5, roughly\n<b>tripling the calibrator star count</b> in most fields. This means:\n</p>\n<ul>\n  <li>Fields that currently reach Stage 2 will reliably reach Stage 3</li>\n  <li>Stage 3 with 16+ control points becomes well-constrained (&gt;1000 stars)</li>\n  <li>Stage 4 atmosphere decorrelation becomes feasible &mdash; enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>SSSC ni nini?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) ni calibration ya rangi ya kizazi kijacho ya SetiAstro\ninayotegemea vipimo halisi, iliyotokana moja kwa moja na mfumo wa calibration ya photometric\nunaotumiwa ndani na misheni ya anga ya Gaia (Riello et al. 2021). Mfumo uleule wa kihisabati\nambao Gaia hutumia kujicalibrate kwa nyota bilioni moja unatumika hapa kucalibrate\npicha yako &mdash; ukitumia spectra za nyota za XP za Gaia yenyewe kama kiwango cha marejeo.\n</p>\n<p>\nZana za kawaida za calibration zinahitaji <b>curve ya QE ya sensa</b> kama ingizo. Tatizo ni\nkwamba curves nyingi za QE zilizochapishwa ni nyenzo za matangazo &mdash; zimepimwa kwenye joto la chumba\nkwenye die tupu, mara nyingi zikiwakilisha sampuli bora kabisa badala ya mwitikio uliothibitishwa kwa kujitegemea\nkwa kundi lako mahususi la sensa. Hazijui chochote kuhusu AR coating yako,\noptical train yako, angahewa lako, wala mnyororo wako wa kielektroniki. Curve unayotumia mara chache\nhuwa ndiyo curve ambayo kamera yako inayo kwa vitendo.\n</p>\n<p>\n<b>SSSC inaacha curve ya QE kabisa.</b> Badala yake, inakokotoa throughput halisi inayofaa\nya mfumo R(&lambda;) moja kwa moja kutoka kwa data ya picha yako, ikitumia spectra za nyota za Gaia XP\nkama marejeo ya calibration. Hakuna dhana. Hakuna datasheets. Mfumo wako halisi tu,\nuliopimwa kwa majaribio kutoka kwa nyota zilizo kwenye uga wako.\n</p>\n \n<hr>\n \n<h2>Inafanyaje kazi?</h2>\n<p>\nKwa kila nyota ya calibration, Gaia imepima spectrum endelevu ya flux kutoka ~330&ndash;1050&nbsp;nm\nkwa resolution ya ~2.5&nbsp;nm. SSSC huunganisha spectra hizo kupitia curves za upitishaji za vichujio vyako\nna kukokotoa R(&lambda;) inayoeleza vyema tofauti kati ya kile Gaia\ninachotabiri na kile kamera yako ilichopima kwa kweli. Mlinganyo mkuu ni:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) hufyonza kila kitu ambacho datasheet haiwezi kukuambia: QE halisi ya sensa kwenye\njoto la uendeshaji, throughput ya kioo na lenzi, AR coating, field flattener,\nna extinction ya angahewa. Curves za upitishaji za vichujio hubaki kama maingizo &mdash;\nwatengenezaji huchapisha vipimo vya interferometric vinavyoaminika kwa hivi.\n</p>\n \n<hr>\n \n<h2>Hatua za Bootstrap</h2>\n<p>\nUbora wa suluhisho huboreka kiotomatiki kadiri nyota zaidi za calibration zinavyopatikana.\nSSSC huchagua hatua ya juu kabisa ambayo uga wako unaiwezesha:\n</p>\n<ul>\n  <li><span class="stage">Hatua ya 1 (nyota &lt;50):</span>\n      Gains za scalar kwa kila chaneli k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      Hii ni sawa na SPCC ya kawaida ya scalar &mdash; usahihishaji mmoja wa usawa mweupe\n      kwa kila chaneli. Huendeshwa kila mara kama msingi.</li>\n  <li><span class="stage">Hatua ya 2 (nyota 50&ndash;200):</span>\n      Gain inayotegemea rangi ndani ya kila bendi, inayolinganishwa kama mteremko, affine, au quadratic\n      kulingana na ipi inayoeleza data yako vyema. Hunasa utegemezi mkuu wa urefu wa wimbi\n      ndani ya kila passband ya kichujio. Inalinganishwa na fit ya polynomial ya SPCC ya SASpro,\n      ambayo tayari inazidi ubora wa SPCC ya kawaida ya scalar kwenye uga mwingi wa kawaida\n      wa nyota &mdash; na SSSC inafanikisha hili bila dhana yoyote ya curve ya QE.</li>\n  <li><span class="stage">Hatua ya 3 (nyota 200+, upana wa B&minus;V &ge; 1.5):</span>\n      Umbo kamili la R(&lambda;) hukokotolewa kwa kila chaneli kwenye pointi za udhibiti za piecewise-linear kwa fit kamili ya least-squares. Nyota za bluu zenye joto hudhibiti ukingo wa bluu wa kila kichujio; nyota nyekundu baridi hudhibiti ukingo wa nyekundu. Suluhisho la kila uendeshaji huhifadhiwa kwenye historia ya kipindi, ambayo Hatua ya 4 ya usiku mingi itaiunganisha.</li>\n  <li><span class="stage future">Hatua ya 4 (baadaye &mdash; DR4 + usiku mingi):</span>\n      Kutenganisha angahewa/vifaa. Kwa kupiga picha katika usiku mingi kwenye\n      airmasses tofauti, R(&lambda;) hujitenga kuwa sehemu thabiti ya vifaa na sehemu inayobadilika\n      ya angahewa. Ikishatulia, curve yako ya QE iliyopimwa kwa majaribio hufungwa\n      kwa kudumu &mdash; calibration hurudi kwenye kasi ya Hatua ya 2 kwa usahihi wa Hatua ya 3+,\n      ukitumia curve yako halisi badala ya makisio ya mtengenezaji.</li>\n</ul>\n \n<hr>\n \n<h2>SSSC inaweza kufanya nini leo na Gaia DR3?</h2>\n<p>\nGaia DR3 hutoa spectra endelevu za XP kwa nyota hadi takriban G&nbsp;&le;&nbsp;15.5.\nKwenye picha ya kawaida ya uga mpana (0.5&ndash;2&deg; FOV) hii hutoa nyota 200&ndash;600\nza calibration, kwa urahisi katika eneo la Hatua ya 3 kwa uga mwingi.\n</p>\n<p>\nKatika majaribio kwenye data halisi, rangi za nyota za SSSC zinalingana na kiwango kamili cha spectrophotometric ndani ya 1&ndash;2&nbsp;% bila curve yoyote ya QE. RMS ya mabaki ya kila hatua iliyoendeshwa inaonyeshwa kwenye paneli ya waterfall ya Ubora wa Calibration kila unapoendesha.\n</p>\n<p class="note">\nKidokezo: endesha SSSC kwenye picha za kifaa kilekile kwa usiku kadhaa. R(&lambda;) ya kila uendeshaji huhifadhiwa kwenye historia ya kipindi, tayari kwa Hatua ya 4 ya usiku mingi. Sehemu ya lebo ya Kamera&nbsp;/&nbsp;Kifaa hutenganisha historia kwa kila sensa ili suluhisho zisichanganyike kati ya imaging trains tofauti.\n</p>\n \n<hr>\n \n<h2 class="future">SSSC itafanya nini na Gaia DR4?</h2>\n<p>\nGaia DR4 inatarajiwa kupanua spectra za XP hadi G&nbsp;&le;&nbsp;16.5, takriban\n<b>ikiongeza mara tatu idadi ya nyota za calibration</b> kwenye uga mwingi. Hii inamaanisha:\n</p>\n<ul>\n  <li>Uga ambao kwa sasa hufikia Hatua ya 2 utafikia Hatua ya 3 kwa uhakika</li>\n  <li>Hatua ya 3 yenye pointi 16+ za udhibiti inadhibitiwa vyema (nyota &gt;1000)</li>\n  <li>Utenganishaji wa angahewa wa Hatua ya 4 unawezekana &mdash; nyota za kutosha kwa kila\n      kipindi kutatua sehemu ya R(&lambda;) inayotegemea airmass</li>\n</ul>\n<p>\nLengo la mwisho la Hatua ya 4: mara R(&lambda;) ya vifaa vyako inapotulia kutoka kwa data ya usiku mingi,\nhuhifadhiwa kwa kudumu kwenye cache ya vipindi vyako. Kila uendeshaji wa calibration unaofuata\nhupakia curve hiyo kama ingizo linalojulikana &mdash; hakuna solver inayohitajika, kasi ya Hatua ya 2,\nusahihi uliothibitishwa kwa majaribio. Curve pia hujitunza yenyewe: oksidi kwenye kioo,\nkuzeeka kwa sensa, na mabadiliko ya vichujio vyote huonekana kama mteremko katika R(&lambda;) na kuanzisha sasisho.\n</p>\n \n<hr>\n \n<h2>Marejeo</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; mfumo wa calibration ambao SSSC inaunakili</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC ni sehemu ya SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n',
+        '  ✓ Stage 3 (full R(λ)) solved from {0} stars.\n  Saved to the session history of this filter+camera combination.': '  ✓ Hatua ya 3 (R(λ) kamili) imekokotolewa kutoka kwa nyota {0}.\n  Imehifadhiwa kwenye historia ya kipindi ya mchanganyiko huu wa kichujio+kamera.',
+        'The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the filters chosen: an OSC camera behind a UV/IR cut needs the UV/IR-cut curves, or the cut filter as LP/Cut.': 'Nyota hazifuati vizuri curve hizi za vichujio (mabaki ya fit ya scalar {0:.0%}). Kagua vichujio ulivyochagua: kamera ya OSC nyuma ya kichujio cha UV/IR-cut inahitaji curve za UV/IR-cut, au kichujio cha kukata kama LP/Cut.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_SSSC_STAGE3.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_CALIBRATED_STATE = {
+    'SFCCDialog': {
+        'Calibrated ✓': 'Imesawazishwa ✓',
+        'Applied to this image. It turns back into Calibrate when you change a setting,\nswitch to another image or undo.': 'Imetumika kwenye picha hii. Inarudi kuwa “Fanya Calibration” unapobadilisha mpangilio,\nunapohamia picha nyingine au unapotendua.',
+    },
+    'SSSCDialog': {
+        'Calibrated ✓': 'Imesawazishwa ✓',
+        'Applied to this image. It turns back into Calibrate when you change a setting,\nswitch to another image or undo.': 'Imetumika kwenye picha hii. Inarudi kuwa “Fanya Calibration” unapobadilisha mpangilio,\nunapohamia picha nyingine au unapotendua.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_CALIBRATED_STATE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_SSSC_HISTORY = {
+    'SSSCDialog': {
+        'Every calibration is saved under a session: the R/G/B filters, LP filters and\ncamera / rig name together. Each run is solved on its own stars; the saved\nR(λ) curves and their uncertainties are the record the multi-night Stage 4\nwill combine.': 'Kila calibration huhifadhiwa chini ya kipindi: vichujio vya R/G/B, vichujio vya LP na\njina la kamera / kifaa kwa pamoja. Kila uendeshaji hutatuliwa kwa nyota zake zenyewe;\nmikunjo ya R(λ) iliyohifadhiwa na kutokuwa na uhakika kwake ndiyo kumbukumbu ambayo Hatua ya 4\nya usiku mwingi itaunganisha.',
+        'View History…': 'Tazama Historia…',
+        'Every saved run of this session and the others: the R(λ) curves Stage 3\nmeasured, the channel gains run by run, and deleting a single bad run': 'Kila uendeshaji uliohifadhiwa wa kipindi hiki na vingine: mikunjo ya R(λ) iliyopimwa na Hatua ya 3,\ngains za chaneli kwa kila uendeshaji, na kufuta uendeshaji mmoja mbaya',
+        'Session history unavailable: {0}': 'Historia ya vipindi haipatikani: {0}',
+        'Session {0}': 'Kipindi {0}',
+        'Last: {0}  ·  Stage {1}  ·  {2} stars  ·  RMS {3}': 'Wa mwisho: {0}  ·  Hatua {1}  ·  nyota {2}  ·  RMS {3}',
+        "No runs yet: the first calibration starts this setup's history.": 'Bado hakuna uendeshaji: calibration ya kwanza inaanzisha historia ya kifaa hiki.',
+        '{0} other session(s) use these filters under a different camera name: see View History.': 'Vipindi vingine {0} vinatumia vichujio hivi chini ya jina tofauti la kamera: angalia Tazama Historia.',
+        "Name the camera / rig to keep each setup's history apart.": 'Ipe kamera / kifaa jina ili kutenganisha historia ya kila kifaa.',
+        '1 run': 'uendeshaji 1',
+        '{0} runs': 'uendeshaji {0}',
+        'nights unknown (no DATE-OBS)': 'usiku haujulikani (hakuna DATE-OBS)',
+        '1 night': 'usiku 1',
+        '{0} nights': 'usiku {0}',
+        '{0}, {1}  ·  best: Stage {2} from {3} stars': '{0}, {1}  ·  bora: Hatua {2} kutoka nyota {3}',
+        'LP: {0}': 'LP: {0}',
+    },
+    'SSSCHistoryDialog': {
+        '1 run': 'uendeshaji 1',
+        '{0} runs': 'uendeshaji {0}',
+        'nights unknown (no DATE-OBS)': 'usiku haujulikani (hakuna DATE-OBS)',
+        '1 night': 'usiku 1',
+        '{0} nights': 'usiku {0}',
+        '{0}, {1}  ·  best: Stage {2} from {3} stars': '{0}, {1}  ·  bora: Hatua {2} kutoka nyota {3}',
+        'LP: {0}': 'LP: {0}',
+        'SSSC Session History': 'Historia ya Vipindi vya SSSC',
+        'Session:': 'Kipindi:',
+        'Date': 'Tarehe',
+        'Image': 'Picha',
+        'Stage': 'Hatua',
+        'Stars': 'Nyota',
+        'B−V range': 'Kiwango cha B−V',
+        'RMS': 'RMS',
+        'White ref.': 'Rejea nyeupe',
+        'Airmass': 'Wingi wa hewa',
+        'DATE-AVG / DATE-OBS from the image header, else when the run was calibrated': 'DATE-AVG / DATE-OBS kutoka kichwa cha picha, vinginevyo wakati uendeshaji ulipofanyiwa calibration',
+        'Delete Run': 'Futa Uendeshaji',
+        "Remove the selected run(s) from this session's history": 'Ondoa uendeshaji uliochaguliwa kwenye historia ya kipindi hiki',
+        'Close': 'Funga',
+        '(current settings)': '(mipangilio ya sasa)',
+        'No runs saved for this session yet.': 'Bado hakuna uendeshaji uliohifadhiwa kwa kipindi hiki.',
+        'Select a run in the table first.': 'Chagua uendeshaji kwenye jedwali kwanza.',
+        "Delete {0} run(s) from this session's history? This cannot be undone.": 'Futa uendeshaji {0} kwenye historia ya kipindi hiki? Hili haliwezi kutenduliwa.',
+        'Error': 'Hitilafu',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_SSSC_HISTORY.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: FITS row order dropdown (Save As / Export options).
+_ADDITIONS_2026_11_28_FITS_ROW_ORDER = {
+    'ExportOptionsPanel': {
+        'FITS options': 'Chaguo za FITS',
+        'Same as source file': 'Kama faili chanzo',
+        'Same as source file (bottom-up)': 'Kama faili chanzo (chini kwenda juu)',
+        'Same as source file (top-down)': 'Kama faili chanzo (juu kwenda chini)',
+        'Top-down': 'Juu kwenda chini',
+        'Bottom-up': 'Chini kwenda juu',
+        "The order the image rows are stored in. SASpro and PixInsight read both,\nusing the ROWORDER keyword. Siril shows top-down files upside down, so\nuse Bottom-up for files going to Siril.\nSame as source file: bottom-up when the image came from a bottom-up\nFITS (Siril's own files), top-down otherwise.": 'Mpangilio ambao safu za picha huhifadhiwa. SASpro na PixInsight husoma zote mbili\nkwa neno kuu ROWORDER. Siril huonyesha faili za juu kwenda chini zikiwa zimepinduka,\nkwa hivyo tumia Chini kwenda juu kwa faili zinazokwenda Siril.\nKama faili chanzo: chini kwenda juu picha ikitoka kwenye FITS ya chini kwenda juu\n(faili za Siril zenyewe), vinginevyo juu kwenda chini.',
+        'Row order': 'Mpangilio wa safu',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_FITS_ROW_ORDER.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: master darks split by capture-date gap (Darks tab + dark picks).
+_ADDITIONS_2026_11_28_DARK_DATE_GAP = {
+    'StackingSuiteDialog': {
+        'New master after a gap of:': 'Master mpya baada ya pengo la:',
+        ' days': ' siku',
+        'every night': 'kila usiku',
+        'Darks with the same exposure, temperature, gain and offset make one master\nuntil there is a gap of more than this many days between the nights they\nwere shot. A dark library shot over a few nights stays one master; darks\nfrom other months or years become separate masters, and each light uses\nthe master nearest its own date.\nEvery night: one master per night. Darks with no date combine as before.': 'Dark zenye mfiduo, joto, gain na offset sawa huunda master moja\nhadi kuwe na pengo la zaidi ya siku hizi kati ya usiku zilipopigwa.\nMaktaba ya dark iliyopigwa kwa usiku chache hubaki master moja; dark za\nmiezi au miaka mingine huwa master tofauti, na kila light hutumia master\niliyo karibu zaidi na tarehe yake.\nKila usiku: master moja kwa kila usiku. Dark zisizo na tarehe huunganishwa kama awali.',
+        "Shared session-detection toggle (also affects Lights and Flats).\nDarks don't use sessions: they combine by exposure, image size,\ntemperature, gain and offset, and split only by 'New master after\na gap of', so this setting does not change how darks are combined.": 'Swichi ya pamoja ya kutambua kipindi (huathiri pia Lights na Flats).\nDark hazitumii vipindi: huunganishwa kwa mfiduo, ukubwa wa picha, joto, gain na\noffset, na hutenganishwa tu na "Master mpya baada ya pengo la", kwa hivyo\nmpangilio huu haubadilishi jinsi dark zinavyounganishwa.',
+        '⚠ darks from {0}, {1} days from these frames': '⚠ dark za {0}, siku {1} kutoka fremu hizi',
+        "Auto picks by size, then gain, exposure, date and temperature. Each flat group's Dark row shows its pick: choose another master, or None, there.": 'Otomatiki huchagua kwa ukubwa, kisha gain, mfiduo, tarehe na joto. Safu ya Dark ya kila kikundi cha flat inaonyesha chaguo lake: chagua hapo master nyingine, au Hakuna.',
+        'Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only. Right-click frames to give them their own.': 'Otomatiki huchagua kwa ukubwa, kisha gain, mfiduo, tarehe na joto. Chagua master nyingine, au Hakuna, kwa kikundi hiki tu. Bofya kulia fremu ili kuzipa zao wenyewe.',
+        'Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.': 'Otomatiki huchagua kwa ukubwa, kisha gain, mfiduo, tarehe na joto. Chagua master nyingine, au Hakuna, kwa kikundi hiki tu.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_DARK_DATE_GAP.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: Lunar Solver window and messages, 3D Projection's Moon (true relief).
+_ADDITIONS_2026_11_28_LUNAR = {
+    'LunarSolver': {
+        'Unexpected error: {0}': 'Hitilafu isiyotarajiwa: {0}',
+        'Open a lunar image': 'Fungua picha ya Mwezi',
+        'No capture time found in the image.': 'Hakuna wakati wa kunasa uliopatikana kwenye picha.',
+        'From the WinJUPOS-style file name (UTC).': 'Kutoka jina la faili la mtindo wa WinJUPOS (UTC).',
+        "From the DATE-LOC header keyword (local time, converted with this computer's time zone).": 'Kutoka neno kuu la kichwa DATE-LOC (saa za ndani, zimebadilishwa kwa ukanda wa saa wa kompyuta hii).',
+        "From the EXIF capture time (local time, converted with this computer's time zone).": 'Kutoka wakati wa kunasa wa EXIF (saa za ndani, zimebadilishwa kwa ukanda wa saa wa kompyuta hii).',
+        "From the SharpCap folder and file name (local time, converted with this computer's time zone).": 'Kutoka folda na jina la faili la SharpCap (saa za ndani, zimebadilishwa kwa ukanda wa saa wa kompyuta hii).',
+        'From the EXIF capture time (UTC offset in the file).': 'Kutoka wakati wa kunasa wa EXIF (tofauti ya UTC iliyo kwenye faili).',
+        'The detailed maps are on this computer': 'Ramani za kina ziko kwenye kompyuta hii',
+        'Unsupported capture time {0}.': 'Wakati wa kunasa {0} hautumiki.',
+        'Loading the detailed map of this area': 'Inapakia ramani ya kina ya eneo hili',
+        'Matching the surface on the detailed map': 'Inalinganisha uso kwenye ramani ya kina',
+        'Finding the rotation and mirror': 'Inatafuta mzunguko na uakisi',
+        'Rendering the reference Moon': 'Inachora Mwezi wa marejeo',
+        'Matching the surface': 'Inalinganisha uso',
+        'Locating the image on the Moon': 'Inatafuta mahali pa picha kwenye Mwezi',
+        'Checking the Sun angle': 'Inakagua pembe ya Jua',
+        'Final fit': 'Ufaaji wa mwisho',
+        "Computing the Moon's geometry": 'Inakokotoa jiometri ya Mwezi',
+        'Searching with the Sun-free maps': 'Inatafuta kwa ramani zisizotegemea Jua',
+        'Cancelled.': 'Imeghairiwa.',
+        'The albedo map download from the USGS map server was not a valid image. Try again later.': 'Ramani ya albedo iliyopakuliwa kutoka seva ya ramani ya USGS haikuwa picha halali. Jaribu tena baadaye.',
+        'The detailed maps could not be downloaded.': 'Ramani za kina hazikuweza kupakuliwa.',
+        'What was downloaded is kept: download again to continue.': 'Kilichopakuliwa kimehifadhiwa: pakua tena ili kuendelea.',
+        'The image is blank.': 'Picha ni tupu.',
+        'From the {0} header keyword (UTC).': 'Kutoka neno kuu la kichwa {0} (UTC).',
+        '{0}: the surface matching found too few matches to trust.': '{0}: ulinganishaji wa uso ulipata ulinganisho mchache mno kuaminika.',
+        '{0}: only {1} surface matches; at least 40 are needed.': '{0}: ulinganisho {1} tu wa uso; angalau 40 unahitajika.',
+        '{0}: the fit is too loose ({1:.1f} px RMS).': '{0}: ufaaji ni legevu mno ({1:.1f} px RMS).',
+        'Matching surface features': 'Inalinganisha sifa za uso',
+        'Searching around the limb': 'Inatafuta kuzunguka ukingo wa Mwezi',
+        'OpenCV is not available.': 'OpenCV haipatikani.',
+        'No capture time: searching the Sun angle': 'Hakuna wakati wa kunasa: inatafuta pembe ya Jua',
+        'Reference data download failed: {0}': 'Upakuaji wa data ya marejeo umeshindwa: {0}',
+        'The albedo map in {0} is unreadable. Delete it to download it again.': 'Ramani ya albedo katika {0} haisomeki. Ifute ili kuipakua tena.',
+        'Loading the reference maps': 'Inapakia ramani za marejeo',
+        'The detailed map of this area could not be downloaded.': 'Ramani ya kina ya eneo hili haikuweza kupakuliwa.',
+        'Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.': 'Unganisha kwenye intaneti, au pakua ramani za kina kwa matumizi bila mtandao katika dirisha la Lunar Solver.',
+        'Could not read the capture time {0}.': 'Haikuweza kusoma wakati wa kunasa {0}.',
+        'Searching the whole near side': 'Inatafuta upande wote wa Mwezi unaotazama Dunia',
+        'Checking the best placements': 'Inakagua uwekaji bora zaidi',
+        'Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.': 'Haikuweza kuweka picha kwenye Mwezi bila wakati wa kunasa. Weka tarehe na saa ya kunasa kisha utatue tena.',
+        'Downloading LOLA terrain ({0} of {1} MB)': 'Inapakua topografia ya LOLA ({0} kati ya {1} MB)',
+        'Downloading the albedo map ({0} of 2)': 'Inapakua ramani ya albedo ({0} kati ya 2)',
+        'Reference data download failed: {0}. Check the internet connection and try again.': 'Upakuaji wa data ya marejeo umeshindwa: {0}. Angalia muunganisho wa intaneti na ujaribu tena.',
+        'Downloading the detailed maps ({0} of {1} MB)': 'Inapakua ramani za kina ({0} kati ya {1} MB)',
+        'Downloading the detailed albedo of this area ({0} of {1})': 'Inapakua albedo ya kina ya eneo hili ({0} kati ya {1})',
+        'Preparing the blind search, one time only ({0} of {1})': 'Inaandaa utafutaji bila tarehe, mara moja tu ({0} kati ya {1})',
+        'Final fit with the capture time': 'Ufaaji wa mwisho kwa wakati wa kunasa',
+        'Could not place the image on the Moon.': 'Haikuweza kuweka picha kwenye Mwezi.',
+        'No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.': "Hakuna sehemu yake iliyolingana na Mwezi uliotabiriwa kwa wakati huo. Angalia tarehe na saa ya kunasa; ikiwa hazijulikani, weka alama kwenye 'Tarehe haijulikani' kisha utatue tena.",
+        'The albedo map could not be downloaded: {0}. Check the internet connection and try again.': 'Ramani ya albedo haikuweza kupakuliwa: {0}. Angalia muunganisho wa intaneti na ujaribu tena.',
+        'Check the internet connection.': 'Angalia muunganisho wa intaneti.',
+        'Full disc': 'Diski nzima',
+        'Close-up': 'Picha ya karibu',
+        'Blind search': 'Utafutaji bila tarehe',
+        'A detailed albedo map in {0} is unreadable. Delete it to download it again.': 'Ramani ya albedo ya kina katika {0} haisomeki. Ifute ili kuipakua tena.',
+        'Downloading the detailed map of this area ({0} of {1} MB)': 'Inapakua ramani ya kina ya eneo hili ({0} kati ya {1} MB)',
+    },
+    'LunarSolverDialog': {
+        'Lunar Solver': 'Lunar Solver',
+        'Capture time (UTC)': 'Wakati wa kunasa (UTC)',
+        'Date unknown (slower blind search)': 'Tarehe haijulikani (utafutaji wa polepole)',
+        'Solve without a capture time: the Sun angle and libration are searched for.\nTakes two or three times as long as a dated solve.': 'Tatua bila wakati wa kunasa: pembe ya Jua na kuyumba kwa Mwezi (libration) hutafutwa.\nHuchukua muda mara mbili au tatu ya utatuzi wenye tarehe.',
+        'Read From Image': 'Soma Kutoka kwa Picha',
+        "Read the capture time from the image's header or file name again": 'Soma tena wakati wa kunasa kutoka kichwa cha picha au jina la faili',
+        'Observing site': 'Mahali pa uchunguzi',
+        "Your site refines the libration by up to 1 degree.\nWithout it the Earth's centre is used and the fit absorbs the difference.": 'Mahali pako huboresha kuyumba kwa Mwezi (libration) hadi digrii 1.\nBila hapo, kitovu cha Dunia hutumika na ufaaji hufyonza tofauti.',
+        'East positive (west longitudes are negative)': 'Mashariki ni chanya (longitudo za magharibi ni hasi)',
+        'Latitude:': 'Latitudo:',
+        'Longitude (E+):': 'Longitudo (E+):',
+        'Image scale (helps small fields)': 'Scale ya picha (husaidia uga mdogo)',
+        "Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find\nby matching alone; with the scale known, every rotation and position on the near side is searched.\nRead from the image's FITS header when it has one, otherwise taken from your last solve.": 'Arcseconds kwa kila pikseli. Uga mdogo kuliko takriban 200 km una sifa chache mno za uso kupatikana\nkwa ulinganishaji pekee; scale ikijulikana, kila mzunguko na nafasi kwenye upande wa Mwezi unaotazama Dunia hutafutwa.\nHusomwa kutoka kichwa cha FITS cha picha kikiwepo, vinginevyo huchukuliwa kutoka utatuzi wako wa mwisho.',
+        'Detailed maps (small fields)': 'Ramani za kina (uga mdogo)',
+        'Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.\nEach area is downloaded the first time a solve needs it and kept. Download them all to solve\nsmall fields without an internet connection.': 'Uga mdogo na mkali hulinganishwa na ramani za 64 px/° (0.47 km kwa pikseli) za eneo lake lenyewe.\nKila eneo hupakuliwa mara ya kwanza utatuzi unapolihitaji, kisha huhifadhiwa. Zipakue zote ili kutatua\nuga mdogo bila muunganisho wa intaneti.',
+        'Download for Offline Use': 'Pakua kwa Matumizi Bila Mtandao',
+        'Labels': 'Lebo',
+        'Named craters': 'Kreta zenye majina',
+        'Maria, mountains and valleys': 'Bahari (maria), milima na mabonde',
+        'Rilles, ridges and crater chains': 'Mifereji, matuta na minyororo ya kreta',
+        'Lettered craters (Copernicus A, ...)': 'Kreta zenye herufi (Copernicus A, ...)',
+        'Spacecraft landing sites': 'Maeneo ya kutua ya vyombo vya anga',
+        'Label the unlit side too': 'Weka lebo pia kwenye upande usio na mwanga',
+        'Smallest feature:': 'Sifa ndogo zaidi:',
+        'Label only features at least this wide in the image': 'Weka lebo tu kwa sifa zenye upana huu au zaidi kwenye picha',
+        'Solve': 'Tatua',
+        'Cancel': 'Ghairi',
+        'Solution': 'Suluhisho',
+        'Fit:': 'Ufaaji:',
+        'Confidence:': 'Uhakika:',
+        'Scale:': 'Scale:',
+        'Lunar north:': 'Kaskazini ya Mwezi:',
+        'Mirrored:': 'Imeakisiwa:',
+        'Libration:': 'Kuyumba kwa Mwezi:',
+        'Sun:': 'Jua:',
+        'Phase:': 'Awamu:',
+        'Frame centre:': 'Katikati ya fremu:',
+        'Solved for:': 'Imetatuliwa kwa:',
+        'Create Annotated Image': 'Unda Picha yenye Lebo',
+        'Open a copy of the image with the labels drawn in, as a new view': 'Fungua nakala ya picha yenye lebo zilizochorwa, kama mwonekano mpya',
+        'Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.': 'Gurudumu: kuza. Vuta: sogeza. Bofya mara mbili: toshea. Bofya-kulia sifa ili kuona maelezo yake.',
+        'Fit': 'Toshea',
+        'Fit the whole image in the view (double-click the image does the same)': 'Toshea picha nzima kwenye mwonekano (kubofya picha mara mbili hufanya vivyo hivyo)',
+        '1:1': '1:1',
+        'One image pixel per screen pixel': 'Pikseli moja ya picha kwa kila pikseli ya skrini',
+        'Untitled': 'Isiyo na jina',
+        'No image open.': 'Hakuna picha iliyofunguliwa.',
+        'Image: {0}': 'Picha: {0}',
+        'This image already has a lunar solution. Solve again to replace it.': 'Picha hii tayari ina suluhisho la Mwezi. Tatua tena ili kulibadilisha.',
+        'From the image header.': 'Kutoka kichwa cha picha.',
+        'From your last solve. Uncheck if this image was taken with a different telescope or camera.': 'Kutoka utatuzi wako wa mwisho. Ondoa alama ikiwa picha hii ilipigwa kwa darubini au kamera tofauti.',
+        'Not in the image. Enter it if you know it.': 'Haipo kwenye picha. Iweke ikiwa unaijua.',
+        'No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.': 'Hakuna wakati wa kunasa uliopatikana kwenye picha. Uweke, au acha “Tarehe haijulikani” ikiwa na alama kwa utafutaji bila tarehe.',
+        'Starting…': 'Inaanza…',
+        'All {0} MB are on this computer: small fields solve offline.': 'MB zote {0} ziko kwenye kompyuta hii: uga mdogo hutatuliwa bila mtandao.',
+        'None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.': 'Bado hakuna kwenye kompyuta hii ({0} MB kwa jumla). Kila eneo hupakuliwa utatuzi unapolihitaji kwa mara ya kwanza.',
+        '{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.': '{0} kati ya {1} MB ziko kwenye kompyuta hii. Kila eneo linalokosekana hupakuliwa utatuzi unapolihitaji kwa mara ya kwanza.',
+        'Starting the download…': 'Inaanza kupakua…',
+        'The detailed maps are on this computer.': 'Ramani za kina ziko kwenye kompyuta hii.',
+        'Download stopped. What was downloaded is kept: press the button again to continue.': 'Upakuaji umesimama. Kilichopakuliwa kimehifadhiwa: bonyeza kitufe tena ili kuendelea.',
+        'Cancelling…': 'Inaghairi…',
+        'Cancelled.': 'Imeghairiwa.',
+        'The image changed while it was being solved, so the solution was not stored. Solve again.': 'Picha ilibadilika wakati ikitatuliwa, kwa hivyo suluhisho halikuhifadhiwa. Tatua tena.',
+        'Solved ({0}). The solution is stored with the image.': 'Imetatuliwa ({0}). Suluhisho limehifadhiwa pamoja na picha.',
+        'full disc': 'diski nzima',
+        'close-up': 'picha ya karibu',
+        'blind search': 'utafutaji bila tarehe',
+        '{0} matches, {1:.2f} px RMS ({2})': 'Ulinganisho {0}, {1:.2f} px RMS ({2})',
+        '{0:.0f} % of the photo explained': '{0:.0f} % ya picha imeelezwa',
+        '; runner-up {0:.1f} %': '; ya pili bora {0:.1f} %',
+        "How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.": 'Kiasi cha picha iliyochujwa kwa bandpass ambacho ramani za albedo na mteremko za Mwezi zinakieleza katika uwekaji huu, chini ya Jua linalofaa zaidi. Ya pili bora ni uwekaji mwingine bora zaidi ambao utafutaji ulipata.',
+        'off the Moon': 'nje ya Mwezi',
+        '{0:.2f}° {1}, {2:.2f}° {3}': '{0:.2f}° {1}, {2:.2f}° {3}',
+        '{0:.3f}″/px, {1:.3f} km/px at disc centre': '{0:.3f}″/px, {1:.3f} km/px katikati ya diski',
+        '{0:.3f} km/px at disc centre': '{0:.3f} km/px katikati ya diski',
+        '{0:.1f}° clockwise from up': '{0:.1f}° mwelekeo wa saa kutoka juu',
+        'Yes (mirror image of the sky)': 'Ndiyo (taswira ya kioo ya anga)',
+        'No': 'Hapana',
+        '{0:+.2f}° latitude, {1:+.2f}° longitude': 'latitudo {0:+.2f}°, longitudo {1:+.2f}°',
+        'colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)': 'pembe ya Jua (colongitude) ≈ {0:.0f}° (takriban: utiaji kivuli unaoonekana ni mdogo mno kuibainisha)',
+        'colongitude {0:.1f}°': 'pembe ya Jua (colongitude) {0:.1f}°',
+        'Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude': 'Nukta iliyo chini ya Jua: latitudo {0:+.2f}°, longitudo {1:+.2f}°',
+        'no date (Sun angle and libration found by search)': 'hakuna tarehe (pembe ya Jua na kuyumba kwa Mwezi vimepatikana kwa utafutaji)',
+        'New Moon': 'Mwezi mwandamo',
+        'Full Moon': 'Mwezi mpevu',
+        'First quarter': 'Robo ya kwanza',
+        'Last quarter': 'Robo ya mwisho',
+        'Waxing crescent': 'Hilali inayoongezeka',
+        'Waxing gibbous': 'Mwezi unaoongezeka (zaidi ya nusu)',
+        'Waning crescent': 'Hilali inayopungua',
+        'Waning gibbous': 'Mwezi unaopungua (zaidi ya nusu)',
+        '{0}, {1:.0f} % lit, phase angle {2:.1f}°': '{0}, {1:.0f} % imeangazwa, pembe ya awamu {2:.1f}°',
+        'x {0:.0f}  y {1:.0f}   off the Moon': 'x {0:.0f}  y {1:.0f}   nje ya Mwezi',
+        'x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}': 'x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}',
+        'Solve the image to identify features': 'Tatua picha ili kutambua sifa',
+        'Off the Moon': 'Nje ya Mwezi',
+        '{0} landing site': 'Eneo la kutua la {0}',
+        'Details…': 'Maelezo…',
+        'Zoom to it': 'Kuza hadi hapo',
+        'Copy name': 'Nakili jina',
+        'Copy its coordinates': 'Nakili viwianishi vyake',
+        'Look up on Wikipedia': 'Tafuta kwenye Wikipedia',
+        'This point: {0}': 'Nukta hii: {0}',
+        "Copy this point's coordinates": 'Nakili viwianishi vya nukta hii',
+        'Zoom in here': 'Kuza hapa',
+        'Fit the image': 'Toshea picha',
+        'Mission': 'Misheni',
+        'Position': 'Nafasi',
+        'Accuracy': 'Usahihi',
+        'as announced at the time, not confirmed from orbit': 'kama ilivyotangazwa wakati huo, haijathibitishwa kutoka obiti',
+        'measured from Lunar Reconnaissance Orbiter images (tens of metres)': 'imepimwa kutoka picha za Lunar Reconnaissance Orbiter (makumi ya mita)',
+        'Kind': 'Aina',
+        'Size': 'Ukubwa',
+        '{0:.1f} km across ({1:.0f} px in this image)': 'upana wa {0:.1f} km ({1:.0f} px kwenye picha hii)',
+        'Centre': 'Katikati',
+        'lit, Sun {0:.1f}° above the horizon': 'imeangazwa, Jua {0:.1f}° juu ya upeo wa macho',
+        'on the terminator (Sun on the horizon)': 'kwenye terminator (Jua kwenye upeo wa macho)',
+        'in darkness, Sun {0:.1f}° below the horizon': 'gizani, Jua {0:.1f}° chini ya upeo wa macho',
+        '(from the approximate Sun angle of an undated solve)': '(kutoka pembe ya Jua ya takriban ya utatuzi usio na tarehe)',
+        'Lighting': 'Uangazaji',
+        'Height': 'Mwinuko',
+        '{0:+.2f} km against the 1737.4 km sphere (LOLA)': '{0:+.2f} km ukilinganisha na tufe la 1737.4 km (LOLA)',
+        'You clicked': 'Ulibofya',
+        '{0} landing site ({1}, {2}, {3})': 'Eneo la kutua la {0} ({1}, {2}, {3})',
+        ', position as announced, not confirmed from orbit': ', nafasi kama ilivyotangazwa, haijathibitishwa kutoka obiti',
+        '{0} (lunar labels)': '{0} (lebo za Mwezi)',
+        'Could not open the annotated image: {0}': 'Haikuweza kufungua picha yenye lebo: {0}',
+        'crater': 'kreta',
+        'satellite crater': 'kreta tanzu',
+        'rille (rima)': 'mfereji (rima)',
+        'mountain (mons, montes)': 'mlima (mons, montes)',
+        'wrinkle ridge (dorsum)': 'tuta la mikunjo (dorsum)',
+        'sea (mare)': 'bahari (mare)',
+        'lake (lacus)': 'ziwa (lacus)',
+        'crater chain (catena)': 'mnyororo wa kreta (catena)',
+        'valley (vallis)': 'bonde (vallis)',
+        'bay (sinus)': 'ghuba (sinus)',
+        'cape (promontorium)': 'rasi (promontorium)',
+        'scarp (rupes)': 'genge (rupes)',
+        'station (statio)': 'kituo (statio)',
+        'marsh (palus)': 'kinamasi (palus)',
+        'ocean (oceanus)': 'bahari kuu (oceanus)',
+        'plain (planitia)': 'uwanda (planitia)',
+        'landing-site name': 'jina la eneo la kutua',
+        'albedo feature': 'sifa ya albedo',
+        'China': 'China',
+        'India': 'India',
+        'Japan': 'Japani',
+        'USA': 'Marekani',
+        'USSR': 'Umoja wa Kisovyeti',
+        'crewed': 'yenye wanaanga',
+        'lander': 'chombo cha kutua',
+        'lander and rover': 'chombo cha kutua na gari la uchunguzi',
+        'rover': 'gari la uchunguzi',
+        'sample return': 'kurudisha sampuli',
+    },
+    'PlanetProjectionDialog': {
+        'Moon relief': 'Mwinuko wa uso wa Mwezi',
+        "Use the Lunar Solver's placement stored with this image": 'Tumia uwekaji wa Lunar Solver uliohifadhiwa pamoja na picha hii',
+        'This image was already placed on the Moon by Tools > Lunar Solver, so no capture time\nis needed here. Untick to place it again from the capture time below.': 'Picha hii tayari iliwekwa kwenye Mwezi na Zana > Lunar Solver, kwa hivyo wakati wa kunasa\nhauhitajiki hapa. Ondoa alama ili kuiweka tena kutoka wakati wa kunasa ulio hapa chini.',
+        'Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.': 'Wakati wa kunasa katika UTC (katikati ya mfiduo). Huamua pembe ya Jua na kuyumba kwa Mwezi (libration).',
+        'From image': 'Kutoka picha',
+        'Read the capture time from the header, EXIF or a SharpCap file name.': 'Soma wakati wa kunasa kutoka kichwa, EXIF au jina la faili la SharpCap.',
+        'Captured:': 'Imenaswa:',
+        'Date unknown - solve it from the image (slower)': 'Tarehe haijulikani - itatue kutoka picha (polepole zaidi)',
+        'Site': 'Mahali',
+        'Your observing location. Without it the libration is fitted from the image.': 'Mahali pako pa uchunguzi. Bila hapo, kuyumba kwa Mwezi (libration) hupatikana kwa ufaaji kutoka picha.',
+        'LOLA terrain (NASA laser altimeter)': 'Topografia ya LOLA (altimita ya leza ya NASA)',
+        'Derived from this image (shadows + shading, experimental)': 'Imetokana na picha hii (vivuli + utiaji kivuli, ya majaribio)',
+        "Where the heights come from.\nLOLA: NASA's measured terrain, draped with your image.\nDerived: measured from your own image - shadow lengths with the Sun angle for the\ncapture time, plus slope from shading near the terminator. Works best on a linear\n(unstretched) image with the terminator in frame. It is scored against LOLA.": 'Chanzo cha miinuko.\nLOLA: topografia iliyopimwa na NASA, ikifunikwa na picha yako.\nImetokana: imepimwa kutoka picha yako mwenyewe - urefu wa vivuli pamoja na pembe ya Jua kwa\nwakati wa kunasa, na mteremko kutoka utiaji kivuli karibu na terminator. Hufanya kazi vizuri zaidi kwenye picha\nlinear (isiyo na stretch) yenye terminator ndani ya fremu. Hupimwa dhidi ya LOLA.',
+        'Heights:': 'Miinuko:',
+        'Starting height exaggeration (the viewer has a slider for it).\nLunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.': 'Ukuzaji wa awali wa miinuko (kitazamaji kina kitelezi chake).\nMwinuko wa uso wa Mwezi ni ~0.3% ya nusukipenyo; x5-x10 huufanya uonekane kwa urahisi.',
+        'Terrain mesh detail. The picture itself is always shown at full\nresolution; more vertices give finer terrain but a heavier page.': 'Undani wa mesh ya topografia. Picha yenyewe huonyeshwa kila mara kwa azimio\nkamili; vipeo zaidi hutoa topografia yenye undani zaidi lakini ukurasa mzito zaidi.',
+        'Terrain vertices:': 'Vipeo vya topografia:',
+        'Exaggeration (x):': 'Ukuzaji (x):',
+        'Show the rest of the Moon around the image': 'Onyesha sehemu nyingine ya Mwezi kuzunguka picha',
+        'Completes the globe from NASA LOLA terrain and Clementine albedo, lit by\nthe same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).': 'Hukamilisha tufe kutoka topografia ya NASA LOLA na albedo ya Clementine, likiangazwa na\nJua lilelile, ili picha ikae kwenye Mwezi mzima (sehemu hiyo inaweza kufichwa kwenye kitazamaji).',
+        'Save 3D Viewer…': 'Hifadhi Kitazamaji cha 3D…',
+        'Save the explorer as one HTML file. It opens offline in any browser\nand can be shared.': 'Hifadhi kitazamaji kama faili moja ya HTML. Hufunguka bila mtandao kwenye kivinjari chochote\nna inaweza kushirikiwa.',
+        'Save Mesh…': 'Hifadhi Mesh…',
+        'Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.': 'Hifadhi mesh ya topografia yenye texture (PLY + OBJ) kwa Blender / MeshLab.',
+        'Could not download the lunar terrain data: {0}.\n\nCheck the internet connection and Generate again. Each download is cached, so it is needed only once per area.': 'Haikuweza kupakua data ya topografia ya Mwezi: {0}.\n\nAngalia muunganisho wa intaneti kisha Tengeneza tena. Kila upakuaji huhifadhiwa kwenye cache, kwa hivyo unahitajika mara moja tu kwa kila eneo.',
+        "Capture time from the Lunar Solver's solution.": 'Wakati wa kunasa kutoka suluhisho la Lunar Solver.',
+        'date solved blind, colongitude {0:.1f}°': 'tarehe imetatuliwa kutoka picha, pembe ya Jua (colongitude) {0:.1f}°',
+        'full disc': 'diski nzima',
+        'close-up': 'picha ya karibu',
+        'blind search': 'utafutaji bila tarehe',
+        'Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).': 'Imewekwa na Lunar Solver ({0}, {1:.2f} px RMS; {2}).',
+        'Capture time: {0}': 'Wakati wa kunasa: {0}',
+        'Capture time from the image.': 'Wakati wa kunasa kutoka picha.',
+        "No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.": "Hakuna wakati wa kunasa uliopatikana kwenye picha, kwa hivyo tarehe itatatuliwa kutoka picha (polepole zaidi). Ondoa alama kwenye 'Tarehe haijulikani' ili kuiweka katika UTC.",
+        'Lunar Relief': 'Mwinuko wa Uso wa Mwezi',
+        "No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.": "Hakuna wakati wa kunasa uliopatikana kwenye picha hii. Uweke katika UTC, au weka alama kwenye 'Tarehe haijulikani' ili kutatua tarehe kutoka picha.",
+        "No capture time found in the image - enter it (UTC) or tick 'Date unknown'.": "Hakuna wakati wa kunasa uliopatikana kwenye picha - uweke (UTC) au weka alama kwenye 'Tarehe haijulikani'.",
+        'No image loaded.': 'Hakuna picha iliyopakiwa.',
+        'The lunar solver is not available in this build, so the image cannot be placed on the globe yet.': 'Lunar Solver haipatikani katika toleo hili, kwa hivyo picha haiwezi kuwekwa kwenye tufe bado.',
+        'Placing the image on the lunar globe...': 'Inaweka picha kwenye tufe la Mwezi...',
+        'Cancel': 'Ghairi',
+        'Lunar Relief - terrain data': 'Mwinuko wa Uso wa Mwezi - data ya topografia',
+        'Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in\n{0}\n\nAbout 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups\ncover (whole-disc work uses the 35 MB set only).\n\nDownload when needed?': 'Mwinuko wa Uso wa Mwezi hutumia data ya topografia na albedo ya NASA LRO, inayopakuliwa mara moja na kuhifadhiwa kwenye cache katika\n{0}\n\nTakriban 35 MB mwanzoni, kisha ~12 MB kwa kila bendi ya latitudo ya 4° ambayo picha zako za karibu\nzinafunika (kazi ya diski nzima hutumia seti ya 35 MB pekee).\n\nPakua inapohitajika?',
+        'Mesh saved: {0}.ply and .obj': 'Mesh imehifadhiwa: {0}.ply na .obj',
+        'Date solved blind from the image: colongitude {0:.1f}°.': 'Tarehe imetatuliwa kutoka picha bila wakati wa kunasa: pembe ya Jua (colongitude) {0:.1f}°.',
+        'Could not write the 3D viewer:\n{0}\n\nUse Save 3D Viewer to put it somewhere else.': 'Haikuweza kuandika kitazamaji cha 3D:\n{0}\n\nTumia Hifadhi Kitazamaji cha 3D ili kukiweka mahali pengine.',
+        'Open this file in your web browser:\n{0}': 'Fungua faili hii kwenye kivinjari chako cha wavuti:\n{0}',
+        'Save 3D Viewer As': 'Hifadhi Kitazamaji cha 3D Kama',
+        'HTML Files (*.html)': 'Faili za HTML (*.html)',
+        'Could not save the viewer:\n{0}': 'Haikuweza kuhifadhi kitazamaji:\n{0}',
+        'Save Mesh As': 'Hifadhi Mesh Kama',
+        'PLY mesh (*.ply)': 'Mesh ya PLY (*.ply)',
+        'Building the mesh...': 'Inajenga mesh...',
+        'Writing {0}...': 'Inaandika {0}...',
+        'Saving the mesh...': 'Inahifadhi mesh...',
+        'Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.': 'Imewekwa na Lunar Solver ({0}): {1:.2f} px rms juu ya ulinganisho {2}; pembe ya Jua (colongitude) {3:.1f}°; {4:.2f} km/px.',
+        'Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.': 'Imewekwa kwenye tufe ({0}): {1:.2f} px rms juu ya ulinganisho {2}; pembe ya Jua (colongitude) {3:.1f}°; {4:.2f} km/px.',
+        'The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.': 'Tarehe ilitatuliwa bila wakati wa kunasa na pembe ya Jua ni ya takriban tu, kwa hivyo miinuko iliyotokana nayo pia ni ya takriban. Weka wakati wa kunasa kisha utatue tena.',
+        'Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.': 'Eneo lililotokana: mraba wa {0:.0f} km kuzunguka {1:.1f}°{2}, {3:.1f}°{4}; vivuli {5} vinalitia nanga.',
+        'Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.': 'Ukaguzi dhidi ya LOLA: corr ya mwinuko wa eneo {0:.2f} kwa amplitudi {1:.0%}; corr ya mteremko kuelekea Jua {2:.2f}.',
+        'Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.': 'Ulinganifu mdogo: utiaji kivuli husoma miteremko halisi kutoka stack linear isiyonolewa pekee. Jaribu matokeo ghafi ya stacker.',
+        'Downloading LOLA terrain for this area ({0} of {1} MB)...': 'Inapakua topografia ya LOLA kwa eneo hili ({0} kati ya {1} MB)...',
+        'This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.': 'Picha hii ina viwango {0} tu vya mwangaza (data ya 8-bit au iliyochakatwa), jambo linalopunguza miteremko inayotokana na utiaji kivuli.',
+        'Measuring shadows and shading...': 'Inapima vivuli na utiaji kivuli...',
+        'No lunar surface in this image.': 'Hakuna uso wa Mwezi kwenye picha hii.',
+        'The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.': 'Topografia ya kina ya LOLA kwa eneo hili haikuweza kupakuliwa ({0}), kwa hivyo topografia ya Mwezi mzima ya 1.9 km, yenye undani mdogo zaidi, ilitumika. Tengeneza tena ukiwa mtandaoni kwa undani kamili.',
+        'Building the 3D terrain...': 'Inajenga topografia ya 3D...',
+        'heights derived from this image (shadows + shading)': 'miinuko iliyotokana na picha hii (vivuli + utiaji kivuli)',
+        'NASA LOLA terrain, {0:g} px/deg': 'Topografia ya NASA LOLA, {0:g} px/deg',
+        'Preparing the 3D viewer...': 'Inaandaa kitazamaji cha 3D...',
+        'date unknown (colongitude {0:.1f}°)': 'tarehe haijulikani (pembe ya Jua {0:.1f}°)',
+        '{0:.2f} km/px': '{0:.2f} km/px',
+        'placed to {0:.2f} px RMS': 'imewekwa kwa usahihi wa {0:.2f} px RMS',
+        'Derived heights agree poorly with LOLA here (corr {0:.2f}).': 'Miinuko iliyotokana hapa inalingana vibaya na LOLA (corr {0:.2f}).',
+        'Moon (true relief: LOLA or from this image)': 'Mwezi (mwinuko halisi: LOLA au kutoka picha hii)',
+        "Explore the Moon in 3D: your image laid on real terrain heights.\n• Placement: the Lunar Solver's solution stored with the image, or solved here\n• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading\n• Opens in your web browser (works offline): rotate, zoom and fly over the surface": 'Chunguza Mwezi kwa 3D: picha yako ikiwa imelazwa juu ya miinuko halisi ya topografia.\n• Uwekaji: suluhisho la Lunar Solver lililohifadhiwa pamoja na picha, au linalotatuliwa hapa\n• Miinuko: topografia ya LOLA ya NASA, au iliyotokana na vivuli na utiaji kivuli wa picha hii\n• Hufunguka kwenye kivinjari chako cha wavuti (hufanya kazi bila mtandao): zungusha, kuza na ruka juu ya uso',
+    },
+    'AstroSuiteProMainWindow': {
+        'Lunar Solver...': 'Lunar Solver...',
+        'Find where a lunar image sits on the Moon and label its features': 'Tafuta mahali picha ya Mwezi ilipo kwenye Mwezi na uweke lebo kwenye sifa zake',
+    },
+    'HelpSupport': {
+        'Lunar Solver': 'Lunar Solver',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_LUNAR.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

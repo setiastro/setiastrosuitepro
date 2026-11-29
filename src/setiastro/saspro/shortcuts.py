@@ -8,7 +8,7 @@ import uuid
 import numpy as np
 
 from PyQt6.QtCore import (Qt, QPoint, QRect, QMimeData, QSettings, QByteArray,
-                          QDataStream, QIODevice, QEvent, QSize,
+                          QDataStream, QIODevice, QEvent, QSize, QTimer,
                           QCoreApplication, QT_TRANSLATE_NOOP)
 from PyQt6.QtGui import (QAction, QDrag, QIcon, QMouseEvent, QPixmap, QKeyEvent, QKeyEvent, QCursor, QKeySequence)
 from PyQt6.QtWidgets import (QToolBar, QWidget, QToolButton, QMenu, QApplication, QVBoxLayout, QHBoxLayout, QComboBox, QGroupBox, QGridLayout, QDoubleSpinBox, QSpinBox,
@@ -64,14 +64,17 @@ SASS_VER    = 1
 
 TOOLBAR_REORDER_MIME = "application/x-saspro-toolbar-reorder"
 # Accept these endings (case-insensitive)
+# What a file dropped on the workspace or on a view may be: everything File >
+# Open lists (file_mixin.open_files) plus .fts.gz, which load_image reads.
 OPENABLE_ENDINGS = (
     ".png", ".jpg", ".jpeg", ".webp",
     ".tif", ".tiff",
     ".fits", ".fit", ".fts",
-    ".fits.gz", ".fit.gz", ".fz",
+    ".fits.gz", ".fit.gz", ".fts.gz", ".fz",
     ".xisf",
     ".psb", ".psd",
     ".syq",
+    ".pdf",
     ".cr2", ".cr3", ".nef", ".arw", ".dng", ".raf", ".orf", ".rw2", ".pef",
 )
 
@@ -121,10 +124,11 @@ KEYBINDS_KEY = "Keybinds/v1"   # JSON dict: {command_id: "Ctrl+Alt+S"}
 
 
 def _pack_cmd_payload(command_id: str, preset: dict | None = None,
-                      name: str | None = None) -> bytes:
+                      name: str | None = None, **extra) -> bytes:
     payload = {"command_id": command_id, "preset": preset or {}}
     if name:
         payload["name"] = str(name)
+    payload.update(extra)        # e.g. a ShortcutGrip's open_tool
     return json.dumps(payload).encode("utf-8")
 
 def _unpack_cmd_payload(b: bytes) -> dict:
@@ -1103,13 +1107,13 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
 
     if command_id == "wavescale_hdr":
         from setiastro.saspro.wavescale_hdr_preset import WaveScaleHDRPresetDialog
-        dlg = WaveScaleHDRPresetDialog(parent, initial=cur or {"n_scales":5,"compression_factor":1.5,"mask_gamma":5.0})
+        dlg = WaveScaleHDRPresetDialog(parent, initial=cur or {"n_scales":5,"compression_factor":1.5,"mask_gamma":5.0,"amount":1.0})
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
     if command_id in ("wavescale_dark_enhance","wavescale_dark_enhancer"):
         from setiastro.saspro.wavescalede_preset import WaveScaleDSEPresetDialog
         dlg = WaveScaleDSEPresetDialog(parent, initial=cur or {
-            "n_scales":6,"boost_factor":5.0,"mask_gamma":1.0,"iterations":2
+            "n_scales":6,"boost_factor":5.0,"mask_gamma":1.0,"iterations":2,"amount":1.0
         })
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
@@ -1225,6 +1229,8 @@ class PresetDragHandle(QToolButton):
     Dropped on empty canvas → ShortcutCanvas creates a shortcut carrying those
     live settings; dropped on an image view → runs the tool headlessly with them.
     """
+    _payload_extra: dict = {}        # more keys for the drag payload (ShortcutGrip)
+
     def __init__(self, command_id: str, get_preset, *, icon: QIcon | None = None,
                  tooltip: str | None = None, parent: QWidget | None = None):
         super().__init__(parent)
@@ -1270,7 +1276,7 @@ class PresetDragHandle(QToolButton):
     def _start_drag(self):
         preset = self._build_preset()
         try:
-            packed = _pack_cmd_payload(self._command_id, preset)
+            packed = _pack_cmd_payload(self._command_id, preset, **self._payload_extra)
         except Exception as ex:
             import traceback
             print(f"[GRIP] _pack_cmd_payload RAISED: {type(ex).__name__}: {ex}", flush=True)
@@ -1287,6 +1293,41 @@ class PresetDragHandle(QToolButton):
         drag.setPixmap(pm)
         drag.setHotSpot(pm.rect().center())
         drag.exec(Qt.DropAction.CopyAction)
+
+
+def _registered_action(command_id: str) -> QAction | None:
+    """The main window's QAction for a command id, or None."""
+    for w in QApplication.topLevelWidgets():
+        reg = getattr(getattr(w, "shortcuts", None), "registry", None)
+        if isinstance(reg, dict) and command_id in reg:
+            return reg[command_id]
+    return None
+
+
+class ShortcutGrip(PresetDragHandle):
+    """The grip for a tool window whose settings a drop cannot carry: it asks
+    for images to pick, names to type or several steps, so it cannot run from
+    a drop. This grip makes a plain shortcut instead. Onto the canvas: a
+    desktop shortcut that opens the tool. Onto Essentials: the tool added
+    there. Onto an image: the tool opened for that image (the QAction fallback
+    in the main window's _handle_command_drop). It shows the tool's own icon
+    and name, from its toolbar action.
+
+        row.insertWidget(0, ShortcutGrip("selective_color", self))
+    """
+    _payload_extra = {"open_tool": True}   # on an image: open the tool, never run it
+
+    def __init__(self, command_id: str, parent: QWidget | None = None):
+        act = _registered_action(str(command_id))
+        icon = act.icon() if act is not None else None
+        super().__init__(command_id, dict, icon=icon, tooltip=" ", parent=parent)
+        name = str(command_id)
+        if act is not None:
+            t = (act.text() or "").replace("&&", "\0").replace("&", "").replace("\0", "&").strip()
+            name = t.rstrip(".\u2026").strip() or t or name
+        self.setToolTip(self.tr(
+            "Drag to the canvas to create a shortcut to {0}, or onto Essentials to add it.\n"
+            "Drop it on an image to open {0} for that image.").format(name))
 
 # ---------- the button that sits on the MDI desktop ----------
 class ShortcutButton(QToolButton):
@@ -1721,32 +1762,31 @@ class ShortcutCanvas(QWidget):
             self.lower()
             return
 
-        # 4) File / folder open (unchanged)
+        # 4) Files / folders from Explorer or Finder → open them
         if self._md_has_openable_urls(md):
-            paths = self._collect_openable_files_from_urls(md)
-            if paths:
-                opener = getattr(self._mgr.mw, "_handle_external_file_drop", None)
-                if callable(opener):
-                    opener(paths)
-                else:
-                    dm = getattr(self._mgr.mw, "docman", None)
-                    if dm and hasattr(dm, "open_files") and callable(dm.open_files):
-                        docs = dm.open_files(paths)
-                        try:
-                            for d in (docs or []):
-                                self._mgr.mw._spawn_subwindow_for(d)
-                        except Exception:
-                            pass
-                    elif dm and hasattr(dm, "open_path") and callable(dm.open_path):
-                        for p in paths:
-                            doc = dm.open_path(p)
-                            if doc is not None:
-                                self._mgr.mw._spawn_subwindow_for(doc)
-            e.acceptProposedAction()
-            self.lower() 
+            if self.open_dropped_files(md):
+                e.acceptProposedAction()
+            else:
+                e.ignore()
+            self.lower()
             return
         self.lower()
-        e.ignore()  
+        e.ignore()
+
+    def open_dropped_files(self, md) -> bool:
+        """Open the image files in a drop (and those inside dropped folders),
+        through File > Open's own routine. Views send their file drops here
+        too (subwindow.ImageSubWindow). False if nothing could be opened."""
+        paths = self._collect_openable_files_from_urls(md)
+        opener = getattr(self._mgr.mw, "_open_image_paths", None)
+        if not paths or not callable(opener):
+            return False
+        # Opened after the drop returns: Explorer and Finder wait inside the
+        # drop until it does, so a big file or an error box would freeze them.
+        # (Opening inline here also let one unreadable file raise out of the
+        # drop -- a crash box -- and skip every file after it.)
+        QTimer.singleShot(0, lambda: opener(paths))
+        return True
 
     def contextMenuEvent(self, e):
         menu = QMenu(self)

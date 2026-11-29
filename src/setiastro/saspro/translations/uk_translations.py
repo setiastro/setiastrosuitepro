@@ -17923,3 +17923,616 @@ _ADDITIONS_2026_11_26_FACTORY_RESET = {
 for _ctx, _msgs in _ADDITIONS_2026_11_26_FACTORY_RESET.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-11-26: the grip on tool windows that only makes a shortcut.
+_ADDITIONS_2026_11_26_SHORTCUT_GRIP = {
+    'ShortcutGrip': {
+        'Drag to the canvas to create a shortcut to {0}, or onto Essentials to add it.\nDrop it on an image to open {0} for that image.': 'Перетягніть на робочий стіл, щоб створити ярлик {0}, або на панель основних інструментів, щоб додати його.\nПеретягніть на зображення, щоб відкрити {0} для цього зображення.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_26_SHORTCUT_GRIP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: Selective Color / Luminance Correction layout overhaul.
+_ADDITIONS_2026_11_27_SELECTIVE_UI = {
+    'SelectiveColorCorrection': {
+        'Chromaticity': 'Кольоровість',
+        'Lightness': 'Світлота',
+    },
+    'SelectiveLuminanceCorrection': {
+        'Low:': 'Нижня межа:',
+        'High:': 'Верхня межа:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_SELECTIVE_UI.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: the Workflows menu is titled "Scripts & Workflows" (Scripts live in it).
+_ADDITIONS_2026_11_27_SCRIPTS_MENU = {
+    'AstroSuiteProMainWindow': {
+        'Scripts && &Workflows': 'Скрипти та &робочі процеси',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_SCRIPTS_MENU.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: the About menu is Help on every platform; History Explorer moved into Edit.
+_ADDITIONS_2026_11_27_HELP_MENU = {
+    'FirstRunDialog': {
+        "💡 Bored? Check under the Help menu. You're welcome. 🙂": '💡 Нудно? Загляньте в меню «Довідка». Нема за що. 🙂',
+        '💡 Press F1 (Help → Documentation) to browse and search every SASpro help page.': '💡 Натисніть F1 (Довідка → Документація), щоб переглядати й шукати на всіх сторінках довідки SASpro.',
+    },
+    'SettingsDialog': {
+        'This is already being installed by the setup window. Help > Welcome and Setup shows its progress.': 'Це вже встановлюється вікном налаштування. Прогрес показано в «Довідка > Вітання та налаштування».',
+    },
+    'Setup': {
+        'Close this window. Help > Welcome and Setup opens it again.': 'Закрийте це вікно. «Довідка > Вітання та налаштування» відкриває його знову.',
+    },
+    'FirstStepsTour': {
+        'Ctrl+Z undoes any step, and Edit → History Explorer lists them all.\n\nA full workflow removes gradients and calibrates colour before stretching. The beginner tutorial walks through it.': 'Ctrl+Z скасовує будь-який крок, а «Правка → Провідник історії» показує їх усі.\n\nПовний процес видаляє градієнти й калібрує колір перед стретчем. Навчальний посібник для початківців проведе вас через це.',
+    },
+    'AstroSuiteProMainWindow': {
+        'Help': 'Довідка',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_HELP_MENU.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_27_WAVESCALE_AMOUNT = {
+    'WaveScaleHDRDialogPro': {
+        'Amount:': 'Сила:',
+        'Amount (0-100%)\n\nBlends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.\n\nChanging it after a Preview re-blends the preview without recomputing. Default: 100%.': 'Сила (0-100%)\n\nЗмішує готовий результат з оригінальним зображенням. 100% — повний ефект, 0% залишає зображення без змін.\n\nЗміна після попереднього перегляду перезмішує попередній перегляд без повторного обчислення. За замовчуванням: 100%.',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Amount:': 'Сила:',
+        'Amount (0-100%)\n\nBlends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.\n\nChanging it after a Preview re-blends the preview without recomputing. Default: 100%.': 'Сила (0-100%)\n\nЗмішує готовий результат з оригінальним зображенням. 100% — повний ефект, 0% залишає зображення без змін.\n\nЗміна після попереднього перегляду перезмішує попередній перегляд без повторного обчислення. За замовчуванням: 100%.',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Amount:': 'Сила:',
+        'Blend with the original image: 100% is the full effect, 0% leaves it unchanged.': 'Змішування з оригінальним зображенням: 100% — повний ефект, 0% залишає його без змін.',
+    },
+    'WaveScaleDSEPresetDialog': {
+        'Amount:': 'Сила:',
+        'Blend with the original image: 100% is the full effect, 0% leaves it unchanged.': 'Змішування з оригінальним зображенням: 100% — повний ефект, 0% залишає його без змін.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_WAVESCALE_AMOUNT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_27_VARIABLE_STARS = {
+    'ExoPlanetWindow': {
+        'Variable Stars & Exoplanets': 'Змінні зорі та екзопланети',
+        'Calibrated Subs': 'Калібровані кадри',
+        'Load Frames': 'Завантаження кадрів',
+        'Frames already loaded: {0}\nNew frames selected: {1}': 'Уже завантажено кадрів: {0}\nВибрано нових кадрів: {1}',
+        'Add': 'Додати',
+        'Replace': 'Замінити',
+        'Select Calibrated Frames': 'Вибрати калібровані кадри',
+        'Fold at:': 'Згорнути з:',
+        'Lomb-Scargle peak': 'Пік Lomb-Scargle',
+        '2 × Lomb-Scargle peak': '2 × пік Lomb-Scargle',
+        'BLS period': 'Період BLS',
+        '2 × BLS period': '2 × період BLS',
+        'Custom': 'Власний',
+        'Period:': 'Період:',
+        'Detrended': 'Без тренду',
+        'Phase (0 = minimum light)': 'Фаза (0 = мінімум блиску)',
+        'No usable points to fold.': 'Немає придатних точок для згортки.',
+        'data': 'дані',
+        'phase bins (0.02)': 'фазові біни (0.02)',
+        '{0} — folded at P = {1:.6f} d': '{0} — згорнуто з P = {1:.6f} д',
+        'Variable Star Fold': 'Згортка змінної зорі',
+        'Add the new frames to the loaded ones (another night, or another folder), or replace them?': 'Додати нові кадри до завантажених (інша ніч або інша тека) чи замінити їх?',
+        "Period to fold at.  Lomb-Scargle suits smooth variation (pulsating\nstars); BLS suits eclipses.  An EW binary's two minima put both at\nhalf its period: use the 2 × choices.  Type a period for Custom.": 'Період для згортки.  Lomb-Scargle підходить для плавної зміни (пульсуючі\nзорі); BLS — для затемнень.  Два мінімуми подвійної EW дають обом\nполовину її періоду: використовуйте варіанти 2 ×.  Для «Власний» введіть період.',
+        "Off: the differential flux before detrending, every night at its own\nlevel.  A trend fit can take part of a slow variation with it.\nOn: the curve with the main window's Detrend applied, which also\ndivides out the step at a meridian flip.": 'Вимкнено: диференційний потік до детрендування, кожна ніч на своєму\nрівні.  Підгонка тренду може забрати частину повільної зміни.\nУвімкнено: крива з детрендуванням головного вікна, яке також\nприбирає сходинку на меридіанному перевороті.',
+        'P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered': 'P = {0:.6f} д ({1:.3f} год)   Мінімум блиску JD {2:.5f} (UTC)   Амплітуда бінів {3:.3f} mag   Охоплено циклів: {4:.1f}',
+    },
+    'HelpSupport': {
+        'Variable Stars & Exoplanets': 'Змінні зорі та екзопланети',
+    },
+    'AstroSuiteProMainWindow': {
+        'Variable Stars && Exoplanets...': 'Змінні зорі та екзопланети...',
+        'Find variable stars and exoplanet transits in time-series subs': 'Пошук змінних зір і транзитів екзопланет у часових рядах кадрів',
+    },
+    'ToolbarMixin': {
+        'Variable Stars && Exoplanets...': 'Змінні зорі та екзопланети...',
+        'Find variable stars and exoplanet transits in time-series subs': 'Пошук змінних зір і транзитів екзопланет у часових рядах кадрів',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_VARIABLE_STARS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: exit confirmation opt-out (exit dialog box + Preferences).
+_ADDITIONS_2026_11_28_CONFIRM_EXIT = {
+    'AstroSuiteProMainWindow': {
+        "Don't ask again unless there are unsaved images": 'Більше не питати, якщо немає незбережених зображень',
+        'Preferences > Always ask before exiting turns it back on.': 'Увімкнути знову: Налаштування > Завжди питати перед виходом.',
+        'Never saved:': 'Жодного разу не збережені:',
+    },
+    'SettingsDialog': {
+        'Always ask before exiting': 'Завжди питати перед виходом',
+        'Checked, SASpro asks before it closes.\nUnchecked, it only asks when an image has unsaved edits or was\nnever saved, or an install or download is still running.': 'Увімкнено: SASpro питає перед закриттям.\nВимкнено: питає, лише якщо зображення має незбережені зміни або ще ні разу\nне зберігалося, або ще триває встановлення чи завантаження.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_CONFIRM_EXIT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_ONE_CLICK_CAL = {
+    'SFCCDialog': {
+        'Optical Chain': 'Оптичний тракт',
+        'Options': 'Параметри',
+        'Calibrate': 'Калібрувати',
+        'Light-pollution or UV/IR-cut filters in the light path, if any.': 'Фільтри від світлового забруднення або UV/IR-cut на оптичному шляху, якщо є.',
+        'Also make the sky background neutral grey after calibrating.': 'Також робить фон неба нейтрально-сірим після калібрування.',
+        "The camera's sensor (its QE curve).": 'Сенсор камери (його крива QE).',
+        'Plot the filter, sensor and star curves against each other.': 'Показати разом криві фільтрів, сенсора та зірок.',
+        'The star that should come out white. G2V (the Sun) is the usual choice;\nan average spiral galaxy is close to it.': 'Зоря, яка має вийти білою. Зазвичай обирають G2V (Сонце);\nсередня спіральна галактика близька до неї.',
+        'Calibrates the colour of the active view from the spectra of the stars in it. It needs a plate solution and offers to make one.': 'Калібрує колір активного виду за спектрами його зірок. Потрібне рішення координат; інструмент запропонує його виконати.',
+        'Find the stars, look up their spectra, measure them and correct the colour\nof the active view, all in one go.': 'Знайти зірки, отримати їхні спектри, виміряти їх і виправити колір\nактивного виду, усе за один раз.',
+        '<b>Calibrated</b> with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.<br>Model: {4} · R ratio @ x=1: {5:.4f} · B ratio @ x=1: {6:.4f}': '<b>Відкалібровано</b> за {0} зірками ({1} спектрів Gaia XP, {2} шаблонів Pickles) за {3:.1f} с.<br>Модель: {4} · Відношення R @ x=1: {5:.4f} · Відношення B @ x=1: {6:.4f}',
+        'No Image': 'Немає зображення',
+        'Open an image and make it the active view first.': 'Спочатку відкрийте зображення і зробіть його активним видом.',
+        "This image isn't plate-solved yet. Run the plate solver now?": 'Для цього зображення ще не вирішено координати. Запустити вирішення координат зараз?',
+        'Plate Solve Error': 'Помилка вирішення координат',
+        'Plate Solve Failed': 'Не вдалося вирішити координати',
+    },
+    'SSSCDialog': {
+        'Optical Chain': 'Оптичний тракт',
+        'Options': 'Параметри',
+        'Calibrate': 'Калібрувати',
+        'Light-pollution or UV/IR-cut filters in the light path, if any.': 'Фільтри від світлового забруднення або UV/IR-cut на оптичному шляху, якщо є.',
+        'Also make the sky background neutral grey after calibrating.': 'Також робить фон неба нейтрально-сірим після калібрування.',
+        'The star that should come out white. G2V (the Sun) is the usual choice.': 'Зоря, яка має вийти білою. Зазвичай обирають G2V (Сонце).',
+        "No sensor curve: SSSC solves the sensor's response from the stars.": 'Без кривої сенсора: SSSC визначає відгук сенсора за зірками.',
+        'Session History': 'Історія сеансів',
+        'Max stars:': 'Макс. зірок:',
+        "Calibrates the colour of the active view from Gaia XP star spectra, solving the sensor's response instead of assuming it. It needs a plate solution and offers to make one.": 'Калібрує колір активного виду за зоряними спектрами Gaia XP, визначаючи відгук сенсора замість того, щоб його припускати. Потрібне рішення координат; інструмент запропонує його виконати.',
+        'Find the stars, look up their spectra, measure them, solve the system\nresponse and correct the colour of the active view, all in one go.': 'Знайти зірки, отримати їхні спектри, виміряти їх, визначити відгук\nсистеми й виправити колір активного виду, усе за один раз.',
+        '<b>Calibrated</b> with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.<br>{4} · B-V {5:.2f} – {6:.2f} · residual RMS {7:.4f} · session runs {8}<br>Gains: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}': '<b>Відкалібровано</b> за {0} зірками ({1} спектрів Gaia XP, {2} шаблонів Pickles) за {3:.1f} с.<br>{4} · B-V {5:.2f} – {6:.2f} · залишкове RMS {7:.4f} · запусків сеансу {8}<br>Підсилення: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_ONE_CLICK_CAL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_SSSC_STAGE3 = {
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; DR4 + multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia DR3?</h2>\n<p>\nGaia DR3 provides continuous XP spectra for stars to about G&nbsp;&le;&nbsp;15.5.\nOn a typical wide-field image (0.5&ndash;2&deg; FOV) this yields 200&ndash;600\ncalibrator stars, comfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2 class="future">What will SSSC do with Gaia DR4?</h2>\n<p>\nGaia DR4 is expected to extend XP spectra to G&nbsp;&le;&nbsp;16.5, roughly\n<b>tripling the calibrator star count</b> in most fields. This means:\n</p>\n<ul>\n  <li>Fields that currently reach Stage 2 will reliably reach Stage 3</li>\n  <li>Stage 3 with 16+ control points becomes well-constrained (&gt;1000 stars)</li>\n  <li>Stage 4 atmosphere decorrelation becomes feasible &mdash; enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>Що таке SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) &mdash; це емпіричне калібрування кольору\nнового покоління від SetiAstro, отримане безпосередньо з конвеєра фотометричного калібрування,\nякий використовується всередині космічної місії Gaia (Riello et al. 2021). Та сама математична\nоснова, за допомогою якої Gaia самокалібрує мільярд зірок, застосовується тут для калібрування\nвашого зображення &mdash; з використанням власних зоряних спектрів XP Gaia як еталонного стандарту.\n</p>\n<p>\nТрадиційні інструменти калібрування потребують на вході <b>криву QE сенсора</b>. Проблема в тому,\nщо більшість опублікованих кривих QE &mdash; це рекламні матеріали, виміряні за кімнатної температури\nна голому кристалі, часто для найкращого зразка, а не незалежно перевірений\nвідгук для вашої конкретної партії сенсорів. Вони нічого не знають про ваше просвітлююче покриття, вашу\nоптичну систему, вашу атмосферу чи ваш електронний тракт. Крива, яку ви застосовуєте, рідко збігається\nз кривою, яку ваша камера має насправді.\n</p>\n<p>\n<b>SSSC повністю відмовляється від кривої QE.</b> Натомість вона знаходить справжню ефективну\nпропускну здатність системи R(&lambda;) безпосередньо з даних вашого зображення, використовуючи зоряні\nспектри Gaia XP як калібрувальні еталони. Жодних припущень. Жодних даташитів. Лише ваша реальна система,\nвиміряна емпірично за зірками у вашому полі.\n</p>\n \n<hr>\n \n<h2>Як це працює?</h2>\n<p>\nДля кожної калібрувальної зірки Gaia виміряла неперервний спектр потоку в діапазоні ~330&ndash;1050&nbsp;нм\nз роздільністю ~2.5&nbsp;нм. SSSC інтегрує ці спектри через криві пропускання ваших фільтрів\nі знаходить R(&lambda;), що найкраще пояснює різницю між тим, що передбачає Gaia,\nі тим, що насправді виміряла ваша камера. Основне рівняння:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) поглинає все, чого не може сказати даташит: справжню QE сенсора за\nробочої температури, пропускання дзеркал і лінз, просвітлююче покриття, польовий вирівнювач\nта атмосферну екстинкцію. Криві пропускання фільтрів залишаються вхідними даними &mdash;\nвиробники публікують для них надійні інтерферометричні вимірювання.\n</p>\n \n<hr>\n \n<h2>Етапи бутстрепу</h2>\n<p>\nЯкість розв&rsquo;язку автоматично покращується зі збільшенням кількості доступних калібрувальних зірок.\nSSSC вибирає найвищий етап, який підтримує ваше поле:\n</p>\n<ul>\n  <li><span class="stage">Етап 1 (&lt;50 зірок):</span>\n      Скалярні посилення для кожного каналу k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      Це еквівалентно традиційному скалярному SPCC &mdash; одна корекція балансу білого\n      на канал. Завжди виконується як базовий рівень.</li>\n  <li><span class="stage">Етап 2 (50&ndash;200 зірок):</span>\n      Залежне від кольору посилення в межах кожної смуги, апроксимоване нахилом, афінною або квадратичною\n      функцією залежно від того, що найкраще описує ваші дані. Охоплює домінантну залежність\n      від довжини хвилі в межах смуги пропускання кожного фільтра. Порівнянне з поліноміальною\n      апроксимацією SPCC у SASpro, яка вже перевершує якість традиційного скалярного SPCC на більшості звичайних\n      зоряних полів &mdash; а SSSC досягає цього взагалі без жодних припущень щодо кривої QE.</li>\n  <li><span class="stage">Етап 3 (200+ зірок, діапазон B&minus;V &ge; 1.5):</span>\n      Повна форма R(&lambda;) розв&rsquo;язується для кожного каналу на кусково-лінійних контрольних точках точною підгонкою методом найменших квадратів. Гарячі блакитні зірки обмежують синій край кожного фільтра; холодні червоні зірки обмежують червоний край. Розв&rsquo;язок кожного запуску зберігається в історії сесії, яку об&rsquo;єднає багатонічний етап 4.</li>\n  <li><span class="stage future">Етап 4 (у майбутньому &mdash; DR4 + кілька ночей):</span>\n      Декореляція атмосфери та обладнання. Під час зйомки протягом кількох ночей за різних\n      повітряних мас R(&lambda;) розділяється на стабільну апаратну складову і змінну\n      атмосферну складову. Після збіжності ваша емпірично виміряна крива QE фіксується\n      назавжди &mdash; калібрування повертається до швидкості етапу 2 з точністю етапу 3+,\n      використовуючи вашу реальну криву замість припущення виробника.</li>\n</ul>\n \n<hr>\n \n<h2>Що SSSC може сьогодні з Gaia DR3?</h2>\n<p>\nGaia DR3 надає неперервні спектри XP для зірок приблизно до G&nbsp;&le;&nbsp;15.5.\nНа типовому ширококутному зображенні (поле зору 0.5&ndash;2&deg;) це дає 200&ndash;600\nкалібрувальних зірок, що для більшості полів впевнено відповідає етапу 3.\n</p>\n<p>\nПід час тестування на реальних даних кольори зірок SSSC збігаються з повним спектрофотометричним стандартом у межах 1&ndash;2&nbsp;% без жодної кривої QE. Залишковий RMS кожного виконаного етапу показується на каскадній панелі «Якість калібрування» після кожного запуску.\n</p>\n<p class="note">\nПорада: запускайте SSSC на зображеннях з того самого обладнання протягом кількох ночей. R(&lambda;) кожного запуску зберігається в історії сесії, готова для багатонічного етапу 4. Поле мітки «Камера&nbsp;/&nbsp;Обладнання» розділяє історію за сенсорами, щоб розв&rsquo;язки не змішувалися між різними оптичними трактами.\n</p>\n \n<hr>\n \n<h2 class="future">Що SSSC робитиме з Gaia DR4?</h2>\n<p>\nОчікується, що Gaia DR4 розширить спектри XP до G&nbsp;&le;&nbsp;16.5, приблизно\n<b>утричі збільшивши кількість калібрувальних зірок</b> у більшості полів. Це означає:\n</p>\n<ul>\n  <li>Поля, які зараз досягають етапу 2, надійно досягатимуть етапу 3</li>\n  <li>Етап 3 з 16+ контрольними точками стає добре обмеженим (&gt;1000 зірок)</li>\n  <li>Декореляція атмосфери етапу 4 стає можливою &mdash; достатньо зірок за\n      сесію, щоб виділити залежну від повітряної маси складову R(&lambda;)</li>\n</ul>\n<p>\nКінцева мета етапу 4: щойно ваша апаратна R(&lambda;) зійдеться за даними кількох\nночей, вона назавжди зберігається у кеші сесій. Кожен наступний запуск калібрування\nзавантажує цю криву як відому вхідну величину &mdash; без розв&rsquo;язувача, зі швидкістю етапу 2\nта емпірично правильною точністю. Крива також самопідтримується: окиснення дзеркала,\nстаріння сенсора, зміна фільтрів &mdash; усе це проявляється як дрейф R(&lambda;) і запускає оновлення.\n</p>\n \n<hr>\n \n<h2>Джерела</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; конвеєр калібрування, який відтворює SSSC</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC є частиною SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n',
+        '  ✓ Stage 3 (full R(λ)) solved from {0} stars.\n  Saved to the session history of this filter+camera combination.': "  ✓ Етап 3 (повна R(λ)) розв'язано за {0} зірками.\n  Збережено в історії сесії цієї комбінації фільтр+камера.",
+        'The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the filters chosen: an OSC camera behind a UV/IR cut needs the UV/IR-cut curves, or the cut filter as LP/Cut.': 'Зірки погано відповідають цим кривим фільтрів (залишок скалярної підгонки {0:.0%}). Перевірте вибрані фільтри: камері OSC за фільтром UV/IR-cut потрібні криві UV/IR-cut або цей фільтр як LP/Cut.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_SSSC_STAGE3.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_CALIBRATED_STATE = {
+    'SFCCDialog': {
+        'Calibrated ✓': 'Відкалібровано ✓',
+        'Applied to this image. It turns back into Calibrate when you change a setting,\nswitch to another image or undo.': 'Застосовано до цього зображення. Знову стає «Калібрувати», коли ви змінюєте налаштування,\nперемикаєтеся на інше зображення або скасовуєте дію.',
+    },
+    'SSSCDialog': {
+        'Calibrated ✓': 'Відкалібровано ✓',
+        'Applied to this image. It turns back into Calibrate when you change a setting,\nswitch to another image or undo.': 'Застосовано до цього зображення. Знову стає «Калібрувати», коли ви змінюєте налаштування,\nперемикаєтеся на інше зображення або скасовуєте дію.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_CALIBRATED_STATE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_SSSC_HISTORY = {
+    'SSSCDialog': {
+        'Every calibration is saved under a session: the R/G/B filters, LP filters and\ncamera / rig name together. Each run is solved on its own stars; the saved\nR(λ) curves and their uncertainties are the record the multi-night Stage 4\nwill combine.': "Кожне калібрування зберігається в сеансі: фільтри R/G/B, LP-фільтри та\nназва камери / обладнання разом. Кожен запуск розв'язується за власними зірками;\nзбережені криві R(λ) та їхні невизначеності — це записи, які об'єднає\nбагатонічний етап 4.",
+        'View History…': 'Переглянути історію…',
+        'Every saved run of this session and the others: the R(λ) curves Stage 3\nmeasured, the channel gains run by run, and deleting a single bad run': 'Кожен збережений запуск цього та інших сеансів: криві R(λ), виміряні етапом 3,\nпідсилення каналів для кожного запуску та видалення одного поганого запуску',
+        'Session history unavailable: {0}': 'Історія сеансів недоступна: {0}',
+        'Session {0}': 'Сеанс {0}',
+        'Last: {0}  ·  Stage {1}  ·  {2} stars  ·  RMS {3}': 'Останній: {0}  ·  етап {1}  ·  зірок: {2}  ·  RMS {3}',
+        "No runs yet: the first calibration starts this setup's history.": 'Запусків ще немає: перше калібрування почне історію цього обладнання.',
+        '{0} other session(s) use these filters under a different camera name: see View History.': 'Інших сеансів із цими фільтрами під іншою назвою камери: {0}. Див. «Переглянути історію».',
+        "Name the camera / rig to keep each setup's history apart.": 'Назвіть камеру / обладнання, щоб історія кожного комплекту зберігалася окремо.',
+        '1 run': '1 запуск',
+        '{0} runs': 'запусків: {0}',
+        'nights unknown (no DATE-OBS)': 'ночі невідомі (немає DATE-OBS)',
+        '1 night': '1 ніч',
+        '{0} nights': 'ночей: {0}',
+        '{0}, {1}  ·  best: Stage {2} from {3} stars': '{0}, {1}  ·  найкращий: етап {2}, зірок: {3}',
+        'LP: {0}': 'LP: {0}',
+    },
+    'SSSCHistoryDialog': {
+        '1 run': '1 запуск',
+        '{0} runs': 'запусків: {0}',
+        'nights unknown (no DATE-OBS)': 'ночі невідомі (немає DATE-OBS)',
+        '1 night': '1 ніч',
+        '{0} nights': 'ночей: {0}',
+        '{0}, {1}  ·  best: Stage {2} from {3} stars': '{0}, {1}  ·  найкращий: етап {2}, зірок: {3}',
+        'LP: {0}': 'LP: {0}',
+        'SSSC Session History': 'Історія сеансів SSSC',
+        'Session:': 'Сеанс:',
+        'Date': 'Дата',
+        'Image': 'Зображення',
+        'Stage': 'Етап',
+        'Stars': 'Зірки',
+        'B−V range': 'Діапазон B−V',
+        'RMS': 'RMS',
+        'White ref.': 'Білий еталон',
+        'Airmass': 'Повітряна маса',
+        'DATE-AVG / DATE-OBS from the image header, else when the run was calibrated': 'DATE-AVG / DATE-OBS із заголовка зображення, інакше час калібрування запуску',
+        'Delete Run': 'Видалити запуск',
+        "Remove the selected run(s) from this session's history": 'Видалити вибрані запуски з історії цього сеансу',
+        'Close': 'Закрити',
+        '(current settings)': '(поточні налаштування)',
+        'No runs saved for this session yet.': 'Для цього сеансу ще немає збережених запусків.',
+        'Select a run in the table first.': 'Спочатку виберіть запуск у таблиці.',
+        "Delete {0} run(s) from this session's history? This cannot be undone.": 'Видалити запуски ({0}) з історії цього сеансу? Цю дію не можна скасувати.',
+        'Error': 'Помилка',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_SSSC_HISTORY.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: FITS row order dropdown (Save As / Export options).
+_ADDITIONS_2026_11_28_FITS_ROW_ORDER = {
+    'ExportOptionsPanel': {
+        'FITS options': 'Параметри FITS',
+        'Same as source file': 'Як у вихідному файлі',
+        'Same as source file (bottom-up)': 'Як у вихідному файлі (знизу вгору)',
+        'Same as source file (top-down)': 'Як у вихідному файлі (згори вниз)',
+        'Top-down': 'Згори вниз',
+        'Bottom-up': 'Знизу вгору',
+        "The order the image rows are stored in. SASpro and PixInsight read both,\nusing the ROWORDER keyword. Siril shows top-down files upside down, so\nuse Bottom-up for files going to Siril.\nSame as source file: bottom-up when the image came from a bottom-up\nFITS (Siril's own files), top-down otherwise.": 'Порядок, у якому зберігаються рядки зображення. SASpro і PixInsight читають обидва\nза ключовим словом ROWORDER. Siril показує файли «згори вниз» перевернутими,\nтож для файлів для Siril вибирайте «Знизу вгору».\nЯк у вихідному файлі: знизу вгору, якщо зображення відкрито з FITS «знизу вгору»\n(власні файли Siril), інакше згори вниз.',
+        'Row order': 'Порядок рядків',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_FITS_ROW_ORDER.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: master darks split by capture-date gap (Darks tab + dark picks).
+_ADDITIONS_2026_11_28_DARK_DATE_GAP = {
+    'StackingSuiteDialog': {
+        'New master after a gap of:': 'Новий майстер-кадр після перерви в:',
+        ' days': ' дн.',
+        'every night': 'щоночі',
+        'Darks with the same exposure, temperature, gain and offset make one master\nuntil there is a gap of more than this many days between the nights they\nwere shot. A dark library shot over a few nights stays one master; darks\nfrom other months or years become separate masters, and each light uses\nthe master nearest its own date.\nEvery night: one master per night. Darks with no date combine as before.': 'Dark-кадри з однаковими експозицією, температурою, підсиленням і зсувом утворюють один майстер-кадр,\nдоки між ночами зйомки немає перерви, більшої за цю кількість днів.\nБібліотека dark-кадрів, знята за кілька ночей, лишається одним майстер-кадром; dark-кадри\nз інших місяців чи років стають окремими майстер-кадрами, і кожен light використовує\nмайстер-кадр, найближчий до своєї дати.\nЩоночі: один майстер-кадр на ніч. Dark-кадри без дати поєднуються, як раніше.',
+        "Shared session-detection toggle (also affects Lights and Flats).\nDarks don't use sessions: they combine by exposure, image size,\ntemperature, gain and offset, and split only by 'New master after\na gap of', so this setting does not change how darks are combined.": 'Спільний перемикач визначення сесій (впливає також на Lights і Flats).\nDark-кадри не використовують сесії: вони поєднуються за експозицією, розміром зображення,\nтемпературою, підсиленням і зсувом і розділяються лише параметром «Новий майстер-кадр\nпісля перерви в», тож це налаштування не змінює поєднання dark-кадрів.',
+        '⚠ darks from {0}, {1} days from these frames': '⚠ dark-кадри від {0}, {1} дн. від цих кадрів',
+        "Auto picks by size, then gain, exposure, date and temperature. Each flat group's Dark row shows its pick: choose another master, or None, there.": 'Авто обирає за розміром, далі за підсиленням, експозицією, датою й температурою. Рядок Dark кожної групи flat показує вибір: там можна обрати інший майстер-кадр або «Немає».',
+        'Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only. Right-click frames to give them their own.': 'Авто обирає за розміром, далі за підсиленням, експозицією, датою й температурою. Оберіть інший майстер-кадр або «Немає» лише для цієї групи. ПКМ на кадрах — дати їм власний.',
+        'Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.': 'Авто обирає за розміром, далі за підсиленням, експозицією, датою й температурою. Оберіть інший майстер-кадр або «Немає» лише для цієї групи.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_DARK_DATE_GAP.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: Lunar Solver window and messages, 3D Projection's Moon (true relief).
+_ADDITIONS_2026_11_28_LUNAR = {
+    'LunarSolver': {
+        'Unexpected error: {0}': 'Неочікувана помилка: {0}',
+        'Open a lunar image': 'Відкрийте зображення Місяця',
+        'No capture time found in the image.': 'У зображенні не знайдено часу зйомки.',
+        'From the WinJUPOS-style file name (UTC).': 'З імені файлу у стилі WinJUPOS (UTC).',
+        "From the DATE-LOC header keyword (local time, converted with this computer's time zone).": "З ключового слова заголовка DATE-LOC (місцевий час, перетворений за часовим поясом цього комп'ютера).",
+        "From the EXIF capture time (local time, converted with this computer's time zone).": "З часу зйомки EXIF (місцевий час, перетворений за часовим поясом цього комп'ютера).",
+        "From the SharpCap folder and file name (local time, converted with this computer's time zone).": "З назви папки та імені файлу SharpCap (місцевий час, перетворений за часовим поясом цього комп'ютера).",
+        'From the EXIF capture time (UTC offset in the file).': 'З часу зйомки EXIF (зміщення UTC у файлі).',
+        'The detailed maps are on this computer': "Детальні карти є на цьому комп'ютері",
+        'Unsupported capture time {0}.': 'Непідтримуваний час зйомки {0}.',
+        'Loading the detailed map of this area': 'Завантаження детальної карти цієї ділянки',
+        'Matching the surface on the detailed map': 'Зіставлення поверхні з детальною картою',
+        'Finding the rotation and mirror': 'Визначення повороту та віддзеркалення',
+        'Rendering the reference Moon': 'Рендеринг еталонного Місяця',
+        'Matching the surface': 'Зіставлення поверхні',
+        'Locating the image on the Moon': 'Пошук положення зображення на Місяці',
+        'Checking the Sun angle': 'Перевірка кута Сонця',
+        'Final fit': 'Остаточна підгонка',
+        "Computing the Moon's geometry": 'Обчислення геометрії Місяця',
+        'Searching with the Sun-free maps': 'Пошук за картами, незалежними від освітлення',
+        'Cancelled.': 'Скасовано.',
+        'The albedo map download from the USGS map server was not a valid image. Try again later.': 'Карта альбедо, завантажена з картографічного сервера USGS, не є коректним зображенням. Спробуйте пізніше.',
+        'The detailed maps could not be downloaded.': 'Не вдалося завантажити детальні карти.',
+        'What was downloaded is kept: download again to continue.': 'Завантажене збережено: завантажте ще раз, щоб продовжити.',
+        'The image is blank.': 'Зображення порожнє.',
+        'From the {0} header keyword (UTC).': 'З ключового слова заголовка {0} (UTC).',
+        '{0}: the surface matching found too few matches to trust.': '{0}: зіставлення поверхні знайшло замало збігів, щоб йому довіряти.',
+        '{0}: only {1} surface matches; at least 40 are needed.': '{0}: збігів поверхні лише {1}; потрібно щонайменше 40.',
+        '{0}: the fit is too loose ({1:.1f} px RMS).': '{0}: підгонка надто неточна (RMS {1:.1f} px).',
+        'Matching surface features': 'Зіставлення деталей поверхні',
+        'Searching around the limb': 'Пошук уздовж лімбу',
+        'OpenCV is not available.': 'OpenCV недоступний.',
+        'No capture time: searching the Sun angle': 'Немає часу зйомки: пошук кута Сонця',
+        'Reference data download failed: {0}': 'Не вдалося завантажити еталонні дані: {0}',
+        'The albedo map in {0} is unreadable. Delete it to download it again.': 'Карта альбедо в {0} не читається. Видаліть її, щоб завантажити знову.',
+        'Loading the reference maps': 'Завантаження еталонних карт',
+        'The detailed map of this area could not be downloaded.': 'Не вдалося завантажити детальну карту цієї ділянки.',
+        'Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.': 'Підключіться до інтернету або завантажте детальні карти для офлайн-використання у вікні Lunar Solver.',
+        'Could not read the capture time {0}.': 'Не вдалося прочитати час зйомки {0}.',
+        'Searching the whole near side': 'Пошук по всьому видимому боці Місяця',
+        'Checking the best placements': 'Перевірка найкращих розміщень',
+        'Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.': 'Не вдалося розмістити зображення на Місяці без часу зйомки. Введіть дату й час зйомки та вирішіть ще раз.',
+        'Downloading LOLA terrain ({0} of {1} MB)': 'Завантаження рельєфу LOLA ({0} з {1} MB)',
+        'Downloading the albedo map ({0} of 2)': 'Завантаження карти альбедо ({0} з 2)',
+        'Reference data download failed: {0}. Check the internet connection and try again.': 'Не вдалося завантажити еталонні дані: {0}. Перевірте підключення до інтернету та спробуйте ще раз.',
+        'Downloading the detailed maps ({0} of {1} MB)': 'Завантаження детальних карт ({0} з {1} MB)',
+        'Downloading the detailed albedo of this area ({0} of {1})': 'Завантаження детального альбедо цієї ділянки ({0} з {1})',
+        'Preparing the blind search, one time only ({0} of {1})': 'Підготовка сліпого пошуку, лише один раз ({0} з {1})',
+        'Final fit with the capture time': 'Остаточна підгонка з часом зйомки',
+        'Could not place the image on the Moon.': 'Не вдалося розмістити зображення на Місяці.',
+        'No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.': 'Жодна його частина не збіглася з передбаченим Місяцем на цей час. Перевірте дату й час зйомки; якщо вони невідомі, позначте «Дата невідома» та вирішіть ще раз.',
+        'The albedo map could not be downloaded: {0}. Check the internet connection and try again.': 'Не вдалося завантажити карту альбедо: {0}. Перевірте підключення до інтернету та спробуйте ще раз.',
+        'Check the internet connection.': 'Перевірте підключення до інтернету.',
+        'Full disc': 'Повний диск',
+        'Close-up': 'Фрагмент диска',
+        'Blind search': 'Сліпий пошук',
+        'A detailed albedo map in {0} is unreadable. Delete it to download it again.': 'Детальна карта альбедо в {0} не читається. Видаліть її, щоб завантажити знову.',
+        'Downloading the detailed map of this area ({0} of {1} MB)': 'Завантаження детальної карти цієї ділянки ({0} з {1} MB)',
+    },
+    'LunarSolverDialog': {
+        'Lunar Solver': 'Lunar Solver',
+        'Capture time (UTC)': 'Час зйомки (UTC)',
+        'Date unknown (slower blind search)': 'Дата невідома (повільніший сліпий пошук)',
+        'Solve without a capture time: the Sun angle and libration are searched for.\nTakes two or three times as long as a dated solve.': 'Вирішення без часу зйомки: кут Сонця та лібрація знаходяться пошуком.\nТриває вдвічі-втричі довше, ніж вирішення з відомою датою.',
+        'Read From Image': 'Зчитати із зображення',
+        "Read the capture time from the image's header or file name again": 'Знову зчитати час зйомки із заголовка зображення або імені файлу',
+        'Observing site': 'Місце спостереження',
+        "Your site refines the libration by up to 1 degree.\nWithout it the Earth's centre is used and the fit absorbs the difference.": 'Ваше місце спостереження уточнює лібрацію до 1 градуса.\nБез нього використовується центр Землі, а підгонка компенсує різницю.',
+        'East positive (west longitudes are negative)': "Схід додатний (західні довготи від'ємні)",
+        'Latitude:': 'Широта:',
+        'Longitude (E+):': 'Довгота (Сх+):',
+        'Image scale (helps small fields)': 'Масштаб зображення (допомагає малим полям)',
+        "Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find\nby matching alone; with the scale known, every rotation and position on the near side is searched.\nRead from the image's FITS header when it has one, otherwise taken from your last solve.": 'Кутові секунди на піксель. Поля, менші за ~200 км, мають замало деталей поверхні, щоб знайти їх\nлише зіставленням; за відомого масштабу перебираються всі повороти й положення на видимому боці Місяця.\nЗчитується із заголовка FITS зображення, якщо він є, інакше береться з вашого останнього вирішення.',
+        'Detailed maps (small fields)': 'Детальні карти (малі поля)',
+        'Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.\nEach area is downloaded the first time a solve needs it and kept. Download them all to solve\nsmall fields without an internet connection.': 'Малі чіткі поля перевіряються за картами 64 px/° (0.47 км на піксель) їхньої власної ділянки.\nКожна ділянка завантажується, коли вперше потрібна для вирішення, і зберігається. Завантажте всі,\nщоб вирішувати малі поля без підключення до інтернету.',
+        'Download for Offline Use': 'Завантажити для офлайн-використання',
+        'Labels': 'Підписи',
+        'Named craters': 'Кратери з назвами',
+        'Maria, mountains and valleys': 'Моря, гори та долини',
+        'Rilles, ridges and crater chains': 'Борозни, гряди та ланцюжки кратерів',
+        'Lettered craters (Copernicus A, ...)': 'Кратери з літерами (Copernicus A, ...)',
+        'Spacecraft landing sites': 'Місця посадки космічних апаратів',
+        'Label the unlit side too': 'Підписувати й неосвітлений бік',
+        'Smallest feature:': 'Найменша деталь:',
+        'Label only features at least this wide in the image': 'Підписувати лише деталі, не вужчі за це значення на зображенні',
+        'Solve': 'Вирішити',
+        'Cancel': 'Скасувати',
+        'Solution': 'Рішення',
+        'Fit:': 'Підгонка:',
+        'Confidence:': 'Впевненість:',
+        'Scale:': 'Масштаб:',
+        'Lunar north:': 'Північ Місяця:',
+        'Mirrored:': 'Віддзеркалено:',
+        'Libration:': 'Лібрація:',
+        'Sun:': 'Сонце:',
+        'Phase:': 'Фаза:',
+        'Frame centre:': 'Центр кадру:',
+        'Solved for:': 'Розраховано на:',
+        'Create Annotated Image': 'Створити анотоване зображення',
+        'Open a copy of the image with the labels drawn in, as a new view': 'Відкрити копію зображення з нанесеними підписами як новий вид',
+        'Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.': 'Коліщатко: масштаб. Перетягування: панорамування. Подвійний клік: вписати. Клацніть правою кнопкою на деталі, щоб побачити відомості про неї.',
+        'Fit': 'Вписати',
+        'Fit the whole image in the view (double-click the image does the same)': 'Вписати все зображення у вікно перегляду (подвійний клік на зображенні робить те саме)',
+        '1:1': '1:1',
+        'One image pixel per screen pixel': 'Один піксель зображення на піксель екрана',
+        'Untitled': 'Без назви',
+        'No image open.': 'Немає відкритого зображення.',
+        'Image: {0}': 'Зображення: {0}',
+        'This image already has a lunar solution. Solve again to replace it.': 'Це зображення вже має місячне рішення. Вирішіть ще раз, щоб замінити його.',
+        'From the image header.': 'Із заголовка зображення.',
+        'From your last solve. Uncheck if this image was taken with a different telescope or camera.': 'З вашого останнього вирішення. Зніміть позначку, якщо це зображення знято іншим телескопом або камерою.',
+        'Not in the image. Enter it if you know it.': 'У зображенні його немає. Введіть його, якщо знаєте.',
+        'No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.': 'У зображенні не знайдено часу зйомки. Введіть його або залиште позначку «Дата невідома» для сліпого пошуку.',
+        'Starting…': 'Запуск…',
+        'All {0} MB are on this computer: small fields solve offline.': "Усі {0} MB є на цьому комп'ютері: малі поля вирішуються офлайн.",
+        'None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.': "На цьому комп'ютері їх ще немає (усього {0} MB). Кожна ділянка завантажується, коли вперше потрібна для вирішення.",
+        '{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.': "{0} з {1} MB на цьому комп'ютері. Кожна відсутня ділянка завантажується, коли вперше потрібна для вирішення.",
+        'Starting the download…': 'Початок завантаження…',
+        'The detailed maps are on this computer.': "Детальні карти є на цьому комп'ютері.",
+        'Download stopped. What was downloaded is kept: press the button again to continue.': 'Завантаження зупинено. Завантажене збережено: натисніть кнопку ще раз, щоб продовжити.',
+        'Cancelling…': 'Скасування…',
+        'Cancelled.': 'Скасовано.',
+        'The image changed while it was being solved, so the solution was not stored. Solve again.': 'Зображення змінилося під час вирішення, тому рішення не збережено. Вирішіть ще раз.',
+        'Solved ({0}). The solution is stored with the image.': 'Вирішено ({0}). Рішення збережено разом із зображенням.',
+        'full disc': 'повний диск',
+        'close-up': 'фрагмент диска',
+        'blind search': 'сліпий пошук',
+        '{0} matches, {1:.2f} px RMS ({2})': 'збігів: {0}, RMS {1:.2f} px ({2})',
+        '{0:.0f} % of the photo explained': 'пояснено {0:.0f} % знімка',
+        '; runner-up {0:.1f} %': '; наступний кандидат {0:.1f} %',
+        "How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.": 'Яку частку смугово відфільтрованого знімка пояснюють карти альбедо й нахилів Місяця за цього розміщення та найкраще підібраного Сонця. Наступний кандидат — найкраще інше розміщення, знайдене пошуком.',
+        'off the Moon': 'поза Місяцем',
+        '{0:.2f}° {1}, {2:.2f}° {3}': '{0:.2f}° {1}, {2:.2f}° {3}',
+        '{0:.3f}″/px, {1:.3f} km/px at disc centre': '{0:.3f}″/px, {1:.3f} км/px у центрі диска',
+        '{0:.3f} km/px at disc centre': '{0:.3f} км/px у центрі диска',
+        '{0:.1f}° clockwise from up': '{0:.1f}° за годинниковою стрілкою від верху',
+        'Yes (mirror image of the sky)': 'Так (дзеркальне відображення неба)',
+        'No': 'Ні',
+        '{0:+.2f}° latitude, {1:+.2f}° longitude': '{0:+.2f}° за широтою, {1:+.2f}° за довготою',
+        'colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)': 'колонгітуда ≈ {0:.0f}° (приблизно: замало світлотіні в полі зору, щоб визначити точно)',
+        'colongitude {0:.1f}°': 'колонгітуда {0:.1f}°',
+        'Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude': 'Підсонячна точка {0:+.2f}° за широтою, {1:+.2f}° за довготою',
+        'no date (Sun angle and libration found by search)': 'без дати (кут Сонця та лібрацію знайдено пошуком)',
+        'New Moon': 'Новий місяць',
+        'Full Moon': 'Повний місяць',
+        'First quarter': 'Перша чверть',
+        'Last quarter': 'Остання чверть',
+        'Waxing crescent': 'Зростаючий серп',
+        'Waxing gibbous': 'Зростаючий опуклий місяць',
+        'Waning crescent': 'Спадний серп',
+        'Waning gibbous': 'Спадний опуклий місяць',
+        '{0}, {1:.0f} % lit, phase angle {2:.1f}°': '{0}, освітлено {1:.0f} %, фазовий кут {2:.1f}°',
+        'x {0:.0f}  y {1:.0f}   off the Moon': 'x {0:.0f}  y {1:.0f}   поза Місяцем',
+        'x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}': 'x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}',
+        'Solve the image to identify features': 'Вирішіть зображення, щоб розпізнати деталі',
+        'Off the Moon': 'Поза Місяцем',
+        '{0} landing site': 'Місце посадки {0}',
+        'Details…': 'Відомості…',
+        'Zoom to it': 'Наблизити до нього',
+        'Copy name': 'Копіювати назву',
+        'Copy its coordinates': 'Копіювати його координати',
+        'Look up on Wikipedia': 'Знайти у Wikipedia',
+        'This point: {0}': 'Ця точка: {0}',
+        "Copy this point's coordinates": 'Копіювати координати цієї точки',
+        'Zoom in here': 'Збільшити тут',
+        'Fit the image': 'Вписати зображення',
+        'Mission': 'Місія',
+        'Position': 'Положення',
+        'Accuracy': 'Точність',
+        'as announced at the time, not confirmed from orbit': 'як оголошено на той час, не підтверджено з орбіти',
+        'measured from Lunar Reconnaissance Orbiter images (tens of metres)': 'виміряно за знімками Lunar Reconnaissance Orbiter (десятки метрів)',
+        'Kind': 'Тип',
+        'Size': 'Розмір',
+        '{0:.1f} km across ({1:.0f} px in this image)': '{0:.1f} км у поперечнику ({1:.0f} px на цьому зображенні)',
+        'Centre': 'Центр',
+        'lit, Sun {0:.1f}° above the horizon': 'освітлено, Сонце на {0:.1f}° над горизонтом',
+        'on the terminator (Sun on the horizon)': 'на термінаторі (Сонце на горизонті)',
+        'in darkness, Sun {0:.1f}° below the horizon': 'у темряві, Сонце на {0:.1f}° під горизонтом',
+        '(from the approximate Sun angle of an undated solve)': '(за приблизним кутом Сонця з вирішення без дати)',
+        'Lighting': 'Освітлення',
+        'Height': 'Висота',
+        '{0:+.2f} km against the 1737.4 km sphere (LOLA)': '{0:+.2f} км відносно сфери 1737.4 км (LOLA)',
+        'You clicked': 'Ви клацнули',
+        '{0} landing site ({1}, {2}, {3})': 'Місце посадки {0} ({1}, {2}, {3})',
+        ', position as announced, not confirmed from orbit': ', положення як оголошено, не підтверджено з орбіти',
+        '{0} (lunar labels)': '{0} (місячні підписи)',
+        'Could not open the annotated image: {0}': 'Не вдалося відкрити анотоване зображення: {0}',
+        'crater': 'кратер',
+        'satellite crater': 'кратер-супутник',
+        'rille (rima)': 'борозна (rima)',
+        'mountain (mons, montes)': 'гора (mons, montes)',
+        'wrinkle ridge (dorsum)': 'гряда (dorsum)',
+        'sea (mare)': 'море (mare)',
+        'lake (lacus)': 'озеро (lacus)',
+        'crater chain (catena)': 'ланцюжок кратерів (catena)',
+        'valley (vallis)': 'долина (vallis)',
+        'bay (sinus)': 'затока (sinus)',
+        'cape (promontorium)': 'мис (promontorium)',
+        'scarp (rupes)': 'уступ (rupes)',
+        'station (statio)': 'станція (statio)',
+        'marsh (palus)': 'болото (palus)',
+        'ocean (oceanus)': 'океан (oceanus)',
+        'plain (planitia)': 'рівнина (planitia)',
+        'landing-site name': 'назва місця посадки',
+        'albedo feature': 'деталь альбедо',
+        'China': 'Китай',
+        'India': 'Індія',
+        'Japan': 'Японія',
+        'USA': 'США',
+        'USSR': 'СРСР',
+        'crewed': 'з екіпажем',
+        'lander': 'посадковий модуль',
+        'lander and rover': 'посадковий модуль і місяцехід',
+        'rover': 'місяцехід',
+        'sample return': 'повернення зразків',
+    },
+    'PlanetProjectionDialog': {
+        'Moon relief': 'Рельєф Місяця',
+        "Use the Lunar Solver's placement stored with this image": 'Використати розміщення Lunar Solver, збережене з цим зображенням',
+        'This image was already placed on the Moon by Tools > Lunar Solver, so no capture time\nis needed here. Untick to place it again from the capture time below.': 'Це зображення вже розміщено на Місяці через Інструменти > Lunar Solver, тож час зйомки\nтут не потрібен. Зніміть позначку, щоб розмістити його знову за часом зйомки нижче.',
+        'Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.': 'Час зйомки в UTC (середина експозиції). Він задає кут Сонця та лібрацію Місяця.',
+        'From image': 'Із зображення',
+        'Read the capture time from the header, EXIF or a SharpCap file name.': 'Зчитати час зйомки із заголовка, EXIF або імені файлу SharpCap.',
+        'Captured:': 'Знято:',
+        'Date unknown - solve it from the image (slower)': 'Дата невідома - визначити її із зображення (повільніше)',
+        'Site': 'Місце',
+        'Your observing location. Without it the libration is fitted from the image.': 'Ваше місце спостереження. Без нього лібрація підганяється за зображенням.',
+        'LOLA terrain (NASA laser altimeter)': 'Рельєф LOLA (лазерний альтиметр NASA)',
+        'Derived from this image (shadows + shading, experimental)': 'Отримано з цього зображення (тіні + світлотінь, експериментально)',
+        "Where the heights come from.\nLOLA: NASA's measured terrain, draped with your image.\nDerived: measured from your own image - shadow lengths with the Sun angle for the\ncapture time, plus slope from shading near the terminator. Works best on a linear\n(unstretched) image with the terminator in frame. It is scored against LOLA.": 'Звідки беруться висоти.\nLOLA: виміряний NASA рельєф, вкритий вашим зображенням.\nОтримано: виміряно з вашого зображення - довжини тіней за кутом Сонця на момент\nзйомки, плюс нахили за світлотінню біля термінатора. Найкраще працює на лінійному\n(нерозтягнутому) зображенні з термінатором у кадрі. Результат порівнюється з LOLA.',
+        'Heights:': 'Висоти:',
+        'Starting height exaggeration (the viewer has a slider for it).\nLunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.': 'Початкове перебільшення висот (у переглядачі для цього є повзунок).\nРельєф Місяця становить ~0.3% радіуса; x5-x10 робить його добре помітним.',
+        'Terrain mesh detail. The picture itself is always shown at full\nresolution; more vertices give finer terrain but a heavier page.': 'Деталізація сітки рельєфу. Саме зображення завжди показується в повній\nроздільності; більше вершин дає точніший рельєф, але важчу сторінку.',
+        'Terrain vertices:': 'Вершин рельєфу:',
+        'Exaggeration (x):': 'Перебільшення (x):',
+        'Show the rest of the Moon around the image': 'Показати решту Місяця навколо зображення',
+        'Completes the globe from NASA LOLA terrain and Clementine albedo, lit by\nthe same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).': 'Доповнює глобус рельєфом NASA LOLA та альбедо Clementine, освітленими\nтим самим Сонцем, тож зображення лежить на цілому Місяці (у переглядачі це можна приховати).',
+        'Save 3D Viewer…': 'Зберегти 3D-переглядач…',
+        'Save the explorer as one HTML file. It opens offline in any browser\nand can be shared.': 'Зберегти переглядач як один файл HTML. Він відкривається офлайн у будь-якому браузері,\nі ним можна поділитися.',
+        'Save Mesh…': 'Зберегти сітку…',
+        'Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.': 'Зберегти текстуровану сітку рельєфу (PLY + OBJ) для Blender / MeshLab.',
+        'Could not download the lunar terrain data: {0}.\n\nCheck the internet connection and Generate again. Each download is cached, so it is needed only once per area.': 'Не вдалося завантажити дані рельєфу Місяця: {0}.\n\nПеревірте підключення до інтернету та натисніть «Згенерувати» ще раз. Кожне завантаження кешується, тож для кожної ділянки воно потрібне лише раз.',
+        "Capture time from the Lunar Solver's solution.": 'Час зйомки з рішення Lunar Solver.',
+        'date solved blind, colongitude {0:.1f}°': 'дату визначено сліпим пошуком, колонгітуда {0:.1f}°',
+        'full disc': 'повний диск',
+        'close-up': 'фрагмент диска',
+        'blind search': 'сліпий пошук',
+        'Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).': 'Розміщено Lunar Solver ({0}, RMS {1:.2f} px; {2}).',
+        'Capture time: {0}': 'Час зйомки: {0}',
+        'Capture time from the image.': 'Час зйомки із зображення.',
+        "No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.": 'У зображенні не знайдено часу зйомки, тож дату буде визначено із зображення (повільніше). Зніміть позначку «Дата невідома», щоб ввести її в UTC.',
+        'Lunar Relief': 'Рельєф Місяця',
+        "No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.": 'У цьому зображенні не знайдено часу зйомки. Введіть його в UTC або позначте «Дата невідома», щоб визначити його із зображення.',
+        "No capture time found in the image - enter it (UTC) or tick 'Date unknown'.": 'У зображенні не знайдено часу зйомки - введіть його (UTC) або позначте «Дата невідома».',
+        'No image loaded.': 'Зображення не завантажено.',
+        'The lunar solver is not available in this build, so the image cannot be placed on the globe yet.': 'Lunar Solver недоступний у цій збірці, тому зображення поки не можна розмістити на глобусі.',
+        'Placing the image on the lunar globe...': 'Розміщення зображення на місячному глобусі...',
+        'Cancel': 'Скасувати',
+        'Lunar Relief - terrain data': 'Рельєф Місяця - дані висот',
+        'Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in\n{0}\n\nAbout 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups\ncover (whole-disc work uses the 35 MB set only).\n\nDownload when needed?': 'Режим «Рельєф Місяця» використовує дані висот і альбедо NASA LRO, що завантажуються один раз і кешуються в\n{0}\n\nСпочатку близько 35 MB, потім ~12 MB на кожну 4° смугу широти, яку охоплюють ваші фрагменти\nдиска (для повного диска потрібен лише набір 35 MB).\n\nЗавантажувати за потреби?',
+        'Mesh saved: {0}.ply and .obj': 'Сітку збережено: {0}.ply і .obj',
+        'Date solved blind from the image: colongitude {0:.1f}°.': 'Дату визначено сліпим пошуком за зображенням: колонгітуда {0:.1f}°.',
+        'Could not write the 3D viewer:\n{0}\n\nUse Save 3D Viewer to put it somewhere else.': 'Не вдалося записати 3D-переглядач:\n{0}\n\nСкористайтеся «Зберегти 3D-переглядач», щоб зберегти його в іншому місці.',
+        'Open this file in your web browser:\n{0}': 'Відкрийте цей файл у веббраузері:\n{0}',
+        'Save 3D Viewer As': 'Зберегти 3D-переглядач як',
+        'HTML Files (*.html)': 'Файли HTML (*.html)',
+        'Could not save the viewer:\n{0}': 'Не вдалося зберегти переглядач:\n{0}',
+        'Save Mesh As': 'Зберегти сітку як',
+        'PLY mesh (*.ply)': 'Сітка PLY (*.ply)',
+        'Building the mesh...': 'Побудова сітки...',
+        'Writing {0}...': 'Запис {0}...',
+        'Saving the mesh...': 'Збереження сітки...',
+        'Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.': 'Розміщено Lunar Solver ({0}): RMS {1:.2f} px, збігів: {2}; колонгітуда {3:.1f}°; {4:.2f} км/px.',
+        'Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.': 'Розміщено на глобусі ({0}): RMS {1:.2f} px, збігів: {2}; колонгітуда {3:.1f}°; {4:.2f} км/px.',
+        'The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.': 'Дату визначено сліпим пошуком, і кут Сонця лише приблизний, тому отримані висоти теж приблизні. Введіть час зйомки та вирішіть ще раз.',
+        'Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.': "Отримана ділянка: квадрат {0:.0f} км навколо {1:.1f}°{2}, {3:.1f}°{4}; прив'язано за тінями: {5}.",
+        'Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.': 'Перевірка за LOLA: кореляція місцевого рельєфу {0:.2f} при амплітуді {1:.0%}; кореляція нахилу до Сонця {2:.2f}.',
+        'Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.': 'Слабкий збіг: світлотінь дає справжні нахили лише з лінійного, незагостреного стеку. Спробуйте необроблений результат стекінгу.',
+        'Downloading LOLA terrain for this area ({0} of {1} MB)...': 'Завантаження рельєфу LOLA для цієї ділянки ({0} з {1} MB)...',
+        'This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.': 'У цьому зображенні рівнів яскравості лише {0} (8-бітні або оброблені дані), що обмежує нахили, отримані зі світлотіні.',
+        'Measuring shadows and shading...': 'Вимірювання тіней і світлотіні...',
+        'No lunar surface in this image.': 'На цьому зображенні немає місячної поверхні.',
+        'The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.': 'Не вдалося завантажити детальний рельєф LOLA для цієї ділянки ({0}), тому використано грубіший глобальний рельєф 1.9 км. Згенеруйте ще раз, коли буде підключення, щоб отримати повну деталізацію.',
+        'Building the 3D terrain...': 'Побудова 3D-рельєфу...',
+        'heights derived from this image (shadows + shading)': 'висоти, отримані з цього зображення (тіні + світлотінь)',
+        'NASA LOLA terrain, {0:g} px/deg': 'Рельєф NASA LOLA, {0:g} px/°',
+        'Preparing the 3D viewer...': 'Підготовка 3D-переглядача...',
+        'date unknown (colongitude {0:.1f}°)': 'дата невідома (колонгітуда {0:.1f}°)',
+        '{0:.2f} km/px': '{0:.2f} км/px',
+        'placed to {0:.2f} px RMS': 'розміщено з RMS {0:.2f} px',
+        'Derived heights agree poorly with LOLA here (corr {0:.2f}).': 'Отримані висоти тут погано узгоджуються з LOLA (кореляція {0:.2f}).',
+        'Moon (true relief: LOLA or from this image)': 'Місяць (справжній рельєф: LOLA або з цього зображення)',
+        "Explore the Moon in 3D: your image laid on real terrain heights.\n• Placement: the Lunar Solver's solution stored with the image, or solved here\n• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading\n• Opens in your web browser (works offline): rotate, zoom and fly over the surface": 'Досліджуйте Місяць у 3D: ваше зображення, накладене на справжні висоти рельєфу.\n• Розміщення: рішення Lunar Solver, збережене із зображенням, або вирішене тут\n• Висоти: рельєф LOLA від NASA або отримані з тіней і світлотіні цього зображення\n• Відкривається у веббраузері (працює офлайн): обертайте, масштабуйте та пролітайте над поверхнею',
+    },
+    'AstroSuiteProMainWindow': {
+        'Lunar Solver...': 'Lunar Solver...',
+        'Find where a lunar image sits on the Moon and label its features': 'Визначити, де на Місяці розташоване зображення, і підписати його деталі',
+    },
+    'HelpSupport': {
+        'Lunar Solver': 'Lunar Solver',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_LUNAR.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

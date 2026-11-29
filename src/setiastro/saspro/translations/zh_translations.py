@@ -17651,3 +17651,616 @@ _ADDITIONS_2026_11_26_FACTORY_RESET = {
 for _ctx, _msgs in _ADDITIONS_2026_11_26_FACTORY_RESET.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-11-26: the grip on tool windows that only makes a shortcut.
+_ADDITIONS_2026_11_26_SHORTCUT_GRIP = {
+    'ShortcutGrip': {
+        'Drag to the canvas to create a shortcut to {0}, or onto Essentials to add it.\nDrop it on an image to open {0} for that image.': '拖到画布上以创建 {0} 快捷方式，或拖到基本工具以添加该工具。\n拖放到图像上即可为该图像打开 {0}。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_26_SHORTCUT_GRIP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: Selective Color / Luminance Correction layout overhaul.
+_ADDITIONS_2026_11_27_SELECTIVE_UI = {
+    'SelectiveColorCorrection': {
+        'Chromaticity': '色度',
+        'Lightness': '明度',
+    },
+    'SelectiveLuminanceCorrection': {
+        'Low:': '下限：',
+        'High:': '上限：',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_SELECTIVE_UI.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: the Workflows menu is titled "Scripts & Workflows" (Scripts live in it).
+_ADDITIONS_2026_11_27_SCRIPTS_MENU = {
+    'AstroSuiteProMainWindow': {
+        'Scripts && &Workflows': '脚本与工作流程(&W)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_SCRIPTS_MENU.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-27: the About menu is Help on every platform; History Explorer moved into Edit.
+_ADDITIONS_2026_11_27_HELP_MENU = {
+    'FirstRunDialog': {
+        "💡 Bored? Check under the Help menu. You're welcome. 🙂": '💡 无聊了？去“帮助”菜单下看看。不用谢。🙂',
+        '💡 Press F1 (Help → Documentation) to browse and search every SASpro help page.': '💡 按 F1（帮助 → 文档）可浏览和搜索所有 SASpro 帮助页面。',
+    },
+    'SettingsDialog': {
+        'This is already being installed by the setup window. Help > Welcome and Setup shows its progress.': '设置窗口已在安装此项。帮助 > 欢迎与设置 中可查看进度。',
+    },
+    'Setup': {
+        'Close this window. Help > Welcome and Setup opens it again.': '关闭此窗口。可通过 帮助 > 欢迎与设置 再次打开。',
+    },
+    'FirstStepsTour': {
+        'Ctrl+Z undoes any step, and Edit → History Explorer lists them all.\n\nA full workflow removes gradients and calibrates colour before stretching. The beginner tutorial walks through it.': 'Ctrl+Z 可撤销任何步骤，“编辑 → 历史浏览器”会列出所有步骤。\n\n完整的工作流程会在拉伸前移除梯度并校准颜色。入门教程会逐步讲解。',
+    },
+    'AstroSuiteProMainWindow': {
+        'Help': '帮助',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_HELP_MENU.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_27_WAVESCALE_AMOUNT = {
+    'WaveScaleHDRDialogPro': {
+        'Amount:': '强度：',
+        'Amount (0-100%)\n\nBlends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.\n\nChanging it after a Preview re-blends the preview without recomputing. Default: 100%.': '强度 (0-100%)\n\n将最终结果与原始图像混合。100% 为完整效果，0% 保持图像不变。\n\n预览后再调整它，会直接重新混合预览，无需重新计算。默认值：100%。',
+    },
+    'WaveScaleDarkEnhancerDialogPro': {
+        'Amount:': '强度：',
+        'Amount (0-100%)\n\nBlends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.\n\nChanging it after a Preview re-blends the preview without recomputing. Default: 100%.': '强度 (0-100%)\n\n将最终结果与原始图像混合。100% 为完整效果，0% 保持图像不变。\n\n预览后再调整它，会直接重新混合预览，无需重新计算。默认值：100%。',
+    },
+    'WaveScaleHDRPresetDialog': {
+        'Amount:': '强度：',
+        'Blend with the original image: 100% is the full effect, 0% leaves it unchanged.': '与原始图像混合：100% 为完整效果，0% 保持图像不变。',
+    },
+    'WaveScaleDSEPresetDialog': {
+        'Amount:': '强度：',
+        'Blend with the original image: 100% is the full effect, 0% leaves it unchanged.': '与原始图像混合：100% 为完整效果，0% 保持图像不变。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_WAVESCALE_AMOUNT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_27_VARIABLE_STARS = {
+    'ExoPlanetWindow': {
+        'Variable Stars & Exoplanets': '变星与系外行星',
+        'Calibrated Subs': '已校准的子帧',
+        'Load Frames': '加载帧',
+        'Frames already loaded: {0}\nNew frames selected: {1}': '已加载的帧：{0}\n新选择的帧：{1}',
+        'Add': '添加',
+        'Replace': '替换',
+        'Select Calibrated Frames': '选择已校准的帧',
+        'Fold at:': '折叠周期：',
+        'Lomb-Scargle peak': 'Lomb-Scargle 峰值',
+        '2 × Lomb-Scargle peak': '2 × Lomb-Scargle 峰值',
+        'BLS period': 'BLS 周期',
+        '2 × BLS period': '2 × BLS 周期',
+        'Custom': '自定义',
+        'Period:': '周期：',
+        'Detrended': '已去趋势',
+        'Phase (0 = minimum light)': '相位（0 = 极小亮度）',
+        'No usable points to fold.': '没有可用于折叠的数据点。',
+        'data': '数据',
+        'phase bins (0.02)': '相位分箱 (0.02)',
+        '{0} — folded at P = {1:.6f} d': '{0} — 按 P = {1:.6f} d 折叠',
+        'Variable Star Fold': '变星相位折叠',
+        'Add the new frames to the loaded ones (another night, or another folder), or replace them?': '将新帧添加到已加载的帧中（另一个夜晚或另一个文件夹），还是替换它们？',
+        "Period to fold at.  Lomb-Scargle suits smooth variation (pulsating\nstars); BLS suits eclipses.  An EW binary's two minima put both at\nhalf its period: use the 2 × choices.  Type a period for Custom.": '用于折叠的周期。Lomb-Scargle 适合平滑变化（脉动\n变星）；BLS 适合食。EW 双星的两个极小会使两者都落在\n其周期的一半：请使用 2 × 选项。选择自定义可输入周期。',
+        "Off: the differential flux before detrending, every night at its own\nlevel.  A trend fit can take part of a slow variation with it.\nOn: the curve with the main window's Detrend applied, which also\ndivides out the step at a meridian flip.": '关闭：去趋势之前的差分通量，每晚保持各自的\n水平。趋势拟合可能会带走部分缓慢变化。\n开启：应用主窗口去趋势后的曲线，它还会\n除去中天翻转处的跳变。',
+        'P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered': 'P = {0:.6f} d ({1:.3f} h)   极小亮度 JD {2:.5f} (UTC)   分箱振幅 {3:.3f} mag   覆盖 {4:.1f} 个周期',
+    },
+    'HelpSupport': {
+        'Variable Stars & Exoplanets': '变星与系外行星',
+    },
+    'AstroSuiteProMainWindow': {
+        'Variable Stars && Exoplanets...': '变星与系外行星...',
+        'Find variable stars and exoplanet transits in time-series subs': '在时间序列子帧中寻找变星和系外行星凌日',
+    },
+    'ToolbarMixin': {
+        'Variable Stars && Exoplanets...': '变星与系外行星...',
+        'Find variable stars and exoplanet transits in time-series subs': '在时间序列子帧中寻找变星和系外行星凌日',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_27_VARIABLE_STARS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: exit confirmation opt-out (exit dialog box + Preferences).
+_ADDITIONS_2026_11_28_CONFIRM_EXIT = {
+    'AstroSuiteProMainWindow': {
+        "Don't ask again unless there are unsaved images": '不再询问，除非有未保存的图像',
+        'Preferences > Always ask before exiting turns it back on.': '可在 首选项 > 退出前始终询问 中重新开启。',
+        'Never saved:': '从未保存：',
+    },
+    'SettingsDialog': {
+        'Always ask before exiting': '退出前始终询问',
+        'Checked, SASpro asks before it closes.\nUnchecked, it only asks when an image has unsaved edits or was\nnever saved, or an install or download is still running.': '勾选时，SASpro 在关闭前询问。\n取消勾选时，仅在有图像存在未保存的编辑或从未保存过，\n或仍有安装或下载正在进行时询问。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_CONFIRM_EXIT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_ONE_CLICK_CAL = {
+    'SFCCDialog': {
+        'Optical Chain': '光学链路',
+        'Options': '选项',
+        'Calibrate': '校准',
+        'Light-pollution or UV/IR-cut filters in the light path, if any.': '光路中的光害滤镜或 UV/IR 截止滤镜（如有）。',
+        'Also make the sky background neutral grey after calibrating.': '校准后同时将天空背景调整为中性灰。',
+        "The camera's sensor (its QE curve).": '相机的传感器（其 QE 曲线）。',
+        'Plot the filter, sensor and star curves against each other.': '将滤镜、传感器和恒星曲线绘制在一起比较。',
+        'The star that should come out white. G2V (the Sun) is the usual choice;\nan average spiral galaxy is close to it.': '应呈现为白色的恒星。通常选择 G2V（太阳）；\n平均旋涡星系与之接近。',
+        'Calibrates the colour of the active view from the spectra of the stars in it. It needs a plate solution and offers to make one.': '根据活动视图中恒星的光谱校准其颜色。需要天体测量解析结果，如果没有，会提示进行解析。',
+        'Find the stars, look up their spectra, measure them and correct the colour\nof the active view, all in one go.': '查找恒星、检索其光谱、测量并校正\n活动视图的颜色，一步完成。',
+        '<b>Calibrated</b> with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.<br>Model: {4} · R ratio @ x=1: {5:.4f} · B ratio @ x=1: {6:.4f}': '<b>已校准</b>：使用 {0} 颗恒星（{1} 条 Gaia XP 光谱，{2} 个 Pickles 模板），用时 {3:.1f} 秒。<br>模型：{4} · R 比值 @ x=1：{5:.4f} · B 比值 @ x=1：{6:.4f}',
+        'No Image': '无图像',
+        'Open an image and make it the active view first.': '请先打开一幅图像并将其设为活动视图。',
+        "This image isn't plate-solved yet. Run the plate solver now?": '此图像尚未进行天体测量解析。现在运行解析器吗？',
+        'Plate Solve Error': '天体测量解析错误',
+        'Plate Solve Failed': '解析失败',
+    },
+    'SSSCDialog': {
+        'Optical Chain': '光学链路',
+        'Options': '选项',
+        'Calibrate': '校准',
+        'Light-pollution or UV/IR-cut filters in the light path, if any.': '光路中的光害滤镜或 UV/IR 截止滤镜（如有）。',
+        'Also make the sky background neutral grey after calibrating.': '校准后同时将天空背景调整为中性灰。',
+        'The star that should come out white. G2V (the Sun) is the usual choice.': '应呈现为白色的恒星。通常选择 G2V（太阳）。',
+        "No sensor curve: SSSC solves the sensor's response from the stars.": '无需传感器曲线：SSSC 从恒星求解传感器响应。',
+        'Session History': '会话历史',
+        'Max stars:': '最大恒星数：',
+        "Calibrates the colour of the active view from Gaia XP star spectra, solving the sensor's response instead of assuming it. It needs a plate solution and offers to make one.": '根据 Gaia XP 恒星光谱校准活动视图的颜色，并求解传感器响应而不是假定它。需要天体测量解析结果，如果没有，会提示进行解析。',
+        'Find the stars, look up their spectra, measure them, solve the system\nresponse and correct the colour of the active view, all in one go.': '查找恒星、检索其光谱并测量，求解系统\n响应并校正活动视图的颜色，一步完成。',
+        '<b>Calibrated</b> with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.<br>{4} · B-V {5:.2f} – {6:.2f} · residual RMS {7:.4f} · session runs {8}<br>Gains: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}': '<b>已校准</b>：使用 {0} 颗恒星（{1} 条 Gaia XP 光谱，{2} 个 Pickles 模板），用时 {3:.1f} 秒。<br>{4} · B-V {5:.2f} – {6:.2f} · 残差 RMS {7:.4f} · 会话运行次数 {8}<br>增益：k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_ONE_CLICK_CAL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_SSSC_STAGE3 = {
+    'SSSCDialog': {
+        '\n \n<h2>What is SSSC?</h2>\n<p>\nSSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&rsquo;s next-generation\nempirical color calibration, derived directly from the photometric calibration pipeline\nused internally by the Gaia space mission (Riello et al. 2021). The same mathematical\nframework that Gaia uses to self-calibrate a billion stars is applied here to calibrate\nyour image &mdash; using Gaia&rsquo;s own XP stellar spectra as the reference standard.\n</p>\n<p>\nTraditional calibration tools require a <b>sensor QE curve</b> as input. The problem is\nthat most published QE curves are promotional material &mdash; measured at room temperature\non a bare die, often representing a best-case sample rather than an independently-verified\nresponse for your specific sensor batch. They have no knowledge of your AR coating, your\noptical train, your atmosphere, or your electronics chain. The curve you apply is rarely\nthe curve your camera actually has in practice.\n</p>\n<p>\n<b>SSSC abandons the QE curve entirely.</b> Instead, it solves for the true effective\nsystem throughput R(&lambda;) directly from your image data, using Gaia XP stellar\nspectra as calibration references. No assumptions. No datasheets. Just your actual system,\nmeasured empirically from the stars in your field.\n</p>\n \n<hr>\n \n<h2>How does it work?</h2>\n<p>\nFor each calibrator star, Gaia has measured a continuous flux spectrum from ~330&ndash;1050&nbsp;nm\nat ~2.5&nbsp;nm resolution. SSSC integrates those spectra through your filter transmission\ncurves and solves for the R(&lambda;) that best explains the difference between what Gaia\npredicts and what your camera actually measured. The core equation is:\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at\noperating temperature, mirror and lens throughput, AR coating, field flattener,\nand atmospheric extinction. Filter transmission curves remain as inputs &mdash;\nmanufacturers publish reliable interferometric measurements for these.\n</p>\n \n<hr>\n \n<h2>Bootstrap Stages</h2>\n<p>\nThe solution quality improves automatically as more calibrator stars are available.\nSSSC selects the highest stage your field supports:\n</p>\n<ul>\n  <li><span class="stage">Stage 1 (&lt;50 stars):</span>\n      Scalar per-channel gains k<sub>R</sub>, k<sub>G</sub>, k<sub>B</sub>.\n      This is equivalent to traditional scalar SPCC &mdash; a single white-balance\n      correction per channel. Always runs as the baseline.</li>\n  <li><span class="stage">Stage 2 (50&ndash;200 stars):</span>\n      Color-dependent gain within each band, fit as slope, affine, or quadratic\n      depending on which best describes your data. Captures the dominant wavelength\n      dependence within each filter passband. Comparable to SASpro&rsquo;s polynomial\n      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal\n      star fields &mdash; and SSSC achieves this without any QE curve assumption at all.</li>\n  <li><span class="stage">Stage 3 (200+ stars, B&minus;V span &ge; 1.5):</span>\n      Full R(&lambda;) shape solved per channel on piecewise-linear control points\n      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;\n      cool red stars constrain the red edge. Each run&rsquo;s solution is saved to the\n      session history, which the multi-night Stage 4 will combine.</li>\n  <li><span class="stage future">Stage 4 (future &mdash; DR4 + multi-night):</span>\n      Atmosphere/hardware decorrelation. By imaging across multiple nights at different\n      airmasses, R(&lambda;) separates into a stable hardware component and a variable\n      atmospheric component. Once converged, your empirically-measured QE curve is locked\n      in permanently &mdash; calibration collapses back to Stage 2 speed with Stage 3+\n      accuracy, using your actual curve instead of a manufacturer guess.</li>\n</ul>\n \n<hr>\n \n<h2>What can SSSC do today with Gaia DR3?</h2>\n<p>\nGaia DR3 provides continuous XP spectra for stars to about G&nbsp;&le;&nbsp;15.5.\nOn a typical wide-field image (0.5&ndash;2&deg; FOV) this yields 200&ndash;600\ncalibrator stars, comfortably in Stage 3 territory for most fields.\n</p>\n<p>\nIn testing on real data, SSSC&rsquo;s star colours match a full spectrophotometric\nstandard to within 1&ndash;2&nbsp;% without any QE curve. The residual RMS of every\nstage that ran is shown in the Calibration Quality waterfall panel on every run.\n</p>\n<p class="note">\nTip: run SSSC on images from the same rig across several nights. Each run&rsquo;s\nR(&lambda;) is saved to the session history, ready for the multi-night Stage 4.\nThe Camera&nbsp;/&nbsp;Rig label field separates history per sensor so solutions\ndon&rsquo;t mix between different imaging trains.\n</p>\n \n<hr>\n \n<h2 class="future">What will SSSC do with Gaia DR4?</h2>\n<p>\nGaia DR4 is expected to extend XP spectra to G&nbsp;&le;&nbsp;16.5, roughly\n<b>tripling the calibrator star count</b> in most fields. This means:\n</p>\n<ul>\n  <li>Fields that currently reach Stage 2 will reliably reach Stage 3</li>\n  <li>Stage 3 with 16+ control points becomes well-constrained (&gt;1000 stars)</li>\n  <li>Stage 4 atmosphere decorrelation becomes feasible &mdash; enough stars per\n      session to resolve the airmass-dependent component of R(&lambda;)</li>\n</ul>\n<p>\nThe Stage 4 endgame: once your hardware R(&lambda;) has converged from multi-night\ndata, it is saved permanently to your session cache. Every subsequent calibration\nrun loads that curve as a known input &mdash; no solver needed, Stage 2 speed,\nempirically-correct accuracy. The curve also self-maintains: mirror oxidation,\nsensor aging, filter changes all appear as drift in R(&lambda;) and trigger an update.\n</p>\n \n<hr>\n \n<h2>References</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; the calibration pipeline SSSC replicates</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com\n</p>\n': '\n \n<h2>什么是 SSSC？</h2>\n<p>\nSSSC（光谱光度标准星校准）是 SetiAstro 的新一代\n经验色彩校准，直接源自 Gaia 空间任务内部使用的\n光度校准流程（Riello et al. 2021）。Gaia 用于自校准十亿颗恒星的\n同一数学框架在此被用于校准\n您的图像 &mdash; 以 Gaia 自身的 XP 恒星光谱作为参考标准。\n</p>\n<p>\n传统校准工具需要 <b>传感器 QE 曲线</b> 作为输入。问题在于\n大多数公开的 QE 曲线都是宣传材料 &mdash; 在室温下\n对裸芯片测量，往往代表最佳样品，而不是针对您这批传感器\n经过独立验证的响应。它们不了解您的增透膜、您的\n光学系统、您的大气或您的电子链路。您应用的曲线很少\n是您的相机实际具有的曲线。\n</p>\n<p>\n<b>SSSC 完全抛弃了 QE 曲线。</b> 它以 Gaia XP 恒星光谱作为校准参考，\n直接从您的图像数据中求解真实的有效系统通量 R(&lambda;)。\n没有假设。没有数据手册。只有您的实际系统，\n根据视场中的恒星经验测得。\n</p>\n \n<hr>\n \n<h2>它是如何工作的？</h2>\n<p>\n对于每颗校准星，Gaia 都测量了 ~330&ndash;1050&nbsp;nm 的连续通量光谱，\n分辨率约 ~2.5&nbsp;nm。SSSC 将这些光谱通过您的滤镜透过率\n曲线积分，并求解最能解释 Gaia 预测值与相机实际测量值之间差异的\nR(&lambda;)。核心方程为：\n</p>\n<p style="margin-left:20px; font-family:monospace; color:#88ffcc;">\nmeasured<sub>c</sub>(i) = k<sub>c</sub> &times; &int; flux<sub>i</sub>(&lambda;)\n&times; T<sub>filter</sub>(&lambda;) &times; R(&lambda;) d&lambda;\n</p>\n<p>\nR(&lambda;) 吸收了数据手册无法告诉您的一切：工作温度下真实的传感器 QE、\n反射镜和透镜通量、增透膜、平场镜，\n以及大气消光。滤镜透过率曲线仍作为输入 &mdash;\n制造商会为其公布可靠的干涉测量数据。\n</p>\n \n<hr>\n \n<h2>自举阶段</h2>\n<p>\n随着可用校准星增多，解的质量会自动提高。\nSSSC 会选择您的视场所能支持的最高阶段：\n</p>\n<ul>\n  <li><span class="stage">阶段 1（&lt;50 颗星）：</span>\n      逐通道标量增益 k<sub>R</sub>、k<sub>G</sub>、k<sub>B</sub>。\n      这相当于传统的标量 SPCC &mdash; 每个通道一次白平衡\n      校正。始终作为基线运行。</li>\n  <li><span class="stage">阶段 2（50&ndash;200 颗星）：</span>\n      每个波段内与颜色相关的增益，根据最能描述您数据的形式，\n      拟合为斜率、仿射或二次函数。捕获每个滤镜通带内\n      主要的波长依赖性。可与 SASpro 的多项式\n      SPCC 拟合相媲美，后者在大多数普通星场上已超过传统标量 SPCC 的质量\n      &mdash; 而 SSSC 完全无需任何 QE 曲线假设即可做到这一点。</li>\n  <li><span class="stage">阶段 3（200+ 颗星，B&minus;V 跨度 &ge; 1.5）：</span>\n      通过精确的最小二乘拟合，在分段线性控制点上逐通道求解完整的 R(&lambda;) 形状。炽热的蓝星约束每个滤镜的蓝端；较冷的红星约束红端。每次运行的解都会保存到会话历史中，多夜的阶段 4 将合并这些历史。</li>\n  <li><span class="stage future">阶段 4（未来 &mdash; DR4 + 多夜）：</span>\n      大气/硬件去相关。通过在多个夜晚以不同\n      大气质量成像，R(&lambda;) 可分离为稳定的硬件分量和可变的\n      大气分量。一旦收敛，您经验测得的 QE 曲线将被永久\n      锁定 &mdash; 校准将回到阶段 2 的速度，同时具备阶段 3+ 的\n      精度，使用您的实际曲线而非制造商的估计。</li>\n</ul>\n \n<hr>\n \n<h2>SSSC 目前借助 Gaia DR3 能做什么？</h2>\n<p>\nGaia DR3 为约 G&nbsp;&le;&nbsp;15.5 的恒星提供连续 XP 光谱。\n在典型的广域图像（0.5&ndash;2&deg; 视场）上，这可提供 200&ndash;600 颗\n校准星，对大多数视场而言可轻松达到阶段 3。\n</p>\n<p>\n在真实数据的测试中，SSSC 的恒星颜色在不使用任何 QE 曲线的情况下与完整的分光光度标准相差在 1&ndash;2&nbsp;% 以内。每次运行时，已运行的每个阶段的残差 RMS 都会显示在校准质量瀑布面板中。\n</p>\n<p class="note">\n提示：在多个夜晚用同一套设备拍摄的图像上运行 SSSC。每次运行的 R(&lambda;) 都会保存到会话历史中，供多夜的阶段 4 使用。相机&nbsp;/&nbsp;设备标签字段会按传感器区分历史记录，因此不同成像系统之间的解不会混淆。\n</p>\n \n<hr>\n \n<h2 class="future">SSSC 借助 Gaia DR4 将能做什么？</h2>\n<p>\nGaia DR4 预计会将 XP 光谱扩展到 G&nbsp;&le;&nbsp;16.5，在大多数视场中\n<b>校准星数量约增加至三倍</b>。这意味着：\n</p>\n<ul>\n  <li>目前达到阶段 2 的视场将可靠地达到阶段 3</li>\n  <li>具有 16+ 个控制点的阶段 3 将得到良好约束（&gt;1000 颗星）</li>\n  <li>阶段 4 大气去相关变得可行 &mdash; 每个会话有足够的恒星\n      来解析 R(&lambda;) 中与大气质量相关的分量</li>\n</ul>\n<p>\n阶段 4 的最终目标：一旦您的硬件 R(&lambda;) 通过多夜数据收敛，\n它将被永久保存到您的会话缓存中。之后的每次校准\n运行都会将该曲线作为已知输入加载 &mdash; 无需求解器，阶段 2 的速度，\n经验上正确的精度。该曲线还能自我维护：反射镜氧化、\n传感器老化、滤镜更换都会表现为 R(&lambda;) 的漂移并触发更新。\n</p>\n \n<hr>\n \n<h2>参考文献</h2>\n<ul>\n  <li>Riello et al. 2021 &mdash; <i>Gaia EDR3: Photometric content and validation</i>,\n      A&amp;A 649, A3 &mdash; SSSC 所复现的校准流程</li>\n  <li>Carrasco et al. 2021 &mdash; <i>Gaia photometric science alerts programme</i></li>\n  <li>Fabricius et al. 2021 &mdash; <i>Gaia EDR3: Catalogue validation</i></li>\n</ul>\n<p class="note" style="margin-top:16px;">\nSSSC 是 SetiAstro Suite Pro 的一部分 &mdash; www.setiastro.com\n</p>\n',
+        '  ✓ Stage 3 (full R(λ)) solved from {0} stars.\n  Saved to the session history of this filter+camera combination.': '  ✓ 阶段 3（完整 R(λ)）已由 {0} 颗星求解。\n  已保存到此滤镜+相机组合的会话历史中。',
+        'The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the filters chosen: an OSC camera behind a UV/IR cut needs the UV/IR-cut curves, or the cut filter as LP/Cut.': '恒星与这些滤镜曲线不太吻合（标量拟合残差 {0:.0%}）。请检查所选滤镜：位于 UV/IR 截止滤镜后的 OSC 相机需要 UV/IR 截止曲线，或将截止滤镜作为 LP/Cut。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_SSSC_STAGE3.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_CALIBRATED_STATE = {
+    'SFCCDialog': {
+        'Calibrated ✓': '已校准 ✓',
+        'Applied to this image. It turns back into Calibrate when you change a setting,\nswitch to another image or undo.': '已应用于此图像。更改设置、切换到其他图像或撤销后，\n按钮会恢复为“校准”。',
+    },
+    'SSSCDialog': {
+        'Calibrated ✓': '已校准 ✓',
+        'Applied to this image. It turns back into Calibrate when you change a setting,\nswitch to another image or undo.': '已应用于此图像。更改设置、切换到其他图像或撤销后，\n按钮会恢复为“校准”。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_CALIBRATED_STATE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+_ADDITIONS_2026_11_28_SSSC_HISTORY = {
+    'SSSCDialog': {
+        'Every calibration is saved under a session: the R/G/B filters, LP filters and\ncamera / rig name together. Each run is solved on its own stars; the saved\nR(λ) curves and their uncertainties are the record the multi-night Stage 4\nwill combine.': '每次校准都保存在一个会话下：R/G/B 滤镜、LP 滤镜和\n相机 / 设备名称共同决定会话。每次运行只用它自己的恒星求解；\n保存的 R(λ) 曲线及其不确定度，是多夜阶段 4\n将要合并的记录。',
+        'View History…': '查看历史…',
+        'Every saved run of this session and the others: the R(λ) curves Stage 3\nmeasured, the channel gains run by run, and deleting a single bad run': '此会话及其他会话的每次已保存运行：阶段 3 测得的 R(λ) 曲线、\n每次运行的通道增益，并可删除单次不良运行',
+        'Session history unavailable: {0}': '会话历史不可用：{0}',
+        'Session {0}': '会话 {0}',
+        'Last: {0}  ·  Stage {1}  ·  {2} stars  ·  RMS {3}': '上次：{0}  ·  阶段 {1}  ·  {2} 颗星  ·  RMS {3}',
+        "No runs yet: the first calibration starts this setup's history.": '尚无运行：第一次校准将开始此设备的历史。',
+        '{0} other session(s) use these filters under a different camera name: see View History.': '另有 {0} 个会话以不同的相机名称使用这些滤镜：请查看“查看历史”。',
+        "Name the camera / rig to keep each setup's history apart.": '为相机 / 设备命名，以便将每套设备的历史分开。',
+        '1 run': '1 次运行',
+        '{0} runs': '{0} 次运行',
+        'nights unknown (no DATE-OBS)': '夜数未知（无 DATE-OBS）',
+        '1 night': '1 夜',
+        '{0} nights': '{0} 夜',
+        '{0}, {1}  ·  best: Stage {2} from {3} stars': '{0}，{1}  ·  最佳：阶段 {2}，{3} 颗星',
+        'LP: {0}': 'LP：{0}',
+    },
+    'SSSCHistoryDialog': {
+        '1 run': '1 次运行',
+        '{0} runs': '{0} 次运行',
+        'nights unknown (no DATE-OBS)': '夜数未知（无 DATE-OBS）',
+        '1 night': '1 夜',
+        '{0} nights': '{0} 夜',
+        '{0}, {1}  ·  best: Stage {2} from {3} stars': '{0}，{1}  ·  最佳：阶段 {2}，{3} 颗星',
+        'LP: {0}': 'LP：{0}',
+        'SSSC Session History': 'SSSC 会话历史',
+        'Session:': '会话：',
+        'Date': '日期',
+        'Image': '图像',
+        'Stage': '阶段',
+        'Stars': '星数',
+        'B−V range': 'B−V 范围',
+        'RMS': 'RMS',
+        'White ref.': '白参考',
+        'Airmass': '大气质量',
+        'DATE-AVG / DATE-OBS from the image header, else when the run was calibrated': '取自图像头的 DATE-AVG / DATE-OBS，否则为该次运行的校准时间',
+        'Delete Run': '删除运行',
+        "Remove the selected run(s) from this session's history": '从此会话的历史中删除所选运行',
+        'Close': '关闭',
+        '(current settings)': '（当前设置）',
+        'No runs saved for this session yet.': '此会话尚未保存任何运行。',
+        'Select a run in the table first.': '请先在表格中选择一次运行。',
+        "Delete {0} run(s) from this session's history? This cannot be undone.": '从此会话的历史中删除 {0} 次运行？此操作无法撤销。',
+        'Error': '错误',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_SSSC_HISTORY.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: FITS row order dropdown (Save As / Export options).
+_ADDITIONS_2026_11_28_FITS_ROW_ORDER = {
+    'ExportOptionsPanel': {
+        'FITS options': 'FITS 选项',
+        'Same as source file': '与源文件相同',
+        'Same as source file (bottom-up)': '与源文件相同（自下而上）',
+        'Same as source file (top-down)': '与源文件相同（自上而下）',
+        'Top-down': '自上而下',
+        'Bottom-up': '自下而上',
+        "The order the image rows are stored in. SASpro and PixInsight read both,\nusing the ROWORDER keyword. Siril shows top-down files upside down, so\nuse Bottom-up for files going to Siril.\nSame as source file: bottom-up when the image came from a bottom-up\nFITS (Siril's own files), top-down otherwise.": '图像行的存储顺序。SASpro 和 PixInsight 通过 ROWORDER 关键字\n两种都能读取。Siril 会把自上而下的文件显示为上下颠倒，\n因此要在 Siril 中使用的文件请选择“自下而上”。\n与源文件相同：图像来自自下而上的 FITS（Siril 自己的文件）时为自下而上，\n否则为自上而下。',
+        'Row order': '行顺序',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_FITS_ROW_ORDER.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: master darks split by capture-date gap (Darks tab + dark picks).
+_ADDITIONS_2026_11_28_DARK_DATE_GAP = {
+    'StackingSuiteDialog': {
+        'New master after a gap of:': '间隔超过以下天数时新建主暗场:',
+        ' days': ' 天',
+        'every night': '每晚',
+        'Darks with the same exposure, temperature, gain and offset make one master\nuntil there is a gap of more than this many days between the nights they\nwere shot. A dark library shot over a few nights stays one master; darks\nfrom other months or years become separate masters, and each light uses\nthe master nearest its own date.\nEvery night: one master per night. Darks with no date combine as before.': '曝光、温度、增益和偏置相同的暗场合成一个主暗场，\n直到拍摄夜晚之间的间隔超过此天数。\n几晚内拍摄的暗场库仍为一个主暗场；其他月份或年份的暗场\n成为单独的主暗场，每个亮场使用日期最接近的主暗场。\n每晚：每晚一个主暗场。没有日期的暗场照旧合成。',
+        "Shared session-detection toggle (also affects Lights and Flats).\nDarks don't use sessions: they combine by exposure, image size,\ntemperature, gain and offset, and split only by 'New master after\na gap of', so this setting does not change how darks are combined.": '共享的会话检测开关（同时影响亮场和平场）。\n暗场不使用会话：按曝光、图像尺寸、温度、增益和偏置合成，\n只按“间隔超过以下天数时新建主暗场”拆分，\n因此此设置不会改变暗场的合成方式。',
+        '⚠ darks from {0}, {1} days from these frames': '⚠ {0} 的暗场，与这些帧相隔 {1} 天',
+        "Auto picks by size, then gain, exposure, date and temperature. Each flat group's Dark row shows its pick: choose another master, or None, there.": '自动按尺寸选择，其次是增益、曝光、日期和温度。每个平场组的“暗场”行会显示所选项：可在该处改选其他主暗场，或选“无”。',
+        'Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only. Right-click frames to give them their own.': '自动按尺寸选择，其次是增益、曝光、日期和温度。可仅为本组改选其他主校准帧，或选“无”。右键单击帧可为其单独指定。',
+        'Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.': '自动按尺寸选择，其次是增益、曝光、日期和温度。可仅为本组改选其他主校准帧，或选“无”。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_DARK_DATE_GAP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-11-28: Lunar Solver window and messages, 3D Projection's Moon (true relief).
+_ADDITIONS_2026_11_28_LUNAR = {
+    'LunarSolver': {
+        'Unexpected error: {0}': '意外错误：{0}',
+        'Open a lunar image': '打开一幅月球图像',
+        'No capture time found in the image.': '图像中未找到拍摄时间。',
+        'From the WinJUPOS-style file name (UTC).': '来自 WinJUPOS 格式的文件名 (UTC)。',
+        "From the DATE-LOC header keyword (local time, converted with this computer's time zone).": '来自 DATE-LOC 头关键字（当地时间，已按此计算机的时区换算）。',
+        "From the EXIF capture time (local time, converted with this computer's time zone).": '来自 EXIF 拍摄时间（当地时间，已按此计算机的时区换算）。',
+        "From the SharpCap folder and file name (local time, converted with this computer's time zone).": '来自 SharpCap 文件夹和文件名（当地时间，已按此计算机的时区换算）。',
+        'From the EXIF capture time (UTC offset in the file).': '来自 EXIF 拍摄时间（文件中含 UTC 偏移）。',
+        'The detailed maps are on this computer': '详细地图已在此计算机上',
+        'Unsupported capture time {0}.': '不支持的拍摄时间 {0}。',
+        'Loading the detailed map of this area': '正在加载此区域的详细地图',
+        'Matching the surface on the detailed map': '正在详细地图上匹配月面',
+        'Finding the rotation and mirror': '正在确定旋转和镜像',
+        'Rendering the reference Moon': '正在渲染参考月球',
+        'Matching the surface': '正在匹配月面',
+        'Locating the image on the Moon': '正在月面上定位图像',
+        'Checking the Sun angle': '正在检查太阳角度',
+        'Final fit': '最终拟合',
+        "Computing the Moon's geometry": '正在计算月球几何参数',
+        'Searching with the Sun-free maps': '正在使用与光照无关的参考图搜索',
+        'Cancelled.': '已取消。',
+        'The albedo map download from the USGS map server was not a valid image. Try again later.': '从 USGS 地图服务器下载的反照率图不是有效图像。请稍后重试。',
+        'The detailed maps could not be downloaded.': '无法下载详细地图。',
+        'What was downloaded is kept: download again to continue.': '已下载的内容会保留：再次下载即可继续。',
+        'The image is blank.': '图像为空白。',
+        'From the {0} header keyword (UTC).': '来自 {0} 头关键字 (UTC)。',
+        '{0}: the surface matching found too few matches to trust.': '{0}：月面匹配找到的匹配点太少，结果不可信。',
+        '{0}: only {1} surface matches; at least 40 are needed.': '{0}：只有 {1} 个月面匹配；至少需要 40 个。',
+        '{0}: the fit is too loose ({1:.1f} px RMS).': '{0}：拟合过于松散（RMS {1:.1f} px）。',
+        'Matching surface features': '正在匹配月面特征',
+        'Searching around the limb': '正在沿月面边缘搜索',
+        'OpenCV is not available.': 'OpenCV 不可用。',
+        'No capture time: searching the Sun angle': '无拍摄时间：正在搜索太阳角度',
+        'Reference data download failed: {0}': '参考数据下载失败：{0}',
+        'The albedo map in {0} is unreadable. Delete it to download it again.': '{0} 中的反照率图无法读取。请删除它以重新下载。',
+        'Loading the reference maps': '正在加载参考图',
+        'The detailed map of this area could not be downloaded.': '无法下载此区域的详细地图。',
+        'Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.': '请连接到互联网，或在 Lunar Solver 窗口中下载详细地图以供离线使用。',
+        'Could not read the capture time {0}.': '无法读取拍摄时间 {0}。',
+        'Searching the whole near side': '正在搜索整个月球正面',
+        'Checking the best placements': '正在检查最佳位置',
+        'Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.': '没有拍摄时间，无法将图像定位到月面上。请输入拍摄日期和时间后重新解析。',
+        'Downloading LOLA terrain ({0} of {1} MB)': '正在下载 LOLA 地形（{0} / {1} MB）',
+        'Downloading the albedo map ({0} of 2)': '正在下载反照率图（{0} / 2）',
+        'Reference data download failed: {0}. Check the internet connection and try again.': '参考数据下载失败：{0}。请检查网络连接后重试。',
+        'Downloading the detailed maps ({0} of {1} MB)': '正在下载详细地图（{0} / {1} MB）',
+        'Downloading the detailed albedo of this area ({0} of {1})': '正在下载此区域的详细反照率图（{0} / {1}）',
+        'Preparing the blind search, one time only ({0} of {1})': '正在准备盲搜索，仅需一次（{0} / {1}）',
+        'Final fit with the capture time': '使用拍摄时间进行最终拟合',
+        'Could not place the image on the Moon.': '无法将图像定位到月面上。',
+        'No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.': '图像中没有任何部分与该时间的预测月球相符。请检查拍摄日期和时间；如果未知，请勾选“日期未知”后重新解析。',
+        'The albedo map could not be downloaded: {0}. Check the internet connection and try again.': '无法下载反照率图：{0}。请检查网络连接后重试。',
+        'Check the internet connection.': '请检查网络连接。',
+        'Full disc': '全月面',
+        'Close-up': '局部特写',
+        'Blind search': '盲搜索',
+        'A detailed albedo map in {0} is unreadable. Delete it to download it again.': '{0} 中的某个详细反照率图无法读取。请删除它以重新下载。',
+        'Downloading the detailed map of this area ({0} of {1} MB)': '正在下载此区域的详细地图（{0} / {1} MB）',
+    },
+    'LunarSolverDialog': {
+        'Lunar Solver': 'Lunar Solver',
+        'Capture time (UTC)': '拍摄时间 (UTC)',
+        'Date unknown (slower blind search)': '日期未知（较慢的盲搜索）',
+        'Solve without a capture time: the Sun angle and libration are searched for.\nTakes two or three times as long as a dated solve.': '在没有拍摄时间的情况下解析：将搜索太阳角度和天平动。\n耗时是有日期解析的两到三倍。',
+        'Read From Image': '从图像读取',
+        "Read the capture time from the image's header or file name again": '重新从图像的头信息或文件名读取拍摄时间',
+        'Observing site': '观测地点',
+        "Your site refines the libration by up to 1 degree.\nWithout it the Earth's centre is used and the fit absorbs the difference.": '您的观测地点可将天平动修正最多 1 度。\n若不提供，则使用地心，差异由拟合吸收。',
+        'East positive (west longitudes are negative)': '东经为正（西经为负）',
+        'Latitude:': '纬度：',
+        'Longitude (E+):': '经度 (E+)：',
+        'Image scale (helps small fields)': '图像比例（有助于小视场）',
+        "Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find\nby matching alone; with the scale known, every rotation and position on the near side is searched.\nRead from the image's FITS header when it has one, otherwise taken from your last solve.": '每像素角秒数。小于约 200 km 的视场表面特征太少，仅靠匹配\n无法定位；已知比例时，将搜索月球正面上的每个旋转角度和位置。\n若图像带有 FITS 头信息则从中读取，否则沿用您上次的解析。',
+        'Detailed maps (small fields)': '详细地图（小视场）',
+        'Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.\nEach area is downloaded the first time a solve needs it and kept. Download them all to solve\nsmall fields without an internet connection.': '小而清晰的视场会与其所在区域的 64 px/° 地图（每像素 0.47 km）进行比对。\n每个区域在解析首次需要时下载并保留。全部下载后，无需网络连接\n即可解析小视场。',
+        'Download for Offline Use': '下载以供离线使用',
+        'Labels': '标签',
+        'Named craters': '已命名的环形山',
+        'Maria, mountains and valleys': '月海、山脉和月谷',
+        'Rilles, ridges and crater chains': '月溪、皱脊和坑链',
+        'Lettered craters (Copernicus A, ...)': '字母编号环形山（Copernicus A, ...）',
+        'Spacecraft landing sites': '航天器着陆点',
+        'Label the unlit side too': '同时标注未受光照的一侧',
+        'Smallest feature:': '最小特征：',
+        'Label only features at least this wide in the image': '仅标注在图像中至少有此宽度的特征',
+        'Solve': '解析',
+        'Cancel': '取消',
+        'Solution': '解析结果',
+        'Fit:': '拟合：',
+        'Confidence:': '置信度：',
+        'Scale:': '比例：',
+        'Lunar north:': '月球北向：',
+        'Mirrored:': '镜像：',
+        'Libration:': '天平动：',
+        'Sun:': '太阳：',
+        'Phase:': '月相：',
+        'Frame centre:': '画面中心：',
+        'Solved for:': '解析时刻：',
+        'Create Annotated Image': '创建标注图像',
+        'Open a copy of the image with the labels drawn in, as a new view': '以新视图打开绘有标签的图像副本',
+        'Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.': '滚轮：缩放。拖动：平移。双击：适应视图。右键单击特征可查看详情。',
+        'Fit': '适应',
+        'Fit the whole image in the view (double-click the image does the same)': '使整幅图像适应视图（双击图像效果相同）',
+        '1:1': '1:1',
+        'One image pixel per screen pixel': '一个图像像素对应一个屏幕像素',
+        'Untitled': '无标题',
+        'No image open.': '未打开图像。',
+        'Image: {0}': '图像：{0}',
+        'This image already has a lunar solution. Solve again to replace it.': '此图像已有月面解析结果。再次解析将替换它。',
+        'From the image header.': '来自图像头信息。',
+        'From your last solve. Uncheck if this image was taken with a different telescope or camera.': '来自您上次的解析。如果此图像是用不同的望远镜或相机拍摄的，请取消勾选。',
+        'Not in the image. Enter it if you know it.': '图像中没有此信息。如已知请输入。',
+        'No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.': '图像中未找到拍摄时间。请输入，或保持勾选“日期未知”以进行盲搜索。',
+        'Starting…': '正在开始…',
+        'All {0} MB are on this computer: small fields solve offline.': '全部 {0} MB 已在此计算机上：小视场可离线解析。',
+        'None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.': '此计算机上尚无（共 {0} MB）。每个区域在解析首次需要时下载。',
+        '{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.': '此计算机上已有 {0} / {1} MB。每个缺失的区域在解析首次需要时下载。',
+        'Starting the download…': '正在开始下载…',
+        'The detailed maps are on this computer.': '详细地图已在此计算机上。',
+        'Download stopped. What was downloaded is kept: press the button again to continue.': '下载已停止。已下载的内容会保留：再次按下按钮即可继续。',
+        'Cancelling…': '正在取消…',
+        'Cancelled.': '已取消。',
+        'The image changed while it was being solved, so the solution was not stored. Solve again.': '图像在解析过程中发生了变化，因此未保存解析结果。请重新解析。',
+        'Solved ({0}). The solution is stored with the image.': '解析完成（用时 {0}）。解析结果已随图像保存。',
+        'full disc': '全月面',
+        'close-up': '局部特写',
+        'blind search': '盲搜索',
+        '{0} matches, {1:.2f} px RMS ({2})': '{0} 个匹配，RMS {1:.2f} px（{2}）',
+        '{0:.0f} % of the photo explained': '解释了照片的 {0:.0f} %',
+        '; runner-up {0:.1f} %': '；次优 {0:.1f} %',
+        "How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.": '在此位置及最佳拟合的太阳光照下，月球反照率图和坡度图所能解释的带通滤波后照片的比例。次优是搜索找到的其他位置中最好的一个。',
+        'off the Moon': '不在月面上',
+        '{0:.2f}° {1}, {2:.2f}° {3}': '{0:.2f}° {1}，{2:.2f}° {3}',
+        '{0:.3f}″/px, {1:.3f} km/px at disc centre': '{0:.3f}″/px，月面中心处 {1:.3f} km/px',
+        '{0:.3f} km/px at disc centre': '月面中心处 {0:.3f} km/px',
+        '{0:.1f}° clockwise from up': '自正上方顺时针 {0:.1f}°',
+        'Yes (mirror image of the sky)': '是（天空的镜像）',
+        'No': '否',
+        '{0:+.2f}° latitude, {1:+.2f}° longitude': '纬度 {0:+.2f}°，经度 {1:+.2f}°',
+        'colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)': '余经度 ≈ {0:.0f}°（近似值：视场内明暗变化太少，无法精确确定）',
+        'colongitude {0:.1f}°': '余经度 {0:.1f}°',
+        'Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude': '日下点：纬度 {0:+.2f}°，经度 {1:+.2f}°',
+        'no date (Sun angle and libration found by search)': '无日期（太阳角度和天平动通过搜索得出）',
+        'New Moon': '新月',
+        'Full Moon': '满月',
+        'First quarter': '上弦月',
+        'Last quarter': '下弦月',
+        'Waxing crescent': '蛾眉月',
+        'Waxing gibbous': '盈凸月',
+        'Waning crescent': '残月',
+        'Waning gibbous': '亏凸月',
+        '{0}, {1:.0f} % lit, phase angle {2:.1f}°': '{0}，照亮 {1:.0f} %，相位角 {2:.1f}°',
+        'x {0:.0f}  y {1:.0f}   off the Moon': 'x {0:.0f}  y {1:.0f}   不在月面上',
+        'x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}': 'x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}',
+        'Solve the image to identify features': '解析图像后即可识别特征',
+        'Off the Moon': '不在月面上',
+        '{0} landing site': '{0} 着陆点',
+        'Details…': '详情…',
+        'Zoom to it': '缩放至该处',
+        'Copy name': '复制名称',
+        'Copy its coordinates': '复制其坐标',
+        'Look up on Wikipedia': '在 Wikipedia 上查找',
+        'This point: {0}': '此点：{0}',
+        "Copy this point's coordinates": '复制此点的坐标',
+        'Zoom in here': '在此处放大',
+        'Fit the image': '使图像适应视图',
+        'Mission': '任务',
+        'Position': '位置',
+        'Accuracy': '精度',
+        'as announced at the time, not confirmed from orbit': '按当时公布的数据，未经轨道确认',
+        'measured from Lunar Reconnaissance Orbiter images (tens of metres)': '根据月球勘测轨道飞行器图像测得（精度数十米）',
+        'Kind': '类型',
+        'Size': '尺寸',
+        '{0:.1f} km across ({1:.0f} px in this image)': '直径 {0:.1f} km（在此图像中为 {1:.0f} px）',
+        'Centre': '中心',
+        'lit, Sun {0:.1f}° above the horizon': '受光照，太阳位于地平线上方 {0:.1f}°',
+        'on the terminator (Sun on the horizon)': '位于晨昏线上（太阳在地平线上）',
+        'in darkness, Sun {0:.1f}° below the horizon': '处于黑暗中，太阳位于地平线下方 {0:.1f}°',
+        '(from the approximate Sun angle of an undated solve)': '（基于无日期解析的近似太阳角度）',
+        'Lighting': '光照',
+        'Height': '高度',
+        '{0:+.2f} km against the 1737.4 km sphere (LOLA)': '相对于 1737.4 km 球面 {0:+.2f} km (LOLA)',
+        'You clicked': '您点击的位置',
+        '{0} landing site ({1}, {2}, {3})': '{0} 着陆点（{1}，{2}，{3}）',
+        ', position as announced, not confirmed from orbit': '，位置为公布值，未经轨道确认',
+        '{0} (lunar labels)': '{0}（月面标签）',
+        'Could not open the annotated image: {0}': '无法打开标注图像：{0}',
+        'crater': '环形山',
+        'satellite crater': '卫星环形山',
+        'rille (rima)': '月溪 (rima)',
+        'mountain (mons, montes)': '山峰、山脉 (mons, montes)',
+        'wrinkle ridge (dorsum)': '皱脊 (dorsum)',
+        'sea (mare)': '月海 (mare)',
+        'lake (lacus)': '湖 (lacus)',
+        'crater chain (catena)': '坑链 (catena)',
+        'valley (vallis)': '月谷 (vallis)',
+        'bay (sinus)': '湾 (sinus)',
+        'cape (promontorium)': '岬角 (promontorium)',
+        'scarp (rupes)': '断崖 (rupes)',
+        'station (statio)': '基地 (statio)',
+        'marsh (palus)': '沼 (palus)',
+        'ocean (oceanus)': '洋 (oceanus)',
+        'plain (planitia)': '平原 (planitia)',
+        'landing-site name': '着陆点名称',
+        'albedo feature': '反照率特征',
+        'China': '中国',
+        'India': '印度',
+        'Japan': '日本',
+        'USA': '美国',
+        'USSR': '苏联',
+        'crewed': '载人',
+        'lander': '着陆器',
+        'lander and rover': '着陆器和月球车',
+        'rover': '月球车',
+        'sample return': '采样返回',
+    },
+    'PlanetProjectionDialog': {
+        'Moon relief': '月面立体地形',
+        "Use the Lunar Solver's placement stored with this image": '使用随此图像保存的 Lunar Solver 定位结果',
+        'This image was already placed on the Moon by Tools > Lunar Solver, so no capture time\nis needed here. Untick to place it again from the capture time below.': '此图像已由 工具 > Lunar Solver 定位到月面上，因此这里无需拍摄时间。\n取消勾选可根据下方的拍摄时间重新定位。',
+        'Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.': 'UTC 拍摄时间（曝光中点）。它决定太阳角度和月球天平动。',
+        'From image': '从图像读取',
+        'Read the capture time from the header, EXIF or a SharpCap file name.': '从头信息、EXIF 或 SharpCap 文件名读取拍摄时间。',
+        'Captured:': '拍摄时间：',
+        'Date unknown - solve it from the image (slower)': '日期未知 - 从图像解析（较慢）',
+        'Site': '观测地点',
+        'Your observing location. Without it the libration is fitted from the image.': '您的观测地点。若不提供，将根据图像拟合天平动。',
+        'LOLA terrain (NASA laser altimeter)': 'LOLA 地形（NASA 激光高度计）',
+        'Derived from this image (shadows + shading, experimental)': '由此图像推导（阴影 + 明暗，实验性）',
+        "Where the heights come from.\nLOLA: NASA's measured terrain, draped with your image.\nDerived: measured from your own image - shadow lengths with the Sun angle for the\ncapture time, plus slope from shading near the terminator. Works best on a linear\n(unstretched) image with the terminator in frame. It is scored against LOLA.": '高度数据的来源。\nLOLA：NASA 实测地形，并覆盖上您的图像。\n推导：从您自己的图像测量 - 根据拍摄时间的太阳角度计算阴影长度，\n并从晨昏线附近的明暗推算坡度。最适合晨昏线位于画面内的\n线性（未拉伸）图像。结果会与 LOLA 对比评分。',
+        'Heights:': '高度：',
+        'Starting height exaggeration (the viewer has a slider for it).\nLunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.': '初始高度夸张倍数（查看器中有对应的滑块）。\n月面起伏约为半径的 0.3%；x5-x10 便于观察。',
+        'Terrain mesh detail. The picture itself is always shown at full\nresolution; more vertices give finer terrain but a heavier page.': '地形网格细节。图像本身始终以全分辨率\n显示；顶点越多，地形越精细，但页面越大。',
+        'Terrain vertices:': '地形顶点数：',
+        'Exaggeration (x):': '夸张倍数 (x)：',
+        'Show the rest of the Moon around the image': '在图像周围显示月球的其余部分',
+        'Completes the globe from NASA LOLA terrain and Clementine albedo, lit by\nthe same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).': '用 NASA LOLA 地形和 Clementine 反照率补全月球，并以相同的太阳\n照明，使图像位于完整的月球上（可在查看器中隐藏）。',
+        'Save 3D Viewer…': '保存 3D 查看器…',
+        'Save the explorer as one HTML file. It opens offline in any browser\nand can be shared.': '将 3D 浏览视图保存为单个 HTML 文件。可在任何浏览器中离线打开，\n并可分享。',
+        'Save Mesh…': '保存网格…',
+        'Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.': '保存带纹理的地形网格 (PLY + OBJ)，供 Blender / MeshLab 使用。',
+        'Could not download the lunar terrain data: {0}.\n\nCheck the internet connection and Generate again. Each download is cached, so it is needed only once per area.': '无法下载月球地形数据：{0}。\n\n请检查网络连接，然后再次点击“生成”。每次下载都会缓存，因此每个区域只需下载一次。',
+        "Capture time from the Lunar Solver's solution.": '拍摄时间来自 Lunar Solver 的解析结果。',
+        'date solved blind, colongitude {0:.1f}°': '日期经盲解析得出，余经度 {0:.1f}°',
+        'full disc': '全月面',
+        'close-up': '局部特写',
+        'blind search': '盲搜索',
+        'Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).': '已由 Lunar Solver 定位（{0}，RMS {1:.2f} px；{2}）。',
+        'Capture time: {0}': '拍摄时间：{0}',
+        'Capture time from the image.': '拍摄时间来自图像。',
+        "No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.": '图像中未找到拍摄时间，因此将从图像解析日期（较慢）。取消勾选“日期未知”可输入 UTC 时间。',
+        'Lunar Relief': '月面立体地形',
+        "No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.": '此图像中未找到拍摄时间。请输入 UTC 时间，或勾选“日期未知”以从图像解析。',
+        "No capture time found in the image - enter it (UTC) or tick 'Date unknown'.": '图像中未找到拍摄时间 - 请输入 (UTC) 或勾选“日期未知”。',
+        'No image loaded.': '未加载图像。',
+        'The lunar solver is not available in this build, so the image cannot be placed on the globe yet.': '此版本不包含 Lunar Solver，因此暂时无法将图像定位到月球上。',
+        'Placing the image on the lunar globe...': '正在将图像定位到月球上...',
+        'Cancel': '取消',
+        'Lunar Relief - terrain data': '月面立体地形 - 地形数据',
+        'Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in\n{0}\n\nAbout 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups\ncover (whole-disc work uses the 35 MB set only).\n\nDownload when needed?': '月面立体地形使用 NASA LRO 地形和反照率数据，只需下载一次并缓存于\n{0}\n\n首次约需 35 MB，之后局部特写所覆盖的每个 4° 纬度带\n各需约 12 MB（全月面处理仅使用 35 MB 数据集）。\n\n是否在需要时下载？',
+        'Mesh saved: {0}.ply and .obj': '网格已保存：{0}.ply 和 .obj',
+        'Date solved blind from the image: colongitude {0:.1f}°.': '已从图像盲解析出日期：余经度 {0:.1f}°。',
+        'Could not write the 3D viewer:\n{0}\n\nUse Save 3D Viewer to put it somewhere else.': '无法写入 3D 查看器：\n{0}\n\n请使用“保存 3D 查看器”将其保存到其他位置。',
+        'Open this file in your web browser:\n{0}': '请在网页浏览器中打开此文件：\n{0}',
+        'Save 3D Viewer As': '3D 查看器另存为',
+        'HTML Files (*.html)': 'HTML 文件 (*.html)',
+        'Could not save the viewer:\n{0}': '无法保存查看器：\n{0}',
+        'Save Mesh As': '网格另存为',
+        'PLY mesh (*.ply)': 'PLY 网格 (*.ply)',
+        'Building the mesh...': '正在构建网格...',
+        'Writing {0}...': '正在写入 {0}...',
+        'Saving the mesh...': '正在保存网格...',
+        'Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.': '已由 Lunar Solver 定位（{0}）：{2} 个匹配的 RMS 为 {1:.2f} px；余经度 {3:.1f}°；{4:.2f} km/px。',
+        'Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.': '已定位到月球上（{0}）：{2} 个匹配的 RMS 为 {1:.2f} px；余经度 {3:.1f}°；{4:.2f} km/px。',
+        'The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.': '日期是盲解析得出的，太阳角度只是近似值，因此推导出的高度也是近似值。请输入拍摄时间并重新解析。',
+        'Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.': '推导区域：以 {1:.1f}°{2}，{3:.1f}°{4} 为中心、边长 {0:.0f} km 的正方形；由 {5} 个阴影锚定。',
+        'Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.': '与 LOLA 对比：局部起伏相关系数 {0:.2f}，幅度 {1:.0%}；朝向太阳的坡度相关系数 {2:.2f}。',
+        'Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.': '一致性较低：只有线性、未锐化的叠加图像才能从明暗中读出真实坡度。请尝试使用叠加器的原始输出。',
+        'Downloading LOLA terrain for this area ({0} of {1} MB)...': '正在下载此区域的 LOLA 地形（{0} / {1} MB）...',
+        'This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.': '此图像只有 {0} 个亮度级别（8 位或已处理的数据），这会限制由明暗推导的坡度。',
+        'Measuring shadows and shading...': '正在测量阴影和明暗...',
+        'No lunar surface in this image.': '此图像中没有月面。',
+        'The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.': '无法下载此区域的详细 LOLA 地形（{0}），因此使用了较粗糙的 1.9 km 全球地形。联网后再次点击“生成”可获得完整细节。',
+        'Building the 3D terrain...': '正在构建 3D 地形...',
+        'heights derived from this image (shadows + shading)': '由此图像推导的高度（阴影 + 明暗）',
+        'NASA LOLA terrain, {0:g} px/deg': 'NASA LOLA 地形，{0:g} px/°',
+        'Preparing the 3D viewer...': '正在准备 3D 查看器...',
+        'date unknown (colongitude {0:.1f}°)': '日期未知（余经度 {0:.1f}°）',
+        '{0:.2f} km/px': '{0:.2f} km/px',
+        'placed to {0:.2f} px RMS': '定位精度 RMS {0:.2f} px',
+        'Derived heights agree poorly with LOLA here (corr {0:.2f}).': '此处推导的高度与 LOLA 吻合度较差（相关系数 {0:.2f}）。',
+        'Moon (true relief: LOLA or from this image)': '月球（真实地形：LOLA 或来自此图像）',
+        "Explore the Moon in 3D: your image laid on real terrain heights.\n• Placement: the Lunar Solver's solution stored with the image, or solved here\n• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading\n• Opens in your web browser (works offline): rotate, zoom and fly over the surface": '以 3D 方式探索月球：将您的图像铺设在真实的地形高度上。\n• 定位：使用随图像保存的 Lunar Solver 解析结果，或在此处解析\n• 高度：NASA 的 LOLA 地形，或由此图像的阴影和明暗推导\n• 在网页浏览器中打开（可离线使用）：旋转、缩放并飞越月面',
+    },
+    'AstroSuiteProMainWindow': {
+        'Lunar Solver...': 'Lunar Solver...',
+        'Find where a lunar image sits on the Moon and label its features': '确定月球图像在月面上的位置并标注其特征',
+    },
+    'HelpSupport': {
+        'Lunar Solver': 'Lunar Solver',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_11_28_LUNAR.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

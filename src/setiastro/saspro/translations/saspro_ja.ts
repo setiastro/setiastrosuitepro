@@ -4711,6 +4711,42 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>All Analysis Tools</source>
       <translation>すべての解析ツール</translation>
     </message>
+    <message>
+      <source>Scripts &amp;&amp; &amp;Workflows</source>
+      <translation>スクリプトとワークフロー(&amp;W)</translation>
+    </message>
+    <message>
+      <source>Help</source>
+      <translation>ヘルプ</translation>
+    </message>
+    <message>
+      <source>Variable Stars &amp;&amp; Exoplanets...</source>
+      <translation>変光星と系外惑星...</translation>
+    </message>
+    <message>
+      <source>Find variable stars and exoplanet transits in time-series subs</source>
+      <translation>時系列サブから変光星と系外惑星のトランジットを探す</translation>
+    </message>
+    <message>
+      <source>Don't ask again unless there are unsaved images</source>
+      <translation>未保存の画像がない限り、今後は確認しない</translation>
+    </message>
+    <message>
+      <source>Preferences &gt; Always ask before exiting turns it back on.</source>
+      <translation>「環境設定 &gt; 終了前に常に確認する」で再びオンにできます。</translation>
+    </message>
+    <message>
+      <source>Never saved:</source>
+      <translation>一度も保存されていない:</translation>
+    </message>
+    <message>
+      <source>Lunar Solver...</source>
+      <translation>Lunar Solver...</translation>
+    </message>
+    <message>
+      <source>Find where a lunar image sits on the Moon and label its features</source>
+      <translation>月の画像が月面のどこにあるかを特定し、地形にラベルを付けます</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -13559,6 +13595,118 @@ the border) or the frame doesn't cover it.</source>
       <source>⚠️ Using approximate XISF WCS (star matching may be imprecise)</source>
       <translation>⚠️ 近似の XISF WCS を使用中 (星のマッチングが不正確な場合があります)</translation>
     </message>
+    <message>
+      <source>Variable Stars &amp; Exoplanets</source>
+      <translation>変光星と系外惑星</translation>
+    </message>
+    <message>
+      <source>Calibrated Subs</source>
+      <translation>キャリブレーション済み画像</translation>
+    </message>
+    <message>
+      <source>Load Frames</source>
+      <translation>フレームを読み込む</translation>
+    </message>
+    <message>
+      <source>Frames already loaded: {0}
+New frames selected: {1}</source>
+      <translation>読み込み済みのフレーム: {0}
+新しく選択したフレーム: {1}</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>追加</translation>
+    </message>
+    <message>
+      <source>Replace</source>
+      <translation>置き換え</translation>
+    </message>
+    <message>
+      <source>Select Calibrated Frames</source>
+      <translation>キャリブレーション済みフレームを選択</translation>
+    </message>
+    <message>
+      <source>Fold at:</source>
+      <translation>折りたたむ周期:</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle peak</source>
+      <translation>Lomb-Scargle のピーク</translation>
+    </message>
+    <message>
+      <source>2 × Lomb-Scargle peak</source>
+      <translation>2 × Lomb-Scargle のピーク</translation>
+    </message>
+    <message>
+      <source>BLS period</source>
+      <translation>BLS 周期</translation>
+    </message>
+    <message>
+      <source>2 × BLS period</source>
+      <translation>2 × BLS 周期</translation>
+    </message>
+    <message>
+      <source>Custom</source>
+      <translation>カスタム</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>周期:</translation>
+    </message>
+    <message>
+      <source>Detrended</source>
+      <translation>トレンド除去済み</translation>
+    </message>
+    <message>
+      <source>Phase (0 = minimum light)</source>
+      <translation>位相 (0 = 極小)</translation>
+    </message>
+    <message>
+      <source>No usable points to fold.</source>
+      <translation>折りたたみに使える点がありません。</translation>
+    </message>
+    <message>
+      <source>data</source>
+      <translation>データ</translation>
+    </message>
+    <message>
+      <source>phase bins (0.02)</source>
+      <translation>位相ビン (0.02)</translation>
+    </message>
+    <message>
+      <source>{0} — folded at P = {1:.6f} d</source>
+      <translation>{0} — P = {1:.6f} d で折りたたみ</translation>
+    </message>
+    <message>
+      <source>Variable Star Fold</source>
+      <translation>変光星の位相折りたたみ</translation>
+    </message>
+    <message>
+      <source>Add the new frames to the loaded ones (another night, or another folder), or replace them?</source>
+      <translation>新しいフレームを読み込み済みのフレームに追加しますか (別の夜や別のフォルダー)、それとも置き換えますか?</translation>
+    </message>
+    <message>
+      <source>Period to fold at.  Lomb-Scargle suits smooth variation (pulsating
+stars); BLS suits eclipses.  An EW binary's two minima put both at
+half its period: use the 2 × choices.  Type a period for Custom.</source>
+      <translation>折りたたむ周期。Lomb-Scargle はなめらかな変化 (脈動
+変光星) に、BLS は食に向いています。EW 型連星は 2 つの極小のため、どちらも
+周期の半分になります: 2 × の選択肢を使ってください。カスタムでは周期を入力します。</translation>
+    </message>
+    <message>
+      <source>Off: the differential flux before detrending, every night at its own
+level.  A trend fit can take part of a slow variation with it.
+On: the curve with the main window's Detrend applied, which also
+divides out the step at a meridian flip.</source>
+      <translation>オフ: トレンド除去前の差分フラックス。各夜はそれぞれの
+レベルのままです。トレンドのフィットはゆっくりした変化の一部を取り去ることがあります。
+オン: メインウィンドウのトレンド除去を適用した曲線。子午線反転での
+段差も割り戻します。</translation>
+    </message>
+    <message>
+      <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
+      <translation>P = {0:.6f} d ({1:.3f} h)   極小 JD {2:.5f} (UTC)   ビン振幅 {3:.3f} mag   {4:.1f} 周期をカバー</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -18723,6 +18871,14 @@ Ctrl + クリック &amp; ドラッグでパン。
       <source>🖱️ &lt;b&gt;Click&lt;/b&gt;: show hue  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Shift+Click&lt;/b&gt;: select that color  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+Drag&lt;/b&gt;: pan  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+Drag&lt;/b&gt;: draw region mask  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Wheel&lt;/b&gt;: zoom</source>
       <translation>🖱️ &lt;b&gt;クリック&lt;/b&gt;: 色相を表示  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Shift+クリック&lt;/b&gt;: その色を選択  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+ドラッグ&lt;/b&gt;: パン  &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+ドラッグ&lt;/b&gt;: 領域マスクを描画  &amp;nbsp;•&amp;nbsp; &lt;b&gt;ホイール&lt;/b&gt;: ズーム</translation>
     </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>色度</translation>
+    </message>
+    <message>
+      <source>Lightness</source>
+      <translation>明度</translation>
+    </message>
   </context>
   <context>
     <name>SettingsDialog</name>
@@ -19777,6 +19933,22 @@ GPU アクセラレーションを有効にするには SASpro を再起動し�
     <message>
       <source>System</source>
       <translation>システム</translation>
+    </message>
+    <message>
+      <source>This is already being installed by the setup window. Help &gt; Welcome and Setup shows its progress.</source>
+      <translation>これはすでにセットアップウィンドウでインストール中です。進行状況は「ヘルプ &gt; ようこそとセットアップ」で確認できます。</translation>
+    </message>
+    <message>
+      <source>Always ask before exiting</source>
+      <translation>終了前に常に確認する</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro asks before it closes.
+Unchecked, it only asks when an image has unsaved edits or was
+never saved, or an install or download is still running.</source>
+      <translation>オンにすると、SASpro は閉じる前に確認します。
+オフにすると、未保存の編集がある画像や一度も保存されていない画像、
+実行中のインストール・ダウンロードがある場合にのみ確認します。</translation>
     </message>
   </context>
   <context>
@@ -28244,6 +28416,57 @@ Kept: the stacking folder and other paths, the loaded frames, the masters and th
 
 保持されるもの：スタッキングフォルダーとその他のパス、読み込んだフレーム、マスターとその Dark/Flat の選択、位置合わせセットと基準フレーム、保存したプロファイル、「最適化…」の測定結果。フレームがグループ化の許容値でグループ分けされている間は、その許容値も保持されます。</translation>
     </message>
+    <message>
+      <source>New master after a gap of:</source>
+      <translation>次の間隔が空いたら新しいマスター:</translation>
+    </message>
+    <message>
+      <source> days</source>
+      <translation> 日</translation>
+    </message>
+    <message>
+      <source>every night</source>
+      <translation>毎晩</translation>
+    </message>
+    <message>
+      <source>Darks with the same exposure, temperature, gain and offset make one master
+until there is a gap of more than this many days between the nights they
+were shot. A dark library shot over a few nights stays one master; darks
+from other months or years become separate masters, and each light uses
+the master nearest its own date.
+Every night: one master per night. Darks with no date combine as before.</source>
+      <translation>露出・温度・ゲイン・オフセットが同じダークは、撮影した夜の間隔が
+この日数を超えるまで 1 つのマスターにまとめます。数晩で撮ったダーク
+ライブラリは 1 つのマスターのまま、別の月や年のダークは別のマスターになり、
+各ライトは自分の日付に最も近いマスターを使います。
+毎晩: 1 晩ごとに 1 つのマスター。日付のないダークは従来どおりまとめます。</translation>
+    </message>
+    <message>
+      <source>Shared session-detection toggle (also affects Lights and Flats).
+Darks don't use sessions: they combine by exposure, image size,
+temperature, gain and offset, and split only by 'New master after
+a gap of', so this setting does not change how darks are combined.</source>
+      <translation>セッション検出の共通トグルです (ライトとフラットにも影響します)。
+ダークはセッションを使いません: 露出、画像サイズ、温度、ゲイン、オフセットで
+まとめ、「次の間隔が空いたら新しいマスター」でのみ分けるため、
+この設定はダークのまとめ方を変えません。</translation>
+    </message>
+    <message>
+      <source>⚠ darks from {0}, {1} days from these frames</source>
+      <translation>⚠ {0} のダーク、これらのフレームから {1} 日</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure, date and temperature. Each flat group's Dark row shows its pick: choose another master, or None, there.</source>
+      <translation>自動ではサイズ、次にゲイン、露出、日付、温度の順で選びます。各フラットグループの「ダーク」行に選択が表示されます: そこで別のマスターまたは「なし」を選んでください。</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only. Right-click frames to give them their own.</source>
+      <translation>自動ではサイズ、次にゲイン、露出、日付、温度の順で選びます。このグループだけ、別のマスターまたは「なし」を選べます。フレームを右クリックすると、そのフレーム専用のものを指定できます。</translation>
+    </message>
+    <message>
+      <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
+      <translation>自動ではサイズ、次にゲイン、露出、日付、温度の順で選びます。このグループだけ、別のマスターまたは「なし」を選べます。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -31284,6 +31507,14 @@ Open images, tool settings, presets and shortcuts are not changed.</source>
     <message>
       <source>analyze dither offsets from a set of frames or a completed stack run</source>
       <translation>一連のフレームまたは完了したスタック実行からディザオフセットを解析</translation>
+    </message>
+    <message>
+      <source>Variable Stars &amp;&amp; Exoplanets...</source>
+      <translation>変光星と系外惑星...</translation>
+    </message>
+    <message>
+      <source>Find variable stars and exoplanet transits in time-series subs</source>
+      <translation>時系列サブから変光星と系外惑星のトランジットを探す</translation>
     </message>
   </context>
   <context>
@@ -39762,6 +39993,46 @@ SASpro は次の場所を確認します:
 
 プロファイルがインストールされるまで、表示とエクスポートのタグ付けは sRGB にフォールバックします。</translation>
     </message>
+    <message>
+      <source>FITS options</source>
+      <translation>FITS オプション</translation>
+    </message>
+    <message>
+      <source>Same as source file</source>
+      <translation>元のファイルと同じ</translation>
+    </message>
+    <message>
+      <source>Same as source file (bottom-up)</source>
+      <translation>元のファイルと同じ（下から上）</translation>
+    </message>
+    <message>
+      <source>Same as source file (top-down)</source>
+      <translation>元のファイルと同じ（上から下）</translation>
+    </message>
+    <message>
+      <source>Top-down</source>
+      <translation>上から下</translation>
+    </message>
+    <message>
+      <source>Bottom-up</source>
+      <translation>下から上</translation>
+    </message>
+    <message>
+      <source>The order the image rows are stored in. SASpro and PixInsight read both,
+using the ROWORDER keyword. Siril shows top-down files upside down, so
+use Bottom-up for files going to Siril.
+Same as source file: bottom-up when the image came from a bottom-up
+FITS (Siril's own files), top-down otherwise.</source>
+      <translation>画像の行を保存する順序です。SASpro と PixInsight は ROWORDER キーワードで
+どちらも読み込めます。Siril は上から下のファイルを上下逆に表示するため、
+Siril で使うファイルには「下から上」を選んでください。
+元のファイルと同じ：下から上の FITS（Siril 自身のファイル）から開いた画像は
+下から上、それ以外は上から下。</translation>
+    </message>
+    <message>
+      <source>Row order</source>
+      <translation>行の順序</translation>
+    </message>
   </context>
   <context>
     <name>FXDialog</name>
@@ -40884,6 +41155,14 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>💡 The Icon Cheat Sheet under View → Shortcuts shows every toolbar icon with its function at a glance.</source>
       <translation>💡 「表示 → ショートカット」の「アイコン チートシート」で、すべてのツールバーアイコンとその機能を一覧できます。</translation>
     </message>
+    <message>
+      <source>💡 Bored? Check under the Help menu. You're welcome. 🙂</source>
+      <translation>💡 退屈ですか？「ヘルプ」メニューを確認してみてください。どういたしまして。🙂</translation>
+    </message>
+    <message>
+      <source>💡 Press F1 (Help → Documentation) to browse and search every SASpro help page.</source>
+      <translation>💡 F1 キー (ヘルプ → ドキュメント) を押すと、SASpro のすべてのヘルプページを閲覧・検索できます。</translation>
+    </message>
   </context>
   <context>
     <name>FirstStepsTour</name>
@@ -41050,6 +41329,14 @@ Crop is under Functions → Repair &amp; Retouch → Crop. Drag the box inside t
     <message>
       <source>First Steps</source>
       <translation>はじめの一歩</translation>
+    </message>
+    <message>
+      <source>Ctrl+Z undoes any step, and Edit → History Explorer lists them all.
+
+A full workflow removes gradients and calibrates colour before stretching. The beginner tutorial walks through it.</source>
+      <translation>Ctrl+Z でどの手順も元に戻せます。「編集 → 履歴エクスプローラー」にはすべての手順が表示されます。
+
+本格的なワークフローでは、ストレッチの前にグラデーションの除去と色のキャリブレーションを行います。初心者向けチュートリアルで手順を説明しています。</translation>
     </message>
   </context>
   <context>
@@ -42843,6 +43130,14 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Workflow Assistant</source>
       <translation>ワークフローアシスタント</translation>
+    </message>
+    <message>
+      <source>Variable Stars &amp; Exoplanets</source>
+      <translation>変光星と系外惑星</translation>
+    </message>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
     </message>
   </context>
   <context>
@@ -52017,6 +52312,356 @@ Tip: Dual gives nebulae "bulk" even where brightness is flatter.</source>
       <source>Wiggle stereo (toggle L/R)</source>
       <translation>ウィグルステレオ (L/R を切り替え)</translation>
     </message>
+    <message>
+      <source>Moon relief</source>
+      <translation>月の地形</translation>
+    </message>
+    <message>
+      <source>Use the Lunar Solver's placement stored with this image</source>
+      <translation>この画像に保存されている Lunar Solver の配置を使用</translation>
+    </message>
+    <message>
+      <source>This image was already placed on the Moon by Tools &gt; Lunar Solver, so no capture time
+is needed here. Untick to place it again from the capture time below.</source>
+      <translation>この画像は ツール &gt; Lunar Solver ですでに月面上に配置されているため、ここでは撮影時刻は
+不要です。下の撮影時刻から配置し直すにはオフにしてください。</translation>
+    </message>
+    <message>
+      <source>Capture time in UTC (mid-exposure). It sets the Sun angle and the lunar libration.</source>
+      <translation>UTC での撮影時刻 (露出の中間)。太陽の角度と月の秤動が決まります。</translation>
+    </message>
+    <message>
+      <source>From image</source>
+      <translation>画像から</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the header, EXIF or a SharpCap file name.</source>
+      <translation>ヘッダー、EXIF、または SharpCap のファイル名から撮影時刻を読み取ります。</translation>
+    </message>
+    <message>
+      <source>Captured:</source>
+      <translation>撮影時刻:</translation>
+    </message>
+    <message>
+      <source>Date unknown - solve it from the image (slower)</source>
+      <translation>日付不明 - 画像から求める (低速)</translation>
+    </message>
+    <message>
+      <source>Site</source>
+      <translation>観測地</translation>
+    </message>
+    <message>
+      <source>Your observing location. Without it the libration is fitted from the image.</source>
+      <translation>観測地の位置。指定しない場合、秤動は画像からフィットされます。</translation>
+    </message>
+    <message>
+      <source>LOLA terrain (NASA laser altimeter)</source>
+      <translation>LOLA 地形 (NASA のレーザー高度計)</translation>
+    </message>
+    <message>
+      <source>Derived from this image (shadows + shading, experimental)</source>
+      <translation>この画像から導出 (影 + 陰影、実験的)</translation>
+    </message>
+    <message>
+      <source>Where the heights come from.
+LOLA: NASA's measured terrain, draped with your image.
+Derived: measured from your own image - shadow lengths with the Sun angle for the
+capture time, plus slope from shading near the terminator. Works best on a linear
+(unstretched) image with the terminator in frame. It is scored against LOLA.</source>
+      <translation>高さの取得元。
+LOLA: NASA が計測した地形に、あなたの画像を貼り付けます。
+導出: あなたの画像から計測します - 撮影時刻の太陽角度による影の長さと、
+明暗境界線付近の陰影から求めた傾斜。リニア (ストレッチしていない) 画像で、
+明暗境界線がフレーム内にある場合に最適です。LOLA と比較して評価されます。</translation>
+    </message>
+    <message>
+      <source>Heights:</source>
+      <translation>高さ:</translation>
+    </message>
+    <message>
+      <source>Starting height exaggeration (the viewer has a slider for it).
+Lunar relief is ~0.3% of the radius; x5-x10 makes it easy to see.</source>
+      <translation>初期の高さ強調率 (ビューアーにスライダーがあります)。
+月の起伏は半径の約 0.3% です。x5-x10 にすると見やすくなります。</translation>
+    </message>
+    <message>
+      <source>Terrain mesh detail. The picture itself is always shown at full
+resolution; more vertices give finer terrain but a heavier page.</source>
+      <translation>地形メッシュの細かさ。画像そのものは常にフル解像度で表示されます。
+頂点を増やすと地形は細かくなりますが、ページが重くなります。</translation>
+    </message>
+    <message>
+      <source>Terrain vertices:</source>
+      <translation>地形の頂点数:</translation>
+    </message>
+    <message>
+      <source>Exaggeration (x):</source>
+      <translation>高さ強調 (x):</translation>
+    </message>
+    <message>
+      <source>Show the rest of the Moon around the image</source>
+      <translation>画像の周囲に月の残りの部分を表示</translation>
+    </message>
+    <message>
+      <source>Completes the globe from NASA LOLA terrain and Clementine albedo, lit by
+the same Sun, so the image sits on a whole Moon (it can be hidden in the viewer).</source>
+      <translation>NASA LOLA 地形と Clementine アルベドから、同じ太陽で照らした球全体を補完し、
+画像が月全体の上に載るようにします (ビューアーで非表示にできます)。</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer…</source>
+      <translation>3D ビューアーを保存…</translation>
+    </message>
+    <message>
+      <source>Save the explorer as one HTML file. It opens offline in any browser
+and can be shared.</source>
+      <translation>エクスプローラーを 1 つの HTML ファイルとして保存します。どのブラウザでもオフラインで開け、
+共有することもできます。</translation>
+    </message>
+    <message>
+      <source>Save Mesh…</source>
+      <translation>メッシュを保存…</translation>
+    </message>
+    <message>
+      <source>Save the textured terrain mesh (PLY + OBJ) for Blender / MeshLab.</source>
+      <translation>テクスチャ付き地形メッシュ (PLY + OBJ) を Blender / MeshLab 用に保存します。</translation>
+    </message>
+    <message>
+      <source>Could not download the lunar terrain data: {0}.
+
+Check the internet connection and Generate again. Each download is cached, so it is needed only once per area.</source>
+      <translation>月の地形データをダウンロードできませんでした: {0}。
+
+インターネット接続を確認して、もう一度「生成」してください。各ダウンロードはキャッシュされるため、必要なのは領域ごとに 1 回だけです。</translation>
+    </message>
+    <message>
+      <source>Capture time from the Lunar Solver's solution.</source>
+      <translation>撮影時刻は Lunar Solver のソルブ結果から取得しました。</translation>
+    </message>
+    <message>
+      <source>date solved blind, colongitude {0:.1f}°</source>
+      <translation>日付はブラインドでソルブ、余経度 {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>全面</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>クローズアップ</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>ブラインドサーチ</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}, {1:.2f} px RMS; {2}).</source>
+      <translation>Lunar Solver で配置済み ({0}、{1:.2f} px RMS、{2})。</translation>
+    </message>
+    <message>
+      <source>Capture time: {0}</source>
+      <translation>撮影時刻: {0}</translation>
+    </message>
+    <message>
+      <source>Capture time from the image.</source>
+      <translation>撮影時刻は画像から取得しました。</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image, so the date will be solved from the image (slower). Untick 'Date unknown' to enter it in UTC.</source>
+      <translation>画像に撮影時刻が見つからないため、日付は画像から求めます (低速)。UTC で入力するには「日付不明」をオフにしてください。</translation>
+    </message>
+    <message>
+      <source>Lunar Relief</source>
+      <translation>月面 3D 地形</translation>
+    </message>
+    <message>
+      <source>No capture time found in this image. Enter it in UTC, or tick 'Date unknown' to solve it from the image.</source>
+      <translation>この画像に撮影時刻が見つかりません。UTC で入力するか、「日付不明」をオンにして画像から求めてください。</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image - enter it (UTC) or tick 'Date unknown'.</source>
+      <translation>画像に撮影時刻が見つかりません - UTC で入力するか、「日付不明」をオンにしてください。</translation>
+    </message>
+    <message>
+      <source>The lunar solver is not available in this build, so the image cannot be placed on the globe yet.</source>
+      <translation>このビルドでは Lunar Solver が利用できないため、まだ画像を月球上に配置できません。</translation>
+    </message>
+    <message>
+      <source>Placing the image on the lunar globe...</source>
+      <translation>画像を月球上に配置中...</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Lunar Relief - terrain data</source>
+      <translation>月面 3D 地形 - 地形データ</translation>
+    </message>
+    <message>
+      <source>Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in
+{0}
+
+About 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups
+cover (whole-disc work uses the 35 MB set only).
+
+Download when needed?</source>
+      <translation>月面 3D 地形は NASA LRO の地形データとアルベドデータを使用します。データは一度だけダウンロードされ、次の場所にキャッシュされます:
+{0}
+
+最初に約 35 MB、その後はクローズアップが含む緯度 4° の帯ごとに約 12 MB
+(全面の処理では 35 MB のセットのみを使用)。
+
+必要に応じてダウンロードしますか？</translation>
+    </message>
+    <message>
+      <source>Mesh saved: {0}.ply and .obj</source>
+      <translation>メッシュを保存しました: {0}.ply と .obj</translation>
+    </message>
+    <message>
+      <source>Date solved blind from the image: colongitude {0:.1f}°.</source>
+      <translation>日付は画像からブラインドでソルブしました: 余経度 {0:.1f}°。</translation>
+    </message>
+    <message>
+      <source>Could not write the 3D viewer:
+{0}
+
+Use Save 3D Viewer to put it somewhere else.</source>
+      <translation>3D ビューアーを書き込めませんでした:
+{0}
+
+「3D ビューアーを保存」で別の場所に保存してください。</translation>
+    </message>
+    <message>
+      <source>Open this file in your web browser:
+{0}</source>
+      <translation>このファイルを Web ブラウザで開いてください:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save 3D Viewer As</source>
+      <translation>名前を付けて 3D ビューアーを保存</translation>
+    </message>
+    <message>
+      <source>HTML Files (*.html)</source>
+      <translation>HTML ファイル (*.html)</translation>
+    </message>
+    <message>
+      <source>Could not save the viewer:
+{0}</source>
+      <translation>ビューアーを保存できませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>Save Mesh As</source>
+      <translation>名前を付けてメッシュを保存</translation>
+    </message>
+    <message>
+      <source>PLY mesh (*.ply)</source>
+      <translation>PLY メッシュ (*.ply)</translation>
+    </message>
+    <message>
+      <source>Building the mesh...</source>
+      <translation>メッシュを構築中...</translation>
+    </message>
+    <message>
+      <source>Writing {0}...</source>
+      <translation>{0} を書き込み中...</translation>
+    </message>
+    <message>
+      <source>Saving the mesh...</source>
+      <translation>メッシュを保存中...</translation>
+    </message>
+    <message>
+      <source>Placed by the Lunar Solver ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>Lunar Solver で配置済み ({0}): マッチ {2} 件で {1:.2f} px rms、余経度 {3:.1f}°、{4:.2f} km/px。</translation>
+    </message>
+    <message>
+      <source>Placed on the globe ({0}): {1:.2f} px rms over {2} matches; colongitude {3:.1f}°; {4:.2f} km/px.</source>
+      <translation>月球上に配置 ({0}): マッチ {2} 件で {1:.2f} px rms、余経度 {3:.1f}°、{4:.2f} km/px。</translation>
+    </message>
+    <message>
+      <source>The date was solved blind and the Sun angle is only approximate, so the derived heights are too. Enter the capture time and solve again.</source>
+      <translation>日付はブラインドでソルブされ、太陽の角度は概算にすぎないため、導出した高さも概算です。撮影時刻を入力して再度ソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Derived area: {0:.0f} km square around {1:.1f}°{2}, {3:.1f}°{4}; {5} shadows anchor it.</source>
+      <translation>導出領域: {1:.1f}°{2}, {3:.1f}°{4} を中心とする {0:.0f} km 四方、{5} 個の影で固定。</translation>
+    </message>
+    <message>
+      <source>Check against LOLA: local relief corr {0:.2f} at {1:.0%} amplitude; slope toward the Sun corr {2:.2f}.</source>
+      <translation>LOLA との比較: 局所的な起伏の相関 {0:.2f} (振幅 {1:.0%})、太陽方向の傾斜の相関 {2:.2f}。</translation>
+    </message>
+    <message>
+      <source>Low agreement: shading only reads true slopes from a linear, unsharpened stack. Try the raw stacker output.</source>
+      <translation>一致度が低い: 陰影から正しい傾斜を読み取れるのは、リニアでシャープ処理していないスタックだけです。スタッカーの生の出力を試してください。</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain for this area ({0} of {1} MB)...</source>
+      <translation>この領域の LOLA 地形をダウンロード中 ({1} MB 中 {0} MB)...</translation>
+    </message>
+    <message>
+      <source>This image has only {0} brightness levels (8-bit or processed data), which limits shading-derived slopes.</source>
+      <translation>この画像には明るさのレベルが {0} 段階しかない (8 ビットまたは処理済みデータ) ため、陰影から求める傾斜が制限されます。</translation>
+    </message>
+    <message>
+      <source>Measuring shadows and shading...</source>
+      <translation>影と陰影を計測中...</translation>
+    </message>
+    <message>
+      <source>No lunar surface in this image.</source>
+      <translation>この画像に月面がありません。</translation>
+    </message>
+    <message>
+      <source>The detailed LOLA terrain for this area could not be downloaded ({0}), so the coarser 1.9 km global terrain was used. Generate again when online for full detail.</source>
+      <translation>この領域の詳細な LOLA 地形をダウンロードできなかった ({0}) ため、より粗い 1.9 km の全球地形を使用しました。完全な詳細を得るには、オンライン時にもう一度「生成」してください。</translation>
+    </message>
+    <message>
+      <source>Building the 3D terrain...</source>
+      <translation>3D 地形を構築中...</translation>
+    </message>
+    <message>
+      <source>heights derived from this image (shadows + shading)</source>
+      <translation>この画像から導出した高さ (影 + 陰影)</translation>
+    </message>
+    <message>
+      <source>NASA LOLA terrain, {0:g} px/deg</source>
+      <translation>NASA LOLA 地形、{0:g} px/deg</translation>
+    </message>
+    <message>
+      <source>Preparing the 3D viewer...</source>
+      <translation>3D ビューアーを準備中...</translation>
+    </message>
+    <message>
+      <source>date unknown (colongitude {0:.1f}°)</source>
+      <translation>日付不明 (余経度 {0:.1f}°)</translation>
+    </message>
+    <message>
+      <source>{0:.2f} km/px</source>
+      <translation>{0:.2f} km/px</translation>
+    </message>
+    <message>
+      <source>placed to {0:.2f} px RMS</source>
+      <translation>配置精度 {0:.2f} px RMS</translation>
+    </message>
+    <message>
+      <source>Derived heights agree poorly with LOLA here (corr {0:.2f}).</source>
+      <translation>ここでは導出した高さと LOLA の一致度が低いです (相関 {0:.2f})。</translation>
+    </message>
+    <message>
+      <source>Moon (true relief: LOLA or from this image)</source>
+      <translation>月 (実際の起伏: LOLA またはこの画像から)</translation>
+    </message>
+    <message>
+      <source>Explore the Moon in 3D: your image laid on real terrain heights.
+• Placement: the Lunar Solver's solution stored with the image, or solved here
+• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading
+• Opens in your web browser (works offline): rotate, zoom and fly over the surface</source>
+      <translation>月を 3D で探索: 画像を実際の地形の高さに重ねます。
+• 配置: 画像に保存された Lunar Solver のソルブ結果、またはここでソルブ
+• 高さ: NASA の LOLA 地形、またはこの画像の影と陰影から導出
+• Web ブラウザで開きます (オフラインで動作): 表面を回転、ズーム、飛行</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionPreviewDialog</name>
@@ -55876,6 +56521,84 @@ If the result looks overcorrected, try 'poly2' instead of '{7}'.</source>
       <source>Step 1: Fetch Stars &amp;&amp; Spectra from Current View</source>
       <translation>ステップ 1: 現在のビューから星とスペクトルを取得</translation>
     </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>光学系</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>オプション</translation>
+    </message>
+    <message>
+      <source>Calibrate</source>
+      <translation>キャリブレーション</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters in the light path, if any.</source>
+      <translation>光路にある光害カットフィルターや UV/IR カットフィルター（あれば）。</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>キャリブレーション後に空の背景もニュートラルなグレーにします。</translation>
+    </message>
+    <message>
+      <source>The camera's sensor (its QE curve).</source>
+      <translation>カメラのセンサー（その QE カーブ）。</translation>
+    </message>
+    <message>
+      <source>Plot the filter, sensor and star curves against each other.</source>
+      <translation>フィルター、センサー、恒星のカーブを重ねて表示します。</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice;
+an average spiral galaxy is close to it.</source>
+      <translation>白く写るべき星。通常は G2V（太陽）を選びます。
+平均的な渦巻銀河もこれに近い色です。</translation>
+    </message>
+    <message>
+      <source>Calibrates the colour of the active view from the spectra of the stars in it. It needs a plate solution and offers to make one.</source>
+      <translation>アクティブビュー内の星のスペクトルから色をキャリブレーションします。プレートソルブが必要で、未実行なら実行を提案します。</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their spectra, measure them and correct the colour
+of the active view, all in one go.</source>
+      <translation>星を検出し、スペクトルを調べて測光し、アクティブビューの色を
+補正します。すべてを一度に行います。</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.&lt;br&gt;Model: {4} · R ratio @ x=1: {5:.4f} · B ratio @ x=1: {6:.4f}</source>
+      <translation>&lt;b&gt;キャリブレーション完了&lt;/b&gt;: {0} 個の星（Gaia XP スペクトル {1}、Pickles テンプレート {2}）、{3:.1f} 秒。&lt;br&gt;モデル: {4} · R 比 @ x=1: {5:.4f} · B 比 @ x=1: {6:.4f}</translation>
+    </message>
+    <message>
+      <source>No Image</source>
+      <translation>画像なし</translation>
+    </message>
+    <message>
+      <source>Open an image and make it the active view first.</source>
+      <translation>まず画像を開いてアクティブビューにしてください。</translation>
+    </message>
+    <message>
+      <source>This image isn't plate-solved yet. Run the plate solver now?</source>
+      <translation>この画像はまだプレートソルブされていません。今すぐプレートソルバーを実行しますか？</translation>
+    </message>
+    <message>
+      <source>Plate Solve Error</source>
+      <translation>プレートソルブ エラー</translation>
+    </message>
+    <message>
+      <source>Plate Solve Failed</source>
+      <translation>プレートソルブに失敗しました</translation>
+    </message>
+    <message>
+      <source>Calibrated ✓</source>
+      <translation>キャリブレーション済み ✓</translation>
+    </message>
+    <message>
+      <source>Applied to this image. It turns back into Calibrate when you change a setting,
+switch to another image or undo.</source>
+      <translation>この画像に適用済みです。設定を変更する、別の画像に切り替える、または元に戻すと、
+「キャリブレーション」に戻ります。</translation>
+    </message>
   </context>
   <context>
     <name>SLaPToolkit</name>
@@ -57278,6 +58001,402 @@ Stars are selected brightest-first, XP stars prioritized.
       <source>🔬  Step 2: Run SSSC Calibration</source>
       <translation>🔬  ステップ 2: SSSC キャリブレーションを実行</translation>
     </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>光学系</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>オプション</translation>
+    </message>
+    <message>
+      <source>Calibrate</source>
+      <translation>キャリブレーション</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters in the light path, if any.</source>
+      <translation>光路にある光害カットフィルターや UV/IR カットフィルター（あれば）。</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>キャリブレーション後に空の背景もニュートラルなグレーにします。</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice.</source>
+      <translation>白く写るべき星。通常は G2V（太陽）を選びます。</translation>
+    </message>
+    <message>
+      <source>No sensor curve: SSSC solves the sensor's response from the stars.</source>
+      <translation>センサーカーブは不要: SSSC は星からセンサーの応答を求めます。</translation>
+    </message>
+    <message>
+      <source>Session History</source>
+      <translation>セッション履歴</translation>
+    </message>
+    <message>
+      <source>Max stars:</source>
+      <translation>最大星数:</translation>
+    </message>
+    <message>
+      <source>Calibrates the colour of the active view from Gaia XP star spectra, solving the sensor's response instead of assuming it. It needs a plate solution and offers to make one.</source>
+      <translation>Gaia XP の恒星スペクトルからアクティブビューの色をキャリブレーションし、センサーの応答を仮定せずに求めます。プレートソルブが必要で、未実行なら実行を提案します。</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their spectra, measure them, solve the system
+response and correct the colour of the active view, all in one go.</source>
+      <translation>星を検出し、スペクトルを調べて測光し、システム応答を求めて
+アクティブビューの色を補正します。すべてを一度に行います。</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.&lt;br&gt;{4} · B-V {5:.2f} – {6:.2f} · residual RMS {7:.4f} · session runs {8}&lt;br&gt;Gains: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}</source>
+      <translation>&lt;b&gt;キャリブレーション完了&lt;/b&gt;: {0} 個の星（Gaia XP スペクトル {1}、Pickles テンプレート {2}）、{3:.1f} 秒。&lt;br&gt;{4} · B-V {5:.2f} – {6:.2f} · 残差 RMS {7:.4f} · セッション実行回数 {8}&lt;br&gt;ゲイン: k_R={9:.4f}  k_G={10:.4f}  k_B={11:.4f} · {12}</translation>
+    </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; DR4 + multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia DR3?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 provides continuous XP spectra for stars to about G&amp;nbsp;&amp;le;&amp;nbsp;15.5.
+On a typical wide-field image (0.5&amp;ndash;2&amp;deg; FOV) this yields 200&amp;ndash;600
+calibrator stars, comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2 class="future"&gt;What will SSSC do with Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 is expected to extend XP spectra to G&amp;nbsp;&amp;le;&amp;nbsp;16.5, roughly
+&lt;b&gt;tripling the calibrator star count&lt;/b&gt; in most fields. This means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that currently reach Stage 2 will reliably reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points becomes well-constrained (&amp;gt;1000 stars)&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation becomes feasible &amp;mdash; enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+
+&lt;h2&gt;SSSC とは？&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) は、SetiAstro の次世代の経験的な色キャリブレーションです。Gaia 宇宙ミッションが内部で使用している測光キャリブレーション パイプライン (Riello et al. 2021) から直接導かれています。Gaia が 10 億個の星を自己キャリブレーションするのと同じ数学的枠組みを、ここではあなたの画像のキャリブレーションに適用します &amp;mdash; 基準として Gaia 自身の XP 恒星スペクトルを使用します。
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+従来のキャリブレーション ツールは入力として&lt;b&gt;センサーの QE カーブ&lt;/b&gt;を必要とします。問題は、公開されている QE カーブの多くが販促資料であることです &amp;mdash; 室温でベアダイ上で測定され、お使いのセンサーロットについて独立に検証された応答ではなく、最良のサンプルを表していることがよくあります。AR コーティング、光学系、大気、電子回路については何も反映していません。適用するカーブが、実際のカメラの特性と一致することはまれです。
+
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC は QE カーブを完全に排除します。&lt;/b&gt;代わりに、Gaia XP 恒星スペクトルをキャリブレーション基準として、画像データから真の実効システムスループット R(&amp;lambda;) を直接求めます。仮定なし。データシートなし。視野内の星から経験的に測定した、あなたの実際のシステムだけを使います。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;仕組み&lt;/h2&gt;
+&lt;p&gt;
+各キャリブレーション星について、Gaia は ~330&amp;ndash;1050&amp;nbsp;nm の連続フラックススペクトルを ~2.5&amp;nbsp;nm の分解能で測定しています。SSSC はこれらのスペクトルをフィルター透過カーブを通して積分し、Gaia の予測とカメラの実測値の差を最もよく説明する R(&amp;lambda;) を求めます。基本式は次のとおりです:
+
+
+
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) は、データシートでは分からないすべてを吸収します: 動作温度での実際のセンサー QE、ミラーとレンズのスループット、AR コーティング、フィールドフラットナー、そして大気減光です。フィルター透過カーブは入力として残ります &amp;mdash; これについてはメーカーが信頼性の高い干渉計測定値を公開しています。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;ブートストラップ ステージ&lt;/h2&gt;
+&lt;p&gt;
+キャリブレーション星が多いほど、解の品質は自動的に向上します。SSSC は視野がサポートする最も高いステージを選択します:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 1 (星 &amp;lt;50 個):&lt;/span&gt;
+      チャネルごとのスカラーゲイン k&lt;sub&gt;R&lt;/sub&gt;、k&lt;sub&gt;G&lt;/sub&gt;、k&lt;sub&gt;B&lt;/sub&gt;。従来のスカラー SPCC と同等です &amp;mdash; チャネルごとに単一のホワイトバランス補正を行います。常にベースラインとして実行されます。
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 2 (星 50&amp;ndash;200 個):&lt;/span&gt;
+      各バンド内の色依存ゲインを、データを最もよく表すものに応じて傾き、アフィン、または二次式でフィットします。各フィルター通過帯域内の主要な波長依存性を捉えます。SASpro の多項式 SPCC フィットに匹敵し、これはほとんどの通常の星野で既に従来のスカラー SPCC の品質を上回っています &amp;mdash; しかも SSSC は QE カーブの仮定を一切使わずにこれを実現します。
+
+
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 3 (星 200 個以上、B&amp;minus;V 範囲 &amp;ge; 1.5):&lt;/span&gt;
+      区分線形の制御点上で、厳密な最小二乗フィットによりチャネルごとに R(&amp;lambda;) の完全な形状を求めます。高温の青い星が各フィルターの青側エッジを、低温の赤い星が赤側エッジを拘束します。各実行の解はセッション履歴に保存され、複数夜のステージ 4 がそれらを統合します。&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;ステージ 4 (将来 &amp;mdash; DR4 + 複数夜):&lt;/span&gt;
+      大気とハードウェアの分離。異なるエアマスで複数夜にわたって撮影することで、R(&amp;lambda;) は安定したハードウェア成分と変動する大気成分に分離されます。収束すると、経験的に測定された QE カーブが恒久的に固定されます &amp;mdash; キャリブレーションはステージ 2 の速度に戻りつつステージ 3 以上の精度を保ち、メーカーの推定値ではなく実際のカーブを使用します。
+
+
+
+      &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;Gaia DR3 で現在 SSSC にできること&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 は、約 G&amp;nbsp;&amp;le;&amp;nbsp;15.5 までの星について連続 XP スペクトルを提供しています。一般的な広視野画像 (視野 0.5&amp;ndash;2&amp;deg;) では 200&amp;ndash;600 個のキャリブレーション星が得られ、ほとんどの視野で余裕をもってステージ 3 の領域に入ります。
+
+
+&lt;/p&gt;
+&lt;p&gt;
+実データでのテストでは、SSSC の星の色は QE カーブを一切使わずに、完全な分光測光標準と 1&amp;ndash;2&amp;nbsp;% 以内で一致します。実行されたすべてのステージの残差 RMS は、毎回の実行で「キャリブレーション品質」ウォーターフォール パネルに表示されます。
+&lt;/p&gt;
+&lt;p class="note"&gt;
+ヒント: 同じ機材で複数の夜に撮影した画像で SSSC を実行してください。各実行の R(&amp;lambda;) はセッション履歴に保存され、複数夜のステージ 4 に備えます。「カメラ&amp;nbsp;/&amp;nbsp;機材」ラベル欄でセンサーごとに履歴が分けられるため、異なる撮影系の間で解が混ざることはありません。
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2 class="future"&gt;Gaia DR4 で SSSC にできること&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 では XP スペクトルが G&amp;nbsp;&amp;le;&amp;nbsp;16.5 まで拡張される見込みで、ほとんどの視野で&lt;b&gt;キャリブレーション星の数がおよそ 3 倍&lt;/b&gt;になります。つまり:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;現在ステージ 2 に到達する視野は、確実にステージ 3 に到達するようになります&lt;/li&gt;
+  &lt;li&gt;16 個以上の制御点を持つステージ 3 が十分に拘束されるようになります (&amp;gt;1000 星)&lt;/li&gt;
+  &lt;li&gt;ステージ 4 の大気分離が実現可能になります &amp;mdash; セッションごとに十分な星があり、R(&amp;lambda;) のエアマス依存成分を分離できます
+      &lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+ステージ 4 の最終目標: 複数夜のデータからハードウェアの R(&amp;lambda;) が収束すると、それはセッションキャッシュに恒久的に保存されます。以降のすべてのキャリブレーション実行では、そのカーブを既知の入力として読み込みます &amp;mdash; ソルバー不要、ステージ 2 の速度で、経験的に正しい精度が得られます。カーブは自己保守もします: ミラーの酸化、センサーの経年劣化、フィルターの変更はすべて R(&amp;lambda;) のドリフトとして現れ、更新のきっかけになります。
+
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;参考文献&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; SSSC が再現しているキャリブレーション パイプライン&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
+    <message>
+      <source>  ✓ Stage 3 (full R(λ)) solved from {0} stars.
+  Saved to the session history of this filter+camera combination.</source>
+      <translation>  ✓ ステージ 3 (完全な R(λ)) を {0} 個の星から求めました。
+  このフィルター+カメラの組み合わせのセッション履歴に保存しました。</translation>
+    </message>
+    <message>
+      <source>The stars do not follow these filter curves well (scalar fit residual {0:.0%}). Check the filters chosen: an OSC camera behind a UV/IR cut needs the UV/IR-cut curves, or the cut filter as LP/Cut.</source>
+      <translation>星がこれらのフィルターカーブにうまく従っていません (スカラーフィットの残差 {0:.0%})。選択したフィルターを確認してください: UV/IR カットフィルターの後ろにある OSC カメラには UV/IR カットのカーブ、またはカットフィルターを LP/Cut として指定する必要があります。</translation>
+    </message>
+    <message>
+      <source>Calibrated ✓</source>
+      <translation>キャリブレーション済み ✓</translation>
+    </message>
+    <message>
+      <source>Applied to this image. It turns back into Calibrate when you change a setting,
+switch to another image or undo.</source>
+      <translation>この画像に適用済みです。設定を変更する、別の画像に切り替える、または元に戻すと、
+「キャリブレーション」に戻ります。</translation>
+    </message>
+    <message>
+      <source>Every calibration is saved under a session: the R/G/B filters, LP filters and
+camera / rig name together. Each run is solved on its own stars; the saved
+R(λ) curves and their uncertainties are the record the multi-night Stage 4
+will combine.</source>
+      <translation>各キャリブレーションはセッションごとに保存されます: R/G/B フィルター、LP フィルター、
+カメラ / 機材名の組み合わせがセッションです。各実行はその実行自身の星で解かれます。
+保存された R(λ) 曲線とその不確かさは、複数夜のステージ 4 が
+結合するための記録です。</translation>
+    </message>
+    <message>
+      <source>View History…</source>
+      <translation>履歴を表示…</translation>
+    </message>
+    <message>
+      <source>Every saved run of this session and the others: the R(λ) curves Stage 3
+measured, the channel gains run by run, and deleting a single bad run</source>
+      <translation>このセッションと他のセッションの保存済みの全実行: ステージ 3 が測定した R(λ) 曲線、
+実行ごとのチャンネルゲイン、不良な実行 1 件だけの削除</translation>
+    </message>
+    <message>
+      <source>Session history unavailable: {0}</source>
+      <translation>セッション履歴を利用できません: {0}</translation>
+    </message>
+    <message>
+      <source>Session {0}</source>
+      <translation>セッション {0}</translation>
+    </message>
+    <message>
+      <source>Last: {0}  ·  Stage {1}  ·  {2} stars  ·  RMS {3}</source>
+      <translation>前回: {0}  ·  ステージ {1}  ·  {2} 星  ·  RMS {3}</translation>
+    </message>
+    <message>
+      <source>No runs yet: the first calibration starts this setup's history.</source>
+      <translation>まだ実行がありません: 最初のキャリブレーションでこの機材の履歴が始まります。</translation>
+    </message>
+    <message>
+      <source>{0} other session(s) use these filters under a different camera name: see View History.</source>
+      <translation>他に {0} 件のセッションが、別のカメラ名でこれらのフィルターを使用しています: 「履歴を表示」を参照してください。</translation>
+    </message>
+    <message>
+      <source>Name the camera / rig to keep each setup's history apart.</source>
+      <translation>機材ごとの履歴を分けるには、カメラ / 機材に名前を付けてください。</translation>
+    </message>
+    <message>
+      <source>1 run</source>
+      <translation>1 回の実行</translation>
+    </message>
+    <message>
+      <source>{0} runs</source>
+      <translation>{0} 回の実行</translation>
+    </message>
+    <message>
+      <source>nights unknown (no DATE-OBS)</source>
+      <translation>夜数不明（DATE-OBS なし）</translation>
+    </message>
+    <message>
+      <source>1 night</source>
+      <translation>1 夜</translation>
+    </message>
+    <message>
+      <source>{0} nights</source>
+      <translation>{0} 夜</translation>
+    </message>
+    <message>
+      <source>{0}, {1}  ·  best: Stage {2} from {3} stars</source>
+      <translation>{0}、{1}  ·  最良: ステージ {2}、{3} 星</translation>
+    </message>
+    <message>
+      <source>LP: {0}</source>
+      <translation>LP: {0}</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -58079,6 +59198,14 @@ Reload Scripts to see new ones.</source>
       <source>🖱️ &lt;b&gt;Click&lt;/b&gt;: show luminance &amp;nbsp;•&amp;nbsp; &lt;b&gt;Shift+Click&lt;/b&gt;: select that band &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+Drag&lt;/b&gt;: pan &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+Drag&lt;/b&gt;: draw region mask &amp;nbsp;•&amp;nbsp; &lt;b&gt;Wheel&lt;/b&gt;: zoom</source>
       <translation>🖱️ &lt;b&gt;クリック&lt;/b&gt;: 輝度を表示 &amp;nbsp;•&amp;nbsp; &lt;b&gt;Shift+クリック&lt;/b&gt;: その帯域を選択 &amp;nbsp;•&amp;nbsp; &lt;b&gt;Ctrl+ドラッグ&lt;/b&gt;: パン &amp;nbsp;•&amp;nbsp; &lt;b&gt;Alt+ドラッグ&lt;/b&gt;: 領域マスクを描画 &amp;nbsp;•&amp;nbsp; &lt;b&gt;ホイール&lt;/b&gt;: ズーム</translation>
     </message>
+    <message>
+      <source>Low:</source>
+      <translation>下限:</translation>
+    </message>
+    <message>
+      <source>High:</source>
+      <translation>上限:</translation>
+    </message>
   </context>
   <context>
     <name>SerStackerDialog</name>
@@ -58763,6 +59890,10 @@ Thank you for being part of this journey. Clear skies.</source>
     <message>
       <source>{0} of {1} recommended layers</source>
       <translation>推奨 {1} レイヤー中 {0} レイヤー</translation>
+    </message>
+    <message>
+      <source>Close this window. Help &gt; Welcome and Setup opens it again.</source>
+      <translation>このウィンドウを閉じます。「ヘルプ &gt; ようこそとセットアップ」で再び開けます。</translation>
     </message>
   </context>
   <context>
@@ -67241,6 +68372,14 @@ There's nothing to unwarp — the solution is already linear.</source>
       <source>WaveScale Dark Enhancer — Preset</source>
       <translation>WaveScale Dark Enhancer — プリセット</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>量:</translation>
+    </message>
+    <message>
+      <source>Blend with the original image: 100% is the full effect, 0% leaves it unchanged.</source>
+      <translation>元の画像とのブレンド: 100% で効果を完全に適用し、0% では変わりません。</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleDarkEnhancerDialogPro</name>
@@ -67347,6 +68486,22 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Zoom Out</source>
       <translation>ズームアウト</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>量:</translation>
+    </message>
+    <message>
+      <source>Amount (0-100%)
+
+Blends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.
+
+Changing it after a Preview re-blends the preview without recomputing. Default: 100%.</source>
+      <translation>量 (0-100%)
+
+最終結果を元の画像とブレンドします。100% で効果を完全に適用し、0% では画像は変わりません。
+
+プレビュー後に変更すると、再計算せずにプレビューを再ブレンドします。デフォルト: 100%。</translation>
     </message>
   </context>
   <context>
@@ -67483,6 +68638,22 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
       <source>Zoom Out</source>
       <translation>ズームアウト</translation>
     </message>
+    <message>
+      <source>Amount:</source>
+      <translation>量:</translation>
+    </message>
+    <message>
+      <source>Amount (0-100%)
+
+Blends the finished result with the original image. 100% is the full effect, 0% leaves the image unchanged.
+
+Changing it after a Preview re-blends the preview without recomputing. Default: 100%.</source>
+      <translation>量 (0-100%)
+
+最終結果を元の画像とブレンドします。100% で効果を完全に適用し、0% では画像は変わりません。
+
+プレビュー後に変更すると、再計算せずにプレビューを再ブレンドします。デフォルト: 100%。</translation>
+    </message>
   </context>
   <context>
     <name>WaveScaleHDRPresetDialog</name>
@@ -67505,6 +68676,14 @@ Higher -&gt; larger-scale structure enhanced. Default: 5.</source>
     <message>
       <source>WaveScale HDR — Preset</source>
       <translation>WaveScale HDR — プリセット</translation>
+    </message>
+    <message>
+      <source>Amount:</source>
+      <translation>量:</translation>
+    </message>
+    <message>
+      <source>Blend with the original image: 100% is the full effect, 0% leaves it unchanged.</source>
+      <translation>元の画像とのブレンド: 100% で効果を完全に適用し、0% では変わりません。</translation>
     </message>
   </context>
   <context>
@@ -73790,6 +74969,992 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Open an image first.</source>
       <translation>最初に画像を開いてください。</translation>
+    </message>
+  </context>
+  <context>
+    <name>ShortcutGrip</name>
+    <message>
+      <source>Drag to the canvas to create a shortcut to {0}, or onto Essentials to add it.
+Drop it on an image to open {0} for that image.</source>
+      <translation>キャンバスにドラッグすると {0} のショートカットを作成し、基本ツールにドラッグするとツールを追加します。
+画像にドロップすると、その画像で {0} を開きます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>SSSCHistoryDialog</name>
+    <message>
+      <source>1 run</source>
+      <translation>1 回の実行</translation>
+    </message>
+    <message>
+      <source>{0} runs</source>
+      <translation>{0} 回の実行</translation>
+    </message>
+    <message>
+      <source>nights unknown (no DATE-OBS)</source>
+      <translation>夜数不明（DATE-OBS なし）</translation>
+    </message>
+    <message>
+      <source>1 night</source>
+      <translation>1 夜</translation>
+    </message>
+    <message>
+      <source>{0} nights</source>
+      <translation>{0} 夜</translation>
+    </message>
+    <message>
+      <source>{0}, {1}  ·  best: Stage {2} from {3} stars</source>
+      <translation>{0}、{1}  ·  最良: ステージ {2}、{3} 星</translation>
+    </message>
+    <message>
+      <source>LP: {0}</source>
+      <translation>LP: {0}</translation>
+    </message>
+    <message>
+      <source>SSSC Session History</source>
+      <translation>SSSC セッション履歴</translation>
+    </message>
+    <message>
+      <source>Session:</source>
+      <translation>セッション:</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>日付</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>Stage</source>
+      <translation>ステージ</translation>
+    </message>
+    <message>
+      <source>Stars</source>
+      <translation>星数</translation>
+    </message>
+    <message>
+      <source>B−V range</source>
+      <translation>B−V 範囲</translation>
+    </message>
+    <message>
+      <source>RMS</source>
+      <translation>RMS</translation>
+    </message>
+    <message>
+      <source>White ref.</source>
+      <translation>白色基準</translation>
+    </message>
+    <message>
+      <source>Airmass</source>
+      <translation>エアマス</translation>
+    </message>
+    <message>
+      <source>DATE-AVG / DATE-OBS from the image header, else when the run was calibrated</source>
+      <translation>画像ヘッダーの DATE-AVG / DATE-OBS。ない場合はその実行をキャリブレーションした日時</translation>
+    </message>
+    <message>
+      <source>Delete Run</source>
+      <translation>実行を削除</translation>
+    </message>
+    <message>
+      <source>Remove the selected run(s) from this session's history</source>
+      <translation>選択した実行をこのセッションの履歴から削除します</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>(current settings)</source>
+      <translation>（現在の設定）</translation>
+    </message>
+    <message>
+      <source>No runs saved for this session yet.</source>
+      <translation>このセッションに保存された実行はまだありません。</translation>
+    </message>
+    <message>
+      <source>Select a run in the table first.</source>
+      <translation>先に表で実行を選択してください。</translation>
+    </message>
+    <message>
+      <source>Delete {0} run(s) from this session's history? This cannot be undone.</source>
+      <translation>このセッションの履歴から {0} 件の実行を削除しますか？ 元に戻せません。</translation>
+    </message>
+    <message>
+      <source>Error</source>
+      <translation>エラー</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolver</name>
+    <message>
+      <source>Unexpected error: {0}</source>
+      <translation>予期しないエラー: {0}</translation>
+    </message>
+    <message>
+      <source>Open a lunar image</source>
+      <translation>月の画像を開いてください</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image.</source>
+      <translation>画像に撮影時刻が見つかりません。</translation>
+    </message>
+    <message>
+      <source>From the WinJUPOS-style file name (UTC).</source>
+      <translation>WinJUPOS 形式のファイル名から (UTC)。</translation>
+    </message>
+    <message>
+      <source>From the DATE-LOC header keyword (local time, converted with this computer's time zone).</source>
+      <translation>DATE-LOC ヘッダーキーワードから (現地時刻、このコンピューターのタイムゾーンで変換)。</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (local time, converted with this computer's time zone).</source>
+      <translation>EXIF の撮影時刻から (現地時刻、このコンピューターのタイムゾーンで変換)。</translation>
+    </message>
+    <message>
+      <source>From the SharpCap folder and file name (local time, converted with this computer's time zone).</source>
+      <translation>SharpCap のフォルダー名とファイル名から (現地時刻、このコンピューターのタイムゾーンで変換)。</translation>
+    </message>
+    <message>
+      <source>From the EXIF capture time (UTC offset in the file).</source>
+      <translation>EXIF の撮影時刻から (ファイル内の UTC オフセットを使用)。</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer</source>
+      <translation>詳細マップはこのコンピューターにあります</translation>
+    </message>
+    <message>
+      <source>Unsupported capture time {0}.</source>
+      <translation>撮影時刻 {0} はサポートされていません。</translation>
+    </message>
+    <message>
+      <source>Loading the detailed map of this area</source>
+      <translation>この領域の詳細マップを読み込み中</translation>
+    </message>
+    <message>
+      <source>Matching the surface on the detailed map</source>
+      <translation>詳細マップで表面をマッチング中</translation>
+    </message>
+    <message>
+      <source>Finding the rotation and mirror</source>
+      <translation>回転と鏡像を判定中</translation>
+    </message>
+    <message>
+      <source>Rendering the reference Moon</source>
+      <translation>参照用の月をレンダリング中</translation>
+    </message>
+    <message>
+      <source>Matching the surface</source>
+      <translation>表面をマッチング中</translation>
+    </message>
+    <message>
+      <source>Locating the image on the Moon</source>
+      <translation>月面上で画像の位置を特定中</translation>
+    </message>
+    <message>
+      <source>Checking the Sun angle</source>
+      <translation>太陽の角度を確認中</translation>
+    </message>
+    <message>
+      <source>Final fit</source>
+      <translation>最終フィット</translation>
+    </message>
+    <message>
+      <source>Computing the Moon's geometry</source>
+      <translation>月の幾何を計算中</translation>
+    </message>
+    <message>
+      <source>Searching with the Sun-free maps</source>
+      <translation>照明に依存しないマップで探索中</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>キャンセルしました。</translation>
+    </message>
+    <message>
+      <source>The albedo map download from the USGS map server was not a valid image. Try again later.</source>
+      <translation>USGS マップサーバーからダウンロードしたアルベドマップが有効な画像ではありませんでした。後でもう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>The detailed maps could not be downloaded.</source>
+      <translation>詳細マップをダウンロードできませんでした。</translation>
+    </message>
+    <message>
+      <source>What was downloaded is kept: download again to continue.</source>
+      <translation>ダウンロード済みの分は保持されます: 続けるにはもう一度ダウンロードしてください。</translation>
+    </message>
+    <message>
+      <source>The image is blank.</source>
+      <translation>画像が空白です。</translation>
+    </message>
+    <message>
+      <source>From the {0} header keyword (UTC).</source>
+      <translation>{0} ヘッダーキーワードから (UTC)。</translation>
+    </message>
+    <message>
+      <source>{0}: the surface matching found too few matches to trust.</source>
+      <translation>{0}: 表面マッチングで見つかった一致が少なすぎて信頼できません。</translation>
+    </message>
+    <message>
+      <source>{0}: only {1} surface matches; at least 40 are needed.</source>
+      <translation>{0}: 表面のマッチが {1} 件しかありません。少なくとも 40 件必要です。</translation>
+    </message>
+    <message>
+      <source>{0}: the fit is too loose ({1:.1f} px RMS).</source>
+      <translation>{0}: フィットが粗すぎます ({1:.1f} px RMS)。</translation>
+    </message>
+    <message>
+      <source>Matching surface features</source>
+      <translation>表面地形をマッチング中</translation>
+    </message>
+    <message>
+      <source>Searching around the limb</source>
+      <translation>周縁部を探索中</translation>
+    </message>
+    <message>
+      <source>OpenCV is not available.</source>
+      <translation>OpenCV が利用できません。</translation>
+    </message>
+    <message>
+      <source>No capture time: searching the Sun angle</source>
+      <translation>撮影時刻なし: 太陽の角度を探索中</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}</source>
+      <translation>参照データのダウンロードに失敗しました: {0}</translation>
+    </message>
+    <message>
+      <source>The albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>{0} のアルベドマップを読み取れません。削除すると再度ダウンロードされます。</translation>
+    </message>
+    <message>
+      <source>Loading the reference maps</source>
+      <translation>参照マップを読み込み中</translation>
+    </message>
+    <message>
+      <source>The detailed map of this area could not be downloaded.</source>
+      <translation>この領域の詳細マップをダウンロードできませんでした。</translation>
+    </message>
+    <message>
+      <source>Connect to the internet, or download the detailed maps for use offline in the Lunar Solver window.</source>
+      <translation>インターネットに接続するか、Lunar Solver ウィンドウで詳細マップをオフライン用にダウンロードしてください。</translation>
+    </message>
+    <message>
+      <source>Could not read the capture time {0}.</source>
+      <translation>撮影時刻 {0} を読み取れませんでした。</translation>
+    </message>
+    <message>
+      <source>Searching the whole near side</source>
+      <translation>月の表側全体を探索中</translation>
+    </message>
+    <message>
+      <source>Checking the best placements</source>
+      <translation>最良の配置候補を確認中</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon without a capture time. Enter the date and time of the capture and solve again.</source>
+      <translation>撮影時刻なしでは画像を月面上に配置できませんでした。撮影日時を入力して再度ソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Downloading LOLA terrain ({0} of {1} MB)</source>
+      <translation>LOLA 地形をダウンロード中 ({1} MB 中 {0} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the albedo map ({0} of 2)</source>
+      <translation>アルベドマップをダウンロード中 ({0}/2)</translation>
+    </message>
+    <message>
+      <source>Reference data download failed: {0}. Check the internet connection and try again.</source>
+      <translation>参照データのダウンロードに失敗しました: {0}。インターネット接続を確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed maps ({0} of {1} MB)</source>
+      <translation>詳細マップをダウンロード中 ({1} MB 中 {0} MB)</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed albedo of this area ({0} of {1})</source>
+      <translation>この領域の詳細アルベドをダウンロード中 ({0}/{1})</translation>
+    </message>
+    <message>
+      <source>Preparing the blind search, one time only ({0} of {1})</source>
+      <translation>ブラインドサーチを準備中 (初回のみ、{0}/{1})</translation>
+    </message>
+    <message>
+      <source>Final fit with the capture time</source>
+      <translation>撮影時刻を使った最終フィット</translation>
+    </message>
+    <message>
+      <source>Could not place the image on the Moon.</source>
+      <translation>画像を月面上に配置できませんでした。</translation>
+    </message>
+    <message>
+      <source>The albedo map could not be downloaded: {0}. Check the internet connection and try again.</source>
+      <translation>アルベドマップをダウンロードできませんでした: {0}。インターネット接続を確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
+      <source>Check the internet connection.</source>
+      <translation>インターネット接続を確認してください。</translation>
+    </message>
+    <message>
+      <source>Full disc</source>
+      <translation>全面</translation>
+    </message>
+    <message>
+      <source>Close-up</source>
+      <translation>クローズアップ</translation>
+    </message>
+    <message>
+      <source>Blind search</source>
+      <translation>ブラインドサーチ</translation>
+    </message>
+    <message>
+      <source>A detailed albedo map in {0} is unreadable. Delete it to download it again.</source>
+      <translation>{0} の詳細アルベドマップを読み取れません。削除すると再度ダウンロードされます。</translation>
+    </message>
+    <message>
+      <source>Downloading the detailed map of this area ({0} of {1} MB)</source>
+      <translation>この領域の詳細マップをダウンロード中 ({1} MB 中 {0} MB)</translation>
+    </message>
+    <message>
+      <source>No part of it matched the predicted Moon for that time. Check the capture date and time; if they are unknown, tick “Date unknown” and solve again.</source>
+      <translation>その時刻に予測される月と一致する部分がありませんでした。撮影日時を確認してください。不明な場合は「日付不明」をオンにして再度ソルブしてください。</translation>
+    </message>
+  </context>
+  <context>
+    <name>LunarSolverDialog</name>
+    <message>
+      <source>Lunar Solver</source>
+      <translation>Lunar Solver</translation>
+    </message>
+    <message>
+      <source>Capture time (UTC)</source>
+      <translation>撮影時刻 (UTC)</translation>
+    </message>
+    <message>
+      <source>Date unknown (slower blind search)</source>
+      <translation>日付不明 (低速なブラインドサーチ)</translation>
+    </message>
+    <message>
+      <source>Solve without a capture time: the Sun angle and libration are searched for.
+Takes two or three times as long as a dated solve.</source>
+      <translation>撮影時刻なしでソルブします: 太陽の角度と秤動を探索します。
+日付ありのソルブの 2～3 倍の時間がかかります。</translation>
+    </message>
+    <message>
+      <source>Read From Image</source>
+      <translation>画像から読み取る</translation>
+    </message>
+    <message>
+      <source>Read the capture time from the image's header or file name again</source>
+      <translation>画像のヘッダーまたはファイル名から撮影時刻を再度読み取る</translation>
+    </message>
+    <message>
+      <source>Observing site</source>
+      <translation>観測地</translation>
+    </message>
+    <message>
+      <source>Your site refines the libration by up to 1 degree.
+Without it the Earth's centre is used and the fit absorbs the difference.</source>
+      <translation>観測地を指定すると、秤動が最大 1 度まで精密になります。
+指定しない場合は地球の中心を使用し、その差はフィットで吸収されます。</translation>
+    </message>
+    <message>
+      <source>East positive (west longitudes are negative)</source>
+      <translation>東が正 (西経は負)</translation>
+    </message>
+    <message>
+      <source>Latitude:</source>
+      <translation>緯度:</translation>
+    </message>
+    <message>
+      <source>Longitude (E+):</source>
+      <translation>経度 (E+):</translation>
+    </message>
+    <message>
+      <source>Image scale (helps small fields)</source>
+      <translation>画像スケール (狭い視野に有効)</translation>
+    </message>
+    <message>
+      <source>Arcseconds per pixel. Fields smaller than about 200 km have too few surface features to find
+by matching alone; with the scale known, every rotation and position on the near side is searched.
+Read from the image's FITS header when it has one, otherwise taken from your last solve.</source>
+      <translation>1 ピクセルあたりの秒角です。約 200 km より狭い視野では、マッチングだけで見つけるには
+表面地形が少なすぎます。スケールが分かっていれば、月の表側のあらゆる回転と位置を探索します。
+画像に FITS ヘッダーがあればそこから読み取り、なければ前回のソルブの値を使用します。</translation>
+    </message>
+    <message>
+      <source>Detailed maps (small fields)</source>
+      <translation>詳細マップ (狭い視野)</translation>
+    </message>
+    <message>
+      <source>Small, sharp fields are checked against 64 px/° maps (0.47 km per pixel) of their own area.
+Each area is downloaded the first time a solve needs it and kept. Download them all to solve
+small fields without an internet connection.</source>
+      <translation>狭くシャープな視野は、その領域の 64 px/° マップ (1 ピクセルあたり 0.47 km) と照合されます。
+各領域はソルブで初めて必要になったときにダウンロードされ、保存されます。すべてダウンロードしておくと、
+インターネット接続なしで狭い視野をソルブできます。</translation>
+    </message>
+    <message>
+      <source>Download for Offline Use</source>
+      <translation>オフライン用にダウンロード</translation>
+    </message>
+    <message>
+      <source>Labels</source>
+      <translation>ラベル</translation>
+    </message>
+    <message>
+      <source>Named craters</source>
+      <translation>名前のあるクレーター</translation>
+    </message>
+    <message>
+      <source>Maria, mountains and valleys</source>
+      <translation>海、山、谷</translation>
+    </message>
+    <message>
+      <source>Rilles, ridges and crater chains</source>
+      <translation>溝、隆起、クレーター列</translation>
+    </message>
+    <message>
+      <source>Lettered craters (Copernicus A, ...)</source>
+      <translation>文字付きクレーター (Copernicus A, ...)</translation>
+    </message>
+    <message>
+      <source>Spacecraft landing sites</source>
+      <translation>探査機の着陸地点</translation>
+    </message>
+    <message>
+      <source>Label the unlit side too</source>
+      <translation>夜側にもラベルを表示</translation>
+    </message>
+    <message>
+      <source>Smallest feature:</source>
+      <translation>最小の地形サイズ:</translation>
+    </message>
+    <message>
+      <source>Label only features at least this wide in the image</source>
+      <translation>画像上でこの幅以上の地形だけにラベルを表示</translation>
+    </message>
+    <message>
+      <source>Solve</source>
+      <translation>ソルブ</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Solution</source>
+      <translation>ソルブ結果</translation>
+    </message>
+    <message>
+      <source>Fit:</source>
+      <translation>フィット精度:</translation>
+    </message>
+    <message>
+      <source>Confidence:</source>
+      <translation>信頼度:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>スケール:</translation>
+    </message>
+    <message>
+      <source>Lunar north:</source>
+      <translation>月の北方向:</translation>
+    </message>
+    <message>
+      <source>Mirrored:</source>
+      <translation>鏡像:</translation>
+    </message>
+    <message>
+      <source>Libration:</source>
+      <translation>秤動:</translation>
+    </message>
+    <message>
+      <source>Sun:</source>
+      <translation>太陽:</translation>
+    </message>
+    <message>
+      <source>Phase:</source>
+      <translation>月相:</translation>
+    </message>
+    <message>
+      <source>Frame centre:</source>
+      <translation>フレーム中心:</translation>
+    </message>
+    <message>
+      <source>Solved for:</source>
+      <translation>対象時刻:</translation>
+    </message>
+    <message>
+      <source>Create Annotated Image</source>
+      <translation>注釈付き画像を作成</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels drawn in, as a new view</source>
+      <translation>ラベルを描き込んだ画像のコピーを新しいビューとして開く</translation>
+    </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details.</source>
+      <translation>ホイール: ズーム。ドラッグ: パン。ダブルクリック: フィット。地形を右クリックすると詳細を表示します。</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view (double-click the image does the same)</source>
+      <translation>画像全体をビューに合わせる (画像をダブルクリックしても同じ)</translation>
+    </message>
+    <message>
+      <source>1:1</source>
+      <translation>1:1</translation>
+    </message>
+    <message>
+      <source>One image pixel per screen pixel</source>
+      <translation>画像の 1 ピクセルを画面の 1 ピクセルで表示</translation>
+    </message>
+    <message>
+      <source>Untitled</source>
+      <translation>無題</translation>
+    </message>
+    <message>
+      <source>No image open.</source>
+      <translation>画像が開かれていません。</translation>
+    </message>
+    <message>
+      <source>Image: {0}</source>
+      <translation>画像: {0}</translation>
+    </message>
+    <message>
+      <source>This image already has a lunar solution. Solve again to replace it.</source>
+      <translation>この画像にはすでに月面のソルブ結果があります。置き換えるには再度ソルブしてください。</translation>
+    </message>
+    <message>
+      <source>From the image header.</source>
+      <translation>画像ヘッダーの値です。</translation>
+    </message>
+    <message>
+      <source>From your last solve. Uncheck if this image was taken with a different telescope or camera.</source>
+      <translation>前回のソルブの値です。この画像を別の望遠鏡やカメラで撮影した場合はオフにしてください。</translation>
+    </message>
+    <message>
+      <source>Not in the image. Enter it if you know it.</source>
+      <translation>画像に含まれていません。分かっている場合は入力してください。</translation>
+    </message>
+    <message>
+      <source>No capture time found in the image. Enter it, or leave “Date unknown” checked for a blind search.</source>
+      <translation>画像に撮影時刻が見つかりません。入力するか、「日付不明」をオンのままにしてブラインドサーチを行ってください。</translation>
+    </message>
+    <message>
+      <source>Starting…</source>
+      <translation>開始しています…</translation>
+    </message>
+    <message>
+      <source>All {0} MB are on this computer: small fields solve offline.</source>
+      <translation>全 {0} MB がこのコンピューターにあります: 狭い視野もオフラインでソルブできます。</translation>
+    </message>
+    <message>
+      <source>None on this computer yet ({0} MB in all). Each area is downloaded when a solve first needs it.</source>
+      <translation>まだこのコンピューターにはありません (合計 {0} MB)。各領域はソルブで初めて必要になったときにダウンロードされます。</translation>
+    </message>
+    <message>
+      <source>{0} of {1} MB on this computer. Each missing area is downloaded when a solve first needs it.</source>
+      <translation>{1} MB のうち {0} MB がこのコンピューターにあります。不足している領域はソルブで初めて必要になったときにダウンロードされます。</translation>
+    </message>
+    <message>
+      <source>Starting the download…</source>
+      <translation>ダウンロードを開始しています…</translation>
+    </message>
+    <message>
+      <source>The detailed maps are on this computer.</source>
+      <translation>詳細マップはこのコンピューターにあります。</translation>
+    </message>
+    <message>
+      <source>Download stopped. What was downloaded is kept: press the button again to continue.</source>
+      <translation>ダウンロードを停止しました。ダウンロード済みの分は保持されます: 続けるにはもう一度ボタンを押してください。</translation>
+    </message>
+    <message>
+      <source>Cancelling…</source>
+      <translation>キャンセル中…</translation>
+    </message>
+    <message>
+      <source>Cancelled.</source>
+      <translation>キャンセルしました。</translation>
+    </message>
+    <message>
+      <source>The image changed while it was being solved, so the solution was not stored. Solve again.</source>
+      <translation>ソルブ中に画像が変更されたため、結果は保存されませんでした。再度ソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Solved ({0}). The solution is stored with the image.</source>
+      <translation>ソルブ完了 ({0})。結果は画像と一緒に保存されています。</translation>
+    </message>
+    <message>
+      <source>full disc</source>
+      <translation>全面</translation>
+    </message>
+    <message>
+      <source>close-up</source>
+      <translation>クローズアップ</translation>
+    </message>
+    <message>
+      <source>blind search</source>
+      <translation>ブラインドサーチ</translation>
+    </message>
+    <message>
+      <source>{0} matches, {1:.2f} px RMS ({2})</source>
+      <translation>マッチ {0} 件、{1:.2f} px RMS ({2})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} % of the photo explained</source>
+      <translation>写真の {0:.0f} % を説明</translation>
+    </message>
+    <message>
+      <source>; runner-up {0:.1f} %</source>
+      <translation>、次点 {0:.1f} %</translation>
+    </message>
+    <message>
+      <source>How much of the band-passed photo the Moon's albedo and slope maps explain at this placement, under the best-fitting Sun. The runner-up is the best other placement the search found.</source>
+      <translation>最適な太陽の向きのもとで、この配置において月のアルベドマップと傾斜マップが、バンドパス処理した写真をどれだけ説明できるかを示します。次点は、探索で見つかった次に良い配置です。</translation>
+    </message>
+    <message>
+      <source>off the Moon</source>
+      <translation>月の外</translation>
+    </message>
+    <message>
+      <source>{0:.2f}° {1}, {2:.2f}° {3}</source>
+      <translation>{0:.2f}° {1}, {2:.2f}° {3}</translation>
+    </message>
+    <message>
+      <source>{0:.3f}″/px, {1:.3f} km/px at disc centre</source>
+      <translation>{0:.3f}″/px、ディスク中心で {1:.3f} km/px</translation>
+    </message>
+    <message>
+      <source>{0:.3f} km/px at disc centre</source>
+      <translation>ディスク中心で {0:.3f} km/px</translation>
+    </message>
+    <message>
+      <source>{0:.1f}° clockwise from up</source>
+      <translation>上方向から時計回りに {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>Yes (mirror image of the sky)</source>
+      <translation>はい (空の鏡像)</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>いいえ</translation>
+    </message>
+    <message>
+      <source>{0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>緯度 {0:+.2f}°、経度 {1:+.2f}°</translation>
+    </message>
+    <message>
+      <source>colongitude ≈ {0:.0f}° (approximate: too little shading in view to pin it down)</source>
+      <translation>余経度 ≈ {0:.0f}° (概算: 視野内の陰影が少なすぎて特定できません)</translation>
+    </message>
+    <message>
+      <source>colongitude {0:.1f}°</source>
+      <translation>余経度 {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude</source>
+      <translation>太陽直下点 緯度 {0:+.2f}°、経度 {1:+.2f}°</translation>
+    </message>
+    <message>
+      <source>no date (Sun angle and libration found by search)</source>
+      <translation>日付なし (太陽の角度と秤動は探索で決定)</translation>
+    </message>
+    <message>
+      <source>New Moon</source>
+      <translation>新月</translation>
+    </message>
+    <message>
+      <source>Full Moon</source>
+      <translation>満月</translation>
+    </message>
+    <message>
+      <source>First quarter</source>
+      <translation>上弦</translation>
+    </message>
+    <message>
+      <source>Last quarter</source>
+      <translation>下弦</translation>
+    </message>
+    <message>
+      <source>Waxing crescent</source>
+      <translation>満ちていく三日月</translation>
+    </message>
+    <message>
+      <source>Waxing gibbous</source>
+      <translation>満ちていく凸月</translation>
+    </message>
+    <message>
+      <source>Waning crescent</source>
+      <translation>欠けていく三日月</translation>
+    </message>
+    <message>
+      <source>Waning gibbous</source>
+      <translation>欠けていく凸月</translation>
+    </message>
+    <message>
+      <source>{0}, {1:.0f} % lit, phase angle {2:.1f}°</source>
+      <translation>{0}、輝面比 {1:.0f} %、位相角 {2:.1f}°</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   off the Moon</source>
+      <translation>x {0:.0f}  y {1:.0f}   月の外</translation>
+    </message>
+    <message>
+      <source>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</source>
+      <translation>x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}</translation>
+    </message>
+    <message>
+      <source>Solve the image to identify features</source>
+      <translation>地形を識別するには画像をソルブしてください</translation>
+    </message>
+    <message>
+      <source>Off the Moon</source>
+      <translation>月の外</translation>
+    </message>
+    <message>
+      <source>{0} landing site</source>
+      <translation>{0} 着陸地点</translation>
+    </message>
+    <message>
+      <source>Details…</source>
+      <translation>詳細…</translation>
+    </message>
+    <message>
+      <source>Zoom to it</source>
+      <translation>対象にズーム</translation>
+    </message>
+    <message>
+      <source>Copy name</source>
+      <translation>名前をコピー</translation>
+    </message>
+    <message>
+      <source>Copy its coordinates</source>
+      <translation>座標をコピー</translation>
+    </message>
+    <message>
+      <source>Look up on Wikipedia</source>
+      <translation>Wikipedia で調べる</translation>
+    </message>
+    <message>
+      <source>This point: {0}</source>
+      <translation>この地点: {0}</translation>
+    </message>
+    <message>
+      <source>Copy this point's coordinates</source>
+      <translation>この地点の座標をコピー</translation>
+    </message>
+    <message>
+      <source>Zoom in here</source>
+      <translation>ここをズームイン</translation>
+    </message>
+    <message>
+      <source>Fit the image</source>
+      <translation>画像をフィット</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>ミッション</translation>
+    </message>
+    <message>
+      <source>Position</source>
+      <translation>位置</translation>
+    </message>
+    <message>
+      <source>Accuracy</source>
+      <translation>精度</translation>
+    </message>
+    <message>
+      <source>as announced at the time, not confirmed from orbit</source>
+      <translation>当時の発表値で、軌道上からは未確認</translation>
+    </message>
+    <message>
+      <source>measured from Lunar Reconnaissance Orbiter images (tens of metres)</source>
+      <translation>Lunar Reconnaissance Orbiter の画像から計測 (数十メートル)</translation>
+    </message>
+    <message>
+      <source>Kind</source>
+      <translation>種類</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>サイズ</translation>
+    </message>
+    <message>
+      <source>{0:.1f} km across ({1:.0f} px in this image)</source>
+      <translation>直径 {0:.1f} km (この画像で {1:.0f} px)</translation>
+    </message>
+    <message>
+      <source>Centre</source>
+      <translation>中心</translation>
+    </message>
+    <message>
+      <source>lit, Sun {0:.1f}° above the horizon</source>
+      <translation>日照あり、太陽は地平線上 {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>on the terminator (Sun on the horizon)</source>
+      <translation>明暗境界線上 (太陽は地平線付近)</translation>
+    </message>
+    <message>
+      <source>in darkness, Sun {0:.1f}° below the horizon</source>
+      <translation>日照なし、太陽は地平線下 {0:.1f}°</translation>
+    </message>
+    <message>
+      <source>(from the approximate Sun angle of an undated solve)</source>
+      <translation>(日付なしのソルブによる概算の太陽角度に基づく)</translation>
+    </message>
+    <message>
+      <source>Lighting</source>
+      <translation>日照</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>高さ</translation>
+    </message>
+    <message>
+      <source>{0:+.2f} km against the 1737.4 km sphere (LOLA)</source>
+      <translation>1737.4 km の球に対して {0:+.2f} km (LOLA)</translation>
+    </message>
+    <message>
+      <source>You clicked</source>
+      <translation>クリックした位置</translation>
+    </message>
+    <message>
+      <source>{0} landing site ({1}, {2}, {3})</source>
+      <translation>{0} 着陸地点 ({1}、{2}、{3})</translation>
+    </message>
+    <message>
+      <source>, position as announced, not confirmed from orbit</source>
+      <translation>、位置は発表値で軌道上からは未確認</translation>
+    </message>
+    <message>
+      <source>{0} (lunar labels)</source>
+      <translation>{0} (月面ラベル)</translation>
+    </message>
+    <message>
+      <source>Could not open the annotated image: {0}</source>
+      <translation>注釈付き画像を開けませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>crater</source>
+      <translation>クレーター</translation>
+    </message>
+    <message>
+      <source>satellite crater</source>
+      <translation>衛星クレーター</translation>
+    </message>
+    <message>
+      <source>rille (rima)</source>
+      <translation>溝 (rima)</translation>
+    </message>
+    <message>
+      <source>mountain (mons, montes)</source>
+      <translation>山 (mons, montes)</translation>
+    </message>
+    <message>
+      <source>wrinkle ridge (dorsum)</source>
+      <translation>しわ状隆起 (dorsum)</translation>
+    </message>
+    <message>
+      <source>sea (mare)</source>
+      <translation>海 (mare)</translation>
+    </message>
+    <message>
+      <source>lake (lacus)</source>
+      <translation>湖 (lacus)</translation>
+    </message>
+    <message>
+      <source>crater chain (catena)</source>
+      <translation>クレーター列 (catena)</translation>
+    </message>
+    <message>
+      <source>valley (vallis)</source>
+      <translation>谷 (vallis)</translation>
+    </message>
+    <message>
+      <source>bay (sinus)</source>
+      <translation>入江 (sinus)</translation>
+    </message>
+    <message>
+      <source>cape (promontorium)</source>
+      <translation>岬 (promontorium)</translation>
+    </message>
+    <message>
+      <source>scarp (rupes)</source>
+      <translation>断崖 (rupes)</translation>
+    </message>
+    <message>
+      <source>station (statio)</source>
+      <translation>基地 (statio)</translation>
+    </message>
+    <message>
+      <source>marsh (palus)</source>
+      <translation>沼 (palus)</translation>
+    </message>
+    <message>
+      <source>ocean (oceanus)</source>
+      <translation>大洋 (oceanus)</translation>
+    </message>
+    <message>
+      <source>plain (planitia)</source>
+      <translation>平原 (planitia)</translation>
+    </message>
+    <message>
+      <source>landing-site name</source>
+      <translation>着陸地点の名称</translation>
+    </message>
+    <message>
+      <source>albedo feature</source>
+      <translation>アルベド地形</translation>
+    </message>
+    <message>
+      <source>China</source>
+      <translation>中国</translation>
+    </message>
+    <message>
+      <source>India</source>
+      <translation>インド</translation>
+    </message>
+    <message>
+      <source>Japan</source>
+      <translation>日本</translation>
+    </message>
+    <message>
+      <source>USA</source>
+      <translation>アメリカ</translation>
+    </message>
+    <message>
+      <source>USSR</source>
+      <translation>ソ連</translation>
+    </message>
+    <message>
+      <source>crewed</source>
+      <translation>有人</translation>
+    </message>
+    <message>
+      <source>lander</source>
+      <translation>着陸機</translation>
+    </message>
+    <message>
+      <source>lander and rover</source>
+      <translation>着陸機と探査車</translation>
+    </message>
+    <message>
+      <source>rover</source>
+      <translation>探査車</translation>
+    </message>
+    <message>
+      <source>sample return</source>
+      <translation>サンプルリターン</translation>
     </message>
   </context>
 </TS>
