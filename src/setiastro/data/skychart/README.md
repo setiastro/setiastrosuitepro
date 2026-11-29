@@ -49,5 +49,8 @@ Encodings:
   (`ChartData.dark_artefacts`): stars brighter than V 4.5 whose excess falls to the
   background within a radius their brightness allows (up to ~30'), and fills them
   with that background. A star inside a real extended cloud keeps it.
+- Away from the Galactic plane the map's noise outlines many tiny, shallow clouds.
+  The engine drops the dark shapes smaller than 8' and shallower than 0.15 mag of
+  A_J excess, unless a catalogued dark nebula lies in them (B68 and B335 stay).
 - `milkyway_gaia.npy`: HEALPix nside 128, NESTED, ICRS, float32. The Milky Way
   contour levels in the engine are tuned to this file's scale.

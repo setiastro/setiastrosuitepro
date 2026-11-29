@@ -767,6 +767,17 @@ class ChartData:
                 self.log(f"Could not read {DARK_MAP_FILE}: {e}")
         return self._dark
 
+    def dark_positions(self):
+        """(ra, dec) of every catalogued dark nebula: OpenNGC (Barnard...), LDN and
+        the Dutra & Bica merged catalog."""
+        if not hasattr(self, "_dark_pos"):
+            rows = [r for r in self.dsos if r[8] == K_DARK]
+            for c in ("LDN", "DarkNeb"):
+                rows += [r for r in self.extra.get(c, []) if r[8] == K_DARK]
+            self._dark_pos = (np.array([r[2] for r in rows], dtype=np.float64),
+                              np.array([r[3] for r in rows], dtype=np.float64))
+        return self._dark_pos
+
     def _dark_at(self, ra, dec):
         """Dobashi excess (mag) at sky positions, NaN beyond the map."""
         A, (b0, db, l0, dl, step, margin, bmax) = self._dark
@@ -3002,6 +3013,7 @@ class ChartRenderer:
             Dz, cov = self._sample_dark(dark, xs, ys)
             # the 2' map is noisy at its own scale: smooth to ~1.5' before contouring
             Dz = self._blur(Dz, max(1.5 / 60.0 * self.mm_per_deg / cell, 0.6)) + NEB_DUST_LEVEL
+            self._drop_dark_specks(Dz, xs, ys, cell)
             if cov.all():
                 dust = None                                   # SFD not needed here
         if ha is not None:
@@ -3058,6 +3070,43 @@ class ChartRenderer:
         v = v.reshape(X.shape)
         self._fill_dark_artefacts(v, xs, ys)
         return v, cov.reshape(X.shape)
+
+    # Dobashi specks: away from the Galactic plane the 2' map's noise outlines hundreds
+    # of tiny, shallow "clouds" (1300 on a 45 deg field around Polaris). Real globules
+    # as small (B68, B335: ~5') are deeper, and catalogued.
+    DARK_SPECK_DIAM = 8.0      # arcmin: smaller shapes must prove themselves
+    DARK_SPECK_DEPTH = 0.15    # mag of A_J excess that does
+
+    def _drop_dark_specks(self, Dz, xs, ys, cell):
+        """Remove, in place, the dark shapes of the Dobashi field Dz (contoured at
+        NEB_DUST_LEVEL) that are small, shallow and hold no catalogued dark nebula."""
+        try:
+            import scipy.ndimage as ndi
+        except Exception:
+            return
+        lab, n = ndi.label(Dz >= NEB_DUST_LEVEL)
+        if n == 0:
+            return
+        idx = np.arange(1, n + 1)
+        px_arcmin2 = (cell / self.mm_per_deg * 60.0) ** 2
+        diam = 2.0 * np.sqrt(np.bincount(lab.ravel(), minlength=n + 1)[1:] * px_arcmin2 / np.pi)
+        depth = ndi.maximum(Dz, lab, idx) - NEB_DUST_LEVEL
+        weak = (diam < self.DARK_SPECK_DIAM) & (depth < self.DARK_SPECK_DEPTH)
+        if not weak.any():
+            return
+        # shapes with a catalogued dark nebula in them (or touching it) stay
+        ra, dec = self.d.dark_positions()
+        if len(ra):
+            x, y, th = self.proj.project(ra, dec)
+            i = np.round((y - ys[0]) / cell)
+            j = np.round((x - xs[0]) / cell)
+            ok = (th < self.proj.tmax) & (i >= 0) & (i < lab.shape[0]) & (j >= 0) & (j < lab.shape[1])
+            near = ndi.grey_dilation(lab, size=(3, 3))
+            for c in np.unique(near[i[ok].astype(int), j[ok].astype(int)]):
+                if c > 0:
+                    weak[c - 1] = False
+        drop = np.concatenate([[False], weak])[lab]
+        Dz[drop] = NEB_DUST_LEVEL - 0.05
 
     def _fill_dark_artefacts(self, v, xs, ys):
         """Fill the map's spurious spots on bright stars (ChartData.dark_artefacts)
