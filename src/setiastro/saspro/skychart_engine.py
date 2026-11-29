@@ -2259,6 +2259,10 @@ class ChartParams:
     atlas_region: str = "constellation"
     atlas_fov: float = 15.0      # horizontal field of every page, degrees
     atlas_overlap: float = 10.0  # percent
+    # labels moved, rewritten, hidden or given a leader line by hand, by label key
+    # (see ChartRenderer.label_boxes): {"dx", "dy": baseline-left offset from the
+    # object (mm); "text"; "hide"; "leader": True / False}
+    label_edits: dict = field(default_factory=dict)
     # Drawn over a survey photograph (Finder Chart): dark-sky palette, transparent
     # page, no fills, frame, edge labels or legend. Set by render_overlay().
     overlay: bool = False
@@ -2736,6 +2740,8 @@ class ChartRenderer:
         self.T = TextEngine(fam, P.text_as_paths)
         x0, y0, x1, y1 = self.frame
         self.placer = Placer(self.frame)
+        # every label drawn (for moving them by hand) and those hidden by hand
+        self.label_boxes, self.label_hidden = [], []
         self.edge_labels = []
         self.kinds_drawn = set()
         self.has_var = self.has_dbl = False
@@ -3495,13 +3501,31 @@ class ChartRenderer:
                 continue
             placed.append(r)
             drawn.add(cid[:3])
-            self.T.draw(painter, bx, by, txt, size, self.C["conname"])
+            got = self._edited_conname(cid, bx, by, txt, size)
+            if got is not None:
+                self.T.draw(painter, got[0], got[1], got[2], size, self.C["conname"])
         # constellations that fill part of the chart but whose usual name position is off
         # it (narrow fields, or a chart across a border): name them inside their own area
         try:
             self._draw_area_connames(painter, size, placed, drawn)
         except Exception as e:
             self.log(f"Constellation names by area not drawn: {e}")
+
+    def _edited_conname(self, cid, bx, by, txt, size):
+        """A constellation name where the user may have moved, rewritten or hidden it:
+        (x, y, text) to draw, or None. The offset is from its usual place."""
+        key = f"c|{cid}"
+        ed = (self.p.label_edits or {}).get(key) or {}
+        if ed.get("hide"):
+            self.label_hidden.append((key, str(ed.get("text") or txt)))
+            return None
+        text = str(ed.get("text") or txt)
+        x, y = bx + float(ed.get("dx", 0.0)), by + float(ed.get("dy", 0.0))
+        w = self.T.width(text, size)
+        self.label_boxes.append(dict(key=key, box=(x, y - size * 0.74, x + w, y), x=bx, y=by, rad=0.0,
+                                     lx=x, ly=y, text=text, auto_text=txt, leader=False,
+                                     can_lead=False, edited=bool(ed)))
+        return x, y, text
 
     @staticmethod
     def _pip(px, py, qx, qy):
@@ -3647,8 +3671,10 @@ class ChartRenderer:
             placed.append(r)
             drawn.add(cid[:3])
             self.placer.add(r, ("c", cid), hard=False)
-            # a little darker than the usual names: these often sit over the Milky Way
-            self.T.draw(painter, bx, by, txt, sz, QColor(self.C["conname"]).darker(145).name())
+            got = self._edited_conname(cid, bx, by, txt, sz)
+            if got is not None:
+                # a little darker than the usual names: these often sit over the Milky Way
+                self.T.draw(painter, got[0], got[1], got[2], sz, QColor(self.C["conname"]).darker(145).name())
 
     def _draw_conlines(self, painter, stars, gs):
         # star radii lookup so that lines stop short of the star discs
@@ -4530,10 +4556,9 @@ class ChartRenderer:
                 except Exception:
                     pass
             todo.append((pr, o["mag"] if o["mag"] == o["mag"] else 30.0, ax, ay, rad,
-                         text, size, False, ("d", n), must, alts))
+                         text, size, False, ("d", n), must, alts, f"d|{o['layer']}|{o['label']}"))
         # every nebula drawn as a shape gets a name: from the objects on the chart, or
-        # from any catalog (Sharpless, RCW, LBN, LDN, dark nebulae... even when those
-        # layers are off)
+        # from the catalogs whose layer and labels are on (see _names_region)
         try:
             for o in self._region_labels(dsos, todo, fov):
                 text = o["label"]
@@ -4541,7 +4566,7 @@ class ChartRenderer:
                 if with_common and o["common"]:
                     alts = [f"{text}  {o['common']}", text]
                 todo.append((2, 30.0, o["x"], o["y"], 0.6, text, s_n, False, ("r", o["n"]),
-                             o["must"], alts))
+                             o["must"], alts, f"r|{o['label']}"))
         except Exception as e:
             self.log(f"Nebula region labels not placed: {e}")
         # stars
@@ -4577,7 +4602,7 @@ class ChartRenderer:
                 if P.labels("starnames") and nm and ((nm in chosen) if chosen else
                                                      (mag <= name_lim or (is_main and narrow))):
                     todo.append((1, mag, x, y, r, nm, 2.35 * ts, False, ("s", int(k)),
-                                 mag < 2.0 or is_main, None))
+                                 mag < 2.0 or is_main, None, f"s|{hi}|name"))
                 if P.labels("bayer") and (mag <= max(bay_lim, flam_lim) or is_main):
                     runs = self._bayer_runs(hi)
                     if runs and not ((str(d.s_bayer[hi]) and mag <= bay_lim) or mag <= flam_lim or is_main):
@@ -4588,8 +4613,11 @@ class ChartRenderer:
                     if not runs and narrow and is_main and P.catalog_ids:
                         runs = self._catalog_designation(hi)
                     if runs:
-                        todo.append((3, mag, x, y, r, runs, 2.25 * ts, False, ("s", int(k)), is_main, None))
-        todo.sort(key=lambda t: (t[0], t[1]))
+                        todo.append((3, mag, x, y, r, runs, 2.25 * ts, False, ("s", int(k)), is_main, None,
+                                     f"s|{hi}|id"))
+        edits = P.label_edits or {}
+        # labels moved by hand first: they keep their place, the others make room
+        todo.sort(key=lambda t: (0 if "dx" in edits.get(t[11], {}) else 1, t[0], t[1]))
         lead_pen = QPen(QColor(P.leader_color), P.leader_width * P.graphics_scale)
         lead_pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         hal = halo if P.outlined_labels else None
@@ -4599,8 +4627,21 @@ class ChartRenderer:
         local = (hal is not None and P.halo_map_bg
                  and getattr(self, "_bg_image", None) is not None)
         bg_cache = {}
-        for pr, _mag, x, y, rad, text, size, bold, owner, must, alts in todo:
+        for pr, _mag, x, y, rad, text, size, bold, owner, must, alts, key in todo:
+            ed = edits.get(key) or {}
+            auto_text = text if isinstance(text, str) else "".join(t for t, _sup in text)
+            if ed.get("hide"):
+                self.label_hidden.append((key, str(ed.get("text") or auto_text)))
+                continue
+            if ed.get("text"):
+                text, alts = str(ed["text"]), None
             placed = None
+            if "dx" in ed:
+                # where the user put it, whatever it covers
+                w, h = self.T.width(text, size, bold), size * 0.74
+                lx, ly = x + float(ed["dx"]), y + float(ed["dy"])
+                pl.add((lx - 0.2, ly - h - 0.2, lx + w + 0.2, ly + 0.25), None, True)
+                placed = ((lx, ly), size, None)
             sizes = (size, size * P.reduction) if 0.2 < P.reduction < 0.999 else (size,)
             alts = alts or [text]
             # the long form (with the popular name) first, where there is room for it
@@ -4608,7 +4649,7 @@ class ChartRenderer:
             if must:
                 tries += [(t, sz, True) for t in alts[:-1] for sz in sizes]
             tries += [(alts[-1], sz, must) for sz in sizes]
-            for txt, sz, mu in tries:
+            for txt, sz, mu in ([] if placed is not None else tries):
                 w = self.T.width(txt, sz, bold)
                 h = sz * 0.74
                 pos = pl.place(x, y, rad, w, h, owner,
@@ -4623,8 +4664,19 @@ class ChartRenderer:
                         break
             if placed is None:
                 continue
-            text = txt
+            if "dx" not in ed:
+                text = txt
             (lx, ly), sz, lead = placed
+            w, h = self.T.width(text, sz, bold), sz * 0.74
+            want = ed.get("leader")
+            if want is False:
+                lead = None
+            elif want and lead is None:
+                lead = self._leader_to_box(x, y, rad, (lx, ly - h, lx + w, ly))
+            self.label_boxes.append(dict(
+                key=key, box=(lx, ly - h, lx + w, ly), x=x, y=y, rad=rad, lx=lx, ly=ly,
+                text=text if isinstance(text, str) else "".join(t for t, _sup in text),
+                auto_text=auto_text, leader=lead is not None, can_lead=True, edited=bool(ed)))
             if lead is not None:
                 # from just outside the object to the middle of the label's near side,
                 # on a thin halo so that it reads over the Milky Way and the nebulae
@@ -4641,6 +4693,20 @@ class ChartRenderer:
                 hal = self._bg_color_box(lx, ly - sz * 0.74, lx + self.T.width(text, sz, bold), ly,
                                          bg_cache)
             self.T.draw(painter, lx, ly, text, sz, C["label"], bold=bold, halo=hal, halo_w=0.55 * ts)
+
+    @staticmethod
+    def _leader_to_box(x, y, rad, box, edge=0.15, gap=0.25):
+        """Leader line from an object (x, y, radius rad) to the nearest point of a label
+        box: (ax, ay, sx, sy), the end on the label and the start on the object, or
+        None when the label touches the object."""
+        bx0, by0, bx1, by1 = box
+        cx, cy = min(max(x, bx0), bx1), min(max(y, by0), by1)
+        dx, dy = cx - x, cy - y
+        L = math.hypot(dx, dy)
+        if L <= rad + edge + gap + 0.3:
+            return None
+        ux, uy = dx / L, dy / L
+        return cx - gap * ux, cy - gap * uy, x + (rad + edge) * ux, y + (rad + edge) * uy
 
     def _symbol_box(self, painter, kind, cx, cy, r, gs):
         """Legend key for nebulae: a small filled square in the style colours."""
