@@ -2432,6 +2432,10 @@ OVERLAY_DSO_STYLES = {
 }
 
 
+STAR_WHITE = "#26262e"            # F/G stars on a light map: white would not show
+STAR_WHITE_ON_DARK = "#e6e6ec"    # the same stars on a dark map
+
+
 def star_color(ci: float) -> str:
     if ci != ci:
         return "#8c8c96"             # no colour data: neutral grey, unlike the dark F/G stars
@@ -2440,7 +2444,7 @@ def star_color(ci: float) -> str:
     if ci < 0.30:
         return "#3458c4"
     if ci < 0.58:
-        return "#26262e"
+        return STAR_WHITE
     if ci < 0.90:
         return "#b1832c"
     if ci < 1.30:
@@ -2709,6 +2713,16 @@ class ChartRenderer:
         self.info["outlines"] = 0
         if L.get("dust") or L.get("halpha") or L.get("outlines"):
             self._draw_nebulae(painter, gs)
+        # what lies under the stars, for halos in the background colour and for white
+        # stars on dark backgrounds (only needed when the map is not one plain colour)
+        self._bg_image = None
+        if not P.overlay and ((P.halo_map_bg and (P.halos or P.outlined_labels))
+                              or not P.black_white) and (
+                P.marks("milkyway") or L.get("dust") or L.get("halpha") or L.get("outlines")):
+            try:
+                self._bg_image = self._background_image(gs)
+            except Exception as e:
+                self.log(f"Star halos keep the map colour: {e}")
         if L.get("grid"):
             self._draw_grid(painter, gs)
         if not P.labels("grid"):
@@ -3821,6 +3835,59 @@ class ChartRenderer:
                 out[i] = True
         return out
 
+    _BG_PX_PER_MM = 3.0
+
+    def _background_image(self, gs):
+        """The map's background (map colour, Milky Way, nebulae) without lines, stars
+        or labels, at a few pixels per mm: what lies under every star, for halos that
+        take the background colour."""
+        k = self._BG_PX_PER_MM
+        w, h = max(int(self.pw * k) + 1, 1), max(int(self.ph * k) + 1, 1)
+        img = QImage(w, h, QImage.Format.Format_RGB32)
+        img.fill(QColor(self.C["map"]))
+        p = QPainter(img)
+        try:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            p.scale(k, k)
+            p.setPen(Qt.PenStyle.NoPen)
+            if self.p.marks("milkyway"):
+                self._draw_milkyway(p)
+            L = self.L
+            if L.get("dust") or L.get("halpha") or L.get("outlines"):
+                # same state as for the chart itself (the second pass finds the same shapes)
+                keep = (self.ha_lookup, self.dust_lookup, set(self.outlined), list(self._neb_regions),
+                        self.info.get("outlines", 0))
+                self._draw_nebulae(p, gs)
+                (self.ha_lookup, self.dust_lookup, self.outlined, self._neb_regions,
+                 self.info["outlines"]) = keep
+        finally:
+            p.end()
+        return img
+
+    def _halo_color_at(self, x, y, cache):
+        """Background colour under a star (see _background_image)."""
+        img = self._bg_image
+        k = self._BG_PX_PER_MM
+        i = min(max(int(x * k), 0), img.width() - 1)
+        j = min(max(int(y * k), 0), img.height() - 1)
+        rgb = img.pixel(i, j)
+        c = cache.get(rgb)
+        if c is None:
+            c = cache[rgb] = QColor.fromRgb(rgb)
+        return c
+
+    def _bg_color_box(self, x0, y0, x1, y1, cache):
+        """Mean background colour over a box (a label): its outline then blends into
+        the Milky Way or a nebula instead of showing as a dark or light blotch."""
+        r = g = b = 0
+        n = 0
+        for fy in (0.15, 0.5, 0.85):
+            for fx in (0.0, 0.25, 0.5, 0.75, 1.0):
+                c = self._halo_color_at(x0 + fx * (x1 - x0), y0 + fy * (y1 - y0), cache)
+                r += c.red(); g += c.green(); b += c.blue()
+                n += 1
+        return QColor(round(r / n), round(g / n), round(b / n))
+
     def _draw_stars(self, painter, s, gs):
         P, C, d = self.p, self.C, self.d
         L = P.layers
@@ -3832,6 +3899,9 @@ class ChartRenderer:
         if not P.halo_map_bg:
             hc.setAlpha(int(P.halo_alpha))
         halo = QBrush(hc)
+        have_bg = getattr(self, "_bg_image", None) is not None
+        local = have_bg and P.halo_map_bg
+        halo_cache, halo_brushes = {}, {}
         outline_pen = None
         if P.outlined_stars:
             outline_pen = QPen(QColor(P.star_outline_color), P.star_outline_width * gs)
@@ -3842,15 +3912,30 @@ class ChartRenderer:
         var_rings = []
         painter.setPen(Qt.PenStyle.NoPen)
         X, Y, Rr, CI, IDX = s["x"], s["y"], s["r"], s["ci"], s["idx"]
+        # white (F/G) and uncoloured stars are dark on a light background, where white
+        # would not show; on a dark background (the map, or what lies under the star)
+        # they are drawn light
+        adapt = not P.black_white and not P.overlay
+        map_dark = QColor(C["map"]).lightnessF() < 0.45
         for i in range(n):
             x, y, r = float(X[i]), float(Y[i]), float(Rr[i])
             col = star_color(float(CI[i])) if (P.colored_stars and not P.black_white) else C["star_none"]
+            if adapt and col in (STAR_WHITE, C["star_none"]):
+                dark = (self._halo_color_at(x, y, halo_cache).lightnessF() < 0.45) if have_bg else map_dark
+                if dark:
+                    col = STAR_WHITE_ON_DARK
             b = brushes.get(col)
             if b is None:
                 b = brushes[col] = QBrush(QColor(col))
             hi = int(IDX[i])
             is_var = mark_var and hi >= 0 and bool(d.s_var[hi])
             is_dbl = dbl_flags is not None and bool(dbl_flags[i])
+            if P.halos and local:
+                # the halo takes the colour under the star (Milky Way, nebula...)
+                hc = self._halo_color_at(x, y, halo_cache)
+                halo = halo_brushes.get(hc.rgb())
+                if halo is None:
+                    halo = halo_brushes[hc.rgb()] = QBrush(hc)
             if is_dbl:
                 self.has_dbl = True
                 ext = r + 0.75 * gs
@@ -4439,6 +4524,10 @@ class ChartRenderer:
         hal = halo if P.outlined_labels else None
         lead_halo = QPen(QColor(halo), P.leader_width * P.graphics_scale + 0.22 * ts)
         lead_halo.setCapStyle(Qt.PenCapStyle.FlatCap)
+        # outlines in the colour under each label, as for the star halos
+        local = (hal is not None and P.halo_map_bg
+                 and getattr(self, "_bg_image", None) is not None)
+        bg_cache = {}
         for pr, _mag, x, y, rad, text, size, bold, owner, must, alts in todo:
             placed = None
             sizes = (size, size * P.reduction) if 0.2 < P.reduction < 0.999 else (size,)
@@ -4470,10 +4559,16 @@ class ChartRenderer:
                 # on a thin halo so that it reads over the Milky Way and the nebulae
                 ax, ay, sx, sy = lead
                 if hal is not None:
+                    if local:
+                        lead_halo.setColor(self._halo_color_at(0.5 * (sx + ax), 0.5 * (sy + ay),
+                                                               bg_cache))
                     painter.setPen(lead_halo)
                     painter.drawLine(QPointF(sx, sy), QPointF(ax, ay))
                 painter.setPen(lead_pen)
                 painter.drawLine(QPointF(sx, sy), QPointF(ax, ay))
+            if local:
+                hal = self._bg_color_box(lx, ly - sz * 0.74, lx + self.T.width(text, sz, bold), ly,
+                                         bg_cache)
             self.T.draw(painter, lx, ly, text, sz, C["label"], bold=bold, halo=hal, halo_w=0.55 * ts)
 
     def _symbol_box(self, painter, kind, cx, cy, r, gs):
