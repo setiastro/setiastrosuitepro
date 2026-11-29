@@ -336,13 +336,14 @@ class DsoStylesDialog(QDialog):
 
 # which layers have markers (M) and / or labels (L)
 LAYER_ML = {
-    "milkyway": (True, False), "halpha": (True, False), "dust": (True, False), "grid": (True, True),
+    "milkyway": (True, False), "halpha": (True, False), "dust": (True, False),
+    "reflection": (True, False), "grid": (True, True),
     "ecliptic": (True, False), "galactic": (True, False), "borders": (True, False), "lines": (True, False),
     "connames": (False, True), "messier": (True, True), "ngc": (True, True), "ic": (True, True),
     "other": (True, True), "sharpless": (True, True), "lbn": (True, True), "ldn": (True, True),
     "abell": (True, True), "png": (True, True), "outlines": (True, False), "stars": (True, True),
     "gaia": (True, False), "starnames": (False, True), "bayer": (False, True), "variable": (True, False),
-    "double": (True, False),
+    "double": (True, False), "caldwell": (True, True), "vdb": (True, True), "ced": (True, True),
 }
 
 # parameters that are not preferences (never saved / restored)

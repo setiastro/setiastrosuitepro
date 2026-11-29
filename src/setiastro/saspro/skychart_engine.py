@@ -2112,6 +2112,9 @@ LAYERS = [
     ("dust", QT_TRANSLATE_NOOP("SkychartEngine", "Dark Nebulae"),
      QT_TRANSLATE_NOOP("SkychartEngine", "Real shapes of dark nebulae from 2MASS extinction (Dobashi 2011, 2' "
                                          "resolution); SFD 1998 dust map beyond |b| 70°"), True),
+    ("reflection", QT_TRANSLATE_NOOP("SkychartEngine", "Reflection Nebulae"),
+     QT_TRANSLATE_NOOP("SkychartEngine", "Reflection nebulae: their real outlines (Nebula Outlines layer) "
+                                         "or their catalog sizes"), True),
     ("grid", QT_TRANSLATE_NOOP("SkychartEngine", "Grid"),
      QT_TRANSLATE_NOOP("SkychartEngine", "Grid in ICRS equatorial coordinates"), True),
     ("ecliptic", QT_TRANSLATE_NOOP("SkychartEngine", "Ecliptic"),
@@ -2723,8 +2726,8 @@ class ChartRenderer:
         P, C = self.p, self.C
         # layers that only draw marks are off when their markers are off
         L = dict(P.layers)
-        for k in ("milkyway", "halpha", "dust", "ecliptic", "galactic", "borders", "lines", "outlines",
-                  "variable", "double"):
+        for k in ("milkyway", "halpha", "dust", "reflection", "ecliptic", "galactic", "borders", "lines",
+                  "outlines", "variable", "double"):
             L[k] = P.marks(k)
         self.L = L
         gs, ts = P.graphics_scale, P.text_scale
@@ -3227,6 +3230,8 @@ class ChartRenderer:
             if len(pts) < 4:
                 continue
             kind = o["kind"] if o["kind"] in (K_RFN, K_DARK) else K_NEB
+            if not self.L.get(self._TYPE_LAYER[kind]):
+                continue                 # its nebula type is off: no outline, no name
             out.setdefault(kind, {}).setdefault(min(max(o["level"], 1), 3), []).append(pts)
             n += 1
             if o["key"]:
@@ -4023,13 +4028,15 @@ class ChartRenderer:
         rows = []
         want = {"Messier": L.get("messier"), "NGC": L.get("ngc"), "IC": L.get("ic"), "Other": L.get("other")}
         cald = getattr(d, "caldwell", {}) if L.get("caldwell") else {}
-        if any(want.values()) or cald:
-            # Caldwell objects are shown even when their own catalog layer is off
-            rows += [r for r in d.dsos if want.get(r[0]) or (cald and any(a in cald for a in r[10]))]
+        # with its markers on, the Caldwell layer also shows the Caldwell objects of
+        # catalogs that are off
+        add_cald = cald if self.p.marks("caldwell") else {}
+        if any(want.values()) or add_cald:
+            rows += [r for r in d.dsos if want.get(r[0]) or (add_cald and any(a in add_cald for a in r[10]))]
         for key, cat in (("sharpless", "Sharpless"), ("lbn", "LBN"), ("ldn", "LDN"),
                          ("abell", "Abell"), ("png", "PNG"), ("caldwell", "Caldwell"),
                          ("vdb", "vdB"), ("ced", "Ced")):
-            if L.get(key):
+            if (add_cald if key == "caldwell" else L.get(key)):
                 rows += d.extra.get(cat, [])
         if not rows:
             return []
@@ -4065,24 +4072,32 @@ class ChartRenderer:
         if self.p.remove_duplicates:
             out = self._dedupe_dsos(out)
         # Nebulae are drawn as shapes by the nebula layers, never as boxes:
+        #  - none of a type whose layer (Emission / Reflection / Dark Nebulae) is off;
         #  - with a real outline (Nebula Outlines layer): label only;
         #  - emission / dark nebulae resolved by the H-alpha / dust maps: label only;
         #  - nebulae too small for the maps (< ~2 map pixels): ellipse at true size;
-        #  - otherwise (its layer is off, or the map shows nothing): not shown.
-        L = self.p.layers
+        #  - reflection nebulae without an outline: ellipse at true size;
+        #  - otherwise (the map shows nothing there): not shown.
+        Le = self.L
         pix_mm = 6.87 / 60.0 * self.mm_per_deg
         for o in out:
             o["mapped"] = False
             o["hide"] = False
+            k = o["kind"]
+            tl = self._TYPE_LAYER.get(k)
+            if self.p.overlay and tl:
+                o["mapped"] = True                       # the photograph shows it: label only
+                continue
+            if tl and not Le.get(tl):
+                o["hide"] = True                         # its nebula type is off
+                continue
             if o["outlined"]:
                 continue
-            k = o["kind"]
             if k in (K_NEB, K_CLNEB, K_DARK):
                 is_dark = k == K_DARK
-                layer_on = L.get("dust") if is_dark else L.get("halpha")
                 look = self.dust_lookup if is_dark else self.ha_lookup
-                if not layer_on or look is None:
-                    o["hide"] = True                     # its nebula layer is off
+                if look is None:
+                    o["hide"] = True                     # no map shapes on this chart
                     continue
                 visible = look(o["x"], o["y"]) >= (NEB_DUST_LEVEL if is_dark else NEB_HA_LEVEL)
                 small = 2.0 * o["a"] < 2.0 * pix_mm
@@ -4094,9 +4109,6 @@ class ChartRenderer:
                     pass                                 # a Caldwell object stays on the chart
                 else:
                     o["hide"] = True
-            elif k == K_RFN and not L.get("outlines") and o["layer"] not in ("vdB", "Ced") \
-                    and not o["cald"]:
-                o["hide"] = True
         out = [o for o in out if not o["hide"]]
         for o in out:
             # Lynds / Sharpless entries crowd wide fields: label only those that are
@@ -4156,6 +4168,9 @@ class ChartRenderer:
                                            for u, v in zip(px[vis], py[vis])):
                 o["map_hides_edge"] = True
         return out
+
+    # the layer that shows each type of nebula
+    _TYPE_LAYER = {K_NEB: "halpha", K_CLNEB: "halpha", K_DARK: "dust", K_RFN: "reflection"}
 
     _LAYER_PRIO = {"Messier": 0, "Caldwell": 0.5, "NGC": 1, "IC": 2, "Other": 3, "Sharpless": 4,
                    "LBN": 5, "vdB": 5.3, "Ced": 5.6, "LDN": 6, "PNG": 7, "Abell": 8}
@@ -4312,6 +4327,7 @@ class ChartRenderer:
 
     @staticmethod
     def _label_of(r):
+        """A catalog row's name, written as the object labels write it ("NGC 7000")."""
         layer, label = r[0], str(r[1])
         if layer == "Sharpless":
             return re.sub(r"^SH2[-\s]*", "Sh2-", label, flags=re.I)
@@ -4320,6 +4336,17 @@ class ChartRenderer:
         if layer == "NGC" and label[:1].isdigit():
             return f"NGC {label}"
         return label
+
+    def _names_region(self, r):
+        """May this catalog row name a nebula shape? Only when its catalog's layer and
+        labels are on. RCW and the merged dark-nebula list are no layers: they name
+        shapes too, except the Lynds numbers there, which follow the LDN layer."""
+        layer = r[0]
+        if layer == "RCW":
+            return True
+        if layer == "DarkNeb":
+            return not str(r[1]).startswith("LDN") or self.p.labels("ldn")
+        return self.p.labels(self._CAT_LAYER.get(layer) or "ngc")
 
     def _snap_anchor(self, x, y, kind, a_mm):
         """A nebula's catalog position may fall outside the shape drawn for it (IC 443:
@@ -4391,6 +4418,8 @@ class ChartRenderer:
         pad = 15.0
         vis = np.nonzero((th < self.proj.tmax) & (x > x0 - pad) & (x < x1 + pad) &
                          (y > y0 - pad) & (y < y1 + pad))[0]
+        allowed = np.zeros(len(rows), dtype=bool)
+        allowed[vis] = [self._names_region(rows[i]) for i in vis]
         out, used = [], set()
         for n, (kind, a, area, path) in enumerate(polys[:40]):
             fam = self._REGION_FAMILY.get(kind, (kind,))
@@ -4399,7 +4428,7 @@ class ChartRenderer:
             best = None
             for i in vis:
                 r = rows[i]
-                if r[8] not in fam or id(r) in used:
+                if r[8] not in fam or id(r) in used or not allowed[i]:
                     continue
                 if not near(a, area, path, x[i], y[i]):
                     continue
@@ -4458,9 +4487,9 @@ class ChartRenderer:
         pl.set_marks(mx, my, mr, mo)
         todo = []     # (priority, mag, x, y, rad, text, size, bold, owner, must, alternatives)
         halo = C["halo"]
-        # how much a label says depends on the field: wide fields keep the short forms
-        # ("6888", "γ", "34"); narrow ones spell them out ("NGC 6888", "γ Cyg", "34 Cyg")
-        # and add the popular name of the object when there is room
+        # deep-sky labels always name their catalog ("NGC 6888"); star labels follow the
+        # field: wide fields keep the short forms ("γ", "34"), narrow ones spell them out
+        # ("γ Cyg", "34 Cyg"); narrow fields also add the popular name where there is room
         fov = max(self.fov_w, 1e-6)
         narrow = fov <= 10.0
         with_common = fov <= 6.0
@@ -4470,7 +4499,7 @@ class ChartRenderer:
             if not P.labels(self._layer_key(o)):
                 continue
             mes = o["layer"] == "Messier"
-            cn = o.get("cald") if L.get("caldwell") else 0
+            cn = o.get("cald") if P.labels("caldwell") else 0
             size = s_m if (mes or cn) else s_n
             rad = min(max(o["sa"], o["sb"]) * (0.75 if o["ang"] else 1.0), 5.0)
             if o["outlined"] or o.get("mapped"):
@@ -4481,9 +4510,10 @@ class ChartRenderer:
             must = mes or bool(cn) or (o["layer"] in ("NGC", "IC") and
                                        (o["outlined"] or o.get("mapped") or max(o["sa"], o["sb"]) >= 2.0))
             text = str(o["label"])
-            if narrow and o["layer"] == "NGC" and text[:1].isdigit():
+            # every catalog name keeps its catalog ("NGC 6888", "IC 1396", "Sh2-101")
+            if o["layer"] == "NGC" and text[:1].isdigit():
                 text = f"NGC {text}"
-            elif narrow and o["layer"] == "IC" and re.match(r"^I(C)?\s*\d", text):
+            elif o["layer"] == "IC" and re.match(r"^I(C)?\s*\d", text):
                 text = "IC " + re.sub(r"^I(C)?\s*", "", text)
             if cn and o["layer"] != "Caldwell":
                 # wide fields: the Caldwell number alone, as Messier; narrow ones: both
