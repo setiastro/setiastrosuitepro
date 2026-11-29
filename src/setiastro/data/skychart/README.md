@@ -10,7 +10,7 @@ to SASpro.
 
 | File | Source | Licence |
 |---|---|---|
-| `stars_hyg.npz` | HYG Database v4.1, David Nash (astronexus/HYG-Database) | CC BY-SA 4.0 |
+| `stars_hyg.npz` | HYG Database v4.1, David Nash (astronexus/HYG-Database); variable amplitudes from the GCVS (Samus et al. 2017), VizieR B/gcvs | CC BY-SA 4.0 / VizieR / CDS |
 | `NGC.csv`, `addendum.csv` | OpenNGC, Mattia Verga (mattiaverga/OpenNGC), verbatim | CC BY-SA 4.0 |
 | `ngc_outlines.npz` | OpenNGC nebula outlines (same repository) | CC BY-SA 4.0 |
 | `constellations.json`, `constellations.lines.json`, `constellations.bounds.json`, `mw.json` | d3-celestial, Olaf Frohn (ofrohn/d3-celestial), verbatim | BSD-3-Clause |
@@ -28,9 +28,17 @@ to SASpro.
 Encodings:
 
 - `stars_hyg.npz`: every HYG star brighter than mag -5 excluded (the Sun), with
-  name, Bayer, Flamsteed, constellation, B-V, HIP/HD, GCVS variable flag and name.
+  name, Bayer, Flamsteed, constellation, B-V, HIP/HD, GCVS variable flag and name,
+  and `var_amp`, the variable's amplitude in the GCVS (float16; NaN when the star
+  is not a variable or not found there; 0 for the GCVS constant stars). HYG's own
+  `var_min`/`var_max` come from Hipparcos photometry, which misses most eclipses
+  and minima (Algol 0.14 mag), so they are not used. The chart marks only the
+  variables of at least 0.5 mag.
 - `wds_doubles.npz`: primaries of pairs 0.5-45" apart with the companion at most
-  2 mag fainter (or brighter than mag 7).
+  2 mag fainter (or brighter than mag 7), with the separation (`sep`, arcsec) and
+  the companion's magnitude (`mag2`). The chart marks only the pairs a small
+  telescope splits (at least 2.5" apart) whose companion is bright enough to be a
+  star of that chart (at most 0.5 mag fainter than its star limit).
 - `halpha_map.npz`, `dust_map.npz`: HEALPix nside 512, NESTED, galactic;
   `value = 10 ** (log_lo + q / 255 * (log_hi - log_lo))`. Worst-case error 2.5%
   (about 0.01 dex); the chart only contours these maps, at 80 R and 0.32 dex.

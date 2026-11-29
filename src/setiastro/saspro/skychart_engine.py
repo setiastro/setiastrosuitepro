@@ -303,14 +303,25 @@ class ChartData:
         self._xp_note = False
 
     # ---- double stars (WDS) ----------------------------------------------
+    # double stars worth marking: a small telescope splits them, and the companion
+    # is bright enough to be a star of the chart (see ChartRenderer._double_flags)
+    DOUBLE_MIN_SEP = 2.5         # arcsec
+    DOUBLE_MAG2_MARGIN = 0.5     # companion at most this much fainter than the star limit
+    # variable stars worth marking: a change of brightness the eye can follow
+    VAR_MIN_AMP = 0.5            # mag (GCVS amplitude)
+
     def _load_wds(self, d: Path):
         """Primaries of real double stars from the Washington Double Star catalog: a
         companion 0.5-45" away and at most 2 mag fainter (or brighter than mag 7).
-        Faint, distant optical companions (Vega, Deneb...) do not count."""
-        self.w_ra = self.w_dec = self.w_mag = None
+        Faint, distant optical companions (Vega, Deneb...) do not count. With the
+        separation and the companion's magnitude (`w_sep`, `w_mag2`; None in older
+        tables) the chart keeps the pairs worth marking."""
+        self.w_ra = self.w_dec = self.w_mag = self.w_sep = self.w_mag2 = None
         try:
             z = np.load(d / "wds_doubles.npz", allow_pickle=False)
             self.w_ra, self.w_dec, self.w_mag = z["ra"], z["dec"], z["mag"]
+            if "sep" in z.files and "mag2" in z.files:
+                self.w_sep, self.w_mag2 = z["sep"], z["mag2"]
         except Exception as e:
             self.log(f"Double star catalog not used: {e}")
 
@@ -321,6 +332,13 @@ class ChartData:
         self.s_name, self.s_bayer, self.s_flam = z["name"], z["bayer"], z["flam"]
         self.s_con, self.s_var, self.s_dbl = z["con"], z["var"], z["dbl"]
         self.s_hip, self.s_hd, self.s_varname = z["hip"], z["hd"], z["varname"]
+        # the variables marked on the chart: those whose GCVS amplitude is large
+        # enough to follow (every catalogued variable when the amplitudes are missing)
+        self.s_var_mark = self.s_var
+        if "var_amp" in z.files:
+            amp = z["var_amp"].astype(np.float32)
+            with np.errstate(invalid="ignore"):
+                self.s_var_mark = self.s_var & (amp >= self.VAR_MIN_AMP)
 
     # ---- deep sky --------------------------------------------------------
     def _load_dsos(self, d: Path):
@@ -3827,7 +3845,9 @@ class ChartRenderer:
 
     def _double_flags(self, s):
         """Which of the drawn stars are the primary of a double star (WDS): a pair
-        within 12" whose primary magnitude matches the star's."""
+        within 12" whose primary magnitude matches the star's. Only the pairs a small
+        telescope splits whose companion is bright enough to be drawn on this chart
+        count, so a wide field marks the showpieces and a narrow one the faint pairs."""
         d = self.d
         n = len(s["x"])
         out = np.zeros(n, dtype=bool)
@@ -3840,6 +3860,9 @@ class ChartRenderer:
             return out
         x, y, th = self.proj.project(d.w_ra, d.w_dec)
         ok = self.inside(x, y) & (th < self.proj.tmax)
+        if getattr(d, "w_sep", None) is not None:
+            ok &= ((d.w_sep >= d.DOUBLE_MIN_SEP)
+                   & (d.w_mag2 <= float(self.star_mag) + d.DOUBLE_MAG2_MARGIN))
         if not ok.any():
             return out
         try:
@@ -3946,7 +3969,7 @@ class ChartRenderer:
             if b is None:
                 b = brushes[col] = QBrush(QColor(col))
             hi = int(IDX[i])
-            is_var = mark_var and hi >= 0 and bool(d.s_var[hi])
+            is_var = mark_var and hi >= 0 and bool(d.s_var_mark[hi])
             is_dbl = dbl_flags is not None and bool(dbl_flags[i])
             if P.halos and local:
                 # the halo takes the colour under the star (Milky Way, nebula...)
