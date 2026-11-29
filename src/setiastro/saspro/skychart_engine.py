@@ -4053,16 +4053,15 @@ class ChartRenderer:
         L, d = self.p.layers, self.d
         rows = []
         want = {"Messier": L.get("messier"), "NGC": L.get("ngc"), "IC": L.get("ic"), "Other": L.get("other")}
-        cald = getattr(d, "caldwell", {}) if L.get("caldwell") else {}
-        # with its markers on, the Caldwell layer also shows the Caldwell objects of
-        # catalogs that are off
-        add_cald = cald if self.p.marks("caldwell") else {}
-        if any(want.values()) or add_cald:
-            rows += [r for r in d.dsos if want.get(r[0]) or (add_cald and any(a in add_cald for a in r[10]))]
+        # the Caldwell layer only numbers the objects that their own catalog layer shows
+        # (NGC 7000 is "NGC 7000 · C20" when NGC is on, and absent when it is off)
+        cald = getattr(d, "caldwell", {}) if self.p.labels("caldwell") else {}
+        if any(want.values()):
+            rows += [r for r in d.dsos if want.get(r[0])]
         for key, cat in (("sharpless", "Sharpless"), ("lbn", "LBN"), ("ldn", "LDN"),
                          ("abell", "Abell"), ("png", "PNG"), ("caldwell", "Caldwell"),
                          ("vdb", "vdB"), ("ced", "Ced")):
-            if (add_cald if key == "caldwell" else L.get(key)):
+            if (cald if key == "caldwell" else L.get(key)):
                 rows += d.extra.get(cat, [])
         if not rows:
             return []
@@ -4090,11 +4089,26 @@ class ChartRenderer:
             out.append(dict(layer=layer, label=label, ra=ra_i, dec=dec_i, x=float(x[i]), y=float(y[i]),
                             mag=mag, maj=maj, mnr=mnr, pa=pa, kind=kind, a=a_mm, outlined=has_outline,
                             common=common, cald=cn))
+        # one object per Caldwell number: the best-known designation keeps it (NGC 7000
+        # is C20; Sh2-117, the same nebula listed apart, is not)
+        best = {}
+        for o in out:
+            if o["cald"]:
+                k = (self._LAYER_PRIO.get(o["layer"], 9), -o["a"])
+                if o["cald"] not in best or k < best[o["cald"]][0]:
+                    best[o["cald"]] = (k, id(o))
+        for o in out:
+            if o["cald"] and best[o["cald"]][1] != id(o):
+                o["cald"] = 0
         for o in out:
             if o["layer"] == "Sharpless":
                 o["label"] = re.sub(r"^SH2[-\s]*", "Sh2-", o["label"], flags=re.I)
             elif o["layer"] in ("LBN", "LDN"):
                 o["label"] = re.sub(r"^(LBN|LDN)\s*", r"\1 ", o["label"])
+            elif o["layer"] == "Other":
+                # OpenNGC's own Caldwell entries ("C 14", the Double Cluster), written as
+                # Caldwell numbers are elsewhere ("C14")
+                o["label"] = re.sub(r"^C\s+0*(\d+)$", r"C\1", o["label"])
         if self.p.remove_duplicates:
             out = self._dedupe_dsos(out)
         # Nebulae are drawn as shapes by the nebula layers, never as boxes:
@@ -4286,12 +4300,8 @@ class ChartRenderer:
                   "Caldwell": "caldwell", "vdB": "vdb", "Ced": "ced"}
 
     def _layer_key(self, o):
-        """The layer whose marks / labels settings apply to an object: a Caldwell
-        object follows the Caldwell layer when its own catalog layer is off."""
-        k = self._CAT_LAYER.get(o["layer"]) or "ngc"
-        if o.get("cald") and not self.p.layers.get(k):
-            return "caldwell"
-        return k
+        """The layer whose marks / labels settings apply to an object: its catalog's."""
+        return self._CAT_LAYER.get(o["layer"]) or "ngc"
 
     def _draw_dsos(self, painter, dsos, gs):
         # large objects first so that small ones remain visible on top
@@ -4541,14 +4551,16 @@ class ChartRenderer:
                 text = f"NGC {text}"
             elif o["layer"] == "IC" and re.match(r"^I(C)?\s*\d", text):
                 text = "IC " + re.sub(r"^I(C)?\s*", "", text)
-            if cn and o["layer"] != "Caldwell":
-                # wide fields: the Caldwell number alone, as Messier; narrow ones: both
-                text = f"{text} \u00b7 C{cn}" if narrow else f"C{cn}"
             alts = [text]
+            if cn and o["layer"] != "Caldwell" and text != f"C{cn}":
+                # the catalog name always, with the Caldwell number where there is room
+                # ("NGC 7000 \u00b7 C20", else "NGC 7000")
+                alts = [f"{text} \u00b7 C{cn}", text]
+                text = alts[0]
             common = popular_name(o["layer"], str(o["label"]), str(o.get("common") or ""))
             if with_common and common and common.lower() not in text.lower() and \
                     (o["layer"] in ("Messier", "NGC", "IC", "Other", "Ced") or cn):
-                alts = [f"{text}  {common}", text]
+                alts = [f"{text}  {common}"] + alts
             ax, ay = o["x"], o["y"]
             if (o["outlined"] or o.get("mapped")) and o["kind"] in (K_NEB, K_CLNEB, K_RFN, K_DARK):
                 try:

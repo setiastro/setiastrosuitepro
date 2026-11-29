@@ -439,7 +439,7 @@ LAYER_ML = {
     "other": (True, True), "sharpless": (True, True), "lbn": (True, True), "ldn": (True, True),
     "abell": (True, True), "png": (True, True), "outlines": (True, False), "stars": (True, True),
     "gaia": (True, False), "starnames": (False, True), "bayer": (False, True), "variable": (True, False),
-    "double": (True, False), "caldwell": (True, True), "vdb": (True, True), "ced": (True, True),
+    "double": (True, False), "caldwell": (False, True), "vdb": (True, True), "ced": (True, True),
 }
 
 # parameters that are not preferences (never saved / restored)
@@ -518,16 +518,20 @@ class SkyChartPanel(QWidget):
         split = QSplitter(Qt.Orientation.Horizontal)
         root.addWidget(split, 1)
 
-        # ---- left: layers + preview
-        left = QWidget()
-        lv = QVBoxLayout(left)
+        # ---- left: layers above the preview, in a splitter: the layer panel can be
+        # made smaller or folded away for a larger preview
+        left = QSplitter(Qt.Orientation.Vertical)
+        left.setChildrenCollapsible(True)
+        self.vsplit = left
+        ltop = QWidget()
+        lv = QVBoxLayout(ltop)
         lv.setContentsMargins(0, 0, 0, 0)
         self.layer_label = QLabel(self.tr("Layers"))
         lv.addWidget(self.layer_label)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([self.tr("Layer"), self.tr("M"), self.tr("L"), self.tr("Description")])
         self.tree.setRootIsDecorated(False)
-        self.tree.setMaximumHeight(210)
+        self.tree.setMinimumHeight(60)
         hdr = self.tree.header()
         hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
@@ -570,12 +574,33 @@ class SkyChartPanel(QWidget):
         lrow.addWidget(self.ck_auto)
         lrow.addStretch(1)
         lv.addLayout(lrow)
+        left.addWidget(ltop)
+        lbot = QWidget()
+        lv = QVBoxLayout(lbot)
+        lv.setContentsMargins(0, 0, 0, 0)
+        left.addWidget(lbot)
+        left.setCollapsible(1, False)
+        left.setStretchFactor(0, 0)
+        left.setStretchFactor(1, 1)
+        left.setSizes([250, 700])
+        try:
+            st = QSettings().value("skychart/layers_split")
+            if st is not None:
+                left.restoreState(st)
+        except Exception:
+            pass
+        left.splitterMoved.connect(lambda *_: self._layers_split_changed())
         self._auto_timer = QTimer(self)
         self._auto_timer.setSingleShot(True)
         self._auto_timer.setInterval(700)
         self._auto_timer.timeout.connect(lambda: self.preview(keep_view=True))
 
         bar = QHBoxLayout()
+        self.btn_layers = QPushButton()
+        self.btn_layers.setToolTip(self.tr("Fold or unfold the layer panel (or drag the bar above the "
+                                           "preview) for a larger preview"))
+        self.btn_layers.clicked.connect(self._toggle_layers)
+        bar.addWidget(self.btn_layers)
         for txt, tip, fn in (("+", self.tr("Zoom in"), lambda: self.view.zoom(1.25)),
                              ("−", self.tr("Zoom out"), lambda: self.view.zoom(0.8)),
                              (self.tr("Fit"), self.tr("Fit the page in the view"), lambda: self.view.fit()),
@@ -631,6 +656,7 @@ class SkyChartPanel(QWidget):
         hrow.addWidget(self.btn_restore)
         lv.addLayout(hrow)
         split.addWidget(left)
+        self._layers_split_changed()
 
         # ---- right: tabs
         self.tabs = QTabWidget()
@@ -1122,6 +1148,25 @@ class SkyChartPanel(QWidget):
             land = self.cb_orient.currentText() == "Landscape"
             self.sp_w.setValue(max(w, h) if land else min(w, h))
             self.sp_h.setValue(min(w, h) if land else max(w, h))
+
+    def _toggle_layers(self):
+        sz = self.vsplit.sizes()
+        total = max(sum(sz), 1)
+        if sz[0] > 0:
+            self._layers_h = sz[0]
+            self.vsplit.setSizes([0, total])
+        else:
+            h = min(max(getattr(self, "_layers_h", 250), 120), total // 2)
+            self.vsplit.setSizes([h, total - h])
+        self._layers_split_changed()
+
+    def _layers_split_changed(self):
+        folded = self.vsplit.sizes()[0] == 0
+        self.btn_layers.setText(self.tr("Layers ▾") if folded else self.tr("Layers ▴"))
+        try:
+            QSettings().setValue("skychart/layers_split", self.vsplit.saveState())
+        except Exception:
+            pass
 
     def _update_layer_label(self, *_):
         n = sum(cb.isChecked() for cb in self.layer_checks.values())
