@@ -314,14 +314,7 @@ setiastrosuitepro/
 |       |-- data/
 |       |   |-- catalogs/
 |       |   |   |-- astrobin_filters.csv
-|       |   |   |-- astrobin_filters_page1_local.csv
-|       |   |   |-- cali2.csv
-|       |   |   |-- cali2color.csv
-|       |   |   |-- celestial_catalog.csv
-|       |   |   |-- detected_stars.csv
-|       |   |   |-- fits_header_data.csv
-|       |   |   |-- List_of_Galaxies_with_Distances_Gly.csv
-|       |   |   `-- updated_celestial_catalog.csv
+|       |   |   `-- celestial_catalog.csv
 |       |   `-- SASP_data.fits
 |       |-- images/
 |       |   `-- [application icons and UI graphics]

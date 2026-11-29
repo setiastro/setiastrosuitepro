@@ -1010,6 +1010,20 @@ def _register_dll_dirs_for_frozen(site: Path, vp: Path, status_cb=print) -> None
       WinError 126 on c10_xpu.dll. Those wheels ship no VC++ runtime (checked
       against 2025.3.x); the folder is skipped if one ever appears there, so
       this cannot bring back the 1.20.6 shadowing.
+
+      Library\\bin goes on PATH as well, because add_dll_directory alone is not
+      enough: 2.1.1 shipped with only that, and an Arc 140V user still got
+      WinError 126 on c10_xpu.dll. Measured on the real torch 2.11 XPU and
+      Intel 2025.3.2 DLLs, plain Python and a PyInstaller build alike: the
+      Intel DLLs' imports of their own siblings (sycl8.dll -> libmmd.dll and
+      ur_win_proxy_loader.dll, umf.dll -> libhwloc-15.dll, ...) are NOT found
+      through AddDllDirectory dirs, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR or
+      LOAD_WITH_ALTERED_SEARCH_PATH -- not even with the sibling in the same
+      folder -- but ARE found through PATH or SetDllDirectory. Why, is not
+      known. Registered only -> 126; registered + PATH -> loads. torch relies
+      on PATH here too: run from the venv, its LoadLibraryExW fails the same
+      way, and its LoadLibraryW retry works only because exec_prefix\\Library\\bin
+      is among the dll_paths it puts on PATH.
     """
     if platform.system() != "Windows":
         return
@@ -1022,6 +1036,7 @@ def _register_dll_dirs_for_frozen(site: Path, vp: Path, status_cb=print) -> None
             vp.parent.parent / "DLLs",   # venv\DLLs, if present
         ]
     lib_bin = vp.parent.parent / "Library" / "bin"
+    path_dirs = []
     if lib_bin.is_dir():
         crt = [n for n in ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
                if (lib_bin / n).exists()]
@@ -1030,6 +1045,7 @@ def _register_dll_dirs_for_frozen(site: Path, vp: Path, status_cb=print) -> None
                       f"which would shadow the system VC++ runtime.")
         else:
             candidates.append(lib_bin)
+            path_dirs.append(lib_bin)
     registered = []
     for d in candidates:
         try:
@@ -1040,6 +1056,18 @@ def _register_dll_dirs_for_frozen(site: Path, vp: Path, status_cb=print) -> None
             pass
     if registered:
         status_cb(f"[RT] Registered DLL search dirs for the in-process torch import: {registered}")
+    # PATH too, for the Intel DLLs' own imports (see the docstring). Prepended,
+    # as torch does, so an unrelated oneAPI install on PATH can't win.
+    for d in path_dirs:
+        try:
+            cur = os.environ.get("PATH", "")
+            want = os.path.normcase(os.path.normpath(str(d)))
+            if any(os.path.normcase(os.path.normpath(p)) == want for p in cur.split(os.pathsep) if p):
+                continue
+            os.environ["PATH"] = str(d) + (os.pathsep + cur if cur else "")
+            status_cb(f"[RT] Prepended {d} to PATH (the Intel runtime DLLs resolve their own imports there)")
+        except Exception:
+            pass
 
 def _looks_like_source_tree_torch(d: Path) -> bool:
     # A real source tree has _C/__init__.py AND setup.py or CMakeLists.txt
@@ -1435,6 +1463,7 @@ def _install_lock(rt: Path, timeout_s: int = 600):
 # ──────────────────────────────────────────────────────────────────────────────
 
 _TORCH_CACHED = None
+_STARTUP_TORCH_ERROR: str | None = None   # gui_entry's startup import failure, if any
 _RUNTIME_DIR_CACHED: Path | None = None
 _RUNTIME_DISCOVERY_LOGGED = False
 _RUNTIME_USERDIR_LOGGED = False
@@ -2561,6 +2590,7 @@ def import_torch(
         # One retry: purge and re-register DLL dirs in case torch partially
         # populated sys.modules before add_dll_directory ran, or the first
         # registration attempt missed a required folder.
+        retry_err = None
         if not getattr(import_torch, "_dll_retry_done", False):
             import_torch._dll_retry_done = True
             status_cb(f"[RT] In-process import failed ({type(e).__name__}: {e}); retrying once after DLL directory registration…")
@@ -2576,7 +2606,10 @@ def import_torch(
                 _write_cache_best_effort(rt, site, venv_ver)
                 return torch
             except Exception as e2:
-                e = e2  # fall through to diagnostic below using the retry's error
+                # Keep e: the first failure is the real one. A second import in
+                # the same process can fail for a different reason (newer torch:
+                # "... can only be initialized once per process") and hide it.
+                retry_err = e2
 
         ok_all_final, info_final = _venv_has_torch_stack(vp, status_cb=status_cb, require_torchaudio=require_torchaudio)
         msg = "\n".join([f"{k}: ok={ok} :: {out}" for k, (ok, out) in info_final.items()])
@@ -2609,7 +2642,11 @@ def import_torch(
             "The runtime ABI matches this interpreter, so this points to a packaging "
             "issue, a shadowed torch import, or a broken wheel.\n\n"
             f"Original error: {type(e).__name__}: {e}\n\n"
-            f"Probe ok_all={ok_all_final}\n"
+            + (f"Retry error: {type(retry_err).__name__}: {retry_err}\n\n"
+               if retry_err is not None and str(retry_err) != str(e) else "")
+            + (f"Startup import error: {_STARTUP_TORCH_ERROR}\n\n"
+               if _STARTUP_TORCH_ERROR and str(e) not in _STARTUP_TORCH_ERROR else "")
+            + f"Probe ok_all={ok_all_final}\n"
             "Runtime venv probe:\n" + msg
             + (("\n\n" + win_diag) if win_diag else "")
         ) from e
