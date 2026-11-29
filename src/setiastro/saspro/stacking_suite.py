@@ -188,6 +188,8 @@ from setiastro.saspro.legacy.numba_utils import (
     gradient_descent_to_dim_spot_numba
 )
 from setiastro.saspro.legacy.image_manager import load_image, save_image, get_valid_header
+# (load_image is wrapped for camera raws and TIFFs further down, and
+# get_valid_header is this module's own; see _FRAME_EXTS.)
 from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, StageTimer
 from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3
 from setiastro.saspro.log_bus import LogBus
@@ -1269,6 +1271,12 @@ def _get_valid_header_impl(path: str):
     """
     try:
         lp = (path or "").lower()
+
+        # Camera raws and TIFFs, straight off the camera (see _FRAME_EXTS)
+        if lp.endswith(RAW_EXTS):
+            return _raw_frame_header(path), True
+        if lp.endswith((".tif", ".tiff")):
+            return _tiff_frame_header(path), True
 
         if lp.endswith(".xisf"):
             from astropy.io import fits
@@ -2905,62 +2913,6 @@ def _get_log_dock():
 # --------------------------------------------------
 # Stacking Suite
 # --------------------------------------------------
-class BatchSettingsDialog(QDialog):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle(self.tr("Set Type, Exposure, and Filter for All Files"))
-
-        layout = QVBoxLayout(self)
-
-        # 1) IMAGETYP Combo
-        type_layout = QHBoxLayout()
-        type_layout.addWidget(QLabel(self.tr("Image Type (IMAGETYP):")))
-        self.type_combo = QComboBox()
-        self.type_combo.addItems(["LIGHT", "DARK", "FLAT", "BIAS", "UNKNOWN"])
-        type_layout.addWidget(self.type_combo)
-        layout.addLayout(type_layout)
-
-        # 2) Exposure Time
-        exp_layout = QHBoxLayout()
-        exp_layout.addWidget(QLabel(self.tr("Exposure Time (seconds):")))
-        self.exptime_edit = QLineEdit()
-        self.exptime_edit.setText("Unknown")  # default
-        exp_layout.addWidget(self.exptime_edit)
-        layout.addLayout(exp_layout)
-
-        # 3) Filter
-        filt_layout = QHBoxLayout()
-        filt_layout.addWidget(QLabel(self.tr("Filter:")))
-        self.filter_edit = QLineEdit()
-        self.filter_edit.setText("None")  # default
-        filt_layout.addWidget(self.filter_edit)
-        layout.addLayout(filt_layout)
-
-        # Buttons
-        btn_layout = QHBoxLayout()
-        ok_btn = QPushButton(self.tr("OK"))
-        cancel_btn = QPushButton(self.tr("Cancel"))
-        btn_layout.addWidget(ok_btn)
-        btn_layout.addWidget(cancel_btn)
-        layout.addLayout(btn_layout)
-
-        ok_btn.clicked.connect(self.accept)
-        cancel_btn.clicked.connect(self.reject)
-
-        # Final layout
-        self.setLayout(layout)
-
-    def get_values(self):
-        """
-        Returns (imagetyp, exptime_str, filter_str)
-        after the dialog is accepted.
-        """
-        return (
-            self.type_combo.currentText(),
-            self.exptime_edit.text(),
-            self.filter_edit.text()
-        )
-    
 class ReferenceFrameReviewDialog(QDialog):
     def __init__(self, ref_frame_path, stats, parent=None):
         super().__init__(parent)
@@ -6232,6 +6184,9 @@ class _MMImage:
                 raise RuntimeError("XISF support not available (import failed).")
             self._open_xisf(path)
             self._kind = "xisf"
+        elif p.endswith(RAW_EXTS + (".tif", ".tiff")):
+            self._open_decoded(path)
+            self._kind = "decoded"
         else:
             # let FITS try anyway so you get a useful error text
             self._open_fits(path)
@@ -6363,6 +6318,26 @@ class _MMImage:
             arr = x.read_image(0)  # HWC float/uint per metadata
             self._xisf_arr = np.array(arr, dtype=np.float32, copy=True, order="C")
             self._xisf_memmap = None
+
+    # ---------------- camera raw / TIFF ----------------
+    def _open_decoded(self, path: str):
+        """A camera raw or TIFF, decoded whole by this module's load_image --
+        the loader the lights are calibrated from, so a master made from these
+        frames has exactly their pixels (a raw's black-level subtraction and
+        scaling included). Held in RAM like a compressed XISF: the
+        decompressed-array store (_xisf_arr) serves both."""
+        img = load_image(path)[0]
+        if img is None:
+            raise ValueError(f"Could not load {path}")
+        a = np.asarray(img, dtype=np.float32)
+        if a.ndim == 3 and a.shape[-1] == 1:
+            a = a[..., 0]
+        if a.ndim not in (2, 3):
+            raise ValueError(f"Unsupported ndim={a.ndim} for {path}")
+        self._xisf_arr = np.ascontiguousarray(a)
+        self._xisf_memmap = None
+        self.shape = a.shape
+        self.ndim = a.ndim
 
     # ---------------- common API ----------------
     def _apply_fixed_fits_scale(self, arr: np.ndarray) -> np.ndarray:
@@ -6585,14 +6560,18 @@ def _wait_pumping(fut, poll: float = 0.05):
 def _ram_allows_prefetch(paths) -> bool:
     """Whether the next master's frames may load while this one stacks.
     That holds two groups in RAM at once, so only when the next group's files
-    (doubled for compressed formats) fit in 40% of what is free."""
+    (doubled for compressed formats) fit in 40% of what is free. A camera raw
+    or TIFF is held decoded as float32 (_MMImage._open_decoded): about four
+    times a compressed raw file, twice a 16-bit TIFF."""
     need = 0
     for p in paths:
         try:
             sz = os.path.getsize(p)
         except OSError:
             continue
-        need += sz * (2 if str(p).lower().endswith((".fz", ".xisf")) else 1)
+        low = str(p).lower()
+        need += sz * (4 if low.endswith(RAW_EXTS) else
+                      2 if low.endswith((".fz", ".xisf", ".tif", ".tiff")) else 1)
     try:
         return need < 0.4 * psutil.virtual_memory().available
     except Exception:
@@ -6780,6 +6759,173 @@ def _is_raw_file(path: str) -> bool:
     return path.lower().endswith(RAW_EXTS)
 
 
+# Frames the pipeline takes straight from the camera (2.1.0): FITS, XISF, TIFF
+# and camera raws, in Darks, Flats, Lights and Image Integration alike. They
+# used to go through a "Convert Camera RAW/TIFF" tab that wrote FITS copies
+# first; load_image reads them all, so that tab is gone.
+_FRAME_EXTS = _FITS_EXTS + ('.xisf', '.tif', '.tiff') + RAW_EXTS
+_FRAME_FILTER = "Images ({0});;All Files (*)".format(" ".join("*" + e for e in _FRAME_EXTS))
+
+# (camera, raw geometry) -> (family, 2x2 token): see _raw_cfa_for
+_RAW_CFA_CACHE: dict = {}
+_RAW_CFA_LOCK = threading.Lock()
+
+
+def _raw_cfa_for(path: str, camera: str, sizes) -> tuple:
+    """('BAYER', 'RGGB'|...) | ('XTRANS', None) | ('UNKNOWN', None) for a
+    camera raw: live_stack_worker.raw_cfa's answer (read from the visible
+    mosaic, i.e. exactly what load_image returns), cached per camera and raw
+    geometry. Working it out decodes the whole raw (1.5 s for a 50 MP ARW);
+    the EXIF camera name and LibRaw's sizes (`sizes`, from an open rawpy
+    handle) cost a few ms, and every frame from one camera mode shares it."""
+    key = (str(camera or "").strip(), int(sizes.raw_width), int(sizes.raw_height),
+           int(sizes.width), int(sizes.height), int(sizes.top_margin), int(sizes.left_margin))
+    with _RAW_CFA_LOCK:
+        hit = _RAW_CFA_CACHE.get(key)
+    if hit is not None:
+        return hit
+    from setiastro.saspro.live_stack_worker import raw_cfa
+    fam, token = raw_cfa(path)
+    if fam != "BAYER":
+        # raw_cfa only knows X-Trans by an attribute this rawpy lacks: its
+        # 6x6 pattern (or a Fujifilm X-series raw) says it.
+        try:
+            import rawpy
+            with rawpy.imread(path) as rp:
+                if np.asarray(rp.raw_pattern).shape == (6, 6):
+                    fam = "XTRANS"
+        except Exception:
+            pass
+        if fam != "XTRANS" and _probably_fuji_xtrans(path, {"MAKE": camera, "MODEL": camera}):
+            fam = "XTRANS"
+        token = None
+    hit = (fam, token)
+    if fam != "UNKNOWN":
+        with _RAW_CFA_LOCK:
+            _RAW_CFA_CACHE[key] = hit
+    return hit
+
+
+def _xtrans_rgb_from(rp) -> np.ndarray:
+    """Linear RGB in [0, 1] of an open X-Trans raw, demosaiced by LibRaw.
+    The 6x6 X-Trans pattern has no kernel here, so X-Trans frames are loaded,
+    calibrated and stacked as colour (what the Convert tab used to write)."""
+    import rawpy
+    rgb16 = rp.postprocess(
+        demosaic_algorithm=rawpy.DemosaicAlgorithm.AHD,  # or DHT
+        no_auto_bright=True,
+        gamma=(1.0, 1.0),
+        output_bps=16,
+        use_camera_wb=True,
+        fbdd_noise_reduction=rawpy.FBDDNoiseReductionMode.Off,
+        four_color_rgb=False,
+        half_size=False,
+        bright=1.0,
+        highlight_mode=rawpy.HighlightMode.Clip
+    )
+    return rgb16.astype(np.float32) / 65535.0
+
+
+def _raw_frame_header(path: str) -> fits.Header:
+    """A camera raw's header for the stacking pipeline, without decoding the
+    pixels (EXIF and LibRaw's sizes, plus one decode per camera for the CFA):
+    exposure, ISO, DATE-OBS and camera from EXIF, and the frame as load_image
+    returns it -- the mosaic's size with its BAYERPAT, as a one-shot-colour
+    astro camera's FITS has, or NAXIS3 = 3 for an X-Trans raw, which loads as
+    colour. LibRaw's own shot data (it decodes the file) fills in only when
+    EXIF has no exposure or date."""
+    import rawpy
+    from setiastro.saspro.legacy.image_manager import _fill_hdr_from_raw_metadata
+    hdr = _enrich_header_from_exif(fits.Header(), path)   # (imported below, module level)
+    with rawpy.imread(path) as rp:
+        w, h = int(rp.sizes.width), int(rp.sizes.height)
+        fam, token = _raw_cfa_for(path, hdr.get("INSTRUME", ""), rp.sizes)
+        if "EXPTIME" not in hdr or "DATE-OBS" not in hdr:
+            hdr = _fill_hdr_from_raw_metadata(rp, hdr)
+    hdr["NAXIS"] = 3 if fam == "XTRANS" else 2
+    hdr["NAXIS1"] = w
+    hdr["NAXIS2"] = h
+    if fam == "XTRANS":
+        hdr["NAXIS3"] = 3
+        hdr["XTRANS"] = (True, "X-Trans raw, demosaiced by LibRaw on load")
+    elif token:
+        hdr["BAYERPAT"] = (token, "Bayer pattern of the raw mosaic (LibRaw)")
+    if "EXPOSURE" not in hdr and "EXPTIME" in hdr:
+        hdr["EXPOSURE"] = hdr["EXPTIME"]
+    return hdr
+
+
+def _tiff_frame_header(path: str) -> fits.Header:
+    """A TIFF frame's header without decoding it: SASpro's embedded FITS
+    header when the file has one, else an empty one, plus the size and
+    channel count from the TIFF tags (as load_image returns the frame)."""
+    from setiastro.saspro.legacy.image_manager import read_embedded_metadata_header
+    try:
+        hdr = read_embedded_metadata_header(path)
+    except Exception:
+        hdr = None
+    if not isinstance(hdr, fits.Header):
+        hdr = fits.Header()
+    import tifffile
+    with tifffile.TiffFile(path) as tf:
+        page = tf.pages[0]
+        w, h = int(page.imagewidth), int(page.imagelength)
+        c = int(getattr(page, "samplesperpixel", 1) or 1)
+    hdr["NAXIS"] = 3 if c >= 3 else 2
+    hdr["NAXIS1"] = w
+    hdr["NAXIS2"] = h
+    if c >= 3:
+        hdr["NAXIS3"] = 3
+    else:
+        hdr.remove("NAXIS3", ignore_missing=True)
+    if "EXPOSURE" not in hdr and "EXPTIME" in hdr:
+        hdr["EXPOSURE"] = hdr["EXPTIME"]
+    return hdr
+
+
+_image_manager_load_image = load_image
+
+
+def load_image(*args, **kwargs):  # noqa: F811 -- every load in this module comes here
+    """image_manager.load_image, plus what the stacking pipeline needs from a
+    frame straight off the camera:
+      * a Bayer raw keeps its mosaic and gets BAYERPAT (load_image leaves it
+        out), so calibration runs on the mosaic and the calibrated FITS is
+        debayered later like any one-shot-colour frame;
+      * an X-Trans raw is demosaiced by LibRaw (see _xtrans_rgb_from);
+      * a TIFF without SASpro's embedded header gets an empty one instead of
+        None, which calibration would take for a failed load.
+    Anything else is image_manager's result untouched."""
+    res = _image_manager_load_image(*args, **kwargs)
+    path = args[0] if args else kwargs.get("filename")
+    if not isinstance(path, str) or not isinstance(res, tuple) or len(res) < 4:
+        return res
+    low = path.lower()
+    if not low.endswith(RAW_EXTS + ('.tif', '.tiff')):
+        return res
+    img, hdr, bit_depth, is_mono = res[:4]
+    if img is None:
+        return res
+    if hdr is None:
+        hdr = fits.Header()
+    if low.endswith(RAW_EXTS) and "preview" not in str(bit_depth).lower() \
+            and "demosaic" not in str(bit_depth).lower():
+        # (LibRaw's own fallbacks -- a demosaiced or JPEG-preview image -- are
+        # left as they came.)
+        try:
+            import rawpy
+            with rawpy.imread(path) as rp:
+                fam, token = _raw_cfa_for(path, hdr.get("INSTRUME", ""), rp.sizes)
+                if fam == "XTRANS":
+                    img, is_mono = _xtrans_rgb_from(rp), False
+                    hdr["XTRANS"] = (True, "X-Trans raw, demosaiced by LibRaw on load")
+            if fam != "XTRANS" and token and np.ndim(img) == 2:
+                hdr["BAYERPAT"] = (token, "Bayer pattern of the raw mosaic (LibRaw)")
+        except Exception as e:
+            print(f"[stacking] raw CFA probe failed for {os.path.basename(path)}: {e}")
+    return (img, hdr, bit_depth, is_mono) + tuple(res[4:])
+
+
 def _parse_fraction_or_float(val) -> float | None:
     """
     Accepts things like '1/125', '0.008', 8, or exifread Ratio objects.
@@ -6821,31 +6967,6 @@ def _parse_exif_datetime(dt_str: str) -> str | None:
     except Exception:
         return None
 
-
-def _ensure_minimal_header(header, file_path: str) -> fits.Header:
-    """
-    Guarantee we have a FITS Header. For non-FITS sources (TIFF/PNG/JPG/etc),
-    synthesize a basic header and fill DATE-OBS from file mtime if missing.
-    """
-    if header is None:
-        header = fits.Header()
-        header["SIMPLE"]  = True
-        header["BITPIX"]  = -32   # SASpro writes FITS as float32 throughout
-        header["CREATOR"] = "SetiAstroSuite"
-
-    # Try to provide DATE-OBS if not present
-    if "DATE-OBS" not in header:
-        try:
-            ts = os.path.getmtime(file_path)
-            dt = datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc)
-            header["DATE-OBS"] = (
-                dt.isoformat(timespec="seconds"),
-                "File modification time (UTC) used as DATE-OBS"
-            )
-        except Exception:
-            pass
-
-    return header
 
 def _try_load_raw_with_rawpy(filename, allow_thumb_preview=True, debug_thumb=False):
     import rawpy
@@ -8688,7 +8809,6 @@ class StackingSuiteDialog(QDialog):
         self.per_group_drizzle = {}
         self.manual_dark_overrides = {}
         self.manual_flat_overrides = {}
-        self.conversion_output_directory = None
         self.reg_files = {}
         if not hasattr(self, "session_tags"):
             self.session_tags = {}      # path -> session string
@@ -8868,7 +8988,6 @@ class StackingSuiteDialog(QDialog):
         self.chunk_width = self.settings.value("stacking/chunk_width", 0, type=int)  # ignored: bands are always full image width
 
         # Dictionaries to store file paths
-        self.conversion_files = {}
         self.dark_files = {}
         self.flat_files = {}
         self.light_files = {}
@@ -8888,7 +9007,6 @@ class StackingSuiteDialog(QDialog):
 
         # Add tabs
         # Create tabs
-        self.conversion_tab = self.create_conversion_tab()
         self.dark_tab = self.create_dark_tab()
         self.flat_tab = self.create_flat_tab()
         self.light_tab = self.create_light_tab()
@@ -8917,7 +9035,6 @@ class StackingSuiteDialog(QDialog):
 
         # Add tabs
         self.tabs.addTab(self.quick_stack_tab, self.tr("Pipeline"))
-        self.tabs.addTab(self.conversion_tab, self.tr("Convert Camera RAW/TIFF Formats"))
         self.tabs.addTab(self.dark_tab, self.tr("Darks"))
         self.tabs.addTab(self.flat_tab, self.tr("Flats"))
         self.tabs.addTab(self.light_tab, self.tr("Lights"))
@@ -9962,50 +10079,6 @@ class StackingSuiteDialog(QDialog):
             # Synchronous — advance immediately
             self._advance_pipeline()
 
-    def create_conversion_tab(self):
-        tab = QWidget()
-        layout = QVBoxLayout(tab)
-        layout.addWidget(QLabel(self.tr("Batch Convert Files to Debayered FITS (.fit)")))
-
-        # 1) Create the tree
-        self.conversion_tree = QTreeWidget()
-        self.conversion_tree.setColumnCount(2)
-        self.conversion_tree.setHeaderLabels([self.tr("File"), self.tr("Status")])
-
-        # 2) Make columns user-resizable (Interactive)
-        header = self.conversion_tree.header()
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
-        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Interactive)
-
-        # 3) After populating the tree, do an initial auto-resize
-        self.conversion_tree.resizeColumnToContents(0)
-        self.conversion_tree.resizeColumnToContents(1)
-        layout.addWidget(self.conversion_tree)
-
-        # Buttons for adding files, adding a directory,
-        # selecting an output directory, and clearing the list.
-        btn_layout = QHBoxLayout()
-        self.add_conversion_files_btn = QPushButton(self.tr("Add Conversion Files"))
-        self.add_conversion_files_btn.clicked.connect(self.add_conversion_files)
-        self.add_conversion_dir_btn = QPushButton(self.tr("Add Conversion Directory"))
-        self.add_conversion_dir_btn.clicked.connect(self.add_conversion_directory)
-        self.select_conversion_output_btn = QPushButton(self.tr("Select Output Directory"))
-        self.select_conversion_output_btn.clicked.connect(self.select_conversion_output_dir)
-        self.clear_conversion_btn = QPushButton(self.tr("Clear List"))
-        self.clear_conversion_btn.clicked.connect(self.clear_conversion_list)
-        btn_layout.addWidget(self.add_conversion_files_btn)
-        btn_layout.addWidget(self.add_conversion_dir_btn)
-        btn_layout.addWidget(self.select_conversion_output_btn)
-        btn_layout.addWidget(self.clear_conversion_btn)
-        layout.addLayout(btn_layout)
-
-        # Convert All button (converts all files in the tree).
-        self.convert_btn = QPushButton(self.tr("Convert All Files to FITS"))
-        self.convert_btn.clicked.connect(self.convert_all_files)
-        layout.addWidget(self.convert_btn)
-
-        return tab
-
     def _qs_count_leaf_files(self, tree: QTreeWidget) -> int:
         def _walk(item):
             count = 0
@@ -10186,204 +10259,6 @@ class StackingSuiteDialog(QDialog):
         except Exception:
             pass
 
-    def add_conversion_files(self):
-        last_dir = self.settings.value("last_opened_folder", "", type=str)
-        files, _ = QFileDialog.getOpenFileNames(self, self.tr("Select Files for Conversion"), last_dir,
-                                                self.tr("Supported Files (*.fits *.fit *.fz *.fz *.fits.gz *.fit.gz *.tiff *.tif *.png *.jpg *.jpeg *.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2 *.pef *.xisf)"))
-        if files:
-            self.settings.setValue("last_opened_folder", os.path.dirname(files[0]))
-            for file in files:
-                item = QTreeWidgetItem([os.path.basename(file), self.tr("Pending")])
-                item.setData(0, 1000, file)  # store full path in role 1000
-                self.conversion_tree.addTopLevelItem(item)
-
-    def add_conversion_directory(self):
-        last_dir = self.settings.value("last_opened_folder", "", type=str)
-        directory = QFileDialog.getExistingDirectory(self, self.tr("Select Directory for Conversion"), last_dir)
-        if directory:
-            self.settings.setValue("last_opened_folder", directory)
-            for file in os.listdir(directory):
-                if file.lower().endswith((".fits", ".fit", ".fz", ".fz", ".fit.gz", ".fits.gz", ".tiff", ".tif", ".png", ".jpg", ".jpeg", 
-                                           ".cr2", ".cr3", ".nef", ".arw", ".dng", ".raf", ".orf", ".rw2", ".pef", ".xisf")):
-                    full_path = os.path.join(directory, file)
-                    item = QTreeWidgetItem([file, self.tr("Pending")])
-                    item.setData(0, 1000, full_path)
-                    self.conversion_tree.addTopLevelItem(item)
-
-    def select_conversion_output_dir(self):
-        directory = QFileDialog.getExistingDirectory(self, self.tr("Select Conversion Output Directory"))
-        if directory:
-            self.conversion_output_directory = directory
-            self.update_status("Conversion output directory set to: {0}".format(directory))
-
-    def clear_conversion_list(self):
-        self.conversion_tree.clear()
-        self.update_status("Conversion list cleared.")
-
-    def convert_all_files(self):
-        # If no output directory is set, ask the user if they want to set it now.
-        if not self.conversion_output_directory:
-            reply = QMessageBox.question(
-                self,
-                self.tr("No Output Directory"),
-                self.tr("No output directory is set. Do you want to select one now?"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-            )
-            if reply == QMessageBox.StandardButton.Yes:
-                self.select_conversion_output_dir()  # Let them pick a folder
-            else:
-                # They chose 'No' → just stop
-                return
-
-            # If it's still empty after that, bail out
-            if not self.conversion_output_directory:
-                QMessageBox.warning(self, self.tr("No Output Directory"), self.tr("Please select a conversion output directory first."))
-                return
-
-        count = self.conversion_tree.topLevelItemCount()
-        if count == 0:
-            QMessageBox.information(self, self.tr("No Files"), self.tr("There are no files to convert."))
-            return
-
-        # 1) Show the batch settings dialog
-        dialog = BatchSettingsDialog(self)
-        result = dialog.exec()
-        if result == int(QDialog.DialogCode.Rejected):
-            # user canceled
-            return
-        # user pressed OK => get the values
-        imagetyp_user, exptime_user, filter_user = dialog.get_values()
-
-        for i in range(count):
-            item = self.conversion_tree.topLevelItem(i)
-            file_path = item.data(0, 1000)
-            result = load_image(file_path)
-            if result[0] is None:
-                item.setText(1, self.tr("Failed to load"))
-                self.update_status("Failed to load {0}".format(os.path.basename(file_path)))
-                continue
-
-            image, header, bit_depth, is_mono = result
-
-            if image is None:
-                item.setText(1, self.tr("Failed to load"))
-                self.update_status("Failed to load {0}".format(os.path.basename(file_path)))
-                continue
-
-            # 🔹 Always ensure we have a basic FITS header for non-FITS sources
-            header = _ensure_minimal_header(header, file_path)
-
-            # Debayer if needed:
-            image = self.debayer_image(image, file_path, header)
-            if image.ndim == 3:
-                is_mono = False
-
-            if image.ndim == 3:
-                header['COLOR'] = True
-                header['NAXIS'] = 3
-                header['NAXIS1'] = image.shape[1]
-                header['NAXIS2'] = image.shape[0]
-                header['NAXIS3'] = image.shape[2]
-            else:
-                header['COLOR'] = False
-                header['NAXIS'] = 2
-                header['NAXIS1'] = image.shape[1]
-                header['NAXIS2'] = image.shape[0]
-
-            # If it's a RAW format, definitely treat as color
-            if _is_raw_file(file_path):
-                is_mono = False
-                header = _enrich_header_from_exif(header, file_path)
-
-            header['IMAGETYP'] = imagetyp_user
-            header['FILTER']   = filter_user
-
-            # Normalize the batch EXPTIME input once, outside the loop
-            user_exptime_str = (exptime_user or "").strip()
-
-            # Treat certain values as "do not override"
-            sentinel_values = {"", "unknown", "auto", "camera", "keep"}
-
-            if user_exptime_str.lower() not in sentinel_values:
-                # User is explicitly forcing an exposure value → override
-                try:
-                    if "/" in user_exptime_str:
-                        top, bot = user_exptime_str.split("/", 1)
-                        exptime_val = float(top) / float(bot)
-                    else:
-                        exptime_val = float(user_exptime_str)
-                    header["EXPTIME"] = (exptime_val, "User-specified exposure (s)")
-                except (ValueError, ZeroDivisionError):
-                    # If they type something weird but non-sentinel, store it verbatim
-                    header["EXPTIME"] = (user_exptime_str, "User-specified exposure")
-
-            # -- Ensure EXPTIME is defined at all --
-            if 'EXPTIME' not in header:
-                header['EXPTIME'] = ('Unknown', "No exposure info available")
-
-
-            # Remove any existing NAXIS keywords
-            for key in ["NAXIS", "NAXIS1", "NAXIS2", "NAXIS3"]:
-                header.pop(key, None)
-
-            if image.ndim == 2:
-                header['NAXIS'] = 2
-                header['NAXIS1'] = image.shape[1]
-                header['NAXIS2'] = image.shape[0]
-            elif image.ndim == 3:
-                header['NAXIS'] = 3
-                header['NAXIS1'] = image.shape[1]
-                header['NAXIS2'] = image.shape[0]
-                header['NAXIS3'] = image.shape[2]
-
-            # -- Ensure EXPTIME is defined --
-            if 'EXPTIME' not in header:
-                # If the camera or exif didn't provide it, we set it to 'Unknown'
-                header['EXPTIME'] = 'Unknown'
-
-            # Build output filename and save
-            base = os.path.basename(file_path)
-            name, _ = os.path.splitext(base)
-            output_filename = os.path.join(self.conversion_output_directory, f"{name}.fit")
-
-            # Converted files are stand-ins for camera files, so they are
-            # written at the SOURCE's depth: 16-bit for camera raws (and 8/16-bit
-            # sources), the same as any astro camera's FITS. Writing a 14-bit
-            # raw out as 32-bit float only doubled the file (a 24 MP raw came
-            # out at 283 MB) and gained nothing. A float or 32-bit source
-            # (32-bit TIFF, float XISF/FITS) keeps 32-bit float, because there
-            # 16-bit really would quantise and clip it.
-            #
-            # This is the INPUT to calibration. Calibrated, normalized and
-            # registered frames are written by the pipeline itself and stay
-            # 32-bit float -- do not carry this choice over to them.
-            _src_bd = str(bit_depth or "").lower()
-            out_bit_depth = ("32-bit floating point"
-                             if ("float" in _src_bd or _src_bd.startswith(("32", "64")))
-                             else "16-bit")
-            try:
-                save_image(
-                    img_array=image,
-                    filename=output_filename,
-                    original_format="fit",
-                    bit_depth=out_bit_depth,
-                    original_header=header,
-                    is_mono=is_mono
-                )
-                item.setText(1, self.tr("Converted"))
-                self.update_status(
-                    "Converted {0} to FITS with IMAGETYP={1}, EXPTIME={2}.".format(
-                        os.path.basename(file_path), header['IMAGETYP'], header['EXPTIME']
-                    )
-                )
-            except Exception as e:
-                item.setText(1, self.tr("Error: {0}").format(e))
-                self.update_status("Error converting {0}: {1}".format(os.path.basename(file_path), e))
-
-            QApplication.processEvents()
-
-        self.update_status("Conversion complete.")
-
     @staticmethod
     def _cfa_sibling_path(norm_path: str) -> str:
         """Sibling filename for the SPARSE CFA-debayered copy of a normalized
@@ -10452,19 +10327,7 @@ class StackingSuiteDialog(QDialog):
                     # X-Trans or ambiguous → treat Fuji RAF/X-Series as X-Trans
                     if fam == "XTRANS" or _probably_fuji_xtrans(file_path, header):
                         print("[INFO] Demosaicing via rawpy (X-Trans path).")
-                        rgb16 = rp.postprocess(
-                            demosaic_algorithm=rawpy.DemosaicAlgorithm.AHD,  # or DHT
-                            no_auto_bright=True,
-                            gamma=(1.0, 1.0),
-                            output_bps=16,
-                            use_camera_wb=True,
-                            fbdd_noise_reduction=rawpy.FBDDNoiseReductionMode.Off,
-                            four_color_rgb=False,
-                            half_size=False,
-                            bright=1.0,
-                            highlight_mode=rawpy.HighlightMode.Clip
-                        )
-                        rgb = (rgb16.astype(np.float32) / 65535.0)
+                        rgb = _xtrans_rgb_from(rp)
                         try: header['XTRANS'] = True
                         except Exception as e:
                             import logging
@@ -18356,6 +18219,18 @@ class StackingSuiteDialog(QDialog):
                 return CalibratedMeta("Unknown", 0.0, "Unknown", None, "", usable=False)
             # A TIFF has no FITS header, so no OBJECT keyword either.
             return CalibratedMeta("Unknown", 0.0, f"{w}x{h}", None, "")
+        if ext in RAW_EXTS:
+            # Exposure and size from EXIF / LibRaw (_raw_frame_header); a
+            # camera raw has no filter or target name.
+            hdr, ok = get_valid_header(fp)
+            if not ok or hdr is None:
+                return CalibratedMeta("Unknown", 0.0, "Unknown", None, "", usable=False)
+            try:
+                exp = float(hdr.get("EXPTIME", hdr.get("EXPOSURE", 0.0)) or 0.0)
+            except (TypeError, ValueError):
+                exp = 0.0
+            w, h = int(hdr.get("NAXIS1", 0) or 0), int(hdr.get("NAXIS2", 0) or 0)
+            return CalibratedMeta("Unknown", exp, f"{w}x{h}" if (w and h) else "Unknown", None, "")
         return CalibratedMeta("Unknown", 0.0, "Unknown", None, "", usable=False)
 
 
@@ -18424,7 +18299,7 @@ class StackingSuiteDialog(QDialog):
         for fp in self.manual_light_files:
             try:
                 ext = os.path.splitext(fp)[1].lower()
-                if ext in CALIBRATED_EXTS:
+                if ext in CALIBRATED_EXTS or ext in RAW_EXTS:
                     entries.append(stat_entry(fp))
             except Exception:
                 pass
@@ -18765,10 +18640,10 @@ class StackingSuiteDialog(QDialog):
             self.settings.value("stacking/dir", "", type=str)
             or self.settings.value("last_opened_folder", "", type=str)
         )
+        # (PNG / JPEG used to be offered here too, but the tree has never
+        # taken them: _calibrated_scan_entries leaves them out.)
         files, _ = QFileDialog.getOpenFileNames(
-            self, self.tr("Select Light Frames"), last_dir,
-            "FITS Files (*.fits *.fit *.fz *.xisf *.tif *.tiff *.png *.jpg *.jpeg)"
-        )
+            self, self.tr("Select Light Frames"), last_dir, _FRAME_FILTER)
         if not files:
             return
 
@@ -19200,15 +19075,12 @@ class StackingSuiteDialog(QDialog):
 
 
     def add_files(self, tree, title, expected_type):
-        """ Adds FITS files and assigns best master files if needed. """
+        """ Adds frames (FITS, XISF, TIFF, camera raw) and assigns best master files if needed. """
         last_dir = (
             self.settings.value("stacking/dir", "", type=str)
             or self.settings.value("last_opened_folder", "", type=str)
         )
-        files, _ = QFileDialog.getOpenFileNames(
-            self, title, last_dir,
-            "Images (*.fits *.fit *.fts *.fits.gz *.fit.gz *.fz *.xisf);;All Files (*)"
-        )
+        files, _ = QFileDialog.getOpenFileNames(self, title, last_dir, _FRAME_FILTER)
         if not files:
             return
 
@@ -19336,7 +19208,7 @@ class StackingSuiteDialog(QDialog):
     })
 
     def _collect_fits_paths(self, root: str, recursive: bool = True) -> list[str]:
-        exts = (".fits", ".fit", ".fts", ".fits.gz", ".fit.gz", ".fz", ".xisf")
+        exts = _FRAME_EXTS   # FITS, XISF, TIFF and camera raws
         paths = []
         skipped_dirs: list[str] = []
         if recursive:

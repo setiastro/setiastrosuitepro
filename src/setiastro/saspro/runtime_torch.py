@@ -997,15 +997,39 @@ def _register_dll_dirs_for_frozen(site: Path, vp: Path, status_cb=print) -> None
       short list. _preload_torch_dlls and _diagnose_win_torch_dlls remain
       DEFINED for use from the torch-import failure diagnostic path, but are
       no longer invoked from the frozen-DLL registration path.
+
+    venv\\Library\\bin (every Windows run, frozen or not): pip installs the
+      Intel runtime wheels the XPU torch build depends on (intel-sycl-rt,
+      intel-cmplr-lib-rt/-ur, mkl, onemkl-sycl-*, intel-openmp, tbb, umf,
+      tcmlib, intel-pti, intel-opencl-rt) into <venv>\\Library\\bin, and
+      torch\\lib\\c10_xpu.dll needs sycl8.dll etc. from there. torch's own
+      _load_dll_libraries() registers sys.exec_prefix\\Library\\bin, which is
+      the runtime venv only when the venv's python.exe runs (the probe). In
+      SASpro's process exec_prefix is the app (frozen) or the host Python (pip
+      install), so the probe passed while the in-process import failed with
+      WinError 126 on c10_xpu.dll. Those wheels ship no VC++ runtime (checked
+      against 2025.3.x); the folder is skipped if one ever appears there, so
+      this cannot bring back the 1.20.6 shadowing.
     """
-    if platform.system() != "Windows" or not getattr(sys, "frozen", False):
+    if platform.system() != "Windows":
         return
-    candidates = [
-        site / "torch" / "lib",
-        vp.parent,                   # venv\Scripts
-        vp.parent / "DLLs",
-        vp.parent.parent / "DLLs",   # venv\DLLs, if present
-    ]
+    candidates = []
+    if getattr(sys, "frozen", False):
+        candidates += [
+            site / "torch" / "lib",
+            vp.parent,                   # venv\Scripts
+            vp.parent / "DLLs",
+            vp.parent.parent / "DLLs",   # venv\DLLs, if present
+        ]
+    lib_bin = vp.parent.parent / "Library" / "bin"
+    if lib_bin.is_dir():
+        crt = [n for n in ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+               if (lib_bin / n).exists()]
+        if crt:
+            status_cb(f"[RT] Not registering {lib_bin}: it contains {', '.join(crt)}, "
+                      f"which would shadow the system VC++ runtime.")
+        else:
+            candidates.append(lib_bin)
     registered = []
     for d in candidates:
         try:
@@ -1015,7 +1039,7 @@ def _register_dll_dirs_for_frozen(site: Path, vp: Path, status_cb=print) -> None
         except Exception:
             pass
     if registered:
-        status_cb(f"[RT] Registered DLL search dirs for frozen import: {registered}")
+        status_cb(f"[RT] Registered DLL search dirs for the in-process torch import: {registered}")
 
 def _looks_like_source_tree_torch(d: Path) -> bool:
     # A real source tree has _C/__init__.py AND setup.py or CMakeLists.txt
