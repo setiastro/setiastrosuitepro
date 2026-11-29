@@ -22,7 +22,7 @@
 #  At run time: SASpro's celestial catalog, and the local Gaia DR3 libraries.
 # =============================================================================
 
-SKYCHART_VERSION = "2.9.0"
+SKYCHART_VERSION = "2.10.0"
 __version__ = SKYCHART_VERSION
 
 import csv
