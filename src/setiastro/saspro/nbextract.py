@@ -80,7 +80,6 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from setiastro.saspro.sfcc import (
     pickles_match_for_simbad,
     measure_star_rgb_photometry,
-    measure_star_rgb_raw_aperture,
     _ensure_angstrom,
     _sfcc_status,
     _sfcc_busy,
@@ -506,22 +505,42 @@ def extract_channels_nnls(
     clipping.  Returns raw linear pseudo-flux arrays — no normalisation or
     scaling is applied here.  The caller is responsible for any stretch.
     """
+    from setiastro.saspro.widgets.image_utils import run_row_blocks
+
     H, W = img_rgb.shape[:2]
-    pixels = img_rgb.reshape(-1, 3).astype(np.float64)
+    n = H * W
 
     # NaN-safety: any pixel non-finite in ANY channel is 'no data' -> NaN in both
     # outputs, so the downstream integrator's NaN handling still works. A finite-0
     # warp border stays 0 (pinv @ [0,0,0] = [0,0]); only NaN/Inf become NaN.
-    invalid = ~np.all(np.isfinite(pixels), axis=1)
-    filled = np.where(np.isfinite(pixels), pixels, 0.0)
+    #
+    # The per-pixel steps run in row blocks on threads, each the same numpy
+    # expression the whole-frame code applied, so every pixel comes out the
+    # same; the solve stays ONE matmul over the frame, as before (a BLAS
+    # kernel can take another path on a smaller call). 99 Mpx: 5.1 s -> 1.9 s.
+    filled = np.empty((n, 3), dtype=np.float64)
+    invalid = np.empty(n, dtype=bool)
+
+    def _prep(r0, r1):
+        pixels = img_rgb[r0:r1].reshape(-1, 3).astype(np.float64)
+        fin = np.isfinite(pixels)
+        invalid[r0 * W:r1 * W] = ~np.all(fin, axis=1)
+        filled[r0 * W:r1 * W] = np.where(fin, pixels, 0.0)
+    run_row_blocks(H, _prep)
 
     A_pinv = np.linalg.pinv(A)
     out = (A_pinv @ filled.T).T
-    out = np.clip(out, 0.0, None)
-    out[invalid, :] = np.nan
+    filled = None                       # free 24 bytes a pixel before the next pass
 
-    line1 = out[:, 0].reshape(H, W).astype(np.float32)
-    line2 = out[:, 1].reshape(H, W).astype(np.float32)
+    line1 = np.empty((H, W), dtype=np.float32)
+    line2 = np.empty((H, W), dtype=np.float32)
+
+    def _finish(r0, r1):
+        o = np.clip(out[r0 * W:r1 * W], 0.0, None)
+        o[invalid[r0 * W:r1 * W], :] = np.nan
+        line1[r0:r1] = o[:, 0].reshape(r1 - r0, W)
+        line2[r0:r1] = o[:, 1].reshape(r1 - r0, W)
+    run_row_blocks(H, _finish)
 
     return line1, line2
 
@@ -568,6 +587,116 @@ def extract_channels_regularized(
     return line1, line2
 
 
+def extract_lines_for_display(
+    img: np.ndarray,
+    A: np.ndarray,
+    q1: float,
+    q2: float,
+    *,
+    match_median: bool = True,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Step 3 of the dialog: the two line images it opens as documents.
+
+    Floor out, NNLS per pixel, Q-blend with the raw prior (each brought to
+    the source channel's median first when `match_median`), floor back in,
+    scaled down to 1.0 only if it overshoots. Every full-frame pass runs in
+    row blocks on threads with the expression the serial code used, and the
+    six medians (independent of each other) run side by side, so the pixels
+    are the same as before: 18 s -> 8 s on a 99 Mpx master.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    from setiastro.saspro.widgets.image_utils import run_row_blocks
+
+    H, W = img.shape[:2]
+    scale = 255.0 if img.dtype == np.uint8 else 1.0
+
+    # Per-channel floor = camera offset + sky pedestal.  Not line emission, so it
+    # must not go through pinv(A): the pedestal largely cancels (pseudo-inverse
+    # rows are signed) and the negative remainder clips at 0, which is what was
+    # zeroing the black point.  Subtract here, add back at the very end.
+    # (np.nanmin is np.fmin.reduce; the minimum of the block minima is the same.)
+    block_mins = []
+
+    def _mins(r0, r1):
+        blk = img[r0:r1, :, :3].astype(np.float32) / scale
+        block_mins.append(np.fmin.reduce(blk.reshape(-1, 3), axis=0))
+    run_row_blocks(H, _mins)
+    ch_min = np.fmin.reduce(np.asarray(block_mins, dtype=np.float32), axis=0).astype(np.float32)
+    print(f"[NBExtract] per-channel floor subtracted: "
+          f"R={ch_min[0]:.5f}  G={ch_min[1]:.5f}  B={ch_min[2]:.5f}")
+
+    sub = np.empty((H, W, 3), dtype=np.float32)
+
+    def _floor(r0, r1):
+        sub[r0:r1] = img[r0:r1, :, :3].astype(np.float32) / scale - ch_min[None, None, :]
+    run_row_blocks(H, _floor)
+
+    line1_nnls, line2_nnls = extract_channels_nnls(sub, A)
+
+    # Build raw priors from A matrix — handles near-tied channels by averaging
+    raw1 = raw_prior_from_matrix(sub, A, 0)
+    raw2 = raw_prior_from_matrix(sub, A, 1)
+    ch1, ch2 = dominant_channels_from_matrix(A)
+
+    # Bring NNLS outputs and raw priors to the same intensity level
+    # BEFORE blending so Q operates in a consistent scale.
+    if match_median:
+        try:
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                f1 = ex.submit(np.nanmedian, sub[..., ch1])
+                f2 = ex.submit(np.nanmedian, sub[..., ch2]) if ch2 != ch1 else f1
+                median_1 = float(f1.result())
+                median_2 = float(f2.result())
+
+                # Gain-only. See match_median_linear() -- the MTF this used to
+                # call blew the faint line up into a noise field, because the
+                # NNLS pseudo-flux is not on the source's [0,1] scale.
+                # The four matches are independent; their results land in the
+                # order the serial code applied them, stopping at a failure.
+                jobs = []
+                if median_1 > 1e-6:
+                    jobs += [("line1_nnls", line1_nnls, median_1, "line1 NNLS"),
+                             ("raw1", raw1, median_1, "line1 raw prior")]
+                if median_2 > 1e-6:
+                    jobs += [("line2_nnls", line2_nnls, median_2, "line2 NNLS"),
+                             ("raw2", raw2, median_2, "line2 raw prior")]
+                futs = [(name, ex.submit(match_median_linear, a, t, where=w))
+                        for name, a, t, w in jobs]
+            matched = {}
+            for name, fut in futs:
+                matched[name] = fut.result()     # raises where the serial code stopped
+                if name == "line1_nnls": line1_nnls = matched[name]
+                elif name == "raw1":     raw1 = matched[name]
+                elif name == "line2_nnls": line2_nnls = matched[name]
+                else:                    raw2 = matched[name]
+        except Exception as e:
+            print(f"[NBExtract] Median match failed (continuing): {e}")
+
+    def _blend_to_unity(nnls, raw, q, floor):
+        # (q*NNLS + (1-q)*raw) + floor, negatives to 0, divided by the max if
+        # that is above 1.0. The floor goes back in BEFORE the scale: adding it
+        # after would push a max-1.0 source to ~1.06 with the guard already past.
+        out = np.empty((H, W), dtype=np.float32)
+        maxes = []
+
+        def _rows(r0, r1):
+            ch = (q * nnls[r0:r1] + (1.0 - q) * raw[r0:r1]).astype(np.float32) + floor
+            ch = np.maximum(np.asarray(ch, dtype=np.float32), 0.0)
+            out[r0:r1] = ch
+            maxes.append(ch.max())
+        run_row_blocks(H, _rows)
+        mx = float(np.max(np.asarray(maxes, dtype=np.float32)))   # NaN if any pixel is
+        if mx > 1.0:
+            def _scale(r0, r1):
+                out[r0:r1] = out[r0:r1] / mx
+            run_row_blocks(H, _scale)
+        return out
+
+    line1_img = _blend_to_unity(line1_nnls, raw1, q1, float(ch_min[ch1]))
+    line2_img = _blend_to_unity(line2_nnls, raw2, q2, float(ch_min[ch2]))
+    return line1_img, line2_img
+
+
 def condition_number_warning(A: np.ndarray) -> Tuple[Optional[str], str]:
     """
     Return (warning_text, severity) where severity is one of:
@@ -596,6 +725,83 @@ def condition_number_warning(A: np.ndarray) -> Tuple[Optional[str], str]:
     except Exception:
         pass
     return None, "ok"
+
+
+def _same_pixels(a, b) -> bool:
+    """True when `a` and `b` view the same memory the same way.
+
+    A Preview-tab document returns a fresh slice of its parent on every
+    access, so `is` alone would call it a different image each time. `b`
+    keeps its memory alive, so a new image can never sit at its address."""
+    if a is None or b is None:
+        return False
+    if a is b:
+        return True
+    try:
+        return (a.shape == b.shape and a.strides == b.strides and a.dtype == b.dtype
+                and a.__array_interface__["data"][0] == b.__array_interface__["data"][0])
+    except Exception:
+        return False
+
+
+def raw_aperture_photometry(img: np.ndarray, xs, ys, rs) -> Tuple[np.ndarray, np.ndarray]:
+    """Calibration photometry for many stars, each on a small window.
+
+    Returns (sums, invalid):
+      sums    (N, 3) float64 -- the R, G, B sums sfcc.measure_star_rgb_raw_aperture
+              gives: SEP sum_circle (subpix=5) of radius r over the working
+              image clip(img [/255 for uint8], 0, 1). NaN where SEP flagged a
+              channel (that call returned None).
+      invalid (N,) bool -- the star's box (ceil(r)+1 around int(x), int(y))
+              touches no-data: a pixel non-finite in any channel, or 0.0 in
+              all three (registration/warp borders).
+
+    Same numbers as building the full working copy and measuring star by
+    star, which copied all three channels of the frame for every star: 300
+    stars of a 99 Mpx master moved about 350 GB through memory. SEP measures
+    each aperture on its own, and moving the origin by whole pixels is exact,
+    so a window that holds the aperture gives the same sum.
+    """
+    import sep
+    xs = np.asarray(xs, dtype=np.float64)
+    ys = np.asarray(ys, dtype=np.float64)
+    rs = np.broadcast_to(np.asarray(rs, dtype=np.float64), xs.shape)
+    n = int(xs.size)
+    H, W = img.shape[:2]
+    scale = 255.0 if img.dtype == np.uint8 else 1.0
+    sums = np.full((n, 3), np.nan, dtype=np.float64)
+    invalid = np.zeros(n, dtype=bool)
+    for i in range(n):
+        x, y, r = float(xs[i]), float(ys[i]), float(rs[i])
+
+        # No-data test: the box the per-star code checked against its mask.
+        rr = int(np.ceil(r)) + 1
+        bx0 = max(0, int(x) - rr); bx1 = min(W, int(x) + rr + 1)
+        by0 = max(0, int(y) - rr); by1 = min(H, int(y) + rr + 1)
+        if bx1 <= bx0 or by1 <= by0:
+            invalid[i] = True
+            continue
+        box = img[by0:by1, bx0:bx1, :3].astype(np.float32) / scale
+        if (not np.isfinite(box).all()) or bool(np.all(box == 0.0, axis=2).any()):
+            invalid[i] = True
+            continue
+
+        # Window for SEP: the aperture plus margin, cut at the frame edge
+        # only where the frame itself ends (so edge truncation flags match).
+        m = int(np.ceil(r)) + 3
+        x0 = max(0, int(x) - m); x1 = min(W, int(x) + m + 1)
+        y0 = max(0, int(y) - m); y1 = min(H, int(y) + m + 1)
+        win = np.clip(img[y0:y1, x0:x1, :3].astype(np.float32) / scale, 0.0, 1.0)
+        xa = np.array([x - x0], dtype=np.float64)
+        ya = np.array([y - y0], dtype=np.float64)
+        for c in range(3):
+            out = sep.sum_circle(np.ascontiguousarray(win[..., c], dtype=np.float32),
+                                 xa, ya, r, subpix=5)
+            if int(out[-1][0]) != 0:
+                sums[i, :] = np.nan
+                break
+            sums[i, c] = float(out[0][0])
+    return sums, invalid
 
 
 def match_median_linear(ch: np.ndarray, target_median: float,
@@ -682,6 +888,9 @@ class NBExtractDialog(SFCCDialog):
         Two new output documents (line1, line2)
     """
     _PLATE_CHECK_TOOL = "NBExtract"     # in SFCC's plate-solution check
+    # Calibration uses the Gaia XP stars alone: Step 1 skips SIMBAD, Pickles
+    # templates and synthetic B/V/R (see SFCCDialog._FETCH_SPECTRAL_TYPES).
+    _FETCH_SPECTRAL_TYPES = False
 
     def __init__(self, doc_manager, sasp_data_path: str, parent=None):
         super().__init__(doc_manager, sasp_data_path, parent)
@@ -1449,6 +1658,51 @@ class NBExtractDialog(SFCCDialog):
                 continue
         raise KeyError(f"SED extension '{extname}' not found in FITS data files.")
 
+    def _nb_redetect(self, img: np.ndarray):
+        """Detect stars afresh, for an image that changed since Step 1.
+
+        Background and detection skip no-data pixels (registration/warp
+        borders at 0.0, non-finite pixels). Returns the radius-filtered SEP
+        sources, or None after reporting why there are none."""
+        import sep
+        from setiastro.saspro.sfcc import _seed_sep_rng
+
+        img_float = img.astype(np.float32) / (255.0 if img.dtype == np.uint8 else 1.0)
+        base = self._make_working_base_for_sep(img_float)
+        _inv = np.ascontiguousarray(
+            (~np.all(np.isfinite(img_float), axis=2)) | np.all(img_float == 0.0, axis=2))
+        del img_float
+        gray = np.mean(np.where(np.isfinite(base), base, 0.0), axis=2).astype(np.float32)
+        del base
+        gray[_inv] = 0.0
+        gray = np.ascontiguousarray(gray)
+        bkg      = sep.Background(gray, mask=_inv)
+        data_sub = gray - bkg.back()
+        err      = float(bkg.globalrms)
+
+        sep_sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
+        _sfcc_status(self, f"NBExtract XP: image changed since Step 1 — "
+                           f"detecting stars again (SEP σ={sep_sigma:.1f})…")
+        QApplication.processEvents()
+
+        _seed_sep_rng()                 # same stars every run
+        sources = sep.extract(data_sub, sep_sigma, err=err, mask=_inv)
+        if sources.size == 0:
+            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "SEP Error"), QT_TRANSLATE_NOOP("NbExtract", "SEP found no sources."))
+            return None
+
+        r_fluxrad, _ = sep.flux_radius(
+            gray, sources["x"], sources["y"],
+            2.0 * sources["a"], 0.5,
+            normflux=sources["flux"], subpix=5,
+        )
+        sources = sources[(r_fluxrad > 0.2) & (r_fluxrad <= 10)]
+        if sources.size == 0:
+            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "SEP Error"),
+                           QT_TRANSLATE_NOOP("NbExtract", "All SEP detections rejected by radius filter."))
+            return None
+        return sources
+
     # ── Step 2: calibrate mixing matrix ──────────────────────────────────────
     def _calibrate_mixing_matrix(self):
         if not getattr(self, "star_list", None):
@@ -1480,57 +1734,31 @@ class NBExtractDialog(SFCCDialog):
             l1_key = self.nb_line1_name.text().strip() or "Line1"
             l2_key = self.nb_line2_name.text().strip() or "Line2"
 
-        # ── Prepare image ─────────────────────────────────────────────────
-        _sfcc_status(self, "NBExtract XP: preparing image for photometry…")
-        QApplication.processEvents()
+        def _img_float():
+            # Full-frame float copy: only the stellar-flux fallback needs one.
+            return img.astype(np.float32) / (255.0 if img.dtype == np.uint8 else 1.0)
 
-        img_float = img.astype(np.float32) / (255.0 if img.dtype == np.uint8 else 1.0)
-        base = self._make_working_base_for_sep(img_float)
-
-        # Registration/warp borders (all-channel 0.0) and non-finite pixels must
-        # not pollute the SEP background, global RMS, detection, or photometry.
-        _finite_all  = np.all(np.isfinite(img_float), axis=2)
-        _zero_border = np.all(img_float == 0.0, axis=2)
-        self._nb_invalid_mask = (~_finite_all) | _zero_border
-
-        # ── SEP re-detection ──────────────────────────────────────────────
-        import sep
-        gray = np.mean(np.where(np.isfinite(base), base, 0.0), axis=2).astype(np.float32)
-        _inv = self._nb_invalid_mask
-        if _inv.shape != gray.shape:            # base was resized -> disable masking
-            _inv = np.zeros(gray.shape, dtype=bool)
-            self._nb_invalid_mask = _inv
-        gray[_inv] = 0.0
-        gray = np.ascontiguousarray(gray)
-        _inv = np.ascontiguousarray(_inv)
-        bkg      = sep.Background(gray, mask=_inv)
-        data_sub = gray - bkg.back()
-        err      = float(bkg.globalrms)
-
-        sep_sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
-        _sfcc_status(self, f"NBExtract XP: re-detecting stars (SEP σ={sep_sigma:.1f})…")
-        QApplication.processEvents()
-
-        sources = sep.extract(data_sub, sep_sigma, err=err, mask=_inv)
-        if sources.size == 0:
-            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "SEP Error"), QT_TRANSLATE_NOOP("NbExtract", "SEP found no sources."))
-            return
-
-        r_fluxrad, _ = sep.flux_radius(
-            gray, sources["x"], sources["y"],
-            2.0 * sources["a"], 0.5,
-            normflux=sources["flux"], subpix=5,
-        )
-        mask    = (r_fluxrad > 0.2) & (r_fluxrad <= 10)
-        sources = sources[mask]
-        if sources.size == 0:
-            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "SEP Error"),
-                           QT_TRANSLATE_NOOP("NbExtract", "All SEP detections rejected by radius filter."))
-            return
-
-        _sfcc_status(self,
-            f"NBExtract XP: {sources.size:,} sources detected — "
-            f"matching to Gaia XP catalog…")
+        # ── Stars: the ones Step 1 found in this image ────────────────────
+        # Step 2 used to detect them all over again, at the σ spin value on
+        # a no-data-masked background: on a 99 Mpx IC 1805 master that pass
+        # took 33 minutes at σ=5 (SEP deblending the nebula), against 15 s
+        # for Step 1's own. Only an image that changed since Step 1 is
+        # detected again, exactly as before.
+        det = getattr(self, "_det_sources", None)
+        reuse = (det is not None and len(det) == len(self.star_list)
+                 and _same_pixels(img, getattr(self, "_det_image", None)))
+        if reuse:
+            sources = det
+            _sfcc_status(self,
+                f"NBExtract XP: measuring the stars Step 1 found "
+                f"({sources.size:,})…")
+        else:
+            sources = self._nb_redetect(img)
+            if sources is None:
+                return
+            _sfcc_status(self,
+                f"NBExtract XP: {sources.size:,} sources detected — "
+                f"matching to Gaia XP catalog…")
         QApplication.processEvents()
 
         # ── Load Gaia bulk library ─────────────────────────────────────────
@@ -1553,16 +1781,19 @@ class NBExtractDialog(SFCCDialog):
         # Only keep stars with a gaia_source_id that are re-detected by SEP.
         # Sort by SEP flux descending so we take the 300 brightest/cleanest.
         candidates = []
-        for star in self.star_list:
+        for i_star, star in enumerate(self.star_list):
             sid = star.get("gaia_source_id")
             if sid is None:
                 continue
 
-            dx = sources["x"] - star["x"]
-            dy = sources["y"] - star["y"]
-            j  = int(np.argmin(dx * dx + dy * dy))
-            if (dx[j] ** 2 + dy[j] ** 2) >= 9.0:
-                continue   # not re-detected at this SEP threshold — skip
+            if reuse:
+                j = i_star                    # star i is Step 1's source i
+            else:
+                dx = sources["x"] - star["x"]
+                dy = sources["y"] - star["y"]
+                j  = int(np.argmin(dx * dx + dy * dy))
+                if (dx[j] ** 2 + dy[j] ** 2) >= 9.0:
+                    continue   # not re-detected at this SEP threshold — skip
 
             candidates.append({
                 "star":      star,
@@ -1603,31 +1834,21 @@ class NBExtractDialog(SFCCDialog):
         n_no_spectrum = 0
         n_xp_used     = 0
 
-        for cand in candidates:
+        radii = [float(np.clip(2.0 * c["a"], 2.0, 10.0)) for c in candidates]
+        sums, invalid = raw_aperture_photometry(
+            img, [c["x"] for c in candidates], [c["y"] for c in candidates], radii)
+
+        for k, cand in enumerate(candidates):
             star = cand["star"]
             sid  = star.get("gaia_source_id")
             x    = cand["x"]
             y    = cand["y"]
-            a    = cand["a"]
-            r    = float(np.clip(2.0 * a, 2.0, 10.0))
 
-            # Skip stars whose aperture bbox overlaps any invalid (border/NaN) pixel.
-            _inv = getattr(self, "_nb_invalid_mask", None)
-            if _inv is not None:
-                _H, _W = _inv.shape
-                _rr = int(np.ceil(r)) + 1
-                _x0 = max(0, int(x) - _rr); _x1 = min(_W, int(x) + _rr + 1)
-                _y0 = max(0, int(y) - _rr); _y1 = min(_H, int(y) + _rr + 1)
-                if _x1 <= _x0 or _y1 <= _y0 or _inv[_y0:_y1, _x0:_x1].any():
-                    continue
-
-            phot = measure_star_rgb_raw_aperture(base, x, y, r)
-            if phot is None:
+            # Skip stars whose aperture box touches no-data (warp border / NaN).
+            if invalid[k]:
                 continue
 
-            Rm = float(phot["R_raw"])
-            Gm = float(phot["G_raw"])
-            Bm = float(phot["B_raw"])
+            Rm, Gm, Bm = (float(v) for v in sums[k])
 
             if not (np.isfinite(Rm) and np.isfinite(Gm) and np.isfinite(Bm)):
                 continue
@@ -1642,7 +1863,7 @@ class NBExtractDialog(SFCCDialog):
                     continue
                 wl_nm = np.asarray(spec.wavelengths, dtype=np.float64)
                 fl    = np.asarray(spec.flux,        dtype=np.float64)
-                total = float(np.trapz(fl, wl_nm))
+                total = float(_trapz(fl, wl_nm))
                 if total <= 0:
                     n_no_spectrum += 1
                     continue
@@ -1690,7 +1911,7 @@ class NBExtractDialog(SFCCDialog):
                     n_used, n_matched, n_xp_used, n_no_spectrum),
             ):
                 return
-            self._run_wb_fallback(doc, img_float, l1_key, l2_key)
+            self._run_wb_fallback(doc, _img_float(), l1_key, l2_key)
             return
 
         # ── Fit mixing matrix ─────────────────────────────────────────────
@@ -1710,7 +1931,7 @@ class NBExtractDialog(SFCCDialog):
                 "Use the stellar flux mixing fallback instead?"),
             ):
                 return
-            self._run_wb_fallback(doc, img_float, l1_key, l2_key)
+            self._run_wb_fallback(doc, _img_float(), l1_key, l2_key)
             return
 
         self._A_matrix        = A
@@ -1764,7 +1985,7 @@ class NBExtractDialog(SFCCDialog):
                 "Switch to the stellar flux color mixing fallback instead?").format(k, k**2),
             ):
                 self.nb_extract_btn.setEnabled(False)
-                self._run_wb_fallback(doc, img_float, l1_key, l2_key)
+                self._run_wb_fallback(doc, _img_float(), l1_key, l2_key)
                 return
             self.nb_extract_btn.setEnabled(True)
         else:
@@ -2257,71 +2478,17 @@ class NBExtractDialog(SFCCDialog):
             l1_key = self.nb_line1_name.text().strip() or "Line1"
             l2_key = self.nb_line2_name.text().strip() or "Line2"
 
-        img_float = img.astype(np.float32) / (255.0 if img.dtype == np.uint8 else 1.0)
-
-        # Per-channel floor = camera offset + sky pedestal.  Not line emission, so it
-        # must not go through pinv(A): the pedestal largely cancels (pseudo-inverse
-        # rows are signed) and the negative remainder clips at 0, which is what was
-        # zeroing the black point.  Subtract here, add back at the very end.
-        ch_min = np.array([float(np.nanmin(img_float[..., c])) for c in range(3)],
-                          dtype=np.float32)
-        img_float = img_float - ch_min[None, None, :]
-        print(f"[NBExtract] per-channel floor subtracted: "
-              f"R={ch_min[0]:.5f}  G={ch_min[1]:.5f}  B={ch_min[2]:.5f}")
-
         _sfcc_status(self, "NBExtract: solving per-pixel mixing system…")
         QApplication.processEvents()
-
-        line1_nnls, line2_nnls = extract_channels_nnls(img_float, self._A_matrix)
-
-        # Build raw priors from A matrix — handles near-tied channels by averaging
-        raw1 = raw_prior_from_matrix(img_float, self._A_matrix, 0)
-        raw2 = raw_prior_from_matrix(img_float, self._A_matrix, 1)
-        # Still need ch1/ch2 for median matching below
-        ch1, ch2 = dominant_channels_from_matrix(self._A_matrix)
-
-        def _linear_scale_to_unity(ch: np.ndarray) -> np.ndarray:
-            ch = np.asarray(ch, dtype=np.float32)
-            ch = np.maximum(ch, 0.0)
-            mx = float(ch.max())
-            return ch / mx if mx > 1.0 else ch
-
-        # Bring NNLS outputs and raw priors to the same intensity level
-        # BEFORE blending so Q operates in a consistent scale.
-        if self.nb_stretch_chk.isChecked():
-            try:
-                median_1 = float(np.nanmedian(img_float[..., ch1]))
-                median_2 = float(np.nanmedian(img_float[..., ch2]))
-
-                # Gain-only. See match_median_linear() -- the MTF this used to
-                # call blew the faint line up into a noise field, because the
-                # NNLS pseudo-flux is not on the source's [0,1] scale.
-                if median_1 > 1e-6:
-                    line1_nnls = match_median_linear(
-                        line1_nnls, median_1, where="line1 NNLS")
-                    raw1 = match_median_linear(
-                        raw1, median_1, where="line1 raw prior")
-                if median_2 > 1e-6:
-                    line2_nnls = match_median_linear(
-                        line2_nnls, median_2, where="line2 NNLS")
-                    raw2 = match_median_linear(
-                        raw2, median_2, where="line2 raw prior")
-            except Exception as e:
-                print(f"[NBExtract] Median match failed (continuing): {e}")
 
         # Q was auto-set from condition number at calibration time;
         # user may have overridden in Advanced panel.
         q1 = float(self.nb_q1_spin.value()) if hasattr(self, "nb_q1_spin") else 1.0
         q2 = float(self.nb_q2_spin.value()) if hasattr(self, "nb_q2_spin") else 1.0
 
-        # Add the floor back INSIDE _linear_scale_to_unity — adding it after would
-        # push a max-1.0 source to ~1.06 with the guard already past.
-        line1_img = _linear_scale_to_unity(
-            (q1 * line1_nnls + (1.0 - q1) * raw1).astype(np.float32) + float(ch_min[ch1])
-        )
-        line2_img = _linear_scale_to_unity(
-            (q2 * line2_nnls + (1.0 - q2) * raw2).astype(np.float32) + float(ch_min[ch2])
-        )
+        line1_img, line2_img = extract_lines_for_display(
+            img, self._A_matrix, q1, q2,
+            match_median=self.nb_stretch_chk.isChecked())
 
         meta_base = dict(doc.metadata or {})
         A_list    = self._A_matrix.tolist()

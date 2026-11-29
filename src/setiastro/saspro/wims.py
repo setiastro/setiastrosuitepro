@@ -1461,7 +1461,7 @@ class CalculationThread(QThread):
         elif 27  <= elong < 36:   name = "waxing_crescent_3.png" if is_waxing else "waning_crescent_3.png"
         elif 36  <= elong < 45:   name = "waxing_crescent_4.png" if is_waxing else "waning_crescent_2.png"
         elif 45  <= elong < 54:   name = "waxing_crescent_5.png" if is_waxing else "waning_crescent_1.png"
-        elif 54  <= elong < 90:   name = "first_quarter.png"
+        elif 54  <= elong < 90:   name = "first_quarter.png"     if is_waxing else "last_quarter.png"
         elif 90  <= elong < 108:  name = "waxing_gibbous_1.png"  if is_waxing else "waning_gibbous_4.png"
         elif 108 <= elong < 126:  name = "waxing_gibbous_2.png"  if is_waxing else "waning_gibbous_3.png"
         elif 126 <= elong < 144:  name = "waxing_gibbous_3.png"  if is_waxing else "waning_gibbous_2.png"

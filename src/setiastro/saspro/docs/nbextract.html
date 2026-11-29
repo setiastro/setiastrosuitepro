@@ -143,13 +143,16 @@ between steps, and it stays open after extraction so you can run on
 another sub.</p>
 <ol>
   <li><b>Step 1 &mdash; Fetch Stars.</b> Inherited button at the top
-      of the dialog. Queries SIMBAD + Gaia for stars in the plate-solved
-      field and marks which ones have Gaia&nbsp;XP spectra available
-      for calibration. Shares its implementation with SSSC; see that
-      tool's documentation for the catalogue mechanics.</li>
-  <li><b>Step 2 &mdash; Calibrate Mixing Matrix.</b> SEP re-detects
-      stars at the configured threshold, matches them to the Gaia XP
-      catalogue, integrates each XP spectrum over the two filter
+      of the dialog. Detects the stars with SEP, matches them to the
+      local Gaia library and marks which ones have Gaia&nbsp;XP spectra
+      available for calibration. Shares its implementation with SPCC,
+      without the spectral typing SPCC adds: no SIMBAD query, no Pickles
+      templates, since NBExtract calibrates on Gaia&nbsp;XP stars
+      alone.</li>
+  <li><b>Step 2 &mdash; Calibrate Mixing Matrix.</b> Takes the
+      brightest Gaia&nbsp;XP stars Step&nbsp;1 found (they are not
+      detected a second time unless the image changed since Step&nbsp;1),
+      measures them, integrates each XP spectrum over the two filter
       windows, fits the 3&times;2 mixing matrix by iterative
       sigma-clipped NNLS (&sect;&nbsp;11.3), and auto-derives the Q
       regularisation values from the result's condition number
@@ -228,8 +231,8 @@ Channel sensitivity  (Ha % | OIII %):
   Condition number : 8.42   Q₁ = 0.85  Q₂ = 0.72</div>
 <p>What to read here:</p>
 <ul>
-  <li><b>Star counts</b> &mdash; how many Gaia XP stars survived
-      SEP re-detection, then how many of those survived the fit's
+  <li><b>Star counts</b> &mdash; how many Gaia XP stars Step&nbsp;1
+      found, then how many of those survived the fit's
       iterative outlier rejection. 200+ stars after clipping is
       healthy; dropping below 50 after clipping is a sign of a
       problematic frame.</li>
@@ -389,10 +392,11 @@ the OIII wavelength).</p>
 
 <h2>11. Technical details</h2>
 <p class="tech-lead">All processing on float32 in [0, 1]. SEP for
-star re-detection, SciPy NNLS for the matrix fit, Gaia XP for
-spectra. NaN-safe throughout &mdash; warp borders (uniformly zero
-across RGB) and non-finite pixels are masked from both the
-background estimation and the per-pixel inversion.</p>
+star detection, SciPy NNLS for the matrix fit, Gaia XP for
+spectra. NaN-safe throughout &mdash; a calibration star whose
+aperture touches a warp border (uniformly zero across RGB) or a
+non-finite pixel is left out, and such pixels come out of the
+per-pixel inversion as no-data.</p>
 
 <h3>11.1 The 3&times;2 mixing system</h3>
 <p>For a star of unknown spectral type observed through a dual-band
@@ -592,11 +596,9 @@ drift.</p>
 <b>Credits.</b> <b>Gaia XP spectra</b> are from ESA's Gaia mission
 (DR3+); SASpro accesses them via a local bulk-library of
 pre-cached spectra. <b>SEP</b> (Source Extractor for Python,
-Barbary 2016) is used for star re-detection and aperture
+Barbary 2016) is used for star detection and aperture
 photometry. <b>SciPy</b> provides the NNLS solver
-(<code>scipy.optimize.nnls</code>). <b>SIMBAD</b> (CDS, Strasbourg)
-and the <b>Pickles stellar spectral library</b> are available as
-alternate reference paths inherited from SSSC's infrastructure.
+(<code>scipy.optimize.nnls</code>).
 The <b>NBExtract algorithm itself</b> &mdash; the empirical
 3&times;2 mixing matrix fit from Gaia XP stars, the
 sigma-clipped iterative NNLS with design-matrix normalisation,

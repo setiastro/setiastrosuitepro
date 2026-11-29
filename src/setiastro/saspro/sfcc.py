@@ -887,6 +887,22 @@ def _gray_for_sep(base: np.ndarray) -> np.ndarray:
     return ((b[..., 0] + b[..., 1] + b[..., 2]) / np.float32(3.0)).astype(np.float32, copy=False)
 
 
+def _clipped_gray_for_sep(img_float: np.ndarray) -> np.ndarray:
+    """_gray_for_sep(SFCCDialog._make_working_base_for_sep(img_float)), the
+    same pixels, without the full clipped copy and on threads (row blocks):
+    1.3 s -> 0.4 s and 1.2 GB less on a 99 Mpx master."""
+    from setiastro.saspro.widgets.image_utils import run_row_blocks
+    if img_float.ndim != 3 or img_float.shape[2] != 3:
+        raise ValueError("Expected RGB image (H,W,3)")
+    out = np.empty(img_float.shape[:2], dtype=np.float32)
+
+    def _rows(r0, r1):
+        b = np.clip(np.asarray(img_float[r0:r1], dtype=np.float32), 0.0, 1.0)
+        out[r0:r1] = (b[..., 0] + b[..., 1] + b[..., 2]) / np.float32(3.0)
+    run_row_blocks(img_float.shape[0], _rows)
+    return out
+
+
 _SEP_SRAND: list = []        # [] untried, [None] unavailable, [fn] srand
 
 # With at least this many Gaia XP calibrators, SFCC fits on them alone and
@@ -1702,6 +1718,11 @@ class SFCCDialog(QDialog):
     """
     # Named in the "plate solution looks wrong" prompt and its log lines.
     _PLATE_CHECK_TOOL = "SPCC"
+    # fetch_stars types every star for SPCC: SIMBAD spectral types, Pickles
+    # templates, synthetic B/V/R from Gaia XP. NBExtract calibrates on the
+    # Gaia XP stars alone and turns this off; on a 99 Mpx IC 1805 master the
+    # typing was about 20 s of Step 1 (profiled), and a SIMBAD round trip.
+    _FETCH_SPECTRAL_TYPES = True
     def __init__(self, doc_manager, sasp_data_path, parent=None):
         super().__init__(parent)
         _force_mpl_no_tex()
@@ -3258,8 +3279,10 @@ class SFCCDialog(QDialog):
                                 self.tr("Please plate-solve the active document first."))
             return
 
+        typing_on = bool(self._FETCH_SPECTRAL_TYPES)
+
         # Pickles templates list (once)
-        if not hasattr(self, "pickles_templates"):
+        if typing_on and not hasattr(self, "pickles_templates"):
             self.pickles_templates = []
             for p in (self.user_custom_path, self.sasp_data_path):
                 try:
@@ -3312,8 +3335,10 @@ class SFCCDialog(QDialog):
         else:
             img_float = self.current_image.astype(np.float32, copy=False)
 
-        base  = self._make_working_base_for_sep(img_float)
-        gray  = _gray_for_sep(base)
+        if type(self)._make_working_base_for_sep is SFCCDialog._make_working_base_for_sep:
+            gray = _clipped_gray_for_sep(img_float)       # same pixels, no full copy
+        else:                                             # a subclass's own working base
+            gray = _gray_for_sep(self._make_working_base_for_sep(img_float))
         bkg   = sep.Background(gray)
         data_sub = gray - bkg.back()
         err   = float(bkg.globalrms)
@@ -3321,7 +3346,7 @@ class SFCCDialog(QDialog):
         sources, sep_sigma = self._sep_detect_waterfall(
             data_sub, err, status_prefix="Detecting stars with SEP"
         )
-        del base, data_sub
+        del data_sub
 
         if sources is None or sources.size == 0:
             QMessageBox.critical(self, self.tr("SEP Error"), self.tr("SEP found no sources."))
@@ -3343,7 +3368,7 @@ class SFCCDialog(QDialog):
         # the GIL for seconds, which stalled an earlier overlapping query until
         # its mirror probe timed out (2026-11-28). The wait for it below keeps
         # the window painting, and the Gaia matching meanwhile overlaps it.
-        simbad_job = _SimbadPrefetch(center_sky, radius, with_ids=True)
+        simbad_job = _SimbadPrefetch(center_sky, radius, with_ids=True) if typing_on else None
 
         _sfcc_status(self, f"SEP detected {sources.size:,} stars (σ={sep_sigma:.1f}) — converting to sky coords…")
         QApplication.processEvents()
@@ -3409,6 +3434,15 @@ class SFCCDialog(QDialog):
             return
 
         # ── Step 4: Build star_list from SEP + Gaia matches ───────────────
+        # G magnitudes in one batch (get_source_info per star was 9,431
+        # queries, 3.6 s, on IC 1805).
+        gmags: dict = {}
+        if gaia_source_map:
+            try:
+                from setiastro.saspro.gaia_database import get_library
+                gmags = get_library().get_gmags(gaia_source_map.values())
+            except Exception:
+                gmags = {}
         for i in range(len(sources)):
             ra_deg  = float(sky_coords[i, 0])
             dec_deg = float(sky_coords[i, 1])
@@ -3416,13 +3450,7 @@ class SFCCDialog(QDialog):
             ypix    = float(sources["y"][i])
 
             sid = gaia_source_map.get(i)
-            info = None
-            if sid is not None:
-                try:
-                    from setiastro.saspro.gaia_database import get_library
-                    info = get_library().get_source_info(sid)
-                except Exception:
-                    pass
+            info = {"gmag": gmags[sid]} if sid is not None and sid in gmags else None
 
             self.star_list.append({
                 "ra":             ra_deg,
@@ -3450,11 +3478,13 @@ class SFCCDialog(QDialog):
 
         # ── Step 5: SIMBAD region query (started after detection) ──────────
         # Probe, mirror failover and bounded timeouts: see cds_health.
-        if not simbad_job.done():
-            _sfcc_status(self, "Waiting for SIMBAD spectral types…")
-        simbad_result = simbad_job.wait()
-        for m in simbad_job.messages:
-            _sfcc_status(self, m)
+        simbad_result = None
+        if simbad_job is not None:
+            if not simbad_job.done():
+                _sfcc_status(self, "Waiting for SIMBAD spectral types…")
+            simbad_result = simbad_job.wait()
+            for m in simbad_job.messages:
+                _sfcc_status(self, m)
 
         # ── Step 6: Cross-match SIMBAD results onto star_list by position ──
         templates_for_hist = []
@@ -3563,7 +3593,7 @@ class SFCCDialog(QDialog):
 
         # ── Step 7: For Gaia-matched stars without Pickles, get SIMBAD ids
         #           then compute synthetic B/V/R from XP spectra ───────────
-        if self._use_gaia_fallback():
+        if typing_on and self._use_gaia_fallback():
             # SIMBAD ids lookup for stars that have main_id but no Gaia source_id yet
             # (handles stars SIMBAD matched but Gaia positional missed)
             needs_simbad_ids = [
@@ -3715,10 +3745,11 @@ class SFCCDialog(QDialog):
 
         # ── Summary plot ──────────────────────────────────────────────────
         # One-click runs draw these two charts with the calibration's plots at
-        # the end of the run; the two-step layout (NBExtract) draws them now.
+        # the end of the run; the two-step layout draws them now. Without the
+        # typing there is nothing to chart (NBExtract draws its own).
         self._templates_for_hist = list(templates_for_hist)
         n_gaia_xp, n_simbad_pickles, n_bv_pickles, n_none = _star_source_counts(self.star_list)
-        if (not getattr(self, "_one_click", False)
+        if (typing_on and not getattr(self, "_one_click", False)
                 and getattr(self, "figure", None) is not None
                 and getattr(self, "canvas", None) is not None):
             fig = self.figure

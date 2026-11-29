@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "setiastrosuitepro"
-version = "2.1.1"
+version = "2.1.1.post1"
 description = "Seti Astro Suite Pro - Advanced astrophotography toolkit for image calibration, stacking, registration, photometry, and visualization"
 authors = ["Franklin Marek <frank@setiastro.com>"]
 readme = "README.md"
@@ -19,6 +19,16 @@ packages = [{include = "setiastro", from = "src"}]
 include = [
     {path = "src/setiastro/saspro/legacy/resources/*.icc", format = ["sdist", "wheel"]},
     {path = "src/setiastro/saspro/icc_profiles/*", format = ["sdist", "wheel"]},
+]
+# Translation build inputs and dev-only tools stay in git but out of the
+# packages: the app loads only the compiled saspro_*.qm files (i18n.py), and
+# never runs the two tools. ~14 MB of the PyPI 100 MB limit.
+exclude = [
+    "src/setiastro/saspro/translations/*.ts",
+    "src/setiastro/saspro/translations/*_translations.py",
+    "src/setiastro/saspro/translations/all_source_strings.json",
+    "src/setiastro/saspro/generate_translations.py",
+    "src/setiastro/saspro/fix_bom.py",
 ]
 
 [tool.poetry.dependencies]
@@ -115,6 +125,6 @@ build-backend = "poetry.core.masonry.api"
 [tool.poetry.scripts]
 setiastrosuitepro = "setiastro.saspro.__main__:main"
 cosmicclarity = "setiastro.saspro.cli:main"
-saspro-export-requirements = "ops.export_requirements:main"
-saspro-write-build-info = "ops.write_build_info:main"
-saspro-prime-matplotlib-cache = "ops.prime_matplotlib_cache:main"
+# The build tools in ops/ are not packaged, so they can't be console scripts
+# here; run them from the repo root as `python ops/<tool>.py`
+# (build_installer.cmd does).

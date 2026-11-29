@@ -129,24 +129,11 @@ class Icons:
     # Luminance
     L_EXTRACT = property(lambda self: _resource_path('LExtract.png'))
     L_INSERT = property(lambda self: _resource_path('LInsert.png'))
-    
-    # Slots (0-9)
-    SLOT_0 = property(lambda self: _resource_path('slot0.png'))
-    SLOT_1 = property(lambda self: _resource_path('slot1.png'))
-    SLOT_2 = property(lambda self: _resource_path('slot2.png'))
-    SLOT_3 = property(lambda self: _resource_path('slot3.png'))
-    SLOT_4 = property(lambda self: _resource_path('slot4.png'))
-    SLOT_5 = property(lambda self: _resource_path('slot5.png'))
-    SLOT_6 = property(lambda self: _resource_path('slot6.png'))
-    SLOT_7 = property(lambda self: _resource_path('slot7.png'))
-    SLOT_8 = property(lambda self: _resource_path('slot8.png'))
-    SLOT_9 = property(lambda self: _resource_path('slot9.png'))
-    
+
     # RGB operations
     RGB_COMBO = property(lambda self: _resource_path('rgbcombo.png'))
     RGB_EXTRACT = property(lambda self: _resource_path('rgbextract.png'))
     RGB_ALIGN = property(lambda self: _resource_path('rgbalign.png'))
-    COPY_SLOT = property(lambda self: _resource_path('copyslot.png'))
     
     # External tools
     GRAXPERT = property(lambda self: _resource_path('graxpert.png'))
@@ -399,16 +386,6 @@ _LEGACY_ICON_MAP = {
     'staradd_path': 'staradd.png',
     'LExtract_path': 'LExtract.png',
     'LInsert_path': 'LInsert.png',
-    'slot0_path': 'slot0.png',
-    'slot1_path': 'slot1.png',
-    'slot2_path': 'slot2.png',
-    'slot3_path': 'slot3.png',
-    'slot4_path': 'slot4.png',
-    'slot5_path': 'slot5.png',
-    'slot6_path': 'slot6.png',
-    'slot7_path': 'slot7.png',
-    'slot8_path': 'slot8.png',
-    'slot9_path': 'slot9.png',
     'acv_icon_path': 'acv_icon.png',
 
     'moon_new_path': 'new_moon.png',
@@ -438,7 +415,6 @@ _LEGACY_ICON_MAP = {
 
     'rgbcombo_path': 'rgbcombo.png',
     'rgbextract_path': 'rgbextract.png',
-    'copyslot_path': 'copyslot.png',
     'graxperticon_path': 'graxpert.png',
     'cropicon_path': 'cropicon.png',
     'openfile_path': 'openfile.png',

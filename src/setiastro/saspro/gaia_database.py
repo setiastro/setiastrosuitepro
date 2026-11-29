@@ -816,17 +816,63 @@ class GaiaBulkLibrary:
         src_ras  = np.array([s[1] for s in all_sources], dtype=np.float64)
         src_decs = np.array([s[2] for s in all_sources], dtype=np.float64)
 
+        # Each star keeps its own metric -- RA scaled by cos(its dec) -- and the
+        # nearest source in it within the radius, lowest index on a tie: the
+        # rule a full scan per star applied. A k-d tree only narrows the
+        # candidates. It measures RA with one cos(dec) for the field, so each
+        # ball is widened by that metric's worst ratio to the star's and holds
+        # every source the scan could accept; the exact formula then runs on
+        # those alone. Same matches and separations, bit for bit, without
+        # (stars x sources) work: 13.5 s -> 0.4 s for 30k stars against 40k
+        # sources (a synthetic field at IC 1805's density, 2026-11-29).
+        from scipy.spatial import cKDTree
+        c = np.asarray(coords, dtype=np.float64).reshape(-1, 2)
+        c0 = max(1e-6, abs(math.cos(math.radians(float(np.median(c[:, 1]))))))
+        tree = cKDTree(np.column_stack([src_ras * c0, src_decs]))
+        cos_i = np.maximum(1e-6, np.abs(np.cos(np.radians(c[:, 1]))))
+        ball = radius_deg * np.maximum(1.0, c0 / cos_i) * (1.0 + 1e-9) + 1e-12
+        cands = tree.query_ball_point(np.column_stack([c[:, 0] * c0, c[:, 1]]), ball)
+
         results: dict[int, tuple[int, float]] = {}
         for i, (ra, dec) in enumerate(coords):
+            idx = cands[i]
+            if not idx:
+                continue
+            idx = np.sort(np.asarray(idx, dtype=np.intp))
             cosd_i = max(1e-6, abs(math.cos(math.radians(dec))))
-            dra    = (src_ras  - ra)  * cosd_i
-            ddec   = (src_decs - dec)
+            dra    = (src_ras[idx]  - ra)  * cosd_i
+            ddec   = (src_decs[idx] - dec)
             seps   = np.hypot(dra, ddec) * 3600.0
             j = int(np.argmin(seps))
             if seps[j] <= radius_arcsec:
-                results[i] = (int(src_ids[j]), float(seps[j]))
+                results[i] = (int(src_ids[idx[j]]), float(seps[j]))
 
         return results
+
+    def get_gmags(self, source_ids) -> Dict[int, Optional[float]]:
+        """{source_id: phot_g_mean_mag} for many sources: what get_source_info
+        gives one id at a time, in a few queries. Files are searched in the
+        same order and the first one holding an id wins, as there. Ids no file
+        has are left out. 9,431 single lookups took 3.6 s on IC 1805."""
+        want = sorted({int(s) for s in source_ids if s is not None})
+        out: Dict[int, Optional[float]] = {}
+        CHUNK = 900                    # under SQLite's bound-variable limit
+        for conn in self._connections.values():
+            missing = [s for s in want if s not in out]
+            if not missing:
+                break
+            try:
+                cur = conn.cursor()
+                for k in range(0, len(missing), CHUNK):
+                    part = missing[k:k + CHUNK]
+                    cur.execute(
+                        "SELECT source_id, phot_g_mean_mag FROM sources "
+                        f"WHERE source_id IN ({','.join('?' * len(part))})", part)
+                    for sid, gmag in cur.fetchall():
+                        out.setdefault(int(sid), gmag)
+            except Exception:
+                continue
+        return out
 
     def find_nearest(self, ra: float, dec: float,
                      radius_arcsec: float = 3.0) -> Optional[Tuple[int, float]]:

@@ -1050,8 +1050,16 @@ def _bootstrap_imports():
             except Exception as _e:
                 print(f"[SASpro] torch._C._InferenceMode pre-warm warning (non-fatal): {_e}")
  
-    except Exception:
+    except Exception as _e:
         _torch_actually_available = False
+        # Kept for the install diagnostic: a failed first import can leave torch
+        # unable to import again in this process, and the later error then hides
+        # this one.
+        try:
+            import setiastro.saspro.runtime_torch as _rt_mod
+            _rt_mod._STARTUP_TORCH_ERROR = f"{type(_e).__name__}: {_e}"
+        except Exception:
+            pass
 
  
     # ── If torch is absent, inject a stub so the GUI can still open ───────────
