@@ -1,10 +1,10 @@
 {
-  "version": "2.0.1",
+  "version": "2.1.1",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.0.1/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.0.1/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.0.1/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.0.1/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.1/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.1/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.1/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.1/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.0.1\nQuick Stack now runs on any GPU SASpro's hardware acceleration installs (NVIDIA, AMD, Intel, DirectML and Apple Silicon) and no longer needs the CUDA Toolkit on NVIDIA. The Stacking Suite fits a laptop screen, about 90 tools have a Reset button, the menu bar is shorter, the Start Panel can be customized, SASpro's own panels follow your theme, SyQon Studio before 1.2 is supported, and Windows builds are signed. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.1.1\nNew Lunar Solver plate-solves images of the Moon (full discs, close-ups and undated images), labels craters, maria and landing sites, and keeps the solution with the image. 3D Projection lays a lunar image on the Moon's real terrain and builds a 3D explorer that works offline. The Stacking Suite takes camera raws and TIFFs directly, so the Convert tab is gone. SPCC and SSSC are one click, with corrected colours. Planetary stacks record their capture time and get WinJUPOS-style names, master darks split by date, the recommended Kappa-Sigma setting is fixed, WaveScale HDR and Dark Enhancer have an Amount slider, and FITS files can be saved compressed (.fz) and keep Siril's row order. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
