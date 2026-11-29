@@ -56,14 +56,14 @@
 <h1>Stacking Suite</h1>
 <p class="sub">SASpro's complete calibration-and-integration pipeline: from raw camera RAW/TIFF through master darks and flats, debayer, cosmetic correction, satellite trail masking, registration against any alignment model up to 4th-order polynomial, drizzle, up to multi-panel mosaic sets, multi-frame deconvolution, and a final rejected-and-weighted integrated master &mdash; all driven from one window, with CPU, CUDA, MPS and DirectML backends shared across every heavy stage.</p>
 
-<p>The Stacking Suite is laid out as six tabs along the top (<i>Pipeline</i>, <i>Convert Camera RAW/TIFF</i>, <i>Darks</i>, <i>Flats</i>, <i>Lights</i>, <i>Image Integration</i>) with a header strip above them (wrench, folder path, Change&hellip;, Open Log, document) and almost every parameter you'll want to touch living in the orange-wrench <b>Stacking Settings</b> dialog. The sections below walk through each tab in the order you'll meet them, then cover the Settings dialog, then the maths and plumbing behind the scenes.</p>
+<p>The Stacking Suite is laid out as five tabs along the top (<i>Pipeline</i>, <i>Darks</i>, <i>Flats</i>, <i>Lights</i>, <i>Image Integration</i>) with a header strip above them (wrench, folder path, Change&hellip;, Open Log, document) and almost every parameter you'll want to touch living in the orange-wrench <b>Stacking Settings</b> dialog. The sections below walk through each tab in the order you'll meet them, then cover the Settings dialog, then the maths and plumbing behind the scenes.</p>
 
 <div class="toc">
 <h3>Contents</h3>
 <ul>
   <li><a href="#top-row">Top row &amp; the wrench</a></li>
   <li><a href="#pipeline">1. Pipeline</a></li>
-  <li><a href="#convert">2. Convert Camera RAW/TIFF</a></li>
+  <li><a href="#convert">2. Camera RAW and TIFF frames</a></li>
   <li><a href="#darks">3. Darks</a></li>
   <li><a href="#flats">4. Flats</a></li>
   <li><a href="#lights">5. Lights</a></li>
@@ -130,18 +130,15 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 </ul>
 
 <a id="convert"></a>
-<h2>2. Convert Camera RAW/TIFF</h2>
-<p>A standalone batch converter from camera formats (CR2, NEF, ARW, RAF, DNG, TIFF, PNG, JPEG, &hellip; &mdash; anything <code>rawpy</code> can read, plus TIFF via tifffile) into debayered FITS. It never touches the Lights/Darks/Flats trees &mdash; the output goes to a folder you choose.</p>
-
+<h2>2. Camera RAW and TIFF frames</h2>
+<p>Darks, Flats, Lights and Image Integration take frames as they come off the camera: FITS, XISF, TIFF and DSLR / mirrorless raws (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2, PEF). Add them with the usual <b>Add Files</b> / <b>Add Directory</b> buttons; there is no conversion step. (Up to 2.0 a <i>Convert Camera RAW/TIFF</i> tab wrote debayered FITS copies first. It is gone: SASpro reads these formats itself.)</p>
 <ul>
-  <li><b>Add Conversion Files</b> &mdash; multi-select picker.</li>
-  <li><b>Add Conversion Directory</b> &mdash; folder picker; recurses when <i>Recurse subfolders</i> is on elsewhere.</li>
-  <li><b>Select Output Directory</b> &mdash; converted <code>.fit</code> files land here; without one set, you'll be prompted.</li>
-  <li><b>Clear List</b> &mdash; empties the tree without touching files.</li>
-  <li><b>Convert All Files to FITS</b> &mdash; runs the batch. Each file is debayered (VNG by default), gets a minimal FITS header built from EXIF, and is written as float32.</li>
+  <li><b>Bayer raws</b> stay a mosaic. Darks and flats are applied to the mosaic, and the calibrated frame is debayered with the rest, by the method in Settings, using the Bayer pattern LibRaw reports for the camera (written to the calibrated frame as <code>BAYERPAT</code>). Converting first debayered before calibration, so its masters were colour.</li>
+  <li><b>X-Trans raws</b> (Fujifilm X-series) are demosaiced by LibRaw when loaded, as the converter did, so their lights, darks and flats are calibrated in colour.</li>
+  <li><b>Exposure, ISO, date and camera</b> come from the raw's EXIF. A raw has no <code>IMAGETYP</code> or <code>FILTER</code>: the frame type comes from the tab you add it to (or a folder named Darks, Flats, Lights&hellip; in a directory scan), and a missing filter is asked for once, as for any frame without one.</li>
+  <li><b>TIFF</b> frames load as stored. A TIFF that SASpro wrote keeps its embedded header; any other has none, so the same rules as raws apply.</li>
+  <li>In <b>Image Integration</b>, raws added directly (already calibrated elsewhere, or not at all) are debayered at registration.</li>
 </ul>
-
-<div class="tip"><b>When to use this tab:</b> only when your lights are in DSLR raw formats and you'd rather preprocess them to FITS once than let the Lights tab decode them on every run. Modern SASpro will happily eat raw files directly through the Lights tab too, so this is primarily for mixed sessions or archival.</div>
 
 <a id="darks"></a>
 <h2>3. Darks</h2>
