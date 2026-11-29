@@ -2432,24 +2432,43 @@ OVERLAY_DSO_STYLES = {
 }
 
 
-STAR_WHITE = "#26262e"            # F/G stars on a light map: white would not show
-STAR_WHITE_ON_DARK = "#e6e6ec"    # the same stars on a dark map
+# Star colour by B-V, a continuous ramp of mid tones: blue, a blue grey, a warm grey for
+# the white (F/G) stars, then gold, orange and red. Every colour shows on white paper
+# and on the light Milky Way; white itself would not, and black would read as a hole.
+_STAR_RAMP = ((-0.30, (0x1b, 0x35, 0xd0)), (0.00, (0x23, 0x47, 0xc8)), (0.25, (0x45, 0x61, 0xa8)),
+              (0.40, (0x5d, 0x66, 0x78)), (0.52, (0x66, 0x65, 0x5a)), (0.68, (0x8a, 0x72, 0x3a)),
+              (0.90, (0xb1, 0x7a, 0x2a)), (1.15, (0xc4, 0x66, 0x1a)), (1.45, (0xc9, 0x47, 0x1c)))
+STAR_NO_CI = "#7a7a84"            # no colour data
+_STAR_COLORS = {}
 
 
 def star_color(ci: float) -> str:
     if ci != ci:
-        return "#8c8c96"             # no colour data: neutral grey, unlike the dark F/G stars
-    if ci < 0.0:
-        return "#1b3bd8"
-    if ci < 0.30:
-        return "#3458c4"
-    if ci < 0.58:
-        return STAR_WHITE
-    if ci < 0.90:
-        return "#b1832c"
-    if ci < 1.30:
-        return "#c96d16"
-    return "#c9471c"
+        return STAR_NO_CI
+    q = round(min(max(ci, -0.30), 1.45) * 50.0) / 50.0     # steps of 0.02 mag
+    c = _STAR_COLORS.get(q)
+    if c is None:
+        for (c0, a), (c1, b) in zip(_STAR_RAMP, _STAR_RAMP[1:]):
+            if q <= c1:
+                t = (q - c0) / (c1 - c0)
+                break
+        c = _STAR_COLORS[q] = "#%02x%02x%02x" % tuple(round(u + t * (v - u)) for u, v in zip(a, b))
+    return c
+
+
+_ON_DARK = {}
+
+
+def star_color_on_dark(col: str) -> str:
+    """The same hue, light enough to show on a dark background."""
+    c = _ON_DARK.get(col)
+    if c is None:
+        q = QColor(col)
+        h, sat, l, _a = q.getHslF()
+        if l < 0.70:
+            q = QColor.fromHslF(max(h, 0.0), min(sat, 0.75), 0.70 + 0.25 * (1.0 - sat))
+        c = _ON_DARK[col] = q.name()
+    return c
 
 
 # FITS codes of the zenithal projections (all of them exactly the ones drawn here)
@@ -3912,18 +3931,17 @@ class ChartRenderer:
         var_rings = []
         painter.setPen(Qt.PenStyle.NoPen)
         X, Y, Rr, CI, IDX = s["x"], s["y"], s["r"], s["ci"], s["idx"]
-        # white (F/G) and uncoloured stars are dark on a light background, where white
-        # would not show; on a dark background (the map, or what lies under the star)
-        # they are drawn light
+        # the star colours are mid tones made for a light background; on a dark one
+        # (the map, or what lies under the star) they are drawn lighter
         adapt = not P.black_white and not P.overlay
         map_dark = QColor(C["map"]).lightnessF() < 0.45
         for i in range(n):
             x, y, r = float(X[i]), float(Y[i]), float(Rr[i])
             col = star_color(float(CI[i])) if (P.colored_stars and not P.black_white) else C["star_none"]
-            if adapt and col in (STAR_WHITE, C["star_none"]):
+            if adapt:
                 dark = (self._halo_color_at(x, y, halo_cache).lightnessF() < 0.45) if have_bg else map_dark
                 if dark:
-                    col = STAR_WHITE_ON_DARK
+                    col = star_color_on_dark(col)
             b = brushes.get(col)
             if b is None:
                 b = brushes[col] = QBrush(QColor(col))
