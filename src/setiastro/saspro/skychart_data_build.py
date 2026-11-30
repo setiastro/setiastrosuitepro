@@ -10,8 +10,10 @@ SOURCE_DIR holds the files the original Sky Chart Generator script (Jean
 d'Hooghvorst) downloads; their URLs are listed in SOURCES below. Each table is
 written in the compact form skychart_engine reads:
 
-  stars_hyg.npz        HYG 4.1 bright stars (from hygdata_v41.csv, 34 MB -> 2.4 MB)
-  wds_doubles.npz      Washington Double Star primaries (from wds.tsv)
+  stars_hyg.npz        HYG 4.1 bright stars (from hygdata_v41.csv, 34 MB -> 2.4 MB),
+                       with the amplitude of the variables from the GCVS (gcvs.tsv)
+  wds_doubles.npz      Washington Double Star primaries, with the separation and
+                       the companion's magnitude (from wds.tsv)
   ngc_outlines.npz     OpenNGC nebula outlines (from the OpenNGC repository zip,
                        or an outlines cache already built from it)
   halpha_map.npz       Finkbeiner 2003 H-alpha, HEALPix nside 512 NESTED galactic,
@@ -53,6 +55,9 @@ SOURCES = {
     "lambda_sfd_ebv.fits": "https://lambda.gsfc.nasa.gov/data/foregrounds/SFD/lambda_sfd_ebv.fits",
     "wds.tsv": ("https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B/wds/wds&-out=WDS&-out=Comp"
                 "&-out=sep2&-out=mag1&-out=mag2&-out=RAJ2000&-out=DEJ2000&mag1=%3C13&-out.max=unlimited"),
+    "gcvs.tsv": ("https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B/gcvs/gcvs_cat&-out=GCVS"
+                 "&-out=VarType&-out=magMax&-out=Min1&-out=n_Min1&-out=flt&-out=RAJ2000&-out=DEJ2000"
+                 "&-out.max=unlimited"),
 }
 
 NSIDE_MAPS = 512
@@ -75,9 +80,57 @@ def _sex2deg(s: str) -> float:
     return sign * (parts[0] + parts[1] / 60.0 + parts[2] / 3600.0)
 
 
+# GCVS writes Greek letters as alf, bet, ... ; HYG as Alp, Bet, ...
+_GREEK_GCVS = {"alf": "alp", "tet": "the", "ksi": "xi", "khi": "chi"}
+
+
+def _var_key(name: str, con: str) -> str:
+    """One spelling for a variable's designation in HYG ("V822", "Alp") and in the
+    GCVS ("V0822 Cas", "alf Ori"): lower case, no zero padding, no dots."""
+    name = name.strip().lower().replace(".", "").replace("-", "").replace(" ", "")
+    m = re.fullmatch(r"v0*(\d+)", name)
+    if m:
+        name = "v" + m.group(1)
+    else:
+        m = re.fullmatch(r"([a-z]+)(\d*)", name)
+        if m:
+            name = _GREEK_GCVS.get(m.group(1), m.group(1)) + m.group(2)
+    return f"{name} {con.strip().lower()}"
+
+
+def load_gcvs_amplitudes(src: Path) -> dict:
+    """Amplitude (mag) of every GCVS variable, by designation. The first minimum is
+    a magnitude, or an amplitude when flagged '(' (or when smaller than the maximum).
+    Stars the GCVS lists as constant (CST) get 0."""
+    amp = {}
+    f = src / "gcvs.tsv"
+    if not f.exists():
+        return amp
+    for ln in open(f, encoding="utf-8", errors="replace"):
+        p = ln.rstrip("\n").split("\t")
+        if len(p) < 6 or ln.startswith("#") or not p[2].strip()[:1].isdigit():
+            continue
+        parts = p[0].split()
+        if len(parts) < 2:
+            continue
+        key = _var_key(" ".join(parts[:-1]), parts[-1])      # "omi 1 Eri" -> "omi1 eri"
+        if p[1].strip().startswith("CST"):
+            amp[key] = 0.0
+            continue
+        try:
+            mx, mn = float(p[2]), float(p[3])
+        except ValueError:
+            continue
+        a = mn if ("(" in p[4] or mn < mx) else mn - mx
+        if a >= 0:
+            amp[key] = a
+    return amp
+
+
 def build_stars(src: Path, out: Path):
     cols = {k: [] for k in ("ra", "dec", "mag", "ci", "name", "bayer", "flam", "con",
-                            "var", "dbl", "hip", "hd", "varname")}
+                            "var", "dbl", "hip", "hd", "varname", "var_amp")}
+    gcvs = load_gcvs_amplitudes(src)
     with open(src / "hygdata_v41.csv", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             m = _f(row["mag"])
@@ -97,6 +150,9 @@ def build_stars(src: Path, out: Path):
             cols["hip"].append(int(_f(row.get("hip", ""), 0.0)))
             cols["hd"].append(int(_f(row.get("hd", ""), 0.0)))
             cols["varname"].append(row["var"].strip())
+            # amplitude from the GCVS (NaN: not a variable, or not found there)
+            v = row["var"].strip()
+            cols["var_amp"].append(gcvs.get(_var_key(v, row["con"]), float("nan")) if v else float("nan"))
     np.savez_compressed(
         out / "stars_hyg.npz",
         ra=np.array(cols["ra"], np.float64), dec=np.array(cols["dec"], np.float64),
@@ -105,14 +161,19 @@ def build_stars(src: Path, out: Path):
         flam=np.array(cols["flam"], "U6"), con=np.array(cols["con"], "U4"),
         var=np.array(cols["var"], bool), dbl=np.array(cols["dbl"], bool),
         hip=np.array(cols["hip"], np.int64), hd=np.array(cols["hd"], np.int64),
-        varname=np.array(cols["varname"], "U12"))
+        varname=np.array(cols["varname"], "U12"), var_amp=np.array(cols["var_amp"], np.float16))
+    n = int(np.count_nonzero(cols["var"]))
+    found = int(np.count_nonzero(np.isfinite(np.array(cols["var_amp"]))))
+    print(f"variables: {n}, amplitude from the GCVS for {found}")
     return len(cols["ra"])
 
 
 def build_wds(src: Path, out: Path):
     """Primaries of real doubles: companion 0.5-45" away and at most 2 mag fainter
-    (or brighter than mag 7). Faint, distant optical companions do not count."""
-    ra, dec, mag = [], [], []
+    (or brighter than mag 7). Faint, distant optical companions do not count. Keeps
+    the separation and the companion's magnitude, for the chart to pick the pairs
+    worth marking."""
+    ra, dec, mag, sep2, mag2 = [], [], [], [], []
     for ln in open(src / "wds.tsv", encoding="utf-8", errors="replace"):
         if ln.startswith("#") or not ln[:1].isdigit():
             continue
@@ -128,8 +189,11 @@ def build_wds(src: Path, out: Path):
         ra.append(_sex2deg(p[5]) * 15.0)
         dec.append(_sex2deg(p[6]))
         mag.append(m1)
+        sep2.append(sep)
+        mag2.append(m2)
     np.savez_compressed(out / "wds_doubles.npz", ra=np.array(ra, np.float64),
-                        dec=np.array(dec, np.float64), mag=np.array(mag, np.float32))
+                        dec=np.array(dec, np.float64), mag=np.array(mag, np.float32),
+                        sep=np.array(sep2, np.float32), mag2=np.array(mag2, np.float32))
     return len(ra)
 
 
