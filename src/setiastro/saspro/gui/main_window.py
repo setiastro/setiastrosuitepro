@@ -1192,6 +1192,25 @@ class AstroSuiteProMainWindow(
         except Exception:
             return None
 
+    def _resize_like_source(self, sw, size) -> None:
+        """Give a duplicated view its source window's size ([w, h] from the
+        drag). New views otherwise open at a default size worked out from
+        the workspace, which only matches the source by chance."""
+        if sw is None or not size:
+            return
+        try:
+            w, h = int(size[0]), int(size[1])
+        except Exception:
+            return
+        if w < 100 or h < 100:
+            return
+        try:
+            if sw.isMaximized() or sw.isMinimized():
+                return
+            sw.resize(w, h)
+        except RuntimeError:
+            pass
+
     def _place_subwindow_at_drop(self, sw, drop_pos=None) -> None:
         """Move a freshly spawned subwindow to where the icon was dropped.
 
@@ -1557,6 +1576,9 @@ class AstroSuiteProMainWindow(
                         QTimer.singleShot(
                             0, lambda: _apply_when_ready(tries_left - 1))
                     return
+                # Same window size as the source first: the scroll values
+                # below only show the same region in a same-size viewport.
+                self._resize_like_source(sw, st.get("source_sw_size"))
                 self._apply_view_state_to_view(sw.widget(), st)
                 self._place_subwindow_at_drop(sw, drop_pos)
                 self.mdi.setActiveSubWindow(sw)
