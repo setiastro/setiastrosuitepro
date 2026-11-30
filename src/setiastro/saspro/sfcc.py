@@ -1553,6 +1553,38 @@ def _sfcc_status(self, msg: str):
         pass
 
 
+class HeadlessCalibrationError(RuntimeError):
+    """A headless SPCC / SSSC run stopped where the window would have shown a
+    message (spectral_calibration_preset: a bundle step or a dropped preset)."""
+
+
+class _HeadlessMessageBox:
+    """QMessageBox for a calibration window driven with nobody watching. A
+    warning or error ends the run with its text instead of waiting on a box no
+    one can see; information is dropped; a question is answered No."""
+    StandardButton = QMessageBox.StandardButton
+    Icon = QMessageBox.Icon
+
+    @staticmethod
+    def warning(_parent, title, text="", *a, **k):
+        raise HeadlessCalibrationError(f"{title}: {text}" if text else str(title))
+
+    critical = warning
+
+    @staticmethod
+    def information(*a, **k):
+        return QMessageBox.StandardButton.Ok
+
+    @staticmethod
+    def question(*a, **k):
+        return QMessageBox.StandardButton.No
+
+
+def _message_box_for(dlg):
+    """QMessageBox, or the headless stand-in when `dlg` runs headless."""
+    return _HeadlessMessageBox if getattr(dlg, "_headless", False) else QMessageBox
+
+
 def _sfcc_busy(self, on: bool, msg: str | None = None):
     """Indeterminate progress if you have a QProgressBar named progress_bar (or similar)."""
     if msg:
@@ -2001,9 +2033,10 @@ class SFCCDialog(QDialog):
                               self.auto_sigma_chk)
         self.finished.connect(self._run_state.shutdown)
 
-        # Grip + help: their own row, last in the controls column.
-        from setiastro.saspro.shortcuts import ShortcutGrip
-        self.shortcut_grip = ShortcutGrip("sfcc", self)
+        # Grip + help: their own row, last in the controls column. The grip
+        # carries these settings (spectral_calibration_preset).
+        from setiastro.saspro.spectral_calibration_preset import make_preset_grip
+        self.shortcut_grip = make_preset_grip(self, "sfcc")
         self.btn_help = make_help_button("sfcc", self)
         grip_row = QHBoxLayout()
         grip_row.setContentsMargins(0, 0, 0, 0)
@@ -3128,13 +3161,16 @@ class SFCCDialog(QDialog):
         if getattr(self, "_headless", False):
             # Headless calibration (e.g. NBExtract batch): never pop a modal — it
             # would block the whole run. Failure paths below just return empty and
-            # the caller falls back. Interactive use keeps the real dialogs.
+            # the caller falls back. Interactive use keeps the real dialogs. The
+            # message is kept, so a headless SPCC run can say why it stopped.
             class QMessageBox:  # local no-op shim; shadows the import above
                 StandardButton = None
                 @staticmethod
-                def warning(*a, **k):     return None
+                def warning(parent, title="", text="", *a, **k):
+                    parent._headless_msg = f"{title}: {text}" if text else str(title)
                 @staticmethod
-                def critical(*a, **k):    return None
+                def critical(parent, title="", text="", *a, **k):
+                    parent._headless_msg = f"{title}: {text}" if text else str(title)
                 @staticmethod
                 def information(*a, **k):  return None
                 @staticmethod
@@ -3780,6 +3816,7 @@ class SFCCDialog(QDialog):
 
     # -- Step 2: Core color calibration using matched stars + synthetic photometry ---------
     def run_spcc(self):
+        QMessageBox = _message_box_for(self)     # headless: a message ends the run instead
         ref_sed_name = self.star_combo.currentData()
         r_filt  = self.r_filter_combo.currentText()
         g_filt  = self.g_filter_combo.currentText()

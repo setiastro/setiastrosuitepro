@@ -181,6 +181,16 @@ gave you.</p>
       still runs, but on fewer stars.</li>
 </ul>
 
+<h3>Shortcuts and Function Bundles</h3>
+<p>The grip at the bottom of the settings column carries the window's current
+settings. Drag it to the canvas for a shortcut, or into a Function Bundle for a
+step; drop it on an image to calibrate that image straight away, with no window.
+To change a step's settings, use <b>Edit Preset</b>: the form opens on the
+settings saved in the SPCC window. A shortcut or step keeps the settings it was
+made with; a step with an empty preset uses whatever the SPCC window has saved.
+A run from a shortcut or bundle plate-solves an image that isn't solved yet.
+Scripts can call it as <code>ctx.run_command('sfcc', {})</code>.</p>
+
 <h3>The SASP Viewer &mdash; see your optical chain against any star</h3>
 <p>Click <b>Open SASP Viewer</b> (under the filter lists) to launch a
 standalone window that <i>plots</i> any stellar SED through any R/G/B filter

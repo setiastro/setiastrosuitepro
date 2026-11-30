@@ -822,6 +822,7 @@ _PRESET_UI_IDS = {
     "star_spikes","diffraction_spikes", "multiscale_decomp","geom_rotate_any","syqontools","rcastro",
     "satchroma","fx","unwarp","pedestal","cosmetic_correction","banding_blaster",
     "export_fits","plate_solve","create_mask","srgc","hdr_composition",
+    "sfcc","sssc",
 }
 
 def _has_preset_editor_for_command(command_id: str) -> bool:
@@ -844,6 +845,12 @@ def _preset_opener_for_command(command_id: str):
     if command_id == "srgc":
         from setiastro.saspro.srgc_preset import open_srgc_with_preset
         return open_srgc_with_preset
+    if command_id == "sfcc":
+        from setiastro.saspro.spectral_calibration_preset import open_sfcc_with_preset
+        return open_sfcc_with_preset
+    if command_id == "sssc":
+        from setiastro.saspro.spectral_calibration_preset import open_sssc_with_preset
+        return open_sssc_with_preset
     if command_id == "hdr_composition":
         from setiastro.saspro.hdr_composition_preset import open_hdr_composition_with_preset
         return open_hdr_composition_with_preset
@@ -987,6 +994,9 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
     if command_id == "srgc":
         dlg = _SRGCPresetDialog(parent, initial=cur)
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
+    if command_id in ("sfcc", "sssc"):
+        from setiastro.saspro.spectral_calibration_preset import edit_preset
+        return edit_preset(parent, command_id, cur)
     if command_id == "curves":
         dlg = _CurvesPresetDialog(parent, initial=cur or {"shape":"linear","amount":0.5,"mode":"K (Brightness)"})
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None

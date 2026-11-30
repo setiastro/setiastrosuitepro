@@ -23,7 +23,7 @@ so tools that are NOT replayable steps are intentionally omitted here:
   - not-yet-headless single-image edits (add when they gain a headless path):
     ppp, freqsep, selective_color, selective_lum, mono_to_rgb, nbtorgb,
     narrowband_normalization, narrowband_integration, contsub, nbextract,
-    sfcc, sssc, add_stars
+    add_stars
 """
 
 COMMAND_ID_ALIASES: dict[str, str] = {
@@ -83,6 +83,11 @@ COMMAND_ID_ALIASES: dict[str, str] = {
     "automatic_background_extraction": "abe",
     "srgc": "srgc",
     "survey_gradient": "srgc",
+
+    # spectrophotometric colour calibration (spectral_calibration_preset)
+    "sfcc": "sfcc",
+    "spcc": "sfcc",
+    "sssc": "sssc",
     "survey_reference_gradient_correction": "srgc",
     "graxpert": "graxpert",
     "grax": "graxpert",

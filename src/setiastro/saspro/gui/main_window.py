@@ -3601,13 +3601,18 @@ class AstroSuiteProMainWindow(
             return
         open_curve_manager(parent=self, sasp_data_path=sasp_data_path)
 
-    def SSSC_show(self):
+    def SSSC_show(self, *_checked, on_window=None):
+        """on_window(dialog): called once the window exists (it opens behind a
+        loader thread); a shortcut's preset goes on there. Keyword-only, as the
+        toolbar action passes its checked state positionally."""
         from setiastro.saspro.sssc_loader import SSSCSplash, SSSCLoader
         from setiastro.saspro.doc_manager import DocManager
 
         if getattr(self, "SSSC_window", None) and self.SSSC_window.isVisible():
             self.SSSC_window.raise_()
             self.SSSC_window.activateWindow()
+            if on_window is not None:
+                on_window(self.SSSC_window)
             return
 
         if not hasattr(self, "doc_manager") or self.doc_manager is None:
@@ -3646,6 +3651,8 @@ class AstroSuiteProMainWindow(
                     pass
                 splash.close()
                 self.SSSC_window.show()
+                if on_window is not None:
+                    on_window(self.SSSC_window)
             except Exception as exc:
                 splash.close()
                 QMessageBox.critical(self, self.tr("SSSC Error"), self.tr("Failed to open SSSC:\n{0}").format(exc))
@@ -7922,7 +7929,10 @@ class AstroSuiteProMainWindow(
         # A ShortcutGrip (the grip of a tool window whose settings a drop can't
         # carry) dropped on an image opens the tool for that image. It never
         # runs the tool with default settings, as a headless branch below would.
-        if payload.get("open_tool") and target_sw is not None:
+        # SPCC and SSSC had such a grip before they could run headless; a bundle
+        # step or drop made from it then still carries open_tool. Run those.
+        if (payload.get("open_tool") and target_sw is not None
+                and cid not in ("sfcc", "sssc")):
             act = self._find_action_by_cid(cid)
             if act is not None:
                 from PyQt6.QtWidgets import QApplication as _QApp   # see the note at the QAction fallback
@@ -8473,6 +8483,23 @@ class AstroSuiteProMainWindow(
                           f"'{target_sw.windowTitle()}'")
             except Exception as e:
                 self._drop_failed("Survey Gradient", f"Apply failed:\n{e}")
+            return
+
+        if cid in ("sfcc", "sssc"):
+            # Spectrophotometric colour calibration, no window. Solves an
+            # unsolved image first; the star lookups may need the network.
+            _title = "SPCC" if cid == "sfcc" else "SSSC"
+            try:
+                from setiastro.saspro.spectral_calibration_preset import (
+                    run_calibration_via_preset)
+                if doc is None or getattr(doc, "image", None) is None:
+                    self._drop_failed(_title, "Target document has no image.")
+                    return
+                res = run_calibration_via_preset(cid, self, doc, preset or {})
+                self._log(f"Applied {_title} to '{target_sw.windowTitle()}' "
+                          f"({res.get('n_stars', 0)} stars)")
+            except Exception as e:
+                self._drop_failed(_title, f"Apply failed:\n{e}")
             return
 
         if cid == "graxpert":
