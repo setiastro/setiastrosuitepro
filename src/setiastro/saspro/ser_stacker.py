@@ -1381,6 +1381,186 @@ def _ensure_source(source, cache_items: int = 10, *, flat=None) -> tuple[Planeta
         src = _CalibratedSource(src, flat)
     return src, True
 
+
+def _largest_rect_rows(L: np.ndarray, R: np.ndarray) -> Optional[Tuple[int, int, int, int]]:
+    """
+    The largest-area rectangle (x0, y0, x1, y1), end-exclusive, in which
+    row y uses only columns L[y]..R[y]. None when no row has a column.
+    """
+    H = int(L.size)
+    width = R - L + 1
+    wmax = int(width.max()) if H else 0
+    if wmax <= 0:
+        return None
+    best, best_area = None, 0
+    for y0 in range(H):
+        if (H - y0) * wmax <= best_area:
+            break
+        if width[y0] <= 0:
+            continue
+        Lm = np.maximum.accumulate(L[y0:])
+        Rm = np.minimum.accumulate(R[y0:])
+        area = np.clip(Rm - Lm + 1, 0, None) * np.arange(1, H - y0 + 1)
+        j = int(np.argmax(area))
+        if area[j] > best_area:
+            best_area = int(area[j])
+            best = (int(Lm[j]), int(y0), int(Rm[j]) + 1, int(y0 + j + 1))
+    return best
+
+
+def _max_of_lines(slope: np.ndarray, icpt: np.ndarray, n: int) -> np.ndarray:
+    """max over i of slope[i] * y + icpt[i], for y = 0 .. n-1."""
+    v0 = icpt
+    v1 = slope * (n - 1) + icpt
+    # A line under another at both ends is under it everywhere: only lines
+    # on the (v0, v1) Pareto front can be the max anywhere.
+    order = np.lexsort((-v1, -v0))
+    best = np.maximum.accumulate(v1[order])
+    keep = np.ones(order.size, bool)
+    keep[1:] = v1[order][1:] > best[:-1]
+    idx = order[keep]
+    y = np.arange(n, dtype=np.float64)[None, :]
+    out = np.full(n, -np.inf)
+    step = max(1, 1_000_000 // max(1, n))
+    for s in range(0, idx.size, step):
+        j = idx[s:s + step]
+        out = np.maximum(out, (slope[j, None] * y + icpt[j, None]).max(axis=0))
+    return out
+
+
+def _auto_crop_rect(
+    H: int, W: int,
+    gdx, gdy, ang_deg,
+    rot_cx: float, rot_cy: float,
+    *,
+    disp_dx=None, disp_dy=None,
+    margins=None,
+) -> Optional[Tuple[int, int, int, int]]:
+    """
+    The largest axis-aligned rectangle (x0, y0, x1, y1), end-exclusive, of
+    output pixels that every stacked frame covers with its own data.
+
+    Frame k goes through the chain _warp_chunk applies: a shift by
+    (gdx, gdy)[k], a rotation by ang_deg[k] about (rot_cx, rot_cy), for
+    colour with dispersion correction a shift of each channel by
+    (disp_dx, disp_dy)[k, c], then the local AP warp. Each step resamples
+    (bilinear) the image the step before left and fills whatever falls
+    outside the frame (edge pixels repeated by the shifts and the warp, 0 by
+    the rotation); the stack would average that fill in. A pixel is clean
+    when every pixel it is interpolated from was clean in the step before,
+    so the clean area is whole pixels at every step: a pixel that is part
+    fill after one step spoils its neighbour in the next. margins[k] =
+    (left, right, top, bottom) is how far inward the local warp samples at
+    each side. Returns None when the frames share no area.
+    """
+    eps = 1e-6
+    gx = np.asarray(gdx, np.float64).ravel()
+    gy = np.asarray(gdy, np.float64).ravel()
+    th = np.asarray(ang_deg, np.float64).ravel()
+    K = int(gx.size)
+    if K == 0 or H < 1 or W < 1:
+        return None
+    th = np.where(np.abs(th) > 1e-6, th, 0.0)        # _warp_chunk skips tiny angles
+    al = np.cos(np.deg2rad(th))
+    be = np.sin(np.deg2rad(th))
+    if np.any(al < 0.1):
+        return None                                  # no field rotation turns this far
+    # translation column of cv2.getRotationMatrix2D
+    mx = (1.0 - al) * float(rot_cx) - be * float(rot_cy)
+    my = be * float(rot_cx) + (1.0 - al) * float(rot_cy)
+    if margins is None:
+        m = np.zeros((K, 4))
+    else:
+        m = np.ceil(np.maximum(np.asarray(margins, np.float64).reshape(K, 4), 0.0) - eps)
+    if disp_dx is not None and disp_dy is not None:
+        ddx = np.asarray(disp_dx, np.float64).reshape(K, -1)
+        ddy = np.asarray(disp_dy, np.float64).reshape(K, -1)
+    else:
+        ddx = np.zeros((K, 1))
+        ddy = np.zeros((K, 1))
+    C = int(ddx.shape[1])
+
+    # Clean pixels after the global shift: x - g inside the frame.
+    ax = np.maximum(0.0, np.ceil(gx - eps))
+    bx = np.minimum(W - 1.0, np.floor(W - 1.0 + gx + eps))
+    ay = np.maximum(0.0, np.ceil(gy - eps))
+    by = np.minimum(H - 1.0, np.floor(H - 1.0 + gy + eps))
+
+    # What the later steps read, as offsets from output pixel p: the local
+    # warp reads p - left .. p + right (whole pixels), and a dispersion
+    # shift by d reads -ceil(d) .. -floor(d) from there (one pixel when d is
+    # whole). Per frame and channel, every channel must be clean.
+    def _span(d):
+        r = np.round(d)
+        whole = np.abs(d - r) < eps
+        return np.where(whole, r, np.floor(d)), np.where(whole, r, np.ceil(d))
+
+    dlo_x, dhi_x = _span(ddx.ravel())
+    dlo_y, dhi_y = _span(ddy.ravel())
+    ml, mr, mt, mb = (np.repeat(m[:, j], C) for j in range(4))
+    ox0, ox1 = -ml - dhi_x, mr - dlo_x
+    oy0, oy1 = -mt - dhi_y, mb - dlo_y
+    ax, bx, ay, by = (np.repeat(a, C) for a in (ax, bx, ay, by))
+    rot = np.repeat(th != 0.0, C)
+    flat = ~rot
+
+    # Each step reads inside the frame, and without a rotation the box p + o
+    # must lie in the clean area of the shift: rectangles, one for all frames.
+    x_lo = max(float(np.max(ml)), float(np.max(-ox0)), float(np.max((ax - ox0)[flat], initial=0.0)))
+    x_hi = min(float(np.min(W - 1.0 - mr)), float(np.min(W - 1.0 - ox1)),
+               float(np.min((bx - ox1)[flat], initial=W - 1.0)))
+    y_lo = max(float(np.max(mt)), float(np.max(-oy0)), float(np.max((ay - oy0)[flat], initial=0.0)))
+    y_hi = min(float(np.min(H - 1.0 - mb)), float(np.min(H - 1.0 - oy1)),
+               float(np.min((by - oy1)[flat], initial=H - 1.0)))
+    ys1 = np.arange(H, dtype=np.float64)
+    lo = np.full(H, max(0.0, x_lo))
+    hi = np.full(H, min(W - 1.0, x_hi))
+    lo[(ys1 < y_lo - eps) | (ys1 > y_hi + eps)] = np.inf
+
+    # Rotated frames: the four corners q = p + o of the box must rotate back
+    # into the shift's clean area, s = A^T (q - m) in [ax, bx] x [ay, by].
+    # With e = m - o, at row y:
+    #   sx = al*x - al*ex + be*ey - be*y   in [ax, bx]
+    #   sy = be*x - be*ex - al*ey + al*y   in [ay, by]
+    # Each bound on x is a straight line in y; lo / hi are the max / min of
+    # those lines.
+    if np.any(rot):
+        r_ex, r_ey = [], []
+        for cx_off in (ox0, ox1):
+            for cy_off in (oy0, oy1):
+                r_ex.append((np.repeat(mx, C) - cx_off)[rot])
+                r_ey.append((np.repeat(my, C) - cy_off)[rot])
+        ex = np.concatenate(r_ex)
+        ey = np.concatenate(r_ey)
+        a, b, sax, sbx, say, sby = (
+            np.tile(v[rot], 4) for v in (np.repeat(al, C), np.repeat(be, C), ax, bx, ay, by))
+        q_lo = (say + b * ex + a * ey) / b           # sy = ay, at y = 0
+        q_hi = (sby + b * ex + a * ey) / b           # sy = by
+        down = b > 0                                 # sy grows with x: ay gives the lower x
+        lo = np.maximum(lo, _max_of_lines(
+            np.concatenate([b / a, -a / b]),
+            np.concatenate([(sax + a * ex - b * ey) / a, np.where(down, q_lo, q_hi)]), H))
+        hi = np.minimum(hi, -_max_of_lines(
+            np.concatenate([-b / a, a / b]),
+            -np.concatenate([(sbx + a * ex - b * ey) / a, np.where(down, q_hi, q_lo)]), H))
+
+    ok = np.isfinite(lo) & np.isfinite(hi)
+    L = np.where(ok, np.ceil(lo - eps), 1.0).astype(np.int64)
+    R = np.where(ok, np.floor(hi + eps), 0.0).astype(np.int64)
+    return _largest_rect_rows(L, R)
+
+
+def auto_crop_log_line(diag) -> str:
+    """One log line for the auto-crop a stack_ser diag records ("" if off)."""
+    if not isinstance(diag, dict):
+        return ""
+    box = diag.get("auto_crop")
+    if box:
+        return (f"Auto-crop: {box['full_w']}×{box['full_h']} → {box['w']}×{box['h']} "
+                f"(from x={box['x']}, y={box['y']})")
+    return str(diag.get("auto_crop_note") or "")
+
+
 def stack_ser(
     source: str | list[str] | PlanetaryFrameSource,
     *,
@@ -1409,6 +1589,7 @@ def stack_ser(
     planet_cy: float | None = None,
     planet_r: float | None = None,
     center_planet: bool = False,
+    auto_crop: bool = False,
 ) -> tuple[np.ndarray, dict]:
     source_obj = source
 
@@ -1593,7 +1774,37 @@ def stack_ser(
     if sa is not None:
         _surface_rot_cx = float(sa)
         _surface_rot_cy = float(getattr(analysis, "surface_anchor_rot_cy", ref_img.shape[0] * 0.5))
-        
+
+    # ---- Auto-crop: the area every kept frame covers ----
+    # Each frame's shift, rotation and dispersion are known up front, which
+    # gives a first rectangle. The local AP warp moves the edges a little
+    # more; _warp_chunk measures that per frame along this rectangle's sides
+    # (_crop_edges), and the final rectangle allows for it.
+    _crop_H, _crop_W = int(ref_img.shape[0]), int(ref_img.shape[1])
+    _crop_edges: dict[int, tuple[float, float, float, float]] = {}
+    _crop_pre = None
+    if auto_crop:
+        if track_mode == "planetary":
+            _crop_rc = (float(planet_cx), float(planet_cy))
+        elif _surface_rot_cx is not None:
+            _crop_rc = (float(_surface_rot_cx), float(_surface_rot_cy))
+        else:
+            _crop_rc = (_crop_W * 0.5, _crop_H * 0.5)
+        _kk = keep_idx.astype(np.int64)
+        _crop_g = (
+            np.zeros(_kk.size) if analysis.dx is None else np.asarray(analysis.dx, np.float64)[_kk],
+            np.zeros(_kk.size) if analysis.dy is None else np.asarray(analysis.dy, np.float64)[_kk],
+            np.asarray(analysis.ang, np.float64)[_kk],
+        )
+        _dd = getattr(analysis, "disp_dx", None)
+        _de = getattr(analysis, "disp_dy", None)
+        if _dd is not None and _de is not None and len(acc_shape) == 3 and acc_shape[2] >= 3:
+            _crop_disp = (np.asarray(_dd, np.float64)[_kk], np.asarray(_de, np.float64)[_kk])
+        else:
+            _crop_disp = (None, None)
+        _crop_pre = _auto_crop_rect(_crop_H, _crop_W, *_crop_g, *_crop_rc,
+                                    disp_dx=_crop_disp[0], disp_dy=_crop_disp[1])
+
     # ---- Worker: aligns + warps, returns list of (warped, frac_dx, frac_dy) ----
     def _warp_chunk(chunk: list[int]) -> list[tuple[np.ndarray, float, float]]:
         src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
@@ -1728,6 +1939,15 @@ def stack_ser(
                             radius=float(ap_size) * 3.0,
                         )
                         warped = _warp_by_dense_field(warped_g, dx_field, dy_field)
+                        if _crop_pre is not None:
+                            # How far inward each side samples (left, right, top, bottom)
+                            ex0, ey0, ex1, ey1 = _crop_pre
+                            _crop_edges[int(i)] = (
+                                max(0.0, float(dx_field[ey0:ey1, ex0].max())),
+                                max(0.0, -float(dx_field[ey0:ey1, ex1 - 1].min())),
+                                max(0.0, float(dy_field[ey0, ex0:ex1].max())),
+                                max(0.0, -float(dy_field[ey1 - 1, ex0:ex1].min())),
+                            )
                     else:
                         warped = warped_g
                 else:
@@ -1823,6 +2043,38 @@ def stack_ser(
  
         out = np.clip(acc_total / max(1e-6, wacc_total), 0.0, 1.0).astype(np.float32, copy=False)
 
+    # ---- Auto-crop ----
+    auto_crop_box = None
+    auto_crop_note = ""
+    if auto_crop:
+        rect = None
+        if _crop_pre is not None:
+            _edges = np.array([_crop_edges.get(int(i), (0.0, 0.0, 0.0, 0.0)) for i in keep_idx],
+                              dtype=np.float64)
+            rect = _auto_crop_rect(_crop_H, _crop_W, *_crop_g, *_crop_rc,
+                                   disp_dx=_crop_disp[0], disp_dy=_crop_disp[1], margins=_edges)
+        if rect is not None and drizzle_on:
+            # Input column x drops at (x + t) * scale, |t| <= the sub-pixel
+            # part of its shift (+ the dither), and the drop reaches r output
+            # pixels: keep only output pixels no fill-border column reaches.
+            t = 0.5 + (0.45 if (track_mode == "surface" or center_planet) else 0.0)
+            r = int(np.ceil(3.0 * max(drizzle_sigma_eff * drizzle_scale, 1e-6)))
+            s = float(drizzle_scale)
+            x0, y0, x1, y1 = rect
+            rect = (
+                0 if x0 == 0 else int(np.floor((x0 - 1 + t) * s + r)) + 1,
+                0 if y0 == 0 else int(np.floor((y0 - 1 + t) * s + r)) + 1,
+                outW if x1 == _crop_W else min(outW, int(np.floor((x1 - t) * s - r))),
+                outH if y1 == _crop_H else min(outH, int(np.floor((y1 - t) * s - r))),
+            )
+        full_h, full_w = int(out.shape[0]), int(out.shape[1])
+        if rect is None or rect[2] - rect[0] < 16 or rect[3] - rect[1] < 16:
+            auto_crop_note = "Auto-crop skipped: the kept frames have too little area in common."
+        else:
+            x0, y0, x1, y1 = (int(v) for v in rect)
+            out = np.ascontiguousarray(out[y0:y1, x0:x1])
+            auto_crop_box = {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0,
+                             "full_w": full_w, "full_h": full_h}
 
     diag = {
         "frames_total": int(n),
@@ -1838,6 +2090,8 @@ def stack_ser(
         "drizzle_kernel": str(drizzle_kernel),
         "drizzle_sigma": float(drizzle_sigma),
         "observation": observation,
+        "auto_crop": auto_crop_box,
+        "auto_crop_note": auto_crop_note,
     }
     return out, diag
 

@@ -1096,8 +1096,6 @@ class StartPanel(QFrame):
         if a is None or a is getattr(mw, "act_start_panel", None):
             return None
         icon = a.icon()
-        if icon.isNull() and cid == "workflows":     # Workflow Assistant has none
-            icon = mw.act_function_bundles.icon()
         if named:
             title, sub = named
         else:

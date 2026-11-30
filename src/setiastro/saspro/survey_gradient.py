@@ -2867,6 +2867,148 @@ def _robust_linear_fit(ref: np.ndarray, tgt: np.ndarray,
     return a, b, keep.reshape(np.asarray(ref).shape)
 
 
+# Below this share of its variance left over once the gradient polynomial is
+# taken out, the reference is itself only a smooth ramp at the gradient's own
+# degree, and the joint fit cannot tell its scale apart from the gradient.
+_JOINT_MIN_NONPOLY = 0.02
+
+# The joint fit runs on smooth model surfaces, so a regular subsample loses
+# nothing -- and keeps a 4096 px work grid from building a design matrix of
+# several hundred MB.
+_JOINT_MAX_SAMPLES = 250_000
+
+
+def _poly_design(xn: np.ndarray, yn: np.ndarray, degree: int) -> np.ndarray:
+    """Columns 1, x, y, x^2, xy, y^2, ... up to `degree`, on centred coords."""
+    cols = [np.ones_like(xn)]
+    for d in range(1, int(degree) + 1):
+        for i in range(d + 1):
+            cols.append(xn ** (d - i) * yn ** i)
+    return np.stack(cols, axis=1)
+
+
+def _robust_joint_fit(ref: np.ndarray, tgt: np.ndarray, *, degree: int = 1,
+                      n_iter: int = 5, sigma: float = 2.5
+                      ) -> tuple[float, float, dict]:
+    """
+    Sigma-clipped least squares for  tgt ≈ P_d(x, y) + b·ref.
+
+    Returns (a, b, info). `a` is the gradient polynomial at the frame centre
+    -- the nearest thing this model has to the old single intercept, kept so
+    `coeffs` stays a list of (a, b) for everything that serialises it.
+
+    WHY THE GRADIENT GETS ITS OWN TERM. The plain fit, tgt ≈ a + b·ref, has
+    nowhere to put the gradient except into b. On a light-polluted frame the
+    gradient IS most of the target background -- in the green and blue of a
+    Cygnus field (LBN 358, ASI2600MC, 3.4 deg) a plane was 93% of its
+    variance -- and wherever the survey's large-scale structure happens to
+    line up with that ramp, the regression reads the ramp as sky and
+    inflates b. The correction is out = img - bg_t + a + b·bg_r, so an
+    inflated b stamps the survey's structure into the image at that gain.
+    Measured on that field: green/blue against NSNS [OIII] fitted
+    b = 9.5e-6 / 9.1e-6 plain and 2.2e-6 / 1.7e-6 jointly; DSS2 colour
+    3x and 5.5x. The surplus came out as a dust band far darker than the
+    data shows. Red against Ha, whose sky structure outweighs its ramp,
+    moved by under 10%.
+
+    With the gradient in the model, b is set by the structure a polynomial
+    CANNOT describe -- dust lanes, nebulae, star-cloud knots -- which is
+    the part that is unambiguously sky. On that field b held within ~15%
+    across degree 1..4 for both surveys; degree 0, the plain fit, was the
+    outlier. Real large-scale sky still survives: the caller subtracts
+    bg_t - b·bg_r, which takes b times the reference's own ramp back out
+    of the gradient, so a genuine Milky Way brightness slope is kept as
+    long as the survey is linear in it.
+
+    Two guards:
+      identifiability  if under _JOINT_MIN_NONPOLY of ref's variance
+                       survives removing the polynomial, ref is just a
+                       smooth ramp at this degree and b cannot be separated
+                       from the gradient. Falls back to the plain fit -- the
+                       previous behaviour -- and says so.
+      sign             b < 0 would subtract an inverted copy of the sky:
+                       brighten dust lanes, darken nebulae. No survey of
+                       the same sky is anti-correlated with it, so b is
+                       clamped at 0 and the run is ADBE on the survey-chosen
+                       points, which is the honest result.
+
+    info: degree, step (subsample stride), nonpoly (share of ref variance
+    the polynomial cannot describe), b_plain (what the old fit would have
+    said, for the log), fallback (None or the reason), clamped.
+    """
+    r2 = np.asarray(ref, dtype=np.float64)
+    t2 = np.asarray(tgt, dtype=np.float64)
+    h, w = r2.shape[:2]
+    step = max(1, int(np.ceil(np.sqrt(r2.size / float(_JOINT_MAX_SAMPLES)))))
+    r = r2[::step, ::step].ravel()
+    t = t2[::step, ::step].ravel()
+    ys, xs = np.mgrid[0:h:step, 0:w:step]
+    xn = (xs.ravel() + 0.5) / float(w) - 0.5
+    yn = (ys.ravel() + 0.5) / float(h) - 0.5
+    d = max(1, min(int(degree), 4))
+    P = _poly_design(xn, yn, d)
+
+    info: dict = {"degree": d, "step": step, "nonpoly": None,
+                  "b_plain": None, "fallback": None, "clamped": False}
+
+    fin = np.isfinite(r) & np.isfinite(t)
+    min_n = max(32, 4 * (P.shape[1] + 1))
+    if int(fin.sum()) < min_n:
+        raise SurveyFetchError(
+            "Not enough overlapping valid pixels between image and reference "
+            "to fit a relation (is the field inside the survey footprint?)."
+        )
+
+    a_plain, b_plain, _ = _robust_linear_fit(r, t, n_iter=n_iter, sigma=sigma)
+    info["b_plain"] = float(b_plain)
+
+    rr = r[fin]
+    Pk = P[fin]
+    pr, *_ = np.linalg.lstsq(Pk, rr, rcond=None)
+    vr = float(np.var(rr))
+    nonpoly = float(np.var(rr - Pk @ pr) / vr) if vr > 0 else 0.0
+    info["nonpoly"] = nonpoly
+    if nonpoly < _JOINT_MIN_NONPOLY:
+        info["fallback"] = (
+            f"only {nonpoly * 100:.1f}% of the reference background is "
+            f"structure a degree-{d} polynomial cannot describe, so its scale "
+            f"cannot be told apart from the gradient; used the plain fit")
+        return float(a_plain), float(b_plain), info
+
+    # Standardised so the reference column sits on the same footing as the
+    # polynomial terms (a DSS2 plate is thousands of counts, x and y are
+    # +-0.5); b is mapped back to reference units below.
+    r_mu = float(np.mean(rr))
+    r_sd = float(np.std(rr)) or 1.0
+    rz = (r - r_mu) / r_sd
+
+    keep = fin.copy()
+    coef = None
+    for _ in range(int(n_iter)):
+        A = np.column_stack([P[keep], rz[keep]])
+        coef, *_ = np.linalg.lstsq(A, t[keep], rcond=None)
+        resid = t - (P @ coef[:-1] + coef[-1] * rz)
+        rs = resid[keep]
+        med = float(np.median(rs))
+        mad = float(np.median(np.abs(rs - med))) * 1.4826
+        if mad <= 0:
+            break
+        new_keep = fin & (np.abs(resid - med) < sigma * mad)
+        if int(new_keep.sum()) < min_n or int(new_keep.sum()) == int(keep.sum()):
+            break
+        keep = new_keep
+
+    b = float(coef[-1]) / r_sd
+    # P·c + b_z·(r - mu)/sd  ==  (P·c - b·mu) + b·r, and the centred basis
+    # makes the constant column the value at the frame centre.
+    a = float(coef[0]) - b * r_mu
+    if b < 0.0:
+        info["clamped"] = True
+        c0, *_ = np.linalg.lstsq(P[keep], t[keep], rcond=None)
+        a, b = float(c0[0]), 0.0
+    return a, b, info
+
+
 # =============================================================================
 #                              Headless core
 # =============================================================================
@@ -3140,24 +3282,47 @@ def survey_gradient_model(
          f"channel(s) against a {nch}-channel reference "
          f"({'matched per channel' if (not mono and nch > 1) else 'shared plane'})")
 
+    # The scale b is fitted JOINTLY with a polynomial gradient of the same
+    # degree the backgrounds were modelled at (at least a plane), so the
+    # gradient has a term of its own instead of leaking into b -- see
+    # _robust_joint_fit. The gradient handed back is still the full residual
+    # bg_t - b·bg_r, RBF detail included; only the scale changed.
+    def _fit_one(rp: np.ndarray, bt: np.ndarray, label: str):
+        rm = np.where(valid, rp, np.nan).astype(np.float32)
+        a, b, finfo = _robust_joint_fit(rm, bt, degree=int(degree))
+        msg = (f"  {label}: b={b:.4g}  (plain a+b*ref fit: "
+               f"{finfo['b_plain']:.4g}; reference structure beyond a "
+               f"degree-{finfo['degree']} gradient: "
+               f"{100.0 * (finfo['nonpoly'] or 0.0):.0f}% of its variance)")
+        if finfo["fallback"]:
+            msg += f"\n    FALLBACK: {finfo['fallback']}"
+        if finfo["clamped"]:
+            msg += ("\n    b came out NEGATIVE -- an anti-correlated sky -- "
+                    "and was clamped to 0; this channel is ADBE on the "
+                    "survey-chosen points")
+        _log(msg)
+        finfo["b"] = float(b)
+        return a, b, finfo
+
     coeffs: list[tuple[float, float]] = []
+    fit_info: list[dict] = []
     if mono:
         rp = bg_r if bg_r.ndim == 2 else _to_luminance(bg_r)
-        rm = np.where(valid, rp, np.nan).astype(np.float32)
-        a, b, _ = _robust_linear_fit(rm, bg_t)
+        a, b, finfo = _fit_one(rp, bg_t, "mono")
         grad_small = (bg_t - (a + b * rp)).astype(np.float32)
         grad_small -= _median_where(grad_small, valid)
         coeffs.append((a, b))
+        fit_info.append(finfo)
     else:
         planes = []
         for c in range(bg_t.shape[2]):
             rp = _ref_plane(c)
-            rm = np.where(valid, rp, np.nan).astype(np.float32)
-            a, b, _ = _robust_linear_fit(rm, bg_t[..., c])
+            a, b, finfo = _fit_one(rp, bg_t[..., c], f"channel {c}")
             g = (bg_t[..., c] - (a + b * rp)).astype(np.float32)
             g -= _median_where(g, valid)
             planes.append(g)
             coeffs.append((a, b))
+            fit_info.append(finfo)
         grad_small = np.stack(planes, axis=-1).astype(np.float32)
 
     # ---- is the reference actually doing anything? -----------------------
@@ -3177,7 +3342,17 @@ def survey_gradient_model(
 
     ref_span = _span(bg_r, valid)
     grad_span = _span(grad_small, valid)
-    explained = [abs(b) * ref_span for _, b in coeffs]
+    # Each channel's b against the span of the plane IT was fitted to. The
+    # span of all reference planes pooled is the wrong yardstick for a
+    # colour survey whose planes sit at different levels -- NSNS Ha and
+    # [OIII] differ by ~2x -- and it reported a "b*span" for green wider
+    # than the green channel's whole range.
+    if mono:
+        _rp_spans = [_span(bg_r if bg_r.ndim == 2 else _to_luminance(bg_r),
+                           valid)]
+    else:
+        _rp_spans = [_span(_ref_plane(c), valid) for c in range(len(coeffs))]
+    explained = [abs(b) * s for (_, b), s in zip(coeffs, _rp_spans)]
 
     # Two amplitudes, split into shares that sum to 1:
     #
@@ -3216,6 +3391,7 @@ def survey_gradient_model(
         "reference_share": (_E / _total) if _total > 0 else 0.0,
         "residual_share": (_R / _total) if _total > 0 else 0.0,
         "ref_info": ref_info,
+        "fit": fit_info,
     }
 
     # ---- can the reference RESOLVE a gradient at all? -------------------

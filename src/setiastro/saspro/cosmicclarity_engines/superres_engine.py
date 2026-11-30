@@ -23,6 +23,7 @@ def _get_torch(*, prefer_cuda: bool, prefer_dml: bool, status_cb=print):
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
+from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median
 
 
 from setiastro.saspro.resources import get_resources
@@ -95,34 +96,60 @@ def stretch_image(image: np.ndarray):
     is_single = (image.ndim == 2) or (image.ndim == 3 and image.shape[2] == 1)
     target_median = 0.25
 
+    # Each median is bounded by stretch_median so a full-disc image is not driven
+    # against 1.0 (_stretch_guard). orig_medians keep the true medians, which
+    # the unstretch maps back to; used_medians are the ones stretched by.
     if is_single:
         med = float(np.median(stretched))
         orig_medians = [med]
+        used_medians = [med]
         if med != 0:
+            med = used_medians[0] = stretch_median(stretched, med, target_median)
             stretched = ((med - 1) * target_median * stretched) / (med * (target_median + stretched - 1) - target_median * stretched)
     else:
         orig_medians = []
+        used_medians = []
         for c in range(3):
             med = float(np.median(stretched[..., c]))
             orig_medians.append(med)
             if med != 0:
+                med = stretch_median(stretched[..., c], med, target_median)
                 stretched[..., c] = ((med - 1) * target_median * stretched[..., c]) / (
                     med * (target_median + stretched[..., c] - 1) - target_median * stretched[..., c]
                 )
+            used_medians.append(med)
 
-    return np.clip(stretched, 0, 1).astype(np.float32), original_min, orig_medians
+    return np.clip(stretched, 0, 1).astype(np.float32), original_min, orig_medians, used_medians
 
 
-def unstretch_image(image: np.ndarray, original_medians, original_min: float):
+def _exact_unstretch(x: np.ndarray, mu: float, t: float = 0.25) -> np.ndarray:
+    """Inverse of stretching median mu to t."""
+    return ((t - 1) * mu * x) / (t * (mu + x - 1) - mu * x)
+
+
+def unstretch_image(image: np.ndarray, original_medians, original_min: float, used_medians=None):
+    """
+    Maps each channel's current median back to its original median, as before.
+    A channel whose stretch stretch_median bounded (used_medians above
+    original_medians: a full-disc image) gets the exact inverse instead; its
+    median is the dark sky, and mapping a slightly moved sky level back bends
+    the curve for the whole disc (a full-disc Moon came out with twice the
+    contrast, measured 2026-11-30).
+    """
     is_single = (image.ndim == 2) or (image.ndim == 3 and image.shape[2] == 1)
+    used = original_medians if used_medians is None else used_medians
     if is_single:
         med = float(np.median(image))
-        if med != 0 and original_medians[0] != 0:
+        if used[0] > original_medians[0]:
+            image = _exact_unstretch(image, float(used[0]))
+        elif med != 0 and original_medians[0] != 0:
             image = ((med - 1) * original_medians[0] * image) / (med * (original_medians[0] + image - 1) - original_medians[0] * image)
     else:
         for c in range(3):
             med = float(np.median(image[..., c]))
-            if med != 0 and original_medians[c] != 0:
+            if used[c] > original_medians[c]:
+                image[..., c] = _exact_unstretch(image[..., c], float(used[c]))
+            elif med != 0 and original_medians[c] != 0:
                 image[..., c] = ((med - 1) * original_medians[c] * image[..., c]) / (
                     med * (original_medians[c] + image[..., c] - 1) - original_medians[c] * image[..., c]
                 )
@@ -341,13 +368,14 @@ def superres_rgb01(
         # border + optional stretch
         bordered = add_border(chan, border_size=16)
         if float(np.median(bordered)) < 0.08:
-            stretched, orig_min, orig_meds = stretch_image(bordered)
+            stretched, orig_min, orig_meds, used_meds = stretch_image(bordered)
             stretched_applied = True
         else:
             stretched = bordered.astype(np.float32, copy=False)
             stretched_applied = False
             orig_min = float(np.min(bordered))
             orig_meds = [float(np.median(bordered))]
+            used_meds = orig_meds
 
         # bicubic upscale
         h, w = stretched.shape[:2]
@@ -406,7 +434,7 @@ def superres_rgb01(
 
         # unstretch if needed
         if stretched_applied:
-            stitched = unstretch_image(stitched, orig_meds, orig_min)
+            stitched = unstretch_image(stitched, orig_meds, orig_min, used_meds)
 
         # remove scaled border: 16px border became 16*scale after upscaling
         final_border = int(16 * scale)

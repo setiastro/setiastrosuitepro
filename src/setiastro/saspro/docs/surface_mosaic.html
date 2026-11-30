@@ -56,7 +56,7 @@
 </div>
 
 <div class="workflow"><b>Workflow</b><br>
-<b>Add views</b> &mdash; stack each panel of your lunar/solar/planetary surface mosaic to completion in SASpro first, then open the Surface Mosaic dialog and check off the finished stacks you want to mosaic. <b>Pick options</b> &mdash; usually just leave the defaults; the ladder self-selects which tier solves each pair. <b>Build Mosaic</b>. The result opens in a new SASpro view.
+<b>Add tiles</b> &mdash; stack each panel of your lunar/solar/planetary surface mosaic to completion first. Then open the Surface Mosaic dialog and either tick the finished stacks that are open in SASpro, or click <b>Add Files&hellip;</b> (or drop the files or their folder onto the dialog) to use the panels straight from disk without opening them. <b>Pick options</b> &mdash; usually just leave the defaults; the ladder self-selects which tier solves each pair. <b>Build Mosaic</b>. The result opens in a new SASpro view.
 </div>
 
 <div class="hero">
@@ -69,7 +69,7 @@
 <b>Contents</b><br>
 <a href="#s1">1. What it's for</a><br>
 <a href="#s2">2. Dialog layout</a><br>
-<a href="#s3">3. Picking tiles from open views</a><br>
+<a href="#s3">3. Picking tiles: open views and files</a><br>
 <a href="#s4">4. Main options</a><br>
 <a href="#s5">5. Advanced panel</a><br>
 <a href="#s6">6. Build Mosaic</a><br>
@@ -105,15 +105,20 @@
 <p>Typical input: 4&ndash;20 lunar panels covering a terminator region, or a full-disk solar mosaic from an etalon rig at native resolution, or a Jupiter/Saturn mosaic merging separate rotation-compensated stacks of different disk regions. The tool is designed to handle all three without the user telling it which case they're in &mdash; the shared-disk / radial-model path activates automatically when a disk edge is found, otherwise the pipeline runs in texture-only mode.</p>
 
 <h2 id="s2">2. Dialog layout</h2>
-<p>Two columns. The left column holds the view-selection list, four option checkboxes, the blend-type dropdown, progress bar, status label, and <b>Build Mosaic</b> / <b>Advanced&hellip;</b> buttons. The right column shows a schematic <b>Tile layout</b> overview that updates after each run &mdash; translucent rectangles for every tile, match-graph edges between overlapping pairs with thickness scaled by confidence, per-tile labels, and a star marker on the anchor tile. A dashed outline frames the whole mosaic canvas.</p>
+<p>Two columns. The left column holds the tile list (open views and added files), the <b>Trim tile edges</b> setting, the option checkboxes, the blend-type dropdown, progress bar, status label, and <b>Build Mosaic</b> / <b>Advanced&hellip;</b> buttons. The right column shows a schematic <b>Tile layout</b> overview that updates after each run &mdash; translucent rectangles for every tile, match-graph edges between overlapping pairs with thickness scaled by confidence, per-tile labels, and a star marker on the anchor tile. A dashed outline frames the whole mosaic canvas.</p>
 
-<h2 id="s3">3. Picking tiles from open views</h2>
-<p>Tiles are always open SASpro views &mdash; never files. The view list shows every open view with image data; checkboxes let you tick each panel to include. Buttons:</p>
+<h2 id="s3">3. Picking tiles: open views and files</h2>
+<p>Tiles can be open SASpro views, files on disk, or a mix of both. The list shows every open view with image data first, then any files you have added; tick each panel to include.</p>
 <ul>
-  <li><b>Refresh views</b> &mdash; rescans open views; use if you've opened or closed panels since launching the dialog.</li>
+  <li><b>Refresh views</b> &mdash; rescans open views; use if you've opened or closed panels since launching the dialog. Ticks on views that are still open are kept, and added files stay in the list.</li>
   <li><b>Select all</b> / <b>Select none</b> &mdash; toggles depending on current state.</li>
+  <li><b>Add Files&hellip;</b> &mdash; picks panel files (FITS, XISF, TIFF, PNG, JPG) without opening them in SASpro, so a 30-panel lunar mosaic doesn't mean 30 open views first. You can also drop files, or a whole folder, anywhere on the dialog; a folder adds the image files in it (not its subfolders). Added files come in ticked. They are only read when you click <b>Build Mosaic</b>, in the background, and a file that can't be read is left out and named when the build finishes.</li>
+  <li><b>Clear Files</b> &mdash; removes every added file from the list. Open views stay.</li>
 </ul>
-<p>At least two tiles must be checked for the Build button to do anything.</p>
+<p>At least two tiles must be checked for the Build button to do anything. The first ticked tile in the list is the anchor that the others are placed relative to.</p>
+
+<h3>Trim tile edges</h3>
+<p>Off by default. Cuts the given percentage off every edge of every tile before anything else happens: 5&nbsp;% removes 5&nbsp;% of the width from the left and from the right, and 5&nbsp;% of the height from the top and from the bottom. Use it when your stacks carry edge artefacts (alignment borders, darkened or smeared edge rows from the stacker), which would otherwise be matched, equalised and blended like real surface. It applies to open views and files alike; the open images themselves are not changed. Leave enough overlap: trimming eats into it from both sides. Up to 25&nbsp;% per edge.</p>
 
 <h2 id="s4">4. Main options</h2>
 
@@ -184,7 +189,7 @@
 <ul>
   <li><b>Translucent rectangles</b> &mdash; one per tile, coloured from an 8-colour palette. Alpha stacking means overlaps darken naturally, so you can see where tiles share sky at a glance.</li>
   <li><b>Match-graph edges</b> &mdash; a line between every pair of tiles that produced a validated overlap match. Line thickness scales with the pair's confidence (<code>pair.conf</code>, 0 to 1).</li>
-  <li><b>Centre dots and names</b> &mdash; one dot per tile at its warped centre, with its view name (truncated to 18 characters).</li>
+  <li><b>Centre dots and names</b> &mdash; one dot per tile at its warped centre, with its view or file name (truncated to 18 characters).</li>
   <li><b>Anchor marker</b> &mdash; a star symbol beside the name of the tile pinned as the gauge origin.</li>
   <li><b>Canvas outline</b> &mdash; dashed rectangle showing the full mosaic bounds.</li>
 </ul>

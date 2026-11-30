@@ -31,6 +31,7 @@ from PyQt6.QtWidgets import (
     QGraphicsScene, QGraphicsItem, QFileDialog, QMessageBox, QGroupBox,
     QSplitter, QFontComboBox, QSpinBox, QHeaderView,
     QListWidget, QListWidgetItem, QDialogButtonBox, QColorDialog,
+    QMenu, QInputDialog, QGraphicsRectItem, QGraphicsLineItem,
 )
 
 from setiastro.saspro.skychart_engine import *          # noqa: F401,F403
@@ -137,6 +138,106 @@ class _ChartView(QGraphicsView):
         self.setMouseTracking(True)
         self.on_move = None
         self._item = None
+        # label editing (off unless the user turns it on): labels() gives the boxes of
+        # the labels drawn; on_label_moved(box, dx_mm, dy_mm) and
+        # on_label_menu(box or None, global_pos) act on them
+        self.label_mode = False
+        self.labels = None
+        self.on_label_moved = None
+        self.on_label_menu = None
+        self._drag = None
+
+    def set_label_mode(self, on):
+        self.label_mode = bool(on)
+        self._drag = None
+        # left-drag moves labels; the view still pans when dragging elsewhere
+        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
+        self.viewport().unsetCursor()
+
+    def _label_at(self, pos):
+        if not self.label_mode or self.labels is None:
+            return None
+        sp = self.mapToScene(pos)
+        x, y = sp.x() / self.K, sp.y() / self.K
+        tol = 3.0 / max(self.transform().m11() * self.K, 1e-6)          # 3 px, in mm
+        for b in reversed(self.labels() or []):
+            x0, y0, x1, y1 = b["box"]
+            if x0 - tol <= x <= x1 + tol and y0 - tol <= y <= y1 + tol:
+                return b
+        return None
+
+    def mousePressEvent(self, e):
+        if self.label_mode and e.button() == Qt.MouseButton.LeftButton:
+            b = self._label_at(e.position().toPoint())
+            if b is not None:
+                sp = self.mapToScene(e.position().toPoint())
+                K = self.K
+                x0, y0, x1, y1 = b["box"]
+                pen = QPen(QColor("#e0452a"), 0)
+                pen.setStyle(Qt.PenStyle.DashLine)
+                rect = QGraphicsRectItem(QRectF(x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K))
+                rect.setPen(pen)
+                line = QGraphicsLineItem()
+                line.setPen(pen)
+                self.scene().addItem(rect)
+                self.scene().addItem(line)
+                self._drag = (b, sp.x(), sp.y(), rect, line)
+                self._drag_line(0.0, 0.0)
+                self.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)
+                e.accept()
+                return
+        super().mousePressEvent(e)
+
+    def _drag_line(self, dxs, dys):
+        b, _sx, _sy, rect, line = self._drag
+        K = self.K
+        x0, y0, x1, y1 = b["box"]
+        cx = min(max(b["x"] * K, x0 * K + dxs), x1 * K + dxs)
+        cy = min(max(b["y"] * K, y0 * K + dys), y1 * K + dys)
+        line.setLine(b["x"] * K, b["y"] * K, cx, cy)
+        line.setVisible(bool(b.get("can_lead")))
+
+    def mouseMoveEvent(self, e):
+        if self._drag is not None:
+            sp = self.mapToScene(e.position().toPoint())
+            b, sx, sy, rect, line = self._drag
+            rect.setPos(sp.x() - sx, sp.y() - sy)
+            self._drag_line(sp.x() - sx, sp.y() - sy)
+            if self.on_move is not None:
+                self.on_move(sp.x() / self.K, sp.y() / self.K)
+            return
+        super().mouseMoveEvent(e)
+        if self.label_mode and not (e.buttons() & Qt.MouseButton.LeftButton):
+            if self._label_at(e.position().toPoint()) is not None:
+                self.viewport().setCursor(Qt.CursorShape.SizeAllCursor)
+            else:
+                self.viewport().setCursor(Qt.CursorShape.OpenHandCursor)
+        if self.on_move is not None:
+            sp = self.mapToScene(e.position().toPoint())
+            self.on_move(sp.x() / self.K, sp.y() / self.K)
+
+    def mouseReleaseEvent(self, e):
+        if self._drag is not None and e.button() == Qt.MouseButton.LeftButton:
+            sp = self.mapToScene(e.position().toPoint())
+            b, sx, sy, rect, line = self._drag
+            self._drag = None
+            for it in (rect, line):
+                self.scene().removeItem(it)
+            self.viewport().setCursor(Qt.CursorShape.SizeAllCursor)
+            dx, dy = (sp.x() - sx) / self.K, (sp.y() - sy) / self.K
+            moved_px = math.hypot(dx, dy) * self.transform().m11() * self.K
+            if moved_px >= 2.0 and self.on_label_moved is not None:
+                self.on_label_moved(b, dx, dy)
+            e.accept()
+            return
+        super().mouseReleaseEvent(e)
+
+    def contextMenuEvent(self, e):
+        if self.label_mode and self.on_label_menu is not None:
+            self.on_label_menu(self._label_at(e.pos()), e.globalPos())
+            e.accept()
+            return
+        super().contextMenuEvent(e)
 
     def set_picture(self, pic, w_mm, h_mm, keep_view=False):
         self.scene().clear()
@@ -165,11 +266,6 @@ class _ChartView(QGraphicsView):
     def wheelEvent(self, e):
         self.zoom(1.25 if e.angleDelta().y() > 0 else 0.8)
 
-    def mouseMoveEvent(self, e):
-        super().mouseMoveEvent(e)
-        if self.on_move is not None:
-            sp = self.mapToScene(e.position().toPoint())
-            self.on_move(sp.x() / self.K, sp.y() / self.K)
 
 
 # -----------------------------------------------------------------------------
@@ -336,17 +432,18 @@ class DsoStylesDialog(QDialog):
 
 # which layers have markers (M) and / or labels (L)
 LAYER_ML = {
-    "milkyway": (True, False), "halpha": (True, False), "dust": (True, False), "grid": (True, True),
+    "milkyway": (True, False), "halpha": (True, False), "dust": (True, False),
+    "reflection": (True, False), "grid": (True, True),
     "ecliptic": (True, False), "galactic": (True, False), "borders": (True, False), "lines": (True, False),
     "connames": (False, True), "messier": (True, True), "ngc": (True, True), "ic": (True, True),
     "other": (True, True), "sharpless": (True, True), "lbn": (True, True), "ldn": (True, True),
     "abell": (True, True), "png": (True, True), "outlines": (True, False), "stars": (True, True),
     "gaia": (True, False), "starnames": (False, True), "bayer": (False, True), "variable": (True, False),
-    "double": (True, False),
+    "double": (True, False), "caldwell": (False, True), "vdb": (True, True), "ced": (True, True),
 }
 
 # parameters that are not preferences (never saved / restored)
-_NOT_SAVED = ("outline", "outline_name", "image_mag", "image_stars", "ref_grid")
+_NOT_SAVED = ("outline", "outline_name", "image_mag", "image_stars", "ref_grid", "label_edits")
 
 
 class SkyChartPanel(QWidget):
@@ -421,16 +518,20 @@ class SkyChartPanel(QWidget):
         split = QSplitter(Qt.Orientation.Horizontal)
         root.addWidget(split, 1)
 
-        # ---- left: layers + preview
-        left = QWidget()
-        lv = QVBoxLayout(left)
+        # ---- left: layers above the preview, in a splitter: the layer panel can be
+        # made smaller or folded away for a larger preview
+        left = QSplitter(Qt.Orientation.Vertical)
+        left.setChildrenCollapsible(True)
+        self.vsplit = left
+        ltop = QWidget()
+        lv = QVBoxLayout(ltop)
         lv.setContentsMargins(0, 0, 0, 0)
         self.layer_label = QLabel(self.tr("Layers"))
         lv.addWidget(self.layer_label)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([self.tr("Layer"), self.tr("M"), self.tr("L"), self.tr("Description")])
         self.tree.setRootIsDecorated(False)
-        self.tree.setMaximumHeight(210)
+        self.tree.setMinimumHeight(60)
         hdr = self.tree.header()
         hdr.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
@@ -473,12 +574,33 @@ class SkyChartPanel(QWidget):
         lrow.addWidget(self.ck_auto)
         lrow.addStretch(1)
         lv.addLayout(lrow)
+        left.addWidget(ltop)
+        lbot = QWidget()
+        lv = QVBoxLayout(lbot)
+        lv.setContentsMargins(0, 0, 0, 0)
+        left.addWidget(lbot)
+        left.setCollapsible(1, False)
+        left.setStretchFactor(0, 0)
+        left.setStretchFactor(1, 1)
+        left.setSizes([250, 700])
+        try:
+            st = QSettings().value("skychart/layers_split")
+            if st is not None:
+                left.restoreState(st)
+        except Exception:
+            pass
+        left.splitterMoved.connect(lambda *_: self._layers_split_changed())
         self._auto_timer = QTimer(self)
         self._auto_timer.setSingleShot(True)
         self._auto_timer.setInterval(700)
         self._auto_timer.timeout.connect(lambda: self.preview(keep_view=True))
 
         bar = QHBoxLayout()
+        self.btn_layers = QPushButton()
+        self.btn_layers.setToolTip(self.tr("Fold or unfold the layer panel (or drag the bar above the "
+                                           "preview) for a larger preview"))
+        self.btn_layers.clicked.connect(self._toggle_layers)
+        bar.addWidget(self.btn_layers)
         for txt, tip, fn in (("+", self.tr("Zoom in"), lambda: self.view.zoom(1.25)),
                              ("−", self.tr("Zoom out"), lambda: self.view.zoom(0.8)),
                              (self.tr("Fit"), self.tr("Fit the page in the view"), lambda: self.view.fit()),
@@ -488,6 +610,17 @@ class SkyChartPanel(QWidget):
             b.setFixedWidth(44)
             b.clicked.connect(fn)
             bar.addWidget(b)
+        self.ck_edit_labels = QCheckBox(self.tr("Edit labels"))
+        self.ck_edit_labels.setToolTip(self.tr(
+            "Move labels by dragging them; right-click a label to change its text, add or remove "
+            "its leader line, hide it or put it back. Off, labels cannot be moved by accident."))
+        self.ck_edit_labels.toggled.connect(self._label_mode_toggled)
+        bar.addWidget(self.ck_edit_labels)
+        self.btn_reset_labels = QPushButton(self.tr("Reset labels"))
+        self.btn_reset_labels.setToolTip(self.tr("Undo every change made to the labels by hand"))
+        self.btn_reset_labels.clicked.connect(self._reset_labels)
+        self.btn_reset_labels.setEnabled(False)
+        bar.addWidget(self.btn_reset_labels)
         bar.addStretch(1)
         self.chart_label = QLabel("")
         bar.addWidget(self.chart_label)
@@ -500,6 +633,10 @@ class SkyChartPanel(QWidget):
 
         self.view = _ChartView()
         self.view.on_move = self._on_mouse
+        self.view.labels = lambda: (self.renderer.label_boxes
+                                    if getattr(self.renderer, "label_boxes", None) else [])
+        self.view.on_label_moved = self._label_moved
+        self.view.on_label_menu = self._label_menu
         lv.addWidget(self.view, 1)
         self.status = QLabel(" ")
         lv.addWidget(self.status)
@@ -519,6 +656,7 @@ class SkyChartPanel(QWidget):
         hrow.addWidget(self.btn_restore)
         lv.addLayout(hrow)
         split.addWidget(left)
+        self._layers_split_changed()
 
         # ---- right: tabs
         self.tabs = QTabWidget()
@@ -858,6 +996,32 @@ class SkyChartPanel(QWidget):
         f.addRow("", self.ck_match)
         for gb in (self.gb_svg, self.gb_pdf, self.gb_png, self.gb_image):
             v.addWidget(gb)
+        # atlas: the region covered by pages of one field, in one PDF
+        ga = QGroupBox(self.tr("Atlas (multi-page PDF)"))
+        fa = QFormLayout(ga)
+        self.cb_atlas = QComboBox()
+        self.cb_atlas.addItem(self.tr("Constellation at the chart centre (or named in the title)"), "constellation")
+        self.cb_atlas.addItem(self.tr("Area of the chart"), "field")
+        fa.addRow(self.tr("Region:"), self.cb_atlas)
+        self.sp_atlas_fov = self._dspin(1.0, 90.0, 1.0, 1, "°")
+        self.sp_atlas_fov.setToolTip(self.tr("Horizontal field of every page"))
+        fa.addRow(self.tr("Page field:"), self.sp_atlas_fov)
+        self.sp_atlas_ov = self._dspin(0.0, 50.0, 5.0, 0, " %")
+        self.sp_atlas_ov.setToolTip(self.tr("Overlap between neighbouring pages. It grows by itself\n"
+                                            "where it is needed to leave no gap."))
+        fa.addRow(self.tr("Overlap:"), self.sp_atlas_ov)
+        row = QHBoxLayout()
+        self.bt_atlas = QPushButton(self.tr("Make Atlas PDF..."))
+        self.bt_atlas.setToolTip(self.tr("An index chart of the region with the pages numbered, then one\n"
+                                         "chart per page, north up, with the current settings. Each page\n"
+                                         "tells which page continues it beyond every side."))
+        self.bt_atlas.clicked.connect(self.make_atlas)
+        self.lb_atlas = QLabel("")
+        self.lb_atlas.setStyleSheet("color: gray;")
+        row.addWidget(self.bt_atlas)
+        row.addWidget(self.lb_atlas, 1)
+        fa.addRow("", row)
+        v.addWidget(ga)
         g = QGroupBox(self.tr("Raster resolution (PNG and image)"))
         f = QFormLayout(g)
         self.sp_res = self._dspin(10.0, 2400.0, 10.0, 2)
@@ -875,7 +1039,8 @@ class SkyChartPanel(QWidget):
                       "Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, "
                       "names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), "
                       "Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS "
-                      "extinction (dark clouds), RCW and Dutra & Bica 2002 (nebula names, VizieR), "
+                      "extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra & "
+                      "Bica 2002 (nebulae, VizieR), "
                       "d3-celestial (constellations, BSD), SASpro catalogs."))
         note.setWordWrap(True)
         note.setStyleSheet("color: gray;")
@@ -984,6 +1149,25 @@ class SkyChartPanel(QWidget):
             self.sp_w.setValue(max(w, h) if land else min(w, h))
             self.sp_h.setValue(min(w, h) if land else max(w, h))
 
+    def _toggle_layers(self):
+        sz = self.vsplit.sizes()
+        total = max(sum(sz), 1)
+        if sz[0] > 0:
+            self._layers_h = sz[0]
+            self.vsplit.setSizes([0, total])
+        else:
+            h = min(max(getattr(self, "_layers_h", 250), 120), total // 2)
+            self.vsplit.setSizes([h, total - h])
+        self._layers_split_changed()
+
+    def _layers_split_changed(self):
+        folded = self.vsplit.sizes()[0] == 0
+        self.btn_layers.setText(self.tr("Layers ▾") if folded else self.tr("Layers ▴"))
+        try:
+            QSettings().setValue("skychart/layers_split", self.vsplit.saveState())
+        except Exception:
+            pass
+
     def _update_layer_label(self, *_):
         n = sum(cb.isChecked() for cb in self.layer_checks.values())
         self.layer_label.setText(self.tr("<b>Layers ({0} of {1} checked)</b>").format(n, len(self.layer_checks)))
@@ -1046,6 +1230,9 @@ class SkyChartPanel(QWidget):
         self.sp_res.valueChanged.connect(lambda *_: self._schedule_save())
         self.cb_resunit.currentTextChanged.connect(lambda *_: self._schedule_save())
         self.ck_auto.toggled.connect(lambda *_: self._schedule_save())
+        self.cb_atlas.currentIndexChanged.connect(lambda *_: self._atlas_changed())
+        self.sp_atlas_fov.valueChanged.connect(lambda *_: self._atlas_changed())
+        self.sp_atlas_ov.valueChanged.connect(lambda *_: self._atlas_changed())
 
     def _manual_limit(self, ck):
         if self._loading or not ck.isChecked():
@@ -1162,6 +1349,10 @@ class SkyChartPanel(QWidget):
         self.sp_res.setValue(p.resolution)
         self.cb_resunit.setCurrentText(p.res_unit)
         self.ck_paths.setChecked(p.text_as_paths)
+        i = self.cb_atlas.findData(p.atlas_region)
+        self.cb_atlas.setCurrentIndex(max(i, 0))
+        self.sp_atlas_fov.setValue(float(p.atlas_fov))
+        self.sp_atlas_ov.setValue(float(p.atlas_overlap))
         if keep is not None:
             p.outline, p.outline_name = keep.outline, keep.outline_name
             p.image_mag, p.image_stars = keep.image_mag, keep.image_stars
@@ -1221,12 +1412,15 @@ class SkyChartPanel(QWidget):
         p.match_image = self.ck_match.isChecked()
         p.resolution, p.res_unit = self.sp_res.value(), self.cb_resunit.currentText()
         p.text_as_paths = self.ck_paths.isChecked()
+        p.atlas_region = self.cb_atlas.currentData() or "constellation"
+        p.atlas_fov, p.atlas_overlap = self.sp_atlas_fov.value(), self.sp_atlas_ov.value()
         cur = self.params
         p.star_names = list(cur.star_names or [])
         p.dso_styles = dict(cur.dso_styles or {})
         p.outline, p.outline_name = cur.outline, cur.outline_name
         p.image_mag, p.image_stars = cur.image_mag, cur.image_stars
         p.ref_grid = cur.ref_grid
+        p.label_edits = {k: dict(v) for k, v in (cur.label_edits or {}).items()}
         return p
 
     def _reset(self):
@@ -1303,6 +1497,7 @@ class SkyChartPanel(QWidget):
         self.params.outline, self.params.outline_name = snap.get("outline", []), snap.get("outline_name", "")
         self.params.image_mag, self.params.image_stars = snap.get("image_mag", 0.0), snap.get("image_stars", 0)
         self.params.ref_grid = snap.get("ref_grid", {}) or {}
+        self.params.label_edits = {k: dict(v) for k, v in (snap.get("label_edits") or {}).items()}
         self._update_outline_label()
         self.preview(keep_view=True)
         self._restoring = False
@@ -1610,62 +1805,94 @@ class SkyChartPanel(QWidget):
             except Exception as e:
                 self.params.ref_grid = {}
                 self.log(f"Reference image grid not available: {e}")
-            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            prog = self._progress(5)
             try:
-                lim = self._image_limiting_mag(img, sky, ora, odec)
+                prog.step(self.tr("Measuring how deep the image goes…"))
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                try:
+                    # the chart's automatic limit for this field (the FOV just set),
+                    # plus a margin: the depth is measured only that far
+                    want = min(fov_star_mag(self.sp_fov.value()) + self._DEPTH_MARGIN, 17.0)
+                    lim = self._image_limiting_mag(
+                        img, sky, ora, odec, want=want,
+                        progress=lambda sig: prog.step(self.tr(
+                            "Measuring how deep the image goes: stars above {0:g} σ…").format(sig)))
+                finally:
+                    QApplication.restoreOverrideCursor()
+                if lim is not None:
+                    self.params.image_mag, self.params.image_stars = lim
+                    self.sp_smag.setValue(round(lim[0], 1))
+                    self.ck_smag_auto.setChecked(True)
+                    self.log(f"Image limiting magnitude: {lim[0]:.1f} ({lim[1]} stars detected)")
+                else:
+                    self.params.image_mag, self.params.image_stars = 0.0, 0
+                self._update_outline_label()
+                prog.step(self.tr("Drawing the chart…"))
+                self.preview()
             finally:
-                QApplication.restoreOverrideCursor()
-            if lim is not None:
-                self.params.image_mag, self.params.image_stars = lim
-                self.sp_smag.setValue(round(lim[0], 1))
-                self.ck_smag_auto.setChecked(True)
-                self.log(f"Image limiting magnitude: {lim[0]:.1f} ({lim[1]} stars detected)")
-            else:
-                self.params.image_mag, self.params.image_stars = 0.0, 0
-            self._update_outline_label()
-            self.preview()
+                prog.close()
         except Exception as e:
             QMessageBox.warning(self, self.tr("Sky Chart"), str(e))
 
-    def _image_limiting_mag(self, img, sky, ora, odec):
+    # Detection thresholds for the image depth, as (sigma, minarea): sep_tiled's
+    # STAR_LADDER with two rungs on top, down to the 4 sigma the depth was always
+    # measured at. On the IC 1805 master the depth reached (98% of the matched
+    # stars) went 12.3, 13.0, 13.7, 14.5, 15.3 ... 16.9 from 400 down to 4 sigma:
+    # 0.75 mag per halving of the threshold, the flux ratio, while the cost went
+    # from 0.3 s to 8.8 s (on a 3.9 deg field the chart draws only to 13.4).
+    # No 7 and 5 sigma rungs: they cost nearly what 4 sigma does (7.2 and 8.0 s
+    # there), so one that falls short doubles the time (17.9 s vs 9.4 s).
+    _DEPTH_LADDER = ((400.0, 5), (200.0, 5), (100.0, 5), (50.0, 5), (25.0, 5),
+                     (12.0, 5), (4.0, 4))
+    _DEPTH_MARGIN = 1.0       # mag past the chart's limit, so zooming in keeps the cap right
+
+    def _progress(self, steps):
+        """The Finder Chart's step popup (finder_chart.StageProgress), for the
+        long jobs: from an image, and Run. Quick previews have none."""
+        try:
+            from setiastro.saspro.finder_chart import StageProgress
+            return StageProgress(self, self.tr("Sky Chart"), steps)
+        except Exception:
+            class _NoProgress:
+                def step(self, text):
+                    pass
+
+                def close(self):
+                    pass
+            return _NoProgress()
+
+    def _image_limiting_mag(self, img, sky, ora, odec, want=None, progress=None):
         """Faintest catalog magnitude actually visible in the image: detect the
         stars, match them with Gaia DR3 / HYG and take the magnitude reached by
-        98% of the matched stars. Returns (mag, n_detected) or None."""
+        98% of the matched stars. Returns (mag, n_detected) or None.
+
+        want: the faintest magnitude the chart needs to know about. Detection
+        starts at the top of _DEPTH_LADDER and stops at the first threshold whose
+        stars already reach want, since deeper detection cannot change the chart and
+        the low thresholds are where SEP's time goes. The magnitude returned is
+        then what that threshold reached: a floor of the image's depth, >= want.
+        After each rung it jumps to the rung that the 0.75 mag per halving
+        predicts will reach want, so a shallow image gets to 4 sigma in a few
+        steps and is measured there exactly as before. want=None: 4 sigma only."""
         if not self._ensure_data():
             return None
         a = np.asarray(img, dtype=np.float32)
         if a.ndim == 3:
-            a = a[..., :3].mean(axis=2)
-        h, w = a.shape
+            a = a[..., :3]
+        h, w = a.shape[0], a.shape[1]
         k = max(1, int(math.ceil(max(h, w) / 3000.0)))          # work on <= 3000 px
         if k > 1:
-            a = a[: h - h % k, : w - w % k].reshape(h // k, k, w // k, k).mean(axis=(1, 3))
-        xs = ys = None
-        try:
-            import sep
-            data = np.ascontiguousarray(a, dtype=np.float32)
-            bkg = sep.Background(data)
-            sub = data - bkg.back()
-            objs = sep.extract(sub, 4.0, err=bkg.globalrms, minarea=4)
-            objs = objs[(objs["flag"] & 4) == 0] if len(objs) else objs
-            xs, ys = objs["x"], objs["y"]
-        except Exception:
-            try:
-                from scipy.ndimage import gaussian_filter, maximum_filter
-                sm = gaussian_filter(a, 1.2)
-                med = np.median(sm)
-                mad = np.median(np.abs(sm - med)) * 1.4826 + 1e-12
-                peaks = (sm == maximum_filter(sm, 7)) & (sm > med + 6.0 * mad)
-                ys, xs = np.nonzero(peaks)
-            except Exception:
-                return None
-        n = len(xs)
-        if n < 15:
-            self.log(f"Only {n} stars detected in the image: magnitude limit not measured.")
-            return None
-        xs = (np.asarray(xs, dtype=np.float64) + 0.5) * k - 0.5
-        ys = (np.asarray(ys, dtype=np.float64) + 0.5) * k - 0.5
-        dra, ddec = sky(xs, ys)
+            # k x k block means: cv2's INTER_AREA at an integer factor, per
+            # channel, then the channel mean. The same values as the numpy
+            # channel mean + reshape (to float rounding, 1e-7), 0.1 s instead
+            # of 2.2 s on a 12288 x 8034 RGB image.
+            import cv2
+            c = a[: h - h % k, : w - w % k]
+            if c.ndim == 3 and c.strides[1] != c.shape[2] * c.itemsize:
+                c = np.ascontiguousarray(c)                     # > 3 channels: pixels not packed
+            a = cv2.resize(c, (c.shape[1] // k, c.shape[0] // k), interpolation=cv2.INTER_AREA)
+        if a.ndim == 3:
+            a = a.mean(axis=2)
         # catalog stars in the image footprint (HYG + Gaia)
         ra_lo, ra_hi = float(np.min(ora)), float(np.max(ora))
         if ra_hi - ra_lo > 180:
@@ -1684,25 +1911,138 @@ class SkyChartPanel(QWidget):
         cx = ((cra - ra_lo + 540) % 360 - 180) * cd
         for i, (u, v) in enumerate(zip(cx, cdec)):
             grid.setdefault((int(u // cell), int(v // cell)), []).append(i)
-        mags = []
-        dx = ((dra - ra_lo + 540) % 360 - 180) * cd
-        for u, v in zip(dx, ddec):
-            best, bd = None, tol
-            gi, gj = int(u // cell), int(v // cell)
-            for a1 in (gi - 1, gi, gi + 1):
-                for b1 in (gj - 1, gj, gj + 1):
-                    for i in grid.get((a1, b1), ()):
-                        dd = math.hypot(cx[i] - u, cdec[i] - v)
-                        if dd < bd:
-                            best, bd = i, dd
-            if best is not None:
-                mags.append(cmag[best])
-        if len(mags) >= 15:
-            lim = float(np.percentile(mags, 98))
-        else:                         # matching failed: equal-count estimate
-            srt = np.sort(cmag)
-            lim = float(srt[min(n, len(srt)) - 1])
-        return round(min(max(lim, 3.0), 17.0), 2), int(n)
+
+        def matched_mags(xs, ys):
+            """Catalog magnitudes of the detections (working-image pixels) that match a star."""
+            xs = (np.asarray(xs, dtype=np.float64) + 0.5) * k - 0.5
+            ys = (np.asarray(ys, dtype=np.float64) + 0.5) * k - 0.5
+            dra, ddec = sky(xs, ys)
+            mags = []
+            dx = ((dra - ra_lo + 540) % 360 - 180) * cd
+            for u, v in zip(dx, ddec):
+                best, bd = None, tol
+                gi, gj = int(u // cell), int(v // cell)
+                for a1 in (gi - 1, gi, gi + 1):
+                    for b1 in (gj - 1, gj, gj + 1):
+                        for i in grid.get((a1, b1), ()):
+                            dd = math.hypot(cx[i] - u, cdec[i] - v)
+                            if dd < bd:
+                                best, bd = i, dd
+                if best is not None:
+                    mags.append(cmag[best])
+            return mags
+
+        def result(mags, n):
+            if len(mags) >= 15:
+                lim = float(np.percentile(mags, 98))
+            else:                         # matching failed: equal-count estimate
+                srt = np.sort(cmag)
+                lim = float(srt[min(n, len(srt)) - 1])
+            return round(min(max(lim, 3.0), 17.0), 2), int(n)
+
+        xs = ys = None
+        try:
+            import sep
+            data = np.ascontiguousarray(a, dtype=np.float32)
+            bkg = sep.Background(data)
+            sub = np.ascontiguousarray(data - bkg.back())
+            rms = float(bkg.globalrms)
+            ladder = list(self._DEPTH_LADDER) if want else list(self._DEPTH_LADDER[-1:])
+            i = 0
+            while True:
+                sig, area = ladder[i]
+                if progress is not None:
+                    progress(sig)
+                xs, ys = self._detect_stars(sep, sub, rms, thresh=sig, minarea=area)
+                if i == len(ladder) - 1:
+                    break                         # 4 sigma: measured below, as always
+                nxt = i + 1
+                if len(xs) >= 15:
+                    mags = matched_mags(xs, ys)
+                    if len(mags) >= 15:
+                        reached = float(np.percentile(mags, 98))
+                        if reached >= want:
+                            self.log(f"Image depth: {reached:.2f} reached at {sig:g} sigma "
+                                     f"({len(xs)} stars detected); the chart needs {want:.1f}, "
+                                     "so the lower thresholds were skipped")
+                            return result(mags, len(xs))
+                        # the threshold that should reach want, at 0.75 mag per halving
+                        need = sig * 10.0 ** (-(want - reached) / 2.5)
+                        while nxt < len(ladder) - 1 and ladder[nxt][0] > need:
+                            nxt += 1
+                i = nxt
+        except Exception:
+            try:
+                from scipy.ndimage import gaussian_filter, maximum_filter
+                sm = gaussian_filter(a, 1.2)
+                med = np.median(sm)
+                mad = np.median(np.abs(sm - med)) * 1.4826 + 1e-12
+                peaks = (sm == maximum_filter(sm, 7)) & (sm > med + 6.0 * mad)
+                ys, xs = np.nonzero(peaks)
+            except Exception:
+                return None
+        n = len(xs)
+        if n < 15:
+            self.log(f"Only {n} stars detected in the image: magnitude limit not measured.")
+            return None
+        return result(matched_mags(xs, ys), n)
+
+    # One sep.extract call holds the GIL, and its cost grows faster than the
+    # number of objects it finds: on a 12288 x 8034 drizzled IC 1805 master
+    # (worked on at 2457 x 1606) one call at 4 sigma took 31 s for 29.5k
+    # detections. A dense rung is detected tile by tile instead, as RGB Align
+    # does: fixed tiles overlapping by _DETECT_PAD, each star kept by the tile
+    # whose core holds its centroid. 9 s there, and the same limiting magnitude
+    # (16.92; 99.8% of the detections the same). 512 px was the fastest with the
+    # GUI process's 20M pixel stack, which every call pays ~0.23 s to allocate.
+    # (The depth ladder above rarely needs to go down that far.)
+    _DETECT_ONE_CALL_MAX_ABOVE = 100_000      # pixels over threshold (as RGB Align)
+    _DETECT_TILE = 512
+    _DETECT_PAD = 32
+
+    @classmethod
+    def _detect_stars(cls, sep, sub, rms, thresh=4.0, minarea=4):
+        """(x, y) of the sources in the background-subtracted sub, deblending
+        overflows (flag 4) left out."""
+        from setiastro.saspro.sep_tiled import ensure_pixstack, extract_small_first
+
+        def keep(objs, dx=0.0, dy=0.0, own=None):
+            ok = (objs["flag"] & 4) == 0
+            if own is not None:
+                ok &= own
+            return objs["x"][ok] + dx, objs["y"][ok] + dy
+
+        if int(np.count_nonzero(sub > thresh * rms)) <= cls._DETECT_ONE_CALL_MAX_ABOVE:
+            objs = extract_small_first(sep, sub, thresh, err=rms, minarea=minarea)
+            return keep(objs) if len(objs) else (np.empty(0), np.empty(0))
+        H, W = sub.shape
+        T, P = cls._DETECT_TILE, cls._DETECT_PAD
+        ensure_pixstack(sep, (T + 2 * P) ** 2)          # only ever raises it (see sep_tiled)
+        xs, ys, failed, tiles = [], [], 0, 0
+        for y0 in range(0, H, T):
+            for x0 in range(0, W, T):
+                y1, x1 = min(y0 + T, H), min(x0 + T, W)
+                py0, px0 = max(0, y0 - P), max(0, x0 - P)
+                tile = np.ascontiguousarray(sub[py0:min(H, y1 + P), px0:min(W, x1 + P)])
+                tiles += 1
+                try:
+                    objs = sep.extract(tile, thresh, err=rms, minarea=minarea)
+                except Exception:
+                    failed += 1
+                    continue
+                if len(objs) == 0:
+                    continue
+                ox, oy = objs["x"] + px0, objs["y"] + py0
+                own = ((ox >= (x0 - 0.5 if x0 else -np.inf)) & (ox < (x1 - 0.5 if x1 < W else np.inf))
+                       & (oy >= (y0 - 0.5 if y0 else -np.inf)) & (oy < (y1 - 0.5 if y1 < H else np.inf)))
+                x, y = keep(objs, px0, py0, own)
+                xs.append(x)
+                ys.append(y)
+        if failed == tiles:
+            raise RuntimeError("SEP failed on every tile")
+        if not xs:
+            return np.empty(0), np.empty(0)
+        return np.concatenate(xs), np.concatenate(ys)
 
 
     def preview(self, keep_view=False):
@@ -1819,6 +2159,85 @@ class SkyChartPanel(QWidget):
             finally:
                 self._restoring = was
 
+    # ---- labels edited by hand -------------------------------------------------
+    def _label_mode_toggled(self, on):
+        self.view.set_label_mode(on)
+        if on:
+            self.status.setText(self.tr("Edit labels: drag a label to move it; right-click it for its "
+                                        "text, leader line or to hide it."))
+
+    def _labels_changed(self):
+        self.btn_reset_labels.setEnabled(bool(self.params.label_edits))
+        self.preview(keep_view=True)
+
+    def _label_moved(self, b, dx, dy):
+        ed = self.params.label_edits.setdefault(b["key"], {})
+        ed["dx"] = float(b["lx"] - b["x"] + dx)
+        ed["dy"] = float(b["ly"] - b["y"] + dy)
+        if b.get("can_lead") and "leader" not in ed:
+            ed["leader"] = bool(b.get("leader"))      # keeps the line it had
+        self._labels_changed()
+
+    def _label_menu(self, b, gpos):
+        edits = self.params.label_edits
+        m = QMenu(self)
+        if b is not None:
+            key = b["key"]
+            # the line the user asked for (it shows once the label is apart from the object)
+            lead_on = bool(edits.get(key, {}).get("leader", b.get("leader")))
+            a_txt = m.addAction(self.tr("Edit text..."))
+            a_lead = None
+            if b.get("can_lead"):
+                a_lead = m.addAction(self.tr("Leader line"))
+                a_lead.setCheckable(True)
+                a_lead.setChecked(lead_on)
+            a_hide = m.addAction(self.tr("Hide label"))
+            a_reset = m.addAction(self.tr("Reset this label"))
+            a_reset.setEnabled(key in edits)
+            m.addSeparator()
+        hidden = list(getattr(self.renderer, "label_hidden", []) or [])
+        sub = m.addMenu(self.tr("Show hidden label"))
+        sub.setEnabled(bool(hidden))
+        shows = {sub.addAction(txt or key): key for key, txt in hidden}
+        a_all = m.addAction(self.tr("Reset all labels"))
+        a_all.setEnabled(bool(edits))
+        act = m.exec(gpos)
+        if act is None:
+            return
+        if act in shows:
+            ed = edits.get(shows[act], {})
+            ed.pop("hide", None)
+            if not ed:
+                edits.pop(shows[act], None)
+        elif act is a_all:
+            edits.clear()
+        elif b is not None and act is a_txt:
+            txt, ok = QInputDialog.getText(self, self.tr("Label text"),
+                                           self.tr("Text (empty: the automatic one):"), text=b["text"])
+            if not ok:
+                return
+            ed = edits.setdefault(b["key"], {})
+            txt = txt.strip()
+            if txt and txt != b["auto_text"]:
+                ed["text"] = txt
+            else:
+                ed.pop("text", None)
+        elif b is not None and act is a_lead:
+            edits.setdefault(b["key"], {})["leader"] = not lead_on
+        elif b is not None and act is a_hide:
+            edits.setdefault(b["key"], {})["hide"] = True
+        elif b is not None and act is a_reset:
+            edits.pop(b["key"], None)
+        else:
+            return
+        for k in [k for k, v in edits.items() if not v]:
+            edits.pop(k)
+        self._labels_changed()
+
+    def _reset_labels(self):
+        self.params.label_edits = {}
+        self._labels_changed()
+
     def _on_mouse(self, x_mm, y_mm):
         r = self.renderer
         if r is None:
@@ -1847,6 +2266,62 @@ class SkyChartPanel(QWidget):
             self._last_dir = str(Path(fn).parent)
         return fn
 
+    # ---- atlas ------------------------------------------------------------
+    def _atlas_changed(self):
+        self.lb_atlas.setText("")
+        self._schedule_save()
+
+    def make_atlas(self):
+        """Write the atlas of the chosen region as one multi-page PDF."""
+        p = self._get_params()
+        if p is None or not self._ensure_data():
+            return
+        self.params = p
+        try:
+            _over, pages, name, _ol = atlas_layout(p, self.data, p.atlas_region, p.atlas_fov,
+                                                   p.atlas_overlap / 100.0, self.log)
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Sky Chart"), self.tr("No atlas for this region:\n\n{0}").format(e))
+            return
+        n = len(pages)
+        if n > 60:
+            ans = QMessageBox.question(
+                self, self.tr("Sky Chart"),
+                self.tr("The atlas of {0} needs {1} pages at this field. Make it anyway?").format(name, n))
+            if ans != QMessageBox.StandardButton.Yes:
+                return
+        base = re.sub(r"[^\w\-]+", "_", f"{p.title or name} atlas").strip("_") or "atlas"
+        fn = self._ask_file("pdf", "", base)
+        if not fn:
+            return
+        from PyQt6.QtWidgets import QProgressDialog
+        dlg = QProgressDialog(self.tr("Drawing the atlas of {0}...").format(name), self.tr("Cancel"), 0, n + 1, self)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        dlg.setMinimumDuration(0)
+        dlg.setValue(0)
+
+        def progress(i, total):
+            dlg.setMaximum(total + 1)
+            dlg.setValue(i + 1)
+            dlg.setLabelText(self.tr("Drawing the atlas of {0}: page {1} of {2}").format(name, min(i + 1, total), total))
+            QApplication.processEvents()
+            return not dlg.wasCanceled()
+
+        try:
+            n = render_atlas_pdf(p, self.data, fn, p.atlas_region, p.atlas_fov, p.atlas_overlap / 100.0,
+                                 self.log, progress)
+        except Exception as e:
+            import traceback
+            self.log(traceback.format_exc())
+            QMessageBox.critical(self, self.tr("Sky Chart"), self.tr("Could not write the atlas:\n\n{0}").format(e))
+            return
+        finally:
+            dlg.close()
+        self.lb_atlas.setText(self.tr("{0} pages + index").format(n))
+        self.status.setText(self.tr("Atlas written: {0}").format(fn))
+        self.log(f"Atlas written: {fn} ({n} pages and the index)")
+        self._save_settings()
+
     def run(self):
         p = self._get_params()
         if p is None or not self._ensure_data():
@@ -1874,13 +2349,18 @@ class SkyChartPanel(QWidget):
             if p.out_image:
                 jobs.append(("image", None))
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            prog = self._progress(len(jobs) + 1)
             try:
                 if jobs and p.online_colors and p.colored_stars and not p.black_white:
+                    prog.step(self.tr("Completing the star colours from the Gaia archive…"))
                     try:                      # complete the colour cache before writing
                         ChartRenderer(p, self.data, self.log, wait_online=True)._select_stars()
                     except Exception as e:
                         self.log(f"Online Gaia colours not available: {e}")
+                steps = {"svg": self.tr("Writing the SVG chart…"), "pdf": self.tr("Writing the PDF chart…"),
+                         "png": self.tr("Rendering the PNG chart…"), "image": self.tr("Rendering the chart as a new image…")}
                 for kind, fn in jobs:
+                    prog.step(steps[kind])
                     if kind == "svg":
                         render_svg(p, self.data, fn, self.log)
                     elif kind == "pdf":
@@ -1917,6 +2397,7 @@ class SkyChartPanel(QWidget):
                     done.append(fn)
                     self.log(f"Chart written: {fn}")
             finally:
+                prog.close()
                 QApplication.restoreOverrideCursor()
             if done:
                 self.status.setText(self.tr("Chart written: {0}").format("; ".join(done)))

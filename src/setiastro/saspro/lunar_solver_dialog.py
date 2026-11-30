@@ -1018,8 +1018,12 @@ class LunarSolverDialog(QDialog):
         except Exception:
             pass
         took = next((n for n in sol.notes if n.startswith("solved in")), "")
-        self.lbl_status.setText(self.tr("Solved ({0}). The solution is stored with the image.").format(
-            took.replace("solved in ", "") if took else ""))
+        msg = self.tr("Solved ({0}). The solution is stored with the image.").format(
+            took.replace("solved in ", "") if took else "")
+        if getattr(sol, "utc_entered", ""):
+            msg += " " + self.tr("The time entered did not match the lighting, so it was solved for about {0} UTC, "
+                                 "the time the lighting shows.").format(sol.utc.replace("T", " ")[:16])
+        self.lbl_status.setText(msg)
 
     def _on_thread_finished(self):
         if self.sender() is self._worker:
@@ -1118,7 +1122,10 @@ class LunarSolverDialog(QDialog):
         else:
             self._res["sun"].setText(self.tr("colongitude {0:.1f}°").format(sol.colongitude))
         self._res["sun"].setToolTip(self.tr("Sub-solar point {0:+.2f}° latitude, {1:+.2f}° longitude").format(sla, slo))
-        if sol.date_known:
+        if sol.date_known and getattr(sol, "utc_entered", ""):
+            self._res["time"].setText(self.tr("about {0} UTC, read from the lighting ({1} UTC was entered)").format(
+                sol.utc.replace("T", " ")[:16], sol.utc_entered.replace("T", " ")[:16]))
+        elif sol.date_known:
             self._res["time"].setText(sol.utc.replace("T", " ")[:19] + " UTC")
         else:
             self._res["time"].setText(self.tr("no date (Sun angle and libration found by search)"))
@@ -1147,11 +1154,12 @@ class LunarSolverDialog(QDialog):
             types += list(_LINEAR_TYPES)
         if self.chk_lettered.isChecked():
             types += list(_LETTERED_TYPES)
+        sites = self._site_items(sol)        # landing sites don't depend on the feature boxes
         if not types:
-            return []
+            return sites
         feats = LS.visible_features(sol, min_px=float(min_px), types=tuple(types), max_count=1500)
         if not feats:
-            return []
+            return sites
         F = LS.load_features()
         index = {n: i for i, n in enumerate(F["name"])}
         if not self.chk_night.isChecked():
@@ -1174,7 +1182,7 @@ class LunarSolverDialog(QDialog):
             # a region's name sits on its centre: only label regions centred in frame
             if f[1] in _AREA_SET and 0 <= f[2] < W and 0 <= f[3] < H:
                 items.append(dict(name=f[0], area=True, anchor=(f[2], f[3]), r=f[4], poly=None, vis=None))
-        return items + self._site_items(sol)
+        return items + sites
 
     def _site_items(self, sol):
         if not self.chk_sites.isChecked():

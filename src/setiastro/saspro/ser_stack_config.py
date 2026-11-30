@@ -17,6 +17,7 @@ class SERStackConfig:
     track_mode: TrackMode = "planetary"
     surface_anchor: Optional[Tuple[int, int, int, int]] = None
     center_on_planet: bool = False
+    auto_crop: bool = False
     keep_percent: float = 20.0
     bayer_pattern: Optional[str] = None
 
@@ -80,6 +81,7 @@ class SERStackConfig:
         self.planet_simple_thresh = float(kwargs.pop("planet_simple_thresh", 0.5))
         self.planet_use_norm      = bool(kwargs.pop("planet_use_norm", False))
         self.center_on_planet     = bool(kwargs.pop("center_on_planet", False))
+        self.auto_crop            = bool(kwargs.pop("auto_crop", False))
         self.planet_smooth_sigma  = max(0.0, self.planet_smooth_sigma)
 
         # Field rotation correction

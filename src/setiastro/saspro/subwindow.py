@@ -3137,6 +3137,16 @@ class ImageSubWindow(QWidget):
             "autostretch_linked": bool(getattr(self, "_autostretch_linked", False)),
             "source_view_id": id(self),   # ← ADD THIS
         }
+        # The window size too, so a duplicate opens the same size as its
+        # source and the copied zoom and scroll show the same part of the
+        # image. Not from a maximized, minimized or shaded window.
+        try:
+            sw = self._mdi_subwindow()
+            if sw is not None and not (sw.isMaximized() or sw.isMinimized()
+                                       or sw.isShaded()):
+                state["source_sw_size"] = [int(sw.width()), int(sw.height())]
+        except Exception:
+            pass
         state.update(self._drag_identity_fields())
 
         roi = None

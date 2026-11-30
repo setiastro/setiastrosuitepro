@@ -523,18 +523,25 @@ class GaiaSpectraDB:
             raise
 
 
-    def get_spectrum(self, source_id: int) -> Optional[CalibratedSpectrum]:
+    def get_spectrum(self, source_id: int,
+                     check_bulk: bool = True) -> Optional[CalibratedSpectrum]:
         """
         Retrieve a spectrum by source ID.
         Lookup order:
           1. Bulk library (locally installed SQLite band files) — instant
           2. This cache DB (live-downloaded spectra)
+
+        The bulk lookup is deliberately NOT pinned to a Gaia release: most
+        callers (SSSC, SFCC) pass ids they just matched in that same bulk
+        library, whatever its release. Callers holding ids from elsewhere pin
+        their own bulk lookup and pass check_bulk=False to reach the cache
+        table alone (gaia_database.get_spectrum_any does).
         """
         sid = int(source_id)
 
         # ── 1. Check bulk library first ───────────────────────────────────
         try:
-            lib = _get_bulk_library()
+            lib = _get_bulk_library() if check_bulk else None
             if lib is not None:
                 bulk_spec = lib.get_spectrum(sid)
                 if bulk_spec is not None:

@@ -11,8 +11,9 @@
 # things a mosaic needs that a stack doesn't: overlap discovery, a global
 # (drift-free) placement solve, photometric equalisation, and compositing.
 #
-# Input tiles are OPEN VIEWS in SASpro (finished per-panel stacks), never files —
-# the view I/O mirrors Perfect Palette Picker.
+# Input tiles are finished per-panel stacks: OPEN VIEWS in SASpro (the view I/O
+# mirrors Perfect Palette Picker) and/or FILES added straight to the dialog, which
+# are read in the worker so a 30-panel mosaic never has to be opened as 30 views.
 from __future__ import annotations
 
 import math
@@ -196,10 +197,11 @@ class MosaicResult:
     origin: Tuple[float, float]       # canvas (x0, y0) in mosaic coords
     anchor: int = 0                   # tile index pinned as the placement gauge
     unplaced: List[str] = field(default_factory=list)  # tiles that couldn't be matched
+    unreadable: List[str] = field(default_factory=list)  # added files that couldn't be loaded
 
 
 # ===========================================================================
-# View I/O — tiles come from OPEN VIEWS, never files (Perfect Palette Picker pattern)
+# Tile I/O — OPEN VIEWS (Perfect Palette Picker pattern) and/or FILES
 # ===========================================================================
 def _find_main_window():
     from PyQt6.QtWidgets import QMainWindow, QApplication
@@ -314,7 +316,43 @@ def _as_float01(arr: np.ndarray) -> np.ndarray:
     return np.clip(a.astype(np.float32), 0.0, 1.0)
 
 
-def tile_from_subwindow(idx: int, title: str, sub) -> Optional[Tile]:
+# panel files the dialog takes (file picker filter, dropped files, dropped folders)
+TILE_FILE_EXTS = (".fit", ".fits", ".fts", ".fz", ".xisf", ".tif", ".tiff",
+                  ".png", ".jpg", ".jpeg")
+
+MAX_CROP_PCT = 25.0     # per edge; at the cap half of each axis is left
+
+
+def crop_edges(img: np.ndarray, pct: float) -> np.ndarray:
+    """Trim `pct` percent of the width from the left and right edges and of the
+    height from the top and bottom (stacking edge artefacts: alignment borders,
+    darkened rows). Returns a contiguous copy, or `img` itself at 0 %."""
+    pct = float(np.clip(pct, 0.0, MAX_CROP_PCT))
+    if pct <= 0.0:
+        return img
+    h, w = img.shape[:2]
+    cy, cx = int(round(h * pct / 100.0)), int(round(w * pct / 100.0))
+    if cy == 0 and cx == 0:
+        return img
+    return np.ascontiguousarray(img[cy:h - cy, cx:w - cx])
+
+
+def _make_tile(idx: int, name: str, img: np.ndarray, crop_pct: float = 0.0) -> Tile:
+    img = _as_float01(img)
+    # collapse a singleton channel to mono; keep genuine RGB
+    if img.ndim == 3 and img.shape[2] == 1:
+        img = img[..., 0]
+    img = crop_edges(img, crop_pct)        # before the quality score: edges would skew it
+
+    t = Tile(idx=idx, name=name, image=img)
+    try:
+        t.quality = float(_quality_score(_downsample_mono01(img, max_dim=512)))
+    except Exception:
+        t.quality = 0.0
+    return t
+
+
+def tile_from_subwindow(idx: int, title: str, sub, crop_pct: float = 0.0) -> Optional[Tile]:
     """Pull the document image out of an MDI subwindow and wrap it as a Tile."""
     try:
         view = sub.widget()
@@ -324,24 +362,26 @@ def tile_from_subwindow(idx: int, title: str, sub) -> Optional[Tile]:
             return None
     except Exception:
         return None
+    return _make_tile(idx, title, img, crop_pct)
 
-    img = _as_float01(img)
-    # collapse a singleton channel to mono; keep genuine RGB
-    if img.ndim == 3 and img.shape[2] == 1:
-        img = img[..., 0]
 
-    t = Tile(idx=idx, name=title, image=img)
+def tile_from_file(idx: int, path: str, crop_pct: float = 0.0) -> Optional[Tile]:
+    """Load a panel file as a Tile (same loader as File > Open); None if unreadable."""
+    from setiastro.saspro.legacy.image_manager import load_image
     try:
-        t.quality = float(_quality_score(_downsample_mono01(img, max_dim=512)))
-    except Exception:
-        t.quality = 0.0
-    return t
+        img = load_image(path)[0]
+    except Exception as e:
+        print(f"[SurfaceMosaic] could not load {path}: {e}")
+        return None
+    if img is None:
+        return None
+    return _make_tile(idx, os.path.basename(path), img, crop_pct)
 
 
-def tiles_from_selection(selection: List[Tuple[str, Any]]) -> List[Tile]:
+def tiles_from_selection(selection: List[Tuple[str, Any]], crop_pct: float = 0.0) -> List[Tile]:
     tiles: List[Tile] = []
     for i, (title, sub) in enumerate(selection):
-        t = tile_from_subwindow(i, title, sub)
+        t = tile_from_subwindow(i, title, sub, crop_pct)
         if t is not None:
             t.idx = len(tiles)
             tiles.append(t)
@@ -2074,12 +2114,13 @@ def run_surface_mosaic(tiles: List[Tile], cfg: Optional[SurfaceMosaicConfig] = N
 # Qt worker + minimal dialog
 # ===========================================================================
 try:
-    from PyQt6.QtCore import QThread, pyqtSignal, Qt, QPointF, QRectF
+    from PyQt6.QtCore import QThread, pyqtSignal, Qt, QPointF, QRectF, QSettings
     from PyQt6.QtGui import QPainter, QColor, QPen, QBrush, QPolygonF, QFont
     from PyQt6.QtWidgets import (
         QWidget, QVBoxLayout, QHBoxLayout, QListWidget, QListWidgetItem,
         QPushButton, QLabel, QProgressBar, QCheckBox, QComboBox, QMessageBox,
         QDialog, QFormLayout, QSpinBox, QDoubleSpinBox, QDialogButtonBox, QGroupBox,
+        QFileDialog,
     )
     from setiastro.saspro.widgets.factory_reset import (
         make_reset_button, snapshot_controls, restore_controls)
@@ -2215,23 +2256,78 @@ if _HAVE_QT:
             p.end()
 
 
+    # A running worker is held here until it finishes, so neither dropping the
+    # dialog's reference nor closing the dialog mid-run destroys a live QThread.
+    _LIVE_THREADS: set = set()
+
+    def _keep_until_finished(thread: QThread) -> None:
+        _LIVE_THREADS.add(thread)
+        thread.finished.connect(lambda t=thread: _LIVE_THREADS.discard(t))
+
+    class _TileFootprint:
+        """What TileLayoutView draws, without the pixels: the dialog keeps the
+        last layout on screen, and keeping whole tiles for that would hold every
+        panel in memory until the next run."""
+        __slots__ = ("idx", "name", "w", "h", "tx", "ty", "theta")
+
+        def __init__(self, t: Tile):
+            self.idx, self.name, self.w, self.h = t.idx, t.name, t.w, t.h
+            self.tx, self.ty, self.theta = t.tx, t.ty, t.theta
+
+    class _LayoutSummary:
+        __slots__ = ("tiles", "pairs", "anchor")
+
+        def __init__(self, result: MosaicResult):
+            self.tiles = [_TileFootprint(t) for t in result.tiles]
+            self.pairs = list(result.pairs or [])
+            self.anchor = result.anchor
+
     class SurfaceMosaicWorker(QThread):
         progress = pyqtSignal(int, int, str)
         finished_ok = pyqtSignal(object)   # MosaicResult
         failed = pyqtSignal(str)
 
-        def __init__(self, tiles: List[Tile], cfg: SurfaceMosaicConfig):
+        def __init__(self, sources: List[Any], cfg: SurfaceMosaicConfig, crop_pct: float = 0.0):
+            """`sources` in list order: a Tile (from an open view, already built
+            and cropped on the GUI thread) or a file path, loaded and cropped here."""
             # QThread workers use parent=None (SASpro convention)
             super().__init__(None)
-            self._tiles = tiles
+            self._sources = list(sources)
             self._cfg = cfg
+            self._crop_pct = float(crop_pct)
+
+        def _load_tiles(self):
+            paths = [s for s in self._sources if isinstance(s, str)]
+            tiles, unreadable, done = [], [], 0
+            for s in self._sources:
+                if isinstance(s, str):
+                    self.progress.emit(done, len(paths), _tr("Loading files"))
+                    t = tile_from_file(len(tiles), s, self._crop_pct)
+                    done += 1
+                    if t is None:
+                        unreadable.append(os.path.basename(s))
+                        continue
+                else:
+                    t = s
+                t.idx = len(tiles)
+                tiles.append(t)
+            self._sources = []                 # the tiles own the pixels from here
+            return tiles, unreadable
 
         def run(self):
             try:
+                tiles, unreadable = self._load_tiles()
+                if len(tiles) < 2:
+                    msg = _tr("Need at least two readable tiles to build a mosaic.")
+                    if unreadable:
+                        msg += "\n\n" + _tr("These files could not be read:") + "\n" + "\n".join(
+                            f"  • {n}" for n in unreadable)
+                    raise RuntimeError(msg)
                 res = run_surface_mosaic(
-                    self._tiles, self._cfg,
+                    tiles, self._cfg,
                     progress_cb=lambda a, b, s: self.progress.emit(int(a), int(b), str(s)),
                 )
+                res.unreadable = unreadable
                 self.finished_ok.emit(res)
             except Exception as e:  # surface the error to the GUI thread
                 self.failed.emit(str(e))
@@ -2249,6 +2345,8 @@ if _HAVE_QT:
             self.doc_manager = doc_manager
             self._worker: Optional[SurfaceMosaicWorker] = None
             self._views: List[Tuple[str, Any]] = []
+            self._settings = QSettings()
+            self.setAcceptDrops(True)          # panel files / folders dropped anywhere on the tool
 
             # advanced params (edited via the Advanced dialog), seeded from defaults
             _d = SurfaceMosaicConfig()
@@ -2279,7 +2377,10 @@ if _HAVE_QT:
 
             # ---- left column: view selection + options + run ----
             left = QVBoxLayout()
-            left.addWidget(QLabel(self.tr("Select the open views to mosaic (finished per-panel stacks):")))
+            lbl_tiles = QLabel(self.tr("Tiles to mosaic (finished per-panel stacks): tick open views, "
+                                       "or add or drop files:"))
+            lbl_tiles.setWordWrap(True)
+            left.addWidget(lbl_tiles)
 
             self.view_list = QListWidget()
             self.view_list.setSelectionMode(QListWidget.SelectionMode.NoSelection)
@@ -2293,9 +2394,38 @@ if _HAVE_QT:
             self.btn_selectall.clicked.connect(self._toggle_select_all)
             btn_row.addWidget(self.btn_selectall)
             btn_row.addStretch(1)
+            self.btn_add_files = QPushButton(self.tr("Add Files…"))
+            self.btn_add_files.setToolTip(self.tr(
+                "Add panel files without opening them in SASpro. They are read when you "
+                "build the mosaic. You can also drop files or a folder onto this window."))
+            self.btn_add_files.clicked.connect(self._pick_files)
+            btn_row.addWidget(self.btn_add_files)
+            self.btn_clear_files = QPushButton(self.tr("Clear Files"))
+            self.btn_clear_files.setToolTip(self.tr("Remove every added file from the list "
+                                                    "(open views stay)"))
+            self.btn_clear_files.clicked.connect(self._clear_files)
+            btn_row.addWidget(self.btn_clear_files)
             left.addLayout(btn_row)
 
             self.view_list.itemChanged.connect(self._update_selectall_label)
+
+            crop_row = QHBoxLayout()
+            crop_row.addWidget(QLabel(self.tr("Trim tile edges:")))
+            self.spin_crop = QDoubleSpinBox()
+            self.spin_crop.setRange(0.0, MAX_CROP_PCT)
+            self.spin_crop.setDecimals(1)
+            self.spin_crop.setSingleStep(0.5)
+            self.spin_crop.setSuffix(" %")
+            self.spin_crop.setSpecialValueText(self.tr("Off"))
+            self.spin_crop.setValue(0.0)
+            self.spin_crop.setToolTip(self.tr(
+                "Cut this percentage off every edge of every tile (open views and files) "
+                "before matching, to remove stacking edge artefacts. 5 % takes 5 % of the "
+                "width from the left and from the right, and 5 % of the height from the top "
+                "and from the bottom. The open images themselves are not changed."))
+            crop_row.addWidget(self.spin_crop)
+            crop_row.addStretch(1)
+            left.addLayout(crop_row)
 
             opt_row = QHBoxLayout()
             self.chk_rotation = QCheckBox(self.tr("Solve rotation"))
@@ -2368,24 +2498,144 @@ if _HAVE_QT:
 
         def _reset_to_factory(self):
             """Options and the Advanced parameters back to their defaults; the
-            chosen views are left alone."""
+            chosen views and added files are left alone."""
             w = self._worker
             if w is not None and w.isRunning():
                 return
             restore_controls(self._factory)
             self._adv = dict(self._factory_adv)
 
-        # ---- views ----
+        # ---- tile list: open views first, then added files ----
+        # each row carries ("view", subwindow) or ("file", path) in UserRole
+        _ROLE = Qt.ItemDataRole.UserRole
+
+        def _add_row(self, text: str, src: Tuple[str, Any], checked: bool, tip: str = ""):
+            it = QListWidgetItem(text)
+            it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            it.setCheckState(Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
+            it.setData(self._ROLE, src)
+            if tip:
+                it.setToolTip(tip)
+            self.view_list.addItem(it)
+
+        def _rows(self):
+            for r in range(self.view_list.count()):
+                it = self.view_list.item(r)
+                yield it, it.data(self._ROLE)
+
+        def _file_rows(self) -> List[Tuple[str, bool]]:
+            return [(src[1], it.checkState() == Qt.CheckState.Checked)
+                    for it, src in self._rows() if src and src[0] == "file"]
+
+        def _update_count_status(self):
+            n_files = len(self._file_rows())
+            if n_files:
+                self.status.setText(self.tr("{0} open view(s), {1} file(s).").format(
+                    len(self._views), n_files))
+            else:
+                self.status.setText(self.tr("{0} open view(s).").format(len(self._views)))
+
         def refresh_views(self):
+            """Rescan the open views. Ticks survive for views still open, and the
+            added files stay in the list with their ticks."""
+            ticked = {id(src[1]) for it, src in self._rows()
+                      if src and src[0] == "view" and it.checkState() == Qt.CheckState.Checked}
+            files = self._file_rows()
             self._views = list_open_views()
+            self.view_list.blockSignals(True)
             self.view_list.clear()
-            for title, _sub in self._views:
-                it = QListWidgetItem(title)
-                it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                it.setCheckState(Qt.CheckState.Unchecked)
-                self.view_list.addItem(it)
-            self.status.setText(self.tr("{0} open view(s).").format(len(self._views)))
+            for title, sub in self._views:
+                self._add_row(title, ("view", sub), id(sub) in ticked)
+            for path, on in files:
+                self._add_row(os.path.basename(path), ("file", path), on, path)
+            self.view_list.blockSignals(False)
+            self._update_count_status()
             self._update_selectall_label()
+
+        # ---- files ----
+        def _pick_files(self):
+            start = self._settings.value("surface_mosaic/last_dir", "", type=str) or ""
+            exts = " ".join("*" + e for e in TILE_FILE_EXTS)
+            paths, _ = QFileDialog.getOpenFileNames(
+                self, self.tr("Add Panel Files"), start,
+                self.tr("Images ({0});;All Files (*)").format(exts))
+            if paths:
+                self._settings.setValue("surface_mosaic/last_dir", os.path.dirname(paths[0]))
+                self._add_files(paths, any_file=True)
+
+        def _add_files(self, paths, any_file: bool = False) -> int:
+            """Add panel files (picked, or dropped as files or folders), ticked.
+            A folder adds its own image files, not its subfolders'. Dropped files
+            must have an image extension; picked ones may be anything (the picker
+            has All Files). Nothing is read until Build Mosaic."""
+            found = []
+            for p in paths:
+                p = os.path.normpath(str(p))
+                if os.path.isdir(p):
+                    try:
+                        names = sorted(os.listdir(p), key=str.casefold)
+                    except OSError:
+                        continue
+                    found += [os.path.join(p, f) for f in names
+                              if f.lower().endswith(TILE_FILE_EXTS) and os.path.isfile(os.path.join(p, f))]
+                elif os.path.isfile(p) and (any_file or p.lower().endswith(TILE_FILE_EXTS)):
+                    found.append(p)
+            have = {os.path.normcase(path) for path, _on in self._file_rows()}
+            added = 0
+            self.view_list.blockSignals(True)
+            for p in found:
+                k = os.path.normcase(p)
+                if k in have:
+                    continue
+                have.add(k)
+                self._add_row(os.path.basename(p), ("file", p), True, p)
+                added += 1
+            self.view_list.blockSignals(False)
+            self._update_count_status()
+            self._update_selectall_label()
+            return added
+
+        def _clear_files(self):
+            if self._busy():
+                return
+            for r in reversed(range(self.view_list.count())):
+                src = self.view_list.item(r).data(self._ROLE)
+                if src and src[0] == "file":
+                    self.view_list.takeItem(r)
+            self._update_count_status()
+            self._update_selectall_label()
+
+        def _busy(self) -> bool:
+            w = self._worker
+            return w is not None and w.isRunning()
+
+        @staticmethod
+        def _dropped_paths(e) -> List[str]:
+            md = e.mimeData()
+            if md is None or not md.hasUrls():
+                return []
+            return [u.toLocalFile() for u in md.urls() if u.isLocalFile()]
+
+        def dragEnterEvent(self, e):
+            if self._dropped_paths(e):
+                e.acceptProposedAction()
+            else:
+                e.ignore()
+
+        def dragMoveEvent(self, e):
+            if self._dropped_paths(e):
+                e.acceptProposedAction()
+            else:
+                e.ignore()
+
+        def dropEvent(self, e):
+            paths = self._dropped_paths(e)
+            if not paths:
+                e.ignore()
+                return
+            e.acceptProposedAction()
+            if self._add_files(paths) == 0:
+                self.status.setText(self.tr("No new image files in what was dropped."))
 
         def _checked_count(self) -> int:
             return sum(1 for r in range(self.view_list.count())
@@ -2409,13 +2659,10 @@ if _HAVE_QT:
             self.btn_selectall.setText(self.tr("Select none") if all_checked else self.tr("Select all"))
             self.btn_selectall.setEnabled(n > 0)
 
-        def _selected_views(self) -> List[Tuple[str, Any]]:
-            sel = []
-            for row in range(self.view_list.count()):
-                it = self.view_list.item(row)
-                if it.checkState() == Qt.CheckState.Checked:
-                    sel.append(self._views[row])
-            return sel
+        def _selected_sources(self) -> List[Tuple[str, str, Any]]:
+            """Ticked rows in list order: (kind, title, subwindow-or-path)."""
+            return [(src[0], it.text(), src[1]) for it, src in self._rows()
+                    if src and it.checkState() == Qt.CheckState.Checked]
 
         def _cfg_from_ui(self) -> SurfaceMosaicConfig:
             cfg = SurfaceMosaicConfig()
@@ -2594,23 +2841,39 @@ if _HAVE_QT:
 
         # ---- run ----
         def _on_run(self):
-            sel = self._selected_views()
-            if len(sel) < 2:
-                QMessageBox.warning(self, self.tr("Pick tiles"), self.tr("Select at least two views."))
+            if self._busy():
                 return
-            tiles = tiles_from_selection(sel)
-            if len(tiles) < 2:
+            sel = self._selected_sources()
+            if len(sel) < 2:
+                QMessageBox.warning(self, self.tr("Pick tiles"),
+                                    self.tr("Tick at least two tiles (open views or files)."))
+                return
+            crop = float(self.spin_crop.value())
+            # views are copied here on the GUI thread (the document may change once
+            # the dialog is free again); files are read by the worker
+            sources = []
+            for kind, title, obj in sel:
+                if kind == "file":
+                    sources.append(obj)
+                else:
+                    t = tile_from_subwindow(len(sources), title, obj, crop)
+                    if t is not None:
+                        sources.append(t)
+            if len(sources) < 2:
                 QMessageBox.warning(self, self.tr("No images"), self.tr("Selected views had no images."))
                 return
 
             self.btn_run.setEnabled(False)
+            self.btn_clear_files.setEnabled(False)
             self.status.setText(self.tr("Working…"))
             self.layout_view.clear()
-            self._worker = SurfaceMosaicWorker(tiles, self._cfg_from_ui())
-            self._worker.progress.connect(self._on_progress)
-            self._worker.finished_ok.connect(self._on_done)
-            self._worker.failed.connect(self._on_fail)
-            self._worker.start()
+            w = SurfaceMosaicWorker(sources, self._cfg_from_ui(), crop)
+            w.progress.connect(self._on_progress)
+            w.finished_ok.connect(self._on_done)
+            w.failed.connect(self._on_fail)
+            _keep_until_finished(w)
+            self._worker = w
+            w.start()
 
         def _on_progress(self, a: int, b: int, label: str):
             pct = int(100 * a / max(1, b))
@@ -2619,13 +2882,24 @@ if _HAVE_QT:
 
         def _on_done(self, result):
             self.btn_run.setEnabled(True)
-            self.layout_view.set_result(result)
+            self.btn_clear_files.setEnabled(True)
+            # the layout panel keeps footprints only, so the tiles' pixels go with `result`
+            self.layout_view.set_result(_LayoutSummary(result))
             unplaced = list(getattr(result, "unplaced", []) or [])
+            unreadable = list(getattr(result, "unreadable", []) or [])
             try:
                 push_mosaic_to_view(result.image, title="Surface Mosaic",
                                     doc_manager=self.doc_manager)
+                if unplaced or unreadable:
+                    self.status.setText(self.tr("Mosaic opened — {0} tile(s) left out.").format(
+                        len(unplaced) + len(unreadable)))
+                if unreadable:
+                    names = "\n".join(f"  • {n}" for n in unreadable)
+                    QMessageBox.warning(
+                        self, self.tr("Some files could not be read"),
+                        self.tr("These files could not be loaded and were left out of the "
+                                "mosaic:\n\n{0}").format(names))
                 if unplaced:
-                    self.status.setText(self.tr("Mosaic opened — {0} tile(s) excluded (no match).").format(len(unplaced)))
                     names = "\n".join(f"  • {n}" for n in unplaced)
                     QMessageBox.warning(
                         self, self.tr("Some tiles could not be matched"),
@@ -2634,15 +2908,15 @@ if _HAVE_QT:
                                 "\n\nThis usually means too little overlap or too little structure "
                                 "(poor seeing). Try more overlap, sharper panels, or the fallback / "
                                 "matching-boost options in Advanced.").format(names))
-                else:
+                if not (unplaced or unreadable):
                     self.status.setText(self.tr("Mosaic opened in a new view."))
             except Exception as e:
                 QMessageBox.critical(self, self.tr("Open failed"), str(e))
                 self.status.setText(self.tr("Mosaic built, but couldn't open a view."))
-            self._worker = None
 
         def _on_fail(self, msg: str):
             self.btn_run.setEnabled(True)
+            self.btn_clear_files.setEnabled(True)
             self.status.setText(self.tr("Failed."))
             QMessageBox.critical(self, self.tr("Mosaic failed"), msg)
             self._worker = None
