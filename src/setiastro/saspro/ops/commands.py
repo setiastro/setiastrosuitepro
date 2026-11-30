@@ -196,6 +196,11 @@ ALIASES: Dict[str, str] = {
     "extract_narrowband": "nbextract",
     "nbx": "nbextract",
 
+    # Spectrophotometric colour calibration
+    "sfcc": "sfcc",
+    "spcc": "sfcc",
+    "sssc": "sssc",
+
     "export_fits": "export_fits",
     "export fits": "export_fits",
     "save_fits": "export_fits",
@@ -2072,6 +2077,97 @@ register(CommandSpec(
         "ctx.run_command('nbextract', {'preset': 'Custom', 'line1_name': 'Ha', 'line2_name': 'OIII', 'center1_nm': 656.28, 'bw1_nm': 3.0, 'center2_nm': 500.7, 'bw2_nm': 3.0})",
         "ctx.run_command('nbextract', {'preset': 'Ha / OIII', 'q1': 0.7, 'q2': 0.6})",
         "ctx.run_command('nbextract', {'preset': 'Ha / OIII', 'allow_fallback': True})",
+    ],
+    supports_mono=False,
+    supports_rgb=True,
+    supports_linear=True,
+    supports_nonlinear=True,
+))
+
+
+# SPCC and SSSC share one preset shape (spectral_calibration_preset). No
+# defaults on purpose: a key left out takes the value saved by the window, so
+# an empty preset calibrates with the user's current settings.
+def _spectral_calibration_presets(sssc: bool) -> list:
+    specs = [
+        PresetSpec("white_reference", "str",
+                   desc="SED key of the star that should come out white: 'G2V' "
+                        "(the Sun, usual), 'A0V' (Vega) or another Pickles type."),
+    ]
+    if not sssc:
+        specs.append(PresetSpec("sensor", "str",
+                                desc="Sensor QE curve name, as in the Curve Manager."))
+    specs += [
+        PresetSpec("r_filter", "str", desc="R filter curve name, or '(None)'."),
+        PresetSpec("g_filter", "str", desc="G filter curve name, or '(None)'."),
+        PresetSpec("b_filter", "str", desc="B filter curve name, or '(None)'."),
+        PresetSpec("lp_filter", "str", desc="First LP / UV-IR cut filter curve, or '(None)'."),
+        PresetSpec("lp_filter2", "str", desc="Second LP / cut filter curve, or '(None)'."),
+        PresetSpec("neutralize", "bool",
+                   desc="Also neutralise the sky background after calibrating "
+                        "(off when left out)."),
+        PresetSpec("auto_sigma", "bool",
+                   desc="Pick the star detection σ automatically."),
+        PresetSpec("sep_sigma", "int", min=2, max=100,
+                   desc="Star detection σ when auto_sigma is off."),
+    ]
+    if sssc:
+        specs += [
+            PresetSpec("camera_label", "str",
+                       desc="Camera / rig name: with the filters it names the "
+                            "session history the run is saved under."),
+            PresetSpec("n_ctrl", "int", min=4, max=24,
+                       desc="Control points per channel for the Stage 3 R(λ) solve."),
+            PresetSpec("max_stars", "int", min=100, max=2000,
+                       desc="Most calibrator stars measured (brightest first)."),
+        ]
+    return specs
+
+
+register(CommandSpec(
+    id="sfcc",
+    name="Spectrophotometric Flux Color Calibration (SPCC)",
+    group="Color",
+    import_path="setiastro.saspro.spectral_calibration_preset",
+    callable_name="run_sfcc_via_preset",
+    notes=(
+        "Colour calibration from the spectra of the stars in the image (Gaia XP, "
+        "Pickles templates) through the filter and sensor curves, with no window. "
+        "Plate-solves the image first if it has no WCS. Every key is optional: a "
+        "key left out takes the SPCC window's saved setting, so {} calibrates "
+        "with the current SPCC settings. Applied as one undoable step."
+    ),
+    presets=_spectral_calibration_presets(sssc=False),
+    aliases=["spcc"],
+    examples=[
+        "ctx.run_command('sfcc', {})",
+        "ctx.run_command('sfcc', {'white_reference': 'G2V', 'neutralize': True})",
+    ],
+    supports_mono=False,
+    supports_rgb=True,
+    supports_linear=True,
+    supports_nonlinear=True,
+))
+
+
+register(CommandSpec(
+    id="sssc",
+    name="Spectrophotometric Standard Star Calibration (SSSC)",
+    group="Color",
+    import_path="setiastro.saspro.spectral_calibration_preset",
+    callable_name="run_sssc_via_preset",
+    notes=(
+        "Colour calibration that solves the camera's response from Gaia XP star "
+        "spectra through the filter curves (no sensor curve), with no window. "
+        "Plate-solves the image first if it has no WCS. Each run is saved to the "
+        "session history of its filters and camera name, as in the window. Every "
+        "key is optional: a key left out takes the SSSC window's saved setting, so "
+        "{} calibrates with the current SSSC settings. Applied as one undoable step."
+    ),
+    presets=_spectral_calibration_presets(sssc=True),
+    examples=[
+        "ctx.run_command('sssc', {})",
+        "ctx.run_command('sssc', {'camera_label': 'IMX492 EdgeHD', 'neutralize': True})",
     ],
     supports_mono=False,
     supports_rgb=True,

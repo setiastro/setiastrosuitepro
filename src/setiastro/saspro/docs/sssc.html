@@ -241,6 +241,17 @@ colour spread (add span).</p>
 step; the metadata records the stage reached, star count, residual RMS, gains,
 B&minus;V range and session id for traceability.</p>
 
+<h3>Shortcuts and Function Bundles</h3>
+<p>The grip at the bottom of the settings column carries the window's current
+settings. Drag it to the canvas for a shortcut, or into a Function Bundle for a
+step; drop it on an image to calibrate that image straight away, with no window.
+To change a step's settings, use <b>Edit Preset</b>: the form opens on the
+settings saved in the SSSC window. A shortcut or step keeps the settings it was
+made with; a step with an empty preset uses whatever the SSSC window has saved.</p>
+<p>A run from a shortcut or bundle plate-solves an image that isn't solved yet,
+and is saved to the session history like a run from the window. Scripts can
+call it as <code>ctx.run_command('sssc', {})</code>.</p>
+
 <h2>2. Technical details</h2>
 <p class="tech-lead">RGB only. The core departure from SFCC: SSSC never
 multiplies by a sensor QE curve. Instead it treats the per-channel system

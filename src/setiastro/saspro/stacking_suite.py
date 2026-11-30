@@ -7716,6 +7716,66 @@ class SplitPreviewWidget(QWidget):
 # Updated FlatStrengthPreviewDialog  — uses SplitPreviewWidget
 # =============================================================================
 
+def threshold_spin_precision(values):
+    """(decimals, step) for a typed threshold on one metric's values.
+
+    The step is about a hundredth of the values' spread, with one decimal more
+    than the step needs. It follows the data, not the metric: Background is
+    ~1e-3 on normalized frames and hundreds in ADU. A step of 1 or more (star
+    counts) gets no decimals. Shared with Blink's metrics panel.
+    """
+    v = np.asarray(values, dtype=np.float64).ravel()
+    v = v[np.isfinite(v)]
+    span = float(v.max() - v.min()) if v.size else 0.0
+    if not span > 0:
+        span = abs(float(v[0])) if v.size and v[0] != 0 else 1.0
+    step = 10.0 ** (math.floor(math.log10(span)) - 2)
+    if step >= 1.0:
+        return 0, step
+    return max(0, min(8, 1 - int(math.floor(math.log10(step))))), step
+
+
+class ThresholdSpinBox(QDoubleSpinBox):
+    """A typed threshold. The value applies on Enter, on leaving the box or on an
+    arrow step, not on every keystroke. Enter stays in the box: a spin box
+    passes Return on to its dialog, which would press the default button."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setKeyboardTracking(False)
+        self.setRange(-1e9, 1e9)
+
+    def keyPressEvent(self, ev):
+        super().keyPressEvent(ev)
+        if ev.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            ev.accept()
+
+    def show_value(self, value):
+        """Follow the line without sending the value back to it."""
+        try:
+            value = float(value)
+            if not math.isfinite(value):
+                return
+            self.blockSignals(True)
+            try:
+                self.setValue(value)
+            finally:
+                self.blockSignals(False)
+        except RuntimeError:            # box already deleted with its panel
+            pass
+
+    def set_precision_for(self, values, line_value=None):
+        decimals, step = threshold_spin_precision(values)
+        self.blockSignals(True)
+        try:
+            self.setDecimals(decimals)
+            self.setSingleStep(step)
+        finally:
+            self.blockSignals(False)
+        if line_value is not None:
+            self.show_value(line_value)
+
+
 class SubRejectionDialog(QDialog):
     """
     Interactive sub-rejection review — one scatter plot of weighted frame
@@ -7919,6 +7979,7 @@ class SubRejectionDialog(QDialog):
         self._active_plots: dict = {}
         self._active_scatters: dict = {}
         self._active_lines: dict = {}
+        self._active_spins: dict = {}
 
         # Resize now that we know whether Advanced is available.
         self.resize(1080, 760 if self._has_advanced else 680)
@@ -8053,12 +8114,28 @@ class SubRejectionDialog(QDialog):
     # ──────────────────────────────────────────────────────────────────
     # Filter + mode switching
     # ──────────────────────────────────────────────────────────────────
+    def _commit_typed_thresholds(self):
+        """Apply a value typed in a threshold box but not yet entered. A box
+        applies its value when it loses focus, but a button click does not
+        take focus on macOS: Advanced/Simple rebuilds the panels first, and
+        Apply could read the lines before the closing window's focus-out."""
+        for sp in list(self._active_spins.values()):
+            try:
+                sp.interpretText()
+            except RuntimeError:
+                pass
+
+    def accept(self):
+        self._commit_typed_thresholds()
+        super().accept()
+
     def _snapshot_live_thresholds(self):
         """Copy every active threshold line's current position back into
         ``_per_filter[current]['thresholds']``. Called on every filter
         change, mode toggle, and before producing ``rejected_paths()``."""
         if not self._current_filter:
             return
+        self._commit_typed_thresholds()
         thresholds = self._per_filter[self._current_filter]["thresholds"]
         for mk, ln in list(self._active_lines.items()):
             try:
@@ -8093,8 +8170,9 @@ class SubRejectionDialog(QDialog):
         self._active_plots.clear()
         self._active_scatters.clear()
         self._active_lines.clear()
+        self._active_spins.clear()
 
-        new_area = self._render_simple(fname) if self._mode == "simple" \
+        new_area =self._render_simple(fname) if self._mode == "simple" \
                    else self._render_advanced(fname)
 
         self._v.replaceWidget(self._plot_area, new_area)
@@ -8128,11 +8206,11 @@ class SubRejectionDialog(QDialog):
         return area
 
     def _build_metric_panel(self, fname: str, mk: str,
-                            short_title: bool = False) -> pg.PlotWidget:
+                            short_title: bool = False) -> QWidget:
         """One scatter plot (dots sorted by this metric's value ascending)
         with median + ±1σ/±2σ/±3σ dashed guides and a draggable red
-        threshold line. Registers itself in ``_active_*`` so refresh and
-        snapshot can find it."""
+        threshold line, and under it a box to type the threshold. Registers
+        itself in ``_active_*`` so refresh and snapshot can find it."""
         import numpy as _np
 
         data = self._per_filter[fname]
@@ -8230,10 +8308,37 @@ class SubRejectionDialog(QDialog):
             hi = max(vmax, float(th)) + 0.1 * span
             plot.getPlotItem().getViewBox().setYRange(lo, hi)
 
+        # Typed threshold. Dragging the line to an exact value is fiddly, so
+        # this box moves the same line; _refresh_colors and the snapshot keep
+        # reading the line, so nothing downstream changes.
+        spin = ThresholdSpinBox()
+        spin.setRange(-1e9 if _plo is None else float(_plo),
+                      1e9 if _phi is None else float(_phi))
+        spin.set_precision_for(values, thresh_line.value())
+        spin.setToolTip(self.tr(
+            "Type an exact threshold; it applies on Enter or when you leave the box."
+        ))
+        spin.valueChanged.connect(lambda v, _ln=thresh_line: _ln.setPos(float(v)))
+        thresh_line.sigPositionChanged.connect(
+            lambda ln, _sp=spin: _sp.show_value(ln.value()))
+
+        panel = QWidget()
+        pv = QVBoxLayout(panel)
+        pv.setContentsMargins(0, 0, 0, 0)
+        pv.setSpacing(2)
+        pv.addWidget(plot, 1)
+        row = QHBoxLayout()
+        row.addWidget(QLabel(self.tr("Reject above:") if higher_worse
+                             else self.tr("Reject below:")))
+        row.addWidget(spin)
+        row.addStretch(1)
+        pv.addLayout(row)
+
         self._active_plots[mk] = plot
         self._active_scatters[mk] = scat
         self._active_lines[mk] = thresh_line
-        return plot
+        self._active_spins[mk] = spin
+        return panel
 
     # ──────────────────────────────────────────────────────────────────
     # Live updates
@@ -28972,15 +29077,25 @@ class StackingSuiteDialog(QDialog):
             # different threshold is just another measurement pass. No-ops
             # on CPU-only runs, small groups, tightly clustered scores, or
             # when the user disables the feature in Settings.
+            #
+            # "Register N New -> Integrate All" measured only the new frames
+            # here. Registration never reads these weights, and the integrate
+            # step it hands off to re-weights every frame and runs rejection
+            # over the whole set, so a review here showed part of the set and
+            # its choices were thrown away. Leave it to that step.
             # ─────────────────────────────────────────────────────────────
-            try:
-                self._apply_sub_rejection(
-                    measured_frames,
-                    star_counts=star_counts,
-                    preview_medians=preview_medians,
-                )
-            except Exception as _e:
-                self.update_status(f"⚠️ Sub rejection skipped: {_e}")
+            if getattr(self, "_integrate_full_after_register", None):
+                self.update_status("ℹ️ Sub rejection deferred to integration, where it "
+                                   "covers the full set (existing + new frames).")
+            else:
+                try:
+                    self._apply_sub_rejection(
+                        measured_frames,
+                        star_counts=star_counts,
+                        preview_medians=preview_medians,
+                    )
+                except Exception as _e:
+                    self.update_status(f"⚠️ Sub rejection skipped: {_e}")
 
             ref_stats_meas = star_counts.get(self.reference_frame, {"count": 0, "eccentricity": 0.0})
             ref_count = ref_stats_meas["count"]

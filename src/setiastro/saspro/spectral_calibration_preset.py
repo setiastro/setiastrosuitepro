@@ -1,0 +1,623 @@
+# saspro/spectral_calibration_preset.py — headless SPCC (SFCC) and SSSC
+# SetiAstro Suite Pro  ·  Franklin Marek  ·  www.setiastro.com
+# -----------------------------------------------------------------------------
+# The preset half of sfcc.py and sssc.py: run either colour calibration with no
+# window (a Function Bundle step, a shortcut dropped on an image, or
+# ctx.run_command('sfcc' | 'sssc', {...})), open the window seeded from a
+# preset, and the small preset editor both use.
+#
+# HOW A HEADLESS RUN WORKS
+# A hidden SFCCDialog / SSSCDialog does the work, so the star fetch, photometry
+# and colour maths are the windows' own; NBExtract's batch does the same. Its
+# doc manager is a shim whose active document is the run's target. Where the
+# window would show a message, the run stops with that text instead
+# (sfcc._HeadlessMessageBox).
+#
+# WHAT A PRESET HOLDS
+# Every key is optional. A missing key takes the value saved by the window, so
+# an empty preset means "calibrate with my current SPCC / SSSC settings". The
+# windows' grips and the preset editor write every key, so a shortcut or bundle
+# step made from them does the same thing after the window's settings change.
+# A run never changes the window's saved settings: the preset goes onto the
+# hidden window with its signals blocked (each control saves itself on change).
+#
+# PLATE SOLVING
+# An unsolved image is solved first, without asking, as SRGC does: running the
+# step is the instruction, and refusing every unsolved file in a bundle would
+# only make the step useless.
+# -----------------------------------------------------------------------------
+from __future__ import annotations
+
+import os
+
+from PyQt6.QtCore import QCoreApplication, QSettings, QStandardPaths, Qt
+from PyQt6.QtWidgets import (
+    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox,
+    QHBoxLayout, QLabel, QLineEdit, QSpinBox, QVBoxLayout,
+)
+
+NONE = "(None)"
+TITLES = {"sfcc": "SPCC", "sssc": "SSSC"}
+
+_FILTER_KEYS = ("r_filter", "g_filter", "b_filter", "lp_filter", "lp_filter2")
+_COMBO_ATTR = {
+    "sensor": "sens_combo",
+    "r_filter": "r_filter_combo", "g_filter": "g_filter_combo",
+    "b_filter": "b_filter_combo", "lp_filter": "lp_filter_combo",
+    "lp_filter2": "lp_filter_combo2",
+}
+
+# The windows' own QSettings keys (sfcc.load_settings, sssc._SK_*), read here
+# without importing either module: the preset editor opens from a right-click
+# and must not wait on sssc's imports.
+_SAVED_KEYS = {
+    "sfcc": {
+        "white_reference": "SFCC/WhiteReference", "sensor": "SFCC/Sensor",
+        "r_filter": "SFCC/RFilter", "g_filter": "SFCC/GFilter", "b_filter": "SFCC/BFilter",
+        "lp_filter": "SFCC/LPFilter", "lp_filter2": "SFCC/LPFilter2",
+        "sep_sigma": "SFCC/SEPThreshold", "auto_sigma": "SFCC/AutoSigma",
+    },
+    "sssc": {
+        "white_reference": "SSSC/WhiteReference",
+        "r_filter": "SSSC/RFilter", "g_filter": "SSSC/GFilter", "b_filter": "SSSC/BFilter",
+        "lp_filter": "SSSC/LPFilter", "lp_filter2": "SSSC/LPFilter2",
+        "sep_sigma": "SSSC/SEPThreshold", "auto_sigma": "SSSC/AutoSigma",
+        "n_ctrl": "SSSC/NCtrlPoints", "max_stars": "SSSC/MaxStars",
+        "camera_label": "SSSC/CameraLabel",
+    },
+}
+_DEFAULTS = {
+    "sfcc": {"white_reference": "G2V", "sep_sigma": 5, "auto_sigma": True, "neutralize": False},
+    "sssc": {"white_reference": "G2V", "sep_sigma": 15, "auto_sigma": True, "neutralize": False,
+             "n_ctrl": 8, "max_stars": 500, "camera_label": ""},
+}
+# SSSC saves the white reference's display text, SFCC its SED key.
+_WHITE_TEXT_TO_KEY = {"G2V (Solar)": "G2V", "Vega (A0V)": "A0V"}
+
+
+def _tr(text: str) -> str:
+    return QCoreApplication.translate("SpectralCalibrationPreset", text)
+
+
+def _cid(command_id: str) -> str:
+    cid = str(command_id or "").strip().lower()
+    if cid not in TITLES:
+        raise ValueError(f"not a spectral calibration command: {command_id!r}")
+    return cid
+
+
+# ── Settings <-> window ──────────────────────────────────────────────────────
+
+def dialog_settings(dlg, command_id: str) -> dict:
+    """Every setting a preset can hold, read from an SFCC / SSSC window."""
+    cid = _cid(command_id)
+    out = {"white_reference": str(dlg.star_combo.currentData() or "")}
+    if cid == "sfcc":
+        out["sensor"] = dlg.sens_combo.currentText()
+    for k in _FILTER_KEYS:
+        out[k] = getattr(dlg, _COMBO_ATTR[k]).currentText()
+    out["neutralize"] = bool(dlg.neutralize_chk.isChecked())
+    out["auto_sigma"] = bool(dlg.auto_sigma_chk.isChecked())
+    out["sep_sigma"] = int(dlg.sep_thr_spin.value())
+    if cid == "sssc":
+        out["camera_label"] = dlg.camera_label_edit.text().strip()
+        out["n_ctrl"] = int(dlg.nctrl_spin.value())
+        out["max_stars"] = int(dlg.max_stars_spin.value())
+    return out
+
+
+def apply_preset_to_dialog(dlg, command_id: str, preset: dict | None, *,
+                           keep_saved_settings: bool) -> list:
+    """Set the window's controls from the keys `preset` has. Returns the curve
+    or SED names it named that the window does not have ("key: name").
+
+    keep_saved_settings: block the controls' signals, so nothing is written to
+    the window's saved settings (a headless run). The live window passes False
+    and keeps what the shortcut set, as every other tool's window does.
+    """
+    cid = _cid(command_id)
+    p = dict(preset or {})
+    missing = []
+    widgets = [dlg.star_combo, dlg.neutralize_chk, dlg.auto_sigma_chk, dlg.sep_thr_spin]
+    widgets += [getattr(dlg, _COMBO_ATTR[k]) for k in _FILTER_KEYS]
+    if cid == "sfcc":
+        widgets.append(dlg.sens_combo)
+    else:
+        widgets += [dlg.camera_label_edit, dlg.nctrl_spin, dlg.max_stars_spin]
+    blocked = [(w, w.blockSignals(True)) for w in widgets] if keep_saved_settings else []
+    try:
+        ref = p.get("white_reference")
+        if ref:
+            ref = _WHITE_TEXT_TO_KEY.get(str(ref), str(ref))
+            i = dlg.star_combo.findData(ref)
+            if i < 0:
+                i = dlg.star_combo.findText(ref)
+            if i < 0:
+                missing.append(f"white_reference: {ref}")
+            else:
+                dlg.star_combo.setCurrentIndex(i)
+        keys = list(_FILTER_KEYS) + (["sensor"] if cid == "sfcc" else [])
+        for k in keys:
+            if k not in p or p[k] is None:
+                continue
+            name = str(p[k]).strip() or NONE
+            cb = getattr(dlg, _COMBO_ATTR[k])
+            i = cb.findText(name)
+            if i < 0:
+                missing.append(f"{k}: {name}")
+            else:
+                cb.setCurrentIndex(i)
+        if "neutralize" in p:
+            dlg.neutralize_chk.setChecked(bool(p["neutralize"]))
+        if "auto_sigma" in p:
+            dlg.auto_sigma_chk.setChecked(bool(p["auto_sigma"]))
+            dlg.sep_thr_spin.setEnabled(not bool(p["auto_sigma"]))
+        if p.get("sep_sigma") is not None:
+            dlg.sep_thr_spin.setValue(int(round(float(p["sep_sigma"]))))
+        if cid == "sssc":
+            if p.get("camera_label") is not None:
+                dlg.camera_label_edit.setText(str(p["camera_label"]).strip())
+            if p.get("n_ctrl") is not None:
+                dlg.nctrl_spin.setValue(int(p["n_ctrl"]))
+            if p.get("max_stars") is not None:
+                dlg.max_stars_spin.setValue(int(p["max_stars"]))
+    finally:
+        for w, was in blocked:
+            w.blockSignals(was)
+    return missing
+
+
+def saved_settings(command_id: str) -> dict:
+    """What the window would load: its saved settings, or its defaults."""
+    cid = _cid(command_id)
+    s = QSettings()
+    out = dict(_DEFAULTS[cid])
+    for k, key in _SAVED_KEYS[cid].items():
+        v = s.value(key, None)
+        if v is None or v == "":
+            continue
+        if k in ("auto_sigma",):
+            out[k] = str(v).lower() in ("1", "true", "yes")
+        elif k in ("sep_sigma", "n_ctrl", "max_stars"):
+            try:
+                out[k] = int(v)
+            except (TypeError, ValueError):
+                pass
+        elif k == "white_reference":
+            out[k] = _WHITE_TEXT_TO_KEY.get(str(v), "A0V" if "A0V" in str(v) else str(v))
+        else:
+            out[k] = str(v)
+    for k in _FILTER_KEYS + (("sensor",) if cid == "sfcc" else ()):
+        out.setdefault(k, NONE)
+    return out
+
+
+# ── Headless run ─────────────────────────────────────────────────────────────
+
+class _TargetDocManager:
+    """The real doc manager, except that the active document is this run's
+    target: the windows calibrate get_active_document(), and a bundle step
+    names its own image."""
+
+    def __init__(self, real, doc):
+        self._real = real
+        self._doc = doc
+
+    def get_active_document(self):
+        return self._doc
+
+    def update_active_document(self, updated_image, metadata=None,
+                               step_name: str = "Edit", doc=None):
+        return self._real.update_active_document(
+            updated_image, metadata=metadata, step_name=step_name,
+            doc=doc if doc is not None else self._doc)
+
+    def __getattr__(self, name):
+        return getattr(self._real, name)
+
+
+def _sasp_data_path(app) -> str:
+    p = getattr(app, "_sasp_data_path", None) or getattr(app, "sasp_data_path", None)
+    if p:
+        return str(p)
+    from setiastro.saspro.resources import sasp_data_path
+    return str(sasp_data_path)
+
+
+def _make_dialog(cid: str, doc_manager, data_path: str, parent):
+    if cid == "sfcc":
+        from setiastro.saspro.sfcc import SFCCDialog
+        return SFCCDialog(doc_manager=doc_manager, sasp_data_path=data_path, parent=parent)
+    from setiastro.saspro.sssc import SSSCDialog
+    return SSSCDialog(doc_manager=doc_manager, sasp_data_path=data_path, parent=parent)
+
+
+def _dispose(dlg):
+    """Release a hidden window. Not close(): its _cleanup would queue a redraw
+    of a canvas that goes with the window, and SSSC's would save this
+    never-shown window's geometry over the user's own."""
+    try:
+        rs = getattr(dlg, "_run_state", None)
+        if rs is not None:
+            rs.shutdown()
+    except Exception:
+        pass
+    dlg.canvas = None
+    dlg._save_geometry = lambda: None
+    try:
+        dlg._cleanup()
+    except Exception:
+        pass
+    disconnect = getattr(dlg, "_disconnect_curve_library", None)
+    if callable(disconnect):
+        try:
+            disconnect()
+        except Exception:
+            pass
+    try:
+        dlg.deleteLater()
+    except Exception:
+        pass
+
+
+def _check_chain(dlg, cid: str):
+    from setiastro.saspro.sfcc import HeadlessCalibrationError
+    if not dlg.star_combo.currentData():
+        raise HeadlessCalibrationError("No white reference is selected.")
+    if all(getattr(dlg, _COMBO_ATTR[k]).currentText() == NONE
+           for k in ("r_filter", "g_filter", "b_filter")):
+        raise HeadlessCalibrationError(
+            "No R, G or B filter is selected. Choose the filters in the "
+            f"{TITLES[cid]} window or in the preset.")
+    if cid == "sfcc" and dlg.sens_combo.currentText() == NONE:
+        raise HeadlessCalibrationError(
+            "No sensor (QE) curve is selected. Choose it in the SPCC window or in the preset.")
+
+
+def _ensure_solved(dlg, app, doc, log):
+    """A celestial WCS on `doc`, solving the image first if it has none."""
+    from setiastro.saspro.sfcc import HeadlessCalibrationError
+    _img, hdr, _meta = dlg._get_active_image_and_header()
+    try:
+        if hdr is not None:
+            dlg.initialize_wcs_from_header(hdr)
+            if getattr(getattr(dlg, "wcs", None), "has_celestial", False):
+                return
+    except Exception:
+        pass
+    from setiastro.saspro.plate_solver import plate_solve_doc_inplace
+    log("image is not plate-solved; solving it first")
+    ok, res = plate_solve_doc_inplace(app, doc, QSettings())
+    if not ok:
+        raise HeadlessCalibrationError(f"Plate solving failed: {res}")
+
+
+def _why(dlg, default: str) -> str:
+    msg = getattr(dlg, "_headless_msg", None)
+    if not msg:
+        try:
+            msg = dlg.count_label.text().strip()
+        except Exception:
+            msg = ""
+    return msg or default
+
+
+def run_calibration_via_preset(command_id: str, app=None, doc=None,
+                               preset: dict | None = None) -> dict:
+    """Calibrate `doc` (default: the active document) with SPCC or SSSC, no
+    window, and commit the result as one undoable step. Returns the run's
+    summary (star counts, model / stage, gains). Raises
+    sfcc.HeadlessCalibrationError with a message worth showing on failure."""
+    cid = _cid(command_id)
+    from setiastro.saspro.sfcc import HeadlessCalibrationError
+    title = TITLES[cid]
+    if app is None:
+        raise HeadlessCalibrationError(f"{title}: no application window.")
+    dm = getattr(app, "doc_manager", None) or getattr(app, "docman", None)
+    if dm is None:
+        raise HeadlessCalibrationError(f"{title}: the application has no document manager.")
+    if doc is None:
+        doc = dm.get_active_document()
+    img = getattr(doc, "image", None)
+    if img is None:
+        raise HeadlessCalibrationError("There is no image to calibrate.")
+    if img.ndim != 3 or img.shape[2] != 3:
+        raise HeadlessCalibrationError(f"{title} calibrates colour images; this one is mono.")
+
+    app_log = getattr(app, "_log", None)
+
+    def log(msg: str):
+        if callable(app_log):
+            try:
+                app_log(f"[{title}] {msg}")
+            except Exception:
+                pass
+
+    dlg = _make_dialog(cid, _TargetDocManager(dm, doc), _sasp_data_path(app), app)
+    settings = {}
+    try:
+        dlg._headless = True
+        missing = apply_preset_to_dialog(dlg, cid, preset, keep_saved_settings=True)
+        if missing:
+            raise HeadlessCalibrationError(
+                "The preset names curves that are not in your curve library: "
+                + "; ".join(missing))
+        _check_chain(dlg, cid)
+        settings = dialog_settings(dlg, cid)
+        _ensure_solved(dlg, app, doc, log)
+
+        dlg._one_click = True               # no completion box; charts are not shown
+        dlg._last_result = None
+        dlg._headless_msg = None
+        dlg.star_list = []
+        dlg.fetch_stars()
+        if not dlg.star_list:
+            raise HeadlessCalibrationError(_why(dlg, "No stars were found to calibrate with."))
+        ok = dlg.run_spcc() if cid == "sfcc" else dlg.run_sssc()
+        if not ok:
+            raise HeadlessCalibrationError(_why(dlg, "The calibration did not finish."))
+        result = dict(dlg._last_result or {})
+    finally:
+        dlg._one_click = False
+        dlg._headless = False
+        _dispose(dlg)
+
+    # Remember for Replay, as srgc_preset does: the settings the run used.
+    try:
+        remember = (getattr(app, "remember_last_headless_command", None)
+                    or getattr(app, "_remember_last_headless_command", None))
+        if callable(remember):
+            remember(cid, dict(settings), description=(
+                "Spectrophotometric Flux Color Calibration" if cid == "sfcc"
+                else "Spectrophotometric Standard Star Calibration"))
+    except Exception:
+        pass   # never let bookkeeping sink a calibration that already applied
+    n = result.get("n_stars", 0)
+    if cid == "sfcc":
+        log(f"calibrated with {n} stars, model {result.get('model', '?')}")
+    else:
+        log(f"calibrated with {n} stars, {result.get('stage_label', '')}, "
+            f"residual RMS {result.get('rms', float('nan')):.4f}")
+    return result
+
+
+def run_sfcc_via_preset(app=None, doc=None, preset: dict | None = None) -> dict:
+    """Headless SPCC (ctx.run_command('sfcc', {...}), bundle steps, drops)."""
+    return run_calibration_via_preset("sfcc", app, doc, preset)
+
+
+def run_sssc_via_preset(app=None, doc=None, preset: dict | None = None) -> dict:
+    """Headless SSSC (ctx.run_command('sssc', {...}), bundle steps, drops)."""
+    return run_calibration_via_preset("sssc", app, doc, preset)
+
+
+# ── The windows' grip ────────────────────────────────────────────────────────
+
+def make_preset_grip(dlg, command_id: str):
+    """The grip for the SPCC / SSSC window: its drag carries the window's
+    current settings. Onto the canvas or a Function Bundle: a shortcut or step
+    with them. Onto an image: that image calibrated with them, no window."""
+    cid = _cid(command_id)
+    from setiastro.saspro.shortcuts import PresetDragHandle, _registered_action
+    act = _registered_action(cid)
+    icon = act.icon() if act is not None else None
+    return PresetDragHandle(
+        cid, lambda: dialog_settings(dlg, cid), icon=icon,
+        tooltip=_tr(
+            "Drag to the canvas or into a Function Bundle for a {0} shortcut with these\n"
+            "settings, or onto Essentials to add {0}. Drop it on an image to calibrate\n"
+            "that image with them.").format(TITLES[cid]),
+        parent=dlg)
+
+
+# ── Open the window from a shortcut ──────────────────────────────────────────
+
+def _seed_live(dlg, cid: str, preset: dict | None):
+    if dlg is None or not preset:
+        return
+    try:
+        missing = apply_preset_to_dialog(dlg, cid, preset, keep_saved_settings=False)
+    except Exception as e:
+        print(f"[{TITLES[cid]}] could not apply the shortcut's settings: {e}")
+        return
+    if missing:
+        try:
+            dlg.count_label.setText(_tr(
+                "This shortcut names curves that are not in your curve library, so "
+                "the window's own choice was kept for them: {0}").format("; ".join(missing)))
+        except Exception:
+            pass
+
+
+def open_sfcc_with_preset(main_window, preset: dict | None = None):
+    """Open the SPCC window with a shortcut's settings (double-clicked, not
+    dropped: the user wants to see them, not run them)."""
+    main_window.SFCC_show()
+    dlg = getattr(main_window, "SFCC_window", None)
+    _seed_live(dlg, "sfcc", preset)
+    return dlg
+
+
+def open_sssc_with_preset(main_window, preset: dict | None = None):
+    """Open the SSSC window with a shortcut's settings. SSSC opens behind a
+    loader, so the settings go on when the window exists."""
+    main_window.SSSC_show(on_window=lambda dlg: _seed_live(dlg, "sssc", preset))
+    return getattr(main_window, "SSSC_window", None)
+
+
+# ── Preset editor ────────────────────────────────────────────────────────────
+
+def _user_custom_path() -> str:
+    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
+    return os.path.join(base, "usercustomcurves.fits")
+
+
+def curve_names(data_path: str) -> tuple:
+    """(SEDs, filters, sensors) as the windows list them: SEDs from the SASP
+    data, filters and sensors from it and the user's own curves."""
+    from astropy.io import fits
+    seds, filters, sensors = [], [], []
+    for path, own in ((data_path, False), (_user_custom_path(), True)):
+        if not path or not os.path.exists(path):
+            continue
+        try:
+            with fits.open(path, mode="readonly", memmap=False) as hdul:
+                for hdu in hdul:
+                    if not isinstance(hdu, fits.BinTableHDU):
+                        continue
+                    c = hdu.header.get("CTYPE", "").upper()
+                    e = hdu.header.get("EXTNAME", "")
+                    if c == "SED" and not own:
+                        seds.append(e)
+                    elif c == "FILTER":
+                        filters.append(e)
+                    elif c == "SENSOR":
+                        sensors.append(e)
+        except Exception as ex:
+            print(f"[SpectralCalibrationPreset] could not read {path}: {ex}")
+    return sorted(seds), sorted(filters), sorted(sensors)
+
+
+class SpectralCalibrationPresetDialog(QDialog):
+    """Preset form for SPCC or SSSC: the windows' Optical Chain and Options.
+
+    It opens on the window's saved settings with the preset's keys over them,
+    so a new bundle step starts from what the user already set up in the
+    window. OK stores every setting, so the step does not change when the
+    window's settings do.
+    """
+
+    def __init__(self, parent=None, command_id: str = "sssc", initial: dict | None = None):
+        super().__init__(parent)
+        self._cid = _cid(command_id)
+        sssc = self._cid == "sssc"
+        self.setWindowTitle(self.tr("{0} — Preset").format(TITLES[self._cid]))
+        cur = saved_settings(self._cid)
+        cur.update({k: v for k, v in dict(initial or {}).items() if v is not None})
+
+        try:
+            from setiastro.saspro.resources import sasp_data_path
+            seds, filters, sensors = curve_names(str(sasp_data_path))
+        except Exception as ex:
+            print(f"[SpectralCalibrationPreset] curve lists unavailable: {ex}")
+            seds, filters, sensors = [], [], []
+
+        v = QVBoxLayout(self)
+        intro = QLabel(self.tr(
+            "Starts from the settings saved in the {0} window. A shortcut or bundle step "
+            "keeps exactly what is set here, and solves an image that isn't plate-solved "
+            "before calibrating it.").format(TITLES[self._cid]))
+        intro.setWordWrap(True)
+        v.addWidget(intro)
+
+        chain = QGroupBox(self.tr("Optical Chain"))
+        form = QFormLayout(chain)
+        self.white = QComboBox()
+        firsts = [("G2V", "G2V (Solar)"), ("A0V", "Vega (A0V)")]
+        for key, text in firsts:
+            self.white.addItem(text, userData=key)
+        for sed in seds:
+            if sed.upper() not in ("G2V", "A0V"):
+                self.white.addItem(sed, userData=sed)
+        self._select(self.white, str(cur.get("white_reference") or "G2V"), by_data=True)
+        self.white.setToolTip(self.tr("The star that should come out white. G2V (the Sun) is the usual choice."))
+        form.addRow(self.tr("White Reference:"), self.white)
+
+        self.combos = {}
+        rows = [("r_filter", self.tr("R Filter:")), ("g_filter", self.tr("G Filter:")),
+                ("b_filter", self.tr("B Filter:")), ("lp_filter", self.tr("LP/Cut Filter1:")),
+                ("lp_filter2", self.tr("LP/Cut Filter2:"))]
+        if not sssc:
+            rows.insert(0, ("sensor", self.tr("Sensor (QE):")))
+        for key, label in rows:
+            cb = QComboBox()
+            cb.addItem(NONE)
+            cb.addItems(sensors if key == "sensor" else filters)
+            cb.setMinimumContentsLength(18)
+            cb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            self._select(cb, str(cur.get(key) or NONE))
+            self.combos[key] = cb
+            form.addRow(label, cb)
+        if sssc:
+            self.camera = QLineEdit(str(cur.get("camera_label") or ""))
+            self.camera.setMaxLength(80)
+            self.camera.setPlaceholderText(self.tr("e.g. IMX492 · EdgeHD f/7"))
+            self.camera.setToolTip(self.tr(
+                "Camera / Rig: with the filters, it names the session the run is saved under."))
+            form.addRow(self.tr("Camera / Rig:"), self.camera)
+        v.addWidget(chain)
+
+        opts = QGroupBox(self.tr("Options"))
+        of = QFormLayout(opts)
+        self.neutralize = QCheckBox(self.tr("Background Neutralization"))
+        self.neutralize.setChecked(bool(cur.get("neutralize", False)))
+        self.neutralize.setToolTip(self.tr("Also make the sky background neutral grey after calibrating."))
+        of.addRow(self.neutralize)
+        sig_row = QHBoxLayout()
+        self.sigma = QSpinBox()
+        self.sigma.setRange(2, 100)
+        self.sigma.setValue(int(cur.get("sep_sigma", 15 if sssc else 5)))
+        self.auto_sigma = QCheckBox(self.tr("Auto"))
+        self.auto_sigma.setChecked(bool(cur.get("auto_sigma", True)))
+        self.auto_sigma.setToolTip(self.tr(
+            "Tries σ = 100, 50, 25, 12, 8, 5, 3 and stops at the first that finds\n"
+            "1200 stars. Uncheck to use the σ in the box."))
+        self.auto_sigma.toggled.connect(lambda on: self.sigma.setEnabled(not on))
+        self.sigma.setEnabled(not self.auto_sigma.isChecked())
+        sig_row.addWidget(self.sigma)
+        sig_row.addWidget(self.auto_sigma)
+        sig_row.addStretch(1)
+        of.addRow(self.tr("Star detect σ:"), sig_row)
+        if sssc:
+            self.nctrl = QSpinBox()
+            self.nctrl.setRange(4, 24)
+            self.nctrl.setSingleStep(2)
+            self.nctrl.setValue(int(cur.get("n_ctrl", 8)))
+            of.addRow(self.tr("R(λ) ctrl pts:"), self.nctrl)
+            self.max_stars = QSpinBox()
+            self.max_stars.setRange(100, 2000)
+            self.max_stars.setSingleStep(100)
+            self.max_stars.setValue(int(cur.get("max_stars", 500)))
+            of.addRow(self.tr("Max stars:"), self.max_stars)
+        v.addWidget(opts)
+
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                              | QDialogButtonBox.StandardButton.Cancel)
+        bb.button(QDialogButtonBox.StandardButton.Ok).setText(self.tr("OK"))
+        bb.button(QDialogButtonBox.StandardButton.Cancel).setText(self.tr("Cancel"))
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        v.addWidget(bb)
+
+    def _select(self, cb: QComboBox, value: str, *, by_data: bool = False):
+        """Select `value`, adding it if this machine does not have it: a
+        shortcut made elsewhere keeps its curve instead of being rewritten to
+        another (the run then says the curve is missing)."""
+        i = cb.findData(value) if by_data else cb.findText(value)
+        if i < 0 and by_data:
+            i = cb.findText(value)
+        if i < 0 and value:
+            cb.addItem(value, userData=value) if by_data else cb.addItem(value)
+            i = cb.count() - 1
+            cb.setItemData(i, self.tr("Not in your curve library"), Qt.ItemDataRole.ToolTipRole)
+        if i >= 0:
+            cb.setCurrentIndex(i)
+
+    def result_dict(self) -> dict:
+        out = {"white_reference": str(self.white.currentData() or self.white.currentText())}
+        for key, cb in self.combos.items():
+            out[key] = cb.currentText()
+        out["neutralize"] = bool(self.neutralize.isChecked())
+        out["auto_sigma"] = bool(self.auto_sigma.isChecked())
+        out["sep_sigma"] = int(self.sigma.value())
+        if self._cid == "sssc":
+            out["camera_label"] = self.camera.text().strip()
+            out["n_ctrl"] = int(self.nctrl.value())
+            out["max_stars"] = int(self.max_stars.value())
+        return out
+
+
+def edit_preset(parent, command_id: str, initial: dict | None):
+    """The preset editor for shortcuts and bundle steps: a dict on OK, else None."""
+    dlg = SpectralCalibrationPresetDialog(parent, command_id, initial)
+    return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None

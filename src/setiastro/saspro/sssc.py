@@ -204,6 +204,7 @@ from setiastro.saspro.sfcc import (
     _grow_to_fit,
     _seed_sep_rng,
     _RunButtonState,
+    _message_box_for,
 )
 
 import warnings
@@ -2360,12 +2361,13 @@ class SSSCDialog(QDialog):
                               self.auto_sigma_chk, self.nctrl_spin, self.max_stars_spin)
         self.finished.connect(self._run_state.shutdown)
 
-        # Grip + help: their own row, last in the controls column.
-        from setiastro.saspro.shortcuts import ShortcutGrip
+        # Grip + help: their own row, last in the controls column. The grip
+        # carries these settings (spectral_calibration_preset).
+        from setiastro.saspro.spectral_calibration_preset import make_preset_grip
         self.btn_help = make_help_button("sssc", self)
         grip_row = QHBoxLayout()
         grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("sssc", self))
+        grip_row.addWidget(make_preset_grip(self, "sssc"))
         grip_row.addWidget(self.btn_help, 0, Qt.AlignmentFlag.AlignRight)
         col.addLayout(grip_row)
 
@@ -2828,6 +2830,7 @@ class SSSCDialog(QDialog):
         import astropy.units as u
         from astroquery.simbad import Simbad
         from astropy.io import fits as _fits
+        QMessageBox = _message_box_for(self)     # headless: a message ends the run instead
 
         img, hdr, _meta = self._get_active_image_and_header()
         self.current_image  = img
@@ -3542,6 +3545,7 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
     # ── Step 2: Run SSSC ──────────────────────────────────────────────────────
 
     def run_sssc(self):
+        QMessageBox = _message_box_for(self)     # headless: a message ends the run instead
         r_filt  = self.r_filter_combo.currentText()
         g_filt  = self.g_filter_combo.currentText()
         b_filt  = self.b_filter_combo.currentText()

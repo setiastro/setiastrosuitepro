@@ -643,6 +643,8 @@ class MetricsPanel(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        # Same typed-threshold box as Stacking's sub review (wheel only after a click).
+        from setiastro.saspro.stacking_suite import ThresholdSpinBox
         layout = QVBoxLayout(self)
         grid = QGridLayout()
         layout.addLayout(grid)
@@ -663,6 +665,7 @@ class MetricsPanel(QWidget):
         self._show_guides = True  # default on (or False if you prefer)
 
         self.plots, self.scats, self.lines = [], [], []
+        self.spins = []                # typed thresholds, one per panel
         self.median_lines = []
         self.sigma_lines = []
         self.sigma1_lines = []  
@@ -753,16 +756,39 @@ class MetricsPanel(QWidget):
 
             self.median_lines.append(median_ln)
 
+            # Typed threshold under the plot. It moves the same line, and a
+            # typed value is reported like a finished drag.
+            spin = ThresholdSpinBox()
+            spin.setToolTip(self.tr(
+                "Type an exact threshold; it applies on Enter or when you leave the box."
+            ))
+            spin.valueChanged.connect(lambda v, m=idx: self._on_spin_value(m, v))
+            line.sigPositionChanged.connect(
+                lambda ln, sp=spin: sp.show_value(ln.value()))
+
+            cell = QWidget()
+            cv = QVBoxLayout(cell)
+            cv.setContentsMargins(0, 0, 0, 0)
+            cv.setSpacing(2)
+            cv.addWidget(pw, 1)
+            row = QHBoxLayout()
+            # Star Count and Grade flag below the line; the rest above.
+            row.addWidget(QLabel(self.tr("Flag below:") if idx in (3, 4)
+                                 else self.tr("Flag above:")))
+            row.addWidget(spin)
+            row.addStretch(1)
+            cv.addLayout(row)
 
             # Grade spans all rows in col 2
             if idx == 4:
-                grid.addWidget(pw, grow, gcol, 3, 1)
+                grid.addWidget(cell, grow, gcol, 3, 1)
             else:
-                grid.addWidget(pw, grow, gcol)
+                grid.addWidget(cell, grow, gcol)
 
             self.plots.append(pw)
             self.scats.append(scat)
             self.lines.append(line)
+            self.spins.append(spin)
 
     def set_guides_visible(self, on: bool):
         self._show_guides = bool(on)
@@ -1392,6 +1418,9 @@ class MetricsPanel(QWidget):
                     line.setPos((mx + 0.05 * span) if m in (0, 1, 2, 5, 6) else 0)
                 self._threshold_initialized[m] = True
 
+            # Decimals and arrow step follow this view's spread.
+            self.spins[m].set_precision_for(y, line.value())
+
     def _refresh_scatter_colors(self):
         if not hasattr(self, "_cur_indices") or self._cur_indices is None:
             # default to all indices
@@ -1490,6 +1519,10 @@ class MetricsPanel(QWidget):
 
     def _on_line_move(self, metric_idx, line):
         self.thresholdChanged.emit(metric_idx, line.value())
+
+    def _on_spin_value(self, metric_idx, value):
+        self.lines[metric_idx].setPos(float(value))
+        self.thresholdChanged.emit(metric_idx, float(value))
 
 class MetricsWindow(QWidget):
     def __init__(self, parent=None):

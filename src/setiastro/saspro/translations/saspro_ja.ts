@@ -16793,6 +16793,18 @@ Continue?</source>
       <source>Sensor Temp (°C)</source>
       <translation>センサー温度 (°C)</translation>
     </message>
+    <message>
+      <source>Type an exact threshold; it applies on Enter or when you leave the box.</source>
+      <translation>しきい値を正確に入力します。Enter キーを押すか、ボックスからフォーカスが外れると適用されます。</translation>
+    </message>
+    <message>
+      <source>Flag below:</source>
+      <translation>下回るとフラグ:</translation>
+    </message>
+    <message>
+      <source>Flag above:</source>
+      <translation>上回るとフラグ:</translation>
+    </message>
   </context>
   <context>
     <name>MetricsWindow</name>
@@ -48981,6 +48993,198 @@ Q を下げてください。減算不足 (残留のにじみ) の場合は Q �
       <source>Step 1: Fetch Stars &amp;&amp; Spectra from Current View</source>
       <translation>ステップ 1: 現在のビューから星とスペクトルを取得</translation>
     </message>
+    <message>
+      <source>Options</source>
+      <translation>オプション</translation>
+    </message>
+    <message>
+      <source>Calibrate</source>
+      <translation>キャリブレーション</translation>
+    </message>
+    <message>
+      <source>Calibrated ✓</source>
+      <translation>キャリブレーション済み ✓</translation>
+    </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>光学系</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice;
+an average spiral galaxy is close to it.</source>
+      <translation>白く写るべき星。通常は G2V（太陽）を選びます。
+平均的な渦巻銀河もこれに近い色です。</translation>
+    </message>
+    <message>
+      <source>The camera's sensor (its QE curve).</source>
+      <translation>カメラのセンサー（その QE カーブ）。</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters in the light path, if any.</source>
+      <translation>光路にある光害カットフィルターや UV/IR カットフィルター（あれば）。</translation>
+    </message>
+    <message>
+      <source>Plot the filter, sensor and star curves against each other.</source>
+      <translation>フィルター、センサー、恒星のカーブを重ねて表示します。</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>キャリブレーション後に空の背景もニュートラルなグレーにします。</translation>
+    </message>
+    <message>
+      <source>Calibrates the colour of the active view from the spectra of the stars in it. It needs a plate solution and offers to make one.</source>
+      <translation>アクティブビュー内の星のスペクトルから色をキャリブレーションします。プレートソルブが必要で、未実行なら実行を提案します。</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their spectra, measure them and correct the colour
+of the active view, all in one go.</source>
+      <translation>星を検出し、スペクトルを調べて測光し、アクティブビューの色を
+補正します。すべてを一度に行います。</translation>
+    </message>
+    <message>
+      <source>Applied to this image. It turns back into Calibrate when you change a setting,
+switch to another image or undo.</source>
+      <translation>この画像に適用済みです。設定を変更する、別の画像に切り替える、または元に戻すと、
+「キャリブレーション」に戻ります。</translation>
+    </message>
+    <message>
+      <source>No Image</source>
+      <translation>画像なし</translation>
+    </message>
+    <message>
+      <source>Open an image and make it the active view first.</source>
+      <translation>まず画像を開いてアクティブビューにしてください。</translation>
+    </message>
+    <message>
+      <source>This image isn't plate-solved yet. Run the plate solver now?</source>
+      <translation>この画像はまだプレートソルブされていません。今すぐプレートソルバーを実行しますか？</translation>
+    </message>
+    <message>
+      <source>Plate Solve Error</source>
+      <translation>プレートソルブ エラー</translation>
+    </message>
+    <message>
+      <source>Plate Solve Failed</source>
+      <translation>プレートソルブに失敗しました</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.&lt;br&gt;Model: {4} · R ratio @ x=1: {5:.4f} · B ratio @ x=1: {6:.4f}</source>
+      <translation>&lt;b&gt;キャリブレーション完了&lt;/b&gt;: {0} 個の星（Gaia XP スペクトル {1}、Pickles テンプレート {2}）、{3:.1f} 秒。&lt;br&gt;モデル: {4} · R 比 @ x=1: {5:.4f} · B 比 @ x=1: {6:.4f}</translation>
+    </message>
+    <message>
+      <source>Star detection threshold (SEP σ)</source>
+      <translation>星検出しきい値 (SEP σ)</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>詳細</translation>
+    </message>
+    <message>
+      <source>Narrowband Filter</source>
+      <translation>ナローバンドフィルター</translation>
+    </message>
+    <message>
+      <source>The dual-band filter the image was taken through.
+Pick Custom for any other pair of lines.</source>
+      <translation>画像の撮影に使用したデュアルバンドフィルター。
+それ以外のラインの組み合わせには「Custom」を選択してください。</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>中心波長</translation>
+    </message>
+    <message>
+      <source>Bandwidth (FWHM)</source>
+      <translation>帯域幅 (FWHM)</translation>
+    </message>
+    <message>
+      <source>The emission line's wavelength.</source>
+      <translation>輝線の波長。</translation>
+    </message>
+    <message>
+      <source>The filter's bandwidth (FWHM) for this line.
+Use the number on the filter's spec sheet.</source>
+      <translation>このラインに対するフィルターの帯域幅 (FWHM)。
+フィルターの仕様書に記載された値を使用してください。</translation>
+    </message>
+    <message>
+      <source>Splits a dual-band image into its two emission lines, calibrated on the Gaia XP spectra of the stars in it. It needs a plate solution and offers to make one.</source>
+      <translation>デュアルバンド画像を 2 つの輝線に分離します。画像内の星の Gaia XP スペクトルでキャリブレーションします。プレートソルブが必要で、未実行なら実行を提案します。</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their Gaia XP spectra, measure them and fit how
+the two lines mix into R, G and B, all in one go. The charts appear when
+it finishes.</source>
+      <translation>星を検出し、Gaia XP スペクトルを調べて測光し、2 つのラインが R、G、B に
+どう混ざるかをフィットします。すべてを一度に行います。完了すると
+グラフが表示されます。</translation>
+    </message>
+    <message>
+      <source>Extract</source>
+      <translation>抽出</translation>
+    </message>
+    <message>
+      <source>Calibrated on this image. It turns back into Calibrate when you change
+a filter setting, switch to another image or undo.</source>
+      <translation>この画像でキャリブレーション済みです。フィルター設定を変更する、別の画像に切り替える、
+または元に戻すと、「キャリブレーション」に戻ります。</translation>
+    </message>
+    <message>
+      <source>Extracted ✓</source>
+      <translation>抽出済み ✓</translation>
+    </message>
+    <message>
+      <source>The two line images are open. Change Q under Advanced and this turns
+back into Extract, to make another pair to compare. Close NBExtract
+when you're done.</source>
+      <translation>2 つのライン画像が開いています。「詳細設定」で Q を変更するとこのボタンは
+「抽出」に戻り、比較用に別のペアを作成できます。終わったら
+NBExtract を閉じてください。</translation>
+    </message>
+    <message>
+      <source>Split the calibrated image into two new images, one per emission line,
+with the Q values under Advanced.</source>
+      <translation>キャリブレーション済みの画像を、「詳細設定」の Q 値を使って、
+輝線ごとに 1 枚ずつ、2 枚の新しい画像に分割します。</translation>
+    </message>
+    <message>
+      <source>The settings changed since the calibration: Calibrate again to extract.</source>
+      <translation>キャリブレーション後に設定が変更されました: 抽出するには再度キャリブレーションしてください。</translation>
+    </message>
+    <message>
+      <source>{0:,} stars detected  ·  {1:,} with a Gaia XP spectrum  ·  {2:,} without</source>
+      <translation>{0:,} 個の星を検出  ·  Gaia XP スペクトルあり {1:,} 個  ·  なし {2:,} 個</translation>
+    </message>
+    <message>
+      <source>The colour-mixing fallback created {0} and {1} (NBExtract).</source>
+      <translation>色混合フォールバックで {0} と {1} を作成しました (NBExtract)。</translation>
+    </message>
+    <message>
+      <source>the active image</source>
+      <translation>アクティブ画像</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; {8} from {0} Gaia XP stars ({1:,} matched · {2} outliers clipped) in {3:.1f} s.&lt;br&gt;Condition number {4:.2f}: {5}. Auto Q₁ {6:.2f} · Q₂ {7:.2f}.</source>
+      <translation>&lt;b&gt;キャリブレーション完了&lt;/b&gt;: {8}、{0} 個の Gaia XP 星から（一致 {1:,} 個 · 外れ値 {2} 個をクリップ）、{3:.1f} 秒。&lt;br&gt;条件数 {4:.2f}: {5}。自動 Q₁ {6:.2f} · Q₂ {7:.2f}。</translation>
+    </message>
+    <message>
+      <source>Check the charts, change Q under Advanced if you need to, then Extract.</source>
+      <translation>グラフを確認し、必要なら「詳細設定」で Q を変更してから、「抽出」を押してください。</translation>
+    </message>
+    <message>
+      <source>Image Closed</source>
+      <translation>画像が閉じられました</translation>
+    </message>
+    <message>
+      <source>The image you calibrated has been closed.
+Make the image you want to extract the active view and Calibrate again.</source>
+      <translation>キャリブレーションした画像は閉じられています。
+抽出したい画像をアクティブビューにして、再度キャリブレーションしてください。</translation>
+    </message>
+    <message>
+      <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
+      <translation>{0} と {1} を作成しました (NBExtract)。別の Q と比較するには、「詳細設定」で変更して再度抽出してください。終わったら NBExtract を閉じてください。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -49982,6 +50186,16 @@ The image must be plate-solved.</source>
     <message>
       <source>SEP found no sources.</source>
       <translation>SEP で天体が見つかりませんでした。</translation>
+    </message>
+    <message>
+      <source>No stars to calibrate on.
+The image must be plate-solved.</source>
+      <translation>キャリブレーションに使える星がありません。
+画像はプレートソルブ済みである必要があります。</translation>
+    </message>
+    <message>
+      <source>Press Calibrate first.</source>
+      <translation>先に「キャリブレーション」を押してください。</translation>
     </message>
   </context>
   <context>
@@ -58397,6 +58611,260 @@ measured, the channel gains run by run, and deleting a single bad run</source>
       <source>LP: {0}</source>
       <translation>LP: {0}</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; DR4 + multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia DR3?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 provides flux-calibrated XP spectra for about 34 million stars to G&amp;nbsp;15.
+On a typical wide-field image (0.5&amp;ndash;2&amp;deg; FOV) this yields 200&amp;ndash;600
+calibrator stars, comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2 class="future"&gt;What will SSSC do with Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 is expected to extend XP spectra to G&amp;nbsp;&amp;le;&amp;nbsp;16.5, roughly
+&lt;b&gt;tripling the calibrator star count&lt;/b&gt; in most fields. This means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that currently reach Stage 2 will reliably reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points becomes well-constrained (&amp;gt;1000 stars)&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation becomes feasible &amp;mdash; enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+
+&lt;h2&gt;SSSC とは？&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) は、SetiAstro の次世代の経験的な色キャリブレーションです。Gaia 宇宙ミッションが内部で使用している測光キャリブレーション パイプライン (Riello et al. 2021) から直接導かれています。Gaia が 10 億個の星を自己キャリブレーションするのと同じ数学的枠組みを、ここではあなたの画像のキャリブレーションに適用します &amp;mdash; 基準として Gaia 自身の XP 恒星スペクトルを使用します。
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+従来のキャリブレーション ツールは入力として&lt;b&gt;センサーの QE カーブ&lt;/b&gt;を必要とします。問題は、公開されている QE カーブの多くが販促資料であることです &amp;mdash; 室温でベアダイ上で測定され、お使いのセンサーロットについて独立に検証された応答ではなく、最良のサンプルを表していることがよくあります。AR コーティング、光学系、大気、電子回路については何も反映していません。適用するカーブが、実際のカメラの特性と一致することはまれです。
+
+
+
+
+
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC は QE カーブを完全に排除します。&lt;/b&gt;代わりに、Gaia XP 恒星スペクトルをキャリブレーション基準として、画像データから真の実効システムスループット R(&amp;lambda;) を直接求めます。仮定なし。データシートなし。視野内の星から経験的に測定した、あなたの実際のシステムだけを使います。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;仕組み&lt;/h2&gt;
+&lt;p&gt;
+各キャリブレーション星について、Gaia は ~330&amp;ndash;1050&amp;nbsp;nm の連続フラックススペクトルを ~2.5&amp;nbsp;nm の分解能で測定しています。SSSC はこれらのスペクトルをフィルター透過カーブを通して積分し、Gaia の予測とカメラの実測値の差を最もよく説明する R(&amp;lambda;) を求めます。基本式は次のとおりです:
+
+
+
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) は、データシートでは分からないすべてを吸収します: 動作温度での実際のセンサー QE、ミラーとレンズのスループット、AR コーティング、フィールドフラットナー、そして大気減光です。フィルター透過カーブは入力として残ります &amp;mdash; これについてはメーカーが信頼性の高い干渉計測定値を公開しています。
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;ブートストラップ ステージ&lt;/h2&gt;
+&lt;p&gt;
+キャリブレーション星が多いほど、解の品質は自動的に向上します。SSSC は視野がサポートする最も高いステージを選択します:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 1 (星 &amp;lt;50 個):&lt;/span&gt;
+      チャネルごとのスカラーゲイン k&lt;sub&gt;R&lt;/sub&gt;、k&lt;sub&gt;G&lt;/sub&gt;、k&lt;sub&gt;B&lt;/sub&gt;。従来のスカラー SPCC と同等です &amp;mdash; チャネルごとに単一のホワイトバランス補正を行います。常にベースラインとして実行されます。
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 2 (星 50&amp;ndash;200 個):&lt;/span&gt;
+      各バンド内の色依存ゲインを、データを最もよく表すものに応じて傾き、アフィン、または二次式でフィットします。各フィルター通過帯域内の主要な波長依存性を捉えます。SASpro の多項式 SPCC フィットに匹敵し、これはほとんどの通常の星野で既に従来のスカラー SPCC の品質を上回っています &amp;mdash; しかも SSSC は QE カーブの仮定を一切使わずにこれを実現します。
+
+
+
+      &lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;ステージ 3 (星 200 個以上、B&amp;minus;V 範囲 &amp;ge; 1.5):&lt;/span&gt;
+      区分線形の制御点上で、厳密な最小二乗フィットによりチャネルごとに R(&amp;lambda;) の完全な形状を求めます。高温の青い星が各フィルターの青側エッジを、低温の赤い星が赤側エッジを拘束します。各実行の解はセッション履歴に保存され、複数夜のステージ 4 がそれらを統合します。&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;ステージ 4 (将来 &amp;mdash; DR4 + 複数夜):&lt;/span&gt;
+      大気とハードウェアの分離。異なるエアマスで複数夜にわたって撮影することで、R(&amp;lambda;) は安定したハードウェア成分と変動する大気成分に分離されます。収束すると、経験的に測定された QE カーブが恒久的に固定されます &amp;mdash; キャリブレーションはステージ 2 の速度に戻りつつステージ 3 以上の精度を保ち、メーカーの推定値ではなく実際のカーブを使用します。
+
+
+
+      &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;Gaia DR3 で現在 SSSC にできること&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 は、G&amp;nbsp;15 までの約 3,400 万個の星について、フラックスキャリブレーション済みの XP スペクトルを提供しています。一般的な広視野画像 (視野 0.5&amp;ndash;2&amp;deg;) では 200&amp;ndash;600 個のキャリブレーション星が得られ、ほとんどの視野で余裕をもってステージ 3 の領域に入ります。
+
+
+&lt;/p&gt;
+&lt;p&gt;
+実データでのテストでは、SSSC の星の色は QE カーブを一切使わずに、完全な分光測光標準と 1&amp;ndash;2&amp;nbsp;% 以内で一致します。実行されたすべてのステージの残差 RMS は、毎回の実行で「キャリブレーション品質」ウォーターフォール パネルに表示されます。
+&lt;/p&gt;
+&lt;p class="note"&gt;
+ヒント: 同じ機材で複数の夜に撮影した画像で SSSC を実行してください。各実行の R(&amp;lambda;) はセッション履歴に保存され、複数夜のステージ 4 に備えます。「カメラ&amp;nbsp;/&amp;nbsp;機材」ラベル欄でセンサーごとに履歴が分けられるため、異なる撮影系の間で解が混ざることはありません。
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2 class="future"&gt;Gaia DR4 で SSSC にできること&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 では XP スペクトルが G&amp;nbsp;&amp;le;&amp;nbsp;16.5 まで拡張される見込みで、ほとんどの視野で&lt;b&gt;キャリブレーション星の数がおよそ 3 倍&lt;/b&gt;になります。つまり:
+
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;現在ステージ 2 に到達する視野は、確実にステージ 3 に到達するようになります&lt;/li&gt;
+  &lt;li&gt;16 個以上の制御点を持つステージ 3 が十分に拘束されるようになります (&amp;gt;1000 星)&lt;/li&gt;
+  &lt;li&gt;ステージ 4 の大気分離が実現可能になります &amp;mdash; セッションごとに十分な星があり、R(&amp;lambda;) のエアマス依存成分を分離できます
+      &lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+ステージ 4 の最終目標: 複数夜のデータからハードウェアの R(&amp;lambda;) が収束すると、それはセッションキャッシュに恒久的に保存されます。以降のすべてのキャリブレーション実行では、そのカーブを既知の入力として読み込みます &amp;mdash; ソルバー不要、ステージ 2 の速度で、経験的に正しい精度が得られます。カーブは自己保守もします: ミラーの酸化、センサーの経年劣化、フィルターの変更はすべて R(&amp;lambda;) のドリフトとして現れ、更新のきっかけになります。
+
+
+
+
+&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;h2&gt;参考文献&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; SSSC が再現しているキャリブレーション パイプライン&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -65210,6 +65678,18 @@ All filters: {7} / {8} subs rejected</source>
     <message>
       <source>◂ Simple</source>
       <translation>◂ シンプル</translation>
+    </message>
+    <message>
+      <source>Type an exact threshold; it applies on Enter or when you leave the box.</source>
+      <translation>しきい値を正確に入力します。Enter キーを押すか、ボックスからフォーカスが外れると適用されます。</translation>
+    </message>
+    <message>
+      <source>Reject above:</source>
+      <translation>上回ると除外:</translation>
+    </message>
+    <message>
+      <source>Reject below:</source>
+      <translation>下回ると除外:</translation>
     </message>
   </context>
   <context>
@@ -75955,6 +76435,126 @@ small fields without an internet connection.</source>
     <message>
       <source>sample return</source>
       <translation>サンプルリターン</translation>
+    </message>
+  </context>
+  <context>
+    <name>SpectralCalibrationPresetDialog</name>
+    <message>
+      <source>Optical Chain</source>
+      <translation>光学系</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice.</source>
+      <translation>白く写るべき星。通常は G2V（太陽）を選びます。</translation>
+    </message>
+    <message>
+      <source>White Reference:</source>
+      <translation>白色基準:</translation>
+    </message>
+    <message>
+      <source>R Filter:</source>
+      <translation>R フィルター:</translation>
+    </message>
+    <message>
+      <source>G Filter:</source>
+      <translation>G フィルター:</translation>
+    </message>
+    <message>
+      <source>B Filter:</source>
+      <translation>B フィルター:</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter1:</source>
+      <translation>LP/カットフィルター1:</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter2:</source>
+      <translation>LP/カットフィルター2:</translation>
+    </message>
+    <message>
+      <source>Sensor (QE):</source>
+      <translation>センサー (QE):</translation>
+    </message>
+    <message>
+      <source>Camera / Rig:</source>
+      <translation>カメラ / 機材:</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>オプション</translation>
+    </message>
+    <message>
+      <source>Background Neutralization</source>
+      <translation>背景の中性化</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>キャリブレーション後に空の背景もニュートラルなグレーにします。</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Star detect σ:</source>
+      <translation>星検出 σ:</translation>
+    </message>
+    <message>
+      <source>R(λ) ctrl pts:</source>
+      <translation>R(λ) 制御点:</translation>
+    </message>
+    <message>
+      <source>Max stars:</source>
+      <translation>最大星数:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>{0} — Preset</source>
+      <translation>{0} — プリセット</translation>
+    </message>
+    <message>
+      <source>Starts from the settings saved in the {0} window. A shortcut or bundle step keeps exactly what is set here, and solves an image that isn't plate-solved before calibrating it.</source>
+      <translation>{0} ウィンドウに保存された設定から始まります。ショートカットやバンドルのステップはここで設定した内容をそのまま保持し、プレートソルブされていない画像はキャリブレーションの前にプレートソルブします。</translation>
+    </message>
+    <message>
+      <source>e.g. IMX492 · EdgeHD f/7</source>
+      <translation>例: IMX492 · EdgeHD f/7</translation>
+    </message>
+    <message>
+      <source>Camera / Rig: with the filters, it names the session the run is saved under.</source>
+      <translation>カメラ / 機材: フィルターと合わせて、実行結果を保存するセッションの名前になります。</translation>
+    </message>
+    <message>
+      <source>Tries σ = 100, 50, 25, 12, 8, 5, 3 and stops at the first that finds
+1200 stars. Uncheck to use the σ in the box.</source>
+      <translation>σ = 100、50、25、12、8、5、3 の順に試し、1200 個の星を検出できた
+最初の値で止めます。ボックスの σ を使う場合はチェックを外します。</translation>
+    </message>
+    <message>
+      <source>Not in your curve library</source>
+      <translation>カーブライブラリにありません</translation>
+    </message>
+  </context>
+  <context>
+    <name>SpectralCalibrationPreset</name>
+    <message>
+      <source>Drag to the canvas or into a Function Bundle for a {0} shortcut with these
+settings, or onto Essentials to add {0}. Drop it on an image to calibrate
+that image with them.</source>
+      <translation>キャンバスまたは機能バンドルにドラッグすると、この設定で {0} のショートカットを作成し、
+基本ツールにドラッグすると {0} を追加します。画像にドロップすると、
+その画像をこの設定でキャリブレーションします。</translation>
+    </message>
+    <message>
+      <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
+      <translation>このショートカットはカーブライブラリにないカーブを指定しているため、それらにはウィンドウ側の選択をそのまま使用しました: {0}</translation>
     </message>
   </context>
 </TS>

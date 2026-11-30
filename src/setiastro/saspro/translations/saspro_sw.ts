@@ -16941,6 +16941,18 @@ Endelea?</translation>
       <source>Sensor Temp (°C)</source>
       <translation>Joto la Sensor (°C)</translation>
     </message>
+    <message>
+      <source>Type an exact threshold; it applies on Enter or when you leave the box.</source>
+      <translation>Andika kikomo kamili; kinatumika ukibonyeza Enter au ukiondoka kwenye kisanduku.</translation>
+    </message>
+    <message>
+      <source>Flag below:</source>
+      <translation>Weka alama chini ya:</translation>
+    </message>
+    <message>
+      <source>Flag above:</source>
+      <translation>Weka alama juu ya:</translation>
+    </message>
   </context>
   <context>
     <name>MetricsWindow</name>
@@ -49241,6 +49253,198 @@ na upunguze Q. Ikiwa utoaji ni pungufu (mabaki yanavuja), ongeza Q.</translation
       <source>Step 1: Fetch Stars &amp;&amp; Spectra from Current View</source>
       <translation>Hatua 1: Leta Nyota na Spectra kutoka Mwonekano wa Sasa</translation>
     </message>
+    <message>
+      <source>Options</source>
+      <translation>Chaguo</translation>
+    </message>
+    <message>
+      <source>Calibrate</source>
+      <translation>Fanya Calibration</translation>
+    </message>
+    <message>
+      <source>Calibrated ✓</source>
+      <translation>Imesawazishwa ✓</translation>
+    </message>
+    <message>
+      <source>Optical Chain</source>
+      <translation>Mnyororo wa Optiki</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice;
+an average spiral galaxy is close to it.</source>
+      <translation>Nyota inayopaswa kuonekana nyeupe. G2V (Jua) ndiyo chaguo la kawaida;
+galaksi ya ond ya wastani iko karibu nayo.</translation>
+    </message>
+    <message>
+      <source>The camera's sensor (its QE curve).</source>
+      <translation>Sensa ya kamera (mkunjo wake wa QE).</translation>
+    </message>
+    <message>
+      <source>Light-pollution or UV/IR-cut filters in the light path, if any.</source>
+      <translation>Vichujio vya uchafuzi wa mwanga au UV/IR-cut kwenye njia ya mwanga, kama vipo.</translation>
+    </message>
+    <message>
+      <source>Plot the filter, sensor and star curves against each other.</source>
+      <translation>Chora mikunjo ya vichujio, sensa na nyota pamoja.</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>Pia fanya mandharinyuma ya anga kuwa kijivu kisichoegemea baada ya calibration.</translation>
+    </message>
+    <message>
+      <source>Calibrates the colour of the active view from the spectra of the stars in it. It needs a plate solution and offers to make one.</source>
+      <translation>Husawazisha rangi ya mwonekano amilifu kutokana na spectra za nyota zilizomo. Inahitaji plate solve na itajitolea kuifanya.</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their spectra, measure them and correct the colour
+of the active view, all in one go.</source>
+      <translation>Tafuta nyota, tafuta spectra zao, zipime na urekebishe rangi
+ya mwonekano amilifu, yote kwa mara moja.</translation>
+    </message>
+    <message>
+      <source>Applied to this image. It turns back into Calibrate when you change a setting,
+switch to another image or undo.</source>
+      <translation>Imetumika kwenye picha hii. Inarudi kuwa “Fanya Calibration” unapobadilisha mpangilio,
+unapohamia picha nyingine au unapotendua.</translation>
+    </message>
+    <message>
+      <source>No Image</source>
+      <translation>Hakuna Picha</translation>
+    </message>
+    <message>
+      <source>Open an image and make it the active view first.</source>
+      <translation>Fungua picha na uifanye mwonekano amilifu kwanza.</translation>
+    </message>
+    <message>
+      <source>This image isn't plate-solved yet. Run the plate solver now?</source>
+      <translation>Picha hii bado haijafanyiwa plate solve. Endesha plate solver sasa?</translation>
+    </message>
+    <message>
+      <source>Plate Solve Error</source>
+      <translation>Hitilafu ya Plate Solve</translation>
+    </message>
+    <message>
+      <source>Plate Solve Failed</source>
+      <translation>Plate Solve Imeshindwa</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; with {0} stars ({1} Gaia XP spectra, {2} Pickles templates) in {3:.1f} s.&lt;br&gt;Model: {4} · R ratio @ x=1: {5:.4f} · B ratio @ x=1: {6:.4f}</source>
+      <translation>&lt;b&gt;Imesawazishwa&lt;/b&gt; kwa nyota {0} (spectra {1} za Gaia XP, templates {2} za Pickles) kwa s {3:.1f}.&lt;br&gt;Modeli: {4} · Uwiano wa R @ x=1: {5:.4f} · Uwiano wa B @ x=1: {6:.4f}</translation>
+    </message>
+    <message>
+      <source>Star detection threshold (SEP σ)</source>
+      <translation>Kikomo cha ugunduzi wa nyota (SEP σ)</translation>
+    </message>
+    <message>
+      <source>Advanced</source>
+      <translation>Ya juu</translation>
+    </message>
+    <message>
+      <source>Narrowband Filter</source>
+      <translation>Kichujio cha Narrowband</translation>
+    </message>
+    <message>
+      <source>The dual-band filter the image was taken through.
+Pick Custom for any other pair of lines.</source>
+      <translation>Kichujio cha bendi mbili kilichotumika kupiga picha hii.
+Chagua Custom kwa jozi nyingine yoyote ya mistari.</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Katikati</translation>
+    </message>
+    <message>
+      <source>Bandwidth (FWHM)</source>
+      <translation>Upana wa bendi (FWHM)</translation>
+    </message>
+    <message>
+      <source>The emission line's wavelength.</source>
+      <translation>Urefu wa wimbi wa mstari wa emission.</translation>
+    </message>
+    <message>
+      <source>The filter's bandwidth (FWHM) for this line.
+Use the number on the filter's spec sheet.</source>
+      <translation>Upana wa bendi (FWHM) wa kichujio kwa mstari huu.
+Tumia namba iliyo kwenye karatasi ya vipimo vya kichujio.</translation>
+    </message>
+    <message>
+      <source>Splits a dual-band image into its two emission lines, calibrated on the Gaia XP spectra of the stars in it. It needs a plate solution and offers to make one.</source>
+      <translation>Hugawanya picha ya bendi mbili kuwa mistari yake miwili ya emission, kwa calibration kutoka spectra za Gaia XP za nyota zilizomo. Inahitaji plate solve na itajitolea kuifanya.</translation>
+    </message>
+    <message>
+      <source>Find the stars, look up their Gaia XP spectra, measure them and fit how
+the two lines mix into R, G and B, all in one go. The charts appear when
+it finishes.</source>
+      <translation>Tafuta nyota, tafuta spectra zao za Gaia XP, zipime na ukokotoe jinsi
+mistari miwili inavyochanganyika ndani ya R, G na B, yote kwa mara moja. Chati
+huonekana ikikamilika.</translation>
+    </message>
+    <message>
+      <source>Extract</source>
+      <translation>Toa</translation>
+    </message>
+    <message>
+      <source>Calibrated on this image. It turns back into Calibrate when you change
+a filter setting, switch to another image or undo.</source>
+      <translation>Imesawazishwa kwenye picha hii. Inarudi kuwa “Fanya Calibration” unapobadilisha
+mpangilio wa kichujio, unapohamia picha nyingine au unapotendua.</translation>
+    </message>
+    <message>
+      <source>Extracted ✓</source>
+      <translation>Imetolewa ✓</translation>
+    </message>
+    <message>
+      <source>The two line images are open. Change Q under Advanced and this turns
+back into Extract, to make another pair to compare. Close NBExtract
+when you're done.</source>
+      <translation>Picha mbili za mistari ziko wazi. Badilisha Q chini ya “Ya juu” na kitufe hiki
+kitarudi kuwa “Toa”, ili kutengeneza jozi nyingine ya kulinganisha. Funga NBExtract
+ukimaliza.</translation>
+    </message>
+    <message>
+      <source>Split the calibrated image into two new images, one per emission line,
+with the Q values under Advanced.</source>
+      <translation>Gawanya picha iliyosawazishwa kuwa picha mbili mpya, moja kwa kila mstari wa emission,
+kwa thamani za Q zilizo chini ya “Ya juu”.</translation>
+    </message>
+    <message>
+      <source>The settings changed since the calibration: Calibrate again to extract.</source>
+      <translation>Mipangilio imebadilika tangu calibration: Fanya Calibration tena ili kutoa.</translation>
+    </message>
+    <message>
+      <source>{0:,} stars detected  ·  {1:,} with a Gaia XP spectrum  ·  {2:,} without</source>
+      <translation>Nyota {0:,} zimegunduliwa  ·  {1:,} zina spectrum ya Gaia XP  ·  {2:,} hazina</translation>
+    </message>
+    <message>
+      <source>The colour-mixing fallback created {0} and {1} (NBExtract).</source>
+      <translation>Mbadala wa kuchanganya rangi umeunda {0} na {1} (NBExtract).</translation>
+    </message>
+    <message>
+      <source>the active image</source>
+      <translation>picha amilifu</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Calibrated&lt;/b&gt; {8} from {0} Gaia XP stars ({1:,} matched · {2} outliers clipped) in {3:.1f} s.&lt;br&gt;Condition number {4:.2f}: {5}. Auto Q₁ {6:.2f} · Q₂ {7:.2f}.</source>
+      <translation>&lt;b&gt;Imesawazishwa&lt;/b&gt; {8} kutoka nyota {0} za Gaia XP ({1:,} zimelinganishwa · outliers {2} zimeklipiwa) kwa s {3:.1f}.&lt;br&gt;Condition number {4:.2f}: {5}. Q₁ kiotomatiki {6:.2f} · Q₂ {7:.2f}.</translation>
+    </message>
+    <message>
+      <source>Check the charts, change Q under Advanced if you need to, then Extract.</source>
+      <translation>Kagua chati, badilisha Q chini ya “Ya juu” ukihitaji, kisha bofya “Toa”.</translation>
+    </message>
+    <message>
+      <source>Image Closed</source>
+      <translation>Picha Imefungwa</translation>
+    </message>
+    <message>
+      <source>The image you calibrated has been closed.
+Make the image you want to extract the active view and Calibrate again.</source>
+      <translation>Picha uliyoisawazisha imefungwa.
+Ifanye picha unayotaka kutoa iwe mwonekano amilifu, kisha Fanya Calibration tena.</translation>
+    </message>
+    <message>
+      <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
+      <translation>Imeunda {0} na {1} (NBExtract). Ili kulinganisha Q nyingine, ibadilishe chini ya “Ya juu” kisha bofya “Toa” tena. Funga NBExtract ukimaliza.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -50242,6 +50446,16 @@ Picha lazima iwe imefanyiwa plate-solve.</translation>
     <message>
       <source>SEP found no sources.</source>
       <translation>SEP haikupata vyanzo vyovyote.</translation>
+    </message>
+    <message>
+      <source>No stars to calibrate on.
+The image must be plate-solved.</source>
+      <translation>Hakuna nyota za kufanyia calibration.
+Picha lazima iwe imefanyiwa plate-solve.</translation>
+    </message>
+    <message>
+      <source>Press Calibrate first.</source>
+      <translation>Bofya “Fanya Calibration” kwanza.</translation>
     </message>
   </context>
   <context>
@@ -58731,6 +58945,260 @@ gains za chaneli kwa kila uendeshaji, na kufuta uendeshaji mmoja mbaya</translat
       <source>LP: {0}</source>
       <translation>LP: {0}</translation>
     </message>
+    <message>
+      <source>
+ 
+&lt;h2&gt;What is SSSC?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) is SetiAstro&amp;rsquo;s next-generation
+empirical color calibration, derived directly from the photometric calibration pipeline
+used internally by the Gaia space mission (Riello et al. 2021). The same mathematical
+framework that Gaia uses to self-calibrate a billion stars is applied here to calibrate
+your image &amp;mdash; using Gaia&amp;rsquo;s own XP stellar spectra as the reference standard.
+&lt;/p&gt;
+&lt;p&gt;
+Traditional calibration tools require a &lt;b&gt;sensor QE curve&lt;/b&gt; as input. The problem is
+that most published QE curves are promotional material &amp;mdash; measured at room temperature
+on a bare die, often representing a best-case sample rather than an independently-verified
+response for your specific sensor batch. They have no knowledge of your AR coating, your
+optical train, your atmosphere, or your electronics chain. The curve you apply is rarely
+the curve your camera actually has in practice.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC abandons the QE curve entirely.&lt;/b&gt; Instead, it solves for the true effective
+system throughput R(&amp;lambda;) directly from your image data, using Gaia XP stellar
+spectra as calibration references. No assumptions. No datasheets. Just your actual system,
+measured empirically from the stars in your field.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;How does it work?&lt;/h2&gt;
+&lt;p&gt;
+For each calibrator star, Gaia has measured a continuous flux spectrum from ~330&amp;ndash;1050&amp;nbsp;nm
+at ~2.5&amp;nbsp;nm resolution. SSSC integrates those spectra through your filter transmission
+curves and solves for the R(&amp;lambda;) that best explains the difference between what Gaia
+predicts and what your camera actually measured. The core equation is:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) absorbs everything the datasheet cannot tell you: true sensor QE at
+operating temperature, mirror and lens throughput, AR coating, field flattener,
+and atmospheric extinction. Filter transmission curves remain as inputs &amp;mdash;
+manufacturers publish reliable interferometric measurements for these.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Bootstrap Stages&lt;/h2&gt;
+&lt;p&gt;
+The solution quality improves automatically as more calibrator stars are available.
+SSSC selects the highest stage your field supports:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 1 (&amp;lt;50 stars):&lt;/span&gt;
+      Scalar per-channel gains k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      This is equivalent to traditional scalar SPCC &amp;mdash; a single white-balance
+      correction per channel. Always runs as the baseline.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 2 (50&amp;ndash;200 stars):&lt;/span&gt;
+      Color-dependent gain within each band, fit as slope, affine, or quadratic
+      depending on which best describes your data. Captures the dominant wavelength
+      dependence within each filter passband. Comparable to SASpro&amp;rsquo;s polynomial
+      SPCC fit, which already exceeds traditional scalar SPCC quality on most normal
+      star fields &amp;mdash; and SSSC achieves this without any QE curve assumption at all.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Stage 3 (200+ stars, B&amp;minus;V span &amp;ge; 1.5):&lt;/span&gt;
+      Full R(&amp;lambda;) shape solved per channel on piecewise-linear control points
+      by an exact least-squares fit. Hot blue stars constrain the blue edge of each filter;
+      cool red stars constrain the red edge. Each run&amp;rsquo;s solution is saved to the
+      session history, which the multi-night Stage 4 will combine.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Stage 4 (future &amp;mdash; DR4 + multi-night):&lt;/span&gt;
+      Atmosphere/hardware decorrelation. By imaging across multiple nights at different
+      airmasses, R(&amp;lambda;) separates into a stable hardware component and a variable
+      atmospheric component. Once converged, your empirically-measured QE curve is locked
+      in permanently &amp;mdash; calibration collapses back to Stage 2 speed with Stage 3+
+      accuracy, using your actual curve instead of a manufacturer guess.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;What can SSSC do today with Gaia DR3?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 provides flux-calibrated XP spectra for about 34 million stars to G&amp;nbsp;15.
+On a typical wide-field image (0.5&amp;ndash;2&amp;deg; FOV) this yields 200&amp;ndash;600
+calibrator stars, comfortably in Stage 3 territory for most fields.
+&lt;/p&gt;
+&lt;p&gt;
+In testing on real data, SSSC&amp;rsquo;s star colours match a full spectrophotometric
+standard to within 1&amp;ndash;2&amp;nbsp;% without any QE curve. The residual RMS of every
+stage that ran is shown in the Calibration Quality waterfall panel on every run.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Tip: run SSSC on images from the same rig across several nights. Each run&amp;rsquo;s
+R(&amp;lambda;) is saved to the session history, ready for the multi-night Stage 4.
+The Camera&amp;nbsp;/&amp;nbsp;Rig label field separates history per sensor so solutions
+don&amp;rsquo;t mix between different imaging trains.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2 class="future"&gt;What will SSSC do with Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 is expected to extend XP spectra to G&amp;nbsp;&amp;le;&amp;nbsp;16.5, roughly
+&lt;b&gt;tripling the calibrator star count&lt;/b&gt; in most fields. This means:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Fields that currently reach Stage 2 will reliably reach Stage 3&lt;/li&gt;
+  &lt;li&gt;Stage 3 with 16+ control points becomes well-constrained (&amp;gt;1000 stars)&lt;/li&gt;
+  &lt;li&gt;Stage 4 atmosphere decorrelation becomes feasible &amp;mdash; enough stars per
+      session to resolve the airmass-dependent component of R(&amp;lambda;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+The Stage 4 endgame: once your hardware R(&amp;lambda;) has converged from multi-night
+data, it is saved permanently to your session cache. Every subsequent calibration
+run loads that curve as a known input &amp;mdash; no solver needed, Stage 2 speed,
+empirically-correct accuracy. The curve also self-maintains: mirror oxidation,
+sensor aging, filter changes all appear as drift in R(&amp;lambda;) and trigger an update.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; the calibration pipeline SSSC replicates&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC is part of SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</source>
+      <translation>
+ 
+&lt;h2&gt;SSSC ni nini?&lt;/h2&gt;
+&lt;p&gt;
+SSSC (Spectrophotometric Standard Star Calibration) ni calibration ya rangi ya kizazi kijacho ya SetiAstro
+inayotegemea vipimo halisi, iliyotokana moja kwa moja na mfumo wa calibration ya photometric
+unaotumiwa ndani na misheni ya anga ya Gaia (Riello et al. 2021). Mfumo uleule wa kihisabati
+ambao Gaia hutumia kujicalibrate kwa nyota bilioni moja unatumika hapa kucalibrate
+picha yako &amp;mdash; ukitumia spectra za nyota za XP za Gaia yenyewe kama kiwango cha marejeo.
+&lt;/p&gt;
+&lt;p&gt;
+Zana za kawaida za calibration zinahitaji &lt;b&gt;curve ya QE ya sensa&lt;/b&gt; kama ingizo. Tatizo ni
+kwamba curves nyingi za QE zilizochapishwa ni nyenzo za matangazo &amp;mdash; zimepimwa kwenye joto la chumba
+kwenye die tupu, mara nyingi zikiwakilisha sampuli bora kabisa badala ya mwitikio uliothibitishwa kwa kujitegemea
+kwa kundi lako mahususi la sensa. Hazijui chochote kuhusu AR coating yako,
+optical train yako, angahewa lako, wala mnyororo wako wa kielektroniki. Curve unayotumia mara chache
+huwa ndiyo curve ambayo kamera yako inayo kwa vitendo.
+&lt;/p&gt;
+&lt;p&gt;
+&lt;b&gt;SSSC inaacha curve ya QE kabisa.&lt;/b&gt; Badala yake, inakokotoa throughput halisi inayofaa
+ya mfumo R(&amp;lambda;) moja kwa moja kutoka kwa data ya picha yako, ikitumia spectra za nyota za Gaia XP
+kama marejeo ya calibration. Hakuna dhana. Hakuna datasheets. Mfumo wako halisi tu,
+uliopimwa kwa majaribio kutoka kwa nyota zilizo kwenye uga wako.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Inafanyaje kazi?&lt;/h2&gt;
+&lt;p&gt;
+Kwa kila nyota ya calibration, Gaia imepima spectrum endelevu ya flux kutoka ~330&amp;ndash;1050&amp;nbsp;nm
+kwa resolution ya ~2.5&amp;nbsp;nm. SSSC huunganisha spectra hizo kupitia curves za upitishaji za vichujio vyako
+na kukokotoa R(&amp;lambda;) inayoeleza vyema tofauti kati ya kile Gaia
+inachotabiri na kile kamera yako ilichopima kwa kweli. Mlinganyo mkuu ni:
+&lt;/p&gt;
+&lt;p style="margin-left:20px; font-family:monospace; color:#88ffcc;"&gt;
+measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp;int; flux&lt;sub&gt;i&lt;/sub&gt;(&amp;lambda;)
+&amp;times; T&lt;sub&gt;filter&lt;/sub&gt;(&amp;lambda;) &amp;times; R(&amp;lambda;) d&amp;lambda;
+&lt;/p&gt;
+&lt;p&gt;
+R(&amp;lambda;) hufyonza kila kitu ambacho datasheet haiwezi kukuambia: QE halisi ya sensa kwenye
+joto la uendeshaji, throughput ya kioo na lenzi, AR coating, field flattener,
+na extinction ya angahewa. Curves za upitishaji za vichujio hubaki kama maingizo &amp;mdash;
+watengenezaji huchapisha vipimo vya interferometric vinavyoaminika kwa hivi.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Hatua za Bootstrap&lt;/h2&gt;
+&lt;p&gt;
+Ubora wa suluhisho huboreka kiotomatiki kadiri nyota zaidi za calibration zinavyopatikana.
+SSSC huchagua hatua ya juu kabisa ambayo uga wako unaiwezesha:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Hatua ya 1 (nyota &amp;lt;50):&lt;/span&gt;
+      Gains za scalar kwa kila chaneli k&lt;sub&gt;R&lt;/sub&gt;, k&lt;sub&gt;G&lt;/sub&gt;, k&lt;sub&gt;B&lt;/sub&gt;.
+      Hii ni sawa na SPCC ya kawaida ya scalar &amp;mdash; usahihishaji mmoja wa usawa mweupe
+      kwa kila chaneli. Huendeshwa kila mara kama msingi.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Hatua ya 2 (nyota 50&amp;ndash;200):&lt;/span&gt;
+      Gain inayotegemea rangi ndani ya kila bendi, inayolinganishwa kama mteremko, affine, au quadratic
+      kulingana na ipi inayoeleza data yako vyema. Hunasa utegemezi mkuu wa urefu wa wimbi
+      ndani ya kila passband ya kichujio. Inalinganishwa na fit ya polynomial ya SPCC ya SASpro,
+      ambayo tayari inazidi ubora wa SPCC ya kawaida ya scalar kwenye uga mwingi wa kawaida
+      wa nyota &amp;mdash; na SSSC inafanikisha hili bila dhana yoyote ya curve ya QE.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage"&gt;Hatua ya 3 (nyota 200+, upana wa B&amp;minus;V &amp;ge; 1.5):&lt;/span&gt;
+      Umbo kamili la R(&amp;lambda;) hukokotolewa kwa kila chaneli kwenye pointi za udhibiti za piecewise-linear kwa fit kamili ya least-squares. Nyota za bluu zenye joto hudhibiti ukingo wa bluu wa kila kichujio; nyota nyekundu baridi hudhibiti ukingo wa nyekundu. Suluhisho la kila uendeshaji huhifadhiwa kwenye historia ya kipindi, ambayo Hatua ya 4 ya usiku mingi itaiunganisha.&lt;/li&gt;
+  &lt;li&gt;&lt;span class="stage future"&gt;Hatua ya 4 (baadaye &amp;mdash; DR4 + usiku mingi):&lt;/span&gt;
+      Kutenganisha angahewa/vifaa. Kwa kupiga picha katika usiku mingi kwenye
+      airmasses tofauti, R(&amp;lambda;) hujitenga kuwa sehemu thabiti ya vifaa na sehemu inayobadilika
+      ya angahewa. Ikishatulia, curve yako ya QE iliyopimwa kwa majaribio hufungwa
+      kwa kudumu &amp;mdash; calibration hurudi kwenye kasi ya Hatua ya 2 kwa usahihi wa Hatua ya 3+,
+      ukitumia curve yako halisi badala ya makisio ya mtengenezaji.&lt;/li&gt;
+&lt;/ul&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;SSSC inaweza kufanya nini leo na Gaia DR3?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR3 hutoa spectra za XP zilizofanyiwa calibration ya flux kwa takriban nyota milioni 34 hadi G&amp;nbsp;15.
+Kwenye picha ya kawaida ya uga mpana (0.5&amp;ndash;2&amp;deg; FOV) hii hutoa nyota 200&amp;ndash;600
+za calibration, kwa urahisi katika eneo la Hatua ya 3 kwa uga mwingi.
+&lt;/p&gt;
+&lt;p&gt;
+Katika majaribio kwenye data halisi, rangi za nyota za SSSC zinalingana na kiwango kamili cha spectrophotometric ndani ya 1&amp;ndash;2&amp;nbsp;% bila curve yoyote ya QE. RMS ya mabaki ya kila hatua iliyoendeshwa inaonyeshwa kwenye paneli ya waterfall ya Ubora wa Calibration kila unapoendesha.
+&lt;/p&gt;
+&lt;p class="note"&gt;
+Kidokezo: endesha SSSC kwenye picha za kifaa kilekile kwa usiku kadhaa. R(&amp;lambda;) ya kila uendeshaji huhifadhiwa kwenye historia ya kipindi, tayari kwa Hatua ya 4 ya usiku mingi. Sehemu ya lebo ya Kamera&amp;nbsp;/&amp;nbsp;Kifaa hutenganisha historia kwa kila sensa ili suluhisho zisichanganyike kati ya imaging trains tofauti.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2 class="future"&gt;SSSC itafanya nini na Gaia DR4?&lt;/h2&gt;
+&lt;p&gt;
+Gaia DR4 inatarajiwa kupanua spectra za XP hadi G&amp;nbsp;&amp;le;&amp;nbsp;16.5, takriban
+&lt;b&gt;ikiongeza mara tatu idadi ya nyota za calibration&lt;/b&gt; kwenye uga mwingi. Hii inamaanisha:
+&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Uga ambao kwa sasa hufikia Hatua ya 2 utafikia Hatua ya 3 kwa uhakika&lt;/li&gt;
+  &lt;li&gt;Hatua ya 3 yenye pointi 16+ za udhibiti inadhibitiwa vyema (nyota &amp;gt;1000)&lt;/li&gt;
+  &lt;li&gt;Utenganishaji wa angahewa wa Hatua ya 4 unawezekana &amp;mdash; nyota za kutosha kwa kila
+      kipindi kutatua sehemu ya R(&amp;lambda;) inayotegemea airmass&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;
+Lengo la mwisho la Hatua ya 4: mara R(&amp;lambda;) ya vifaa vyako inapotulia kutoka kwa data ya usiku mingi,
+huhifadhiwa kwa kudumu kwenye cache ya vipindi vyako. Kila uendeshaji wa calibration unaofuata
+hupakia curve hiyo kama ingizo linalojulikana &amp;mdash; hakuna solver inayohitajika, kasi ya Hatua ya 2,
+usahihi uliothibitishwa kwa majaribio. Curve pia hujitunza yenyewe: oksidi kwenye kioo,
+kuzeeka kwa sensa, na mabadiliko ya vichujio vyote huonekana kama mteremko katika R(&amp;lambda;) na kuanzisha sasisho.
+&lt;/p&gt;
+ 
+&lt;hr&gt;
+ 
+&lt;h2&gt;Marejeo&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Riello et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Photometric content and validation&lt;/i&gt;,
+      A&amp;amp;A 649, A3 &amp;mdash; mfumo wa calibration ambao SSSC inaunakili&lt;/li&gt;
+  &lt;li&gt;Carrasco et al. 2021 &amp;mdash; &lt;i&gt;Gaia photometric science alerts programme&lt;/i&gt;&lt;/li&gt;
+  &lt;li&gt;Fabricius et al. 2021 &amp;mdash; &lt;i&gt;Gaia EDR3: Catalogue validation&lt;/i&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class="note" style="margin-top:16px;"&gt;
+SSSC ni sehemu ya SetiAstro Suite Pro &amp;mdash; www.setiastro.com
+&lt;/p&gt;
+</translation>
+    </message>
   </context>
   <context>
     <name>SSSCLoader</name>
@@ -65588,6 +66056,18 @@ Vichujio vyote: subs {7} / {8} zimekataliwa</translation>
     <message>
       <source>◂ Simple</source>
       <translation>◂ Rahisi</translation>
+    </message>
+    <message>
+      <source>Type an exact threshold; it applies on Enter or when you leave the box.</source>
+      <translation>Andika kikomo kamili; kinatumika ukibonyeza Enter au ukiondoka kwenye kisanduku.</translation>
+    </message>
+    <message>
+      <source>Reject above:</source>
+      <translation>Kataa juu ya:</translation>
+    </message>
+    <message>
+      <source>Reject below:</source>
+      <translation>Kataa chini ya:</translation>
     </message>
   </context>
   <context>
@@ -76420,6 +76900,126 @@ uga mdogo bila muunganisho wa intaneti.</translation>
     <message>
       <source>sample return</source>
       <translation>kurudisha sampuli</translation>
+    </message>
+  </context>
+  <context>
+    <name>SpectralCalibrationPresetDialog</name>
+    <message>
+      <source>Optical Chain</source>
+      <translation>Mnyororo wa Optiki</translation>
+    </message>
+    <message>
+      <source>The star that should come out white. G2V (the Sun) is the usual choice.</source>
+      <translation>Nyota inayopaswa kuonekana nyeupe. G2V (Jua) ndiyo chaguo la kawaida.</translation>
+    </message>
+    <message>
+      <source>White Reference:</source>
+      <translation>Marejeo Nyeupe:</translation>
+    </message>
+    <message>
+      <source>R Filter:</source>
+      <translation>Kichujio cha R:</translation>
+    </message>
+    <message>
+      <source>G Filter:</source>
+      <translation>Kichujio cha G:</translation>
+    </message>
+    <message>
+      <source>B Filter:</source>
+      <translation>Kichujio cha B:</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter1:</source>
+      <translation>Kichujio1 cha LP/Cut:</translation>
+    </message>
+    <message>
+      <source>LP/Cut Filter2:</source>
+      <translation>Kichujio2 cha LP/Cut:</translation>
+    </message>
+    <message>
+      <source>Sensor (QE):</source>
+      <translation>Sensa (QE):</translation>
+    </message>
+    <message>
+      <source>Camera / Rig:</source>
+      <translation>Kamera / Kifaa:</translation>
+    </message>
+    <message>
+      <source>Options</source>
+      <translation>Chaguo</translation>
+    </message>
+    <message>
+      <source>Background Neutralization</source>
+      <translation>Background Neutralization</translation>
+    </message>
+    <message>
+      <source>Also make the sky background neutral grey after calibrating.</source>
+      <translation>Pia fanya mandharinyuma ya anga kuwa kijivu kisichoegemea baada ya calibration.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Star detect σ:</source>
+      <translation>Star detect σ:</translation>
+    </message>
+    <message>
+      <source>R(λ) ctrl pts:</source>
+      <translation>Pointi za R(λ):</translation>
+    </message>
+    <message>
+      <source>Max stars:</source>
+      <translation>Nyota za juu kabisa:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>Sawa</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>{0} — Preset</source>
+      <translation>{0} — Preset</translation>
+    </message>
+    <message>
+      <source>Starts from the settings saved in the {0} window. A shortcut or bundle step keeps exactly what is set here, and solves an image that isn't plate-solved before calibrating it.</source>
+      <translation>Huanza kutoka kwa mipangilio iliyohifadhiwa kwenye dirisha la {0}. Njia ya mkato au hatua ya kifurushi hubakiza hasa kile kilichowekwa hapa, na hufanya plate solve kwa picha ambayo haijafanyiwa plate solve kabla ya kuisawazisha.</translation>
+    </message>
+    <message>
+      <source>e.g. IMX492 · EdgeHD f/7</source>
+      <translation>k.m. IMX492 · EdgeHD f/7</translation>
+    </message>
+    <message>
+      <source>Camera / Rig: with the filters, it names the session the run is saved under.</source>
+      <translation>Kamera / Kifaa: pamoja na vichujio, hutaja kipindi ambacho uendeshaji huhifadhiwa chini yake.</translation>
+    </message>
+    <message>
+      <source>Tries σ = 100, 50, 25, 12, 8, 5, 3 and stops at the first that finds
+1200 stars. Uncheck to use the σ in the box.</source>
+      <translation>Hujaribu σ = 100, 50, 25, 12, 8, 5, 3 na husimama kwenye ya kwanza inayopata
+nyota 1200. Ondoa alama ili kutumia σ iliyo kwenye kisanduku.</translation>
+    </message>
+    <message>
+      <source>Not in your curve library</source>
+      <translation>Haipo kwenye maktaba yako ya mikunjo</translation>
+    </message>
+  </context>
+  <context>
+    <name>SpectralCalibrationPreset</name>
+    <message>
+      <source>Drag to the canvas or into a Function Bundle for a {0} shortcut with these
+settings, or onto Essentials to add {0}. Drop it on an image to calibrate
+that image with them.</source>
+      <translation>Vuta hadi kwenye turubai au ndani ya Kifurushi cha Vitendakazi ili kupata njia ya mkato ya {0} yenye mipangilio
+hii, au kwenye Zana Muhimu ili kuongeza {0}. Idondoshe kwenye picha ili kusawazisha
+picha hiyo kwa mipangilio hiyo.</translation>
+    </message>
+    <message>
+      <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
+      <translation>Njia hii ya mkato inataja mikunjo ambayo haipo kwenye maktaba yako ya mikunjo, kwa hiyo chaguo la dirisha lenyewe limebakizwa kwa mikunjo hiyo: {0}</translation>
     </message>
   </context>
 </TS>
