@@ -1,562 +1,190 @@
-# Seti Astro Suite Pro (SASpro)
+<p align="center">
+  <img src="src/setiastro/images/astrosuitepro.png" width="128" alt="Seti Astro Suite Pro logo">
+</p>
 
-**Author:** Franklin Marek
+<h1 align="center">Seti Astro Suite Pro</h1>
 
-**Website:** [www.setiastro.com](https://www.setiastro.com)
+<p align="center">
+  Astrophotography processing from calibration frames to the finished image.<br>
+  Free and open source, for Windows, macOS and Linux.
+</p>
 
-## Contributors
+<p align="center">
+  <a href="https://github.com/setiastro/setiastrosuitepro/releases/latest"><img src="https://img.shields.io/github/v/release/setiastro/setiastrosuitepro?label=download" alt="Latest release"></a>
+  <a href="https://pypi.org/project/setiastrosuitepro/"><img src="https://img.shields.io/pypi/v/setiastrosuitepro" alt="PyPI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License: GPL v3"></a>
+</p>
 
-The following individuals have made substantial contributions to the development of Seti Astro Suite Pro. Their work spans core architecture, tooling, platform support, localization, and documentation.
+<p align="center">
+  <a href="https://www.setiastro.com">Website</a> ·
+  <a href="https://github.com/setiastro/setiastrosuitepro/releases/latest">Download</a> ·
+  <a href="https://github.com/setiastro/setiastrosuitepro/wiki">Wiki</a> ·
+  <a href="https://github.com/setiastro/setiastrosuitepro/issues">Report a bug</a>
+</p>
 
-### [Fabio Tempera](https://github.com/Ft2801)
+---
 
-- Complete structural refactoring of `setiastrosuitepro.py` (20,000+ lines), including elimination of duplicated logic and consolidation of responsibilities across the entire codebase
-- Implementation of the AstroSpikes tool, Texture and Clarity processing module, real-time system resource monitor, and application usage statistics panel
-- Addition of more than ten interface language translations, covering Arabic, German, Spanish, French, Hindi, Italian, Japanese, Portuguese, Russian, Swahili, Ukrainian, and Chinese
-- Design and implementation of UI layout components, startup splash window, and application initialization optimizations
-- Introduction of lazy import strategies, module-level caching mechanisms, and utility function libraries to reduce startup time and memory footprint
-- Authorship of this README and project documentation
+Seti Astro Suite Pro (SASpro) is created and maintained by [Franklin Marek](https://www.setiastro.com). It covers the whole processing chain in one application:
+- **Stacking:** calibration, registration and integration;
+- **Calibration:** gradient removal and colour calibration;
+- **Processing:** stretching, detail and AI tools;
+- **Analysis:** astrometry and photometry.
 
-### [Joaquin Rodriguez](https://github.com/jrhuerta)
+SASpro works in 32-bit floating point from start to finish, and opens FITS, XISF, TIFF and camera raw files directly.
 
-- Migration of the project dependency system to [Poetry](https://python-poetry.org/), introducing `pyproject.toml` as the canonical dependency manifest and establishing a reproducible build environment
+## Install
 
-### [Tim Dicke](https://github.com/dickett)
-
-- Development of native installers for Windows and macOS
-- Authorship and ongoing maintenance of macOS-specific Wiki installation instructions
-- Application testing across platforms and resolution of minor defects
-
-### [Jérémie Klein](https://github.com/grm)
-
-- Memory-pressure reductions across project save, viewport display, RC-Astro launch, and stacking registration, including streamed serialization, screen-sized display buffers, and optional undo/history swap relocation
-- Tool-dialog RAM reclaim on close: drop full-frame buffers and preview pixmaps across Perfect Palette Picker, Blemish Blaster, Clone Stamp, NB tools, Curves/GHS/ABE, Blink, and related dialogs, plus clear retained main-window dialog refs
-- Stacking Execution Monitor enhancements: live phase progress for Measurements, Normalization, Calibration, Registration, and Integration, satellite-trail progress isolation, and drizzle completion handling
-- Workflow choice groups allowing a step to offer alternative tools for trials, with persistence of the selected choice and cleanup of actions when a choice is removed
-- Bundleable Export FITS workflow step with header preservation, correctly sized dialog behavior, and post-batch close
-- Plate Solver support for View Bundles
-- Preferences option to open all FITS/XISF HDUs or Primary only
-- Blink and quality-flag refinements so usable lights with a normal star field are no longer pre-flagged, with clearer collapsed-field, sky, and shape diagnostics
-
-### [Michael Lev](https://github.com/MichaelLevAstro)
-
-- Addition of the Hebrew (`he`) interface translation
-
-### [Andrew Witwicki](https://github.com/awitwicki)
-
-- Addition of the Ukrainian (`uk`) interface translation
-
-## Overview
-
-Seti Astro Suite Pro (SASpro) is a comprehensive astrophotography processing toolkit designed to cover the full image processing pipeline — from raw calibration frames through final export. The application targets both amateur astrophotographers and professional researchers, providing a graphical user interface suitable for interactive workflows as well as scripting interfaces for batch automation.
-
-The project is built around three principal objectives:
-
-- Produce repeatable, high-quality results through well-defined, algorithm-driven processing pipelines
-- Expose advanced image processing capabilities through an accessible and consistent graphical interface
-- Maintain a modular, extensible codebase that accommodates community contributions without sacrificing architectural coherence
-
-SASpro is distributed as donationware. It is free to use, with an optional suggested donation to support continued development.
-
-## Features
-
-### Image Format Support
-
-SASpro supports a broad range of astronomical and general-purpose image formats:
-
-- **FITS** — the standard format for scientific astronomical imaging
-- **XISF** — PixInsight's native extensible image serialization format
-- **TIFF** — high-bit-depth raster format widely used in post-processing workflows
-- **RAW** — native sensor data from digital cameras (via appropriate decoding libraries)
-- **PNG / JPEG** — standard raster formats for preview and export purposes
-
-### Calibration and Pre-Processing
-
-- Master frame generation and application: bias, dark, and flat calibration pipelines
-- Debayering (CFA demosaicing) for color sensor data
-- Pedestal removal and sensor-level corrections
-- SER file batch import and stacking for planetary imaging sequences
-
-### Registration and Stacking
-
-- Automated star detection and feature-based image registration
-- Multi-frame stacking with configurable rejection algorithms
-- Comet stacking mode with dual-target alignment support
-- Live stacking interface for real-time session accumulation
-- Mosaic composition tooling for multi-panel wide-field imaging
-
-### Photometry and Astrometry
-
-- Aperture photometry with configurable aperture and annulus parameters
-- Signal-to-noise ratio (SNR) measurement tool
-- Plate solving integration for accurate world coordinate system (WCS) assignment
-- GAIA catalog downloader for reference star data
-- Minor body catalog integration for asteroid and comet identification
-- Exoplanet transit detection utility
-- Supernova and asteroid hunting tool
-
-### Color Processing
-
-- Spectrophotometric color calibration (SPCC)
-- Narrowband-to-RGB combination with normalization tools
-- Background neutralization and gradient removal (including GraXpert integration)
-- Selective color and selective luminance adjustment
-- White balance correction (including star-based white balance)
-- Green channel noise suppression (SCNR)
-- RGB channel extraction, combination, and alignment
-
-### Stretching and Tone Mapping
-
-- Generalized Hyperbolic Stretch (GHS) with interactive preview
-- Statistical stretch and auto-stretch utilities
-- CLAHE (Contrast Limited Adaptive Histogram Equalization)
-- Histogram transformation with interactive curve manipulation
-- Wavescale HDR processing pipeline
-- Multiscale decomposition for detail and layer separation
-- Frequency separation for independent large-scale and fine-detail processing
-
-### AI-Assisted Processing
-
-- CosmicClarity engine suite: denoising, sharpening, dark star recovery, super-resolution, and satellite trail removal
-- Syqon Prism denoising engine
-- Syqon Parallax sharpening engine
-- Syqon NafNet starless separation engine
-- AI-driven aberration correction module
-- Multi-frame deconvolution (MFDeconv) with CuDNN and sport-mode variants
-- Morphological star reduction and halo suppression
-
-### Masking and Layers
-
-- Interactive mask creation, application, and removal
-- Layer-based compositing system with dockable layer panel
-- Clone stamp and blemish removal tools
-- Image combine with configurable blend modes
-
-### Utilities and Tools
-
-- FITS header viewer and metadata editor
-- PSF (Point Spread Function) viewer and analysis
-- Isophote fitting for galaxy morphology analysis
-- Finder chart generation
-- ACV curve export compatibility
-- Pixel math scripting interface
-- Batch conversion and batch renaming utilities
-- History explorer for processing session review
-- AstroBin export integration
-- Keyboard shortcut manager
-- Application statistics panel
-- Real-time system resource monitor (CPU, memory, GPU)
-- Blink comparator for image-to-image comparison
-
-### Internationalization
-
-The interface is fully localized in the following languages, with compiled Qt translation files (`.qm`) provided for each:
-
-| Language | Code |
+| Platform | How |
 |---|---|
-| Arabic | `ar` |
-| German | `de` |
-| Spanish | `es` |
-| French | `fr` |
-| Hebrew | `he` |
-| Hindi | `hi` |
-| Italian | `it` |
-| Japanese | `ja` |
-| Portuguese | `pt` |
-| Russian | `ru` |
-| Swahili | `sw` |
-| Ukrainian | `uk` |
-| Chinese (Simplified) | `zh` |
+| **Windows** | Download `setiastrosuitepro_windows.zip` from the [latest release](https://github.com/setiastro/setiastrosuitepro/releases/latest). |
+| **macOS** (Apple Silicon and Intel, macOS 12 or later) | Download the signed DMG from the [latest release](https://github.com/setiastro/setiastrosuitepro/releases/latest), or use Homebrew:<br>`brew tap setiastro/setiastrosuitepro`<br>`brew install --cask saspro` |
+| **Linux** | Download the archive from the [latest release](https://github.com/setiastro/setiastrosuitepro/releases/latest), or install with pipx:<br>`pipx install setiastrosuitepro` |
+| **Any platform with Python 3.10–3.14** | `pip install setiastrosuitepro`, then run `setiastrosuitepro` |
 
-## Architecture and Project Layout
+**Updates:** SASpro checks for them itself (**Help → Check for Updates...**).
 
-The repository follows a modular package structure. The primary application code resides under `src/setiastro/saspro/`, with supporting tooling and configuration at the repository root.
+**GPU acceleration:** it's installed from inside the app, under **Welcome and Setup** or **Preferences → Install/Repair Hardware Acceleration…**. It covers:
+- NVIDIA (CUDA);
+- AMD (ROCm on Linux, DirectML on Windows);
+- Intel Arc;
+- Apple Silicon.
 
-### Top-Level Directory Overview
+**N.I.N.A. users:** `SASproSolver.exe`, also on the release page, lets N.I.N.A. use SASpro's plate solver. See [setiastro.com/nina](https://www.setiastro.com/nina).
 
-| Path | Description |
+## What's inside
+
+| Area | Tools |
 |---|---|
-| `src/setiastro/saspro/` | Core application package containing all processing modules, GUI components, engines, and utilities |
-| `src/setiastro/data/` | Bundled data assets including the main FITS dataset and all CSV catalogs |
-| `src/setiastro/images/` | All application icons, toolbar images, and UI graphic assets |
-| `src/setiastro/qml/` | QML components, including the system resource monitor overlay |
-| `ops/` | Repository-level tooling scripts for build management and dependency export |
-| `config/` | Packaging configuration files, including PyInstaller `.spec` files |
-| `build/` | Distribution and packaging output scripts |
-| `logs/` | Runtime log output directory (development mode) |
+| **Stacking** | Stacking Suite: calibration, registration, normalization, rejection, drizzle (including CFA drizzle), mosaics, and camera raws added directly. Also Quick Stack, Live Stacking, the Planetary Stacker for SER and AVI captures, Mosaic Master and Surface Mosaic. |
+| **Colour calibration** | Spectrophotometric Flux Color Calibration (SPCC), Spectrophotometric Standard Star Calibration (SSSC), star-based White Balance, Background Neutralization, Linear Fit, SCNR, and a Filter / Sensor Curve Manager. |
+| **Gradients** | ADBE, Survey Reference Gradient Correction (SRGC), GraXpert integration and Remove Pedestal. |
+| **Stretching and tone** | Statistical Stretch, Star Stretch, Hyperbolic Stretch, Curves, Levels, Histogram, CLAHE, WaveScale HDR and WaveScale Dark Enhancer. |
+| **Detail** | Convolution / Deconvolution, Texture and Clarity, Multiscale Decomposition, Frequency Separation and Morphological Operations. |
+| **AI tools** | Cosmic Clarity (Sharpen, Denoise, Super Resolution, Dark Star, satellite trail removal and aberration correction), SyQon tools, and RC-Astro integration. |
+| **Narrowband** | Narrowband Channel Extractor, Narrowband Normalization, Perfect Palette Picker, NB→RGB Stars, Continuum Subtraction and Narrowband Integration. |
+| **Stars** | Remove Stars, Add Stars, Halo-B-Gon, Diffraction Spikes and AstroSpike. |
+| **Astrometry** | Plate Solver (with a local Gaia library, including blind solving), Lunar Solver and Unwarp. |
+| **Analysis** | Blink Comparator, PSF Viewer, Image Peeker, Dither Analysis, Magnitude / Surface Brightness, Object SNR, GLIMR isophote modelling, Variable Stars & Exoplanets, and Supernova / Asteroid Hunter. |
+| **Sky and visualization** | What's In My Sky, What's In My Image, Finder Chart and Sky Chart, Seti Astro Atlas, 3D Projection (including the Moon on its real terrain) and Nebula Flythrough. |
+| **Workspace** | Masks, layers, Pixel Math, View Bundles, Function Bundles, the Workflow Assistant, projects, undo history, checkpoints, command search and desktop shortcuts. |
 
-### Internal Package Structure (`src/setiastro/saspro/`)
+**File formats:**
+- **Open:** FITS (including compressed `.fz`), XISF, TIFF, PNG, JPEG, WebP, Photoshop (PSD and PSB), PDF, SyQon (`.syq`), and camera raws (CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 and PEF).
+- **Planetary captures:** the Planetary Stacker reads SER and AVI files.
+- **Save:** FITS, XISF, TIFF, PNG, JPEG, WebP, and Photoshop Large Document (.psb).
 
-#### `gui/`
+**Languages:** English, Arabic, Chinese (Simplified), French, German, Hindi, Italian, Japanese, Portuguese, Russian, Spanish, Swahili and Ukrainian.
 
-The graphical interface layer, organized using a mixin-based composition pattern to isolate concerns across the main window:
+## Help
 
-| Module | Responsibility |
-|---|---|
-| `main_window.py` | Central application window; coordinates all docks, toolbars, and the MDI workspace |
-| `statistics_dialog.py` | Application usage statistics dialog |
-| `mixins/dock_mixin.py` | Dockable panel management |
-| `mixins/file_mixin.py` | File open, save, and recent file handling |
-| `mixins/geometry_mixin.py` | Window geometry persistence and restoration |
-| `mixins/header_mixin.py` | FITS header display integration |
-| `mixins/mask_mixin.py` | Mask workflow integration |
-| `mixins/menu_mixin.py` | Menu bar construction and action wiring |
-| `mixins/theme_mixin.py` | Application theme and stylesheet management |
-| `mixins/toolbar_mixin.py` | Toolbar layout and tool action registration |
-| `mixins/update_mixin.py` | Update check and notification handling |
-| `mixins/view_mixin.py` | Zoom, pan, and view state management |
+- **Built-in help:** tools have their own help pages, under **Help → Documentation...** or the Help button in a tool's window.
+- **[Wiki](https://github.com/setiastro/setiastrosuitepro/wiki)** and **[setiastro.com](https://www.setiastro.com):** guides and tutorials.
+- **Bug reports:** open an [issue](https://github.com/setiastro/setiastrosuitepro/issues).
+  - **Attach:** the report from **Help → Generate Diagnostics Report...**, which covers your system, versions and GPU setup.
+  - **Include:** the steps to reproduce the problem.
+  - **The log** (`saspro.log`) is in:
+    - **Windows:** `%APPDATA%\SetiAstroSuitePro\logs\`
+    - **macOS:** `~/Library/Logs/SetiAstroSuitePro/`
+    - **Linux:** `~/.local/share/SetiAstroSuitePro/logs/`
+    - **When running from source:** `logs/`
 
-#### `widgets/`
-
-Reusable UI components shared across processing dialogs:
-
-| Module | Responsibility |
-|---|---|
-| `common_utilities.py` | Shared widget helper functions |
-| `graphics_views.py` | Custom `QGraphicsView` subclasses for image display |
-| `image_utils.py` | Image conversion and display pipeline utilities |
-| `preview_dialogs.py` | Base classes for before/after preview dialog patterns |
-| `resource_monitor.py` | Real-time CPU, memory, and GPU utilization widget |
-| `spinboxes.py` | Extended numeric input controls |
-| `themed_buttons.py` | Consistently styled button components |
-| `wavelet_utils.py` | Wavelet decomposition utilities shared across processing tools |
-| `minigame/` | Embedded browser-based minigame (HTML/CSS/JS) |
-
-#### `cosmicclarity_engines/`
-
-Inference engine wrappers for the CosmicClarity AI model family:
-
-| Engine | Function |
-|---|---|
-| `benchmark_engine.py` | Hardware performance benchmarking |
-| `darkstar_engine.py` | Dark star recovery and enhancement |
-| `denoise_engine.py` | AI-based noise suppression |
-| `satellite_engine.py` | Satellite and aircraft trail detection and removal |
-| `sharpen_engine.py` | AI-based image sharpening |
-| `superres_engine.py` | Super-resolution upscaling |
-
-#### `denoise_engines/` / `sharpen_engines/` / `starless_engines/`
-
-Additional AI inference engines based on the Syqon model family:
-
-| Engine | Function |
-|---|---|
-| `syqon_prism_engine.py` | Alternative denoising pipeline |
-| `syqon_parallax_engine.py` | Alternative sharpening pipeline |
-| `syqon_nafnet_engine.py` | Star removal for starless processing workflows |
-
-#### `imageops/`
-
-Low-level image processing algorithms operating directly on array data:
-
-| Module | Function |
-|---|---|
-| `stretch.py` | Core stretching algorithms |
-| `narrowband_normalization.py` | Narrowband channel normalization |
-| `scnr.py` | Selective color noise reduction |
-| `serloader.py` | SER video format frame loader |
-| `starbasedwhitebalance.py` | Star-color-based white balance computation |
-| `mdi_snap.py` | MDI subwindow snapping geometry utilities |
-
-#### `translations/`
-
-Qt Linguist translation sources (`.ts`) and compiled binaries (`.qm`) for all supported interface languages, along with Python-side translation dictionaries and integration tooling.
-
-#### `ops/`
-
-Application-level operational components:
-
-| Module | Function |
-|---|---|
-| `settings.py` | Persistent user preferences and configuration |
-| `commands.py` | Undo/redo command objects |
-| `command_runner.py` | Command execution and history stack |
-| `scripts.py` | Script execution runtime |
-| `script_editor.py` | Integrated script editor dialog |
-| `benchmark.py` | System benchmark orchestration |
-
-#### `legacy/`
-
-Retained modules providing backward compatibility:
-
-| Module | Function |
-|---|---|
-| `image_manager.py` | Legacy image slot management interface |
-| `xisf.py` | XISF format reader/writer |
-| `numba_utils.py` | Legacy Numba JIT utility functions |
-
-### Notable Root-Level Files
-
-| File | Description |
-|---|---|
-| `setiastrosuitepro.py` | Primary application entry point for development execution |
-| `pyproject.toml` | Poetry-managed dependency manifest and project metadata |
-| `requirements.txt` | pip-compatible dependency list generated from `pyproject.toml` |
-| `poetry.lock` | Locked dependency resolution for reproducible environments |
-| `create_dmg.sh` | Shell script for macOS DMG image creation |
-| `update_saspro.sh` | Application update script |
-| `updates.json` | Update manifest consumed by the in-application update checker |
-| `numba_runtime_hook.py` | PyInstaller runtime hook for Numba JIT initialization |
-| `profile_init.py` | Startup profiling utility for performance diagnostics |
-| `PUBLISHING.md` | Internal release and publishing procedures |
-
-## Repository Structure
-
-```
-setiastrosuitepro/
-|-- ops/
-|   |-- __init__.py
-|   |-- export_requirements.py
-|   |-- prime_matplotlib_cache.py
-|   `-- write_build_info.py
-|-- src/
-|   `-- setiastro/
-|       |-- data/
-|       |   |-- catalogs/
-|       |   |   |-- astrobin_filters.csv
-|       |   |   `-- celestial_catalog.csv
-|       |   `-- SASP_data.fits
-|       |-- images/
-|       |   `-- [application icons and UI graphics]
-|       |-- qml/
-|       |   `-- ResourceMonitor.qml
-|       |-- saspro/
-|       |   |-- _generated/
-|       |   |-- cosmicclarity_engines/
-|       |   |-- denoise_engines/
-|       |   |-- gui/
-|       |   |   `-- mixins/
-|       |   |-- imageops/
-|       |   |-- legacy/
-|       |   |-- ops/
-|       |   |-- sharpen_engines/
-|       |   |-- starless_engines/
-|       |   |-- syqon_model/
-|       |   |-- syqon_parallax_model/
-|       |   |-- syqon_prism_model/
-|       |   |-- translations/
-|       |   |-- widgets/
-|       |   |   `-- minigame/
-|       |   |-- __init__.py
-|       |   |-- __main__.py
-|       |   `-- [application modules]
-|       `-- __init__.py
-|-- .gitattributes
-|-- .gitignore
-|-- create_dmg.sh
-|-- LICENSE
-|-- numba_runtime_hook.py
-|-- poetry.lock
-|-- pyproject.toml
-|-- requirements.txt
-|-- setiastrosuitepro.py
-|-- update_saspro.sh
-|-- updates.json
-`-- README.md
-```
-
-## Development Setup
-
-The following procedure describes how to establish a local development environment from source. The instructions apply to all supported platforms; platform-specific commands are noted where they differ.
-
-### Prerequisites
-
-- Python 3.10 or later
-- `pip` 23.0 or later (upgraded during setup)
-- Git
-
-### Step 1 — Clone the Repository
+## Running from source
 
 ```bash
 git clone https://github.com/setiastro/setiastrosuitepro.git
 cd setiastrosuitepro
-```
-
-### Step 2 — Create and Activate a Virtual Environment
-
-**Windows (PowerShell):**
-```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-If script execution is restricted by the system policy, adjust the execution policy for the current process:
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
-```
-
-**Windows (Command Prompt):**
-```cmd
-python -m venv .venv
-.venv\Scripts\Activate.bat
-```
-
-**macOS / Linux:**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### Step 3 — Install Dependencies
-
-```bash
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install -r requirements.txt
 pip install -e .
+setiastrosuitepro
 ```
 
-### Step 4 — Launch the Application
+**Python:** 3.10 to 3.14.
 
-```bash
-python setiastrosuitepro.py
-```
+**Dependencies:** they live in `pyproject.toml` (Poetry). `requirements.txt` is generated from it with `python ops/export_requirements.py`.
 
-## Dependency Management
+### Project layout
 
-This project uses [Poetry](https://python-poetry.org/) as its authoritative dependency management tool. The `pyproject.toml` file defines all runtime and development dependencies. The `requirements.txt` file is a derived artifact generated from `pyproject.toml` to ensure compatibility with standard `pip`-based workflows.
-
-### For Contributors and Maintainers
-
-All dependency additions or modifications must be made through `pyproject.toml`. After modifying dependencies, regenerate `requirements.txt` using one of the following methods:
-
-**Using the project export script:**
-```bash
-poetry run python ops/export_requirements.py
-```
-
-**Using Poetry directly:**
-```bash
-poetry export -f requirements.txt --without-hashes --without dev -o requirements.txt
-```
-
-Commit both `pyproject.toml` and the regenerated `requirements.txt` together in the same commit.
-
-### For End Users
-
-Standard `pip` installation from `requirements.txt` remains fully supported and requires no knowledge of Poetry:
-
-```bash
-pip install -r requirements.txt
-```
-
-The `requirements.txt` file is maintained in a current state at all times.
-
-## Data and Catalogs
-
-All reference data and catalog files are located under `src/setiastro/data/`:
-
-- `SASP_data.fits` — the primary application dataset used by multiple processing modules. This file is large and is excluded from version control via `.gitignore` where applicable. It must be obtained separately or via the official distribution package.
-- `data/catalogs/` — CSV-format astronomical catalogs including filter databases, celestial object catalogs, galaxy distance tables, and calibration reference data.
-
-When adding custom catalogs, adhere to the CSV schema of the existing files and register the new catalog path using the `get_data_path()` helper function defined in `resources.py`.
-
-## Logging
-
-During development, the application writes log output to `saspro.log` within the `logs/` directory at the project root. In installed or packaged builds, log files are written to the appropriate per-platform user data directory.
-
-Log file path resolution is implemented in `setiastrosuitepro.py`. Ensure the `logs/` directory exists and is writable when running in development mode to facilitate debugging.
-
-## Testing
-
-Unit and integration tests are placed in the `tests/` directory and executed using `pytest`.
-
-**Install pytest:**
-```bash
-pip install pytest
-```
-
-**Run the test suite:**
-```bash
-pytest -q
-```
-
-Contributors are encouraged to include tests for new functionality and to verify that existing tests pass before submitting a pull request.
-
-## Packaging
-
-### macOS
-
-The repository includes a PyInstaller specification file and a DMG creation script for macOS distribution:
-
-```bash
-pip install pyinstaller
-pyinstaller --clean -y config/setiastrosuitepro_mac.spec
-bash create_dmg.sh
-```
-
-Ensure the `.spec` file includes `src/setiastro/data/` and `src/setiastro/data/catalogs/` in its `datas` list so that all required assets are bundled correctly.
-
-### Windows
-
-Windows installer development is managed by Tim Dicke. Refer to the project Wiki for current Windows packaging instructions.
-
-### Resource Path Resolution
-
-When running as a packaged application, all data and asset paths are resolved through the `pro.resources` module. Use `get_resource_path()` and `get_data_path()` for any file access that must function correctly in both development and packaged contexts.
+| Path | What's there |
+|---|---|
+| `src/setiastro/saspro/` | The application: one module per tool, plus the subfolders below |
+| `src/setiastro/saspro/gui/` | Main window, menus, toolbars and docks |
+| `src/setiastro/saspro/widgets/` | Shared widgets and image-display helpers |
+| `src/setiastro/saspro/imageops/` | Lower-level image algorithms |
+| `src/setiastro/saspro/cosmicclarity_engines/` | Cosmic Clarity inference engines |
+| `src/setiastro/saspro/docs/` | The built-in help pages |
+| `src/setiastro/saspro/translations/` | Interface translations |
+| `src/setiastro/data/`, `src/setiastro/images/` | Bundled catalogs, icons and images |
+| `ops/` | Build and release tools, run from the repository root |
 
 ## Contributing
 
-Contributions to SASpro are welcome. Please observe the following guidelines to maintain consistency and quality across the codebase.
+Pull requests are welcome. Please:
+- **Branch:** open them against the **`dev`** branch. Releases are merged from `dev` into `main`.
+- **Scope:** keep each pull request to one change, and say what it fixes or adds and how you tested it.
 
-### Workflow
+A few rules hold across the code base, and pull requests that break them can't be merged:
 
-1. Fork the repository on GitHub.
-2. Create a dedicated feature branch from `main`:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. Implement your changes. Keep commits atomic and scoped to a single logical change.
-4. Include or update tests where applicable.
-5. Regenerate `requirements.txt` if dependencies were modified.
-6. Open a pull request against `main`, providing a clear description of the change, its motivation, and any relevant context.
+- **numpy 1.x must keep working.** Intel Macs are limited to numpy 1.x, so don't use APIs that only exist in numpy 2.
+- **Use `opencv-python-headless`,** not the full OpenCV package. PyQt6 owns the interface.
+- **Keep images in 32-bit float** from load to save, with no 8-bit steps in between. A mono image stays mono.
+- **0.0 means "no data"** in stacking: alignment borders, removed satellite trails and empty pixels. Don't treat 0.0 as a real value there.
+- **Pass user-facing text through `self.tr()`** so it can be translated.
+- **Follow the Qt lifetime rules:**
+  - worker `QThread`s are created with `parent=None`;
+  - `WA_DeleteOnClose` is set where a dialog is opened, not inside the dialog;
+  - a dialog that connects to main-window signals disconnects them when it closes.
 
-### Code Standards
+## Contributors
 
-- Follow PEP 8 style conventions throughout.
-- All new user-facing strings must be passed through the internationalization system (`i18n.py`) to support translation.
-- New tools or processing dialogs should follow the established pattern of separating business logic from UI code.
-- Avoid introducing large binary files into the repository. Data files should be referenced in `.gitignore` and distributed through appropriate channels.
+Thank you to everyone who has contributed code, translations, installers and fixes. Contributors are listed by surname, or by GitHub name where none is public.
 
-For detailed repository-specific guidelines, refer to `CONTRIBUTING.md`.
-
-## Troubleshooting
-
-### Missing Data Files
-
-If the application reports that a CSV or FITS file cannot be located, verify that the `src/setiastro/data/` and `src/setiastro/data/catalogs/` directories are present and populated. In packaged builds, confirm that these paths are included in the PyInstaller `.spec` configuration.
-
-### Missing Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-Ensure the virtual environment is activated before running this command.
-
-### Log Write Permission Errors
-
-Ensure the `logs/` directory exists and is writable by the current user. On some systems, elevated privileges may be required during the packaging phase.
-
-### Reporting Bugs
-
-If a reproducible defect is identified, open an issue on GitHub and attach the contents of `saspro.log`. Include the operating system version, Python version, and a minimal description of the steps required to reproduce the problem.
-
-## License
-
-Seti Astro Suite Pro is licensed under the **GNU General Public License v3.0**. See the `LICENSE` file at the repository root for the full license text.
-
-### Cosmic Clarity AI Models
-
-The Cosmic Clarity neural network models are **proprietary** and are **not** covered by SASpro's GPLv3 license. They are distributed separately and licensed exclusively for use within SASpro. Redistribution, reverse engineering, and use outside of SASpro are prohibited without written consent from the author. See the `COSMIC_CLARITY_LICENSE.txt` included with the model files and the notice in `license.txt` for full terms.
+| Contributor | Contributions |
+|---|---|
+| [CameronReed-42](https://github.com/CameronReed-42) | GPU-accelerated Frequency Separation; live values on the WaveScale HDR sliders; RC-Astro on the discrete GPU of Windows laptops; faster live Layers compositing with a live preview window |
+| [Steve Cohen](https://github.com/stevecoh1) | Batch Modify FITS Header in the menus; a Statistical Stretch window resizing fix |
+| [Jean d'Hooghvorst](https://github.com/jeanjovhr) | Sky Chart: nebula names, Dobashi dark clouds, atlas PDFs, Caldwell, van den Bergh and Cederblad layers, and label editing |
+| [Tim Dicke](https://github.com/dickett) | Windows and macOS installers; the macOS installation guide on the wiki; selectable icon packs and the Aurora pack; testing across platforms |
+| [ffoegs-dev](https://github.com/ffoegs-dev) | AMD (ROCm) GPU use in the resource monitor |
+| [gcog33](https://github.com/gcog33) | GraXpert path setting fix |
+| [Brian E. Granger](https://github.com/ellisonbg) | Improved image zooming |
+| [Krzysztof Jończyk](https://github.com/zelazowy) | Ranked command search and the native macOS Help search |
+| [killerkalamari](https://github.com/killerkalamari) | README fixes |
+| [Jérémie Klein](https://github.com/grm) | Lower memory use in project saving, image display, stacking and tool windows; Stacking Execution Monitor progress; mosaic sets in the Stacking Suite; workflow choice groups; Export FITS and Export Image steps; plate solving of View Bundles; Blink quality-flag fixes |
+| [Mike Monson](https://github.com/NickNak86) | Fix for "Access denied" errors in the Windows updater |
+| [Paul Picazo](https://github.com/ppicazo) | Star alignment fix for meridian-flipped frames |
+| [Joaquin Rodriguez](https://github.com/jrhuerta) | The installable Python package and its Poetry setup; the Diagnostics Report; SiO3 dual-band filter detection; XISF master flats; macOS image codec support |
+| [Sharon](https://github.com/sharon92) | Following the system light or dark theme |
+| [Spec-Chum](https://github.com/spec-chum) | Faster GPU stacking transfers and rejection |
+| [takku-dev](https://github.com/takku-dev) | Stacking Suite fixes: a hang on open with large folders, memory errors with thousands of frames, star-count frame weights, Skip Registration, and frames that failed registration |
+| [Stephan Tamminga](https://github.com/stephantamminga) | Colour management |
+| [Fabio Tempera](https://github.com/Ft2801) | Early groundwork (late 2025): restructuring of the original single-file application; first versions of AstroSpike, Texture and Clarity, the resource monitor and the statistics panel; the first interface translations |
+| [Peter Willemsen](https://github.com/peterwilli) | The Diffuse Structure mask; a PyTorch loading fix for ROCm on Linux |
+| [Andrew Witwicki](https://github.com/awitwicki) | Ukrainian translation |
+| [Kai Yung](https://github.com/YungKC) | AMD ROCm detection on multi-GPU systems and consumer RDNA GPUs and APUs; lower VRAM use in Cosmetic Correction |
 
 ## Acknowledgments
 
-The authors gratefully acknowledge the open-source libraries and projects upon which SASpro depends, as well as the broader astrophotography community whose feedback has continuously shaped the direction of development.
+**Methods used in SASpro:**
+- **Narrowband Normalization** is a port of Bill Blanshan's and Mike Cranfield's technique, used with permission.
+- **Generalised Hyperbolic Stretch** follows the published mathematics of Mike Cranfield and David Payne.
+- **Perfect Palette Picker** includes the dynamic narrowband (Foraxx) palette described by thecoldestnights.
 
-## Contact and Links
+**Software:** SASpro is built on PyQt6, NumPy, SciPy, Numba, Astropy, OpenCV, SEP, PyTorch and many other open-source projects.
 
-| Resource | URL |
-|---|---|
-| Official Website | https://www.setiastro.com |
-| Source Repository | https://github.com/setiastro/setiastrosuitepro |
-| Issue Tracker | https://github.com/setiastro/setiastrosuitepro/issues |
+**Data:** SASpro uses:
+- data from the European Space Agency's Gaia mission;
+- NASA's LOLA terrain and the Clementine albedo map of the Moon;
+- the IAU's lunar feature names;
+- the star and deep-sky catalogues credited in the Sky Chart.
+
+**The community:** thanks to the astrophotographers whose feedback shapes every release.
+
+## License
+
+SASpro is free software under the **GNU General Public License v3.0**. See [LICENSE](LICENSE).
+
+The **Cosmic Clarity AI models** are proprietary and not covered by the GPL. They are distributed separately and licensed only for use within SASpro. Redistribution, reverse engineering and use outside SASpro are not permitted without written consent. See `COSMIC_CLARITY_LICENSE.txt`, which comes with the model files, and `license.txt`.
+
+SASpro is free to use. If it's useful to you, you can [support its development](https://www.setiastro.com/checkout/donate?donatePageId=65ae7e7bac20370d8c04c1ab).
