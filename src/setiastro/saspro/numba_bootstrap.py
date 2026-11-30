@@ -130,6 +130,8 @@ def configure() -> str | None:
 
     # An explicit hard layer wins outright (keeps the manual
     # NUMBA_THREADING_LAYER=workqueue workaround and any power-user setting).
+    # If that layer turns out not to be installed, the probe below falls back
+    # (_fall_back_from_unloadable_layer) instead of letting every kernel raise.
     if (os.environ.get("NUMBA_THREADING_LAYER") or "").strip():
         SELECTED_PRIORITY = None
         return None
@@ -153,6 +155,42 @@ def configure() -> str | None:
     os.environ["NUMBA_THREADING_LAYER_PRIORITY"] = prio
     SELECTED_PRIORITY = prio
     return prio
+
+
+def _fall_back_from_unloadable_layer(numba, err: Exception) -> bool:
+    """Recover when an explicitly forced threading layer isn't installed.
+
+    NUMBA_THREADING_LAYER (or a .numba_config.yaml in the launch folder) can
+    name one hard layer, and configure() honours it. But if that layer can't
+    load, numba raises "No threading layer could be loaded" on EVERY parallel
+    kernel, e.g. 'omp' on a macOS pip install, whose numba wheel ships no
+    OpenMP runtime (2.1.1.post1 crash report, Intel Mac). Drop back to the
+    priority configure() would have set, so the app runs on whatever layer IS
+    installed. Works because numba only marks its layer initialised after a
+    successful load, and re-reads config.THREADING_LAYER on the next attempt.
+
+    Returns True if it changed the config (caller retries), else False.
+    """
+    global SELECTED_PRIORITY
+    if "No threading layer could be loaded" not in str(err):
+        return False
+    forced = str(numba.config.THREADING_LAYER).strip().lower()
+    if forced == "default":
+        return False
+    prio = _SAFE_PRIORITY if _tbb_is_fragile() else _PREFER_SAFE_PRIORITY
+    numba.config.THREADING_LAYER = "default"
+    numba.config.THREADING_LAYER_PRIORITY = prio.split()
+    # Spawned worker processes re-read the environment: give them the fallback.
+    os.environ.pop("NUMBA_THREADING_LAYER", None)
+    os.environ["NUMBA_THREADING_LAYER_PRIORITY"] = prio
+    SELECTED_PRIORITY = prio
+    logging.warning(
+        "[numba_bootstrap] threading layer %r is forced (NUMBA_THREADING_LAYER "
+        "or .numba_config.yaml) but is not installed here; falling back to "
+        "priority %r. Remove that setting to silence this warning.",
+        forced, prio,
+    )
+    return True
 
 
 def _force_layer_resolution_on_main_thread() -> str | None:
@@ -189,7 +227,12 @@ def _force_layer_resolution_on_main_thread() -> str | None:
 
         # Trigger the first parallel compile → numba locks in its layer here,
         # on this thread. Four-element array keeps the compile trivial.
-        _probe(np.zeros(4, dtype=np.float32))
+        try:
+            _probe(np.zeros(4, dtype=np.float32))
+        except ValueError as e:
+            if not _fall_back_from_unloadable_layer(numba, e):
+                raise
+            _probe(np.zeros(4, dtype=np.float32))
 
         layer = str(numba.threading_layer()).strip().lower()
         RESOLVED_LAYER = layer

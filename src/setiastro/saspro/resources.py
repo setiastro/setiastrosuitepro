@@ -517,6 +517,8 @@ _LEGACY_ICON_MAP = {
     'functionbundles_path': 'functionbundle.png',
     'planetarystacker_path': 'planetarystacker.png',
     'viewbundles_path': 'viewbundle.png',
+    'workflowassistant_path': 'workflowassistant.png',
+    'runworkflow_path': 'runworkflow.png',
     'selectivecolor_path': 'selectivecolor.png',
     'selectivelum_path': 'selectiveluma.png',
     'rgbalign_path': 'rgbalign.png',

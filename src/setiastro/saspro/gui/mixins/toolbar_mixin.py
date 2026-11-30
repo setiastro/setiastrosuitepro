@@ -39,6 +39,7 @@ from setiastro.saspro.resources import (
     nbtorgb_path, freqsep_path, multiscale_decomp_path, contsub_path, halo_path, cosmic_path, nbi_path, slap_path,satchroma_path, fx_path,
     satellite_path, imagecombine_path, hdrcomposition_path, wims_path, wimi_path, linearfit_path, snr_path,
     debayer_path, aberration_path, functionbundles_path, viewbundles_path, planetarystacker_path,syqon_path,rcastro_path,sssc_path,
+    workflowassistant_path, runworkflow_path,
     selectivecolor_path, selectivelum_path, rgbalign_path, planetprojection_path, clonestampicon_path, finderchart_path,magnitude_path, cosmeticcorrection_path,
     bandingblaster_path,
 )
@@ -416,6 +417,11 @@ class ToolbarMixin:
 
         tb_bundle.addAction(self.act_view_bundles)
         tb_bundle.addAction(self.act_function_bundles)
+        # The workflow tools, so All Tools has every tool Essentials can reach
+        # (Workflow Assistant was only in the menu and the Start Panel). A
+        # saved Bundles order without them puts them at the end.
+        tb_bundle.addAction(self.act_workflows)
+        tb_bundle.addAction(self.act_mini_workflows)
 
         self._restore_toolbar_order(tb_bundle, "Toolbar/Bundles")
         try:
@@ -518,6 +524,11 @@ class ToolbarMixin:
         """Every DraggableToolBar but the Essentials ones: the set that
         memberships, Hidden and drags between toolbars work on."""
         return [tb for tb in self.findChildren(DraggableToolBar) if not tb.is_essentials]
+
+    def _all_tools_bars(self):
+        """The toolbars All Tools adds: the full ones but View (shown in both
+        modes) and Hidden (never shown)."""
+        return [tb for tb in self._full_toolbars() if tb.objectName() not in ("View", "Hidden")]
 
     def _ensure_toolbar_mode_actions(self):
         """The Essentials / All Tools pair (toolbar switch, View > Toolbar and
@@ -822,9 +833,13 @@ class ToolbarMixin:
         mode = "essentials" if mode == "essentials" else "full"
         if self._toolbar_mode() == "full" and mode == "essentials":
             # Remember which full toolbars were up, to bring the same ones back.
-            shown = [tb.objectName() for tb in self._full_toolbars()
-                     if not tb.isHidden() and tb.objectName() != "Hidden"]
-            self.settings.setValue(self._FULL_VISIBLE_KEY, json.dumps(shown))
+            # None up is never a choice (see _apply_toolbar_mode): then nothing
+            # is remembered and coming back shows them all.
+            shown = [tb.objectName() for tb in self._all_tools_bars() if not tb.isHidden()]
+            if shown:
+                self.settings.setValue(self._FULL_VISIBLE_KEY, json.dumps(shown))
+            else:
+                self.settings.remove(self._FULL_VISIBLE_KEY)
             # While the full set is still up: its rows say where they go.
             self._place_essentials_toolbars()
             switching_back = False
@@ -840,6 +855,14 @@ class ToolbarMixin:
         Essentials ones and leaves the full ones as the saved layout has them,
         except when switching back from Essentials (restore_full): then the
         ones that were up when Essentials was chosen come back.
+
+        All Tools never comes up with none of its toolbars: then they all come
+        back, as when nothing is remembered. The mode is saved when it is
+        picked but the layout only when the window closes, so a session that
+        ends without a close after picking All Tools (a crash, a force quit)
+        starts the next one in All Tools with Essentials' layout, every full
+        toolbar hidden. Switching to Essentials from there remembered none of
+        them, and All Tools stayed empty for good (an Intel iMac on 2.1.1).
         """
         mode = self._toolbar_mode()
         ess = (mode == "essentials")
@@ -852,6 +875,16 @@ class ToolbarMixin:
                 shown = set(json.loads(raw)) if raw else None
             except Exception:
                 shown = None
+        if not ess:
+            try:
+                bars = self._all_tools_bars()
+                if restore_full:
+                    if shown is not None and not any(tb.objectName() in shown for tb in bars):
+                        shown = None
+                elif bars and all(tb.isHidden() for tb in bars):
+                    restore_full = True
+            except RuntimeError:                 # deleted in a rebuild
+                pass
         for tb in self.findChildren(DraggableToolBar):
             name = tb.objectName()
             try:
@@ -2221,11 +2254,11 @@ class ToolbarMixin:
         self.act_function_bundles.setStatusTip(self.tr("Create and run bundles of functions/shortcuts"))
         self.act_function_bundles.triggered.connect(self._open_function_bundles)
 
-        self.act_workflows = QAction(self.tr("Workflow Assistant..."), self)
+        self.act_workflows = QAction(QIcon(workflowassistant_path), self.tr("Workflow Assistant..."), self)
         self.act_workflows.setStatusTip(self.tr("Create and run guided workflows"))
         self.act_workflows.triggered.connect(self._open_workflows)
 
-        self.act_mini_workflows = QAction(self.tr("Run Workflow..."), self)
+        self.act_mini_workflows = QAction(QIcon(runworkflow_path), self.tr("Run Workflow..."), self)
         self.act_mini_workflows.setStatusTip(self.tr("Open the compact workflow runner"))
         self.act_mini_workflows.triggered.connect(self._open_mini_workflow)
 
@@ -2386,6 +2419,7 @@ class ToolbarMixin:
         reg("view_bundles", self.act_view_bundles)
         reg("function_bundles", self.act_function_bundles)
         reg("workflows", self.act_workflows)
+        reg("run_workflow", self.act_mini_workflows)
         reg("file_associations", self.act_file_associations)
 
     def _reset_all_toolbars_to_factory(self):

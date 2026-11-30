@@ -523,6 +523,10 @@ def _discover_toolbar_categories(main) -> Dict[str, List[WorkflowActionInfo]]:
             cid = act.property("command_id")
             if not cid:
                 continue
+            if str(cid) in ("workflows", "run_workflow"):
+                # On the Bundles toolbar, but a step that opens the Workflow
+                # Assistant or the runner isn't a processing step.
+                continue
 
             text = _clean_action_text(act.text())
             items.append(
