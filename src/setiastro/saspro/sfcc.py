@@ -1779,7 +1779,7 @@ class SFCCDialog(QDialog):
         self.finished.connect(lambda *_: self._disconnect_curve_library())
 
         self.grad_method = "poly3"
-        if getattr(self, "grad_method_combo", None) is not None:      # two-step layout only
+        if getattr(self, "grad_method_combo", None) is not None:      # no current layout builds it
             self.grad_method_combo.currentTextChanged.connect(lambda m: setattr(self, "grad_method", m))
 
     # ── View plumbing ───────────────────────────────────────────────────
@@ -1863,8 +1863,8 @@ class SFCCDialog(QDialog):
         """One click: the settings on the left, Calibrate under them, and the
         results (hidden until the first run) on the right.
 
-        NBExtract builds on the two-step layout instead (_build_steps_ui):
-        it hides SFCC's controls in it by name and inserts its own.
+        NBExtract overrides this with its own one-click window (and keeps
+        hidden stand-ins for the optical-chain combos this __init__ wires).
         """
         outer = QHBoxLayout(self)
 
@@ -2143,135 +2143,6 @@ class SFCCDialog(QDialog):
             _grow_to_fit(self, results_w=860, min_h=780)
         _force_mpl_no_tex()
         self.canvas.draw_idle()
-
-    def _build_steps_ui(self):
-        """The two-step layout (Step 1 fetch, Step 2 calibrate). NBExtract
-        builds on it; SFCC itself uses _build_ui."""
-        layout = QVBoxLayout(self)
-
-        row1 = QHBoxLayout(); layout.addLayout(row1)
-        self.fetch_stars_btn = QPushButton(self.tr("Step 1: Fetch Stars && Spectra from Current View"))
-        f = self.fetch_stars_btn.font(); f.setBold(True); self.fetch_stars_btn.setFont(f)
-        self.fetch_stars_btn.clicked.connect(self.fetch_stars)
-        row1.addWidget(self.fetch_stars_btn)
-
-        self.open_sasp_btn = QPushButton(self.tr("Open SASP Viewer"))
-        self.open_sasp_btn.clicked.connect(self.open_sasp_viewer)
-        row1.addWidget(self.open_sasp_btn)
-
-        row1.addSpacing(20)
-        row1.addWidget(QLabel(self.tr("Select White Reference:")))
-        self.star_combo = QComboBox()
-        self.star_combo.addItem(self.tr("Vega (A0V)"), userData="A0V")
-        for sed in getattr(self, "sed_list", []):
-            if sed.upper() == "A0V": continue
-            self.star_combo.addItem(sed, userData=sed)
-        row1.addWidget(self.star_combo)
-        idx_g2v = self.star_combo.findData("G2V")
-        if idx_g2v >= 0: self.star_combo.setCurrentIndex(idx_g2v)
-
-        row2 = QHBoxLayout(); layout.addLayout(row2)
-        row2.addWidget(QLabel(self.tr("R Filter:")))
-        self.r_filter_combo = QComboBox(); self.r_filter_combo.addItem("(None)"); self.r_filter_combo.addItems(self.filter_list); row2.addWidget(self.r_filter_combo)
-        row2.addSpacing(20); row2.addWidget(QLabel(self.tr("G Filter:")))
-        self.g_filter_combo = QComboBox(); self.g_filter_combo.addItem("(None)"); self.g_filter_combo.addItems(self.filter_list); row2.addWidget(self.g_filter_combo)
-        row2.addSpacing(20); row2.addWidget(QLabel(self.tr("B Filter:")))
-        self.b_filter_combo = QComboBox(); self.b_filter_combo.addItem("(None)"); self.b_filter_combo.addItems(self.filter_list); row2.addWidget(self.b_filter_combo)
-
-        row3 = QHBoxLayout(); layout.addLayout(row3)
-        row3.addStretch()
-        row3.addWidget(QLabel(self.tr("Sensor (QE):")))
-        self.sens_combo = QComboBox(); self.sens_combo.addItem("(None)"); self.sens_combo.addItems(self.sensor_list); row3.addWidget(self.sens_combo)
-        row3.addSpacing(20); row3.addWidget(QLabel(self.tr("LP/Cut Filter1:")))
-        self.lp_filter_combo = QComboBox(); self.lp_filter_combo.addItem("(None)"); self.lp_filter_combo.addItems(self.filter_list); row3.addWidget(self.lp_filter_combo)
-        row3.addSpacing(20); row3.addWidget(QLabel(self.tr("LP/Cut Filter2:")))
-        self.lp_filter_combo2 = QComboBox(); self.lp_filter_combo2.addItem("(None)"); self.lp_filter_combo2.addItems(self.filter_list); row3.addWidget(self.lp_filter_combo2)
-        row3.addStretch()
-
-        row4 = QHBoxLayout(); layout.addLayout(row4)
-        self.run_spcc_btn = QPushButton(self.tr("Step 2: Run Color Calibration"))
-        f2 = self.run_spcc_btn.font(); f2.setBold(True); self.run_spcc_btn.setFont(f2)
-        self.run_spcc_btn.clicked.connect(self.run_spcc)
-        row4.addWidget(self.run_spcc_btn)
-
-        self.neutralize_chk = QCheckBox(self.tr("Background Neutralization")); self.neutralize_chk.setChecked(False); row4.addWidget(self.neutralize_chk)
-        self.color_matrix_chk = QCheckBox(self.tr("3×3 Color Matrix Correction"))
-        self.color_matrix_chk.setChecked(False)
-        self.color_matrix_chk.setToolTip(
-            self.tr("After the standard per-channel SFCC correction, fits a 3×3 color\n"
-            "mixing matrix from the stellar photometry residuals.\n"
-            "Corrects cross-channel bleed (e.g. R leaking into G) that\n"
-            "per-channel scaling cannot fix.\n\n"
-            "Recommended for broadband RGB — not for narrowband/duoband.")
-        )
-        row4.addWidget(self.color_matrix_chk)
-        self.run_grad_btn = QPushButton(self.tr("Run Gradient Extraction (Beta)"))
-        f3 = self.run_grad_btn.font(); f3.setBold(True); self.run_grad_btn.setFont(f3)
-        self.run_grad_btn.clicked.connect(self.run_gradient_extraction)
-        row4.addWidget(self.run_grad_btn)
-
-        self.grad_method_combo = QComboBox(); self.grad_method_combo.addItems(["poly2","poly3","rbf"]); self.grad_method_combo.setCurrentText("poly3")
-        row4.addWidget(self.grad_method_combo)
-
-        row4.addSpacing(15)
-        row4.addWidget(QLabel(self.tr("Star detect σ:")))
-        self.sep_thr_spin = QSpinBox()
-        self.sep_thr_spin.setRange(2, 100)        # should be enough
-        self.sep_thr_spin.setValue(5)             # = load_settings' default, what users get
-        self.sep_thr_spin.valueChanged.connect(self.save_sep_threshold_setting)
-        row4.addWidget(self.sep_thr_spin)
-
-        # Auto σ (waterfall) — removes the manual guess-and-check.
-        # Starts at σ=100 and steps down [100,50,25,12,8,5,3] until the
-        # detection returns at least SFCC_AUTO_SIGMA_MIN_STARS (1200) sources,
-        # then uses that σ. If none of the trials hit the threshold, the
-        # lowest σ in the ladder is used (highest-sensitivity attempt).
-        self.auto_sigma_chk = QCheckBox(self.tr("Auto"))
-        self.auto_sigma_chk.setToolTip(self.tr(
-            "Auto σ waterfall:\n"
-            "  Tries σ = 100, 50, 25, 12, 8, 5, 3 in order and stops at the\n"
-            "  first value that yields ≥ 1200 detections. Removes the need to\n"
-            "  guess a threshold for different fields.\n\n"
-            "  Uncheck to use the manual σ value in the spin box."
-        ))
-        self.auto_sigma_chk.setChecked(True)
-        self.auto_sigma_chk.toggled.connect(self._on_auto_sigma_toggled)
-        row4.addWidget(self.auto_sigma_chk)
-        # Reflect initial state on the spin box
-        self.sep_thr_spin.setEnabled(not self.auto_sigma_chk.isChecked())
-        row4.addStretch()
-        self.curve_mgr_btn = QPushButton(self.tr("Filter / Sensor Curves…"))
-        self.curve_mgr_btn.setToolTip(self.tr(
-            "Open the Curve Manager: add, label, edit, share or delete filter and sensor curves\n"
-            "(paste data, import a CSV, digitize a chart image, or generate a bandpass)."))
-        self.curve_mgr_btn.clicked.connect(self.open_curve_manager); row4.addWidget(self.curve_mgr_btn)
-        row4.addStretch()
-        self.factory_reset_btn = make_reset_button(self)
-        self.factory_reset_btn.clicked.connect(self._reset_to_factory)
-        row4.addWidget(self.factory_reset_btn)
-        self.close_btn = QPushButton(self.tr("Close")); self.close_btn.clicked.connect(self.reject); row4.addWidget(self.close_btn)
-
-        self.count_label = QLabel(""); layout.addWidget(self.count_label)
-
-        self.figure = Figure(figsize=(6, 4)); self.canvas = FigureCanvas(self.figure); self.canvas.setVisible(False); layout.addWidget(self.canvas, stretch=1)
-        self.reset_btn = QPushButton(self.tr("Reset View/Close")); self.reset_btn.clicked.connect(self.reject); layout.addWidget(self.reset_btn)
-
-        # Grip + help: their own row at the bottom (NBExtract hides both by name)
-        from setiastro.saspro.shortcuts import ShortcutGrip
-        self.shortcut_grip = ShortcutGrip("sfcc", self)
-        self.btn_help = make_help_button("sfcc", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(self.shortcut_grip)
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        layout.addLayout(grip_row)
-        self.color_matrix_chk.toggled.connect(
-            lambda v: QSettings().setValue("SFCC/UseColorMatrix", bool(v))
-        )
-        # hide gradient controls by default (enable if you like)
-        self.run_grad_btn.hide(); self.grad_method_combo.hide(); self.color_matrix_chk.hide()
-
 
     # ── Settings helpers ────────────────────────────────────────────────
 
@@ -3664,8 +3535,11 @@ class SFCCDialog(QDialog):
                             mid = st.get("main_id")
                             if mid and mid in simbad_to_gaia:
                                 candidate = simbad_to_gaia[mid]
-                                if lib.has_spectrum(candidate):
-                                    info = lib.get_source_info(candidate)
+                                # A "Gaia DR3 <id>" from SIMBAD: look in DR3
+                                # files only. In a DR4 library the same number
+                                # can be another star. All-DR3: no change.
+                                if lib.has_spectrum(candidate, release="DR3"):
+                                    info = lib.get_source_info(candidate, release="DR3")
                                     st["gaia_source_id"]  = int(candidate)
                                     st["gaia_gmag"]       = info["gmag"] if info else None
                                     st["gaia_sep_arcsec"] = 0.0

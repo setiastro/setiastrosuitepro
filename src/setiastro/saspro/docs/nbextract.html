@@ -137,32 +137,43 @@ extracted channels but one is a blend. The dialog warns about this.
 Broadband (L-eNhance, UHC, CLS) filters are not supported &mdash;
 there is no well-defined pair of emission windows to extract.</p>
 
-<h2>3. Three-step workflow</h2>
-<p>The dialog is non-modal, so you can inspect the active document
-between steps, and it stays open after extraction so you can run on
-another sub.</p>
+<h2>3. Workflow: Calibrate, then Extract</h2>
+<p>The window works like SFCC and SSSC: the settings sit in a column on
+the left with two buttons under them, and the results open to the right
+after the first calibration.</p>
 <ol>
-  <li><b>Step 1 &mdash; Fetch Stars.</b> Inherited button at the top
-      of the dialog. Detects the stars with SEP, matches them to the
-      local Gaia library and marks which ones have Gaia&nbsp;XP spectra
-      available for calibration. Shares its implementation with SPCC,
-      without the spectral typing SPCC adds: no SIMBAD query, no Pickles
-      templates, since NBExtract calibrates on Gaia&nbsp;XP stars
-      alone.</li>
-  <li><b>Step 2 &mdash; Calibrate Mixing Matrix.</b> Takes the
-      brightest Gaia&nbsp;XP stars Step&nbsp;1 found (they are not
-      detected a second time unless the image changed since Step&nbsp;1),
-      measures them, integrates each XP spectrum over the two filter
-      windows, fits the 3&times;2 mixing matrix by iterative
+  <li><b>Calibrate.</b> One click. If the image isn't plate-solved yet
+      it offers to solve it. It detects the stars with SEP, matches them
+      to the local Gaia library and keeps the ones with Gaia&nbsp;XP
+      spectra (the same star search SPCC uses, without SPCC's spectral
+      typing: no SIMBAD query, no Pickles templates, since NBExtract
+      calibrates on Gaia&nbsp;XP stars alone). It then measures the
+      brightest of those stars, integrates each XP spectrum over the two
+      filter windows, fits the 3&times;2 mixing matrix by iterative
       sigma-clipped NNLS (&sect;&nbsp;11.3), and auto-derives the Q
-      regularisation values from the result's condition number
-      (&sect;&nbsp;11.5).</li>
-  <li><b>Step 3 &mdash; Extract Channels.</b> Solves the per-pixel
-      inverse system (&sect;&nbsp;11.6), applies the Q-blended
-      regularisation (&sect;&nbsp;11.7), optionally matches each
-      output median to the corresponding source channel, and creates
-      two new monochrome documents (one per emission line).</li>
+      regularisation values from the result (&sect;&nbsp;11.5). The
+      summary (&sect;&nbsp;5) and four charts (&sect;&nbsp;6) appear
+      beside the settings, and the button turns into a quiet
+      <b>Calibrated&nbsp;&#10003;</b>.</li>
+  <li><b>Extract.</b> Enabled once there is a calibration. Solves the
+      per-pixel inverse system (&sect;&nbsp;11.6), applies the Q-blended
+      regularisation (&sect;&nbsp;11.7), optionally matches each output
+      median to the corresponding source channel, and creates two new
+      monochrome documents (one per emission line). The button then
+      reads <b>Extracted&nbsp;&#10003;</b> and NBExtract stays open so
+      you can look at the result; close it when you're done.</li>
 </ol>
+<p>Q only shapes the extraction, so you can open <b>Advanced</b>, change
+Q (&sect;&nbsp;7) and Extract again without calibrating again: the
+button turns back into Extract as soon as Q or the median match changes,
+and each Extract makes a new pair of documents to compare. Changing the
+filter type, a centre or bandwidth, Max cal stars or the star detection
+settings drops the calibration: Calibrate turns bright again and Extract
+waits for it.</p>
+<p>Extract always works on the image you calibrated (the summary names
+it), whichever view is active. Switching to another RGB view turns
+Calibrate bright again, to calibrate that one instead. If the calibrated
+image has been closed, Extract asks you to Calibrate again.</p>
 
 <h2>4. Narrowband Filter Configuration</h2>
 
@@ -213,29 +224,29 @@ flux descending so the brightest 300 (which have the cleanest
 photometry and the best XP spectrum SNR) are selected. 300 is
 genuinely more than enough for a stable NNLS fit on most frames;
 increase it for very sparse fields where you don't have 300 bright
-XP stars to work with. The histogram above updates to show the
-limiting G magnitude the current cap would reach.</p>
+XP stars to work with. The magnitude histogram among the charts
+(&sect;&nbsp;6) shows the limiting G magnitude the cap reached.</p>
 
-<h2>5. Action row and matrix readout</h2>
-<p>The two bold buttons &mdash; <b>Step 2: Calibrate Mixing
-Matrix</b> and <b>Step 3: Extract Channels</b> &mdash; sit beside
-the <b>Match output median to source</b> checkbox (&sect;&nbsp;8)
-and the Max cal stars spinner.</p>
-<p>After Step 2 the <b>Mixing matrix readout</b> below shows the
-calibration summary in human-readable form:</p>
-<div class="eq">Calibrated from 284 Gaia XP stars  (298 re-detected · 14 outliers clipped)
-Channel sensitivity  (Ha % | OIII %):
-  R :  87.3% Ha    4.1% OIII
-  G :  10.6% Ha   61.8% OIII
-  B :   2.1% Ha   34.1% OIII
-  Condition number : 8.42   Q₁ = 0.85  Q₂ = 0.72</div>
+<h3>Star detect &sigma;</h3>
+<p>The SEP detection threshold, shared with SPCC. <b>Auto</b> (on by
+default) steps down from &sigma;&nbsp;=&nbsp;100 until the field yields
+enough stars; untick it to use the number in the box.</p>
+
+<h2>5. Calibration summary</h2>
+<p>Above the charts, Calibrate sums up the calibration (this one is
+from a crop of an IC&nbsp;1805 Ha/OIII master):</p>
+<div class="eq">Calibrated from 228 Gaia XP stars (3,060 matched · 71 outliers clipped) in 3.4 s.
+Condition number 1.16: well-conditioned — channels separate cleanly. Auto Q₁ 0.90 · Q₂ 0.77.
+R   100.0% Ha    0.0% OIII
+G    13.3% Ha   86.7% OIII
+B     9.2% Ha   90.8% OIII</div>
 <p>What to read here:</p>
 <ul>
-  <li><b>Star counts</b> &mdash; how many Gaia XP stars Step&nbsp;1
-      found, then how many of those survived the fit's
-      iterative outlier rejection. 200+ stars after clipping is
-      healthy; dropping below 50 after clipping is a sign of a
-      problematic frame.</li>
+  <li><b>Star counts</b> &mdash; how many Gaia XP stars the fit kept
+      after its iterative outlier rejection, how many detected stars
+      matched a Gaia&nbsp;XP spectrum, and how many the rejection
+      clipped. 200+ stars after clipping is healthy; dropping below 50
+      after clipping is a sign of a problematic frame.</li>
   <li><b>Per-channel sensitivity rows</b> &mdash; the percentage of
       each channel's response that comes from each line. In a clean
       Ha/OIII extraction R should be dominated by Ha (&gt;&nbsp;80%)
@@ -249,10 +260,12 @@ Channel sensitivity  (Ha % | OIII %):
       derived regularisation blend factors, see &sect;&nbsp;7.</li>
 </ul>
 
-<h2>6. Diagnostic plots after Step 2</h2>
-<p>Step 2 draws a two-panel figure in the main area:</p>
+<h2>6. The charts</h2>
+<p>Calibrate draws four charts beside the settings. They stay until the
+next calibration, so after you change a setting they show the last
+calibration, not the new settings.</p>
 
-<h3>Left: Filter channel sensitivity bar chart</h3>
+<h3>Top left: Filter channel sensitivity bar chart</h3>
 <p>Two bars per RGB channel (red: line1, blue: line2), each
 <i>normalised to its own line's peak channel</i> so the plot shows
 the <i>shape</i> of each line's response across R/G/B rather than
@@ -273,7 +286,7 @@ read both at once.</p>
       Expect a bad condition number alongside.</li>
 </ul>
 
-<h3>Right: Fractional residual histogram</h3>
+<h3>Top right: Fractional residual histogram</h3>
 <p>Distribution of
 <code>(measured&nbsp;&minus;&nbsp;predicted)&nbsp;/&nbsp;predicted</code>
 across every star and every channel after the matrix fit, with the
@@ -298,6 +311,20 @@ deviation and the count of stars beyond &plusmn;3&sigma;.</p>
       trimmed. But a very long tail suggests catalogue
       cross-matching problems (double stars, bad astrometry).</li>
 </ul>
+
+<h3>Bottom left: Gaia XP stars by magnitude</h3>
+<p>Every star in the field with a Gaia&nbsp;XP spectrum, by Gaia G
+magnitude, with a dashed line where the Max cal stars cap
+(&sect;&nbsp;4) cuts in. The calibration uses roughly the stars to the
+left of the line (the cap takes the brightest by measured flux, which
+tracks G closely).</p>
+
+<h3>Bottom right: Calibration star spectra and the filter windows</h3>
+<p>The Gaia&nbsp;XP spectra of the brightest calibration stars (up to
+80, each scaled to its own peak) in grey, their median in green, and
+the two integration windows shaded in the line colours at
+<code>centre&nbsp;&plusmn;&nbsp;FWHM/2</code>: the part of each star's
+spectrum the centre and bandwidth settings select.</p>
 
 <h2>7. Auto-Q and the Advanced panel</h2>
 <p>Pure NNLS extraction (Q&nbsp;=&nbsp;1) is mathematically ideal
@@ -326,12 +353,12 @@ explanation and lets you override:</p>
       if the extracted line2 shows dark holes in the nebula where
       line1 is strong.</li>
 </ul>
-<p>Overriding Q doesn't require re-calibrating; the matrix fit
-stays, only the final blend changes. Press Step 3 again to see the
-new result.</p>
+<p>Overriding Q doesn't require calibrating again; the matrix fit
+stays, only the final blend changes. Change Q and press Extract again to
+get a second pair of documents to compare with the first.</p>
 
 <h2>8. Match output median to source</h2>
-<p>Checkbox in the action row, on by default. When enabled, each
+<p>Checkbox under Options, on by default. When enabled, each
 extracted channel is statistically stretched so its median matches
 the corresponding source channel's median &mdash; so the output
 documents sit at the same linear intensity level as the input and
@@ -340,20 +367,25 @@ steps. Off is for callers (like a stacker) that will do their own
 normalisation across many subs.</p>
 
 <h2>9. Condition number and three-tier fallback</h2>
-<p>Immediately after Step 2 finishes, NBExtract classifies the
+<p>As soon as Calibrate has fitted the matrix, NBExtract classifies the
 calibration by the matrix's condition number &kappa; (&sect;&nbsp;11.4)
 and either proceeds, flags a caution, or offers a fallback:</p>
 <table>
   <tr><th>&kappa; range</th><th>Severity</th><th>Behaviour</th></tr>
   <tr><td>&kappa;&nbsp;&lt;&nbsp;25</td><td>OK</td>
-      <td>Clean separation. Proceed to Step 3.</td></tr>
+      <td>Clean separation. Extract is enabled.</td></tr>
   <tr><td>25&nbsp;&le;&nbsp;&kappa;&nbsp;&lt;&nbsp;100</td><td>Caution</td>
       <td>Moderate channel overlap. Auto-Q is conservative; the
-      matrix label shows a warning glyph. Step 3 still enabled.</td></tr>
+      summary shows a warning glyph. Extract is still enabled.</td></tr>
   <tr><td>&kappa;&nbsp;&ge;&nbsp;100</td><td>Severe</td>
-      <td>Noise would be amplified by roughly &kappa;&sup2;. Dialog
+      <td>Noise would be amplified by roughly &kappa;&sup2;. NBExtract
       offers the stellar-flux color-mixing fallback (&sect;&nbsp;11.9).</td></tr>
 </table>
+<p>The same fallback is offered when too few Gaia&nbsp;XP stars are
+found (fewer than six) or the NNLS fit fails. Accepting it creates the
+two documents straight away. After a severe-&kappa; prompt the NNLS
+calibration is kept either way, so Extract stays available if you
+want to compare.</p>
 <p>The fallback uses the same star-based 3&times;3 colour-mixing
 approach that white-balance uses, then picks the dominant channel
 for each line by wavelength (&lt;&nbsp;520&nbsp;nm&nbsp;&rarr;&nbsp;B,

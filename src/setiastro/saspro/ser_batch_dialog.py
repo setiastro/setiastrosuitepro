@@ -13,11 +13,11 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QListWidget, QListWidgetItem, QProgressBar,
     QGroupBox, QFormLayout, QTextEdit, QMessageBox, QComboBox,
-    QScrollArea, QAbstractItemView
+    QScrollArea, QAbstractItemView, QCheckBox
 )
 
 from setiastro.saspro.ser_stack_config import SERStackConfig
-from setiastro.saspro.ser_stacker import analyze_ser, stack_ser, AnalyzeResult
+from setiastro.saspro.ser_stacker import analyze_ser, stack_ser, AnalyzeResult, auto_crop_log_line
 from setiastro.saspro.ser_stacker_dialog import _push_as_new_doc
 from setiastro.saspro.imageops.serloader import open_planetary_source
 from setiastro.saspro.help_support import make_help_button
@@ -327,6 +327,7 @@ class _BatchWorker(QThread):
                     drizzle_pixfrac=float(cfg.drizzle_pixfrac),
                     drizzle_kernel=str(cfg.drizzle_kernel),
                     drizzle_sigma=float(cfg.drizzle_sigma),
+                    auto_crop=bool(getattr(cfg, "auto_crop", False)),
                 )
 
                 if self._cancel:
@@ -464,6 +465,17 @@ class SERBatchDialog(QDialog):
             "1.5× ≈ 2.25× compute cost, 2× ≈ 4× compute cost."
         ))
         fS.addRow(self.tr("Drizzle:"), self.cmb_drizzle)
+
+        self.chk_auto_crop = QCheckBox(self.tr("Auto-crop edges"), self)
+        self.chk_auto_crop.setChecked(False)
+        self.chk_auto_crop.setToolTip(self.tr(
+            "Crop each stack to the area every kept frame covers.\n"
+            "Drift, field rotation and the local warp leave a border where\n"
+            "some frames have no data of their own; this removes it. The crop\n"
+            "differs from clip to clip, so leave it off when stacks must\n"
+            "match in size (for example R, G and B stacked separately)."
+        ))
+        fS.addRow("", self.chk_auto_crop)
 
         outer.addWidget(gbS, 0)
 
@@ -665,6 +677,7 @@ class SERBatchDialog(QDialog):
             kw["surface_anchor"] = self._surface_anchor
             kw["bayer_pattern"]  = self._bayer_pattern
             kw["drizzle_scale"]  = drizzle_scale
+            kw["auto_crop"]      = bool(self.chk_auto_crop.isChecked())
             cfgs.append(SERStackConfig(source=path, **kw))
 
         # Reset list
@@ -680,6 +693,7 @@ class SERBatchDialog(QDialog):
         self.btn_clear.setEnabled(False)
         self.btn_out.setEnabled(False)
         self.cmb_drizzle.setEnabled(False)
+        self.chk_auto_crop.setEnabled(False)
         self.btn_cancel.setEnabled(True)
         self.btn_close.setEnabled(False)
 
@@ -738,6 +752,9 @@ class SERBatchDialog(QDialog):
             item.setText(f"✅  {os.path.basename(self._files[i])}")
             item.setForeground(QBrush(_STATUS_COLORS[_ST_DONE]))
 
+        crop_line = auto_crop_log_line(diag)
+        if crop_line:
+            self._log(f"     {crop_line}")
         observation = diag.get("observation") if isinstance(diag, dict) else None
         for line in (observation or {}).get("notes", ()):
             self._log(f"     {line}")
@@ -781,6 +798,7 @@ class SERBatchDialog(QDialog):
         self.btn_clear.setEnabled(True)
         self.btn_out.setEnabled(True)
         self.cmb_drizzle.setEnabled(True)
+        self.chk_auto_crop.setEnabled(True)
         self.btn_cancel.setEnabled(False)
         self.btn_close.setEnabled(True)
 

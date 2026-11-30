@@ -14,6 +14,7 @@ import cv2
 from setiastro.saspro.resources import get_resources
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, pad_constant, fill_batch
+from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
 
@@ -1016,8 +1017,13 @@ def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25):
 
     t = float(target_median)
 
+    # Each median is bounded by stretch_median so a full-disc image is not driven
+    # against 1.0 (_stretch_guard). orig_meds holds the medians actually used:
+    # unstretch_image_unlinked inverts with them.
     if x.ndim == 2:
         m0 = float(np.median(x))
+        if m0 != 0.0:
+            m0 = stretch_median(x, m0, t)
         orig_meds = [m0]
         if m0 != 0.0:
             denom = (m0 * (t + x - 1.0) - t * x)
@@ -1027,6 +1033,8 @@ def stretch_image_unlinked(image: np.ndarray, target_median: float = 0.25):
 
     orig_meds = [float(m) for m in channel_medians(x[..., :3])]
     for c in range(3):
+        if orig_meds[c] != 0.0:
+            orig_meds[c] = stretch_median(x[..., c], orig_meds[c], t)
         m0 = float(orig_meds[c])
         if m0 != 0.0:
             denom = (m0 * (t + x[..., c] - 1.0) - t * x[..., c])

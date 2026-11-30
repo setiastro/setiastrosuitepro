@@ -704,7 +704,10 @@ def _render(view: _View, R_px: int, maps: _Maps, roi=None):
     cx, cy = c - x0, c - y0
     v = view.B.T @ np.array([0.0, 0.0, 1.0])
     g = math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(view.S, v))))))
-    L = 1.0 - 0.019 * g + 0.000242 * g * g - 0.00000146 * g ** 3
+    # McEwen's cubic crosses zero at a phase angle of 104 deg and is -1.3 at
+    # 150: past 104 the shading went negative toward the limb, and a thin
+    # crescent rendered black. Held at 0 there, which is plain Lambert.
+    L = min(1.0, max(0.0, 1.0 - 0.019 * g + 0.000242 * g * g - 0.00000146 * g ** 3))
     out = np.zeros((h, w), np.float32)
     with _numba_lock():
         _render_kernel(out, np.ascontiguousarray(view.B, np.float64), np.asarray(view.S, np.float64),
@@ -1113,6 +1116,7 @@ class LunarSolution:
     sun_approximate: bool = False  # blind solve whose field shows too little shading to pin the Sun
     confidence: Optional[float] = None   # fraction of the band-passed photo the Sun-free maps explain
     runner_up: Optional[float] = None    # the same for the best other placement (blind solves)
+    utc_entered: str = ""          # the time entered, when the lighting put the capture hours away and utc is that
 
     # ---- derived ----
     @property
@@ -1266,6 +1270,8 @@ class LunarSolution:
             cards.append(("LUNCONF", round(float(self.confidence), 4), "fraction of the photo explained"))
         if self.runner_up is not None:
             cards.append(("LUNRUNUP", round(float(self.runner_up), 4), "fraction explained by the runner-up"))
+        if self.utc_entered:
+            cards.append(("LUNUTCIN", self.utc_entered, "time entered; LUNUTC is from the lighting"))
         cards += [
         ]
         return cards
@@ -1285,7 +1291,8 @@ class LunarSolution:
                        utc="" if utc == "unknown" else utc, rms_px=float(g("LUNRMS")),
                        n_matches=int(g("LUNNMAT")), libration_correction_deg=(0.0, 0.0),
                        shape=(int(g("LUNNAX2")), int(g("LUNNAX1"))), sun_approximate=_opt_bool(g, "LUNSUNAP"),
-                       confidence=_opt_float(g, "LUNCONF"), runner_up=_opt_float(g, "LUNRUNUP"))
+                       confidence=_opt_float(g, "LUNCONF"), runner_up=_opt_float(g, "LUNRUNUP"),
+                       utc_entered=_opt_str(g, "LUNUTCIN"))
         except Exception:
             return None
 
@@ -1347,6 +1354,14 @@ def _opt_float(g, key):
         return float(g(key))
     except Exception:
         return None
+
+
+def _opt_str(g, key) -> str:
+    try:
+        v = g(key)
+        return "" if v is None else str(v).strip()
+    except Exception:
+        return ""
 
 
 # --------------------------------------------------------------------------
@@ -1848,6 +1863,112 @@ def _solve_disc(mono, limb, view, maps, progress, cancel):
     return params, co["parity"], res
 
 
+def _lit_side_hours(mono, limb, when, span_h=36.0):
+    """The Sun angle read from a disc's shading, for a capture time that may be
+    hours off (a date entered with no time). Brightness inside the limb is
+    correlated with a plain Lambert sphere lit by the Sun of each hour within
+    span_h of `when` (geocentric ephemeris), turned so its lit side faces the
+    way the photo's does. -> (hours from when, image angle of the lit side in
+    rad), or None when the best hour is at the window's edge or explains
+    little. A 3-day crescent entered at 00:00: 19 h, against 18 h from patch
+    matching at every hour (correlation 0.985)."""
+    f = min(1.0, 160.0 / limb["R"])
+    small = cv2.resize(mono, None, fx=f, fy=f, interpolation=cv2.INTER_AREA) if f < 1.0 else mono
+    yy, xx = np.mgrid[0:small.shape[0], 0:small.shape[1]]
+    dx = ((xx + 0.5) / f - 0.5 - limb["cx"]) / limb["R"]
+    dy = ((yy + 0.5) / f - 0.5 - limb["cy"]) / limb["R"]
+    disc = dx * dx + dy * dy < 0.98
+    if disc.sum() < 500:
+        return None
+    dx, dy = dx[disc], dy[disc]
+    b = small[disc].astype(np.float64)
+    bc = b - b.mean()
+    bn = float(np.linalg.norm(bc))
+    if bn <= 0.0:
+        return None
+    phi = math.atan2(float(b @ dy), float(b @ dx))       # image y is down
+    w = np.sqrt(np.clip(1.0 - dx * dx - dy * dy, 0.0, 1.0))
+    hours = np.arange(-span_h, span_h + 0.5, 1.0)
+    score = np.zeros(len(hours))
+    for i, h in enumerate(hours):
+        v = _view_from_geometry(lunar_geometry(when + _dt.timedelta(hours=float(h))))
+        s = v.B @ v.S                                    # Sun in sky axes: west, north, toward us
+        th = phi - math.atan2(-s[1], s[0])
+        c, sn = math.cos(th), math.sin(th)
+        ci = np.clip((c * dx + sn * dy) * s[0] + (sn * dx - c * dy) * s[1] + w * s[2], 0.0, None)
+        ci -= ci.mean()
+        score[i] = float(bc @ ci) / (bn * float(np.linalg.norm(ci)) + 1e-12)
+    k = int(np.argmax(score))
+    if k == 0 or k == len(hours) - 1 or score[k] < 0.5:
+        return None
+    return float(hours[k]), phi
+
+
+def _solve_lit_disc(mono, limb, when, site, maps, cancel):
+    """A disc _solve_disc cannot turn: a crescent, whose thin lit band is mostly
+    limb and terminator and too little for the polar correlation, or a capture
+    time hours off, which moves the terminator out from under the render. The
+    lit side gives the rotation for each mirror state, the shading the Sun
+    angle; the patch refine picks the mirror and checks it, on a render at
+    twice the photo's scale because a thin band only holds small patches
+    (crescent at R 512: 94 matches at R 1000, never more than 25 at R 512).
+    The time entered is kept whenever it fits. -> (params, parity, res, view,
+    hours moved) or None."""
+    v0 = _view_from_geometry(lunar_geometry(when))
+    if 1.0 + float(np.dot(v0.S, v0.B.T @ np.array([0.0, 0.0, 1.0]))) >= 1.0:
+        # over half lit: the lit side barely points anywhere, and a gibbous disc
+        # that _solve_disc missed cost 57 s here for nothing (the close-up path
+        # then solved it)
+        return None
+    sh = _lit_side_hours(mono, limb, when)
+    if sh is None:
+        return None
+    h_best, phi = sh
+    Rf = int(min(1000, max(400, 2.0 * limb["R"])))
+    for h in ([0.0] if abs(h_best) < 1.0 else [0.0, h_best]):
+        _check(cancel)
+        view = _view_from_geometry(lunar_geometry(when + _dt.timedelta(hours=h), site=site))
+        s = view.B @ view.S
+        a = math.atan2(-s[1], s[0])
+        found = []
+        for parity in (1, -1):
+            th0 = phi - (a if parity == 1 else math.pi - a)
+            p0 = np.array([limb["cx"], limb["cy"], limb["R"], th0, 0.0, 0.0])
+            ref, rmask, crr = _render(view, Rf, maps, roi=_footprint_roi(p0, parity, Rf, mono.shape))
+            for off in (0.0, 1.5, -1.5, 3.0, -3.0):      # the lit side's direction is good to 1-2 deg
+                p0[3] = th0 + math.radians(off)
+                p, res = _refine(mono, p0.copy(), parity, view, ref, rmask, crr, Rf, maps, cancel=cancel)
+                if _acceptable(p, res):
+                    found.append((len(res), parity, p, res))
+                    break
+        if found:
+            found.sort(key=lambda t: -t[0])
+            if len(found) > 1 and found[1][0] > 0.6 * found[0][0]:
+                return None                              # both mirror states fit: no answer
+            return found[0][2], found[0][1], found[0][3], view, h
+    return None
+
+
+def _thin_crescent(mono) -> bool:
+    """A disc (real limb, centre in frame) under a third lit: what the undated
+    search cannot place. Its Sun-free fit leaves out the limb and terminator,
+    which is nearly all a crescent shows, and at the limb the unknown libration
+    moves the surface most (the 3-day test crescent: -6 deg in longitude). With
+    the date, _solve_lit_disc places it from any time on that day."""
+    limb = _fit_limb(mono)
+    if limb is None or limb["n"] < 200 or limb["rms"] >= 2.5 or not _limb_is_real(mono, limb):
+        return False
+    H, W = mono.shape
+    if not (0 <= limb["cx"] < W and 0 <= limb["cy"] < H):
+        return False
+    yy, xx = np.ogrid[0:H, 0:W]
+    disc = (xx - limb["cx"]) ** 2 + (yy - limb["cy"]) ** 2 < limb["R"] ** 2
+    u8 = (mono * 255).astype(np.uint8)
+    lo, hi = np.percentile(u8, 0.5), np.percentile(u8, 99.5)
+    lit = int(((u8 > lo + 0.25 * (hi - lo)) & disc).sum())
+    return lit < 0.33 * int(disc.sum())
+
+
 def _solve_closeup(mono, view, maps, progress, cancel, R_hint=None, data_dir=None):
     Rr = 1500
     _report(progress, 0.3, "Rendering the reference Moon")
@@ -1882,7 +2003,7 @@ def _evaluate(mono, params, parity, ref, rmask, crr, Rr, max_patches=400):
 # never change: their SIFT features are built once and kept beside the maps.
 _SCAN_COLONGS = tuple(range(0, 360, 15))
 _SCAN_R = 700
-_SCAN_FILE = "lunar_blind_scan_v1.npz"
+_SCAN_FILE = "lunar_blind_scan_v2.npz"     # v1's colongitudes 195-345 came from mis-shaded renders
 _SCAN_FEATS: dict = {}
 _SCAN_LOCK = threading.Lock()
 
@@ -2805,6 +2926,12 @@ def solve_moon(image, when_utc=None, site=None, *, progress: Optional[Callable] 
         _report(progress, 0.2, "No capture time: searching the Sun angle")
         out = _solve_blind(mono, maps, progress, cancel, data_dir=data_dir, scale_arcsec=scale_arcsec)
         if out is None:
+            if _thin_crescent(mono):
+                raise LunarSolveError(
+                    "This looks like a crescent, which cannot be placed without a capture date: nearly all it "
+                    "shows is the limb and the terminator, where the search without a date cannot work. Enter "
+                    "the capture date and solve again. If you don't know the time, any time on that date will "
+                    "do: the solver reads it from the lighting.")
             raise LunarSolveError(
                 "Could not place the image on the Moon without a capture time. Enter the date and time "
                 "of the capture and solve again.")
@@ -2827,6 +2954,19 @@ def solve_moon(image, when_utc=None, site=None, *, progress: Optional[Callable] 
         if out is not None:
             try:
                 return _build("disc", out[0], out[1], out[2], view)
+            except LunarSolveError as ex:
+                errors.append(str(ex))
+        _check(cancel)
+        _report(progress, 0.62, "Reading the Sun angle from the shading")
+        out = _solve_lit_disc(mono, limb, when, tuple(site) if site else None, maps, cancel)
+        if out is not None:
+            try:
+                sol = _build("disc", out[0], out[1], out[2], out[3])
+                if out[4]:
+                    sol.utc_entered = view.utc
+                    sol.notes.append("the lighting puts the capture %+.0f h from the time entered; solved for "
+                                     "that time" % out[4])
+                return sol
             except LunarSolveError as ex:
                 errors.append(str(ex))
     _check(cancel)

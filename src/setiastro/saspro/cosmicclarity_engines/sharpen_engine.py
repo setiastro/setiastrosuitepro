@@ -9,6 +9,7 @@ import numpy as np
 from setiastro.saspro.resources import get_resources
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, fill_batch
+from setiastro.saspro.cosmicclarity_engines._stretch_guard import stretch_median, sample as _sample
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
 from setiastro.saspro.cosmicclarity_engines._backend_guard import (
@@ -233,28 +234,51 @@ def blend_images(before: np.ndarray, after: np.ndarray, amount: float) -> np.nda
 # ---------------- Stretch / unstretch ----------------
 
 def stretch_image_unlinked_rgb(image_rgb: np.ndarray, target_median: float = 0.25):
+    """
+    Returns (stretched, orig_min, orig_meds, used_meds). used_meds are the
+    medians each channel was stretched by: the true median, or a higher one
+    where stretch_median bounded the stretch (a full-disc image, which the
+    plain stretch would drive against 1.0).
+    """
     x = image_rgb.astype(np.float32, copy=True)
     orig_min = float(np.min(x))
     x -= orig_min
     orig_meds = [float(m) for m in channel_medians(x[..., :3])]
+    used_meds = list(orig_meds)
     for c in range(3):
         m = orig_meds[c]
         if m != 0:
+            m = used_meds[c] = stretch_median(x[..., c], m, target_median)
             x[..., c] = ((m - 1) * target_median * x[..., c]) / (
                 m * (target_median + x[..., c] - 1) - target_median * x[..., c]
             )
     x = np.clip(x, 0, 1)
-    return x, orig_min, orig_meds
+    return x, orig_min, orig_meds, used_meds
 
 
-def unstretch_image_unlinked_rgb(image_rgb: np.ndarray, orig_meds, orig_min: float, was_mono: bool):
+def unstretch_image_unlinked_rgb(image_rgb: np.ndarray, orig_meds, orig_min: float, was_mono: bool,
+                                 used_meds=None, target_median: float = 0.25):
+    """
+    A channel stretched by its own median maps its current median back to
+    that median, as before. A channel whose stretch was bounded (used_meds
+    above orig_meds) gets the exact inverse instead: its median is the dark sky
+    around a disc, and mapping a sky level the nets moved slightly back to the
+    original bends the curve for the whole disc (a full-disc Moon came out 50 %
+    brighter, or 80 % darker after aberration correction, measured 2026-11-30).
+    """
     x = image_rgb.astype(np.float32, copy=True)
     # Read before each channel is rewritten; the channels are independent.
     meds_now = channel_medians(x[..., :3])
+    t = float(target_median)
     for c in range(3):
         m_now = float(meds_now[c])
         m0 = float(orig_meds[c])
-        if m_now != 0 and m0 != 0:
+        mu = m0 if used_meds is None else float(used_meds[c])
+        if mu > m0:
+            x[..., c] = ((t - 1) * mu * x[..., c]) / (
+                t * (mu + x[..., c] - 1) - mu * x[..., c]
+            )
+        elif m_now != 0 and m0 != 0:
             x[..., c] = ((m_now - 1) * m0 * x[..., c]) / (
                 m_now * (m0 + x[..., c] - 1) - m0 * x[..., c]
             )
@@ -1218,130 +1242,78 @@ def _correct_rgb_image(
         batch_size_override=batch_size_override,
     )
 
-    # Extract HxWx3 chunks
-    TARGET_MED = 0.25
-
-    def _mtf(tile: np.ndarray, m: float) -> np.ndarray:
-        """PixInsight-style MTF: moves median to TARGET_MED. No black point subtraction."""
-        if m <= 0.0 or m >= 1.0:
-            return tile
-        num = (m - 1.0) * TARGET_MED * tile
-        den = m * (TARGET_MED + tile - 1.0) - TARGET_MED * tile
-        den = np.where(np.abs(den) < 1e-12, 1e-12, den)
-        return np.clip(num / den, 0.0, 1.0).astype(np.float32, copy=False)
-
-    def _mtf_inv(tile: np.ndarray, m: float) -> np.ndarray:
-        """Inverse MTF — undoes _mtf(tile, m)."""
-        if m <= 0.0 or m >= 1.0:
-            return tile
-        # Solve the MTF equation for x given y=tile and original median m
-        # x = (m * y) / ((m - 1) * TARGET_MED * (1 - y) + m * y)  [derived algebraically]
-        y = tile
-        num = m * TARGET_MED * y
-        den = (m - 1.0) * TARGET_MED * (y - 1.0) + m * y * TARGET_MED
-        # Simpler closed form: inverse of MTF(x,m) with target t is MTF(x, 1-m) scaled
-        # Use the direct re-parameterization: inv_m = m / (2*m - 1) clamped
-        inv_m = m / (2.0 * m - 1.0) if abs(2.0 * m - 1.0) > 1e-9 else m
-        inv_m = float(np.clip(inv_m, 1e-6, 1.0 - 1e-6))
-        num2 = (inv_m - 1.0) * TARGET_MED * tile
-        den2 = inv_m * (TARGET_MED + tile - 1.0) - TARGET_MED * tile
-        den2 = np.where(np.abs(den2) < 1e-12, 1e-12, den2)
-        return np.clip(num2 / den2, 0.0, 1.0).astype(np.float32, copy=False)
-
-    def _compute_mtf_m(current_med: float) -> float:
-        """Solve for MTF m that maps current_med -> TARGET_MED."""
-        cb = float(np.clip(current_med, 1e-6, 1.0 - 1e-6))
-        tb = TARGET_MED
-        den = cb * (2.0 * tb - 1.0) - tb
-        if abs(den) < 1e-12:
-            den = 1e-12
-        m = (cb * (tb - 1.0)) / den
-        return float(np.clip(m, 1e-6, 1.0 - 1e-6))
-
-    # Unstretch using original median — same math as unstretch_image_unlinked_rgb
+    # One normalization for the whole image, undone exactly after stitching.
+    #
+    # It used to be done per tile: each tile's median went to 0.1, and after
+    # the model each tile's output median was mapped back to that tile's input
+    # median. Every tile then had its own curve, and on a full-disc Moon or
+    # planet the tiles showed (wyrlyn, 2026-11-30). A tile of black sky (median
+    # 0) was stretched without limit and never mapped back, which turned Saturn
+    # into a white blob on grey tiles. A tile whose output passed 1.0 was
+    # divided by its own peak, which dimmed it against its neighbours around a
+    # bright core.
+    #
+    # The forward map is the same as before for an ordinary tile: median to
+    # 0.1 (capped at 0.5), pedestal, white compression. Now there is one median
+    # for the whole image, bounded by stretch_median so a disc is not pushed
+    # into the top of the range. The flux-preserving overflow above 1.0 clips.
+    # The tiles are crops of one normalized image, so their curves agree.
+    #
+    # Measured 2026-11-30 on IC 1805, a Dwarf M31 master and a crop of the M31
+    # core: the net moves a deep-sky tile's median by at most 0.0008 here, so
+    # nothing per tile is needed to undo it. Full-disc images, where it lifts
+    # a black sky a lot, do not get this pass (sharpen_image_array).
+    TARGET_MED = 0.10
     PEDESTAL = 0.05
-    chunks_hwc = []
-    tile_orig_meds = []
+    norm = np.clip(image_rgb[..., :3], 0.0, 1.0).astype(np.float32, copy=False)
+    med = float(np.median(_sample(norm)))
+    m = float(np.clip(stretch_median(norm, med, TARGET_MED), 0.01, 0.50))
+    k = np.float32((1.0 - m) / (9.0 * m))     # k v / ((k-1) v + 1) takes m to 0.1
 
-    for (i, j, ei, ej, _) in coords:
-        tile = image_rgb[i:ei, j:ej, :3].astype(np.float32, copy=False)
+    den = norm * (k - 1)                      # in place from here: no full-size temporaries
+    den += 1
+    norm *= k
+    norm /= den
+    del den
+    norm += PEDESTAL
+    norm /= 1.0 + PEDESTAL
+    black = float(np.min(norm))
+    norm -= black
+    norm *= WHITE_COMPRESS
+    norm += black
 
-        # Record raw median before any transforms
-        raw_med = float(np.median(tile))
+    chunks_hwc = [norm[i:ei, j:ej, :] for (i, j, ei, ej, _) in coords]
 
-        # Apply MTF first on raw tile
-        med_for_mtf = min(raw_med, 0.50)
-        m_fwd = _compute_mtf_m(med_for_mtf)
-        tile = _mtf(tile, m_fwd)
-
-        # Add pedestal to lift zeros
-        tile = (tile + PEDESTAL) / (1.0 + PEDESTAL)
-
-        # Find minimum after pedestal
-        black = float(np.min(tile))
-
-        # Compress white point anchored at black — preserves black, only squishes headroom
-        tile = black + (tile - black) * WHITE_COMPRESS
-
-        # Record median after full forward transform
-        med_after = float(np.median(tile))
-
-        tile_orig_meds.append((med_after, black, m_fwd, raw_med))
-        chunks_hwc.append(tile)
-
-    inferred_raw = _infer_chunks_batched_rgb(
+    inferred = _infer_chunks_batched_rgb(
         models, active_model, chunks_hwc, batch_size=batch_size,
         progress_cb=(lambda done, tot: progress_cb(progress_done_start + done, progress_total))
                     if progress_cb is not None else None,
         progress_done_start=0,
         progress_total=total,
     )
-
-    PEDESTAL = 0.05
-
-    inferred = []
-    for tile_out, (orig_med, black, m_fwd, raw_med) in zip(inferred_raw, tile_orig_meds):
-        tile_out = tile_out.astype(np.float32, copy=False)
-
-        # Handle flux-preserving overflow from model
-        tile_out = np.clip(tile_out, 0.0, 1.1)
-        tile_max = float(np.max(tile_out))
-        if tile_max > 1.0:
-            tile_out = tile_out / tile_max
-            cur_med = float(np.median(tile_out))
-            if cur_med > 1e-6:
-                m_renorm = _compute_mtf_m(cur_med)
-                tile_out = _mtf(tile_out, m_renorm)
-
-        tile_out = np.clip(tile_out, 0.0, 1.0)
-
-        # Inverse of white compression anchored at black point
-        tile_out = black + (tile_out - black) / WHITE_COMPRESS
-
-        # Inverse of pedestal
-        tile_out = (tile_out * (1.0 + PEDESTAL) - PEDESTAL).astype(np.float32, copy=False)
-
-        # Inverse of MTF: map current median back to raw_med
-        m_now = float(np.median(tile_out))
-        m0 = raw_med
-        if m_now > 1e-6 and m0 > 1e-6:
-            num = (m_now - 1.0) * m0 * tile_out
-            den = m_now * (m0 + tile_out - 1.0) - m0 * tile_out
-            den = np.where(np.abs(den) < 1e-12, 1e-12, den)
-            tile_out = np.clip(num / den, 0.0, 1.0).astype(np.float32, copy=False)
-
-        inferred.append(tile_out)
+    del chunks_hwc, norm
 
     # Stitch each channel separately using the existing stitcher
-    out_channels = []
+    out = np.empty((H, W, 3), dtype=np.float32)
     for c in range(3):
         out_chunks = []
         for (i, j, ei, ej, is_edge), tile_hwc in zip(coords, inferred):
             out_chunks.append((tile_hwc[..., c], i, j, is_edge))
-        stitched = stitch_chunks_ignore_border(out_chunks, (H, W), border_size=16)
-        out_channels.append(stitched)
+        out[..., c] = stitch_chunks_ignore_border(out_chunks, (H, W), border_size=16)
 
-    return np.clip(np.stack(out_channels, axis=-1), 0.0, 1.0).astype(np.float32)
+    # Exact inverse: white compression, pedestal, then the median curve.
+    out -= black
+    out /= WHITE_COMPRESS
+    out += black
+    out *= 1.0 + PEDESTAL
+    out -= PEDESTAL
+    np.clip(out, 0.0, 1.0, out=out)
+    den = out * (1 - k)
+    den += k
+    out /= den
+    del den
+    np.clip(out, 0.0, 1.0, out=out)
+    return out
 
 
 # ---------------- Main API ----------------
@@ -1472,13 +1444,30 @@ def sharpen_image_array(image: np.ndarray,
 
         if stretch_needed:
             tm = float(np.clip(getattr(params, "target_median", 0.25), 0.01, 0.50))
-            stretched, orig_min, orig_meds = stretch_image_unlinked_rgb(bordered, target_median=tm)
+            stretched, orig_min, orig_meds, used_meds = stretch_image_unlinked_rgb(bordered, target_median=tm)
         else:
-            stretched, orig_min, orig_meds = bordered, None, None
+            stretched, orig_min, orig_meds, used_meds = bordered, None, None, None
+
+        # A full-disc Moon, Sun or planet: the median is the dark sky around a
+        # subject far brighter than it (the test stretch_median applies). The
+        # aberration-correction net fixes star shapes and has none to fix there,
+        # and it lifts a flat black sky: inside the pass a full-disc Moon's sky
+        # went from 0.05 to 0.28, and Saturn's sky came out grey (2026-11-30).
+        skip_correct = False
+        if stellar_correct_mode in ("correct_only", "correct_sharpen"):
+            x0 = _sample(bordered)
+            x0 = x0 - np.min(x0)
+            med0 = float(np.median(x0))
+            skip_correct = stretch_median(x0, med0, 0.25) > med0
+            if skip_correct:
+                try:
+                    status_cb("Aberration correction skipped: a bright disc on dark sky has no stars to correct.")
+                except Exception:
+                    pass
 
         # ── correct_only: correction pass then early return, no sharpening ───
         if stellar_correct_mode == "correct_only":
-            chosen_correct = _pick_correct_model(models)
+            chosen_correct = None if skip_correct else _pick_correct_model(models)
             if chosen_correct is not None:
                 try:
                     progress_cb(0, 1, "Aberration correction")
@@ -1497,14 +1486,15 @@ def sharpen_image_array(image: np.ndarray,
                         status_cb(f"Aberration correction failed ({_safe_exception_str(e)}); returning original.")
                     except Exception:
                         pass
-            else:
+            elif not skip_correct:
                 try:
                     status_cb("Aberration correction model not installed — skipping. Install via Settings → AI Models.")
                 except Exception:
                     pass
 
             if stretch_needed:
-                out = unstretch_image_unlinked_rgb(stretched, orig_meds, orig_min, was_mono)
+                out = unstretch_image_unlinked_rgb(stretched, orig_meds, orig_min, was_mono,
+                                                   used_meds=used_meds, target_median=tm)
             else:
                 out = stretched
             out = remove_border(out, border_size=16)
@@ -1513,7 +1503,7 @@ def sharpen_image_array(image: np.ndarray,
             return np.clip(out, 0.0, 1.0), was_mono
 
         # ── correct_sharpen: correction pre-pass then fall through to sharpen ─
-        if stellar_correct_mode == "correct_sharpen":
+        if stellar_correct_mode == "correct_sharpen" and not skip_correct:
             chosen_correct = _pick_correct_model(models)
             if chosen_correct is not None:
                 try:
@@ -1554,7 +1544,8 @@ def sharpen_image_array(image: np.ndarray,
             sharpened = merge_luminance(y2, cb_ch, cr)
 
         if stretch_needed:
-            sharpened = unstretch_image_unlinked_rgb(sharpened, orig_meds, orig_min, was_mono)
+            sharpened = unstretch_image_unlinked_rgb(sharpened, orig_meds, orig_min, was_mono,
+                                                     used_meds=used_meds, target_median=tm)
 
         sharpened = remove_border(sharpened, border_size=16)
 

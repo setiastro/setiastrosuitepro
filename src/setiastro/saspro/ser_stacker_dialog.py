@@ -22,7 +22,7 @@ from PyQt6.QtGui import QPainter, QPen, QColor, QImage, QPixmap
 
 from setiastro.saspro.ser_stack_config import SERStackConfig
 
-from setiastro.saspro.ser_stacker import stack_ser, analyze_ser, AnalyzeResult
+from setiastro.saspro.ser_stacker import stack_ser, analyze_ser, AnalyzeResult, auto_crop_log_line
 from setiastro.saspro.ser_stacker import _shift_image
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -867,6 +867,7 @@ class _StackWorker(QThread):
                 drizzle_sigma=float(getattr(self.cfg, "drizzle_sigma", 0.0)),
                 keep_mask=getattr(self.cfg, "keep_mask", None),
                 center_planet=bool(getattr(self.cfg, "center_on_planet", False)),
+                auto_crop=bool(getattr(self.cfg, "auto_crop", False)),
             )
 
             self.finished_ok.emit(out, diag)
@@ -1130,6 +1131,17 @@ class SERStackerDialog(QDialog):
             "Only effective for debayered colour frames in Planetary mode."
         ))
         form.addRow("", self.chk_atm_dispersion)
+        self.chk_auto_crop = QCheckBox(self.tr("Auto-crop edges"), self)
+        self.chk_auto_crop.setChecked(False)
+        self.chk_auto_crop.setToolTip(self.tr(
+            "Crop the stack to the area every kept frame covers.\n"
+            "Drift, field rotation and the local warp leave a border where\n"
+            "some frames have no data of their own (repeated edge pixels or\n"
+            "black); this removes it. The crop differs from clip to clip, so\n"
+            "leave it off when stacks must match in size (for example R, G\n"
+            "and B stacked separately)."
+        ))
+        form.addRow("", self.chk_auto_crop)
 
         form.addRow(self.tr("Surface anchor"), self.lbl_anchor)
 
@@ -2090,6 +2102,10 @@ class SERStackerDialog(QDialog):
                 getattr(self, "chk_center_planet", None)
                 and self.chk_center_planet.isChecked()
             ),
+            auto_crop=bool(
+                getattr(self, "chk_auto_crop", None)
+                and self.chk_auto_crop.isChecked()
+            ),
             derotate_enabled=bool(
                 getattr(self, "chk_derotate", None) and self.chk_derotate.isChecked()
             ),
@@ -2241,6 +2257,9 @@ class SERStackerDialog(QDialog):
 
         self._append_log(f"Done. Kept {diag.get('frames_kept')} / {diag.get('frames_total')}")
         self._append_log(f"Track: {diag.get('track_mode')}  ROI: {diag.get('roi_used')}")
+        crop_line = auto_crop_log_line(diag)
+        if crop_line:
+            self._append_log(crop_line)
         for line in (diag.get("observation") or {}).get("notes", ()):
             self._append_log(line)
 

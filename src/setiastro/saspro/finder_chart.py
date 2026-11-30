@@ -1464,6 +1464,76 @@ def _draw_fov_box(ax, bg_wcs: "WCS", center: "SkyCoord", req: "FinderChartReques
     except Exception as e:
         print(f"[FOV box] draw failed: {e}")
 
+class StageProgress:
+    """
+    A small window-modal popup naming the step a long job is on: fetching the
+    survey, projecting the image onto it, measuring the image's depth, drawing.
+    That work runs on the GUI thread (SEP and the renderers hold it), so the
+    popup can only repaint between steps: step() sets the text, advances the
+    bar and paints at once. The window underneath takes no input meanwhile.
+    Created only for a step known to be long, so quick redraws never flash it.
+    """
+
+    def __init__(self, parent, title: str, steps: int):
+        from PyQt6.QtWidgets import QProgressDialog
+        d = QProgressDialog(parent)
+        d.setWindowTitle(title)
+        d.setWindowModality(Qt.WindowModality.WindowModal)
+        d.setCancelButton(None)
+        d.setAutoClose(False)
+        d.setAutoReset(False)
+        d.setMinimumDuration(0)
+        d.setRange(0, max(1, int(steps)))
+        d.setMinimumWidth(380)
+        self._d = d
+        self._n = 0
+
+    def step(self, text: str):
+        from PyQt6.QtCore import QEventLoop
+        d = self._d
+        if d is None:
+            return
+        d.setLabelText(text)
+        d.setValue(min(self._n, d.maximum()))
+        self._n += 1
+        if not d.isVisible():
+            d.show()
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+
+    def close(self):
+        d, self._d = self._d, None
+        if d is not None:
+            try:
+                d.close()
+                d.deleteLater()
+            except RuntimeError:
+                pass
+
+
+class LazyStageProgress:
+    """A StageProgress that only a long step opens. Calling it (a long step)
+    opens the popup if needed and shows the text; then() shows a further step
+    only if the popup is already open; close() closes it if it was opened."""
+
+    def __init__(self, parent, title: str, steps: int):
+        self._args = (parent, title, steps)
+        self._p = None
+
+    def __call__(self, text: str):
+        if self._p is None:
+            self._p = StageProgress(*self._args)
+        self._p.step(text)
+
+    def then(self, text: str):
+        if self._p is not None:
+            self._p.step(text)
+
+    def close(self):
+        p, self._p = self._p, None
+        if p is not None:
+            p.close()
+
+
 class _SkyChartHostMixin:
     """
     What both Finder Chart dialogs share for the sky chart:
@@ -1483,6 +1553,12 @@ class _SkyChartHostMixin:
     def _install_sky_chart_host(self):
         import json as _json
         self._sky_panel = None
+        # A survey render asked for while the Drawn chart page shows waits until
+        # Survey image is chosen: None, or whether it must refetch. (Opening on
+        # Drawn chart used to fetch the survey, warp the image onto it and draw
+        # it behind the chart: 14 s frozen after the chart was up, for IC 1805.)
+        self._survey_stale = None
+        self._opening_drawn = False
         try:
             self._skychart_layers = _json.loads(self._settings.value(self._LAYERS_KEY, "", type=str) or "{}")
         except Exception:
@@ -1520,7 +1596,25 @@ class _SkyChartHostMixin:
         # finished fires for Close, the title-bar X and Escape alike
         self.finished.connect(lambda _r=0: self._shutdown_sky_panel())
         if self._settings.value(self._STYLE_KEY, "Survey image", type=str) == "Drawn chart":
+            self._opening_drawn = True               # until the switch below runs
             QTimer.singleShot(0, lambda: self.cmb_style.setCurrentIndex(1))
+
+    def _survey_hidden(self) -> bool:
+        """The Drawn chart page is showing, or is about to (the saved style)."""
+        if getattr(self, "_opening_drawn", False):
+            return True
+        cmb = getattr(self, "cmb_style", None)
+        return cmb is not None and cmb.currentIndex() == 1
+
+    def _defer_survey_render(self, force_refetch: bool) -> bool:
+        """True (and the render remembered) when the survey page is hidden."""
+        if not self._survey_hidden():
+            return False
+        self._survey_stale = bool(self._survey_stale) or bool(force_refetch)
+        return True
+
+    def _survey_progress(self):
+        return LazyStageProgress(self, self.tr("Finder Chart"), 3)
 
     def _on_skychart_overlay_toggled(self, on: bool):
         self._settings.setValue(self._OVERLAY_KEY, bool(on))
@@ -1544,9 +1638,13 @@ class _SkyChartHostMixin:
                     skychart_layers=dict(getattr(self, "_skychart_layers", {}) or {}))
 
     def _on_style_changed(self, idx: int):
+        self._opening_drawn = False
         self._settings.setValue(self._STYLE_KEY, self.cmb_style.currentText())
         if idx != 1:
             self._stack.setCurrentIndex(0)
+            if self._survey_stale is not None:       # asked for while hidden
+                force, self._survey_stale = self._survey_stale, None
+                QTimer.singleShot(0, lambda f=force: self._render_now(force_refetch=f))
             return
         first = self._sky_panel is None
         if first:
@@ -1977,8 +2075,12 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         import astropy.units as _u
 
         self._save_imaging_settings()
+        if self._defer_survey_render(force_refetch):
+            self._set_busy(False)
+            return
 
         self._set_busy(True, self.tr("Fetching survey background…"))
+        stage = self._survey_progress()
         try:
             req    = self._req()
             fov    = self._fov_deg()
@@ -1997,6 +2099,7 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
             )
 
             if force_refetch or self._hips_cache_key != cache_key or self._hips_bg is None:
+                stage(self.tr("Fetching the survey image ({0})…").format(req.survey))
                 bg_big, wcs_big, err = try_fetch_hips_cutout(
                     center, fov_deg=fetch_fov,
                     out_px=fetch_px, survey_label=req.survey
@@ -2041,6 +2144,7 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
             # Dummy doc_image / doc_wcs (not used when overlay_opacity=0)
             dummy_img = np.zeros((3, 3, 3), dtype=np.float32)
 
+            stage.then(self.tr("Drawing the finder chart…"))
             rgb = render_finder_chart_cached(
                 doc_image=dummy_img,
                 doc_wcs=None,
@@ -2059,8 +2163,10 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
             self.lbl.setPixmap(QPixmap.fromImage(qimg))
 
         except Exception as e:
+            stage.close()
             QMessageBox.critical(self, self.tr("Finder Chart"), str(e))
         finally:
+            stage.close()
             self._set_busy(False)
 
     def _save_png(self):
@@ -2400,7 +2506,8 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
         fov = max(fov_w, fov_h) * float(req.scale_mult)
         return doc_wcs, corners, center, float(fov)
 
-    def _ensure_hips_background(self, req: FinderChartRequest, center: SkyCoord, fov_deg: float, *, force: bool = False):
+    def _ensure_hips_background(self, req: FinderChartRequest, center: SkyCoord, fov_deg: float, *,
+                                force: bool = False, stage=None):
         # Overscan factor: enough to cover the half-diagonal circle of the final square
         # sqrt(2) covers exactly; add a hair for safety near edges.
         s = float(math.sqrt(2.0) * 1.02)
@@ -2423,6 +2530,8 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
         if (not force) and (self._hips_cache_key == key) and (self._hips_bg is not None):
             return
 
+        if stage is not None:
+            stage(self.tr("Fetching the survey image ({0})…").format(req.survey))
         bg_big, wcs_big, err = try_fetch_hips_cutout(
             center,
             fov_deg=fetch_fov,
@@ -2490,7 +2599,11 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
 
 
     def _render(self, *, force_refetch: bool = False):
+        if self._defer_survey_render(force_refetch):
+            self._set_busy(False)
+            return
         self._set_busy(True, self.tr("Rendering finder chart…"))
+        stage = self._survey_progress()
         try:
             img = np.asarray(self._doc.image)
             meta = dict(getattr(self._doc, "metadata", None) or {})
@@ -2513,12 +2626,12 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
             self._fov_deg_cached = fov_deg
 
             # 2) fetch background only if needed
-            self._ensure_hips_background(req, center[0], fov_deg, force=force_refetch)
+            self._ensure_hips_background(req, center[0], fov_deg, force=force_refetch, stage=stage)
             # 2.5) build/cache base raster (NO re-warp on overlay toggles)
-            self._ensure_base_raster(req, img, doc_wcs, corners, center, fov_deg)
-            # 3) render using cached background (NO network)
-
-
+            self._ensure_base_raster(req, img, doc_wcs, corners, center, fov_deg, stage=stage)
+            # 3) render using cached background (NO network). The popup, if a
+            # long step above opened it, says so; a quick redraw has none.
+            stage.then(self.tr("Drawing the finder chart…"))
             rgb = render_finder_chart_cached(
                 doc_image=img,
                 doc_wcs=doc_wcs,
@@ -2537,11 +2650,13 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
             self.lbl.setPixmap(QPixmap.fromImage(qimg))
 
         except Exception as e:
+            stage.close()
             QMessageBox.critical(self, self.tr("Finder Chart"), str(e))
         finally:
+            stage.close()
             self._set_busy(False)
 
-    def _ensure_base_raster(self, req, img, doc_wcs, corners, center, fov_deg):
+    def _ensure_base_raster(self, req, img, doc_wcs, corners, center, fov_deg, stage=None):
         doc_sig = (img.shape, str(type(self._doc)), id(self._doc))
         base_key = (
             self._hips_cache_key,                 # ties to survey/out_px/center/fov
@@ -2558,6 +2673,8 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
             return
 
         if self._hips_wcs is not None and req.overlay_opacity > 0:
+            if stage is not None:          # 7 s for a 99 Mpx image
+                stage(self.tr("Projecting the image onto the survey…"))
             self._base_u8 = _overlay_doc_on_bg(self._hips_bg, self._hips_wcs, img, doc_wcs, alpha=req.overlay_opacity)
         else:
             self._base_u8 = (np.clip(self._hips_bg, 0, 1) * 255.0 + 0.5).astype(np.uint8)

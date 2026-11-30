@@ -51,6 +51,8 @@ from __future__ import annotations
 
 import os
 import math
+import time
+from html import escape
 from typing import Optional, Dict, Tuple, List
 
 import numpy as np
@@ -64,9 +66,9 @@ except AttributeError:
 from astropy.io import fits
 from PyQt6.QtCore import Qt, QSettings, QStandardPaths, QCoreApplication, QT_TRANSLATE_NOOP
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
-    QLabel, QComboBox, QDoubleSpinBox, QPushButton,
-    QCheckBox, QMessageBox, QApplication, QGroupBox,
+    QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout,
+    QLabel, QComboBox, QDoubleSpinBox, QPushButton, QToolButton,
+    QCheckBox, QMessageBox, QApplication, QGroupBox, QProgressBar,
     QSizePolicy, QWidget, QLineEdit, QSpinBox,
 )
 from PyQt6.QtGui import QIcon
@@ -84,6 +86,10 @@ from setiastro.saspro.sfcc import (
     _sfcc_status,
     _sfcc_busy,
     _force_mpl_no_tex,
+    _RunButtonState,
+    _primary_button_sheet,
+    _relayout_on_draw,
+    _grow_to_fit,
     SFCCDialog,
 )
 from setiastro.saspro.help_support import make_help_button
@@ -595,7 +601,7 @@ def extract_lines_for_display(
     *,
     match_median: bool = True,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Step 3 of the dialog: the two line images it opens as documents.
+    """The dialog's Extract: the two line images it opens as documents.
 
     Floor out, NNLS per pixel, Q-blend with the raw prior (each brought to
     the source channel's median first when `match_median`), floor back in,
@@ -871,25 +877,40 @@ def match_median_linear(ch: np.ndarray, target_median: float,
 # Dialog
 # ─────────────────────────────────────────────────────────────────────────────
 
+class _NBRunState(_RunButtonState):
+    """Calibrate's "Calibrated ✓" state, which ignores switching to a view
+    that isn't RGB: NBExtract can't calibrate one, and its own Extract opens
+    two mono views that become active as it does."""
+
+    def _on_active_changed(self, doc):
+        img = getattr(doc, "image", None)
+        if img is None or img.ndim != 3 or img.shape[2] != 3:
+            return
+        super()._on_active_changed(doc)
+
+
 class NBExtractDialog(SFCCDialog):
     """
     Narrowband Channel Extractor dialog.
 
     Subclasses SFCCDialog to inherit:
-        fetch_stars()                   — SIMBAD + Gaia XP star catalogue
+        fetch_stars()                   — star detection + Gaia XP matching
         _make_working_base_for_sep()    — SEP-ready image preparation
+        _ensure_plate_solution()        — the offer to plate-solve
         Pickles FITS loading machinery
         WCS initialisation
 
-    Adds:
-        Filter type + bandwidth UI
-        Step 2: empirical mixing matrix calibration (auto-Q from condition number)
-        Step 3: per-pixel NNLS channel extraction with Q-blended regularisation
-        Two new output documents (line1, line2)
+    One window, like SFCC and SSSC: the settings on the left, then
+        Calibrate — find the stars, fit the empirical mixing matrix (auto-Q
+                    from its structure) and show every chart
+        Extract   — per-pixel NNLS extraction of the calibrated image with
+                    Q-blended regularisation into two new documents (line1,
+                    line2). The window stays open: change Q and Extract
+                    again to compare.
     """
     _PLATE_CHECK_TOOL = "NBExtract"     # in SFCC's plate-solution check
-    # Calibration uses the Gaia XP stars alone: Step 1 skips SIMBAD, Pickles
-    # templates and synthetic B/V/R (see SFCCDialog._FETCH_SPECTRAL_TYPES).
+    # Calibration uses the Gaia XP stars alone: fetch_stars skips SIMBAD,
+    # Pickles templates and synthetic B/V/R (see SFCCDialog._FETCH_SPECTRAL_TYPES).
     _FETCH_SPECTRAL_TYPES = False
 
     def __init__(self, doc_manager, sasp_data_path: str, parent=None):
@@ -897,11 +918,13 @@ class NBExtractDialog(SFCCDialog):
 
         _force_mpl_no_tex()
         self.setWindowTitle(self.tr("Narrowband Channel Extractor (NBExtract)"))
-        self.setMinimumSize(740, 560)
 
         # Internal state
         self._A_matrix: Optional[np.ndarray] = None
         self._nb_star_records: List[Dict] = []
+        self._nb_plot_spectra: List[Tuple[np.ndarray, np.ndarray]] = []
+        self._nb_cal_stats: Dict = {}
+        self._cal_doc = None              # the image Calibrate ran on; Extract's target
         self._fallback_mode: bool = False
 
         # Headless-run state (set by run_headless / run_nbextract_via_preset)
@@ -909,102 +932,92 @@ class NBExtractDialog(SFCCDialog):
         self._allow_fallback: bool = False
         self._last_output_docs: List = []
 
-        self._inject_nb_ui()
+        self._wire_nb_ui()
         self._load_nb_settings()
 
-    # ── UI injection ──────────────────────────────────────────────────────────
+    # ── UI ────────────────────────────────────────────────────────────────────
 
     def _build_ui(self):
-        # SFCC's own window is one-click now; NBExtract keeps the two-step
-        # layout it hides SFCC's controls in and adds its own to.
-        self._build_steps_ui()
+        """One click, like SFCC and SSSC: the filter and options on the left
+        with Calibrate and Extract under them, and the results (hidden until
+        the first calibration) on the right.
 
-    def _inject_nb_ui(self):
-        _sfcc_only = [
-            "r_filter_combo", "g_filter_combo", "b_filter_combo",
-            "sens_combo", "lp_filter_combo", "lp_filter_combo2",
-            "run_spcc_btn", "run_grad_btn", "grad_method_combo",
-            "neutralize_chk", "open_sasp_btn",
-            "add_curve_btn", "remove_curve_btn", "star_combo",
-            "btn_help",
-            "shortcut_grip",        # SFCC's grip; NBExtract has its own
-            "factory_reset_btn",    # SPCC's Reset; NBExtract has its own (nb_reset_btn)
-        ]
-        for attr in _sfcc_only:
-            w = getattr(self, attr, None)
-            if w is not None:
-                try:
-                    w.hide()
-                except Exception:
-                    pass
+        Runs inside SFCCDialog.__init__, before this class's own state exists:
+        the signals that need that state are connected in _wire_nb_ui.
+        """
+        outer = QHBoxLayout(self)
 
-        self._hide_sfcc_filter_labels()
+        # ── Settings column ────────────────────────────────────────────
+        self.settings_panel = QWidget()
+        col = QVBoxLayout(self.settings_panel)
+        col.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.settings_panel, 0)
 
-        grp = QGroupBox(self.tr("Narrowband Filter Configuration"))
-        grp_lay = QVBoxLayout(grp)
+        grp = QGroupBox(self.tr("Narrowband Filter"))
+        grid = QGridLayout(grp)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(2, 1)
 
-        # Preset selector row
-        row_preset = QHBoxLayout()
-        row_preset.addWidget(QLabel(self.tr("Filter type:")))
+        grid.addWidget(QLabel(self.tr("Filter type:")), 0, 0)
         self.nb_preset_combo = QComboBox()
         for name in FILTER_PRESETS:
             self.nb_preset_combo.addItem(name)
-        self.nb_preset_combo.currentIndexChanged.connect(self._on_preset_changed)
-        row_preset.addWidget(self.nb_preset_combo)
-        row_preset.addStretch()
-        grp_lay.addLayout(row_preset)
+        self.nb_preset_combo.setToolTip(self.tr(
+            "The dual-band filter the image was taken through.\n"
+            "Pick Custom for any other pair of lines."))
+        grid.addWidget(self.nb_preset_combo, 0, 1, 1, 2)
 
-        # Line 1 row
-        row_l1 = QHBoxLayout()
-        self.nb_line1_label = QLabel(self.tr("{0} center (nm):").format("Ha"))
-        row_l1.addWidget(self.nb_line1_label)
-        self.nb_center1_spin = QDoubleSpinBox()
-        self.nb_center1_spin.setRange(400.0, 800.0)
-        self.nb_center1_spin.setDecimals(2)
-        self.nb_center1_spin.setSingleStep(0.1)
-        self.nb_center1_spin.setSuffix(" nm")
-        row_l1.addWidget(self.nb_center1_spin)
-        row_l1.addSpacing(16)
-        row_l1.addWidget(QLabel(self.tr("Bandwidth (FWHM):")))
-        self.nb_bw1_spin = QDoubleSpinBox()
-        self.nb_bw1_spin.setRange(1.0, 30.0)
-        self.nb_bw1_spin.setDecimals(1)
-        self.nb_bw1_spin.setSingleStep(0.5)
-        self.nb_bw1_spin.setSuffix(" nm")
-        row_l1.addWidget(self.nb_bw1_spin)
-        row_l1.addStretch()
-        grp_lay.addLayout(row_l1)
+        hdr_center = QLabel(self.tr("Center"))
+        hdr_bw = QLabel(self.tr("Bandwidth (FWHM)"))
+        for h in (hdr_center, hdr_bw):
+            h.setEnabled(False)             # the theme's quieter text colour
+        grid.addWidget(hdr_center, 1, 1)
+        grid.addWidget(hdr_bw, 1, 2)
 
-        # Line 2 row
-        row_l2 = QHBoxLayout()
-        self.nb_line2_label = QLabel(self.tr("{0} center (nm):").format("OIII"))
-        row_l2.addWidget(self.nb_line2_label)
-        self.nb_center2_spin = QDoubleSpinBox()
-        self.nb_center2_spin.setRange(400.0, 800.0)
-        self.nb_center2_spin.setDecimals(2)
-        self.nb_center2_spin.setSingleStep(0.1)
-        self.nb_center2_spin.setSuffix(" nm")
-        row_l2.addWidget(self.nb_center2_spin)
-        row_l2.addSpacing(16)
-        row_l2.addWidget(QLabel(self.tr("Bandwidth (FWHM):")))
-        self.nb_bw2_spin = QDoubleSpinBox()
-        self.nb_bw2_spin.setRange(1.0, 30.0)
-        self.nb_bw2_spin.setDecimals(1)
-        self.nb_bw2_spin.setSingleStep(0.5)
-        self.nb_bw2_spin.setSuffix(" nm")
-        row_l2.addWidget(self.nb_bw2_spin)
-        row_l2.addStretch()
-        grp_lay.addLayout(row_l2)
+        def _center_spin():
+            sp = QDoubleSpinBox()
+            sp.setRange(400.0, 800.0)
+            sp.setDecimals(2)
+            sp.setSingleStep(0.1)
+            sp.setSuffix(" nm")
+            sp.setToolTip(self.tr("The emission line's wavelength."))
+            return sp
 
-        # Custom line name row — only visible for Custom preset
+        def _bw_spin():
+            sp = QDoubleSpinBox()
+            sp.setRange(1.0, 30.0)
+            sp.setDecimals(1)
+            sp.setSingleStep(0.5)
+            sp.setSuffix(" nm")
+            sp.setToolTip(self.tr(
+                "The filter's bandwidth (FWHM) for this line.\n"
+                "Use the number on the filter's spec sheet."))
+            return sp
+
+        self.nb_line1_label = QLabel("Ha")
+        self.nb_center1_spin = _center_spin()
+        self.nb_bw1_spin = _bw_spin()
+        grid.addWidget(self.nb_line1_label, 2, 0)
+        grid.addWidget(self.nb_center1_spin, 2, 1)
+        grid.addWidget(self.nb_bw1_spin, 2, 2)
+
+        self.nb_line2_label = QLabel("OIII")
+        self.nb_center2_spin = _center_spin()
+        self.nb_bw2_spin = _bw_spin()
+        grid.addWidget(self.nb_line2_label, 3, 0)
+        grid.addWidget(self.nb_center2_spin, 3, 1)
+        grid.addWidget(self.nb_bw2_spin, 3, 2)
+
+        # Custom line names — only visible for the Custom preset
         row_names = QHBoxLayout()
+        row_names.setContentsMargins(0, 0, 0, 0)
         row_names.addWidget(QLabel(self.tr("Line 1 name:")))
         self.nb_line1_name = QLineEdit("Line1")
         self.nb_line1_name.setMaximumWidth(80)
         self.nb_line1_name.setPlaceholderText(self.tr("e.g. NII"))
         self.nb_line1_name.setToolTip(self.tr("Short label for line 1 (used in output document names)"))
         row_names.addWidget(self.nb_line1_name)
-        row_names.addSpacing(24)
+        row_names.addSpacing(12)
         row_names.addWidget(QLabel(self.tr("Line 2 name:")))
         self.nb_line2_name = QLineEdit("Line2")
         self.nb_line2_name.setMaximumWidth(80)
@@ -1015,31 +1028,12 @@ class NBExtractDialog(SFCCDialog):
         self.nb_custom_names_row = QWidget()
         self.nb_custom_names_row.setLayout(row_names)
         self.nb_custom_names_row.setVisible(False)   # hidden until Custom selected
-        grp_lay.addWidget(self.nb_custom_names_row)
+        grid.addWidget(self.nb_custom_names_row, 4, 0, 1, 3)
+        col.addWidget(grp)
 
-        # Action buttons row
-        row_act = QHBoxLayout()
-
-        self.nb_calibrate_btn = QPushButton(self.tr("Step 2: Calibrate Mixing Matrix"))
-        f = self.nb_calibrate_btn.font()
-        f.setBold(True)
-        self.nb_calibrate_btn.setFont(f)
-        self.nb_calibrate_btn.clicked.connect(lambda: self._nb_step(self._calibrate_mixing_matrix))
-        row_act.addWidget(self.nb_calibrate_btn)
-
-        self.nb_extract_btn = QPushButton(self.tr("Step 3: Extract Channels"))
-        f2 = self.nb_extract_btn.font()
-        f2.setBold(True)
-        self.nb_extract_btn.setFont(f2)
-        self.nb_extract_btn.setEnabled(False)
-        self.nb_extract_btn.clicked.connect(lambda: self._nb_step(self._extract_channels))
-        row_act.addWidget(self.nb_extract_btn)
-
-        # The inherited "Reset View/Close" only closes; this is the real Reset
-        self.nb_reset_btn = make_reset_button(self)
-        self.nb_reset_btn.clicked.connect(self._reset_to_factory)
-        row_act.addWidget(self.nb_reset_btn)
-
+        # ── Options, with the Q overrides folded away ──────────────────
+        opts = QGroupBox(self.tr("Options"))
+        ol = QVBoxLayout(opts)
         self.nb_stretch_chk = QCheckBox(self.tr("Match output median to source"))
         self.nb_stretch_chk.setChecked(True)
         self.nb_stretch_chk.setToolTip(self.tr(
@@ -1048,11 +1042,10 @@ class NBExtractDialog(SFCCDialog):
             "Gain-only, so the output stays linear and sits at the same\n"
             "intensity level as the input image."
         ))
-        row_act.addWidget(self.nb_stretch_chk)
-        row_act.addStretch()
-        # Max calibration stars
-        row_act.addSpacing(16)
-        row_act.addWidget(QLabel(self.tr("Max cal stars:")))
+        ol.addWidget(self.nb_stretch_chk)
+
+        form = QFormLayout()
+        form.setContentsMargins(0, 0, 0, 0)
         self.nb_max_cal_spin = QSpinBox()
         self.nb_max_cal_spin.setRange(6, 2000)
         self.nb_max_cal_spin.setValue(300)
@@ -1062,31 +1055,50 @@ class NBExtractDialog(SFCCDialog):
             "The brightest N re-detected stars are selected.\n"
             "300 is more than sufficient — increase only for very sparse fields."
         ))
-        row_act.addWidget(self.nb_max_cal_spin)
-        self.nb_max_cal_spin.valueChanged.connect(self._save_nb_settings)
-        grp_lay.addLayout(row_act)
-        # Matrix readout
-        self.nb_matrix_label = QLabel(self.tr("Mixing matrix: (not yet calibrated)"))
-        self.nb_matrix_label.setWordWrap(True)
-        grp_lay.addWidget(self.nb_matrix_label)
+        form.addRow(self.tr("Max cal stars:"), self.nb_max_cal_spin)
 
-        # ── Advanced: per-channel Q blending ─────────────────────────────
+        # Star detection is SFCC's (fetch_stars, its σ waterfall and settings)
+        sig_row = QHBoxLayout()
+        self.sep_thr_spin = QSpinBox()
+        self.sep_thr_spin.setRange(2, 100)
+        self.sep_thr_spin.setValue(5)             # = load_settings' default, what users get
+        self.sep_thr_spin.setToolTip(self.tr("Star detection threshold (SEP σ)"))
+        self.sep_thr_spin.valueChanged.connect(self.save_sep_threshold_setting)
+        sig_row.addWidget(self.sep_thr_spin)
+        self.auto_sigma_chk = QCheckBox(self.tr("Auto"))
+        self.auto_sigma_chk.setToolTip(self.tr(
+            "Auto σ waterfall:\n"
+            "  Tries σ = 100, 50, 25, 12, 8, 5, 3 in order and stops at the\n"
+            "  first value that yields ≥ 1200 detections. Removes the need to\n"
+            "  guess a threshold for different fields.\n\n"
+            "  Uncheck to use the manual σ value in the spin box."
+        ))
+        self.auto_sigma_chk.setChecked(True)
+        self.auto_sigma_chk.toggled.connect(self._on_auto_sigma_toggled)
+        sig_row.addWidget(self.auto_sigma_chk)
+        sig_row.addStretch(1)
+        self.sep_thr_spin.setEnabled(not self.auto_sigma_chk.isChecked())
+        form.addRow(self.tr("Star detect σ:"), sig_row)
+        ol.addLayout(form)
+
         adv_hdr = QHBoxLayout()
-        self.nb_adv_btn = QPushButton(self.tr("Advanced ▸"))
-        self.nb_adv_btn.setFlat(True)
-        self.nb_adv_btn.setStyleSheet("font-size:11px; text-align:left;")
-        self.nb_adv_btn.clicked.connect(self._toggle_nb_advanced)
-
+        self.nb_adv_toggle = QToolButton()
+        self.nb_adv_toggle.setText(self.tr("Advanced"))
+        self.nb_adv_toggle.setCheckable(True)
+        self.nb_adv_toggle.setChecked(False)
+        self.nb_adv_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.nb_adv_toggle.setArrowType(Qt.ArrowType.RightArrow)
+        self.nb_adv_toggle.setAutoRaise(True)
+        adv_hdr.addWidget(self.nb_adv_toggle)
+        adv_hdr.addStretch(1)
         self.nb_adv_summary = QLabel(self.tr("Q auto"))
         self.nb_adv_summary.setStyleSheet("font-size:10px; color: palette(placeholderText);")
-        adv_hdr.addWidget(self.nb_adv_btn)
-        adv_hdr.addStretch(1)
         adv_hdr.addWidget(self.nb_adv_summary)
-        grp_lay.addLayout(adv_hdr)
+        ol.addLayout(adv_hdr)
 
         self.nb_adv_panel = QWidget()
         adv_l = QVBoxLayout(self.nb_adv_panel)
-        adv_l.setContentsMargins(4, 0, 0, 0)
+        adv_l.setContentsMargins(16, 0, 0, 0)
         adv_l.setSpacing(6)
 
         # Auto-Q explanation label
@@ -1099,10 +1111,9 @@ class NBExtractDialog(SFCCDialog):
         self.nb_q_auto_label.setWordWrap(True)
         adv_l.addWidget(self.nb_q_auto_label)
 
-        # Q1 row (line1)
-        q1_row = QHBoxLayout()
+        q_form = QFormLayout()
+        q_form.setContentsMargins(0, 0, 0, 0)
         self.nb_q1_label = QLabel(self.tr("Line 1 ({0}) mixing strength Q:").format("Ha"))
-        self.nb_q1_label.setStyleSheet("font-size:11px;")
         self.nb_q1_spin = QDoubleSpinBox()
         self.nb_q1_spin.setRange(0.0, 1.0)
         self.nb_q1_spin.setDecimals(2)
@@ -1113,15 +1124,9 @@ class NBExtractDialog(SFCCDialog):
             "Auto-set from condition number after calibration.\n"
             "If the Ha channel shows dark halos or over-subtraction, reduce toward 0.5-0.7."
         ))
-        q1_row.addWidget(self.nb_q1_label)
-        q1_row.addWidget(self.nb_q1_spin)
-        q1_row.addStretch(1)
-        adv_l.addLayout(q1_row)
+        q_form.addRow(self.nb_q1_label, self.nb_q1_spin)
 
-        # Q2 row (line2)
-        q2_row = QHBoxLayout()
         self.nb_q2_label = QLabel(self.tr("Line 2 ({0}) mixing strength Q:").format("OIII"))
-        self.nb_q2_label.setStyleSheet("font-size:11px;")
         self.nb_q2_spin = QDoubleSpinBox()
         self.nb_q2_spin.setRange(0.0, 1.0)
         self.nb_q2_spin.setDecimals(2)
@@ -1132,34 +1137,132 @@ class NBExtractDialog(SFCCDialog):
             "Auto-set from condition number after calibration.\n"
             "If the OIII channel shows dark holes or over-subtraction, reduce toward 0.5-0.7."
         ))
-        q2_row.addWidget(self.nb_q2_label)
-        q2_row.addWidget(self.nb_q2_spin)
-        q2_row.addStretch(1)
-        adv_l.addLayout(q2_row)
-
-        self.nb_q1_spin.valueChanged.connect(self._update_nb_adv_summary)
-        self.nb_q2_spin.valueChanged.connect(self._update_nb_adv_summary)
+        q_form.addRow(self.nb_q2_label, self.nb_q2_spin)
+        adv_l.addLayout(q_form)
 
         self.nb_adv_panel.setVisible(False)
-        grp_lay.addWidget(self.nb_adv_panel)
+        ol.addWidget(self.nb_adv_panel)
+        col.addWidget(opts)
+        col.addStretch(1)
 
-        # Insert group above the status label
-        layout = self.layout()
-        idx = self._find_widget_index_in_layout(layout, self.count_label)
-        if idx >= 0:
-            layout.insertWidget(idx, grp)
-        else:
-            layout.addWidget(grp)
+        # ── Status, Calibrate, Extract ─────────────────────────────────
+        self.count_label = QLabel(self.tr(
+            "Splits a dual-band image into its two emission lines, calibrated on "
+            "the Gaia XP spectra of the stars in it. It needs a plate solution and "
+            "offers to make one."))
+        self.count_label.setWordWrap(True)
+        self.count_label.setMinimumWidth(320)
+        col.addWidget(self.count_label)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 0)
+        self.progress_bar.setTextVisible(False)
+        self.progress_bar.setMaximumHeight(6)
+        self.progress_bar.setVisible(False)
+        col.addWidget(self.progress_bar)
 
-        # Wire custom name edits to refresh the center labels live
-        self.nb_line1_name.textChanged.connect(
-            lambda _: self._on_preset_changed() if self.nb_preset_combo.currentText() == FILTER_PRESET_CUSTOM else None
-        )
-        self.nb_line2_name.textChanged.connect(
-            lambda _: self._on_preset_changed() if self.nb_preset_combo.currentText() == FILTER_PRESET_CUSTOM else None
-        )
+        actions = QHBoxLayout()
+        self.nb_reset_btn = make_reset_button(self)
+        self.nb_reset_btn.clicked.connect(self._reset_to_factory)
+        actions.addWidget(self.nb_reset_btn)
+        actions.addStretch(1)
+        self.close_btn = QPushButton(self.tr("Close"))
+        self.close_btn.clicked.connect(self.reject)
+        actions.addWidget(self.close_btn)
+        self.run_btn = QPushButton(self.tr("Calibrate"))
+        self.run_btn.setDefault(True)
+        self.run_btn.setAutoDefault(True)
+        run_tip = self.tr(
+            "Find the stars, look up their Gaia XP spectra, measure them and fit how\n"
+            "the two lines mix into R, G and B, all in one go. The charts appear when\n"
+            "it finishes.")
+        self.run_btn.setToolTip(run_tip)
+        self.run_btn.setStyleSheet(_primary_button_sheet())
+        self.run_btn.clicked.connect(self.calibrate)
+        actions.addWidget(self.run_btn)
+        self.nb_extract_btn = QPushButton(self.tr("Extract"))
+        self.nb_extract_btn.setEnabled(False)
+        self.nb_extract_btn.clicked.connect(self._on_extract_clicked)
+        actions.addWidget(self.nb_extract_btn)
+        self._set_extract_done(False)        # text, tooltip, primary style (muted while disabled)
+        col.addLayout(actions)
+        # After a run: a quiet "Calibrated ✓", and Extract is the one to press.
+        self._run_state = _NBRunState(
+            self, self.run_btn, self.tr("Calibrate"), self.tr("Calibrated ✓"), run_tip,
+            self.tr("Calibrated on this image. It turns back into Calibrate when you change\n"
+                    "a filter setting, switch to another image or undo."))
+        self._run_state.watch(self.nb_preset_combo, self.nb_center1_spin, self.nb_center2_spin,
+                              self.nb_bw1_spin, self.nb_bw2_spin, self.nb_max_cal_spin,
+                              self.sep_thr_spin, self.auto_sigma_chk)
+        self.finished.connect(self._run_state.shutdown)
 
-        self.nb_max_cal_spin.valueChanged.connect(self._redraw_fetch_histogram)
+        # Grip + help: their own row, last in the controls column.
+        from setiastro.saspro.shortcuts import ShortcutGrip
+        self.btn_help = make_help_button("nbextract", self)
+        grip_row = QHBoxLayout()
+        grip_row.setContentsMargins(0, 0, 0, 0)
+        grip_row.addWidget(ShortcutGrip("nbextract", self))
+        grip_row.addWidget(self.btn_help, 0, Qt.AlignmentFlag.AlignRight)
+        col.addLayout(grip_row)
+
+        # ── Results: summary + every chart, after a calibration ────────
+        self.results_panel = QWidget()
+        rl = QVBoxLayout(self.results_panel)
+        rl.setContentsMargins(0, 0, 0, 0)
+        self.summary_label = QLabel("")
+        self.summary_label.setWordWrap(True)
+        self.summary_label.setTextFormat(Qt.TextFormat.RichText)
+        self.summary_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        rl.addWidget(self.summary_label)
+        self.figure = Figure(figsize=(9, 7))
+        self.canvas = FigureCanvas(self.figure)
+        self.canvas.setMinimumSize(720, 560)
+        rl.addWidget(self.canvas, 1)
+        self.results_panel.setVisible(False)
+        outer.addWidget(self.results_panel, 1)
+
+        # ── SPCC's optical chain, never shown ──────────────────────────
+        # SFCCDialog.__init__, load_settings and the curve-library refresh
+        # drive these combos and save them to SPCC's own settings. NBExtract
+        # has no optical chain, so they stay hidden, but filled the way SPCC
+        # fills them: an empty combo would write "(None)" over SPCC's saved
+        # filters on the next curve-library change.
+        self._sfcc_chain = QWidget(self)
+        self._sfcc_chain.hide()
+        self.star_combo = QComboBox(self._sfcc_chain)
+        self.star_combo.addItem(self.tr("Vega (A0V)"), userData="A0V")
+        for sed in getattr(self, "sed_list", []):
+            if sed.upper() == "A0V":
+                continue
+            self.star_combo.addItem(sed, userData=sed)
+        idx_g2v = self.star_combo.findData("G2V")
+        if idx_g2v >= 0:
+            self.star_combo.setCurrentIndex(idx_g2v)
+
+        def _chain_combo(items):
+            cb = QComboBox(self._sfcc_chain)
+            cb.addItem("(None)")
+            cb.addItems(items)
+            return cb
+
+        self.sens_combo       = _chain_combo(self.sensor_list)
+        self.r_filter_combo   = _chain_combo(self.filter_list)
+        self.g_filter_combo   = _chain_combo(self.filter_list)
+        self.b_filter_combo   = _chain_combo(self.filter_list)
+        self.lp_filter_combo  = _chain_combo(self.filter_list)
+        self.lp_filter_combo2 = _chain_combo(self.filter_list)
+
+        # Factory defaults, before any remembered value lands (SFCC's settings
+        # load straight after this, NBExtract's in __init__). The bandpass
+        # spinners follow the filter (see _reset_to_factory); the Custom line
+        # names are the user's own labels.
+        self._nb_factory = snapshot_controls(self.settings_panel, exclude=(
+            self.nb_center1_spin, self.nb_center2_spin,
+            self.nb_bw1_spin, self.nb_bw2_spin, self.nb_custom_names_row))
+        self.setMinimumSize(0, 0)       # compact until the first calibration's results
+
+    def _wire_nb_ui(self):
+        """The signals that need NBExtract's own state, which _build_ui runs before."""
+        self.nb_preset_combo.currentIndexChanged.connect(self._on_preset_changed)
 
         # Persist on edit, not only after a successful calibration. The old
         # code saved from _calibrate() alone, so a user who set a bandwidth
@@ -1169,26 +1272,92 @@ class NBExtractDialog(SFCCDialog):
             _sp.valueChanged.connect(self._save_current_filter_bandpass)
         self.nb_line1_name.textChanged.connect(self._save_current_filter_bandpass)
         self.nb_line2_name.textChanged.connect(self._save_current_filter_bandpass)
-        # Remember which filter was last selected, too.
+        # Custom names relabel the rows live; they don't change the calibration.
+        self.nb_line1_name.textChanged.connect(self._refresh_line_labels)
+        self.nb_line2_name.textChanged.connect(self._refresh_line_labels)
+        # Remember which filter was last selected, and the star cap.
         self.nb_preset_combo.currentIndexChanged.connect(self._save_nb_settings)
+        self.nb_max_cal_spin.valueChanged.connect(self._save_nb_settings)
 
-        # Factory defaults of this group, before any remembered value lands.
-        # The bandpass spinners follow the filter (see _reset_to_factory);
-        # the Custom line names are the user's own labels.
-        self._nb_factory = snapshot_controls(grp, exclude=(
-            self.nb_center1_spin, self.nb_center2_spin,
-            self.nb_bw1_spin, self.nb_bw2_spin, self.nb_custom_names_row))
+        # A calibration belongs to its filter windows and the stars it used:
+        # change either and Extract waits for the next Calibrate. Q and the
+        # median match only shape the extraction, so they leave it be.
+        for w in (self.nb_center1_spin, self.nb_center2_spin, self.nb_bw1_spin,
+                  self.nb_bw2_spin, self.nb_max_cal_spin, self.sep_thr_spin):
+            w.valueChanged.connect(self._invalidate_calibration)
+        self.auto_sigma_chk.toggled.connect(self._invalidate_calibration)
 
-        self._place_nb_help_button()
+        self.nb_q1_spin.valueChanged.connect(self._update_nb_adv_summary)
+        self.nb_q2_spin.valueChanged.connect(self._update_nb_adv_summary)
+        self.nb_adv_toggle.toggled.connect(self._toggle_nb_advanced)
+
+        # "Extracted ✓" turns back into Extract when what shapes the
+        # extraction changes, so a second Extract compares Q settings.
+        self.nb_q1_spin.valueChanged.connect(self._rearm_extract)
+        self.nb_q2_spin.valueChanged.connect(self._rearm_extract)
+        self.nb_stretch_chk.toggled.connect(self._rearm_extract)
+
         self._on_preset_changed()
 
+    def changeEvent(self, ev):
+        super().changeEvent(ev)
+        from setiastro.saspro.widgets.theme_colors import PALETTE_EVENTS, restyle
+        if (ev.type() in PALETTE_EVENTS and getattr(self, "nb_extract_btn", None) is not None
+                and not getattr(self, "_extract_done", False)):
+            restyle(self.nb_extract_btn, _primary_button_sheet())
+
+    def _set_extract_done(self, done: bool):
+        """Extract after a run: a quiet "Extracted ✓" (still clickable) until
+        Q, the median match or the calibration changes."""
+        self._extract_done = bool(done)
+        btn = self.nb_extract_btn
+        if done:
+            btn.setText(self.tr("Extracted ✓"))
+            btn.setToolTip(self.tr(
+                "The two line images are open. Change Q under Advanced and this turns\n"
+                "back into Extract, to make another pair to compare. Close NBExtract\n"
+                "when you're done."))
+            btn.setStyleSheet("")
+        else:
+            btn.setText(self.tr("Extract"))
+            btn.setToolTip(self.tr(
+                "Split the calibrated image into two new images, one per emission line,\n"
+                "with the Q values under Advanced."))
+            btn.setStyleSheet(_primary_button_sheet())
+
+    def _rearm_extract(self, *_):
+        if getattr(self, "_extract_done", False):
+            self._set_extract_done(False)
+
+    def _set_running(self, on: bool):
+        # SFCC's covers Calibrate, Close, the settings column and the progress bar.
+        super()._set_running(on)
+        self.nb_reset_btn.setEnabled(not on)
+        self.nb_extract_btn.setEnabled(not on and getattr(self, "_A_matrix", None) is not None)
+
+    def _invalidate_calibration(self, *_, quiet: bool = False):
+        """Drop the mixing matrix: a filter window or the star selection changed."""
+        had = getattr(self, "_A_matrix", None) is not None
+        self._A_matrix = None
+        self._cal_doc = None
+        btn = getattr(self, "nb_extract_btn", None)
+        if btn is not None:
+            btn.setEnabled(False)
+            self._set_extract_done(False)
+        if had and not quiet and not getattr(self, "_headless", False):
+            self.count_label.setText(self.tr(
+                "The settings changed since the calibration: Calibrate again to extract."))
+
     def _nb_step(self, fn):
-        """Run a Step with Reset disabled: the Steps pump events while they work."""
+        """Run a step with Reset disabled: the steps pump events while they
+        work. Reset comes back as it was, so a step inside Calibrate leaves it
+        off for the rest of the run."""
+        was = self.nb_reset_btn.isEnabled()
         self.nb_reset_btn.setEnabled(False)
         try:
             return fn()
         finally:
-            self.nb_reset_btn.setEnabled(True)
+            self.nb_reset_btn.setEnabled(was)
 
     def _reset_to_factory(self):
         """Every NBExtract setting back to its factory default.
@@ -1197,12 +1366,12 @@ class NBExtractDialog(SFCCDialog):
         choices are hidden here and are not NBExtract's to reset (they are
         shared with SPCC through its settings).
 
-        Filter type, match-median, max stars and Q from the snapshot; the
-        bandpass is the factory filter's own (not its remembered one) and is
-        remembered as such, as a user edit is. Other filters' remembered
-        bandpasses and the Custom line names are kept.
+        Filter type, match-median, max stars, star detection and Q from the
+        snapshot; the bandpass is the factory filter's own (not its remembered
+        one) and is remembered as such, as a user edit is. Other filters'
+        remembered bandpasses and the Custom line names are kept.
         """
-        if not self.nb_reset_btn.isEnabled():
+        if not self.nb_reset_btn.isEnabled() or getattr(self, "_running", False):
             return
         restore_controls(self._nb_factory)
         lines = FILTER_PRESETS.get(self.nb_preset_combo.currentText())
@@ -1213,111 +1382,10 @@ class NBExtractDialog(SFCCDialog):
                               (self.nb_bw1_spin, DEFAULT_BW_NM[l1]),
                               (self.nb_bw2_spin, DEFAULT_BW_NM[l2])):
                 spin.setValue(val)
-        # Star detection is SFCC's, whose settings load inside its constructor:
-        # these are the defaults SFCCDialog.load_settings falls back to.
-        self.sep_thr_spin.setValue(5)
-        self.auto_sigma_chk.setChecked(True)
         # Q is derived from the mixing matrix: with a calibration in hand its
         # default is that auto value, before one it is 1.0 (the snapshot's).
         if self._A_matrix is not None:
             self._set_auto_q(self._A_matrix)
-
-    def _place_nb_help_button(self):
-        """
-        Put the NBExtract help button to the right of the inherited
-        'Reset View/Close' button at the bottom of the SFCC layout —
-        matches the lower-right placement used by every other SASpro tool.
-        """
-        from PyQt6.QtWidgets import QPushButton
-
-        # Find the Reset View/Close button in the inherited SFCC UI. SFCCDialog
-        # keeps it as self.reset_btn; its label is translated, so matching on
-        # the English text is only a fallback for older SFCC layouts.
-        reset_btn = getattr(self, "reset_btn", None)
-        if not isinstance(reset_btn, QPushButton):
-            reset_btn = None
-            for b in self.findChildren(QPushButton):
-                txt = b.text() or ""
-                if "Reset View" in txt and "Close" in txt:
-                    reset_btn = b
-                    break
-        if reset_btn is None:
-            return
-
-        # Walk the layout tree to find the layout holding the reset button
-        def _find_layout(layout, target):
-            if layout is None:
-                return None
-            for i in range(layout.count()):
-                item = layout.itemAt(i)
-                if item is None:
-                    continue
-                if item.widget() is target:
-                    return (layout, i)
-                sub = item.layout()
-                if sub is not None:
-                    r = _find_layout(sub, target)
-                    if r is not None:
-                        return r
-            return None
-
-        found = _find_layout(self.layout(), reset_btn)
-        if found is None:
-            return
-        layout, idx = found
-
-        # Grip + NB help: their own row just under the Reset button (SFCC's own
-        # grip row below it is hidden), grip at the left, help at the right
-        from setiastro.saspro.shortcuts import ShortcutGrip
-        self.btn_help = make_help_button("nbextract", self)
-        grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
-        grip_row.addWidget(ShortcutGrip("nbextract", self))
-        grip_row.addStretch(1)
-        grip_row.addWidget(self.btn_help)
-        layout.insertLayout(idx + 1, grip_row)
-
-    def _hide_sfcc_filter_labels(self):
-        layout = self.layout()
-        if layout is None:
-            return
-        _sfcc_label_fragments = (
-            "R Filter", "G Filter", "B Filter",
-            "Sensor", "LP/Cut", "Select White",
-        )
-        # SFCCDialog creates these labels with self.tr(); self is this
-        # NBExtractDialog at runtime, so self.tr() here returns the same
-        # text in any UI language. The fragments above cover English.
-        _sfcc_label_texts = {
-            self.tr(t) for t in (
-                "R Filter:", "G Filter:", "B Filter:", "Sensor (QE):",
-                "LP/Cut Filter1:", "LP/Cut Filter2:", "Select White Reference:",
-            )
-        }
-        for i in range(layout.count()):
-            item = layout.itemAt(i)
-            if item is None:
-                continue
-            sub = item.layout()
-            if sub is None:
-                continue
-            for j in range(sub.count()):
-                sub_item = sub.itemAt(j)
-                if sub_item is None:
-                    continue
-                w = sub_item.widget()
-                if isinstance(w, QLabel):
-                    txt = w.text()
-                    if txt in _sfcc_label_texts or any(frag in txt for frag in _sfcc_label_fragments):
-                        w.hide()
-
-    @staticmethod
-    def _find_widget_index_in_layout(layout, target) -> int:
-        for i in range(layout.count()):
-            item = layout.itemAt(i)
-            if item and item.widget() is target:
-                return i
-        return -1
 
     # ── Preset / settings ─────────────────────────────────────────────────────
 
@@ -1363,30 +1431,28 @@ class NBExtractDialog(SFCCDialog):
         if restore_saved:
             self._restore_filter_bandpass(preset_name)
 
-        # Update labels — for Custom use the QLineEdit names
-        if is_custom:
-            n1 = self.nb_line1_name.text().strip() or "Line1"
-            n2 = self.nb_line2_name.text().strip() or "Line2"
-        else:
-            n1, n2 = l1_key, l2_key
+        self._refresh_line_labels()
+        self._invalidate_calibration()
 
-        self.nb_line1_label.setText(self.tr("{0} center (nm):").format(n1))
-        self.nb_line2_label.setText(self.tr("{0} center (nm):").format(n2))
+    def _line_names(self) -> Tuple[str, str]:
+        """The two lines' labels: the preset's, or the Custom names typed in."""
+        preset_name = self.nb_preset_combo.currentText()
+        if preset_name == FILTER_PRESET_CUSTOM:
+            return (self.nb_line1_name.text().strip() or "Line1",
+                    self.nb_line2_name.text().strip() or "Line2")
+        return FILTER_PRESETS.get(preset_name, ("Ha", "OIII"))
 
-        if hasattr(self, "nb_q1_label"):
-            self.nb_q1_label.setText(self.tr("Line 1 ({0}) mixing strength Q:").format(n1))
-        if hasattr(self, "nb_q2_label"):
-            self.nb_q2_label.setText(self.tr("Line 2 ({0}) mixing strength Q:").format(n2))
+    def _refresh_line_labels(self, *_):
+        n1, n2 = self._line_names()
+        self.nb_line1_label.setText(n1)
+        self.nb_line2_label.setText(n2)
+        self.nb_q1_label.setText(self.tr("Line 1 ({0}) mixing strength Q:").format(n1))
+        self.nb_q2_label.setText(self.tr("Line 2 ({0}) mixing strength Q:").format(n2))
 
-        self._A_matrix = None
-        self.nb_extract_btn.setEnabled(False)
-        self.nb_matrix_label.setText(self.tr("Mixing matrix: (not yet calibrated)"))
-
-    def _toggle_nb_advanced(self):
-        show = not self.nb_adv_panel.isVisible()
-        self.nb_adv_panel.setVisible(show)
-        self.nb_adv_btn.setText(self.tr("Advanced ▾") if show else self.tr("Advanced ▸"))
-        self.nb_adv_summary.setVisible(not show)
+    def _toggle_nb_advanced(self, on: bool):
+        self.nb_adv_panel.setVisible(bool(on))
+        self.nb_adv_toggle.setArrowType(Qt.ArrowType.DownArrow if on else Qt.ArrowType.RightArrow)
+        self.nb_adv_summary.setVisible(not on)
 
     def _update_nb_adv_summary(self):
         q1 = float(self.nb_q1_spin.value())
@@ -1420,6 +1486,7 @@ class NBExtractDialog(SFCCDialog):
             quality = self.tr("poorly conditioned — significant channel overlap")
         else:
             quality = self.tr("very poorly conditioned — channels barely separable")
+        self._nb_quality = quality          # for the results summary
 
         self.nb_q_auto_label.setText(self.tr(
             "Q auto-derived from matrix structure (condition number {0:.2f}, {1}).\n"
@@ -1438,60 +1505,70 @@ class NBExtractDialog(SFCCDialog):
         n_gaia_xp = sum(1 for s in self.star_list if s.get("gaia_source_id") is not None)
         n_no_xp   = len(self.star_list) - n_gaia_xp
 
-        self._redraw_fetch_histogram()
-
         if getattr(self, "count_label", None) is not None:
             self.count_label.setText(self.tr(
-                "Step 1 complete — {0:,} stars detected  ·  "
-                "{1:,} Gaia XP spectra available for calibration  ·  "
-                "{2:,} no XP spectrum"
+                "{0:,} stars detected  ·  {1:,} with a Gaia XP spectrum  ·  {2:,} without"
             ).format(len(self.star_list), n_gaia_xp, n_no_xp))
 
-    def _redraw_fetch_histogram(self):
-        if not getattr(self, "star_list", None):
-            return
-
-        n_gaia_xp = sum(1 for s in self.star_list if s.get("gaia_source_id") is not None)
-        if n_gaia_xp == 0:
-            return
-
-        gmags = [s["gaia_gmag"] for s in self.star_list
+    def _draw_gmag_histogram(self, ax):
+        """The Gaia XP stars in the field by G magnitude, and where the
+        Max cal stars cap cuts in."""
+        gmags = [s["gaia_gmag"] for s in (getattr(self, "star_list", None) or [])
                  if s.get("gaia_source_id") is not None
                  and s.get("gaia_gmag") is not None]
+        ax.set_xlabel("Gaia G magnitude")
+        ax.set_ylabel("Count")
         if not gmags:
+            ax.set_title("Gaia XP stars in the field (no G magnitudes)")
             return
 
-        try:
-            _force_mpl_no_tex()
-            self.figure.clf()
+        max_cal = int(self.nb_max_cal_spin.value())
+        gmags_sorted = sorted(gmags)
+        if len(gmags_sorted) >= max_cal:
+            limiting_mag = gmags_sorted[max_cal - 1]
+            mag_line = f"brightest {max_cal} stars reach G = {limiting_mag:.1f}"
+        else:
+            limiting_mag = gmags_sorted[-1]
+            mag_line = f"all {len(gmags_sorted)} stars used — faintest G = {limiting_mag:.1f}"
 
-            max_cal = int(self.nb_max_cal_spin.value())
-            gmags_sorted = sorted(gmags)
+        ax.hist(gmags, bins=30, color="#44cc88", edgecolor="none", alpha=0.85)
+        ax.axvline(limiting_mag, color="#ffaa44", lw=1.4,
+                   linestyle="--", alpha=0.85, label=f"G = {limiting_mag:.1f} cut")
+        ax.legend(fontsize=8)
+        ax.set_title(f"Gaia XP stars in the field (n={len(gmags):,})\n{mag_line}")
+        ax.grid(axis="y", linestyle="--", alpha=0.3)
 
-            if len(gmags_sorted) >= max_cal:
-                limiting_mag = gmags_sorted[max_cal - 1]
-                mag_line = f"brightest {max_cal} stars reach G = {limiting_mag:.1f}"
-            else:
-                limiting_mag = gmags_sorted[-1]
-                mag_line = f"all {len(gmags_sorted)} stars used — faintest G = {limiting_mag:.1f}"
-
-            ax = self.figure.add_subplot(111)
-            ax.hist(gmags, bins=30, color="#44cc88", edgecolor="none", alpha=0.85)
-            ax.axvline(limiting_mag, color="#ffaa44", lw=1.4,
-                       linestyle="--", alpha=0.85, label=f"G = {limiting_mag:.1f} cut")
-            ax.legend(fontsize=8)
-            ax.set_xlabel("Gaia G magnitude")
-            ax.set_ylabel("Count")
-            ax.set_title(
-                f"Gaia XP stars available for NBExtract calibration\n"
-                f"n={n_gaia_xp:,} total  ·  {mag_line}"
-            )
-            ax.grid(axis="y", linestyle="--", alpha=0.3)
-            self.figure.tight_layout()
-            self.canvas.setVisible(True)
-            self.canvas.draw()
-        except Exception as e:
-            print(f"[NBExtract] Histogram redraw failed: {e}")
+    def _draw_spectral_windows(self, ax, l1_key: str, l2_key: str):
+        """The calibration stars' Gaia XP spectra under the two windows they
+        are integrated over: what the center and bandwidth settings select."""
+        grid = np.linspace(336.0, 1020.0, 685)          # Gaia XP's sampled range
+        rows = []
+        for wl, fl in (getattr(self, "_nb_plot_spectra", None) or []):
+            y = np.interp(grid, wl, fl)
+            peak = float(np.max(y))
+            if np.isfinite(peak) and peak > 0:
+                rows.append(y / peak)
+        for y in rows:
+            ax.plot(grid, y, color="0.55", lw=0.5, alpha=0.25)
+        if rows:
+            ax.plot(grid, np.median(np.vstack(rows), axis=0), color="#44cc88", lw=1.6,
+                    label="median star")
+        for center, bw, key, color in (
+                (float(self.nb_center1_spin.value()), float(self.nb_bw1_spin.value()),
+                 l1_key, "tomato"),
+                (float(self.nb_center2_spin.value()), float(self.nb_bw2_spin.value()),
+                 l2_key, "cornflowerblue")):
+            ax.axvspan(center - bw / 2, center + bw / 2, color=color, alpha=0.35,
+                       label=f"{key} {center:.1f} ± {bw / 2:.1f} nm")
+            ax.axvline(center, color=color, lw=0.8)
+        ax.set_xlim(grid[0], grid[-1])
+        ax.set_ylim(0.0, 1.05)
+        ax.set_xlabel("Wavelength (nm)")
+        ax.set_ylabel("Relative flux (each star's peak = 1)")
+        ax.set_title(f"Spectra of the {len(rows)} brightest calibration stars\n"
+                     f"and the two filter windows")
+        ax.legend(fontsize=7, loc="best")
+        ax.grid(axis="x", linestyle="--", alpha=0.3)
 
     # ── Settings ──────────────────────────────────────────────────────────────
 
@@ -1659,7 +1736,7 @@ class NBExtractDialog(SFCCDialog):
         raise KeyError(f"SED extension '{extname}' not found in FITS data files.")
 
     def _nb_redetect(self, img: np.ndarray):
-        """Detect stars afresh, for an image that changed since Step 1.
+        """Detect stars afresh, for an image that changed since fetch_stars.
 
         Background and detection skip no-data pixels (registration/warp
         borders at 0.0, non-finite pixels). Returns the radius-filtered SEP
@@ -1681,7 +1758,7 @@ class NBExtractDialog(SFCCDialog):
         err      = float(bkg.globalrms)
 
         sep_sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
-        _sfcc_status(self, f"NBExtract XP: image changed since Step 1 — "
+        _sfcc_status(self, f"NBExtract XP: image changed since the star search — "
                            f"detecting stars again (SEP σ={sep_sigma:.1f})…")
         QApplication.processEvents()
 
@@ -1703,12 +1780,12 @@ class NBExtractDialog(SFCCDialog):
             return None
         return sources
 
-    # ── Step 2: calibrate mixing matrix ──────────────────────────────────────
+    # ── Calibrate mixing matrix ──────────────────────────────────────────────
     def _calibrate_mixing_matrix(self):
         if not getattr(self, "star_list", None):
             self._nb_abort(
                 QT_TRANSLATE_NOOP("NbExtract", "No Stars"),
-                QT_TRANSLATE_NOOP("NbExtract", "Please run Step 1: Fetch Stars first.\n"
+                QT_TRANSLATE_NOOP("NbExtract", "No stars to calibrate on.\n"
                 "The image must be plate-solved."),
                 level="warning",
             )
@@ -1750,7 +1827,7 @@ class NBExtractDialog(SFCCDialog):
         if reuse:
             sources = det
             _sfcc_status(self,
-                f"NBExtract XP: measuring the stars Step 1 found "
+                f"NBExtract XP: measuring the stars found "
                 f"({sources.size:,})…")
         else:
             sources = self._nb_redetect(img)
@@ -1833,6 +1910,7 @@ class NBExtractDialog(SFCCDialog):
         star_records  = []
         n_no_spectrum = 0
         n_xp_used     = 0
+        plot_spectra  = []      # the brightest few, for the spectra chart
 
         radii = [float(np.clip(2.0 * c["a"], 2.0, 10.0)) for c in candidates]
         sums, invalid = raw_aperture_photometry(
@@ -1881,6 +1959,8 @@ class NBExtractDialog(SFCCDialog):
                 continue
 
             n_xp_used += 1
+            if len(plot_spectra) < 80:
+                plot_spectra.append((wl_nm, fl))
             star_records.append({
                 "template": f"GaiaXP_{sid}",
                 "x":       x,
@@ -1947,33 +2027,23 @@ class NBExtractDialog(SFCCDialog):
         QApplication.processEvents()
 
         self._set_auto_q(A)
+        self._nb_plot_spectra = plot_spectra
         if not self._headless:
             self._plot_calibration_diagnostics(star_records, A, l1_key, l2_key)
 
         warn_text, warn_severity = condition_number_warning(A)
 
-        def _pct(row, col):
-            total = float(A[row, 0] + A[row, 1])
-            if total <= 0: return 0.0
-            return 100.0 * float(A[row, col]) / total
-
         q1_val = float(self.nb_q1_spin.value())
         q2_val = float(self.nb_q2_spin.value())
 
-        matrix_lines = [
-            self.tr("Calibrated from {0} Gaia XP stars  "
-            "({1:,} re-detected  ·  {2} outliers clipped)").format(
-                n_clipped_used, n_matched, n_used - n_clipped_used),
-            self.tr("Channel sensitivity  ({0} %  |  {1} %):").format(l1_key, l2_key),
-            f"  R :  {_pct(0,0):.1f}%  {l1_key}   {_pct(0,1):.1f}%  {l2_key}",
-            f"  G :  {_pct(1,0):.1f}%  {l1_key}   {_pct(1,1):.1f}%  {l2_key}",
-            f"  B :  {_pct(2,0):.1f}%  {l1_key}   {_pct(2,1):.1f}%  {l2_key}",
-            self.tr("  Condition number : {0:.2f}   Q₁={1:.2f}  Q₂={2:.2f}").format(k, q1_val, q2_val),
-        ]
-        if warn_text:
-            prefix = "  🛑  " if warn_severity == "severe" else "  ⚠  "
-            matrix_lines.append(f"{prefix}{warn_text}")
-        self.nb_matrix_label.setText("\n".join(matrix_lines))
+        # For the results summary Calibrate shows beside the charts
+        self._nb_cal_stats = {
+            "A": A, "l1": l1_key, "l2": l2_key, "k": k,
+            "n_used": n_clipped_used, "n_matched": n_matched,
+            "n_clipped": n_used - n_clipped_used,
+            "q1": q1_val, "q2": q2_val,
+            "warn": warn_text, "severity": warn_severity,
+        }
 
         if warn_severity == "severe":
             if self._nb_confirm_fallback(
@@ -1994,19 +2064,7 @@ class NBExtractDialog(SFCCDialog):
         _sfcc_status(self,
             f"NBExtract XP calibration complete — {n_clipped_used} stars  ·  "
             f"condition number {k:.2f}  ·  Q₁={q1_val:.2f}  Q₂={q2_val:.2f}  ·  "
-            f"ready for Step 3")
-
-        summary = self.tr(
-            "Mixing matrix fitted from {0} Gaia XP stars "
-            "({1} clipped as outliers)\n"
-            "  {2:,} XP stars re-detected by SEP\n"
-            "  300 brightest selected for calibration\n\n"
-            "Condition number: {3:.2f}\n"
-            "Auto Q₁ = {4:.2f}  Q₂ = {5:.2f}\n\n"
-        ).format(n_clipped_used, n_used - n_clipped_used, n_matched, k, q1_val, q2_val)
-        summary += warn_text if warn_text else self.tr("Matrix looks well-conditioned ✓")
-        if not self._headless:
-            QMessageBox.information(self, self.tr("Calibration Complete"), summary)
+            f"ready to extract")
 
     def _plot_calibration_diagnostics(
         self,
@@ -2016,26 +2074,32 @@ class NBExtractDialog(SFCCDialog):
         l2_key: str,
     ):
         """
-        Two-panel calibration summary:
+        The four calibration charts, shown beside the settings by Calibrate:
 
-        Left — Channel sensitivity bar chart.
+        Top left — Channel sensitivity bar chart.
             Shows what percentage of each channel's response comes from
             line1 vs line2.  Directly answers "what did my filter actually do."
 
-        Right — Fractional residual histogram.
+        Top right — Fractional residual histogram.
             Distribution of (measured - predicted) / predicted across all
             stars and channels.  Tight peak near zero = good calibration.
             Wide or offset distribution = suspect stars or gradient issues.
+
+        Bottom left — the Gaia XP stars in the field by G magnitude, and
+            where the Max cal stars cap cuts in.
+
+        Bottom right — the brightest calibration stars' spectra under the
+            two filter windows they are integrated over.
         """
         _force_mpl_no_tex()
         self.figure.clf()
 
-        # ── Left: normalized channel sensitivity ────────────────────────────
+        # ── Top left: normalized channel sensitivity ────────────────────────
         # Each line is normalized to its own maximum so the plot shows
         # *relative* sensitivity — which channel dominates each line and
         # how much bleeds into the others.  Absolute cross-talk percentages
-        # are shown in the matrix label above; this graph shows the shape.
-        ax_bar = self.figure.add_subplot(1, 2, 1)
+        # are shown in the summary above; this graph shows the shape.
+        ax_bar = self.figure.add_subplot(2, 2, 1)
 
         # Raw absolute sensitivity per channel per line
         def _abs_sensitivity(col):
@@ -2088,8 +2152,8 @@ class NBExtractDialog(SFCCDialog):
         ax_bar.legend(fontsize=8)
         ax_bar.grid(axis="y", linestyle="--", alpha=0.3)
 
-        # ── Right: fractional residual histogram ──────────────────────────
-        ax_res = self.figure.add_subplot(1, 2, 2)
+        # ── Top right: fractional residual histogram ──────────────────────
+        ax_res = self.figure.add_subplot(2, 2, 2)
 
         S1   = np.array([s["S_line1"] for s in star_records])
         S2   = np.array([s["S_line2"] for s in star_records])
@@ -2136,14 +2200,18 @@ class NBExtractDialog(SFCCDialog):
         ax_res.set_ylabel("Star count")
         ax_res.grid(axis="y", linestyle="--", alpha=0.3)
 
+        # ── Bottom: the stars available, and their spectra ────────────────
+        self._draw_gmag_histogram(self.figure.add_subplot(2, 2, 3))
+        self._draw_spectral_windows(self.figure.add_subplot(2, 2, 4), l1_key, l2_key)
+
         self.figure.suptitle(
             f"NBExtract calibration  —  {l1_key} / {l2_key}  "
             f"({len(star_records)} stars)",
             fontsize=10,
         )
-        self.figure.tight_layout()
-        self.canvas.setVisible(True)
-        self.canvas.draw()
+        # The results panel may still be hidden or about to grow: lay the
+        # charts out again on every draw (_show_results draws them).
+        _relayout_on_draw(self.figure, rect=(0, 0, 1, 0.96))
 
     # ── WB fallback ───────────────────────────────────────────────────────────
 
@@ -2223,28 +2291,13 @@ class NBExtractDialog(SFCCDialog):
         d1 = self._push_new_document(line1_img, meta1, f"{l1_key} (NBExtract)")
         d2 = self._push_new_document(line2_img, meta2, f"{l2_key} (NBExtract)")
         self._last_output_docs = [d for d in (d1, d2) if d is not None]
-
-        self.nb_matrix_label.setText(self.tr(
-            "Method: Stellar flux color mixing fallback\n"
-            "  {0} = color-corrected R channel\n"
-            "  {1} = color-corrected G channel\n"
-            "  Stars used: {2}"
-        ).format(l1_key, l2_key, star_count))
         self.nb_extract_btn.setEnabled(False)
 
+        # No completion box: the user chose the fallback in the prompt before
+        # this, and Calibrate says what it made in the status line.
         _sfcc_status(self,
             f"NBExtract color mixing fallback complete — '{l1_key}' and '{l2_key}' "
             f"created from {star_count} stars.")
-
-        if not self._headless:
-            QMessageBox.information(
-                self, self.tr("Color Mixing Fallback Complete"),
-                self.tr("Created two new documents using stellar flux color mixing:\n"
-                "  •  {0} (NBExtract) — color-corrected R channel\n"
-                "  •  {1} (NBExtract) — color-corrected G channel\n\n"
-                "3×3 color mixing matrix fitted from {2} stellar flux measurements.\n"
-                ).format(l1_key, l2_key, star_count)
-            )
         return list(self._last_output_docs)
 
     # ── Headless entry / preset plumbing ──────────────────────────
@@ -2453,16 +2506,154 @@ class NBExtractDialog(SFCCDialog):
         finally:
             self._headless = False
 
-    # ── Step 3: extract channels ──────────────────────────────────────────────
+    # ── Calibrate / Extract buttons ───────────────────────────────────────────
 
-    def _extract_channels(self):
+    def calibrate(self):
+        """Calibrate: find the stars, measure the Gaia XP ones, fit the mixing
+        matrix and show every chart. Was Step 1 + Step 2."""
+        if getattr(self, "_running", False):
+            return
+        doc = self.doc_manager.get_active_document()
+        img = getattr(doc, "image", None) if doc is not None else None
+        if img is not None and (img.ndim != 3 or img.shape[2] != 3):
+            QMessageBox.critical(self, self.tr("Error"),
+                                 self.tr("Active document must be RGB (3 channels)."))
+            return
+        if not self._ensure_plate_solution():
+            return
+        doc = self.doc_manager.get_active_document()    # the image the stars come from
+        t0 = time.perf_counter()
+        self._invalidate_calibration(quiet=True)
+        self._last_output_docs = []
+        self._set_running(True)
+        try:
+            self.star_list = []
+            self.fetch_stars()
+            if self.star_list:
+                self._calibrate_mixing_matrix()
+        finally:
+            self._set_running(False)
+        if self._A_matrix is not None:
+            self._cal_doc = doc
+            self._show_results(time.perf_counter() - t0)
+            self._run_state.mark_done(doc)
+        if self._last_output_docs:
+            # The user took the colour-mixing fallback, which made the two
+            # documents itself.
+            n1, n2 = self._line_names()
+            self.count_label.setText(self.tr(
+                "The colour-mixing fallback created {0} and {1} (NBExtract).").format(n1, n2))
+
+    def _doc_name(self, doc) -> str:
+        try:
+            name = doc.display_name()
+        except Exception:
+            name = None
+        if not name:
+            meta = getattr(doc, "metadata", None) or {}
+            name = os.path.basename(str(meta.get("file_path") or ""))
+        return name or self.tr("the active image")
+
+    def _doc_still_open(self, doc) -> bool:
+        """The calibrated image is still in the workspace (closed documents
+        keep their pixels, so `doc.image` alone can't tell)."""
+        if doc is None or getattr(doc, "image", None) is None:
+            return False
+        all_docs = getattr(self.doc_manager, "all_documents", None)
+        if not callable(all_docs):
+            return True                 # a headless shim: nothing to check against
+        # get_active_document() hands out a view's _DocProxy (mdi_widgets.py;
+        # the real document is its _base_doc) or a Preview tab's ROI document
+        # (_parent_doc); the manager lists only the real ImageDocuments.
+        base = doc
+        for attr in ("_base_doc", "_parent_doc"):
+            inner = getattr(base, attr, None)
+            if inner is not None:
+                base = inner
+        try:
+            return any(d is base for d in all_docs())
+        except Exception:
+            return True
+
+    def _show_results(self, seconds: float):
+        st = self._nb_cal_stats or {}
+        A = st.get("A")
+        if A is None:
+            return
+        l1, l2 = escape(str(st.get("l1", ""))), escape(str(st.get("l2", "")))
+
+        def _pct(row, col):
+            total = float(A[row, 0] + A[row, 1])
+            return 100.0 * float(A[row, col]) / total if total > 0 else 0.0
+
+        rows = "".join(
+            f"<tr><td>{ch}&nbsp;&nbsp;</td>"
+            f"<td align='right'>{_pct(r, 0):.1f}% {l1}</td>"
+            f"<td align='right'>&nbsp;&nbsp;{_pct(r, 1):.1f}% {l2}</td></tr>"
+            for r, ch in enumerate(("R", "G", "B")))
+        text = self.tr(
+            "<b>Calibrated</b> {8} from {0} Gaia XP stars ({1:,} matched · {2} outliers "
+            "clipped) in {3:.1f} s.<br>Condition number {4:.2f}: {5}. "
+            "Auto Q₁ {6:.2f} · Q₂ {7:.2f}."
+        ).format(st.get("n_used", 0), st.get("n_matched", 0), st.get("n_clipped", 0),
+                 seconds, st.get("k", float("nan")), getattr(self, "_nb_quality", ""),
+                 st.get("q1", float("nan")), st.get("q2", float("nan")),
+                 escape(self._doc_name(self._cal_doc)))
+        text += f"<table cellspacing='0' cellpadding='0'>{rows}</table>"
+        if st.get("warn"):
+            glyph = "🛑" if st.get("severity") == "severe" else "⚠"
+            text += f'<span style="color:#e0a030;">{glyph} {escape(st["warn"])}</span>'
+        self.summary_label.setText(text)
+        self.count_label.setText(self.tr(
+            "Check the charts, change Q under Advanced if you need to, then Extract."))
+
+        first = not self.results_panel.isVisible()
+        self.results_panel.setVisible(True)
+        if first:
+            _grow_to_fit(self, results_w=900, min_h=780)
+        _force_mpl_no_tex()
+        self.canvas.draw_idle()
+
+    def _on_extract_clicked(self):
+        """Extract the calibrated image into two new documents. NBExtract stays
+        open, so another Q can be extracted and compared."""
+        if getattr(self, "_running", False) or self._A_matrix is None:
+            return
+        # The calibrated image, not the active view: after the first Extract
+        # the active view is one of the mono line images it opened.
+        doc = self._cal_doc
+        if not self._doc_still_open(doc):
+            self._invalidate_calibration(quiet=True)
+            QMessageBox.warning(self, self.tr("Image Closed"), self.tr(
+                "The image you calibrated has been closed.\n"
+                "Make the image you want to extract the active view and Calibrate again."))
+            return
+        self._last_output_docs = []
+        self._set_running(True)
+        try:
+            self._nb_step(lambda: self._extract_channels(doc=doc))
+        finally:
+            self._set_running(False)
+        if self._last_output_docs:
+            self._set_extract_done(True)
+            n1, n2 = self._line_names()
+            self.count_label.setText(self.tr(
+                "Created {0} and {1} (NBExtract). To compare another Q, change it under "
+                "Advanced and Extract again. Close NBExtract when you're done.").format(n1, n2))
+
+    # ── Extract channels ──────────────────────────────────────────────────────
+
+    def _extract_channels(self, doc=None):
+        """`doc`: the image to extract. The window passes the calibrated one;
+        None means the active document, which the headless runs rely on."""
         if self._A_matrix is None:
             self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "Not Calibrated"),
-                           QT_TRANSLATE_NOOP("NbExtract", "Please run Step 2: Calibrate Mixing Matrix first."),
+                           QT_TRANSLATE_NOOP("NbExtract", "Press Calibrate first."),
                            level="warning")
             return
 
-        doc = self.doc_manager.get_active_document()
+        if doc is None:
+            doc = self.doc_manager.get_active_document()
         if doc is None or doc.image is None:
             self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "Error"), QT_TRANSLATE_NOOP("NbExtract", "No active document."))
             return
@@ -2509,30 +2700,21 @@ class NBExtractDialog(SFCCDialog):
         d2 = self._push_new_document(line2_img, meta2, f"{l2_key} (NBExtract)")
         self._last_output_docs = [d for d in (d1, d2) if d is not None]
 
-        k = float(np.linalg.cond(self._A_matrix))
+        # No completion box: the two new documents are the result, and the
+        # Extract button turns into "Extracted ✓" with a status line.
         _sfcc_status(self,
             f"NBExtract complete — '{l1_key}' and '{l2_key}' channels created "
             f"from {n_cal} stars  (Q₁={q1:.2f}  Q₂={q2:.2f}).")
-
-        if not self._headless:
-            QMessageBox.information(
-                self, self.tr("Extraction Complete"),
-                self.tr("Two new documents created:\n"
-                "  •  {0}  (NBExtract)\n"
-                "  •  {1}  (NBExtract)\n\n"
-                "Calibrated from {2} stars.\n"
-                "Condition number: {3:.2f}\n"
-                "Q₁ = {4:.2f}   Q₂ = {5:.2f}  (auto-derived from condition number)\n\n"
-                "Tip: if you see over-subtraction (dark halos/holes), open Advanced\n"
-                "and reduce Q. If under-subtraction (residual bleed), increase Q."
-                ).format(l1_key, l2_key, n_cal, k, q1, q2)
-            )
         return list(self._last_output_docs)
 
     # ── Document / window helpers ─────────────────────────────────────────────
 
     def closeEvent(self, ev):
+        if getattr(self, "_running", False):
+            ev.ignore()          # a run is still pumping events in this dialog
+            return
         self._A_matrix = None
+        self._cal_doc = None
         self._nb_star_records = []
         self._fallback_mode = False
         self._cleanup()   # call directly instead of relying on super chain

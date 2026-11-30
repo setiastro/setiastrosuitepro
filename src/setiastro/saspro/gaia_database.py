@@ -25,15 +25,47 @@
 # ┌──────────────────────────────────────────────────────────────────────┐
 # │  DR4 REBUILD WISHLIST                                                │
 # │                                                                      │
-# │  Gaia DR4 lands Dec 2025. Both catalogs get rebuilt from scratch at  │
-# │  that point, so this is the list of everything we currently work     │
-# │  around, in priority order. None of these are fixable without a      │
-# │  re-fetch — they're all "the column isn't in the file".              │
+# │  Gaia DR4 lands 2 Dec 2026 (~12:00 CET) and REPLACES DR3: new builds │
+# │  and installs are DR4. Users who don't upgrade keep their DR3 files, │
+# │  and every reader must keep working on them -- a DR4-only column is  │
+# │  optional to every consumer, and untagged files are DR3.             │
 # └──────────────────────────────────────────────────────────────────────┘
+#
+#  === WHAT DR4 CHANGES (gathered 2026-11-30, before release: verify) ===
+#
+#  * Reference epoch J2017.5 (DR3: J2016.0). Rows carry ref_epoch; never
+#    assume a constant (gaia_quad_builder propagates per row).
+#  * Bulk download: ESA TN GAIA-CZ-TN-ESA-JDB-128 proposes Parquet in ~1788
+#    HEALPix "regions" and NO ECSV gaia_source. The CDN is committed for only
+#    ~6 months after release -- build (or mirror) inside that window.
+#  * gaia_source is a quality-filtered ~2.0B subset; all_source_* hold 2.79B.
+#  * source_ids are NOT guaranteed stable across releases (ESA: match DR3 to
+#    DR4 via dr3_neighbourhood). Never join files of different releases by id.
+#  * XP: xp_continuous_mean_spectrum for 1.8B sources; no sampled-spectrum
+#    table listed (see #6).
+#
+#  === PREP DONE (2026-11-30) ===
+#
+#  * Every builder stamps metadata `gaia_release`; gaia_release.py reads it
+#    (untagged = DR3). The library classes track it per file, the dialog warns
+#    on a mixed install, and lookups by an id from another file are pinned to
+#    one release (explorer colours/spectra/SIMBAD, get_spectrum_any, SFCC's
+#    SIMBAD-id path).
+#  * gaia/gaia_ingest.py reads ECSV or Parquet (HTTP-ranged: only our columns
+#    cross the wire) through a column map; a missing required column stops the
+#    run in the first minute. `gaia_astrometric_builder.py --release DR4
+#    --inspect` is the release-day check.
+#  * The DR3 astrometric build parsed source_id through float(): ids rounded
+#    to multiples of 512/1024, and ~12% of sources lost to INSERT OR REPLACE
+#    collisions (18.8% on a dense plane tile). Fixed for DR4 (exact int64). The
+#    shipped DR3 astrometric tiers and neighborhood extract keep the rounded
+#    ids: match them to XP stars by POSITION, never by source_id.
 #
 #  === ASTROMETRIC BUILDER (gaia_astrometric_builder.py) ===
 #
-#  1. CAPTURE `parallax_error`.  [biggest one]
+#  1. CAPTURE `parallax_error`.  [biggest one]  -- builder: DONE (required
+#     column). Neighborhood builder + explorer still to switch to
+#     parallax_over_error.
 #     Currently absent, so we cannot compute parallax_over_error, which is the
 #     standard distance-reliability cut. We substitute (a) parallax > 0, (b) a
 #     RUWE < 1.4 cut, and (c) a hard 300 pc radius on the neighborhood extract.
@@ -55,21 +87,28 @@
 #     across the board, so the reachable volume grows twice over.
 #
 #  2. CAPTURE `bp_rp` (and ideally `phot_bp_mean_mag` / `phot_rp_mean_mag`).
+#     -- builder: DONE. Carry into the neighborhood extract still to do; it
+#     also removes the explorer's cross-library source_id join entirely.
 #     Gaia's color index. One REAL per source. Gives real stellar color for
 #     every astrometric source — including the ~80% of the solar neighborhood
 #     that has no XP spectrum at all. Would let the 3D explorer color every
 #     point by temperature instead of coloring 19% and greying out the rest.
 #
 #  3. Consider `pmra_error` / `pmdec_error` and `phot_g_mean_flux_over_error`.
-#     Cheap to carry, useful for weighting the plate solve.
+#     Cheap to carry, useful for weighting the plate solve.  -- builder: DONE
+#     (optional columns); the splitter now carries whatever columns exist.
 #
 #  === XP SPECTRAL BUILDER (gaia_bulk_builder.py) ===
 #
-#  4. POPULATE `sources.bp_rp`.
+#  4. POPULATE `sources.bp_rp`.  -- builder: DONE (from the gaia_source tile
+#     it already downloads). Shipped DR3 files stay NULL.
 #     The column exists in the schema and is NULL in every file. Verified with
 #     inspect_xp_colour_sources.py across lt8 / 8_10 / 100_105 / 140_141.
 #
 #  5. POPULATE `synth_phot(source_id, system_key, Sr, Sg, Sb)`.
+#     Correction: this one does NOT need DR4 -- the spectra are already in the
+#     files, so it can be computed locally (shipping it means re-uploading the
+#     XP files or a sidecar).
 #     Table exists, is empty everywhere. If we precompute synthetic RGB at
 #     build time, star coloring becomes three REAL reads instead of a
 #     zlib.decompress + three integrals per star. Today the Neighborhood
@@ -84,6 +123,11 @@
 #     saturate below G ~= 2.2 (so Sirius, Vega, Alpha Cen, Procyon are all
 #     simply absent — a recurring "is this a bug?" question). If DR4 extends
 #     either end, the tier boundaries in GROUP_DEFS need revisiting.
+#     DR4 update: XP coefficients cover ~1.8B sources (no G~15 ceiling), but
+#     no sampled table is listed, so a DR4 library needs GaiaXPy (DR4-aware)
+#     to sample the coefficients. The files are sky-partitioned, not
+#     magnitude-sorted: even a G<15 subset streams all ~32 TB, or goes through
+#     the archive by source_id. A G<17 library would be ~10x today's size.
 #
 #  === GENERAL ===
 #
@@ -91,9 +135,21 @@
 #     rebuild. They are exact row counts, hardcoded so the UI never has to run
 #     COUNT(*) over multi-GB WITHOUT ROWID tables. count_xp_library.py emits a
 #     ready-to-paste block; the astrometric splitter prints its own totals.
+#     Also the _CUM_G/_CUM_N depth curve below (DR3 counts; it sizes every
+#     solver and quad-builder query), and re-run the splitter's --dry-run:
+#     DR4 has more rows and 7 more columns, so SPLIT_PLAN file sizes grow.
 #
 #  8. Watch out for np.trapz — REMOVED in NumPy 2.0. We bind np.trapezoid with
 #     a fallback. Any new numeric code should do the same.
+#
+#  9. UI strings say "Gaia DR3" (dialog title, plate solver, tr() status
+#     lines) in every translation. Decide: release-neutral now, or retitle
+#     at the switch. f-string labels already follow the data's release.
+#
+# 10. Live paths stay DR3: GaiaDownloader / SFCC / sky chart query gaiadr3.*,
+#     and gaia_xp_cache.sqlite holds DR3 ids (gaia_release.LIVE_ARCHIVE_
+#     RELEASE). DR3 remains in the archive, so they keep working; switch them
+#     (and that constant) together, or match by position.
 #
 # ======================================================
 
@@ -112,6 +168,10 @@ from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
 import numpy as np
+
+from setiastro.saspro.gaia_release import (
+    describe_releases, release_of_connection,
+)
 
 from PyQt6.QtCore import (
     Qt, QThread, QStandardPaths, QSettings, QTimer,
@@ -691,10 +751,62 @@ class GroupStatus:
         return not self.installed
 
 
-class GaiaBulkLibrary:
+class _ReleaseTracking:
+    """
+    Which Gaia data release each open library file holds (gaia_release.py).
+
+    A library mid-upgrade can hold DR3 and DR4 tiers side by side. Every tool
+    keeps working on that, because each file is self-consistent, but stars near
+    a tier edge can appear twice or not at all (magnitudes move between
+    releases), and a source_id means different stars in different releases. So
+    the mix is reported, and lookups by source_id can be pinned to one release.
+    """
+
+    _connections: Dict[str, sqlite3.Connection]
+    _releases: Dict[str, str]
+
+    def _note_release(self, fname: str, conn: sqlite3.Connection):
+        self._releases[fname] = release_of_connection(conn)
+
+    def release_of(self, fname: str) -> Optional[str]:
+        return self._releases.get(fname)
+
+    def release_counts(self) -> Dict[str, int]:
+        """{'DR3': n_files, 'DR4': m_files} over the open files."""
+        out: Dict[str, int] = {}
+        for fname in self._connections:
+            rel = self._releases.get(fname)
+            if rel:
+                out[rel] = out.get(rel, 0) + 1
+        return out
+
+    def release(self) -> Optional[str]:
+        """The one release every open file holds; None if mixed or empty."""
+        counts = self.release_counts()
+        return next(iter(counts)) if len(counts) == 1 else None
+
+    def is_mixed(self) -> bool:
+        return len(self.release_counts()) > 1
+
+    def _conns_for(self, release: Optional[str]):
+        """Open connections, limited to `release` when one is given."""
+        if release is None:
+            return list(self._connections.values())
+        return [c for f, c in self._connections.items()
+                if self._releases.get(f) == release]
+
+    def _report_mix(self, label: str):
+        counts = self.release_counts()
+        if len(counts) > 1:
+            print(f"[{label}] mixed Gaia releases installed: "
+                  f"{describe_releases(counts)}")
+
+
+class GaiaBulkLibrary(_ReleaseTracking):
     def __init__(self, library_dir: Optional[Path] = None):
         self._dir = library_dir or get_library_dir()
         self._connections: Dict[str, sqlite3.Connection] = {}
+        self._releases: Dict[str, str] = {}
         self._open_installed()
 
     def _open_installed(self):
@@ -705,8 +817,10 @@ class GaiaBulkLibrary:
                     conn = sqlite3.connect(str(path), check_same_thread=False)
                     conn.execute("PRAGMA query_only = ON;")
                     self._connections[fname] = conn
+                    self._note_release(fname, conn)
                 except Exception as e:
                     print(f"[GaiaBulkLibrary] Could not open {fname}: {e}")
+        self._report_mix("GaiaBulkLibrary")
 
     def refresh(self):
         self._dir = get_library_dir()
@@ -719,10 +833,15 @@ class GaiaBulkLibrary:
             except Exception:
                 pass
         self._connections.clear()
+        self._releases.clear()
 
-    def get_spectrum(self, source_id: int) -> Optional[CalibratedSpectrum]:
+    def get_spectrum(self, source_id: int,
+                     release: Optional[str] = None) -> Optional[CalibratedSpectrum]:
+        """`release` pins the lookup to files of that Gaia release: pass it
+        whenever the source_id came from another library file, because ids
+        are not guaranteed to mean the same star across releases."""
         sid = int(source_id)
-        for conn in self._connections.values():
+        for conn in self._conns_for(release):
             try:
                 cur = conn.cursor()
                 cur.execute(
@@ -740,9 +859,10 @@ class GaiaBulkLibrary:
                 continue
         return None
 
-    def get_source_info(self, source_id: int) -> Optional[Dict]:
+    def get_source_info(self, source_id: int,
+                        release: Optional[str] = None) -> Optional[Dict]:
         sid = int(source_id)
-        for conn in self._connections.values():
+        for conn in self._conns_for(release):
             try:
                 cur = conn.cursor()
                 cur.execute(
@@ -755,9 +875,10 @@ class GaiaBulkLibrary:
                 continue
         return None
 
-    def has_spectrum(self, source_id: int) -> bool:
+    def has_spectrum(self, source_id: int,
+                     release: Optional[str] = None) -> bool:
         sid = int(source_id)
-        for conn in self._connections.values():
+        for conn in self._conns_for(release):
             try:
                 cur = conn.cursor()
                 cur.execute("SELECT 1 FROM spectra WHERE source_id=? LIMIT 1", (sid,))
@@ -984,6 +1105,7 @@ class GaiaBulkLibrary:
 
     def close_file(self, filename: str):
         conn = self._connections.pop(filename, None)
+        self._releases.pop(filename, None)
         if conn:
             try:
                 conn.close()
@@ -1028,19 +1150,23 @@ class StarRecord:
     astrometric_params_solved: Optional[int]
 
 
-class GaiaAstrometricLibrary:
+class GaiaAstrometricLibrary(_ReleaseTracking):
     """
-    Unified lookup layer over the installed Gaia DR3 astrometric SQLite
-    bands (built by gaia_astrometric_builder.py). Uses the same dec_zone +
-    ra composite-index "zone file" technique the builder documents, so
-    bounding-box/radius queries stay fast without needing SQLite's R-Tree
-    extension (which isn't guaranteed to be compiled into every platform's
-    SQLite under a frozen build).
+    Unified lookup layer over the installed Gaia astrometric SQLite bands
+    (built by gaia_astrometric_builder.py; DR3 or DR4, see gaia_release.py).
+    Uses the same dec_zone + ra composite-index "zone file" technique the
+    builder documents, so bounding-box/radius queries stay fast without needing
+    SQLite's R-Tree extension (which isn't guaranteed to be compiled into every
+    platform's SQLite under a frozen build).
+
+    Each StarRecord carries its own row's ref_epoch, so a library holding DR3
+    (J2016.0) and DR4 (J2017.5) tiers stays correct for anyone who propagates.
     """
 
     def __init__(self, library_dir: Optional[Path] = None):
         self._dir = library_dir or get_astro_library_dir()
         self._connections: Dict[str, sqlite3.Connection] = {}
+        self._releases: Dict[str, str] = {}
         self._zone_height_deg = 1.0
         self._open_installed()
 
@@ -1059,6 +1185,7 @@ class GaiaAstrometricLibrary:
                     conn = sqlite3.connect(str(path), check_same_thread=False)
                     conn.execute("PRAGMA query_only = ON;")
                     self._connections[fname] = conn
+                    self._note_release(fname, conn)
                     try:
                         row = conn.execute(
                             "SELECT value FROM metadata WHERE key='zone_height_deg'"
@@ -1069,6 +1196,7 @@ class GaiaAstrometricLibrary:
                         pass
                 except Exception as e:
                     print(f"[GaiaAstrometricLibrary] Could not open {fname}: {e}")
+        self._report_mix("GaiaAstrometricLibrary")
 
     def refresh(self):
         self._dir = get_astro_library_dir()
@@ -1081,9 +1209,11 @@ class GaiaAstrometricLibrary:
             except Exception:
                 pass
         self._connections.clear()
+        self._releases.clear()
 
     def close_file(self, filename: str):
         conn = self._connections.pop(filename, None)
+        self._releases.pop(filename, None)
         if conn:
             try:
                 conn.close()
@@ -1275,6 +1405,7 @@ class GaiaNeighborhoodLibrary:
     def __init__(self, library_dir: Optional[Path] = None):
         self._dir = library_dir or get_astro_library_dir()
         self._conn: Optional[sqlite3.Connection] = None
+        self._release: Optional[str] = None
         self._open()
 
     def _path(self) -> Path:
@@ -1287,9 +1418,17 @@ class GaiaNeighborhoodLibrary:
         try:
             self._conn = sqlite3.connect(str(p), check_same_thread=False)
             self._conn.execute("PRAGMA query_only = ON;")
+            self._release = release_of_connection(self._conn)
         except Exception as e:
             print(f"[GaiaNeighborhoodLibrary] Could not open {p.name}: {e}")
             self._conn = None
+            self._release = None
+
+    def release(self) -> Optional[str]:
+        """Gaia release of the extract ('DR3', 'DR4'); None if not installed.
+        Its source_ids belong to this release: look them up in other library
+        files only with that release pinned."""
+        return self._release
 
     def refresh(self):
         self.close()
@@ -1303,6 +1442,7 @@ class GaiaNeighborhoodLibrary:
             except Exception:
                 pass
             self._conn = None
+        self._release = None
 
     def is_installed(self) -> bool:
         return self._conn is not None
@@ -2523,20 +2663,34 @@ def spectrum_to_srgb(flux: np.ndarray) -> np.ndarray:
                     1.055 * np.power(lin, 1.0 / 2.4) - 0.055)
     return np.clip(srgb, 0.0, 1.0).astype(np.float32)
 
-def get_spectrum_any(source_id: int) -> Optional[CalibratedSpectrum]:
+# The live download cache (gaia_xp_cache.sqlite) is filled by GaiaDownloader,
+# which queries gaiadr3 tables, so its source_ids are DR3 ids.
+from setiastro.saspro.gaia_release import LIVE_ARCHIVE_RELEASE as LIVE_CACHE_RELEASE
+
+
+def get_spectrum_any(source_id: int,
+                     release: Optional[str] = None) -> Optional[CalibratedSpectrum]:
     """
     Primary-key lookup for one XP spectrum: installed bulk library first, then
     the live download cache. Returns None if neither has it (the common case —
     Gaia XP only covers G ≈ 2.2–15).
+
+    `release` says which Gaia release the source_id belongs to. Pass it when
+    the id came from another library file (the neighborhood extract): only
+    files of that release are searched, and the DR3-only live cache is skipped
+    for any other release. None keeps the old search-everything behaviour.
     """
     sid = int(source_id)
 
     try:
-        spec = get_library().get_spectrum(sid)
+        spec = get_library().get_spectrum(sid, release=release)
         if spec is not None:
             return spec
     except Exception:
         pass
+
+    if release is not None and release != LIVE_CACHE_RELEASE:
+        return None
 
     try:
         from setiastro.saspro.gaia_downloader import GaiaSpectraDB
@@ -2545,7 +2699,10 @@ def get_spectrum_any(source_id: int) -> Optional[CalibratedSpectrum]:
         db_path = os.path.join(base, "gaia", "gaia_xp_cache.sqlite")
         if os.path.exists(db_path):
             db = GaiaSpectraDB(db_path)
-            cached = db.get_spectrum(sid)
+            # The bulk library was already searched above (pinned when a
+            # release was given); read the cache table alone, or its own
+            # unpinned bulk pass would undo the pin.
+            cached = db.get_spectrum(sid, check_bulk=False)
             db.close()
             if cached is not None:
                 return CalibratedSpectrum(
@@ -2570,10 +2727,14 @@ class _SpectrumColourWorker(QThread):
     finished_colours = _Signal(object, object)   # rgb (N,3) float32, found mask (N,) bool
     failed           = _Signal(str)
 
-    def __init__(self, source_ids: np.ndarray, order: np.ndarray, parent=None):
+    def __init__(self, source_ids: np.ndarray, order: np.ndarray,
+                 release: Optional[str] = None, parent=None):
         super().__init__(parent)
         self._sids  = source_ids
         self._order = order          # indices to attempt, brightest first
+        # Release the source_ids belong to; only XP files of that release are
+        # searched, since an id can name a different star in another release.
+        self._release = release
         self._cancel = False
 
     def cancel(self):
@@ -2595,7 +2756,7 @@ class _SpectrumColourWorker(QThread):
                     return
                 sid = int(self._sids[i])
                 try:
-                    spec = lib.get_spectrum(sid)
+                    spec = lib.get_spectrum(sid, release=self._release)
                 except Exception:
                     spec = None
                 if spec is None:
@@ -2995,6 +3156,10 @@ class _NeighborhoodLoadWorker(QThread):
             if data is None:
                 self.failed.emit(self.tr("Neighborhood library is not installed."))
                 return
+            # The source_ids belong to the extract's release; the tab pins
+            # every later lookup by id (XP colours, spectra, SIMBAD) to it.
+            # Not an array: _on_loaded pops it before anything iterates keys.
+            data["gaia_release"] = lib.release()
             self.loaded.emit(data)
         except Exception as e:
             self.failed.emit(str(e))
@@ -3246,6 +3411,9 @@ class StellarNeighborhoodTab(QWidget):
         # source_id -> rgb, so re-entering the mode (or reloading the same
         # radius) doesn't re-decompress spectra we've already integrated.
         self._colour_cache: Dict[int, np.ndarray] = {}
+        # Gaia release the loaded source_ids belong to (the extract's). Every
+        # lookup by id in another library file is pinned to it.
+        self._data_release: Optional[str] = None
         # True when the Gaia neighborhood extract isn't installed and we're
         # rendering the hardcoded naked-eye stars alone.
         self._gaia_missing = False
@@ -3903,6 +4071,14 @@ class StellarNeighborhoodTab(QWidget):
     def _on_loaded(self, data: dict):
         self._worker = None
 
+        # Pop first: _merge_bright concatenates every value as an array.
+        release = data.pop("gaia_release", None)
+        if release != self._data_release:
+            # Cached colours are keyed by source_id, and an id from one
+            # release can name a different star in another.
+            self._colour_cache.clear()
+        self._data_release = release
+
         # The old rgb/found arrays are indexed by position in the *previous*
         # star list — meaningless now. The source_id cache survives, so nothing
         # already integrated has to be recomputed.
@@ -4048,15 +4224,29 @@ class StellarNeighborhoodTab(QWidget):
 
         # Only now do we actually need spectra. If no XP tier is installed we
         # can still colour the bright stars; the Gaia ones stay grey.
+        release = self._data_release
         try:
-            installed = bool(get_library().installed_bands())
+            xp_lib = get_library()
+            installed = bool(xp_lib.installed_bands())
+            xp_counts = xp_lib.release_counts()
         except Exception:
-            installed = False
+            installed, xp_counts = False, {}
         if not installed:
             self._spec_rgb, self._spec_found = rgb, found
             n_bright = int(found.sum())
             self._status.setText(
                 self.tr("True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~220 MB).").format(n_bright)
+            )
+            self._recolor()
+            return
+        if release is not None and release not in xp_counts:
+            # The extract's source_ids are e.g. DR4 ids and every XP tier is
+            # DR3: an id lookup would miss, or worse, hit a different star.
+            self._spec_rgb, self._spec_found = rgb, found
+            n_bright = int(found.sum())
+            self._status.setText(
+                self.tr("True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.").format(
+                    n_bright, release, ", ".join(sorted(xp_counts)))
             )
             self._recolor()
             return
@@ -4077,7 +4267,8 @@ class StellarNeighborhoodTab(QWidget):
             self._status.setText(
                 self.tr("Integrating XP spectra for {0:,} stars…").format(len(order)))
 
-        self._colour_worker = _SpectrumColourWorker(sids, order, parent=None)
+        self._colour_worker = _SpectrumColourWorker(sids, order,
+                                                    release=release, parent=None)
         self._colour_worker.finished_colours.connect(self._on_colours_ready)
         self._colour_worker.failed.connect(self._on_colours_failed)
         self._colour_worker.start()
@@ -4478,7 +4669,8 @@ class StellarNeighborhoodTab(QWidget):
         if self._selected_is_bright():
             name = str(self._data["name"][idx])
         else:
-            name = f"Gaia DR3 {int(self._data['source_id'][idx])}"
+            name = (f"Gaia {self._data_release or 'DR3'} "
+                    f"{int(self._data['source_id'][idx])}")
         dl_init = self._wedge[2] if self._wedge else 20.0
         db_init = self._wedge[3] if self._wedge else 15.0
         dlg = _WedgeDialog(name, l0, b0, dl_init, db_init, parent=self)
@@ -4594,8 +4786,12 @@ class StellarNeighborhoodTab(QWidget):
 
         if not lib.installed_bands():
             return False, "No XP spectral tiers installed (Spectrum Library tab)"
+        release = self._data_release
+        if release is not None and release not in lib.release_counts():
+            return False, (f"The neighborhood extract is Gaia {release}; no XP "
+                           f"tier of that release is installed")
         try:
-            if lib.has_spectrum(sid):
+            if lib.has_spectrum(sid, release=release):
                 return True, ""
         except Exception as e:
             return False, f"Lookup failed ({e})"
@@ -4757,6 +4953,10 @@ class StellarNeighborhoodTab(QWidget):
             return None
         return int(self._data["source_id"][self._selected_idx])
 
+    def data_release(self) -> Optional[str]:
+        """Gaia release the loaded source_ids belong to (None: none loaded)."""
+        return self._data_release
+
     def _selected_is_bright(self) -> bool:
         if self._data is None or self._selected_idx is None:
             return False
@@ -4764,14 +4964,15 @@ class StellarNeighborhoodTab(QWidget):
         return bool(ib is not None and ib[self._selected_idx])
 
     def _selected_identifier(self) -> Optional[str]:
-        """SIMBAD identifier: the star's name if hardcoded, else its Gaia DR3 id."""
+        """SIMBAD identifier: the star's name if hardcoded, else its Gaia id
+        under the extract's own release ('Gaia DR3 …' / 'Gaia DR4 …')."""
         if self._data is None or self._selected_idx is None:
             return None
         if self._selected_is_bright():
             sid = self._data["simbad_id"][self._selected_idx]
             nm  = self._data["name"][self._selected_idx]
             return str(sid) if sid else str(nm)
-        return f"Gaia DR3 {self._selected_sid()}"
+        return f"Gaia {self._data_release or 'DR3'} {self._selected_sid()}"
 
     @staticmethod
     def _simbad_row_ids(res, j: int) -> Tuple[str, str]:
@@ -4965,11 +5166,16 @@ class SpectrumPopupDialog(QDialog):
     compared side by side.
     """
 
-    def __init__(self, source_id: int, parent=None):
+    def __init__(self, source_id: int, parent=None,
+                 release: Optional[str] = None):
         super().__init__(parent)
         sid = int(source_id)
+        # Release the id belongs to (the neighborhood extract's). Lookups are
+        # pinned to it; None searches every installed file, as before.
+        self._release = release
+        self._rel_label = release or "DR3"
 
-        self.setWindowTitle(f"XP Spectrum — Gaia DR3 {sid}")
+        self.setWindowTitle(f"XP Spectrum — Gaia {self._rel_label} {sid}")
         self.setWindowFlag(Qt.WindowType.Window, True)
         import platform
         if platform.system() == "Darwin":
@@ -5016,7 +5222,7 @@ class SpectrumPopupDialog(QDialog):
         self._load(sid)
 
     def _load(self, sid: int):
-        spec = get_spectrum_any(sid)
+        spec = get_spectrum_any(sid, release=self._release)
         if spec is None:
             self._viewer.clear()
             self._info.setPlainText(f"source_id: {sid}")
@@ -5027,23 +5233,23 @@ class SpectrumPopupDialog(QDialog):
 
         info = None
         try:
-            info = get_library().get_source_info(sid)
+            info = get_library().get_source_info(sid, release=self._release)
         except Exception:
             pass
 
         if info:
-            title = f"Gaia DR3 {sid}   (G={info['gmag']:.2f})"
+            title = f"Gaia {self._rel_label} {sid}   (G={info['gmag']:.2f})"
             self._info.setPlainText(
                 f"source_id: {sid}\n"
                 f"RA: {info['ra']:.6f}°    Dec: {info['dec']:.6f}°    "
                 f"G mag: {info['gmag']:.3f}")
         else:
-            title = f"Gaia DR3 {sid}"
+            title = f"Gaia {self._rel_label} {sid}"
             self._info.setPlainText(f"source_id: {sid}")
 
         self._viewer.show_spectrum(spec, title=title)
         try:
-            local = get_library().has_spectrum(sid)
+            local = get_library().has_spectrum(sid, release=self._release)
         except Exception:
             local = False
         self._status.setText(
@@ -5581,7 +5787,36 @@ class GaiaDatabaseDialog(QDialog):
             txt = self.tr("{0}/{1} groups installed  ·  "
                           "{2:,} {3} available").format(
                 n_groups, len(defs), catalog_total, unit)
+
+        mix = self._release_mix_warning(kind)
+        if mix:
+            import html as _html
+            txt = (f"{_html.escape(txt)}<br>"
+                   f"<span style='color:#e0a040;'>⚠ {_html.escape(mix)}</span>")
         self._total_lbl_for(kind).setText(txt)
+
+    def _release_mix_warning(self, kind: str) -> str:
+        """
+        Non-empty when this tab's installed files come from more than one Gaia
+        release, i.e. a DR3 -> DR4 upgrade that is only part done. Tools keep
+        working on a mix, but stars near tier edges can repeat or go missing,
+        and the Neighborhood Explorer only colours stars from XP tiers of its
+        own release.
+        """
+        try:
+            counts = dict(self._library_obj(kind).release_counts())
+            if kind != "spectral":
+                nb = get_neighborhood_library().release()
+                if nb:
+                    counts[nb] = counts.get(nb, 0) + 1
+        except Exception:
+            return ""
+        if len(counts) < 2:
+            return ""
+        return self.tr("Mixed Gaia releases installed: {0}. Each tool still "
+                       "works, but stars near tier edges can repeat or be "
+                       "missing. Install the remaining tiers from one release.").format(
+            describe_releases(counts))
 
     def _n_installed_groups(self, kind: str = "spectral") -> int:
         lib_dir = self._lib_dir(kind)
@@ -5792,8 +6027,15 @@ class GaiaDatabaseDialog(QDialog):
                 p.activateWindow()
                 return
 
+        release = None
+        tab = getattr(self, "_neighborhood_tab", None)
+        if tab is not None:
+            try:
+                release = tab.data_release()
+            except Exception:
+                release = None
         try:
-            dlg = SpectrumPopupDialog(sid, parent=self)
+            dlg = SpectrumPopupDialog(sid, parent=self, release=release)
             self._spectrum_popups.append(dlg)
             dlg.destroyed.connect(
                 lambda *_: self._prune_spectrum_popups())
@@ -5860,9 +6102,15 @@ class GaiaDatabaseDialog(QDialog):
                                         self.tr("Resolved '{0}' → Gaia DR3 {1} — searching library…").format(name, sid))
                                     QApplication.processEvents()
 
-                                    spec = self._library.get_spectrum(sid)
+                                    # A DR3 id from SIMBAD: search DR3 files
+                                    # only. A DR4 library misses here and falls
+                                    # to the positional search below, which is
+                                    # right for any release.
+                                    spec = self._library.get_spectrum(
+                                        sid, release="DR3")
                                     if spec is not None:
-                                        info = self._library.get_source_info(sid)
+                                        info = self._library.get_source_info(
+                                            sid, release="DR3")
                                         if info:
                                             label = self.tr("{0}  →  source {1}  "
                                                             "(G={2:.2f})").format(name, sid, info['gmag'])

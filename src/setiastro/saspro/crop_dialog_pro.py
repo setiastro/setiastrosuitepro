@@ -12,7 +12,8 @@ import cv2
 from typing import Optional
 import platform
 from PyQt6.QtCore import Qt, QEvent, QPointF, QRectF, pyqtSignal, QPoint, QTimer, QSettings, QByteArray, QSignalBlocker, QThread
-from PyQt6.QtGui import QPixmap, QImage, QPen, QBrush, QColor, QPainterPath, QPainter, QCursor, QIcon
+from PyQt6.QtGui import (QPixmap, QImage, QPen, QBrush, QColor, QPainterPath, QPainter, QCursor, QIcon,
+                         QKeySequence, QShortcut, QPalette)
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QToolButton,
     QMessageBox, QGraphicsScene, QGraphicsView, QGraphicsRectItem, QGraphicsEllipseItem,
@@ -97,6 +98,19 @@ def _rotation_cursor() -> QCursor:
     return _ROTATION_CURSOR
 
 # -------- util: s_-style preview stretch (non-destructive) ----------
+def _degenerate_stretch_points(bp, wp, mn, mx):
+    """Black/white points when MAD is 0: more than half the pixels share one
+    value (a flat black sky in a Moon or planet JPEG, big 0.0 borders). The
+    median +/- 3 MAD window is then empty and the preview went all black;
+    keep the black point and take the white point from the maximum instead,
+    or the full min..max range. A constant channel still comes out black."""
+    if wp - bp <= 1e-8:
+        wp = mx
+        if wp - bp <= 1e-8:
+            bp = mn
+    return bp, wp
+
+
 def histogram_style_autostretch(image: np.ndarray, sigma: float = 3.0) -> np.ndarray:
     def stretch_channel(c):
         med = np.median(c); mad = np.median(np.abs(c - med))
@@ -104,6 +118,7 @@ def histogram_style_autostretch(image: np.ndarray, sigma: float = 3.0) -> np.nda
         mn, mx = float(c.min()), float(c.max())
         bp = max(mn, med - sigma * mad_std)
         wp = min(mx, med + sigma * mad_std)
+        bp, wp = _degenerate_stretch_points(bp, wp, mn, mx)
         if wp - bp <= 1e-8: return np.zeros_like(c)
         out = (c - bp) / (wp - bp)
         return np.clip(out, 0, 1)
@@ -252,6 +267,7 @@ def _stretch_params(c: np.ndarray, sigma: float, ex=None):
     mad_std = mad * 1.4826
     bp = max(mn, med - sigma * mad_std)
     wp = min(mx, med + sigma * mad_std)
+    bp, wp = _degenerate_stretch_points(bp, wp, mn, mx)
     if wp - bp <= 1e-8:
         return None
     return bp, wp
@@ -660,6 +676,116 @@ def _blend_images_stacked(layers: list[np.ndarray], mode: str) -> np.ndarray:
 HANDLE_SIZE = 8  # screen pixels (handles stay constant size)
 EDGE_GRAB_PX = 12  # screen-pixel tolerance for grabbing edges when zoomed out
 
+# =============================================================================
+# Composition guides, drawn inside the crop box
+# =============================================================================
+
+_PHI = (1.0 + math.sqrt(5.0)) / 2.0
+# cycle order of the Guides menu (and the O key)
+GUIDE_KINDS = ("none", "thirds", "phi", "grid", "diagonal", "triangle", "spiral")
+# kinds with more than one orientation, and how many (Shift+O / Flip)
+GUIDE_ORIENTATIONS = {"triangle": 2, "spiral": 4}
+
+
+def _guide_pen() -> QPen:
+    pen = QPen(QColor(0, 255, 0, 170), 1, Qt.PenStyle.SolidLine)
+    pen.setCosmetic(True)
+    return pen
+
+
+def _golden_spiral_unit(turns: int = 10, seg: int = 24):
+    """A golden spiral of quarter arcs in the golden rectangle [0, phi] x
+    [0, 1] (y down): the polyline, and the lines that cut each square off."""
+    x, y, w, h = 0.0, 0.0, _PHI, 1.0
+    pts: list[tuple[float, float]] = []
+    cuts: list[tuple[float, float, float, float]] = []
+    for k in range(turns):
+        d = k % 4
+        if d == 0:                       # square on the left
+            s = h; cx, cy = x + s, y + s
+            cuts.append((x + s, y, x + s, y + h)); x, w = x + s, w - s
+        elif d == 1:                     # on top
+            s = w; cx, cy = x, y + s
+            cuts.append((x, y + s, x + w, y + s)); y, h = y + s, h - s
+        elif d == 2:                     # on the right
+            s = h; cx, cy = x + w - s, y
+            cuts.append((x + w - s, y, x + w - s, y + h)); w = w - s
+        else:                            # at the bottom
+            s = w; cx, cy = x + w, y + h - s
+            cuts.append((x, y + h - s, x + w, y + h - s)); h = h - s
+        a0 = math.radians(180.0 + 90.0 * k)
+        for j in range(0 if k == 0 else 1, seg + 1):
+            a = a0 + (math.pi / 2.0) * j / seg
+            pts.append((cx + s * math.cos(a), cy + s * math.sin(a)))
+    return pts, cuts
+
+
+def _guide_path(kind: str, r: QRectF, orient: int = 0) -> QPainterPath:
+    """Composition guide lines inside the crop rectangle r. orient picks the
+    corner the golden triangle / spiral works toward."""
+    p = QPainterPath()
+    x0, y0, w, h = r.left(), r.top(), r.width(), r.height()
+    if kind not in GUIDE_KINDS or kind == "none" or w < 2.0 or h < 2.0:
+        return p
+
+    def seg(ax, ay, bx, by):
+        p.moveTo(ax, ay)
+        p.lineTo(bx, by)
+
+    if kind in ("thirds", "phi"):
+        fr = (1.0 / 3.0, 2.0 / 3.0) if kind == "thirds" else (1.0 - 1.0 / _PHI, 1.0 / _PHI)
+        for f in fr:
+            seg(x0 + f * w, y0, x0 + f * w, y0 + h)
+            seg(x0, y0 + f * h, x0 + w, y0 + f * h)
+    elif kind == "grid":
+        # square cells, lines through the centre (the centre is always a line)
+        cell = min(w, h) / 8.0
+        cx, cy = x0 + w / 2.0, y0 + h / 2.0
+        nx, ny = int((w / 2.0) / cell + 1e-9), int((h / 2.0) / cell + 1e-9)
+        for i in range(-nx, nx + 1):
+            seg(cx + i * cell, y0, cx + i * cell, y0 + h)
+        for i in range(-ny, ny + 1):
+            seg(x0, cy + i * cell, x0 + w, cy + i * cell)
+    elif kind == "diagonal":
+        # 45-degree lines in from each corner
+        L = min(w, h)
+        for (sx, sy, dx, dy) in ((x0, y0, 1, 1), (x0 + w, y0, -1, 1),
+                                 (x0, y0 + h, 1, -1), (x0 + w, y0 + h, -1, -1)):
+            seg(sx, sy, sx + dx * L, sy + dy * L)
+    elif kind == "triangle":
+        # a diagonal and the perpendiculars to it from the other two corners
+        if orient % 2 == 0:
+            A, B, C, D = (x0, y0), (x0 + w, y0 + h), (x0 + w, y0), (x0, y0 + h)
+        else:
+            A, B, C, D = (x0 + w, y0), (x0, y0 + h), (x0, y0), (x0 + w, y0 + h)
+        seg(A[0], A[1], B[0], B[1])
+        abx, aby = B[0] - A[0], B[1] - A[1]
+        n2 = abx * abx + aby * aby
+        for cx_, cy_ in (C, D):
+            t = ((cx_ - A[0]) * abx + (cy_ - A[1]) * aby) / n2
+            seg(cx_, cy_, A[0] + t * abx, A[1] + t * aby)
+    elif kind == "spiral":
+        pts, cuts = _golden_spiral_unit()
+        portrait = h > w                 # run the spiral along the long side
+
+        def m(u, v):
+            if portrait:
+                X, Y = x0 + v * w, y0 + (u / _PHI) * h
+            else:
+                X, Y = x0 + (u / _PHI) * w, y0 + v * h
+            if orient & 1:
+                X = 2.0 * x0 + w - X
+            if orient & 2:
+                Y = 2.0 * y0 + h - Y
+            return X, Y
+
+        for (ax, ay, bx, by) in cuts:
+            seg(*m(ax, ay), *m(bx, by))
+        p.moveTo(*m(*pts[0]))
+        for u, v in pts[1:]:
+            p.lineTo(*m(u, v))
+    return p
+
 
 class ResizableRotatableRectItem(QGraphicsRectItem):
     def __init__(self, rect: QRectF, parent=None):
@@ -691,11 +817,36 @@ class ResizableRotatableRectItem(QGraphicsRectItem):
         self._crosshair.setPen(pen_x)
         self._crosshair.setBrush(QBrush(Qt.BrushStyle.NoBrush))
         self._crosshair.setZValue(self.zValue() + 2)
+        # composition guides (rule of thirds, golden ratio, ...), under the
+        # crosshair; clicks go through to the box
+        self._guide_kind = "none"
+        self._guide_orient = 0
+        self._guides = QGraphicsPathItem(self)
+        self._guides.setPen(_guide_pen())
+        self._guides.setBrush(QBrush(Qt.BrushStyle.NoBrush))
+        self._guides.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self._guides.setZValue(self.zValue() + 1)
         self.setZValue(100)
 
         self._mk_handles()
         self.setTransformOriginPoint(self.rect().center())
         self._sync_crosshair()
+
+    def setRect(self, *args):
+        # every resize keeps the handles, crosshair and guides on the box
+        super().setRect(*args)
+        if getattr(self, "_handles", None):
+            self._sync_handles()
+
+    def set_guides(self, kind: str, orient: int = 0):
+        self._guide_kind = str(kind or "none")
+        self._guide_orient = int(orient)
+        self._sync_guides()
+
+    def _sync_guides(self):
+        g = getattr(self, "_guides", None)
+        if g is not None:
+            g.setPath(_guide_path(self._guide_kind, self.rect(), self._guide_orient))
 
     def _sync_crosshair(self):
         r = self.rect()
@@ -799,6 +950,7 @@ class ResizableRotatableRectItem(QGraphicsRectItem):
         for k, it in self._handles.items():
             it.setPos(pos[k])
         self._sync_crosshair()
+        self._sync_guides()
 
     def hoverMoveEvent(self, e):
         if e.modifiers() & Qt.KeyboardModifier.ShiftModifier:
@@ -1353,6 +1505,152 @@ class OverlapPanel(QWidget):
 # Main crop dialog
 # =============================================================================
 
+# =============================================================================
+# Canvas with pixel rulers
+# =============================================================================
+
+class _CropRuler(QWidget):
+    """A pixel ruler along the top or left of the crop canvas. Scene units
+    are the image's pixels, so the ticks read image pixels at any zoom."""
+
+    SIZE = 22
+
+    def __init__(self, view: QGraphicsView, horizontal: bool):
+        super().__init__(view)
+        self._view = view
+        self._horizontal = bool(horizontal)
+        self._mark: float | None = None
+        f = self.font()
+        if f.pointSizeF() > 0:
+            f.setPointSizeF(max(7.0, f.pointSizeF() * 0.85))
+            self.setFont(f)
+
+    def set_mark(self, v: float | None):
+        if v != self._mark:
+            self._mark = v
+            self.update()
+
+    @staticmethod
+    def _step(scale: float, min_px: float) -> float:
+        """The smallest 1/2/5 x 10^k pixel step at least min_px apart on screen."""
+        raw = min_px / max(scale, 1e-9)
+        e = 10.0 ** math.floor(math.log10(raw))
+        for m in (1.0, 2.0, 5.0, 10.0):
+            if m * e >= raw - 1e-9:
+                return max(1.0, m * e)
+        return max(1.0, 10.0 * e)
+
+    def paintEvent(self, ev):
+        p = QPainter(self)
+        pal = self.palette()
+        p.fillRect(self.rect(), pal.color(QPalette.ColorRole.Window))
+        fg = pal.color(QPalette.ColorRole.WindowText)
+        S = self.SIZE
+        n = self.width() if self._horizontal else self.height()
+        dim = QColor(fg)
+        dim.setAlpha(110)
+        p.setPen(QPen(dim))
+        if self._horizontal:
+            p.drawLine(0, S - 1, n, S - 1)
+        else:
+            p.drawLine(S - 1, 0, S - 1, n)
+
+        t = self._view.transform()
+        scale = float(t.m11() if self._horizontal else t.m22())
+        if scale <= 0.0:
+            return
+        o = self._view.mapToScene(QPoint(0, 0))
+        s0 = float(o.x() if self._horizontal else o.y())
+        major = self._step(scale, 70.0)
+        minor = major
+        for div in (10.0, 5.0, 2.0):
+            if major / div >= 1.0 and (major / div) * scale >= 6.0:
+                minor = major / div
+                break
+        fm = p.fontMetrics()
+        p.setPen(QPen(fg))
+        k0 = int(math.floor(s0 / minor))
+        k1 = int(math.ceil((s0 + n / scale) / minor))
+        for k in range(k0, k1 + 1):
+            v = k * minor
+            pos = int(round((v - s0) * scale))
+            q = v / major
+            is_major = abs(q - round(q)) < 1e-6
+            half = (not is_major) and abs(2.0 * q - round(2.0 * q)) < 1e-6
+            L = S * (0.45 if is_major else (0.32 if half else 0.18))
+            if self._horizontal:
+                p.drawLine(pos, S - 1, pos, int(S - 1 - L))
+            else:
+                p.drawLine(S - 1, pos, int(S - 1 - L), pos)
+            if is_major:
+                txt = str(int(round(v)))
+                if self._horizontal:
+                    p.drawText(pos + 3, fm.ascent() + 1, txt)
+                else:
+                    p.save()
+                    p.translate(1 + fm.ascent(), pos + 3 + fm.horizontalAdvance(txt))
+                    p.rotate(-90.0)
+                    p.drawText(0, 0, txt)
+                    p.restore()
+
+        if self._mark is not None:
+            pos = int(round((self._mark - s0) * scale))
+            if 0 <= pos <= n:
+                p.setPen(QPen(pal.color(QPalette.ColorRole.Highlight), 1))
+                if self._horizontal:
+                    p.drawLine(pos, 0, pos, S - 1)
+                else:
+                    p.drawLine(0, pos, S - 1, pos)
+
+
+class _CropView(QGraphicsView):
+    """The crop canvas, with optional pixel rulers outside its viewport."""
+
+    def __init__(self, scene):
+        super().__init__(scene)
+        self._rulers_on = False
+        self._hruler = _CropRuler(self, True)
+        self._vruler = _CropRuler(self, False)
+        self._ruler_corner = QWidget(self)
+        self._ruler_corner.setAutoFillBackground(True)
+        for w in (self._hruler, self._vruler, self._ruler_corner):
+            w.hide()
+
+    def set_rulers_visible(self, on: bool):
+        self._rulers_on = bool(on)
+        s = _CropRuler.SIZE if self._rulers_on else 0
+        self.setViewportMargins(s, s, 0, 0)
+        for w in (self._hruler, self._vruler, self._ruler_corner):
+            w.setVisible(self._rulers_on)
+        self._place_rulers()
+
+    def set_ruler_mark(self, pt: QPointF | None):
+        self._hruler.set_mark(None if pt is None else float(pt.x()))
+        self._vruler.set_mark(None if pt is None else float(pt.y()))
+
+    def _place_rulers(self):
+        if not self._rulers_on:
+            return
+        vp = self.viewport().geometry()
+        s = _CropRuler.SIZE
+        self._hruler.setGeometry(vp.x(), vp.y() - s, vp.width(), s)
+        self._vruler.setGeometry(vp.x() - s, vp.y(), s, vp.height())
+        self._ruler_corner.setGeometry(vp.x() - s, vp.y() - s, s, s)
+        self._hruler.update()
+        self._vruler.update()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._place_rulers()
+
+    def drawForeground(self, painter, rect):
+        # every repaint of the canvas (scroll, zoom, fit) redraws the rulers
+        super().drawForeground(painter, rect)
+        if self._rulers_on:
+            self._hruler.update()
+            self._vruler.update()
+
+
 class CropDialogPro(QDialog):
     """SASpro crop/rotate dialog working on a Document."""
     crop_applied = pyqtSignal(np.ndarray)
@@ -1373,6 +1671,9 @@ class CropDialogPro(QDialog):
         self._main = parent
         self.doc = document
         self._live_cross = None
+        self._live_guides = None
+        self._guide_kind = "none"
+        self._guide_orient = 0
 
         self._follow_conn = False
         if hasattr(self._main, "currentDocumentChanged"):
@@ -1440,6 +1741,37 @@ class CropDialogPro(QDialog):
             "3:5", "5:3",
         ])
         row.addWidget(self.cmb_ar)
+
+        # composition guides inside the crop box, and pixel rulers
+        row.addSpacing(16)
+        row.addWidget(QLabel(self.tr("Guides:")))
+        self.cmb_guides = QComboBox()
+        for key, label in (
+            ("none",     self.tr("None")),
+            ("thirds",   self.tr("Rule of Thirds")),
+            ("phi",      self.tr("Golden Ratio")),
+            ("grid",     self.tr("Grid")),
+            ("diagonal", self.tr("Diagonals")),
+            ("triangle", self.tr("Golden Triangle")),
+            ("spiral",   self.tr("Golden Spiral")),
+        ):
+            self.cmb_guides.addItem(label, key)
+        self.cmb_guides.setToolTip(self.tr(
+            "Composition guide drawn inside the crop box.\n"
+            "Grid uses square cells with lines through the centre, for centring\n"
+            "a planet or the Moon.\n"
+            "O cycles the guides, Shift+O their orientation."))
+        row.addWidget(self.cmb_guides)
+        self.btn_guide_flip = QToolButton()
+        self.btn_guide_flip.setText(self.tr("Flip"))
+        self.btn_guide_flip.setToolTip(self.tr(
+            "Turn the golden triangle or spiral toward another corner (Shift+O)"))
+        self.btn_guide_flip.setEnabled(False)
+        row.addWidget(self.btn_guide_flip)
+        row.addSpacing(16)
+        self.chk_rulers = QCheckBox(self.tr("Rulers"))
+        self.chk_rulers.setToolTip(self.tr("Pixel rulers along the top and left of the image"))
+        row.addWidget(self.chk_rulers)
         row.addStretch(1)
         main.addLayout(row)
 
@@ -1486,9 +1818,10 @@ class CropDialogPro(QDialog):
 
         # graphics view
         self.scene = QGraphicsScene(self)
-        self.view  = QGraphicsView(self.scene)
+        self.view  = _CropView(self.scene)
         self.view.setRenderHints(self.view.renderHints())
         self.view.setDragMode(QGraphicsView.DragMode.NoDrag)
+        self.view.viewport().setMouseTracking(True)      # cursor x/y and ruler marks
         self.view.viewport().installEventFilter(self)
         main.addWidget(self.view, 1)
 
@@ -1514,6 +1847,13 @@ class CropDialogPro(QDialog):
         self.lbl_dims = QLabel(self.tr("Selection: —"))
         self.lbl_dims.setStyleSheet("color: gray;")
         dim_row.addWidget(self.lbl_dims)
+        dim_row.addSpacing(24)
+        # image pixel under the cursor
+        self.lbl_cursor = QLabel("")
+        self.lbl_cursor.setStyleSheet("color: gray;")
+        self.lbl_cursor.setMinimumWidth(
+            self.lbl_cursor.fontMetrics().horizontalAdvance("x 000000  y 000000"))
+        dim_row.addWidget(self.lbl_cursor)
         dim_row.addStretch(1)
         main.addLayout(dim_row)
 
@@ -1583,6 +1923,13 @@ class CropDialogPro(QDialog):
         self.btn_batch.clicked.connect(self._apply_batch)
         self.btn_overlap.clicked.connect(self._toggle_overlap_panel)
         self.btn_close.clicked.connect(self.close)
+        self.cmb_guides.currentIndexChanged.connect(self._on_guides_changed)
+        self.btn_guide_flip.clicked.connect(self._cycle_guide_orient)
+        self.chk_rulers.toggled.connect(self._on_rulers_toggled)
+        self._sc_guides = QShortcut(QKeySequence("O"), self)
+        self._sc_guides.activated.connect(self._cycle_guides)
+        self._sc_guide_orient = QShortcut(QKeySequence("Shift+O"), self)
+        self._sc_guide_orient.activated.connect(self._cycle_guide_orient)
 
         # seed image
         self._load_from_doc()
@@ -1595,9 +1942,78 @@ class CropDialogPro(QDialog):
         self._factory = snapshot_controls(self, exclude=(
             self.sb_top, self.sb_right, self.sb_bottom, self.sb_left, self.sb_angle,
             self.btn_overlap, self._overlap_panel.btn_apply, self._overlap_panel.scroll))
+        self._load_guide_settings()                 # after the snapshot
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
+        if self._guide_orient:
+            self._guide_orient = 0
+            self._apply_guides()
+            self._save_guide_settings()
+
+    # =========================================================================
+    # Composition guides, rulers, cursor position
+    # =========================================================================
+
+    def _load_guide_settings(self):
+        try:
+            s = QSettings()
+            key = str(s.value("crop/guides", "none") or "none")
+            self._guide_orient = int(s.value("crop/guide_orient", 0) or 0) % 4
+            rulers = bool(s.value("crop/rulers", False, type=bool))
+        except Exception:
+            return
+        j = self.cmb_guides.findData(key)
+        if j > 0:
+            self.cmb_guides.setCurrentIndex(j)
+        self.chk_rulers.setChecked(rulers)
+
+    def _save_guide_settings(self):
+        try:
+            s = QSettings()
+            s.setValue("crop/guides", self._guide_kind)
+            s.setValue("crop/guide_orient", int(self._guide_orient))
+            s.setValue("crop/rulers", bool(self.chk_rulers.isChecked()))
+        except Exception:
+            pass
+
+    def _on_guides_changed(self, _=None):
+        self._guide_kind = str(self.cmb_guides.currentData() or "none")
+        self.btn_guide_flip.setEnabled(self._guide_kind in GUIDE_ORIENTATIONS)
+        self._apply_guides()
+        self._save_guide_settings()
+
+    def _apply_guides(self):
+        if self._rect_item is not None:
+            self._rect_item.set_guides(self._guide_kind, self._guide_orient)
+
+    def _cycle_guides(self):
+        n = self.cmb_guides.count()
+        if n:
+            self.cmb_guides.setCurrentIndex((self.cmb_guides.currentIndex() + 1) % n)
+
+    def _cycle_guide_orient(self):
+        n = GUIDE_ORIENTATIONS.get(self._guide_kind)
+        if not n:
+            return
+        self._guide_orient = (self._guide_orient + 1) % n
+        self._apply_guides()
+        self._save_guide_settings()
+
+    def _on_rulers_toggled(self, on: bool):
+        self.view.set_rulers_visible(on)
+        self._deferred_fit()
+        self._save_guide_settings()
+
+    def _show_cursor_pos(self, scene_pt: QPointF | None):
+        """The image pixel under the cursor, and its mark on the rulers."""
+        txt = ""
+        if scene_pt is not None and self._pix_item is not None:
+            x, y = float(scene_pt.x()), float(scene_pt.y())
+            if 0.0 <= x < self._orig_w and 0.0 <= y < self._orig_h:
+                txt = self.tr("x {0}  y {1}").format(int(x), int(y))
+        self.lbl_cursor.setText(txt)
+        self.view.set_ruler_mark(scene_pt)
 
     # =========================================================================
     # Overlap panel integration
@@ -2015,6 +2431,11 @@ class CropDialogPro(QDialog):
             if e.type() in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove, QEvent.Type.MouseButtonRelease):
                 scene_pt = self.view.mapToScene(e.pos())
 
+            if e.type() == QEvent.Type.MouseMove:
+                self._show_cursor_pos(scene_pt)
+            elif e.type() == QEvent.Type.Leave:
+                self._show_cursor_pos(None)
+
             if e.type() == QEvent.Type.MouseMove and self._rect_item is not None:
                 self._update_dim_label_from_rect_item()
 
@@ -2112,6 +2533,7 @@ class CropDialogPro(QDialog):
             self._rect_item.setZValue(10)
             self._rect_item.setBoundsSceneRect(self._bounds_scene_rect())
             self.scene.addItem(self._rect_item)
+            self._attach_rect(self._rect_item)
         else:
             self._rect_item.setRotation(0.0)
             self._rect_item.setPos(QPointF(0, 0))
@@ -2120,9 +2542,14 @@ class CropDialogPro(QDialog):
         self._update_dim_label_from_rect_item()
 
     def _attach_rect(self, item):
-        """Wire live rotation feedback and sync the Angle spin to this rect."""
+        """Wire live rotation feedback, sync the Angle spin to this rect and
+        draw the chosen composition guide in it."""
         try:
             item._rotation_cb = self._sync_angle_spin_from_item
+        except Exception:
+            pass
+        try:
+            item.set_guides(self._guide_kind, self._guide_orient)
         except Exception:
             pass
         self._sync_angle_spin_from_item()
@@ -2180,12 +2607,20 @@ class CropDialogPro(QDialog):
         p.moveTo(c.x()-s, c.y()-s); p.lineTo(c.x()+s, c.y()+s)
         p.moveTo(c.x()-s, c.y()+s); p.lineTo(c.x()+s, c.y()-s)
         self._live_cross = self.scene.addPath(p, QPen(QColor(0,255,0), 1))
+        if getattr(self, "_live_guides", None):
+            self.scene.removeItem(self._live_guides)
+            self._live_guides = None
+        gp = _guide_path(self._guide_kind, r, self._guide_orient)
+        if not gp.isEmpty():
+            self._live_guides = self.scene.addPath(gp, _guide_pen())
 
     def _clear_live_rect(self):
         if hasattr(self, "_live_rect") and self._live_rect:
             self.scene.removeItem(self._live_rect); self._live_rect = None
         if getattr(self, "_live_cross", None):
             self.scene.removeItem(self._live_cross); self._live_cross = None
+        if getattr(self, "_live_guides", None):
+            self.scene.removeItem(self._live_guides); self._live_guides = None
 
     def _pixmap_scene_rect(self) -> QRectF | None:
         if not self._pix_item:

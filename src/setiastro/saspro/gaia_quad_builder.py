@@ -66,8 +66,12 @@ from setiastro.saspro.quad_core import quad_codes, pack_keys, nbins_for_tol
 from setiastro.saspro.gaia_quad_index import (
     BIN_TOL, EPOCH_JYEAR, QuadLayerDef, quantize_codes, write_saq,
 )
+from setiastro.saspro.gaia_release import fallback_epoch_of_connection
 
-GAIA_REF_EPOCH = 2016.0          # Gaia DR3 astrometry epoch
+# Proper motion is propagated from each row's own ref_epoch, not from a
+# constant: DR3 rows say 2016.0 and DR4 rows 2017.5, and a library mid-upgrade
+# holds both. A NULL ref_epoch falls back to its file's release epoch
+# (gaia_release.fallback_epoch_of_connection), never to a hardcoded DR3 value.
 SCAN_CHUNK = 500_000             # rows pulled from sqlite per step
 
 # Proper motion only matters where a decade of it is a real fraction of a
@@ -190,14 +194,23 @@ def _stream(conn, sql, params, want_pm):
         rows = cur.fetchmany(SCAN_CHUNK)
         if not rows:
             return
-        # Every selected column is non-NULL (COALESCE handles pm), so this is
-        # one C-level cast. Going through dtype=object and per-column astype,
-        # which is the natural-looking alternative, is several times slower.
+        # Every selected column is non-NULL (COALESCE handles pm and
+        # ref_epoch), so this is one C-level cast. Going through dtype=object
+        # and per-column astype, which is the natural-looking alternative, is
+        # several times slower.
         a = np.asarray(rows, dtype=np.float64)
         if want_pm:
-            yield a[:, 0], a[:, 1], a[:, 2], a[:, 3], a[:, 4]
+            yield a[:, 0], a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5]
         else:
-            yield a[:, 0], a[:, 1], a[:, 2], None, None
+            yield a[:, 0], a[:, 1], a[:, 2], None, None, None
+
+
+# Selected when proper motion is wanted. The trailing placeholder is the
+# file's fallback epoch for a NULL ref_epoch, so it binds BEFORE the WHERE
+# parameters.
+_PM_COLS = ("ra, dec, phot_g_mean_mag, COALESCE(pmra,0), COALESCE(pmdec,0), "
+            "COALESCE(ref_epoch, ?)")
+_NO_PM_COLS = "ra, dec, phot_g_mean_mag"
 
 
 class AstrometricSource(_Source):
@@ -209,12 +222,15 @@ class AstrometricSource(_Source):
         self._dir = Path(directory)
         self._conns: Dict[str, sqlite3.Connection] = {}
         self._bands: Dict[str, Tuple[float, float]] = {}
+        self._epochs: Dict[str, float] = {}     # fallback for NULL ref_epoch
         for p in sorted(self._dir.glob("gaia_astro_*.sqlite")):
             if p.name == neighborhood_name:
                 continue
             try:
-                self._conns[p.name] = _connect(str(p))
+                conn = _connect(str(p))
+                self._conns[p.name] = conn
                 self._bands[p.name] = _band_from_filename(p.name)
+                self._epochs[p.name] = fallback_epoch_of_connection(conn)
             except Exception as e:
                 print(f"[quad-builder] skipping {p.name}: {e}")
 
@@ -225,20 +241,22 @@ class AstrometricSource(_Source):
         return [self._dir / n for n, (lo, _) in self._bands.items() if lo <= gmax]
 
     def scan(self, gmax, want_pm):
-        cols = ("ra, dec, phot_g_mean_mag, COALESCE(pmra,0), COALESCE(pmdec,0)"
-                if want_pm else "ra, dec, phot_g_mean_mag")
+        cols = _PM_COLS if want_pm else _NO_PM_COLS
         for name, conn in self._conns.items():
             if self._bands[name][0] > gmax:
                 continue
             sql = (f"SELECT {cols} FROM stars WHERE phot_g_mean_mag IS NOT NULL "
                    f"AND phot_g_mean_mag <= ?")
+            params = ((self._epochs[name], float(gmax)) if want_pm
+                      else (float(gmax),))
             try:
-                yield from _stream(conn, sql, (float(gmax),), want_pm)
+                yield from _stream(conn, sql, params, want_pm)
             except Exception as e:
                 print(f"[quad-builder] scan failed on {name}: {e}")
 
     def slices(self, gmax: float, nparts: int) -> List[tuple]:
-        """Contiguous primary-key ranges, for the parallel reader."""
+        """Contiguous primary-key ranges, for the parallel reader:
+        (db path, lo, hi, fallback epoch for a NULL ref_epoch)."""
         out = []
         for p in self.files(gmax):
             try:
@@ -250,10 +268,12 @@ class AstrometricSource(_Source):
                 continue
             if lo is None:
                 continue
+            fallback = float(self._epochs[p.name])
             # Plain Python ints: a numpy integer binds as 0 in sqlite3,
             # silently, and the query then returns nothing at all.
             edges = [int(v) for v in np.linspace(int(lo), int(hi) + 1, nparts + 1)]
-            out += [(str(p), edges[i], edges[i + 1]) for i in range(nparts)]
+            out += [(str(p), edges[i], edges[i + 1], fallback)
+                    for i in range(nparts)]
         return out
 
 
@@ -399,11 +419,12 @@ def _select_index_stars(ra, dec, mag, cell_deg, per_cell):
     return o[rank < per_cell]
 
 
-def _apply_pm(ra, dec, pmra, pmdec, epoch):
-    """Propagate to `epoch`. pmra is mu_alpha* (already includes cos dec)."""
-    dt = float(epoch) - GAIA_REF_EPOCH
-    if dt == 0.0 or pmra is None:
+def _apply_pm(ra, dec, pmra, pmdec, epoch, ref_epoch):
+    """Propagate from each row's `ref_epoch` to `epoch`.
+    pmra is mu_alpha* (already includes cos dec)."""
+    if pmra is None:
         return ra, dec
+    dt = float(epoch) - np.asarray(ref_epoch, dtype=np.float64)
     cd = np.maximum(np.cos(np.radians(dec)), 1e-6)
     return ((ra + (pmra * dt / 3.6e6) / cd) % 360.0,
             np.clip(dec + (pmdec * dt / 3.6e6), -90.0, 90.0))
@@ -460,16 +481,18 @@ def _scan_slice(task):
     selection. Reducing inside the worker is what keeps the pickled payload
     small — a raw slice would be far more expensive to ship back than to read.
     """
-    (db, lo, hi, gmax, want_pm, cell_deg, per_cell, expected, epoch) = task
-    cols = ("ra, dec, phot_g_mean_mag, COALESCE(pmra,0), COALESCE(pmdec,0)"
-            if want_pm else "ra, dec, phot_g_mean_mag")
+    (db, lo, hi, fallback_epoch, gmax, want_pm,
+     cell_deg, per_cell, expected, epoch) = task
+    cols = _PM_COLS if want_pm else _NO_PM_COLS
+    where = (int(lo), int(hi), float(gmax))
+    params = ((float(fallback_epoch),) + where) if want_pm else where
     sel = _Selector(cell_deg, per_cell, expected)
     c = _connect(db)
     try:
         cur = c.execute(
             f"SELECT {cols} FROM stars WHERE source_id >= ? AND source_id < ? "
             f"AND phot_g_mean_mag IS NOT NULL AND phot_g_mean_mag <= ?",
-            (int(lo), int(hi), float(gmax)))
+            params)
         while True:
             rows = cur.fetchmany(SCAN_CHUNK)
             if not rows:
@@ -478,7 +501,7 @@ def _scan_slice(task):
             sel.rows_read += len(a)
             ra, dec = a[:, 0], a[:, 1]
             if want_pm:
-                ra, dec = _apply_pm(ra, dec, a[:, 3], a[:, 4], epoch)
+                ra, dec = _apply_pm(ra, dec, a[:, 3], a[:, 4], epoch, a[:, 5])
             sel.add(ra, dec, a[:, 2])
     finally:
         c.close()
@@ -504,8 +527,9 @@ def _phase1(layer, source, cell_deg, epoch, workers, rep, stop):
 
     if slices:
         from concurrent.futures import ProcessPoolExecutor
-        tasks = [(db, lo, hi, layer.gmag_limit, want_pm, cell_deg,
-                  layer.per_cell, expected, epoch) for db, lo, hi in slices]
+        tasks = [(db, lo, hi, fallback, layer.gmag_limit, want_pm, cell_deg,
+                  layer.per_cell, expected, epoch)
+                 for db, lo, hi, fallback in slices]
         done = 0
         try:
             with ProcessPoolExecutor(workers) as ex:
@@ -526,11 +550,12 @@ def _phase1(layer, source, cell_deg, epoch, workers, rep, stop):
                   f"falling back to a single reader")
             sel = _Selector(cell_deg, layer.per_cell, expected)
 
-    for ra, dec, mag, pmra, pmdec in source.scan(layer.gmag_limit, want_pm):
+    for ra, dec, mag, pmra, pmdec, ref_ep in source.scan(layer.gmag_limit,
+                                                         want_pm):
         stop()
         sel.rows_read += len(ra)
         if want_pm and pmra is not None:
-            ra, dec = _apply_pm(ra, dec, pmra, pmdec, epoch)
+            ra, dec = _apply_pm(ra, dec, pmra, pmdec, epoch, ref_ep)
         sel.add(ra, dec, mag)
         rep(0.45 * min(1.0, sel.rows_read / max(est_rows, 1)),
             f"Reading catalogue … {sel.rows_read:,} rows, {sel.n:,} kept")

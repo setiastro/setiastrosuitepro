@@ -1805,62 +1805,94 @@ class SkyChartPanel(QWidget):
             except Exception as e:
                 self.params.ref_grid = {}
                 self.log(f"Reference image grid not available: {e}")
-            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            prog = self._progress(5)
             try:
-                lim = self._image_limiting_mag(img, sky, ora, odec)
+                prog.step(self.tr("Measuring how deep the image goes…"))
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                try:
+                    # the chart's automatic limit for this field (the FOV just set),
+                    # plus a margin: the depth is measured only that far
+                    want = min(fov_star_mag(self.sp_fov.value()) + self._DEPTH_MARGIN, 17.0)
+                    lim = self._image_limiting_mag(
+                        img, sky, ora, odec, want=want,
+                        progress=lambda sig: prog.step(self.tr(
+                            "Measuring how deep the image goes: stars above {0:g} σ…").format(sig)))
+                finally:
+                    QApplication.restoreOverrideCursor()
+                if lim is not None:
+                    self.params.image_mag, self.params.image_stars = lim
+                    self.sp_smag.setValue(round(lim[0], 1))
+                    self.ck_smag_auto.setChecked(True)
+                    self.log(f"Image limiting magnitude: {lim[0]:.1f} ({lim[1]} stars detected)")
+                else:
+                    self.params.image_mag, self.params.image_stars = 0.0, 0
+                self._update_outline_label()
+                prog.step(self.tr("Drawing the chart…"))
+                self.preview()
             finally:
-                QApplication.restoreOverrideCursor()
-            if lim is not None:
-                self.params.image_mag, self.params.image_stars = lim
-                self.sp_smag.setValue(round(lim[0], 1))
-                self.ck_smag_auto.setChecked(True)
-                self.log(f"Image limiting magnitude: {lim[0]:.1f} ({lim[1]} stars detected)")
-            else:
-                self.params.image_mag, self.params.image_stars = 0.0, 0
-            self._update_outline_label()
-            self.preview()
+                prog.close()
         except Exception as e:
             QMessageBox.warning(self, self.tr("Sky Chart"), str(e))
 
-    def _image_limiting_mag(self, img, sky, ora, odec):
+    # Detection thresholds for the image depth, as (sigma, minarea): sep_tiled's
+    # STAR_LADDER with two rungs on top, down to the 4 sigma the depth was always
+    # measured at. On the IC 1805 master the depth reached (98% of the matched
+    # stars) went 12.3, 13.0, 13.7, 14.5, 15.3 ... 16.9 from 400 down to 4 sigma:
+    # 0.75 mag per halving of the threshold, the flux ratio, while the cost went
+    # from 0.3 s to 8.8 s (on a 3.9 deg field the chart draws only to 13.4).
+    # No 7 and 5 sigma rungs: they cost nearly what 4 sigma does (7.2 and 8.0 s
+    # there), so one that falls short doubles the time (17.9 s vs 9.4 s).
+    _DEPTH_LADDER = ((400.0, 5), (200.0, 5), (100.0, 5), (50.0, 5), (25.0, 5),
+                     (12.0, 5), (4.0, 4))
+    _DEPTH_MARGIN = 1.0       # mag past the chart's limit, so zooming in keeps the cap right
+
+    def _progress(self, steps):
+        """The Finder Chart's step popup (finder_chart.StageProgress), for the
+        long jobs: from an image, and Run. Quick previews have none."""
+        try:
+            from setiastro.saspro.finder_chart import StageProgress
+            return StageProgress(self, self.tr("Sky Chart"), steps)
+        except Exception:
+            class _NoProgress:
+                def step(self, text):
+                    pass
+
+                def close(self):
+                    pass
+            return _NoProgress()
+
+    def _image_limiting_mag(self, img, sky, ora, odec, want=None, progress=None):
         """Faintest catalog magnitude actually visible in the image: detect the
         stars, match them with Gaia DR3 / HYG and take the magnitude reached by
-        98% of the matched stars. Returns (mag, n_detected) or None."""
+        98% of the matched stars. Returns (mag, n_detected) or None.
+
+        want: the faintest magnitude the chart needs to know about. Detection
+        starts at the top of _DEPTH_LADDER and stops at the first threshold whose
+        stars already reach want, since deeper detection cannot change the chart and
+        the low thresholds are where SEP's time goes. The magnitude returned is
+        then what that threshold reached: a floor of the image's depth, >= want.
+        After each rung it jumps to the rung that the 0.75 mag per halving
+        predicts will reach want, so a shallow image gets to 4 sigma in a few
+        steps and is measured there exactly as before. want=None: 4 sigma only."""
         if not self._ensure_data():
             return None
         a = np.asarray(img, dtype=np.float32)
         if a.ndim == 3:
-            a = a[..., :3].mean(axis=2)
-        h, w = a.shape
+            a = a[..., :3]
+        h, w = a.shape[0], a.shape[1]
         k = max(1, int(math.ceil(max(h, w) / 3000.0)))          # work on <= 3000 px
         if k > 1:
-            a = a[: h - h % k, : w - w % k].reshape(h // k, k, w // k, k).mean(axis=(1, 3))
-        xs = ys = None
-        try:
-            import sep
-            data = np.ascontiguousarray(a, dtype=np.float32)
-            bkg = sep.Background(data)
-            sub = data - bkg.back()
-            objs = sep.extract(sub, 4.0, err=bkg.globalrms, minarea=4)
-            objs = objs[(objs["flag"] & 4) == 0] if len(objs) else objs
-            xs, ys = objs["x"], objs["y"]
-        except Exception:
-            try:
-                from scipy.ndimage import gaussian_filter, maximum_filter
-                sm = gaussian_filter(a, 1.2)
-                med = np.median(sm)
-                mad = np.median(np.abs(sm - med)) * 1.4826 + 1e-12
-                peaks = (sm == maximum_filter(sm, 7)) & (sm > med + 6.0 * mad)
-                ys, xs = np.nonzero(peaks)
-            except Exception:
-                return None
-        n = len(xs)
-        if n < 15:
-            self.log(f"Only {n} stars detected in the image: magnitude limit not measured.")
-            return None
-        xs = (np.asarray(xs, dtype=np.float64) + 0.5) * k - 0.5
-        ys = (np.asarray(ys, dtype=np.float64) + 0.5) * k - 0.5
-        dra, ddec = sky(xs, ys)
+            # k x k block means: cv2's INTER_AREA at an integer factor, per
+            # channel, then the channel mean. The same values as the numpy
+            # channel mean + reshape (to float rounding, 1e-7), 0.1 s instead
+            # of 2.2 s on a 12288 x 8034 RGB image.
+            import cv2
+            c = a[: h - h % k, : w - w % k]
+            if c.ndim == 3 and c.strides[1] != c.shape[2] * c.itemsize:
+                c = np.ascontiguousarray(c)                     # > 3 channels: pixels not packed
+            a = cv2.resize(c, (c.shape[1] // k, c.shape[0] // k), interpolation=cv2.INTER_AREA)
+        if a.ndim == 3:
+            a = a.mean(axis=2)
         # catalog stars in the image footprint (HYG + Gaia)
         ra_lo, ra_hi = float(np.min(ora)), float(np.max(ora))
         if ra_hi - ra_lo > 180:
@@ -1879,25 +1911,138 @@ class SkyChartPanel(QWidget):
         cx = ((cra - ra_lo + 540) % 360 - 180) * cd
         for i, (u, v) in enumerate(zip(cx, cdec)):
             grid.setdefault((int(u // cell), int(v // cell)), []).append(i)
-        mags = []
-        dx = ((dra - ra_lo + 540) % 360 - 180) * cd
-        for u, v in zip(dx, ddec):
-            best, bd = None, tol
-            gi, gj = int(u // cell), int(v // cell)
-            for a1 in (gi - 1, gi, gi + 1):
-                for b1 in (gj - 1, gj, gj + 1):
-                    for i in grid.get((a1, b1), ()):
-                        dd = math.hypot(cx[i] - u, cdec[i] - v)
-                        if dd < bd:
-                            best, bd = i, dd
-            if best is not None:
-                mags.append(cmag[best])
-        if len(mags) >= 15:
-            lim = float(np.percentile(mags, 98))
-        else:                         # matching failed: equal-count estimate
-            srt = np.sort(cmag)
-            lim = float(srt[min(n, len(srt)) - 1])
-        return round(min(max(lim, 3.0), 17.0), 2), int(n)
+
+        def matched_mags(xs, ys):
+            """Catalog magnitudes of the detections (working-image pixels) that match a star."""
+            xs = (np.asarray(xs, dtype=np.float64) + 0.5) * k - 0.5
+            ys = (np.asarray(ys, dtype=np.float64) + 0.5) * k - 0.5
+            dra, ddec = sky(xs, ys)
+            mags = []
+            dx = ((dra - ra_lo + 540) % 360 - 180) * cd
+            for u, v in zip(dx, ddec):
+                best, bd = None, tol
+                gi, gj = int(u // cell), int(v // cell)
+                for a1 in (gi - 1, gi, gi + 1):
+                    for b1 in (gj - 1, gj, gj + 1):
+                        for i in grid.get((a1, b1), ()):
+                            dd = math.hypot(cx[i] - u, cdec[i] - v)
+                            if dd < bd:
+                                best, bd = i, dd
+                if best is not None:
+                    mags.append(cmag[best])
+            return mags
+
+        def result(mags, n):
+            if len(mags) >= 15:
+                lim = float(np.percentile(mags, 98))
+            else:                         # matching failed: equal-count estimate
+                srt = np.sort(cmag)
+                lim = float(srt[min(n, len(srt)) - 1])
+            return round(min(max(lim, 3.0), 17.0), 2), int(n)
+
+        xs = ys = None
+        try:
+            import sep
+            data = np.ascontiguousarray(a, dtype=np.float32)
+            bkg = sep.Background(data)
+            sub = np.ascontiguousarray(data - bkg.back())
+            rms = float(bkg.globalrms)
+            ladder = list(self._DEPTH_LADDER) if want else list(self._DEPTH_LADDER[-1:])
+            i = 0
+            while True:
+                sig, area = ladder[i]
+                if progress is not None:
+                    progress(sig)
+                xs, ys = self._detect_stars(sep, sub, rms, thresh=sig, minarea=area)
+                if i == len(ladder) - 1:
+                    break                         # 4 sigma: measured below, as always
+                nxt = i + 1
+                if len(xs) >= 15:
+                    mags = matched_mags(xs, ys)
+                    if len(mags) >= 15:
+                        reached = float(np.percentile(mags, 98))
+                        if reached >= want:
+                            self.log(f"Image depth: {reached:.2f} reached at {sig:g} sigma "
+                                     f"({len(xs)} stars detected); the chart needs {want:.1f}, "
+                                     "so the lower thresholds were skipped")
+                            return result(mags, len(xs))
+                        # the threshold that should reach want, at 0.75 mag per halving
+                        need = sig * 10.0 ** (-(want - reached) / 2.5)
+                        while nxt < len(ladder) - 1 and ladder[nxt][0] > need:
+                            nxt += 1
+                i = nxt
+        except Exception:
+            try:
+                from scipy.ndimage import gaussian_filter, maximum_filter
+                sm = gaussian_filter(a, 1.2)
+                med = np.median(sm)
+                mad = np.median(np.abs(sm - med)) * 1.4826 + 1e-12
+                peaks = (sm == maximum_filter(sm, 7)) & (sm > med + 6.0 * mad)
+                ys, xs = np.nonzero(peaks)
+            except Exception:
+                return None
+        n = len(xs)
+        if n < 15:
+            self.log(f"Only {n} stars detected in the image: magnitude limit not measured.")
+            return None
+        return result(matched_mags(xs, ys), n)
+
+    # One sep.extract call holds the GIL, and its cost grows faster than the
+    # number of objects it finds: on a 12288 x 8034 drizzled IC 1805 master
+    # (worked on at 2457 x 1606) one call at 4 sigma took 31 s for 29.5k
+    # detections. A dense rung is detected tile by tile instead, as RGB Align
+    # does: fixed tiles overlapping by _DETECT_PAD, each star kept by the tile
+    # whose core holds its centroid. 9 s there, and the same limiting magnitude
+    # (16.92; 99.8% of the detections the same). 512 px was the fastest with the
+    # GUI process's 20M pixel stack, which every call pays ~0.23 s to allocate.
+    # (The depth ladder above rarely needs to go down that far.)
+    _DETECT_ONE_CALL_MAX_ABOVE = 100_000      # pixels over threshold (as RGB Align)
+    _DETECT_TILE = 512
+    _DETECT_PAD = 32
+
+    @classmethod
+    def _detect_stars(cls, sep, sub, rms, thresh=4.0, minarea=4):
+        """(x, y) of the sources in the background-subtracted sub, deblending
+        overflows (flag 4) left out."""
+        from setiastro.saspro.sep_tiled import ensure_pixstack, extract_small_first
+
+        def keep(objs, dx=0.0, dy=0.0, own=None):
+            ok = (objs["flag"] & 4) == 0
+            if own is not None:
+                ok &= own
+            return objs["x"][ok] + dx, objs["y"][ok] + dy
+
+        if int(np.count_nonzero(sub > thresh * rms)) <= cls._DETECT_ONE_CALL_MAX_ABOVE:
+            objs = extract_small_first(sep, sub, thresh, err=rms, minarea=minarea)
+            return keep(objs) if len(objs) else (np.empty(0), np.empty(0))
+        H, W = sub.shape
+        T, P = cls._DETECT_TILE, cls._DETECT_PAD
+        ensure_pixstack(sep, (T + 2 * P) ** 2)          # only ever raises it (see sep_tiled)
+        xs, ys, failed, tiles = [], [], 0, 0
+        for y0 in range(0, H, T):
+            for x0 in range(0, W, T):
+                y1, x1 = min(y0 + T, H), min(x0 + T, W)
+                py0, px0 = max(0, y0 - P), max(0, x0 - P)
+                tile = np.ascontiguousarray(sub[py0:min(H, y1 + P), px0:min(W, x1 + P)])
+                tiles += 1
+                try:
+                    objs = sep.extract(tile, thresh, err=rms, minarea=minarea)
+                except Exception:
+                    failed += 1
+                    continue
+                if len(objs) == 0:
+                    continue
+                ox, oy = objs["x"] + px0, objs["y"] + py0
+                own = ((ox >= (x0 - 0.5 if x0 else -np.inf)) & (ox < (x1 - 0.5 if x1 < W else np.inf))
+                       & (oy >= (y0 - 0.5 if y0 else -np.inf)) & (oy < (y1 - 0.5 if y1 < H else np.inf)))
+                x, y = keep(objs, px0, py0, own)
+                xs.append(x)
+                ys.append(y)
+        if failed == tiles:
+            raise RuntimeError("SEP failed on every tile")
+        if not xs:
+            return np.empty(0), np.empty(0)
+        return np.concatenate(xs), np.concatenate(ys)
 
 
     def preview(self, keep_view=False):
@@ -2204,13 +2349,18 @@ class SkyChartPanel(QWidget):
             if p.out_image:
                 jobs.append(("image", None))
             QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            prog = self._progress(len(jobs) + 1)
             try:
                 if jobs and p.online_colors and p.colored_stars and not p.black_white:
+                    prog.step(self.tr("Completing the star colours from the Gaia archive…"))
                     try:                      # complete the colour cache before writing
                         ChartRenderer(p, self.data, self.log, wait_online=True)._select_stars()
                     except Exception as e:
                         self.log(f"Online Gaia colours not available: {e}")
+                steps = {"svg": self.tr("Writing the SVG chart…"), "pdf": self.tr("Writing the PDF chart…"),
+                         "png": self.tr("Rendering the PNG chart…"), "image": self.tr("Rendering the chart as a new image…")}
                 for kind, fn in jobs:
+                    prog.step(steps[kind])
                     if kind == "svg":
                         render_svg(p, self.data, fn, self.log)
                     elif kind == "pdf":
@@ -2247,6 +2397,7 @@ class SkyChartPanel(QWidget):
                     done.append(fn)
                     self.log(f"Chart written: {fn}")
             finally:
+                prog.close()
                 QApplication.restoreOverrideCursor()
             if done:
                 self.status.setText(self.tr("Chart written: {0}").format("; ".join(done)))
