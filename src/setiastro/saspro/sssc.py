@@ -193,6 +193,9 @@ from setiastro.saspro.sfcc import (
     _GaiaSpectraWorker,
     _infer_letter_from_bv,
     _gray_for_sep,
+    _too_large_stars_text,
+    _log_large_stars,
+    _MAX_STAR_HFR_PX,
     sep_detect_auto_sigma,
     measure_stars_rgb_photometry,
     _read_sasp_tables,
@@ -2902,11 +2905,12 @@ class SSSCDialog(QDialog):
             2.0 * sources["a"], 0.5,
             normflux=sources["flux"], subpix=5)
         del gray
-        mask    = (r_fluxrad > 0.2) & (r_fluxrad <= 10)
+        mask    = (r_fluxrad > 0.2) & (r_fluxrad <= _MAX_STAR_HFR_PX)
         sources = sources[mask]
+        _log_large_stars("SSSC", r_fluxrad)
         if sources.size == 0:
-            QMessageBox.critical(self, self.tr("SEP Error"),
-                self.tr("All SEP detections rejected by radius filter."))
+            QMessageBox.critical(self, self.tr("Stars Too Large"),
+                _too_large_stars_text(self.tr, r_fluxrad, getattr(self, "pixscale", None)))
             return
 
         # SIMBAD is optional enrichment (Gaia XP is the primary source). It
@@ -2952,6 +2956,11 @@ class SSSCDialog(QDialog):
 
         self.star_list      = []
         gaia_source_map: dict[int, int] = {}
+        # 3" unless the image was solved on a binned copy (plate_solution_check).
+        from setiastro.saspro.plate_solution_check import dialog_match_radius
+        match_r = dialog_match_radius(self)
+        if match_r != 3.0:
+            print(f"[SSSC] Binned plate solution: matching catalog stars within {match_r:.1f}\" instead of 3\"")
 
         if self._use_gaia_fallback():
             try:
@@ -2964,7 +2973,7 @@ class SSSCDialog(QDialog):
                     coords_list  = [(float(sky_coords[i, 0]), float(sky_coords[i, 1]))
                                     for i in range(len(sources))]
                     batch_results = lib.find_nearest_batch(
-                        coords_list, radius_arcsec=3.0)
+                        coords_list, radius_arcsec=match_r)
 
                     for sep_idx, (sid, sep_arcsec) in batch_results.items():
                         gaia_source_map[sep_idx] = sid
@@ -3077,7 +3086,7 @@ class SSSCDialog(QDialog):
                 seps  = np.hypot((sl_ras - sra) * cosd,
                                  sl_decs - sdec) * 3600.0
                 j = int(np.argmin(seps))
-                if seps[j] > 3.0:
+                if seps[j] > match_r:
                     continue
 
                 st   = self.star_list[j]
@@ -3610,12 +3619,13 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
                 gray, sources["x"], sources["y"],
                 2.0 * sources["a"], 0.5,
                 normflux=sources["flux"], subpix=5)
-            mask    = (r_fluxrad > 0.2) & (r_fluxrad <= 10)
+            mask    = (r_fluxrad > 0.2) & (r_fluxrad <= _MAX_STAR_HFR_PX)
             sources = sources[mask]
+            _log_large_stars("SSSC", r_fluxrad)
             del gray, data_sub
             if sources.size == 0:
-                QMessageBox.critical(self, self.tr("SEP Error"),
-                    self.tr("All detections rejected by radius filter."))
+                QMessageBox.critical(self, self.tr("Stars Too Large"),
+                    _too_large_stars_text(self.tr, r_fluxrad, getattr(self, "pixscale", None)))
                 return
 
             _sfcc_status(self, f"Matching {sources.size:,} SEP sources (σ={sep_sigma:.1f}) to star catalog…")

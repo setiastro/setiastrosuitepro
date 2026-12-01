@@ -18327,3 +18327,15 @@ _ADDITIONS_2026_11_30_SPECCAL_NBX = {
 for _ctx, _msgs in _ADDITIONS_2026_11_30_SPECCAL_NBX.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: NBExtract Filter type follows the image's filter name (hint line).
+_ADDITIONS_2026_12_01_NBX_FILTER = {
+    'NBExtractDialog': {
+        "Set from the image's FILTER keyword: {0}": 'Aus dem FILTER-Schlüsselwort des Bildes übernommen: {0}',
+        "Set from the image's file name.": 'Aus dem Dateinamen des Bildes übernommen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

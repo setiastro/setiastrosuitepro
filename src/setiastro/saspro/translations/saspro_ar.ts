@@ -50252,6 +50252,14 @@ Make the image you want to extract the active view and Calibrate again.</source>
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>تم إنشاء {0} و{1} (NBExtract). لمقارنة قيمة Q أخرى، غيّرها ضمن «متقدم» واضغط «استخراج» مرة أخرى. أغلق NBExtract عند الانتهاء.</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>عُيّن من الكلمة المفتاحية FILTER في الصورة: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>عُيّن من اسم ملف الصورة.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

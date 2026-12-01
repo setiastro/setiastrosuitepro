@@ -49264,6 +49264,14 @@ Machen Sie das Bild, das Sie extrahieren möchten, zur aktiven Ansicht und kalib
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>{0} und {1} (NBExtract) erstellt. Um ein anderes Q zu vergleichen, ändern Sie es unter „Erweitert“ und extrahieren Sie erneut. Schließen Sie NBExtract, wenn Sie fertig sind.</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>Aus dem FILTER-Schlüsselwort des Bildes übernommen: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>Aus dem Dateinamen des Bildes übernommen.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

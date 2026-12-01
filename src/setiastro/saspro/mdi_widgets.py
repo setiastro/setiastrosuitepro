@@ -254,7 +254,7 @@ class ViewLinkController:
 
     def __init__(self, mdi: QMdiArea):
         self.mdi = mdi
-        self.groups: dict[str, set] = {}     # name -> set(views)
+        self.groups: dict[str, dict] = {}    # name -> {view: None}, in joining order
         self.by_view: dict = {}               # view -> group name
         self._slots: dict = {}                # view -> callable
         self._broadcasting = False
@@ -277,20 +277,57 @@ class ViewLinkController:
                 pass
         g = self.by_view.pop(view, None)
         if g and g in self.groups:
-            self.groups[g].discard(view)
+            self.groups[g].pop(view, None)
             if not self.groups[g]:
                 self.groups.pop(g, None)
 
     def set_view_group(self, view, name_or_none: Optional[str]):
-        """Assign a view to a named group, or remove from groups if None."""
+        """Assign a view to a named group, or remove from groups if None.
+
+        A view joining a group that already has members takes the window
+        size, zoom and centre of the member that has been in it longest."""
         old = self.by_view.pop(view, None)
         if old and old in self.groups:
-            self.groups[old].discard(view)
+            self.groups[old].pop(view, None)
             if not self.groups[old]:
                 self.groups.pop(old, None)
         if name_or_none:
-            self.groups.setdefault(name_or_none, set()).add(view)
+            members = self.groups.setdefault(name_or_none, {})
+            parent = self._group_parent(members)
+            members[view] = None
             self.by_view[view] = name_or_none
+            if parent is not None:
+                self._snap_to_parent(view, parent)
+
+    @staticmethod
+    def _group_parent(members):
+        """The longest-standing member of a group that still exists."""
+        for v in members:
+            try:
+                if sip.isdeleted(v):
+                    continue
+            except Exception:
+                pass
+            return v
+        return None
+
+    @staticmethod
+    def _snap_to_parent(view, parent):
+        """Give a view that just joined a group its parent's window size,
+        then its zoom and centre (the same relative apply the broadcast
+        uses), so it matches the group straight away."""
+        try:
+            if hasattr(view, "match_window_size_to"):
+                view.match_window_size_to(parent)
+            if (hasattr(view, "apply_linked_center")
+                    and hasattr(parent, "_viewport_center_fraction")):
+                fx, fy = parent._viewport_center_fraction()
+                dims = (parent._link_ref_dims()
+                        if hasattr(parent, "_link_ref_dims") else None)
+                view.apply_linked_center(float(parent.scale), fx, fy,
+                                         from_link=True, src_dims=dims)
+        except Exception:
+            pass
 
     def group_of(self, view) -> Optional[str]:
         """Return the group name for a view, or None."""

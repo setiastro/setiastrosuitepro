@@ -49282,6 +49282,14 @@ Torne a imagem que deseja extrair a visualização ativa e clique em Calibrar no
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>Foram criadas {0} e {1} (NBExtract). Para comparar outro Q, altere-o em Avançado e clique em Extrair novamente. Feche o NBExtract quando terminar.</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>Definido pela palavra-chave FILTER da imagem: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>Definido pelo nome do arquivo da imagem.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

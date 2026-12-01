@@ -49445,6 +49445,14 @@ Ifanye picha unayotaka kutoa iwe mwonekano amilifu, kisha Fanya Calibration tena
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>Imeunda {0} na {1} (NBExtract). Ili kulinganisha Q nyingine, ibadilishe chini ya “Ya juu” kisha bofya “Toa” tena. Funga NBExtract ukimaliza.</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>Imewekwa kutoka neno kuu la FILTER la picha: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>Imewekwa kutoka jina la faili la picha.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

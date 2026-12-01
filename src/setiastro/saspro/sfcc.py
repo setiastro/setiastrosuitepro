@@ -887,6 +887,54 @@ def _gray_for_sep(base: np.ndarray) -> np.ndarray:
     return ((b[..., 0] + b[..., 1] + b[..., 2]) / np.float32(3.0)).astype(np.float32, copy=False)
 
 
+_MAX_STAR_HFR_PX = 10.0   # the half-flux radius filter SFCC and SSSC measure stars with
+
+
+def _too_large_stars_text(tr, r_fluxrad, pixscale=None) -> str:
+    """The radius-filter error, worded so the user can act on it.
+
+    Every detection over the half-flux limit means bloated stars: out of
+    focus, trailed, or an image drizzled or upscaled far past its sampling.
+    The old text named only the filter, and users went looking for a bad
+    plate solve instead. ``tr`` is the dialog's own, so the string lands
+    in the right translation context.
+    """
+    r = np.asarray(r_fluxrad, dtype=np.float64)
+    r = r[np.isfinite(r) & (r > 0.2)]
+    if r.size == 0:
+        return tr("SEP found sources, but none of them has a measurable star size.")
+    med = float(np.median(r))
+    try:
+        scale = float(pixscale) if pixscale is not None else 0.0
+    except (TypeError, ValueError):
+        scale = 0.0
+    if np.isfinite(scale) and scale > 0.0:
+        size = tr("{0:.1f} px ({1:.1f}″)").format(med, med * scale)
+    else:
+        size = tr("{0:.1f} px").format(med)
+    return tr(
+        "Every star found is too large to measure: the limit is a half-flux "
+        "radius of 10 px, and the median here is {0}.\n\n"
+        "Stars this large are out of focus or trailed, or the image has been "
+        "drizzled or upscaled far past its sampling. Calibrate the undrizzled "
+        "master, or fix focus and tracking at the telescope: no calibration "
+        "can measure reliable flux on bloated stars."
+    ).format(size)
+
+
+def _log_large_stars(tag: str, r_fluxrad) -> None:
+    """Log line when a large share of the stars fail the size filter."""
+    r = np.asarray(r_fluxrad, dtype=np.float64)
+    r = r[np.isfinite(r) & (r > 0.2)]
+    if r.size == 0:
+        return
+    big = int(np.count_nonzero(r > _MAX_STAR_HFR_PX))
+    if big >= 0.25 * r.size:
+        print(f"[{tag}] {big:,} of {r.size:,} stars are too large to measure "
+              f"(half-flux radius over {_MAX_STAR_HFR_PX:.0f} px, median {np.median(r):.1f} px): "
+              f"out of focus, trailed, or the image is heavily drizzled.")
+
+
 def _clipped_gray_for_sep(img_float: np.ndarray) -> np.ndarray:
     """_gray_for_sep(SFCCDialog._make_working_base_for_sep(img_float)), the
     same pixels, without the full clipped copy and on threads (row blocks):
@@ -3265,10 +3313,12 @@ class SFCCDialog(QDialog):
             normflux=sources["flux"], subpix=5
         )
         del gray
-        mask = (r_fluxrad > 0.2) & (r_fluxrad <= 10)
+        mask = (r_fluxrad > 0.2) & (r_fluxrad <= _MAX_STAR_HFR_PX)
         sources = sources[mask]
+        _log_large_stars("SPCC", r_fluxrad)
         if sources.size == 0:
-            QMessageBox.critical(self, self.tr("SEP Error"), self.tr("All SEP detections rejected by radius filter."))
+            QMessageBox.critical(self, self.tr("Stars Too Large"),
+                _too_large_stars_text(self.tr, r_fluxrad, getattr(self, "pixscale", None)))
             return
 
         # SIMBAD starts now, after detection, not during it: sep.extract holds
@@ -3304,6 +3354,11 @@ class SFCCDialog(QDialog):
         # ── Step 3: Gaia bulk library positional match ─────────────────────
         self.star_list = []
         gaia_source_map: dict[int, int] = {}   # sep_index → gaia source_id
+        # 3" unless the image was solved on a binned copy (plate_solution_check).
+        from setiastro.saspro.plate_solution_check import dialog_match_radius
+        match_r = dialog_match_radius(self)
+        if match_r != 3.0:
+            print(f"[SPCC] Binned plate solution: matching catalog stars within {match_r:.1f}\" instead of 3\"")
 
         if self._use_gaia_fallback():
             try:
@@ -3316,7 +3371,7 @@ class SFCCDialog(QDialog):
 
                     coords_list = [(float(sky_coords[i, 0]), float(sky_coords[i, 1]))
                                    for i in range(len(sources))]
-                    batch_results = lib.find_nearest_batch(coords_list, radius_arcsec=3.0)
+                    batch_results = lib.find_nearest_batch(coords_list, radius_arcsec=match_r)
 
                     for sep_idx, (sid, sep_arcsec) in batch_results.items():
                         gaia_source_map[sep_idx] = sid
@@ -3449,7 +3504,7 @@ class SFCCDialog(QDialog):
                 ddecs = sl_decs - sdec
                 seps  = np.hypot(dras, ddecs) * 3600.0
                 j = int(np.argmin(seps))
-                if seps[j] > 3.0:
+                if seps[j] > match_r:
                     continue
 
                 st = self.star_list[j]
@@ -3896,11 +3951,13 @@ class SFCCDialog(QDialog):
                 gray, sources["x"], sources["y"],
                 2.0 * sources["a"], 0.5,
                 normflux=sources["flux"], subpix=5)
-            mask = (r_fluxrad > 0.2) & (r_fluxrad <= 10)
+            mask = (r_fluxrad > 0.2) & (r_fluxrad <= _MAX_STAR_HFR_PX)
             sources = sources[mask]
+            _log_large_stars("SPCC", r_fluxrad)
             del gray, data_sub
             if sources.size == 0:
-                QMessageBox.critical(self, self.tr("SEP Error"), self.tr("All SEP detections rejected by radius filter."))
+                QMessageBox.critical(self, self.tr("Stars Too Large"),
+                    _too_large_stars_text(self.tr, r_fluxrad, getattr(self, "pixscale", None)))
                 return
 
             # ── Match star_list → current SEP sources ─────────────────────
@@ -4514,10 +4571,12 @@ class SFCCDialog(QDialog):
             2.0 * sources["a"], 0.5,
             normflux=sources["flux"], subpix=5,
         )
-        mask    = (r_fluxrad > 0.2) & (r_fluxrad <= 10)
+        mask    = (r_fluxrad > 0.2) & (r_fluxrad <= _MAX_STAR_HFR_PX)
         sources = sources[mask]
+        _log_large_stars("SPCC", r_fluxrad)
         if sources.size == 0:
-            QMessageBox.critical(self, self.tr("SEP Error"), self.tr("All SEP detections rejected by radius filter."))
+            QMessageBox.critical(self, self.tr("Stars Too Large"),
+                _too_large_stars_text(self.tr, r_fluxrad, getattr(self, "pixscale", None)))
             return
 
         _sfcc_status(self, f"Gradient: {sources.size:,} sources detected — matching to catalog…")

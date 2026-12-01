@@ -50268,6 +50268,14 @@ Convierta la imagen que desea extraer en la vista activa y vuelva a pulsar Calib
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>Se crearon {0} y {1} (NBExtract). Para comparar otro valor de Q, cámbielo en Avanzado y vuelva a pulsar Extraer. Cierre NBExtract cuando termine.</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>Establecido a partir de la palabra clave FILTER de la imagen: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>Establecido a partir del nombre de archivo de la imagen.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

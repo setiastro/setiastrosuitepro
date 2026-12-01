@@ -49185,6 +49185,14 @@ Make the image you want to extract the active view and Calibrate again.</source>
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>{0} と {1} を作成しました (NBExtract)。別の Q と比較するには、「詳細設定」で変更して再度抽出してください。終わったら NBExtract を閉じてください。</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>画像の FILTER キーワードから設定しました: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>画像のファイル名から設定しました。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

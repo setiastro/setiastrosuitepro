@@ -49960,6 +49960,14 @@ Faites de l'image à extraire la vue active et calibrez à nouveau.</translation
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>{0} et {1} ont été créés (NBExtract). Pour comparer un autre Q, modifiez-le sous Avancé et cliquez à nouveau sur Extraire. Fermez NBExtract quand vous avez terminé.</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>Défini d'après le mot-clé FILTER de l'image: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>Défini d'après le nom de fichier de l'image.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

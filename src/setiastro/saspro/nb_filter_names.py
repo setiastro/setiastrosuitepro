@@ -44,16 +44,17 @@ _DUAL_MARKERS = (
     "duo narrow", "dual narrow"
 )
 
-# Every token classify_filter_name keys on (filter_name_recognized).
-_RECOGNIZED_TOKENS = (
+# Emission-line tokens (filter_name_recognized).
+_LINE_TOKENS = (
     "ha", "halpha", "sii", "s2", "oiii", "o3", "hb", "hbeta",
     "sio3", "sioiii", "sihb",
-    "lextreme", "lenhance", "lultimate", "nbz", "nbzu", "alpt", "alp",
-    "duo-band", "duoband", "dual band", "dual-band", "dualband",
-    "dual", "duo", "2band", "2-band", "two band",
-    "bicolor", "bi-color", "bicolour", "bi-colour",
-    "dualnb", "dual-nb", "duo-nb", "duonb", "duo narrow", "dual narrow",
 )
+
+# Words that hold a vendor or dual token by accident: "alpha" holds ALP-T's
+# "alp" (so H-alpha read as a Ha/OIII dual), and "individual", "residual"
+# and "gradual" hold "dual". They are blanked out before the vendor and dual
+# checks only; the line checks still see them, so "H-alpha" is Ha.
+_FALSE_FRIENDS = ("alpha", "individual", "residual", "gradual")
 
 
 def norm_filter_key(s) -> str:
@@ -63,9 +64,18 @@ def norm_filter_key(s) -> str:
     return re.sub(r"[^a-z0-9]+", "", s)
 
 
+def _vendor_key(k: str) -> str:
+    """A normalized key with the false friends blanked out. The "|" keeps
+    the letters on either side from joining into a new token."""
+    for w in _FALSE_FRIENDS:
+        k = k.replace(w, "|")
+    return k
+
+
 def classify_filter_name(name) -> str:
     """The lines a filter name says it passes (see the module docstring)."""
     k = norm_filter_key(name)
+    kv = _vendor_key(k)
     comps = set()
 
     # explicit component tokens
@@ -84,9 +94,9 @@ def classify_filter_name(name) -> str:
                 or re.match(r"si(?![a-z])", k)):   # leading "si" then digit/end
             comps.add("sii")
 
-    if any(alias in k for alias in _VENDOR_ALIASES):
+    if any(alias in kv for alias in _VENDOR_ALIASES):
         comps.update({"ha", "oiii"})
-    if any(m in k for m in _DUAL_MARKERS):
+    if any(m in kv for m in _DUAL_MARKERS):
         comps.update({"ha", "oiii"})
 
     if {"ha", "oiii"}.issubset(comps):  return "DUAL_HA_OIII"
@@ -106,7 +116,10 @@ def filter_name_recognized(name) -> bool:
     k = norm_filter_key(name)
     if not k:
         return False
-    return any(t in k for t in _RECOGNIZED_TOKENS)
+    if any(t in k for t in _LINE_TOKENS):
+        return True
+    kv = _vendor_key(k)
+    return any(t in kv for t in _VENDOR_ALIASES + _DUAL_MARKERS)
 
 
 def _card(h, key):

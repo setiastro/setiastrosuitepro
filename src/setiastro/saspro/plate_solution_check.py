@@ -28,6 +28,7 @@ from PyQt6.QtCore import QCoreApplication, QSettings
 from PyQt6.QtWidgets import QMessageBox
 
 MATCH_RADIUS_ARCSEC = 3.0      # the radius SPCC and SSSC match with
+BINNED_MATCH_MAX_ARCSEC = 6.0  # ceiling for a solution found on a binned copy
 DECOY_OFFSET_ARCSEC = 60.0     # far past any usable solution's error
 MIN_CATALOG_STARS = 15         # fewer in the field: too little to judge
 MIN_DETECTIONS = 10
@@ -36,6 +37,64 @@ CHANCE_P = 0.01                # this many matches this likely by chance = bad
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("PlateSolutionCheck", text)
+
+
+def _header_number(header, key: str) -> float | None:
+    """A numeric card from an astropy Header or a plain dict, or None."""
+    try:
+        value = header.get(key) if hasattr(header, "get") else None
+    except Exception:
+        return None
+    if isinstance(value, (tuple, list)):
+        value = value[0] if value else None
+    if isinstance(value, dict):
+        value = value.get("value")
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def match_radius_arcsec(*headers) -> float:
+    """How close a detection must sit to a catalog star to be that star.
+
+    3" for a normal solution. A solution found on a binned copy (SOLVBIN,
+    plate_solver's retry for out-of-focus or faint stars) is only as precise
+    as the binned pixels it was fitted on. On stevecoh's out-of-focus
+    NGC 7380 a 4x4 solve put the brighter stars a median 2.05" from Gaia
+    (p90 2.95"), against 1.12" for the full-resolution solve, and a 3" match
+    dropped 23 % of them. For such a solution the radius is its own
+    95th-percentile error (SOLVP95), capped at BINNED_MATCH_MAX_ARCSEC. Every
+    full-resolution solve keeps exactly 3".
+
+    The first header that carries SOLVBIN decides. A document's wcs_header
+    is a WCS-only copy without the SOLV* cards, so callers pass the
+    original_header as well.
+    """
+    for header in headers:
+        if header is None:
+            continue
+        binned = _header_number(header, "SOLVBIN")
+        if binned is None:
+            continue
+        p95 = _header_number(header, "SOLVP95")
+        if binned < 2 or p95 is None:
+            return MATCH_RADIUS_ARCSEC
+        return float(min(BINNED_MATCH_MAX_ARCSEC, max(MATCH_RADIUS_ARCSEC, p95)))
+    return MATCH_RADIUS_ARCSEC
+
+
+def dialog_match_radius(dlg) -> float:
+    """match_radius_arcsec for a calibration dialog's active image."""
+    headers = [getattr(dlg, "current_header", None)]
+    try:
+        doc = dlg.doc_manager.get_active_document()
+        meta = getattr(doc, "metadata", None) or {}
+        headers += [meta.get("original_header"), meta.get("fits_header"), meta.get("header")]
+    except Exception:
+        pass
+    return match_radius_arcsec(*headers)
 
 
 def _unit(ra_deg, dec_deg) -> np.ndarray:
@@ -127,7 +186,8 @@ def wcs_match_test(det_ra, det_dec, cat_ra, cat_dec,
     return out
 
 
-def check_gaia_library(sky_coords) -> dict | None:
+def check_gaia_library(sky_coords,
+                       radius_arcsec: float = MATCH_RADIUS_ARCSEC) -> dict | None:
     """wcs_match_test against the local Gaia library; None when it isn't installed."""
     from setiastro.saspro.gaia_database import get_library
     lib = get_library()
@@ -135,7 +195,7 @@ def check_gaia_library(sky_coords) -> dict | None:
         return None
     sc = np.asarray(sky_coords, dtype=np.float64)
     ra, dec = sc[:, 0], sc[:, 1]
-    pad = (DECOY_OFFSET_ARCSEC + MATCH_RADIUS_ARCSEC) / 3600.0
+    pad = (DECOY_OFFSET_ARCSEC + float(radius_arcsec)) / 3600.0
     dec_min = max(-90.0, float(dec.min()) - pad)
     dec_max = min(90.0, float(dec.max()) + pad)
     cosd = max(1e-6, math.cos(math.radians(max(abs(dec_min), abs(dec_max)))))
@@ -144,7 +204,7 @@ def check_gaia_library(sky_coords) -> dict | None:
     if ra_min < 0.0 or ra_max > 360.0:         # the box crosses 0h: read the band
         ra_min, ra_max = 0.0, 360.0
     cat_ra, cat_dec = lib.positions_in_box(ra_min, ra_max, dec_min, dec_max)
-    return wcs_match_test(ra, dec, cat_ra, cat_dec)
+    return wcs_match_test(ra, dec, cat_ra, cat_dec, radius_arcsec=float(radius_arcsec))
 
 
 def _have_blind_index() -> bool:
@@ -223,15 +283,17 @@ def check_dialog_plate_solution(dlg, sky_coords, *, tool: str, log_tag: str) -> 
     "resolved" when the image was just re-solved and the step should start over.
     Headless runs never prompt: a solution that looks wrong stops them.
     """
+    radius = dialog_match_radius(dlg)
     try:
-        res = check_gaia_library(sky_coords)
+        res = check_gaia_library(sky_coords, radius_arcsec=radius)
     except Exception as e:
         print(f"[{log_tag}] Plate solution check skipped: {e}")
         return "ok"
     if res is None:
         return "ok"                        # no local Gaia library to check against
     print(f"[{log_tag}] Plate solution check: {res['matched']:,} of "
-          f"{res['n_det']:,} detections on a Gaia star, chance ~{res['chance']:.1f} "
+          f"{res['n_det']:,} detections on a Gaia star within {radius:.1f}\", "
+          f"chance ~{res['chance']:.1f} "
           f"(p={res['p']:.2g}), {res['n_cat']:,} catalog stars in the field "
           f"-> {res['verdict']}")
     if res["verdict"] != "bad":

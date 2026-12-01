@@ -1805,10 +1805,13 @@ class AstroSuiteProMainWindow(
         return self.linker.group_of(sw.widget()) if hasattr(self, "linker") else None
 
     def _on_linkview_drop(self, payload: dict, target_sw: QMdiSubWindow | None):
+        """Alt+drag released on a window's title bar or frame. A drop on the
+        image itself is handled by the view; both link through link_to, so
+        the link, its badge, Unlink and the size/zoom snap are the same."""
         if not target_sw:
             return
         target_view = target_sw.widget()
-        if not hasattr(target_view, "set_view_transform"):
+        if not hasattr(target_view, "link_to"):
             return
 
         src_id = payload.get("source_view_id")
@@ -1824,47 +1827,10 @@ class AstroSuiteProMainWindow(
                 break
         if src_view is None or src_view is target_view:
             return
-
-        self._link_views_bidirectional(src_view, target_view, payload.get("modes", {}))
-
-    def _link_views_bidirectional(self, a, b, modes):
-        # Create a small registry to avoid duplicate connections
-        if not hasattr(self, "_view_links"):
-            self._view_links = set()
-        key = tuple(sorted((id(a), id(b))))
-        if key in self._view_links:
+        if not hasattr(src_view, "link_to"):
             return
-        self._view_links.add(key)
 
-        # Copy autostretch state once (optional)
-        if modes.get("autostretch_once", True):
-            try:
-                b.set_autostretch(a.autostretch_enabled)
-                b.set_autostretch_profile(a.autostretch_profile)
-                b.set_autostretch_target(a.autostretch_target)
-                b.set_autostretch_sigma(a.autostretch_sigma)
-            except Exception:
-                pass
-
-        # Live pan/zoom both ways
-        def apply_to(dst):
-            return lambda scale, h, v: dst.set_view_transform(scale, h, v, from_link=True)
-
-        a.viewTransformChanged.connect(apply_to(b))
-        b.viewTransformChanged.connect(apply_to(a))
-
-        # Immediately snap B to A so they look linked right away
-        try:
-            s, h, v = a._current_transform()
-            b.set_view_transform(s, h, v, from_link=True)
-        except Exception:
-            pass
-
-        # Optional: toast/status to confirm
-        try:
-            self.statusBar().showMessage(self.tr("Linked views: {0} <-> {1}").format(a.base_doc_title(), b.base_doc_title()), 4000)
-        except Exception:
-            pass
+        src_view.link_to(target_view)
 
 
     # --- Shortcuts -> View Panels (dynamic) --------------------------------------

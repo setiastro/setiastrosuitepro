@@ -160,14 +160,15 @@ Everything in the view is <b>already there</b> &mdash; no mode switch, no prefer
 <div class="tip">Autostretch does not alter the file, the processing history, or any downstream computation. It only changes what you see on screen. All tools (stacking, calibration, masks, measurements) operate on the raw data regardless of whether autostretch is on.</div>
 
 <h2 id="s9">9. Linked views in detail</h2>
-<p>Alt+drag the <span class="glyph">⧉</span> handle from one view onto another to link them. Once linked:</p>
+<p>Alt+drag the <span class="glyph">⧉</span> handle from one view onto another to link them. The view you drop on takes the window size, zoom and position of the view you dragged from, so the two windows show the same part of the image straight away. Once linked:</p>
 <ul>
 <li>Panning either view pans the other to the matching image coordinate.</li>
 <li>Zooming either view zooms the other to the same scale.</li>
 <li>A <span class="glyph" style="font-size:14px">🔗</span> badge appears in the title bars of both views.</li>
 <li>Linking is <b>transitive</b> &mdash; link A to B, then B to C, and now A, B, and C are all linked as a group. All three move together.</li>
 </ul>
-<p>Linked views don't need to be the same size. If you link a 400&times;300 preview window to a 1920&times;1200 main image, they still track together &mdash; each view works out from its own viewport which image coordinate should be centred and nudges its own scrollbars accordingly. The sync is live during the drag, not just at drag end.</p>
+<p>Linked views don't need to stay the same size. Resize either window after linking and they still track together &mdash; each view works out from its own viewport which image coordinate should be centred and nudges its own scrollbars accordingly. The sync is live during the drag, not just at drag end.</p>
+<p><b>Link Pan/Zoom</b> on the View menu and toolbar puts the active view in group A, B, C or D instead (each click moves it to the next group). The first view in a group is its parent: each view that joins later takes the parent's window size, zoom and position. With either kind of link, no window is resized while either of the two is maximized or minimized.</p>
 <p>To unlink: right-click &rarr; <b>Unlink from Linked Views</b>. This removes the current view from the group entirely; the other members stay linked to each other.</p>
 
 <h2 id="s10">10. Masks</h2>

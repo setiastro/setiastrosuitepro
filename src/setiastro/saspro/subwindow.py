@@ -1187,6 +1187,15 @@ class ImageSubWindow(QWidget):
             except Exception:
                 pass
 
+        # Same window size as the initiator first: the snap below centres
+        # each peer from its own viewport, so equal windows show the same
+        # part of the image.
+        for peer in merged - {self}:
+            try:
+                peer.match_window_size_to(self)
+            except Exception:
+                pass
+
         # Snap everyone to the initiator’s transform immediately
         try:
             s = float(self.scale)
@@ -1198,6 +1207,27 @@ class ImageSubWindow(QWidget):
         except Exception:
             pass
 
+
+    def match_window_size_to(self, other) -> bool:
+        """Resize the window holding this view to the size of the window
+        holding *other*. Used when views are linked, so the receiving view
+        shows the same field as its parent. Skipped when either window is
+        maximized, minimized or rolled up. True when the size changed."""
+        try:
+            sw = self._mdi_subwindow()
+            src = other._mdi_subwindow()
+            if sw is None or src is None or sw is src:
+                return False
+            for w in (sw, src):
+                if w.isMaximized() or w.isMinimized() or w.isShaded():
+                    return False
+            size = src.size()
+            if size.width() < 100 or size.height() < 100 or sw.size() == size:
+                return False
+            sw.resize(size)
+            return True
+        except Exception:
+            return False
 
     def unlink_from(self, other: "ImageSubWindow"):
         if other in self._linked_views:
@@ -1340,28 +1370,62 @@ class ImageSubWindow(QWidget):
             _lo = self._min_scale * min(1.0, ratio)
             _hi = self._max_scale * max(1.0, ratio)
             scale = float(max(_lo, min(scale, _hi)))
-            if abs(scale - self.scale) > 1e-9:
+            zoomed = abs(scale - self.scale) > 1e-9
+            if zoomed:
                 self.scale = scale
                 self._render(rebuild=False)   # fast present; resizes label synchronously
                 self._update_zoom_label()
                 self._request_zoom_redraw()
 
             vp = self.scroll.viewport()
-            lbl = self.label
-            lx = float(fx) * float(lbl.width())
-            ly = float(fy) * float(lbl.height())
-
-            hbar = self.scroll.horizontalScrollBar()
-            vbar = self.scroll.verticalScrollBar()
-            new_h = int(round(lx - vp.width() * 0.5))
-            new_v = int(round(ly - vp.height() * 0.5))
-            hbar.setValue(max(hbar.minimum(), min(new_h, hbar.maximum())))
-            vbar.setValue(max(vbar.minimum(), min(new_v, vbar.maximum())))
+            self._center_on_fraction(fx, fy)
+            if zoomed:
+                # A zoom can make a scrollbar appear or vanish, but Qt shows
+                # or hides it from a queued call after this returns. The
+                # viewport then changes width and the centre slides by half a
+                # scrollbar. Centre again once that has happened.
+                self._link_recentre = (float(fx), float(fy),
+                                       vp.width(), vp.height())
+                QTimer.singleShot(0, self._finish_linked_center)
         finally:
             self._suppress_link_emit = False
 
         if not from_link:
             self._schedule_emit_view_transform()
+
+    def _center_on_fraction(self, fx, fy):
+        """Scroll so the image fraction (fx, fy) sits at the viewport centre."""
+        vp = self.scroll.viewport()
+        lbl = self.label
+        lx = float(fx) * float(lbl.width())
+        ly = float(fy) * float(lbl.height())
+
+        hbar = self.scroll.horizontalScrollBar()
+        vbar = self.scroll.verticalScrollBar()
+        new_h = int(round(lx - vp.width() * 0.5))
+        new_v = int(round(ly - vp.height() * 0.5))
+        hbar.setValue(max(hbar.minimum(), min(new_h, hbar.maximum())))
+        vbar.setValue(max(vbar.minimum(), min(new_v, vbar.maximum())))
+
+    def _finish_linked_center(self):
+        """Deferred half of apply_linked_center: centre again if a scrollbar
+        appeared or vanished and changed the viewport size."""
+        pending = getattr(self, "_link_recentre", None)
+        self._link_recentre = None
+        if pending is None:
+            return
+        fx, fy, w0, h0 = pending
+        try:
+            vp = self.scroll.viewport()
+            if vp.width() == w0 and vp.height() == h0:
+                return
+            self._suppress_link_emit = True
+            try:
+                self._center_on_fraction(fx, fy)
+            finally:
+                self._suppress_link_emit = False
+        except RuntimeError:
+            pass   # view closed in the meantime
 
     def _set_link_badge(self, on: bool):
         self._link_badge_on = bool(on)

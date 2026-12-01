@@ -53078,6 +53078,14 @@ Rendi l'immagine da estrarre la vista attiva e Calibra di nuovo.</translation>
       <source>Created {0} and {1} (NBExtract). To compare another Q, change it under Advanced and Extract again. Close NBExtract when you're done.</source>
       <translation>Immagini create: {0} e {1} (NBExtract). Per confrontare un altro Q, cambialo in Avanzate ed Estrai di nuovo. Chiudi NBExtract quando hai finito.</translation>
     </message>
+    <message>
+      <source>Set from the image's FILTER keyword: {0}</source>
+      <translation>Impostato dalla parola chiave FILTER dell'immagine: {0}</translation>
+    </message>
+    <message>
+      <source>Set from the image's file name.</source>
+      <translation>Impostato dal nome file dell'immagine.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>

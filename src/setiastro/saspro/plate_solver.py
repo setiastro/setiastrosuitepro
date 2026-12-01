@@ -5994,7 +5994,9 @@ def show_solve_summary(parent, hdr: Header, img_w: int, img_h: int,
             lines.append(tr(
                 "<b>Solved on:</b>  a {0}×{0} binned copy — the stars "
                 "were too large or too faint at full resolution. The solution "
-                "is scaled back to the full image.").format(_sb))
+                "is scaled back to the full image. If the stars look large and "
+                "soft, the image is out of focus: binning rescues the solve, "
+                "not the data.").format(_sb))
     except Exception:
         pass
     if not lines:
