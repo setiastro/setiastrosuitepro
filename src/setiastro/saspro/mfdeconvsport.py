@@ -1496,7 +1496,8 @@ _PAPER_STOP_TOL = 1e-4      # mean |u_k / u_(k-1) - 1| over pixels with data; pa
 _TARGET_SIGMA = 0.0         # r = 1: deconvolve to a Gaussian of this sigma (px), 0 = to a point
 _MODEL_VARIANCE = True      # variance shot term from the seed model, not each frame's own pixels
 _FAST_PREP = True           # PSFs + star mask from the GPU median seed, no per-frame detection
-_DERING = True              # local dark deringing: x near stars never dips below the background
+_DERING = False             # local dark deringing floor: OFF, it fought dark lanes (soft, speckled shadows)
+_FAST_SKY = True            # model-variance sky noise from NumPy cells (False: SEP, one frame at a time)
 
 def _estimate_scalar_variance_t(r):
     # r: tensor on device
@@ -2026,7 +2027,14 @@ def _model_variance_setup(data, model, varmap_cfg=None, status_cb=lambda s: None
         maps, aa = [], np.zeros(C, dtype=np.float32)
         for c in range(C):
             sub = np.ascontiguousarray(f3[min(c, f3.shape[0] - 1), ::S, ::S])
-            rms_map, rms, sky = cell_sky_rms(sub, cell)
+            if _FAST_SKY:
+                rms_map, rms, sky = cell_sky_rms(sub, cell)
+            else:                                         # SEP (sigma-clipped mesh), as before
+                import sep as _sep
+                nod = ~(np.isfinite(sub) & (sub != 0.0))
+                bk = _sep.Background(np.where(nod, 0.0, sub).astype(np.float32), mask=nod, bw=cell, bh=cell)
+                rms_map = np.maximum(np.asarray(bk.rms(), dtype=np.float32), 1e-6)
+                rms, sky = max(float(bk.globalrms), 1e-6), float(bk.globalback)
             maps.append(rms_map ** 2)
             aa[c] = float(np.clip(rms * rms / sky, 0.0, 10.0)) if sky > 1e-6 else 0.0
         return np.stack(maps, 0), aa

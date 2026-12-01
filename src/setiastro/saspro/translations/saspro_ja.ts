@@ -4747,6 +4747,18 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Find where a lunar image sits on the Moon and label its features</source>
       <translation>月の画像が月面のどこにあるかを特定し、地形にラベルを付けます</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Toolbar</source>
+      <translation>ツールバー</translation>
+    </message>
+    <message>
+      <source>Banding Blaster...</source>
+      <translation>Banding Blaster...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -10932,6 +10944,52 @@ Reduces tiling artifacts on images with extreme bright/dark contrast within a si
       <source>Unhandled Thread Exception</source>
       <translation>未処理のスレッド例外</translation>
     </message>
+    <message>
+      <source>SASpro is still running, so you can keep working and save your images.
+
+To report this, Email Report opens your email program with the report filled in, addressed to {0}. Copy Report puts it on the clipboard for webmail or a forum post. The details are below and in saspro.log.</source>
+      <translation>SASpro は引き続き動作しているため、作業を続けて画像を保存できます。
+
+この問題を報告するには、「メールで報告」を使うと {0} 宛てのレポートを入力した状態でメールプログラムが開きます。「レポートをコピー」はウェブメールやフォーラム投稿用にレポートをクリップボードにコピーします。詳細は以下および saspro.log にあります。</translation>
+    </message>
+    <message>
+      <source>Email Report…</source>
+      <translation>メールで報告…</translation>
+    </message>
+    <message>
+      <source>Copy Report</source>
+      <translation>レポートをコピー</translation>
+    </message>
+    <message>
+      <source>Opens a new email to {0} in your email program, with the report filled in.
+The full report is also copied to the clipboard. You choose whether to send it.</source>
+      <translation>メールプログラムで {0} 宛ての新しいメールを、レポートを入力した状態で開きます。
+レポート全文はクリップボードにもコピーされます。送信するかどうかはご自身で決められます。</translation>
+    </message>
+    <message>
+      <source>Copy the report (versions, error and traceback) to the clipboard.</source>
+      <translation>レポート (バージョン、エラー、トレースバック) をクリップボードにコピーします。</translation>
+    </message>
+    <message>
+      <source>Copied ✓</source>
+      <translation>コピーしました ✓</translation>
+    </message>
+    <message>
+      <source>Email Opened ✓</source>
+      <translation>メールを開きました ✓</translation>
+    </message>
+    <message>
+      <source>Email Report</source>
+      <translation>メールで報告</translation>
+    </message>
+    <message>
+      <source>No email program is set up on this computer.
+
+The report is on your clipboard: paste it into an email to {0}.</source>
+      <translation>このコンピューターにはメールプログラムが設定されていません。
+
+レポートはクリップボードにあります: {0} 宛てのメールに貼り付けてください。</translation>
+    </message>
   </context>
   <context>
     <name>CropDialogPro</name>
@@ -11158,6 +11216,68 @@ Tip: you can also Shift + drag the box to rotate it.</source>
     <message>
       <source>⊞ Multi-Image Overlap</source>
       <translation>⊞ マルチ画像オーバーラップ</translation>
+    </message>
+    <message>
+      <source>Guides:</source>
+      <translation>構図ガイド:</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>なし</translation>
+    </message>
+    <message>
+      <source>Rule of Thirds</source>
+      <translation>三分割法</translation>
+    </message>
+    <message>
+      <source>Golden Ratio</source>
+      <translation>黄金比</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>グリッド</translation>
+    </message>
+    <message>
+      <source>Diagonals</source>
+      <translation>対角線</translation>
+    </message>
+    <message>
+      <source>Golden Triangle</source>
+      <translation>黄金三角形</translation>
+    </message>
+    <message>
+      <source>Golden Spiral</source>
+      <translation>黄金螺旋</translation>
+    </message>
+    <message>
+      <source>Composition guide drawn inside the crop box.
+Grid uses square cells with lines through the centre, for centring
+a planet or the Moon.
+O cycles the guides, Shift+O their orientation.</source>
+      <translation>切り抜きボックス内に描画される構図ガイド。
+グリッドは中心を通る線を持つ正方形のセルで、惑星や月を
+中央に配置するのに使います。
+O でガイドを切り替え、Shift+O で向きを切り替えます。</translation>
+    </message>
+    <message>
+      <source>Flip</source>
+      <translation>反転</translation>
+    </message>
+    <message>
+      <source>Turn the golden triangle or spiral toward another corner (Shift+O)</source>
+      <translation>黄金三角形または黄金螺旋を別の隅に向けます (Shift+O)</translation>
+    </message>
+    <message>
+      <source>Rulers</source>
+      <translation>ルーラー</translation>
+    </message>
+    <message>
+      <source>Pixel rulers along the top and left of the image</source>
+      <translation>画像の上端と左端に沿ったピクセルルーラー</translation>
+    </message>
+    <message>
+      <source>x {0}  y {1}</source>
+      <translation>x {0}  y {1}</translation>
     </message>
   </context>
   <context>
@@ -15992,6 +16112,36 @@ Settings &gt; WCS + Chart Overlay.</source>
 星座、ディープスカイ天体、恒星名。表示内容は
 設定 &gt; WCS + 星図オーバーレイ で選択します。</translation>
     </message>
+    <message>
+      <source>Linear · Display-Stretch Applied</source>
+      <translation>リニア · Display-Stretch 適用中</translation>
+    </message>
+    <message>
+      <source>This image is linear (unstretched), so Display-Stretch is brightening its view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them,
+and Display-Stretch turns itself off once the image is stretched.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>この画像はリニア (未ストレッチ) のため、Display-Stretch が表示を明るくしています。
+ピクセルは変更されていません。Statistical Stretch などのストレッチはピクセルを変更し、
+画像がストレッチされると Display-Stretch は自動的にオフになります。
+
+クリックすると、このビューの Display-Stretch をオフにします。</translation>
+    </message>
+    <message>
+      <source>Display-Stretch On</source>
+      <translation>Display-Stretch オン</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is brightening this view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>Display-Stretch がこのビューを明るくしています。
+ピクセルは変更されていません。Statistical Stretch などのストレッチはピクセルを変更します。
+
+クリックすると、このビューの Display-Stretch をオフにします。</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -17527,6 +17677,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Status: {0} Trying ASTAP blind solve…</source>
       <translation>ステータス: {0} ASTAP のブラインドソルブを試行中…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Solved on:&lt;/b&gt;  a {0}×{0} binned copy — the stars were too large or too faint at full resolution. The solution is scaled back to the full image. If the stars look large and soft, the image is out of focus: binning rescues the solve, not the data.</source>
+      <translation>&lt;b&gt;ソルブ対象:&lt;/b&gt;  {0}×{0} ビニングしたコピー — フル解像度では星が大きすぎるか暗すぎました。ソルブ結果はフル画像にスケールし直されています。星が大きくぼやけて見える場合は、画像のピントが合っていません: ビニングで救えるのはソルブであって、データではありません。</translation>
     </message>
   </context>
   <context>
@@ -20043,6 +20197,54 @@ never saved, or an install or download is still running.</source>
       <translation>オンにすると、SASpro は閉じる前に確認します。
 オフにすると、未保存の編集がある画像や一度も保存されていない画像、
 実行中のインストール・ダウンロードがある場合にのみ確認します。</translation>
+    </message>
+    <message>
+      <source>Show menus in the macOS menu bar</source>
+      <translation>macOS のメニューバーにメニューを表示</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro's menus sit in the macOS menu bar at the top of the
+screen, and Help gets the macOS search field.
+Unchecked, they sit inside the SASpro window, as on Windows and Linux.
+Uncheck this on a MacBook with a notch, where the macOS menu bar has
+no room for all of SASpro's menus and cuts their names short.
+
+Takes effect after a restart.</source>
+      <translation>オンにすると、SASpro のメニューは画面上部の macOS メニューバーに
+表示され、ヘルプに macOS の検索フィールドが付きます。
+オフにすると、Windows や Linux と同様に SASpro ウィンドウ内に表示されます。
+ノッチのある MacBook ではオフにしてください。macOS のメニューバーに
+SASpro のすべてのメニューを表示する余裕がなく、名前が短く切られてしまいます。
+
+再起動後に有効になります。</translation>
+    </message>
+    <message>
+      <source>Brighten the view of linear images when they open</source>
+      <translation>リニア画像を開いたときに表示を明るくする</translation>
+    </message>
+    <message>
+      <source>A newly opened image or finished stack that is still linear (unstretched) opens with
+Display-Stretch on, so it isn't near-black. Only the view is brightened, never the pixels,
+and Display-Stretch turns itself off once the image is stretched.</source>
+      <translation>新しく開いた画像や完成したスタックがまだリニア (未ストレッチ) の場合は、
+Display-Stretch をオンにして開くため、真っ黒に近い表示になりません。明るくなるのは表示だけでピクセルは変わらず、
+画像をストレッチすると Display-Stretch は自動的にオフになります。</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro next starts.</source>
+      <translation>メニューは SASpro の次回起動時に移動します。</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro restarts. Restart now?</source>
+      <translation>メニューは SASpro の再起動時に移動します。今すぐ再起動しますか？</translation>
+    </message>
+    <message>
+      <source>Restart Now</source>
+      <translation>今すぐ再起動</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>後で</translation>
     </message>
   </context>
   <context>
@@ -28561,6 +28763,30 @@ a gap of', so this setting does not change how darks are combined.</source>
       <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
       <translation>自動ではサイズ、次にゲイン、露出、日付、温度の順で選びます。このグループだけ、別のマスターまたは「なし」を選べます。</translation>
     </message>
+    <message>
+      <source>Save per-frame rejection masks</source>
+      <translation>フレームごとの拒否マスクを保存</translation>
+    </message>
+    <message>
+      <source>Writes one small FITS mask per frame to Rejection_Masks in the stacking directory, on the registered grid:
+white (255) = rejected by the rejection algorithm, grey (128) = no data in that frame (alignment borders, trails removed at calibration), black = used.
+For checking what rejection removed from individual frames. Integration runs a little slower while this is on.</source>
+      <translation>スタッキングディレクトリの Rejection_Masks に、位置合わせ後のグリッド上でフレームごとに小さな FITS マスクを 1 つずつ書き出します:
+白 (255) = 拒否アルゴリズムで拒否、グレー (128) = そのフレームにデータなし (位置合わせによる縁、キャリブレーション時に除去した軌跡)、黒 = 使用。
+個々のフレームから拒否によって何が除外されたかを確認するためのものです。オンの間は統合が少し遅くなります。</translation>
+    </message>
+    <message>
+      <source>Integration complete.</source>
+      <translation>統合が完了しました。</translation>
+    </message>
+    <message>
+      <source>MFDeconv: {0} group(s) deconvolved.</source>
+      <translation>MFDeconv: {0} 個のグループをデコンボリューションしました。</translation>
+    </message>
+    <message>
+      <source>MFDeconv failed for: {0}</source>
+      <translation>MFDeconv に失敗したグループ: {0}</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -34827,6 +35053,34 @@ This may take a minute (~350 MB file).</source>
       <source>🪐  Planet Separations…</source>
       <translation>🪐  惑星との離角…</translation>
     </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Telescopius の天体ページ: フレーミング、回転、プラネタリウム</translation>
+    </message>
+    <message>
+      <source>Framing</source>
+      <translation>フレーミング</translation>
+    </message>
+    <message>
+      <source>Fill % = how much of the frame a target spans with the camera turned to suit: the larger of its major axis over the frame's long side and its minor axis over the short side. Over 100% needs a mosaic. Sizes come from the sky chart catalogs (OpenNGC, Sharpless, LBN, LDN and others).</source>
+      <translation>Fill % (フレーム充填率) = カメラを対象に合わせて回したとき、ターゲットがフレームに占める割合: 長径 ÷ フレームの長辺と、短径 ÷ 短辺のうち大きい方。100% を超える場合はモザイクが必要です。サイズは星図のカタログ (OpenNGC、Sharpless、LBN、LDN など) から取得します。</translation>
+    </message>
+    <message>
+      <source>Filter by frame fill</source>
+      <translation>フレーム充填率で絞り込む</translation>
+    </message>
+    <message>
+      <source>Keep targets without a known size</source>
+      <translation>サイズ不明のターゲットも残す</translation>
+    </message>
+    <message>
+      <source>Abell clusters, many planetary nebulae and some galaxies have no size in the catalogs. Untick to leave them out while filtering by fill.</source>
+      <translation>Abell 銀河団、多くの惑星状星雲、一部の銀河にはカタログにサイズがありません。充填率で絞り込むときにそれらを除外するには、チェックを外してください。</translation>
+    </message>
+    <message>
+      <source>🌠  View on Telescopius…</source>
+      <translation>🌠  Telescopius で表示…</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -35280,6 +35534,14 @@ This may take a minute (~350 MB file).</source>
     <message>
       <source>Target &amp;&amp; Equipment</source>
       <translation>ターゲットと機材</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>機材:</translation>
+    </message>
+    <message>
+      <source>Choose your equipment (Edit… adds a profile)</source>
+      <translation>機材を選択してください (「編集…」でプロファイルを追加できます)</translation>
     </message>
   </context>
   <context>
@@ -40887,6 +41149,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Survey:</source>
       <translation>サーベイ:</translation>
     </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>サーベイ画像を取得中 ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>ファインダーチャートを描画中…</translation>
+    </message>
+    <message>
+      <source>Projecting the image onto the survey…</source>
+      <translation>画像をサーベイに投影中…</translation>
+    </message>
   </context>
   <context>
     <name>FinderChartFromCoordDialog</name>
@@ -40973,6 +41247,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>Survey:</source>
       <translation>サーベイ:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>機材:</translation>
+    </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>サーベイ画像を取得中 ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>ファインダーチャートを描画中…</translation>
     </message>
   </context>
   <context>
@@ -42340,6 +42626,10 @@ Useful for keeping large files off your system drive.</source>
       <source>{0}/{1} groups installed  ·  {2:,} {3} installed of {4:,} in the catalog</source>
       <translation>{0}/{1} グループをインストール済み  ·  カタログの {4:,} 中 {2:,} {3} をインストール済み</translation>
     </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Install the remaining tiers from one release.</source>
+      <translation>異なる Gaia リリースが混在してインストールされています: {0}。各ツールは引き続き動作しますが、層の境界付近の星が重複したり欠けたりすることがあります。残りの層は 1 つのリリースからインストールしてください。</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -42625,6 +42915,10 @@ It will still run. If the multi-core workers can't start, SASpro falls back to s
     <message>
       <source>exposure unknown</source>
       <translation>露出不明</translation>
+    </message>
+    <message>
+      <source>Composing… a large colour frame can take a minute.</source>
+      <translation>合成中… 大きなカラーフレームでは 1 分ほどかかることがあります。</translation>
     </message>
   </context>
   <context>
@@ -43233,6 +43527,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Lunar Solver</source>
       <translation>Lunar Solver</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -43610,6 +43908,30 @@ Tip: Alt+Drag a multi-selection straight onto a view to run the recipe there.</s
     <message>
       <source>pyqtgraph not installed — horizon editor unavailable.</source>
       <translation>pyqtgraph がインストールされていません — 地平線エディターは利用できません。</translation>
+    </message>
+    <message>
+      <source>Edit:</source>
+      <translation>編集対象:</translation>
+    </message>
+    <message>
+      <source>Horizon (lowest visible altitude)</source>
+      <translation>地平線 (見える最低高度)</translation>
+    </message>
+    <message>
+      <source>Ceiling (highest visible altitude)</source>
+      <translation>天井 (見える最高高度)</translation>
+    </message>
+    <message>
+      <source>For a balcony or an overhang: the highest altitude you can see at each azimuth. The line runs between its points all the way round, so add 90° points where the sky is open. Saved as a third column in horizon files.</source>
+      <translation>バルコニーや軒下の場合: 各方位角で見える最高高度です。線は点と点の間を一周つながるため、空が開けている方向には 90° の点を追加してください。地平線ファイルには 3 列目として保存されます。</translation>
+    </message>
+    <message>
+      <source>Remove every point of the line being edited</source>
+      <translation>編集中の線のすべての点を削除します</translation>
+    </message>
+    <message>
+      <source>Loaded {0} points with a ceiling from {1}</source>
+      <translation>{1} から天井付きの {0} 点を読み込みました</translation>
     </message>
   </context>
   <context>
@@ -44337,6 +44659,162 @@ until you click Merge → Push to View.</source>
       <source>👁  Preview</source>
       <translation>👁  プレビュー</translation>
     </message>
+    <message>
+      <source>The image the layers sit on. Every open view keeps its own layer stack.</source>
+      <translation>レイヤーを重ねるベース画像。開いている各ビューは、それぞれ独自のレイヤースタックを持ちます。</translation>
+    </message>
+    <message>
+      <source>Add Layer</source>
+      <translation>レイヤーを追加</translation>
+    </message>
+    <message>
+      <source>Add an open view as a layer above the selected one.
+You can also drag a view's ⧉ tab onto the list.</source>
+      <translation>開いているビューを、選択中のレイヤーの上にレイヤーとして追加します。
+ビューの ⧉ タブをリストにドラッグしても追加できます。</translation>
+    </message>
+    <message>
+      <source>Duplicate the selected layer</source>
+      <translation>選択したレイヤーを複製</translation>
+    </message>
+    <message>
+      <source>Move the selected layer up</source>
+      <translation>選択したレイヤーを上へ移動</translation>
+    </message>
+    <message>
+      <source>Move the selected layer down</source>
+      <translation>選択したレイヤーを下へ移動</translation>
+    </message>
+    <message>
+      <source>Delete the selected layers (Del)</source>
+      <translation>選択したレイヤーを削除 (Del)</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>ブレンド</translation>
+    </message>
+    <message>
+      <source>Sigmoid</source>
+      <translation>シグモイド</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>中心</translation>
+    </message>
+    <message>
+      <source>Use another view's brightness as this layer's mask:
+white shows the layer, black hides it.
+Shift+drag a view's ⧉ tab onto a layer does the same.</source>
+      <translation>別のビューの明るさをこのレイヤーのマスクとして使用します:
+白い部分はレイヤーを表示し、黒い部分は隠します。
+ビューの ⧉ タブをレイヤーに Shift+ドラッグしても同じです。</translation>
+    </message>
+    <message>
+      <source>Levels</source>
+      <translation>レベル</translation>
+    </message>
+    <message>
+      <source>Transform</source>
+      <translation>変形</translation>
+    </message>
+    <message>
+      <source>Move, rotate or scale this layer with handles on the preview
+(its mask follows). Click again to finish.</source>
+      <translation>プレビュー上のハンドルでこのレイヤーを移動、回転、スケーリングします
+(マスクも追従します)。もう一度クリックすると終了します。</translation>
+    </message>
+    <message>
+      <source>Transformed</source>
+      <translation>変形済み</translation>
+    </message>
+    <message>
+      <source>Base image</source>
+      <translation>ベース画像</translation>
+    </message>
+    <message>
+      <source>Open an image to start a layer stack.</source>
+      <translation>画像を開くとレイヤースタックを開始できます。</translation>
+    </message>
+    <message>
+      <source>Drag a view's ⧉ tab here to add it as a layer,
+or click Add Layer.</source>
+      <translation>ビューの ⧉ タブをここにドラッグしてレイヤーとして追加するか、
+「レイヤーを追加」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Shift {0}, {1} px</source>
+      <translation>移動 {0}, {1} px</translation>
+    </message>
+    <message>
+      <source>Rotate {0}°</source>
+      <translation>回転 {0}°</translation>
+    </message>
+    <message>
+      <source>Scale {0} × {1}</source>
+      <translation>スケール {0} × {1}</translation>
+    </message>
+    <message>
+      <source>(closed view)</source>
+      <translation>(閉じたビュー)</translation>
+    </message>
+    <message>
+      <source>No layer selected</source>
+      <translation>レイヤーが選択されていません</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>終了</translation>
+    </message>
+    <message>
+      <source>Open an image first</source>
+      <translation>先に画像を開いてください</translation>
+    </message>
+    <message>
+      <source>{0} (this view)</source>
+      <translation>{0} (このビュー)</translation>
+    </message>
+    <message>
+      <source>Hide Layer</source>
+      <translation>レイヤーを非表示</translation>
+    </message>
+    <message>
+      <source>Show Layer</source>
+      <translation>レイヤーを表示</translation>
+    </message>
+    <message>
+      <source>Go to Source View</source>
+      <translation>ソースビューへ移動</translation>
+    </message>
+    <message>
+      <source>Duplicate Layer</source>
+      <translation>レイヤーを複製</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>上へ移動</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>下へ移動</translation>
+    </message>
+    <message>
+      <source>Reset Transform</source>
+      <translation>変形をリセット</translation>
+    </message>
+    <message>
+      <source>Remove Mask</source>
+      <translation>マスクを削除</translation>
+    </message>
+    <message>
+      <source>Delete Layer</source>
+      <translation>レイヤーを削除</translation>
+    </message>
+    <message>
+      <source>Remove all {0} layers from this view?
+Their source views stay open.</source>
+      <translation>このビューから {0} 個のレイヤーをすべて削除しますか？
+ソースビューは開いたままです。</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -44383,6 +44861,66 @@ Use this after editing a view that feeds one of the layers
     <message>
       <source>⧉  Split Before/After</source>
       <translation>⧉  前後を分割</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Difference view</source>
+      <translation>差分表示</translation>
+    </message>
+    <message>
+      <source>Show this layer in Difference mode while you line it up:
+where it matches the image below, it goes black.
+Only the preview; the layer keeps its blend mode.</source>
+      <translation>このレイヤーを位置合わせする間、差分モードで表示します:
+下の画像と一致する部分は黒くなります。
+プレビューのみに適用され、レイヤーのブレンドモードは変わりません。</translation>
+    </message>
+    <message>
+      <source>Put the layer back where it was before any transform</source>
+      <translation>レイヤーを変形前の位置に戻します</translation>
+    </message>
+    <message>
+      <source>Undo the changes made since Transform was clicked  (Esc)</source>
+      <translation>「変形」をクリックしてからの変更を元に戻します  (Esc)</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>完了</translation>
+    </message>
+    <message>
+      <source>Keep the transform  (Enter)</source>
+      <translation>変形を確定します  (Enter)</translation>
+    </message>
+    <message>
+      <source>Keep width and height scaled together</source>
+      <translation>幅と高さを連動してスケーリングします</translation>
+    </message>
+    <message>
+      <source>X</source>
+      <translation>X</translation>
+    </message>
+    <message>
+      <source>Y</source>
+      <translation>Y</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>回転</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>スケール</translation>
+    </message>
+    <message>
+      <source>Drag inside the box to move · a corner to scale (Shift: free, Alt: from the centre) · the round handle or just outside a corner to rotate (Shift: 15° steps) · arrow keys nudge 1 px (Shift: 10, Ctrl: 0.1) · Space+drag or middle button pans · Enter keeps, Esc cancels</source>
+      <translation>ボックス内をドラッグで移動 · 隅をドラッグでスケール (Shift: 自由、Alt: 中心から) · 丸いハンドルまたは隅のすぐ外側をドラッグで回転 (Shift: 15° 刻み) · 矢印キーで 1 px ずつ移動 (Shift: 10、Ctrl: 0.1) · Space+ドラッグまたは中ボタンでパン · Enter で確定、Esc でキャンセル</translation>
+    </message>
+    <message>
+      <source>Transform: {0}</source>
+      <translation>変形: {0}</translation>
     </message>
   </context>
   <context>
@@ -49275,6 +49813,10 @@ Make the image you want to extract the active view and Calibrate again.</source>
       <source>Set from the image's file name.</source>
       <translation>画像のファイル名から設定しました。</translation>
     </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>星が大きすぎます</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -50543,6 +51085,22 @@ The image must be plate-solved.</source>
       <source>🔄 Field Rotation…</source>
       <translation>🔄 視野回転…</translation>
     </message>
+    <message>
+      <source>Telescopius</source>
+      <translation>Telescopius</translation>
+    </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Telescopius の天体ページ: フレーミング、回転、プラネタリウム</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>天井</translation>
+    </message>
+    <message>
+      <source>Peak altitude: {0:.1f}°  |  Imaging window (above {1}, astro night): {2:.1f} h</source>
+      <translation>最大高度: {0:.1f}°  |  撮影可能時間 ({1} より上、天文夜): {2:.1f} 時間</translation>
+    </message>
   </context>
   <context>
     <name>ObjectVisibilityDialog</name>
@@ -50735,6 +51293,14 @@ Variants tried:
     <message>
       <source>Altitude &amp;&amp; Visibility</source>
       <translation>高度と可視性</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>天井</translation>
+    </message>
+    <message>
+      <source>Imaging window (above {0}, astro night):  {1:.1f} h</source>
+      <translation>撮影可能時間 ({0} より上、天文夜):  {1:.1f} 時間</translation>
     </message>
   </context>
   <context>
@@ -53918,6 +54484,10 @@ Tip: run --license to verify activation.</source>
       <source>{0} — Processing</source>
       <translation>{0} — 処理中</translation>
     </message>
+    <message>
+      <source>auto → {0}</source>
+      <translation>自動 → {0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -55634,6 +56204,22 @@ Normal workflow: combine RGB here WITHOUT L, stretch it, stretch L separately, t
       <source>⚠️ Not set — will be picked from first file</source>
       <translation>⚠️ 未設定 — 最初のファイルから選択されます</translation>
     </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>縁を自動切り抜き</translation>
+    </message>
+    <message>
+      <source>Crop each stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own; this removes it. The crop
+differs from clip to clip, so leave it off when stacks must
+match in size (for example R, G and B stacked separately).</source>
+      <translation>各スタックを、採用したすべてのフレームがカバーする領域に切り抜きます。
+ドリフト、視野回転、ローカルワープにより、一部のフレームに
+独自のデータがない縁ができます。これを取り除きます。切り抜きは
+クリップごとに異なるため、スタックのサイズを揃える必要がある場合
+(例: R、G、B を別々にスタックする場合) はオフのままにしてください。</translation>
+    </message>
   </context>
   <context>
     <name>SERStackerDialog</name>
@@ -56160,6 +56746,24 @@ frame position. Only available in Planetary tracking mode.</source>
     <message>
       <source>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI-space)</source>
       <translation>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI 座標)</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>縁を自動切り抜き</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own (repeated edge pixels or
+black); this removes it. The crop differs from clip to clip, so
+leave it off when stacks must match in size (for example R, G
+and B stacked separately).</source>
+      <translation>スタックを、採用したすべてのフレームがカバーする領域に切り抜きます。
+ドリフト、視野回転、ローカルワープにより、一部のフレームに独自の
+データがない縁 (繰り返された端のピクセルや黒) ができます。
+これを取り除きます。切り抜きはクリップごとに異なるため、
+スタックのサイズを揃える必要がある場合 (例: R、G、B を
+別々にスタックする場合) はオフのままにしてください。</translation>
     </message>
   </context>
   <context>
@@ -56902,6 +57506,10 @@ of the active view, all in one go.</source>
 switch to another image or undo.</source>
       <translation>この画像に適用済みです。設定を変更する、別の画像に切り替える、または元に戻すと、
 「キャリブレーション」に戻ります。</translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>星が大きすぎます</translation>
     </message>
   </context>
   <context>
@@ -58954,6 +59562,10 @@ Gaia DR4 では XP スペクトルが G&amp;nbsp;&amp;le;&amp;nbsp;16.5 まで�
 SSSC は SetiAstro Suite Pro の一部です &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>星が大きすぎます</translation>
     </message>
   </context>
   <context>
@@ -61387,6 +61999,196 @@ SASpro に送られる星図には、いずれにしてもアストロメトリ�
       <source>{0} stars (magnitude ≤ {1:.1f}{2}), {3} deep-sky objects</source>
       <translation>恒星 {0} 個 (等級 ≤ {1:.1f}{2})、ディープスカイ天体 {3} 個</translation>
     </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Fold or unfold the layer panel (or drag the bar above the preview) for a larger preview</source>
+      <translation>レイヤーパネルを折りたたむ/展開して (またはプレビュー上部のバーをドラッグして) プレビューを広くします</translation>
+    </message>
+    <message>
+      <source>Edit labels</source>
+      <translation>ラベルを編集</translation>
+    </message>
+    <message>
+      <source>Move labels by dragging them; right-click a label to change its text, add or remove its leader line, hide it or put it back. Off, labels cannot be moved by accident.</source>
+      <translation>ラベルをドラッグして移動します。ラベルを右クリックすると、テキストの変更、引き出し線の追加/削除、非表示、元に戻すことができます。オフのときは、ラベルを誤って動かすことはありません。</translation>
+    </message>
+    <message>
+      <source>Reset labels</source>
+      <translation>ラベルをリセット</translation>
+    </message>
+    <message>
+      <source>Undo every change made to the labels by hand</source>
+      <translation>手動でラベルに加えたすべての変更を元に戻します</translation>
+    </message>
+    <message>
+      <source>Atlas (multi-page PDF)</source>
+      <translation>星図帳 (複数ページの PDF)</translation>
+    </message>
+    <message>
+      <source>Constellation at the chart centre (or named in the title)</source>
+      <translation>星図の中心にある星座 (またはタイトルで指定した星座)</translation>
+    </message>
+    <message>
+      <source>Area of the chart</source>
+      <translation>星図の範囲</translation>
+    </message>
+    <message>
+      <source>Region:</source>
+      <translation>領域:</translation>
+    </message>
+    <message>
+      <source>Horizontal field of every page</source>
+      <translation>各ページの水平方向の視野</translation>
+    </message>
+    <message>
+      <source>Page field:</source>
+      <translation>ページの視野:</translation>
+    </message>
+    <message>
+      <source>Overlap between neighbouring pages. It grows by itself
+where it is needed to leave no gap.</source>
+      <translation>隣接するページ間のオーバーラップ。隙間ができないよう、
+必要な場所では自動的に広がります。</translation>
+    </message>
+    <message>
+      <source>Overlap:</source>
+      <translation>オーバーラップ:</translation>
+    </message>
+    <message>
+      <source>Make Atlas PDF...</source>
+      <translation>星図帳 PDF を作成...</translation>
+    </message>
+    <message>
+      <source>An index chart of the region with the pages numbered, then one
+chart per page, north up, with the current settings. Each page
+tells which page continues it beyond every side.</source>
+      <translation>ページ番号を振った領域の索引星図に続き、現在の設定で北を上にした
+星図を 1 ページに 1 枚ずつ作成します。各ページには、四方の
+続きがどのページにあるかが示されます。</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>名前が空のファイルは、星図の実行時に確認されます。
+
+データ: SASpro のローカル Gaia DR3 ライブラリ (恒星と天の川)、HYG 4.1 (輝星、名前と色、CC BY-SA)、OpenNGC (カタログと星雲の輪郭、CC BY-SA)、Finkbeiner H-alpha および SFD ダストマップ (NASA LAMBDA)、Dobashi et al. 2011 2MASS 減光 (暗黒雲)、RCW、van den Bergh 1966、Cederblad 1946 および Dutra &amp; Bica 2002 (星雲、VizieR)、d3-celestial (星座、BSD)、SASpro カタログ。</translation>
+    </message>
+    <message>
+      <source>Layers ▾</source>
+      <translation>レイヤー ▾</translation>
+    </message>
+    <message>
+      <source>Layers ▴</source>
+      <translation>レイヤー ▴</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes…</source>
+      <translation>画像の深さ (限界等級) を測定中…</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes: stars above {0:g} σ…</source>
+      <translation>画像の深さを測定中: {0:g} σ を超える星…</translation>
+    </message>
+    <message>
+      <source>Drawing the chart…</source>
+      <translation>星図を描画中…</translation>
+    </message>
+    <message>
+      <source>Edit labels: drag a label to move it; right-click it for its text, leader line or to hide it.</source>
+      <translation>ラベルの編集: ラベルをドラッグで移動、右クリックでテキスト、引き出し線、非表示を設定します。</translation>
+    </message>
+    <message>
+      <source>Edit text...</source>
+      <translation>テキストを編集...</translation>
+    </message>
+    <message>
+      <source>Leader line</source>
+      <translation>引き出し線</translation>
+    </message>
+    <message>
+      <source>Hide label</source>
+      <translation>ラベルを非表示</translation>
+    </message>
+    <message>
+      <source>Reset this label</source>
+      <translation>このラベルをリセット</translation>
+    </message>
+    <message>
+      <source>Show hidden label</source>
+      <translation>非表示のラベルを表示</translation>
+    </message>
+    <message>
+      <source>Reset all labels</source>
+      <translation>すべてのラベルをリセット</translation>
+    </message>
+    <message>
+      <source>Label text</source>
+      <translation>ラベルのテキスト</translation>
+    </message>
+    <message>
+      <source>Text (empty: the automatic one):</source>
+      <translation>テキスト (空欄: 自動):</translation>
+    </message>
+    <message>
+      <source>No atlas for this region:
+
+{0}</source>
+      <translation>この領域の星図帳は作成できません:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The atlas of {0} needs {1} pages at this field. Make it anyway?</source>
+      <translation>この視野では {0} の星図帳に {1} ページが必要です。それでも作成しますか？</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}...</source>
+      <translation>{0} の星図帳を描画中...</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}: page {1} of {2}</source>
+      <translation>{0} の星図帳を描画中: {2} ページ中 {1} ページ目</translation>
+    </message>
+    <message>
+      <source>Could not write the atlas:
+
+{0}</source>
+      <translation>星図帳を書き出せませんでした:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} pages + index</source>
+      <translation>{0} ページ + 索引</translation>
+    </message>
+    <message>
+      <source>Atlas written: {0}</source>
+      <translation>星図帳を書き出しました: {0}</translation>
+    </message>
+    <message>
+      <source>Completing the star colours from the Gaia archive…</source>
+      <translation>Gaia アーカイブから恒星の色を補完中…</translation>
+    </message>
+    <message>
+      <source>Writing the SVG chart…</source>
+      <translation>SVG 星図を書き出し中…</translation>
+    </message>
+    <message>
+      <source>Writing the PDF chart…</source>
+      <translation>PDF 星図を書き出し中…</translation>
+    </message>
+    <message>
+      <source>Rendering the PNG chart…</source>
+      <translation>PNG 星図をレンダリング中…</translation>
+    </message>
+    <message>
+      <source>Rendering the chart as a new image…</source>
+      <translation>星図を新しい画像としてレンダリング中…</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -61663,6 +62465,34 @@ SASpro に送られる星図には、いずれにしてもアストロメトリ�
     <message>
       <source>{0} projection, mirrored</source>
       <translation>{0} 図法、鏡像</translation>
+    </message>
+    <message>
+      <source>Reflection Nebulae</source>
+      <translation>反射星雲</translation>
+    </message>
+    <message>
+      <source>Reflection nebulae: their real outlines (Nebula Outlines layer) or their catalog sizes</source>
+      <translation>反射星雲: 実際の輪郭 (「星雲の輪郭」レイヤー) またはカタログ上のサイズ</translation>
+    </message>
+    <message>
+      <source>Caldwell catalog (109 objects): Caldwell numbers on their labels</source>
+      <translation>Caldwell カタログ (109 天体): ラベルに Caldwell 番号を表示</translation>
+    </message>
+    <message>
+      <source>Van den Bergh reflection nebulae (1966)</source>
+      <translation>Van den Bergh 反射星雲 (1966)</translation>
+    </message>
+    <message>
+      <source>Cederblad bright diffuse nebulae (1946)</source>
+      <translation>Cederblad 散光星雲 (1946)</translation>
+    </message>
+    <message>
+      <source>Atlas index, {0} pages</source>
+      <translation>星図帳の索引、{0} ページ</translation>
+    </message>
+    <message>
+      <source>Atlas of {0}</source>
+      <translation>{0} の星図帳</translation>
     </message>
   </context>
   <context>
@@ -62407,6 +63237,10 @@ Overwrite yours? (No keeps yours and skips those.)</source>
     <message>
       <source>No XP spectrum for this star in Gaia DR3. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Gaia DR3 にはこの星の XP スペクトルがありません。XP スペクトルの範囲はおおよそ G ≈ 2.2–15 で、近傍の矮星のほとんどはそれより暗いです。</translation>
+    </message>
+    <message>
+      <source>XP Spectrum — Gaia {0} {1}</source>
+      <translation>XP スペクトル — Gaia {0} {1}</translation>
     </message>
   </context>
   <context>
@@ -64636,6 +65470,14 @@ The aligned files remain in the output directory; you can import them manually.<
       <source>Cancel</source>
       <translation>キャンセル</translation>
     </message>
+    <message>
+      <source>RECENT PROJECTS</source>
+      <translation>最近のプロジェクト</translation>
+    </message>
+    <message>
+      <source>Browse for a project…</source>
+      <translation>プロジェクトを参照…</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>
@@ -65591,6 +66433,10 @@ V {5:.2f}</translation>
       <source>— none —</source>
       <translation>— なし —</translation>
     </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.</source>
+      <translation>トゥルーカラー: B–V で着色した肉眼星 {0} 個。近傍の抽出データは Gaia {1} ですが、インストール済みの XP 層は {2} です。両方が同じリリースになるまで、Gaia 星はグレーのままです。</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -65870,6 +66716,18 @@ All filters: {7} / {8} subs rejected</source>
       <source>Warping tiles</source>
       <translation>タイルをワープ中</translation>
     </message>
+    <message>
+      <source>Loading files</source>
+      <translation>ファイルを読み込み中</translation>
+    </message>
+    <message>
+      <source>Need at least two readable tiles to build a mosaic.</source>
+      <translation>モザイクを作成するには、読み込み可能なタイルが少なくとも 2 つ必要です。</translation>
+    </message>
+    <message>
+      <source>These files could not be read:</source>
+      <translation>次のファイルを読み込めませんでした:</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -66088,6 +66946,74 @@ This usually means too little overlap or too little structure (poor seeing). Try
     <message>
       <source>{0} open view(s).</source>
       <translation>開いているビュー {0} 個。</translation>
+    </message>
+    <message>
+      <source>Tiles to mosaic (finished per-panel stacks): tick open views, or add or drop files:</source>
+      <translation>モザイクにするタイル (パネルごとの完成スタック): 開いているビューをチェックするか、ファイルを追加またはドロップしてください:</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>ファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Add panel files without opening them in SASpro. They are read when you build the mosaic. You can also drop files or a folder onto this window.</source>
+      <translation>パネルのファイルを SASpro で開かずに追加します。ファイルはモザイク作成時に読み込まれます。このウィンドウにファイルやフォルダーをドロップすることもできます。</translation>
+    </message>
+    <message>
+      <source>Clear Files</source>
+      <translation>ファイルをクリア</translation>
+    </message>
+    <message>
+      <source>Remove every added file from the list (open views stay)</source>
+      <translation>追加したすべてのファイルをリストから削除します (開いているビューは残ります)</translation>
+    </message>
+    <message>
+      <source>Trim tile edges:</source>
+      <translation>タイルの縁をトリミング:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Cut this percentage off every edge of every tile (open views and files) before matching, to remove stacking edge artefacts. 5 % takes 5 % of the width from the left and from the right, and 5 % of the height from the top and from the bottom. The open images themselves are not changed.</source>
+      <translation>照合の前に、すべてのタイル (開いているビューとファイル) の各辺からこの割合を切り取り、スタッキングによる縁のアーティファクトを取り除きます。5 % の場合、幅の 5 % を左右それぞれから、高さの 5 % を上下それぞれから切り取ります。開いている画像自体は変更されません。</translation>
+    </message>
+    <message>
+      <source>{0} open view(s), {1} file(s).</source>
+      <translation>開いているビュー {0} 個、ファイル {1} 個。</translation>
+    </message>
+    <message>
+      <source>Add Panel Files</source>
+      <translation>パネルのファイルを追加</translation>
+    </message>
+    <message>
+      <source>Images ({0});;All Files (*)</source>
+      <translation>画像 ({0});;すべてのファイル (*)</translation>
+    </message>
+    <message>
+      <source>No new image files in what was dropped.</source>
+      <translation>ドロップされたものに新しい画像ファイルはありません。</translation>
+    </message>
+    <message>
+      <source>Tick at least two tiles (open views or files).</source>
+      <translation>少なくとも 2 つのタイル (開いているビューまたはファイル) をチェックしてください。</translation>
+    </message>
+    <message>
+      <source>Mosaic opened — {0} tile(s) left out.</source>
+      <translation>モザイクを開きました — {0} 個のタイルを除外。</translation>
+    </message>
+    <message>
+      <source>Some files could not be read</source>
+      <translation>一部のファイルを読み込めませんでした</translation>
+    </message>
+    <message>
+      <source>These files could not be loaded and were left out of the mosaic:
+
+{0}</source>
+      <translation>次のファイルは読み込めなかったため、モザイクから除外しました:
+
+{0}</translation>
     </message>
   </context>
   <context>
@@ -69594,6 +70520,22 @@ pyqtgraph.opengl と PyOpenGL (pip install PyOpenGL) が必要です。</transla
     <message>
       <source>🟢 Good</source>
       <translation>🟢 良い</translation>
+    </message>
+    <message>
+      <source>Opened {0} on Telescopius.</source>
+      <translation>Telescopius で {0} を開きました。</translation>
+    </message>
+    <message>
+      <source>Telescopius has no page link for {0}: its name is on the clipboard for the planetarium's search.</source>
+      <translation>Telescopius には {0} のページへのリンクがありません: プラネタリウムで検索できるよう、名前をクリップボードにコピーしました。</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon, below the ceiling</source>
+      <translation>天井より下かつ {0}° と地平線</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon</source>
+      <translation>{0}° と地平線</translation>
     </message>
   </context>
   <context>
@@ -75376,6 +76318,34 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <source>Tip: drag a tool window's grip here to add the tool</source>
       <translation>ヒント: ツールウィンドウのグリップをここにドラッグするとツールを追加できます</translation>
     </message>
+    <message>
+      <source>Hide this icon</source>
+      <translation>このアイコンを隠す</translation>
+    </message>
+    <message>
+      <source>Tip: Alt+Drag to create</source>
+      <translation>ヒント: Alt を押しながらドラッグして作成</translation>
+    </message>
+    <message>
+      <source>Add to Essentials</source>
+      <translation>基本ツールに追加</translation>
+    </message>
+    <message>
+      <source>Show hidden…</source>
+      <translation>非表示のアイコンを表示…</translation>
+    </message>
+    <message>
+      <source>Reset hidden icons</source>
+      <translation>非表示のアイコンをリセット</translation>
+    </message>
+    <message>
+      <source>Reset to Factory Layout...</source>
+      <translation>工場出荷時のレイアウトにリセット...</translation>
+    </message>
+    <message>
+      <source>Toolbars, panels, theme and background go back to how a new install starts</source>
+      <translation>ツールバー、パネル、テーマ、背景を新規インストール時の状態に戻します</translation>
+    </message>
   </context>
   <context>
     <name>EraserFillPicker</name>
@@ -75530,6 +76500,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Amount is 0, so there is nothing to apply.</source>
       <translation>量が 0 のため、適用するものはありません。</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>_BandingBlasterPresetDialog</name>
@@ -75568,6 +76542,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Open an image first.</source>
       <translation>最初に画像を開いてください。</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutGrip</name>
@@ -75576,6 +76554,10 @@ Drop directly on an image to apply them headlessly.</source>
 Drop it on an image to open {0} for that image.</source>
       <translation>キャンバスにドラッグすると {0} のショートカットを作成し、基本ツールにドラッグするとツールを追加します。
 画像にドロップすると、その画像で {0} を開きます。</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a shortcut with the current settings</source>
+      <translation>キャンバスにドラッグすると、現在の設定でショートカットを作成します</translation>
     </message>
   </context>
   <context>
@@ -76554,6 +77536,14 @@ small fields without an internet connection.</source>
       <source>sample return</source>
       <translation>サンプルリターン</translation>
     </message>
+    <message>
+      <source>The time entered did not match the lighting, so it was solved for about {0} UTC, the time the lighting shows.</source>
+      <translation>入力された時刻が日照条件と一致しなかったため、日照条件が示す時刻である約 {0} UTC でソルブしました。</translation>
+    </message>
+    <message>
+      <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
+      <translation>約 {0} UTC、日照条件から読み取り (入力値は {1} UTC)</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -76681,6 +77671,158 @@ that image with them.</source>
     <message>
       <source>Hide</source>
       <translation>非表示</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfiles</name>
+    <message>
+      <source>Field Rotation equipment</source>
+      <translation>視野回転の機材</translation>
+    </message>
+    <message>
+      <source>Finder Chart equipment</source>
+      <translation>ファインダーチャートの機材</translation>
+    </message>
+    <message>
+      <source>My equipment</source>
+      <translation>マイ機材</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentPicker</name>
+    <message>
+      <source>Telescope and camera used for the field of view. The choice is shared by What's In My Sky, Field Rotation and the Finder Chart.</source>
+      <translation>視野の計算に使う望遠鏡とカメラ。この選択は What's In My Sky、視野回転、ファインダーチャートで共有されます。</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>編集…</translation>
+    </message>
+    <message>
+      <source>Add, change or remove equipment profiles</source>
+      <translation>機材プロファイルを追加、変更、削除します</translation>
+    </message>
+    <message>
+      <source>(no equipment — click Edit…)</source>
+      <translation>(機材なし — 「編集…」をクリック)</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfilesDialog</name>
+    <message>
+      <source>Equipment Profiles</source>
+      <translation>機材プロファイル</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>新規</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>複製</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>削除</translation>
+    </message>
+    <message>
+      <source>Effective focal length, with any reducer or barlow</source>
+      <translation>レデューサーやバローを含めた実効焦点距離</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>名前:</translation>
+    </message>
+    <message>
+      <source>Focal length:</source>
+      <translation>焦点距離:</translation>
+    </message>
+    <message>
+      <source>Pixel pitch:</source>
+      <translation>ピクセルピッチ:</translation>
+    </message>
+    <message>
+      <source>Sensor width:</source>
+      <translation>センサー幅:</translation>
+    </message>
+    <message>
+      <source>Sensor height:</source>
+      <translation>センサー高さ:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Sensor {0:.1f} × {1:.1f} mm</source>
+      <translation>センサー {0:.1f} × {1:.1f} mm</translation>
+    </message>
+    <message>
+      <source>New equipment</source>
+      <translation>新しい機材</translation>
+    </message>
+    <message>
+      <source>Every profile needs a name.</source>
+      <translation>すべてのプロファイルに名前が必要です。</translation>
+    </message>
+    <message>
+      <source>Profile names must be different.</source>
+      <translation>プロファイル名は重複しないようにしてください。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolutionCheck</name>
+    <message>
+      <source>No Gaia catalog star lines up with any of the {0:,} stars found in this image, though {1:,} catalog stars lie in this field.</source>
+      <translation>この視野には {1:,} 個のカタログ星がありますが、この画像で見つかった {0:,} 個の星のどれとも Gaia カタログの星が一致しません。</translation>
+    </message>
+    <message>
+      <source>Gaia catalog stars line up with only {0:,} of the {1:,} stars found in this image: little more than chance alone gives in this field (about {2:,.0f}).</source>
+      <translation>Gaia カタログの星と一致したのは、この画像で見つかった {1:,} 個の星のうち {0:,} 個だけです: この視野で偶然だけでも一致する数 (約 {2:,.0f} 個) とほとんど変わりません。</translation>
+    </message>
+    <message>
+      <source>The plate solution on this image is most likely inaccurate, so {0} would calibrate against the wrong stars.</source>
+      <translation>この画像のプレートソルブ結果は不正確である可能性が高く、{0} は誤った星を基準にキャリブレーションしてしまいます。</translation>
+    </message>
+    <message>
+      <source>Re-solve it with the Gaia blind solver? It ignores the current solution and finds the field from the star pattern alone.</source>
+      <translation>Gaia ブラインドソルバーで再ソルブしますか？ 現在のソルブ結果を無視し、星のパターンだけから視野を特定します。</translation>
+    </message>
+    <message>
+      <source>Re-solving it blind needs a Blind Solve Index, which isn't built yet. Build one on the Gaia DR3 Library dialog, or re-solve the image in the Plate Solver.</source>
+      <translation>ブラインドで再ソルブするにはブラインドソルブ インデックスが必要ですが、まだ構築されていません。Gaia DR3 ライブラリダイアログで構築するか、プレートソルバーで画像を再ソルブしてください。</translation>
+    </message>
+    <message>
+      <source>Plate Solution Looks Wrong</source>
+      <translation>プレートソルブ結果が正しくないようです</translation>
+    </message>
+    <message>
+      <source>Re-solve (Gaia Blind)</source>
+      <translation>再ソルブ (Gaia ブラインド)</translation>
+    </message>
+    <message>
+      <source>Continue Anyway</source>
+      <translation>それでも続行</translation>
+    </message>
+    <message>
+      <source>No active image.</source>
+      <translation>アクティブな画像がありません。</translation>
+    </message>
+    <message>
+      <source>Re-solve Failed</source>
+      <translation>再ソルブに失敗しました</translation>
+    </message>
+    <message>
+      <source>The Gaia blind solver could not solve this image:
+
+{0}</source>
+      <translation>Gaia ブラインドソルバーでこの画像をソルブできませんでした:
+
+{0}</translation>
     </message>
   </context>
 </TS>

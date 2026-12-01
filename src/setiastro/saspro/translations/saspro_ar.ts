@@ -4745,6 +4745,18 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Find where a lunar image sits on the Moon and label its features</source>
       <translation>تحديد موقع صورة قمرية على القمر وتسمية معالمها</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Toolbar</source>
+      <translation>شريط الأدوات</translation>
+    </message>
+    <message>
+      <source>Banding Blaster...</source>
+      <translation>Banding Blaster...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11036,6 +11048,52 @@ Reduces tiling artifacts on images with extreme bright/dark contrast within a si
       <source>Unhandled Thread Exception</source>
       <translation>استثناء خيط غير معالج</translation>
     </message>
+    <message>
+      <source>SASpro is still running, so you can keep working and save your images.
+
+To report this, Email Report opens your email program with the report filled in, addressed to {0}. Copy Report puts it on the clipboard for webmail or a forum post. The details are below and in saspro.log.</source>
+      <translation>لا يزال SASpro يعمل، لذا يمكنك متابعة العمل وحفظ صورك.
+
+للإبلاغ عن هذا، يفتح «إرسال التقرير بالبريد» برنامج البريد لديك مع تعبئة التقرير، موجّهًا إلى {0}. ويضع «نسخ التقرير» التقرير في الحافظة لاستخدامه في بريد الويب أو في منشور على منتدى. التفاصيل أدناه وفي saspro.log.</translation>
+    </message>
+    <message>
+      <source>Email Report…</source>
+      <translation>إرسال التقرير بالبريد…</translation>
+    </message>
+    <message>
+      <source>Copy Report</source>
+      <translation>نسخ التقرير</translation>
+    </message>
+    <message>
+      <source>Opens a new email to {0} in your email program, with the report filled in.
+The full report is also copied to the clipboard. You choose whether to send it.</source>
+      <translation>يفتح رسالة بريد جديدة إلى {0} في برنامج البريد لديك، مع تعبئة التقرير.
+يُنسخ التقرير الكامل أيضًا إلى الحافظة. أنت من يقرر إرساله.</translation>
+    </message>
+    <message>
+      <source>Copy the report (versions, error and traceback) to the clipboard.</source>
+      <translation>نسخ التقرير (الإصدارات والخطأ وتتبع الاستدعاءات) إلى الحافظة.</translation>
+    </message>
+    <message>
+      <source>Copied ✓</source>
+      <translation>تم النسخ ✓</translation>
+    </message>
+    <message>
+      <source>Email Opened ✓</source>
+      <translation>تم فتح البريد ✓</translation>
+    </message>
+    <message>
+      <source>Email Report</source>
+      <translation>إرسال التقرير بالبريد</translation>
+    </message>
+    <message>
+      <source>No email program is set up on this computer.
+
+The report is on your clipboard: paste it into an email to {0}.</source>
+      <translation>لا يوجد برنامج بريد مُعدّ على هذا الحاسوب.
+
+التقرير في الحافظة: الصقه في رسالة بريد إلى {0}.</translation>
+    </message>
   </context>
   <context>
     <name>CropDialogPro</name>
@@ -11262,6 +11320,68 @@ Tip: you can also Shift + drag the box to rotate it.</source>
     <message>
       <source>⊞ Multi-Image Overlap</source>
       <translation>⊞ تداخل الصور المتعددة</translation>
+    </message>
+    <message>
+      <source>Guides:</source>
+      <translation>خطوط الإرشاد:</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>لا شيء</translation>
+    </message>
+    <message>
+      <source>Rule of Thirds</source>
+      <translation>قاعدة الأثلاث</translation>
+    </message>
+    <message>
+      <source>Golden Ratio</source>
+      <translation>النسبة الذهبية</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>الشبكة</translation>
+    </message>
+    <message>
+      <source>Diagonals</source>
+      <translation>الأقطار</translation>
+    </message>
+    <message>
+      <source>Golden Triangle</source>
+      <translation>المثلث الذهبي</translation>
+    </message>
+    <message>
+      <source>Golden Spiral</source>
+      <translation>الحلزون الذهبي</translation>
+    </message>
+    <message>
+      <source>Composition guide drawn inside the crop box.
+Grid uses square cells with lines through the centre, for centring
+a planet or the Moon.
+O cycles the guides, Shift+O their orientation.</source>
+      <translation>خطوط إرشاد للتكوين تُرسم داخل مربع القص.
+تستخدم الشبكة خلايا مربعة مع خطوط تمر بالمركز، لتوسيط
+كوكب أو القمر.
+يبدّل O بين خطوط الإرشاد، ويغيّر Shift+O اتجاهها.</translation>
+    </message>
+    <message>
+      <source>Flip</source>
+      <translation>قلب</translation>
+    </message>
+    <message>
+      <source>Turn the golden triangle or spiral toward another corner (Shift+O)</source>
+      <translation>توجيه المثلث الذهبي أو الحلزون نحو زاوية أخرى (Shift+O)</translation>
+    </message>
+    <message>
+      <source>Rulers</source>
+      <translation>المساطر</translation>
+    </message>
+    <message>
+      <source>Pixel rulers along the top and left of the image</source>
+      <translation>مساطر بالبكسل على طول الحافتين العلوية واليسرى للصورة</translation>
+    </message>
+    <message>
+      <source>x {0}  y {1}</source>
+      <translation>x {0}  y {1}</translation>
     </message>
   </context>
   <context>
@@ -16096,6 +16216,36 @@ Settings &gt; WCS + Chart Overlay.</source>
 والأبراج، وأجرام السماء العميقة، وأسماء النجوم. اختر ما يعرضه في
 الإعدادات &gt; تراكب WCS + الخريطة.</translation>
     </message>
+    <message>
+      <source>Linear · Display-Stretch Applied</source>
+      <translation>خطية · تمدد العرض مطبّق</translation>
+    </message>
+    <message>
+      <source>This image is linear (unstretched), so Display-Stretch is brightening its view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them,
+and Display-Stretch turns itself off once the image is stretched.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>هذه الصورة خطية (غير ممددة)، لذا يفتّح تمدد العرض عرضها.
+لا تتغير البكسلات. التمديد مثل Statistical Stretch هو ما يغيّرها،
+ويتوقف تمدد العرض تلقائيًا بمجرد تمديد الصورة.
+
+انقر لإيقاف تمدد العرض لهذا العرض.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch On</source>
+      <translation>تمدد العرض مفعّل</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is brightening this view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>يفتّح تمدد العرض هذا العرض.
+لا تتغير البكسلات. التمديد مثل Statistical Stretch هو ما يغيّرها.
+
+انقر لإيقاف تمدد العرض لهذا العرض.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -17631,6 +17781,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Status: {0} Trying ASTAP blind solve…</source>
       <translation>الحالة: {0} جارِ تجربة الحل الأعمى لـ ASTAP…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Solved on:&lt;/b&gt;  a {0}×{0} binned copy — the stars were too large or too faint at full resolution. The solution is scaled back to the full image. If the stars look large and soft, the image is out of focus: binning rescues the solve, not the data.</source>
+      <translation>&lt;b&gt;حُلّت على:&lt;/b&gt;  نسخة مجمّعة {0}×{0} — كانت النجوم كبيرة جدًا أو خافتة جدًا بالدقة الكاملة. يُعاد تحجيم الحل إلى الصورة الكاملة. إذا بدت النجوم كبيرة وناعمة فالصورة خارج البؤرة: التجميع ينقذ الحل، لا البيانات.</translation>
     </message>
   </context>
   <context>
@@ -20147,6 +20301,54 @@ never saved, or an install or download is still running.</source>
       <translation>عند التحديد، يسأل SASpro قبل الإغلاق.
 عند إلغاء التحديد، لا يسأل إلا إذا كانت في صورة تعديلات غير محفوظة أو لم تُحفظ أبدًا،
 أو كان تثبيت أو تنزيل لا يزال جاريًا.</translation>
+    </message>
+    <message>
+      <source>Show menus in the macOS menu bar</source>
+      <translation>إظهار القوائم في شريط قوائم macOS</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro's menus sit in the macOS menu bar at the top of the
+screen, and Help gets the macOS search field.
+Unchecked, they sit inside the SASpro window, as on Windows and Linux.
+Uncheck this on a MacBook with a notch, where the macOS menu bar has
+no room for all of SASpro's menus and cuts their names short.
+
+Takes effect after a restart.</source>
+      <translation>عند التحديد، تكون قوائم SASpro في شريط قوائم macOS أعلى
+الشاشة، وتحصل قائمة المساعدة على حقل البحث في macOS.
+عند إلغاء التحديد، تكون داخل نافذة SASpro، كما في Windows وLinux.
+ألغِ تحديد هذا على جهاز MacBook ذي نتوء (notch)، حيث لا يتسع شريط قوائم macOS
+لكل قوائم SASpro فيختصر أسماءها.
+
+يسري بعد إعادة التشغيل.</translation>
+    </message>
+    <message>
+      <source>Brighten the view of linear images when they open</source>
+      <translation>تفتيح عرض الصور الخطية عند فتحها</translation>
+    </message>
+    <message>
+      <source>A newly opened image or finished stack that is still linear (unstretched) opens with
+Display-Stretch on, so it isn't near-black. Only the view is brightened, never the pixels,
+and Display-Stretch turns itself off once the image is stretched.</source>
+      <translation>تُفتح الصورة المفتوحة حديثًا أو التكديس المكتمل الذي لا يزال خطيًا (غير ممدد) مع
+تفعيل تمدد العرض، كي لا يبدو شبه أسود. يُفتَّح العرض فقط، ولا تُمَس البكسلات أبدًا،
+ويتوقف تمدد العرض تلقائيًا بمجرد تمديد الصورة.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro next starts.</source>
+      <translation>تنتقل القوائم عند تشغيل SASpro في المرة القادمة.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro restarts. Restart now?</source>
+      <translation>تنتقل القوائم عند إعادة تشغيل SASpro. إعادة التشغيل الآن؟</translation>
+    </message>
+    <message>
+      <source>Restart Now</source>
+      <translation>إعادة التشغيل الآن</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>لاحقًا</translation>
     </message>
   </context>
   <context>
@@ -29737,6 +29939,30 @@ a gap of', so this setting does not change how darks are combined.</source>
       <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
       <translation>يختار التلقائي حسب الحجم، ثم الكسب والتعرض والتاريخ ودرجة الحرارة. اختر Master آخر، أو لا شيء، لهذه المجموعة فقط.</translation>
     </message>
+    <message>
+      <source>Save per-frame rejection masks</source>
+      <translation>حفظ أقنعة الرفض لكل إطار</translation>
+    </message>
+    <message>
+      <source>Writes one small FITS mask per frame to Rejection_Masks in the stacking directory, on the registered grid:
+white (255) = rejected by the rejection algorithm, grey (128) = no data in that frame (alignment borders, trails removed at calibration), black = used.
+For checking what rejection removed from individual frames. Integration runs a little slower while this is on.</source>
+      <translation>يكتب قناع FITS صغيرًا لكل إطار في Rejection_Masks داخل مجلد التكديس، على الشبكة بعد المحاذاة:
+أبيض (255) = مرفوض بخوارزمية الرفض، رمادي (128) = لا بيانات في ذلك الإطار (حدود المحاذاة، والآثار المُزالة أثناء المعايرة)، أسود = مستخدم.
+للتحقق مما أزاله الرفض من الإطارات الفردية. يصبح التكامل أبطأ قليلًا أثناء تفعيل هذا الخيار.</translation>
+    </message>
+    <message>
+      <source>Integration complete.</source>
+      <translation>اكتمل التكامل.</translation>
+    </message>
+    <message>
+      <source>MFDeconv: {0} group(s) deconvolved.</source>
+      <translation>MFDeconv: تم فك تداخل {0} مجموعة(ات).</translation>
+    </message>
+    <message>
+      <source>MFDeconv failed for: {0}</source>
+      <translation>فشل MFDeconv لـ: {0}</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -35956,6 +36182,34 @@ This may take a minute (~350 MB file).</source>
       <source>🪐  Planet Separations…</source>
       <translation>🪐  المسافات عن الكواكب…</translation>
     </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>صفحة الجرم على Telescopius: التأطير والدوران والقبة السماوية (planetarium)</translation>
+    </message>
+    <message>
+      <source>Framing</source>
+      <translation>التأطير</translation>
+    </message>
+    <message>
+      <source>Fill % = how much of the frame a target spans with the camera turned to suit: the larger of its major axis over the frame's long side and its minor axis over the short side. Over 100% needs a mosaic. Sizes come from the sky chart catalogs (OpenNGC, Sharpless, LBN, LDN and others).</source>
+      <translation>Fill % (نسبة الملء) = مقدار ما يشغله الهدف من الإطار مع تدوير الكاميرا بما يناسبه: الأكبر بين محوره الأكبر مقسومًا على الضلع الطويل للإطار ومحوره الأصغر مقسومًا على الضلع القصير. ما يتجاوز 100% يحتاج إلى فسيفساء. الأحجام مأخوذة من كتالوجات خريطة السماء (OpenNGC وSharpless وLBN وLDN وغيرها).</translation>
+    </message>
+    <message>
+      <source>Filter by frame fill</source>
+      <translation>التصفية حسب ملء الإطار</translation>
+    </message>
+    <message>
+      <source>Keep targets without a known size</source>
+      <translation>الإبقاء على الأهداف غير معروفة الحجم</translation>
+    </message>
+    <message>
+      <source>Abell clusters, many planetary nebulae and some galaxies have no size in the catalogs. Untick to leave them out while filtering by fill.</source>
+      <translation>لا يوجد حجم في الكتالوجات لعناقيد Abell والعديد من السدم الكوكبية وبعض المجرات. ألغِ التحديد لاستبعادها أثناء التصفية حسب الملء.</translation>
+    </message>
+    <message>
+      <source>🌠  View on Telescopius…</source>
+      <translation>🌠  العرض على Telescopius…</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -36405,6 +36659,14 @@ This may take a minute (~350 MB file).</source>
     <message>
       <source>── Nightly stats (astro night, sampled every 10 min) ──</source>
       <translation>── إحصاءات الليلة (الليل الفلكي، عينة كل 10 دقائق) ──</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>المعدات:</translation>
+    </message>
+    <message>
+      <source>Choose your equipment (Edit… adds a profile)</source>
+      <translation>اختر معداتك (تحرير… يضيف ملف تعريف)</translation>
     </message>
   </context>
   <context>
@@ -41978,6 +42240,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Survey:</source>
       <translation>المسح:</translation>
     </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>جارٍ جلب صورة المسح ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>جارٍ رسم خريطة الإيجاد…</translation>
+    </message>
+    <message>
+      <source>Projecting the image onto the survey…</source>
+      <translation>جارٍ إسقاط الصورة على المسح…</translation>
+    </message>
   </context>
   <context>
     <name>FinderChartFromCoordDialog</name>
@@ -42064,6 +42338,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>Survey:</source>
       <translation>المسح:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>المعدات:</translation>
+    </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>جارٍ جلب صورة المسح ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>جارٍ رسم خريطة الإيجاد…</translation>
     </message>
   </context>
   <context>
@@ -43431,6 +43717,10 @@ Useful for keeping large files off your system drive.</source>
       <source>{0}/{1} groups installed  ·  {2:,} {3} installed of {4:,} in the catalog</source>
       <translation>{0}/{1} مجموعة مثبتة  ·  {2:,} {3} مثبتة من أصل {4:,} في الكتالوج</translation>
     </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Install the remaining tiers from one release.</source>
+      <translation>إصدارات Gaia المثبتة مختلطة: {0}. تظل كل أداة تعمل، لكن النجوم القريبة من حواف المستويات قد تتكرر أو تُفقد. ثبّت المستويات المتبقية من إصدار واحد.</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -43716,6 +44006,10 @@ It will still run. If the multi-core workers can't start, SASpro falls back to s
     <message>
       <source>exposure unknown</source>
       <translation>التعرض غير معروف</translation>
+    </message>
+    <message>
+      <source>Composing… a large colour frame can take a minute.</source>
+      <translation>جارٍ التركيب… قد يستغرق إطار ملون كبير دقيقة.</translation>
     </message>
   </context>
   <context>
@@ -44324,6 +44618,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Lunar Solver</source>
       <translation>Lunar Solver</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -44701,6 +44999,30 @@ Tip: Alt+Drag a multi-selection straight onto a view to run the recipe there.</s
     <message>
       <source>pyqtgraph not installed — horizon editor unavailable.</source>
       <translation>pyqtgraph غير مثبت — محرر الأفق غير متاح.</translation>
+    </message>
+    <message>
+      <source>Edit:</source>
+      <translation>تحرير:</translation>
+    </message>
+    <message>
+      <source>Horizon (lowest visible altitude)</source>
+      <translation>الأفق (أدنى ارتفاع مرئي)</translation>
+    </message>
+    <message>
+      <source>Ceiling (highest visible altitude)</source>
+      <translation>السقف (أعلى ارتفاع مرئي)</translation>
+    </message>
+    <message>
+      <source>For a balcony or an overhang: the highest altitude you can see at each azimuth. The line runs between its points all the way round, so add 90° points where the sky is open. Saved as a third column in horizon files.</source>
+      <translation>لشرفة أو بروز علوي: أعلى ارتفاع يمكنك رؤيته عند كل سمت. يمتد الخط بين نقاطه على طول الدائرة كاملةً، لذا أضف نقاطًا عند 90° حيث تكون السماء مفتوحة. يُحفظ كعمود ثالث في ملفات الأفق.</translation>
+    </message>
+    <message>
+      <source>Remove every point of the line being edited</source>
+      <translation>إزالة كل نقاط الخط قيد التحرير</translation>
+    </message>
+    <message>
+      <source>Loaded {0} points with a ceiling from {1}</source>
+      <translation>تم تحميل {0} نقطة مع سقف من {1}</translation>
     </message>
   </context>
   <context>
@@ -45424,6 +45746,162 @@ until you click Merge → Push to View.</source>
       <source>👁  Preview</source>
       <translation>👁  معاينة</translation>
     </message>
+    <message>
+      <source>The image the layers sit on. Every open view keeps its own layer stack.</source>
+      <translation>الصورة التي تقع عليها الطبقات. يحتفظ كل عرض مفتوح بمكدس طبقاته الخاص.</translation>
+    </message>
+    <message>
+      <source>Add Layer</source>
+      <translation>إضافة طبقة</translation>
+    </message>
+    <message>
+      <source>Add an open view as a layer above the selected one.
+You can also drag a view's ⧉ tab onto the list.</source>
+      <translation>إضافة عرض مفتوح كطبقة فوق الطبقة المحددة.
+يمكنك أيضًا سحب علامة التبويب ⧉ لعرض ما إلى القائمة.</translation>
+    </message>
+    <message>
+      <source>Duplicate the selected layer</source>
+      <translation>تكرار الطبقة المحددة</translation>
+    </message>
+    <message>
+      <source>Move the selected layer up</source>
+      <translation>نقل الطبقة المحددة لأعلى</translation>
+    </message>
+    <message>
+      <source>Move the selected layer down</source>
+      <translation>نقل الطبقة المحددة لأسفل</translation>
+    </message>
+    <message>
+      <source>Delete the selected layers (Del)</source>
+      <translation>حذف الطبقات المحددة (Del)</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>المزج</translation>
+    </message>
+    <message>
+      <source>Sigmoid</source>
+      <translation>سيني</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>المركز</translation>
+    </message>
+    <message>
+      <source>Use another view's brightness as this layer's mask:
+white shows the layer, black hides it.
+Shift+drag a view's ⧉ tab onto a layer does the same.</source>
+      <translation>استخدام سطوع عرض آخر كقناع لهذه الطبقة:
+الأبيض يُظهر الطبقة، والأسود يخفيها.
+Shift+سحب علامة التبويب ⧉ لعرض ما إلى طبقة يؤدي الشيء نفسه.</translation>
+    </message>
+    <message>
+      <source>Levels</source>
+      <translation>المستويات</translation>
+    </message>
+    <message>
+      <source>Transform</source>
+      <translation>التحويل</translation>
+    </message>
+    <message>
+      <source>Move, rotate or scale this layer with handles on the preview
+(its mask follows). Click again to finish.</source>
+      <translation>نقل هذه الطبقة أو تدويرها أو تحجيمها بمقابض على المعاينة
+(يتبعها قناعها). انقر مرة أخرى للإنهاء.</translation>
+    </message>
+    <message>
+      <source>Transformed</source>
+      <translation>محوّلة</translation>
+    </message>
+    <message>
+      <source>Base image</source>
+      <translation>صورة الأساس</translation>
+    </message>
+    <message>
+      <source>Open an image to start a layer stack.</source>
+      <translation>افتح صورة لبدء مكدس طبقات.</translation>
+    </message>
+    <message>
+      <source>Drag a view's ⧉ tab here to add it as a layer,
+or click Add Layer.</source>
+      <translation>اسحب علامة التبويب ⧉ لعرض ما إلى هنا لإضافته كطبقة،
+أو انقر إضافة طبقة.</translation>
+    </message>
+    <message>
+      <source>Shift {0}, {1} px</source>
+      <translation>إزاحة {0}، {1} px</translation>
+    </message>
+    <message>
+      <source>Rotate {0}°</source>
+      <translation>تدوير {0}°</translation>
+    </message>
+    <message>
+      <source>Scale {0} × {1}</source>
+      <translation>مقياس {0} × {1}</translation>
+    </message>
+    <message>
+      <source>(closed view)</source>
+      <translation>(عرض مغلق)</translation>
+    </message>
+    <message>
+      <source>No layer selected</source>
+      <translation>لم تُحدَّد أي طبقة</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>إنهاء</translation>
+    </message>
+    <message>
+      <source>Open an image first</source>
+      <translation>افتح صورة أولاً</translation>
+    </message>
+    <message>
+      <source>{0} (this view)</source>
+      <translation>{0} (هذا العرض)</translation>
+    </message>
+    <message>
+      <source>Hide Layer</source>
+      <translation>إخفاء الطبقة</translation>
+    </message>
+    <message>
+      <source>Show Layer</source>
+      <translation>إظهار الطبقة</translation>
+    </message>
+    <message>
+      <source>Go to Source View</source>
+      <translation>الانتقال إلى عرض المصدر</translation>
+    </message>
+    <message>
+      <source>Duplicate Layer</source>
+      <translation>تكرار الطبقة</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>نقل لأعلى</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>نقل لأسفل</translation>
+    </message>
+    <message>
+      <source>Reset Transform</source>
+      <translation>إعادة تعيين التحويل</translation>
+    </message>
+    <message>
+      <source>Remove Mask</source>
+      <translation>إزالة القناع</translation>
+    </message>
+    <message>
+      <source>Delete Layer</source>
+      <translation>حذف الطبقة</translation>
+    </message>
+    <message>
+      <source>Remove all {0} layers from this view?
+Their source views stay open.</source>
+      <translation>إزالة كل الطبقات ({0}) من هذا العرض؟
+تبقى عروض المصدر الخاصة بها مفتوحة.</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -45470,6 +45948,66 @@ Use this after editing a view that feeds one of the layers
     <message>
       <source>⧉  Split Before/After</source>
       <translation>⧉  تقسيم قبل/بعد</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Difference view</source>
+      <translation>عرض الفرق</translation>
+    </message>
+    <message>
+      <source>Show this layer in Difference mode while you line it up:
+where it matches the image below, it goes black.
+Only the preview; the layer keeps its blend mode.</source>
+      <translation>إظهار هذه الطبقة في وضع الفرق أثناء محاذاتها:
+حيث تطابق الصورة التي تحتها تصبح سوداء.
+في المعاينة فقط؛ تحتفظ الطبقة بوضع المزج الخاص بها.</translation>
+    </message>
+    <message>
+      <source>Put the layer back where it was before any transform</source>
+      <translation>إعادة الطبقة إلى حيث كانت قبل أي تحويل</translation>
+    </message>
+    <message>
+      <source>Undo the changes made since Transform was clicked  (Esc)</source>
+      <translation>التراجع عن التغييرات منذ النقر على تحويل  (Esc)</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>تم</translation>
+    </message>
+    <message>
+      <source>Keep the transform  (Enter)</source>
+      <translation>الاحتفاظ بالتحويل  (Enter)</translation>
+    </message>
+    <message>
+      <source>Keep width and height scaled together</source>
+      <translation>تحجيم العرض والارتفاع معًا</translation>
+    </message>
+    <message>
+      <source>X</source>
+      <translation>X</translation>
+    </message>
+    <message>
+      <source>Y</source>
+      <translation>Y</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>تدوير</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>المقياس</translation>
+    </message>
+    <message>
+      <source>Drag inside the box to move · a corner to scale (Shift: free, Alt: from the centre) · the round handle or just outside a corner to rotate (Shift: 15° steps) · arrow keys nudge 1 px (Shift: 10, Ctrl: 0.1) · Space+drag or middle button pans · Enter keeps, Esc cancels</source>
+      <translation>اسحب داخل المربع للنقل · اسحب زاوية للتحجيم (Shift: حر، Alt: من المركز) · اسحب المقبض الدائري أو خارج الزاوية مباشرةً للتدوير (Shift: خطوات 15°) · مفاتيح الأسهم تزيح 1 px (Shift: 10، Ctrl: 0.1) · Space+سحب أو الزر الأوسط لتحريك العرض · Enter للاحتفاظ، Esc للإلغاء</translation>
+    </message>
+    <message>
+      <source>Transform: {0}</source>
+      <translation>التحويل: {0}</translation>
     </message>
   </context>
   <context>
@@ -50342,6 +50880,10 @@ Make the image you want to extract the active view and Calibrate again.</source>
       <source>Set from the image's file name.</source>
       <translation>عُيّن من اسم ملف الصورة.</translation>
     </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>النجوم كبيرة جدًا</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -51610,6 +52152,22 @@ The image must be plate-solved.</source>
       <source>🔄 Field Rotation…</source>
       <translation>🔄 دوران المجال…</translation>
     </message>
+    <message>
+      <source>Telescopius</source>
+      <translation>Telescopius</translation>
+    </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>صفحة الجرم على Telescopius: التأطير والدوران والقبة السماوية (planetarium)</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>السقف</translation>
+    </message>
+    <message>
+      <source>Peak altitude: {0:.1f}°  |  Imaging window (above {1}, astro night): {2:.1f} h</source>
+      <translation>الارتفاع الأقصى: {0:.1f}°  |  نافذة التصوير (فوق {1}، الليل الفلكي): {2:.1f} س</translation>
+    </message>
   </context>
   <context>
     <name>ObjectVisibilityDialog</name>
@@ -51798,6 +52356,14 @@ Variants tried:
     <message>
       <source>pyqtgraph not installed — plot unavailable.</source>
       <translation>pyqtgraph غير مثبت — الرسم غير متاح.</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>السقف</translation>
+    </message>
+    <message>
+      <source>Imaging window (above {0}, astro night):  {1:.1f} h</source>
+      <translation>نافذة التصوير (فوق {0}، الليل الفلكي):  {1:.1f} س</translation>
     </message>
   </context>
   <context>
@@ -54977,6 +55543,10 @@ Tip: run --license to verify activation.</source>
       <source>{0} — Processing</source>
       <translation>{0} — المعالجة</translation>
     </message>
+    <message>
+      <source>auto → {0}</source>
+      <translation>تلقائي → {0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -56693,6 +57263,22 @@ Normal workflow: combine RGB here WITHOUT L, stretch it, stretch L separately, t
       <source>⚠️ Not set — will be picked from first file</source>
       <translation>⚠️ غير معيّن — سيُختار من الملف الأول</translation>
     </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>قص الحواف تلقائيًا</translation>
+    </message>
+    <message>
+      <source>Crop each stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own; this removes it. The crop
+differs from clip to clip, so leave it off when stacks must
+match in size (for example R, G and B stacked separately).</source>
+      <translation>قص كل تكديس إلى المنطقة التي تغطيها كل الإطارات المحتفظ بها.
+يترك الانجراف ودوران المجال والتشويه المحلي حدًا لا تملك
+فيه بعض الإطارات بيانات خاصة بها؛ وهذا الخيار يزيله. يختلف القص
+من مقطع لآخر، لذا اتركه معطلًا عندما يجب أن تتطابق
+التكديسات في الحجم (مثلًا R وG وB المكدسة كلٌّ على حدة).</translation>
+    </message>
   </context>
   <context>
     <name>SERStackerDialog</name>
@@ -57219,6 +57805,24 @@ frame position. Only available in Planetary tracking mode.</source>
     <message>
       <source>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI-space)</source>
       <translation>✅ cx={0:.1f}، cy={1:.1f}، r={2:.1f} (فضاء ROI)</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>قص الحواف تلقائيًا</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own (repeated edge pixels or
+black); this removes it. The crop differs from clip to clip, so
+leave it off when stacks must match in size (for example R, G
+and B stacked separately).</source>
+      <translation>قص التكديس إلى المنطقة التي تغطيها كل الإطارات المحتفظ بها.
+يترك الانجراف ودوران المجال والتشويه المحلي حدًا لا تملك
+فيه بعض الإطارات بيانات خاصة بها (بكسلات حافة مكررة أو
+سواد)؛ وهذا الخيار يزيله. يختلف القص من مقطع لآخر، لذا
+اتركه معطلًا عندما يجب أن تتطابق التكديسات في الحجم (مثلًا R وG
+وB المكدسة كلٌّ على حدة).</translation>
     </message>
   </context>
   <context>
@@ -57957,6 +58561,10 @@ of the active view, all in one go.</source>
 switch to another image or undo.</source>
       <translation>طُبّقت على هذه الصورة. يعود الزر إلى «معايرة» عند تغيير أي إعداد
 أو الانتقال إلى صورة أخرى أو التراجع.</translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>النجوم كبيرة جدًا</translation>
     </message>
   </context>
   <context>
@@ -60009,6 +60617,10 @@ measured&lt;sub&gt;c&lt;/sub&gt;(i) = k&lt;sub&gt;c&lt;/sub&gt; &amp;times; &amp
 SSSC جزء من SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>النجوم كبيرة جدًا</translation>
     </message>
   </context>
   <context>
@@ -62442,6 +63054,196 @@ Every chart sent to SASpro carries its astrometric solution (WCS) anyway.</sourc
       <source>{0} stars (magnitude ≤ {1:.1f}{2}), {3} deep-sky objects</source>
       <translation>{0} نجم (القدر ≤ {1:.1f}{2})، {3} أجرام سماء عميقة</translation>
     </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Fold or unfold the layer panel (or drag the bar above the preview) for a larger preview</source>
+      <translation>طي لوحة الطبقات أو بسطها (أو اسحب الشريط فوق المعاينة) للحصول على معاينة أكبر</translation>
+    </message>
+    <message>
+      <source>Edit labels</source>
+      <translation>تحرير التسميات</translation>
+    </message>
+    <message>
+      <source>Move labels by dragging them; right-click a label to change its text, add or remove its leader line, hide it or put it back. Off, labels cannot be moved by accident.</source>
+      <translation>انقل التسميات بسحبها؛ انقر بزر الفأرة الأيمن على تسمية لتغيير نصها أو إضافة خط الإشارة الخاص بها أو إزالته أو إخفائها أو إعادتها. عند الإيقاف، لا يمكن تحريك التسميات عن طريق الخطأ.</translation>
+    </message>
+    <message>
+      <source>Reset labels</source>
+      <translation>إعادة تعيين التسميات</translation>
+    </message>
+    <message>
+      <source>Undo every change made to the labels by hand</source>
+      <translation>التراجع عن كل تغيير أُجري يدويًا على التسميات</translation>
+    </message>
+    <message>
+      <source>Atlas (multi-page PDF)</source>
+      <translation>أطلس (PDF متعدد الصفحات)</translation>
+    </message>
+    <message>
+      <source>Constellation at the chart centre (or named in the title)</source>
+      <translation>البرج في مركز الخريطة (أو المذكور في العنوان)</translation>
+    </message>
+    <message>
+      <source>Area of the chart</source>
+      <translation>مساحة الخريطة</translation>
+    </message>
+    <message>
+      <source>Region:</source>
+      <translation>المنطقة:</translation>
+    </message>
+    <message>
+      <source>Horizontal field of every page</source>
+      <translation>المجال الأفقي لكل صفحة</translation>
+    </message>
+    <message>
+      <source>Page field:</source>
+      <translation>مجال الصفحة:</translation>
+    </message>
+    <message>
+      <source>Overlap between neighbouring pages. It grows by itself
+where it is needed to leave no gap.</source>
+      <translation>التداخل بين الصفحات المتجاورة. يزداد تلقائيًا
+حيث يلزم لعدم ترك أي فجوة.</translation>
+    </message>
+    <message>
+      <source>Overlap:</source>
+      <translation>التداخل:</translation>
+    </message>
+    <message>
+      <source>Make Atlas PDF...</source>
+      <translation>إنشاء أطلس PDF...</translation>
+    </message>
+    <message>
+      <source>An index chart of the region with the pages numbered, then one
+chart per page, north up, with the current settings. Each page
+tells which page continues it beyond every side.</source>
+      <translation>خريطة فهرس للمنطقة مرقّمة الصفحات، ثم خريطة
+لكل صفحة، الشمال للأعلى، بالإعدادات الحالية. تبيّن كل صفحة
+الصفحة التي تكملها من كل جانب.</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>الملفات ذات الاسم الفارغ يُطلب اسمها عند تشغيل الخريطة.
+
+البيانات: مكتبة Gaia DR3 المحلية في SASpro (النجوم ودرب التبانة)، HYG 4.1 (النجوم الساطعة والأسماء والألوان، CC BY-SA)، OpenNGC (الكتالوج وحدود السدم، CC BY-SA)، خرائط Finkbeiner H-alpha وغبار SFD (NASA LAMBDA)، Dobashi et al. 2011 امتصاص 2MASS (السحب المظلمة)، RCW وvan den Bergh 1966 وCederblad 1946 وDutra &amp; Bica 2002 (السدم، VizieR)، d3-celestial (الأبراج، BSD)، كتالوجات SASpro.</translation>
+    </message>
+    <message>
+      <source>Layers ▾</source>
+      <translation>الطبقات ▾</translation>
+    </message>
+    <message>
+      <source>Layers ▴</source>
+      <translation>الطبقات ▴</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes…</source>
+      <translation>جارٍ قياس عمق الصورة…</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes: stars above {0:g} σ…</source>
+      <translation>جارٍ قياس عمق الصورة: النجوم فوق {0:g} σ…</translation>
+    </message>
+    <message>
+      <source>Drawing the chart…</source>
+      <translation>جارٍ رسم الخريطة…</translation>
+    </message>
+    <message>
+      <source>Edit labels: drag a label to move it; right-click it for its text, leader line or to hide it.</source>
+      <translation>تحرير التسميات: اسحب تسمية لنقلها؛ انقر عليها بزر الفأرة الأيمن لتعديل نصها أو خط الإشارة أو لإخفائها.</translation>
+    </message>
+    <message>
+      <source>Edit text...</source>
+      <translation>تحرير النص...</translation>
+    </message>
+    <message>
+      <source>Leader line</source>
+      <translation>خط الإشارة</translation>
+    </message>
+    <message>
+      <source>Hide label</source>
+      <translation>إخفاء التسمية</translation>
+    </message>
+    <message>
+      <source>Reset this label</source>
+      <translation>إعادة تعيين هذه التسمية</translation>
+    </message>
+    <message>
+      <source>Show hidden label</source>
+      <translation>إظهار تسمية مخفية</translation>
+    </message>
+    <message>
+      <source>Reset all labels</source>
+      <translation>إعادة تعيين كل التسميات</translation>
+    </message>
+    <message>
+      <source>Label text</source>
+      <translation>نص التسمية</translation>
+    </message>
+    <message>
+      <source>Text (empty: the automatic one):</source>
+      <translation>النص (فارغ: النص التلقائي):</translation>
+    </message>
+    <message>
+      <source>No atlas for this region:
+
+{0}</source>
+      <translation>لا يوجد أطلس لهذه المنطقة:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The atlas of {0} needs {1} pages at this field. Make it anyway?</source>
+      <translation>يحتاج أطلس {0} إلى {1} صفحة بهذا المجال. هل تريد إنشاءه على أي حال؟</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}...</source>
+      <translation>جارٍ رسم أطلس {0}...</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}: page {1} of {2}</source>
+      <translation>جارٍ رسم أطلس {0}: الصفحة {1} من {2}</translation>
+    </message>
+    <message>
+      <source>Could not write the atlas:
+
+{0}</source>
+      <translation>تعذر كتابة الأطلس:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} pages + index</source>
+      <translation>{0} صفحة + فهرس</translation>
+    </message>
+    <message>
+      <source>Atlas written: {0}</source>
+      <translation>تمت كتابة الأطلس: {0}</translation>
+    </message>
+    <message>
+      <source>Completing the star colours from the Gaia archive…</source>
+      <translation>جارٍ إكمال ألوان النجوم من أرشيف Gaia…</translation>
+    </message>
+    <message>
+      <source>Writing the SVG chart…</source>
+      <translation>جارٍ كتابة خريطة SVG…</translation>
+    </message>
+    <message>
+      <source>Writing the PDF chart…</source>
+      <translation>جارٍ كتابة خريطة PDF…</translation>
+    </message>
+    <message>
+      <source>Rendering the PNG chart…</source>
+      <translation>جارٍ رسم خريطة PNG…</translation>
+    </message>
+    <message>
+      <source>Rendering the chart as a new image…</source>
+      <translation>جارٍ رسم الخريطة كصورة جديدة…</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -62718,6 +63520,34 @@ Every chart sent to SASpro carries its astrometric solution (WCS) anyway.</sourc
     <message>
       <source>{0} projection, mirrored</source>
       <translation>إسقاط {0}، معكوس</translation>
+    </message>
+    <message>
+      <source>Reflection Nebulae</source>
+      <translation>السدم الانعكاسية</translation>
+    </message>
+    <message>
+      <source>Reflection nebulae: their real outlines (Nebula Outlines layer) or their catalog sizes</source>
+      <translation>السدم الانعكاسية: حدودها الحقيقية (طبقة حدود السدم) أو أحجامها في الكتالوج</translation>
+    </message>
+    <message>
+      <source>Caldwell catalog (109 objects): Caldwell numbers on their labels</source>
+      <translation>كتالوج Caldwell (109 أجرام): أرقام Caldwell على تسمياتها</translation>
+    </message>
+    <message>
+      <source>Van den Bergh reflection nebulae (1966)</source>
+      <translation>سدم van den Bergh الانعكاسية (1966)</translation>
+    </message>
+    <message>
+      <source>Cederblad bright diffuse nebulae (1946)</source>
+      <translation>سدم Cederblad المنتشرة الساطعة (1946)</translation>
+    </message>
+    <message>
+      <source>Atlas index, {0} pages</source>
+      <translation>فهرس الأطلس، عدد الصفحات: {0}</translation>
+    </message>
+    <message>
+      <source>Atlas of {0}</source>
+      <translation>أطلس {0}</translation>
     </message>
   </context>
   <context>
@@ -63462,6 +64292,10 @@ Overwrite yours? (No keeps yours and skips those.)</source>
     <message>
       <source>No XP spectrum for this star in Gaia DR3. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>لا يوجد طيف XP لهذا النجم في Gaia DR3. تغطي أطياف XP تقريبًا G ≈ 2.2–15؛ ومعظم أقزام الجوار أخفت من ذلك.</translation>
+    </message>
+    <message>
+      <source>XP Spectrum — Gaia {0} {1}</source>
+      <translation>طيف XP — Gaia {0} {1}</translation>
     </message>
   </context>
   <context>
@@ -65673,6 +66507,14 @@ The aligned files remain in the output directory; you can import them manually.<
       <source>Cancel</source>
       <translation>إلغاء</translation>
     </message>
+    <message>
+      <source>RECENT PROJECTS</source>
+      <translation>المشاريع الأخيرة</translation>
+    </message>
+    <message>
+      <source>Browse for a project…</source>
+      <translation>تصفح بحثًا عن مشروع…</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>
@@ -66628,6 +67470,10 @@ V {5:.2f}</translation>
       <source>— none —</source>
       <translation>— لا شيء —</translation>
     </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.</source>
+      <translation>اللون الحقيقي: {0} نجمًا مرئيًا بالعين المجردة ملونة من B–V. مستخلص الجوار من Gaia {1} لكن مستويات XP المثبتة من {2}؛ تبقى نجوم Gaia رمادية حتى يأتي كلاهما من الإصدار نفسه.</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -66907,6 +67753,18 @@ All filters: {7} / {8} subs rejected</source>
       <source>Warping tiles</source>
       <translation>جارٍ تحويل البلاطات</translation>
     </message>
+    <message>
+      <source>Loading files</source>
+      <translation>جارٍ تحميل الملفات</translation>
+    </message>
+    <message>
+      <source>Need at least two readable tiles to build a mosaic.</source>
+      <translation>يلزم وجود بلاطتين مقروءتين على الأقل لبناء فسيفساء.</translation>
+    </message>
+    <message>
+      <source>These files could not be read:</source>
+      <translation>تعذرت قراءة هذه الملفات:</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -67125,6 +67983,74 @@ This usually means too little overlap or too little structure (poor seeing). Try
     <message>
       <source>{0} open view(s).</source>
       <translation>{0} عرض مفتوح.</translation>
+    </message>
+    <message>
+      <source>Tiles to mosaic (finished per-panel stacks): tick open views, or add or drop files:</source>
+      <translation>البلاطات المراد دمجها في الفسيفساء (تكديسات منتهية لكل لوح): حدد العروض المفتوحة، أو أضف ملفات أو أفلتها:</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>إضافة ملفات…</translation>
+    </message>
+    <message>
+      <source>Add panel files without opening them in SASpro. They are read when you build the mosaic. You can also drop files or a folder onto this window.</source>
+      <translation>إضافة ملفات الألواح دون فتحها في SASpro. تُقرأ عند بناء الفسيفساء. يمكنك أيضًا إفلات ملفات أو مجلد على هذه النافذة.</translation>
+    </message>
+    <message>
+      <source>Clear Files</source>
+      <translation>مسح الملفات</translation>
+    </message>
+    <message>
+      <source>Remove every added file from the list (open views stay)</source>
+      <translation>إزالة كل ملف مضاف من القائمة (تبقى العروض المفتوحة)</translation>
+    </message>
+    <message>
+      <source>Trim tile edges:</source>
+      <translation>اقتطاع حواف البلاطات:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>إيقاف</translation>
+    </message>
+    <message>
+      <source>Cut this percentage off every edge of every tile (open views and files) before matching, to remove stacking edge artefacts. 5 % takes 5 % of the width from the left and from the right, and 5 % of the height from the top and from the bottom. The open images themselves are not changed.</source>
+      <translation>اقتطاع هذه النسبة من كل حافة لكل بلاطة (العروض المفتوحة والملفات) قبل المطابقة، لإزالة عيوب حواف التكديس. تقتطع 5 % نسبة 5 % من العرض من اليسار ومن اليمين، و5 % من الارتفاع من الأعلى ومن الأسفل. لا تتغير الصور المفتوحة نفسها.</translation>
+    </message>
+    <message>
+      <source>{0} open view(s), {1} file(s).</source>
+      <translation>{0} عرض مفتوح، {1} ملف.</translation>
+    </message>
+    <message>
+      <source>Add Panel Files</source>
+      <translation>إضافة ملفات الألواح</translation>
+    </message>
+    <message>
+      <source>Images ({0});;All Files (*)</source>
+      <translation>الصور ({0});;كل الملفات (*)</translation>
+    </message>
+    <message>
+      <source>No new image files in what was dropped.</source>
+      <translation>لا توجد ملفات صور جديدة فيما تم إفلاته.</translation>
+    </message>
+    <message>
+      <source>Tick at least two tiles (open views or files).</source>
+      <translation>حدد بلاطتين على الأقل (عروض مفتوحة أو ملفات).</translation>
+    </message>
+    <message>
+      <source>Mosaic opened — {0} tile(s) left out.</source>
+      <translation>فُتحت الفسيفساء — استُبعدت {0} بلاطة.</translation>
+    </message>
+    <message>
+      <source>Some files could not be read</source>
+      <translation>تعذرت قراءة بعض الملفات</translation>
+    </message>
+    <message>
+      <source>These files could not be loaded and were left out of the mosaic:
+
+{0}</source>
+      <translation>تعذر تحميل هذه الملفات فاستُبعدت من الفسيفساء:
+
+{0}</translation>
     </message>
   </context>
   <context>
@@ -70631,6 +71557,22 @@ It needs pyqtgraph.opengl and PyOpenGL (pip install PyOpenGL).</source>
     <message>
       <source>🟢 Good</source>
       <translation>🟢 جيد</translation>
+    </message>
+    <message>
+      <source>Opened {0} on Telescopius.</source>
+      <translation>تم فتح {0} على Telescopius.</translation>
+    </message>
+    <message>
+      <source>Telescopius has no page link for {0}: its name is on the clipboard for the planetarium's search.</source>
+      <translation>لا يملك Telescopius رابط صفحة لـ {0}: اسمه في الحافظة للبحث في القبة السماوية (planetarium) الخاصة به.</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon, below the ceiling</source>
+      <translation>{0}° والأفق، وتحت السقف</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon</source>
+      <translation>{0}° والأفق</translation>
     </message>
   </context>
   <context>
@@ -76413,6 +77355,34 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <source>Tip: drag a tool window's grip here to add the tool</source>
       <translation>تلميح: اسحب مقبض نافذة أداة إلى هنا لإضافة الأداة</translation>
     </message>
+    <message>
+      <source>Hide this icon</source>
+      <translation>إخفاء هذه الأيقونة</translation>
+    </message>
+    <message>
+      <source>Tip: Alt+Drag to create</source>
+      <translation>تلميح: Alt+سحب للإنشاء</translation>
+    </message>
+    <message>
+      <source>Add to Essentials</source>
+      <translation>إضافة إلى الأساسيات</translation>
+    </message>
+    <message>
+      <source>Show hidden…</source>
+      <translation>إظهار المخفية…</translation>
+    </message>
+    <message>
+      <source>Reset hidden icons</source>
+      <translation>إعادة تعيين الأيقونات المخفية</translation>
+    </message>
+    <message>
+      <source>Reset to Factory Layout...</source>
+      <translation>إعادة التعيين إلى تخطيط المصنع...</translation>
+    </message>
+    <message>
+      <source>Toolbars, panels, theme and background go back to how a new install starts</source>
+      <translation>تعود أشرطة الأدوات واللوحات والسمة والخلفية إلى حالة التثبيت الجديد</translation>
+    </message>
   </context>
   <context>
     <name>EraserFillPicker</name>
@@ -76567,6 +77537,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Amount is 0, so there is nothing to apply.</source>
       <translation>المقدار 0، لذا لا يوجد ما يُطبَّق.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>_BandingBlasterPresetDialog</name>
@@ -76605,6 +77579,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Open an image first.</source>
       <translation>افتح صورة أولا.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutGrip</name>
@@ -76613,6 +77591,10 @@ Drop directly on an image to apply them headlessly.</source>
 Drop it on an image to open {0} for that image.</source>
       <translation>اسحب إلى مساحة العمل لإنشاء اختصار لـ {0}، أو إلى الأساسيات لإضافته.
 أفلته على صورة لفتح {0} لتلك الصورة.</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a shortcut with the current settings</source>
+      <translation>اسحب إلى مساحة العمل لإنشاء اختصار بالإعدادات الحالية</translation>
     </message>
   </context>
   <context>
@@ -77591,6 +78573,14 @@ small fields without an internet connection.</source>
       <source>sample return</source>
       <translation>إعادة عينات</translation>
     </message>
+    <message>
+      <source>The time entered did not match the lighting, so it was solved for about {0} UTC, the time the lighting shows.</source>
+      <translation>لم يطابق الوقت المُدخل الإضاءة، لذا جرى الحل لنحو {0} UTC، وهو الوقت الذي تُظهره الإضاءة.</translation>
+    </message>
+    <message>
+      <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
+      <translation>نحو {0} UTC، مقروء من الإضاءة (أُدخل {1} UTC)</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -77718,6 +78708,158 @@ that image with them.</source>
     <message>
       <source>Hide</source>
       <translation>إخفاء</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfiles</name>
+    <message>
+      <source>Field Rotation equipment</source>
+      <translation>معدات دوران المجال</translation>
+    </message>
+    <message>
+      <source>Finder Chart equipment</source>
+      <translation>معدات خريطة الإيجاد</translation>
+    </message>
+    <message>
+      <source>My equipment</source>
+      <translation>معداتي</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentPicker</name>
+    <message>
+      <source>Telescope and camera used for the field of view. The choice is shared by What's In My Sky, Field Rotation and the Finder Chart.</source>
+      <translation>التلسكوب والكاميرا المستخدمان لمجال الرؤية. يُشارَك هذا الاختيار بين What's In My Sky ودوران المجال وخريطة الإيجاد.</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>تحرير…</translation>
+    </message>
+    <message>
+      <source>Add, change or remove equipment profiles</source>
+      <translation>إضافة ملفات تعريف المعدات أو تغييرها أو إزالتها</translation>
+    </message>
+    <message>
+      <source>(no equipment — click Edit…)</source>
+      <translation>(لا توجد معدات — انقر تحرير…)</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfilesDialog</name>
+    <message>
+      <source>Equipment Profiles</source>
+      <translation>ملفات تعريف المعدات</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>جديد</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>تكرار</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>حذف</translation>
+    </message>
+    <message>
+      <source>Effective focal length, with any reducer or barlow</source>
+      <translation>البعد البؤري الفعلي، مع أي مخفِّض أو عدسة بارلو</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>Focal length:</source>
+      <translation>البعد البؤري:</translation>
+    </message>
+    <message>
+      <source>Pixel pitch:</source>
+      <translation>خطوة البكسل:</translation>
+    </message>
+    <message>
+      <source>Sensor width:</source>
+      <translation>عرض المستشعر:</translation>
+    </message>
+    <message>
+      <source>Sensor height:</source>
+      <translation>ارتفاع المستشعر:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>موافق</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Sensor {0:.1f} × {1:.1f} mm</source>
+      <translation>المستشعر {0:.1f} × {1:.1f} mm</translation>
+    </message>
+    <message>
+      <source>New equipment</source>
+      <translation>معدات جديدة</translation>
+    </message>
+    <message>
+      <source>Every profile needs a name.</source>
+      <translation>يحتاج كل ملف تعريف إلى اسم.</translation>
+    </message>
+    <message>
+      <source>Profile names must be different.</source>
+      <translation>يجب أن تكون أسماء ملفات التعريف مختلفة.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolutionCheck</name>
+    <message>
+      <source>No Gaia catalog star lines up with any of the {0:,} stars found in this image, though {1:,} catalog stars lie in this field.</source>
+      <translation>لا يتطابق أي نجم من كتالوج Gaia مع أيٍّ من النجوم الـ {0:,} التي عُثر عليها في هذه الصورة، رغم وجود {1:,} نجمًا من الكتالوج في هذا المجال.</translation>
+    </message>
+    <message>
+      <source>Gaia catalog stars line up with only {0:,} of the {1:,} stars found in this image: little more than chance alone gives in this field (about {2:,.0f}).</source>
+      <translation>تتطابق نجوم كتالوج Gaia مع {0:,} فقط من النجوم الـ {1:,} التي عُثر عليها في هذه الصورة: وهذا بالكاد يزيد على ما تعطيه المصادفة وحدها في هذا المجال (نحو {2:,.0f}).</translation>
+    </message>
+    <message>
+      <source>The plate solution on this image is most likely inaccurate, so {0} would calibrate against the wrong stars.</source>
+      <translation>حل اللوحة لهذه الصورة غير دقيق على الأرجح، لذا سيعاير {0} مقابل نجوم خاطئة.</translation>
+    </message>
+    <message>
+      <source>Re-solve it with the Gaia blind solver? It ignores the current solution and finds the field from the star pattern alone.</source>
+      <translation>إعادة حلها بحلّال Gaia الأعمى؟ يتجاهل الحل الحالي ويحدد المجال من نمط النجوم وحده.</translation>
+    </message>
+    <message>
+      <source>Re-solving it blind needs a Blind Solve Index, which isn't built yet. Build one on the Gaia DR3 Library dialog, or re-solve the image in the Plate Solver.</source>
+      <translation>تتطلب إعادة الحل الأعمى «فهرس الحل الأعمى»، ولم يُبنَ بعد. ابنِ واحدًا من نافذة مكتبة Gaia DR3، أو أعد حل الصورة في Plate Solver.</translation>
+    </message>
+    <message>
+      <source>Plate Solution Looks Wrong</source>
+      <translation>يبدو حل اللوحة خاطئًا</translation>
+    </message>
+    <message>
+      <source>Re-solve (Gaia Blind)</source>
+      <translation>إعادة الحل (حل أعمى بـ Gaia)</translation>
+    </message>
+    <message>
+      <source>Continue Anyway</source>
+      <translation>المتابعة على أي حال</translation>
+    </message>
+    <message>
+      <source>No active image.</source>
+      <translation>لا توجد صورة نشطة.</translation>
+    </message>
+    <message>
+      <source>Re-solve Failed</source>
+      <translation>فشلت إعادة الحل</translation>
+    </message>
+    <message>
+      <source>The Gaia blind solver could not solve this image:
+
+{0}</source>
+      <translation>تعذّر على حلّال Gaia الأعمى حل هذه الصورة:
+
+{0}</translation>
     </message>
   </context>
 </TS>

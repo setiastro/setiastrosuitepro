@@ -4963,6 +4963,18 @@ Gli strumenti aggiunti vengono tolti, quelli rimossi tornano e l'ordine torna qu
       <source>Find where a lunar image sits on the Moon and label its features</source>
       <translation>Trova la posizione di un'immagine lunare sulla Luna ed etichettane le formazioni</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Toolbar</source>
+      <translation>Barra strumenti</translation>
+    </message>
+    <message>
+      <source>Banding Blaster...</source>
+      <translation>Banding Blaster...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11520,6 +11532,52 @@ Riduce gli artefatti da tile nelle immagini con contrasto chiaro/scuro estremo a
       <source>Unhandled Thread Exception</source>
       <translation>Eccezione thread non gestita</translation>
     </message>
+    <message>
+      <source>SASpro is still running, so you can keep working and save your images.
+
+To report this, Email Report opens your email program with the report filled in, addressed to {0}. Copy Report puts it on the clipboard for webmail or a forum post. The details are below and in saspro.log.</source>
+      <translation>SASpro è ancora in esecuzione, quindi puoi continuare a lavorare e salvare le tue immagini.
+
+Per segnalare il problema, Invia rapporto via email apre il tuo programma di posta con il rapporto già compilato, indirizzato a {0}. Copia rapporto lo copia negli appunti per una webmail o un post sul forum. I dettagli sono qui sotto e in saspro.log.</translation>
+    </message>
+    <message>
+      <source>Email Report…</source>
+      <translation>Invia rapporto via email…</translation>
+    </message>
+    <message>
+      <source>Copy Report</source>
+      <translation>Copia rapporto</translation>
+    </message>
+    <message>
+      <source>Opens a new email to {0} in your email program, with the report filled in.
+The full report is also copied to the clipboard. You choose whether to send it.</source>
+      <translation>Apre una nuova email a {0} nel tuo programma di posta, con il rapporto già compilato.
+Il rapporto completo viene anche copiato negli appunti. Sei tu a decidere se inviarlo.</translation>
+    </message>
+    <message>
+      <source>Copy the report (versions, error and traceback) to the clipboard.</source>
+      <translation>Copia il rapporto (versioni, errore e traceback) negli appunti.</translation>
+    </message>
+    <message>
+      <source>Copied ✓</source>
+      <translation>Copiato ✓</translation>
+    </message>
+    <message>
+      <source>Email Opened ✓</source>
+      <translation>Email aperta ✓</translation>
+    </message>
+    <message>
+      <source>Email Report</source>
+      <translation>Invia rapporto via email</translation>
+    </message>
+    <message>
+      <source>No email program is set up on this computer.
+
+The report is on your clipboard: paste it into an email to {0}.</source>
+      <translation>Nessun programma di posta è configurato su questo computer.
+
+Il rapporto è negli appunti: incollalo in una email a {0}.</translation>
+    </message>
   </context>
   <context>
     <name>CropDialogPro</name>
@@ -11746,6 +11804,68 @@ Suggerimento: puoi anche ruotare il riquadro trascinandolo con Maiusc.</translat
     <message>
       <source>⊞ Multi-Image Overlap</source>
       <translation>⊞ Sovrapposizione multi-immagine</translation>
+    </message>
+    <message>
+      <source>Guides:</source>
+      <translation>Guide:</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Nessuna</translation>
+    </message>
+    <message>
+      <source>Rule of Thirds</source>
+      <translation>Regola dei terzi</translation>
+    </message>
+    <message>
+      <source>Golden Ratio</source>
+      <translation>Sezione aurea</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>Griglia</translation>
+    </message>
+    <message>
+      <source>Diagonals</source>
+      <translation>Diagonali</translation>
+    </message>
+    <message>
+      <source>Golden Triangle</source>
+      <translation>Triangolo aureo</translation>
+    </message>
+    <message>
+      <source>Golden Spiral</source>
+      <translation>Spirale aurea</translation>
+    </message>
+    <message>
+      <source>Composition guide drawn inside the crop box.
+Grid uses square cells with lines through the centre, for centring
+a planet or the Moon.
+O cycles the guides, Shift+O their orientation.</source>
+      <translation>Guida di composizione disegnata dentro il riquadro di ritaglio.
+Griglia usa celle quadrate con linee passanti per il centro, per centrare
+un pianeta o la Luna.
+O scorre tra le guide, Maiusc+O ne cambia l'orientamento.</translation>
+    </message>
+    <message>
+      <source>Flip</source>
+      <translation>Capovolgi</translation>
+    </message>
+    <message>
+      <source>Turn the golden triangle or spiral toward another corner (Shift+O)</source>
+      <translation>Orienta il triangolo aureo o la spirale aurea verso un altro angolo (Maiusc+O)</translation>
+    </message>
+    <message>
+      <source>Rulers</source>
+      <translation>Righelli</translation>
+    </message>
+    <message>
+      <source>Pixel rulers along the top and left of the image</source>
+      <translation>Righelli in pixel lungo i bordi superiore e sinistro dell'immagine</translation>
+    </message>
+    <message>
+      <source>x {0}  y {1}</source>
+      <translation>x {0}  y {1}</translation>
     </message>
   </context>
   <context>
@@ -16836,6 +16956,36 @@ Settings &gt; WCS + Chart Overlay.</source>
 costellazioni, oggetti deep-sky e nomi delle stelle. Scegli cosa mostra in
 Impostazioni &gt; WCS + Chart Overlay.</translation>
     </message>
+    <message>
+      <source>Linear · Display-Stretch Applied</source>
+      <translation>Lineare · Display-Stretch applicato</translation>
+    </message>
+    <message>
+      <source>This image is linear (unstretched), so Display-Stretch is brightening its view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them,
+and Display-Stretch turns itself off once the image is stretched.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>Questa immagine è lineare (senza stretch), quindi Display-Stretch ne sta schiarendo la vista.
+I pixel non vengono modificati. Uno stretch come Statistical Stretch li modifica,
+e Display-Stretch si disattiva da solo quando all'immagine viene applicato uno stretch.
+
+Fai clic per disattivare Display-Stretch per questa vista.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch On</source>
+      <translation>Display-Stretch attivo</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is brightening this view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>Display-Stretch sta schiarendo questa vista.
+I pixel non vengono modificati. Uno stretch come Statistical Stretch li modifica.
+
+Fai clic per disattivare Display-Stretch per questa vista.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -18723,6 +18873,10 @@ Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
     <message>
       <source>Status: {0} Trying ASTAP blind solve…</source>
       <translation>Stato: {0} Tentativo di blind solve con ASTAP…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Solved on:&lt;/b&gt;  a {0}×{0} binned copy — the stars were too large or too faint at full resolution. The solution is scaled back to the full image. If the stars look large and soft, the image is out of focus: binning rescues the solve, not the data.</source>
+      <translation>&lt;b&gt;Risolto su:&lt;/b&gt;  una copia con binning {0}×{0} — le stelle erano troppo grandi o troppo deboli a piena risoluzione. La soluzione viene riportata in scala all'immagine intera. Se le stelle appaiono grandi e morbide, l'immagine è fuori fuoco: il binning salva la risoluzione astrometrica, non i dati.</translation>
     </message>
   </context>
   <context>
@@ -21869,6 +22023,54 @@ never saved, or an install or download is still running.</source>
       <translation>Selezionato, SASpro chiede conferma prima di chiudersi.
 Deselezionato, chiede solo quando un'immagine ha modifiche non salvate o non è mai
 stata salvata, o un'installazione o un download è ancora in corso.</translation>
+    </message>
+    <message>
+      <source>Show menus in the macOS menu bar</source>
+      <translation>Mostra i menu nella barra dei menu di macOS</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro's menus sit in the macOS menu bar at the top of the
+screen, and Help gets the macOS search field.
+Unchecked, they sit inside the SASpro window, as on Windows and Linux.
+Uncheck this on a MacBook with a notch, where the macOS menu bar has
+no room for all of SASpro's menus and cuts their names short.
+
+Takes effect after a restart.</source>
+      <translation>Se selezionato, i menu di SASpro stanno nella barra dei menu di macOS in cima allo
+schermo, e Aiuto riceve il campo di ricerca di macOS.
+Se deselezionato, stanno dentro la finestra di SASpro, come su Windows e Linux.
+Deselezionalo su un MacBook con notch, dove la barra dei menu di macOS non ha
+spazio per tutti i menu di SASpro e ne tronca i nomi.
+
+Ha effetto dopo un riavvio.</translation>
+    </message>
+    <message>
+      <source>Brighten the view of linear images when they open</source>
+      <translation>Schiarisci la vista delle immagini lineari all'apertura</translation>
+    </message>
+    <message>
+      <source>A newly opened image or finished stack that is still linear (unstretched) opens with
+Display-Stretch on, so it isn't near-black. Only the view is brightened, never the pixels,
+and Display-Stretch turns itself off once the image is stretched.</source>
+      <translation>Un'immagine appena aperta o uno stack finito ancora lineare (senza stretch) si apre con
+Display-Stretch attivo, così non appare quasi nera. Viene schiarita solo la vista, mai i pixel,
+e Display-Stretch si disattiva da solo quando all'immagine viene applicato uno stretch.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro next starts.</source>
+      <translation>I menu si sposteranno al prossimo avvio di SASpro.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro restarts. Restart now?</source>
+      <translation>I menu si sposteranno al riavvio di SASpro. Riavviare ora?</translation>
+    </message>
+    <message>
+      <source>Restart Now</source>
+      <translation>Riavvia ora</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Più tardi</translation>
     </message>
   </context>
   <context>
@@ -30612,6 +30814,30 @@ intervallo di», quindi questa opzione non cambia come si combinano i dark.</tra
       <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
       <translation>Auto sceglie per dimensione, poi guadagno, esposizione, data e temperatura. Scegli un altro master, o Nessuno, solo per questo gruppo.</translation>
     </message>
+    <message>
+      <source>Save per-frame rejection masks</source>
+      <translation>Salva maschere di reiezione per frame</translation>
+    </message>
+    <message>
+      <source>Writes one small FITS mask per frame to Rejection_Masks in the stacking directory, on the registered grid:
+white (255) = rejected by the rejection algorithm, grey (128) = no data in that frame (alignment borders, trails removed at calibration), black = used.
+For checking what rejection removed from individual frames. Integration runs a little slower while this is on.</source>
+      <translation>Scrive una piccola maschera FITS per frame in Rejection_Masks nella cartella di stacking, sulla griglia registrata:
+bianco (255) = scartato dall'algoritmo di reiezione, grigio (128) = nessun dato in quel frame (bordi di allineamento, scie rimosse in calibrazione), nero = usato.
+Serve a verificare cosa la reiezione ha rimosso dai singoli frame. L'integrazione è un po' più lenta quando questa opzione è attiva.</translation>
+    </message>
+    <message>
+      <source>Integration complete.</source>
+      <translation>Integrazione completata.</translation>
+    </message>
+    <message>
+      <source>MFDeconv: {0} group(s) deconvolved.</source>
+      <translation>MFDeconv: {0} gruppo(i) deconvoluto(i).</translation>
+    </message>
+    <message>
+      <source>MFDeconv failed for: {0}</source>
+      <translation>MFDeconv fallita per: {0}</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -36858,6 +37084,34 @@ Potrebbe richiedere un minuto (file da ~350 MB).</translation>
       <source>🪐  Planet Separations…</source>
       <translation>🪐  Separazioni dai pianeti…</translation>
     </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Pagina di Telescopius per l'oggetto: inquadratura, rotazione e il suo planetario</translation>
+    </message>
+    <message>
+      <source>Framing</source>
+      <translation>Inquadratura</translation>
+    </message>
+    <message>
+      <source>Fill % = how much of the frame a target spans with the camera turned to suit: the larger of its major axis over the frame's long side and its minor axis over the short side. Over 100% needs a mosaic. Sizes come from the sky chart catalogs (OpenNGC, Sharpless, LBN, LDN and others).</source>
+      <translation>Riempimento % = quanta parte del fotogramma occupa un target, con la camera ruotata nel modo più adatto: il maggiore tra il suo asse maggiore rispetto al lato lungo del fotogramma e il suo asse minore rispetto al lato corto. Oltre il 100% serve un mosaico. Le dimensioni provengono dai cataloghi della carta celeste (OpenNGC, Sharpless, LBN, LDN e altri).</translation>
+    </message>
+    <message>
+      <source>Filter by frame fill</source>
+      <translation>Filtra per riempimento del fotogramma</translation>
+    </message>
+    <message>
+      <source>Keep targets without a known size</source>
+      <translation>Tieni i target senza dimensione</translation>
+    </message>
+    <message>
+      <source>Abell clusters, many planetary nebulae and some galaxies have no size in the catalogs. Untick to leave them out while filtering by fill.</source>
+      <translation>Gli ammassi Abell, molte nebulose planetarie e alcune galassie non hanno dimensioni nei cataloghi. Togli la spunta per escluderli quando filtri per riempimento.</translation>
+    </message>
+    <message>
+      <source>🌠  View on Telescopius…</source>
+      <translation>🌠  Visualizza su Telescopius…</translation>
+    </message>
   </context>
   <context>
     <name>AberrationCorrectionDialog</name>
@@ -39127,6 +39381,14 @@ Potrebbe richiedere un minuto (file da ~350 MB).</translation>
     <message>
       <source>Target &amp;&amp; Equipment</source>
       <translation>Target e attrezzatura</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Attrezzatura:</translation>
+    </message>
+    <message>
+      <source>Choose your equipment (Edit… adds a profile)</source>
+      <translation>Scegli la tua attrezzatura (Modifica… aggiunge un profilo)</translation>
     </message>
   </context>
   <context>
@@ -44776,6 +45038,18 @@ Carta disegnata: una carta stellare vettoriale (SVG / PDF / PNG / nuova immagine
       <source>Survey:</source>
       <translation>Survey:</translation>
     </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>Recupero dell'immagine della survey ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>Disegno della carta di ricerca…</translation>
+    </message>
+    <message>
+      <source>Projecting the image onto the survey…</source>
+      <translation>Proiezione dell'immagine sulla survey…</translation>
+    </message>
   </context>
   <context>
     <name>FinderChartFromCoordDialog</name>
@@ -44862,6 +45136,18 @@ Carta disegnata: una carta stellare vettoriale (SVG / PDF / PNG / nuova immagine
     <message>
       <source>Survey:</source>
       <translation>Survey:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Attrezzatura:</translation>
+    </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>Recupero dell'immagine della survey ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>Disegno della carta di ricerca…</translation>
     </message>
   </context>
   <context>
@@ -46229,6 +46515,10 @@ Utile per tenere i file di grandi dimensioni fuori dall'unità di sistema.</tran
       <source>{0}/{1} groups installed  ·  {2:,} {3} installed of {4:,} in the catalog</source>
       <translation>{0}/{1} gruppi installati  ·  {2:,} {3} installati su {4:,} nel catalogo</translation>
     </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Install the remaining tiers from one release.</source>
+      <translation>Installate release Gaia miste: {0}. Ogni strumento funziona ancora, ma le stelle vicine ai bordi dei livelli possono ripetersi o mancare. Installa i livelli rimanenti da un'unica release.</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -46514,6 +46804,10 @@ Funzionerà comunque. Se i worker multi-core non riescono ad avviarsi, SASpro ri
     <message>
       <source>exposure unknown</source>
       <translation>esposizione sconosciuta</translation>
+    </message>
+    <message>
+      <source>Composing… a large colour frame can take a minute.</source>
+      <translation>Composizione… un frame a colori grande può richiedere un minuto.</translation>
     </message>
   </context>
   <context>
@@ -47122,6 +47416,10 @@ Rilascia direttamente su un'immagine per applicarle senza interfaccia.</translat
       <source>Lunar Solver</source>
       <translation>Lunar Solver</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -47499,6 +47797,30 @@ Suggerimento: Alt+trascina una selezione multipla direttamente su una vista per 
     <message>
       <source>pyqtgraph not installed — horizon editor unavailable.</source>
       <translation>pyqtgraph non installato — editor dell'orizzonte non disponibile.</translation>
+    </message>
+    <message>
+      <source>Edit:</source>
+      <translation>Modifica:</translation>
+    </message>
+    <message>
+      <source>Horizon (lowest visible altitude)</source>
+      <translation>Orizzonte (altezza minima visibile)</translation>
+    </message>
+    <message>
+      <source>Ceiling (highest visible altitude)</source>
+      <translation>Limite superiore (altezza massima visibile)</translation>
+    </message>
+    <message>
+      <source>For a balcony or an overhang: the highest altitude you can see at each azimuth. The line runs between its points all the way round, so add 90° points where the sky is open. Saved as a third column in horizon files.</source>
+      <translation>Per un balcone o una sporgenza: l'altezza massima visibile a ogni azimut. La linea unisce i suoi punti lungo tutto il giro, quindi aggiungi punti a 90° dove il cielo è libero. Salvato come terza colonna nei file dell'orizzonte.</translation>
+    </message>
+    <message>
+      <source>Remove every point of the line being edited</source>
+      <translation>Rimuove tutti i punti della linea in modifica</translation>
+    </message>
+    <message>
+      <source>Loaded {0} points with a ceiling from {1}</source>
+      <translation>Caricati {0} punti con limite superiore da {1}</translation>
     </message>
   </context>
   <context>
@@ -48226,6 +48548,162 @@ finché non fai clic su Unisci → invia alla vista.</translation>
       <source>👁  Preview</source>
       <translation>👁  Anteprima</translation>
     </message>
+    <message>
+      <source>The image the layers sit on. Every open view keeps its own layer stack.</source>
+      <translation>L'immagine su cui poggiano i livelli. Ogni vista aperta mantiene la propria pila di livelli.</translation>
+    </message>
+    <message>
+      <source>Add Layer</source>
+      <translation>Aggiungi livello</translation>
+    </message>
+    <message>
+      <source>Add an open view as a layer above the selected one.
+You can also drag a view's ⧉ tab onto the list.</source>
+      <translation>Aggiunge una vista aperta come livello sopra quello selezionato.
+Puoi anche trascinare la scheda ⧉ di una vista sull'elenco.</translation>
+    </message>
+    <message>
+      <source>Duplicate the selected layer</source>
+      <translation>Duplica il livello selezionato</translation>
+    </message>
+    <message>
+      <source>Move the selected layer up</source>
+      <translation>Sposta su il livello selezionato</translation>
+    </message>
+    <message>
+      <source>Move the selected layer down</source>
+      <translation>Sposta giù il livello selezionato</translation>
+    </message>
+    <message>
+      <source>Delete the selected layers (Del)</source>
+      <translation>Elimina i livelli selezionati (Canc)</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Fusione</translation>
+    </message>
+    <message>
+      <source>Sigmoid</source>
+      <translation>Sigmoide</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Centro</translation>
+    </message>
+    <message>
+      <source>Use another view's brightness as this layer's mask:
+white shows the layer, black hides it.
+Shift+drag a view's ⧉ tab onto a layer does the same.</source>
+      <translation>Usa la luminosità di un'altra vista come maschera di questo livello:
+il bianco mostra il livello, il nero lo nasconde.
+Trascinare con Maiusc la scheda ⧉ di una vista su un livello ha lo stesso effetto.</translation>
+    </message>
+    <message>
+      <source>Levels</source>
+      <translation>Livelli</translation>
+    </message>
+    <message>
+      <source>Transform</source>
+      <translation>Trasformazione</translation>
+    </message>
+    <message>
+      <source>Move, rotate or scale this layer with handles on the preview
+(its mask follows). Click again to finish.</source>
+      <translation>Sposta, ruota o scala questo livello con le maniglie nell'anteprima
+(la sua maschera lo segue). Fai di nuovo clic per terminare.</translation>
+    </message>
+    <message>
+      <source>Transformed</source>
+      <translation>Trasformato</translation>
+    </message>
+    <message>
+      <source>Base image</source>
+      <translation>Immagine di base</translation>
+    </message>
+    <message>
+      <source>Open an image to start a layer stack.</source>
+      <translation>Apri un'immagine per iniziare una pila di livelli.</translation>
+    </message>
+    <message>
+      <source>Drag a view's ⧉ tab here to add it as a layer,
+or click Add Layer.</source>
+      <translation>Trascina qui la scheda ⧉ di una vista per aggiungerla come livello,
+oppure fai clic su Aggiungi livello.</translation>
+    </message>
+    <message>
+      <source>Shift {0}, {1} px</source>
+      <translation>Spostamento {0}, {1} px</translation>
+    </message>
+    <message>
+      <source>Rotate {0}°</source>
+      <translation>Rotazione {0}°</translation>
+    </message>
+    <message>
+      <source>Scale {0} × {1}</source>
+      <translation>Scala {0} × {1}</translation>
+    </message>
+    <message>
+      <source>(closed view)</source>
+      <translation>(vista chiusa)</translation>
+    </message>
+    <message>
+      <source>No layer selected</source>
+      <translation>Nessun livello selezionato</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>Termina</translation>
+    </message>
+    <message>
+      <source>Open an image first</source>
+      <translation>Apri prima un'immagine</translation>
+    </message>
+    <message>
+      <source>{0} (this view)</source>
+      <translation>{0} (questa vista)</translation>
+    </message>
+    <message>
+      <source>Hide Layer</source>
+      <translation>Nascondi livello</translation>
+    </message>
+    <message>
+      <source>Show Layer</source>
+      <translation>Mostra livello</translation>
+    </message>
+    <message>
+      <source>Go to Source View</source>
+      <translation>Vai alla vista sorgente</translation>
+    </message>
+    <message>
+      <source>Duplicate Layer</source>
+      <translation>Duplica livello</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Sposta su</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Sposta giù</translation>
+    </message>
+    <message>
+      <source>Reset Transform</source>
+      <translation>Ripristina trasformazione</translation>
+    </message>
+    <message>
+      <source>Remove Mask</source>
+      <translation>Rimuovi maschera</translation>
+    </message>
+    <message>
+      <source>Delete Layer</source>
+      <translation>Elimina livello</translation>
+    </message>
+    <message>
+      <source>Remove all {0} layers from this view?
+Their source views stay open.</source>
+      <translation>Rimuovere tutti i {0} livelli da questa vista?
+Le loro viste sorgente restano aperte.</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -48272,6 +48750,66 @@ Usalo dopo aver modificato una vista che alimenta uno dei livelli
     <message>
       <source>⧉  Split Before/After</source>
       <translation>⧉  Dividi prima/dopo</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annulla</translation>
+    </message>
+    <message>
+      <source>Difference view</source>
+      <translation>Vista differenza</translation>
+    </message>
+    <message>
+      <source>Show this layer in Difference mode while you line it up:
+where it matches the image below, it goes black.
+Only the preview; the layer keeps its blend mode.</source>
+      <translation>Mostra questo livello in modalità Differenza mentre lo allinei:
+dove corrisponde all'immagine sottostante, diventa nero.
+Solo nell'anteprima; il livello mantiene la sua modalità di fusione.</translation>
+    </message>
+    <message>
+      <source>Put the layer back where it was before any transform</source>
+      <translation>Riporta il livello dove si trovava prima di qualsiasi trasformazione</translation>
+    </message>
+    <message>
+      <source>Undo the changes made since Transform was clicked  (Esc)</source>
+      <translation>Annulla le modifiche fatte da quando è stato premuto Trasforma  (Esc)</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Fatto</translation>
+    </message>
+    <message>
+      <source>Keep the transform  (Enter)</source>
+      <translation>Mantieni la trasformazione  (Invio)</translation>
+    </message>
+    <message>
+      <source>Keep width and height scaled together</source>
+      <translation>Mantieni larghezza e altezza in scala insieme</translation>
+    </message>
+    <message>
+      <source>X</source>
+      <translation>X</translation>
+    </message>
+    <message>
+      <source>Y</source>
+      <translation>Y</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>Ruota</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Scala</translation>
+    </message>
+    <message>
+      <source>Drag inside the box to move · a corner to scale (Shift: free, Alt: from the centre) · the round handle or just outside a corner to rotate (Shift: 15° steps) · arrow keys nudge 1 px (Shift: 10, Ctrl: 0.1) · Space+drag or middle button pans · Enter keeps, Esc cancels</source>
+      <translation>Trascina dentro il riquadro per spostare · un angolo per scalare (Maiusc: libero, Alt: dal centro) · la maniglia rotonda o appena fuori da un angolo per ruotare (Maiusc: passi di 15°) · i tasti freccia spostano di 1 px (Maiusc: 10, Ctrl: 0.1) · Spazio+trascina o tasto centrale per spostare la vista · Invio conferma, Esc annulla</translation>
+    </message>
+    <message>
+      <source>Transform: {0}</source>
+      <translation>Trasformazione: {0}</translation>
     </message>
   </context>
   <context>
@@ -53164,6 +53702,10 @@ Rendi l'immagine da estrarre la vista attiva e Calibra di nuovo.</translation>
       <source>Set from the image's file name.</source>
       <translation>Impostato dal nome file dell'immagine.</translation>
     </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Stelle troppo grandi</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -54432,6 +54974,22 @@ L'immagine deve avere il plate solving.</translation>
       <source>🔄 Field Rotation…</source>
       <translation>🔄 Rotazione di campo…</translation>
     </message>
+    <message>
+      <source>Telescopius</source>
+      <translation>Telescopius</translation>
+    </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Pagina di Telescopius per l'oggetto: inquadratura, rotazione e il suo planetario</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>Limite superiore</translation>
+    </message>
+    <message>
+      <source>Peak altitude: {0:.1f}°  |  Imaging window (above {1}, astro night): {2:.1f} h</source>
+      <translation>Altezza massima: {0:.1f}°  |  Finestra di ripresa (sopra {1}, notte astronomica): {2:.1f} h</translation>
+    </message>
   </context>
   <context>
     <name>ObjectVisibilityDialog</name>
@@ -54624,6 +55182,14 @@ Varianti provate:
     <message>
       <source>Altitude &amp;&amp; Visibility</source>
       <translation>Altezza e visibilità</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>Limite superiore</translation>
+    </message>
+    <message>
+      <source>Imaging window (above {0}, astro night):  {1:.1f} h</source>
+      <translation>Finestra di ripresa (sopra {0}, notte astronomica):  {1:.1f} h</translation>
     </message>
   </context>
   <context>
@@ -57849,6 +58415,10 @@ Suggerimento: esegui --license per verificare l'attivazione.</translation>
       <source>{0} — Processing</source>
       <translation>{0} — Elaborazione</translation>
     </message>
+    <message>
+      <source>auto → {0}</source>
+      <translation>automatico → {0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -59565,6 +60135,22 @@ Flusso di lavoro normale: combina qui l'RGB SENZA L, applica lo stretch, applica
       <source>⚠️ Not set — will be picked from first file</source>
       <translation>⚠️ Non impostata — verrà presa dal primo file</translation>
     </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Ritaglio automatico dei bordi</translation>
+    </message>
+    <message>
+      <source>Crop each stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own; this removes it. The crop
+differs from clip to clip, so leave it off when stacks must
+match in size (for example R, G and B stacked separately).</source>
+      <translation>Ritaglia ogni stack all'area coperta da tutti i frame mantenuti.
+Deriva, rotazione di campo e deformazione locale lasciano un bordo dove
+alcuni frame non hanno dati propri; questa opzione lo rimuove. Il ritaglio
+cambia da clip a clip, quindi lascialo disattivato quando gli stack devono
+avere le stesse dimensioni (ad esempio R, G e B elaborati separatamente).</translation>
+    </message>
   </context>
   <context>
     <name>SERStackerDialog</name>
@@ -60091,6 +60677,24 @@ del frame di riferimento. Disponibile solo in modalità di tracciamento planetar
     <message>
       <source>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI-space)</source>
       <translation>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (spazio ROI)</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Ritaglio automatico dei bordi</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own (repeated edge pixels or
+black); this removes it. The crop differs from clip to clip, so
+leave it off when stacks must match in size (for example R, G
+and B stacked separately).</source>
+      <translation>Ritaglia lo stack all'area coperta da tutti i frame mantenuti.
+Deriva, rotazione di campo e deformazione locale lasciano un bordo dove
+alcuni frame non hanno dati propri (pixel di bordo ripetuti o
+nero); questa opzione lo rimuove. Il ritaglio cambia da clip a clip, quindi
+lascialo disattivato quando gli stack devono avere le stesse dimensioni (ad esempio R, G
+e B elaborati separatamente).</translation>
     </message>
   </context>
   <context>
@@ -60833,6 +61437,10 @@ della vista attiva, tutto in una volta.</translation>
 switch to another image or undo.</source>
       <translation>Applicata a questa immagine. Torna «Calibra» quando cambi un'impostazione,
 passi a un'altra immagine o annulli.</translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Stelle troppo grandi</translation>
     </message>
   </context>
   <context>
@@ -62917,6 +63525,10 @@ invecchiamento del sensore e cambi di filtro appaiono come deriva in R(&amp;lamb
 SSSC fa parte di SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Stelle troppo grandi</translation>
     </message>
   </context>
   <context>
@@ -65382,6 +65994,196 @@ Ogni carta inviata a SASpro porta comunque con sé la sua soluzione astrometrica
       <source>{0} stars (magnitude ≤ {1:.1f}{2}), {3} deep-sky objects</source>
       <translation>{0} stelle (magnitudine ≤ {1:.1f}{2}), {3} oggetti deep-sky</translation>
     </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annulla</translation>
+    </message>
+    <message>
+      <source>Fold or unfold the layer panel (or drag the bar above the preview) for a larger preview</source>
+      <translation>Comprimi o espandi il pannello dei livelli (o trascina la barra sopra l'anteprima) per un'anteprima più grande</translation>
+    </message>
+    <message>
+      <source>Edit labels</source>
+      <translation>Modifica etichette</translation>
+    </message>
+    <message>
+      <source>Move labels by dragging them; right-click a label to change its text, add or remove its leader line, hide it or put it back. Off, labels cannot be moved by accident.</source>
+      <translation>Sposta le etichette trascinandole; fai clic destro su un'etichetta per cambiarne il testo, aggiungere o rimuovere la linea di richiamo, nasconderla o ripristinarla. Se disattivato, le etichette non possono essere spostate per errore.</translation>
+    </message>
+    <message>
+      <source>Reset labels</source>
+      <translation>Ripristina etichette</translation>
+    </message>
+    <message>
+      <source>Undo every change made to the labels by hand</source>
+      <translation>Annulla ogni modifica fatta a mano alle etichette</translation>
+    </message>
+    <message>
+      <source>Atlas (multi-page PDF)</source>
+      <translation>Atlante (PDF multipagina)</translation>
+    </message>
+    <message>
+      <source>Constellation at the chart centre (or named in the title)</source>
+      <translation>Costellazione al centro della carta (o indicata nel titolo)</translation>
+    </message>
+    <message>
+      <source>Area of the chart</source>
+      <translation>Area della carta</translation>
+    </message>
+    <message>
+      <source>Region:</source>
+      <translation>Regione:</translation>
+    </message>
+    <message>
+      <source>Horizontal field of every page</source>
+      <translation>Campo orizzontale di ogni pagina</translation>
+    </message>
+    <message>
+      <source>Page field:</source>
+      <translation>Campo pagina:</translation>
+    </message>
+    <message>
+      <source>Overlap between neighbouring pages. It grows by itself
+where it is needed to leave no gap.</source>
+      <translation>Sovrapposizione tra pagine adiacenti. Aumenta da sola
+dove serve per non lasciare spazi vuoti.</translation>
+    </message>
+    <message>
+      <source>Overlap:</source>
+      <translation>Sovrapposizione:</translation>
+    </message>
+    <message>
+      <source>Make Atlas PDF...</source>
+      <translation>Crea PDF atlante...</translation>
+    </message>
+    <message>
+      <source>An index chart of the region with the pages numbered, then one
+chart per page, north up, with the current settings. Each page
+tells which page continues it beyond every side.</source>
+      <translation>Una carta indice della regione con le pagine numerate, poi una
+carta per pagina, con il nord in alto, con le impostazioni correnti. Ogni pagina
+indica quale pagina la continua oltre ciascun lato.</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>I file con nome vuoto vengono richiesti all'esecuzione della carta.
+
+Dati: libreria Gaia DR3 locale di SASpro (stelle e Via Lattea), HYG 4.1 (stelle luminose, nomi e colori, CC BY-SA), OpenNGC (catalogo e contorni delle nebulose, CC BY-SA), mappe H-alpha di Finkbeiner e delle polveri SFD (NASA LAMBDA), estinzione 2MASS di Dobashi et al. 2011 (nubi oscure), RCW, van den Bergh 1966, Cederblad 1946 e Dutra &amp; Bica 2002 (nebulose, VizieR), d3-celestial (costellazioni, BSD), cataloghi SASpro.</translation>
+    </message>
+    <message>
+      <source>Layers ▾</source>
+      <translation>Livelli ▾</translation>
+    </message>
+    <message>
+      <source>Layers ▴</source>
+      <translation>Livelli ▴</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes…</source>
+      <translation>Misura della profondità dell'immagine…</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes: stars above {0:g} σ…</source>
+      <translation>Misura della profondità dell'immagine: stelle sopra {0:g} σ…</translation>
+    </message>
+    <message>
+      <source>Drawing the chart…</source>
+      <translation>Disegno della carta…</translation>
+    </message>
+    <message>
+      <source>Edit labels: drag a label to move it; right-click it for its text, leader line or to hide it.</source>
+      <translation>Modifica etichette: trascina un'etichetta per spostarla; clic destro su di essa per il testo, la linea di richiamo o per nasconderla.</translation>
+    </message>
+    <message>
+      <source>Edit text...</source>
+      <translation>Modifica testo...</translation>
+    </message>
+    <message>
+      <source>Leader line</source>
+      <translation>Linea di richiamo</translation>
+    </message>
+    <message>
+      <source>Hide label</source>
+      <translation>Nascondi etichetta</translation>
+    </message>
+    <message>
+      <source>Reset this label</source>
+      <translation>Ripristina questa etichetta</translation>
+    </message>
+    <message>
+      <source>Show hidden label</source>
+      <translation>Mostra etichetta nascosta</translation>
+    </message>
+    <message>
+      <source>Reset all labels</source>
+      <translation>Ripristina tutte le etichette</translation>
+    </message>
+    <message>
+      <source>Label text</source>
+      <translation>Testo etichetta</translation>
+    </message>
+    <message>
+      <source>Text (empty: the automatic one):</source>
+      <translation>Testo (vuoto: quello automatico):</translation>
+    </message>
+    <message>
+      <source>No atlas for this region:
+
+{0}</source>
+      <translation>Nessun atlante per questa regione:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The atlas of {0} needs {1} pages at this field. Make it anyway?</source>
+      <translation>L'atlante di {0} richiede {1} pagine con questo campo. Crearlo comunque?</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}...</source>
+      <translation>Disegno dell'atlante di {0}...</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}: page {1} of {2}</source>
+      <translation>Disegno dell'atlante di {0}: pagina {1} di {2}</translation>
+    </message>
+    <message>
+      <source>Could not write the atlas:
+
+{0}</source>
+      <translation>Impossibile scrivere l'atlante:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} pages + index</source>
+      <translation>{0} pagine + indice</translation>
+    </message>
+    <message>
+      <source>Atlas written: {0}</source>
+      <translation>Atlante scritto: {0}</translation>
+    </message>
+    <message>
+      <source>Completing the star colours from the Gaia archive…</source>
+      <translation>Completamento dei colori delle stelle dall'archivio Gaia…</translation>
+    </message>
+    <message>
+      <source>Writing the SVG chart…</source>
+      <translation>Scrittura della carta SVG…</translation>
+    </message>
+    <message>
+      <source>Writing the PDF chart…</source>
+      <translation>Scrittura della carta PDF…</translation>
+    </message>
+    <message>
+      <source>Rendering the PNG chart…</source>
+      <translation>Rendering della carta PNG…</translation>
+    </message>
+    <message>
+      <source>Rendering the chart as a new image…</source>
+      <translation>Rendering della carta come nuova immagine…</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -65658,6 +66460,34 @@ Ogni carta inviata a SASpro porta comunque con sé la sua soluzione astrometrica
     <message>
       <source>{0} projection, mirrored</source>
       <translation>Proiezione {0}, speculare</translation>
+    </message>
+    <message>
+      <source>Reflection Nebulae</source>
+      <translation>Nebulose a riflessione</translation>
+    </message>
+    <message>
+      <source>Reflection nebulae: their real outlines (Nebula Outlines layer) or their catalog sizes</source>
+      <translation>Nebulose a riflessione: i loro contorni reali (livello Contorni nebulose) o le loro dimensioni di catalogo</translation>
+    </message>
+    <message>
+      <source>Caldwell catalog (109 objects): Caldwell numbers on their labels</source>
+      <translation>Catalogo Caldwell (109 oggetti): numeri Caldwell nelle etichette</translation>
+    </message>
+    <message>
+      <source>Van den Bergh reflection nebulae (1966)</source>
+      <translation>Nebulose a riflessione di van den Bergh (1966)</translation>
+    </message>
+    <message>
+      <source>Cederblad bright diffuse nebulae (1946)</source>
+      <translation>Nebulose diffuse brillanti di Cederblad (1946)</translation>
+    </message>
+    <message>
+      <source>Atlas index, {0} pages</source>
+      <translation>Indice dell'atlante, {0} pagine</translation>
+    </message>
+    <message>
+      <source>Atlas of {0}</source>
+      <translation>Atlante di {0}</translation>
     </message>
   </context>
   <context>
@@ -66402,6 +67232,10 @@ Sovrascrivere le tue? (No mantiene le tue e salta quelle.)</translation>
     <message>
       <source>No XP spectrum for this star in Gaia DR3. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Nessuno spettro XP per questa stella in Gaia DR3. Gli spettri XP coprono circa G ≈ 2.2–15; la maggior parte delle nane del vicinato è più debole.</translation>
+    </message>
+    <message>
+      <source>XP Spectrum — Gaia {0} {1}</source>
+      <translation>Spettro XP — Gaia {0} {1}</translation>
     </message>
   </context>
   <context>
@@ -68643,6 +69477,14 @@ I file allineati restano nella cartella di output; puoi importarli manualmente.<
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
+    <message>
+      <source>RECENT PROJECTS</source>
+      <translation>PROGETTI RECENTI</translation>
+    </message>
+    <message>
+      <source>Browse for a project…</source>
+      <translation>Sfoglia progetti…</translation>
+    </message>
   </context>
   <context>
     <name>StellarAlignmentDialog</name>
@@ -69587,6 +70429,10 @@ V {5:.2f}</translation>
       <source>— none —</source>
       <translation>— nessuno —</translation>
     </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.</source>
+      <translation>Colore reale: {0} stelle visibili a occhio nudo colorate in base a B–V. L'estratto del vicinato è Gaia {1}, ma i livelli XP installati sono {2}; le stelle Gaia restano grigie finché entrambi non provengono dalla stessa release.</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -69866,6 +70712,18 @@ Tutti i filtri: {7} / {8} sub scartati</translation>
       <source>Warping tiles</source>
       <translation>Deformazione riquadri</translation>
     </message>
+    <message>
+      <source>Loading files</source>
+      <translation>Caricamento file</translation>
+    </message>
+    <message>
+      <source>Need at least two readable tiles to build a mosaic.</source>
+      <translation>Servono almeno due riquadri leggibili per creare un mosaico.</translation>
+    </message>
+    <message>
+      <source>These files could not be read:</source>
+      <translation>Impossibile leggere questi file:</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -70084,6 +70942,74 @@ Di solito significa sovrapposizione insufficiente o troppo poca struttura (seein
     <message>
       <source>{0} open view(s).</source>
       <translation>{0} viste aperte.</translation>
+    </message>
+    <message>
+      <source>Tiles to mosaic (finished per-panel stacks): tick open views, or add or drop files:</source>
+      <translation>Riquadri da unire nel mosaico (stack finiti per pannello): spunta le viste aperte, oppure aggiungi o rilascia file:</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>Aggiungi File…</translation>
+    </message>
+    <message>
+      <source>Add panel files without opening them in SASpro. They are read when you build the mosaic. You can also drop files or a folder onto this window.</source>
+      <translation>Aggiungi i file dei pannelli senza aprirli in SASpro. Vengono letti quando crei il mosaico. Puoi anche rilasciare file o una cartella su questa finestra.</translation>
+    </message>
+    <message>
+      <source>Clear Files</source>
+      <translation>Rimuovi file</translation>
+    </message>
+    <message>
+      <source>Remove every added file from the list (open views stay)</source>
+      <translation>Rimuove dall'elenco tutti i file aggiunti (le viste aperte restano)</translation>
+    </message>
+    <message>
+      <source>Trim tile edges:</source>
+      <translation>Rifila i bordi dei riquadri:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Disattivato</translation>
+    </message>
+    <message>
+      <source>Cut this percentage off every edge of every tile (open views and files) before matching, to remove stacking edge artefacts. 5 % takes 5 % of the width from the left and from the right, and 5 % of the height from the top and from the bottom. The open images themselves are not changed.</source>
+      <translation>Taglia questa percentuale da ogni bordo di ogni riquadro (viste aperte e file) prima della corrispondenza, per rimuovere gli artefatti di bordo dello stacking. 5 % toglie il 5 % della larghezza da sinistra e da destra, e il 5 % dell'altezza dall'alto e dal basso. Le immagini aperte non vengono modificate.</translation>
+    </message>
+    <message>
+      <source>{0} open view(s), {1} file(s).</source>
+      <translation>{0} viste aperte, {1} file.</translation>
+    </message>
+    <message>
+      <source>Add Panel Files</source>
+      <translation>Aggiungi file dei pannelli</translation>
+    </message>
+    <message>
+      <source>Images ({0});;All Files (*)</source>
+      <translation>Immagini ({0});;Tutti i file (*)</translation>
+    </message>
+    <message>
+      <source>No new image files in what was dropped.</source>
+      <translation>Nessun nuovo file immagine tra quelli rilasciati.</translation>
+    </message>
+    <message>
+      <source>Tick at least two tiles (open views or files).</source>
+      <translation>Spunta almeno due riquadri (viste aperte o file).</translation>
+    </message>
+    <message>
+      <source>Mosaic opened — {0} tile(s) left out.</source>
+      <translation>Mosaico aperto — {0} riquadri esclusi.</translation>
+    </message>
+    <message>
+      <source>Some files could not be read</source>
+      <translation>Impossibile leggere alcuni file</translation>
+    </message>
+    <message>
+      <source>These files could not be loaded and were left out of the mosaic:
+
+{0}</source>
+      <translation>Impossibile caricare questi file, che sono stati esclusi dal mosaico:
+
+{0}</translation>
     </message>
   </context>
   <context>
@@ -73590,6 +74516,22 @@ Richiede pyqtgraph.opengl e PyOpenGL (pip install PyOpenGL).</translation>
     <message>
       <source>🟢 Good</source>
       <translation>🟢 Buono</translation>
+    </message>
+    <message>
+      <source>Opened {0} on Telescopius.</source>
+      <translation>{0} aperto su Telescopius.</translation>
+    </message>
+    <message>
+      <source>Telescopius has no page link for {0}: its name is on the clipboard for the planetarium's search.</source>
+      <translation>Telescopius non ha un link a una pagina per {0}: il suo nome è negli appunti per la ricerca nel planetario.</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon, below the ceiling</source>
+      <translation>{0}° e l'orizzonte, sotto il limite superiore</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon</source>
+      <translation>{0}° e l'orizzonte</translation>
     </message>
   </context>
   <context>
@@ -79459,6 +80401,34 @@ Annullare e chiudere? (Potrebbe richiedere un momento per completare il riquadro
       <source>Tip: drag a tool window's grip here to add the tool</source>
       <translation>Suggerimento: trascina qui la maniglia di una finestra strumento per aggiungere lo strumento</translation>
     </message>
+    <message>
+      <source>Hide this icon</source>
+      <translation>Nascondi questa icona</translation>
+    </message>
+    <message>
+      <source>Tip: Alt+Drag to create</source>
+      <translation>Suggerimento: Alt+Trascina per creare</translation>
+    </message>
+    <message>
+      <source>Add to Essentials</source>
+      <translation>Aggiungi a Essenziali</translation>
+    </message>
+    <message>
+      <source>Show hidden…</source>
+      <translation>Mostra nascosti…</translation>
+    </message>
+    <message>
+      <source>Reset hidden icons</source>
+      <translation>Reimposta icone nascoste</translation>
+    </message>
+    <message>
+      <source>Reset to Factory Layout...</source>
+      <translation>Ripristina layout di fabbrica...</translation>
+    </message>
+    <message>
+      <source>Toolbars, panels, theme and background go back to how a new install starts</source>
+      <translation>Barre degli strumenti, pannelli, tema e sfondo tornano come in una nuova installazione</translation>
+    </message>
   </context>
   <context>
     <name>EraserFillPicker</name>
@@ -79613,6 +80583,10 @@ Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
       <source>Amount is 0, so there is nothing to apply.</source>
       <translation>La quantità è 0, quindi non c'è nulla da applicare.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>_BandingBlasterPresetDialog</name>
@@ -79651,6 +80625,10 @@ Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
       <source>Open an image first.</source>
       <translation>Apri prima un'immagine.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutGrip</name>
@@ -79659,6 +80637,10 @@ Rilascia direttamente su un'immagine per applicarle senza GUI.</translation>
 Drop it on an image to open {0} for that image.</source>
       <translation>Trascina sull'area di lavoro per creare una scorciatoia {0}, o su Essenziali per aggiungerlo.
 Rilascia su un'immagine per aprire {0} per quell'immagine.</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a shortcut with the current settings</source>
+      <translation>Trascina sull'area di lavoro per creare una scorciatoia con le impostazioni correnti</translation>
     </message>
   </context>
   <context>
@@ -80637,6 +81619,14 @@ i campi piccoli senza connessione a Internet.</translation>
       <source>sample return</source>
       <translation>ritorno di campioni</translation>
     </message>
+    <message>
+      <source>The time entered did not match the lighting, so it was solved for about {0} UTC, the time the lighting shows.</source>
+      <translation>L'ora inserita non corrispondeva all'illuminazione, quindi la soluzione è stata calcolata per circa {0} UTC, l'ora indicata dall'illuminazione.</translation>
+    </message>
+    <message>
+      <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
+      <translation>circa {0} UTC, ricavata dall'illuminazione (era stato inserito {1} UTC)</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -80764,6 +81754,158 @@ quell'immagine con esse.</translation>
     <message>
       <source>Hide</source>
       <translation>Nascondi</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfiles</name>
+    <message>
+      <source>Field Rotation equipment</source>
+      <translation>Attrezzatura per Rotazione di campo</translation>
+    </message>
+    <message>
+      <source>Finder Chart equipment</source>
+      <translation>Attrezzatura per Carta di ricerca</translation>
+    </message>
+    <message>
+      <source>My equipment</source>
+      <translation>La mia attrezzatura</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentPicker</name>
+    <message>
+      <source>Telescope and camera used for the field of view. The choice is shared by What's In My Sky, Field Rotation and the Finder Chart.</source>
+      <translation>Telescopio e camera usati per il campo visivo. La scelta è condivisa da What's In My Sky, Rotazione di campo e Carta di ricerca.</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>Modifica…</translation>
+    </message>
+    <message>
+      <source>Add, change or remove equipment profiles</source>
+      <translation>Aggiungi, modifica o rimuovi profili di attrezzatura</translation>
+    </message>
+    <message>
+      <source>(no equipment — click Edit…)</source>
+      <translation>(nessuna attrezzatura — fai clic su Modifica…)</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfilesDialog</name>
+    <message>
+      <source>Equipment Profiles</source>
+      <translation>Profili attrezzatura</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>Nuovo</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>Duplica</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Elimina</translation>
+    </message>
+    <message>
+      <source>Effective focal length, with any reducer or barlow</source>
+      <translation>Lunghezza focale effettiva, con eventuale riduttore o Barlow</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Nome:</translation>
+    </message>
+    <message>
+      <source>Focal length:</source>
+      <translation>Lunghezza focale:</translation>
+    </message>
+    <message>
+      <source>Pixel pitch:</source>
+      <translation>Passo pixel:</translation>
+    </message>
+    <message>
+      <source>Sensor width:</source>
+      <translation>Larghezza sensore:</translation>
+    </message>
+    <message>
+      <source>Sensor height:</source>
+      <translation>Altezza sensore:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annulla</translation>
+    </message>
+    <message>
+      <source>Sensor {0:.1f} × {1:.1f} mm</source>
+      <translation>Sensore {0:.1f} × {1:.1f} mm</translation>
+    </message>
+    <message>
+      <source>New equipment</source>
+      <translation>Nuova attrezzatura</translation>
+    </message>
+    <message>
+      <source>Every profile needs a name.</source>
+      <translation>Ogni profilo deve avere un nome.</translation>
+    </message>
+    <message>
+      <source>Profile names must be different.</source>
+      <translation>I nomi dei profili devono essere diversi.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolutionCheck</name>
+    <message>
+      <source>No Gaia catalog star lines up with any of the {0:,} stars found in this image, though {1:,} catalog stars lie in this field.</source>
+      <translation>Nessuna stella del catalogo Gaia coincide con alcuna delle {0:,} stelle trovate in questa immagine, sebbene in questo campo si trovino {1:,} stelle del catalogo.</translation>
+    </message>
+    <message>
+      <source>Gaia catalog stars line up with only {0:,} of the {1:,} stars found in this image: little more than chance alone gives in this field (about {2:,.0f}).</source>
+      <translation>Le stelle del catalogo Gaia coincidono solo con {0:,} delle {1:,} stelle trovate in questa immagine: poco più di quanto darebbe il solo caso in questo campo (circa {2:,.0f}).</translation>
+    </message>
+    <message>
+      <source>The plate solution on this image is most likely inaccurate, so {0} would calibrate against the wrong stars.</source>
+      <translation>La soluzione astrometrica di questa immagine è molto probabilmente inesatta, quindi {0} calibrerebbe sulle stelle sbagliate.</translation>
+    </message>
+    <message>
+      <source>Re-solve it with the Gaia blind solver? It ignores the current solution and finds the field from the star pattern alone.</source>
+      <translation>Risolverla di nuovo con il blind solver Gaia? Ignora la soluzione attuale e trova il campo dal solo schema delle stelle.</translation>
+    </message>
+    <message>
+      <source>Re-solving it blind needs a Blind Solve Index, which isn't built yet. Build one on the Gaia DR3 Library dialog, or re-solve the image in the Plate Solver.</source>
+      <translation>Per risolverla di nuovo alla cieca serve un Indice di risoluzione cieca, che non è ancora stato creato. Creane uno nella finestra Libreria Gaia DR3, oppure risolvi di nuovo l'immagine nel Plate Solver.</translation>
+    </message>
+    <message>
+      <source>Plate Solution Looks Wrong</source>
+      <translation>La soluzione astrometrica sembra errata</translation>
+    </message>
+    <message>
+      <source>Re-solve (Gaia Blind)</source>
+      <translation>Risolvi di nuovo (Gaia blind)</translation>
+    </message>
+    <message>
+      <source>Continue Anyway</source>
+      <translation>Continua comunque</translation>
+    </message>
+    <message>
+      <source>No active image.</source>
+      <translation>Nessuna immagine attiva.</translation>
+    </message>
+    <message>
+      <source>Re-solve Failed</source>
+      <translation>Nuova risoluzione non riuscita</translation>
+    </message>
+    <message>
+      <source>The Gaia blind solver could not solve this image:
+
+{0}</source>
+      <translation>Il blind solver Gaia non è riuscito a risolvere questa immagine:
+
+{0}</translation>
     </message>
   </context>
 </TS>

@@ -4747,6 +4747,18 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Find where a lunar image sits on the Moon and label its features</source>
       <translation>Tafuta mahali picha ya Mwezi ilipo kwenye Mwezi na uweke lebo kwenye sifa zake</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Toolbar</source>
+      <translation>Upau wa zana</translation>
+    </message>
+    <message>
+      <source>Banding Blaster...</source>
+      <translation>Banding Blaster...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11076,6 +11088,52 @@ Hupunguza kasoro za vigae kwenye picha zenye tofauti kubwa sana ya angavu/giza n
       <source>Unhandled Thread Exception</source>
       <translation>Hitilafu ya Thread Isiyoshughulikiwa</translation>
     </message>
+    <message>
+      <source>SASpro is still running, so you can keep working and save your images.
+
+To report this, Email Report opens your email program with the report filled in, addressed to {0}. Copy Report puts it on the clipboard for webmail or a forum post. The details are below and in saspro.log.</source>
+      <translation>SASpro bado inaendelea kufanya kazi, kwa hivyo unaweza kuendelea kufanya kazi na kuhifadhi picha zako.
+
+Ili kuripoti hili, Tuma Ripoti kwa Barua Pepe hufungua programu yako ya barua pepe ikiwa na ripoti iliyojazwa, ikielekezwa kwa {0}. Nakili Ripoti huiweka kwenye clipboard kwa webmail au chapisho la jukwaa. Maelezo yako hapa chini na kwenye saspro.log.</translation>
+    </message>
+    <message>
+      <source>Email Report…</source>
+      <translation>Tuma Ripoti kwa Barua Pepe…</translation>
+    </message>
+    <message>
+      <source>Copy Report</source>
+      <translation>Nakili Ripoti</translation>
+    </message>
+    <message>
+      <source>Opens a new email to {0} in your email program, with the report filled in.
+The full report is also copied to the clipboard. You choose whether to send it.</source>
+      <translation>Hufungua barua pepe mpya kwa {0} katika programu yako ya barua pepe, ikiwa na ripoti iliyojazwa.
+Ripoti kamili pia inanakiliwa kwenye clipboard. Wewe huamua kama utaituma.</translation>
+    </message>
+    <message>
+      <source>Copy the report (versions, error and traceback) to the clipboard.</source>
+      <translation>Nakili ripoti (matoleo, hitilafu na traceback) kwenye clipboard.</translation>
+    </message>
+    <message>
+      <source>Copied ✓</source>
+      <translation>Imenakiliwa ✓</translation>
+    </message>
+    <message>
+      <source>Email Opened ✓</source>
+      <translation>Barua Pepe Imefunguliwa ✓</translation>
+    </message>
+    <message>
+      <source>Email Report</source>
+      <translation>Tuma Ripoti kwa Barua Pepe</translation>
+    </message>
+    <message>
+      <source>No email program is set up on this computer.
+
+The report is on your clipboard: paste it into an email to {0}.</source>
+      <translation>Hakuna programu ya barua pepe iliyowekwa kwenye kompyuta hii.
+
+Ripoti iko kwenye clipboard yako: ibandike kwenye barua pepe kwa {0}.</translation>
+    </message>
   </context>
   <context>
     <name>CropDialogPro</name>
@@ -11302,6 +11360,68 @@ Kidokezo: unaweza pia Shift + kuvuta kisanduku kukizungusha.</translation>
     <message>
       <source>⊞ Multi-Image Overlap</source>
       <translation>⊞ Kuingiliana kwa Picha Nyingi</translation>
+    </message>
+    <message>
+      <source>Guides:</source>
+      <translation>Miongozo:</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Hakuna</translation>
+    </message>
+    <message>
+      <source>Rule of Thirds</source>
+      <translation>Kanuni ya Theluthi</translation>
+    </message>
+    <message>
+      <source>Golden Ratio</source>
+      <translation>Uwiano wa Dhahabu</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>Gridi</translation>
+    </message>
+    <message>
+      <source>Diagonals</source>
+      <translation>Milalo</translation>
+    </message>
+    <message>
+      <source>Golden Triangle</source>
+      <translation>Pembetatu ya Dhahabu</translation>
+    </message>
+    <message>
+      <source>Golden Spiral</source>
+      <translation>Ond ya Dhahabu</translation>
+    </message>
+    <message>
+      <source>Composition guide drawn inside the crop box.
+Grid uses square cells with lines through the centre, for centring
+a planet or the Moon.
+O cycles the guides, Shift+O their orientation.</source>
+      <translation>Mwongozo wa utunzi unaochorwa ndani ya kisanduku cha upunguzaji.
+Gridi hutumia visanduku vya mraba vyenye mistari inayopita katikati, ili kuweka
+sayari au Mwezi katikati.
+O hubadilisha miongozo kwa zamu, Shift+O mwelekeo wake.</translation>
+    </message>
+    <message>
+      <source>Flip</source>
+      <translation>Geuza</translation>
+    </message>
+    <message>
+      <source>Turn the golden triangle or spiral toward another corner (Shift+O)</source>
+      <translation>Elekeza pembetatu au ond ya dhahabu kwenye kona nyingine (Shift+O)</translation>
+    </message>
+    <message>
+      <source>Rulers</source>
+      <translation>Rula</translation>
+    </message>
+    <message>
+      <source>Pixel rulers along the top and left of the image</source>
+      <translation>Rula za pikseli kando ya juu na kushoto mwa picha</translation>
+    </message>
+    <message>
+      <source>x {0}  y {1}</source>
+      <translation>x {0}  y {1}</translation>
     </message>
   </context>
   <context>
@@ -16140,6 +16260,36 @@ Settings &gt; WCS + Chart Overlay.</source>
 makundinyota, vitu vya deep-sky na majina ya nyota. Chagua kinachoonyeshwa katika
 Mipangilio &gt; WCS + Chart Overlay.</translation>
     </message>
+    <message>
+      <source>Linear · Display-Stretch Applied</source>
+      <translation>Linear · Display-Stretch Imetumika</translation>
+    </message>
+    <message>
+      <source>This image is linear (unstretched), so Display-Stretch is brightening its view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them,
+and Display-Stretch turns itself off once the image is stretched.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>Picha hii ni linear (bila stretch), kwa hivyo Display-Stretch inaangaza mwonekano wake.
+Pikseli hazibadilishwi. Stretch kama Statistical Stretch huzibadilisha,
+na Display-Stretch hujizima yenyewe mara picha inapofanyiwa stretch.
+
+Bofya ili kuzima Display-Stretch kwa mwonekano huu.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch On</source>
+      <translation>Display-Stretch Imewashwa</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is brightening this view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>Display-Stretch inaangaza mwonekano huu.
+Pikseli hazibadilishwi. Stretch kama Statistical Stretch huzibadilisha.
+
+Bofya ili kuzima Display-Stretch kwa mwonekano huu.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -17675,6 +17825,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     <message>
       <source>Status: {0} Trying ASTAP blind solve…</source>
       <translation>Hali: {0} Inajaribu blind solve ya ASTAP…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Solved on:&lt;/b&gt;  a {0}×{0} binned copy — the stars were too large or too faint at full resolution. The solution is scaled back to the full image. If the stars look large and soft, the image is out of focus: binning rescues the solve, not the data.</source>
+      <translation>&lt;b&gt;Imetatuliwa kwenye:&lt;/b&gt;  nakala yenye binning ya {0}×{0} — nyota zilikuwa kubwa mno au hafifu mno kwenye azimio kamili. Suluhisho limepimwa kurudi kwenye picha kamili. Ikiwa nyota zinaonekana kubwa na laini, picha haiko kwenye focus: binning huokoa solve, si data.</translation>
     </message>
   </context>
   <context>
@@ -20191,6 +20345,54 @@ never saved, or an install or download is still running.</source>
       <translation>Ikiwa imechaguliwa, SASpro huuliza kabla ya kufunga.
 Ikiwa haijachaguliwa, huuliza tu picha ikiwa na mabadiliko ambayo hayajahifadhiwa au haijawahi
 kuhifadhiwa, au usakinishaji au upakuaji bado unaendelea.</translation>
+    </message>
+    <message>
+      <source>Show menus in the macOS menu bar</source>
+      <translation>Onyesha menyu kwenye upau wa menyu wa macOS</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro's menus sit in the macOS menu bar at the top of the
+screen, and Help gets the macOS search field.
+Unchecked, they sit inside the SASpro window, as on Windows and Linux.
+Uncheck this on a MacBook with a notch, where the macOS menu bar has
+no room for all of SASpro's menus and cuts their names short.
+
+Takes effect after a restart.</source>
+      <translation>Ikiwekwa alama, menyu za SASpro hukaa kwenye upau wa menyu wa macOS juu ya
+skrini, na Msaada hupata kisanduku cha utafutaji cha macOS.
+Ikiondolewa alama, hukaa ndani ya dirisha la SASpro, kama kwenye Windows na Linux.
+Ondoa alama kwenye MacBook yenye notch, ambapo upau wa menyu wa macOS hauna
+nafasi ya menyu zote za SASpro na hukata majina yao.
+
+Huanza kufanya kazi baada ya kuanzisha upya.</translation>
+    </message>
+    <message>
+      <source>Brighten the view of linear images when they open</source>
+      <translation>Angaza mwonekano wa picha za linear zinapofunguliwa</translation>
+    </message>
+    <message>
+      <source>A newly opened image or finished stack that is still linear (unstretched) opens with
+Display-Stretch on, so it isn't near-black. Only the view is brightened, never the pixels,
+and Display-Stretch turns itself off once the image is stretched.</source>
+      <translation>Picha mpya iliyofunguliwa au stack iliyokamilika ambayo bado ni linear (bila stretch) hufunguka ikiwa na
+Display-Stretch imewashwa, ili isionekane karibu nyeusi. Mwonekano pekee ndio huangazwa, kamwe si pikseli,
+na Display-Stretch hujizima yenyewe mara picha inapofanyiwa stretch.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro next starts.</source>
+      <translation>Menyu zitahamia SASpro itakapoanza tena.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro restarts. Restart now?</source>
+      <translation>Menyu zitahamia SASpro itakapoanzishwa upya. Anzisha upya sasa?</translation>
+    </message>
+    <message>
+      <source>Restart Now</source>
+      <translation>Anzisha Upya Sasa</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Baadaye</translation>
     </message>
   </context>
   <context>
@@ -28810,6 +29012,30 @@ mpangilio huu haubadilishi jinsi dark zinavyounganishwa.</translation>
       <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
       <translation>Otomatiki huchagua kwa ukubwa, kisha gain, mfiduo, tarehe na joto. Chagua master nyingine, au Hakuna, kwa kikundi hiki tu.</translation>
     </message>
+    <message>
+      <source>Save per-frame rejection masks</source>
+      <translation>Hifadhi maski za uondoaji za kila fremu</translation>
+    </message>
+    <message>
+      <source>Writes one small FITS mask per frame to Rejection_Masks in the stacking directory, on the registered grid:
+white (255) = rejected by the rejection algorithm, grey (128) = no data in that frame (alignment borders, trails removed at calibration), black = used.
+For checking what rejection removed from individual frames. Integration runs a little slower while this is on.</source>
+      <translation>Huandika maski moja ndogo ya FITS kwa kila fremu kwenye Rejection_Masks katika saraka ya stacking, kwenye gridi iliyosajiliwa:
+nyeupe (255) = imekataliwa na algorithm ya uondoaji, kijivu (128) = hakuna data katika fremu hiyo (mipaka ya upangiliaji, michirizi iliyoondolewa wakati wa calibration), nyeusi = imetumika.
+Kwa kukagua kile ambacho uondoaji uliondoa kutoka fremu moja moja. Integration huenda polepole kidogo hii ikiwa imewashwa.</translation>
+    </message>
+    <message>
+      <source>Integration complete.</source>
+      <translation>Integration imekamilika.</translation>
+    </message>
+    <message>
+      <source>MFDeconv: {0} group(s) deconvolved.</source>
+      <translation>MFDeconv: vikundi {0} vimefanyiwa deconvolution.</translation>
+    </message>
+    <message>
+      <source>MFDeconv failed for: {0}</source>
+      <translation>MFDeconv imeshindwa kwa: {0}</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -35045,6 +35271,34 @@ Hii inaweza kuchukua dakika moja (faili ya ~350 MB).</translation>
       <source>🪐  Planet Separations…</source>
       <translation>🪐  Umbali wa Sayari…</translation>
     </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Ukurasa wa Telescopius wa kitu hiki: upangaji wa fremu, mzunguko na planetarium yake</translation>
+    </message>
+    <message>
+      <source>Framing</source>
+      <translation>Upangaji wa Fremu</translation>
+    </message>
+    <message>
+      <source>Fill % = how much of the frame a target spans with the camera turned to suit: the larger of its major axis over the frame's long side and its minor axis over the short side. Over 100% needs a mosaic. Sizes come from the sky chart catalogs (OpenNGC, Sharpless, LBN, LDN and others).</source>
+      <translation>Ujazo % = kiasi cha fremu ambacho lengo hufunika kamera ikizungushwa ipasavyo: kubwa zaidi kati ya uwiano wa mhimili wake mkuu kwa upande mrefu wa fremu na uwiano wa mhimili wake mdogo kwa upande mfupi. Zaidi ya 100% huhitaji mosaic. Ukubwa hutoka kwenye katalogi za ramani ya anga (OpenNGC, Sharpless, LBN, LDN na nyinginezo).</translation>
+    </message>
+    <message>
+      <source>Filter by frame fill</source>
+      <translation>Chuja kwa ujazo wa fremu</translation>
+    </message>
+    <message>
+      <source>Keep targets without a known size</source>
+      <translation>Bakiza malengo bila ukubwa</translation>
+    </message>
+    <message>
+      <source>Abell clusters, many planetary nebulae and some galaxies have no size in the catalogs. Untick to leave them out while filtering by fill.</source>
+      <translation>Makundi ya Abell, nebulae nyingi za sayari na baadhi ya galaksi hazina ukubwa katika katalogi. Ondoa alama ili kuziacha nje unapochuja kwa ujazo.</translation>
+    </message>
+    <message>
+      <source>🌠  View on Telescopius…</source>
+      <translation>🌠  Tazama kwenye Telescopius…</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -35498,6 +35752,14 @@ Hii inaweza kuchukua dakika moja (faili ya ~350 MB).</translation>
     <message>
       <source>Target &amp;&amp; Equipment</source>
       <translation>Lengo na Vifaa</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Vifaa:</translation>
+    </message>
+    <message>
+      <source>Choose your equipment (Edit… adds a profile)</source>
+      <translation>Chagua vifaa vyako (Hariri… huongeza wasifu)</translation>
     </message>
   </context>
   <context>
@@ -41147,6 +41409,18 @@ Ramani iliyochorwa: ramani ya nyota ya vekta (SVG / PDF / PNG / picha mpya).</tr
       <source>Survey:</source>
       <translation>Survey:</translation>
     </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>Inaleta picha ya survey ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>Inachora finder chart…</translation>
+    </message>
+    <message>
+      <source>Projecting the image onto the survey…</source>
+      <translation>Inaprojekti picha kwenye survey…</translation>
+    </message>
   </context>
   <context>
     <name>FinderChartFromCoordDialog</name>
@@ -41233,6 +41507,18 @@ Ramani iliyochorwa: ramani ya nyota ya vekta (SVG / PDF / PNG / picha mpya).</tr
     <message>
       <source>Survey:</source>
       <translation>Survey:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Vifaa:</translation>
+    </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>Inaleta picha ya survey ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>Inachora finder chart…</translation>
     </message>
   </context>
   <context>
@@ -42600,6 +42886,10 @@ Inafaa kuweka faili kubwa nje ya diski ya mfumo wako.</translation>
       <source>{0}/{1} groups installed  ·  {2:,} {3} installed of {4:,} in the catalog</source>
       <translation>vikundi {0}/{1} vimesakinishwa  ·  {2:,} {3} zimesakinishwa kati ya {4:,} kwenye katalogi</translation>
     </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Install the remaining tiers from one release.</source>
+      <translation>Matoleo mchanganyiko ya Gaia yamesakinishwa: {0}. Kila zana bado inafanya kazi, lakini nyota zilizo karibu na kingo za madaraja zinaweza kujirudia au kukosekana. Sakinisha madaraja yaliyobaki kutoka toleo moja.</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -42885,6 +43175,10 @@ Bado itafanya kazi. Ikiwa wafanyakazi wa multi-core hawawezi kuanza, SASpro huru
     <message>
       <source>exposure unknown</source>
       <translation>mfiduo haujulikani</translation>
+    </message>
+    <message>
+      <source>Composing… a large colour frame can take a minute.</source>
+      <translation>Inaunganisha… fremu kubwa ya rangi inaweza kuchukua dakika moja.</translation>
     </message>
   </context>
   <context>
@@ -43493,6 +43787,10 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
       <source>Lunar Solver</source>
       <translation>Lunar Solver</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -43870,6 +44168,30 @@ Dokezo: Alt+Vuta uchaguzi wa vipengee vingi moja kwa moja hadi kwenye mwonekano 
     <message>
       <source>pyqtgraph not installed — horizon editor unavailable.</source>
       <translation>pyqtgraph haijasakinishwa — kihariri cha upeo hakipatikani.</translation>
+    </message>
+    <message>
+      <source>Edit:</source>
+      <translation>Hariri:</translation>
+    </message>
+    <message>
+      <source>Horizon (lowest visible altitude)</source>
+      <translation>Upeo wa macho (mwinuko wa chini kabisa unaoonekana)</translation>
+    </message>
+    <message>
+      <source>Ceiling (highest visible altitude)</source>
+      <translation>Dari (mwinuko wa juu kabisa unaoonekana)</translation>
+    </message>
+    <message>
+      <source>For a balcony or an overhang: the highest altitude you can see at each azimuth. The line runs between its points all the way round, so add 90° points where the sky is open. Saved as a third column in horizon files.</source>
+      <translation>Kwa roshani au paa linalochomoza: mwinuko wa juu kabisa unaoweza kuona katika kila azimuth. Mstari hupita kati ya pointi zake kuzunguka kote, kwa hivyo ongeza pointi za 90° pale anga lilipo wazi. Huhifadhiwa kama safu ya tatu katika faili za upeo.</translation>
+    </message>
+    <message>
+      <source>Remove every point of the line being edited</source>
+      <translation>Ondoa kila pointi ya mstari unaohaririwa</translation>
+    </message>
+    <message>
+      <source>Loaded {0} points with a ceiling from {1}</source>
+      <translation>Pointi {0} pamoja na dari zimepakiwa kutoka {1}</translation>
     </message>
   </context>
   <context>
@@ -44597,6 +44919,162 @@ hadi ubofye Unganisha → Tuma kwa Mwonekano.</translation>
       <source>👁  Preview</source>
       <translation>👁  Muhtasari</translation>
     </message>
+    <message>
+      <source>The image the layers sit on. Every open view keeps its own layer stack.</source>
+      <translation>Picha ambayo tabaka zimekaa juu yake. Kila mwonekano uliofunguliwa una mrundikano wake wa tabaka.</translation>
+    </message>
+    <message>
+      <source>Add Layer</source>
+      <translation>Ongeza Tabaka</translation>
+    </message>
+    <message>
+      <source>Add an open view as a layer above the selected one.
+You can also drag a view's ⧉ tab onto the list.</source>
+      <translation>Ongeza mwonekano uliofunguliwa kama tabaka juu ya lililochaguliwa.
+Unaweza pia kuvuta kichupo cha ⧉ cha mwonekano hadi kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>Duplicate the selected layer</source>
+      <translation>Rudufu tabaka lililochaguliwa</translation>
+    </message>
+    <message>
+      <source>Move the selected layer up</source>
+      <translation>Sogeza juu tabaka lililochaguliwa</translation>
+    </message>
+    <message>
+      <source>Move the selected layer down</source>
+      <translation>Sogeza chini tabaka lililochaguliwa</translation>
+    </message>
+    <message>
+      <source>Delete the selected layers (Del)</source>
+      <translation>Futa tabaka zilizochaguliwa (Del)</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Mchanganyiko</translation>
+    </message>
+    <message>
+      <source>Sigmoid</source>
+      <translation>Sigmoidi</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Katikati</translation>
+    </message>
+    <message>
+      <source>Use another view's brightness as this layer's mask:
+white shows the layer, black hides it.
+Shift+drag a view's ⧉ tab onto a layer does the same.</source>
+      <translation>Tumia mwangaza wa mwonekano mwingine kama maski ya tabaka hili:
+nyeupe huonyesha tabaka, nyeusi hulificha.
+Shift+vuta kichupo cha ⧉ cha mwonekano hadi kwenye tabaka hufanya vivyo hivyo.</translation>
+    </message>
+    <message>
+      <source>Levels</source>
+      <translation>Viwango</translation>
+    </message>
+    <message>
+      <source>Transform</source>
+      <translation>Badilisha Umbo</translation>
+    </message>
+    <message>
+      <source>Move, rotate or scale this layer with handles on the preview
+(its mask follows). Click again to finish.</source>
+      <translation>Sogeza, zungusha au badilisha ukubwa wa tabaka hili kwa vishikio kwenye muhtasari
+(maski yake hufuata). Bofya tena kumaliza.</translation>
+    </message>
+    <message>
+      <source>Transformed</source>
+      <translation>Limebadilishwa umbo</translation>
+    </message>
+    <message>
+      <source>Base image</source>
+      <translation>Picha ya msingi</translation>
+    </message>
+    <message>
+      <source>Open an image to start a layer stack.</source>
+      <translation>Fungua picha ili kuanza mrundikano wa tabaka.</translation>
+    </message>
+    <message>
+      <source>Drag a view's ⧉ tab here to add it as a layer,
+or click Add Layer.</source>
+      <translation>Vuta kichupo cha ⧉ cha mwonekano hapa ili kuuongeza kama tabaka,
+au bofya Ongeza Tabaka.</translation>
+    </message>
+    <message>
+      <source>Shift {0}, {1} px</source>
+      <translation>Msogeo {0}, {1} px</translation>
+    </message>
+    <message>
+      <source>Rotate {0}°</source>
+      <translation>Mzunguko {0}°</translation>
+    </message>
+    <message>
+      <source>Scale {0} × {1}</source>
+      <translation>Ukubwa {0} × {1}</translation>
+    </message>
+    <message>
+      <source>(closed view)</source>
+      <translation>(mwonekano uliofungwa)</translation>
+    </message>
+    <message>
+      <source>No layer selected</source>
+      <translation>Hakuna tabaka lililochaguliwa</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>Maliza</translation>
+    </message>
+    <message>
+      <source>Open an image first</source>
+      <translation>Fungua picha kwanza</translation>
+    </message>
+    <message>
+      <source>{0} (this view)</source>
+      <translation>{0} (mwonekano huu)</translation>
+    </message>
+    <message>
+      <source>Hide Layer</source>
+      <translation>Ficha Tabaka</translation>
+    </message>
+    <message>
+      <source>Show Layer</source>
+      <translation>Onyesha Tabaka</translation>
+    </message>
+    <message>
+      <source>Go to Source View</source>
+      <translation>Nenda kwa Mwonekano wa Chanzo</translation>
+    </message>
+    <message>
+      <source>Duplicate Layer</source>
+      <translation>Rudufu Tabaka</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Sogeza Juu</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Sogeza Chini</translation>
+    </message>
+    <message>
+      <source>Reset Transform</source>
+      <translation>Weka Upya Ubadilishaji wa Umbo</translation>
+    </message>
+    <message>
+      <source>Remove Mask</source>
+      <translation>Ondoa Maski</translation>
+    </message>
+    <message>
+      <source>Delete Layer</source>
+      <translation>Futa Tabaka</translation>
+    </message>
+    <message>
+      <source>Remove all {0} layers from this view?
+Their source views stay open.</source>
+      <translation>Ondoa tabaka zote {0} kutoka mwonekano huu?
+Mionekano yao ya chanzo hubaki wazi.</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -44643,6 +45121,66 @@ Tumia hii baada ya kuhariri mwonekano unaolisha mojawapo ya tabaka
     <message>
       <source>⧉  Split Before/After</source>
       <translation>⧉  Gawanya Kabla/Baada</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Difference view</source>
+      <translation>Mwonekano wa tofauti</translation>
+    </message>
+    <message>
+      <source>Show this layer in Difference mode while you line it up:
+where it matches the image below, it goes black.
+Only the preview; the layer keeps its blend mode.</source>
+      <translation>Onyesha tabaka hili katika hali ya Tofauti unapolipangilia:
+pale linapolingana na picha iliyo chini, huwa jeusi.
+Muhtasari pekee; tabaka hubaki na hali yake ya mchanganyiko.</translation>
+    </message>
+    <message>
+      <source>Put the layer back where it was before any transform</source>
+      <translation>Rudisha tabaka pale lilipokuwa kabla ya ubadilishaji wowote wa umbo</translation>
+    </message>
+    <message>
+      <source>Undo the changes made since Transform was clicked  (Esc)</source>
+      <translation>Tendua mabadiliko yaliyofanywa tangu Badilisha Umbo ilipobofywa  (Esc)</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Imekamilika</translation>
+    </message>
+    <message>
+      <source>Keep the transform  (Enter)</source>
+      <translation>Hifadhi ubadilishaji wa umbo  (Enter)</translation>
+    </message>
+    <message>
+      <source>Keep width and height scaled together</source>
+      <translation>Badilisha ukubwa wa upana na urefu pamoja</translation>
+    </message>
+    <message>
+      <source>X</source>
+      <translation>X</translation>
+    </message>
+    <message>
+      <source>Y</source>
+      <translation>Y</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>Zungusha</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Ukubwa</translation>
+    </message>
+    <message>
+      <source>Drag inside the box to move · a corner to scale (Shift: free, Alt: from the centre) · the round handle or just outside a corner to rotate (Shift: 15° steps) · arrow keys nudge 1 px (Shift: 10, Ctrl: 0.1) · Space+drag or middle button pans · Enter keeps, Esc cancels</source>
+      <translation>Vuta ndani ya kisanduku kusogeza · kona kubadilisha ukubwa (Shift: huru, Alt: kutoka katikati) · kishikio cha duara au nje kidogo ya kona kuzungusha (Shift: hatua za 15°) · vitufe vya mishale husogeza kidogo px 1 (Shift: 10, Ctrl: 0.1) · Space+vuta au kitufe cha kati husogeza mwonekano · Enter huhifadhi, Esc hughairi</translation>
+    </message>
+    <message>
+      <source>Transform: {0}</source>
+      <translation>Badilisha Umbo: {0}</translation>
     </message>
   </context>
   <context>
@@ -49535,6 +50073,10 @@ Ifanye picha unayotaka kutoa iwe mwonekano amilifu, kisha Fanya Calibration tena
       <source>Set from the image's file name.</source>
       <translation>Imewekwa kutoka jina la faili la picha.</translation>
     </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Nyota Ni Kubwa Mno</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -50803,6 +51345,22 @@ Picha lazima iwe imefanyiwa plate-solve.</translation>
       <source>🔄 Field Rotation…</source>
       <translation>🔄 Mzunguko wa Uga…</translation>
     </message>
+    <message>
+      <source>Telescopius</source>
+      <translation>Telescopius</translation>
+    </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Ukurasa wa Telescopius wa kitu hiki: upangaji wa fremu, mzunguko na planetarium yake</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>Dari</translation>
+    </message>
+    <message>
+      <source>Peak altitude: {0:.1f}°  |  Imaging window (above {1}, astro night): {2:.1f} h</source>
+      <translation>Mwinuko wa kilele: {0:.1f}°  |  Dirisha la upigaji picha (juu ya {1}, usiku wa kiastronomia): {2:.1f} h</translation>
+    </message>
   </context>
   <context>
     <name>ObjectVisibilityDialog</name>
@@ -50995,6 +51553,14 @@ Vibadala vilivyojaribiwa:
     <message>
       <source>Altitude &amp;&amp; Visibility</source>
       <translation>Mwinuko &amp;&amp; Uonekanaji</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>Dari</translation>
+    </message>
+    <message>
+      <source>Imaging window (above {0}, astro night):  {1:.1f} h</source>
+      <translation>Dirisha la upigaji picha (juu ya {0}, usiku wa kiastronomia):  {1:.1f} h</translation>
     </message>
   </context>
   <context>
@@ -54220,6 +54786,10 @@ Dokezo: endesha --license ili kuthibitisha uwezeshaji.</translation>
       <source>{0} — Processing</source>
       <translation>{0} — Inachakata</translation>
     </message>
+    <message>
+      <source>auto → {0}</source>
+      <translation>auto (kiotomatiki) → {0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -55936,6 +56506,22 @@ Faili {0} zimeshindwa — angalia log.</translation>
       <source>⚠️ Not set — will be picked from first file</source>
       <translation>⚠️ Haijawekwa — itachaguliwa kutoka faili ya kwanza</translation>
     </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Punguza kingo kiotomatiki</translation>
+    </message>
+    <message>
+      <source>Crop each stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own; this removes it. The crop
+differs from clip to clip, so leave it off when stacks must
+match in size (for example R, G and B stacked separately).</source>
+      <translation>Punguza kila stack hadi eneo ambalo kila fremu iliyobakizwa hufunika.
+Drift, field rotation na warp ya ndani huacha ukingo ambapo
+baadhi ya fremu hazina data yao wenyewe; hii huuondoa. Upunguzaji
+hutofautiana kati ya klipu na klipu, kwa hivyo uache umezimwa wakati stacks lazima
+zilingane kwa ukubwa (kwa mfano R, G na B zilizofanyiwa stack kando).</translation>
+    </message>
   </context>
   <context>
     <name>SERStackerDialog</name>
@@ -56462,6 +57048,24 @@ fremu ya marejeo. Inapatikana tu katika hali ya ufuatiliaji wa Sayari.</translat
     <message>
       <source>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI-space)</source>
       <translation>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (nafasi ya ROI)</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Punguza kingo kiotomatiki</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own (repeated edge pixels or
+black); this removes it. The crop differs from clip to clip, so
+leave it off when stacks must match in size (for example R, G
+and B stacked separately).</source>
+      <translation>Punguza stack hadi eneo ambalo kila fremu iliyobakizwa hufunika.
+Drift, field rotation na warp ya ndani huacha ukingo ambapo
+baadhi ya fremu hazina data yao wenyewe (pikseli za ukingo zilizorudiwa au
+nyeusi); hii huuondoa. Upunguzaji hutofautiana kati ya klipu na klipu, kwa hivyo
+uache umezimwa wakati stacks lazima zilingane kwa ukubwa (kwa mfano R, G
+na B zilizofanyiwa stack kando).</translation>
     </message>
   </context>
   <context>
@@ -57204,6 +57808,10 @@ ya mwonekano amilifu, yote kwa mara moja.</translation>
 switch to another image or undo.</source>
       <translation>Imetumika kwenye picha hii. Inarudi kuwa “Fanya Calibration” unapobadilisha mpangilio,
 unapohamia picha nyingine au unapotendua.</translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Nyota Ni Kubwa Mno</translation>
     </message>
   </context>
   <context>
@@ -59288,6 +59896,10 @@ kuzeeka kwa sensa, na mabadiliko ya vichujio vyote huonekana kama mteremko katik
 SSSC ni sehemu ya SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Nyota Ni Kubwa Mno</translation>
     </message>
   </context>
   <context>
@@ -61753,6 +62365,196 @@ Kila ramani inayotumwa kwa SASpro hubeba suluhisho lake la astrometric (WCS) hat
       <source>{0} stars (magnitude ≤ {1:.1f}{2}), {3} deep-sky objects</source>
       <translation>Nyota {0} (ukubwa ≤ {1:.1f}{2}), vitu {3} vya deep-sky</translation>
     </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Fold or unfold the layer panel (or drag the bar above the preview) for a larger preview</source>
+      <translation>Kunja au kunjua paneli ya tabaka (au vuta upau ulio juu ya muhtasari) kwa muhtasari mkubwa zaidi</translation>
+    </message>
+    <message>
+      <source>Edit labels</source>
+      <translation>Hariri lebo</translation>
+    </message>
+    <message>
+      <source>Move labels by dragging them; right-click a label to change its text, add or remove its leader line, hide it or put it back. Off, labels cannot be moved by accident.</source>
+      <translation>Sogeza lebo kwa kuzivuta; bofya-kulia lebo kubadilisha maandishi yake, kuongeza au kuondoa mstari kiongozi wake, kuificha au kuirudisha. Ikizimwa, lebo haziwezi kusogezwa kwa bahati mbaya.</translation>
+    </message>
+    <message>
+      <source>Reset labels</source>
+      <translation>Weka upya lebo</translation>
+    </message>
+    <message>
+      <source>Undo every change made to the labels by hand</source>
+      <translation>Tendua kila badiliko lililofanywa kwa mkono kwenye lebo</translation>
+    </message>
+    <message>
+      <source>Atlas (multi-page PDF)</source>
+      <translation>Atlas (PDF ya kurasa nyingi)</translation>
+    </message>
+    <message>
+      <source>Constellation at the chart centre (or named in the title)</source>
+      <translation>Kundinyota lililo katikati ya ramani (au lililotajwa kwenye kichwa)</translation>
+    </message>
+    <message>
+      <source>Area of the chart</source>
+      <translation>Eneo la ramani</translation>
+    </message>
+    <message>
+      <source>Region:</source>
+      <translation>Eneo:</translation>
+    </message>
+    <message>
+      <source>Horizontal field of every page</source>
+      <translation>Uga wa mlalo wa kila ukurasa</translation>
+    </message>
+    <message>
+      <source>Page field:</source>
+      <translation>Uga wa ukurasa:</translation>
+    </message>
+    <message>
+      <source>Overlap between neighbouring pages. It grows by itself
+where it is needed to leave no gap.</source>
+      <translation>Mwingiliano kati ya kurasa jirani. Huongezeka wenyewe
+pale unapohitajika ili kusiwe na pengo.</translation>
+    </message>
+    <message>
+      <source>Overlap:</source>
+      <translation>Kuingiliana:</translation>
+    </message>
+    <message>
+      <source>Make Atlas PDF...</source>
+      <translation>Tengeneza PDF ya Atlas...</translation>
+    </message>
+    <message>
+      <source>An index chart of the region with the pages numbered, then one
+chart per page, north up, with the current settings. Each page
+tells which page continues it beyond every side.</source>
+      <translation>Ramani ya faharasa ya eneo ikiwa na kurasa zenye namba, kisha ramani
+moja kwa kila ukurasa, kaskazini juu, kwa mipangilio ya sasa. Kila ukurasa
+huonyesha ni ukurasa upi unaouendeleza nje ya kila upande.</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>Faili zenye jina tupu huulizwa wakati ramani inaendeshwa.
+
+Data: maktaba ya ndani ya Gaia DR3 ya SASpro (nyota na Njia Nyeupe), HYG 4.1 (nyota angavu, majina na rangi, CC BY-SA), OpenNGC (katalogi na mipaka ya nebula, CC BY-SA), ramani za Finkbeiner H-alpha na vumbi la SFD (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (mawingu ya giza), RCW, van den Bergh 1966, Cederblad 1946 na Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (makundinyota, BSD), katalogi za SASpro.</translation>
+    </message>
+    <message>
+      <source>Layers ▾</source>
+      <translation>Tabaka ▾</translation>
+    </message>
+    <message>
+      <source>Layers ▴</source>
+      <translation>Tabaka ▴</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes…</source>
+      <translation>Inapima kina cha picha…</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes: stars above {0:g} σ…</source>
+      <translation>Inapima kina cha picha: nyota zilizo juu ya {0:g} σ…</translation>
+    </message>
+    <message>
+      <source>Drawing the chart…</source>
+      <translation>Inachora ramani…</translation>
+    </message>
+    <message>
+      <source>Edit labels: drag a label to move it; right-click it for its text, leader line or to hide it.</source>
+      <translation>Hariri lebo: vuta lebo kuisogeza; ibofye-kulia kwa maandishi yake, mstari kiongozi au kuificha.</translation>
+    </message>
+    <message>
+      <source>Edit text...</source>
+      <translation>Hariri maandishi...</translation>
+    </message>
+    <message>
+      <source>Leader line</source>
+      <translation>Mstari kiongozi</translation>
+    </message>
+    <message>
+      <source>Hide label</source>
+      <translation>Ficha lebo</translation>
+    </message>
+    <message>
+      <source>Reset this label</source>
+      <translation>Weka upya lebo hii</translation>
+    </message>
+    <message>
+      <source>Show hidden label</source>
+      <translation>Onyesha lebo iliyofichwa</translation>
+    </message>
+    <message>
+      <source>Reset all labels</source>
+      <translation>Weka upya lebo zote</translation>
+    </message>
+    <message>
+      <source>Label text</source>
+      <translation>Maandishi ya lebo</translation>
+    </message>
+    <message>
+      <source>Text (empty: the automatic one):</source>
+      <translation>Maandishi (tupu: ya kiotomatiki):</translation>
+    </message>
+    <message>
+      <source>No atlas for this region:
+
+{0}</source>
+      <translation>Hakuna atlas kwa eneo hili:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The atlas of {0} needs {1} pages at this field. Make it anyway?</source>
+      <translation>Atlas ya {0} inahitaji kurasa {1} kwa uga huu. Iitengeneze hata hivyo?</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}...</source>
+      <translation>Inachora atlas ya {0}...</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}: page {1} of {2}</source>
+      <translation>Inachora atlas ya {0}: ukurasa {1} kati ya {2}</translation>
+    </message>
+    <message>
+      <source>Could not write the atlas:
+
+{0}</source>
+      <translation>Haikuweza kuandika atlas:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} pages + index</source>
+      <translation>kurasa {0} + faharasa</translation>
+    </message>
+    <message>
+      <source>Atlas written: {0}</source>
+      <translation>Atlas imeandikwa: {0}</translation>
+    </message>
+    <message>
+      <source>Completing the star colours from the Gaia archive…</source>
+      <translation>Inakamilisha rangi za nyota kutoka kumbukumbu ya Gaia…</translation>
+    </message>
+    <message>
+      <source>Writing the SVG chart…</source>
+      <translation>Inaandika ramani ya SVG…</translation>
+    </message>
+    <message>
+      <source>Writing the PDF chart…</source>
+      <translation>Inaandika ramani ya PDF…</translation>
+    </message>
+    <message>
+      <source>Rendering the PNG chart…</source>
+      <translation>Inachora ramani ya PNG…</translation>
+    </message>
+    <message>
+      <source>Rendering the chart as a new image…</source>
+      <translation>Inachora ramani kama picha mpya…</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -62029,6 +62831,34 @@ Kila ramani inayotumwa kwa SASpro hubeba suluhisho lake la astrometric (WCS) hat
     <message>
       <source>{0} projection, mirrored</source>
       <translation>makadirio ya {0}, yaliyoakisiwa</translation>
+    </message>
+    <message>
+      <source>Reflection Nebulae</source>
+      <translation>Nebulae za Uakisi</translation>
+    </message>
+    <message>
+      <source>Reflection nebulae: their real outlines (Nebula Outlines layer) or their catalog sizes</source>
+      <translation>Nebulae za uakisi: mipaka yao halisi (tabaka la Mipaka ya Nebula) au ukubwa wao wa katalogi</translation>
+    </message>
+    <message>
+      <source>Caldwell catalog (109 objects): Caldwell numbers on their labels</source>
+      <translation>Katalogi ya Caldwell (vitu 109): namba za Caldwell kwenye lebo zao</translation>
+    </message>
+    <message>
+      <source>Van den Bergh reflection nebulae (1966)</source>
+      <translation>Nebulae za uakisi za Van den Bergh (1966)</translation>
+    </message>
+    <message>
+      <source>Cederblad bright diffuse nebulae (1946)</source>
+      <translation>Nebulae angavu zilizotawanyika za Cederblad (1946)</translation>
+    </message>
+    <message>
+      <source>Atlas index, {0} pages</source>
+      <translation>Faharasa ya atlas, kurasa {0}</translation>
+    </message>
+    <message>
+      <source>Atlas of {0}</source>
+      <translation>Atlas ya {0}</translation>
     </message>
   </context>
   <context>
@@ -62773,6 +63603,10 @@ Andika juu ya zako? (Hapana huhifadhi zako na kuruka hizo.)</translation>
     <message>
       <source>No XP spectrum for this star in Gaia DR3. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Hakuna spectrum ya XP kwa nyota hii katika Gaia DR3. Spectra za XP hufunika takriban G ≈ 2.2–15; dwarfs nyingi za ujirani ni hafifu zaidi.</translation>
+    </message>
+    <message>
+      <source>XP Spectrum — Gaia {0} {1}</source>
+      <translation>Spektra ya XP — Gaia {0} {1}</translation>
     </message>
   </context>
   <context>
@@ -65014,6 +65848,14 @@ Faili zilizopangiliwa zinabaki kwenye saraka ya matokeo; unaweza kuziingiza mwen
       <source>Cancel</source>
       <translation>Ghairi</translation>
     </message>
+    <message>
+      <source>RECENT PROJECTS</source>
+      <translation>MIRADI YA HIVI KARIBUNI</translation>
+    </message>
+    <message>
+      <source>Browse for a project…</source>
+      <translation>Vinjari mradi…</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>
@@ -65969,6 +66811,10 @@ V {5:.2f}</translation>
       <source>— none —</source>
       <translation>— hakuna —</translation>
     </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.</source>
+      <translation>Rangi halisi: nyota {0} zinazoonekana kwa macho zimepakwa rangi kutoka B–V. Dondoo la ujirani ni Gaia {1} lakini madaraja ya XP yaliyosakinishwa ni {2}; nyota za Gaia hubaki kijivu hadi zote mbili zitoke kwenye toleo moja.</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -66248,6 +67094,18 @@ Vichujio vyote: subs {7} / {8} zimekataliwa</translation>
       <source>Warping tiles</source>
       <translation>Inafanya warp ya vigae</translation>
     </message>
+    <message>
+      <source>Loading files</source>
+      <translation>Inapakia faili</translation>
+    </message>
+    <message>
+      <source>Need at least two readable tiles to build a mosaic.</source>
+      <translation>Inahitajika angalau vigae viwili vinavyosomeka ili kujenga mosaic.</translation>
+    </message>
+    <message>
+      <source>These files could not be read:</source>
+      <translation>Faili hizi hazikuweza kusomwa:</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -66466,6 +67324,74 @@ Hii kwa kawaida inamaanisha mwingiliano mdogo mno au muundo mdogo mno (seeing mb
     <message>
       <source>{0} open view(s).</source>
       <translation>Mionekano {0} iliyofunguliwa.</translation>
+    </message>
+    <message>
+      <source>Tiles to mosaic (finished per-panel stacks): tick open views, or add or drop files:</source>
+      <translation>Vigae vya kufanya mosaic (stacks zilizokamilika za kila paneli): weka alama kwenye mionekano iliyofunguliwa, au ongeza au dondosha faili:</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>Ongeza Faili…</translation>
+    </message>
+    <message>
+      <source>Add panel files without opening them in SASpro. They are read when you build the mosaic. You can also drop files or a folder onto this window.</source>
+      <translation>Ongeza faili za paneli bila kuzifungua katika SASpro. Husomwa unapojenga mosaic. Unaweza pia kudondosha faili au folda kwenye dirisha hili.</translation>
+    </message>
+    <message>
+      <source>Clear Files</source>
+      <translation>Futa Faili</translation>
+    </message>
+    <message>
+      <source>Remove every added file from the list (open views stay)</source>
+      <translation>Ondoa kila faili iliyoongezwa kwenye orodha (mionekano iliyofunguliwa hubaki)</translation>
+    </message>
+    <message>
+      <source>Trim tile edges:</source>
+      <translation>Punguza kingo za vigae:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Imezimwa</translation>
+    </message>
+    <message>
+      <source>Cut this percentage off every edge of every tile (open views and files) before matching, to remove stacking edge artefacts. 5 % takes 5 % of the width from the left and from the right, and 5 % of the height from the top and from the bottom. The open images themselves are not changed.</source>
+      <translation>Kata asilimia hii kutoka kila ukingo wa kila kigae (mionekano iliyofunguliwa na faili) kabla ya kulinganisha, ili kuondoa kasoro za kingo za stacking. 5 % huondoa 5 % ya upana kutoka kushoto na kutoka kulia, na 5 % ya urefu kutoka juu na kutoka chini. Picha zilizofunguliwa zenyewe hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>{0} open view(s), {1} file(s).</source>
+      <translation>Mionekano {0} iliyofunguliwa, faili {1}.</translation>
+    </message>
+    <message>
+      <source>Add Panel Files</source>
+      <translation>Ongeza Faili za Paneli</translation>
+    </message>
+    <message>
+      <source>Images ({0});;All Files (*)</source>
+      <translation>Picha ({0});;Faili Zote (*)</translation>
+    </message>
+    <message>
+      <source>No new image files in what was dropped.</source>
+      <translation>Hakuna faili mpya za picha katika vilivyodondoshwa.</translation>
+    </message>
+    <message>
+      <source>Tick at least two tiles (open views or files).</source>
+      <translation>Weka alama angalau vigae viwili (mionekano iliyofunguliwa au faili).</translation>
+    </message>
+    <message>
+      <source>Mosaic opened — {0} tile(s) left out.</source>
+      <translation>Mosaic imefunguliwa — vigae {0} vimeachwa nje.</translation>
+    </message>
+    <message>
+      <source>Some files could not be read</source>
+      <translation>Baadhi ya faili hazikuweza kusomwa</translation>
+    </message>
+    <message>
+      <source>These files could not be loaded and were left out of the mosaic:
+
+{0}</source>
+      <translation>Faili hizi hazikuweza kupakiwa na ziliachwa nje ya mosaic:
+
+{0}</translation>
     </message>
   </context>
   <context>
@@ -69972,6 +70898,22 @@ Unahitaji pyqtgraph.opengl na PyOpenGL (pip install PyOpenGL).</translation>
     <message>
       <source>🟢 Good</source>
       <translation>🟢 Nzuri</translation>
+    </message>
+    <message>
+      <source>Opened {0} on Telescopius.</source>
+      <translation>{0} imefunguliwa kwenye Telescopius.</translation>
+    </message>
+    <message>
+      <source>Telescopius has no page link for {0}: its name is on the clipboard for the planetarium's search.</source>
+      <translation>Telescopius haina kiungo cha ukurasa kwa {0}: jina lake liko kwenye clipboard kwa ajili ya utafutaji wa planetarium.</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon, below the ceiling</source>
+      <translation>{0}° na upeo wa macho, chini ya dari</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon</source>
+      <translation>{0}° na upeo wa macho</translation>
     </message>
   </context>
   <context>
@@ -75841,6 +76783,34 @@ Ighairi na ufunge? (Inaweza kuchukua muda kidogo kumaliza kigae cha sasa.)</tran
       <source>Tip: drag a tool window's grip here to add the tool</source>
       <translation>Kidokezo: vuta kishikio cha dirisha la zana hapa ili kuongeza zana</translation>
     </message>
+    <message>
+      <source>Hide this icon</source>
+      <translation>Ficha aikoni hii</translation>
+    </message>
+    <message>
+      <source>Tip: Alt+Drag to create</source>
+      <translation>Kidokezo: Alt+Buruta ili kuunda</translation>
+    </message>
+    <message>
+      <source>Add to Essentials</source>
+      <translation>Ongeza kwenye Zana Muhimu</translation>
+    </message>
+    <message>
+      <source>Show hidden…</source>
+      <translation>Onyesha zilizofichwa…</translation>
+    </message>
+    <message>
+      <source>Reset hidden icons</source>
+      <translation>Weka upya aikoni zilizofichwa</translation>
+    </message>
+    <message>
+      <source>Reset to Factory Layout...</source>
+      <translation>Weka Upya kwa Mpangilio wa Kiwandani...</translation>
+    </message>
+    <message>
+      <source>Toolbars, panels, theme and background go back to how a new install starts</source>
+      <translation>Upau wa zana, paneli, mandhari na mandharinyuma hurudi kama usakinishaji mpya unavyoanza</translation>
+    </message>
   </context>
   <context>
     <name>EraserFillPicker</name>
@@ -75995,6 +76965,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Amount is 0, so there is nothing to apply.</source>
       <translation>Kiasi ni 0, kwa hivyo hakuna cha kutumia.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>_BandingBlasterPresetDialog</name>
@@ -76033,6 +77007,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Open an image first.</source>
       <translation>Fungua picha kwanza.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutGrip</name>
@@ -76041,6 +77019,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
 Drop it on an image to open {0} for that image.</source>
       <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato ya {0}, au kwenye Zana Muhimu ili kuiongeza.
 Idondoshe kwenye picha ili kufungua {0} kwa picha hiyo.</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a shortcut with the current settings</source>
+      <translation>Vuta hadi kwenye turubai ili kuunda njia ya mkato yenye mipangilio ya sasa</translation>
     </message>
   </context>
   <context>
@@ -77019,6 +78001,14 @@ uga mdogo bila muunganisho wa intaneti.</translation>
       <source>sample return</source>
       <translation>kurudisha sampuli</translation>
     </message>
+    <message>
+      <source>The time entered did not match the lighting, so it was solved for about {0} UTC, the time the lighting shows.</source>
+      <translation>Muda ulioingizwa haukulingana na uangazaji, kwa hivyo ilitatuliwa kwa takriban {0} UTC, muda ambao uangazaji unaonyesha.</translation>
+    </message>
+    <message>
+      <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
+      <translation>takriban {0} UTC, imesomwa kutoka uangazaji ({1} UTC iliingizwa)</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -77146,6 +78136,158 @@ picha hiyo kwa mipangilio hiyo.</translation>
     <message>
       <source>Hide</source>
       <translation>Ficha</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfiles</name>
+    <message>
+      <source>Field Rotation equipment</source>
+      <translation>Vifaa vya Mzunguko wa Uga</translation>
+    </message>
+    <message>
+      <source>Finder Chart equipment</source>
+      <translation>Vifaa vya Finder Chart</translation>
+    </message>
+    <message>
+      <source>My equipment</source>
+      <translation>Vifaa vyangu</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentPicker</name>
+    <message>
+      <source>Telescope and camera used for the field of view. The choice is shared by What's In My Sky, Field Rotation and the Finder Chart.</source>
+      <translation>Darubini na kamera zinazotumika kwa uga wa mwonekano. Chaguo hili linashirikiwa na What's In My Sky, Mzunguko wa Uga na Finder Chart.</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>Hariri…</translation>
+    </message>
+    <message>
+      <source>Add, change or remove equipment profiles</source>
+      <translation>Ongeza, badilisha au ondoa wasifu wa vifaa</translation>
+    </message>
+    <message>
+      <source>(no equipment — click Edit…)</source>
+      <translation>(hakuna vifaa — bofya Hariri…)</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfilesDialog</name>
+    <message>
+      <source>Equipment Profiles</source>
+      <translation>Wasifu wa Vifaa</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>Mpya</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>Rudufu</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Effective focal length, with any reducer or barlow</source>
+      <translation>Urefu wa focal halisi, pamoja na reducer au barlow yoyote</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Jina:</translation>
+    </message>
+    <message>
+      <source>Focal length:</source>
+      <translation>Urefu wa focal:</translation>
+    </message>
+    <message>
+      <source>Pixel pitch:</source>
+      <translation>Ukubwa wa pikseli:</translation>
+    </message>
+    <message>
+      <source>Sensor width:</source>
+      <translation>Upana wa sensor:</translation>
+    </message>
+    <message>
+      <source>Sensor height:</source>
+      <translation>Urefu wa sensor:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>Sawa</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Sensor {0:.1f} × {1:.1f} mm</source>
+      <translation>Ukubwa wa sensor {0:.1f} × {1:.1f} mm</translation>
+    </message>
+    <message>
+      <source>New equipment</source>
+      <translation>Vifaa vipya</translation>
+    </message>
+    <message>
+      <source>Every profile needs a name.</source>
+      <translation>Kila wasifu unahitaji jina.</translation>
+    </message>
+    <message>
+      <source>Profile names must be different.</source>
+      <translation>Majina ya wasifu lazima yawe tofauti.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolutionCheck</name>
+    <message>
+      <source>No Gaia catalog star lines up with any of the {0:,} stars found in this image, though {1:,} catalog stars lie in this field.</source>
+      <translation>Hakuna nyota ya katalogi ya Gaia inayolingana na yoyote kati ya nyota {0:,} zilizopatikana kwenye picha hii, ingawa nyota {1:,} za katalogi ziko kwenye uga huu.</translation>
+    </message>
+    <message>
+      <source>Gaia catalog stars line up with only {0:,} of the {1:,} stars found in this image: little more than chance alone gives in this field (about {2:,.0f}).</source>
+      <translation>Nyota za katalogi ya Gaia zinalingana na nyota {0:,} pekee kati ya {1:,} zilizopatikana kwenye picha hii: zaidi kidogo tu ya kile ambacho bahati pekee hutoa katika uga huu (takriban {2:,.0f}).</translation>
+    </message>
+    <message>
+      <source>The plate solution on this image is most likely inaccurate, so {0} would calibrate against the wrong stars.</source>
+      <translation>Suluhisho la plate kwenye picha hii kwa uwezekano mkubwa si sahihi, kwa hivyo {0} ingefanya calibration dhidi ya nyota zisizo sahihi.</translation>
+    </message>
+    <message>
+      <source>Re-solve it with the Gaia blind solver? It ignores the current solution and finds the field from the star pattern alone.</source>
+      <translation>Ifanyie solve upya kwa blind solver ya Gaia? Hupuuza suluhisho la sasa na hupata uga kutoka kwa mpangilio wa nyota pekee.</translation>
+    </message>
+    <message>
+      <source>Re-solving it blind needs a Blind Solve Index, which isn't built yet. Build one on the Gaia DR3 Library dialog, or re-solve the image in the Plate Solver.</source>
+      <translation>Kuifanyia blind solve upya kunahitaji Blind Solve Index, ambayo bado haijajengwa. Ijenge kwenye kidirisha cha Maktaba ya Gaia DR3, au fanya solve upya ya picha katika Plate Solver.</translation>
+    </message>
+    <message>
+      <source>Plate Solution Looks Wrong</source>
+      <translation>Suluhisho la Plate Linaonekana Si Sahihi</translation>
+    </message>
+    <message>
+      <source>Re-solve (Gaia Blind)</source>
+      <translation>Fanya Solve Upya (Gaia Blind)</translation>
+    </message>
+    <message>
+      <source>Continue Anyway</source>
+      <translation>Endelea Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>No active image.</source>
+      <translation>Hakuna picha amilifu.</translation>
+    </message>
+    <message>
+      <source>Re-solve Failed</source>
+      <translation>Solve Upya Imeshindwa</translation>
+    </message>
+    <message>
+      <source>The Gaia blind solver could not solve this image:
+
+{0}</source>
+      <translation>Blind solver ya Gaia haikuweza kutatua picha hii:
+
+{0}</translation>
     </message>
   </context>
 </TS>

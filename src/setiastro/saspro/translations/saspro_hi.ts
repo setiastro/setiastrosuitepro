@@ -4747,6 +4747,18 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Find where a lunar image sits on the Moon and label its features</source>
       <translation>पता लगाएँ कि चंद्र छवि चंद्रमा पर कहाँ स्थित है और उसकी संरचनाओं पर लेबल लगाएँ</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Toolbar</source>
+      <translation>टूलबार</translation>
+    </message>
+    <message>
+      <source>Banding Blaster...</source>
+      <translation>Banding Blaster...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11100,6 +11112,52 @@ Reduces tiling artifacts on images with extreme bright/dark contrast within a si
       <source>Unhandled Thread Exception</source>
       <translation>अनियंत्रित थ्रेड अपवाद</translation>
     </message>
+    <message>
+      <source>SASpro is still running, so you can keep working and save your images.
+
+To report this, Email Report opens your email program with the report filled in, addressed to {0}. Copy Report puts it on the clipboard for webmail or a forum post. The details are below and in saspro.log.</source>
+      <translation>SASpro अभी भी चल रहा है, इसलिए आप काम जारी रख सकते हैं और अपनी छवियाँ सहेज सकते हैं।
+
+इसकी रिपोर्ट करने के लिए, “रिपोर्ट ईमेल करें” आपका ईमेल प्रोग्राम खोलता है, जिसमें रिपोर्ट भरी होती है और ईमेल {0} को संबोधित होता है। “रिपोर्ट कॉपी करें” इसे वेबमेल या फ़ोरम पोस्ट के लिए क्लिपबोर्ड पर रखता है। विवरण नीचे और saspro.log में हैं।</translation>
+    </message>
+    <message>
+      <source>Email Report…</source>
+      <translation>रिपोर्ट ईमेल करें…</translation>
+    </message>
+    <message>
+      <source>Copy Report</source>
+      <translation>रिपोर्ट कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Opens a new email to {0} in your email program, with the report filled in.
+The full report is also copied to the clipboard. You choose whether to send it.</source>
+      <translation>आपके ईमेल प्रोग्राम में {0} को एक नया ईमेल खोलता है, जिसमें रिपोर्ट भरी होती है।
+पूरी रिपोर्ट क्लिपबोर्ड पर भी कॉपी हो जाती है। भेजना है या नहीं, यह आप तय करते हैं।</translation>
+    </message>
+    <message>
+      <source>Copy the report (versions, error and traceback) to the clipboard.</source>
+      <translation>रिपोर्ट (संस्करण, त्रुटि और ट्रेसबैक) क्लिपबोर्ड पर कॉपी करें।</translation>
+    </message>
+    <message>
+      <source>Copied ✓</source>
+      <translation>कॉपी किया गया ✓</translation>
+    </message>
+    <message>
+      <source>Email Opened ✓</source>
+      <translation>ईमेल खोला गया ✓</translation>
+    </message>
+    <message>
+      <source>Email Report</source>
+      <translation>रिपोर्ट ईमेल करें</translation>
+    </message>
+    <message>
+      <source>No email program is set up on this computer.
+
+The report is on your clipboard: paste it into an email to {0}.</source>
+      <translation>इस कंप्यूटर पर कोई ईमेल प्रोग्राम सेट नहीं है।
+
+रिपोर्ट आपके क्लिपबोर्ड पर है: इसे {0} को भेजे जाने वाले ईमेल में पेस्ट करें।</translation>
+    </message>
   </context>
   <context>
     <name>CropDialogPro</name>
@@ -11326,6 +11384,68 @@ Tip: you can also Shift + drag the box to rotate it.</source>
     <message>
       <source>⊞ Multi-Image Overlap</source>
       <translation>⊞ बहु-छवि ओवरलैप</translation>
+    </message>
+    <message>
+      <source>Guides:</source>
+      <translation>गाइड:</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>कोई नहीं</translation>
+    </message>
+    <message>
+      <source>Rule of Thirds</source>
+      <translation>तिहाई का नियम</translation>
+    </message>
+    <message>
+      <source>Golden Ratio</source>
+      <translation>स्वर्णिम अनुपात</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>ग्रिड</translation>
+    </message>
+    <message>
+      <source>Diagonals</source>
+      <translation>विकर्ण</translation>
+    </message>
+    <message>
+      <source>Golden Triangle</source>
+      <translation>स्वर्णिम त्रिभुज</translation>
+    </message>
+    <message>
+      <source>Golden Spiral</source>
+      <translation>स्वर्णिम सर्पिल</translation>
+    </message>
+    <message>
+      <source>Composition guide drawn inside the crop box.
+Grid uses square cells with lines through the centre, for centring
+a planet or the Moon.
+O cycles the guides, Shift+O their orientation.</source>
+      <translation>क्रॉप बॉक्स के अंदर बनाई गई संयोजन गाइड।
+ग्रिड में केंद्र से गुज़रती रेखाओं वाले वर्गाकार खाने होते हैं, ताकि
+किसी ग्रह या चंद्रमा को केंद्र में रखा जा सके।
+O गाइड बदलता है, Shift+O उनका अभिविन्यास।</translation>
+    </message>
+    <message>
+      <source>Flip</source>
+      <translation>पलटें</translation>
+    </message>
+    <message>
+      <source>Turn the golden triangle or spiral toward another corner (Shift+O)</source>
+      <translation>स्वर्णिम त्रिभुज या सर्पिल को दूसरे कोने की ओर घुमाएँ (Shift+O)</translation>
+    </message>
+    <message>
+      <source>Rulers</source>
+      <translation>रूलर</translation>
+    </message>
+    <message>
+      <source>Pixel rulers along the top and left of the image</source>
+      <translation>छवि के ऊपर और बाईं ओर पिक्सेल रूलर</translation>
+    </message>
+    <message>
+      <source>x {0}  y {1}</source>
+      <translation>x {0}  y {1}</translation>
     </message>
   </context>
   <context>
@@ -16160,6 +16280,36 @@ Settings &gt; WCS + Chart Overlay.</source>
 नक्षत्र, डीप-स्काई ऑब्जेक्ट और तारों के नाम। यह क्या दिखाए, यह
 सेटिंग्स &gt; WCS + चार्ट ओवरले में चुनें।</translation>
     </message>
+    <message>
+      <source>Linear · Display-Stretch Applied</source>
+      <translation>लीनियर · डिस्प्ले-स्ट्रेच लागू</translation>
+    </message>
+    <message>
+      <source>This image is linear (unstretched), so Display-Stretch is brightening its view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them,
+and Display-Stretch turns itself off once the image is stretched.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>यह छवि लीनियर (बिना स्ट्रेच) है, इसलिए डिस्प्ले-स्ट्रेच इसके व्यू को चमकीला कर रहा है।
+पिक्सेल नहीं बदले जाते। Statistical Stretch जैसा स्ट्रेच उन्हें बदलता है,
+और छवि स्ट्रेच होते ही डिस्प्ले-स्ट्रेच अपने आप बंद हो जाता है।
+
+इस व्यू के लिए डिस्प्ले-स्ट्रेच बंद करने के लिए क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Display-Stretch On</source>
+      <translation>डिस्प्ले-स्ट्रेच चालू</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is brightening this view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>डिस्प्ले-स्ट्रेच इस व्यू को चमकीला कर रहा है।
+पिक्सेल नहीं बदले जाते। Statistical Stretch जैसा स्ट्रेच उन्हें बदलता है।
+
+इस व्यू के लिए डिस्प्ले-स्ट्रेच बंद करने के लिए क्लिक करें।</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -17695,6 +17845,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Status: {0} Trying ASTAP blind solve…</source>
       <translation>स्थिति: {0} ASTAP ब्लाइंड सॉल्व आज़माया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Solved on:&lt;/b&gt;  a {0}×{0} binned copy — the stars were too large or too faint at full resolution. The solution is scaled back to the full image. If the stars look large and soft, the image is out of focus: binning rescues the solve, not the data.</source>
+      <translation>&lt;b&gt;सॉल्व किया गया:&lt;/b&gt;  एक {0}×{0} बिन की गई प्रति पर — पूर्ण रिज़ॉल्यूशन पर तारे बहुत बड़े या बहुत धुंधले थे। समाधान को वापस पूर्ण छवि पर स्केल किया गया है। यदि तारे बड़े और नरम दिखते हैं, तो छवि फ़ोकस से बाहर है: बिनिंग सॉल्व को बचाती है, डेटा को नहीं।</translation>
     </message>
   </context>
   <context>
@@ -20211,6 +20365,54 @@ never saved, or an install or download is still running.</source>
       <translation>चुना होने पर, SASpro बंद होने से पहले पूछता है।
 न चुना होने पर, यह केवल तब पूछता है जब किसी छवि में बिना सहेजे संपादन हों या वह कभी
 सहेजी न गई हो, या कोई इंस्टॉल या डाउनलोड अभी चल रहा हो।</translation>
+    </message>
+    <message>
+      <source>Show menus in the macOS menu bar</source>
+      <translation>macOS मेनू बार में मेनू दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro's menus sit in the macOS menu bar at the top of the
+screen, and Help gets the macOS search field.
+Unchecked, they sit inside the SASpro window, as on Windows and Linux.
+Uncheck this on a MacBook with a notch, where the macOS menu bar has
+no room for all of SASpro's menus and cuts their names short.
+
+Takes effect after a restart.</source>
+      <translation>चेक होने पर, SASpro के मेनू स्क्रीन के शीर्ष पर macOS मेनू बार में
+रहते हैं, और सहायता मेनू को macOS खोज फ़ील्ड मिलता है।
+अनचेक होने पर, वे SASpro विंडो के अंदर रहते हैं, जैसे Windows और Linux पर।
+नॉच वाले MacBook पर इसे अनचेक करें, जहाँ macOS मेनू बार में
+SASpro के सभी मेनू के लिए जगह नहीं होती और उनके नाम कट जाते हैं।
+
+रीस्टार्ट के बाद प्रभावी होता है।</translation>
+    </message>
+    <message>
+      <source>Brighten the view of linear images when they open</source>
+      <translation>लीनियर छवियाँ खुलने पर उनका दृश्य चमकीला करें</translation>
+    </message>
+    <message>
+      <source>A newly opened image or finished stack that is still linear (unstretched) opens with
+Display-Stretch on, so it isn't near-black. Only the view is brightened, never the pixels,
+and Display-Stretch turns itself off once the image is stretched.</source>
+      <translation>नई खोली गई छवि या तैयार स्टैक जो अभी भी लीनियर (बिना स्ट्रेच) है, डिस्प्ले-स्ट्रेच चालू के साथ
+खुलता है, ताकि वह लगभग काला न दिखे। केवल दृश्य चमकीला होता है, पिक्सेल कभी नहीं,
+और छवि स्ट्रेच होते ही डिस्प्ले-स्ट्रेच अपने आप बंद हो जाता है।</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro next starts.</source>
+      <translation>SASpro के अगली बार शुरू होने पर मेनू अपनी नई जगह पर दिखेंगे।</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro restarts. Restart now?</source>
+      <translation>SASpro के रीस्टार्ट होने पर मेनू अपनी नई जगह पर दिखेंगे। अभी रीस्टार्ट करें?</translation>
+    </message>
+    <message>
+      <source>Restart Now</source>
+      <translation>अभी रीस्टार्ट करें</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>बाद में</translation>
     </message>
   </context>
   <context>
@@ -28507,6 +28709,30 @@ a gap of', so this setting does not change how darks are combined.</source>
       <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
       <translation>स्वतः आकार से चुनता है, फिर गेन, एक्सपोज़र, तारीख और तापमान से। केवल इस समूह के लिए कोई दूसरा मास्टर, या कोई नहीं, चुनें।</translation>
     </message>
+    <message>
+      <source>Save per-frame rejection masks</source>
+      <translation>प्रति-फ़्रेम अस्वीकृति मास्क सहेजें</translation>
+    </message>
+    <message>
+      <source>Writes one small FITS mask per frame to Rejection_Masks in the stacking directory, on the registered grid:
+white (255) = rejected by the rejection algorithm, grey (128) = no data in that frame (alignment borders, trails removed at calibration), black = used.
+For checking what rejection removed from individual frames. Integration runs a little slower while this is on.</source>
+      <translation>स्टैकिंग निर्देशिका के Rejection_Masks में, पंजीकृत ग्रिड पर, प्रति फ़्रेम एक छोटा FITS मास्क लिखता है:
+सफ़ेद (255) = अस्वीकृति एल्गोरिथम द्वारा अस्वीकृत, धूसर (128) = उस फ़्रेम में कोई डेटा नहीं (संरेखण किनारे, कैलिब्रेशन में हटाई गई ट्रेल), काला = उपयोग किया गया।
+यह जाँचने के लिए कि अस्वीकृति ने अलग-अलग फ़्रेम से क्या हटाया। इसके चालू रहने पर एकीकरण थोड़ा धीमा चलता है।</translation>
+    </message>
+    <message>
+      <source>Integration complete.</source>
+      <translation>एकीकरण पूर्ण।</translation>
+    </message>
+    <message>
+      <source>MFDeconv: {0} group(s) deconvolved.</source>
+      <translation>MFDeconv: {0} समूह डीकन्वॉल्व किए गए।</translation>
+    </message>
+    <message>
+      <source>MFDeconv failed for: {0}</source>
+      <translation>MFDeconv इनके लिए विफल: {0}</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -34742,6 +34968,34 @@ This may take a minute (~350 MB file).</source>
       <source>🪐  Planet Separations…</source>
       <translation>🪐  ग्रह पृथक्करण…</translation>
     </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>ऑब्जेक्ट के लिए Telescopius का पेज: फ़्रेमिंग, रोटेशन और उसका प्लैनेटेरियम</translation>
+    </message>
+    <message>
+      <source>Framing</source>
+      <translation>फ़्रेमिंग</translation>
+    </message>
+    <message>
+      <source>Fill % = how much of the frame a target spans with the camera turned to suit: the larger of its major axis over the frame's long side and its minor axis over the short side. Over 100% needs a mosaic. Sizes come from the sky chart catalogs (OpenNGC, Sharpless, LBN, LDN and others).</source>
+      <translation>Fill % (भराव) = कैमरे को उपयुक्त दिशा में घुमाने पर लक्ष्य फ़्रेम का कितना हिस्सा घेरता है: फ़्रेम की लंबी भुजा के सापेक्ष उसकी दीर्घ अक्ष और छोटी भुजा के सापेक्ष उसकी लघु अक्ष में से जो बड़ा हो। 100% से अधिक के लिए मोज़ेक चाहिए। आकार स्काई चार्ट कैटलॉग (OpenNGC, Sharpless, LBN, LDN और अन्य) से आते हैं।</translation>
+    </message>
+    <message>
+      <source>Filter by frame fill</source>
+      <translation>फ़्रेम भराव के अनुसार फ़िल्टर करें</translation>
+    </message>
+    <message>
+      <source>Keep targets without a known size</source>
+      <translation>बिना ज्ञात आकार वाले लक्ष्य रखें</translation>
+    </message>
+    <message>
+      <source>Abell clusters, many planetary nebulae and some galaxies have no size in the catalogs. Untick to leave them out while filtering by fill.</source>
+      <translation>Abell क्लस्टर, कई ग्रहीय नेबुला और कुछ आकाशगंगाओं का कैटलॉग में कोई आकार नहीं है। भराव के अनुसार फ़िल्टर करते समय उन्हें बाहर रखने के लिए अनटिक करें।</translation>
+    </message>
+    <message>
+      <source>🌠  View on Telescopius…</source>
+      <translation>🌠  Telescopius पर देखें…</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -35195,6 +35449,14 @@ This may take a minute (~350 MB file).</source>
     <message>
       <source>Target &amp;&amp; Equipment</source>
       <translation>लक्ष्य और उपकरण</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>उपकरण:</translation>
+    </message>
+    <message>
+      <source>Choose your equipment (Edit… adds a profile)</source>
+      <translation>अपना उपकरण चुनें (संपादित करें… से प्रोफ़ाइल जुड़ती है)</translation>
     </message>
   </context>
   <context>
@@ -40802,6 +41064,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Survey:</source>
       <translation>सर्वे:</translation>
     </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>सर्वे छवि लाई जा रही है ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>फ़ाइंडर चार्ट बनाया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Projecting the image onto the survey…</source>
+      <translation>छवि को सर्वे पर प्रक्षेपित किया जा रहा है…</translation>
+    </message>
   </context>
   <context>
     <name>FinderChartFromCoordDialog</name>
@@ -40888,6 +41162,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>Survey:</source>
       <translation>सर्वे:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>उपकरण:</translation>
+    </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>सर्वे छवि लाई जा रही है ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>फ़ाइंडर चार्ट बनाया जा रहा है…</translation>
     </message>
   </context>
   <context>
@@ -42255,6 +42541,10 @@ Useful for keeping large files off your system drive.</source>
       <source>{0}/{1} groups installed  ·  {2:,} {3} installed of {4:,} in the catalog</source>
       <translation>{0}/{1} समूह इंस्टॉल  ·  कैटलॉग के {4:,} में से {2:,} {3} इंस्टॉल</translation>
     </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Install the remaining tiers from one release.</source>
+      <translation>मिश्रित Gaia रिलीज़ इंस्टॉल हैं: {0}। हर उपकरण फिर भी काम करता है, लेकिन स्तरों के किनारों के पास तारे दोहराए जा सकते हैं या छूट सकते हैं। शेष स्तर एक ही रिलीज़ से इंस्टॉल करें।</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -42540,6 +42830,10 @@ It will still run. If the multi-core workers can't start, SASpro falls back to s
     <message>
       <source>exposure unknown</source>
       <translation>एक्सपोज़र अज्ञात</translation>
+    </message>
+    <message>
+      <source>Composing… a large colour frame can take a minute.</source>
+      <translation>संयोजन किया जा रहा है… बड़े रंगीन फ़्रेम में एक मिनट लग सकता है।</translation>
     </message>
   </context>
   <context>
@@ -43148,6 +43442,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Lunar Solver</source>
       <translation>Lunar Solver</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -43525,6 +43823,30 @@ Tip: Alt+Drag a multi-selection straight onto a view to run the recipe there.</s
     <message>
       <source>pyqtgraph not installed — horizon editor unavailable.</source>
       <translation>pyqtgraph इंस्टॉल नहीं है — क्षितिज संपादक अनुपलब्ध।</translation>
+    </message>
+    <message>
+      <source>Edit:</source>
+      <translation>संपादित करें:</translation>
+    </message>
+    <message>
+      <source>Horizon (lowest visible altitude)</source>
+      <translation>क्षितिज (न्यूनतम दृश्य ऊँचाई)</translation>
+    </message>
+    <message>
+      <source>Ceiling (highest visible altitude)</source>
+      <translation>ऊपरी सीमा (अधिकतम दृश्य ऊँचाई)</translation>
+    </message>
+    <message>
+      <source>For a balcony or an overhang: the highest altitude you can see at each azimuth. The line runs between its points all the way round, so add 90° points where the sky is open. Saved as a third column in horizon files.</source>
+      <translation>बालकनी या छज्जे के लिए: हर दिगंश पर आप जितनी अधिकतम ऊँचाई तक देख सकते हैं। रेखा अपने बिंदुओं के बीच पूरे चक्कर में चलती है, इसलिए जहाँ आकाश खुला है वहाँ 90° के बिंदु जोड़ें। क्षितिज फ़ाइलों में तीसरे कॉलम के रूप में सहेजी जाती है।</translation>
+    </message>
+    <message>
+      <source>Remove every point of the line being edited</source>
+      <translation>संपादित की जा रही रेखा के सभी बिंदु हटाएँ</translation>
+    </message>
+    <message>
+      <source>Loaded {0} points with a ceiling from {1}</source>
+      <translation>{1} से ऊपरी सीमा सहित {0} बिंदु लोड किए गए</translation>
     </message>
   </context>
   <context>
@@ -44252,6 +44574,162 @@ until you click Merge → Push to View.</source>
       <source>👁  Preview</source>
       <translation>👁  पूर्वावलोकन</translation>
     </message>
+    <message>
+      <source>The image the layers sit on. Every open view keeps its own layer stack.</source>
+      <translation>वह छवि जिस पर लेयर रखी जाती हैं। हर खुला दृश्य अपना लेयर स्टैक रखता है।</translation>
+    </message>
+    <message>
+      <source>Add Layer</source>
+      <translation>लेयर जोड़ें</translation>
+    </message>
+    <message>
+      <source>Add an open view as a layer above the selected one.
+You can also drag a view's ⧉ tab onto the list.</source>
+      <translation>किसी खुले दृश्य को चयनित लेयर के ऊपर एक लेयर के रूप में जोड़ें।
+आप किसी दृश्य के ⧉ टैब को सूची पर खींच भी सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Duplicate the selected layer</source>
+      <translation>चयनित लेयर डुप्लिकेट करें</translation>
+    </message>
+    <message>
+      <source>Move the selected layer up</source>
+      <translation>चयनित लेयर को ऊपर ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Move the selected layer down</source>
+      <translation>चयनित लेयर को नीचे ले जाएँ</translation>
+    </message>
+    <message>
+      <source>Delete the selected layers (Del)</source>
+      <translation>चयनित लेयर हटाएँ (Del)</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>ब्लेंड</translation>
+    </message>
+    <message>
+      <source>Sigmoid</source>
+      <translation>सिग्मॉइड</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>केंद्र</translation>
+    </message>
+    <message>
+      <source>Use another view's brightness as this layer's mask:
+white shows the layer, black hides it.
+Shift+drag a view's ⧉ tab onto a layer does the same.</source>
+      <translation>किसी अन्य दृश्य की चमक को इस लेयर के मास्क के रूप में उपयोग करें:
+सफ़ेद लेयर को दिखाता है, काला उसे छिपाता है।
+किसी दृश्य के ⧉ टैब को Shift+खींचकर लेयर पर छोड़ने से भी यही होता है।</translation>
+    </message>
+    <message>
+      <source>Levels</source>
+      <translation>लेवल्स</translation>
+    </message>
+    <message>
+      <source>Transform</source>
+      <translation>ट्रांसफ़ॉर्म</translation>
+    </message>
+    <message>
+      <source>Move, rotate or scale this layer with handles on the preview
+(its mask follows). Click again to finish.</source>
+      <translation>पूर्वावलोकन पर हैंडल से इस लेयर को हिलाएँ, घुमाएँ या स्केल करें
+(इसका मास्क साथ चलता है)। समाप्त करने के लिए फिर से क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Transformed</source>
+      <translation>ट्रांसफ़ॉर्म किया गया</translation>
+    </message>
+    <message>
+      <source>Base image</source>
+      <translation>बेस छवि</translation>
+    </message>
+    <message>
+      <source>Open an image to start a layer stack.</source>
+      <translation>लेयर स्टैक शुरू करने के लिए एक छवि खोलें।</translation>
+    </message>
+    <message>
+      <source>Drag a view's ⧉ tab here to add it as a layer,
+or click Add Layer.</source>
+      <translation>किसी दृश्य को लेयर के रूप में जोड़ने के लिए उसका ⧉ टैब यहाँ खींचें,
+या लेयर जोड़ें पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Shift {0}, {1} px</source>
+      <translation>विस्थापन {0}, {1} px</translation>
+    </message>
+    <message>
+      <source>Rotate {0}°</source>
+      <translation>घुमाव {0}°</translation>
+    </message>
+    <message>
+      <source>Scale {0} × {1}</source>
+      <translation>स्केल {0} × {1}</translation>
+    </message>
+    <message>
+      <source>(closed view)</source>
+      <translation>(बंद दृश्य)</translation>
+    </message>
+    <message>
+      <source>No layer selected</source>
+      <translation>कोई लेयर चयनित नहीं</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>समाप्त करें</translation>
+    </message>
+    <message>
+      <source>Open an image first</source>
+      <translation>पहले एक छवि खोलें</translation>
+    </message>
+    <message>
+      <source>{0} (this view)</source>
+      <translation>{0} (यह दृश्य)</translation>
+    </message>
+    <message>
+      <source>Hide Layer</source>
+      <translation>लेयर छिपाएँ</translation>
+    </message>
+    <message>
+      <source>Show Layer</source>
+      <translation>लेयर दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Go to Source View</source>
+      <translation>स्रोत दृश्य पर जाएँ</translation>
+    </message>
+    <message>
+      <source>Duplicate Layer</source>
+      <translation>लेयर डुप्लिकेट करें</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>ऊपर ले जाएं</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>नीचे ले जाएं</translation>
+    </message>
+    <message>
+      <source>Reset Transform</source>
+      <translation>ट्रांसफ़ॉर्म रीसेट करें</translation>
+    </message>
+    <message>
+      <source>Remove Mask</source>
+      <translation>मास्क हटाएँ</translation>
+    </message>
+    <message>
+      <source>Delete Layer</source>
+      <translation>लेयर हटाएँ</translation>
+    </message>
+    <message>
+      <source>Remove all {0} layers from this view?
+Their source views stay open.</source>
+      <translation>इस दृश्य से सभी {0} लेयर हटाएँ?
+उनके स्रोत दृश्य खुले रहेंगे।</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -44298,6 +44776,66 @@ Use this after editing a view that feeds one of the layers
     <message>
       <source>⧉  Split Before/After</source>
       <translation>⧉  पहले/बाद विभाजित करें</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Difference view</source>
+      <translation>अंतर दृश्य</translation>
+    </message>
+    <message>
+      <source>Show this layer in Difference mode while you line it up:
+where it matches the image below, it goes black.
+Only the preview; the layer keeps its blend mode.</source>
+      <translation>संरेखित करते समय इस लेयर को अंतर (Difference) मोड में दिखाएँ:
+जहाँ यह नीचे की छवि से मेल खाती है, वहाँ काली हो जाती है।
+केवल पूर्वावलोकन; लेयर अपना ब्लेंड मोड बनाए रखती है।</translation>
+    </message>
+    <message>
+      <source>Put the layer back where it was before any transform</source>
+      <translation>लेयर को किसी भी ट्रांसफ़ॉर्म से पहले वाली स्थिति में वापस रखें</translation>
+    </message>
+    <message>
+      <source>Undo the changes made since Transform was clicked  (Esc)</source>
+      <translation>ट्रांसफ़ॉर्म पर क्लिक करने के बाद किए गए बदलाव पूर्ववत करें  (Esc)</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>पूर्ण</translation>
+    </message>
+    <message>
+      <source>Keep the transform  (Enter)</source>
+      <translation>ट्रांसफ़ॉर्म बनाए रखें  (Enter)</translation>
+    </message>
+    <message>
+      <source>Keep width and height scaled together</source>
+      <translation>चौड़ाई और ऊँचाई को एक साथ स्केल करें</translation>
+    </message>
+    <message>
+      <source>X</source>
+      <translation>X</translation>
+    </message>
+    <message>
+      <source>Y</source>
+      <translation>Y</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>घुमाएँ</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>स्केल</translation>
+    </message>
+    <message>
+      <source>Drag inside the box to move · a corner to scale (Shift: free, Alt: from the centre) · the round handle or just outside a corner to rotate (Shift: 15° steps) · arrow keys nudge 1 px (Shift: 10, Ctrl: 0.1) · Space+drag or middle button pans · Enter keeps, Esc cancels</source>
+      <translation>हिलाने के लिए बॉक्स के अंदर खींचें · स्केल करने के लिए कोना खींचें (Shift: मुक्त, Alt: केंद्र से) · घुमाने के लिए गोल हैंडल या कोने के ठीक बाहर खींचें (Shift: 15° चरण) · तीर कुंजियाँ 1 px खिसकाती हैं (Shift: 10, Ctrl: 0.1) · Space+खींचना या मध्य बटन पैन करता है · Enter रखता है, Esc रद्द करता है</translation>
+    </message>
+    <message>
+      <source>Transform: {0}</source>
+      <translation>ट्रांसफ़ॉर्म: {0}</translation>
     </message>
   </context>
   <context>
@@ -49190,6 +49728,10 @@ Make the image you want to extract the active view and Calibrate again.</source>
       <source>Set from the image's file name.</source>
       <translation>छवि के फ़ाइल नाम से सेट किया गया।</translation>
     </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>तारे बहुत बड़े हैं</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -50458,6 +51000,22 @@ The image must be plate-solved.</source>
       <source>🔄 Field Rotation…</source>
       <translation>🔄 फ़ील्ड घूर्णन…</translation>
     </message>
+    <message>
+      <source>Telescopius</source>
+      <translation>Telescopius</translation>
+    </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>ऑब्जेक्ट के लिए Telescopius का पेज: फ़्रेमिंग, रोटेशन और उसका प्लैनेटेरियम</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>ऊपरी सीमा</translation>
+    </message>
+    <message>
+      <source>Peak altitude: {0:.1f}°  |  Imaging window (above {1}, astro night): {2:.1f} h</source>
+      <translation>शिखर ऊँचाई: {0:.1f}°  |  इमेजिंग विंडो ({1} से ऊपर, खगोलीय रात्रि): {2:.1f} h</translation>
+    </message>
   </context>
   <context>
     <name>ObjectVisibilityDialog</name>
@@ -50650,6 +51208,14 @@ Variants tried:
     <message>
       <source>Altitude &amp;&amp; Visibility</source>
       <translation>ऊँचाई और दृश्यता</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>ऊपरी सीमा</translation>
+    </message>
+    <message>
+      <source>Imaging window (above {0}, astro night):  {1:.1f} h</source>
+      <translation>इमेजिंग विंडो ({0} से ऊपर, खगोलीय रात्रि):  {1:.1f} h</translation>
     </message>
   </context>
   <context>
@@ -53833,6 +54399,10 @@ Tip: run --license to verify activation.</source>
       <source>{0} — Processing</source>
       <translation>{0} — प्रोसेसिंग</translation>
     </message>
+    <message>
+      <source>auto → {0}</source>
+      <translation>ऑटो → {0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -55549,6 +56119,22 @@ Normal workflow: combine RGB here WITHOUT L, stretch it, stretch L separately, t
       <source>⚠️ Not set — will be picked from first file</source>
       <translation>⚠️ सेट नहीं — पहली फ़ाइल से चुना जाएगा</translation>
     </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>किनारे ऑटो-क्रॉप करें</translation>
+    </message>
+    <message>
+      <source>Crop each stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own; this removes it. The crop
+differs from clip to clip, so leave it off when stacks must
+match in size (for example R, G and B stacked separately).</source>
+      <translation>हर स्टैक को उस क्षेत्र तक क्रॉप करें जिसे हर रखा गया फ़्रेम कवर करता है।
+ड्रिफ़्ट, फ़ील्ड रोटेशन और स्थानीय वार्प एक किनारा छोड़ते हैं जहाँ
+कुछ फ़्रेम का अपना कोई डेटा नहीं होता; यह उसे हटाता है। क्रॉप
+हर क्लिप में अलग होता है, इसलिए जब स्टैक का आकार मेल खाना ज़रूरी
+हो (जैसे R, G और B अलग-अलग स्टैक किए गए हों) तो इसे बंद रखें।</translation>
+    </message>
   </context>
   <context>
     <name>SERStackerDialog</name>
@@ -56075,6 +56661,24 @@ frame position. Only available in Planetary tracking mode.</source>
     <message>
       <source>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI-space)</source>
       <translation>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI-स्पेस)</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>किनारे ऑटो-क्रॉप करें</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own (repeated edge pixels or
+black); this removes it. The crop differs from clip to clip, so
+leave it off when stacks must match in size (for example R, G
+and B stacked separately).</source>
+      <translation>स्टैक को उस क्षेत्र तक क्रॉप करें जिसे हर रखा गया फ़्रेम कवर करता है।
+ड्रिफ़्ट, फ़ील्ड रोटेशन और स्थानीय वार्प एक किनारा छोड़ते हैं जहाँ
+कुछ फ़्रेम का अपना कोई डेटा नहीं होता (दोहराए गए किनारे के पिक्सेल या
+काला); यह उसे हटाता है। क्रॉप हर क्लिप में अलग होता है, इसलिए
+जब स्टैक का आकार मेल खाना ज़रूरी हो (जैसे R, G
+और B अलग-अलग स्टैक किए गए हों) तो इसे बंद रखें।</translation>
     </message>
   </context>
   <context>
@@ -56817,6 +57421,10 @@ of the active view, all in one go.</source>
 switch to another image or undo.</source>
       <translation>इस छवि पर लागू किया गया। कोई सेटिंग बदलने, दूसरी छवि पर जाने या पूर्ववत करने पर
 यह फिर से “कैलिब्रेट करें” बन जाता है।</translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>तारे बहुत बड़े हैं</translation>
     </message>
   </context>
   <context>
@@ -58869,6 +59477,10 @@ Gaia DR4 से XP स्पेक्ट्रा के G&amp;nbsp;&amp;le;&amp
 SSSC, SetiAstro Suite Pro का हिस्सा है &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>तारे बहुत बड़े हैं</translation>
     </message>
   </context>
   <context>
@@ -61302,6 +61914,196 @@ SASpro को भेजा गया हर चार्ट वैसे भी 
       <source>{0} stars (magnitude ≤ {1:.1f}{2}), {3} deep-sky objects</source>
       <translation>{0} तारे (मैग्निट्यूड ≤ {1:.1f}{2}), {3} डीप-स्काई ऑब्जेक्ट</translation>
     </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Fold or unfold the layer panel (or drag the bar above the preview) for a larger preview</source>
+      <translation>बड़े पूर्वावलोकन के लिए लेयर पैनल को समेटें या खोलें (या पूर्वावलोकन के ऊपर की पट्टी खींचें)</translation>
+    </message>
+    <message>
+      <source>Edit labels</source>
+      <translation>लेबल संपादित करें</translation>
+    </message>
+    <message>
+      <source>Move labels by dragging them; right-click a label to change its text, add or remove its leader line, hide it or put it back. Off, labels cannot be moved by accident.</source>
+      <translation>लेबल को खींचकर हिलाएँ; किसी लेबल का टेक्स्ट बदलने, उसकी लीडर रेखा जोड़ने या हटाने, उसे छिपाने या वापस लाने के लिए उस पर राइट-क्लिक करें। बंद होने पर, लेबल गलती से हिल नहीं सकते।</translation>
+    </message>
+    <message>
+      <source>Reset labels</source>
+      <translation>लेबल रीसेट करें</translation>
+    </message>
+    <message>
+      <source>Undo every change made to the labels by hand</source>
+      <translation>लेबल में हाथ से किए गए हर बदलाव को पूर्ववत करें</translation>
+    </message>
+    <message>
+      <source>Atlas (multi-page PDF)</source>
+      <translation>एटलस (बहु-पृष्ठ PDF)</translation>
+    </message>
+    <message>
+      <source>Constellation at the chart centre (or named in the title)</source>
+      <translation>चार्ट केंद्र पर स्थित नक्षत्र (या शीर्षक में नामित)</translation>
+    </message>
+    <message>
+      <source>Area of the chart</source>
+      <translation>चार्ट का क्षेत्र</translation>
+    </message>
+    <message>
+      <source>Region:</source>
+      <translation>क्षेत्र:</translation>
+    </message>
+    <message>
+      <source>Horizontal field of every page</source>
+      <translation>हर पृष्ठ का क्षैतिज फ़ील्ड</translation>
+    </message>
+    <message>
+      <source>Page field:</source>
+      <translation>पृष्ठ फ़ील्ड:</translation>
+    </message>
+    <message>
+      <source>Overlap between neighbouring pages. It grows by itself
+where it is needed to leave no gap.</source>
+      <translation>पड़ोसी पृष्ठों के बीच ओवरलैप। जहाँ ज़रूरत हो, कोई अंतराल न छोड़ने के लिए
+यह अपने आप बढ़ जाता है।</translation>
+    </message>
+    <message>
+      <source>Overlap:</source>
+      <translation>ओवरलैप:</translation>
+    </message>
+    <message>
+      <source>Make Atlas PDF...</source>
+      <translation>एटलस PDF बनाएँ...</translation>
+    </message>
+    <message>
+      <source>An index chart of the region with the pages numbered, then one
+chart per page, north up, with the current settings. Each page
+tells which page continues it beyond every side.</source>
+      <translation>क्षेत्र का एक इंडेक्स चार्ट जिसमें पृष्ठ क्रमांकित हैं, फिर वर्तमान सेटिंग्स के साथ
+प्रति पृष्ठ एक चार्ट, उत्तर ऊपर। हर पृष्ठ बताता है कि
+हर किनारे के पार कौन-सा पृष्ठ उसे आगे जारी रखता है।</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>खाली नाम वाली फ़ाइलों के लिए चार्ट चलाते समय पूछा जाता है।
+
+डेटा: SASpro की स्थानीय Gaia DR3 लाइब्रेरी (तारे और मिल्की वे), HYG 4.1 (चमकीले तारे, नाम और रंग, CC BY-SA), OpenNGC (कैटलॉग और नेबुला रूपरेखाएँ, CC BY-SA), Finkbeiner H-alpha और SFD धूल मानचित्र (NASA LAMBDA), Dobashi et al. 2011 2MASS विलोपन (डार्क क्लाउड), RCW, van den Bergh 1966, Cederblad 1946 और Dutra &amp; Bica 2002 (नेबुला, VizieR), d3-celestial (नक्षत्र, BSD), SASpro कैटलॉग।</translation>
+    </message>
+    <message>
+      <source>Layers ▾</source>
+      <translation>लेयर ▾</translation>
+    </message>
+    <message>
+      <source>Layers ▴</source>
+      <translation>लेयर ▴</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes…</source>
+      <translation>छवि की गहराई मापी जा रही है…</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes: stars above {0:g} σ…</source>
+      <translation>छवि की गहराई मापी जा रही है: {0:g} σ से ऊपर के तारे…</translation>
+    </message>
+    <message>
+      <source>Drawing the chart…</source>
+      <translation>चार्ट बनाया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Edit labels: drag a label to move it; right-click it for its text, leader line or to hide it.</source>
+      <translation>लेबल संपादन: किसी लेबल को हिलाने के लिए उसे खींचें; उसके टेक्स्ट, लीडर रेखा या उसे छिपाने के लिए उस पर राइट-क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Edit text...</source>
+      <translation>टेक्स्ट संपादित करें...</translation>
+    </message>
+    <message>
+      <source>Leader line</source>
+      <translation>लीडर रेखा</translation>
+    </message>
+    <message>
+      <source>Hide label</source>
+      <translation>लेबल छिपाएँ</translation>
+    </message>
+    <message>
+      <source>Reset this label</source>
+      <translation>यह लेबल रीसेट करें</translation>
+    </message>
+    <message>
+      <source>Show hidden label</source>
+      <translation>छिपा हुआ लेबल दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Reset all labels</source>
+      <translation>सभी लेबल रीसेट करें</translation>
+    </message>
+    <message>
+      <source>Label text</source>
+      <translation>लेबल टेक्स्ट</translation>
+    </message>
+    <message>
+      <source>Text (empty: the automatic one):</source>
+      <translation>टेक्स्ट (खाली: स्वचालित वाला):</translation>
+    </message>
+    <message>
+      <source>No atlas for this region:
+
+{0}</source>
+      <translation>इस क्षेत्र के लिए कोई एटलस नहीं:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The atlas of {0} needs {1} pages at this field. Make it anyway?</source>
+      <translation>इस फ़ील्ड पर {0} के एटलस में {1} पृष्ठ लगेंगे। फिर भी बनाएँ?</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}...</source>
+      <translation>{0} का एटलस बनाया जा रहा है...</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}: page {1} of {2}</source>
+      <translation>{0} का एटलस बनाया जा रहा है: पृष्ठ {1} / {2}</translation>
+    </message>
+    <message>
+      <source>Could not write the atlas:
+
+{0}</source>
+      <translation>एटलस लिखा नहीं जा सका:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} pages + index</source>
+      <translation>{0} पृष्ठ + इंडेक्स</translation>
+    </message>
+    <message>
+      <source>Atlas written: {0}</source>
+      <translation>एटलस लिखा गया: {0}</translation>
+    </message>
+    <message>
+      <source>Completing the star colours from the Gaia archive…</source>
+      <translation>Gaia आर्काइव से तारों के रंग पूरे किए जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>Writing the SVG chart…</source>
+      <translation>SVG चार्ट लिखा जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Writing the PDF chart…</source>
+      <translation>PDF चार्ट लिखा जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Rendering the PNG chart…</source>
+      <translation>PNG चार्ट रेंडर किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Rendering the chart as a new image…</source>
+      <translation>चार्ट को नई छवि के रूप में रेंडर किया जा रहा है…</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -61578,6 +62380,34 @@ SASpro को भेजा गया हर चार्ट वैसे भी 
     <message>
       <source>{0} projection, mirrored</source>
       <translation>{0} प्रक्षेपण, प्रतिबिंबित</translation>
+    </message>
+    <message>
+      <source>Reflection Nebulae</source>
+      <translation>परावर्तन नेबुला</translation>
+    </message>
+    <message>
+      <source>Reflection nebulae: their real outlines (Nebula Outlines layer) or their catalog sizes</source>
+      <translation>परावर्तन नेबुला: उनकी वास्तविक रूपरेखाएँ (नेबुला रूपरेखाएँ लेयर) या उनके कैटलॉग आकार</translation>
+    </message>
+    <message>
+      <source>Caldwell catalog (109 objects): Caldwell numbers on their labels</source>
+      <translation>Caldwell कैटलॉग (109 पिंड): उनके लेबल पर Caldwell संख्याएँ</translation>
+    </message>
+    <message>
+      <source>Van den Bergh reflection nebulae (1966)</source>
+      <translation>Van den Bergh परावर्तन नेबुला (1966)</translation>
+    </message>
+    <message>
+      <source>Cederblad bright diffuse nebulae (1946)</source>
+      <translation>Cederblad चमकीले विसरित नेबुला (1946)</translation>
+    </message>
+    <message>
+      <source>Atlas index, {0} pages</source>
+      <translation>एटलस इंडेक्स, {0} पृष्ठ</translation>
+    </message>
+    <message>
+      <source>Atlas of {0}</source>
+      <translation>{0} का एटलस</translation>
     </message>
   </context>
   <context>
@@ -62322,6 +63152,10 @@ Overwrite yours? (No keeps yours and skips those.)</source>
     <message>
       <source>No XP spectrum for this star in Gaia DR3. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Gaia DR3 में इस तारे का कोई XP स्पेक्ट्रम नहीं। XP स्पेक्ट्रा लगभग G ≈ 2.2–15 कवर करते हैं; अधिकांश पड़ोसी बौने तारे इससे धुंधले हैं।</translation>
+    </message>
+    <message>
+      <source>XP Spectrum — Gaia {0} {1}</source>
+      <translation>XP स्पेक्ट्रम — Gaia {0} {1}</translation>
     </message>
   </context>
   <context>
@@ -64551,6 +65385,14 @@ The aligned files remain in the output directory; you can import them manually.<
       <source>Cancel</source>
       <translation>रद्द करें</translation>
     </message>
+    <message>
+      <source>RECENT PROJECTS</source>
+      <translation>हाल के प्रोजेक्ट</translation>
+    </message>
+    <message>
+      <source>Browse for a project…</source>
+      <translation>प्रोजेक्ट ब्राउज़ करें…</translation>
+    </message>
   </context>
   <context>
     <name>StatusLogDock</name>
@@ -65506,6 +66348,10 @@ V {5:.2f}</translation>
       <source>— none —</source>
       <translation>— कोई नहीं —</translation>
     </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.</source>
+      <translation>वास्तविक रंग: B–V से रंगे गए {0} नग्न-आँख तारे। पड़ोस का एक्सट्रैक्ट Gaia {1} है, लेकिन इंस्टॉल किए गए XP स्तर {2} हैं; जब तक दोनों एक ही रिलीज़ से न हों, Gaia तारे धूसर रहते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -65785,6 +66631,18 @@ All filters: {7} / {8} subs rejected</source>
       <source>Warping tiles</source>
       <translation>टाइलें वार्प की जा रही हैं</translation>
     </message>
+    <message>
+      <source>Loading files</source>
+      <translation>फ़ाइलें लोड की जा रही हैं</translation>
+    </message>
+    <message>
+      <source>Need at least two readable tiles to build a mosaic.</source>
+      <translation>मोज़ेक बनाने के लिए कम से कम दो पठनीय टाइलें चाहिए।</translation>
+    </message>
+    <message>
+      <source>These files could not be read:</source>
+      <translation>ये फ़ाइलें पढ़ी नहीं जा सकीं:</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -66003,6 +66861,74 @@ This usually means too little overlap or too little structure (poor seeing). Try
     <message>
       <source>{0} open view(s).</source>
       <translation>{0} खुले व्यू।</translation>
+    </message>
+    <message>
+      <source>Tiles to mosaic (finished per-panel stacks): tick open views, or add or drop files:</source>
+      <translation>मोज़ेक के लिए टाइलें (तैयार प्रति-पैनल स्टैक): खुले व्यू पर टिक करें, या फ़ाइलें जोड़ें या छोड़ें:</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>फ़ाइलें जोड़ें…</translation>
+    </message>
+    <message>
+      <source>Add panel files without opening them in SASpro. They are read when you build the mosaic. You can also drop files or a folder onto this window.</source>
+      <translation>पैनल फ़ाइलों को SASpro में खोले बिना जोड़ें। मोज़ेक बनाते समय उन्हें पढ़ा जाता है। आप इस विंडो पर फ़ाइलें या फ़ोल्डर भी छोड़ सकते हैं।</translation>
+    </message>
+    <message>
+      <source>Clear Files</source>
+      <translation>फ़ाइलें साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Remove every added file from the list (open views stay)</source>
+      <translation>सूची से हर जोड़ी गई फ़ाइल हटाएँ (खुले व्यू बने रहते हैं)</translation>
+    </message>
+    <message>
+      <source>Trim tile edges:</source>
+      <translation>टाइल किनारे ट्रिम करें:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>बंद</translation>
+    </message>
+    <message>
+      <source>Cut this percentage off every edge of every tile (open views and files) before matching, to remove stacking edge artefacts. 5 % takes 5 % of the width from the left and from the right, and 5 % of the height from the top and from the bottom. The open images themselves are not changed.</source>
+      <translation>स्टैकिंग किनारे की खामियाँ हटाने के लिए, मिलान से पहले हर टाइल (खुले व्यू और फ़ाइलें) के हर किनारे से यह प्रतिशत काटें। 5 % बाएँ और दाएँ, दोनों से चौड़ाई का 5 %, और ऊपर और नीचे, दोनों से ऊँचाई का 5 % काटता है। खुली छवियाँ स्वयं नहीं बदली जातीं।</translation>
+    </message>
+    <message>
+      <source>{0} open view(s), {1} file(s).</source>
+      <translation>{0} खुले व्यू, {1} फ़ाइलें।</translation>
+    </message>
+    <message>
+      <source>Add Panel Files</source>
+      <translation>पैनल फ़ाइलें जोड़ें</translation>
+    </message>
+    <message>
+      <source>Images ({0});;All Files (*)</source>
+      <translation>छवियाँ ({0});;सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+      <source>No new image files in what was dropped.</source>
+      <translation>छोड़ी गई सामग्री में कोई नई छवि फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+      <source>Tick at least two tiles (open views or files).</source>
+      <translation>कम से कम दो टाइलों पर टिक करें (खुले व्यू या फ़ाइलें)।</translation>
+    </message>
+    <message>
+      <source>Mosaic opened — {0} tile(s) left out.</source>
+      <translation>मोज़ेक खोला गया — {0} टाइल बाहर रखी गईं।</translation>
+    </message>
+    <message>
+      <source>Some files could not be read</source>
+      <translation>कुछ फ़ाइलें पढ़ी नहीं जा सकीं</translation>
+    </message>
+    <message>
+      <source>These files could not be loaded and were left out of the mosaic:
+
+{0}</source>
+      <translation>ये फ़ाइलें लोड नहीं की जा सकीं और मोज़ेक से बाहर रखी गईं:
+
+{0}</translation>
     </message>
   </context>
   <context>
@@ -69509,6 +70435,22 @@ It needs pyqtgraph.opengl and PyOpenGL (pip install PyOpenGL).</source>
     <message>
       <source>🟢 Good</source>
       <translation>🟢 अच्छा</translation>
+    </message>
+    <message>
+      <source>Opened {0} on Telescopius.</source>
+      <translation>Telescopius पर {0} खोला गया।</translation>
+    </message>
+    <message>
+      <source>Telescopius has no page link for {0}: its name is on the clipboard for the planetarium's search.</source>
+      <translation>Telescopius पर {0} के लिए कोई पेज लिंक नहीं है: प्लैनेटेरियम में खोजने के लिए इसका नाम क्लिपबोर्ड पर है।</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon, below the ceiling</source>
+      <translation>ऊपरी सीमा से नीचे, {0}° और क्षितिज</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon</source>
+      <translation>{0}° और क्षितिज</translation>
     </message>
   </context>
   <context>
@@ -75291,6 +76233,34 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <source>Tip: drag a tool window's grip here to add the tool</source>
       <translation>सुझाव: टूल जोड़ने के लिए किसी टूल विंडो का ग्रिप यहाँ खींचें</translation>
     </message>
+    <message>
+      <source>Hide this icon</source>
+      <translation>यह आइकन छिपाएँ</translation>
+    </message>
+    <message>
+      <source>Tip: Alt+Drag to create</source>
+      <translation>सुझाव: बनाने के लिए Alt+ड्रैग करें</translation>
+    </message>
+    <message>
+      <source>Add to Essentials</source>
+      <translation>आवश्यक उपकरण में जोड़ें</translation>
+    </message>
+    <message>
+      <source>Show hidden…</source>
+      <translation>छिपे हुए दिखाएँ…</translation>
+    </message>
+    <message>
+      <source>Reset hidden icons</source>
+      <translation>छिपे हुए आइकन रीसेट करें</translation>
+    </message>
+    <message>
+      <source>Reset to Factory Layout...</source>
+      <translation>फ़ैक्टरी लेआउट पर रीसेट करें...</translation>
+    </message>
+    <message>
+      <source>Toolbars, panels, theme and background go back to how a new install starts</source>
+      <translation>टूलबार, पैनल, थीम और पृष्ठभूमि वैसे हो जाते हैं जैसे नया इंस्टॉल शुरू होता है</translation>
+    </message>
   </context>
   <context>
     <name>EraserFillPicker</name>
@@ -75445,6 +76415,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Amount is 0, so there is nothing to apply.</source>
       <translation>मात्रा 0 है, इसलिए लागू करने के लिए कुछ नहीं है।</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>_BandingBlasterPresetDialog</name>
@@ -75483,6 +76457,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Open an image first.</source>
       <translation>पहले एक छवि खोलें।</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutGrip</name>
@@ -75491,6 +76469,10 @@ Drop directly on an image to apply them headlessly.</source>
 Drop it on an image to open {0} for that image.</source>
       <translation>{0} शॉर्टकट बनाने के लिए कैनवास पर खींचें, या इसे जोड़ने के लिए आवश्यक उपकरण पर खींचें।
 उस छवि के लिए {0} खोलने के लिए इसे किसी छवि पर छोड़ें।</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a shortcut with the current settings</source>
+      <translation>वर्तमान सेटिंग्स के साथ शॉर्टकट बनाने के लिए कैनवास पर खींचें</translation>
     </message>
   </context>
   <context>
@@ -76469,6 +77451,14 @@ small fields without an internet connection.</source>
       <source>sample return</source>
       <translation>नमूना वापसी</translation>
     </message>
+    <message>
+      <source>The time entered did not match the lighting, so it was solved for about {0} UTC, the time the lighting shows.</source>
+      <translation>दर्ज किया गया समय सतह के प्रकाश से मेल नहीं खाता था, इसलिए इसे लगभग {0} UTC के लिए हल किया गया, जो समय प्रकाश दर्शाता है।</translation>
+    </message>
+    <message>
+      <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
+      <translation>लगभग {0} UTC, प्रकाश से पढ़ा गया ({1} UTC दर्ज किया गया था)</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -76596,6 +77586,158 @@ that image with them.</source>
     <message>
       <source>Hide</source>
       <translation>छुपाएं</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfiles</name>
+    <message>
+      <source>Field Rotation equipment</source>
+      <translation>फ़ील्ड रोटेशन उपकरण</translation>
+    </message>
+    <message>
+      <source>Finder Chart equipment</source>
+      <translation>फ़ाइंडर चार्ट उपकरण</translation>
+    </message>
+    <message>
+      <source>My equipment</source>
+      <translation>मेरा उपकरण</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentPicker</name>
+    <message>
+      <source>Telescope and camera used for the field of view. The choice is shared by What's In My Sky, Field Rotation and the Finder Chart.</source>
+      <translation>दृश्य क्षेत्र के लिए उपयोग किया गया टेलीस्कोप और कैमरा। यह चयन What's In My Sky, फ़ील्ड रोटेशन और फ़ाइंडर चार्ट में साझा होता है।</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>संपादित करें…</translation>
+    </message>
+    <message>
+      <source>Add, change or remove equipment profiles</source>
+      <translation>उपकरण प्रोफ़ाइल जोड़ें, बदलें या हटाएँ</translation>
+    </message>
+    <message>
+      <source>(no equipment — click Edit…)</source>
+      <translation>(कोई उपकरण नहीं — संपादित करें… पर क्लिक करें)</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfilesDialog</name>
+    <message>
+      <source>Equipment Profiles</source>
+      <translation>उपकरण प्रोफ़ाइल</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>नया</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>डुप्लिकेट</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>हटाएं</translation>
+    </message>
+    <message>
+      <source>Effective focal length, with any reducer or barlow</source>
+      <translation>प्रभावी फोकल लंबाई, किसी भी रिड्यूसर या बार्लो सहित</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>नाम:</translation>
+    </message>
+    <message>
+      <source>Focal length:</source>
+      <translation>फोकल लंबाई:</translation>
+    </message>
+    <message>
+      <source>Pixel pitch:</source>
+      <translation>पिक्सेल पिच:</translation>
+    </message>
+    <message>
+      <source>Sensor width:</source>
+      <translation>सेंसर चौड़ाई:</translation>
+    </message>
+    <message>
+      <source>Sensor height:</source>
+      <translation>सेंसर ऊँचाई:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>ठीक है</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Sensor {0:.1f} × {1:.1f} mm</source>
+      <translation>सेंसर {0:.1f} × {1:.1f} mm</translation>
+    </message>
+    <message>
+      <source>New equipment</source>
+      <translation>नया उपकरण</translation>
+    </message>
+    <message>
+      <source>Every profile needs a name.</source>
+      <translation>हर प्रोफ़ाइल का एक नाम होना चाहिए।</translation>
+    </message>
+    <message>
+      <source>Profile names must be different.</source>
+      <translation>प्रोफ़ाइल नाम अलग-अलग होने चाहिए।</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolutionCheck</name>
+    <message>
+      <source>No Gaia catalog star lines up with any of the {0:,} stars found in this image, though {1:,} catalog stars lie in this field.</source>
+      <translation>इस छवि में मिले {0:,} तारों में से किसी के साथ भी कोई Gaia कैटलॉग तारा मेल नहीं खाता, जबकि इस फ़ील्ड में {1:,} कैटलॉग तारे हैं।</translation>
+    </message>
+    <message>
+      <source>Gaia catalog stars line up with only {0:,} of the {1:,} stars found in this image: little more than chance alone gives in this field (about {2:,.0f}).</source>
+      <translation>Gaia कैटलॉग तारे इस छवि में मिले {1:,} तारों में से केवल {0:,} से मेल खाते हैं: यह इस फ़ील्ड में केवल संयोग से मिलने वाली संख्या (लगभग {2:,.0f}) से बस थोड़ा अधिक है।</translation>
+    </message>
+    <message>
+      <source>The plate solution on this image is most likely inaccurate, so {0} would calibrate against the wrong stars.</source>
+      <translation>इस छवि का प्लेट समाधान संभवतः गलत है, इसलिए {0} गलत तारों के आधार पर कैलिब्रेट करेगा।</translation>
+    </message>
+    <message>
+      <source>Re-solve it with the Gaia blind solver? It ignores the current solution and finds the field from the star pattern alone.</source>
+      <translation>क्या इसे Gaia ब्लाइंड सॉल्वर से फिर से सॉल्व करें? यह वर्तमान समाधान को अनदेखा करता है और केवल तारों के पैटर्न से फ़ील्ड ढूँढता है।</translation>
+    </message>
+    <message>
+      <source>Re-solving it blind needs a Blind Solve Index, which isn't built yet. Build one on the Gaia DR3 Library dialog, or re-solve the image in the Plate Solver.</source>
+      <translation>इसे ब्लाइंड रूप से फिर से सॉल्व करने के लिए ब्लाइंड सॉल्व इंडेक्स चाहिए, जो अभी बना नहीं है। Gaia DR3 लाइब्रेरी डायलॉग में एक बनाएँ, या प्लेट सॉल्वर में छवि को फिर से सॉल्व करें।</translation>
+    </message>
+    <message>
+      <source>Plate Solution Looks Wrong</source>
+      <translation>प्लेट समाधान गलत लगता है</translation>
+    </message>
+    <message>
+      <source>Re-solve (Gaia Blind)</source>
+      <translation>फिर से सॉल्व करें (Gaia ब्लाइंड)</translation>
+    </message>
+    <message>
+      <source>Continue Anyway</source>
+      <translation>फिर भी जारी रखें</translation>
+    </message>
+    <message>
+      <source>No active image.</source>
+      <translation>कोई सक्रिय छवि नहीं।</translation>
+    </message>
+    <message>
+      <source>Re-solve Failed</source>
+      <translation>फिर से सॉल्व करना विफल</translation>
+    </message>
+    <message>
+      <source>The Gaia blind solver could not solve this image:
+
+{0}</source>
+      <translation>Gaia ब्लाइंड सॉल्वर इस छवि को सॉल्व नहीं कर सका:
+
+{0}</translation>
     </message>
   </context>
 </TS>

@@ -86,6 +86,58 @@ class AtlasCatalogThread(QThread):
         # All attempts failed — emit empty list silently
         self.finished.emit([])
 
+# Telescopius object pages: https://telescopius.com/deep-sky-objects/<slug>.
+# Slugs checked against the page titles 2026-12-01 (m-42, ngc-891, ic-1396a,
+# sh2-155, ldn-1622, lbn-437, abell-2151, arp-273, c-23). PN G / PK
+# designations have no page this way (404) and UGC slugs land on other
+# objects, so those fall back to the planetarium.
+TELESCOPIUS_OBJECT_URL = "https://telescopius.com/deep-sky-objects/{0}"
+TELESCOPIUS_PLANETARIUM_URL = "https://telescopius.com/planetarium"
+_TELESCOPIUS_SLUGS = (
+    (re.compile(r"^M\s*0*(\d+)$"), "m-"),
+    (re.compile(r"^NGC\s*0*(\d+[A-Z]?)$"), "ngc-"),
+    (re.compile(r"^IC\s*0*(\d+[A-Z]?)$"), "ic-"),
+    (re.compile(r"^SH\s*2\s*-?\s*0*(\d+)$"), "sh2-"),
+    (re.compile(r"^LDN\s*0*(\d+)$"), "ldn-"),
+    (re.compile(r"^LBN\s*0*(\d+)$"), "lbn-"),
+    (re.compile(r"^(?:ABELL|ACO)\s*0*(\d+)$"), "abell-"),
+    (re.compile(r"^ARP\s*0*(\d+)[A-Z]?$"), "arp-"),      # 'Arp 1A': the system's page
+    (re.compile(r"^(?:CALDWELL|C)\s*0*(\d+)$"), "c-"),
+)
+
+
+def _telescopius_slug(*names) -> str | None:
+    """Telescopius page slug from a name or any of its alternative names
+    ('M     42' -> 'm-42', 'Sh2-155' -> 'sh2-155'); None if none has one."""
+    for text in names:
+        for part in re.split(r"[,/;]", str(text or "")):
+            n = re.sub(r"\s+", " ", part).strip().upper()
+            for pat, prefix in _TELESCOPIUS_SLUGS:
+                m = pat.match(n)
+                if m:
+                    return prefix + m.group(1).lower()
+    return None
+
+
+def _open_telescopius(parent, name, alt_name="") -> str:
+    """Open the object's Telescopius page. Without one (PN G, PK, UGC...) open
+    the planetarium with the name on the clipboard for its search. Returns
+    a status line for the caller to show."""
+    slug = _telescopius_slug(name, alt_name)
+    label = re.sub(r"\s+", " ", str(name or "")).strip()      # 'M     33' -> 'M 33'
+    if slug:
+        webbrowser.open(TELESCOPIUS_OBJECT_URL.format(slug))
+        return _tr("Opened {0} on Telescopius.").format(label)
+    try:
+        from PyQt6.QtWidgets import QApplication
+        QApplication.clipboard().setText(label)
+    except Exception:
+        pass
+    webbrowser.open(TELESCOPIUS_PLANETARIUM_URL)
+    return _tr("Telescopius has no page link for {0}: its name is on the clipboard "
+               "for the planetarium's search.").format(label)
+
+
 def _ra_in_atlas(ra_deg: float, dec_deg: float, atlas_entries: list) -> bool:
     """
     Returns True if (ra_deg, dec_deg) falls within the bounding box of any
@@ -137,7 +189,7 @@ class WeeklyScoreThread(QThread):
     result_ready = pyqtSignal(list)   # list of (date_str, score, phase_pct)
 
     def __init__(self, ra_deg, dec_deg, lat, lon, center_date_str, tz_name,
-                 days_before=7, days_after=7, horizon_points=None):
+                 days_before=7, days_after=7, horizon_points=None, min_alt=0.0):
         super().__init__()
         self.ra_deg          = ra_deg
         self.dec_deg         = dec_deg
@@ -148,6 +200,7 @@ class WeeklyScoreThread(QThread):
         self.days_before     = days_before
         self.days_after      = days_after
         self.horizon_points = horizon_points or []
+        self.min_alt        = min_alt
 
     def run(self):
         from datetime import timedelta
@@ -157,7 +210,8 @@ class WeeklyScoreThread(QThread):
             dates = [(center + timedelta(days=offset)).strftime("%Y-%m-%d")
                      for offset in range(-self.days_before, self.days_after + 1)]
             scored = _score_nights(self.ra_deg, self.dec_deg, self.lat, self.lon,
-                                   dates, self.tz_name, horizon_points=self.horizon_points)
+                                   dates, self.tz_name, horizon_points=self.horizon_points,
+                                   min_alt=self.min_alt)
             results = [(d, s, p) for d, (s, p) in zip(dates, scored)]
         except Exception:
             pass
@@ -210,6 +264,7 @@ class ScoreChartDialog(QDialog):
             self.observer["lat"], self.observer["lon"],
             self.observer["date"], self.observer["tz"],
             horizon_points=self.observer.get("horizon_points", []),
+            min_alt=self.observer.get("min_alt", 0.0),
         )
         self._thread.result_ready.connect(self._on_results)
         self._thread.start()
@@ -290,7 +345,7 @@ class ObjectSearchThread(QThread):
     result_ready = pyqtSignal(list)
 
     def __init__(self, ra_deg, dec_deg, lat, lon, tz_name, start_date_str,
-                 horizon_points=None):
+                 horizon_points=None, min_alt=0.0):
         super().__init__()
         self.ra_deg         = ra_deg
         self.dec_deg        = dec_deg
@@ -299,6 +354,7 @@ class ObjectSearchThread(QThread):
         self.tz_name        = tz_name
         self.start_date_str = start_date_str
         self.horizon_points = horizon_points or []
+        self.min_alt        = min_alt
 
     def run(self):
         from datetime import timedelta
@@ -312,7 +368,8 @@ class ObjectSearchThread(QThread):
             self.progress.emit(10)
             scored = _score_nights(self.ra_deg, self.dec_deg, self.lat, self.lon,
                                    all_dates, self.tz_name,
-                                   horizon_points=self.horizon_points)
+                                   horizon_points=self.horizon_points,
+                                   min_alt=self.min_alt)
             ordered = [(d, s, p) for d, (s, p) in zip(all_dates, scored)]
             self.progress.emit(100)
             self.result_ready.emit(ordered)
@@ -512,7 +569,12 @@ class ObjectSearchResultDialog(QDialog):
             f"https://aladin.cds.unistra.fr/AladinLite/"
             f"?target={ra:.5f}+{dec:+.5f}&fov=0.5&survey=P/DSS2/color"))
         btn_row.addWidget(btn_aladin)
- 
+
+        btn_telescopius = QPushButton(self.tr("Telescopius"))
+        btn_telescopius.setToolTip(self.tr("Telescopius's page for the object: framing, rotation and its planetarium"))
+        btn_telescopius.clicked.connect(self._open_telescopius)
+        btn_row.addWidget(btn_telescopius)
+
         btn_finder = QPushButton(self.tr("Finder Chart…"))
         btn_finder.clicked.connect(self._open_finder_chart)
         btn_row.addWidget(btn_finder)
@@ -544,6 +606,13 @@ class ObjectSearchResultDialog(QDialog):
             parent=self,
         )
         dlg.show()
+
+    def _open_telescopius(self):
+        name = self.obj_data.get("name", "")
+        alt = self.obj_data.get("alt_name", "")
+        msg = _open_telescopius(self, name, alt)
+        if _telescopius_slug(name, alt) is None:      # planetarium + clipboard: say so
+            QMessageBox.information(self, "Telescopius", msg)
 
     def _add_alt_plot(self, layout, ra, dec, observer, title):
         times, hrs, obj_alts, sun_alts, moon_alts, loc, obj_az = _compute_alt_curve(
@@ -612,6 +681,7 @@ class ObjectSearchResultDialog(QDialog):
                         pen=pg.mkPen((255, 140, 0), width=1.5,
                                     style=Qt.PenStyle.DashLine),
                         name=self.tr("Horizon limit"))
+                _plot_horizon_ceiling(pw, hrs, obj_az, horizon_pts, self.tr("Ceiling"))
             except Exception:
                 pass
 
@@ -1015,6 +1085,7 @@ class ObjectSearchDialog(QDialog):
             self.observer["lat"], self.observer["lon"],
             self.observer["tz"], start,
             horizon_points=self.observer.get("horizon_points", []),
+            min_alt=self.observer.get("min_alt", 0.0),
         )
         self._search_thread.progress.connect(self._progress.setValue)
         self._search_thread.result_ready.connect(
@@ -1153,6 +1224,7 @@ class ObjectSearchDialog(QDialog):
             self.observer["tz"],
             start,
             horizon_points=self.observer.get("horizon_points", []),
+            min_alt=self.observer.get("min_alt", 0.0),
         )
         self._search_thread.progress.connect(self._progress.setValue)
         self._search_thread.result_ready.connect(
@@ -1327,28 +1399,42 @@ def _size_text(maj, mnr) -> str:
     return f"{maj:.1f} x {mnr:.1f}"
 
 
-def _imaging_floor(observer) -> float:
-    """Lowest altitude that counts as imaging time: the WIMS Min Altitude, or
-    20 degrees while that is 0 (left at its default)."""
+def _floor_from_min_alt(min_alt) -> float:
+    """The WIMS Min Altitude as an imaging floor: 20 degrees while it is 0
+    (left at its default)."""
     try:
-        m = float((observer or {}).get("min_alt", 0.0) or 0.0)
+        m = float(min_alt or 0.0)
     except (TypeError, ValueError):
         m = 0.0
     return m if m > 0 else 20.0
 
 
+def _imaging_floor(observer) -> float:
+    """Lowest altitude that counts as imaging time: the WIMS Min Altitude, or
+    20 degrees while that is 0 (left at its default)."""
+    return _floor_from_min_alt((observer or {}).get("min_alt", 0.0))
+
+
 def _imaging_window(obj_alts, obj_az, sun_alts, observer, horizon_points):
     """(mask, floor in degrees, floor text) of the steps that count as imaging
     time: astronomical night with the object above the floor (_imaging_floor),
-    or above the custom horizon where that is higher."""
+    or above the custom horizon where that is higher, and under the
+    horizon's ceiling if it has one. The scores use the same window."""
     base = _imaging_floor(observer)
-    floor = np.full(np.shape(obj_alts), base, dtype=float)
+    alts = np.asarray(obj_alts)
+    floor = np.full(np.shape(alts), base, dtype=float)
+    ok = np.asarray(sun_alts) < -18
     if horizon_points:
         floor = np.maximum(floor, _horizon_limits(obj_az, horizon_points))
-        text = _tr("{0}° and the horizon").format(f"{base:g}")
+        ceiling = _horizon_ceiling(obj_az, horizon_points)
+        if ceiling is not None:
+            ok = ok & (alts <= ceiling)
+            text = _tr("{0}° and the horizon, below the ceiling").format(f"{base:g}")
+        else:
+            text = _tr("{0}° and the horizon").format(f"{base:g}")
     else:
         text = f"{base:g}°"
-    return (np.asarray(obj_alts) >= floor) & (np.asarray(sun_alts) < -18), base, text
+    return ok & (alts >= floor), base, text
 
 
 # ---------------------------------------------------
@@ -1481,7 +1567,11 @@ class CalculationThread(QThread):
                 horizon_mins  = _horizon_min_alts_vectorized(
                     df["Azimuth"].to_numpy(), self.horizon_points)
                 effective_min = np.maximum(horizon_mins, self.min_altitude)
-                df = df[df["Altitude"].to_numpy() >= effective_min]
+                visible = df["Altitude"].to_numpy() >= effective_min
+                ceiling = _horizon_ceiling(df["Azimuth"].to_numpy(), self.horizon_points)
+                if ceiling is not None:          # under a balcony roof, say
+                    visible &= df["Altitude"].to_numpy() <= ceiling
+                df = df[visible]
             else:
                 df = df[df["Altitude"] >= self.min_altitude]
 
@@ -1525,6 +1615,7 @@ class CalculationThread(QThread):
                     self.date, self.timezone,
                     moon_seps, phase_pct,
                     horizon_points=self.horizon_points,
+                    min_alt=self.min_altitude,
                 )
                 df = df.nlargest(self.object_limit, "Score")
             else:
@@ -1539,6 +1630,7 @@ class CalculationThread(QThread):
                     self.date, self.timezone,
                     moon_seps_trimmed, phase_pct,
                     horizon_points=self.horizon_points,
+                    min_alt=self.min_altitude,
                 )
 
             # Size and Fill % of the rows listed
@@ -1927,20 +2019,28 @@ def _moon_alt(t_start, hours, steps, loc):
     return _observed_deg(_cubic(ra, pos), _cubic(dec, pos), astrom[0])[0]
 
 
-def _scores_from_alts(obj_alt, obj_az, sun_alt, moon_sep, phase_pct, horizon_points=None):
-    """0-100 observability per row of (rows, steps) altitudes: 40 % share of
-    astronomical night (Sun < -18 deg) above 30 deg, 35 % Moon avoidance,
-    25 % share above 20 deg; a custom horizon raises both floors where it is
-    higher. sun_alt broadcasts against obj_alt; moon_sep and phase_pct are per
-    row. A row without astronomical night scores 0."""
+def _scores_from_alts(obj_alt, obj_az, sun_alt, moon_sep, phase_pct, horizon_points=None,
+                      floor=20.0):
+    """0-100 observability per row of (rows, steps) altitudes: 25 % share of
+    astronomical night (Sun < -18 deg) inside the imaging window, 40 % share
+    of it above 30 deg as well, 35 % Moon avoidance. The window is the one
+    the visibility plots show: above `floor` (_imaging_floor: the WIMS Min
+    Altitude, 20 deg while unset) or the custom horizon where higher, and
+    under the horizon's ceiling if it has one. sun_alt broadcasts against
+    obj_alt; moon_sep and phase_pct are per row. A row without astronomical
+    night scores 0. (floor 20, no ceiling = the original 30/20 model.)"""
     astro = np.broadcast_to(sun_alt < -18, obj_alt.shape)
     if horizon_points:
-        lim = _horizon_limits(obj_az, horizon_points)
-        above_quality = obj_alt >= np.maximum(lim, 30.0)
-        above_window  = obj_alt >= np.maximum(lim, 20.0)
+        lim = np.maximum(_horizon_limits(obj_az, horizon_points), floor)
     else:
-        above_quality = obj_alt >= 30.0
-        above_window  = obj_alt >= 20.0
+        lim = floor
+    above_quality = obj_alt >= np.maximum(lim, 30.0)
+    above_window  = obj_alt >= lim
+    ceiling = _horizon_ceiling(obj_az, horizon_points) if horizon_points else None
+    if ceiling is not None:
+        below = obj_alt <= ceiling
+        above_quality = above_quality & below
+        above_window  = above_window & below
     total = astro.sum(axis=1).astype(float)
     safe = np.where(total > 0, total, 1.0)
     alt_score    = (astro & above_quality).sum(axis=1) / safe
@@ -1952,9 +2052,11 @@ def _scores_from_alts(obj_alt, obj_az, sun_alt, moon_sep, phase_pct, horizon_poi
     return np.array([round(float(r), 1) if t > 0 else 0.0 for r, t in zip(raw, total)])
 
 
-def _score_nights(ra_deg, dec_deg, lat, lon, date_strs, tz_name, horizon_points=None):
+def _score_nights(ra_deg, dec_deg, lat, lon, date_strs, tz_name, horizon_points=None,
+                  min_alt=0.0):
     """[(score, moon phase %), ...] for one object on each date's night, the
-    model of _score_target_for_date in a handful of vectorised calls."""
+    model of _score_target_for_date in a handful of vectorised calls.
+    min_alt: the WIMS Min Altitude (0 = unset, the 20 deg window)."""
     date_strs = list(date_strs)
     if not date_strs:
         return []
@@ -1980,7 +2082,8 @@ def _score_nights(ra_deg, dec_deg, lat, lon, date_strs, tz_name, horizon_points=
         astrom = _night_astrom(t_start, lat, lon, _SCORE_STEPS)
         alt, az = _star_alt_az(ra_deg, dec_deg, t_start, _SCORE_STEPS, astrom)
         sun_alt = _sun_alt(t_start, _SCORE_STEPS, astrom, loc)
-        scores = _scores_from_alts(alt, az, sun_alt, seps, phases, horizon_points)
+        scores = _scores_from_alts(alt, az, sun_alt, seps, phases, horizon_points,
+                                   floor=_floor_from_min_alt(min_alt))
         return [(float(s), int(p)) for s, p in zip(scores, phases)]
     except Exception:
         return [(0.0, 0) for _ in date_strs]
@@ -2019,10 +2122,10 @@ def _compute_alt_curve(ra_deg, dec_deg, lat, lon, date_str, tz_name, with_az=Fal
     return out + (obj_az,) if with_az else out
 
 def _score_targets_batch(ra_arr, dec_arr, lat, lon, date_str, tz_name,
-                          moon_seps, phase_pct, horizon_points=None):
+                          moon_seps, phase_pct, horizon_points=None, min_alt=0.0):
     """0-100 observability score for every object on one night (moon_seps per
     object, phase_pct for the night). Objects go through in blocks of 4096
-    to bound the (objects x steps) arrays."""
+    to bound the (objects x steps) arrays. min_alt: the WIMS Min Altitude."""
     N = len(ra_arr)
     scores = np.zeros(N, dtype=float)
     if N == 0:
@@ -2049,26 +2152,28 @@ def _score_targets_batch(ra_arr, dec_arr, lat, lon, date_str, tz_name,
             e = min(N, s + 4096)
             alt, az = _observed_deg(_cubic(ra_k[s:e], pos), _cubic(dec_k[s:e], pos), astrom_n)
             scores[s:e] = _scores_from_alts(alt, az, sun_n, seps[s:e],
-                                            np.full(e - s, phase_pct), horizon_points)
+                                            np.full(e - s, phase_pct), horizon_points,
+                                            floor=_floor_from_min_alt(min_alt))
     except Exception:
         pass
     return scores
 
 def _score_target(ra_deg, dec_deg, lat, lon, date_str, tz_name,
-                  moon_sep_deg, phase_pct, horizon_points=None):
+                  moon_sep_deg, phase_pct, horizon_points=None, min_alt=0.0):
     """Returns a 0-100 observability score for the target on the given night."""
     return float(_score_targets_batch([ra_deg], [dec_deg], lat, lon, date_str, tz_name,
-                                      [moon_sep_deg], phase_pct, horizon_points)[0])
+                                      [moon_sep_deg], phase_pct, horizon_points,
+                                      min_alt=min_alt)[0])
 
 def _score_target_for_date(ra_deg, dec_deg, lat, lon, date_str, tz_name,
-                            horizon_points=None) -> tuple[float, int]:
+                            horizon_points=None, min_alt=0.0) -> tuple[float, int]:
     """
     Compute score + lunar phase% for a specific date (self-contained — computes
     moon position internally so it can be called for arbitrary dates).
     Returns (score, phase_pct).
     """
     return _score_nights(ra_deg, dec_deg, lat, lon, [date_str], tz_name,
-                         horizon_points=horizon_points)[0]
+                         horizon_points=horizon_points, min_alt=min_alt)[0]
 
 def _score_badge(score) -> str:
     """Return an emoji badge + label for an observability score."""
@@ -2319,6 +2424,7 @@ class ObjectVisibilityDialog(QDialog):
                             pen=pg.mkPen((220, 80, 80), width=1.5,
                                          style=Qt.PenStyle.DashLine),
                             name=self.tr("Horizon limit"))
+                    _plot_horizon_ceiling(pw, hrs, obj_az, horizon_pts, self.tr("Ceiling"))
                 except Exception:
                     pass   # horizon overlay is best-effort
 
@@ -2638,14 +2744,20 @@ def _horizon_min_alt(az_deg: float, horizon_points: list) -> float:
     return float(np.clip(np.interp(az_deg % 360, azs, alts), 0.0, 90.0))
 
 
-def _horizon_limits(az_deg, horizon_points: list) -> np.ndarray:
-    """_horizon_min_alt for an array of azimuths of any shape, in one np.interp."""
+def _horizon_has_ceiling(horizon_points) -> bool:
+    """True when the horizon carries an upper limit (a third value per point:
+    the highest altitude visible there, e.g. under a balcony roof)."""
+    return any(len(p) > 2 and p[2] is not None for p in (horizon_points or ()))
+
+
+def _horizon_curve(az_deg, horizon_points: list, col: int, missing: float) -> np.ndarray:
+    """Column `col` of the horizon points (1 = lower limit, 2 = ceiling)
+    interpolated at the azimuths; `missing` where a point lacks it."""
     az = np.asarray(az_deg, dtype=float)
-    if not horizon_points:
-        return np.zeros(az.shape, dtype=float)
     pts = sorted(horizon_points, key=lambda p: p[0])
     azs  = np.array([p[0] for p in pts], dtype=float)
-    alts = np.array([p[1] for p in pts], dtype=float)
+    alts = np.array([p[col] if len(p) > col and p[col] is not None else missing
+                     for p in pts], dtype=float)
     if azs[0] > 0:
         azs  = np.r_[0.0, azs]
         alts = np.r_[alts[0], alts]
@@ -2653,6 +2765,35 @@ def _horizon_limits(az_deg, horizon_points: list) -> np.ndarray:
         azs  = np.r_[azs,  360.0]
         alts = np.r_[alts, alts[0]]
     return np.clip(np.interp(az % 360, azs, alts), 0.0, 90.0)
+
+
+def _horizon_limits(az_deg, horizon_points: list) -> np.ndarray:
+    """_horizon_min_alt for an array of azimuths of any shape, in one np.interp."""
+    az = np.asarray(az_deg, dtype=float)
+    if not horizon_points:
+        return np.zeros(az.shape, dtype=float)
+    return _horizon_curve(az, horizon_points, 1, 0.0)
+
+
+def _horizon_ceiling(az_deg, horizon_points: list):
+    """Highest visible altitude at each azimuth, or None without a ceiling.
+    A point without the third value is open to the zenith (90)."""
+    if not _horizon_has_ceiling(horizon_points):
+        return None
+    return _horizon_curve(az_deg, horizon_points, 2, 90.0)
+
+
+def _plot_horizon_ceiling(pw, hrs, obj_az, horizon_points, label):
+    """Shade what the horizon's ceiling hides (from it up to 90 deg) along
+    an object's track, with its line; nothing without a ceiling."""
+    ceiling = _horizon_ceiling(obj_az, horizon_points) if horizon_points else None
+    if ceiling is None or not _HAS_PG:
+        return
+    top = pg.PlotDataItem(hrs, np.full_like(ceiling, 90.0))
+    bot = pg.PlotDataItem(hrs, ceiling)
+    pw.addItem(pg.FillBetweenItem(bot, top, brush=pg.mkBrush(120, 120, 140, 90)))
+    pw.plot(hrs, ceiling, pen=pg.mkPen((170, 170, 200), width=1.5, style=Qt.PenStyle.DashLine),
+            name=label)
 
 
 def _horizon_min_alts_vectorized(az_array: np.ndarray, horizon_points: list) -> np.ndarray:
@@ -2666,8 +2807,11 @@ class HorizonEditorDialog(QDialog):
     - Drag existing points to move them
     - Right-click a point to delete it
     - The 0° and 360° (north) endpoints are always kept in sync
+    - Horizon / Ceiling: which line the mouse edits. The ceiling is the
+      highest altitude visible (a balcony roof, an overhang); a horizon
+      with one has a third value per point, as in a 3-column file.
     """
-    horizon_changed = pyqtSignal(list)   # emits sorted [(az, alt), ...]
+    horizon_changed = pyqtSignal(list)   # sorted [(az, alt)] or [(az, alt, ceiling)]
 
     _POINT_RADIUS = 8      # px, hit-test radius
     _SNAP_AZ_TOL  = 5.0    # degrees: snap to north if within this
@@ -2677,8 +2821,13 @@ class HorizonEditorDialog(QDialog):
         self.setWindowTitle(self.tr("Custom Horizon Editor"))
         self.resize(900, 500)
 
-        # Work on a copy; each point is [az, alt] (mutable)
-        self._pts = [[float(az), float(alt)] for az, alt in horizon_points]
+        # Work on copies; each point is [az, alt] (mutable). The ceiling line
+        # is a second list; _pts is whichever one the mouse edits.
+        pts = [tuple(p) for p in (horizon_points or [])]
+        self._mode  = "horizon"
+        self._lower = [[float(p[0]), float(p[1])] for p in pts]
+        self._ceil  = ([[float(p[0]), float(p[2]) if len(p) > 2 and p[2] is not None else 90.0]
+                        for p in pts] if _horizon_has_ceiling(pts) else [])
         self._drag_idx   = None   # index of point being dragged
         self._hover_idx  = None
 
@@ -2700,6 +2849,24 @@ class HorizonEditorDialog(QDialog):
         info.setStyleSheet("font-size: 10px; color: palette(window-text);")
         info.setWordWrap(True)
         outer.addWidget(info)
+
+        mode_row = QHBoxLayout()
+        mode_row.addWidget(QLabel(self.tr("Edit:")))
+        self._rb_horizon = QRadioButton(self.tr("Horizon (lowest visible altitude)"))
+        self._rb_ceiling = QRadioButton(self.tr("Ceiling (highest visible altitude)"))
+        self._rb_ceiling.setToolTip(self.tr(
+            "For a balcony or an overhang: the highest altitude you can see at each "
+            "azimuth. The line runs between its points all the way round, so add 90° "
+            "points where the sky is open. Saved as a third column in horizon files."))
+        self._rb_horizon.setChecked(True)
+        mode_grp = QButtonGroup(self)
+        mode_grp.addButton(self._rb_horizon)
+        mode_grp.addButton(self._rb_ceiling)
+        self._rb_ceiling.toggled.connect(self._on_mode_changed)
+        mode_row.addWidget(self._rb_horizon)
+        mode_row.addWidget(self._rb_ceiling)
+        mode_row.addStretch(1)
+        outer.addLayout(mode_row)
 
         if not _HAS_PG:
             outer.addWidget(QLabel(self.tr("pyqtgraph not installed — horizon editor unavailable.")))
@@ -2735,12 +2902,25 @@ class HorizonEditorDialog(QDialog):
             # Polyline
             self._line_item = self._plot.plot([], [], pen=pg.mkPen("r", width=2))
 
+            # Ceiling: shaded from the line up to the zenith
+            self._ceil_top = pg.PlotDataItem([0, 360], [90, 90])
+            self._ceil_bot = pg.PlotDataItem([0, 360], [90, 90])
+            self._ceil_fill = pg.FillBetweenItem(
+                self._ceil_bot, self._ceil_top, brush=pg.mkBrush(120, 160, 255, 50))
+            self._plot.addItem(self._ceil_fill)
+            self._ceil_line = self._plot.plot([], [], pen=pg.mkPen((120, 170, 255), width=2))
+
             # Scatter for control points
             self._scatter = pg.ScatterPlotItem(
                 size=14, pen=pg.mkPen("w", width=1.5),
                 brush=pg.mkBrush(255, 100, 100, 220),
             )
             self._plot.addItem(self._scatter)
+            self._ceil_scatter = pg.ScatterPlotItem(
+                size=14, pen=pg.mkPen("w", width=1.5),
+                brush=pg.mkBrush(120, 170, 255, 220),
+            )
+            self._plot.addItem(self._ceil_scatter)
 
             # Install event filter on the viewport for raw mouse events
             self._plot.viewport().installEventFilter(self)
@@ -2765,6 +2945,7 @@ class HorizonEditorDialog(QDialog):
         btn_row.addStretch()
 
         clear_btn = QPushButton(self.tr("Clear All"))
+        clear_btn.setToolTip(self.tr("Remove every point of the line being edited"))
         clear_btn.clicked.connect(self._clear_all)
         btn_row.addWidget(clear_btn)
 
@@ -2780,14 +2961,31 @@ class HorizonEditorDialog(QDialog):
         outer.addLayout(btn_row)
 
     # ── Internal helpers ──────────────────────────────────────────────────
-    def _sorted_pts(self):
-        return sorted(self._pts, key=lambda p: p[0])
+    @property
+    def _pts(self):
+        """The line the mouse edits: the horizon or the ceiling."""
+        return self._ceil if self._mode == "ceiling" else self._lower
 
-    def _plot_xy(self):
+    @_pts.setter
+    def _pts(self, value):
+        if self._mode == "ceiling":
+            self._ceil = value
+        else:
+            self._lower = value
+
+    def _on_mode_changed(self, *_):
+        self._mode = "ceiling" if self._rb_ceiling.isChecked() else "horizon"
+        self._drag_idx = None
+        self._refresh()
+
+    def _sorted_pts(self, pts=None):
+        return sorted(self._pts if pts is None else pts, key=lambda p: p[0])
+
+    def _plot_xy(self, pts=None, empty=0.0):
         """Build the closed polyline for display (wraps N→N)."""
-        pts = self._sorted_pts()
+        pts = self._sorted_pts(pts)
         if not pts:
-            return np.array([0, 360], float), np.array([0, 0], float)
+            return np.array([0, 360], float), np.array([empty, empty], float)
 
         azs  = np.array([p[0] for p in pts], dtype=float)
         alts = np.array([p[1] for p in pts], dtype=float)
@@ -2807,22 +3005,29 @@ class HorizonEditorDialog(QDialog):
         if self._plot is None:
             return
 
-        xs, ys = self._plot_xy()
+        xs, ys = self._plot_xy(self._lower)
         self._line_item.setData(xs, ys)
 
         # Rebuild fill curves in place
         self._fill_curve_top.setData(xs, ys)
         self._fill_curve_bot.setData(xs, np.zeros_like(ys))
 
-        # Scatter control points
-        pts = self._sorted_pts()
-        if pts:
-            self._scatter.setData(
-                x=[p[0] for p in pts],
-                y=[p[1] for p in pts],
-            )
+        # Ceiling line and its shading (hidden without one)
+        has_ceil = bool(self._ceil)
+        cx, cy = self._plot_xy(self._ceil, empty=90.0)
+        if has_ceil:
+            self._ceil_line.setData(cx, cy)
         else:
-            self._scatter.setData(x=[], y=[])
+            self._ceil_line.setData([], [])
+        self._ceil_bot.setData(cx, cy)
+        self._ceil_top.setData(cx, np.full_like(cy, 90.0))
+        self._ceil_fill.setVisible(has_ceil)
+
+        # Scatter control points; the line not being edited is dimmed
+        for sc, pts, active in ((self._scatter, self._sorted_pts(self._lower), self._mode == "horizon"),
+                                (self._ceil_scatter, self._sorted_pts(self._ceil), self._mode == "ceiling")):
+            sc.setData(x=[p[0] for p in pts], y=[p[1] for p in pts])
+            sc.setOpacity(1.0 if active else 0.35)
 
     def _view_to_data(self, scene_pos):
         """Convert a scene QPointF to (az, alt) data coordinates."""
@@ -2960,7 +3165,8 @@ class HorizonEditorDialog(QDialog):
 
     # ── Button handlers ───────────────────────────────────────────────────
     def _reset_flat(self):
-        self._pts = []
+        self._lower = []
+        self._ceil = []
         self._refresh()
         self.horizon_changed.emit(self.get_points())
 
@@ -2981,11 +3187,14 @@ class HorizonEditorDialog(QDialog):
                 QMessageBox.warning(self, self.tr("Load Horizon"),
                                     self.tr("No valid horizon points found in file."))
                 return
-            self._pts = [[az, alt] for az, alt in pts]
-            self._sync_north()
+            self._lower = [[p[0], p[1]] for p in pts if p[0] < 359.999]
+            self._ceil = ([[p[0], p[2]] for p in pts if p[0] < 359.999]
+                          if _horizon_has_ceiling(pts) else [])
             self._refresh()
             self.horizon_changed.emit(self.get_points())
-            self.update_status_hint(self.tr("Loaded {0} points from {1}").format(len(self._pts), os.path.basename(path)))
+            msg = (self.tr("Loaded {0} points with a ceiling from {1}") if self._ceil
+                   else self.tr("Loaded {0} points from {1}"))
+            self.update_status_hint(msg.format(len(self._lower), os.path.basename(path)))
         except Exception as e:
             QMessageBox.warning(self, self.tr("Load Horizon"), self.tr("Could not load file:\n{0}").format(e))
 
@@ -2995,11 +3204,15 @@ class HorizonEditorDialog(QDialog):
         Parse horizon points from either:
           1) Stellarium format:  azimuth altitude  (space-separated, # comments)
           2) WIMS CSV format:    azimuth_deg, altitude_deg  (comma-separated)
+        An optional third column is a ceiling: the highest altitude visible at
+        that azimuth (a balcony roof). Lines without it are open to 90°.
 
         Handles duplicate azimuths (vertical chimney/wall edges) by keeping
-        the maximum altitude at any given azimuth — we want the blocking height.
+        the maximum altitude at any given azimuth — we want the blocking height
+        (and the lowest ceiling).
 
-        Returns sorted list of (az, alt) tuples.
+        Returns sorted list of (az, alt) tuples, or (az, alt, ceiling) when
+        any line has a third column.
         """
         raw_pts = []
         is_csv  = path.lower().endswith(".csv")
@@ -3013,26 +3226,22 @@ class HorizonEditorDialog(QDialog):
                     continue
 
                 # Try comma-separated (WIMS CSV) first
-                if "," in stripped:
-                    parts = stripped.split(",")
-                    if len(parts) >= 2:
-                        try:
-                            az  = float(parts[0].strip())
-                            alt = float(parts[1].strip())
-                            raw_pts.append((az, alt))
-                        except ValueError:
-                            pass
+                # comma-separated (WIMS CSV) or space/tab-separated (Stellarium)
+                parts = stripped.split(",") if "," in stripped else stripped.split()
+                if len(parts) < 2:
                     continue
-
-                # Try space/tab-separated (Stellarium format)
-                parts = stripped.split()
-                if len(parts) >= 2:
+                try:
+                    az  = float(parts[0].strip())
+                    alt = float(parts[1].strip())
+                except ValueError:
+                    continue
+                up = None
+                if len(parts) >= 3:
                     try:
-                        az  = float(parts[0])
-                        alt = float(parts[1])
-                        raw_pts.append((az, alt))
+                        up = float(parts[2].strip())
                     except ValueError:
-                        pass
+                        up = None
+                raw_pts.append((az, alt, up))
 
         if not raw_pts:
             return []
@@ -3041,12 +3250,17 @@ class HorizonEditorDialog(QDialog):
         # (a chimney edge at az=30 with alt=30 and alt=33 → keep 33,
         #  because that's the blocking height the observer must clear)
         az_to_alt: dict[float, float] = {}
-        for az, alt in raw_pts:
+        az_to_up: dict[float, float] = {}
+        for az, alt, up in raw_pts:
             az = float(az) % 360.0   # normalise any 360→0 wrap
             az_to_alt[az] = max(az_to_alt.get(az, -999.0), float(alt))
+            az_to_up[az] = min(az_to_up.get(az, 90.0), 90.0 if up is None else float(up))
 
         # Sort by azimuth
-        return sorted(az_to_alt.items(), key=lambda p: p[0])
+        if not any(r[2] is not None for r in raw_pts):
+            return sorted(az_to_alt.items(), key=lambda p: p[0])
+        return sorted(((az, alt, az_to_up[az]) for az, alt in az_to_alt.items()),
+                      key=lambda p: p[0])
 
     def update_status_hint(self, msg: str):
         """Update the info label if present, otherwise no-op."""
@@ -3068,23 +3282,25 @@ class HorizonEditorDialog(QDialog):
         if not path:
             return
         try:
-            pts = self._sorted_pts()
+            pts = self.get_points()          # (az, alt) or (az, alt, ceiling)
+            ceil = _horizon_has_ceiling(pts)
             ext = os.path.splitext(path)[1].lower()
 
             with open(path, "w", encoding="utf-8") as f:
                 if ext in (".txt", ".hrz"):
-                    # Write Stellarium-compatible format
+                    # Write Stellarium-compatible format (+ ceiling column)
                     f.write("# Horizon description file\n")
                     f.write("# Exported by SASpro What's In My Sky\n")
-                    f.write("# Azimuth(degrees) Altitude(degrees)\n")
+                    f.write("# Azimuth(degrees) Altitude(degrees)"
+                            + (" Ceiling(degrees)\n" if ceil else "\n"))
                     f.write("#\n")
-                    for az, alt in pts:
-                        f.write(f"{az:.1f} {alt:.1f}\n")
+                    for p in pts:
+                        f.write(f"{p[0]:.1f} {p[1]:.1f}" + (f" {p[2]:.1f}\n" if ceil else "\n"))
                 else:
                     # Default: WIMS CSV format
-                    f.write("# azimuth_deg, altitude_deg\n")
-                    for az, alt in pts:
-                        f.write(f"{az:.2f},{alt:.2f}\n")
+                    f.write("# azimuth_deg, altitude_deg" + (", ceiling_deg\n" if ceil else "\n"))
+                    for p in pts:
+                        f.write(f"{p[0]:.2f},{p[1]:.2f}" + (f",{p[2]:.2f}\n" if ceil else "\n"))
         except Exception as e:
             QMessageBox.warning(self, self.tr("Save Horizon"), self.tr("Could not save file:\n{0}").format(e))
 
@@ -3094,8 +3310,18 @@ class HorizonEditorDialog(QDialog):
 
     # ── Public API ────────────────────────────────────────────────────────
     def get_points(self) -> list:
-        """Return sorted list of (az, alt) tuples."""
-        return [(p[0], p[1]) for p in self._sorted_pts()]
+        """Sorted (az, alt) tuples, or (az, alt, ceiling) when there is a
+        ceiling: both lines then share every azimuth either one has a point
+        at, each value read off its own line, so neither line changes."""
+        lower = self._sorted_pts(self._lower)
+        if not self._ceil:
+            return [(p[0], p[1]) for p in lower]
+        ceil = self._sorted_pts(self._ceil)
+        azs = sorted({round(p[0], 6) for p in lower} | {round(p[0], 6) for p in ceil})
+        lo = (_horizon_curve(azs, [tuple(p) for p in lower], 1, 0.0) if lower
+              else np.zeros(len(azs)))
+        up = _horizon_curve(azs, [(p[0], 0.0, p[1]) for p in ceil], 2, 90.0)
+        return [(float(a), float(b), float(c)) for a, b, c in zip(azs, lo, up)]
 
 def _score_target_precomputed(ra_deg, dec_deg, sun_alts, times, loc,
                                moon_sep_deg, phase_pct, horizon_points=None):
@@ -3678,8 +3904,8 @@ class WhatsInMySkyDialog(QDialog):
         raw = self.settings.value("wims_horizon", "[]", str)
         try:
             pts = json.loads(raw)
-            return [(float(p[0]), float(p[1])) for p in pts
-                    if len(p) >= 2]
+            # [az, alt] or [az, alt, ceiling]
+            return [tuple(float(v) for v in p[:3]) for p in pts if len(p) >= 2]
         except Exception:
             return []
 
@@ -3687,7 +3913,7 @@ class WhatsInMySkyDialog(QDialog):
         import json
         self.settings.setValue(
             "wims_horizon",
-            json.dumps([[az, alt] for az, alt in self._horizon_points])
+            json.dumps([[float(v) for v in p] for p in self._horizon_points])
         )
 
     def _on_horizon_changed(self, pts: list):
@@ -3851,6 +4077,11 @@ class WhatsInMySkyDialog(QDialog):
         menu.addSeparator()
         menu.addAction(act_aladin)
         menu.addAction(act_astrobin)
+        act_telescopius = QAction(self.tr("🌠  View on Telescopius…"), self)
+        act_telescopius.setToolTip(self.tr("Telescopius's page for the object: framing, rotation and its planetarium"))
+        act_telescopius.triggered.connect(lambda: self.update_status(
+            _open_telescopius(self, item.text(0), item.text(8))))
+        menu.addAction(act_telescopius)
         menu.addSeparator()
         act_atlas = QAction(self.tr("🌌  View in Seti Astro Community Atlas…"), self)
         menu.addAction(act_atlas)
@@ -3932,6 +4163,7 @@ class WhatsInMySkyDialog(QDialog):
             self._observer["tz"],
             start,
             horizon_points=self._horizon_points,
+            min_alt=self._observer.get("min_alt", 0.0),
         )
         thread.progress.connect(prog.setValue)
         # Cancel just drops the result: the sweep takes well under a second,

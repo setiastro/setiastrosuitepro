@@ -5183,7 +5183,7 @@ class SpectrumPopupDialog(QDialog):
         self._release = release
         self._rel_label = release or "DR3"
 
-        self.setWindowTitle(f"XP Spectrum — Gaia {self._rel_label} {sid}")
+        self.setWindowTitle(self.tr("XP Spectrum — Gaia {0} {1}").format(self._rel_label, sid))
         self.setWindowFlag(Qt.WindowType.Window, True)
         import platform
         if platform.system() == "Darwin":

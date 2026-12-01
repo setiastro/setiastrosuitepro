@@ -5038,6 +5038,18 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Find where a lunar image sits on the Moon and label its features</source>
       <translation>Визначити, де на Місяці розташоване зображення, і підписати його деталі</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Toolbar</source>
+      <translation>Панель інструментів</translation>
+    </message>
+    <message>
+      <source>Banding Blaster...</source>
+      <translation>Banding Blaster...</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11735,6 +11747,52 @@ Reduces tiling artifacts on images with extreme bright/dark contrast within a si
       <source>Unhandled Thread Exception</source>
       <translation>Необроблений виняток потоку</translation>
     </message>
+    <message>
+      <source>SASpro is still running, so you can keep working and save your images.
+
+To report this, Email Report opens your email program with the report filled in, addressed to {0}. Copy Report puts it on the clipboard for webmail or a forum post. The details are below and in saspro.log.</source>
+      <translation>SASpro усе ще працює, тож ви можете продовжити роботу та зберегти свої зображення.
+
+Щоб повідомити про це, «Надіслати звіт…» відкриває вашу поштову програму із заповненим звітом на адресу {0}. «Копіювати звіт» поміщає його в буфер обміну для вебпошти або допису на форумі. Подробиці наведено нижче та у файлі saspro.log.</translation>
+    </message>
+    <message>
+      <source>Email Report…</source>
+      <translation>Надіслати звіт…</translation>
+    </message>
+    <message>
+      <source>Copy Report</source>
+      <translation>Копіювати звіт</translation>
+    </message>
+    <message>
+      <source>Opens a new email to {0} in your email program, with the report filled in.
+The full report is also copied to the clipboard. You choose whether to send it.</source>
+      <translation>Відкриває новий лист на адресу {0} у вашій поштовій програмі із заповненим звітом.
+Повний звіт також копіюється в буфер обміну. Чи надсилати його — вирішуєте ви.</translation>
+    </message>
+    <message>
+      <source>Copy the report (versions, error and traceback) to the clipboard.</source>
+      <translation>Скопіювати звіт (версії, помилку та трасування) в буфер обміну.</translation>
+    </message>
+    <message>
+      <source>Copied ✓</source>
+      <translation>Скопійовано ✓</translation>
+    </message>
+    <message>
+      <source>Email Opened ✓</source>
+      <translation>Лист відкрито ✓</translation>
+    </message>
+    <message>
+      <source>Email Report</source>
+      <translation>Надіслати звіт</translation>
+    </message>
+    <message>
+      <source>No email program is set up on this computer.
+
+The report is on your clipboard: paste it into an email to {0}.</source>
+      <translation>На цьому комп'ютері не налаштовано поштової програми.
+
+Звіт у буфері обміну: вставте його в лист на адресу {0}.</translation>
+    </message>
   </context>
   <context>
     <name>CropDialog</name>
@@ -12052,6 +12110,68 @@ Tip: you can also Shift + drag the box to rotate it.</source>
     <message>
       <source>⊞ Multi-Image Overlap</source>
       <translation>⊞ Перекриття кількох зображень</translation>
+    </message>
+    <message>
+      <source>Guides:</source>
+      <translation>Напрямні:</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Немає</translation>
+    </message>
+    <message>
+      <source>Rule of Thirds</source>
+      <translation>Правило третин</translation>
+    </message>
+    <message>
+      <source>Golden Ratio</source>
+      <translation>Золотий перетин</translation>
+    </message>
+    <message>
+      <source>Grid</source>
+      <translation>Сітка</translation>
+    </message>
+    <message>
+      <source>Diagonals</source>
+      <translation>Діагоналі</translation>
+    </message>
+    <message>
+      <source>Golden Triangle</source>
+      <translation>Золотий трикутник</translation>
+    </message>
+    <message>
+      <source>Golden Spiral</source>
+      <translation>Золота спіраль</translation>
+    </message>
+    <message>
+      <source>Composition guide drawn inside the crop box.
+Grid uses square cells with lines through the centre, for centring
+a planet or the Moon.
+O cycles the guides, Shift+O their orientation.</source>
+      <translation>Композиційна напрямна, що малюється всередині рамки обрізки.
+Сітка має квадратні клітинки з лініями через центр — для центрування
+планети або Місяця.
+O перемикає напрямні, Shift+O — їхню орієнтацію.</translation>
+    </message>
+    <message>
+      <source>Flip</source>
+      <translation>Віддзеркалити</translation>
+    </message>
+    <message>
+      <source>Turn the golden triangle or spiral toward another corner (Shift+O)</source>
+      <translation>Повернути золотий трикутник або спіраль до іншого кута (Shift+O)</translation>
+    </message>
+    <message>
+      <source>Rulers</source>
+      <translation>Лінійки</translation>
+    </message>
+    <message>
+      <source>Pixel rulers along the top and left of the image</source>
+      <translation>Піксельні лінійки вздовж верхнього та лівого країв зображення</translation>
+    </message>
+    <message>
+      <source>x {0}  y {1}</source>
+      <translation>x {0}  y {1}</translation>
     </message>
   </context>
   <context>
@@ -17598,6 +17718,36 @@ Settings &gt; WCS + Chart Overlay.</source>
 сузір'я, об'єкти глибокого неба та назви зірок. Виберіть, що показувати, у
 Налаштування &gt; Накладання WCS + карти.</translation>
     </message>
+    <message>
+      <source>Linear · Display-Stretch Applied</source>
+      <translation>Лінійне · стретч відображення застосовано</translation>
+    </message>
+    <message>
+      <source>This image is linear (unstretched), so Display-Stretch is brightening its view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them,
+and Display-Stretch turns itself off once the image is stretched.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>Це зображення лінійне (нерозтягнуте), тому стретч відображення освітлює його вигляд.
+Пікселі не змінюються. Їх змінює стретч, наприклад Statistical Stretch,
+і стретч відображення вимикається сам, щойно зображення розтягнуто.
+
+Клацніть, щоб вимкнути стретч відображення для цього вікна.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch On</source>
+      <translation>Стретч відображення увімк.</translation>
+    </message>
+    <message>
+      <source>Display-Stretch is brightening this view.
+The pixels are not changed. A stretch such as Statistical Stretch changes them.
+
+Click to turn Display-Stretch off for this view.</source>
+      <translation>Стретч відображення освітлює це вікно.
+Пікселі не змінюються. Їх змінює стретч, наприклад Statistical Stretch.
+
+Клацніть, щоб вимкнути стретч відображення для цього вікна.</translation>
+    </message>
   </context>
   <context>
     <name>LivePreviewDialog</name>
@@ -19797,6 +19947,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Status: {0} Trying ASTAP blind solve…</source>
       <translation>Статус: {0} Спроба сліпого вирішення ASTAP…</translation>
+    </message>
+    <message>
+      <source>&lt;b&gt;Solved on:&lt;/b&gt;  a {0}×{0} binned copy — the stars were too large or too faint at full resolution. The solution is scaled back to the full image. If the stars look large and soft, the image is out of focus: binning rescues the solve, not the data.</source>
+      <translation>&lt;b&gt;Вирішено на:&lt;/b&gt;  копії з бінінгом {0}×{0} — у повній роздільності зірки були завеликими або заслабкими. Рішення масштабовано назад до повного зображення. Якщо зірки виглядають великими й м'якими, зображення не у фокусі: бінінг рятує вирішення, а не дані.</translation>
     </message>
   </context>
   <context>
@@ -23014,6 +23168,54 @@ never saved, or an install or download is still running.</source>
       <translation>Увімкнено: SASpro питає перед закриттям.
 Вимкнено: питає, лише якщо зображення має незбережені зміни або ще ні разу
 не зберігалося, або ще триває встановлення чи завантаження.</translation>
+    </message>
+    <message>
+      <source>Show menus in the macOS menu bar</source>
+      <translation>Показувати меню в рядку меню macOS</translation>
+    </message>
+    <message>
+      <source>Checked, SASpro's menus sit in the macOS menu bar at the top of the
+screen, and Help gets the macOS search field.
+Unchecked, they sit inside the SASpro window, as on Windows and Linux.
+Uncheck this on a MacBook with a notch, where the macOS menu bar has
+no room for all of SASpro's menus and cuts their names short.
+
+Takes effect after a restart.</source>
+      <translation>Якщо позначено, меню SASpro розташовуються в рядку меню macOS угорі
+екрана, а «Довідка» отримує поле пошуку macOS.
+Якщо не позначено, вони розташовуються у вікні SASpro, як у Windows і Linux.
+Зніміть позначку на MacBook з вирізом, де в рядку меню macOS
+немає місця для всіх меню SASpro і їхні назви обрізаються.
+
+Набуває чинності після перезапуску.</translation>
+    </message>
+    <message>
+      <source>Brighten the view of linear images when they open</source>
+      <translation>Освітлювати відображення лінійних зображень під час відкриття</translation>
+    </message>
+    <message>
+      <source>A newly opened image or finished stack that is still linear (unstretched) opens with
+Display-Stretch on, so it isn't near-black. Only the view is brightened, never the pixels,
+and Display-Stretch turns itself off once the image is stretched.</source>
+      <translation>Щойно відкрите зображення або готовий стек, що ще лінійні (нерозтягнуті), відкриваються з
+увімкненим стретчем відображення, щоб не бути майже чорними. Освітлюється лише відображення, а не пікселі,
+і стретч відображення вимикається сам, щойно зображення розтягнуто.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro next starts.</source>
+      <translation>Меню буде переміщено під час наступного запуску SASpro.</translation>
+    </message>
+    <message>
+      <source>The menus move when SASpro restarts. Restart now?</source>
+      <translation>Меню буде переміщено після перезапуску SASpro. Перезапустити зараз?</translation>
+    </message>
+    <message>
+      <source>Restart Now</source>
+      <translation>Перезапустити зараз</translation>
+    </message>
+    <message>
+      <source>Later</source>
+      <translation>Пізніше</translation>
     </message>
   </context>
   <context>
@@ -30066,6 +30268,30 @@ Dark-кадри не використовують сесії: вони поєд�
       <source>Auto picks by size, then gain, exposure, date and temperature. Pick another master, or None, for this group only.</source>
       <translation>Авто обирає за розміром, далі за підсиленням, експозицією, датою й температурою. Оберіть інший майстер-кадр або «Немає» лише для цієї групи.</translation>
     </message>
+    <message>
+      <source>Save per-frame rejection masks</source>
+      <translation>Зберігати маски відхилення для кожного кадру</translation>
+    </message>
+    <message>
+      <source>Writes one small FITS mask per frame to Rejection_Masks in the stacking directory, on the registered grid:
+white (255) = rejected by the rejection algorithm, grey (128) = no data in that frame (alignment borders, trails removed at calibration), black = used.
+For checking what rejection removed from individual frames. Integration runs a little slower while this is on.</source>
+      <translation>Записує одну невелику маску FITS на кадр у Rejection_Masks у папці складання, на зареєстрованій сітці:
+біле (255) = відхилено алгоритмом відхилення, сіре (128) = немає даних у цьому кадрі (межі вирівнювання, треки, видалені під час калібрування), чорне = використано.
+Для перевірки того, що відхилення прибрало з окремих кадрів. Поки це ввімкнено, інтеграція працює трохи повільніше.</translation>
+    </message>
+    <message>
+      <source>Integration complete.</source>
+      <translation>Інтеграцію завершено.</translation>
+    </message>
+    <message>
+      <source>MFDeconv: {0} group(s) deconvolved.</source>
+      <translation>MFDeconv: виконано деконволюцію груп: {0}.</translation>
+    </message>
+    <message>
+      <source>MFDeconv failed for: {0}</source>
+      <translation>Помилка MFDeconv для: {0}</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -35774,6 +36000,34 @@ This may take a minute (~350 MB file).</source>
       <source>🪐  Planet Separations…</source>
       <translation>🪐  Відстані до планет…</translation>
     </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Сторінка об'єкта на Telescopius: кадрування, поворот і планетарій</translation>
+    </message>
+    <message>
+      <source>Framing</source>
+      <translation>Кадрування</translation>
+    </message>
+    <message>
+      <source>Fill % = how much of the frame a target spans with the camera turned to suit: the larger of its major axis over the frame's long side and its minor axis over the short side. Over 100% needs a mosaic. Sizes come from the sky chart catalogs (OpenNGC, Sharpless, LBN, LDN and others).</source>
+      <translation>Заповнення % = яку частину кадру займає ціль, якщо камеру повернуто найвигідніше: більше з відношень її великої осі до довгої сторони кадру та малої осі до короткої. Понад 100% потребує мозаїки. Розміри взято з каталогів зоряної карти (OpenNGC, Sharpless, LBN, LDN та інших).</translation>
+    </message>
+    <message>
+      <source>Filter by frame fill</source>
+      <translation>Фільтрувати за заповненням кадру</translation>
+    </message>
+    <message>
+      <source>Keep targets without a known size</source>
+      <translation>Лишати цілі без розміру</translation>
+    </message>
+    <message>
+      <source>Abell clusters, many planetary nebulae and some galaxies have no size in the catalogs. Untick to leave them out while filtering by fill.</source>
+      <translation>Скупчення Abell, багато планетарних туманностей і деякі галактики не мають розміру в каталогах. Зніміть позначку, щоб виключати їх під час фільтрування за заповненням.</translation>
+    </message>
+    <message>
+      <source>🌠  View on Telescopius…</source>
+      <translation>🌠  Переглянути на Telescopius…</translation>
+    </message>
   </context>
   <context>
     <name>ABE</name>
@@ -36227,6 +36481,14 @@ This may take a minute (~350 MB file).</source>
     <message>
       <source>Target &amp;&amp; Equipment</source>
       <translation>Ціль і обладнання</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Обладнання:</translation>
+    </message>
+    <message>
+      <source>Choose your equipment (Edit… adds a profile)</source>
+      <translation>Виберіть обладнання («Редагувати…» додає профіль)</translation>
     </message>
   </context>
   <context>
@@ -41876,6 +42138,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
       <source>Survey:</source>
       <translation>Огляд:</translation>
     </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>Отримання зображення огляду ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>Малювання пошукової карти…</translation>
+    </message>
+    <message>
+      <source>Projecting the image onto the survey…</source>
+      <translation>Проєкція зображення на огляд…</translation>
+    </message>
   </context>
   <context>
     <name>FinderChartFromCoordDialog</name>
@@ -41962,6 +42236,18 @@ Drawn chart: a vector star chart (SVG / PDF / PNG / new image).</source>
     <message>
       <source>Survey:</source>
       <translation>Огляд:</translation>
+    </message>
+    <message>
+      <source>Equipment:</source>
+      <translation>Обладнання:</translation>
+    </message>
+    <message>
+      <source>Fetching the survey image ({0})…</source>
+      <translation>Отримання зображення огляду ({0})…</translation>
+    </message>
+    <message>
+      <source>Drawing the finder chart…</source>
+      <translation>Малювання пошукової карти…</translation>
     </message>
   </context>
   <context>
@@ -43329,6 +43615,10 @@ Useful for keeping large files off your system drive.</source>
       <source>{0}/{1} groups installed  ·  {2:,} {3} installed of {4:,} in the catalog</source>
       <translation>Встановлено груп: {0}/{1}  ·  встановлено {2:,} {3} з {4:,} у каталозі</translation>
     </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Install the remaining tiers from one release.</source>
+      <translation>Встановлено різні випуски Gaia: {0}. Кожен інструмент працює, але зірки біля меж рівнів можуть повторюватися або бути відсутніми. Встановіть решту рівнів з одного випуску.</translation>
+    </message>
   </context>
   <context>
     <name>GraXpert</name>
@@ -43614,6 +43904,10 @@ It will still run. If the multi-core workers can't start, SASpro falls back to s
     <message>
       <source>exposure unknown</source>
       <translation>експозиція невідома</translation>
+    </message>
+    <message>
+      <source>Composing… a large colour frame can take a minute.</source>
+      <translation>Компонування… великий кольоровий кадр може оброблятися до хвилини.</translation>
     </message>
   </context>
   <context>
@@ -44222,6 +44516,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Lunar Solver</source>
       <translation>Lunar Solver</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -44599,6 +44897,30 @@ Tip: Alt+Drag a multi-selection straight onto a view to run the recipe there.</s
     <message>
       <source>pyqtgraph not installed — horizon editor unavailable.</source>
       <translation>pyqtgraph не встановлено — редактор горизонту недоступний.</translation>
+    </message>
+    <message>
+      <source>Edit:</source>
+      <translation>Редагувати:</translation>
+    </message>
+    <message>
+      <source>Horizon (lowest visible altitude)</source>
+      <translation>Горизонт (найменша видима висота)</translation>
+    </message>
+    <message>
+      <source>Ceiling (highest visible altitude)</source>
+      <translation>Стеля (найбільша видима висота)</translation>
+    </message>
+    <message>
+      <source>For a balcony or an overhang: the highest altitude you can see at each azimuth. The line runs between its points all the way round, so add 90° points where the sky is open. Saved as a third column in horizon files.</source>
+      <translation>Для балкона або навісу: найбільша висота, яку видно на кожному азимуті. Лінія проходить між своїми точками по всьому колу, тож додайте точки 90° там, де небо відкрите. Зберігається як третій стовпець у файлах горизонту.</translation>
+    </message>
+    <message>
+      <source>Remove every point of the line being edited</source>
+      <translation>Видалити всі точки лінії, що редагується</translation>
+    </message>
+    <message>
+      <source>Loaded {0} points with a ceiling from {1}</source>
+      <translation>Завантажено {0} точок зі стелею з {1}</translation>
     </message>
   </context>
   <context>
@@ -45326,6 +45648,162 @@ until you click Merge → Push to View.</source>
       <source>👁  Preview</source>
       <translation>👁  Перегляд</translation>
     </message>
+    <message>
+      <source>The image the layers sit on. Every open view keeps its own layer stack.</source>
+      <translation>Зображення, на якому лежать шари. Кожне відкрите вікно має власний стек шарів.</translation>
+    </message>
+    <message>
+      <source>Add Layer</source>
+      <translation>Додати шар</translation>
+    </message>
+    <message>
+      <source>Add an open view as a layer above the selected one.
+You can also drag a view's ⧉ tab onto the list.</source>
+      <translation>Додати відкрите вікно як шар над вибраним.
+Можна також перетягнути вкладку ⧉ вікна на список.</translation>
+    </message>
+    <message>
+      <source>Duplicate the selected layer</source>
+      <translation>Дублювати вибраний шар</translation>
+    </message>
+    <message>
+      <source>Move the selected layer up</source>
+      <translation>Перемістити вибраний шар вгору</translation>
+    </message>
+    <message>
+      <source>Move the selected layer down</source>
+      <translation>Перемістити вибраний шар вниз</translation>
+    </message>
+    <message>
+      <source>Delete the selected layers (Del)</source>
+      <translation>Видалити вибрані шари (Del)</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Накладання</translation>
+    </message>
+    <message>
+      <source>Sigmoid</source>
+      <translation>Сигмоїда</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>Центр</translation>
+    </message>
+    <message>
+      <source>Use another view's brightness as this layer's mask:
+white shows the layer, black hides it.
+Shift+drag a view's ⧉ tab onto a layer does the same.</source>
+      <translation>Використати яскравість іншого вікна як маску цього шару:
+біле показує шар, чорне приховує його.
+Shift+перетягування вкладки ⧉ вікна на шар робить те саме.</translation>
+    </message>
+    <message>
+      <source>Levels</source>
+      <translation>Рівні</translation>
+    </message>
+    <message>
+      <source>Transform</source>
+      <translation>Трансформація</translation>
+    </message>
+    <message>
+      <source>Move, rotate or scale this layer with handles on the preview
+(its mask follows). Click again to finish.</source>
+      <translation>Переміщуйте, повертайте або масштабуйте цей шар маркерами в перегляді
+(його маска рухається разом із ним). Клацніть ще раз, щоб завершити.</translation>
+    </message>
+    <message>
+      <source>Transformed</source>
+      <translation>Трансформовано</translation>
+    </message>
+    <message>
+      <source>Base image</source>
+      <translation>Базове зображення</translation>
+    </message>
+    <message>
+      <source>Open an image to start a layer stack.</source>
+      <translation>Відкрийте зображення, щоб почати стек шарів.</translation>
+    </message>
+    <message>
+      <source>Drag a view's ⧉ tab here to add it as a layer,
+or click Add Layer.</source>
+      <translation>Перетягніть сюди вкладку ⧉ вікна, щоб додати його як шар,
+або натисніть «Додати шар».</translation>
+    </message>
+    <message>
+      <source>Shift {0}, {1} px</source>
+      <translation>Зсув {0}, {1} px</translation>
+    </message>
+    <message>
+      <source>Rotate {0}°</source>
+      <translation>Поворот {0}°</translation>
+    </message>
+    <message>
+      <source>Scale {0} × {1}</source>
+      <translation>Масштаб {0} × {1}</translation>
+    </message>
+    <message>
+      <source>(closed view)</source>
+      <translation>(закрите вікно)</translation>
+    </message>
+    <message>
+      <source>No layer selected</source>
+      <translation>Шар не вибрано</translation>
+    </message>
+    <message>
+      <source>Finish</source>
+      <translation>Завершити</translation>
+    </message>
+    <message>
+      <source>Open an image first</source>
+      <translation>Спершу відкрийте зображення</translation>
+    </message>
+    <message>
+      <source>{0} (this view)</source>
+      <translation>{0} (це вікно)</translation>
+    </message>
+    <message>
+      <source>Hide Layer</source>
+      <translation>Приховати шар</translation>
+    </message>
+    <message>
+      <source>Show Layer</source>
+      <translation>Показати шар</translation>
+    </message>
+    <message>
+      <source>Go to Source View</source>
+      <translation>Перейти до вихідного вікна</translation>
+    </message>
+    <message>
+      <source>Duplicate Layer</source>
+      <translation>Дублювати шар</translation>
+    </message>
+    <message>
+      <source>Move Up</source>
+      <translation>Перемістити вгору</translation>
+    </message>
+    <message>
+      <source>Move Down</source>
+      <translation>Перемістити вниз</translation>
+    </message>
+    <message>
+      <source>Reset Transform</source>
+      <translation>Скинути трансформацію</translation>
+    </message>
+    <message>
+      <source>Remove Mask</source>
+      <translation>Видалити маску</translation>
+    </message>
+    <message>
+      <source>Delete Layer</source>
+      <translation>Видалити шар</translation>
+    </message>
+    <message>
+      <source>Remove all {0} layers from this view?
+Their source views stay open.</source>
+      <translation>Видалити всі шари ({0}) з цього вікна?
+Їхні вихідні вікна залишаться відкритими.</translation>
+    </message>
   </context>
   <context>
     <name>LayersPreviewWindow</name>
@@ -45372,6 +45850,66 @@ Use this after editing a view that feeds one of the layers
     <message>
       <source>⧉  Split Before/After</source>
       <translation>⧉  Розділити до/після</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Difference view</source>
+      <translation>Перегляд різниці</translation>
+    </message>
+    <message>
+      <source>Show this layer in Difference mode while you line it up:
+where it matches the image below, it goes black.
+Only the preview; the layer keeps its blend mode.</source>
+      <translation>Показувати цей шар у режимі «Різниця», поки ви його вирівнюєте:
+там, де він збігається із зображенням нижче, він стає чорним.
+Лише перегляд; шар зберігає свій режим накладання.</translation>
+    </message>
+    <message>
+      <source>Put the layer back where it was before any transform</source>
+      <translation>Повернути шар туди, де він був до будь-якої трансформації</translation>
+    </message>
+    <message>
+      <source>Undo the changes made since Transform was clicked  (Esc)</source>
+      <translation>Скасувати зміни, зроблені після натискання «Трансформація»  (Esc)</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>Готово</translation>
+    </message>
+    <message>
+      <source>Keep the transform  (Enter)</source>
+      <translation>Зберегти трансформацію  (Enter)</translation>
+    </message>
+    <message>
+      <source>Keep width and height scaled together</source>
+      <translation>Масштабувати ширину й висоту разом</translation>
+    </message>
+    <message>
+      <source>X</source>
+      <translation>X</translation>
+    </message>
+    <message>
+      <source>Y</source>
+      <translation>Y</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>Поворот</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Масштаб</translation>
+    </message>
+    <message>
+      <source>Drag inside the box to move · a corner to scale (Shift: free, Alt: from the centre) · the round handle or just outside a corner to rotate (Shift: 15° steps) · arrow keys nudge 1 px (Shift: 10, Ctrl: 0.1) · Space+drag or middle button pans · Enter keeps, Esc cancels</source>
+      <translation>Тягніть усередині рамки, щоб перемістити · за кут — масштабувати (Shift: вільно, Alt: від центру) · за круглий маркер або трохи за кутом — повернути (Shift: кроки 15°) · стрілки зсувають на 1 px (Shift: 10, Ctrl: 0.1) · Пробіл+перетягування або середня кнопка — панорамування · Enter зберігає, Esc скасовує</translation>
+    </message>
+    <message>
+      <source>Transform: {0}</source>
+      <translation>Трансформація: {0}</translation>
     </message>
   </context>
   <context>
@@ -50264,6 +50802,10 @@ Make the image you want to extract the active view and Calibrate again.</source>
       <source>Set from the image's file name.</source>
       <translation>Визначено за іменем файлу зображення.</translation>
     </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Зірки завеликі</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -51532,6 +52074,22 @@ The image must be plate-solved.</source>
       <source>🔄 Field Rotation…</source>
       <translation>🔄 Обертання поля…</translation>
     </message>
+    <message>
+      <source>Telescopius</source>
+      <translation>Telescopius</translation>
+    </message>
+    <message>
+      <source>Telescopius's page for the object: framing, rotation and its planetarium</source>
+      <translation>Сторінка об'єкта на Telescopius: кадрування, поворот і планетарій</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>Стеля</translation>
+    </message>
+    <message>
+      <source>Peak altitude: {0:.1f}°  |  Imaging window (above {1}, astro night): {2:.1f} h</source>
+      <translation>Пікова висота: {0:.1f}°  |  Вікно зйомки (вище {1}, астрон. ніч): {2:.1f} год</translation>
+    </message>
   </context>
   <context>
     <name>ObjectVisibilityDialog</name>
@@ -51724,6 +52282,14 @@ Variants tried:
     <message>
       <source>Altitude &amp;&amp; Visibility</source>
       <translation>Висота та видимість</translation>
+    </message>
+    <message>
+      <source>Ceiling</source>
+      <translation>Стеля</translation>
+    </message>
+    <message>
+      <source>Imaging window (above {0}, astro night):  {1:.1f} h</source>
+      <translation>Вікно зйомки (вище {0}, астрон. ніч):  {1:.1f} год</translation>
     </message>
   </context>
   <context>
@@ -54949,6 +55515,10 @@ Tip: run --license to verify activation.</source>
       <source>{0} — Processing</source>
       <translation>{0} — обробка</translation>
     </message>
+    <message>
+      <source>auto → {0}</source>
+      <translation>авто → {0}</translation>
+    </message>
   </context>
   <context>
     <name>RCAstroDialog</name>
@@ -56665,6 +57235,22 @@ Normal workflow: combine RGB here WITHOUT L, stretch it, stretch L separately, t
       <source>⚠️ Not set — will be picked from first file</source>
       <translation>⚠️ Не задано — буде вибрано з першого файлу</translation>
     </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Автообрізка країв</translation>
+    </message>
+    <message>
+      <source>Crop each stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own; this removes it. The crop
+differs from clip to clip, so leave it off when stacks must
+match in size (for example R, G and B stacked separately).</source>
+      <translation>Обрізати кожен стек до області, яку покриває кожен залишений кадр.
+Дрейф, обертання поля та локальна деформація залишають облямівку, де
+деякі кадри не мають власних даних; це її прибирає. Обрізка
+різниться від кліпу до кліпу, тож вимкніть її, коли стеки мають
+збігатися за розміром (наприклад, R, G і B складені окремо).</translation>
+    </message>
   </context>
   <context>
     <name>SERStackerDialog</name>
@@ -57191,6 +57777,24 @@ frame position. Only available in Planetary tracking mode.</source>
     <message>
       <source>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (ROI-space)</source>
       <translation>✅ cx={0:.1f}, cy={1:.1f}, r={2:.1f} (простір ROI)</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Автообрізка країв</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers.
+Drift, field rotation and the local warp leave a border where
+some frames have no data of their own (repeated edge pixels or
+black); this removes it. The crop differs from clip to clip, so
+leave it off when stacks must match in size (for example R, G
+and B stacked separately).</source>
+      <translation>Обрізати стек до області, яку покриває кожен залишений кадр.
+Дрейф, обертання поля та локальна деформація залишають облямівку, де
+деякі кадри не мають власних даних (повторені крайові пікселі або
+чорне); це її прибирає. Обрізка різниться від кліпу до кліпу, тож
+вимкніть її, коли стеки мають збігатися за розміром (наприклад, R, G
+і B складені окремо).</translation>
     </message>
   </context>
   <context>
@@ -57933,6 +58537,10 @@ of the active view, all in one go.</source>
 switch to another image or undo.</source>
       <translation>Застосовано до цього зображення. Знову стає «Калібрувати», коли ви змінюєте налаштування,
 перемикаєтеся на інше зображення або скасовуєте дію.</translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Зірки завеликі</translation>
     </message>
   </context>
   <context>
@@ -60017,6 +60625,10 @@ Gaia DR3 надає відкалібровані за потоком спект�
 SSSC є частиною SetiAstro Suite Pro &amp;mdash; www.setiastro.com
 &lt;/p&gt;
 </translation>
+    </message>
+    <message>
+      <source>Stars Too Large</source>
+      <translation>Зірки завеликі</translation>
     </message>
   </context>
   <context>
@@ -62482,6 +63094,196 @@ Every chart sent to SASpro carries its astrometric solution (WCS) anyway.</sourc
       <source>{0} stars (magnitude ≤ {1:.1f}{2}), {3} deep-sky objects</source>
       <translation>{0} зірок (зоряна величина ≤ {1:.1f}{2}), {3} об'єктів глибокого неба</translation>
     </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Fold or unfold the layer panel (or drag the bar above the preview) for a larger preview</source>
+      <translation>Згорнути або розгорнути панель шарів (або перетягнути смугу над переглядом) для більшого перегляду</translation>
+    </message>
+    <message>
+      <source>Edit labels</source>
+      <translation>Редагувати підписи</translation>
+    </message>
+    <message>
+      <source>Move labels by dragging them; right-click a label to change its text, add or remove its leader line, hide it or put it back. Off, labels cannot be moved by accident.</source>
+      <translation>Переміщуйте підписи перетягуванням; клацніть підпис правою кнопкою, щоб змінити його текст, додати чи прибрати виносну лінію, приховати його або повернути. Коли вимкнено, підписи не можна випадково зсунути.</translation>
+    </message>
+    <message>
+      <source>Reset labels</source>
+      <translation>Скинути підписи</translation>
+    </message>
+    <message>
+      <source>Undo every change made to the labels by hand</source>
+      <translation>Скасувати всі ручні зміни підписів</translation>
+    </message>
+    <message>
+      <source>Atlas (multi-page PDF)</source>
+      <translation>Атлас (багатосторінковий PDF)</translation>
+    </message>
+    <message>
+      <source>Constellation at the chart centre (or named in the title)</source>
+      <translation>Сузір'я в центрі карти (або назване в заголовку)</translation>
+    </message>
+    <message>
+      <source>Area of the chart</source>
+      <translation>Область карти</translation>
+    </message>
+    <message>
+      <source>Region:</source>
+      <translation>Область:</translation>
+    </message>
+    <message>
+      <source>Horizontal field of every page</source>
+      <translation>Горизонтальне поле кожної сторінки</translation>
+    </message>
+    <message>
+      <source>Page field:</source>
+      <translation>Поле зору сторінки:</translation>
+    </message>
+    <message>
+      <source>Overlap between neighbouring pages. It grows by itself
+where it is needed to leave no gap.</source>
+      <translation>Перекриття між сусідніми сторінками. Воно саме збільшується
+там, де це потрібно, щоб не лишалося проміжків.</translation>
+    </message>
+    <message>
+      <source>Overlap:</source>
+      <translation>Перекриття:</translation>
+    </message>
+    <message>
+      <source>Make Atlas PDF...</source>
+      <translation>Створити PDF-атлас...</translation>
+    </message>
+    <message>
+      <source>An index chart of the region with the pages numbered, then one
+chart per page, north up, with the current settings. Each page
+tells which page continues it beyond every side.</source>
+      <translation>Оглядова карта області з пронумерованими сторінками, потім по одній
+карті на сторінку, північчю вгору, з поточними налаштуваннями. Кожна сторінка
+вказує, яка сторінка продовжує її за кожним краєм.</translation>
+    </message>
+    <message>
+      <source>Files with an empty name are asked for when the chart is run.
+
+Data: SASpro's local Gaia DR3 library (stars and Milky Way), HYG 4.1 (bright stars, names and colors, CC BY-SA), OpenNGC (catalog and nebula outlines, CC BY-SA), Finkbeiner H-alpha and SFD dust maps (NASA LAMBDA), Dobashi et al. 2011 2MASS extinction (dark clouds), RCW, van den Bergh 1966, Cederblad 1946 and Dutra &amp; Bica 2002 (nebulae, VizieR), d3-celestial (constellations, BSD), SASpro catalogs.</source>
+      <translation>Файли з порожньою назвою буде запитано під час побудови карти.
+
+Дані: локальна бібліотека Gaia DR3 у SASpro (зірки та Чумацький Шлях), HYG 4.1 (яскраві зірки, назви та кольори, CC BY-SA), OpenNGC (каталог і контури туманностей, CC BY-SA), карти H-alpha Finkbeiner і пилу SFD (NASA LAMBDA), екстинкція 2MASS Dobashi et al. 2011 (темні хмари), RCW, van den Bergh 1966, Cederblad 1946 і Dutra &amp; Bica 2002 (туманності, VizieR), d3-celestial (сузір'я, BSD), каталоги SASpro.</translation>
+    </message>
+    <message>
+      <source>Layers ▾</source>
+      <translation>Шари ▾</translation>
+    </message>
+    <message>
+      <source>Layers ▴</source>
+      <translation>Шари ▴</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes…</source>
+      <translation>Вимірювання глибини зображення…</translation>
+    </message>
+    <message>
+      <source>Measuring how deep the image goes: stars above {0:g} σ…</source>
+      <translation>Вимірювання глибини зображення: зірки понад {0:g} σ…</translation>
+    </message>
+    <message>
+      <source>Drawing the chart…</source>
+      <translation>Малювання карти…</translation>
+    </message>
+    <message>
+      <source>Edit labels: drag a label to move it; right-click it for its text, leader line or to hide it.</source>
+      <translation>Редагування підписів: перетягніть підпис, щоб перемістити його; клацніть правою кнопкою, щоб змінити текст, виносну лінію або приховати його.</translation>
+    </message>
+    <message>
+      <source>Edit text...</source>
+      <translation>Редагувати текст...</translation>
+    </message>
+    <message>
+      <source>Leader line</source>
+      <translation>Виносна лінія</translation>
+    </message>
+    <message>
+      <source>Hide label</source>
+      <translation>Приховати підпис</translation>
+    </message>
+    <message>
+      <source>Reset this label</source>
+      <translation>Скинути цей підпис</translation>
+    </message>
+    <message>
+      <source>Show hidden label</source>
+      <translation>Показати прихований підпис</translation>
+    </message>
+    <message>
+      <source>Reset all labels</source>
+      <translation>Скинути всі підписи</translation>
+    </message>
+    <message>
+      <source>Label text</source>
+      <translation>Текст підпису</translation>
+    </message>
+    <message>
+      <source>Text (empty: the automatic one):</source>
+      <translation>Текст (порожньо — автоматичний):</translation>
+    </message>
+    <message>
+      <source>No atlas for this region:
+
+{0}</source>
+      <translation>Не вдалося скласти атлас для цієї області:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>The atlas of {0} needs {1} pages at this field. Make it anyway?</source>
+      <translation>Для атласу «{0}» при такому полі потрібно сторінок: {1}. Усе одно створити?</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}...</source>
+      <translation>Малювання атласу «{0}»...</translation>
+    </message>
+    <message>
+      <source>Drawing the atlas of {0}: page {1} of {2}</source>
+      <translation>Малювання атласу «{0}»: сторінка {1} з {2}</translation>
+    </message>
+    <message>
+      <source>Could not write the atlas:
+
+{0}</source>
+      <translation>Не вдалося записати атлас:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>{0} pages + index</source>
+      <translation>{0} стор. + оглядова карта</translation>
+    </message>
+    <message>
+      <source>Atlas written: {0}</source>
+      <translation>Атлас записано: {0}</translation>
+    </message>
+    <message>
+      <source>Completing the star colours from the Gaia archive…</source>
+      <translation>Доповнення кольорів зірок з архіву Gaia…</translation>
+    </message>
+    <message>
+      <source>Writing the SVG chart…</source>
+      <translation>Запис карти SVG…</translation>
+    </message>
+    <message>
+      <source>Writing the PDF chart…</source>
+      <translation>Запис карти PDF…</translation>
+    </message>
+    <message>
+      <source>Rendering the PNG chart…</source>
+      <translation>Рендеринг карти PNG…</translation>
+    </message>
+    <message>
+      <source>Rendering the chart as a new image…</source>
+      <translation>Рендеринг карти як нового зображення…</translation>
+    </message>
   </context>
   <context>
     <name>SkychartEngine</name>
@@ -62758,6 +63560,34 @@ Every chart sent to SASpro carries its astrometric solution (WCS) anyway.</sourc
     <message>
       <source>{0} projection, mirrored</source>
       <translation>Проєкція {0}, віддзеркалена</translation>
+    </message>
+    <message>
+      <source>Reflection Nebulae</source>
+      <translation>Відбивні туманності</translation>
+    </message>
+    <message>
+      <source>Reflection nebulae: their real outlines (Nebula Outlines layer) or their catalog sizes</source>
+      <translation>Відбивні туманності: їхні реальні контури (шар «Контури туманностей») або каталожні розміри</translation>
+    </message>
+    <message>
+      <source>Caldwell catalog (109 objects): Caldwell numbers on their labels</source>
+      <translation>Каталог Caldwell (109 об'єктів): номери Caldwell у підписах</translation>
+    </message>
+    <message>
+      <source>Van den Bergh reflection nebulae (1966)</source>
+      <translation>Відбивні туманності van den Bergh (1966)</translation>
+    </message>
+    <message>
+      <source>Cederblad bright diffuse nebulae (1946)</source>
+      <translation>Світлі дифузні туманності Cederblad (1946)</translation>
+    </message>
+    <message>
+      <source>Atlas index, {0} pages</source>
+      <translation>Оглядова карта атласу, сторінок: {0}</translation>
+    </message>
+    <message>
+      <source>Atlas of {0}</source>
+      <translation>Атлас: {0}</translation>
     </message>
   </context>
   <context>
@@ -63502,6 +64332,10 @@ Overwrite yours? (No keeps yours and skips those.)</source>
     <message>
       <source>No XP spectrum for this star in Gaia DR3. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Для цієї зірки немає спектра XP у Gaia DR3. Спектри XP охоплюють приблизно G ≈ 2.2–15; більшість карликів околу слабші.</translation>
+    </message>
+    <message>
+      <source>XP Spectrum — Gaia {0} {1}</source>
+      <translation>Спектр XP — Gaia {0} {1}</translation>
     </message>
   </context>
   <context>
@@ -65743,6 +66577,14 @@ The aligned files remain in the output directory; you can import them manually.<
       <source>Cancel</source>
       <translation>Скасувати</translation>
     </message>
+    <message>
+      <source>RECENT PROJECTS</source>
+      <translation>НЕЩОДАВНІ ПРОЄКТИ</translation>
+    </message>
+    <message>
+      <source>Browse for a project…</source>
+      <translation>Вибрати проєкт…</translation>
+    </message>
   </context>
   <context>
     <name>StatisticsDialog</name>
@@ -66733,6 +67575,10 @@ V {5:.2f}</translation>
       <source>— none —</source>
       <translation>— немає —</translation>
     </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.</source>
+      <translation>Справжній колір: {0} зірок, видимих неозброєним оком, розфарбовано за B–V. Вибірка околу — Gaia {1}, а встановлені рівні XP — {2}; зірки Gaia залишаються сірими, доки обидва не будуть з одного випуску.</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -67012,6 +67858,18 @@ All filters: {7} / {8} subs rejected</source>
       <source>Warping tiles</source>
       <translation>Трансформація тайлів</translation>
     </message>
+    <message>
+      <source>Loading files</source>
+      <translation>Завантаження файлів</translation>
+    </message>
+    <message>
+      <source>Need at least two readable tiles to build a mosaic.</source>
+      <translation>Для побудови мозаїки потрібно щонайменше два придатні для читання тайли.</translation>
+    </message>
+    <message>
+      <source>These files could not be read:</source>
+      <translation>Ці файли не вдалося прочитати:</translation>
+    </message>
   </context>
   <context>
     <name>SurfaceMosaicDialog</name>
@@ -67230,6 +68088,74 @@ This usually means too little overlap or too little structure (poor seeing). Try
     <message>
       <source>{0} open view(s).</source>
       <translation>Відкритих видів: {0}.</translation>
+    </message>
+    <message>
+      <source>Tiles to mosaic (finished per-panel stacks): tick open views, or add or drop files:</source>
+      <translation>Тайли для мозаїки (готові стеки панелей): позначте відкриті види або додайте чи перетягніть файли:</translation>
+    </message>
+    <message>
+      <source>Add Files…</source>
+      <translation>Додати файли…</translation>
+    </message>
+    <message>
+      <source>Add panel files without opening them in SASpro. They are read when you build the mosaic. You can also drop files or a folder onto this window.</source>
+      <translation>Додати файли панелей, не відкриваючи їх у SASpro. Вони зчитуються під час побудови мозаїки. Можна також перетягнути файли або папку на це вікно.</translation>
+    </message>
+    <message>
+      <source>Clear Files</source>
+      <translation>Очистити файли</translation>
+    </message>
+    <message>
+      <source>Remove every added file from the list (open views stay)</source>
+      <translation>Видалити всі додані файли зі списку (відкриті види залишаються)</translation>
+    </message>
+    <message>
+      <source>Trim tile edges:</source>
+      <translation>Обрізати краї тайлів:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Вимк.</translation>
+    </message>
+    <message>
+      <source>Cut this percentage off every edge of every tile (open views and files) before matching, to remove stacking edge artefacts. 5 % takes 5 % of the width from the left and from the right, and 5 % of the height from the top and from the bottom. The open images themselves are not changed.</source>
+      <translation>Відрізати цей відсоток з кожного краю кожного тайла (відкриті види та файли) перед зіставленням, щоб прибрати крайові артефакти складання. 5 % забирає 5 % ширини зліва і справа та 5 % висоти зверху і знизу. Самі відкриті зображення не змінюються.</translation>
+    </message>
+    <message>
+      <source>{0} open view(s), {1} file(s).</source>
+      <translation>Відкритих видів: {0}, файлів: {1}.</translation>
+    </message>
+    <message>
+      <source>Add Panel Files</source>
+      <translation>Додати файли панелей</translation>
+    </message>
+    <message>
+      <source>Images ({0});;All Files (*)</source>
+      <translation>Зображення ({0});;Усі файли (*)</translation>
+    </message>
+    <message>
+      <source>No new image files in what was dropped.</source>
+      <translation>Серед перетягнутого немає нових файлів зображень.</translation>
+    </message>
+    <message>
+      <source>Tick at least two tiles (open views or files).</source>
+      <translation>Позначте щонайменше два тайли (відкриті види або файли).</translation>
+    </message>
+    <message>
+      <source>Mosaic opened — {0} tile(s) left out.</source>
+      <translation>Мозаїку відкрито — пропущено тайлів: {0}.</translation>
+    </message>
+    <message>
+      <source>Some files could not be read</source>
+      <translation>Деякі файли не вдалося прочитати</translation>
+    </message>
+    <message>
+      <source>These files could not be loaded and were left out of the mosaic:
+
+{0}</source>
+      <translation>Ці файли не вдалося завантажити, і їх не включено до мозаїки:
+
+{0}</translation>
     </message>
   </context>
   <context>
@@ -70736,6 +71662,22 @@ It needs pyqtgraph.opengl and PyOpenGL (pip install PyOpenGL).</source>
     <message>
       <source>🟢 Good</source>
       <translation>🟢 Добре</translation>
+    </message>
+    <message>
+      <source>Opened {0} on Telescopius.</source>
+      <translation>{0} відкрито на Telescopius.</translation>
+    </message>
+    <message>
+      <source>Telescopius has no page link for {0}: its name is on the clipboard for the planetarium's search.</source>
+      <translation>Telescopius не має посилання на сторінку для {0}: назву скопійовано в буфер обміну для пошуку в планетарії.</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon, below the ceiling</source>
+      <translation>{0}° і горизонту, нижче стелі</translation>
+    </message>
+    <message>
+      <source>{0}° and the horizon</source>
+      <translation>{0}° і горизонту</translation>
     </message>
   </context>
   <context>
@@ -76605,6 +77547,34 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <source>Tip: drag a tool window's grip here to add the tool</source>
       <translation>Порада: перетягніть сюди ручку вікна інструмента, щоб додати інструмент</translation>
     </message>
+    <message>
+      <source>Hide this icon</source>
+      <translation>Приховати цей значок</translation>
+    </message>
+    <message>
+      <source>Tip: Alt+Drag to create</source>
+      <translation>Порада: Alt+перетягування, щоб створити</translation>
+    </message>
+    <message>
+      <source>Add to Essentials</source>
+      <translation>Додати на панель основних інструментів</translation>
+    </message>
+    <message>
+      <source>Show hidden…</source>
+      <translation>Показати приховані…</translation>
+    </message>
+    <message>
+      <source>Reset hidden icons</source>
+      <translation>Скинути приховані значки</translation>
+    </message>
+    <message>
+      <source>Reset to Factory Layout...</source>
+      <translation>Скинути до заводського макета...</translation>
+    </message>
+    <message>
+      <source>Toolbars, panels, theme and background go back to how a new install starts</source>
+      <translation>Панелі інструментів, панелі, тема і фон повертаються до стану нової інсталяції</translation>
+    </message>
   </context>
   <context>
     <name>EraserFillPicker</name>
@@ -76759,6 +77729,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Amount is 0, so there is nothing to apply.</source>
       <translation>Сила дорівнює 0, тож застосовувати нічого.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>_BandingBlasterPresetDialog</name>
@@ -76797,6 +77771,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Open an image first.</source>
       <translation>Спочатку відкрийте зображення.</translation>
     </message>
+    <message>
+      <source>Banding Blaster</source>
+      <translation>Banding Blaster</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutGrip</name>
@@ -76805,6 +77783,10 @@ Drop directly on an image to apply them headlessly.</source>
 Drop it on an image to open {0} for that image.</source>
       <translation>Перетягніть на робочий стіл, щоб створити ярлик {0}, або на панель основних інструментів, щоб додати його.
 Перетягніть на зображення, щоб відкрити {0} для цього зображення.</translation>
+    </message>
+    <message>
+      <source>Drag to the canvas to create a shortcut with the current settings</source>
+      <translation>Перетягніть на робочий стіл, щоб створити ярлик із поточними налаштуваннями</translation>
     </message>
   </context>
   <context>
@@ -77783,6 +78765,14 @@ small fields without an internet connection.</source>
       <source>sample return</source>
       <translation>повернення зразків</translation>
     </message>
+    <message>
+      <source>The time entered did not match the lighting, so it was solved for about {0} UTC, the time the lighting shows.</source>
+      <translation>Введений час не відповідав освітленню, тому розв'язок виконано для часу близько {0} UTC, на який вказує освітлення.</translation>
+    </message>
+    <message>
+      <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
+      <translation>близько {0} UTC, визначено за освітленням (введено {1} UTC)</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -77910,6 +78900,158 @@ that image with them.</source>
     <message>
       <source>Hide</source>
       <translation>Приховати</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfiles</name>
+    <message>
+      <source>Field Rotation equipment</source>
+      <translation>Обладнання для обертання поля</translation>
+    </message>
+    <message>
+      <source>Finder Chart equipment</source>
+      <translation>Обладнання для пошукової карти</translation>
+    </message>
+    <message>
+      <source>My equipment</source>
+      <translation>Моє обладнання</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentPicker</name>
+    <message>
+      <source>Telescope and camera used for the field of view. The choice is shared by What's In My Sky, Field Rotation and the Finder Chart.</source>
+      <translation>Телескоп і камера, що визначають поле зору. Вибір спільний для What's In My Sky, «Обертання поля» та «Пошукової карти».</translation>
+    </message>
+    <message>
+      <source>Edit…</source>
+      <translation>Редагувати…</translation>
+    </message>
+    <message>
+      <source>Add, change or remove equipment profiles</source>
+      <translation>Додати, змінити або видалити профілі обладнання</translation>
+    </message>
+    <message>
+      <source>(no equipment — click Edit…)</source>
+      <translation>(немає обладнання — натисніть «Редагувати…»)</translation>
+    </message>
+  </context>
+  <context>
+    <name>EquipmentProfilesDialog</name>
+    <message>
+      <source>Equipment Profiles</source>
+      <translation>Профілі обладнання</translation>
+    </message>
+    <message>
+      <source>New</source>
+      <translation>Новий</translation>
+    </message>
+    <message>
+      <source>Duplicate</source>
+      <translation>Дублювати</translation>
+    </message>
+    <message>
+      <source>Delete</source>
+      <translation>Видалити</translation>
+    </message>
+    <message>
+      <source>Effective focal length, with any reducer or barlow</source>
+      <translation>Ефективна фокусна відстань з урахуванням редуктора чи лінзи Барлоу</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>Назва:</translation>
+    </message>
+    <message>
+      <source>Focal length:</source>
+      <translation>Фокусна відстань:</translation>
+    </message>
+    <message>
+      <source>Pixel pitch:</source>
+      <translation>Розмір пікселя:</translation>
+    </message>
+    <message>
+      <source>Sensor width:</source>
+      <translation>Ширина сенсора:</translation>
+    </message>
+    <message>
+      <source>Sensor height:</source>
+      <translation>Висота сенсора:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Sensor {0:.1f} × {1:.1f} mm</source>
+      <translation>Сенсор {0:.1f} × {1:.1f} мм</translation>
+    </message>
+    <message>
+      <source>New equipment</source>
+      <translation>Нове обладнання</translation>
+    </message>
+    <message>
+      <source>Every profile needs a name.</source>
+      <translation>Кожен профіль повинен мати назву.</translation>
+    </message>
+    <message>
+      <source>Profile names must be different.</source>
+      <translation>Назви профілів мають бути різними.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlateSolutionCheck</name>
+    <message>
+      <source>No Gaia catalog star lines up with any of the {0:,} stars found in this image, though {1:,} catalog stars lie in this field.</source>
+      <translation>Жодна зірка каталогу Gaia не збігається з жодною з {0:,} зірок, знайдених на цьому зображенні, хоча в цьому полі є {1:,} каталожних зірок.</translation>
+    </message>
+    <message>
+      <source>Gaia catalog stars line up with only {0:,} of the {1:,} stars found in this image: little more than chance alone gives in this field (about {2:,.0f}).</source>
+      <translation>Зірки каталогу Gaia збігаються лише з {0:,} з {1:,} зірок, знайдених на цьому зображенні: це ненабагато більше, ніж дає сама випадковість у цьому полі (близько {2:,.0f}).</translation>
+    </message>
+    <message>
+      <source>The plate solution on this image is most likely inaccurate, so {0} would calibrate against the wrong stars.</source>
+      <translation>Рішення координат цього зображення, найімовірніше, неточне, тож {0} калібруватиме за неправильними зірками.</translation>
+    </message>
+    <message>
+      <source>Re-solve it with the Gaia blind solver? It ignores the current solution and finds the field from the star pattern alone.</source>
+      <translation>Повторно вирішити його сліпим розв'язувачем Gaia? Він ігнорує поточне рішення і знаходить поле лише за візерунком зірок.</translation>
+    </message>
+    <message>
+      <source>Re-solving it blind needs a Blind Solve Index, which isn't built yet. Build one on the Gaia DR3 Library dialog, or re-solve the image in the Plate Solver.</source>
+      <translation>Для повторного сліпого вирішення потрібен індекс сліпого вирішення, який ще не побудовано. Побудуйте його в діалозі «Бібліотека Gaia DR3» або повторно вирішіть координати зображення в Plate Solver.</translation>
+    </message>
+    <message>
+      <source>Plate Solution Looks Wrong</source>
+      <translation>Рішення координат виглядає хибним</translation>
+    </message>
+    <message>
+      <source>Re-solve (Gaia Blind)</source>
+      <translation>Повторно вирішити (Gaia, сліпо)</translation>
+    </message>
+    <message>
+      <source>Continue Anyway</source>
+      <translation>Усе одно продовжити</translation>
+    </message>
+    <message>
+      <source>No active image.</source>
+      <translation>Немає активного зображення.</translation>
+    </message>
+    <message>
+      <source>Re-solve Failed</source>
+      <translation>Повторне вирішення не вдалося</translation>
+    </message>
+    <message>
+      <source>The Gaia blind solver could not solve this image:
+
+{0}</source>
+      <translation>Сліпий розв'язувач Gaia не зміг вирішити координати цього зображення:
+
+{0}</translation>
     </message>
   </context>
 </TS>

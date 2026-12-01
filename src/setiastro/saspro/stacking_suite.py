@@ -33196,6 +33196,7 @@ class StackingSuiteDialog(QDialog):
                     except Exception:
                         pass
             self._set_registration_busy(False)
+            self._mf_show_completion(more_sets)
             # Registration-set queue: advance once this set's MF phase is done.
             if getattr(self, "_reg_queue", None):
                 if getattr(self, "_mf_cancelled", False) or getattr(self, "_mf_failures", None):
@@ -34007,6 +34008,39 @@ class StackingSuiteDialog(QDialog):
         dlg.exec()
         return actions
 
+    def _mf_show_completion(self, more_sets: bool) -> None:
+        """The completion popup after MFDeconv. The post-integration handler returns as
+        soon as MF is launched, and nothing showed the popup afterwards: a run with
+        MFDeconv ended with no summary at all. Mirrors that handler: one set -> the
+        popup (integrated masters plus the MFDeconv outputs); a multi-set run -> this
+        set's entry in the buffer _reg_queue_advance shows after the last set."""
+        info = getattr(self, "_mf_completion", None) or {}
+        self._mf_completion = None
+        if getattr(self, "_mf_cancelled", False):
+            return
+        masters = list(info.get("masters") or [])
+        results = getattr(self, "_mf_results", None) or {}
+        for p in results.values():
+            if p and os.path.exists(p) and p not in masters:
+                masters.append(p)
+        message = str(info.get("message") or self.tr("Integration complete."))
+        message += "\n" + self.tr("MFDeconv: {0} group(s) deconvolved.").format(len(results))
+        fails = getattr(self, "_mf_failures", None) or []
+        if fails:
+            message += "\n" + self.tr("MFDeconv failed for: {0}").format(", ".join(str(g) for g, _ in fails))
+        q = getattr(self, "_reg_queue", None)
+        try:
+            if q and len(q) > 1:
+                sasd_path = os.path.join(self.stacking_directory, "alignment_transforms.sasd")
+                self._buffer_set_summary(masters, sasd_path, os.path.exists(sasd_path))
+            elif not more_sets:
+                self._show_post_alignment_complete_popup(message, masters)
+        except Exception as e:
+            try:
+                self.update_status(f"(completion summary skipped: {e})")
+            except Exception:
+                pass
+
     def _show_post_alignment_complete_popup(self, message: str, master_paths: list[str]) -> None:
         sasd_path = os.path.join(self.stacking_directory, "alignment_transforms.sasd")
         sasd_exists = os.path.exists(sasd_path)
@@ -34239,6 +34273,10 @@ class StackingSuiteDialog(QDialog):
                 grouped_files = payload["grouped_files"]
                 transforms_dict = payload["transforms_dict"]
                 prepass = payload["prepass"]
+                # The completion popup is shown after MFDeconv instead of here (this
+                # path returns once MF is launched, and nothing showed it at all).
+                self._mf_completion = {"message": message,
+                                       "masters": self._collect_master_paths(payload)}
                 summary_lines = payload.get("summary_lines", []) or []
                 if summary_lines:
                     try:
