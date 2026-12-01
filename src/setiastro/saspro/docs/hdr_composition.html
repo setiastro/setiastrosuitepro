@@ -41,13 +41,13 @@ The inputs stay in their own files. Apply writes a new view, <b>HDR Composition<
 
 <h2>2. Which views</h2>
 <p>The list starts empty. Pick a view in the dropdown and press <b>Add</b>. Only the views in the list are combined; other open views are left alone. <b>Remove</b> takes the selected row back out. <b>Refresh</b> updates the dropdown after you open another image.</p>
-<p><b>Order does not matter.</b> Apply works out which frame is the longest exposure from the frames themselves, by fitting each pair against the other on the pixels that are unsaturated in both, and composes longest-first whatever order the list is in. The list is re-ordered after Apply to show what it actually used. Header exposure times are read too (<code>EXPTIME</code>, <code>EXPOSURE</code>, <code>XPOSURE</code> and others, including XISF properties) and break a tie between frames the measurement cannot separate. <b>Sort by exposure</b>, <b>Up</b> and <b>Down</b> are still there if you want to see or set the order yourself.</p>
+<p><b>Order does not matter.</b> Apply works out which frame is the longest exposure from the frames themselves, by comparing the brightness of stars that are unclipped in both, and composes longest-first whatever order the list is in. The list is re-ordered after Apply to show what it actually used. Header exposure times are read too (<code>EXPTIME</code>, <code>EXPOSURE</code>, <code>XPOSURE</code> and others, including XISF properties) and break a tie between frames the measurement cannot separate. <b>Sort by exposure</b>, <b>Up</b> and <b>Down</b> are still there if you want to see or set the order yourself.</p>
 
 <h2>3. What Apply does</h2>
 <ol>
-  <li>Marks pixels at or above <b>Binarizing threshold</b> as saturated, per channel.</li>
+  <li>Marks pixels at or above <b>Binarizing threshold</b> in any channel as saturated. A pixel clipped in one channel is rebuilt in all of them, so a recovered core keeps the short exposure's colour.</li>
   <li>Grows that mask by <b>Mask growth</b> pixels, then feathers it over <b>Mask smoothness</b> pixels. The core of the mask stays fully replaced.</li>
-  <li>Measures <code>long ≈ scale × short + offset</code> on the unsaturated overlap. Sky does not have to match beforehand; the offset absorbs a pedestal difference.</li>
+  <li>Measures <code>long ≈ scale × short + offset</code>. The scale is the flux ratio of stars that are unclipped in both frames, each measured against its own local background, so a different sky, gradient or nebula behind the stars does not move it. With too few stars (the Moon, the Sun, a tight crop) it comes from the pixels far above the sky in the short frame. Sky does not have to match beforehand; the offset absorbs a pedestal difference.</li>
   <li>Writes <code>scale × short + offset</code> into the saturated pixels.</li>
   <li>Repeats with the next shorter frame, only where the previous short frame was clipped too. Recovered pixels above the threshold are kept.</li>
 </ol>
@@ -55,6 +55,7 @@ The inputs stay in their own files. Apply writes a new view, <b>HDR Composition<
 <h2>4. Controls</h2>
 <h3>Binarizing threshold</h3>
 <p>Default 0.800. Lower it when cores clip earlier than that, for example a stack whose stars flatten at 0.6. Raise it only when bright-but-real pixels are being replaced.</p>
+<p>A stack does not clip at one level. Each sub is scaled before it is averaged, so cores can flatten anywhere from about 0.7 to 1.0 in the same master. When a core flattens below the threshold, the status line says so and gives a threshold that rebuilds it.</p>
 <h3>Mask growth</h3>
 <p>Default 1 px. Increase it when a halo of blooming or a hard ring remains just outside the replaced core.</p>
 <h3>Mask smoothness</h3>
@@ -63,7 +64,7 @@ The inputs stay in their own files. Apply writes a new view, <b>HDR Composition<
 <p>Writes a second mono view, white where the short exposures contributed. Use it to see whether the threshold caught the cores you care about.</p>
 
 <div class="tip">
-The status line under the buttons reports the fitted scale and offset per channel, and the fraction of pixels replaced. A scale near the exposure ratio (300 s / 30 s → about ×10) is a good sign. A scale near 1 on very different exposures means the frames are not linear, not registered, or not the same filter.
+The status line under the buttons reports the scale and offset per channel, how many stars measured them, and the fraction of pixels replaced. The scale need not equal the exposure ratio: stacking normalizes each master on its own, so a 600 s / 30 s pair can read ×7 rather than ×20. The stars measure what the files actually hold. A scale near 1 on very different exposures means the frames are not linear, not registered, or not the same filter.
 </div>
 
 <div class="warn">

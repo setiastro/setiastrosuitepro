@@ -18339,8 +18339,13 @@ _ADDITIONS_2026_11_30_SPECCAL_NBX = {
         'Not in your curve library': '不在您的曲线库中',
     },
     'SpectralCalibrationPreset': {
+        'Calibrating {0}…': '正在校准 {0}…',
+        'Hide': '隐藏',
         'Drag to the canvas or into a Function Bundle for a {0} shortcut with these\nsettings, or onto Essentials to add {0}. Drop it on an image to calibrate\nthat image with them.': '拖到画布上或功能捆绑包中，可得到使用这些设置的 {0} 快捷方式，\n或拖到基本工具以添加 {0}。拖放到图像上即可用这些设置\n校准该图像。',
         "This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}": '此快捷方式指定的曲线不在您的曲线库中，因此这些曲线保留了窗口自身的选择：{0}',
+    },
+    'StackingLogAnalysisTab': {
+        'The summary logged when stacking finished could not read the headers of {0} frame(s).': '叠加完成时记录的摘要无法读取 {0} 帧的头信息。',
     },
     'NbExtract': {
         'No stars to calibrate on.\nThe image must be plate-solved.': '没有可用于校准的恒星。\n图像必须已解析。',

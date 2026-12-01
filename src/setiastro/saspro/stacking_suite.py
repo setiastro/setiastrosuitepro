@@ -193,6 +193,8 @@ from setiastro.saspro.legacy.image_manager import load_image, save_image, get_va
 from setiastro.saspro.calibration_io import write_calibrated_fast, MasterCache, StageTimer
 from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistrationThread, IDENTITY_2x3
 from setiastro.saspro.log_bus import LogBus
+from setiastro.saspro.nb_filter_names import (
+    classify_filter_name, filter_name_recognized, norm_filter_key)
 from setiastro.saspro.stacking_calibrated_scan import (
     CALIBRATED_EXTS,
     CalibratedMeta,
@@ -25702,10 +25704,7 @@ class StackingSuiteDialog(QDialog):
         return light_files
 
     def _norm_filter_key(self, s: str) -> str:
-        s = (s or "").lower()
-        # map greek letters to ascii
-        s = s.replace("α", "a").replace("β", "b")
-        return re.sub(r"[^a-z0-9]+", "", s)
+        return norm_filter_key(s)
 
     def _classify_filter(self, filt_str: str) -> str:
         """
@@ -25713,54 +25712,13 @@ class StackingSuiteDialog(QDialog):
         'DUAL_HA_OIII', 'DUAL_SII_OIII', 'DUAL_SII_HB',
         'MONO_HA', 'MONO_SII', 'MONO_OIII', 'MONO_HB',
         'UNKNOWN'
+
+        The name parsing is nb_filter_names.classify_filter_name, shared with
+        NBExtract's Filter type default.
         """
-        k = self._norm_filter_key(filt_str)
-        comps = set()
-
-        # explicit component tokens
-        if "ha"    in k or "halpha" in k: comps.add("ha")
-        if "sii"   in k or "s2"     in k: comps.add("sii")
-        if "oiii"  in k or "o3"     in k: comps.add("oiii")
-        if "hb"    in k or "hbeta"  in k: comps.add("hb")
-
-        # SII written with a single i ("Si", "SiO3", "SiOiii", "SiHb"). Bare "si"
-        # is too generic to match blindly (it appears in unrelated words), so we
-        # only treat it as SII when it forms a recognizable dual-band pairing
-        # with OIII/Hb, or is the leading token of the name. Real narrowband
-        # filters always pair SII with OIII or Hβ, so this stays specific.
-        if "sii" not in k:  # don't double-handle the already-correct spelling
-            if (re.search(r"si(?=o3|oiii|hb)", k)      # SiO3 / SiOiii / SiHb (anywhere)
-                    or re.match(r"si(?![a-z])", k)):   # leading "si" then digit/end
-                comps.add("sii")
-
-        # common vendor aliases → Ha/OIII
-        vendor_aliases = (
-            "lextreme", "lenhance", "lultimate",
-            "nbz", "nbzu", "alpt", "alp",
-            "duo-band", "duoband", "dual band", "dual-band", "dualband"
-        )
-        if any(alias in k for alias in vendor_aliases):
-            comps.update({"ha", "oiii"})
-
-        # generic dual/duo/bicolor markers → assume Ha/OIII (most OSC duals)
-        dual_markers = (
-            "dual", "duo", "2band", "2-band", "two band",
-            "bicolor", "bi-color", "bicolour", "bi-colour",
-            "dualnb", "dual-nb", "duo-nb", "duonb",
-            "duo narrow", "dual narrow"
-        )
-        if any(m in k for m in dual_markers):
-            comps.update({"ha", "oiii"})
-
-        # decide
-        if {"ha","oiii"}.issubset(comps):  return "DUAL_HA_OIII"
-        if {"sii","oiii"}.issubset(comps): return "DUAL_SII_OIII"
-        if {"sii","hb"}.issubset(comps):   return "DUAL_SII_HB"
-
-        if comps == {"ha"}:   return "MONO_HA"
-        if comps == {"sii"}:  return "MONO_SII"
-        if comps == {"oiii"}: return "MONO_OIII"
-        if comps == {"hb"}:   return "MONO_HB"
+        cls = classify_filter_name(filt_str)
+        if cls != "UNKNOWN":
+            return cls
 
         # NEW: if user explicitly asked to split dual-band, default to Ha/OIII
         try:
@@ -31337,23 +31295,8 @@ class StackingSuiteDialog(QDialog):
         """True if the FILTER name carries any line / vendor / dual identifier
         that _classify_filter keys on. When False, a DUAL_HA_OIII class came only
         from the 'assume Ha/OIII' fallback — i.e. the header had no filter info.
-        (Token set mirrors _classify_filter; keep them in sync.)"""
-        try:
-            k = self._norm_filter_key(filt_str or "")
-        except Exception:
-            k = str(filt_str or "").strip().lower()
-        if not k:
-            return False
-        toks = (
-            "ha", "halpha", "sii", "s2", "oiii", "o3", "hb", "hbeta",
-            "sio3", "sioiii", "sihb",
-            "lextreme", "lenhance", "lultimate", "nbz", "nbzu", "alpt", "alp",
-            "duo-band", "duoband", "dual band", "dual-band", "dualband",
-            "dual", "duo", "2band", "2-band", "two band",
-            "bicolor", "bi-color", "bicolour", "bi-colour",
-            "dualnb", "dual-nb", "duo-nb", "duonb", "duo narrow", "dual narrow",
-        )
-        return any(t in k for t in toks)
+        (nb_filter_names keeps the token set next to the classifier.)"""
+        return filter_name_recognized(filt_str)
 
     def _nb_prepare_matrices_for_split(self, aligned_light_files, old_drizzle):
         """Populate self._nb_matrices {class: A|None} once per split run.
@@ -33674,6 +33617,7 @@ class StackingSuiteDialog(QDialog):
         can't be opened as a FITS still contributes a frame record with
         'Unknown' metadata so the total count stays honest."""
         from setiastro.saspro.acquisition_summary import header_fields
+        from setiastro.saspro import normalized_recipe as _nr
         records = []
         skipped = 0
         for p in (paths or []):
@@ -33682,8 +33626,14 @@ class StackingSuiteDialog(QDialog):
             try:
                 # getheader avoids memory-mapping the full data block —
                 # much cheaper than fits.open when all we want is header
-                # cards and we're walking hundreds of files.
-                rec = header_fields(fits.getheader(p))
+                # cards and we're walking hundreds of files. A virtual
+                # normalized frame (mono, SASPRO_VIRTUAL_NORM_V1) has no
+                # _n.fit: its recipe carries the header. Reading the missing
+                # file made every such frame "Unknown" in the summary.
+                if _nr.is_virtual(p):
+                    rec = header_fields(_nr.read_header(p))
+                else:
+                    rec = header_fields(fits.getheader(p))
             except Exception:
                 rec = {"filter": "Unknown", "exposure": 0.0,
                        "date_obs": "", "object": ""}
@@ -34077,11 +34027,13 @@ class StackingSuiteDialog(QDialog):
                 )
 
         # Build the acquisition summary from the just-stacked light frames.
-        # At this point in the pipeline self.light_files holds the aligned
-        # paths for the finished (single) set — those files retain the
-        # original FITS headers, which is what we need for DATE-OBS /
-        # FILTER / EXPTIME. If something upstream has emptied this (e.g.
-        # a partial pipeline), the summary is simply omitted.
+        # At this point self.light_files holds the frames just stacked: the
+        # normalized _n.fit paths after Register and Integrate (real files,
+        # or recipes for virtual mono frames; _read_light_frame_meta reads
+        # either), the aligned ones after Integrate Registered. All keep the
+        # original DATE-OBS / FILTER / EXPTIME.
+        # If something upstream has emptied this (e.g. a partial pipeline),
+        # the summary is simply omitted.
         summary = None
         try:
             summary = self._build_acquisition_summary(getattr(self, "light_files", None))

@@ -18265,8 +18265,13 @@ _ADDITIONS_2026_11_30_SPECCAL_NBX = {
         'Not in your curve library': 'आपकी कर्व लाइब्रेरी में नहीं है',
     },
     'SpectralCalibrationPreset': {
+        'Calibrating {0}…': '{0} कैलिब्रेट किया जा रहा है…',
+        'Hide': 'छुपाएं',
         'Drag to the canvas or into a Function Bundle for a {0} shortcut with these\nsettings, or onto Essentials to add {0}. Drop it on an image to calibrate\nthat image with them.': 'इन सेटिंग्स के साथ {0} शॉर्टकट के लिए कैनवास पर या किसी फ़ंक्शन बंडल में खींचें,\nया {0} जोड़ने के लिए आवश्यक उपकरण पर खींचें। किसी छवि को इनसे कैलिब्रेट करने के लिए\nइसे उस छवि पर छोड़ें।',
         "This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}": 'यह शॉर्टकट ऐसे कर्व बताता है जो आपकी कर्व लाइब्रेरी में नहीं हैं, इसलिए उनके लिए विंडो का अपना चयन रखा गया: {0}',
+    },
+    'StackingLogAnalysisTab': {
+        'The summary logged when stacking finished could not read the headers of {0} frame(s).': 'स्टैकिंग समाप्त होने पर लॉग किया गया सारांश {0} फ़्रेमों के हेडर नहीं पढ़ सका।',
     },
     'NbExtract': {
         'No stars to calibrate on.\nThe image must be plate-solved.': 'कैलिब्रेट करने के लिए कोई तारे नहीं।\nछवि प्लेट-सॉल्व्ड होनी चाहिए।',

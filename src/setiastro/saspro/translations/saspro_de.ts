@@ -63075,6 +63075,10 @@ besser</translation>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>Nur Warnungen &amp;&amp; Fehler</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>Die beim Abschluss des Stackings protokollierte Übersicht konnte die Header von {0} Frame(s) nicht lesen.</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -76839,6 +76843,14 @@ dieses Bild damit zu kalibrieren.</translation>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>Diese Verknüpfung nennt Kurven, die nicht in Ihrer Kurvenbibliothek sind; für sie wurde daher die Auswahl des Fensters beibehalten: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>Kalibriere {0}…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>Ausblenden</translation>
     </message>
   </context>
 </TS>

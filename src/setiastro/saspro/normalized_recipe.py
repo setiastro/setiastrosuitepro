@@ -274,6 +274,14 @@ def read_recipe(frame_path: str) -> dict:
     return rec
 
 
+def read_header(frame_path: str):
+    """The FITS header of a virtual normalized frame, from its recipe alone:
+    the block the _n.fit would have carried, with no pixels rebuilt and no
+    source read. For callers that only want cards (FILTER, EXPTIME, ...)."""
+    from astropy.io import fits
+    return fits.Header.fromstring(read_recipe(frame_path)["header"])
+
+
 def recipe_hw(frame_path: str):
     """(H, W) of a virtual frame from its recipe alone, or None."""
     try:

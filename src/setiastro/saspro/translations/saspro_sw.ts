@@ -63256,6 +63256,10 @@ bora zaidi</translation>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>Maonyo &amp;&amp; hitilafu pekee</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>Muhtasari uliorekodiwa stacking ilipomalizika haukuweza kusoma headers za fremu {0}.</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -77020,6 +77024,14 @@ picha hiyo kwa mipangilio hiyo.</translation>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>Njia hii ya mkato inataja mikunjo ambayo haipo kwenye maktaba yako ya mikunjo, kwa hiyo chaguo la dirisha lenyewe limebakizwa kwa mikunjo hiyo: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>Inacalibrate {0}…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>Ficha</translation>
     </message>
   </context>
 </TS>

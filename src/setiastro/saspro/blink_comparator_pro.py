@@ -155,6 +155,12 @@ def _blink_wait_for_numba_layer(timeout: float = 20.0) -> None:
         pass
 
 
+#: Frame metrics (FWHM, eccentricity, star count, Grade) are measured at 1:N of
+#: native resolution, independent of the display load scale. N=2 is what a
+#: 1:1 load always measured at, so 1:1 results are unchanged.
+_METRICS_STEP = 2
+
+
 def _blink_fast_read_enabled() -> bool:
     """Kill switch for the strided FITS/XISF reader (QSettings 'blink/fast_read').
 
@@ -864,9 +870,10 @@ class MetricsPanel(QWidget):
 
     @staticmethod
     def _compute_one(i_entry, measure=None):
-        """One frame's metrics. ``measure`` runs the SEP core on the 2x
-        downsampled frame -- in a worker process when compute_all_metrics has
-        a pool, else blink_measure_worker.measure_ds in this thread."""
+        """One frame's metrics. ``measure`` runs the SEP core on the frame at
+        1:_METRICS_STEP of native resolution -- in a worker process when
+        compute_all_metrics has a pool, else blink_measure_worker.measure_ds
+        in this thread."""
         import cv2
         import numpy as np
         from setiastro.saspro.blink_measure_worker import measure_ds as _measure_ds
@@ -975,6 +982,29 @@ class MetricsPanel(QWidget):
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, 0,
                         np.nan, np.nan, np.nan, _temp_c, _bg_rate)
 
+            # Stars are measured at 1:_METRICS_STEP of native resolution
+            # whatever scale the frames were loaded at for display. Halving
+            # the display frame again tied the measurement to the Load at
+            # choice: on DWARF mini Polaris subs (1920x1080, 4"/px) a 1:4
+            # load measured on 240x135 px, found 5 stars a frame where 1:1
+            # found 106, and graded the whole set 0 as "no stars in this
+            # set". FWHM just tracked the pixel (3.2 px at 1:1, 11.9 at 1:4).
+            # So a 1:2 load is measured as it is, and a coarser one is read
+            # again at 1:2 for the measurement only.
+            meas_scale = load_scale
+            if load_scale > _METRICS_STEP:
+                _path = entry.get("file_path")
+                if _path:
+                    try:
+                        fine = BlinkTab._load_one_image(
+                            _path, np.uint16, _METRICS_STEP)[4]
+                    except Exception as e:
+                        print(f"[Blink] metrics read at 1:{_METRICS_STEP} "
+                              f"failed for {_path}: {e}")
+                        fine = None
+                    if fine is not None:
+                        img, meas_scale = fine, _METRICS_STEP
+
             data = np.asarray(img)
             h0, w0 = data.shape[:2]
 
@@ -991,9 +1021,13 @@ class MetricsPanel(QWidget):
             if not np.isfinite(data).all():
                 data = np.nan_to_num(data, nan=0.0, posinf=1.0, neginf=0.0).astype(np.float32, copy=False)
 
-            new_w = max(16, int(w0 // 2))
-            new_h = max(16, int(h0 // 2))
-            ds = cv2.resize(data, (new_w, new_h), interpolation=cv2.INTER_AREA).astype(np.float32, copy=False)
+            if meas_scale == 1:
+                new_w = max(16, int(w0 // _METRICS_STEP))
+                new_h = max(16, int(h0 // _METRICS_STEP))
+                ds = cv2.resize(data, (new_w, new_h), interpolation=cv2.INTER_AREA).astype(np.float32, copy=False)
+                meas_scale = _METRICS_STEP
+            else:
+                ds = np.ascontiguousarray(data, dtype=np.float32)
             # Only the quarter-size frame goes on from here. Drop the full-res
             # references first: in Stream mode this thread may now wait on a
             # worker process, and should not hold a decoded frame while it does.
@@ -1014,7 +1048,7 @@ class MetricsPanel(QWidget):
                 return (idx, BAD_FWHM, BAD_ECC, orig_back, int(star_cnt or 0),
                         float(noise), float(patch), float(trail), _temp_c, _bg_rate)
 
-            fwhm = float(fwhm_ds) * 2.0 * load_scale
+            fwhm = float(fwhm_ds) * float(meas_scale)
             orig_back = entry.get("orig_background", np.nan)
             return (idx, fwhm, float(ecc), orig_back, int(star_cnt),
                     float(noise), float(patch), float(trail), _temp_c, _bg_rate)
@@ -1107,6 +1141,10 @@ class MetricsPanel(QWidget):
         else:
             h0, w0 = 2048, 2048
         ds_pixels = (h0 // 2) * (w0 // 2)
+        _ls = max(1, int(loaded_images[0].get("load_scale", 1) or 1))
+        if _ls > _METRICS_STEP:
+            # Coarse loads are measured from a fresh 1:2 read (_compute_one).
+            ds_pixels = (h0 * _ls // _METRICS_STEP) * (w0 * _ls // _METRICS_STEP)
 
         pool = None
         procs = 0
@@ -1140,6 +1178,10 @@ class MetricsPanel(QWidget):
             # colour mean, or a Stream-mode decode), so cap by free RAM.
             workers = min(n, procs + 2)
             per_thread = h0 * w0 * (12 if loader is not None else 8)
+            if _ls > _METRICS_STEP:
+                # Measured from a fresh 1:2 read, which decodes at full
+                # resolution (uint16 + float32 RGB + debayer scratch).
+                per_thread = max(per_thread, (h0 * _ls) * (w0 * _ls) * 24)
             try:
                 import psutil
                 avail = int(psutil.virtual_memory().available)

@@ -18308,8 +18308,13 @@ _ADDITIONS_2026_11_30_SPECCAL_NBX = {
         'Not in your curve library': 'Não está na sua biblioteca de curvas',
     },
     'SpectralCalibrationPreset': {
+        'Calibrating {0}…': 'Calibrando {0}…',
+        'Hide': 'Ocultar',
         'Drag to the canvas or into a Function Bundle for a {0} shortcut with these\nsettings, or onto Essentials to add {0}. Drop it on an image to calibrate\nthat image with them.': 'Arraste para a área de trabalho ou para um Pacote de Funções para criar um atalho do {0} com estas\nconfigurações, ou para Essenciais para adicionar o {0}. Solte sobre uma imagem para calibrar\nessa imagem com elas.',
         "This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}": 'Este atalho indica curvas que não estão na sua biblioteca de curvas, então a escolha da própria janela foi mantida para elas: {0}',
+    },
+    'StackingLogAnalysisTab': {
+        'The summary logged when stacking finished could not read the headers of {0} frame(s).': 'O resumo registrado quando o empilhamento terminou não conseguiu ler os cabeçalhos de {0} frame(s).',
     },
     'NbExtract': {
         'No stars to calibrate on.\nThe image must be plate-solved.': 'Não há estrelas para calibrar.\nA imagem deve ter plate solve.',

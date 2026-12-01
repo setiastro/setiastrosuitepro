@@ -62878,6 +62878,10 @@ better</source>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>警告とエラーのみ</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>スタッキング完了時に記録されたサマリーは、{0} フレームのヘッダーを読み取れませんでした。</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -76555,6 +76559,14 @@ that image with them.</source>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>このショートカットはカーブライブラリにないカーブを指定しているため、それらにはウィンドウ側の選択をそのまま使用しました: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>{0} をキャリブレーション中…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>非表示</translation>
     </message>
   </context>
 </TS>

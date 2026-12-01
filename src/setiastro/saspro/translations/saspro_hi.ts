@@ -62793,6 +62793,10 @@ better</source>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>केवल चेतावनियाँ और त्रुटियाँ</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>स्टैकिंग समाप्त होने पर लॉग किया गया सारांश {0} फ़्रेमों के हेडर नहीं पढ़ सका।</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -76470,6 +76474,14 @@ that image with them.</source>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>यह शॉर्टकट ऐसे कर्व बताता है जो आपकी कर्व लाइब्रेरी में नहीं हैं, इसलिए उनके लिए विंडो का अपना चयन रखा गया: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>{0} कैलिब्रेट किया जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>छुपाएं</translation>
     </message>
   </context>
 </TS>

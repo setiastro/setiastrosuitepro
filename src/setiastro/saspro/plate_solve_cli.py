@@ -182,7 +182,7 @@ _WCS_PREFIXES = ("CRPIX", "CRVAL", "CDELT", "CROTA", "CD1_", "CD2_", "PC",
                  "CTYPE", "CUNIT", "WCSAXES", "LATPOLE", "LONPOLE", "EQUINOX",
                  "PV1_", "PV2_", "A_", "B_", "AP_", "BP_")
 _WCS_EXACT = ("RADESYS", "RADECSYS", "DATE-OBS", "MJD-OBS", "FOCALLEN",
-              "SOLVRMS", "SOLVP95", "SOLVNSTR", "SOLVSRC",
+              "SOLVRMS", "SOLVP95", "SOLVNSTR", "SOLVSRC", "SOLVBIN",
               "BLNDODDS", "BLNDLAYR", "BLNDPAR")
 
 

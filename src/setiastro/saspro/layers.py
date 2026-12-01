@@ -94,20 +94,13 @@ def _mtf_vect(x: np.ndarray, m: float) -> np.ndarray:
     x = np.clip(x, 0.0, 1.0).astype(np.float32)
     m = float(np.clip(m, 1e-6, 1.0 - 1e-6))
 
-    out = np.zeros_like(x, dtype=np.float32)
+    # One pass over the whole array: for x in [0, 1] and m in (0, 1) the
+    # denominator is never zero and M(0) comes out 0. (Selecting the middle
+    # values with boolean masks cost several times as much.)
+    out = ((m - 1.0) * x) / (((2.0 * m - 1.0) * x) - m)
+    out[x >= 1.0] = 1.0        # exactly 1, which the formula can miss by an ulp
 
-    mask0 = x <= 0.0
-    mask1 = x >= 1.0
-    mask_mid = ~(mask0 | mask1)
-
-    xm = x[mask_mid]
-
-    out[mask_mid] = ((m - 1.0) * xm) / (((2.0 * m - 1.0) * xm) - m)
-
-    out[mask0] = 0.0
-    out[mask1] = 1.0
-
-    return np.clip(out, 0.0, 1.0)
+    return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
 def _apply_levels(img: np.ndarray, black_point: float, white_point: float, midtones: float) -> np.ndarray:
     """
@@ -135,11 +128,8 @@ def _apply_levels(img: np.ndarray, black_point: float, white_point: float, midto
     t = (a - bp) / (wp - bp)
     t = np.clip(t, 0.0, 1.0)
 
-    # apply midtones transfer function
-    out = np.empty_like(t, dtype=np.float32)
-    out[..., 0] = _mtf_vect(t[..., 0], m)
-    out[..., 1] = _mtf_vect(t[..., 1], m)
-    out[..., 2] = _mtf_vect(t[..., 2], m)
+    # apply midtones transfer function (elementwise: all channels at once)
+    out = _mtf_vect(t, m)
 
     return np.clip(out, 0.0, 1.0)
 
@@ -232,9 +222,10 @@ def _affine_matrix_from_transform(t: LayerTransform, H: int, W: int) -> np.ndarr
 
 
 def _warp_affine_nearest(src: np.ndarray, out_hw: tuple[int, int], M_src_to_dst: np.ndarray,
-                         *, fill: float = 0.0) -> np.ndarray:
+                         *, fill: float = 0.0, linear: bool = False) -> np.ndarray:
     """
-    Nearest-neighbor warp without deps.
+    Nearest-neighbor warp without deps; linear=True interpolates bilinearly
+    (OpenCV path only), which a sub-pixel shift or a rotation needs.
     src: (Hs,Ws) or (Hs,Ws,C)
     out: (Ht,Wt) or (Ht,Wt,C)
     M_src_to_dst: 3x3 matrix mapping src -> dst.
@@ -255,7 +246,7 @@ def _warp_affine_nearest(src: np.ndarray, out_hw: tuple[int, int], M_src_to_dst:
             M23 = np.asarray(M_src_to_dst, dtype=np.float32)[:2, :]
             out = cv2.warpAffine(
                 np.ascontiguousarray(src), M23, (Wt, Ht),
-                flags=cv2.INTER_NEAREST,
+                flags=cv2.INTER_LINEAR if linear else cv2.INTER_NEAREST,
                 borderMode=cv2.BORDER_CONSTANT,
                 borderValue=(float(fill),) * 4,
             )
@@ -315,7 +306,9 @@ def _apply_transform_to_layer_image(img01_3c: np.ndarray, t: LayerTransform, H: 
     #
     # So caller should pass already-resized (H,W,3) and we rebuild M with H,W.
     M = _affine_matrix_from_transform(t, H, W)
-    warped = _warp_affine_nearest(img01_3c, (H, W), M, fill=0.0).astype(np.float32, copy=False)
+    # Bilinear: nearest made rotated stars stair-stepped and ignored any shift
+    # under half a pixel. Linear can't overshoot, so the result stays in [0, 1].
+    warped = _warp_affine_nearest(img01_3c, (H, W), M, fill=0.0, linear=True).astype(np.float32, copy=False)
     return np.clip(warped, 0.0, 1.0)
 
 def _apply_transform_to_mask(mask01: np.ndarray, t: LayerTransform, H: int, W: int) -> np.ndarray:
@@ -324,7 +317,7 @@ def _apply_transform_to_mask(mask01: np.ndarray, t: LayerTransform, H: int, W: i
         m = m[..., 0] if (m.ndim == 3 and m.shape[2] == 1) else m
     m = _resize_like(m, (H, W))
     M = _affine_matrix_from_transform(t, H, W)
-    warped = _warp_affine_nearest(m, (H, W), M, fill=0.0).astype(np.float32, copy=False)
+    warped = _warp_affine_nearest(m, (H, W), M, fill=0.0, linear=True).astype(np.float32, copy=False)
     return np.clip(warped, 0.0, 1.0)
 
 
@@ -335,13 +328,19 @@ def _luminance01(img: np.ndarray) -> np.ndarray:
     y = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
     return np.clip(y.astype(np.float32, copy=False), 0.0, 1.0)
 
-def _mask_from_doc(doc, *, use_luma: bool = False) -> Optional[np.ndarray]:
+def _mask_from_doc(doc, *, use_luma: bool = False,
+                   hw: "tuple[int, int] | None" = None) -> Optional[np.ndarray]:
+    """hw: the size the mask is wanted at. A brightness mask is then taken
+    from the image already resized there (nearest, so the same values), not
+    from the full-size image (a fast preview's resize comes first)."""
     if doc is None:
         return None
     if use_luma:
         img = getattr(doc, "image", None)
         if img is None:
             return None
+        if hw is not None:
+            img = _resize_like(np.asarray(img), hw)
         return _luminance01(img)
 
     # existing active-mask path
@@ -518,8 +517,26 @@ def _apply_mode(base: np.ndarray, src: np.ndarray, layer: ImageLayer) -> np.ndar
     return src
 
 
+def _prep_cached(cache, key, refs: tuple, params, make):
+    """make(), or what it made last time for the same arrays (compared with
+    `is`, never by id(), which a freed array's successor can reuse) and the
+    same params. cache=None: just make()."""
+    if cache is None:
+        return make()
+    hit = cache.get(key)
+    if (hit is not None and len(hit[0]) == len(refs)
+            and all(a is b for a, b in zip(hit[0], refs)) and hit[1] == params):
+        return hit[2]
+    val = make()
+    if len(cache) > 24:             # a few preview sizes' worth; each entry is an image
+        cache.clear()
+    cache[key] = (refs, params, val)
+    return val
+
+
 def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
-                    max_dim: int | None = None, **kwargs) -> np.ndarray:
+                    max_dim: int | None = None, *, prep_cache: dict | None = None,
+                    **kwargs) -> np.ndarray:
     """
     Composite a base image with a stack of ImageLayer objects.
 
@@ -532,6 +549,11 @@ def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
     - max_dim: if set and the base's longest side exceeds it, the whole composite
       runs at a reduced resolution (for fast live previews). Layer translations are
       scaled accordingly so geometry stays correct. Pass None (default) for full res.
+    - prep_cache: a dict the caller keeps between calls (live previews). The
+      resized/converted base, each layer's resized source with its levels, and
+      each mask are kept in it and reused while their arrays and settings are
+      unchanged, so a transform drag only redoes the warp and the blend. The
+      result is the same. Arrays edited in place are not noticed: clear it then.
     """
     if base_img is None:
         return None
@@ -543,11 +565,14 @@ def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
     # float/3-channel conversion on the small image — this keeps the whole
     # composite at preview resolution instead of converting the full image first.
     scale = 1.0
+    hw0 = (H0, W0)
     if max_dim and max(H0, W0) > int(max_dim):
         scale = float(max_dim) / float(max(H0, W0))
-        base_arr = _resize_like(base_arr, (max(1, int(round(H0 * scale))),
-                                           max(1, int(round(W0 * scale)))))
-    out = _ensure_3c(_float01(base_arr))
+        hw0 = (max(1, int(round(H0 * scale))), max(1, int(round(W0 * scale))))
+    out = _prep_cached(prep_cache, ("base", hw0), (base_img,), None,
+                       lambda: _ensure_3c(_float01(_resize_like(base_arr, hw0))))
+    if prep_cache is not None:
+        out = out.copy()            # the cached one must never be blended into
     H, W = int(out.shape[0]), int(out.shape[1])
 
     # iterate bottom → top so the top-most layer renders last
@@ -563,20 +588,21 @@ def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
         if src is None:
             continue
 
-        # ----- normalize to canvas size + float01 + 3 channels -----
+        # ----- normalize to canvas size + float01 + 3 channels, then levels -----
         # Resize the RAW source to the (possibly downscaled) canvas first, so the
         # float/3-channel conversion runs at preview resolution, not full-res.
-        s = _resize_like(np.asarray(src), (H, W))
-        s = _ensure_3c(_float01(s))
+        lv = (bool(getattr(L, "levels_enabled", False)),
+              float(getattr(L, "black_point", 0.0)),
+              float(getattr(L, "white_point", 1.0)),
+              float(getattr(L, "midtones", 0.5)))
 
-        # ----- per-layer levels -----
-        if bool(getattr(L, "levels_enabled", False)):
-            s = _apply_levels(
-                s,
-                getattr(L, "black_point", 0.0),
-                getattr(L, "white_point", 1.0),
-                getattr(L, "midtones", 0.5),
-            )
+        def _prep_src(src=src, lv=lv):
+            s = _ensure_3c(_float01(_resize_like(np.asarray(src), (H, W))))
+            if lv[0]:
+                s = _apply_levels(s, lv[1], lv[2], lv[3])
+            return s
+
+        s = _prep_cached(prep_cache, ("src", id(L), H, W), (src,), lv, _prep_src)
 
         # ----- apply layer transform in canvas space -----
         # Skip entirely for identity transforms — this is the common case and
@@ -608,9 +634,20 @@ def composite_stack(base_img: np.ndarray, layers: List[ImageLayer],
 
         # ----- optional mask (transformed to match the layer) -----
         if getattr(L, "mask_doc", None) is not None:
-            m = _mask_from_doc(L.mask_doc, use_luma=bool(getattr(L, "mask_use_luma", False)))
+            mdoc = L.mask_doc
+            use_luma = bool(getattr(L, "mask_use_luma", False))
+            if use_luma:
+                mref = getattr(mdoc, "image", None)
+            else:
+                _mid = getattr(mdoc, "active_mask_id", None)
+                mref = getattr((getattr(mdoc, "masks", {}) or {}).get(_mid), "data", None) if _mid else None
+
+            def _prep_mask(mdoc=mdoc, use_luma=use_luma):
+                mm = _mask_from_doc(mdoc, use_luma=use_luma, hw=(H, W))
+                return None if mm is None else _resize_like(mm, (H, W))
+
+            m = _prep_cached(prep_cache, ("mask", id(L), H, W), (mdoc, mref), use_luma, _prep_mask)
             if m is not None:
-                m = _resize_like(m, (H, W))
 
                 # Apply SAME (scaled) transform to mask so it stays registered with
                 # the layer pixels. Skip when the transform is identity.

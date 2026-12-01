@@ -31,7 +31,7 @@ p { margin: 6px 0; }
 <h1>Layers Dock</h1>
 
 <div class="hero">
-<b>Non-destructive layer compositing over any open view.</b> Stack other views on top of your base image as layers, each with its own blend mode (30 to pick from), opacity, mask, transform, and per-layer levels — the base view is never touched until you explicitly merge. A floating preview window with a draggable before/after split shows the composite in real time, rendered in two tiers: an instant downsampled fast preview on the GUI thread, then a full-resolution render on a background worker. Drop another view into the dock to add it as a layer. Drop a view onto an existing layer to use it as a mask. When you're happy, merge the stack back to the view, into a new document, or just the selected layers into one baked raster.
+<b>Non-destructive layer compositing over any open view.</b> Stack other views on top of your base image as layers, each with its own blend mode (30 to pick from), opacity, mask, transform, and per-layer levels — the base view is never touched until you explicitly merge. A floating preview window with a draggable before/after split shows the composite in real time, rendered in two tiers: an instant downsampled fast preview on the GUI thread, then a full-resolution render on a background worker. Add an open view as a layer from the Add Layer menu, or drag its tab onto the list. Shift+drag a view onto a layer to use it as that layer's mask. When you're happy, merge the stack back to the view, into a new document, or just the selected layers into one baked raster.
 </div>
 
 <h2>1. The non-destructive promise</h2>
@@ -48,44 +48,43 @@ p { margin: 6px 0; }
 
 <h2>2. The dock layout</h2>
 <ul>
-<li><b>Top row</b> — View selector combo (every open SASpro view appears here), and the <b>👁 Preview</b> toggle. Clicking Preview opens the floating preview window where you'll see the composite.</li>
-<li><b>Layer list</b> — one row per layer, top of the list = top of the stack. The base view appears as a greyed-out row at the bottom with its own levels controls.</li>
-<li><b>Bottom row</b> — Merge → Push to View, Merge → New Document, Merge Selected → Single Layer, Clear All Layers.</li>
+<li><b>Top row</b> — the <b>View</b> picker (the image the layers sit on; every open view keeps its own stack) and the <b>👁 Preview</b> toggle, which opens the floating preview window where you'll see the composite.</li>
+<li><b>Layer list</b> — one row per layer, top of the list = top of the stack. Each row shows an eye (click it to show or hide the layer), a thumbnail of the layer's source, a mask thumbnail when the layer has a mask, the layer's name, and a summary line: blend mode, opacity, and <i>Levels</i> / <i>Transformed</i> when those are on. The base image is the last row, with a lock.</li>
+<li><b>Action bar</b> — <b>Add Layer</b>, then Duplicate, Move Up, Move Down, Merge Selected → Single Layer, Delete, and (after the divider) Clear All Layers. Hover a button for its name.</li>
+<li><b>Layer card</b> — the settings of the selected layer: blend mode, opacity, mask, levels and transform (§4).</li>
+<li><b>Bottom row</b> — <b>Merge → Push to View</b> and <b>Merge → New Document</b>.</li>
 </ul>
+<p>Drag a row up or down to reorder the stack. <b>Del</b> deletes the selected layers. Right-click a row for the same actions plus <b>Go to Source View</b> (brings up the view the layer comes from), <b>Reset Transform</b> and <b>Remove Mask</b>.</p>
 
 <h2>3. Adding a layer</h2>
-<p>Drag another open view's title bar (or thumbnail) into the Layers dock. A new layer appears at the top of the stack, with that view as its live source — if you later run a tool on the source view that changes its pixels, the composite re-renders automatically to pick up the new data. The layer name shows the source view's title and updates when you rename the view.</p>
+<p>Click <b>Add Layer</b> and pick an open view, or drag a view's ⧉ tab onto the list. From the menu, the new layer goes just above the selected layer. Dragged, it goes where you drop it: a line shows the spot, and dropping on empty space puts it on top. The layer keeps that view as its live source — if you later run a tool on the source view that changes its pixels, the composite re-renders automatically to pick up the new data, and the thumbnail follows. The layer name shows the source view's title and updates when you rename the view.</p>
 
-<p>You can also drop the same view multiple times for different roles (one copy as a blend layer, another as a mask), or drop a document that isn't open as a subwindow — SASpro resolves it by document UID, pointer, or file path depending on what the drop payload carries.</p>
+<p>You can add the same view more than once (one copy as a blend layer, another as a mask), including the view you're layering on (marked <i>this view</i> in the menu). <b>Duplicate</b> copies a layer with all its settings and puts the copy just above it.</p>
 
-<h2>4. The row controls</h2>
-<p>Each layer row has four sub-rows:</p>
+<h2>4. The layer card</h2>
+<p>Click a row to edit that layer in the card under the list; the card's title is the layer's name. Changes show in the preview straight away.</p>
 
-<h3>4.1. Main controls</h3>
+<h3>4.1. Blend and opacity</h3>
 <ul>
-<li><b>Visibility checkbox</b> — toggle this layer on/off without removing it.</li>
-<li><b>Layer name</b> — shows the source view's title (click the source view, rename it, and the layer label follows).</li>
-<li><b>Blend mode</b> — 30-mode dropdown (see §6).</li>
-<li><b>Opacity</b> — slider + spinbox paired bidirectionally. 0.00 to 1.00.</li>
-<li><b>Transform…</b> — opens the live-preview transform dialog (translate, rotate, scale about a pivot). Button shows an asterisk when a non-identity transform is active.</li>
-<li><b>↑ / ↓</b> — move this layer up or down in the stack.</li>
-<li><b>✕</b> — delete this layer.</li>
+<li><b>Blend</b> — the blend mode, listed by family (darken, lighten, contrast, difference, average, luminance-aware) in the order of §6.</li>
+<li><b>Opacity</b> — 0 to 100 %.</li>
+<li><b>Sigmoid</b> — appears only for the Sigmoid mode: <b>Center</b> (0 to 1, default 0.5) and <b>Strength</b> (0.1 to 50, default 10). These shape the luma-dependent blend curve — see §6 under Sigmoid.</li>
 </ul>
 
-<h3>4.2. Mask controls</h3>
-<p>Pick any open view from the <b>Mask</b> dropdown to use its luminance as this layer's mask. <b>Invert</b> flips the mask. <b>Clear</b> removes the mask assignment. Alternatively, drop a view directly onto an existing layer row — SASpro recognizes the mask MIME type and assigns it as this layer's mask automatically, including any invert and feather settings carried in the drop payload.</p>
+<h3>4.2. Mask</h3>
+<p>Pick any open view from the <b>Mask</b> list to use its brightness as this layer's mask: white shows the layer, black hides it. Pick <b>(none)</b> to remove it. <b>Invert</b> flips the mask. Or Shift+drag a view's ⧉ tab onto a layer row: the row is outlined while you hover, and that view becomes the mask of that layer. A masked layer shows the mask's thumbnail beside its own (drawn inverted when Invert is on).</p>
 
 <div class="tip">
 <b>Luminance masks follow the layer.</b> When you transform a layer (rotate it, scale it, nudge it), its mask gets the <i>exact same transform</i> applied so the two stay registered. A galaxy mask you painted at native orientation stays aligned to the galaxy after you rotate the whole layer 45°.
 </div>
 
 <h3>4.3. Per-layer levels</h3>
-<p>Each layer has its own levels adjustment that applies <i>before</i> the blend mode runs. Enable the checkbox, set black point, midtones, and white point (0 to 1 for all three). Uses the same PixInsight-style midtones transfer function as SASpro's main Levels tool, so adjustments translate predictably if you later bake the layer. Midtones = 0.5 is neutral; lower brightens, higher darkens.</p>
+<p>Each layer has its own levels adjustment that applies <i>before</i> the blend mode runs. Tick <b>Levels</b> and set black point, midtones, and white point (0 to 1 for all three). Uses the same PixInsight-style midtones transfer function as SASpro's main Levels tool, so adjustments translate predictably if you later bake the layer. Midtones = 0.5 is neutral; lower brightens, higher darkens.</p>
 
-<p>The base view row (greyed at the bottom of the list) also has a levels block that applies to the base image before any layers are composited on top. Useful for setting a stretch on the base that you don't want to commit until you merge.</p>
+<p>Select the base row (the last one) to set levels on the base image itself; they apply before any layers are composited on top. Useful for setting a stretch on the base that you don't want to commit until you merge. Blend, opacity, mask and transform don't apply to the base.</p>
 
-<h3>4.4. Sigmoid parameters</h3>
-<p>When the blend mode is set to <b>Sigmoid</b>, two extra controls appear: <b>Center</b> (0 to 1, default 0.5) and <b>Strength</b> (0.1 to 50, default 10). These control the shape of the luma-dependent blend curve — see §6 under Sigmoid.</p>
+<h3>4.4. Transform</h3>
+<p><b>Transform…</b> puts handles on the layer in the preview window to move, scale and rotate it (§7). Beside it the card shows what is applied (shift, rotation, scale). Right-click the row and choose <b>Reset Transform</b> to put the layer back.</p>
 
 <h2>5. The preview window</h2>
 <p>Click <b>👁 Preview</b> to open the floating preview window. It's non-modal, so you can keep it visible while you tweak the dock. Three controls at the top:</p>
@@ -172,13 +171,17 @@ p { margin: 6px 0; }
 <p><b>Sigmoid</b> is unique: the blend weight is a logistic function of the <i>base's</i> luminance, with user-controlled center and strength. At center = 0.5, strength = 10 (defaults), dark base pixels keep mostly the base, bright base pixels transition smoothly to the source. Great for pasting bright stars from a short-exposure frame onto a long-exposure stack — the sharp stars replace the bloated ones only where the base is bright.</p>
 
 <h2>7. Transforms</h2>
-<p>The <b>Transform…</b> button on each layer row opens a dialog with five numeric inputs:</p>
+<p>Select a layer and click <b>Transform…</b> in the layer card (or right-click the row → Transform…). The preview window opens with a box around the layer, handles on its corners and edges, and a round handle above its top edge. The composite updates as you drag.</p>
 <ul>
-<li><b>Translate X / Y</b> (pixels) — shift the layer. Negative values move left/up.</li>
-<li><b>Rotate</b> (degrees) — rotation about a pivot (defaults to image center).</li>
-<li><b>Scale X / Y</b> — independent horizontal and vertical scaling. Values below 1 shrink, above 1 enlarge.</li>
+<li><b>Move</b> — drag inside the box. Hold Shift to move straight across or straight down. The arrow keys nudge it 1 px (Shift: 10 px, Ctrl: 0.1 px).</li>
+<li><b>Scale</b> — drag a corner handle: the layer keeps its proportions and the opposite corner stays put. Shift scales width and height freely; Alt scales from the centre. Edge handles stretch one direction only.</li>
+<li><b>Rotate</b> — drag the round handle, or drag from just outside a corner (the pointer turns into a curved arrow). The layer turns about its centre; Shift turns it in 15° steps.</li>
+<li><b>Pan and zoom</b> — the mouse wheel zooms; Space+drag or the middle button pans; <b>Fit</b> shows the whole image and the whole layer box.</li>
 </ul>
-<p>Changes apply live with a 120 ms debounce — tweak a slider and the preview catches up without a tool call per keystroke. Hitting <b>Reset</b> zeros everything. Hitting <b>Cancel</b> restores the transform that was active before you opened the dialog. Hitting <b>OK</b> commits.</p>
+<p>The bar above the preview shows the numbers while you drag, and you can type them too: <b>X</b> / <b>Y</b> (pixels; negative moves left/up), <b>Rotate</b> (degrees, clockwise), and <b>Scale</b> for width and height (%), kept together while the link button is on.</p>
+<p><b>Difference view</b> draws the layer in Difference mode while you transform it, at full strength and without its mask. Wherever it matches the image below it turns black, which makes lining up stars or a galaxy much easier. It only changes the preview; the layer keeps its own blend mode.</p>
+<p><b>Done</b> (or Enter) keeps the transform; clicking another layer, the card's <b>Finish</b> button, or closing the preview keeps it too. <b>Cancel</b> (or Esc) puts back what the layer had when you clicked Transform…. <b>Reset</b> removes the transform altogether.</p>
+<p>While you drag, the preview renders at reduced size, about 30 times a second; it sharpens when you pause and renders at full resolution when you let go. Layers are resampled bilinearly, so shifts of a fraction of a pixel count and rotated stars stay round.</p>
 
 <p>The transform applies to both the layer pixels <i>and</i> the layer's mask (if any), so a rotated galaxy stays masked correctly. The identity transform (no translation, no rotation, scale = 1,1) is detected automatically and skipped entirely — no warp pass runs when the transform is a no-op, which is the common case for most layers and keeps composites fast.</p>
 
@@ -202,10 +205,10 @@ p { margin: 6px 0; }
 <p>Flattens the composite into a brand-new document. The source view is left completely untouched and its layer stack remains active. The new document's title appends "_merged" to the source view's title. Useful when you want to keep iterating on the layers while also saving a snapshot of the current state.</p>
 
 <h3>Merge Selected → Single Layer</h3>
-<p>Select two or more layer rows (Ctrl+click or Shift+click), then click this. SASpro composites just those layers against whatever's below them, bakes the result as a new raster <code>ImageLayer</code> (no source document, just pixels), and replaces the selected range with that one baked layer. Layers above and below the selection are preserved exactly. Useful for consolidating a sub-stack you've finished tweaking so later changes to other layers don't trigger expensive recomposites of the frozen sub-group.</p>
+<p>Select two or more layer rows (Ctrl+click or Shift+click), then click the Merge Selected button in the action bar (or right-click → Merge Selected → Single Layer). SASpro composites just those layers against whatever's below them, bakes the result as a new raster <code>ImageLayer</code> (no source document, just pixels), and replaces the selected range with that one baked layer. Layers above and below the selection are preserved exactly. Useful for consolidating a sub-stack you've finished tweaking so later changes to other layers don't trigger expensive recomposites of the frozen sub-group.</p>
 
 <h2>10. Clear All Layers</h2>
-<p>Removes every layer from the current view's stack. The base view returns to its untouched pixels. Doesn't delete any source documents — you can drop them back in to rebuild.</p>
+<p>Removes every layer from the current view's stack (it asks first when there's more than one). The base view returns to its untouched pixels. Doesn't delete any source documents — you can drop them back in to rebuild.</p>
 
 <h2>11. Workflow recipes</h2>
 
@@ -234,7 +237,7 @@ p { margin: 6px 0; }
 </div>
 
 <div class="workflow">
-<b>Transform-only workflow for registration.</b> Drop a reference frame as a layer, enable only translate/rotate/scale, open the Transform dialog, nudge until features line up visually in the before/after split. The 120 ms live preview gives you instant feedback. Use the mask of your main galaxy to see only its registration, not the field.
+<b>Transform-only workflow for registration.</b> Drop a reference frame as a layer, select it and click Transform…. Turn on <b>Difference view</b>, then drag, rotate and nudge (arrow keys, Ctrl+arrow for 0.1 px) until the stars go black. Click Done, then set the layer's real blend mode. Use the mask of your main galaxy to see only its registration, not the field.
 </div>
 
 <div class="workflow">
@@ -251,7 +254,7 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 
 <b>Compositing engine.</b> Pure NumPy with optional <b>OpenCV</b> fast paths for resize (<code>cv2.resize</code> INTER_NEAREST) and affine warping (<code>cv2.warpAffine</code>). Falls back to NumPy mgrid/indexing when OpenCV isn't available. Transform math built from standard 3×3 affine composition.<br><br>
 
-<b>UI.</b> PyQt6 — QDockWidget host, QListWidget-of-widgets for the layer rows (so each row carries its own slider/spinbox/combo state), QDialog preview window with custom QPainter canvas for the split view and zoom/pan. Background composite worker is a plain QObject on a QThread with a generation counter to discard stale results. Live transform dialog uses a 120 ms QTimer for debounced apply.<br><br>
+<b>UI.</b> PyQt6 — QDockWidget host, QListWidget with a painted row per layer (eye, thumbnails, name, summary) and one settings card for the selected layer, QDialog preview window with custom QPainter canvas for the split view and zoom/pan. Background composite worker is a plain QObject on a QThread with a generation counter to discard stale results. The transform is drawn and dragged on the preview canvas (QPainter), with a throttled preview-size composite while dragging.<br><br>
 
 <b>Drag &amp; drop.</b> MIME types <code>MIME_VIEWSTATE</code> (adds a layer from a view) and <code>MIME_MASK</code> (assigns a view as a mask on the hovered layer) are defined in <code>setiastro.saspro.dnd_mime</code> and shared with the SASpro view manager so any subwindow drag source works.
 </div>
@@ -321,7 +324,7 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <p>where T_t is translation by (t_x, t_y), T_p is translation by the pivot (default = image center), R is a 2D rotation by θ, S is diagonal scale with s_x and s_y, and T_{-p} is translation by the negative pivot. The composition reads right-to-left: translate to origin, scale, rotate, translate back to the pivot, then apply the user's translation.</p>
 <p>For sampling, we invert and apply dest → source:</p>
 <div class="matheq-hero">(x_s, y_s)^T = M^{-1} \cdot (x_d, y_d, 1)^T</div>
-<p>Nearest-neighbor lookup fills the destination grid. OpenCV's <code>cv2.warpAffine</code> provides a fast C path when available; otherwise SASpro uses a vectorized NumPy implementation with explicit valid-region masking. Singular matrices (e.g. s_x = 0) are caught and return the fill color.</p>
+<p>Bilinear interpolation fills the destination grid (OpenCV's <code>cv2.warpAffine</code> with <code>INTER_LINEAR</code>); bilinear can't overshoot, so results stay in [0, 1]. Without OpenCV, SASpro falls back to a vectorized NumPy nearest-neighbour implementation with explicit valid-region masking. Singular matrices (e.g. s_x = 0) are caught and return the fill color.</p>
 
 <h3>13.9. The two-tier preview architecture</h3>
 <p>Two debounced timers drive the preview:</p>

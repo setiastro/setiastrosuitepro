@@ -43,7 +43,7 @@ __all__ = [
     "master_outputs", "frame_reconciliation", "slowest_steps", "fmt_hms",
     "SEV_ERROR", "SEV_WARN", "SEV_INFO", "SUMMARY_BEGIN", "SUMMARY_END",
     "StackedRun", "frame_stems", "run_stems", "stacked_stems",
-    "rebuild_acquisition_summary",
+    "rebuild_acquisition_summary", "summary_unreadable_frames",
 ]
 
 # ── severity ────────────────────────────────────────────────────────────────
@@ -398,6 +398,22 @@ _HDR = re.compile(r"^#\s*([A-Za-z ]+?):\s*(.*)$")
 # summary text may be translated, the markers must not be.
 SUMMARY_BEGIN = "📋 Stacking Summary"
 SUMMARY_END = "📋 End of Stacking Summary"
+
+# A logged summary's line for frames whose header could not be read: filter
+# 'Unknown' with no exposure at all, "Unknown   232 frames,   0s   (232 × 0s)".
+_UNREAD_LINE = re.compile(r"^\s+Unknown\s+(\d+) frames,\s+0s\s+\((\d+) × 0s\)\s*$", re.M)
+
+
+def summary_unreadable_frames(text: str) -> int:
+    """How many frames a logged Acquisition Summary could not read a header
+    for. Until 2026-11-30 the stacker read each virtual normalized frame
+    (mono, a recipe with no _n.fit) as a missing file, so all but the
+    reference landed there and the summary was mostly 'Unknown'. Language-
+    independent: 'Unknown', 'frames' and the durations are never translated."""
+    for m in _UNREAD_LINE.finditer(text or ""):
+        if m.group(1) == m.group(2):
+            return int(m.group(1))
+    return 0
 
 _NUM = r"([-+]?\d+(?:\.\d+)?)"
 

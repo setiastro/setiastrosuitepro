@@ -61957,6 +61957,10 @@ better</source>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>Только предупреждения и ошибки</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>Сводка, записанная по завершении сложения, не смогла прочитать заголовки {0} кадров.</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -75721,6 +75725,14 @@ that image with them.</source>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>В этом ярлыке указаны кривые, которых нет в вашей библиотеке кривых, поэтому для них оставлен выбор, заданный в окне: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>Калибровка {0}…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>Скрыть</translation>
     </message>
   </context>
 </TS>

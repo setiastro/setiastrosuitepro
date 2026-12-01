@@ -93,6 +93,7 @@ from setiastro.saspro.sfcc import (
     SFCCDialog,
 )
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.nb_filter_names import dual_preset_for_document
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -934,6 +935,7 @@ class NBExtractDialog(SFCCDialog):
 
         self._wire_nb_ui()
         self._load_nb_settings()
+        self._nb_follow_active()
 
     # ── UI ────────────────────────────────────────────────────────────────────
 
@@ -1029,6 +1031,14 @@ class NBExtractDialog(SFCCDialog):
         self.nb_custom_names_row.setLayout(row_names)
         self.nb_custom_names_row.setVisible(False)   # hidden until Custom selected
         grid.addWidget(self.nb_custom_names_row, 4, 0, 1, 3)
+
+        # Where Filter type came from when it was read off the image
+        # (_detect_filter_preset); hidden otherwise.
+        self.nb_filter_hint = QLabel("")
+        self.nb_filter_hint.setWordWrap(True)
+        self.nb_filter_hint.setEnabled(False)      # the theme's quieter text colour
+        self.nb_filter_hint.setVisible(False)
+        grid.addWidget(self.nb_filter_hint, 5, 0, 1, 3)
         col.addWidget(grp)
 
         # ── Options, with the Q overrides folded away ──────────────────
@@ -1277,6 +1287,7 @@ class NBExtractDialog(SFCCDialog):
         self.nb_line2_name.textChanged.connect(self._refresh_line_labels)
         # Remember which filter was last selected, and the star cap.
         self.nb_preset_combo.currentIndexChanged.connect(self._save_nb_settings)
+        self.nb_preset_combo.currentIndexChanged.connect(self._sync_filter_hint)
         self.nb_max_cal_spin.valueChanged.connect(self._save_nb_settings)
 
         # A calibration belongs to its filter windows and the stars it used:
@@ -1717,7 +1728,112 @@ class NBExtractDialog(SFCCDialog):
         s.setValue(_SK_MAX_CAL, self.nb_max_cal_spin.value()
                    if hasattr(self, "nb_max_cal_spin") else 300)
         self._save_current_filter_bandpass()
-        
+
+    # ── Filter type from the image ────────────────────────────────────────────
+
+    def _nb_follow_active(self):
+        """Follow the active view: each RGB image switched to sets Filter type
+        from its own filter name (_detect_filter_preset). Disconnected when
+        the dialog finishes or closes."""
+        self._nb_detect_doc = None        # the last image read (one read per image)
+        self._nb_auto_preset = None       # the preset that image named, if any
+        self._nb_auto_from = ("", "")     # (text it was read from, "keyword" | "file name")
+        self._nb_follow_conn = None
+        mw = getattr(self, "main_win", None)
+        if mw is not None and hasattr(mw, "currentDocumentChanged"):
+            try:
+                mw.currentDocumentChanged.connect(self._on_nb_active_changed)
+                self._nb_follow_conn = True
+            except Exception:
+                self._nb_follow_conn = None
+        self.finished.connect(self._nb_unfollow)
+
+    def _nb_unfollow(self, *_):
+        if getattr(self, "_nb_follow_conn", None):
+            try:
+                self.main_win.currentDocumentChanged.disconnect(self._on_nb_active_changed)
+            except Exception:
+                pass
+        self._nb_follow_conn = None
+        self._nb_detect_doc = None
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        # Headless runs never show the dialog, so their Filter type stays
+        # what the preset dict (or the remembered setting) says.
+        try:
+            self._detect_filter_preset(self.doc_manager.get_active_document())
+        except Exception:
+            pass
+
+    def _on_nb_active_changed(self, doc):
+        if self.isVisible():
+            self._detect_filter_preset(doc)
+
+    def _detect_filter_preset(self, doc):
+        """
+        Set Filter type to the dual-band filter the image names, read the way
+        the Stacking Suite's dual-band split reads a frame: the FILTER keyword,
+        or the file name when the header has none (nb_filter_names).
+
+        Once per image, so switching back to an image already read keeps a
+        choice the user made for it. Views that aren't RGB are passed over
+        (Extract's two line images become active as they open), and a name
+        that doesn't say which filter it is leaves the dropdown as it is.
+        A filter set this way isn't saved as the last one used: that stays
+        the user's own pick, for the next unlabelled image.
+        """
+        if (getattr(self, "_headless", False) or getattr(self, "_running", False)
+                or not hasattr(self, "_nb_auto_preset")):
+            return
+        img = getattr(doc, "image", None)
+        if img is None or getattr(img, "ndim", 0) != 3 or img.shape[2] != 3:
+            return
+        # The same image arrives as its view's _DocProxy (view activation,
+        # get_active_document) or as the ImageDocument itself (plate solve,
+        # Copy Astrometry re-emit currentDocumentChanged): compare the base.
+        try:
+            key = object.__getattribute__(doc, "_base_doc")
+        except AttributeError:
+            key = doc
+        if key is self._nb_detect_doc:
+            return
+        self._nb_detect_doc = key
+        hit = dual_preset_for_document(doc)
+        idx = self.nb_preset_combo.findText(hit[0]) if hit else -1
+        if idx < 0:
+            self._nb_auto_preset = None
+            self._sync_filter_hint()
+            return
+        self._nb_auto_preset = hit[0]
+        self._nb_auto_from = (hit[1], hit[2])
+        if idx != self.nb_preset_combo.currentIndex():
+            was = getattr(self, "_nb_loading_settings", False)
+            self._nb_loading_settings = True      # not the user's pick: don't save it
+            try:
+                self.nb_preset_combo.setCurrentIndex(idx)
+            finally:
+                self._nb_loading_settings = was
+        self._sync_filter_hint()
+
+    def _sync_filter_hint(self, *_):
+        """Say where Filter type came from while it shows what the image named."""
+        lab = getattr(self, "nb_filter_hint", None)
+        if lab is None:
+            return
+        auto = getattr(self, "_nb_auto_preset", None)
+        if not auto or self.nb_preset_combo.currentText() != auto:
+            lab.setVisible(False)
+            return
+        text, source = self._nb_auto_from
+        if source == "keyword":
+            shown = text if len(text) <= 32 else text[:31] + "…"
+            lab.setText(self.tr("Set from the image's FILTER keyword: {0}").format(shown))
+        else:
+            lab.setText(self.tr("Set from the image's file name."))
+        lab.setToolTip(text)
+        lab.setVisible(True)
+
     # ── SED loading ───────────────────────────────────────────────────────────
 
     def _load_sed_nm(self, extname: str) -> Tuple[np.ndarray, np.ndarray]:
@@ -2717,6 +2833,7 @@ class NBExtractDialog(SFCCDialog):
         self._cal_doc = None
         self._nb_star_records = []
         self._fallback_mode = False
+        self._nb_unfollow()   # a hidden dialog closes without finished
         self._cleanup()   # call directly instead of relying on super chain
         ev.accept()
         super().closeEvent(ev)

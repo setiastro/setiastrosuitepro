@@ -64079,6 +64079,10 @@ mejor</translation>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>Solo advertencias y errores</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>El resumen registrado al terminar el apilado no pudo leer las cabeceras de {0} cuadro(s).</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -77843,6 +77847,14 @@ esa imagen con ella.</translation>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>Este acceso directo hace referencia a curvas que no están en su biblioteca de curvas, por lo que para ellas se mantuvo la elección de la propia ventana: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>Calibrando {0}…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>Ocultar</translation>
     </message>
   </context>
 </TS>

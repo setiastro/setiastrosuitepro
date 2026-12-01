@@ -18374,8 +18374,13 @@ _ADDITIONS_2026_11_30_SPECCAL_NBX = {
         'Not in your curve library': 'Haipo kwenye maktaba yako ya mikunjo',
     },
     'SpectralCalibrationPreset': {
+        'Calibrating {0}…': 'Inacalibrate {0}…',
+        'Hide': 'Ficha',
         'Drag to the canvas or into a Function Bundle for a {0} shortcut with these\nsettings, or onto Essentials to add {0}. Drop it on an image to calibrate\nthat image with them.': 'Vuta hadi kwenye turubai au ndani ya Kifurushi cha Vitendakazi ili kupata njia ya mkato ya {0} yenye mipangilio\nhii, au kwenye Zana Muhimu ili kuongeza {0}. Idondoshe kwenye picha ili kusawazisha\npicha hiyo kwa mipangilio hiyo.',
         "This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}": 'Njia hii ya mkato inataja mikunjo ambayo haipo kwenye maktaba yako ya mikunjo, kwa hiyo chaguo la dirisha lenyewe limebakizwa kwa mikunjo hiyo: {0}',
+    },
+    'StackingLogAnalysisTab': {
+        'The summary logged when stacking finished could not read the headers of {0} frame(s).': 'Muhtasari uliorekodiwa stacking ilipomalizika haukuweza kusoma headers za fremu {0}.',
     },
     'NbExtract': {
         'No stars to calibrate on.\nThe image must be plate-solved.': 'Hakuna nyota za kufanyia calibration.\nPicha lazima iwe imefanyiwa plate-solve.',

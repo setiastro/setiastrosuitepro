@@ -32,6 +32,7 @@ from setiastro.saspro.stacking_log_analysis import (
     SEV_ERROR, SEV_WARN, fmt_hms, find_stacking_logs, frame_reconciliation,
     frame_stems, master_outputs, parse_stacking_log,
     rebuild_acquisition_summary, run_stems, slowest_steps,
+    summary_unreadable_frames,
 )
 
 __all__ = ["StackingLogAnalysisTab"]
@@ -460,6 +461,8 @@ class StackingLogAnalysisTab(QWidget):
         row.addStretch(1)
         lay.addLayout(row)
         self._acq = []                  # (clock, text, source) per run
+        self._acq_fallback = []         # logged summaries a rebuild replaces
+        self._acq_unread = 0            # frames those could not read
         self._acq_why = ""
         self._acq_todo = None           # report still to be rebuilt
         self._acq_job = 0               # newest header-reading job
@@ -522,6 +525,9 @@ class StackingLogAnalysisTab(QWidget):
         except Exception as e:
             self._acq_why = self.tr("Couldn't rebuild the summary from this "
                                     "log: {0}").format(e)
+        if not self._acq and self._acq_fallback:
+            # Nothing rebuilt: the logged summary, flaws and all, beats none.
+            self._acq, self._acq_why = list(self._acq_fallback), ""
         self._fill_acq()
 
     def _frame_records(self, headers) -> dict:
@@ -581,6 +587,9 @@ class StackingLogAnalysisTab(QWidget):
                           "frames it stacked.")
         else:
             msg = self.tr("Rebuilt from this log.")
+        if source != "logged" and self._acq_unread:
+            msg += " " + self.tr("The summary logged when stacking finished could not "
+                                 "read the headers of {0} frame(s).").format(self._acq_unread)
         if source.endswith("+notes"):
             msg += " " + self.tr("See the note at the bottom.")
         if len(self._acq) > 1:
@@ -855,7 +864,13 @@ class StackingLogAnalysisTab(QWidget):
 
         # --- acquisition summary (first: a failure further down must not
         # leave the previous log's summary on screen to be copied)
-        self._acq = [(clock, text, "logged") for clock, text in rep.summaries]
+        logged = [(clock, text, "logged") for clock, text in rep.summaries]
+        # A summary logged without its frames' headers (virtual normalized
+        # frames, before 2026-11-30: mostly 'Unknown') is rebuilt from the log
+        # and the frames instead. The logged one stays as the fallback.
+        self._acq_unread = sum(summary_unreadable_frames(t) for _c, t, _s in logged)
+        self._acq_fallback = logged if (self._acq_unread and rep.runs) else []
+        self._acq = [] if self._acq_fallback else logged
         self._acq_why = ""
         self._acq_job += 1                       # drop any read still running
         self._acq_todo = None if self._acq else rep

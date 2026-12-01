@@ -1,11 +1,11 @@
 # saspro/hdr_composition.py
 """HDR composition of aligned linear frames with different exposure times.
 
-The longest exposure is the base. Saturated pixels are replaced with the
-matching pixels of each shorter exposure, scaled by a robust linear fit
-measured on the unsaturated overlap. Restored pixels stay above the
-saturation threshold on purpose: later frames must not treat that recovered
-signal as clipped.
+The longest exposure is the base. Pixels clipped in any channel are replaced,
+in every channel, with the matching pixels of each shorter exposure, scaled
+by the long/short flux ratio of stars unclipped in both (bright pixels when
+there are too few stars). Restored pixels stay above the saturation threshold
+on purpose: later frames must not treat that recovered signal as clipped.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import re
 
 import numpy as np
 from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter
+from scipy.ndimage import label as ndi_label
 
 from PyQt6.QtCore import Qt, QSettings
 from PyQt6.QtWidgets import (
@@ -475,6 +476,42 @@ def _disk(radius: int) -> np.ndarray:
     return (x * x + y * y) <= (radius * radius)
 
 
+_CROSS = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], dtype=bool)
+
+
+def _grow(mask: np.ndarray, structure: np.ndarray | None = None,
+          iterations: int = 1) -> np.ndarray:
+    """Binary dilation; scipy's default cross when no structure is given.
+
+    cv2 when it loads: scipy took 1-2 s per call on a 47 Mpx frame. Same
+    result, since OpenCV's default border never grows anything inward.
+    """
+    region = np.ascontiguousarray(mask, dtype=bool)
+    kernel = _CROSS if structure is None else np.asarray(structure, dtype=bool)
+    try:
+        import cv2
+        grown = cv2.dilate(region.view(np.uint8), kernel.astype(np.uint8),
+                           iterations=int(iterations))
+        return grown.astype(bool)
+    except Exception:
+        return binary_dilation(region, structure=kernel, iterations=int(iterations))
+
+
+def _distance_to(region: np.ndarray) -> np.ndarray:
+    """Exact Euclidean distance from every pixel to the nearest ``region`` pixel.
+
+    OpenCV's precise transform is exact like scipy's and took 0.4 s where
+    scipy's took 6 s on a 47 Mpx frame.
+    """
+    outside = np.ascontiguousarray(~np.asarray(region, dtype=bool))
+    try:
+        import cv2
+        return cv2.distanceTransform(outside.view(np.uint8), cv2.DIST_L2,
+                                     cv2.DIST_MASK_PRECISE)
+    except Exception:
+        return distance_transform_edt(outside)
+
+
 def _feather(saturated: np.ndarray, growth: int, smoothness: float) -> np.ndarray:
     """Mask that is 1 on the saturated core and ramps to 0 outside it.
 
@@ -483,13 +520,13 @@ def _feather(saturated: np.ndarray, growth: int, smoothness: float) -> np.ndarra
     """
     region = np.asarray(saturated, dtype=bool)
     if int(growth) > 0:
-        region = binary_dilation(region, structure=_disk(int(growth)))
+        region = _grow(region, structure=_disk(int(growth)))
     if not np.any(region):
         return np.zeros(region.shape, dtype=np.float32)
     if float(smoothness) <= 0.0:
         return region.astype(np.float32)
     # Distance to the nearest inside pixel. Inside the region this is 0.
-    outside = distance_transform_edt(~region)
+    outside = _distance_to(region)
     t = np.clip(outside / float(smoothness), 0.0, 1.0).astype(np.float32, copy=False)
     ramp = 1.0 - t
     # Smoothstep on the way down, still exactly 1 on the whole grown core.
@@ -563,7 +600,15 @@ def _clipped_median(values: np.ndarray) -> float:
 
 
 def _fit_scale(xs: np.ndarray, ys: np.ndarray) -> tuple[float, float] | None:
-    """Scale from the signal above sky, so a sky-dominated frame still yields a slope."""
+    """Scale from the signal above sky, so a sky-dominated frame still yields a slope.
+
+    Last resort only (see _measure_gain). It picks its "signal" pixels by the
+    brightness of ``xs``, the short frame, and in a real short master that is
+    mostly sky those picks are noise peaks the long frame does not share: on
+    Frank's Cat's Eye and M57 pairs it returned 0.35-1.3 for true ratios of
+    7-14. It stays for frames with neither stars nor high-S/N pixels, such as
+    a noiseless synthetic, where it is exact.
+    """
     if xs.size < 64:
         return None
     xs = np.asarray(xs, dtype=np.float64)
@@ -587,50 +632,401 @@ def _fit_scale(xs: np.ndarray, ys: np.ndarray) -> tuple[float, float] | None:
     return _robust_line(xs, ys)
 
 
-def _fit_planes(long_plane: np.ndarray, short_plane: np.ndarray,
-                valid: np.ndarray, short_ceiling: float) -> tuple[float, float] | None:
-    usable = np.asarray(valid, dtype=bool)
-    usable &= np.isfinite(long_plane) & np.isfinite(short_plane)
-    usable &= short_plane < float(short_ceiling)
-    usable &= short_plane > -0.05
-    # Shared zero borders (registration margins) carry no scale information.
-    usable &= ~((np.abs(short_plane) < 1e-6) & (np.abs(long_plane) < 1e-6))
-    if int(usable.sum()) < 64:
+# ---------------------------------------------------------------------------
+# How bright is the short frame on the long frame's scale?
+#
+# The short frame goes into the long one as ``scale * short + offset``, and the
+# scale is the whole game: a wrong scale is a step at every mask edge and,
+# channel by channel, a colour cast on every recovered core.
+#
+# Stars carry exactly that ratio. Aperture photometry with a local background
+# annulus is blind to what differs between two nights and fools a pixel fit
+# (sky level, gradients, a nebula under the star), and it measures total flux,
+# so a change in seeing barely moves it. Measured on Frank's registered
+# masters, each pair taken on different nights:
+#
+#   pair                      old pixel fit   stars (n)    >=20 sigma pixels
+#   Cat's Eye Ha 600/30 s         0.504       7.14 (57)       -8.5 %
+#   Cat's Eye OIII 600/30 s       0.350       6.81 (74)       -4.6 %
+#   M57 Ha 900/60 s               1.294      13.86 (567)      -0.3 %
+#   M57 OIII 900/60 s             1.148      13.91 (517)      -0.1 %
+#
+# so the old fit made every recovered core 90 % too dark. On M57 the star
+# scale predicts the long frame's own pixels to within 1 % from 0.2 up to
+# 0.85, where its stack starts to clip. (The Cat's Eye Ha nebula really does
+# sit 5.5 % under its stars in this pair; blurring both frames does not move
+# it, so it is the data, and no single scale can match both.) Rafael's
+# SetiAstroPilot comparison (2026-12-01) found the same failure at milder
+# ratios: -25 to +15 % per channel, 4-16 % seams, colour casts up to 37 %.
+#
+# Fallbacks, in order: pixels at least 20 sigma above the sky in the short
+# frame (the Moon, the Sun, a crop with too few stars), then _fit_scale.
+# ---------------------------------------------------------------------------
+_STAR_SIGMAS = (10.0, 6.0)   # detection waterfall on the short frame
+_STAR_MIN = 12               # fewer usable stars than this: use pixels
+_STAR_SNR = 20.0             # flux S/N in BOTH frames: each star a 5 % measurement
+_STAR_MAX = 3000             # brightest detections kept; more adds time, not accuracy
+_STAR_APERTURE = 3.0         # aperture radius in FWHM of the softer frame
+# A stacked long exposure bends before it flattens: M57's stack clips at
+# 0.93 but already reads 1-5 % low from 0.85. Nothing within this fraction of
+# the threshold is used to measure the scale.
+_LINEAR_CEILING = 0.9
+_PIXEL_SNR = 20.0            # fallback: short-frame pixels this far above sky
+
+_SEP_SRAND: list = []        # [] untried, [None] unavailable, [fn] srand
+
+
+def _seed_sep_rng() -> None:
+    """srand(1) before a detection, so a frame always gives the same stars.
+
+    SEP's deblender draws from the C runtime's rand(). Same pattern as
+    sfcc._seed_sep_rng and star_alignment; not imported from either because
+    they pull in far more than this tool needs.
+    """
+    if not _SEP_SRAND:
+        fn = None
+        try:
+            import ctypes
+            import os
+            lib = ctypes.cdll.ucrtbase if os.name == "nt" else ctypes.CDLL(None)
+            fn = lib.srand
+        except Exception:
+            fn = None
+        _SEP_SRAND.append(fn)
+    fn = _SEP_SRAND[0]
+    if fn is not None:
+        try:
+            fn(1)
+        except Exception:
+            pass
+
+
+def _finite32(plane: np.ndarray) -> np.ndarray:
+    """C-contiguous float32 with no NaN or inf, the way SEP wants it."""
+    arr = np.ascontiguousarray(plane, dtype=np.float32)
+    if not np.isfinite(arr).all():
+        arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+    return arr
+
+
+def _noise_sigma(plane: np.ndarray) -> float:
+    """Per-pixel noise from neighbour differences, blind to gradients and nebulae.
+
+    Exactly equal neighbours are skipped: they are no-data borders or a
+    clipped plateau, not noise.
+    """
+    step = max(1, int(np.ceil(plane.shape[0] / 1024.0)))
+    rows = np.asarray(plane[::step], dtype=np.float32)
+    diff = rows[:, 1:] - rows[:, :-1]
+    diff = diff[np.isfinite(diff) & (diff != 0.0)]
+    if diff.size < 64:
+        return 0.0
+    med = float(np.median(diff))
+    return float(1.4826 * np.median(np.abs(diff - med)) / np.sqrt(2.0))
+
+
+def _star_set(long_lum: np.ndarray, short_lum: np.ndarray,
+              invalid: np.ndarray) -> dict | None:
+    """Stars to measure the long/short ratio on, or None when there are too few.
+
+    Detected in the short frame. Every star bright enough there to measure is
+    one the long frame has a chance of holding unclipped, and the check that
+    it really does is ``invalid``: no star whose aperture or background
+    annulus touches a clipped, nearly clipped or empty pixel in either frame
+    is kept. The aperture is sized from the softer of the two frames, so it
+    holds the whole star in both.
+    """
+    try:
+        import sep
+    except Exception:
         return None
-    xs, ys = _sample_valid(usable, short_plane, long_plane)
-    return _fit_scale(xs, ys)
+    long32 = _finite32(long_lum)
+    short32 = _finite32(short_lum)
+    mask = np.ascontiguousarray(invalid, dtype=bool)
+    try:
+        bkg_s = sep.Background(short32, mask=mask, bw=64, bh=64, fw=3, fh=3)
+        bkg_l = sep.Background(long32, mask=mask, bw=64, bh=64, fw=3, fh=3)
+        sub_s = short32 - bkg_s.back()
+        sub_l = long32 - bkg_l.back()
+        rms = float(bkg_s.globalrms)
+    except Exception:
+        return None
+    if not (np.isfinite(rms) and rms > 0.0):
+        return None
+    try:
+        if sep.get_extract_pixstack() < 5_000_000:
+            sep.set_extract_pixstack(5_000_000)
+    except Exception:
+        pass
+
+    found = None
+    for sigma in _STAR_SIGMAS:
+        _seed_sep_rng()
+        try:
+            cat = sep.extract(sub_s, float(sigma), err=rms, mask=mask, minarea=5)
+        except Exception:
+            continue
+        cat = cat[cat["flag"] == 0]
+        if found is None or len(cat) > len(found):
+            found = cat
+        if len(found) >= 3 * _STAR_MIN:
+            break
+    if found is None or len(found) < _STAR_MIN:
+        return None
+    if len(found) > _STAR_MAX:
+        found = found[np.argsort(found["flux"])[::-1][:_STAR_MAX]]
+    x = np.ascontiguousarray(found["x"], dtype=np.float64)
+    y = np.ascontiguousarray(found["y"], dtype=np.float64)
+    mask32 = mask.astype(np.float32)
+
+    def _clear(radius: float) -> np.ndarray:
+        touched, _err, _flag = sep.sum_circle(mask32, x, y, float(radius), subpix=1)
+        return np.asarray(touched) < 0.5
+
+    try:
+        sigma_px = np.sqrt(np.maximum(found["a"] * found["b"], 1e-6))
+        fwhm0 = 2.3548 * float(np.median(sigma_px))
+        keep = _clear(_STAR_APERTURE * fwhm0 + 2.0 + max(4.0, 2.0 * fwhm0))
+        x, y = x[keep], y[keep]
+        if x.size < _STAR_MIN:
+            return None
+        rmax = np.full(x.shape, max(8.0, 3.0 * fwhm0))
+        hfr_s, flag_s = sep.flux_radius(sub_s, x, y, rmax, 0.5, subpix=5)
+        hfr_l, flag_l = sep.flux_radius(sub_l, x, y, rmax, 0.5, subpix=5)
+        ok = ((flag_s == 0) & (flag_l == 0) & np.isfinite(hfr_s) & np.isfinite(hfr_l)
+              & (hfr_s > 0) & (hfr_l > 0))
+        if int(ok.sum()) < _STAR_MIN:
+            return None
+        # Half-light radius is half the FWHM for a Gaussian.
+        fwhm = 2.0 * float(np.median(np.maximum(hfr_s[ok], hfr_l[ok])))
+        radius = max(3.0, _STAR_APERTURE * fwhm)
+        r_in = radius + 2.0
+        r_out = r_in + max(4.0, 2.0 * fwhm)
+        keep = _clear(r_out)
+        x, y = x[keep], y[keep]
+    except Exception:
+        return None
+    if x.size < _STAR_MIN:
+        return None
+    return {"x": x, "y": y, "r": float(radius), "annulus": (float(r_in), float(r_out)),
+            "fwhm": float(fwhm)}
+
+
+def _star_ratio(long_ch: np.ndarray, short_ch: np.ndarray,
+                stars: dict) -> tuple[float, int, float] | None:
+    """Clipped median of long/short star flux, the star count, and its spread."""
+    try:
+        import sep
+    except Exception:
+        return None
+    long32 = _finite32(long_ch)
+    short32 = _finite32(short_ch)
+    err_l = _noise_sigma(long32)
+    err_s = _noise_sigma(short32)
+    if not (err_l > 0.0 and err_s > 0.0):
+        return None
+    x, y, radius, annulus = stars["x"], stars["y"], stars["r"], stars["annulus"]
+    try:
+        f_l, e_l, g_l = sep.sum_circle(long32, x, y, radius, err=err_l, bkgann=annulus, subpix=5)
+        f_s, e_s, g_s = sep.sum_circle(short32, x, y, radius, err=err_s, bkgann=annulus, subpix=5)
+    except Exception:
+        return None
+    ok = (g_l == 0) & (g_s == 0)
+    ok &= np.isfinite(f_l) & np.isfinite(f_s) & (f_l > 0.0) & (f_s > 0.0)
+    ok &= (f_l >= _STAR_SNR * e_l) & (f_s >= _STAR_SNR * e_s)
+    count = int(ok.sum())
+    if count < _STAR_MIN:
+        return None
+    ratios = (np.asarray(f_l[ok], dtype=np.float64) / np.asarray(f_s[ok], dtype=np.float64))
+    gain = float(_clipped_median(ratios))
+    if not (np.isfinite(gain) and gain > 0.0):
+        return None
+    spread = float(1.4826 * np.median(np.abs(ratios - gain)) / gain)
+    return gain, count, spread
+
+
+def _pixel_ratio(long_ch: np.ndarray, short_ch: np.ndarray,
+                 usable: np.ndarray) -> tuple[float, int] | None:
+    """Flux ratio over the pixels well above the sky in the short frame.
+
+    For a frame without enough stars. Only pixels at least _PIXEL_SNR sigma
+    over the short frame's sky are used, so its noise cannot choose them, and
+    the scale is a ratio of sums rather than a median of noisy per-pixel
+    ratios. The sky reference is the faint 40 % of the long frame, read at
+    the same pixels in both.
+    """
+    xs, ys = _sample_valid(usable, short_ch, long_ch)
+    if xs.size < 64:
+        return None
+    xs = np.asarray(xs, dtype=np.float64)
+    ys = np.asarray(ys, dtype=np.float64)
+    faint = ys <= float(np.percentile(ys, 40))
+    if int(faint.sum()) < 16:
+        return None
+    x_sky = float(np.median(xs[faint]))
+    y_sky = float(np.median(ys[faint]))
+    sigma = _noise_sigma(short_ch)
+    if not sigma > 0.0:
+        return None
+    bright = usable & ((short_ch - np.float32(x_sky)) >= np.float32(_PIXEL_SNR * sigma))
+    count = int(bright.sum())
+    if count < 64:
+        return None
+    num = float(np.sum(long_ch[bright], dtype=np.float64)) - count * y_sky
+    den = float(np.sum(short_ch[bright], dtype=np.float64)) - count * x_sky
+    if not (den > 0.0 and num > 0.0):
+        return None
+    return num / den, count
+
+
+def _measure_gain(long_ch: np.ndarray, short_ch: np.ndarray, usable: np.ndarray,
+                  stars: dict | None) -> dict | None:
+    """``long ≈ scale * short + offset`` for one channel, and how it was measured.
+
+    The offset is the median of ``long - scale * short`` over the usable
+    pixels: whatever pedestal and sky difference the two frames have. With
+    the scale fixed first it cannot trade against it.
+    """
+    scale = None
+    count = 0
+    spread = None
+    method = None
+    if stars is not None:
+        star = _star_ratio(long_ch, short_ch, stars)
+        if star is not None:
+            scale, count, spread = star
+            method = "stars"
+    if method is None:
+        pix = _pixel_ratio(long_ch, short_ch, usable)
+        if pix is not None:
+            scale, count = pix
+            method = "pixels"
+    xs, ys = _sample_valid(usable, short_ch, long_ch)
+    if xs.size < 64:
+        return None
+    if method is None:
+        fit = _fit_scale(xs, ys)
+        if fit is None:
+            return None
+        scale, count, method = float(fit[0]), int(xs.size), "fit"
+    if not (np.isfinite(scale) and scale > 0.0):
+        return None
+    resid = np.asarray(ys, dtype=np.float64) - float(scale) * np.asarray(xs, dtype=np.float64)
+    offset = float(np.median(resid))
+    return {"scale": float(scale), "offset": offset, "method": method,
+            "count": int(count), "spread": spread}
+
+
+def _usable_pixels(long_hwc: np.ndarray, short_hwc: np.ndarray, threshold: float,
+                   clipped: np.ndarray | None = None,
+                   recovered: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """``(invalid, usable)`` maps shared by every channel.
+
+    ``invalid`` is what no measurement may touch: empty pixels (0.0 is
+    no-data), anything within _LINEAR_CEILING of the threshold in either
+    frame, and the still-clipped cores, grown by two pixels. In the long
+    frame, pixels ``recovered`` by an earlier, shorter frame are real data
+    above the threshold and stay usable.
+    """
+    ceiling = np.float32(_LINEAR_CEILING * float(threshold))
+    near = np.any(long_hwc >= ceiling, axis=2)
+    if recovered is not None:
+        near &= ~recovered
+    if clipped is not None:
+        near |= clipped
+    near |= np.any(short_hwc >= ceiling, axis=2)
+    near = _grow(near, iterations=2)
+    empty = ~(np.all(np.isfinite(long_hwc), axis=2) & np.all(np.isfinite(short_hwc), axis=2))
+    empty |= np.any(long_hwc == 0.0, axis=2) | np.any(short_hwc == 0.0, axis=2)
+    invalid = near | empty
+    usable = ~invalid & np.all(short_hwc > -0.05, axis=2)
+    return invalid, usable
+
+
+def _luminance_plane(hwc: np.ndarray) -> np.ndarray:
+    return hwc[..., 0] if hwc.shape[2] == 1 else hwc.mean(axis=2, dtype=np.float32)
+
+
+def _cores_clipped_below(long_max: np.ndarray, predicted: np.ndarray, soft: np.ndarray,
+                         threshold: float) -> tuple[int, float] | None:
+    """Clipped cores the threshold missed: ``(how many, lowest top)``, or None.
+
+    A stack has no single clip level. Each sub is scaled before averaging, so
+    a star saturated in some subs flattens wherever their scaled clips land:
+    Frank's M57 OIII 900 s master has cores flat from 0.73 to 1.0, and the
+    0.73 one is 12 % under what the 60 s frame says. A core counts when its
+    top is flat (3+ pixels within 0.5 % of its peak) AND the short frame puts
+    it at least 10 % higher. Flatness alone would take in a galaxy core; the
+    ratio alone would take in every star of a long frame that is merely
+    softer, since a softer star has a lower peak.
+    """
+    thr = float(threshold)
+    cand = (long_max >= 0.5 * thr) & (long_max < thr) & (soft < 0.999)
+    if not np.any(cand):
+        return None
+    labels, count = ndi_label(cand)
+    if count == 0:
+        return None
+    ids = labels[cand]
+    values = long_max[cand]
+    # Per-core peak over the candidate pixels only. scipy's labelled maximum
+    # sorts the whole label image: 4 s on a 16 Mpx frame.
+    peaks = np.zeros(count + 1, dtype=np.float64)
+    np.maximum.at(peaks, ids, values)
+    on_top = values >= 0.995 * peaks[ids]
+    top_ids = ids[on_top]
+    ratio = values[on_top] / np.maximum(predicted[cand][on_top], 1e-9)
+    n_top = np.bincount(top_ids, minlength=count + 1)
+    mean_ratio = np.bincount(top_ids, weights=ratio, minlength=count + 1) / np.maximum(n_top, 1)
+    hit = (n_top >= 3) & (mean_ratio < 0.9)
+    hit[0] = False
+    if not np.any(hit):
+        return None
+    return int(hit.sum()), float(peaks[hit].min())
 
 
 def measure_relative_exposure(planes: list[np.ndarray],
-                              threshold: float = 0.8) -> list[float | None]:
+                              threshold: float = 0.8, *,
+                              star_sets: dict | None = None) -> list[float | None]:
     """Relative exposure of each frame, measured from its own pixels.
 
     Normalised so the first frame is 1.0; a frame that collected twice the
     signal comes back as 2.0. None where no usable fit was possible.
 
-    This is the same quantity the composition itself needs -- it fits
+    This is the same quantity the composition itself needs -- it measures
     ``long = scale * short + offset`` and scales the short frame up by it --
     so measuring the order costs nothing conceptually new, and it is right
     even when the headers are missing, wrong, or disagree about units.
     Clipped pixels are excluded from both frames: a saturated core carries
     no ratio information, only the clip level.
+
+    Stars first (see _measure_gain). The pixel fit used to decide this on its
+    own, and on Frank's Cat's Eye OIII pair it read the 30 s master as 1.39x
+    the 600 s one, so the short frame became the base whatever the headers
+    said.
     """
-    flats = [p.mean(axis=2) if p.ndim == 3 else np.asarray(p) for p in planes]
-    if not flats:
+    hwcs = [p if p.ndim == 3 else np.asarray(p)[..., None] for p in planes]
+    if not hwcs:
         return []
+    flats = [_luminance_plane(p) for p in hwcs]
     pivot = flats[0]
     out: list[float | None] = [1.0]
-    for other in flats[1:]:
-        usable = np.isfinite(pivot) & np.isfinite(other)
-        usable &= (pivot < float(threshold)) & (other < float(threshold))
+    for index, (hwc, other) in enumerate(zip(hwcs[1:], flats[1:]), start=1):
+        invalid, usable = _usable_pixels(hwcs[0], hwc, threshold)
         usable &= pivot > -0.05
-        usable &= other > -0.05
-        # Shared zero borders (registration margins) carry no scale either.
-        usable &= ~((np.abs(pivot) < 1e-6) & (np.abs(other) < 1e-6))
         if int(usable.sum()) < 64:
             out.append(None)
             continue
-        # Fit it both ways round and take the geometric mean.
+        stars = _star_set(pivot, other, invalid)
+        if star_sets is not None:
+            # compose_hdr reuses these for its first step when the base stays put.
+            star_sets[index] = stars
+        measured = _measure_gain(pivot, other, usable, stars)
+        if measured is not None and measured["method"] != "fit":
+            # pivot = scale * other: a frame with twice the signal reads 2.0.
+            out.append(1.0 / measured["scale"])
+            continue
+        # Last resort: fit it both ways round and take the geometric mean.
         #
         # A single ordinary fit is biased by the noise in whatever sits on
         # its x axis: the slope is pulled toward zero, which makes the
@@ -639,6 +1035,9 @@ def measure_relative_exposure(planes: list[np.ndarray],
         # position. The two biases are reciprocal, so their geometric mean
         # (the reduced-major-axis slope) cancels them to first order.
         xs, ys = _sample_valid(usable, other, pivot)
+        if xs.size < 64:
+            out.append(None)
+            continue
         forward = _fit_scale(xs, ys)        # pivot = a * other + b   -> 1/a
         backward = _fit_scale(ys, xs)       # other = c * pivot + d   ->  c
         ratios = []
@@ -654,7 +1053,8 @@ def measure_relative_exposure(planes: list[np.ndarray],
 
 
 def hdr_order(planes: list[np.ndarray], *, threshold: float = 0.8,
-              exposures: list | None = None) -> tuple[list[int], dict]:
+              exposures: list | None = None,
+              star_sets: dict | None = None) -> tuple[list[int], dict]:
     """Indices of ``planes`` from longest exposure to shortest.
 
     Measurement decides. Header exposure times only place frames the fit
@@ -670,7 +1070,7 @@ def hdr_order(planes: list[np.ndarray], *, threshold: float = 0.8,
     if n < 2:
         return list(range(n)), {"measured": [1.0] * n, "source": "single"}
 
-    measured = measure_relative_exposure(planes, threshold)
+    measured = measure_relative_exposure(planes, threshold, star_sets=star_sets)
 
     header_rel: list[float | None] = [None] * n
     if exposures:
@@ -749,9 +1149,12 @@ def compose_hdr(
     by that peak, recorded as ``steps[0]["rescaled_by"]``. That division is
     linear, so it changes no ratio in the image; it only keeps the result
     inside the range the rest of SASpro assumes.
-    ``mask`` is the maximum replacement weight. Each step records per-channel
-    ``scales`` / ``offsets`` (``None`` when that channel had nothing to
-    replace). ``steps[0]`` also carries ``order`` -- the indices of ``images``
+    ``mask`` is the maximum replacement weight, one mask shared by every
+    channel. Each step records per-channel ``scales`` / ``offsets`` (``None``
+    when that frame had nothing left to replace), and ``methods`` / ``counts``
+    / ``spreads``: how each scale was measured ("stars", "pixels" or "fit"),
+    on how many stars or pixels, and the stars' relative scatter.
+    ``steps[0]`` also carries ``order`` -- the indices of ``images``
     in the order they were actually composed -- plus ``order_names`` and the
     measured ratios, so a caller can report what it did and pick the frame
     the result is based on.
@@ -770,9 +1173,10 @@ def compose_hdr(
 
     order = list(range(len(planes)))
     order_info: dict = {}
+    star_sets: dict = {}
     if auto_order and len(planes) > 1:
         order, order_info = hdr_order(planes, threshold=threshold,
-                                      exposures=exposures)
+                                      exposures=exposures, star_sets=star_sets)
         if order != list(range(len(planes))):
             # Re-match from the new base: _match_planes measures every shift
             # against planes[0] and returns the overlap origin in ITS pixel
@@ -785,24 +1189,41 @@ def compose_hdr(
             planes, size_note, crop_origin = _match_planes(source, labels)
 
     current = planes[0].copy()
-    saturated = current >= threshold
-    combined = np.zeros(current.shape[:2], dtype=np.float32)
     nch = int(current.shape[2])
+    # One mask for all channels. A pixel clipped in any channel is rebuilt in
+    # every channel from the same frame with the same weight, so its colour
+    # is the short frame's colour. Per-channel masks mixed long and short
+    # channels inside one pixel, and channels whose cores differ in size
+    # ramped at different radii: Rafael's B33 kept a neutral core inside a
+    # violet ring that way.
+    saturated = np.any(current >= threshold, axis=2)
+    combined = np.zeros(current.shape[:2], dtype=np.float32)
     steps: list[dict] = []
+    clipped_below = None
 
-    for plane, name in zip(planes[1:], labels[1:]):
-        scales: list[float | None] = []
-        offsets: list[float | None] = []
-        step_mask = np.zeros(current.shape[:2], dtype=np.float32)
+    for step_index, (plane, name) in enumerate(zip(planes[1:], labels[1:])):
+        if not np.any(saturated):
+            steps.append({
+                "name": name,
+                "scales": [None] * nch,
+                "offsets": [None] * nch,
+                "methods": [None] * nch,
+                "counts": [0] * nch,
+                "spreads": [None] * nch,
+                "replaced": 0.0,
+            })
+            continue
+        invalid, usable = _usable_pixels(current, plane, threshold, clipped=saturated,
+                                         recovered=combined >= 0.999)
+        if step_index == 0 and order[0] == 0 and order[1] in star_sets:
+            # Same pair, same pixels, same masks as the order measurement:
+            # detecting again would only cost seconds on a large frame.
+            stars = star_sets[order[1]]
+        else:
+            stars = _star_set(_luminance_plane(current), _luminance_plane(plane), invalid)
+        fits = []
         for channel in range(nch):
-            sat = saturated[..., channel]
-            if not np.any(sat):
-                scales.append(None)
-                offsets.append(None)
-                continue
-            fit = _fit_planes(
-                current[..., channel], plane[..., channel], ~sat, threshold,
-            )
+            fit = _measure_gain(current[..., channel], plane[..., channel], usable, stars)
             if fit is None:
                 ch_name = "L" if nch == 1 else "RGB"[channel]
                 raise HDRCompositionError(
@@ -810,27 +1231,40 @@ def compose_hdr(
                     "The unsaturated overlap is too small — lower the binarizing "
                     "threshold, or check that the frames are linear and registered."
                 )
-            scale, offset = fit
-            soft = _feather(sat, int(growth), float(smoothness))
+            fits.append(fit)
+        soft = _feather(saturated, int(growth), float(smoothness))
+        predicted = None
+        for channel, fit in enumerate(fits):
             long_ch = current[..., channel]
-            filled = scale * plane[..., channel] + offset
-            filled = np.where(np.isfinite(filled), filled, long_ch)
+            short_ch = plane[..., channel]
+            filled = fit["scale"] * short_ch + fit["offset"]
+            # 0.0 is no-data: never paint a core from an empty short pixel.
+            filled = np.where(np.isfinite(filled) & (short_ch != 0.0), filled, long_ch)
+            if step_index == 0:
+                predicted = filled if predicted is None else np.maximum(predicted, filled)
             current[..., channel] = long_ch * (1.0 - soft) + filled * soft
-            step_mask = np.maximum(step_mask, soft)
-            scales.append(float(scale))
-            offsets.append(float(offset))
-            # A pixel stays saturated only when the shorter frame is clipped there too.
-            # Restored signal above `threshold` is real and must be left alone.
-            saturated[..., channel] = sat & (plane[..., channel] >= threshold)
-        combined = np.maximum(combined, step_mask)
-        replaced = float(step_mask.mean()) if step_mask.size else 0.0
+        if step_index == 0 and predicted is not None:
+            missed = _cores_clipped_below(planes[0].max(axis=2), predicted, soft, threshold)
+            if missed is not None:
+                clipped_below = missed
+        # A pixel stays saturated only when the shorter frame is clipped there too.
+        # Restored signal above `threshold` is real and must be left alone.
+        saturated = saturated & np.any(plane >= threshold, axis=2)
+        combined = np.maximum(combined, soft)
+        replaced = float(soft.mean()) if soft.size else 0.0
         steps.append({
             "name": name,
-            "scales": scales,
-            "offsets": offsets,
+            "scales": [f["scale"] for f in fits],
+            "offsets": [f["offset"] for f in fits],
+            "methods": [f["method"] for f in fits],
+            "counts": [f["count"] for f in fits],
+            "spreads": [f["spread"] for f in fits],
             "replaced": replaced,
         })
     if steps:
+        if clipped_below is not None:
+            steps[0]["clipped_below"] = {"cores": clipped_below[0],
+                                         "lowest": clipped_below[1]}
         steps[0]["order"] = list(order)
         steps[0]["order_names"] = list(labels)
         if order_info:
@@ -877,6 +1311,8 @@ def _format_steps(steps: list[dict], nch: int) -> str:
         lines.append(str(note))
     for step in steps:
         parts = []
+        methods = step.get("methods") or []
+        counts = step.get("counts") or []
         for index, label in enumerate(labels):
             scale = step["scales"][index] if index < len(step["scales"]) else None
             offset = step["offsets"][index] if index < len(step["offsets"]) else None
@@ -884,8 +1320,29 @@ def _format_steps(steps: list[dict], nch: int) -> str:
                 parts.append(f"{label} unchanged")
             else:
                 parts.append(f"{label} ×{scale:.3f} {offset:+.4f}")
+        how = ""
+        used = [m for m in methods if m]
+        if used:
+            if all(m == "stars" for m in used):
+                how = f" (from {min(c for m, c in zip(methods, counts) if m)} stars)"
+            elif "fit" in used:
+                how = " (pixel fit: too few stars or bright pixels to measure)"
+            else:
+                how = " (from bright pixels: too few stars)"
         lines.append(
-            f"{step['name']}: {', '.join(parts)} — {100.0 * float(step['replaced']):.2f}% replaced"
+            f"{step['name']}: {', '.join(parts)}{how} — "
+            f"{100.0 * float(step['replaced']):.2f}% replaced"
+        )
+    below = steps[0].get("clipped_below") if steps else None
+    if below:
+        cores = int(below["cores"])
+        lowest = float(below["lowest"])
+        hint = max(0.05, np.floor(0.97 * lowest * 100.0) / 100.0)
+        lines.append(
+            f"{cores} clipped core{'s' if cores != 1 else ''} flatten{'' if cores != 1 else 's'} "
+            f"below the threshold (lowest at {lowest:.3f}) and "
+            f"{'were' if cores != 1 else 'was'} left as {'they are' if cores != 1 else 'it is'}. "
+            f"A binarizing threshold of {hint:.2f} rebuilds {'them' if cores != 1 else 'it'}."
         )
     rescaled = next((step.get("rescaled_by") for step in steps
                      if step.get("rescaled_by")), None)

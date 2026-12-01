@@ -18579,8 +18579,13 @@ _ADDITIONS_2026_11_30_SPECCAL_NBX = {
         'Not in your curve library': 'غير موجود في مكتبة المنحنيات لديك',
     },
     'SpectralCalibrationPreset': {
+        'Calibrating {0}…': 'جارٍ معايرة {0}…',
+        'Hide': 'إخفاء',
         'Drag to the canvas or into a Function Bundle for a {0} shortcut with these\nsettings, or onto Essentials to add {0}. Drop it on an image to calibrate\nthat image with them.': 'اسحب إلى مساحة العمل أو إلى حزمة وظائف لإنشاء اختصار لـ {0} بهذه\nالإعدادات، أو إلى الأساسيات لإضافة {0}. أفلته على صورة لمعايرة\nتلك الصورة بها.',
         "This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}": 'يشير هذا الاختصار إلى منحنيات غير موجودة في مكتبة المنحنيات لديك، لذا أُبقي على اختيار النافذة نفسها لها: {0}',
+    },
+    'StackingLogAnalysisTab': {
+        'The summary logged when stacking finished could not read the headers of {0} frame(s).': 'تعذّر على الملخص المسجَّل عند انتهاء التكديس قراءة ترويسات {0} إطار.',
     },
     'NbExtract': {
         'No stars to calibrate on.\nThe image must be plate-solved.': 'لا توجد نجوم للمعايرة عليها.\nيجب أن تكون الصورة محلولة اللوحة.',

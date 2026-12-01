@@ -63771,6 +63771,10 @@ meilleur</translation>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>Avertissements et erreurs uniquement</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>Le résumé enregistré à la fin de l'empilement n'a pas pu lire les en-têtes de {0} image(s).</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -77535,6 +77539,14 @@ cette image avec ces réglages.</translation>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>Ce raccourci désigne des courbes absentes de votre bibliothèque de courbes; le choix propre à la fenêtre a donc été conservé pour celles-ci: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>Calibration de {0}…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>Masquer</translation>
     </message>
   </context>
 </TS>

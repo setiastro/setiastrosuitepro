@@ -29,11 +29,12 @@
 from __future__ import annotations
 
 import os
+import sys
 
 from PyQt6.QtCore import QCoreApplication, QSettings, QStandardPaths, Qt
 from PyQt6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox,
-    QHBoxLayout, QLabel, QLineEdit, QSpinBox, QVBoxLayout,
+    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox,
+    QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
 NONE = "(None)"
@@ -286,10 +287,79 @@ def _ensure_solved(dlg, app, doc, log):
     except Exception:
         pass
     from setiastro.saspro.plate_solver import plate_solve_doc_inplace
+    from setiastro.saspro.sfcc import _sfcc_status
     log("image is not plate-solved; solving it first")
+    _sfcc_status(dlg, "Plate solving the image first…")
     ok, res = plate_solve_doc_inplace(app, doc, QSettings())
     if not ok:
         raise HeadlessCalibrationError(f"Plate solving failed: {res}")
+
+
+class _RunPopup(QDialog):
+    """What a headless run is doing. A shortcut dropped on an image otherwise
+    shows nothing for 5-40 s and then the colours change. Same shape as the
+    plate solver's status popup; the run's status lines (the ones the window
+    shows under its settings) go to `status`."""
+
+    def __init__(self, parent, title: str, headline: str):
+        super().__init__(parent, Qt.WindowType.Tool)
+        self.setWindowTitle(title)
+        self.setWindowModality(Qt.WindowModality.NonModal)
+        self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
+        self.setMinimumWidth(420)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(12, 12, 12, 12)
+        lay.setSpacing(8)
+        head = QLabel(headline, self)
+        head.setWordWrap(True)
+        f = head.font()
+        f.setBold(True)
+        head.setFont(f)
+        lay.addWidget(head)
+        self.status = QLabel("", self)
+        self.status.setWordWrap(True)
+        lay.addWidget(self.status)
+        bar = QProgressBar(self)
+        bar.setRange(0, 0)                 # busy: the run has no step count to show
+        bar.setTextVisible(False)
+        lay.addWidget(bar)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        hide = QPushButton(_tr("Hide"), self)
+        hide.clicked.connect(self.hide)
+        row.addWidget(hide)
+        lay.addLayout(row)
+
+
+def _doc_name(doc) -> str:
+    try:
+        name = doc.display_name()
+    except Exception:
+        name = None
+    if not name:
+        meta = getattr(doc, "metadata", None) or {}
+        name = meta.get("display_name") or os.path.basename(str(meta.get("file_path") or ""))
+    return str(name or "")
+
+
+def _open_popup(app, cid: str, doc):
+    """The run's popup, or None: no window to hang it on, or popups are off for
+    this process (the plate-solve CLI turns them off; it prints instead)."""
+    ps = sys.modules.get("setiastro.saspro.plate_solver")
+    if ps is not None and getattr(ps, "SUPPRESS_STATUS_POPUP", False):
+        return None
+    if QApplication.instance() is None:
+        return None
+    try:
+        popup = _RunPopup(app if isinstance(app, QWidget) else None, TITLES[cid],
+                          _tr("Calibrating {0}…").format(_doc_name(doc) or TITLES[cid]))
+        popup.show()
+        popup.raise_()
+        QApplication.processEvents()
+        return popup
+    except Exception as e:
+        print(f"[{TITLES[cid]}] progress popup unavailable: {e}")
+        return None
 
 
 def _why(dlg, default: str) -> str:
@@ -333,9 +403,15 @@ def run_calibration_via_preset(command_id: str, app=None, doc=None,
             except Exception:
                 pass
 
-    dlg = _make_dialog(cid, _TargetDocManager(dm, doc), _sasp_data_path(app), app)
+    # Up before the hidden window is built: the first SSSC run imports a good
+    # deal and takes a few seconds before it has anything to say.
+    popup = _open_popup(app, cid, doc)
+    dlg = None
     settings = {}
     try:
+        dlg = _make_dialog(cid, _TargetDocManager(dm, doc), _sasp_data_path(app), app)
+        if popup is not None:
+            dlg.count_label = popup.status      # _sfcc_status writes the run's progress here
         dlg._headless = True
         missing = apply_preset_to_dialog(dlg, cid, preset, keep_saved_settings=True)
         if missing:
@@ -358,9 +434,16 @@ def run_calibration_via_preset(command_id: str, app=None, doc=None,
             raise HeadlessCalibrationError(_why(dlg, "The calibration did not finish."))
         result = dict(dlg._last_result or {})
     finally:
-        dlg._one_click = False
-        dlg._headless = False
-        _dispose(dlg)
+        if dlg is not None:
+            dlg._one_click = False
+            dlg._headless = False
+            _dispose(dlg)
+        if popup is not None:
+            try:
+                popup.close()
+                popup.deleteLater()
+            except RuntimeError:
+                pass
 
     # Remember for Replay, as srgc_preset does: the settings the run used.
     try:

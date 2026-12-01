@@ -63925,6 +63925,10 @@ better</source>
       <source>📋  Copy Summary</source>
       <translation>📋  نسخ الملخص</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>تعذّر على الملخص المسجَّل عند انتهاء التكديس قراءة ترويسات {0} إطار.</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -77592,6 +77596,14 @@ that image with them.</source>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>يشير هذا الاختصار إلى منحنيات غير موجودة في مكتبة المنحنيات لديك، لذا أُبقي على اختيار النافذة نفسها لها: {0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>جارٍ معايرة {0}…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>إخفاء</translation>
     </message>
   </context>
 </TS>

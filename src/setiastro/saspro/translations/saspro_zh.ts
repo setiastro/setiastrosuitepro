@@ -63063,6 +63063,10 @@ better</source>
       <source>Warnings &amp;&amp; errors only</source>
       <translation>仅警告和错误</translation>
     </message>
+    <message>
+      <source>The summary logged when stacking finished could not read the headers of {0} frame(s).</source>
+      <translation>叠加完成时记录的摘要无法读取 {0} 帧的头信息。</translation>
+    </message>
   </context>
   <context>
     <name>StackingLogAnalysisUi</name>
@@ -76740,6 +76744,14 @@ that image with them.</source>
     <message>
       <source>This shortcut names curves that are not in your curve library, so the window's own choice was kept for them: {0}</source>
       <translation>此快捷方式指定的曲线不在您的曲线库中，因此这些曲线保留了窗口自身的选择：{0}</translation>
+    </message>
+    <message>
+      <source>Calibrating {0}…</source>
+      <translation>正在校准 {0}…</translation>
+    </message>
+    <message>
+      <source>Hide</source>
+      <translation>隐藏</translation>
     </message>
   </context>
 </TS>

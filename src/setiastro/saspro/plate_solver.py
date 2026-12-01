@@ -1537,7 +1537,7 @@ def _merge_wcs_into_base_header(base_header: Header | None, wcs_header: Header |
     wcs_extras = {
         "WCSAXES", "LATPOLE", "LONPOLE", "EQUINOX",
         "PLTSOLVD", "WARNING", "RADESYS", "RADECSYS",
-        "SOLVRMS", "SOLVP95", "SOLVNSTR"
+        "SOLVRMS", "SOLVP95", "SOLVNSTR", "SOLVBIN"
     }
 
     for key, val in wcs_header.items():
@@ -1802,9 +1802,259 @@ def _solve_numpy_with_fallback(parent, settings, image, seed_header):
             pass
 
 
+# ---------- Binned retry ----------
+#
+# Badly defocused stars are rings tens of pixels across. Detection breaks each
+# ring into fragments or misses it, the centroids wander, and the solve fails
+# on a field that is otherwise perfectly identifiable. Averaging pixel blocks
+# turns each ring back into a compact blob and raises the SNR of faint stars,
+# which is what astrometry.net's downsampling does and what users were doing
+# by hand: Rescale -> Bin 4x4, solve, scale back up, copy the solution over.
+# Measured 2026-11-30 on a defocused NGC 7380 drizzle (C8 Hyperstar, 9792 x
+# 6544 at 0.64"/px), each solve against the full-resolution one over the frame:
+#   full res  1.51" RMS  43 s
+#   2x2       1.49" RMS  8.5 s   0.49" median / 1.37" max from full res
+#   4x4       2.12" RMS  7.0 s   0.92" / 2.29"
+#   8x8       3.21" RMS  5.4 s   1.96" / 4.66"  (too few stars left for SIP)
+# A binned solve costs little accuracy on bloated stars, whose centroids are
+# no better at full resolution.
+
+#: Bin factors tried, in order, once the full-resolution Gaia pass has
+#: failed. 4x4 first because it is the bin users reach for by hand and the
+#: fastest above; 2x2 for milder cases; 8x8 only on big frames, since the
+#: size floor drops it everywhere else.
+_BIN_RETRY_FACTORS = (4, 2, 8)
+#: A binned copy needs this many pixels on its short side to keep enough
+#: stars for the quad index and the matcher.
+_BIN_RETRY_MIN_SIDE = 400
+
+
+def _bin_retry_factors(image) -> tuple[int, ...]:
+    try:
+        short = int(min(image.shape[0], image.shape[1]))
+    except Exception:
+        return ()
+    return tuple(b for b in _BIN_RETRY_FACTORS if short // b >= _BIN_RETRY_MIN_SIDE)
+
+
+def _bin_image_for_solve(image: np.ndarray, b: int) -> np.ndarray:
+    """
+    b x b block mean of the image's luminance, as a 2-D float32 array.
+
+    Rows and columns that do not fill a whole block are dropped from the
+    far edges, so binned pixel (i, j) covers full pixels [b*i, b*i + b) --
+    the mapping _rescale_wcs_cards assumes.
+    """
+    a = np.asarray(image)
+    if a.ndim == 3:
+        a = a[..., 0] if a.shape[2] == 1 else a[..., :3].mean(axis=2, dtype=np.float32)
+    h2, w2 = a.shape[0] // b, a.shape[1] // b
+    a = a[:h2 * b, :w2 * b].astype(np.float32, copy=False)
+    return a.reshape(h2, b, w2, b).mean(axis=(1, 3), dtype=np.float32)
+
+
+def _rescale_wcs_cards(h: Header, f: float) -> None:
+    """
+    In place: re-express h's WCS on a pixel grid f times coarser.
+
+    f = b moves a full-resolution WCS onto the b x b binned grid, f = 1/b
+    moves a binned solution back. Binned pixel centre X_b (1-based) sits at
+    full pixel X = b*X_b - (b-1)/2, so CRPIX_new = (CRPIX + (f-1)/2) / f.
+    The CD matrix (or CDELT) scales by f. A SIP term A_p_q multiplies
+    u^p v^q in pixel units added to u, so it scales by f^(p+q-1); the same
+    holds for the inverse AP/BP terms. Both directions use this one rule.
+    """
+    f = float(f)
+    off = (f - 1.0) / 2.0
+    for k in ("CRPIX1", "CRPIX2"):
+        v = _first_float(h.get(k))
+        if v is not None:
+            h[k] = (v + off) / f
+    for k in ("CD1_1", "CD1_2", "CD2_1", "CD2_2", "CDELT1", "CDELT2"):
+        v = _first_float(h.get(k))
+        if v is not None:
+            h[k] = v * f
+    for k in list(h.keys()):
+        m = re.match(r"^(A|B|AP|BP)_(\d+)_(\d+)$", str(k).upper())
+        if not m:
+            continue
+        v = _first_float(h.get(k))
+        if v is not None:
+            h[k] = v * f ** (int(m.group(2)) + int(m.group(3)) - 1)
+
+
+#: Cards that state the pixel scale or pixel size outright. On a binned copy
+#: each is b times larger. XBINNING goes with them because _header_pixel_um
+#: multiplies the native PIXSIZE1/2 by it.
+_BIN_SCALED_FLOAT_KEYS = ("PIXSCALE", "SECPIX", "SECPIX1", "SECPIX2", "SCALE",
+                          "PLATESCL", "PLTSCALE", "XPIXSZ", "YPIXSZ")
+_BIN_SCALED_INT_KEYS = ("XBINNING", "YBINNING", "XBIN", "YBIN")
+
+
+def _bin_seed_header(h, b: int, binned_shape) -> "Header | None":
+    """
+    The seed header as it would read on the b x b binned copy: same pointing
+    and rotation, pixel scale and pixel size b times larger, any WCS moved
+    onto the binned grid. Without this the solver would search at a quarter
+    of the true scale and find nothing.
+    """
+    if not isinstance(h, Header):
+        return h
+    out = h.copy()
+    _rescale_wcs_cards(out, float(b))
+    for k in _BIN_SCALED_FLOAT_KEYS:
+        v = _first_float(out.get(k))
+        if v is not None and v > 0:
+            out[k] = v * b
+    for k in _BIN_SCALED_INT_KEYS:
+        v = _first_int(out.get(k))
+        if v is not None and v > 0:
+            out[k] = v * b
+    try:
+        if "NAXIS1" in out:
+            out["NAXIS1"] = int(binned_shape[1])
+        if "NAXIS2" in out:
+            out["NAXIS2"] = int(binned_shape[0])
+    except Exception:
+        pass
+    return out
+
+
+def _unbin_solution(res_b: Header, b: int, full_seed) -> Header:
+    """
+    A solution of the b x b binned copy, as a solution of the full image.
+
+    Only the WCS comes across, scaled by _rescale_wcs_cards, and it is merged
+    into the ORIGINAL seed header, so FOCALLEN is recomputed from the real
+    pixel size and the full-resolution scale. SOLVRMS and SOLVP95 are in
+    arcseconds and carry over unchanged. SOLVBIN records that this solve
+    happened on a binned copy.
+    """
+    wcs = _wcs_only_from_header(res_b)
+    _rescale_wcs_cards(wcs, 1.0 / float(b))
+    for k in ("SOLVRMS", "SOLVP95", "SOLVNSTR"):
+        if k in res_b:
+            wcs[k] = (res_b[k], res_b.comments[k])
+    base = _strip_wcs_keys(full_seed) if isinstance(full_seed, Header) else None
+    out = _merge_wcs_into_base_header(base, wcs)
+    for k in ("SOLVSRC", "BLNDODDS", "BLNDLAYR", "BLNDPAR"):
+        if k in res_b:
+            out[k] = (res_b[k], res_b.comments[k])
+    out["SOLVBIN"] = (int(b), "Solved on a binned copy; WCS scaled to full res")
+    # The quad-seed fallback explains itself in HISTORY; keep those lines.
+    for line in res_b.get("HISTORY", []) or []:
+        if str(line).startswith("SASpro:"):
+            out.add_history(str(line))
+    return out
+
+
+def _is_seed_grade(res) -> bool:
+    return (isinstance(res, Header)
+            and str(res.get("SOLVSRC", "")).strip().lower() == "quad-seed")
+
+
+def _bin_retry_possible(settings, seed_header) -> bool:
+    """
+    False when the full-resolution failure was a setup problem that binning
+    cannot change: no Gaia library, or no pointing and no way to find one.
+    """
+    try:
+        from setiastro.saspro.gaia_database import get_astro_library, get_library
+        have_lib = False
+        try:
+            have_lib = bool(get_astro_library().installed_bands())
+        except Exception:
+            have_lib = False
+        if not have_lib:
+            try:
+                have_lib = bool(get_library().installed_bands())
+            except Exception:
+                have_lib = False
+        if not have_lib:
+            return False
+        seeded = (isinstance(seed_header, Header)
+                  and not _get_force_blind(settings)
+                  and _get_seed_mode(settings) != "none"
+                  and _parse_ra_deg(seed_header) is not None
+                  and _parse_dec_deg(seed_header) is not None)
+        if seeded:
+            return True
+        if not (_get_blind_enabled(settings) or _get_force_blind(settings)):
+            return False
+        from setiastro.saspro.gaia_quad_index import get_quad_library
+        return bool(get_quad_library().any_installed())
+    except Exception:
+        return False
+
+
+def _gaia_binned_ladder(parent, settings, image, seed_header, full, attempt,
+                        say=None):
+    """
+    After a full-resolution attempt `full` = (ok, res), retry on binned copies.
+
+    attempt(b) runs the same pass on a b x b copy and returns (ok, Header |
+    error) with the solution already scaled back to full resolution. Runs
+    when the full-resolution pass failed, and when it only reached the
+    quad-seed fallback, since a binned copy may still refine properly. A
+    refined binned solve wins; otherwise the full-resolution seed-grade
+    result, then a binned seed-grade one, then the original failure.
+    """
+    ok0, res0 = full
+    if ok0 and not _is_seed_grade(res0):
+        return full
+    factors = _bin_retry_factors(image)
+    if not factors or not _bin_retry_possible(settings, seed_header):
+        return full
+
+    def _status(msg: str):
+        if say is not None:
+            say(msg)
+        else:
+            _set_status_ui(parent, msg)
+
+    fallback = full if ok0 else None
+    tried = []
+    for b in factors:
+        why = ("only reached a seed-grade placement" if ok0 else "failed")
+        _status(f"Status: The full-resolution solve {why}. Stars that are out "
+                f"of focus or very faint solve better binned — retrying "
+                f"on a {b}×{b} binned copy…")
+        print(f"[PlateSolver] full-resolution Gaia pass {why}; "
+              f"retrying on a {b}x{b} binned copy")
+        ok, res = attempt(b)
+        if ok and not _is_seed_grade(res):
+            print(f"[PlateSolver] {b}x{b} binned solve succeeded; "
+                  f"solution scaled back to full resolution")
+            _status(f"Status: Solved on the {b}×{b} binned copy; the "
+                    f"solution is scaled back to the full image.")
+            return True, res
+        if ok and fallback is None:
+            fallback = (True, res)
+        tried.append(f"{b}×{b}: " + ("seed-grade only" if ok else str(res)))
+
+    if fallback is not None:
+        return fallback
+    return False, f"{res0}  (binned retries also failed — " + "; ".join(tried) + ")"
+
+
 def _gaia_pass(parent, settings, image, seed_header, say=None):
     """
-    Pass 1, plus one blind retry when a seeded attempt fails.
+    Pass 1 at full resolution, then on binned copies if that fails.
+    See _gaia_pass_once for one resolution and _gaia_binned_ladder for the
+    binned retries. Returns (ok, Header | error_str).
+    """
+    full = _gaia_pass_once(parent, settings, image, seed_header, say=say)
+    return _gaia_binned_ladder(
+        parent, settings, image, seed_header, full,
+        lambda b: _gaia_pass_once(parent, settings, image, seed_header,
+                                  say=say, bin_factor=b),
+        say=say)
+
+
+def _gaia_pass_once(parent, settings, image, seed_header, say=None, bin_factor=1):
+    """
+    Pass 1, plus one blind retry when a seeded attempt fails. bin_factor > 1
+    runs both on a binned copy (the solution comes back at full resolution).
 
     The blind path only runs on its own when the header has NO RA/Dec at all,
     and _parse_ra_deg accepts eight keys -- CRVAL1, RA, OBJCTRA, TELRA, MNTRA,
@@ -1822,7 +2072,8 @@ def _gaia_pass(parent, settings, image, seed_header, say=None):
 
     Returns (ok, Header | error_str).
     """
-    ok, res = _solve_with_GAIA_threaded(parent, settings, image, seed_header)
+    ok, res = _solve_with_GAIA_threaded(parent, settings, image, seed_header,
+                                        bin_factor=bin_factor)
     if ok:
         return True, res
 
@@ -1873,7 +2124,7 @@ def _gaia_pass(parent, settings, image, seed_header, say=None):
         _set_status_ui(parent, msg)
 
     ok2, res2 = _solve_with_GAIA_threaded(parent, settings, image, retry_header,
-                                          force_blind=True)
+                                          force_blind=True, bin_factor=bin_factor)
     if ok2:
         print("[PlateSolver] blind retry succeeded where the seeded pass failed")
         return True, res2
@@ -1911,24 +2162,28 @@ def _gaia_blind_resolve(parent, settings, image, seed_header):
             return False, ("Gaia DR3 blind solve needs a Blind Solve Index. Build one "
                            "on the Gaia DR3 Library → Blind Solve Index tab.")
         base = _strip_wcs_keys(seed_header) if isinstance(seed_header, Header) else None
-        ok, res = _solve_with_GAIA_threaded(parent, settings, image, base,
-                                            force_blind=True)
-        if ok:
-            return True, res
-        if base is None or _estimate_scale_arcsec_from_header(base) is None:
-            return False, res
-        bare = base.copy()
-        for _k in _SCALE_HINT_KEYS:
-            bare.pop(_k, None)
-        print("[PlateSolver] blind re-solve with the header's scale failed; "
-              "retrying at every scale")
-        _set_status_ui(parent, "Status: Blind solve at the header's pixel scale "
-                               "failed — retrying at every scale…")
-        ok2, res2 = _solve_with_GAIA_threaded(parent, settings, image, bare,
-                                              force_blind=True)
-        if ok2:
-            return True, res2
-        return False, f"{res}  (retry at every scale also failed: {res2})"
+
+        def _once(b: int = 1):
+            ok, res = _solve_with_GAIA_threaded(parent, settings, image, base,
+                                                force_blind=True, bin_factor=b)
+            if ok:
+                return True, res
+            if base is None or _estimate_scale_arcsec_from_header(base) is None:
+                return False, res
+            bare = base.copy()
+            for _k in _SCALE_HINT_KEYS:
+                bare.pop(_k, None)
+            print("[PlateSolver] blind re-solve with the header's scale failed; "
+                  "retrying at every scale")
+            _set_status_ui(parent, "Status: Blind solve at the header's pixel scale "
+                                   "failed — retrying at every scale…")
+            ok2, res2 = _solve_with_GAIA_threaded(parent, settings, image, bare,
+                                                  force_blind=True, bin_factor=b)
+            if ok2:
+                return True, res2
+            return False, f"{res}  (retry at every scale also failed: {res2})"
+
+        return _gaia_binned_ladder(parent, settings, image, base, _once(), _once)
     finally:
         try:
             _status_popup_close()
@@ -2911,12 +3166,13 @@ class _GaiaSolveWorker(QThread):
 
     def __init__(self, image: np.ndarray, seed_header, settings_scope=None,
                  parent=None, force_blind: "bool | None" = None,
-                 cancel_event=None):
+                 cancel_event=None, bin_factor: int = 1):
         super().__init__(parent)
         self._image = image
         self._seed_header = seed_header
         self._force_blind = force_blind
         self._cancel_event = cancel_event
+        self._bin_factor = max(1, int(bin_factor or 1))
         # Capture the org/app name so the worker thread opens the same
         # QSettings file as the caller (avoids the "SASpro" vs
         # "Seti Astro Suite Pro" mismatch when the main app uses QSettings()).
@@ -2938,12 +3194,21 @@ class _GaiaSolveWorker(QThread):
                 settings = QSettings(org, app)
             else:
                 settings = QSettings("SetiAstro", "SASpro")
+            b = self._bin_factor
+            # Binning happens here, on the worker, so the block mean of a
+            # large frame never stalls the GUI thread.
+            image = (_bin_image_for_solve(self._image, b) if b > 1
+                     else self._image)
+            seed = (_bin_seed_header(self._seed_header, b, image.shape)
+                    if b > 1 else self._seed_header)
             ok, res = _solve_with_GAIA(
-                self._image, self._seed_header,
+                image, seed,
                 parent=None, settings=settings,
                 status_cb=self._status,
                 force_blind=self._force_blind,
             )
+            if ok and b > 1:
+                res = _unbin_solution(res, b, self._seed_header)
         except SolveCancelled:
             ok, res = False, "cancelled"
         except Exception as e:
@@ -2953,7 +3218,8 @@ class _GaiaSolveWorker(QThread):
 
 def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
                               force_blind: "bool | None" = None,
-                              status_cb=None, cancel_event=None) -> tuple[bool, "Header | str"]:
+                              status_cb=None, cancel_event=None,
+                              bin_factor: int = 1) -> tuple[bool, "Header | str"]:
     """
     Same signature/contract as _solve_with_GAIA but runs it in a QThread,
     spinning a local event loop so the UI stays responsive. Synchronous to
@@ -2961,6 +3227,8 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
 
     status_cb, when given, receives the same status lines as the dialog.
     cancel_event, when set, stops the solve at the next status line.
+    bin_factor > 1 solves a bin_factor x bin_factor block-mean copy and
+    returns the solution scaled back to `image` (see _unbin_solution).
     """
     result = {}
     loop = QEventLoop()
@@ -2979,7 +3247,8 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
             pass
 
     worker = _GaiaSolveWorker(image, seed_header, settings_scope=_scope,
-                              force_blind=force_blind, cancel_event=cancel_event)
+                              force_blind=force_blind, cancel_event=cancel_event,
+                              bin_factor=bin_factor)
 
     def _on_status(text):
         _set_status_ui(parent, text)
@@ -5717,6 +5986,15 @@ def show_solve_summary(parent, hdr: Header, img_w: int, img_h: int,
                 "are approximate (expect a few pixels) and there are no "
                 "distortion terms. Not suitable for photometry or "
                 "mosaicking.</span>"))
+    except Exception:
+        pass
+    try:
+        _sb = _first_int(hdr.get("SOLVBIN"))
+        if _sb and _sb > 1:
+            lines.append(tr(
+                "<b>Solved on:</b>  a {0}×{0} binned copy — the stars "
+                "were too large or too faint at full resolution. The solution "
+                "is scaled back to the full image.").format(_sb))
     except Exception:
         pass
     if not lines:
