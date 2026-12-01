@@ -16825,6 +16825,14 @@ class StackingSuiteDialog(QDialog):
         cfa_geometry.setChecked(self.settings.value("stacking/cfa_colour_geometry", False, type=bool))
         cfa_geometry.toggled.connect(lambda on: self.settings.setValue("stacking/cfa_colour_geometry", on))
         layout.addWidget(cfa_geometry)
+        detector_mm = QCheckBox(self.tr("Drizzle: refine the master with detector-space ImageMM"))
+        detector_mm.setChecked(self.settings.value("stacking/detector_imagemm", False, type=bool))
+        detector_mm.setToolTip(self.tr(
+            "Fit the drizzle master to accepted samples from the original frames. "
+            "Uses the MFDeconv iteration, update, loss, noise-map and star-mask controls."
+        ))
+        detector_mm.toggled.connect(lambda on: self.settings.setValue("stacking/detector_imagemm", on))
+        layout.addWidget(detector_mm)
 
         self.ref_frame_label = QLabel(self.tr("Select Reference Frame:"))
         self.ref_frame_path = QLabel(self.tr("No file selected"))
@@ -39448,9 +39456,12 @@ class StackingSuiteDialog(QDialog):
             cfa_active = bool(getattr(self, "cfa_drizzle_cb", None) and self.cfa_drizzle_cb.isChecked())
         per_colour = cfa_active and self.settings.value("stacking/cfa_colour_geometry", False, type=bool)
         entries = list(entries)  # Per-colour fits belong to this group/run.
+        detector_mm = self.settings.value("stacking/detector_imagemm", False, type=bool)
+        mm_temp = None
+        observations = []
         gpu_drizzle = None
         # The GPU accumulator has one immutable kernel width for the whole group.
-        if not per_colour and not _force_cpu and self._hw_accel_enabled() and _torch_ok():
+        if not detector_mm and not per_colour and not _force_cpu and self._hw_accel_enabled() and _torch_ok():
             try:
                 from setiastro.saspro.torch_drizzle import DrizzleAccumulator
                 gpu_drizzle = DrizzleAccumulator.create(
@@ -39838,6 +39849,22 @@ class StackingSuiteDialog(QDialog):
                         H33=H_canvas,
                     )
 
+                if detector_mm:
+                    from .detector_imagemm import cache_observation
+                    if pixels_are_registered:
+                        raise ValueError("Detector ImageMM needs original pixels and their registration transforms.")
+                    if mm_temp is None:
+                        mm_temp = tempfile.TemporaryDirectory(dir=self.stacking_directory, prefix="drizzle-mm-")
+                    img_data = np.where(np.isfinite(img_data), img_data, 0.)
+                    channels = img_data.shape[2] if img_data.ndim == 3 else 1
+                    geometry = entries[i].get("colour_geometry")
+                    matrices = [matrix for matrix, _ in geometry] if geometry else [H_canvas] * channels
+                    sparse = _prefetch_paths[i] == self._cfa_sibling_path(entries[i]["orig"])
+                    observations.append(cache_observation(
+                        Path(mm_temp.name) / f"frame-{i}.npy", img_data, matrices,
+                        weight, scale_factor, sparse, log,
+                    ))
+
                 # ---- deposit ----
                 A23 = H_canvas[:2, :]
 
@@ -39891,6 +39918,30 @@ class StackingSuiteDialog(QDialog):
                 final_drizzle = np.zeros_like(drizzle_buffer, dtype=np.float32)
                 final_drizzle = finalize_func(drizzle_buffer, coverage_buffer, final_drizzle)
 
+            if detector_mm:
+                from .detector_imagemm import refine
+
+                def mm_setting(name, default):
+                    return self.settings.value("stacking/mfdeconv/" + name, default, type=type(default))
+
+                def mm_check():
+                    if self._cancelled():
+                        raise StackCancelled()
+
+                seed = final_drizzle
+                final_drizzle = refine(
+                    seed, coverage_buffer, observations, scale_factor,
+                    iterations=mm_setting("iters", 20), minimum=mm_setting("min_iters", 3),
+                    kappa=max(1., mm_setting("kappa", 2.)),
+                    strength=(mm_setting("rejection_strength", .85)
+                              if mm_setting("rho", "Huber") == "Huber" else 0.),
+                    delta=mm_setting("Huber_delta", -2.), noise_map=mm_setting("use_noise_maps", True),
+                    protect_stars=mm_setting("use_star_masks", True), check=mm_check, log=log,
+                )
+                if final_drizzle.ndim == 3 and mm_setting("color_mode", "PerChannel") == "Luma":
+                    brightness_change = (final_drizzle - seed) @ np.array([.2126, .7152, .0722], "f4")
+                    final_drizzle = seed + brightness_change[..., None]
+
         except Exception as exc:
             if gpu_drizzle is None:
                 raise
@@ -39909,6 +39960,8 @@ class StackingSuiteDialog(QDialog):
                 rect_override=rect_override, status_cb=status_cb, _force_cpu=True)
         finally:
             _prefetch.close()
+            if mm_temp is not None:
+                mm_temp.cleanup()
             if gpu_drizzle is not None:
                 gpu_drizzle.close()
 
@@ -39933,6 +39986,8 @@ class StackingSuiteDialog(QDialog):
         hdr_orig = hdr.copy() if hdr is not None else fits.Header()
         hdr_orig["IMAGETYP"] = "MASTER STACK - DRIZZLE"
         hdr_orig["DRIZFACTOR"] = (float(scale_factor), "Drizzle scale factor")
+        if detector_mm:
+            hdr_orig.add_history("Detector-space ImageMM using full native pixel footprints")
         if any(ent.get("colour_geometry") for ent in entries):
             hdr_orig.add_history("CFA per-colour alignment; RGB drop-width factors 1, 1/sqrt(2), 1")
         hdr_orig["DROPFRAC"] = (float(drop_shrink), "Drizzle drop shrink/pixfrac")
