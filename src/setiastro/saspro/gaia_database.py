@@ -2095,8 +2095,16 @@ def _verify_sqlite_download(tmp, done: int, total: int) -> None:
         )
 
     # Page 1 only; this does not scan a 10 GB file.
+    #
+    # Use immutable=1, not mode=ro. The XP spectral libraries ship in WAL
+    # journal mode; mode=ro then tries to create a -shm sidecar next to the
+    # freshly downloaded .tmp and fails with "unable to open database file"
+    # even though the bytes are fine. immutable=1 reads the file as a frozen
+    # snapshot and needs no sidecars — which is exactly what a download
+    # check wants. Path.as_uri() also percent-encodes spaces in AppData paths.
     try:
-        _cn = sqlite3.connect(f"file:{tmp}?mode=ro", uri=True)
+        _uri = Path(tmp).resolve().as_uri() + "?immutable=1"
+        _cn = sqlite3.connect(_uri, uri=True)
         try:
             _cn.execute("PRAGMA schema_version").fetchone()
         finally:
