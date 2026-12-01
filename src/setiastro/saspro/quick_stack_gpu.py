@@ -271,9 +271,9 @@ def _device_name(torch, dev) -> str:
 
 
 def _dxgi_memory(name: str):
-    """(free, total) for a DirectML card: the video memory budget Windows gives
-    this process on the adapter called `name`, less what the process already
-    uses. None when DXGI cannot say."""
+    """(free, total, used) for a DirectML card: the video memory budget Windows
+    gives this process on the adapter called `name`, less what the process
+    already uses; and that use. None when DXGI cannot say."""
     import ctypes
     from ctypes import POINTER, byref, c_long, c_uint, c_void_p
 
@@ -334,8 +334,38 @@ def _dxgi_memory(name: str):
         return None
     if not found:
         return None
-    pick = next((f for f in found if f[0] == (name or "").strip()), None) or max(found, key=lambda f: f[1])
-    return max(0, pick[1] - pick[2]), pick[1]
+    # DirectML's device name ends in a NUL, which never matched, so the
+    # adapter with the biggest budget was taken, which need not be the card
+    # in use when there are two (a Ryzen's integrated GPU beside it).
+    want = (name or "").split(chr(0))[0].strip().casefold()
+    pick = (next((f for f in found if f[0].casefold() == want), None)
+            or max(found, key=lambda f: f[1]))
+    return max(0, pick[1] - pick[2]), pick[1], pick[2]
+
+
+_DML_BASE = None      # bytes the GPU process held on its DirectML card once started
+
+
+def _dml_memory(torch, dev):
+    """(budget, used) bytes for this process on its DirectML card: what
+    Windows lets it use and what it holds. None when DXGI cannot say.
+    (Not torch_directml.gpu_memory(): every later stack ran 15-40 % slower in
+    a process that had called it.)"""
+    import torch_directml
+    got = _dxgi_memory(str(torch_directml.device_name(dev.index or 0) or ""))
+    return (got[1], got[2]) if got else None
+
+
+def _memory_note(torch, dev) -> str:
+    """For an out-of-memory message on DirectML: how much the process held."""
+    if _kind(torch, dev) != "directml":
+        return ""
+    with contextlib.suppress(Exception):
+        budget, used = _dml_memory(torch, dev)
+        start = f"; {_DML_BASE / 1e9:.1f} GB when it started" if _DML_BASE is not None else ""
+        return (f" (the GPU process held {used / 1e9:.1f} GB of the {budget / 1e9:.1f} GB "
+                f"Windows allows it{start})")
+    return ""
 
 
 def _memory(torch, dev) -> tuple:
@@ -357,10 +387,15 @@ def _memory(torch, dev) -> tuple:
         total = int(psutil.virtual_memory().available * 0.6)
         return total, total
     if kind == "directml":
-        import torch_directml
-        got = _dxgi_memory(torch_directml.device_name(dev.index or 0))
+        got = _dml_memory(torch, dev)
         if got:
-            return got
+            budget, used = got
+            # DirectML never gives memory back to Windows, but hands it out
+            # again. A stack starts after the last one let go of everything, so
+            # all the process holds beyond what it held once started is free to
+            # it. Counting that as used left a second stack "0.0 GB free".
+            base = used if _DML_BASE is None else min(used, _DML_BASE)
+            return max(0, budget - base), budget
     raise GpuUnavailable("the free video memory on this card is not known")
 
 
@@ -393,6 +428,9 @@ class _Fused:
     def __init__(self, torch, dev, K):
         self.torch, self.dev, self.K = torch, dev, K
         self._D: dict = {}
+
+    def wait(self):
+        """Nothing to do: CUDA's allocator reuses freed memory in stream order."""
 
     def _ints(self, *v):
         t = self._D.get(v)
@@ -491,6 +529,14 @@ class _Portable:
         self.torch, self.dev, self.F = torch, dev, F
         self.f64 = _f64_ok(torch, dev)
         self.max_index = (1 << 24) if _kind(torch, dev) == "directml" else None
+        # DirectML hands a freed buffer out again only once the card has run
+        # the work that used it, and the card runs well behind the Python that
+        # queues it. Without waits every band of a frame took new memory, and
+        # more with each stack: the GPU process held 3.3 GB after one stack of
+        # 2160 x 3840 colour frames on a 3070 Ti and 4.6 GB after three (an
+        # RX 9070 XT user ran out of video memory). With them (wait, _bands)
+        # it holds about 2.2 GB, stack after stack.
+        self.settle = _kind(torch, dev) == "directml"
         self._k: dict = {}
 
     def _c(self, value, dtype):
@@ -504,9 +550,22 @@ class _Portable:
         """mask as value / 0 in dtype."""
         return self.torch.where(mask, self._c(value, dtype), self._c(0, dtype))
 
+    def wait(self):
+        """On DirectML, block until the card has run everything queued, so
+        the buffers freed so far can be handed out again."""
+        if self.settle:
+            self._c(0, self.torch.uint8).cpu()
+
     def _bands(self, rows, width, bytes_per_px):
+        """Row bands of about SCRATCH bytes of work space. On DirectML the card
+        is waited for after every second band, the two bands the memory plan
+        allows (scratch_bytes): at 2160 x 3840 x 3 that took accumulate from
+        135 to 92 ms a frame and its work space from 2.2 to 1.1 GB."""
         n = max(1, int(self.SCRATCH // max(1, width * bytes_per_px)))
-        return [(y, min(rows, y + n)) for y in range(0, rows, n)]
+        for i, y in enumerate(range(0, rows, n)):
+            yield y, min(rows, y + n)
+            if i % 2:
+                self.wait()
 
     def upload(self, view):
         # A private copy first: when this returns the slot is reused, whatever
@@ -706,6 +765,7 @@ class _Run:
         ds = self.ds = p["ds"]
         self.h, self.w = H // ds, W // ds
         N = H * W * C
+        ops.wait()                       # the last run's buffers, ready to hand out again
         free, _total = _memory(torch, dev)
         other = N * 4 + ops.scratch_bytes                         # scratch frame, the steps' work space
         other += H * W * 4 * (len(p["masters"] or {}) + (1 if C == 3 else 0))     # masters, mosaic
@@ -834,6 +894,7 @@ class _Run:
         self.held.clear()
         self.scratch = self.mosaic = None
         _empty_cache(torch, self.dev)
+        self.ops.wait()                  # the scratch frame's memory, for `out`
         out = torch.empty((self.H, self.W, self.C), dtype=torch.float32, device=self.dev)
         self.ops.fin(self.A, self.weighted, out, self.wtab)
         cov = int(self.A["cnt"].max())
@@ -854,6 +915,8 @@ class _Run:
         self.slots.close()
         self.out.close()
         _empty_cache(self.torch, self.dev)
+        with contextlib.suppress(Exception):
+            self.ops.wait()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1011,6 +1074,11 @@ def _boot():
         ops = _Portable(torch, dev)
         _self_test(torch, dev, ops)
     _empty_cache(torch, dev)
+    if _kind(torch, dev) == "directml":
+        global _DML_BASE
+        ops.wait()
+        got = _dml_memory(torch, dev)
+        _DML_BASE = got[1] if got else None
     free, total = _memory(torch, dev)
     return torch, dev, ops, gd, sa, {"name": _device_name(torch, dev), "backend": _kind(torch, dev),
                                      "engine": ops.label, "note": note,
@@ -1070,8 +1138,11 @@ def _server_main(conn) -> None:
                 run = None
                 conn.send(("closed", tok))
         except Exception as e:
-            why = ("ran out of video memory" if "out of memory" in str(e).lower()
-                   else str(e) if isinstance(e, GpuUnavailable) else f"{type(e).__name__}: {e}")
+            text = str(e).lower()
+            if "out of memory" in text or "not enough gpu video memory" in text:   # CUDA, DirectML
+                why = "ran out of video memory" + _memory_note(torch, dev)
+            else:
+                why = str(e) if isinstance(e, GpuUnavailable) else f"{type(e).__name__}: {e}"
             tok = m[1] if len(m) > 1 else None
             if run is not None:
                 with contextlib.suppress(Exception):
@@ -1191,7 +1262,7 @@ class GpuSession:
             self.state = "starting"
         threading.Thread(target=self._start, name="quick-stack-gpu-start", daemon=True).start()
 
-    def _start(self) -> None:
+    def _start(self, warm: bool = True) -> None:
         try:
             if engine._executor_kind() != "process":
                 raise GpuUnavailable("worker processes are not available")
@@ -1206,11 +1277,38 @@ class GpuSession:
                     proc.kill()
                     return
                 self._proc, self._conn = proc, parent
-            self._warm_pool()
+            if warm:
+                self._warm_pool()
             threading.Thread(target=self._reader, args=(parent,), name="quick-stack-gpu-read",
                              daemon=True).start()
         except Exception as e:
             self._fail(str(e) or type(e).__name__)
+
+    def renew(self) -> None:
+        """A fresh GPU process in place of the running one; the CPU workers
+        stay. DirectML never gives video memory back to Windows, so after it
+        ran out the old process would hold the card's memory until the window
+        closed, from the next stack and from every other GPU tool."""
+        with self._lock:
+            if self.state != "ready":
+                return
+            proc, conn = self._proc, self._conn
+            self._proc = self._conn = None            # its reader now goes quietly
+            self.state, self.reason = "starting", ""
+            self._ready.clear()
+        if conn is not None:
+            with contextlib.suppress(Exception):
+                conn.send(("quit",))
+            with contextlib.suppress(Exception):
+                conn.close()
+        if proc is not None:
+            def reap(p=proc):
+                p.join(5)
+                if p.is_alive():
+                    p.kill()
+            threading.Thread(target=reap, daemon=True).start()
+        threading.Thread(target=self._start, kwargs={"warm": False}, name="quick-stack-gpu-start",
+                         daemon=True).start()
 
     def _warm_pool(self) -> None:
         p = self.pool()
@@ -1252,7 +1350,10 @@ class GpuSession:
         except (EOFError, OSError):
             pass
         except Exception as e:                                    # a torn message
-            self._fail(f"{type(e).__name__}: {e}")
+            if conn is self._conn:
+                self._fail(f"{type(e).__name__}: {e}")
+        if conn is not self._conn and self.state != "closed":
+            return                              # a process renew() replaced
         if self.state in ("starting", "ready"):
             self._fail("the GPU process stopped unexpectedly")
         self.events.put(("dead", None))
@@ -1324,7 +1425,14 @@ def stack_frames_gpu(paths, session: GpuSession, *, ref_path=None, log=None, pro
     if not session.wait_ready(stopped):
         raise GpuUnavailable(session.reason or "the GPU is not ready")
     with session.run_lock:
-        return _run(paths, session, ref_path, say, step, stopped, t0, masters, mdesc)
+        try:
+            return _run(paths, session, ref_path, say, step, stopped, t0, masters, mdesc)
+        except GpuUnavailable as e:
+            if (session.info.get("backend") == "directml"
+                    and str(e).startswith("ran out of video memory")):
+                say("GPU: restarting the GPU process, which gives its video memory back.")
+                session.renew()
+            raise
 
 
 def _run(paths, session, ref_path, say, step, stopped, t0, masters=None, mdesc=None):

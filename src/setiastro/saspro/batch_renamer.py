@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import re
 import shutil
 from typing import List
@@ -219,7 +220,7 @@ class BatchRenamerDialog(QDialog):
         paths = []
         for root, _, files in os.walk(path):
             for f in files:
-                if f.lower().endswith((".fits", ".fit", ".fts", ".fz")):
+                if f.lower().endswith((".fits", ".fit", ".fts", ".fz")) and not is_appledouble(f):
                     paths.append(os.path.join(root, f))
         paths.sort()
         self._set_files(paths)

@@ -16,8 +16,9 @@ import numpy as np
 import pandas as pd
 import pytz
 from astropy import units as u
-from astropy.coordinates import SkyCoord, EarthLocation, AltAz, get_sun, get_body
+from astropy.coordinates import SkyCoord, EarthLocation, AltAz, CIRS, get_sun, get_body
 from astropy.time import Time
+import erfa
 
 # --- Qt / PyQt6 ---
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSettings, QTimer, QCoreApplication
@@ -150,14 +151,11 @@ class WeeklyScoreThread(QThread):
         results = []
         try:
             center = datetime.strptime(self.center_date_str, "%Y-%m-%d")
-            for offset in range(-self.days_before, self.days_after + 1):
-                d     = center + timedelta(days=offset)
-                d_str = d.strftime("%Y-%m-%d")
-                score, phase = _score_target_for_date(
-                    self.ra_deg, self.dec_deg,
-                    self.lat, self.lon, d_str, self.tz_name,
-                    horizon_points=self.horizon_points)
-                results.append((d_str, score, phase))
+            dates = [(center + timedelta(days=offset)).strftime("%Y-%m-%d")
+                     for offset in range(-self.days_before, self.days_after + 1)]
+            scored = _score_nights(self.ra_deg, self.dec_deg, self.lat, self.lon,
+                                   dates, self.tz_name, horizon_points=self.horizon_points)
+            results = [(d, s, p) for d, (s, p) in zip(dates, scored)]
         except Exception:
             pass
         self.result_ready.emit(results)
@@ -301,7 +299,6 @@ class ObjectSearchThread(QThread):
 
     def run(self):
         from datetime import timedelta
-        from concurrent.futures import ThreadPoolExecutor, as_completed
 
         try:
             start = datetime.strptime(self.start_date_str, "%Y-%m-%d")
@@ -309,37 +306,11 @@ class ObjectSearchThread(QThread):
                 (start + timedelta(days=i)).strftime("%Y-%m-%d")
                 for i in range(365)
             ]
-
-            # Group into 12 chunks (~30 days each) — one thread per month
-            chunk_size = 31
-            chunks = [all_dates[i:i+chunk_size]
-                      for i in range(0, len(all_dates), chunk_size)]
-
-            results = {}
-            completed = 0
-
-            def _score_chunk(date_list):
-                out = []
-                for d_str in date_list:
-                    score, phase = _score_target_for_date(
-                        self.ra_deg, self.dec_deg,
-                        self.lat, self.lon, d_str, self.tz_name,
-                        horizon_points=self.horizon_points)
-                    out.append((d_str, score, phase))
-                return out
-
-            with ThreadPoolExecutor(max_workers=min(12, len(chunks))) as pool:
-                futures = {pool.submit(_score_chunk, chunk): i
-                           for i, chunk in enumerate(chunks)}
-                for future in as_completed(futures):
-                    chunk_results = future.result()
-                    for item in chunk_results:
-                        results[item[0]] = item
-                    completed += 1
-                    self.progress.emit(int(completed / len(chunks) * 100))
-
-            # Return in chronological order
-            ordered = [results[d] for d in all_dates if d in results]
+            self.progress.emit(10)
+            scored = _score_nights(self.ra_deg, self.dec_deg, self.lat, self.lon,
+                                   all_dates, self.tz_name,
+                                   horizon_points=self.horizon_points)
+            ordered = [(d, s, p) for d, (s, p) in zip(all_dates, scored)]
             self.progress.emit(100)
             self.result_ready.emit(ordered)
 
@@ -572,15 +543,12 @@ class ObjectSearchResultDialog(QDialog):
         dlg.show()
 
     def _add_alt_plot(self, layout, ra, dec, observer, title):
-        times, hrs, obj_alts, sun_alts, moon_alts, loc = _compute_alt_curve(
+        times, hrs, obj_alts, sun_alts, moon_alts, loc, obj_az = _compute_alt_curve(
             ra, dec,
             observer["lat"], observer["lon"],
-            observer["date"], observer["tz"]
+            observer["date"], observer["tz"],
+            with_az=True,
         )
-
-        obj_coord_az = SkyCoord(ra=ra * u.deg, dec=dec * u.deg)
-        frame_az     = AltAz(obstime=times, location=loc)
-        obj_az       = obj_coord_az.transform_to(frame_az).az.deg
 
         pw = pg.PlotWidget(title=title)
         pw.setLabel("bottom", self.tr("Local Time (h)"))
@@ -623,14 +591,7 @@ class ObjectSearchResultDialog(QDialog):
         h_lim = None
         if horizon_pts:
             try:
-                obj_coord_h = SkyCoord(ra=ra * u.deg, dec=dec * u.deg)
-                frame_h     = AltAz(obstime=times, location=loc)
-                altaz_h     = obj_coord_h.transform_to(frame_h)
-                obj_az      = altaz_h.az.deg
-                h_lim = np.array([
-                    _horizon_min_alt(float(az), horizon_pts)
-                    for az in obj_az
-                ], dtype=float)
+                h_lim = _horizon_limits(obj_az, horizon_pts)
                 h_top  = pg.PlotDataItem(hrs, h_lim)
                 h_bot  = pg.PlotDataItem(hrs, np.zeros_like(h_lim))
                 h_fill = pg.FillBetweenItem(
@@ -748,18 +709,12 @@ class ObjectSearchResultDialog(QDialog):
         if best_date:
             try:
                 # Reuse _compute_alt_curve — same function used everywhere else
-                times, hrs, obj_alts, sun_alts, moon_alts, loc = \
-                    _compute_alt_curve(ra, dec, lat, lon, best_date, tz)
- 
-                from astropy import units as u
-                from astropy.coordinates import SkyCoord, AltAz
- 
+                times, hrs, obj_alts, sun_alts, moon_alts, loc, obj_az = \
+                    _compute_alt_curve(ra, dec, lat, lon, best_date, tz, with_az=True)
+
                 peak_idx = int(np.argmax(obj_alts))
-                frame    = AltAz(obstime=times, location=loc)
-                altaz    = SkyCoord(ra=ra * u.deg,
-                                    dec=dec * u.deg).transform_to(frame)
-                alt_prefill = float(altaz.alt.deg[peak_idx])
-                az_prefill  = float(altaz.az.deg[peak_idx])
+                alt_prefill = float(obj_alts[peak_idx])
+                az_prefill  = float(obj_az[peak_idx])
             except Exception:
                 pass   # fall through to manual entry if ephemeris fails
  
@@ -1046,7 +1001,7 @@ class ObjectSearchDialog(QDialog):
 
         buttons.accepted.connect(_try_accept)
 
-        if dlg.exec() != QDialog.DialogCode.Accepted:
+        if dlg.exec() != QDialog.DialogCode.Accepted or self._search_running():
             return
 
         ra  = dlg._ra
@@ -1109,8 +1064,17 @@ class ObjectSearchDialog(QDialog):
                 r'\1 \2', s
             )
 
-        name_col    = self._df["Name"].astype(str).apply(_normalize)
-        altname_col = self._df.get("Alt Name", pd.Series(dtype=str)).astype(str).apply(_normalize)
+        # The normalised name columns depend only on the catalog: build them
+        # once per dialog, not on every search (~100 ms over 25k rows).
+        cols = getattr(self, "_search_cols", None)
+        if cols is None or cols[0] is not self._df:
+            cols = self._search_cols = (
+                self._df,
+                self._df["Name"].astype(str).apply(_normalize),
+                self._df.get("Alt Name", pd.Series(dtype=str)).astype(str).apply(_normalize),
+                self._df["Name"].astype(str).str.lower(),
+            )
+        _, name_col, altname_col, name_lower = cols
 
         mask = (
             name_col.str.contains(_re.escape(q),           na=False) |
@@ -1118,8 +1082,7 @@ class ObjectSearchDialog(QDialog):
             name_col.str.contains(_re.escape(q_compact),   na=False) |
             altname_col.str.contains(_re.escape(q),        na=False) |
             altname_col.str.contains(_re.escape(q_spaced), na=False) |
-            self._df["Name"].astype(str).str.lower().str.contains(
-                _re.escape(q_compact), na=False)
+            name_lower.str.contains(_re.escape(q_compact), na=False)
         )
 
         # If PK query, also search the PN-G translated forms
@@ -1158,7 +1121,14 @@ class ObjectSearchDialog(QDialog):
     def _on_item_selected(self, item):
         self._on_analyse()
 
+    def _search_running(self) -> bool:
+        """A sweep is still going: replacing its QThread would destroy it mid-run."""
+        th = self._search_thread
+        return th is not None and th.isRunning()
+
     def _on_analyse(self):
+        if self._search_running():
+            return
         idx = self._results_list.currentRow()
         if idx < 0 or idx >= len(self._matched_rows):
             return
@@ -1483,8 +1453,7 @@ class CalculationThread(QThread):
             local_tz = pytz.timezone(tz_name)
             t_start  = t - 12 * u.hour
             times    = t_start + np.linspace(0, 24, 1440) * u.hour
-            alts     = (get_body("moon", times, loc)
-                        .transform_to(AltAz(obstime=times, location=loc)).alt.deg)
+            alts     = _moon_alt(t_start, 24.0, 1440, loc)
 
             def _to_local(at):
                 return (at.to_datetime(timezone=pytz.utc)
@@ -1493,17 +1462,17 @@ class CalculationThread(QThread):
             transit_str = _to_local(times[int(np.argmax(alts))])
             crossings   = np.where(np.diff(np.sign(alts)))[0]
             t_jd        = t.jd
-            times_jd    = np.array([tt.jd for tt in times])
+            times_jd    = times.jd
             rise_cands, set_cands = [], []
 
             for ci in crossings:
                 rising   = alts[ci + 1] > alts[ci]
                 cjd      = 0.5 * (times_jd[ci] + times_jd[ci + 1])
                 cands    = rise_cands if rising else set_cands
-                cands.append((abs(cjd - t_jd), times[ci]))
+                cands.append((abs(cjd - t_jd), int(ci)))
 
-            rise_str = _to_local(min(rise_cands)[1]) if rise_cands else "—"
-            set_str  = _to_local(min(set_cands)[1])  if set_cands  else "—"
+            rise_str = _to_local(times[min(rise_cands)[1]]) if rise_cands else "—"
+            set_str  = _to_local(times[min(set_cands)[1]])  if set_cands  else "—"
             return self.tr("{0} Rise: {1}   Transit: {2}   Set: {3}").format(
                 phase_emoji, rise_str, transit_str, set_str)
         except Exception as e:
@@ -1675,163 +1644,276 @@ class ObjectDetailThread(QThread):
         self.result_ready.emit(info)
 
 # ---------------------------------------------------
+#  Fast sky geometry
+# ---------------------------------------------------
+# astropy's ICRS -> AltAz transform redoes ERFA's whole astrometry set-up
+# (ephemerides, precession-nutation, aberration) for every timestamp, ~0.1 ms
+# each, so the year sweep behind Analyze (365 nights x 144 steps) took ~25 s
+# and a score-sorted Calculate took minutes. Those inputs move slowly, so here
+# they are computed at knots and interpolated (cubic): a star's and the Sun's
+# geocentric apparent place (CIRS) daily, the Moon's topocentric place every
+# half hour. The last step, apparent place -> alt/az, is erfa.atioq as in
+# astropy's own transform, from one ERFA context per night whose Earth
+# rotation angle advances linearly (it is linear in UT1). That context
+# supplies diurnal aberration for the geocentric places; the Sun's ~9 arcsec
+# parallax is an altitude term. Agreement with the full transform is a small
+# fraction of an arcsecond.
+
+_SCORE_STEPS = 144   # samples per noon-to-noon window for scores (~10 min)
+_CURVE_STEPS = 288   # samples per window for plots (~5 min)
+_ERA_RAD_PER_DAY = 2.0 * np.pi * 1.00273781191135448   # Earth rotation angle per UT1 day
+_EARTH_EQ_RADIUS_KM = 6378.137
+
+
+def _local_start_times(date_strs, tz_name, hour=12):
+    """Time array: local hour:00 on each date (DST-aware), in UTC."""
+    local_tz = pytz.timezone(tz_name)
+    out = []
+    for d in date_strs:
+        nv = datetime.strptime(d, "%Y-%m-%d")
+        out.append(local_tz.localize(datetime(nv.year, nv.month, nv.day, hour, 0)))
+    return Time(out)
+
+
+def _window_grid(t_start, steps):
+    """(windows, steps) Time grid: t_start + linspace(0, 24, steps) hours."""
+    return t_start.reshape(-1, 1) + (np.linspace(0, 24, steps) * u.hour)[None, :]
+
+
+def _knot_grid(jd_lo, jd_hi, step):
+    """Knot times (UTC jd) every `step` days covering [jd_lo, jd_hi] with the
+    margin a 4-point cubic needs. Returns (first knot, knots)."""
+    k0 = jd_lo - step
+    return k0, k0 + step * np.arange(int(np.floor((jd_hi - k0) / step)) + 4)
+
+
+def _cubic(vals, pos):
+    """4-point Lagrange interpolation of vals[..., K] (knots at 0..K-1) at the
+    fractional knot positions pos (1 <= pos < K-2)."""
+    i = np.floor(pos).astype(np.intp)
+    t = pos - i
+    w0 = -t * (t - 1.0) * (t - 2.0) / 6.0
+    w1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0
+    w2 = -(t + 1.0) * t * (t - 2.0) / 2.0
+    w3 = (t + 1.0) * t * (t - 1.0) / 6.0
+    return (vals[..., i - 1] * w0 + vals[..., i] * w1
+            + vals[..., i + 1] * w2 + vals[..., i + 2] * w3)
+
+
+def _apparent_at_knots(coord, kt, loc=None):
+    """CIRS place at knot times kt: (ra, dec) radians, RA unwrapped along the
+    knots, and the transformed coordinate. Geocentric unless loc is given."""
+    frame = CIRS(obstime=kt) if loc is None else CIRS(obstime=kt, location=loc)
+    c = coord.transform_to(frame)
+    ra = np.unwrap(np.asarray(c.ra.rad, dtype=float), axis=-1)
+    return ra, np.asarray(c.dec.rad, dtype=float), c
+
+
+def _night_astrom(t_start, lat, lon, steps, days=1.0, diurnal=True):
+    """ERFA CIRS -> observed context for each (window, step) of `days` from
+    t_start: polar motion, latitude and Earth rotation as astropy's AltAz
+    transform uses them. diurnal=True keeps diurnal aberration, which
+    geocentric places need; astropy's topocentric CIRS already carries it."""
+    t = t_start.reshape(-1)
+    tt, ut1 = t.tt, t.ut1
+    try:
+        from astropy.coordinates.builtin_frames.utils import get_polar_motion
+        xp, yp = get_polar_motion(t)
+    except Exception:
+        xp = yp = np.zeros(t.shape)
+    astrom = erfa.apio(erfa.sp00(tt.jd1, tt.jd2), erfa.era00(ut1.jd1, ut1.jd2),
+                       np.radians(lon), np.radians(lat), 0.0, xp, yp, 0.0, 0.0)
+    if not diurnal:
+        astrom["diurab"] = 0.0
+    grid = np.repeat(astrom[:, None], steps, axis=1)
+    grid["eral"] = (astrom["eral"][:, None]
+                    + _ERA_RAD_PER_DAY * days * np.linspace(0.0, 1.0, steps)[None, :])
+    return grid
+
+
+def _observed_deg(ra_rad, dec_rad, astrom):
+    """CIRS place -> (altitude, azimuth from N through E) in degrees."""
+    aob, zob, _, _, _ = erfa.atioq(ra_rad, dec_rad, astrom)
+    return 90.0 - np.degrees(zob), np.degrees(aob)
+
+
+def _window_knot_pos(t_start, steps, k0, step=1.0):
+    """Fractional knot positions of every (window, step) sample."""
+    jd0 = np.atleast_1d(t_start.jd)
+    return (jd0[:, None] + np.linspace(0.0, 1.0, steps)[None, :] - k0) / step
+
+
+def _star_alt_az(ra_deg, dec_deg, t_start, steps, astrom):
+    """One fixed object's (altitude, azimuth) over (windows, steps)."""
+    jd0 = np.atleast_1d(t_start.jd)
+    k0, kjd = _knot_grid(jd0.min(), jd0.max() + 1.0, 1.0)
+    ra, dec, _ = _apparent_at_knots(SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg),
+                                    Time(kjd, format="jd", scale="utc"))
+    pos = _window_knot_pos(t_start, steps, k0)
+    return _observed_deg(_cubic(ra, pos), _cubic(dec, pos), astrom)
+
+
+def _sun_alt(t_start, steps, astrom, loc):
+    """Sun altitude over (windows, steps): geocentric place at daily knots
+    plus its parallax for the observer (up to ~9 arcsec, as an altitude term)."""
+    jd0 = np.atleast_1d(t_start.jd)
+    k0, kjd = _knot_grid(jd0.min(), jd0.max() + 1.0, 1.0)
+    kt = Time(kjd, format="jd", scale="utc")
+    ra, dec, c = _apparent_at_knots(get_sun(kt), kt)
+    pos = _window_knot_pos(t_start, steps, k0)
+    alt, _ = _observed_deg(_cubic(ra, pos), _cubic(dec, pos), astrom)
+    rho_km = float(np.sqrt(loc.x.to_value(u.km) ** 2 + loc.y.to_value(u.km) ** 2
+                           + loc.z.to_value(u.km) ** 2))
+    par = np.arcsin(rho_km / _cubic(np.asarray(c.distance.to_value(u.km), float), pos))
+    return alt - np.degrees(par * np.cos(np.radians(alt)))
+
+
+def _moon_alt(t_start, hours, steps, loc):
+    """Moon altitude at `steps` even times over `hours` from t_start (a single
+    Time): topocentric place every half hour, cubic in between."""
+    jd0 = float(t_start.jd)
+    days = hours / 24.0
+    step = 1.0 / 48.0
+    k0, kjd = _knot_grid(jd0, jd0 + days, step)
+    kt = Time(kjd, format="jd", scale="utc")
+    ra, dec, _ = _apparent_at_knots(get_body("moon", kt, loc), kt, loc)
+    pos = (jd0 + days * np.linspace(0.0, 1.0, steps) - k0) / step
+    astrom = _night_astrom(t_start, loc.lat.deg, loc.lon.deg, steps, days=days, diurnal=False)
+    return _observed_deg(_cubic(ra, pos), _cubic(dec, pos), astrom[0])[0]
+
+
+def _scores_from_alts(obj_alt, obj_az, sun_alt, moon_sep, phase_pct, horizon_points=None):
+    """0-100 observability per row of (rows, steps) altitudes: 40 % share of
+    astronomical night (Sun < -18 deg) above 30 deg, 35 % Moon avoidance,
+    25 % share above 20 deg; a custom horizon raises both floors where it is
+    higher. sun_alt broadcasts against obj_alt; moon_sep and phase_pct are per
+    row. A row without astronomical night scores 0."""
+    astro = np.broadcast_to(sun_alt < -18, obj_alt.shape)
+    if horizon_points:
+        lim = _horizon_limits(obj_az, horizon_points)
+        above_quality = obj_alt >= np.maximum(lim, 30.0)
+        above_window  = obj_alt >= np.maximum(lim, 20.0)
+    else:
+        above_quality = obj_alt >= 30.0
+        above_window  = obj_alt >= 20.0
+    total = astro.sum(axis=1).astype(float)
+    safe = np.where(total > 0, total, 1.0)
+    alt_score    = (astro & above_quality).sum(axis=1) / safe
+    window_score = (astro & above_window).sum(axis=1) / safe
+    sep_norm   = np.minimum(1.0, np.asarray(moon_sep, float) / 90.0)
+    phase_norm = 1.0 - (np.asarray(phase_pct, float) / 100.0)
+    moon_score = sep_norm * (0.5 + 0.5 * phase_norm)
+    raw = (alt_score * 0.40 + moon_score * 0.35 + window_score * 0.25) * 100
+    return np.array([round(float(r), 1) if t > 0 else 0.0 for r, t in zip(raw, total)])
+
+
+def _score_nights(ra_deg, dec_deg, lat, lon, date_strs, tz_name, horizon_points=None):
+    """[(score, moon phase %), ...] for one object on each date's night, the
+    model of _score_target_for_date in a handful of vectorised calls."""
+    date_strs = list(date_strs)
+    if not date_strs:
+        return []
+    try:
+        loc = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=0 * u.m)
+        obj = SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg)
+
+        # Moon phase and separation at the local midnight inside each scored
+        # night (D evening -> D+1 morning), i.e. 00:00 on D+1, as Calculate
+        # takes the Moon at the chosen time of that night. (Before 2026-12 it
+        # was 00:00 on D: a day early, up to ~13 deg and ~12 % of phase off.)
+        from datetime import timedelta
+        next_days = [(datetime.strptime(d, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+                     for d in date_strs]
+        t_mid = _local_start_times(next_days, tz_name, hour=0)
+        moon = get_body("moon", t_mid, loc)
+        elong = np.atleast_1d(moon.separation(get_sun(t_mid)).deg)
+        phases = [int(round((1 - np.cos(np.radians(float(e)))) / 2 * 100)) for e in elong]
+        seps = np.atleast_1d(obj.separation(
+            SkyCoord(ra=moon.ra.deg * u.deg, dec=moon.dec.deg * u.deg)).deg)
+
+        t_start = _local_start_times(date_strs, tz_name)
+        astrom = _night_astrom(t_start, lat, lon, _SCORE_STEPS)
+        alt, az = _star_alt_az(ra_deg, dec_deg, t_start, _SCORE_STEPS, astrom)
+        sun_alt = _sun_alt(t_start, _SCORE_STEPS, astrom, loc)
+        scores = _scores_from_alts(alt, az, sun_alt, seps, phases, horizon_points)
+        return [(float(s), int(p)) for s, p in zip(scores, phases)]
+    except Exception:
+        return [(0.0, 0) for _ in date_strs]
+
+
+# ---------------------------------------------------
 #  Altitude / visibility dialog
 # ---------------------------------------------------
-def _compute_alt_curve(ra_deg, dec_deg, lat, lon, date_str, tz_name):
-    local_tz = pytz.timezone(tz_name)
-    naive    = datetime.strptime(date_str, "%Y-%m-%d")
-    # Start at noon on the observing date
-    t_start  = Time(local_tz.localize(
-        datetime(naive.year, naive.month, naive.day, 12, 0)))
-    loc      = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=0 * u.m)
+def _object_sun_track(ra_deg, dec_deg, lat, lon, date_str, tz_name, steps=_CURVE_STEPS):
+    """(object altitude, object azimuth, Sun altitude), degrees, at `steps`
+    even times from noon on date_str to the next noon (also used by the
+    field-rotation calculator)."""
+    loc = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=0 * u.m)
+    t_start = _local_start_times([date_str], tz_name)
+    astrom = _night_astrom(t_start, lat, lon, steps)
+    obj_alts, obj_az = _star_alt_az(ra_deg, dec_deg, t_start, steps, astrom)
+    sun_alts = _sun_alt(t_start, steps, astrom, loc)
+    return obj_alts[0], obj_az[0], sun_alts[0]
 
-    n     = 288  # 5-minute resolution
-    times = t_start + np.linspace(0, 24, n) * u.hour
-    frame = AltAz(obstime=times, location=loc)
 
-    obj_coord = SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg)
-    obj_alts  = obj_coord.transform_to(frame).alt.deg
-    sun_alts  = get_sun(times).transform_to(frame).alt.deg
-    moon_alts = get_body("moon", times, loc).transform_to(frame).alt.deg
+def _compute_alt_curve(ra_deg, dec_deg, lat, lon, date_str, tz_name, with_az=False):
+    """Object, Sun and Moon altitude from noon on date_str to the next noon
+    (288 steps). With with_az, the object's azimuth is appended."""
+    obj_alts, obj_az, sun_alts = _object_sun_track(ra_deg, dec_deg, lat, lon,
+                                                   date_str, tz_name, _CURVE_STEPS)
+    loc = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=0 * u.m)
+    t_start = _local_start_times([date_str], tz_name)
+    moon_alts = _moon_alt(t_start[0], 24.0, _CURVE_STEPS, loc)
+    times = _window_grid(t_start, _CURVE_STEPS)[0]
 
     # Use cumulative hours from noon (12, 13, ... 24, 25 ... 36)
     # so the plot runs noon→midnight→noon without wrapping
-    local_hours = 12.0 + np.linspace(0, 24, n)
+    local_hours = 12.0 + np.linspace(0, 24, _CURVE_STEPS)
 
-    return times, local_hours, obj_alts, sun_alts, moon_alts, loc
+    out = (times, local_hours, obj_alts, sun_alts, moon_alts, loc)
+    return out + (obj_az,) if with_az else out
 
 def _score_targets_batch(ra_arr, dec_arr, lat, lon, date_str, tz_name,
                           moon_seps, phase_pct, horizon_points=None):
-    """
-    Score all objects using chunked ThreadPoolExecutor.
-    Each thread handles a chunk of objects sequentially, reducing overhead
-    and keeping threads busy long enough for real parallelism.
-    """
-    from concurrent.futures import ThreadPoolExecutor, as_completed
-
+    """0-100 observability score for every object on one night (moon_seps per
+    object, phase_pct for the night). Objects go through in blocks of 4096
+    to bound the (objects x steps) arrays."""
     N = len(ra_arr)
     scores = np.zeros(N, dtype=float)
-
-    max_workers = max(4, min((os.cpu_count() or 8) // 2, N))
-    # Chunk size: divide evenly across workers, minimum 10 per chunk
-    chunk_size  = max(10, (N + max_workers - 1) // max_workers)
-    chunks      = [(i, min(i + chunk_size, N)) for i in range(0, N, chunk_size)]
-
-    def _score_chunk(start, end):
-        """Score a slice of objects — builds its own astropy state, no sharing."""
-        try:
-            import pytz as _pytz
-            from astropy import units as _u
-            from astropy.coordinates import (SkyCoord as _SC, EarthLocation as _EL,
-                                             AltAz as _AltAz, get_sun as _get_sun)
-            from astropy.time import Time as _Time
-            from datetime import datetime as _dt
-
-            local_tz = _pytz.timezone(tz_name)
-            naive    = _dt.strptime(date_str, "%Y-%m-%d")
-            t_start  = _Time(local_tz.localize(
-                _dt(naive.year, naive.month, naive.day, 12, 0)))
-            loc      = _EL(lat=lat * _u.deg, lon=lon * _u.deg, height=0 * _u.m)
-
-            n        = 144
-            times    = t_start + np.linspace(0, 24, n) * _u.hour
-            frame    = _AltAz(obstime=times, location=loc)
-            sun_alts = _get_sun(times).transform_to(frame).alt.deg
-            astro_night = sun_alts < -18
-            total_astro = float(np.sum(astro_night))
-
-            chunk_scores = np.zeros(end - start, dtype=float)
-            for j, i in enumerate(range(start, end)):
-                if total_astro == 0:
-                    chunk_scores[j] = 0.0
-                    continue
-                obj_coord = _SC(ra=float(ra_arr[i]) * _u.deg,
-                                dec=float(dec_arr[i]) * _u.deg)
-                altaz    = obj_coord.transform_to(frame)
-                obj_alts = altaz.alt.deg
-
-                if horizon_points:
-                    obj_az = altaz.az.deg
-                    h_lim  = np.array([
-                        _horizon_min_alt(float(az), horizon_points)
-                        for az in obj_az], dtype=float)
-                    above_quality = obj_alts >= np.maximum(h_lim, 30.0)
-                    above_window  = obj_alts >= np.maximum(h_lim, 20.0)
-                else:
-                    above_quality = obj_alts >= 30.0
-                    above_window  = obj_alts >= 20.0
-
-                alt_score    = float(np.sum(astro_night & above_quality)) / total_astro
-                window_score = float(np.sum(astro_night & above_window))  / total_astro
-                sep_norm     = min(1.0, float(moon_seps[i]) / 90.0)
-                phase_norm   = 1.0 - (phase_pct / 100.0)
-                moon_score   = sep_norm * (0.5 + 0.5 * phase_norm)
-                chunk_scores[j] = round(
-                    (alt_score * 0.40 + moon_score * 0.35 + window_score * 0.25) * 100, 1)
-        except Exception:
-            pass
-        return start, chunk_scores
-
-    with ThreadPoolExecutor(max_workers=max_workers) as ex:
-        futs = [ex.submit(_score_chunk, s, e) for s, e in chunks]
-        for fut in as_completed(futs):
-            try:
-                start, chunk_scores = fut.result()
-                scores[start:start + len(chunk_scores)] = chunk_scores
-            except Exception:
-                pass
-
+    if N == 0:
+        return scores
+    try:
+        loc = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=0 * u.m)
+        t_start = _local_start_times([date_str], tz_name)
+        astrom = _night_astrom(t_start, lat, lon, _SCORE_STEPS)
+        sun_alt = _sun_alt(t_start, _SCORE_STEPS, astrom, loc)
+        # Only astronomical-night steps count toward a score, so the objects
+        # are placed at those steps alone (none: every score is 0).
+        night = np.flatnonzero(sun_alt[0] < -18)
+        if night.size == 0:
+            return scores
+        jd0 = float(t_start.jd[0])
+        k0, kjd = _knot_grid(jd0, jd0 + 1.0, 1.0)
+        objs = SkyCoord(ra=np.asarray(ra_arr, float)[:, None] * u.deg,
+                        dec=np.asarray(dec_arr, float)[:, None] * u.deg)
+        ra_k, dec_k, _ = _apparent_at_knots(objs, Time(kjd, format="jd", scale="utc"))
+        pos = _window_knot_pos(t_start, _SCORE_STEPS, k0)[0][night]
+        astrom_n, sun_n = astrom[0][night], sun_alt[:, night]
+        seps = np.asarray(moon_seps, float)
+        for s in range(0, N, 4096):
+            e = min(N, s + 4096)
+            alt, az = _observed_deg(_cubic(ra_k[s:e], pos), _cubic(dec_k[s:e], pos), astrom_n)
+            scores[s:e] = _scores_from_alts(alt, az, sun_n, seps[s:e],
+                                            np.full(e - s, phase_pct), horizon_points)
+    except Exception:
+        pass
     return scores
 
 def _score_target(ra_deg, dec_deg, lat, lon, date_str, tz_name,
                   moon_sep_deg, phase_pct, horizon_points=None):
     """Returns a 0-100 observability score for the target on the given night."""
-    try:
-        local_tz = pytz.timezone(tz_name)
-        naive    = datetime.strptime(date_str, "%Y-%m-%d")
-        t_start  = Time(local_tz.localize(
-            datetime(naive.year, naive.month, naive.day, 12, 0)))
-        loc      = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=0 * u.m)
-
-        n     = 144  # 10-min resolution — fast enough for scoring
-        times = t_start + np.linspace(0, 24, n) * u.hour
-        frame = AltAz(obstime=times, location=loc)
-
-        obj_coord = SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg)
-        altaz     = obj_coord.transform_to(frame)
-        obj_alts  = altaz.alt.deg
-        sun_alts  = get_sun(times).transform_to(frame).alt.deg
-
-        # Build per-timestep effective minimum altitude
-        # If custom horizon defined, compute azimuth at each timestep and
-        # look up the horizon limit — otherwise use flat 30°/20° thresholds
-        if horizon_points:
-            obj_az = altaz.az.deg
-            h_lim  = np.array([
-                _horizon_min_alt(float(az), horizon_points)
-                for az in obj_az
-            ], dtype=float)
-            above_quality = obj_alts >= np.maximum(h_lim, 30.0)
-            above_window  = obj_alts >= np.maximum(h_lim, 20.0)
-        else:
-            above_quality = obj_alts >= 30.0
-            above_window  = obj_alts >= 20.0
-
-        astro_night = sun_alts < -18
-        total_astro = float(np.sum(astro_night))
-        if total_astro == 0:
-            return 0.0
-
-        alt_score    = float(np.sum(astro_night & above_quality)) / total_astro
-        window_score = float(np.sum(astro_night & above_window))  / total_astro
-
-        sep_norm   = min(1.0, moon_sep_deg / 90.0)
-        phase_norm = 1.0 - (phase_pct / 100.0)
-        moon_score = sep_norm * (0.5 + 0.5 * phase_norm)
-
-        return round((alt_score * 0.40 + moon_score * 0.35 + window_score * 0.25) * 100, 1)
-    except Exception:
-        return 0.0
+    return float(_score_targets_batch([ra_deg], [dec_deg], lat, lon, date_str, tz_name,
+                                      [moon_sep_deg], phase_pct, horizon_points)[0])
 
 def _score_target_for_date(ra_deg, dec_deg, lat, lon, date_str, tz_name,
                             horizon_points=None) -> tuple[float, int]:
@@ -1840,27 +1922,8 @@ def _score_target_for_date(ra_deg, dec_deg, lat, lon, date_str, tz_name,
     moon position internally so it can be called for arbitrary dates).
     Returns (score, phase_pct).
     """
-    try:
-        local_tz = pytz.timezone(tz_name)
-        naive    = datetime.strptime(date_str, "%Y-%m-%d")
-        t_mid    = Time(local_tz.localize(
-            datetime(naive.year, naive.month, naive.day, 0, 0)))
-        loc      = EarthLocation(lat=lat * u.deg, lon=lon * u.deg, height=0 * u.m)
-
-        moon  = get_body("moon", t_mid, loc)
-        sun   = get_sun(t_mid)
-        elong = moon.separation(sun).deg
-        phase_pct = int(round((1 - np.cos(np.radians(elong))) / 2 * 100))
-
-        obj_coord  = SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg)
-        moon_coord = SkyCoord(ra=moon.ra.deg * u.deg, dec=moon.dec.deg * u.deg)
-        sep        = float(obj_coord.separation(moon_coord).deg)
-
-        score = _score_target(ra_deg, dec_deg, lat, lon, date_str, tz_name,
-                              sep, phase_pct, horizon_points=horizon_points)
-        return score, phase_pct
-    except Exception:
-        return 0.0, 0
+    return _score_nights(ra_deg, dec_deg, lat, lon, [date_str], tz_name,
+                         horizon_points=horizon_points)[0]
 
 def _score_badge(score) -> str:
     """Return an emoji badge + label for an observability score."""
@@ -1995,8 +2058,8 @@ class ObjectVisibilityDialog(QDialog):
         name = self.item_data.get("name", self.tr("Object"))
 
         try:
-            times, hrs, obj_alts, sun_alts, moon_alts, loc = \
-                _compute_alt_curve(ra, dec, lat, lon, date_str, tz)
+            times, hrs, obj_alts, sun_alts, moon_alts, loc, obj_az = \
+                _compute_alt_curve(ra, dec, lat, lon, date_str, tz, with_az=True)
         except Exception as e:
             self.summary_lbl.setText(self.tr("Could not compute visibility: {0}").format(e))
             return
@@ -2090,16 +2153,8 @@ class ObjectVisibilityDialog(QDialog):
                 # hrs = noon-to-noon cumulative hours, times = matching astropy Time array
                 # We need azimuth at each time step to look up horizon limit
                 try:
-                    obj_coord_h = SkyCoord(ra=ra * u.deg, dec=dec * u.deg)
-                    frame_h     = AltAz(obstime=times, location=loc)
-                    altaz_h     = obj_coord_h.transform_to(frame_h)
-                    obj_az      = altaz_h.az.deg
-
                     # Horizon limit at each time step
-                    h_lim = np.array([
-                        _horizon_min_alt(float(az), horizon_pts)
-                        for az in obj_az
-                    ], dtype=float)
+                    h_lim = _horizon_limits(obj_az, horizon_pts)
 
                     # Draw as a filled region from 0 up to the horizon limit
                     # Use a FillBetweenItem for the blocked zone
@@ -2121,13 +2176,6 @@ class ObjectVisibilityDialog(QDialog):
 
             # ── Azimuth compass labels along the object track ────────────────────
             try:
-                if 'obj_az' not in dir():
-                    # compute azimuth if horizon overlay didn't already
-                    obj_coord_az = SkyCoord(ra=ra * u.deg, dec=dec * u.deg)
-                    frame_az     = AltAz(obstime=times, location=loc)
-                    altaz_az     = obj_coord_az.transform_to(frame_az)
-                    obj_az       = altaz_az.az.deg
-
                 def _az_to_compass(az: float) -> str:
                     dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE",
                             "S","SSW","SW","WSW","W","WNW","NW","NNW"]
@@ -2439,11 +2487,26 @@ def _horizon_min_alt(az_deg: float, horizon_points: list) -> float:
     return float(np.clip(np.interp(az_deg % 360, azs, alts), 0.0, 90.0))
 
 
+def _horizon_limits(az_deg, horizon_points: list) -> np.ndarray:
+    """_horizon_min_alt for an array of azimuths of any shape, in one np.interp."""
+    az = np.asarray(az_deg, dtype=float)
+    if not horizon_points:
+        return np.zeros(az.shape, dtype=float)
+    pts = sorted(horizon_points, key=lambda p: p[0])
+    azs  = np.array([p[0] for p in pts], dtype=float)
+    alts = np.array([p[1] for p in pts], dtype=float)
+    if azs[0] > 0:
+        azs  = np.r_[0.0, azs]
+        alts = np.r_[alts[0], alts]
+    if azs[-1] < 360:
+        azs  = np.r_[azs,  360.0]
+        alts = np.r_[alts, alts[0]]
+    return np.clip(np.interp(az % 360, azs, alts), 0.0, 90.0)
+
+
 def _horizon_min_alts_vectorized(az_array: np.ndarray, horizon_points: list) -> np.ndarray:
     """Vectorized version for filtering a whole DataFrame column."""
-    if not horizon_points:
-        return np.zeros(len(az_array), dtype=float)
-    return np.array([_horizon_min_alt(float(az), horizon_points) for az in az_array])
+    return _horizon_limits(np.ravel(np.asarray(az_array, dtype=float)), horizon_points)
 
 class HorizonEditorDialog(QDialog):
     """
@@ -3669,13 +3732,16 @@ class WhatsInMySkyDialog(QDialog):
             horizon_points=self._horizon_points,
         )
         thread.progress.connect(prog.setValue)
-        thread.result_ready.connect(prog.close)
+        # Cancel just drops the result: the sweep takes well under a second,
+        # and terminate() mid-astropy could kill the app. Show before close:
+        # closing a QProgressDialog marks it canceled.
         thread.result_ready.connect(
-            lambda results, d=data: self._show_yearly_results(d, results))
+            lambda results, d=data, p=prog:
+                None if p.wasCanceled() else self._show_yearly_results(d, results))
+        thread.result_ready.connect(prog.close)
 
         # Keep reference so thread isn't garbage collected
         self._yearly_thread = thread
-        prog.canceled.connect(thread.terminate)
         thread.start()
 
     def _show_yearly_results(self, data, results):

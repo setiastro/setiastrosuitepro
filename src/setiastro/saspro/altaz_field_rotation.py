@@ -159,6 +159,7 @@ class AltAzFieldRotationDialog(QDialog):
         self._tz_name     = tz_name
         self._target_name = target_name or ""
         self._settings    = settings or QSettings()
+        self._track_cache = {}   # steps -> night track; target and date are fixed
 
         self._build_ui()
         self._load_persisted()
@@ -503,6 +504,19 @@ class AltAzFieldRotationDialog(QDialog):
         if _HAS_PG and self._night_plot is not None:
             self._build_night_curve(sw, sh, px, tol)
 
+    def _night_track(self, n: int):
+        """(object alt, object az, Sun alt) in degrees at n even times from
+        noon to noon on the dialog's date. Target and date are fixed while
+        the dialog is open, so each resolution is computed once; Calculate
+        used to redo the ephemeris for every tolerance it reports."""
+        if n not in self._track_cache:
+            # Lazy: wims imports this module at load time.
+            from setiastro.saspro.wims import _object_sun_track
+            self._track_cache[n] = _object_sun_track(
+                self._ra_deg, self._dec_deg, self._lat, self._lon,
+                self._date_str, self._tz_name, n)
+        return self._track_cache[n]
+
     def _sample_night_exposures(self, sw: float, sh: float,
                                  px: float, tol: float) -> list | None:
         """
@@ -517,32 +531,9 @@ class AltAzFieldRotationDialog(QDialog):
             return None
 
         try:
-            import pytz
-            from datetime import datetime
-            from astropy import units as u
-            from astropy.coordinates import (SkyCoord, EarthLocation,
-                                              AltAz, get_sun)
-            from astropy.time import Time
-
-            local_tz = pytz.timezone(self._tz_name)
-            naive    = datetime.strptime(self._date_str, "%Y-%m-%d")
-            t_start  = Time(local_tz.localize(
-                datetime(naive.year, naive.month, naive.day, 12, 0)))
-            loc      = EarthLocation(lat=self._lat * u.deg,
-                                     lon=self._lon * u.deg,
-                                     height=0 * u.m)
-
             # 144 samples = one every 10 minutes over 24 hours
-            n     = 144
-            times = t_start + np.linspace(0, 24, n) * u.hour
-            frame = AltAz(obstime=times, location=loc)
-
-            obj_coord = SkyCoord(ra=self._ra_deg * u.deg,
-                                 dec=self._dec_deg * u.deg)
-            altaz_arr = obj_coord.transform_to(frame)
-            obj_alts  = altaz_arr.alt.deg
-            obj_azs   = altaz_arr.az.deg
-            sun_alts  = get_sun(times).transform_to(frame).alt.deg
+            n = 144
+            obj_alts, obj_azs, sun_alts = self._night_track(n)
 
             samples = []
             for i in range(n):
@@ -588,33 +579,10 @@ class AltAzFieldRotationDialog(QDialog):
                 "open via the WIMS object list for a full night curve."))
             return
 
-        # ── Build ephemeris — lifted directly from _compute_alt_curve ─────
+        # ── Ephemeris — the same noon-to-noon window as _compute_alt_curve ─
         try:
-            import pytz
-            from datetime import datetime
-            from astropy import units as u
-            from astropy.coordinates import (SkyCoord, EarthLocation,
-                                              AltAz, get_sun)
-            from astropy.time import Time
-
-            local_tz = pytz.timezone(tz_name)
-            naive    = datetime.strptime(date_str, "%Y-%m-%d")
-            # Start at noon on the observing date — same as _compute_alt_curve
-            t_start  = Time(local_tz.localize(
-                datetime(naive.year, naive.month, naive.day, 12, 0)))
-            loc      = EarthLocation(lat=self._lat * u.deg,
-                                     lon=self._lon * u.deg,
-                                     height=0 * u.m)
-
-            n     = 288   # 5-minute resolution, same as _compute_alt_curve
-            times = t_start + np.linspace(0, 24, n) * u.hour
-            frame = AltAz(obstime=times, location=loc)
-
-            obj_coord = SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg)
-            altaz_arr = obj_coord.transform_to(frame)
-            obj_alts  = altaz_arr.alt.deg
-            obj_azs   = altaz_arr.az.deg
-            sun_alts  = get_sun(times).transform_to(frame).alt.deg
+            n = 288   # 5-minute resolution, same as _compute_alt_curve
+            obj_alts, obj_azs, sun_alts = self._night_track(n)
 
             # Cumulative hours from noon: 12, 12.08, ..., 36
             hrs = 12.0 + np.linspace(0, 24, n)

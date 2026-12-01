@@ -19199,3 +19199,50 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'Maschera colore',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': "Pondera la maschera in base a quanto ogni pixel mostra il colore, invece di una selezione netta dentro/fuori. I bordi dell'intervallo di tinta sfumano su 10° e i pixel grigi vengono esclusi. Ammorbidisce le maschere colore a chiazze e puntinate.",
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": 'Cromaticità: più il colore di un pixel è vivido, più alto è il suo valore di maschera.\nChiarezza: più il pixel è luminoso, più alto è il suo valore di maschera; i pixel quasi privi di colore vengono esclusi.',
+        'Soft (proportional)': 'Morbida (proporzionale)',
+        'Chromaticity': 'Cromaticità',
+        'by': 'in base a',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'Maschera colore',
+        'Soft (proportional)': 'Morbida (proporzionale)',
+        'Chromaticity': 'Cromaticità',
+        'by': 'in base a',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': "Mostra la maschera sull'immagine",
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': "Colora di rosso l'immagine dove la maschera la seleziona, aggiornata mentre cambi impostazioni o forme.\nDisattivato: mostra la maschera in una finestra separata di Anteprima maschera live.",
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'Inverte la maschera: ciò che seleziona diventa non selezionato. Con forme disegnate inverte al loro interno; per Binary seleziona tutto ciò che è fuori dalle forme.',
+        'Include large stars': 'Includi stelle grandi',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': 'Maschera anche i rilevamenti più grandi di 10 px che sembrano stelle: luminosi, rotondi, ben distinti da ciò che li circonda, con un bordo netto.\nNuclei di galassie e nodi di nebulosa restano esclusi. Disattivato: nessun rilevamento più grande di 10 px viene mascherato (il comportamento precedente).',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': "Rileva le stelle con la soglia attuale, riporta quante ne sono state trovate e mostra la maschera sull'immagine.\nAnteprima maschera e OK riusano questo rilevamento finché la soglia non cambia.",
+        'Detecting stars…': 'Rilevamento stelle…',
+        'Star detection cancelled.': 'Rilevamento stelle annullato.',
+        'Star detection failed:\n{0}': 'Rilevamento stelle non riuscito:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} più grandi di 10 px: {1:,} sembrano stelle, {2:,} nuclei di galassie o nebulosa (esclusi).',
+        'Cancel': 'Annulla',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'Inverti maschera',
+        'Include large stars': 'Includi stelle grandi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

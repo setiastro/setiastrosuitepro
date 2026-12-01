@@ -7,6 +7,7 @@ import random
 import sys
 from PyQt6.QtCore import QByteArray
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 
 
@@ -8465,7 +8466,8 @@ class StarRegistrationWindow(QWidget):
         directory = QFileDialog.getExistingDirectory(self, self.tr("Select Directory"), "")
         if directory:
             exts = ('.png', '.jpg', '.jpeg', '.tif', '.tiff', '.fits', '.fit', '.xisf')
-            new_files = [os.path.join(directory, f) for f in os.listdir(directory) if f.lower().endswith(exts)]
+            new_files = [os.path.join(directory, f) for f in os.listdir(directory)
+                         if f.lower().endswith(exts) and not is_appledouble(f)]
             for file in new_files:
                 self._add_file_entry(file)
 

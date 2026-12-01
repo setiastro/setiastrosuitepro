@@ -8468,6 +8468,28 @@ class AstroSuiteProMainWindow(
                 self._drop_failed(_title, f"Apply failed:\n{e}")
             return
 
+        if cid == "create_mask":
+            # A Mask Creation shortcut / grip / bundle step: build the mask it
+            # saved from this view's image and push it as a new document, no
+            # window (it used to fall through to the QAction fallback below,
+            # which only opened Create Mask). apply_mode "attach_only" also
+            # attaches it to this view. The full-frame document, so a drop on
+            # a Preview tab masks the whole image it belongs to.
+            m_doc = base_doc if base_doc is not None else doc
+            try:
+                from setiastro.saspro.mask_creation import apply_mask_creation_via_preset
+                if m_doc is None or getattr(m_doc, "image", None) is None:
+                    self._drop_failed("Mask Creation", "Target document has no image.")
+                    return
+                ok = apply_mask_creation_via_preset(self, preset or {}, target_doc=m_doc,
+                                                    target_sw=target_sw)
+            except Exception as e:
+                self._drop_failed("Mask Creation", f"Apply failed:\n{e}")
+                return
+            if not ok:
+                self._drop_failed("Mask Creation", "The mask could not be built.")
+            return
+
         if cid == "graxpert":
             from setiastro.saspro.graxpert_preset import run_graxpert_via_preset
 

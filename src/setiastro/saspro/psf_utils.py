@@ -221,6 +221,14 @@ def _cutout(arr, cy, cx, k):
         return None
     return arr[y0:y1, x0:x1].astype(np.float32, copy=False)
 
+def _shift_patch(patch: np.ndarray, dy: float, dx: float) -> np.ndarray:
+    """Shift a cutout by (dy, dx) pixels with a Fourier shift (sub-pixel)."""
+    from scipy.ndimage import fourier_shift
+    import numpy.fft as fft
+    F = fft.fftn(patch)
+    return fft.ifftn(fourier_shift(F, (dy, dx))).real.astype(np.float32)
+
+
 def _subpixel_shift_to_center(patch: np.ndarray) -> np.ndarray:
     """Shift brightest-peak to exact center using Fourier shift (sub-pixel)."""
     from scipy.ndimage import fourier_shift
@@ -243,9 +251,10 @@ def compute_psf_kernel_for_image(
     max_stars: int = 60,
     max_ecc: float = 0.5,
     min_flux: float = 0.0,
-    max_frac_saturation: float = 0.98,   # was 0.8 → far too strict
+    max_frac_saturation: float = 0.95,   # raw peak at this fraction of the frame's max = clipped
     return_info: bool = True,            # new: return (psf, info)
     target_stars: int = 1000,            # waterfall target (see detect_stars_waterfall)
+    planes=None,                         # per-channel 2-D planes: (C,k,k) PSFs from one star set
 ) -> np.ndarray | tuple[np.ndarray, dict] | None:
     """
     Returns a normalized (ksize×ksize) PSF (or (psf, info) if return_info=True).
@@ -256,6 +265,12 @@ def compute_psf_kernel_for_image(
     - Rejects saturated/elongated/low-flux sources.
     - Subpixel centers each cutout and median-combines.
     - Auto-selects ksize if None, or downsizes when stars are very small.
+    - planes: detect on `image` (luma) once, then cut the same stars from each
+      plane with its own background, and return a (C,k,k) stack. A star clipped
+      in any plane is dropped from all, so the channels differ only by their
+      real PSFs. Detecting per channel picked a different star set each time:
+      on real NGC 660 R/G/B frames blue's PSF came out 17 % wider than red's
+      though their stacks have the same FWHM, and it cost 3x the detection.
     """
     if image is None:
         return None
@@ -323,38 +338,67 @@ def compute_psf_kernel_for_image(
     # SEP-subtracted image for cutouts. The waterfall already subtracted
     # background inside detect_stars_waterfall, but only for detection --
     # rebuild it here so callers get a clean sky-subtracted cutout too.
-    bkg = sep.Background(img)
-    data = img - bkg.back()
+    #
+    # A clipped core reaches the frame's clip level or has a flat top. The
+    # old test (centre/peak >= max_frac_saturation) fired on every
+    # well-centred star -- its centre pixel IS its peak -- and on no clipped
+    # one in particular: on real registered frames it threw away 27-43 of 60
+    # good stars and kept those centred between pixels.
+    srcs = [img] if planes is None else [np.ascontiguousarray(p, dtype=np.float32) for p in planes]
+    datas, clips = [], []
+    for p in srcs:
+        datas.append(p - sep.Background(p).back())
+        finite = p[np.isfinite(p)]
+        clips.append(float(finite.max()) if finite.size else 0.0)
 
-    patches, rejected = [], 0
+    stacks = [[] for _ in srcs]
+    rejected = 0
     for i in idx:
         cy, cx = float(y[i]), float(x[i])
-        patch = _cutout(data, cy, cx, k)
-        if patch is None:
-            rejected += 1; continue
-        peak = float(np.max(patch))
-        center = float(patch[k // 2, k // 2])
-        # reject *obvious* clipped cores only
-        if peak > 0 and (center / (peak + EPS)) >= max_frac_saturation:
-            rejected += 1; continue
-        try:
-            patch = _subpixel_shift_to_center(patch)
-        except Exception:
-            pass
-        s = float(np.sum(patch))
-        if s <= 0:
-            rejected += 1; continue
-        patches.append(patch / (s + EPS))
+        cut = []
+        for p, data, clip_level in zip(srcs, datas, clips):
+            patch = _cutout(data, cy, cx, k)
+            raw = _cutout(p, cy, cx, k)
+            if patch is None or raw is None:
+                break
+            peak = float(np.max(patch))
+            if peak <= 0:
+                break
+            if clip_level > 0 and float(np.max(raw)) >= max_frac_saturation * clip_level:
+                break
+            # Flat top: a sampled star has at most 4 near-equal top pixels (centred
+            # on a pixel corner); a clipped core has a plateau.
+            if int(np.count_nonzero(patch >= 0.99 * peak)) >= 5:
+                break
+            try:
+                # Sub-pixel recentre on the detection centroid. Shifting the
+                # brightest pixel to the centre (_subpixel_shift_to_center) only
+                # moves whole pixels, so the median kept up to +-0.5 px of jitter.
+                patch = _shift_patch(patch, int(round(cy)) - cy, int(round(cx)) - cx)
+            except Exception:
+                pass
+            s = float(np.sum(patch))
+            if s <= 0:
+                break
+            cut.append(patch / (s + EPS))
+        if len(cut) != len(srcs):
+            rejected += 1
+            continue
+        for st, pt in zip(stacks, cut):
+            st.append(pt)
 
     info["rejected"] = int(rejected)
-    info["used_stars"] = int(len(patches))
+    info["used_stars"] = int(len(stacks[0]))
 
-    if not patches:
+    if not stacks[0]:
         return None
 
-    psf = np.median(np.stack(patches, axis=0), axis=0).astype(np.float32, copy=False)
-    s = float(psf.sum())
-    if s <= 0:
-        return None
-    psf = psf / (s + EPS)
+    psfs = []
+    for st in stacks:
+        psf = np.median(np.stack(st, axis=0), axis=0).astype(np.float32, copy=False)
+        s = float(psf.sum())
+        if s <= 0:
+            return None
+        psfs.append(psf / (s + EPS))
+    psf = psfs[0] if planes is None else np.stack(psfs, axis=0)
     return (psf, info) if return_info else psf

@@ -18306,3 +18306,51 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'カラーマスク',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': 'オン/オフの明確な選択ではなく、各ピクセルがその色をどれだけ強く示すかでマスクを重み付けします。色相範囲の境界は 10° かけてフェードし、灰色のピクセルは除外されます。塊状や斑点状のカラーマスクを和らげます。',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": '色度: ピクセルの色が鮮やかなほど、マスク値が高くなります。\n明度: ピクセルが明るいほど、マスク値が高くなります。ほとんど色のないピクセルは除外されます。',
+        'Soft (proportional)': 'ソフト (比例)',
+        'Chromaticity': '色度',
+        'by': '基準',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'カラーマスク',
+        'Soft (proportional)': 'ソフト (比例)',
+        'Chromaticity': '色度',
+        'by': '基準',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': '画像上にマスクを表示',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'マスクが選択している箇所の画像を赤く着色し、設定や図形を変えると更新します。\nオフ: 代わりに別ウィンドウのライブ マスク プレビューにマスクを表示します。',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'マスクを反転します: 選択されている部分が非選択になります。図形を描いた場合はその内側で反転し、Binary では図形の外側すべてを選択します。',
+        'Include large stars': '大きな星を含める',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': '10 px より大きい検出のうち星に見えるもの (明るく、丸く、周囲からはっきり浮き出し、縁が急峻なもの) もマスクします。\n銀河の中心核や星雲の塊は除外されます。オフ: 10 px より大きい検出はマスクしません (従来の動作)。',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': '現在のしきい値で星を検出し、見つかった数を報告して、画像上にマスクを表示します。\nしきい値を変えるまで、マスクをプレビューと OK はこの検出結果を再利用します。',
+        'Detecting stars…': '星を検出中…',
+        'Star detection cancelled.': '星の検出をキャンセルしました。',
+        'Star detection failed:\n{0}': '星の検出に失敗しました:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '10 px より大きいもの {0:,} 個: 星に見えるもの {1:,} 個、銀河の中心核や星雲に見えるもの {2:,} 個 (除外)。',
+        'Cancel': 'キャンセル',
+        'Star Mask': '星マスク',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'マスクを反転',
+        'Include large stars': '大きな星を含める',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

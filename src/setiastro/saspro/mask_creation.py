@@ -14,7 +14,7 @@ try:
 except Exception:
     sep = None
 
-from PyQt6.QtCore import Qt, QPointF, QRectF, QTimer, QEvent, QCoreApplication
+from PyQt6.QtCore import Qt, QPointF, QRectF, QTimer, QEvent, QCoreApplication, pyqtSignal
 from PyQt6.QtGui import (
     QImage, QPixmap, QPainter, QColor, QPen, QBrush,
     QPainterPath, QWheelEvent, QPolygonF, QMouseEvent, QShortcut, QKeySequence,
@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
     QDialog, QDialogButtonBox,
     QVBoxLayout, QHBoxLayout, QGridLayout,
     QLabel, QPushButton, QComboBox, QSlider, QCheckBox, QButtonGroup, QGroupBox,
+    QSpinBox, QDoubleSpinBox,
     QScrollArea, QSizePolicy,
     QGraphicsView, QGraphicsScene, QGraphicsItem,
     QGraphicsPixmapItem, QGraphicsPathItem, QGraphicsPolygonItem,
@@ -33,6 +34,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .masks_core import MaskLayer
+from setiastro.saspro.widgets.image_utils import run_row_blocks
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.imageops.stretch import stretch_color_image
 from setiastro.saspro.imageops.diffuse_structure_mask import (
@@ -51,21 +53,79 @@ def _tr(text: str) -> str:
 # module stays importable even in a build where shortcuts.py was trimmed.
 # ---------- small utils ----------
 
+def _u8_rows(a: np.ndarray) -> np.ndarray:
+    """``(np.clip(a, 0, 1) * 255).astype(np.uint8)``, the same bytes, in row
+    blocks on threads. Whole-image it was ~1.2 s on a 96 MP RGB frame, single
+    threaded, for every canvas and preview pixmap."""
+    out = np.empty(a.shape, dtype=np.uint8)
+
+    def _rows(r0, r1):
+        out[r0:r1] = (np.clip(a[r0:r1], 0.0, 1.0) * 255).astype(np.uint8)
+
+    run_row_blocks(a.shape[0], _rows)
+    return out
+
+
+def _run_cv2_rows(n_rows: int, fn, *, block: int = 256) -> None:
+    """run_row_blocks for blocks that call cv2: the pool owns the cores, so
+    cv2's own threads are off for the duration (restored afterwards)."""
+    if cv2 is None:
+        run_row_blocks(n_rows, fn, block=block)
+        return
+    n = cv2.getNumThreads()
+    cv2.setNumThreads(1)
+    try:
+        run_row_blocks(n_rows, fn, block=block)
+    finally:
+        cv2.setNumThreads(n)
+
+
 def _to_qpixmap01(img01: np.ndarray) -> QPixmap:
-    a = np.clip(img01, 0.0, 1.0)
-    if a.ndim == 2:
-        buf = (a * 255).astype(np.uint8)
+    buf = _u8_rows(img01)
+    if buf.ndim == 2:
         h, w = buf.shape
         qimg = QImage(buf.data, w, h, w, QImage.Format.Format_Grayscale8)
     else:
-        buf = (a * 255).astype(np.uint8)
         h, w, _ = buf.shape
         qimg = QImage(buf.data, w, h, buf.strides[0], QImage.Format.Format_RGB888)
     return QPixmap.fromImage(qimg)
 
 
+def _clip01_rows(a: np.ndarray) -> np.ndarray:
+    """np.clip(a, 0, 1) as float32, in row blocks on threads."""
+    out = np.empty(a.shape, dtype=np.float32)
+
+    def _rows(r0, r1):
+        out[r0:r1] = np.clip(a[r0:r1], 0.0, 1.0)
+
+    run_row_blocks(a.shape[0], _rows)
+    return out
+
+
+def _display_stretch_rgb(a: np.ndarray) -> np.ndarray:
+    """Statistical Stretch's unlinked colour stretch (target 0.25), with the
+    per-channel black point and median measured on a ~4 MP strided sample.
+    Display only: on 96 MP the exact full-frame statistics alone took 3.2 s
+    of the 6.5 s toggle; a sample of the same pixels gives the same picture."""
+    from setiastro.saspro.imageops.stretch import (
+        _blackpoint_and_median_per_channel, numba_color_unlinked_from_img)
+    h, w = a.shape[:2]
+    step = max(1, int((h * w / 4.0e6) ** 0.5))
+    sample = np.clip(a[::step, ::step], 0.0, 1.0).astype(np.float32)
+    bp3, med3 = _blackpoint_and_median_per_channel(sample, 5.0)
+    denom3 = np.maximum(1.0 - bp3, 1e-12).astype(np.float32)
+    meds3 = (med3 - bp3) / denom3
+    out = numba_color_unlinked_from_img(_clip01_rows(a), bp3, denom3, meds3, 0.25)
+    return _clip01_rows(out)
+
+
 def _display_stretch(img01: np.ndarray) -> np.ndarray:
     a = np.asarray(img01, dtype=np.float32)
+    if a.ndim == 3 and a.shape[2] == 3:
+        try:
+            return _display_stretch_rgb(a)
+        except Exception:
+            pass
     a = np.clip(a, 0.0, 1.0)
     if a.ndim == 3 and a.shape[2] == 3 and stretch_color_image is not None:
         try:
@@ -75,7 +135,8 @@ def _display_stretch(img01: np.ndarray) -> np.ndarray:
             ).astype(np.float32)
         except Exception:
             pass
-    m = float(np.nanmedian(a))
+    step = max(1, int((a.shape[0] * a.shape[1] / 4.0e6) ** 0.5))
+    m = float(np.nanmedian(a[::step, ::step]))
     if not np.isfinite(m):
         return a.astype(np.float32, copy=False)
     target = 0.25
@@ -627,6 +688,11 @@ class InteractiveEllipseItem(QGraphicsEllipseItem):
 # ---------- Canvas ----------
 
 class MaskCanvas(QGraphicsView):
+    # A shape was added, removed, moved, resized or rotated. Emitted on every
+    # mouse release (drawing ends there, and so does any drag of an ellipse,
+    # its handles or a polygon) plus undo / clear / select-all.
+    shapesChanged = pyqtSignal()
+
     def __init__(self, image01: np.ndarray, parent=None):
         super().__init__(parent)
         self.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -640,6 +706,15 @@ class MaskCanvas(QGraphicsView):
 
         self.bg_item = QGraphicsPixmapItem(_to_qpixmap01(self._base_image01))
         self.scene.addItem(self.bg_item)
+
+        # Live mask overlay: the preview-size mask as translucent red, scaled
+        # up over the image. Above the image, below the shapes (z 1).
+        self.overlay_item = QGraphicsPixmapItem()
+        self.overlay_item.setZValue(0.5)
+        self.overlay_item.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
+        self.overlay_item.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.overlay_item.setVisible(False)
+        self.scene.addItem(self.overlay_item)
 
         # --- NEW: basic zoom state ---
         self._zoom = 1.0
@@ -703,10 +778,34 @@ class MaskCanvas(QGraphicsView):
     def display_stretch_enabled(self) -> bool:
         return bool(self._display_stretch_enabled)
 
+    def set_mask_overlay(self, mask01: np.ndarray | None, opacity: float = 0.55):
+        """Show mask01 (any size; scaled to cover the image) as a red tint,
+        like the Live Mask Preview window. None hides it."""
+        if mask01 is None:
+            self.overlay_item.setVisible(False)
+            self.overlay_item.setPixmap(QPixmap())
+            return
+        m = np.clip(np.asarray(mask01, dtype=np.float32), 0.0, 1.0)
+        h, w = m.shape[:2]
+        rgba = np.empty((h, w, 4), dtype=np.uint8)
+        rgba[..., 0] = 255
+        rgba[..., 1] = 50
+        rgba[..., 2] = 50
+        rgba[..., 3] = (m * (255.0 * float(opacity))).astype(np.uint8)
+        qimg = QImage(rgba.data, w, h, 4 * w, QImage.Format.Format_RGBA8888)
+        self.overlay_item.setPixmap(QPixmap.fromImage(qimg))
+        bw = max(1, self.bg_item.pixmap().width())
+        bh = max(1, self.bg_item.pixmap().height())
+        from PyQt6.QtGui import QTransform
+        self.overlay_item.setTransform(QTransform.fromScale(bw / float(w), bh / float(h)))
+        self.overlay_item.setVisible(True)
+
     def current_display_image01(self) -> np.ndarray:
         """Returns the image currently used for *display* (not for mask math)."""
         if self._display_stretch_enabled:
-            return _display_stretch(self._base_image01)
+            if getattr(self, "_stretched01", None) is None:
+                self._stretched01 = _display_stretch(self._base_image01)
+            return self._stretched01
         return self._base_image01
 
     def _refresh_background_pixmap(self, keep_view: bool = True):
@@ -736,6 +835,7 @@ class MaskCanvas(QGraphicsView):
             except Exception:
                 pass
         self.shapes.clear()
+        self.shapesChanged.emit()
 
     def undo_last_shape(self) -> bool:
         if not self.shapes:
@@ -745,6 +845,7 @@ class MaskCanvas(QGraphicsView):
             self.scene.removeItem(it)
         except Exception:
             pass
+        self.shapesChanged.emit()
         return True
 
 
@@ -759,7 +860,9 @@ class MaskCanvas(QGraphicsView):
         poly.setPen(pen)
         poly.setFlags(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable |
                     QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
+        poly.setZValue(1)               # above the mask overlay
         self.scene.addItem(poly); self.shapes.append(poly)
+        self.shapesChanged.emit()
 
 
     def mousePressEvent(self, ev):
@@ -776,6 +879,7 @@ class MaskCanvas(QGraphicsView):
             pen = QPen(QColor(255, 0, 0), 2, Qt.PenStyle.DashLine)
             pen.setCosmetic(True)
             self.temp_path.setPen(pen)
+            self.temp_path.setZValue(2)
             self.scene.addItem(self.temp_path)
             return
 
@@ -785,6 +889,7 @@ class MaskCanvas(QGraphicsView):
             pen = QPen(QColor(0, 255, 0), 2, Qt.PenStyle.DashLine)
             pen.setCosmetic(True)
             self.temp_ellipse.setPen(pen)
+            self.temp_ellipse.setZValue(2)
             self.scene.addItem(self.temp_ellipse)
             return
 
@@ -804,6 +909,12 @@ class MaskCanvas(QGraphicsView):
             super().mouseMoveEvent(ev)
 
     def mouseReleaseEvent(self, ev):
+        self._handle_release(ev)
+        # A drawn shape ends here, and so does dragging, resizing or
+        # rotating one; the dialog's cached shape masks must follow.
+        self.shapesChanged.emit()
+
+    def _handle_release(self, ev):
         if self.mode == 'ellipse' and self.temp_ellipse is not None:
             final_rect = self.temp_ellipse.rect().normalized()
             self.scene.removeItem(self.temp_ellipse); self.temp_ellipse = None
@@ -817,6 +928,19 @@ class MaskCanvas(QGraphicsView):
             return
 
         if self.mode == 'polygon' and self.temp_path:
+            # A click (one point) or a hairline stroke encloses nothing. Kept
+            # as a shape it made the whole mask empty (shapes exist, so the
+            # base starts at 0, and nothing rasterises): discard it, like a
+            # tiny ellipse.
+            pts = [(p.x(), p.y()) for p in self.poly_points]
+            area = 0.0
+            if len(pts) >= 3:
+                area = 0.5 * abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1)
+                                     in zip(pts, pts[1:] + pts[:1])))
+            if area < 4.0:
+                self.scene.removeItem(self.temp_path); self.temp_path = None
+                self.poly_points = []
+                return
             poly = QGraphicsPolygonItem(QPolygonF(self.poly_points))
             poly.setBrush(QColor(0, 255, 0, 50))
             pen = QPen(QColor(0, 255, 0), 2)
@@ -824,6 +948,7 @@ class MaskCanvas(QGraphicsView):
             poly.setPen(pen)
             poly.setFlags(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable |
                         QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
+            poly.setZValue(1)           # above the mask overlay
             self.scene.removeItem(self.temp_path); self.temp_path = None
             self.scene.addItem(poly); self.shapes.append(poly)
             return
@@ -866,7 +991,7 @@ class MaskPreviewDialog(QDialog):
     def __init__(self, mask01: np.ndarray, parent=None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Mask Preview"))
-        self.mask = np.clip(mask01, 0, 1).astype(np.float32)
+        self.mask = np.clip(mask01, 0, 1).astype(np.float32, copy=False)
 
         self._view = _ZoomableImageView(self)
         self._view.set_pixmap(self._make_pixmap(self.mask))
@@ -899,7 +1024,7 @@ class MaskPreviewDialog(QDialog):
         self.setMinimumSize(640, 480)
 
     def _make_pixmap(self, mask01: np.ndarray) -> QPixmap:
-        m8 = (np.clip(mask01, 0, 1) * 255).astype(np.uint8)
+        m8 = _u8_rows(mask01)
         h, w = m8.shape
         qimg = QImage(m8.data, w, h, w, QImage.Format.Format_Grayscale8)
         return QPixmap.fromImage(qimg)
@@ -970,7 +1095,11 @@ class MaskCreationDialog(QDialog):
         self._cached_base_mask_full_dirty = True
 
         self._cached_base_mask_preview = None
-        self._cached_base_mask_preview_dirty = True       
+        self._cached_base_mask_preview_dirty = True
+        # Shapes revision + the last full-resolution mask and its key, so
+        # OK right after Preview Mask (same settings) does not rebuild it.
+        self._shapes_rev = 0
+        self._full_mask_cache = None
         self.mask_type = "Binary"
         self.blur_amount = 0
 
@@ -984,7 +1113,8 @@ class MaskCreationDialog(QDialog):
         # value while it is built, so _reset_to_factory sets it explicitly).
         self._factory = snapshot_controls(self, exclude=(
             self.free_btn, self.ellipse_btn, self.select_btn,
-            self.btn_disp_stretch, self._chk_gaia_augment))
+            self.btn_disp_stretch, self._chk_gaia_augment,
+            self.cb_overlay))           # a view preference, like the stretch
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
@@ -1003,7 +1133,23 @@ class MaskCreationDialog(QDialog):
             pass
 
     def _build_ui(self):
-        layout = QVBoxLayout(self)
+        # Two columns over a full-width button row: every control on the left
+        # (scrolls when a group is tall), the drawing tools and the canvas on
+        # the right, taking the extra width; the window is wider than tall.
+        outer = QVBoxLayout(self)
+        cols = QHBoxLayout()
+        outer.addLayout(cols, 1)
+        left_w = QWidget()
+        layout = QVBoxLayout(left_w)          # the control builders below add here
+        layout.setContentsMargins(0, 0, 6, 0)
+        self._left_scroll = QScrollArea()
+        self._left_scroll.setWidgetResizable(True)
+        self._left_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self._left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._left_scroll.setWidget(left_w)
+        right = QVBoxLayout()
+        cols.addWidget(self._left_scroll, 0)
+        cols.addLayout(right, 1)
 
         # Mode toolbar
         mode_bar = QHBoxLayout()
@@ -1021,7 +1167,13 @@ class MaskCreationDialog(QDialog):
             btn.clicked.connect(lambda _=False, m=mode: self._set_mode(m))
             mode_bar.addWidget(btn)
         self.free_btn.setChecked(True)
-        layout.addLayout(mode_bar)
+        # shape actions next to the shape tools
+        mode_bar.addSpacing(12)
+        b_undo = QPushButton(self.tr("Undo Shape")); b_undo.clicked.connect(self._undo_shape)
+        b_clear = QPushButton(self.tr("Clear Shapes")); b_clear.clicked.connect(self._clear_shapes)
+        mode_bar.addWidget(b_undo)
+        mode_bar.addWidget(b_clear)
+        right.addLayout(mode_bar)
 
         zoom_bar = QHBoxLayout()
         z_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
@@ -1031,7 +1183,7 @@ class MaskCreationDialog(QDialog):
         z_in.clicked.connect(lambda: self._zoom_canvas(1.25))
         z_fit.clicked.connect(self._fit_canvas)
         zoom_bar.addWidget(z_out); zoom_bar.addWidget(z_in); zoom_bar.addWidget(z_fit)
-        layout.addLayout(zoom_bar)
+        right.addLayout(zoom_bar)
 
         # Display stretch toggle (display-only; never modifies image data)
         self.btn_disp_stretch = QPushButton(self.tr("Toggle Display Stretch"))
@@ -1045,13 +1197,32 @@ class MaskCreationDialog(QDialog):
         self.btn_disp_stretch.setText(self.tr("Enable Display Stretch"))
         zoom_bar.addWidget(self.btn_disp_stretch)
 
+        # Live mask on the canvas itself (a view preference, remembered).
+        # Off: the separate Live Mask Preview window, as before.
+        self.cb_overlay = QCheckBox(self.tr("Show mask on image"))
+        self.cb_overlay.setToolTip(self.tr(
+            "Tint the image red where the mask selects it, updated as you change "
+            "settings or shapes.\nOff: show the mask in a separate Live Mask "
+            "Preview window instead."
+        ))
+        try:
+            from PyQt6.QtCore import QSettings
+            self.cb_overlay.setChecked(QSettings("SetiAstro", "SASpro").value(
+                "mask/overlay_on_canvas", True, type=bool))
+        except Exception:
+            self.cb_overlay.setChecked(True)
+        self.cb_overlay.toggled.connect(self._on_overlay_toggled)
+        zoom_bar.addWidget(self.cb_overlay)
+        zoom_bar.addStretch(1)
+
         # Canvas
         self.canvas = MaskCanvas(self.image)
-        layout.addWidget(self.canvas, 1)
+        self.canvas.shapesChanged.connect(self._on_shapes_changed)
+        right.addWidget(self.canvas, 1)
 
-        # Mask type & blur
-        controls = QHBoxLayout()
-        controls.addWidget(QLabel(self.tr("Mask Type:")))
+        # Mask type, blur, invert (left column)
+        controls = QGridLayout()
+        controls.addWidget(QLabel(self.tr("Mask Type:")), 0, 0)
         self.type_dd = QComboBox()
         self.type_dd.addItems([
             "Binary","Range Selection","Diffuse Structure",
@@ -1060,15 +1231,33 @@ class MaskCreationDialog(QDialog):
             "Color: Green","Color: Cyan","Color: Blue","Color: Magenta"
         ])
         self.type_dd.currentTextChanged.connect(lambda t: setattr(self, 'mask_type', t))
-        controls.addWidget(self.type_dd)
+        controls.addWidget(self.type_dd, 0, 1, 1, 2)
 
-        controls.addWidget(QLabel(self.tr("Edge Blur (px):")))
+        # Sliders with a typed value box beside them, kept in step both ways
+        # (seed_from_preset re-syncs them after setting sliders silently).
+        self._slider_boxes = []
+
+        controls.addWidget(QLabel(self.tr("Edge Blur (px):")), 1, 0)
         self.blur_slider = QSlider(Qt.Orientation.Horizontal); self.blur_slider.setRange(0, 300)
         self.blur_slider.valueChanged.connect(lambda v: setattr(self, 'blur_amount', int(v)))
-        controls.addWidget(self.blur_slider)
-        self.blur_lbl = QLabel("0")
-        self.blur_slider.valueChanged.connect(lambda v: self.blur_lbl.setText(str(v)))
-        controls.addWidget(self.blur_lbl)
+        self.blur_slider.valueChanged.connect(self._schedule_live_preview)
+        controls.addWidget(self.blur_slider, 1, 1)
+        self.blur_spin = QSpinBox()
+        self.blur_spin.setRange(0, 300)
+        self._pair_slider_box(self.blur_slider, self.blur_spin, 1.0)
+        controls.addWidget(self.blur_spin, 1, 2)
+        controls.setColumnStretch(1, 1)
+
+        # Invert for the types without their own (Range Selection and
+        # Diffuse Structure have one in their groups)
+        self.invert_mask_cb = QCheckBox(self.tr("Invert"))
+        self.invert_mask_cb.setToolTip(self.tr(
+            "Invert the mask: what it selects becomes unselected. With shapes "
+            "drawn, it inverts inside them; for Binary it selects everything "
+            "outside them."
+        ))
+        self.invert_mask_cb.toggled.connect(self._schedule_live_preview)
+        controls.addWidget(self.invert_mask_cb, 2, 0, 1, 3)
         layout.addLayout(controls)
 
         # Range Selection
@@ -1077,11 +1266,12 @@ class MaskCreationDialog(QDialog):
             g.addWidget(QLabel(label), row, 0)
             s = QSlider(Qt.Orientation.Horizontal); s.setRange(0, maxv)
             s.setValue(maxv if name == "Upper" else 0)
-            lbl = QLabel(f"{(s.value()/maxv):.2f}")
-            s.valueChanged.connect(lambda v, l=lbl, s=s: l.setText(f"{v/s.maximum():.2f}"))
+            box = QDoubleSpinBox()
+            box.setRange(0.0, 1.0); box.setDecimals(2); box.setSingleStep(0.01)
+            self._pair_slider_box(s, box, 1.0 / maxv)
             s.valueChanged.connect(self._schedule_live_preview)
-            g.addWidget(s, row, 1); g.addWidget(lbl, row, 2)
-            return s, lbl
+            g.addWidget(s, row, 1); g.addWidget(box, row, 2)
+            return s, box
         self.lower_sl, _ = add_slider(0, "Lower", 100, self.tr("Lower:"))
         self.upper_sl, _ = add_slider(1, "Upper", 100, self.tr("Upper:"))
         self.fuzz_sl,  _ = add_slider(2, "Transition", 100, self.tr("Transition:"))
@@ -1091,14 +1281,13 @@ class MaskCreationDialog(QDialog):
         self.smooth_sl.setValue(3)                 # a sensible default
         g.addWidget(self.smooth_sl, 3, 1)
 
-        self.smooth_lbl = QLabel("σ = 3 px")
-        g.addWidget(self.smooth_lbl, 3, 2)
-
-        # live label + live preview
-        def _upd_smooth(v):
-            self.smooth_lbl.setText(f"σ = {int(v)} px")
-            self._schedule_live_preview()
-        self.smooth_sl.valueChanged.connect(_upd_smooth)
+        self.smooth_spin = QSpinBox()
+        self.smooth_spin.setRange(1, 200)
+        self.smooth_spin.setPrefix("σ = ")
+        self.smooth_spin.setSuffix(" px")
+        self._pair_slider_box(self.smooth_sl, self.smooth_spin, 1.0)
+        g.addWidget(self.smooth_spin, 3, 2)
+        self.smooth_sl.valueChanged.connect(self._schedule_live_preview)
         self.link_cb   = QCheckBox(self.tr("Link limits")); g.addWidget(self.link_cb, 0, 3, 2, 1)
         self.screen_cb = QCheckBox(self.tr("Screening"));   g.addWidget(self.screen_cb, 4, 0, 1, 4)
         self.light_cb  = QCheckBox(self.tr("Lightness"));   g.addWidget(self.light_cb, 5, 0, 1, 4)
@@ -1286,28 +1475,52 @@ class MaskCreationDialog(QDialog):
         layout.addWidget(self.diffuse_box)
         self.diffuse_box.hide()
 
+        # Color masks: Soft (proportional), as in Selective Color
+        self.color_box = QGroupBox(self.tr("Color Mask"))
+        cl = QHBoxLayout(self.color_box)
+        self.color_soft_cb = QCheckBox(self.tr("Soft (proportional)"))
+        self.color_soft_cb.setChecked(False)
+        self.color_soft_cb.setToolTip(self.tr(
+            "Weight the mask by how strongly each pixel shows the colour instead "
+            "of a hard in/out selection. The edges of the hue range fade over "
+            "10°, and grey pixels drop out. Softens blobby, speckled colour masks."
+        ))
+        self.color_soft_by = QComboBox()
+        # read by index, never by text
+        self.color_soft_by.addItems([self.tr("Chromaticity"), self.tr("Lightness")])
+        self.color_soft_by.setToolTip(self.tr(
+            "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\n"
+            "Lightness: the brighter the pixel, the higher its mask value; pixels "
+            "with almost no colour are left out."
+        ))
+        self.color_soft_by_lbl = QLabel(self.tr("by"))
+        for _w in (self.color_soft_by, self.color_soft_by_lbl):
+            _w.setEnabled(False)
+            self.color_soft_cb.toggled.connect(_w.setEnabled)
+        self.color_soft_cb.toggled.connect(self._schedule_live_preview)
+        self.color_soft_by.currentIndexChanged.connect(self._schedule_live_preview)
+        cl.addWidget(self.color_soft_cb)
+        cl.addWidget(self.color_soft_by_lbl)
+        cl.addWidget(self.color_soft_by)
+        cl.addStretch(1)
+        layout.addWidget(self.color_box)
+        self.color_box.hide()
+
         self._build_star_thresh_controls(layout)
         self.type_dd.currentTextChanged.connect(self._on_type_changed)
 
 
-        # Preview & Clear
-        # Preview & Clear
+        # Preview (Undo / Clear Shapes sit with the shape tools, right column)
         rowb = QHBoxLayout()
         b_preview = QPushButton(self.tr("Preview Mask")); b_preview.clicked.connect(self._preview_mask)
-
-        b_undo = QPushButton(self.tr("Undo Shape")); b_undo.clicked.connect(self._undo_shape)
-
-        b_clear = QPushButton(self.tr("Clear Shapes"));   b_clear.clicked.connect(self._clear_shapes)
-        rowb.addStretch(1)
         rowb.addWidget(b_preview)
-        rowb.addWidget(b_undo)
-        rowb.addWidget(b_clear)
         rowb.addStretch(1)
         layout.addLayout(rowb)
 
         self.status_label = QLabel("")
-        self.status_label.setStyleSheet("color: #cfcfcf;")
+        self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
+        layout.addStretch(1)            # the groups stay at the top of the column
 
         # ── Bottom row: drag-to-canvas grip (lower-left) + OK/Cancel (right)
         # The grip is a PI-style "new instance" handle. Dragging it onto an
@@ -1368,18 +1581,34 @@ class MaskCreationDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch(1)
         btn_row.addWidget(btns)
-        layout.addLayout(btn_row)
+        outer.addLayout(btn_row)
         # Grip + help: their own row at the bottom (grip left, help right)
         bottom_row.addWidget(make_help_button("mask_creation", self))
-        layout.addLayout(bottom_row)
-        
+        outer.addLayout(bottom_row)
+
         self._undo_shortcut = QShortcut(QKeySequence("Ctrl+Z"), self)
         self._undo_shortcut.activated.connect(self._undo_shape)
 
 
         self.canvas.installEventFilter(self)
 
-        self.resize(980, 640)
+        # Left column: as wide as its widest control needs (word-wrapped help
+        # texts excepted), plus room for its scroll bar.
+        # Hidden groups do not count in a layout's hint, so measure each one.
+        left_w.updateGeometry()
+        widest = left_w.minimumSizeHint().width()
+        for w in (self.range_box, self.diffuse_box, self.color_box,
+                  self._star_thresh_row, self._gaia_augment_row):
+            try:
+                w.updateGeometry()
+                widest = max(widest, w.minimumSizeHint().width())
+            except Exception:
+                pass
+        col_w = max(360, min(480, widest))
+        self._left_scroll.setFixedWidth(
+            col_w + self._left_scroll.verticalScrollBar().sizeHint().width() + 8)
+
+        self.resize(1320, 780)
 
     def _on_mask_type_changed(self, mask_type: str):
         is_star = (mask_type == "Star Mask")  # match your exact string
@@ -1392,13 +1621,16 @@ class MaskCreationDialog(QDialog):
         """Call this during __init__ to build the hidden threshold row."""
         from PyQt6.QtWidgets import QHBoxLayout, QLabel, QDoubleSpinBox, QPushButton
 
-        # Threshold row
+        # Threshold row (and the large-star box under it: the left column is
+        # narrow)
         self._star_thresh_row = QWidget()
-        row_layout = QHBoxLayout(self._star_thresh_row)
-        row_layout.setContentsMargins(0, 0, 0, 0)
+        _rows = QVBoxLayout(self._star_thresh_row)
+        _rows.setContentsMargins(0, 0, 0, 0)
+        row_layout = QHBoxLayout()
+        _rows.addLayout(row_layout)
 
         lbl = QLabel(self.tr("Detection Threshold (σ):"))
-        lbl.setStyleSheet("color:#eaeaea;font-size:11px;")
+        lbl.setStyleSheet("font-size:11px;")      # palette colour: readable in both themes
 
         self._spin_star_thresh = QDoubleSpinBox()
         self._spin_star_thresh.setRange(0.5, 50.0)
@@ -1413,10 +1645,25 @@ class MaskCreationDialog(QDialog):
         self._spin_star_thresh.valueChanged.connect(
             lambda v: setattr(self, "_star_thresh", float(v))
         )
+        # a new threshold needs a new detection: clears the preview until then
+        self._spin_star_thresh.valueChanged.connect(self._schedule_live_preview)
+
+        # Large detections: stars, or galaxy cores / nebula knots? Judged per
+        # detection (_mc_big_is_star); off = the old rule, none of them drawn.
+        self._chk_big_stars = QCheckBox(self.tr("Include large stars"))
+        self._chk_big_stars.setChecked(True)
+        self._chk_big_stars.setToolTip(self.tr(
+            "Also mask detections larger than 10 px that look like stars: bright, "
+            "round, standing clear of their surroundings, with a steep edge.\n"
+            "Galaxy cores and nebula knots are left out. Off: no detection larger "
+            "than 10 px is masked (the old behaviour)."
+        ))
+        self._chk_big_stars.toggled.connect(self._schedule_live_preview)
 
         row_layout.addWidget(lbl)
         row_layout.addWidget(self._spin_star_thresh)
         row_layout.addStretch()
+        _rows.addWidget(self._chk_big_stars)
         parent_layout.addWidget(self._star_thresh_row)
 
         # Gaia augment: SEP finds what it can, Gaia fills in the catalogued
@@ -1427,7 +1674,7 @@ class MaskCreationDialog(QDialog):
         gar_layout.setContentsMargins(0, 0, 0, 0)
 
         self._chk_gaia_augment = QCheckBox(self.tr("Augment with Gaia Local DB"))
-        self._chk_gaia_augment.setStyleSheet("color:#eaeaea;font-size:11px;")
+        self._chk_gaia_augment.setStyleSheet("font-size:11px;")
         try:
             from PyQt6.QtCore import QSettings
             self._chk_gaia_augment.setChecked(
@@ -1459,7 +1706,7 @@ class MaskCreationDialog(QDialog):
         # Max-G limit so wide-field frames don't spend a minute masking
         # 10,000 faint stars nobody cares about.
         lbl_g = QLabel(self.tr("Max G:"))
-        lbl_g.setStyleSheet("color:#eaeaea;font-size:11px;")
+        lbl_g.setStyleSheet("font-size:11px;")
         self._spin_gaia_maxg = QDoubleSpinBox()
         self._spin_gaia_maxg.setRange(6.0, 20.0)
         self._spin_gaia_maxg.setSingleStep(0.5)
@@ -1477,6 +1724,8 @@ class MaskCreationDialog(QDialog):
         gar_layout.addWidget(self._spin_gaia_maxg)
         gar_layout.addStretch()
         parent_layout.addWidget(self._gaia_augment_row)
+        self._chk_gaia_augment.toggled.connect(self._schedule_live_preview)
+        self._spin_gaia_maxg.valueChanged.connect(self._schedule_live_preview)
 
         # Trial Detect button
         self._btn_trial_detect = QPushButton(self.tr("🔍 Trial Detect"))
@@ -1486,8 +1735,9 @@ class MaskCreationDialog(QDialog):
             "QPushButton:hover{background:#e94560;color:#fff;}"
         )
         self._btn_trial_detect.setToolTip(
-            self.tr("Run star detection with the current threshold and report how many\n"
-            "stars were found — without generating the full mask.")
+            self.tr("Detect stars with the current threshold, report how many were "
+            "found and show the mask on the image.\nPreview Mask and OK reuse "
+            "this detection until the threshold changes.")
         )
         self._btn_trial_detect.clicked.connect(self._run_trial_detect)
         parent_layout.addWidget(self._btn_trial_detect)
@@ -1506,18 +1756,13 @@ class MaskCreationDialog(QDialog):
             self._gaia_augment_row.setVisible(False)
 
     def _run_trial_detect(self):
-        import sep
-        import numpy as np
-        from PyQt6.QtWidgets import QApplication
-        from PyQt6.QtCore import Qt
-
         img = getattr(self, "image", None)
         if img is None:
             self._lbl_trial_result.setText(self.tr("⚠  No image loaded."))
             self._lbl_trial_result.setVisible(True)
             return
 
-        thresh = float(getattr(self, "_star_thresh", 3.0))
+        thresh = self._star_threshold()
 
         self._btn_trial_detect.setEnabled(False)
         self._lbl_trial_result.setText(self.tr("Detecting…"))
@@ -1525,18 +1770,12 @@ class MaskCreationDialog(QDialog):
         QApplication.processEvents()
 
         try:
-            if img.ndim == 3:
-                data = img.mean(axis=2).astype(np.float32)
-            else:
-                data = img.astype(np.float32)
-
-            data = np.ascontiguousarray(data)
-            bkg = sep.Background(data)
-            data_sub = data - bkg
-
-            sep.set_extract_pixstack(5000000)
-            objs = sep.extract(data_sub, thresh=thresh, err=bkg.globalrms)
-            n = len(objs)
+            if not self._detect_stars():
+                self._lbl_trial_result.setText("")
+                self._lbl_trial_result.setVisible(False)
+                return
+            det = self._star_det
+            n = len(det["objs"])
 
             if n == 0:
                 msg = self.tr("⚠  No stars detected at σ={0:.1f} — try lowering the threshold.").format(thresh)
@@ -1552,11 +1791,17 @@ class MaskCreationDialog(QDialog):
             else:
                 msg = self.tr("✓  {0:,} stars detected at σ={1:.1f}").format(n, thresh)
                 color = "#4caf50"
+            if det.get("n_big"):
+                msg += "\n" + self.tr(
+                    "{0:,} larger than 10 px: {1:,} look like stars, {2:,} like "
+                    "galaxy cores or nebula (left out)."
+                ).format(det["n_big"], det["n_big_kept"], det["n_big"] - det["n_big_kept"])
 
             self._lbl_trial_result.setText(msg)
             self._lbl_trial_result.setStyleSheet(
                 f"color:{color};font-size:10px;"
             )
+            self._schedule_live_preview()       # the mask on the image
 
         except Exception as e:
             err = str(e)
@@ -1577,9 +1822,61 @@ class MaskCreationDialog(QDialog):
         self.status_label.setText(text)
         QApplication.processEvents()
 
+    # ---- typed value boxes beside sliders
+    def _pair_slider_box(self, slider, box, scale: float):
+        """Keep box == slider * scale both ways. Typing moves the slider (and
+        everything the slider drives); moving the slider updates the box."""
+        def _from_slider(v):
+            box.blockSignals(True)
+            box.setValue(v * scale if isinstance(box, QDoubleSpinBox) else int(v))
+            box.blockSignals(False)
+
+        def _from_box(v):
+            slider.setValue(int(round(float(v) / scale)))
+
+        slider.valueChanged.connect(_from_slider)
+        box.valueChanged.connect(_from_box)
+        _from_slider(slider.value())
+        self._slider_boxes.append(_from_slider)
+        _from_slider.slider = slider
+
+    def _sync_slider_boxes(self):
+        """After sliders were set with their signals blocked (presets)."""
+        for f in getattr(self, "_slider_boxes", []):
+            f(f.slider.value())
+
+    # ---- live mask preview (on the canvas, or the floating window)
+    def _live_supported(self, t: str | None = None) -> bool:
+        t = self.mask_type if t is None else t
+        if t == "Star Mask":
+            # needs a detection; it is never run just to refresh a preview
+            return self._star_detection_ready()
+        return (t in ("Binary", "Range Selection", "Diffuse Structure",
+                      "Lightness", "Chrominance") or t.startswith("Color:"))
+
+    def _on_overlay_toggled(self, on: bool):
+        try:
+            from PyQt6.QtCore import QSettings
+            QSettings("SetiAstro", "SASpro").setValue("mask/overlay_on_canvas", bool(on))
+        except Exception:
+            pass
+        if on:
+            if self.live_preview.isVisible():
+                self.live_preview.close()
+        else:
+            self.canvas.set_mask_overlay(None)
+            if self._live_supported() and not self.live_preview.isVisible():
+                self.live_preview.show()
+        self._schedule_live_preview()
+
     def _invalidate_base_mask(self):
         self._cached_base_mask_full_dirty = True
         self._cached_base_mask_preview_dirty = True
+        self._shapes_rev += 1          # part of the full-mask cache key
+
+    def _on_shapes_changed(self):
+        self._invalidate_base_mask()
+        self._schedule_live_preview()
 
     def _get_base_mask_full(self) -> np.ndarray | None:
         if self._cached_base_mask_full is None or self._cached_base_mask_full_dirty:
@@ -1626,7 +1923,9 @@ class MaskCreationDialog(QDialog):
 
         for s in self.canvas.shapes:
             if isinstance(s, QGraphicsPolygonItem):
-                pts = s.polygon()
+                # scene coordinates: a dragged polygon keeps its drawn
+                # polygon() and only changes pos()
+                pts = s.mapToScene(s.polygon())
                 arr = np.array(
                     [[int(round(p.x() * sx)), int(round(p.y() * sy))] for p in pts],
                     dtype=np.int32
@@ -1649,8 +1948,12 @@ class MaskCreationDialog(QDialog):
         return (mask > 0).astype(np.float32)
 
     def _schedule_live_preview(self, *_):
-        if self.range_box.isVisible() or self.diffuse_box.isVisible():
+        if not hasattr(self, "cb_overlay"):
+            return                      # still building the UI
+        if self._live_supported():
             self._preview_timer.start()
+        else:
+            self.canvas.set_mask_overlay(None)
 
     def _undo_shape(self):
         if not self.canvas.undo_last_shape():
@@ -1675,15 +1978,20 @@ class MaskCreationDialog(QDialog):
     def _on_type_changed(self, txt: str):
         show_range = (txt == "Range Selection")
         show_diffuse = (txt == "Diffuse Structure")
+        show_color = txt.startswith("Color:")
         self.range_box.setVisible(show_range)
         self.diffuse_box.setVisible(show_diffuse)
-        if show_range or show_diffuse:
-            if not self.live_preview.isVisible():
+        self.color_box.setVisible(show_color)
+        # Range Selection and Diffuse Structure have their own Invert
+        self.invert_mask_cb.setVisible(not (show_range or show_diffuse))
+        if self._live_supported(txt):
+            if not self.cb_overlay.isChecked() and not self.live_preview.isVisible():
                 self.live_preview.show()
             self._schedule_live_preview()
         else:
             if self.live_preview.isVisible():
                 self.live_preview.close()
+            self.canvas.set_mask_overlay(None)
 
         is_star = (txt == "Star Mask")
         self._star_thresh_row.setVisible(is_star)
@@ -1709,9 +2017,12 @@ class MaskCreationDialog(QDialog):
                 self.tr("Disable Display Stretch") if enabled else self.tr("Enable Display Stretch")
             )
 
-            # Keep the live preview background in sync (Range Selection uses it)
+            # Keep the live preview background in sync, at the preview's own
+            # size (the full-resolution stretched frame made every live update
+            # re-convert all of it)
             if hasattr(self, "live_preview") and self.live_preview is not None:
-                self.live_preview.set_base_image(self.canvas.current_display_image01())
+                self.live_preview.set_base_image(
+                    _display_stretch(self.preview_image) if enabled else self.preview_image)
                 if self.live_preview.isVisible():
                     self._update_live_preview()
         except Exception:
@@ -1719,53 +2030,31 @@ class MaskCreationDialog(QDialog):
 
 
     # ---- generators
-    def _component_lightness(self) -> np.ndarray:
-        if self.image.ndim == 3:
-            return (self.image[..., 0]*0.2989 + self.image[..., 1]*0.5870 + self.image[..., 2]*0.1140).astype(np.float32)
-        return self.image.astype(np.float32)
+    def _component_lightness(self, image: np.ndarray | None = None) -> np.ndarray:
+        # Rec.601 luma, threaded; the same values as the old inline expression
+        return _mc_range_component(self.image if image is None else image, False)
 
     def _range_selection_mask(self, comp01: np.ndarray, L, U, fuzz, smooth, screening, invert):
-        m = np.zeros_like(comp01, dtype=np.float32)
-        inside = (comp01 >= L) & (comp01 <= U); m[inside] = 1.0
-        if fuzz > 0:
-            ramp = (comp01 - (L - fuzz)) / max(fuzz, 1e-12); m += np.clip(ramp, 0, 1)
-            ramp2 = ((U + fuzz) - comp01) / max(fuzz, 1e-12); m *= np.clip(ramp2, 0, 1)
-        if screening: m *= comp01
-        if smooth > 0 and cv2 is not None: m = cv2.GaussianBlur(m, (0, 0), float(smooth))
-        if invert: m = 1.0 - m
-        return np.clip(m, 0, 1)
+        return _mc_range_mask(comp01, L, U, fuzz, smooth, screening, invert)
 
-    def _generate_color_mask(self, color: str) -> np.ndarray:
+    def _generate_color_mask(self, color: str, image: np.ndarray | None = None) -> np.ndarray:
+        img = self.image if image is None else image
         if cv2 is None:
             QMessageBox.warning(self, self.tr("Missing OpenCV"), self.tr("Color masks require OpenCV (cv2)."))
-            return np.zeros(self.image.shape[:2], dtype=np.float32)
-        ranges = {
-            "Red": [(0, 10), (350, 360)], "Orange": [(10, 40)], "Yellow": [(40, 70)],
-            "Green": [(70, 170)], "Cyan": [(170, 200)], "Blue": [(200, 270)], "Magenta": [(270, 350)],
-        }
-        if color not in ranges or self.image.ndim != 3:
-            return np.zeros(self.image.shape[:2], dtype=np.float32)
-        rgb8 = (np.clip(self.image, 0, 1) * 255).astype(np.uint8)
-        hls = cv2.cvtColor(rgb8, cv2.COLOR_RGB2HLS)
-        hue = (hls[..., 0].astype(np.float32) / 180.0) * 360.0
-        mask = np.zeros(hue.shape, dtype=np.float32)
-        for lo, hi in ranges[color]:
-            if lo < hi:
-                mask = np.maximum(mask, ((hue >= lo) & (hue <= hi)).astype(np.float32))
-            else:
-                mask = np.maximum(mask, ((hue >= lo) | (hue <= hi)).astype(np.float32))
-        return mask
+            return np.zeros(img.shape[:2], dtype=np.float32)
+        return _mc_color_mask(
+            img, color,
+            soft=self.color_soft_cb.isChecked(),
+            soft_by=("lightness" if self.color_soft_by.currentIndex() == 1 else "chroma"),
+        )
 
-    def _generate_chrominance(self) -> np.ndarray:
-        if cv2 is None or self.image.ndim != 3:
-            QMessageBox.warning(self, self.tr("Needs RGB + OpenCV"), self.tr("Chrominance mask requires an RGB image and OpenCV."))
-            return np.zeros(self.image.shape[:2], dtype=np.float32)
-        rgb8 = (np.clip(self.image, 0, 1) * 255).astype(np.uint8)
-        ycrcb = cv2.cvtColor(rgb8, cv2.COLOR_RGB2YCrCb)
-        cb = ycrcb[..., 1].astype(np.float32) / 255.0
-        cr = ycrcb[..., 2].astype(np.float32) / 255.0
-        out = np.sqrt((cb - cb.mean())**2 + (cr - cr.mean())**2)
-        return (out - out.min()) / (out.max() - out.min() + 1e-12)
+    def _generate_chrominance(self, image: np.ndarray | None = None) -> np.ndarray:
+        img = self.image if image is None else image
+        if cv2 is None or img.ndim != 3:
+            if image is None:            # not for every live-preview refresh
+                QMessageBox.warning(self, self.tr("Needs RGB + OpenCV"), self.tr("Chrominance mask requires an RGB image and OpenCV."))
+            return np.zeros(img.shape[:2], dtype=np.float32)
+        return _mc_chrominance(img)
 
     def _check_gaia_augment_available(self) -> tuple[bool, str]:
         """Availability + reason string for the Gaia augment checkbox."""
@@ -1926,43 +2215,98 @@ class MaskCreationDialog(QDialog):
         except Exception:
             return fallback
 
-    def _generate_star_mask(self):
-        import sep
-        import numpy as np
+    # ---- star detection: one run per threshold, shared by Trial Detect,
+    # the live preview, Preview Mask and OK
+    def _star_threshold(self) -> float:
+        return float(self._spin_star_thresh.value())
 
-        img = self.image
-        if img is None:
-            return None
+    def _star_detection_ready(self) -> bool:
+        d = getattr(self, "_star_det", None)
+        return d is not None and d["thresh"] == self._star_threshold()
 
-        # Use mono for detection
-        if img.ndim == 3:
-            data = img.mean(axis=2).astype(np.float32)
-        else:
-            data = img.astype(np.float32)
+    def _detect_stars(self) -> bool:
+        """Run the star detection for the current threshold, unless it has
+        already run. A progress window keeps the dialog painted between strips
+        and can cancel. False if cancelled or failed (status says which)."""
+        if self._star_detection_ready():
+            return True
+        if getattr(self, "_star_busy", False):
+            return False
+        from PyQt6.QtWidgets import QProgressDialog
+        thresh = self._star_threshold()
+        prog = QProgressDialog(self.tr("Detecting stars…"), self.tr("Cancel"), 0, 100, self)
+        prog.setWindowTitle(self.tr("Star Mask"))
+        prog.setWindowModality(Qt.WindowModality.WindowModal)
+        prog.setMinimumDuration(0)
+        prog.setAutoClose(False)
+        prog.setValue(0)
+        prog.show()
+        QApplication.processEvents()
 
-        data = np.ascontiguousarray(data)
-        thresh = float(getattr(self, "_star_thresh", 3.0))
+        def _progress(done, total):
+            prog.setValue(int(100 * done / max(1, total)))
+            QApplication.processEvents()
+            if prog.wasCanceled():
+                raise _DetectCancelled()
 
+        self._star_busy = True
         try:
-            bkg = sep.Background(data)
-            data_sub = data - bkg
-            # Increase pixstack limit before extraction — default 300000 is too low
-            # for wide-field images with many/large stars
-            sep.set_extract_pixstack(5000000)
-            objs = sep.extract(data_sub, thresh=thresh, err=bkg.globalrms)
+            # large detections are always judged; the checkbox only decides
+            # whether the ones judged stars are drawn (no re-detection)
+            det = _mc_detect_stars(self.image, thresh, progress=_progress, keep_big=True)
+        except _DetectCancelled:
+            self._set_status(self.tr("Star detection cancelled."))
+            return False
         except Exception as e:
-            raise RuntimeError(str(e))
-        h, w = data.shape; out = np.zeros((h, w), dtype=np.float32)
-        if cv2 is None: return out
-        MAX_RADIUS = 10
-        for o in objs:
-            x, y = int(o['x']), int(o['y'])
-            r = int(max(o['a'], o['b']) * 1.5)
-            if r <= MAX_RADIUS:
-                cv2.circle(out, (x, y), max(1, r), 1.0, -1)
+            QMessageBox.warning(self, self.tr("Star Mask"),
+                                self.tr("Star detection failed:\n{0}").format(e))
+            return False
+        finally:
+            self._star_busy = False
+            prog.close()
+            prog.deleteLater()
+        if det is None:
+            return False
+        det["thresh"] = thresh
+        self._star_det = det
+        self._star_render = None
+        return True
 
-        out = self._augment_star_mask_with_gaia(out, objs)
-        return np.clip(out, 0, 1)
+    def _star_mask_full(self) -> np.ndarray:
+        """The full-resolution star mask from the cached detection, plus the
+        Gaia augment, cached for the current Gaia settings."""
+        det = self._star_det
+        opts = (bool(self._chk_big_stars.isChecked()),
+                bool(self._chk_gaia_augment.isChecked()),
+                float(self._spin_gaia_maxg.value()))
+        r = getattr(self, "_star_render", None)
+        if r is not None and r[0] is det and r[1] == opts:
+            return r[2]
+        out = _mc_draw_stars(self.image.shape, det, keep_big=opts[0])
+        out = self._augment_star_mask_with_gaia(out, det["objs"])
+        out = np.clip(out, 0, 1)
+        self._star_render = (det, opts, out, None)
+        return out
+
+    def _star_mask_preview(self) -> np.ndarray | None:
+        """The star mask at preview size (area-averaged from full resolution,
+        so small stars stay visible as a tint). None until stars are detected;
+        a preview never starts a detection."""
+        if not self._star_detection_ready():
+            return None
+        full = self._star_mask_full()
+        r = self._star_render
+        if r[3] is not None:
+            return r[3]
+        ph, pw = self.preview_image.shape[:2]
+        small = cv2.resize(full, (pw, ph), interpolation=cv2.INTER_AREA)
+        self._star_render = (r[0], r[1], r[2], small)
+        return small
+
+    def _generate_star_mask(self):
+        if self.image is None or not self._detect_stars():
+            return None
+        return self._star_mask_full()
 
     def generate_preview_mask(self) -> np.ndarray | None:
         base = self._get_base_mask_preview()
@@ -1971,9 +2315,10 @@ class MaskCreationDialog(QDialog):
 
         t = self.mask_type
         img = self.preview_image
+        inv = self.invert_mask_cb.isChecked()
 
         if t == "Binary":
-            m = base
+            m = (1.0 - base) if inv else base
 
         elif t == "Range Selection":
             comp = _mc_range_component(img, self.light_cb.isChecked())
@@ -1989,7 +2334,10 @@ class MaskCreationDialog(QDialog):
             m = base * rs
 
         elif t == "Diffuse Structure":
-            processing_limit = int(self.diffuse_quality.currentData()) or None
+            # The live preview is at most 1000 px wide, so Ultra (native
+            # resolution: 65 s per slider move on a 96 MP frame) runs at
+            # Medium's 1400 px here; Preview Mask and OK keep real Ultra.
+            processing_limit = int(self.diffuse_quality.currentData()) or 1400
             structure = diffuse_structure_mask(
                 self.image,
                 sensitivity=float(self.diffuse_sensitivity.value()) / 100.0,
@@ -2010,25 +2358,56 @@ class MaskCreationDialog(QDialog):
                 structure = 1.0 - structure
             m = base * structure
 
-        elif t == "Lightness":
-            comp = (
-                (img[..., 0]*0.2989 + img[..., 1]*0.5870 + img[..., 2]*0.1140).astype(np.float32)
-                if img.ndim == 3 else img.astype(np.float32)
-            )
-            m = np.where(base > 0, comp, 0.0)
+        elif t in ("Lightness", "Chrominance", "Star Mask") or t.startswith("Color:"):
+            content = self._content_mask(t, img, preview=True)
+            if content is None:
+                return None
+            if inv:
+                content = 1.0 - content
+            m = np.where(base > 0, content, 0.0)
 
         else:
-            # For now, preview path can still use full logic later if needed,
-            # but Range Selection is the main win.
             return self.generate_mask()
 
         if self.blur_amount > 0 and cv2 is not None:
-            k = max(1, int(self.blur_amount) * 2 + 1)
-            m = cv2.GaussianBlur(m, (k, k), 0.0)
+            m = _mc_preview_edge_blur(m, self.blur_amount, self._preview_scale_factor)
 
         return np.clip(m, 0.0, 1.0)
 
+    def _content_mask(self, t: str, img: np.ndarray, preview: bool) -> np.ndarray | None:
+        """The content-driven mask of the simple types (before shapes, invert
+        and blur), on img: the full image, or the preview copy."""
+        if t == "Lightness":
+            return self._component_lightness(img)
+        if t == "Chrominance":
+            return self._generate_chrominance(img)
+        if t == "Star Mask":
+            return self._star_mask_preview() if preview else self._generate_star_mask()
+        if t.startswith("Color:"):
+            return self._generate_color_mask(t.split(":", 1)[1].strip(), img)
+        return None
+
+    def _full_mask_key(self):
+        """Everything the full-resolution mask depends on besides the image:
+        the shapes revision and every setting (the preset dict)."""
+        p = self._mask_params()
+        return (self._shapes_rev, tuple(sorted((k, repr(v)) for k, v in p.items())))
+
     def generate_mask(self) -> np.ndarray | None:
+        """The full-resolution mask. While nothing that shapes it has changed
+        it returns the same array again, so OK right after Preview Mask is
+        instant. Callers copy before modifying (they clip into new arrays)."""
+        key = self._full_mask_key()
+        c = self._full_mask_cache
+        if c is not None and c[0] == key:
+            return c[1]
+        self._full_mask_cache = None          # free the old one first (384 MB at 96 MP)
+        m = self._build_full_mask()
+        if m is not None:
+            self._full_mask_cache = (key, m)
+        return m
+
+    def _build_full_mask(self) -> np.ndarray | None:
         try:
             base = self._get_base_mask_full()
             if base is None:
@@ -2037,8 +2416,9 @@ class MaskCreationDialog(QDialog):
             QMessageBox.warning(self, self.tr("Mask creation failed"), str(e)); return None
 
         t = self.mask_type
+        inv = self.invert_mask_cb.isChecked()
         if t == "Binary":
-            m = base
+            m = (1.0 - base) if inv else base
         elif t == "Range Selection":
             comp = _mc_range_component(self.image, self.light_cb.isChecked())
             L = self.lower_sl.value() / self.lower_sl.maximum()
@@ -2063,26 +2443,33 @@ class MaskCreationDialog(QDialog):
             if self.diffuse_invert.isChecked():
                 structure = 1.0 - structure
             m = base * structure
-        elif t == "Lightness":
-            m = np.where(base > 0, self._component_lightness(), 0.0)
-        elif t == "Chrominance":
-            m = np.where(base > 0, self._generate_chrominance(), 0.0)
-        elif t == "Star Mask":
-            m = np.where(base > 0, self._generate_star_mask(), 0.0)
-        elif t.startswith("Color:"):
-            color = t.split(":", 1)[1].strip()
-            m = np.where(base > 0, self._generate_color_mask(color), 0.0)
+        elif t in ("Lightness", "Chrominance", "Star Mask") or t.startswith("Color:"):
+            content = self._content_mask(t, self.image, preview=False)
+            if content is None:
+                return None
+            if inv:
+                content = 1.0 - content
+            m = np.where(base > 0, content, 0.0)
         else:
             m = base
 
         if self.blur_amount > 0 and cv2 is not None:
-            k = max(1, int(self.blur_amount) * 2 + 1)
-            m = cv2.GaussianBlur(m, (k, k), 0.0)
+            m = _mc_edge_blur(m, self.blur_amount)
         return np.clip(m, 0.0, 1.0)
 
     def _update_live_preview(self, *_):
+        if not self._live_supported():
+            self.canvas.set_mask_overlay(None)
+            return
+        if self.mask_type == "Binary" and not self.canvas.shapes:
+            # no shapes = the whole frame; a solid red canvas tells nothing
+            self.canvas.set_mask_overlay(None)
+            return
         m = self.generate_preview_mask()
         if m is None:
+            return
+        if self.cb_overlay.isChecked():
+            self.canvas.set_mask_overlay(m)
             return
         if not self.live_preview.isVisible():
             self.live_preview.show()
@@ -2116,6 +2503,9 @@ class MaskCreationDialog(QDialog):
         p = {
             "mask_type":    str(self.mask_type),
             "blur_amount":  int(self.blur_amount),
+            # Invert for the types without their own (not Range Selection /
+            # Diffuse Structure, whose "invert" / "diffuse_invert" stay)
+            "invert_mask":  bool(self.invert_mask_cb.isChecked()),
 
             # Range Selection
             "lower":        float(self.lower_sl.value()) / float(self.lower_sl.maximum() or 1),
@@ -2138,9 +2528,15 @@ class MaskCreationDialog(QDialog):
             "diffuse_quality":        int(self.diffuse_quality.currentData() or 0),
             "diffuse_invert":         bool(self.diffuse_invert.isChecked()),
 
+            # Color masks. Presets without these keys replay as the hard mask.
+            "color_soft":     bool(self.color_soft_cb.isChecked()),
+            "color_soft_by":  ("lightness" if self.color_soft_by.currentIndex() == 1
+                               else "chroma"),
+
             # Star Mask
             "star_threshold":  float(getattr(self, "_star_thresh",
                                              self._spin_star_thresh.value())),
+            "star_include_large": bool(self._chk_big_stars.isChecked()),
             "gaia_augment":    bool(getattr(self, "_chk_gaia_augment", None)
                                     and self._chk_gaia_augment.isChecked()),
             "gaia_max_g":      float(self._spin_gaia_maxg.value()
@@ -2193,6 +2589,8 @@ class MaskCreationDialog(QDialog):
             self.diffuse_profile, self.diffuse_sensitivity, self.diffuse_feather,
             self.diffuse_min_area, self.diffuse_envelope, self.diffuse_reject_stars,
             self.diffuse_quality, self.diffuse_invert,
+            self.color_soft_cb, self.color_soft_by, self.invert_mask_cb,
+            self._chk_big_stars,
         ]
         if hasattr(self, "_spin_star_thresh"):
             widgets.append(self._spin_star_thresh)
@@ -2215,7 +2613,8 @@ class MaskCreationDialog(QDialog):
             if "blur_amount" in p:
                 self.blur_amount = int(p["blur_amount"])
                 self.blur_slider.setValue(self.blur_amount)
-                self.blur_lbl.setText(str(self.blur_amount))
+            if "invert_mask" in p:
+                self.invert_mask_cb.setChecked(bool(p["invert_mask"]))
 
             # Range Selection — preset stores normalized 0..1, slider is 0..max
             if "lower" in p:
@@ -2226,7 +2625,6 @@ class MaskCreationDialog(QDialog):
                 self.fuzz_sl.setValue(int(round(float(p["fuzz"]) * self.fuzz_sl.maximum())))
             if "smooth" in p:
                 self.smooth_sl.setValue(int(round(float(p["smooth"]))))
-                self.smooth_lbl.setText(f"σ = {int(self.smooth_sl.value())} px")
             if "screen" in p:    self.screen_cb.setChecked(bool(p["screen"]))
             if "lightness" in p: self.light_cb.setChecked(bool(p["lightness"]))
             if "invert" in p:    self.invert_cb.setChecked(bool(p["invert"]))
@@ -2266,10 +2664,22 @@ class MaskCreationDialog(QDialog):
             if "diffuse_invert" in p:
                 self.diffuse_invert.setChecked(bool(p["diffuse_invert"]))
 
+            # Color masks (signals are blocked, so set the "by" enable state too)
+            if "color_soft" in p:
+                self.color_soft_cb.setChecked(bool(p["color_soft"]))
+            if "color_soft_by" in p:
+                self.color_soft_by.setCurrentIndex(
+                    1 if str(p["color_soft_by"]).lower().startswith("light") else 0)
+            _soft_on = self.color_soft_cb.isChecked()
+            self.color_soft_by.setEnabled(_soft_on)
+            self.color_soft_by_lbl.setEnabled(_soft_on)
+
             # Star Mask
             if "star_threshold" in p and hasattr(self, "_spin_star_thresh"):
                 self._spin_star_thresh.setValue(float(p["star_threshold"]))
                 self._star_thresh = float(p["star_threshold"])
+            if "star_include_large" in p:
+                self._chk_big_stars.setChecked(bool(p["star_include_large"]))
             if "gaia_augment" in p and hasattr(self, "_chk_gaia_augment"):
                 # Respect the availability gate — don't flip it on if the
                 # user doesn't actually have Gaia installed on this build.
@@ -2282,6 +2692,9 @@ class MaskCreationDialog(QDialog):
             for w in widgets:
                 try: w.blockSignals(False)
                 except Exception: pass
+
+        # the typed boxes beside the sliders (set silently above)
+        self._sync_slider_boxes()
 
         # Re-apply dependent visibility (the type combo controls which group
         # of sliders is shown and which base image the live preview uses)
@@ -2632,98 +3045,477 @@ def _mc_cie_lightness(image: np.ndarray) -> np.ndarray:
 
 def _mc_range_component(image: np.ndarray, use_lightness: bool) -> np.ndarray:
     """Range Selection input: CIE lightness when the Lightness box is checked,
-    otherwise the luma weighting Range Selection has always used."""
+    otherwise the luma weighting Range Selection has always used. Per pixel,
+    so it runs in row blocks on threads (same values)."""
     if image.ndim == 3 and image.shape[2] == 1:
         image = image[..., 0]
-    if use_lightness:
-        return _mc_cie_lightness(image)
-    return _mc_component_lightness(image)
+    fn = _mc_cie_lightness if use_lightness else _mc_component_lightness
+    out = np.empty(image.shape[:2], dtype=np.float32)
+
+    def _rows(r0, r1):
+        out[r0:r1] = fn(image[r0:r1])
+
+    run_row_blocks(image.shape[0], _rows)
+    return out
 
 
 def _mc_range_mask(comp01: np.ndarray, L: float, U: float, fuzz: float,
                    smooth: float, screening: bool, invert: bool) -> np.ndarray:
-    """Mirror of MaskCreationDialog._range_selection_mask."""
-    m = np.zeros_like(comp01, dtype=np.float32)
-    inside = (comp01 >= L) & (comp01 <= U)
-    m[inside] = 1.0
-    if fuzz > 0:
-        ramp = (comp01 - (L - fuzz)) / max(fuzz, 1e-12)
-        m += np.clip(ramp, 0, 1)
-        ramp2 = ((U + fuzz) - comp01) / max(fuzz, 1e-12)
-        m *= np.clip(ramp2, 0, 1)
-    if screening:
-        m *= comp01
+    """Range Selection: the in/out band with fuzzy edges, optional screening,
+    the sigma blur, invert. Row blocks on threads, the same values as the
+    whole-image expressions (the blur through _gaussian_rows)."""
+    m = np.empty(comp01.shape, dtype=np.float32)
+
+    def _band(r0, r1):
+        c = comp01[r0:r1]
+        mb = np.zeros_like(c, dtype=np.float32)
+        inside = (c >= L) & (c <= U)
+        mb[inside] = 1.0
+        if fuzz > 0:
+            ramp = (c - (L - fuzz)) / max(fuzz, 1e-12)
+            mb += np.clip(ramp, 0, 1)
+            ramp2 = ((U + fuzz) - c) / max(fuzz, 1e-12)
+            mb *= np.clip(ramp2, 0, 1)
+        if screening:
+            mb *= c
+        m[r0:r1] = mb
+
+    run_row_blocks(comp01.shape[0], _band)
     if smooth > 0 and cv2 is not None:
-        m = cv2.GaussianBlur(m, (0, 0), float(smooth))
-    if invert:
-        m = 1.0 - m
-    return np.clip(m, 0, 1)
+        m = _gaussian_rows(m, 0, float(smooth))
+
+    def _finish(r0, r1):
+        mb = m[r0:r1]
+        if invert:
+            mb = 1.0 - mb
+        m[r0:r1] = np.clip(mb, 0, 1)
+
+    run_row_blocks(comp01.shape[0], _finish)
+    return m
 
 
-def _mc_color_mask(image: np.ndarray, color: str) -> np.ndarray:
-    """Mirror of MaskCreationDialog._generate_color_mask."""
+# Hue ranges (degrees) of the Color: mask types.
+_COLOR_RANGES = {
+    "Red":     [(0, 10), (350, 360)],
+    "Orange":  [(10, 40)],
+    "Yellow":  [(40, 70)],
+    "Green":   [(70, 170)],
+    "Cyan":    [(170, 200)],
+    "Blue":    [(200, 270)],
+    "Magenta": [(270, 350)],
+}
+
+# Soft colour masks are Selective Color's soft mask at its default settings:
+# the hue range feathered over 10 degrees on each side, min chroma 0.05
+# (chroma = max(RGB) - min(RGB)), lightness window 0..1.
+_SOFT_HUE_FEATHER_DEG = 10.0
+_SOFT_MIN_CHROMA = 0.05
+
+
+def _mc_color_mask(image: np.ndarray, color: str, soft: bool = False,
+                   soft_by: str = "chroma") -> np.ndarray:
+    """The Color: masks, for the dialog and the headless path.
+
+    Hard (soft=False): 1 where the pixel's 8-bit HLS hue is in the colour's
+    range, else 0. Unchanged output, bit for bit, now in row blocks on
+    threads (2.3 s -> 0.7 s on 96 MP).
+
+    Soft: Selective Color's proportional mask (selective_color._hue_mask) on
+    the float data, no 8-bit step. soft_by "chroma": the more vivid the
+    colour, the higher the value. "lightness": the brighter the pixel, the
+    higher the value; chroma below 0.05 is a cut-off. Greys drop out either
+    way, where the hard mask gives grey noise a random hue (and exact greys
+    hue 0, i.e. Red).
+    """
     if cv2 is None or image.ndim != 3:
         return np.zeros(image.shape[:2], dtype=np.float32)
-    ranges = {
-        "Red":     [(0, 10), (350, 360)],
-        "Orange":  [(10, 40)],
-        "Yellow":  [(40, 70)],
-        "Green":   [(70, 170)],
-        "Cyan":    [(170, 200)],
-        "Blue":    [(200, 270)],
-        "Magenta": [(270, 350)],
-    }
-    if color not in ranges:
+    ranges = _COLOR_RANGES.get(color)
+    if ranges is None:
         return np.zeros(image.shape[:2], dtype=np.float32)
-    rgb8 = (np.clip(image, 0, 1) * 255).astype(np.uint8)
-    hls = cv2.cvtColor(rgb8, cv2.COLOR_RGB2HLS)
-    hue = (hls[..., 0].astype(np.float32) / 180.0) * 360.0
-    out = np.zeros(hue.shape, dtype=np.float32)
-    for lo, hi in ranges[color]:
-        if lo < hi:
-            out = np.maximum(out, ((hue >= lo) & (hue <= hi)).astype(np.float32))
-        else:
-            out = np.maximum(out, ((hue >= lo) | (hue <= hi)).astype(np.float32))
+    out = np.empty(image.shape[:2], dtype=np.float32)
+
+    if not soft:
+        def _rows(r0, r1):
+            rgb8 = (np.clip(image[r0:r1], 0, 1) * 255).astype(np.uint8)
+            hls = cv2.cvtColor(rgb8, cv2.COLOR_RGB2HLS)
+            hue = (hls[..., 0].astype(np.float32) / 180.0) * 360.0
+            m = np.zeros(hue.shape, dtype=np.float32)
+            for lo, hi in ranges:
+                if lo < hi:
+                    m = np.maximum(m, ((hue >= lo) & (hue <= hi)).astype(np.float32))
+                else:
+                    m = np.maximum(m, ((hue >= lo) | (hue <= hi)).astype(np.float32))
+            out[r0:r1] = m
+    else:
+        from setiastro.saspro.selective_color import _hue_mask
+        by = "lightness" if str(soft_by).lower().startswith("light") else "chroma"
+        # Both soft modes are exactly 0 at chroma <= 0.7 * min chroma (the
+        # lower edge of the smoothstep gate), so only pixels above a gate
+        # below that go through _hue_mask: per pixel the same value, at
+        # about a sixth of the work on an astro frame, whose background is
+        # nearly grey.
+        gate = np.float32(0.6 * _SOFT_MIN_CHROMA)
+
+        def _rows(r0, r1):
+            a = np.clip(image[r0:r1], 0.0, 1.0).astype(np.float32, copy=False)
+            np.nan_to_num(a, copy=False)
+            hsv = cv2.cvtColor(a, cv2.COLOR_RGB2HSV)       # H in degrees
+            hsv[..., 0] *= np.float32(1.0 / 360.0)         # _hue_mask wants 0..1
+            ob = out[r0:r1]
+            ob[...] = 0.0
+            idx = np.flatnonzero(hsv[..., 1] * hsv[..., 2] > gate)
+            if idx.size:
+                ob.reshape(-1)[idx] = _hue_mask(
+                    None, ranges,
+                    min_chroma=_SOFT_MIN_CHROMA, min_light=0.0, max_light=1.0,
+                    smooth_deg=_SOFT_HUE_FEATHER_DEG,
+                    soft=True, soft_by=by, hsv01=hsv.reshape(-1, 3)[idx],
+                )
+
+    # ~256K-pixel blocks: the dozens of per-pixel passes stay in cache
+    # (256-row blocks of a 8000-px-wide frame ran 2.4x slower).
+    _run_cv2_rows(image.shape[0], _rows,
+                  block=max(8, (1 << 18) // max(1, image.shape[1])))
     return out
 
 
+def _gaussian_rows(m: np.ndarray, ksize: int, sigma: float) -> np.ndarray:
+    """``cv2.GaussianBlur(m, (ksize, ksize), sigma)`` (ksize 0: cv2 derives it
+    from sigma) in row blocks on threads, each block reading a halo of at
+    least the kernel radius above and below. Every kept row then sees the
+    same input rows as in one whole-image call (a block edge is either the
+    image edge or a radius of real rows away), so the result is the same,
+    about 4.5x faster on 96 MP."""
+    m = np.ascontiguousarray(m)
+    h = m.shape[0]
+    if ksize > 0:
+        r = int(ksize) // 2
+        ks = (int(ksize), int(ksize))
+    else:
+        # cv2 for float data: ksize = round(8 * sigma + 1) | 1, radius <= 4 sigma + 1.25
+        r = int(np.ceil(4.0 * float(sigma))) + 2
+        ks = (0, 0)
+    out = np.empty_like(m)
+    import os
+    workers = min(8, os.cpu_count() or 1)
+    block = max(256, -(-h // (2 * workers)))
+
+    def _rows(r0, r1):
+        a0, a1 = max(0, r0 - r), min(h, r1 + r)
+        b = cv2.GaussianBlur(m[a0:a1], ks, float(sigma))
+        out[r0:r1] = b[r0 - a0:r1 - a0]
+
+    _run_cv2_rows(h, _rows, block=block)
+    return out
+
+
+def _mc_edge_blur(m: np.ndarray, blur_amount: int) -> np.ndarray:
+    """Edge Blur: ``cv2.GaussianBlur(m, (k, k), 0)`` with k = 2 * blur + 1,
+    threaded (_gaussian_rows): 3.3 s -> 0.7 s at blur 50 on 96 MP."""
+    return _gaussian_rows(m, max(1, int(blur_amount) * 2 + 1), 0.0)
+
+
+def _mc_preview_edge_blur(m: np.ndarray, blur_amount: int, scale: float) -> np.ndarray:
+    """Edge Blur on a downsampled preview: the full-resolution kernel's sigma
+    (what cv2 derives from k = 2 * blur + 1) times the preview scale, so the
+    live preview is as soft as the mask OK makes. The k-pixel kernel itself
+    on the small image blurred it ~10x too much on a 96 MP frame."""
+    k = max(1, int(blur_amount) * 2 + 1)
+    sigma = 0.3 * ((k - 1) * 0.5 - 1.0) + 0.8
+    return cv2.GaussianBlur(m, (0, 0), max(0.3, sigma * float(scale)))
+
+
 def _mc_chrominance(image: np.ndarray) -> np.ndarray:
-    """Mirror of MaskCreationDialog._generate_chrominance."""
-    if cv2 is None or image.ndim != 3:
+    """Chrominance mask: each pixel's distance from the frame's mean (Cr, Cb),
+    scaled to [0, 1] between the smallest distance and the 99.99th
+    percentile, clipped above.
+
+    Float YCrCb (no 8-bit step), row blocks on threads. It used the largest
+    distance as 1, so a single hot or saturated pixel set the scale for the
+    whole mask; now the top 0.01 % of pixels share full strength. The
+    percentile is read from a ~4 MP strided sample, so the preview-size
+    mask matches the full one."""
+    if cv2 is None or image.ndim != 3 or image.shape[2] < 3:
         return np.zeros(image.shape[:2], dtype=np.float32)
-    rgb8 = (np.clip(image, 0, 1) * 255).astype(np.uint8)
-    ycrcb = cv2.cvtColor(rgb8, cv2.COLOR_RGB2YCrCb)
-    cb = ycrcb[..., 1].astype(np.float32) / 255.0
-    cr = ycrcb[..., 2].astype(np.float32) / 255.0
-    out = np.sqrt((cb - cb.mean()) ** 2 + (cr - cr.mean()) ** 2)
-    return (out - out.min()) / (out.max() - out.min() + 1e-12)
+    h, w = image.shape[:2]
+    cr = np.empty((h, w), dtype=np.float32)
+    cb = np.empty((h, w), dtype=np.float32)
+
+    def _conv(r0, r1):
+        a = np.clip(image[r0:r1, :, :3], 0.0, 1.0).astype(np.float32, copy=False)
+        np.nan_to_num(a, copy=False)
+        ycc = cv2.cvtColor(a, cv2.COLOR_RGB2YCrCb)
+        cr[r0:r1] = ycc[..., 1]
+        cb[r0:r1] = ycc[..., 2]
+
+    _run_cv2_rows(h, _conv)
+    mcr = np.float32(cr.mean(dtype=np.float64))
+    mcb = np.float32(cb.mean(dtype=np.float64))
+    out = np.empty((h, w), dtype=np.float32)
+
+    def _dist(r0, r1):
+        out[r0:r1] = np.sqrt((cr[r0:r1] - mcr) ** 2 + (cb[r0:r1] - mcb) ** 2)
+
+    run_row_blocks(h, _dist)
+    cr = cb = None                  # free them before the normalisation pass
+    step = max(1, int((h * w / 4.0e6) ** 0.5))
+    sample = out[::step, ::step]
+    lo = float(sample.min())
+    hi = float(np.percentile(sample, 99.99))
+    if not hi > lo:
+        hi = float(out.max())
+    scale = np.float32(1.0 / max(hi - lo, 1e-12))
+    lo32 = np.float32(lo)
+
+    def _norm(r0, r1):
+        out[r0:r1] = np.clip((out[r0:r1] - lo32) * scale, 0.0, 1.0)
+
+    run_row_blocks(h, _norm)
+    return out
 
 
-def _mc_star_mask(image: np.ndarray, threshold: float):
-    """Returns (mask, sep_objs). sep_objs is None if sep isn't installed."""
+# ---------- Star mask ----------
+# A detection's disc radius is 1.5 x its larger SEP axis. Detections above
+# this radius used to be dropped outright, because SEP also finds galaxy
+# cores and bright nebula knots -- which dropped every big star with them.
+# _mc_big_is_star now tells the stars among them apart.
+_STAR_SMALL_R = 10
+
+
+class _DetectCancelled(Exception):
+    """Raised from a detection progress callback to stop it."""
+
+
+def _radial_median_profile(img: np.ndarray, x: float, y: float, R: int) -> np.ndarray:
+    """Median of img in 1-px rings around (x, y), rings 0..R (NaN if empty)."""
+    H, W = img.shape
+    x0, x1 = max(0, int(x - R)), min(W, int(x + R) + 1)
+    y0, y1 = max(0, int(y - R)), min(H, int(y + R) + 1)
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    ri = np.hypot(xx - x, yy - y).astype(np.int64).ravel()
+    order = np.argsort(ri, kind="stable")
+    ri_s = ri[order]
+    v_s = img[y0:y1, x0:x1].ravel()[order]
+    cuts = np.searchsorted(ri_s, np.arange(R + 2))
+    prof = np.full(R + 1, np.nan, dtype=np.float32)
+    for r in range(R + 1):
+        a0, a1 = cuts[r], cuts[r + 1]
+        if a1 > a0:
+            prof[r] = np.median(v_s[a0:a1])
+    return prof
+
+
+def _first_below(q: np.ndarray, t: float) -> float:
+    idx = np.nonzero(q < t)[0]
+    return float(idx[0]) if idx.size else float(len(q))
+
+
+def _mc_big_is_star(mono: np.ndarray, objs, idx: np.ndarray, fwhm: float, tick=None):
+    """Which detections larger than _STAR_SMALL_R are stars, and their disc
+    radius. SEP also finds galaxy cores, small galaxies and bright nebula
+    knots; this tells them apart on the channel mean (3x3 median), around
+    each centroid, with lengths in units of the frame's star FWHM:
+
+      peak  P: within max(2, r/4) px;  local level B: the 2r..3r ring
+      contrast (P - B) / P; profile q = (ring median - B) / (P - B)
+      drop: from q = 0.8 to q = 0.2;  flat: radius while >= 0.97 P
+      roundness h = 1 - sqrt(minor / major) of the half-maximum core
+      (the region above B + (P - B) / 2 connected to the centre)
+
+    A star is bright (P >= 0.9 of the brightest core among these), stands
+    clear of its surroundings (contrast >= 0.5), has a round half-max core
+    (h <= 0.25 on dark sky, <= 0.08 on bright surroundings, contrast < 0.9),
+    and falls off steeply for its flat core (drop <= 6 and <= 3 x flat): a
+    saturated star's plateau and fall-off grow together, a galaxy's light
+    trails off far beyond its small core. Below 0.95 P it also needs a flat
+    core of 0.4 FWHM.
+
+    Measured on ten real stretched frames (2026-12-01): no detection kept on
+    starless M31 / M78 / Triangulum (4800 large detections: galaxy structure,
+    nebula, HII knots); on NGC 4151, Horsehead, Flaming Star, NGC 1267
+    galaxy chain, NGC 1514, M94 and M31 with stars, 1050 kept, all stars
+    on inspection; galaxies (cores of M94, M31, NGC 4151, the chain's
+    ellipticals) left out. Misses: touching pairs of saturated stars
+    (elongated core) and some unsaturated compact stars, which the old rule
+    dropped too.
+
+    A star fused with something bigger (a planetary nebula's central star,
+    a star sunk in nebulosity) gets its disc capped at 3 half-max radii
+    instead of SEP's whole footprint. Returns (is_star bool array, radius).
+    ``tick()``, if given, is called every 16 profiles (a GUI caller's chance
+    to repaint and cancel)."""
+    n = len(idx)
+    ok = np.zeros(n, dtype=bool)
+    rad = np.zeros(n, dtype=np.int64)
+    if n == 0 or cv2 is None:
+        return ok, rad
+    med = cv2.medianBlur(np.ascontiguousarray(mono, dtype=np.float32), 3)
+    H, W = med.shape
+    fwhm = max(float(fwhm), 1.0)
+    xs = np.asarray(objs["x"])[idx]
+    ys = np.asarray(objs["y"])[idx]
+    r_sep = 1.5 * np.maximum(np.asarray(objs["a"])[idx], np.asarray(objs["b"])[idx])
+    # cheap pass: the centre value; anything well below the brightest centre
+    # cannot reach 0.9 P(max) and is not profiled at all
+    cy = np.clip(np.round(ys).astype(np.int64), 0, H - 1)
+    cx = np.clip(np.round(xs).astype(np.int64), 0, W - 1)
+    centre = med[cy, cx]
+    pmax = float(np.max(centre)) if n else 0.0
+    if not pmax > 0:
+        return ok, rad
+    peaks = np.zeros(n, dtype=np.float64)
+    feats = {}
+    for j, k in enumerate(np.nonzero(centre >= 0.8 * pmax)[0]):
+        if tick is not None and j % 16 == 15:
+            tick()
+        x, y, rr = float(xs[k]), float(ys[k]), float(r_sep[k])
+        R = int(min(400, max(25, 3.2 * rr)))
+        p = _radial_median_profile(med, x, y, R)
+        ring = p[int(2.0 * rr): int(3.0 * rr) + 1]
+        ring = ring[np.isfinite(ring)]
+        B = float(np.median(ring)) if ring.size else float(np.nanmedian(p[-5:]))
+        P = float(np.nanmax(p[: max(2, int(0.25 * rr)) + 1]))
+        if not np.isfinite(P) or P - B <= 0:
+            continue
+        peaks[k] = P
+        feats[k] = (p, B, P, rr, x, y)
+    pmax = max(pmax, float(peaks.max()))
+    for k, (p, B, P, rr, x, y) in feats.items():
+        if P < 0.9 * pmax:
+            continue
+        cf = (P - B) / P
+        if cf < 0.5:
+            continue
+        q = (p - B) / (P - B)
+        r80, r50, r20 = _first_below(q, 0.8), _first_below(q, 0.5), _first_below(q, 0.2)
+        drop = (r20 - r80) / fwhm
+        flat = _first_below(p / P, 0.97) / fwhm
+        if drop > 6.0 or drop > 3.0 * max(flat, 0.3):
+            continue
+        if flat < 0.4 and P < 0.95 * pmax:
+            continue
+        rc = int(max(3, 2 * r50 + 2))
+        xi, yi = int(round(x)), int(round(y))
+        wy0, wy1 = max(0, yi - rc), min(H, yi + rc + 1)
+        wx0, wx1 = max(0, xi - rc), min(W, xi + rc + 1)
+        core = (med[wy0:wy1, wx0:wx1] >= B + 0.5 * (P - B)).astype(np.uint8)
+        _n, lab = cv2.connectedComponents(core, connectivity=8)
+        cl = lab[min(yi - wy0, lab.shape[0] - 1), min(xi - wx0, lab.shape[1] - 1)]
+        if cl <= 0:
+            continue
+        py, px = np.nonzero(lab == cl)
+        if py.size < 5:
+            continue
+        ev = np.linalg.eigvalsh(np.cov(np.vstack([px, py]).astype(np.float64)))
+        h = 1.0 - float(np.sqrt(max(ev[0], 1e-9) / max(ev[1], 1e-9)))
+        if h > (0.25 if cf >= 0.9 else 0.08):
+            continue
+        ok[k] = True
+        rad[k] = int(min(rr, 3.0 * max(r50, 1.0)))
+    return ok, rad
+
+
+def _mc_star_mono(image: np.ndarray) -> np.ndarray:
+    """The detection image: the mean of the channels (threaded, the same
+    values as image.mean(axis=2).astype(float32))."""
+    if image.ndim == 3 and image.shape[2] > 1:
+        from setiastro.saspro.widgets.image_utils import rgb_mean_f32
+        return np.ascontiguousarray(rgb_mean_f32(image))
+    if image.ndim == 3:
+        image = image[..., 0]
+    return np.ascontiguousarray(image, dtype=np.float32)
+
+
+def _star_pool(n_px: int):
+    """A spawn process pool for tiled star detection on a big frame, or None
+    (small frame, or no pool possible: the tiles then run here)."""
+    if n_px < 4_000_000:
+        return None
+    try:
+        import os
+        import multiprocessing as mp
+        from concurrent.futures import ProcessPoolExecutor
+        n = max(1, min(8, (os.cpu_count() or 2) - 1))
+        if n < 2:
+            return None
+        return ProcessPoolExecutor(max_workers=n, mp_context=mp.get_context("spawn"))
+    except Exception:
+        return None
+
+
+def _mc_detect_stars(image: np.ndarray, threshold: float, progress=None,
+                     keep_big: bool = True) -> dict | None:
+    """Star detection for the star mask. SEP on the background-subtracted
+    channel mean, in overlapping 1024 px tiles (sep_tiled.extract_tiles) run
+    on a process pool for big frames. One SEP call over a whole stretched
+    frame held the GUI for 90 s at 7000x3937 and 17 min at 14000x7874; the
+    tiles took 6.7 s on 8 processes for the first, with the same catalogue
+    (5511 objects against 5482, SEP's own scatter). ``progress(done, total)``
+    lets a GUI caller repaint and cancel (by raising) while tiles run.
+
+    Returns {"objs": catalogue, "radii": disc radius per object for the
+    detections up to _STAR_SMALL_R (0 for the rest), "radii_big": radius of
+    each larger detection judged a star (0 otherwise), "n_big", "n_big_kept"},
+    or None without SEP. keep_big=False skips judging the large ones."""
     if sep is None:
         print("[MaskCreation] sep not installed — star mask skipped.")
-        return np.zeros(image.shape[:2], dtype=np.float32), None
-    data = image.mean(axis=2).astype(np.float32) if image.ndim == 3 else image.astype(np.float32)
-    data = np.ascontiguousarray(data)
+        return None
+    from setiastro.saspro import sep_tiled
+    data = _mc_star_mono(image)
     bkg = sep.Background(data)
-    data_sub = data - bkg
+    sub = np.ascontiguousarray(data - bkg.back())
+    pool = _star_pool(sub.size)
     try:
-        sep.set_extract_pixstack(5000000)
-    except Exception:
-        pass
-    objs = sep.extract(data_sub, thresh=float(threshold), err=bkg.globalrms)
-    h, w = data.shape
-    out = np.zeros((h, w), dtype=np.float32)
-    if cv2 is None:
-        return out, objs
-    MAX_RADIUS = 10
-    for o in objs:
-        x, y = int(o["x"]), int(o["y"])
-        r = int(max(o["a"], o["b"]) * 1.5)
-        if r <= MAX_RADIUS:
-            cv2.circle(out, (x, y), max(1, r), 1.0, -1)
-    return np.clip(out, 0, 1), objs
+        objs = sep_tiled.extract_tiles(sep, sub, float(threshold), err=bkg.globalrms,
+                                       progress=progress, executor=pool)
+    finally:
+        if pool is not None:
+            pool.shutdown(wait=False, cancel_futures=True)
+    sub = None
+    r = (np.maximum(objs["a"], objs["b"]) * 1.5).astype(np.int64)
+    radii = np.where(r <= _STAR_SMALL_R, np.maximum(1, r), 0)
+    radii_big = np.zeros_like(radii)
+    big = np.nonzero(r > _STAR_SMALL_R)[0]
+    n_kept = 0
+    if keep_big and big.size:
+        # the frame's star FWHM, from mid-bright small detections (SEP's a, b
+        # are 1-sigma axes)
+        rf = 1.5 * np.maximum(np.asarray(objs["a"]), np.asarray(objs["b"]))
+        small = np.nonzero((rf > 3) & (rf <= _STAR_SMALL_R))[0]
+        small = small[np.argsort(-np.asarray(objs["flux"])[small])]
+        small = small[len(small) // 10: max(len(small) // 2, len(small) // 10 + 1)]
+        if small.size:
+            fwhm = 2.3548 * float(np.median(np.sqrt(
+                0.5 * (np.asarray(objs["a"])[small] ** 2 + np.asarray(objs["b"])[small] ** 2))))
+        else:
+            fwhm = 3.0
+        ok, rad = _mc_big_is_star(data, objs, big, fwhm,
+                                  tick=(lambda: progress(1, 1)) if progress else None)
+        radii_big[big[ok]] = rad[ok]
+        n_kept = int(np.count_nonzero(ok))
+    return {"objs": objs, "radii": radii, "radii_big": radii_big,
+            "n_big": int(big.size), "n_big_kept": n_kept, "judged_big": bool(keep_big)}
+
+
+def _mc_draw_stars(shape, det: dict | None, keep_big: bool = True) -> np.ndarray:
+    """Filled discs at the detections' integer centres: the small ones, plus
+    the large ones judged stars when keep_big."""
+    out = np.zeros(shape[:2], dtype=np.float32)
+    if det is None or cv2 is None:
+        return out
+    objs = det["objs"]
+    radii = np.maximum(det["radii"], det["radii_big"]) if keep_big else det["radii"]
+    for i in np.nonzero(radii > 0)[0]:
+        cv2.circle(out, (int(objs["x"][i]), int(objs["y"][i])), int(radii[i]), 1.0, -1)
+    return out
+
+
+def _mc_star_mask(image: np.ndarray, threshold: float, keep_big: bool = True):
+    """Returns (mask, sep_objs). sep_objs is None if sep isn't installed."""
+    det = _mc_detect_stars(image, threshold, keep_big=keep_big)
+    if det is None:
+        return np.zeros(image.shape[:2], dtype=np.float32), None
+    return np.clip(_mc_draw_stars(image.shape, det, keep_big), 0, 1), det["objs"]
 
 
 def generate_mask_from_preset(image: np.ndarray, preset: dict | None,
@@ -2795,7 +3587,8 @@ def generate_mask_from_preset(image: np.ndarray, preset: dict | None,
 
         elif mask_type == "Star Mask":
             star_mask, _objs = _mc_star_mask(
-                img, float(preset.get("star_threshold", 3.0))
+                img, float(preset.get("star_threshold", 3.0)),
+                keep_big=bool(preset.get("star_include_large", True)),
             )
             m = np.where(base > 0, star_mask, 0.0)
             # Gaia augment: skipped in headless unless we have WCS AND
@@ -2812,15 +3605,24 @@ def generate_mask_from_preset(image: np.ndarray, preset: dict | None,
 
         elif mask_type.startswith("Color:"):
             color = mask_type.split(":", 1)[1].strip()
-            m = np.where(base > 0, _mc_color_mask(img, color), 0.0)
+            m = np.where(base > 0, _mc_color_mask(
+                img, color,
+                soft=bool(preset.get("color_soft", False)),
+                soft_by=str(preset.get("color_soft_by", "chroma")),
+            ), 0.0)
 
         else:
             print(f"[MaskCreation] unknown mask_type {mask_type!r}; falling back to Binary.")
             m = base
 
+        # Invert for the types without their own. No shapes here, so the
+        # dialog's "invert inside the shapes" is the whole frame.
+        if preset.get("invert_mask") and mask_type not in ("Range Selection",
+                                                            "Diffuse Structure"):
+            m = 1.0 - m
+
         if blur_amount > 0 and cv2 is not None:
-            k = max(1, int(blur_amount) * 2 + 1)
-            m = cv2.GaussianBlur(m.astype(np.float32), (k, k), 0.0)
+            m = _mc_edge_blur(m.astype(np.float32), blur_amount)
 
         m = np.clip(m.astype(np.float32), 0.0, 1.0)
         return m
@@ -2919,7 +3721,26 @@ def apply_mask_creation_via_preset(main_window, preset: dict | None = None,
     # _DocProxy wrappers, which is how the apply silently became a no-op
     # on the first attempt.
     attached = False
-    if apply_mode in ("attach_only", "both"):
+    if apply_mode in ("attach_only", "both") and target_doc is not None \
+            and hasattr(main_window, "_attach_mask_to_document"):
+        # Attach straight to the document the mask was built from: works for
+        # a real view and for a View Bundle's stand-in alike (the drop path
+        # below needs a real ImageSubWindow and silently skipped those).
+        real_target = getattr(target_doc, "base_document", None) or target_doc
+        try:
+            attached = bool(main_window._attach_mask_to_document(
+                real_target, new_doc, name=mask_name,
+                mode=str(preset.get("apply_mode_compose", "replace")),
+                invert=bool(preset.get("apply_invert", False)),
+                feather=float(preset.get("apply_feather", 0.0))))
+        except Exception as e:
+            print(f"[MaskCreation] attach failed: {type(e).__name__}: {e}")
+        if attached:
+            try:
+                main_window._refresh_mask_action_states()
+            except Exception:
+                pass
+    elif apply_mode in ("attach_only", "both"):
         if target_sw is None:
             print("[MaskCreation] apply requested but Block 2 didn't pass "
                   "target_sw. Pass it from _handle_command_drop:\n"

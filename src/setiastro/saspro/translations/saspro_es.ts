@@ -18226,6 +18226,84 @@ estrellas se encontraron, sin generar la máscara completa.</translation>
       <source>🔍 Trial Detect</source>
       <translation>🔍 Detección de prueba</translation>
     </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Máscara de color</translation>
+    </message>
+    <message>
+      <source>Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.</source>
+      <translation>Ponderar la máscara según la intensidad con la que cada píxel muestra el color, en lugar de una selección dentro/fuera estricta. Los bordes del rango de tono se difuminan a lo largo de 10° y los píxeles grises quedan fuera. Suaviza las máscaras de color con manchas y moteado.</translation>
+    </message>
+    <message>
+      <source>Chromaticity: the more vivid a pixel's colour, the higher its mask value.
+Lightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.</source>
+      <translation>Cromaticidad: cuanto más vivo es el color de un píxel, mayor es su valor de máscara.
+Luminosidad: cuanto más brillante es el píxel, mayor es su valor de máscara; los píxeles casi sin color quedan fuera.</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>Suave (proporcional)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Cromaticidad</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>según</translation>
+    </message>
+    <message>
+      <source>Show mask on image</source>
+      <translation>Mostrar la máscara sobre la imagen</translation>
+    </message>
+    <message>
+      <source>Tint the image red where the mask selects it, updated as you change settings or shapes.
+Off: show the mask in a separate Live Mask Preview window instead.</source>
+      <translation>Tiñe de rojo la imagen donde la máscara la selecciona, actualizado al cambiar ajustes o formas.
+Desactivado: muestra la máscara en una ventana aparte de Previsualización de Máscara en Vivo.</translation>
+    </message>
+    <message>
+      <source>Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.</source>
+      <translation>Invierte la máscara: lo que selecciona pasa a no estar seleccionado. Con formas dibujadas, invierte dentro de ellas; en Binary selecciona todo lo que queda fuera de las formas.</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Incluir estrellas grandes</translation>
+    </message>
+    <message>
+      <source>Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.
+Galaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).</source>
+      <translation>Enmascara también las detecciones de más de 10 px que parecen estrellas: brillantes, redondas, bien destacadas de su entorno y con un borde nítido.
+Los núcleos de galaxias y los nudos de nebulosa quedan fuera. Desactivado: no se enmascara ninguna detección de más de 10 px (el comportamiento anterior).</translation>
+    </message>
+    <message>
+      <source>Detect stars with the current threshold, report how many were found and show the mask on the image.
+Preview Mask and OK reuse this detection until the threshold changes.</source>
+      <translation>Detecta estrellas con el umbral actual, indica cuántas se encontraron y muestra la máscara sobre la imagen.
+Vista previa de máscara y OK reutilizan esta detección hasta que cambie el umbral.</translation>
+    </message>
+    <message>
+      <source>Detecting stars…</source>
+      <translation>Detectando estrellas…</translation>
+    </message>
+    <message>
+      <source>Star detection cancelled.</source>
+      <translation>Detección de estrellas cancelada.</translation>
+    </message>
+    <message>
+      <source>Star detection failed:
+{0}</source>
+      <translation>La detección de estrellas falló:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).</source>
+      <translation>{0:,} de más de 10 px: {1:,} parecen estrellas, {2:,} núcleos de galaxias o nebulosa (excluidas).</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
   </context>
   <context>
     <name>MaskMixin</name>
@@ -73723,6 +73801,30 @@ xdg-mime default setiastrosuitepro.desktop application/x-xisf&lt;/pre&gt;
     <message>
       <source>Upper:</source>
       <translation>Superior:</translation>
+    </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Máscara de color</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>Suave (proporcional)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Cromaticidad</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>según</translation>
+    </message>
+    <message>
+      <source>Invert mask</source>
+      <translation>Invertir máscara</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Incluir estrellas grandes</translation>
     </message>
   </context>
   <context>

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import re
 import io
 import csv
@@ -843,7 +844,7 @@ class AstrobinExportTab(QWidget):
         paths = []
         for root, _, files in os.walk(directory):
             for fn in files:
-                if fn.lower().endswith((".fit", ".fits", ".xisf")):
+                if fn.lower().endswith((".fit", ".fits", ".xisf")) and not is_appledouble(fn):
                     paths.append(os.path.join(root, fn))
         paths.sort(key=self._natural_key)
         if not paths:

@@ -70,6 +70,20 @@ _PRESETS = {
     "Magenta": [(270, 340)],
 }
 
+def _rem360(x: np.ndarray) -> np.ndarray:
+    """``x % 360.0``, bit for bit, fast. For x in [-360, 720), which covers
+    every hue and hue difference here, it is one fold either way: for x < 0
+    the same single rounding of x + 360 np.remainder does, and for x >= 360,
+    x - 360 is exact; x + 0.0 turns -0.0 into the +0.0 np.remainder returns.
+    np.remainder's fmod is about 10x slower; at 96 MP the three per hue band
+    were most of a colour mask's time. Anything outside that range (or NaN)
+    takes the general %."""
+    if x.size and float(x.min()) >= -360.0 and float(x.max()) < 720.0:
+        return np.where(x < 0.0, x + 360.0,
+                        np.where(x >= 360.0, x - 360.0, x + 0.0))
+    return x % 360.0
+
+
 def _hue_band(Hdeg: np.ndarray, lo: float, hi: float, smooth_deg: float) -> np.ndarray:
     """
     Soft band on the hue circle (degrees 0..360), but with *local* feathering:
@@ -77,7 +91,7 @@ def _hue_band(Hdeg: np.ndarray, lo: float, hi: float, smooth_deg: float) -> np.n
     - smooth_deg only adds a ramp *right after hi* and *right before lo*
     - never balloons into the whole hue wheel
     """
-    H = Hdeg.astype(np.float32)
+    H = Hdeg.astype(np.float32, copy=False)
 
     lo = float(lo) % 360.0
     hi = float(hi) % 360.0
@@ -90,31 +104,23 @@ def _hue_band(Hdeg: np.ndarray, lo: float, hi: float, smooth_deg: float) -> np.n
     s = float(max(smooth_deg, 0.0))
 
     # forward distance from lo → hue (always 0..360)
-    fwd = (H - lo) % 360.0
-    # backward distance from hue → lo (always 0..360)
-    bwd = (lo - H) % 360.0
-
-    # start with zeros
-    band = np.zeros_like(H, dtype=np.float32)
+    fwd = _rem360(H - lo)
 
     # 1) core: strictly inside the band
-    inside = (fwd <= L)
-    band[inside] = 1.0
+    band = (fwd <= L).astype(np.float32)
 
     if s > 1e-6:
+        # backward distance from hue → lo (always 0..360)
+        bwd = _rem360(lo - H)
+        # Each feather is the same per-pixel expression the boolean-indexed
+        # version applied, written where the condition holds.
         # 2) upper feather: just after hi
         upper = (fwd > L) & (fwd < L + s)
-        band[upper] = np.maximum(
-            band[upper],
-            1.0 - (fwd[upper] - L) / s
-        )
+        np.copyto(band, np.maximum(band, 1.0 - (fwd - L) / s), where=upper)
 
         # 3) lower feather: just before lo (going backwards)
         lower = (bwd > 0) & (bwd < s)
-        band[lower] = np.maximum(
-            band[lower],
-            1.0 - bwd[lower] / s
-        )
+        np.copyto(band, np.maximum(band, 1.0 - bwd / s), where=lower)
 
     return np.clip(band, 0.0, 1.0).astype(np.float32)
 
@@ -128,7 +134,8 @@ def _hue_mask(img01: np.ndarray,
               smooth_deg: float,
               invert_range: bool = False,
               soft: bool = False,
-              soft_by: str = "chroma") -> np.ndarray:
+              soft_by: str = "chroma",
+              hsv01: np.ndarray | None = None) -> np.ndarray:
     """
     Return mask in 0..1 for the UNION of hue bands in ranges_deg (degrees).
     Handles wrap-around without recursion. If invert_range=True, selects the
@@ -137,9 +144,13 @@ def _hue_mask(img01: np.ndarray,
     soft=True makes the mask proportional rather than in/out. soft_by picks
     what it is proportional TO: "chroma" (vivid colour gets the most) or
     "lightness" (bright pixels get the most).
+
+    hsv01, when given, is the image's HSV with every channel in [0, 1]
+    (H = degrees / 360) and is used instead of the 8-bit conversion, so a
+    caller can work from float data (Mask Creation's soft colour masks).
     """
-    hsv  = _rgb_to_hsv01(img01)                 # H in [0..1)
-    Hdeg = (np.mod(hsv[..., 0] * 360.0, 360.0)).astype(np.float32)
+    hsv  = _rgb_to_hsv01(img01) if hsv01 is None else hsv01   # H in [0..1)
+    Hdeg = _rem360(hsv[..., 0] * 360.0).astype(np.float32)
     S    = hsv[..., 1].astype(np.float32)
     V    = hsv[..., 2].astype(np.float32)
 

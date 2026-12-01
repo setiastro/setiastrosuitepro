@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import QMessageBox as _QMB
 from PyQt6.QtGui import QDrag, QCloseEvent, QCursor, QShortcut, QKeySequence
 from setiastro.saspro.legacy.image_manager import load_image, save_image
 from setiastro.saspro.dnd_mime import MIME_ASTROMETRY, MIME_CMD, MIME_VIEWSTATE
+from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.shortcut_registry import add_shortcut
 from setiastro.saspro.doc_manager import ImageDocument
 from setiastro.saspro.help_support import make_help_button
@@ -479,7 +480,8 @@ class BundleChip(QWidget):
                 if os.path.isdir(p):
                     for r, d, files in os.walk(p):
                         for f in files:
-                            if f.lower().endswith(tuple(x.lower() for x in self._panel._file_exts())):
+                            if (f.lower().endswith(tuple(x.lower() for x in self._panel._file_exts()))
+                                    and not is_appledouble(f)):
                                 paths.append(os.path.join(r, f))
                 else:
                     if p.lower().endswith(tuple(x.lower() for x in self._panel._file_exts())):
@@ -1060,7 +1062,7 @@ class ViewBundleDialog(QDialog):
         found = []
         for root, dirs, files in os.walk(directory):
             for f in files:
-                if f.lower().endswith(exts):
+                if f.lower().endswith(exts) and not is_appledouble(f):
                     found.append(os.path.join(root, f))
         if not found:
             _QMB.information(self, self.tr("Add Directory"), self.tr("No supported images found recursively."))
@@ -1528,7 +1530,8 @@ class ViewBundleDialog(QDialog):
                 if os.path.isdir(p):
                     for r, d, files in os.walk(p):
                         for f in files:
-                            if f.lower().endswith(tuple(x.lower() for x in self._file_exts())):
+                            if (f.lower().endswith(tuple(x.lower() for x in self._file_exts()))
+                                    and not is_appledouble(f)):
                                 paths.append(os.path.join(r, f))
                 else:
                     if p.lower().endswith(tuple(x.lower() for x in self._file_exts())):

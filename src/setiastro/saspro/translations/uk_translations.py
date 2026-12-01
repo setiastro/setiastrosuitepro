@@ -18653,3 +18653,50 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'Маска кольору',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': "Зважувати маску за тим, наскільки виразно кожен піксель показує колір, замість жорсткого вибору «всередині/зовні». Краї діапазону відтінку плавно згасають на 10°, а сірі пікселі випадають. Пом'якшує плямисті, крапчасті маски кольору.",
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": 'Кольоровість: що яскравіший колір пікселя, то вище його значення маски.\nСвітлота: що яскравіший піксель, то вище його значення маски; пікселі майже без кольору не потрапляють у маску.',
+        'Soft (proportional)': "М'яко (пропорційно)",
+        'Chromaticity': 'Кольоровість',
+        'by': 'за',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'Маска кольору',
+        'Soft (proportional)': "М'яко (пропорційно)",
+        'Chromaticity': 'Кольоровість',
+        'by': 'за',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': 'Показувати маску на зображенні',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'Підфарбовує зображення червоним там, де його вибирає маска; оновлюється, коли ви змінюєте налаштування чи фігури.\nВимкнено: показує маску в окремому вікні попереднього перегляду маски наживо.',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'Інвертує маску: вибране стає невибраним. Якщо намальовано фігури, інвертує всередині них; для Binary вибирає все поза фігурами.',
+        'Include large stars': 'Включати великі зірки',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': 'Також маскувати виявлення, більші за 10 px, що схожі на зірки: яскраві, круглі, чітко відокремлені від оточення, з крутим краєм.\nЯдра галактик і вузли туманностей не включаються. Вимкнено: жодне виявлення, більше за 10 px, не маскується (попередня поведінка).',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': 'Виявляє зірки з поточним порогом, повідомляє, скільки знайдено, і показує маску на зображенні.\nПерегляд маски та OK повторно використовують це виявлення, доки поріг не зміниться.',
+        'Detecting stars…': 'Виявлення зірок…',
+        'Star detection cancelled.': 'Виявлення зірок скасовано.',
+        'Star detection failed:\n{0}': 'Не вдалося виявити зірки:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} більших за 10 px: {1:,} схожі на зірки, {2:,} на ядра галактик або туманність (не включено).',
+        'Cancel': 'Скасувати',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'Інвертувати маску',
+        'Include large stars': 'Включати великі зірки',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

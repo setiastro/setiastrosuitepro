@@ -24,6 +24,7 @@ import psutil          # used in bytes_available / compute_safe_chunk
 from typing import List
 from setiastro.saspro.legacy.numba_utils import *
 from setiastro.saspro.debayer import debayer_array
+from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 
@@ -396,16 +397,6 @@ try:
 except Exception:
     date_parser = None
 
-from setiastro.saspro.mfdeconv import (
-    THRESHOLD_SIGMA as _SM_DEF_THRESH,
-    GROW_PX         as _SM_DEF_GROW,
-    SOFT_SIGMA      as _SM_DEF_SOFT,
-    MAX_STAR_RADIUS as _SM_DEF_RMAX,
-    STAR_MASK_MAXOBJS as _SM_DEF_MAXOBJS,
-    KEEP_FLOOR      as _SM_DEF_KEEPF,
-    ELLIPSE_SCALE   as _SM_DEF_ES,
-    VARMAP_SAMPLE_STRIDE as _VM_DEF_STRIDE,
-)
 import hashlib
 
 # ---------------------------------------------------------------------------
@@ -3535,6 +3526,19 @@ _RECOMMENDED_STACKING = {
     "star_trail_enabled": False,
     "star_trail_mode": False,
 }
+
+# MFDeconv fallbacks (a key missing from QSettings) come from the recommended table
+# above, so the tab, the settings dialog and the run launcher can't drift apart
+# again: they had kappa 2.0, Huber 0.0 / -2.0, seed robust / integrated and engine
+# normal against the recommended 1.05, -0.8, median and sport.
+_SM_DEF_THRESH = _RECOMMENDED_STACKING["mfdeconv/star_mask/thresh_sigma"]
+_SM_DEF_GROW = _RECOMMENDED_STACKING["mfdeconv/star_mask/grow_px"]
+_SM_DEF_SOFT = _RECOMMENDED_STACKING["mfdeconv/star_mask/soft_sigma"]
+_SM_DEF_RMAX = _RECOMMENDED_STACKING["mfdeconv/star_mask/max_radius_px"]
+_SM_DEF_MAXOBJS = _RECOMMENDED_STACKING["mfdeconv/star_mask/max_objs"]
+_SM_DEF_KEEPF = _RECOMMENDED_STACKING["mfdeconv/star_mask/keep_floor"]
+_SM_DEF_ES = _RECOMMENDED_STACKING["mfdeconv/star_mask/ellipse_scale"]
+_VM_DEF_STRIDE = _RECOMMENDED_STACKING["mfdeconv/varmap/sample_stride"]
 
 
 def _seed_recommended_stacking_defaults(settings) -> int:
@@ -10943,9 +10947,9 @@ class StackingSuiteDialog(QDialog):
         ("mf_sr_factor_spin", "stacking/mfdeconv/sr_factor", 2),
         ("mf_iters_spin", "stacking/mfdeconv/iters", 20),
         ("mf_min_iters_spin", "stacking/mfdeconv/min_iters", 3),
-        ("mf_kappa_spin", "stacking/mfdeconv/kappa", 2.0),
-        ("mf_Huber_spin", "stacking/mfdeconv/Huber_delta", -2.0),
-        ("mf_rejection_strength_spin", "stacking/mfdeconv/rejection_strength", 0.85),
+        ("mf_kappa_spin", "stacking/mfdeconv/kappa", _RECOMMENDED_STACKING["mfdeconv/kappa"]),
+        ("mf_Huber_spin", "stacking/mfdeconv/Huber_delta", _RECOMMENDED_STACKING["mfdeconv/Huber_delta"]),
+        ("mf_rejection_strength_spin", "stacking/mfdeconv/rejection_strength", _RECOMMENDED_STACKING["mfdeconv/rejection_strength"]),
         ("comet_mix", "stacking/comet/mix", 1.0),
     )
     # Tab options that are never saved: every session opens them as built,
@@ -11763,8 +11767,8 @@ class StackingSuiteDialog(QDialog):
         self.mf_eng_cudnn_rb  = QRadioButton(self.tr("Normal (cuDNN-free)"))
         self.mf_eng_sport_rb  = QRadioButton(self.tr("High-Octane (Let ’er rip)"))
 
-        # restore from settings (default "normal")
-        _saved_eng = (self.settings.value("stacking/mfdeconv/engine", "normal", type=str) or "normal").lower()
+        # restore from settings (default: the recommended engine)
+        _saved_eng = (self.settings.value("stacking/mfdeconv/engine", _RECOMMENDED_STACKING["mfdeconv/engine"], type=str) or "normal").lower()
         if   _saved_eng == "cudnn":
             self.mf_eng_cudnn_rb.setChecked(True)
         elif _saved_eng == "sport":
@@ -12014,7 +12018,7 @@ class StackingSuiteDialog(QDialog):
             self.tr("Median (Sukhdeep et al.)")
         ])
         # Persisted value → UI
-        seed_mode_saved = str(self.settings.value("stacking/mfdeconv/seed_mode", "integrated")).lower()
+        seed_mode_saved = str(self.settings.value("stacking/mfdeconv/seed_mode", _RECOMMENDED_STACKING["mfdeconv/seed_mode"])).lower()
         if seed_mode_saved == "median":
             seed_idx = 2
         elif seed_mode_saved == "robust":
@@ -13257,7 +13261,7 @@ class StackingSuiteDialog(QDialog):
         from setiastro.saspro.mfdeconvcudnn import MultiFrameDeconvWorkercuDNN
         from setiastro.saspro.mfdeconvsport import MultiFrameDeconvWorkerSport
 
-        eng = str(self.settings.value("stacking/mfdeconv/engine", "normal", type=str) or "normal").lower()
+        eng = str(self.settings.value("stacking/mfdeconv/engine", _RECOMMENDED_STACKING["mfdeconv/engine"], type=str) or "normal").lower()
         if eng == "cudnn":
             return (MultiFrameDeconvWorkercuDNN, "Normal (cuDNN-free)")
         if eng == "sport":
@@ -16990,7 +16994,7 @@ class StackingSuiteDialog(QDialog):
         mf_row2.addWidget(QLabel(self.tr("Update clip (κ):")))
         self.mf_kappa_spin = QDoubleSpinBox(); self.mf_kappa_spin.setRange(0.0, 10.0)
         self.mf_kappa_spin.setDecimals(3); self.mf_kappa_spin.setSingleStep(0.1)
-        self.mf_kappa_spin.setValue(_get("stacking/mfdeconv/kappa", 2.0, float))
+        self.mf_kappa_spin.setValue(_get("stacking/mfdeconv/kappa", _RECOMMENDED_STACKING["mfdeconv/kappa"], float))
         # NEW: κ tooltip (layman’s terms)
         self.mf_kappa_spin.setToolTip(
             self.tr("κ (kappa) limits how big each multiplicative update can be per iteration.\n"
@@ -17023,7 +17027,7 @@ class StackingSuiteDialog(QDialog):
         mf_row3.addWidget(QLabel(self.tr("Huber δ:")))
         self.mf_Huber_spin = QDoubleSpinBox()
         self.mf_Huber_spin.setRange(-1000.0, 1000.0); self.mf_Huber_spin.setDecimals(4); self.mf_Huber_spin.setSingleStep(0.1)
-        self.mf_Huber_spin.setValue(_get("stacking/mfdeconv/Huber_delta", -2.0, float))
+        self.mf_Huber_spin.setValue(_get("stacking/mfdeconv/Huber_delta", _RECOMMENDED_STACKING["mfdeconv/Huber_delta"], float))
         # NEW: Huber tooltip (layman’s terms)
         self.mf_Huber_spin.setToolTip(
             self.tr("Huber δ sets the cutoff between ‘quadratic’ (treat as normal) and ‘linear’ (treat as outlier) behavior.\n"
@@ -17044,7 +17048,7 @@ class StackingSuiteDialog(QDialog):
         self.mf_rejection_strength_spin.setRange(0.0, 1.0)
         self.mf_rejection_strength_spin.setDecimals(2)
         self.mf_rejection_strength_spin.setSingleStep(0.05)
-        self.mf_rejection_strength_spin.setValue(_get("stacking/mfdeconv/rejection_strength", 0.85, float))
+        self.mf_rejection_strength_spin.setValue(_get("stacking/mfdeconv/rejection_strength", _RECOMMENDED_STACKING["mfdeconv/rejection_strength"], float))
         self.mf_rejection_strength_spin.setToolTip(
             self.tr(
                 "Controls how strongly stacking-suite rejection maps affect MFDeconv.\n"
@@ -18267,8 +18271,10 @@ class StackingSuiteDialog(QDialog):
         try:
             hdr0, science_hdr = read_fits_headers(fp)
         except Exception as e:
-            print(f"⚠️ Could not read FITS {fp}: {e}; treating as generic image")
-            return CalibratedMeta("Unknown", 0.0, "Unknown", None, "")
+            # Not a FITS at all: leave it out of the tree, as the TIFF and
+            # unknown-type branches do, rather than group it as "Unknown".
+            print(f"⚠️ Could not read FITS {fp}: {e}; skipping")
+            return CalibratedMeta("Unknown", 0.0, "Unknown", None, "", usable=False)
 
         try:
             filt = self._sanitize_name(hdr0.get("FILTER", "Unknown"))
@@ -18865,7 +18871,7 @@ class StackingSuiteDialog(QDialog):
         probed = 0
         try:
             for fn in sorted(os.listdir(cal)):
-                if not fn.lower().endswith(exts):
+                if not fn.lower().endswith(exts) or is_appledouble(fn):
                     continue
                 obj = self._object_from_path(os.path.join(cal, fn))
                 if obj:
@@ -19333,11 +19339,11 @@ class StackingSuiteDialog(QDialog):
                         skipped_dirs.append(os.path.join(d, n))
 
                 for f in files:
-                    if f.lower().endswith(exts):
+                    if f.lower().endswith(exts) and not is_appledouble(f):
                         paths.append(os.path.join(d, f))
         else:
             for f in os.listdir(root):
-                if f.lower().endswith(exts):
+                if f.lower().endswith(exts) and not is_appledouble(f):
                     paths.append(os.path.join(root, f))
         # stable order (helps reproducibility + nice UX)
         paths.sort(key=lambda p: (os.path.dirname(p).lower(), os.path.basename(p).lower()))
@@ -30628,7 +30634,7 @@ class StackingSuiteDialog(QDialog):
             try:
                 _ad = getattr(self, "_last_align_dir", None)
                 if _ad and os.path.isdir(_ad):
-                    _files = sorted(f for f in os.listdir(_ad) if f.endswith("_n_r.fit"))
+                    _files = sorted(f for f in os.listdir(_ad) if f.endswith("_n_r.fit") and not is_appledouble(f))
                     self.update_status(f"🔎 NaN-probe: alignment complete — {len(_files)} aligned frame(s)")
                     for _f in _files[:3]:
                         _nan_probe(f"post-align {_f}", _probe_load_first(os.path.join(_ad, _f)), self.update_status, force=True)
@@ -33214,10 +33220,10 @@ class StackingSuiteDialog(QDialog):
 
             iters = self.settings.value("stacking/mfdeconv/iters", 20, type=int)
             min_iters = self.settings.value("stacking/mfdeconv/min_iters", 3, type=int)
-            kappa = self.settings.value("stacking/mfdeconv/kappa", 2.0, type=float)
+            kappa = self.settings.value("stacking/mfdeconv/kappa", _RECOMMENDED_STACKING["mfdeconv/kappa"], type=float)
             mode = self.mf_color_combo.currentText()
-            Huber = self.settings.value("stacking/mfdeconv/Huber_delta", 0.0, type=float)
-            seed_mode_cfg = str(self.settings.value("stacking/mfdeconv/seed_mode", "robust"))
+            Huber = self.settings.value("stacking/mfdeconv/Huber_delta", _RECOMMENDED_STACKING["mfdeconv/Huber_delta"], type=float)
+            seed_mode_cfg = str(self.settings.value("stacking/mfdeconv/seed_mode", _RECOMMENDED_STACKING["mfdeconv/seed_mode"]))
             use_star_masks = self.mf_use_star_mask_cb.isChecked()
             use_variance_maps = self.mf_use_noise_map_cb.isChecked()
             rho = self.mf_rho_combo.currentText()
@@ -33239,7 +33245,7 @@ class StackingSuiteDialog(QDialog):
             }
             varmap_cfg = {
                 "sample_stride": self.settings.value("stacking/mfdeconv/varmap/sample_stride", _VM_DEF_STRIDE, type=int),
-                "smooth_sigma": self.settings.value("stacking/mfdeconv/varmap/smooth_sigma", 1.0, type=float),
+                "smooth_sigma": self.settings.value("stacking/mfdeconv/varmap/smooth_sigma", _RECOMMENDED_STACKING["mfdeconv/varmap/smooth_sigma"], type=float),
                 "floor": self.settings.value("stacking/mfdeconv/varmap/floor", 1e-8, type=float),
             }
 
@@ -33254,7 +33260,7 @@ class StackingSuiteDialog(QDialog):
             if use_star_masks:
                 log(f"🌟 MFDeconv star-mask reference → {star_mask_ref or '(none)'}")
 
-            engine = str(self.settings.value("stacking/mfdeconv/engine", "normal")).lower()
+            engine = str(self.settings.value("stacking/mfdeconv/engine", _RECOMMENDED_STACKING["mfdeconv/engine"])).lower()
 
             try:
                 if engine == "cudnn":
@@ -33281,7 +33287,7 @@ class StackingSuiteDialog(QDialog):
                 group_prepass = {}
 
             rejection_strength = self.settings.value(
-                "stacking/mfdeconv/rejection_strength", 0.85, type=float
+                "stacking/mfdeconv/rejection_strength", _RECOMMENDED_STACKING["mfdeconv/rejection_strength"], type=float
             )
             
             mf_kwargs = dict(
@@ -36493,7 +36499,7 @@ class StackingSuiteDialog(QDialog):
             try:
                 for root, _dirs, names in os.walk(d):
                     for name in names:
-                        if name.lower().endswith(self._COUNTERPART_EXTS):
+                        if name.lower().endswith(self._COUNTERPART_EXTS) and not is_appledouble(name):
                             ap = os.path.normpath(os.path.join(root, name))
                             # De-dup across overlapping candidate dirs; recursion
                             # makes double-discovery (which would look like an

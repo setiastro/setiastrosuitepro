@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import sys
 import time
 from dataclasses import dataclass, field
@@ -644,7 +645,7 @@ def _jobs(src: Path, dst: Path, batch: bool, fmt: str | None) -> list[tuple[Path
             raise ValueError(f"--batch needs an output folder, got the file {dst}")
         jobs = []
         for f in sorted(src.iterdir()):
-            if f.is_file() and f.suffix.lower() in IMAGE_EXTS:
+            if f.is_file() and f.suffix.lower() in IMAGE_EXTS and not is_appledouble(f):
                 ext = "." + FORMATS[fmt] if fmt else f.suffix
                 jobs.append((f, dst / (f.stem + ext)))
         if not jobs:

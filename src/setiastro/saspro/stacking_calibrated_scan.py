@@ -14,6 +14,7 @@ import threading
 from typing import Callable, Iterable, NamedTuple, Optional
 
 from astropy.io import fits
+from setiastro.saspro.file_utils import is_appledouble
 
 # Extensions the Image Integration tab accepts.
 CALIBRATED_EXTS = frozenset({".fit", ".fits", ".ftz", ".fz", ".tiff", ".tif", ".xisf"})
@@ -62,6 +63,8 @@ def list_folder_entries(folder: str, exts: Iterable[str] = CALIBRATED_EXTS) -> l
     with os.scandir(folder) as it:
         for de in it:
             if os.path.splitext(de.name)[1].lower() not in exts:
+                continue
+            if is_appledouble(de.name):      # macOS "._" stub, no image in it
                 continue
             try:
                 if not de.is_file():

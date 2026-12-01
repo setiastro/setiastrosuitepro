@@ -18339,3 +18339,51 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'Farbmaske',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': 'Die Maske danach gewichten, wie stark jedes Pixel die Farbe zeigt, statt einer harten Innen/Außen-Auswahl. Die Ränder des Farbtonbereichs werden über 10° ausgeblendet, und graue Pixel fallen heraus. Mildert fleckige, gesprenkelte Farbmasken.',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": 'Chromatizität: je kräftiger die Farbe eines Pixels, desto höher sein Maskenwert.\nHelligkeit: je heller das Pixel, desto höher sein Maskenwert; Pixel mit fast keiner Farbe werden ausgelassen.',
+        'Soft (proportional)': 'Weich (proportional)',
+        'Chromaticity': 'Chromatizität',
+        'by': 'nach',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'Farbmaske',
+        'Soft (proportional)': 'Weich (proportional)',
+        'Chromaticity': 'Chromatizität',
+        'by': 'nach',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': 'Maske auf dem Bild anzeigen',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'Färbt das Bild rot, wo die Maske es auswählt; wird aktualisiert, wenn Sie Einstellungen oder Formen ändern.\nAus: zeigt die Maske stattdessen in einem eigenen Fenster der Live-Maskenvorschau.',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'Kehrt die Maske um: Was sie auswählt, wird abgewählt. Mit gezeichneten Formen kehrt sie innerhalb der Formen um; bei Binary wählt sie alles außerhalb der Formen.',
+        'Include large stars': 'Große Sterne einbeziehen',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': 'Maskiert auch Erkennungen über 10 px, die wie Sterne aussehen: hell, rund, deutlich von ihrer Umgebung abgehoben, mit steilem Rand.\nGalaxienkerne und Nebelknoten bleiben ausgenommen. Aus: Keine Erkennung über 10 px wird maskiert (das bisherige Verhalten).',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': 'Erkennt Sterne mit der aktuellen Schwelle, meldet, wie viele gefunden wurden, und zeigt die Maske auf dem Bild.\nMaskenvorschau und OK verwenden diese Erkennung wieder, bis sich die Schwelle ändert.',
+        'Detecting stars…': 'Sterne werden erkannt…',
+        'Star detection cancelled.': 'Sternerkennung abgebrochen.',
+        'Star detection failed:\n{0}': 'Sternerkennung fehlgeschlagen:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} größer als 10 px: {1:,} sehen wie Sterne aus, {2:,} wie Galaxienkerne oder Nebel (ausgenommen).',
+        'Cancel': 'Abbrechen',
+        'Star Mask': 'Sternmaske',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'Maske invertieren',
+        'Include large stars': 'Große Sterne einbeziehen',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

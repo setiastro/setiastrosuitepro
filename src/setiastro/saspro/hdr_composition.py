@@ -10,20 +10,22 @@ on purpose: later frames must not treat that recovered signal as clipped.
 from __future__ import annotations
 
 import copy
+import logging
 import re
 
 import numpy as np
 from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter
 from scipy.ndimage import label as ndi_label
 
-from PyQt6.QtCore import Qt, QSettings
+from PyQt6.QtCore import Qt, QSettings, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QLabel, QListWidget,
     QListWidgetItem, QPushButton, QDoubleSpinBox, QSpinBox, QCheckBox,
-    QComboBox, QDialogButtonBox, QApplication, QMessageBox,
+    QComboBox, QDialogButtonBox, QMessageBox,
 )
 
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 
@@ -662,7 +664,27 @@ def _fit_scale(xs: np.ndarray, ys: np.ndarray) -> tuple[float, float] | None:
 # Fallbacks, in order: pixels at least 20 sigma above the sky in the short
 # frame (the Moon, the Sun, a crop with too few stars), then _fit_scale.
 # ---------------------------------------------------------------------------
-_STAR_SIGMAS = (10.0, 6.0)   # detection waterfall on the short frame
+# Detection waterfall on the short frame, highest threshold first. A rung
+# above _STAR_SIGMA_BASE ends it when it already holds _STAR_ENOUGH stars
+# clear of clipped pixels, because SEP's cost grows with the square of the
+# objects one call finds: on a 99 Mpx drizzled IC 1805 frame a single 10 sigma
+# call found 43k objects and took 387 s, while 100 sigma found 8k in 9.7 s and
+# gave the same scale. That call is what took Rafael's 2x drizzled IC 63 from
+# 7.5 to 14 min. Counts grow about as 1/sigma (M57 Ha: 64, 156, 291, 693 at
+# 100, 50, 25, 10), so a high rung predicted to fall short is skipped; from
+# _STAR_SIGMA_BASE down, 3 * _STAR_MIN stars are enough, as they always were.
+# On M57 the rungs read 13.89 / 13.90 / 13.88 / 13.85 from 100 down to 10.
+_STAR_SIGMAS = (100.0, 50.0, 25.0, 10.0, 6.0)
+_STAR_SIGMA_BASE = 10.0
+_STAR_ENOUGH = 300           # usable stars that end the waterfall above the base
+# Objects one SEP call may find. sep.extract holds the GIL for the whole
+# call, so on the dialog's worker thread a long call still freezes the
+# window: on IC 1805 (99 Mpx) 1754 objects took 1.7 s, 2970 took 2.8 s and
+# 8592 took 10.3 s. A rung predicted to find more starts the waterfall
+# higher (200, 400 ... sigma) or ends it. The prediction counts the groups of
+# 5+ pixels over the threshold, in OpenCV, which releases the GIL; it was
+# within 10 % of SEP's count on IC 1805 and M57.
+_STAR_CALL_CAP = 3000
 _STAR_MIN = 12               # fewer usable stars than this: use pixels
 _STAR_SNR = 20.0             # flux S/N in BOTH frames: each star a 5 % measurement
 _STAR_MAX = 3000             # brightest detections kept; more adds time, not accuracy
@@ -729,9 +751,10 @@ def _star_set(long_lum: np.ndarray, short_lum: np.ndarray,
               invalid: np.ndarray) -> dict | None:
     """Stars to measure the long/short ratio on, or None when there are too few.
 
-    Detected in the short frame. Every star bright enough there to measure is
-    one the long frame has a chance of holding unclipped, and the check that
-    it really does is ``invalid``: no star whose aperture or background
+    Detected in the short frame, from the highest threshold down until
+    _STAR_ENOUGH stars are usable. Every star bright enough there to measure
+    is one the long frame has a chance of holding unclipped, and the check
+    that it really does is ``invalid``: no star whose aperture or background
     annulus touches a clipped, nearly clipped or empty pixel in either frame
     is kept. The aperture is sized from the softer of the two frames, so it
     holds the whole star in both.
@@ -759,37 +782,76 @@ def _star_set(long_lum: np.ndarray, short_lum: np.ndarray,
     except Exception:
         pass
 
+    mask32 = mask.astype(np.float32)
+
+    def _clear_at(xs: np.ndarray, ys: np.ndarray, radius: float) -> np.ndarray:
+        touched, _err, _flag = sep.sum_circle(mask32, xs, ys, float(radius), subpix=1)
+        return np.asarray(touched) < 0.5
+
+    def _fwhm0(cat) -> float:
+        sigma_px = np.sqrt(np.maximum(cat["a"] * cat["b"], 1e-6))
+        return 2.3548 * float(np.median(sigma_px))
+
+    def _usable(cat):
+        # The brightest _STAR_MAX, clear of the mask out to the background
+        # annulus of an aperture sized from SEP's own shape estimate (refined
+        # from the half-light radii below). Returns them and that estimate.
+        cat = cat[cat["flag"] == 0]
+        if len(cat) > _STAR_MAX:
+            cat = cat[np.argsort(cat["flux"])[::-1][:_STAR_MAX]]
+        if len(cat) == 0:
+            return cat, 0.0
+        fwhm0 = _fwhm0(cat)
+        xs = np.ascontiguousarray(cat["x"], dtype=np.float64)
+        ys = np.ascontiguousarray(cat["y"], dtype=np.float64)
+        return cat[_clear_at(xs, ys, _STAR_APERTURE * fwhm0 + 2.0 + max(4.0, 2.0 * fwhm0))], fwhm0
+
+    predicted: dict = {}
+
+    def _would_find(sigma: float) -> int:
+        if sigma not in predicted:
+            try:
+                import cv2
+                above = ((sub_s > np.float32(sigma * rms)) & ~mask).view(np.uint8)
+                _n, _lab, stats, _cen = cv2.connectedComponentsWithStats(above, connectivity=8)
+                predicted[sigma] = int((stats[1:, cv2.CC_STAT_AREA] >= 5).sum())
+            except Exception:
+                predicted[sigma] = 0
+        return predicted[sigma]
+
+    ladder = list(_STAR_SIGMAS)
+    while _would_find(ladder[0]) > _STAR_CALL_CAP and ladder[0] < 6400.0:
+        ladder.insert(0, 2.0 * ladder[0])
+
     found = None
-    for sigma in _STAR_SIGMAS:
+    fwhm0 = 0.0
+    last = None                       # (sigma, usable stars) of the last rung run
+    for sigma in ladder:
+        high = sigma > _STAR_SIGMA_BASE
+        if high and last is not None and last[1] * last[0] / sigma < _STAR_ENOUGH:
+            continue
+        if (found is not None and len(found) >= _STAR_MIN
+                and _would_find(sigma) > _STAR_CALL_CAP):
+            break
         _seed_sep_rng()
         try:
-            cat = sep.extract(sub_s, float(sigma), err=rms, mask=mask, minarea=5)
+            cat, shape_fwhm = _usable(sep.extract(sub_s, float(sigma), err=rms, mask=mask, minarea=5))
         except Exception:
             continue
-        cat = cat[cat["flag"] == 0]
+        last = (sigma, len(cat))
         if found is None or len(cat) > len(found):
-            found = cat
-        if len(found) >= 3 * _STAR_MIN:
+            found, fwhm0 = cat, shape_fwhm
+        if len(found) >= (_STAR_ENOUGH if high else 3 * _STAR_MIN):
             break
     if found is None or len(found) < _STAR_MIN:
         return None
-    if len(found) > _STAR_MAX:
-        found = found[np.argsort(found["flux"])[::-1][:_STAR_MAX]]
     x = np.ascontiguousarray(found["x"], dtype=np.float64)
     y = np.ascontiguousarray(found["y"], dtype=np.float64)
-    mask32 = mask.astype(np.float32)
 
     def _clear(radius: float) -> np.ndarray:
-        touched, _err, _flag = sep.sum_circle(mask32, x, y, float(radius), subpix=1)
-        return np.asarray(touched) < 0.5
+        return _clear_at(x, y, radius)
 
     try:
-        sigma_px = np.sqrt(np.maximum(found["a"] * found["b"], 1e-6))
-        fwhm0 = 2.3548 * float(np.median(sigma_px))
-        keep = _clear(_STAR_APERTURE * fwhm0 + 2.0 + max(4.0, 2.0 * fwhm0))
-        x, y = x[keep], y[keep]
-        if x.size < _STAR_MIN:
-            return None
         rmax = np.full(x.shape, max(8.0, 3.0 * fwhm0))
         hfr_s, flag_s = sep.flux_radius(sub_s, x, y, rmax, 0.5, subpix=5)
         hfr_l, flag_l = sep.flux_radius(sub_l, x, y, rmax, 0.5, subpix=5)
@@ -929,22 +991,53 @@ def _usable_pixels(long_hwc: np.ndarray, short_hwc: np.ndarray, threshold: float
     above the threshold and stay usable.
     """
     ceiling = np.float32(_LINEAR_CEILING * float(threshold))
-    near = np.any(long_hwc >= ceiling, axis=2)
+    near = _any_channel(long_hwc, lambda ch: ch >= ceiling)
     if recovered is not None:
         near &= ~recovered
     if clipped is not None:
         near |= clipped
-    near |= np.any(short_hwc >= ceiling, axis=2)
+    near |= _any_channel(short_hwc, lambda ch: ch >= ceiling)
     near = _grow(near, iterations=2)
-    empty = ~(np.all(np.isfinite(long_hwc), axis=2) & np.all(np.isfinite(short_hwc), axis=2))
-    empty |= np.any(long_hwc == 0.0, axis=2) | np.any(short_hwc == 0.0, axis=2)
+    empty = _any_channel(long_hwc, lambda ch: ~np.isfinite(ch) | (ch == 0.0))
+    empty |= _any_channel(short_hwc, lambda ch: ~np.isfinite(ch) | (ch == 0.0))
     invalid = near | empty
-    usable = ~invalid & np.all(short_hwc > -0.05, axis=2)
+    usable = ~invalid
+    for c in range(short_hwc.shape[2]):
+        usable &= short_hwc[..., c] > -0.05
     return invalid, usable
 
 
+def _any_channel(hwc: np.ndarray, test) -> np.ndarray:
+    """``np.any(test(hwc), axis=2)``, one channel at a time.
+
+    numpy reduces over a short last axis slowly: on a 47 Mpx colour frame
+    np.any(..., axis=2) took 0.95 s where this takes 0.31 s, and the two
+    _usable_pixels calls alone were 11 s of a 28 s composition.
+    """
+    out = np.asarray(test(hwc[..., 0]), dtype=bool)
+    for c in range(1, hwc.shape[2]):
+        out |= test(hwc[..., c])
+    return out
+
+
 def _luminance_plane(hwc: np.ndarray) -> np.ndarray:
-    return hwc[..., 0] if hwc.shape[2] == 1 else hwc.mean(axis=2, dtype=np.float32)
+    if hwc.shape[2] == 1:
+        return hwc[..., 0]
+    # Same sum and division as hwc.mean(axis=2, dtype=float32), so the same
+    # bits, a channel at a time (3.5x faster; see _any_channel).
+    total = hwc[..., 0].astype(np.float32)
+    for c in range(1, hwc.shape[2]):
+        total += hwc[..., c]
+    total /= np.float32(hwc.shape[2])
+    return total
+
+
+def _channel_max(hwc: np.ndarray) -> np.ndarray:
+    """``hwc.max(axis=2)``, a channel at a time (9x faster)."""
+    top = hwc[..., 0].astype(np.float32)
+    for c in range(1, hwc.shape[2]):
+        np.maximum(top, hwc[..., c], out=top)
+    return top
 
 
 def _cores_clipped_below(long_max: np.ndarray, predicted: np.ndarray, soft: np.ndarray,
@@ -1196,7 +1289,7 @@ def compose_hdr(
     # channels inside one pixel, and channels whose cores differ in size
     # ramped at different radii: Rafael's B33 kept a neutral core inside a
     # violet ring that way.
-    saturated = np.any(current >= threshold, axis=2)
+    saturated = _any_channel(current, lambda ch: ch >= threshold)
     combined = np.zeros(current.shape[:2], dtype=np.float32)
     steps: list[dict] = []
     clipped_below = None
@@ -1244,12 +1337,12 @@ def compose_hdr(
                 predicted = filled if predicted is None else np.maximum(predicted, filled)
             current[..., channel] = long_ch * (1.0 - soft) + filled * soft
         if step_index == 0 and predicted is not None:
-            missed = _cores_clipped_below(planes[0].max(axis=2), predicted, soft, threshold)
+            missed = _cores_clipped_below(_channel_max(planes[0]), predicted, soft, threshold)
             if missed is not None:
                 clipped_below = missed
         # A pixel stays saturated only when the shorter frame is clipped there too.
         # Restored signal above `threshold` is real and must be left alone.
-        saturated = saturated & np.any(plane >= threshold, axis=2)
+        saturated = saturated & _any_channel(plane, lambda ch: ch >= threshold)
         combined = np.maximum(combined, soft)
         replaced = float(soft.mean()) if soft.size else 0.0
         steps.append({
@@ -1488,6 +1581,33 @@ def publish_hdr_composition(
     return summary
 
 
+class _ComposeJob(QThread):
+    """compose_hdr off the GUI thread: tens of seconds on a large colour frame.
+
+    No parent: started with thread_keeper.start_owned_thread, so the dialog
+    may close mid-run. ``ready`` carries ``(image, mask, steps)``, or
+    ``{"error": text, "expected": bool}`` when it raised. Its SEP calls still
+    hold the GIL, each for at most a few seconds (see _STAR_CALL_CAP).
+    """
+    ready = pyqtSignal(object)
+
+    def __init__(self, images: list, kwargs: dict):
+        super().__init__(None)
+        self._images = images
+        self._kwargs = kwargs
+
+    def run(self):
+        try:
+            out = compose_hdr(self._images, **self._kwargs)
+        except HDRCompositionError as exc:
+            out = {"error": str(exc), "expected": True}
+        except Exception as exc:
+            logging.getLogger(__name__).exception("HDR Composition failed")
+            out = {"error": str(exc), "expected": False}
+        self._images = self._kwargs = None
+        self.ready.emit(out)
+
+
 class HDRCompositionDialog(QDialog):
     """Pick two or more open linear views. The top of the list is the longest exposure."""
 
@@ -1575,10 +1695,14 @@ class HDRCompositionDialog(QDialog):
         form.addRow(self.chk_mask)
         root.addLayout(form)
 
-        self.lbl_status = QLabel(self.tr(
+        self._status_hint = self.tr(
             "The result stays linear and in the 0\u20131 range. Autostretch shows the recovered cores."
-        ))
+        )
+        self.lbl_status = QLabel(self._status_hint)
         self.lbl_status.setWordWrap(True)
+        self._apply_thread = None        # the running _ComposeJob
+        self._apply_job = None           # (docs, open_mask, preset) it was started with
+        self._close_after_apply = None   # close requested while Apply ran
         root.addWidget(self.lbl_status)
 
         buttons = QDialogButtonBox()
@@ -1800,6 +1924,8 @@ class HDRCompositionDialog(QDialog):
         return docs
 
     def _apply(self):
+        if thread_running(self._apply_thread):
+            return
         docs = self._chosen_docs()
         if len(docs) < 2:
             QMessageBox.information(self, self.tr("HDR Composition"), self.tr("Add at least two views."))
@@ -1809,51 +1935,95 @@ class HDRCompositionDialog(QDialog):
             images.append(np.asarray(doc.image))
         names = [_doc_name(doc) for doc in docs]
         self._save()
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        thr = _ComposeJob(images, dict(
+            threshold=float(self.sp_threshold.value()),
+            growth=int(self.sp_growth.value()),
+            smoothness=float(self.sp_smooth.value()),
+            names=names,
+            exposures=[exposure_seconds(doc) for doc in docs],
+        ))
+        self._apply_job = (docs, bool(self.chk_mask.isChecked()), self.current_preset())
+        thr.ready.connect(self._on_apply_ready)
+        self._apply_thread = thr
+        self.btn_apply.setEnabled(False)
+        self.lbl_status.setText(self.tr("Composing… a large colour frame can take a minute."))
+        self.setCursor(Qt.CursorShape.BusyCursor)
+        start_owned_thread(thr)
+
+    def _on_apply_ready(self, out):
+        self._apply_thread = None
+        job, self._apply_job = self._apply_job, None
         try:
-            result, mask, steps = compose_hdr(
-                images,
-                threshold=float(self.sp_threshold.value()),
-                growth=int(self.sp_growth.value()),
-                smoothness=float(self.sp_smooth.value()),
-                names=names,
-                exposures=[exposure_seconds(doc) for doc in docs],
-            )
-        except HDRCompositionError as exc:
-            QMessageBox.warning(self, self.tr("HDR Composition"), str(exc))
-            return
-        except Exception as exc:
-            QMessageBox.critical(self, self.tr("HDR Composition"), self.tr("Failed:\n{0}").format(exc))
-            return
+            self.btn_apply.setEnabled(True)
+            self.unsetCursor()
+            if job is not None:
+                self._publish(job, out)
         finally:
-            QApplication.restoreOverrideCursor()
+            code, self._close_after_apply = self._close_after_apply, None
+            if code is not None:
+                self.done(code)
+
+    def _publish(self, job, out):
+        docs, open_mask, preset = job
+        if isinstance(out, dict):
+            self.lbl_status.setText(self._status_hint)
+            if out.get("expected"):
+                QMessageBox.warning(self, self.tr("HDR Composition"), out.get("error", ""))
+            else:
+                QMessageBox.critical(self, self.tr("HDR Composition"),
+                                     self.tr("Failed:\n{0}").format(out.get("error", "")))
+            return
+        result, mask, steps = out
 
         # The result is built on the longest frame, so that is the document
         # whose header and WCS it should inherit.
         order = list((steps[0].get("order") if steps else None) or range(len(docs)))
         base_doc = docs[order[0]] if order else docs[0]
-        self._show_detected_order(order)
+        if [id(doc) for doc in self._chosen_docs()] == [id(doc) for doc in docs]:
+            self._show_detected_order(order)      # not if the list was edited meanwhile
 
         summary = publish_hdr_composition(
             self.mw, self.dm, base_doc, result, mask, steps,
-            open_mask=bool(self.chk_mask.isChecked()),
+            open_mask=open_mask,
         )
         if summary is None:
+            self.lbl_status.setText(self._status_hint)
             QMessageBox.warning(self, self.tr("HDR Composition"), self.tr("No document manager."))
             return
         self.lbl_status.setText(summary or self.tr("Nothing to replace at this threshold."))
         try:
+            if sorted(order) == list(range(len(preset.get("doc_titles", [])))):
+                # Remembered in the order composed, as the list now shows.
+                for key in ("doc_titles", "doc_ids"):
+                    if len(preset.get(key, [])) == len(order):
+                        preset[key] = [preset[key][i] for i in order]
             remember = getattr(self.mw, "remember_last_headless_command", None)
             if remember is None:
                 remember = getattr(self.mw, "_remember_last_headless_command", None)
             if callable(remember):
                 remember(
                     "hdr_composition",
-                    self.current_preset(),
+                    preset,
                     description="HDR Composition",
                 )
         except Exception:
             pass
+
+    def done(self, r):
+        # Close/Esc while Apply runs: hide now, close once its result is published.
+        if thread_running(self._apply_thread):
+            self._close_after_apply = r
+            self.hide()
+            return
+        super().done(r)
+
+    def closeEvent(self, ev):
+        if thread_running(self._apply_thread):
+            self._close_after_apply = QDialog.DialogCode.Rejected
+            self.hide()
+            ev.ignore()
+            return
+        super().closeEvent(ev)
 
     def current_preset(self) -> dict:
         docs = self._chosen_docs()

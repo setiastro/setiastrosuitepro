@@ -18416,3 +18416,51 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'Maski ya Rangi',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': 'Pa maski uzani kulingana na jinsi kila pikseli inavyoonyesha rangi kwa nguvu, badala ya uchaguzi mgumu wa ndani/nje. Kingo za masafa ya hue hufifia kwa 10°, na pikseli za kijivu huondolewa. Hulainisha maski za rangi zenye mabaka na madoadoa.',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": "Chromaticity: kadiri rangi ya pikseli inavyong'aa zaidi, ndivyo thamani yake ya maski inavyokuwa juu zaidi.\nUng'avu: kadiri pikseli inavyokuwa angavu zaidi, ndivyo thamani yake ya maski inavyokuwa juu zaidi; pikseli zisizo na rangi karibu kabisa huachwa nje.",
+        'Soft (proportional)': 'Laini (kwa uwiano)',
+        'Chromaticity': 'Chromaticity',
+        'by': 'kwa',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'Maski ya Rangi',
+        'Soft (proportional)': 'Laini (kwa uwiano)',
+        'Chromaticity': 'Chromaticity',
+        'by': 'kwa',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': 'Onyesha maski kwenye picha',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'Hupaka picha rangi nyekundu pale maski inapoichagua, na husasishwa unapobadilisha mipangilio au maumbo.\nImezimwa: onyesha maski katika dirisha tofauti la Muhtasari wa Mask wa Moja kwa Moja badala yake.',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'Geuza maski: kilichochaguliwa kinakuwa hakijachaguliwa. Maumbo yakiwa yamechorwa, hugeuza ndani yake; kwa Binary huchagua kila kitu nje ya maumbo.',
+        'Include large stars': 'Jumuisha nyota kubwa',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': 'Pia weka maski kwenye ugunduzi mkubwa kuliko px 10 unaofanana na nyota: angavu, wa mviringo, unaojitokeza wazi kutoka mazingira yake, wenye ukingo mkali.\nViini vya galaksi na mafundo ya nebula huachwa nje. Imezimwa: hakuna ugunduzi mkubwa kuliko px 10 unaowekwa maski (tabia ya zamani).',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': 'Gundua nyota kwa kizingiti cha sasa, ripoti ngapi zimepatikana na uonyeshe maski kwenye picha.\nMuhtasari wa Maski na OK hutumia tena ugunduzi huu hadi kizingiti kibadilike.',
+        'Detecting stars…': 'Inagundua nyota…',
+        'Star detection cancelled.': 'Ugunduzi wa nyota umeghairiwa.',
+        'Star detection failed:\n{0}': 'Ugunduzi wa nyota umeshindwa:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} kubwa kuliko px 10: {1:,} zinafanana na nyota, {2:,} na viini vya galaksi au nebula (zimeachwa nje).',
+        'Cancel': 'Ghairi',
+        'Star Mask': 'Maski ya Nyota',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'Geuza maski',
+        'Include large stars': 'Jumuisha nyota kubwa',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

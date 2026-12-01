@@ -6,6 +6,7 @@ from setiastro.saspro.main_helpers import non_blocking_sleep
 
 # ⬇️ keep your existing imports used by the code you pasted
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import re
 import sys
 import time
@@ -5602,7 +5603,7 @@ class BlinkTab(QWidget):
             new_file_paths = []
             for root, _, files in os.walk(directory):
                 for file in sorted(files, key=str.lower):  # 🔹 Sort alphabetically (case-insensitive)
-                    if file.lower().endswith(supported_extensions):
+                    if file.lower().endswith(supported_extensions) and not is_appledouble(file):
                         full_path = os.path.join(root, file)
                         if full_path not in self.image_paths:  # Avoid duplicates
                             new_file_paths.append(full_path)

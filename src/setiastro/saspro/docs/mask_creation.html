@@ -94,6 +94,7 @@
 <code>Middle/Right-drag</code> &mdash; Pan the live-preview panel.
 </div>
 <p><b>Undo Shape</b> and <b>Clear Shapes</b> both exist as explicit buttons. Undo removes just the last shape and refreshes the live preview; Clear removes every shape and refreshes.</p>
+<p>Shapes can be drawn, moved, resized and rotated at any time: the mask always follows them, including after a preview (the shape mask is rebuilt whenever a shape changes).</p>
 
 <h2 id="s2">2. Display stretch and canvas zoom</h2>
 <p>Linear astronomical data is almost black on screen &mdash; nebula structure sits in the bottom few percent of the range, and drawing a shape around an invisible target is unpleasant. The <b>Toggle Display Stretch</b> button swaps the canvas background to a stretched copy of the image so you can see what you're drawing on.</p>
@@ -102,10 +103,14 @@
 <p>Canvas zoom works three ways: the <b>Zoom In</b>, <b>Zoom Out</b>, and <b>Fit to Preview</b> buttons at the top of the dialog; <code>Ctrl+Wheel</code> over the canvas; and the <code>+</code>&nbsp;/&nbsp;<code>&minus;</code>&nbsp;/&nbsp;<code>F</code> shortcuts in the live-preview panel. The canvas uses a cosmetic pen for shape outlines, so lines stay 2&nbsp;px wide on screen at every zoom level &mdash; you don't get hair-thin lines at 800% zoom.</p>
 
 <h2 id="s3">3. Live preview overlay</h2>
-<p>When Range Selection or Diffuse Structure is active, a floating <b>Live Mask Preview</b> window opens next to the dialog. It shows the current mask as a red translucent overlay on top of the base image, so you can see at a glance which pixels will be included (red) and which won't (clear).</p>
+<p>With <b>Show mask on image</b> ticked (next to the display-stretch button; on by default, remembered), the drawing canvas itself is tinted red where the current mask selects the image, and the tint updates as you change settings or shapes. Untick it to get the floating <b>Live Mask Preview</b> window instead, which shows the same red overlay on a copy of the image.</p>
+<p>Every mask type has a live preview: Binary (once shapes are drawn), Range Selection, Diffuse Structure, Lightness, Chrominance, the Color masks, and Star Mask once stars have been detected (<b>Trial Detect</b>; changing the threshold clears it until the next detection).</p>
 <p>The preview updates on a 120&nbsp;ms debounce: moving a slider schedules a re-render for 120&nbsp;ms after the last change, so dragging a slider doesn't fire a hundred renders per second. The preview runs on a downsampled copy of the image (max dimension 1000&nbsp;px) for speed; the final <b>Preview Mask</b> button renders at full resolution.</p>
 <div class="tip">The preview deliberately uses the current <i>display-stretched</i> image for its background, so what you see in the overlay matches what you see on the canvas. The red overlay itself is composited at 55% alpha against the base, so bright regions of the image still show through enough to tell you where the mask is landing.</div>
-<p>The preview is zoomable and pannable with the same controls as the drawing canvas. It auto-opens when you switch to Range Selection or Diffuse Structure, and auto-closes when you switch to a mask type that doesn't use it (Binary, Lightness, Chrominance, Star Mask, Color).</p>
+<p>The floating window is zoomable and pannable with the same controls as the drawing canvas. With the canvas overlay off it opens when you pick a mask type, and closes for a Star Mask that has no detection yet.</p>
+<h3>Invert, typed values</h3>
+<p><b>Invert</b> (next to Edge Blur) inverts the mask of every type that has no Invert of its own (Range Selection and Diffuse Structure keep theirs). With shapes drawn it inverts inside them; for Binary it selects everything outside them. An inverted Star Mask protects the stars from a tool that should work on everything else.</p>
+<p>Edge Blur and the Range Selection sliders have value boxes beside them: type a value, or use the arrows, and the slider follows.</p>
 
 <h2 id="s4">4. Binary mask</h2>
 <p>The simplest mode. The final mask is just the rasterised shape mask &mdash; 1.0 inside any drawn polygon or ellipse, 0.0 outside. Edge Blur is still applied if non-zero, giving a feathered binary selection.</p>
@@ -147,13 +152,14 @@
 <li><b>Medium</b> &mdash; 1400&nbsp;px shortest side (balanced; default).</li>
 <li><b>Ultra</b> &mdash; native resolution (slow, highest fidelity along the mask edge).</li>
 </ul>
+<p>The live preview is at most 1000&nbsp;px wide, so with Ultra selected it is computed at Medium's processing size (2&nbsp;s instead of a minute per change on a 96&nbsp;MP frame, and the same picture at that size); Preview Mask and OK use real Ultra.</p>
 <p>The <b>Auto</b> button runs <code>suggest_diffuse_structure_settings</code> on the current image &mdash; it analyses the frame and chooses initial values for the five parameters that are usually a reasonable starting point for this image. The returned settings are mapped back onto the slider positions so you can still edit them.</p>
 
 <h2 id="s7">7. Lightness and chrominance</h2>
 <p>Two component-extraction modes. Both use the shape mask as a binary gate and project a component channel through it: pixels outside shapes are 0; pixels inside shapes get the component's value at that pixel.</p>
 <ul>
 <li><b>Lightness</b> &mdash; the Rec.&nbsp;601 weighted sum of RGB (0.2989&nbsp;R + 0.5870&nbsp;G + 0.1140&nbsp;B); on mono input it's just the image itself. Use this when you want a mask that's stronger on bright signal and dimmer on faint signal, with no explicit range gate.</li>
-<li><b>Chrominance</b> &mdash; the colour-saturation distance in YCrCb space, normalised to [0,&nbsp;1]. Grey / neutral pixels get a mask value near 0; strongly coloured pixels get a mask value near 1. Useful for selecting coloured features (star cores, nebula emission) without caring about their brightness.</li>
+<li><b>Chrominance</b> &mdash; the colour-saturation distance in YCrCb space, normalised to [0,&nbsp;1]: 1 at the 99.99th percentile, so the most strongly coloured 0.01&nbsp;% of pixels share full strength instead of one hot or saturated pixel setting the scale for the whole mask. Grey / neutral pixels get a mask value near 0. Useful for selecting coloured features (star cores, nebula emission) without caring about their brightness.</li>
 </ul>
 <p>Chrominance requires RGB input; it falls back to zero on mono. Both modes apply Edge Blur if non-zero.</p>
 
@@ -162,14 +168,16 @@
 <ul>
 <li><b>Detection Threshold (&sigma;)</b> &mdash; SEP's extraction threshold in units of background RMS, 0.5&ndash;50.0, default 3.0. Lower values find more and fainter stars but risk false positives in noisy fields; higher values find only the obvious ones.</li>
 </ul>
-<p>The <b>Trial Detect</b> button runs SEP against the current image at the current threshold and reports the detection count without generating the full mask. The result is colour-coded:</p>
+<p>The <b>Trial Detect</b> button detects stars at the current threshold, reports the count and shows the mask on the image. A progress window stays up meanwhile and can cancel. Preview Mask and OK reuse that detection until the threshold changes (if you skip Trial Detect, the first of them runs it). Detection runs SEP on overlapping 1024&nbsp;px tiles, on several processes for big frames: on a stretched 7000&times;3937 frame one SEP call took 90&nbsp;s with the application frozen, the tiles about 8&nbsp;s with the window still responsive. The result is colour-coded:</p>
 <ul>
 <li><b>Green</b> &mdash; under 20k stars (reasonable).</li>
 <li><b>Amber</b> &mdash; 20k&ndash;100k (quite high, consider raising threshold).</li>
 <li><b>Orange</b> &mdash; over 100k (threshold almost certainly too low).</li>
 <li><b>Red</b> &mdash; SEP's pixel-buffer overflowed (<code>pixstack</code> error); raise the threshold significantly.</li>
 </ul>
-<p>Each detected star gets a disc of radius <code>1.5&nbsp;&middot;&nbsp;max(a,&nbsp;b)</code> capped at 10 pixels, where <code>a</code> and <code>b</code> are the semi-major and semi-minor axes of SEP's elliptical fit. The cap keeps the mask from eating huge chunks of the image when a star saturates and SEP fits a giant ellipse to its spike structure.</p>
+<p>Each detected star gets a disc of radius <code>1.5&nbsp;&middot;&nbsp;max(a,&nbsp;b)</code>, where <code>a</code> and <code>b</code> are the semi-major and semi-minor axes of SEP's elliptical fit. Detections larger than 10&nbsp;px are a mix: the big bright stars, but also galaxy cores, small galaxies and bright nebula knots, which SEP finds just the same. With <b>Include large stars</b> ticked (default), each of them is judged on its own light profile and only the ones that look like stars are masked; unticked, none larger than 10&nbsp;px is masked (the behaviour before this option existed, which left the brightest stars of a frame out of the mask).</p>
+<p>A large detection counts as a star when it is bright (its core at least 90&nbsp;% of the brightest core among the large detections), stands clear of its surroundings, has a round core, and falls off steeply for the size of its flat (saturated) core. A saturated star's plateau and its fall-off grow together, while a galaxy's light trails off far beyond its small core; nebula knots fail the roundness and contrast tests. Trial Detect reports how many large detections were kept and how many were left out. A star fused with something larger (a planetary nebula's central star, a star sunk in nebulosity) gets a disc of three half-maximum radii rather than SEP's footprint of the whole object.</p>
+<div class="tip">Tested on ten stretched frames: no large detection kept on starless M31, M78 and Triangulum (4,800 galaxy, nebula and HII-knot detections), and on seven starry frames (NGC 4151, Horsehead, Flaming Star, the NGC 1267 galaxy chain, NGC 1514, M94, M31) 1,050 kept, all stars, with the galaxy cores and ellipticals left out. Two touching saturated stars (an elongated core) and some unsaturated compact stars are still left out.</div>
 
 <h3>Gaia Local DB augment</h3>
 <p>The checkbox <b>Augment with Gaia Local DB</b> fills in the stars SEP missed &mdash; typically bright saturated stars (where SEP's background estimate breaks down and no detection fires) and faint catalogued stars that didn't pass the detection threshold. Requires:</p>
@@ -193,17 +201,26 @@
 <tr><td>Blue</td><td>200&deg;&ndash;270&deg;</td></tr>
 <tr><td>Magenta</td><td>270&deg;&ndash;350&deg;</td></tr>
 </table>
-<p>The output is a hard 0/1 mask &mdash; a pixel is either in the hue range or it isn't. Soften the edges with Edge Blur, or combine with Range Selection via the shape layer if you need chrominance-weighted selection.</p>
-<p>Requires RGB input; falls back to zero on mono. The conversion uses OpenCV's <code>COLOR_RGB2HLS</code> and the resulting hue (0&ndash;180 in OpenCV's 8-bit encoding) is remapped to 0&ndash;360&deg; before range testing.</p>
+<p>By default the output is a hard 0/1 mask &mdash; a pixel is either in the hue range or it isn't. A grey pixel has no real hue, so background noise lands in the range at random and a hard mask picks up speckle across the sky.</p>
+<h3>Soft (proportional)</h3>
+<p>Tick <b>Soft (proportional)</b> in the Color Mask group to weight the mask instead, the same way Selective Color's soft mask does. The edges of the hue range fade over 10&deg; instead of snapping, and grey pixels drop out. The <b>by</b> dropdown picks what the weight follows:</p>
+<ul>
+<li><b>Chromaticity</b> &mdash; the more vivid a pixel's colour, the higher its mask value. Pixels with chroma below 0.05 get 0, and only chroma of 0.40 and above gets the full value.</li>
+<li><b>Lightness</b> &mdash; the brighter the pixel, the higher its mask value (its HSV value, max(R,&nbsp;G,&nbsp;B)). Pixels with chroma below 0.05 are left out.</li>
+</ul>
+<p>The soft masks are computed from the floating-point data, with no 8-bit step. Shortcuts and Function Bundles carry the setting; presets saved before it existed replay as the hard mask.</p>
+<p>Requires RGB input; falls back to zero on mono. The hard mask uses OpenCV's <code>COLOR_RGB2HLS</code> on the image converted to 8 bits, and the resulting hue (0&ndash;180 in OpenCV's 8-bit encoding) is remapped to 0&ndash;360&deg; before range testing.</p>
 
 <h2 id="s10">10. Edge blur</h2>
 <p>A single slider (0&ndash;300&nbsp;px) applies a final Gaussian blur to the mask after everything else. The kernel size is <code>2&nbsp;&middot;&nbsp;blur&nbsp;+&nbsp;1</code> (always odd) and the sigma is OpenCV's auto-chosen value. Edge Blur is applied once, after both the shape mask and the content-driven mask have been combined and multiplied together.</p>
 <p>Use small values (3&ndash;10&nbsp;px) to soften hard polygon or ellipse boundaries; use larger values (30+) when the mask will drive a tool that benefits from a broad feather (noise reduction edge handling, blended star removal).</p>
 
 <h2 id="s11">11. Preview and apply</h2>
-<p><b>Preview Mask</b> renders the full-resolution mask (not the preview-sized one) and opens a dedicated <b>Mask Preview</b> window. The preview supports zoom (buttons, mouse wheel, keyboard), pan (middle- or right-drag), and a <b>Push as New Document</b> button that opens the mask as a new SASpro view directly from the preview without closing the dialog.</p>
+<p><b>Preview Mask</b> renders the full-resolution mask (not the preview-sized one) and opens a dedicated <b>Mask Preview</b> window. The mask is kept, so OK right after it (same settings and shapes) does not build it again. The preview supports zoom (buttons, mouse wheel, keyboard), pan (middle- or right-drag), and a <b>Push as New Document</b> button that opens the mask as a new SASpro view directly from the preview without closing the dialog.</p>
 <p><b>OK</b> generates the final mask (progress status shown at the bottom of the dialog), pushes it as a new document named &ldquo;Mask&rdquo; (or whatever name you give at the prompt), and &mdash; when launched via <code>create_mask_and_attach()</code> &mdash; also attaches it as a mask layer on the source document with name &ldquo;Mask&rdquo;, no inversion, full opacity, affect-mode, visible. The attached layer becomes the document's active mask, so the next tool that respects masks picks it up automatically.</p>
 <p><b>Cancel</b> closes the dialog without generating anything.</p>
+<h3>Shortcuts, View Bundles and Function Bundles</h3>
+<p>Drag the grip (bottom left) to the canvas to save the current settings as a shortcut. Dropping that shortcut on an image (or on a View Bundle, or running it as a Function Bundle step) builds the mask from that image straight away, with no window, and opens it as a new document named after the mask type (<i>ColorMaskRed</i>, <i>StarMask</i>, &hellip;). Drawn shapes are not part of a shortcut: a dropped mask covers the whole image. In the shortcut's preset editor (right-click &rarr; Edit Preset), <b>On apply</b> can also attach the new mask to the image it was dropped on, which works in View Bundles too. Double-clicking the shortcut opens Mask Creation with its settings instead.</p>
 
 <h2 id="s12">12. Technical details</h2>
 <p class="tech-lead">Equations and algorithms, numbered continuing from the usage sections above.</p>
@@ -234,21 +251,23 @@
 <h3>16. Chrominance (YCrCb)</h3>
 <p>The chrominance mask converts the image to the YCrCb colour space (via OpenCV's <code>COLOR_RGB2YCrCb</code>), extracts the Cr and Cb channels, and computes the distance of each pixel from the frame's mean (Cr, Cb) point:</p>
 <div class="matheq">C(x,y) = \sqrt{\left(C_b - \overline{C_b}\right)^{2} + \left(C_r - \overline{C_r}\right)^{2}}</div>
-<p>Then normalise linearly to [0,&nbsp;1]:</p>
-<div class="matheq">C_{n} = \frac{C - \min(C)}{\max(C) - \min(C) + \varepsilon}</div>
-<p>The <code>&epsilon;</code> term guards against a divide-by-zero on a perfectly neutral image. The result is a mask that's near zero on grey pixels and near one on strongly coloured pixels, independent of brightness &mdash; a dim red star and a bright red star get similar mask values.</p>
+<p>Then normalise linearly to [0,&nbsp;1], with the 99.99th percentile <code>P<sub>99.99</sub></code> of <code>C</code> as full strength (read from a strided ~4&nbsp;MP sample, so the preview-size mask scales the same way), clipping above:</p>
+<div class="matheq">C_{n} = \mathrm{clip}\!\left(\frac{C - \min(C)}{P_{99.99}(C) - \min(C)},\ 0,\ 1\right)</div>
+<p>The conversion works on the floating-point data. The result is a mask that's near zero on grey pixels and near one on strongly coloured pixels, independent of brightness &mdash; a dim red star and a bright red star get similar mask values. (Before December 2026 the largest value was 1, so a single hot pixel compressed everything else.)</p>
 
 <h3>17. Color masks (HLS hue slicing)</h3>
 <p>The seven colour masks (Red, Orange, Yellow, Green, Cyan, Blue, Magenta) use OpenCV's HLS conversion (<code>COLOR_RGB2HLS</code>). OpenCV packs hue into the range 0&ndash;180 for 8-bit images; it's remapped back to 0&ndash;360&deg; before range testing. Each colour has one or two angular intervals; a pixel is in the mask if its hue falls in any interval:</p>
 <div class="matheq">H \in [h_{\mathrm{lo}},\, h_{\mathrm{hi}}) \ \mathrm{or}\ H \in [350,\, 360) \cup [0,\, 10)</div>
 <p>The wraparound case (shown on the right) only applies to Red, whose hue range straddles the <code>0&deg;&nbsp;=&nbsp;360&deg;</code> seam. All other colours have a single contiguous range and don't need the OR.</p>
+<p><b>Soft mode</b> converts the float RGB to HSV (<code>COLOR_RGB2HSV</code>) and uses Selective Color's mask at its default settings. With chroma <code>C&nbsp;=&nbsp;S&middot;V&nbsp;=&nbsp;max(R,G,B)&nbsp;&minus;&nbsp;min(R,G,B)</code>, the hue band <code>b(H)</code> (1 inside the range, falling linearly to 0 over 10&deg; outside it) and the smoothstep <code>t(x;&nbsp;e<sub>0</sub>,&nbsp;e<sub>1</sub>)</code>:</p>
+<div class="matheq">m_{\mathrm{chroma}} = b(H)\cdot t(C;\ 0.05,\ 0.40) \qquad m_{\mathrm{lightness}} = b(H)\cdot t(C;\ 0.035,\ 0.05)\cdot V</div>
 
 <h3>18. SEP star detection</h3>
 <p>Star detection uses SEP (the Python port of SExtractor's core routines). The image is converted to mono via a channel-mean if needed, a background map is estimated with <code>sep.Background</code>, the background is subtracted, and <code>sep.extract</code> runs with the user's threshold expressed as a multiple of the global background RMS:</p>
 <div class="matheq">I_{\mathrm{sub}} = I - B,\quad \mathrm{detect\ where}\ I_{\mathrm{sub}} > \sigma \cdot \mathrm{rms}(B)</div>
-<p>Before extraction, <code>sep.set_extract_pixstack(5000000)</code> raises the per-image active-pixel buffer from the default 300000 up to 5&nbsp;million &mdash; wide-field frames with many large stars will otherwise overflow the stack and <code>sep.extract</code> raises an error. Each extracted object has <code>a</code> and <code>b</code> fields for the semi-major and semi-minor Gaussian-fit axes; the mask radius is:</p>
-<div class="matheq">r = \min\!\left(10,\ \lfloor 1.5 \cdot \max(a,\,b) \rfloor \right)</div>
-<p>The 10-pixel cap is important: SEP will happily fit an elliptical model to a saturated star's diffraction spikes and report a huge <code>max(a,&nbsp;b)</code> &mdash; without the cap, a single saturated star could paint out a quarter of the frame. The <b>Trial Detect</b> button runs the same background+extract chain and counts the result; the <code>pixstack</code> overflow case is caught specifically and reported in red so the user knows to raise the threshold rather than wonder why the mask isn't generating.</p>
+<p>The extraction runs on overlapping 1024&nbsp;px tiles of the background-subtracted image (<code>sep_tiled.extract_tiles</code>), in parallel worker processes when the frame is over 4&nbsp;MP. Each object is kept by the tile whose core holds its centroid; a tile whose kept object touches its cut edge is redone with twice the overlap, up to 256&nbsp;px, so stars are measured whole. One SEP call's cost grows much faster than the frame on stretched data (90&nbsp;s for one call against 8&nbsp;s for the tiles on a 7000&times;3937 frame, 17 minutes for one call at 14000&times;7874), and the tiles keep each call short. Each extracted object has <code>a</code> and <code>b</code> fields for the semi-major and semi-minor Gaussian-fit axes; the mask radius is:</p>
+<div class="matheq">r = \lfloor 1.5 \cdot \max(a,\,b) \rfloor</div>
+<p>Objects with <code>r&nbsp;&le;&nbsp;10</code> are drawn as they are. Larger ones are judged on the 3&times;3-median channel mean around the centroid, lengths in units of the frame's star FWHM (from the mid-bright small detections): peak <code>P</code>, the median <code>B</code> of the 2r&ndash;3r ring, the radii where the ring-median profile falls to 80, 50 and 20&nbsp;% of <code>P&nbsp;&minus;&nbsp;B</code> above <code>B</code> (drop = r<sub>20</sub>&nbsp;&minus;&nbsp;r<sub>80</sub>), the flat-core radius (profile &ge; 0.97&nbsp;P) and the roundness <code>h&nbsp;=&nbsp;1&nbsp;&minus;&nbsp;&radic;(&lambda;<sub>min</sub>/&lambda;<sub>max</sub>)</code> of the half-maximum core connected to the centre. A star needs <code>P &ge; 0.9&nbsp;P<sub>max</sub></code>, <code>(P&nbsp;&minus;&nbsp;B)/P &ge; 0.5</code>, <code>h &le; 0.25</code> (0.08 when <code>(P&nbsp;&minus;&nbsp;B)/P &lt; 0.9</code>), drop &le; 6 and &le; 3&nbsp;&times;&nbsp;max(flat, 0.3), and a flat core of 0.4 FWHM unless <code>P &ge; 0.95&nbsp;P<sub>max</sub></code>. Its disc radius is <code>min(r, 3&nbsp;r<sub>50</sub>)</code>. The <b>Trial Detect</b> button runs the same chain and reports the counts.</p>
 
 <h3>19. Gaia augment: radius-vs-G model</h3>
 <p>When the Gaia Local DB augment is enabled, the first step is to decide how big to draw each catalogued star's mask disc. SASpro doesn't know each Gaia star's SEP radius (because SEP didn't detect it), so it fits a linear <code>radius&nbsp;=&nbsp;&alpha;&nbsp;&middot;&nbsp;G&nbsp;+&nbsp;&beta;</code> model from the SEP detections already made, by rank-matching percentiles. Let <code>r<sub>SEP</sub></code> be the array of radii from this frame's SEP detections and <code>G</code> be the array of in-frame Gaia G magnitudes:</p>
@@ -283,12 +302,12 @@
 <div class="matheq">s_{\mathrm{prev}} = \frac{D_{\max}}{\max(H,\,W)}</div>
 <p>with <code>D<sub>max</sub>&nbsp;=&nbsp;1000</code>. If <code>max(H,&nbsp;W)&nbsp;&leq;&nbsp;1000</code>, the preview is the full image at scale 1.0. Resampling uses <code>cv2.INTER_AREA</code> for downscaling (correct for shrinking, avoids moir&eacute; patterns on textured data).</p>
 <p>Two separate shape-mask caches exist: one at full resolution for the final mask, one at preview resolution for the live overlay. Each is rasterised from the same scene-coordinate shape data but with its own <code>(W<sub>out</sub>,&nbsp;H<sub>out</sub>)</code>. Both caches invalidate when any shape is added, moved, resized, rotated, undone, or cleared; parameter changes (sliders, checkboxes, mask-type dropdown) do <i>not</i> invalidate them, so moving a slider refreshes only the content-driven mask portion.</p>
-<p>The live-preview re-render runs on a 120&nbsp;ms single-shot timer: a slider change restarts the timer, so dragging a slider at any speed produces at most one render per 120&nbsp;ms. The timer only fires when Range Selection or Diffuse Structure is active &mdash; other mask types either need a full-resolution computation (Star, Diffuse at Ultra) or are cheap enough that preview adds no value.</p>
+<p>The live-preview re-render runs on a 120&nbsp;ms single-shot timer: a slider change restarts the timer, so dragging a slider at any speed produces at most one render per 120&nbsp;ms. Star Mask previews draw the full-resolution mask from the cached detection and shrink it (area average) to the preview size; a preview never starts a detection. The last full-resolution mask is kept with the settings and shape revision it was built from, so OK after Preview Mask reuses it. On the preview, Edge Blur uses the full-resolution kernel's sigma scaled by <code>s<sub>prev</sub></code>, so the overlay is as soft as the mask OK produces.</p>
 
 <h3>24. Edge blur kernel</h3>
 <p>Edge Blur applies a single Gaussian smoothing to the final mask after all other processing. The kernel size is always odd:</p>
 <div class="matheq">k = 2 \cdot \lfloor \mathrm{blur} \rfloor + 1</div>
-<p>with the sigma left for OpenCV to derive automatically from the kernel size via its internal <code>sigma&nbsp;=&nbsp;0.3&nbsp;&middot;&nbsp;((k&nbsp;&minus;&nbsp;1)&nbsp;&middot;&nbsp;0.5&nbsp;&minus;&nbsp;1)&nbsp;+&nbsp;0.8</code> formula. The blur is applied to the clipped-to-[0,&nbsp;1] mask output, so there's no range inflation on the edges.</p>
+<p>with the sigma left for OpenCV to derive automatically from the kernel size via its internal <code>sigma&nbsp;=&nbsp;0.3&nbsp;&middot;&nbsp;((k&nbsp;&minus;&nbsp;1)&nbsp;&middot;&nbsp;0.5&nbsp;&minus;&nbsp;1)&nbsp;+&nbsp;0.8</code> formula. The blur is applied to the clipped-to-[0,&nbsp;1] mask output, so there's no range inflation on the edges. At full resolution it runs in row blocks on several threads, each block reading <code>k&nbsp;/&nbsp;2</code> extra rows above and below, so the result is identical to one whole-image blur.</p>
 
 <h2>Credits</h2>
 <div class="credit">

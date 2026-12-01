@@ -18381,3 +18381,51 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': '颜色蒙版',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': '按每个像素呈现该颜色的强弱为蒙版加权，而非硬性的内/外选择。色相范围的边缘在 10° 内渐变，灰色像素被排除。可柔化块状、斑点状的颜色蒙版。',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": '色度：像素的颜色越鲜艳，其蒙版值越高。\n明度：像素越亮，其蒙版值越高；几乎没有颜色的像素会被排除。',
+        'Soft (proportional)': '柔和（按比例）',
+        'Chromaticity': '色度',
+        'by': '依据',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': '颜色蒙版',
+        'Soft (proportional)': '柔和（按比例）',
+        'Chromaticity': '色度',
+        'by': '依据',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': '在图像上显示蒙版',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': '在蒙版选中的位置把图像染成红色，随设置或形状的改变而更新。\n关闭：改为在单独的实时蒙版预览窗口中显示蒙版。',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': '反转蒙版：选中的部分变为未选中。绘制了形状时，在形状内部反转；对于 Binary，则选中形状以外的全部区域。',
+        'Include large stars': '包含大星点',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': '同时遮罩大于 10 px 且看起来像星点的检测结果：明亮、圆形、与周围明显分离、边缘陡峭。\n星系核心和星云结点不包括在内。关闭：不遮罩任何大于 10 px 的检测结果（旧行为）。',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': '按当前阈值检测星点，报告找到的数量，并在图像上显示蒙版。\n在阈值改变之前，预览蒙版和 OK 会复用此次检测结果。',
+        'Detecting stars…': '正在检测星点…',
+        'Star detection cancelled.': '星点检测已取消。',
+        'Star detection failed:\n{0}': '星点检测失败：\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} 个大于 10 px：{1:,} 个看起来像星点，{2:,} 个像星系核心或星云（不包括）。',
+        'Cancel': '取消',
+        'Star Mask': '星点蒙版',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': '反转蒙版',
+        'Include large stars': '包含大星点',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

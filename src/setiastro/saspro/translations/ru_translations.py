@@ -18133,3 +18133,51 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'Цветовая маска',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': 'Взвешивать маску по тому, насколько выраженно каждый пиксель показывает цвет, вместо жесткого выбора внутри/снаружи. Края диапазона оттенка плавно затухают на 10°, а серые пиксели выпадают. Смягчает пятнистые, крапчатые цветовые маски.',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": 'Цветность: чем ярче цвет пикселя, тем выше его значение маски.\nСветлота: чем ярче пиксель, тем выше его значение маски; пиксели почти без цвета не попадают в маску.',
+        'Soft (proportional)': 'Мягко (пропорционально)',
+        'Chromaticity': 'Цветность',
+        'by': 'по',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'Цветовая маска',
+        'Soft (proportional)': 'Мягко (пропорционально)',
+        'Chromaticity': 'Цветность',
+        'by': 'по',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': 'Показывать маску на изображении',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'Окрашивает изображение красным там, где его выбирает маска; обновляется при изменении настроек или фигур.\nВыкл.: показывать маску в отдельном окне живого предпросмотра маски.',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'Инвертирует маску: выбранное становится невыбранным. Если нарисованы фигуры, инвертирует внутри них; для Binary выбирает всё вне фигур.',
+        'Include large stars': 'Включать крупные звезды',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': 'Также маскировать обнаружения крупнее 10 px, похожие на звезды: яркие, круглые, четко выделяющиеся на фоне окружения, с крутым краем.\nЯдра галактик и узлы туманностей не включаются. Выкл.: ни одно обнаружение крупнее 10 px не маскируется (прежнее поведение).',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': 'Находит звезды с текущим порогом, сообщает, сколько найдено, и показывает маску на изображении.\nПредпросмотр маски и OK повторно используют этот поиск, пока порог не изменится.',
+        'Detecting stars…': 'Поиск звезд…',
+        'Star detection cancelled.': 'Поиск звезд отменен.',
+        'Star detection failed:\n{0}': 'Не удалось найти звезды:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} крупнее 10 px: {1:,} похожи на звезды, {2:,} на ядра галактик или туманность (не включены).',
+        'Cancel': 'Отмена',
+        'Star Mask': 'Маска звезд',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'Инвертировать маску',
+        'Include large stars': 'Включать крупные звезды',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

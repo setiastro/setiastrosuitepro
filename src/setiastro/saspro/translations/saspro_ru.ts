@@ -14880,6 +14880,88 @@ stars were found — without generating the full mask.</source>
       <source>🔍 Trial Detect</source>
       <translation>🔍 Пробный поиск</translation>
     </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Цветовая маска</translation>
+    </message>
+    <message>
+      <source>Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.</source>
+      <translation>Взвешивать маску по тому, насколько выраженно каждый пиксель показывает цвет, вместо жесткого выбора внутри/снаружи. Края диапазона оттенка плавно затухают на 10°, а серые пиксели выпадают. Смягчает пятнистые, крапчатые цветовые маски.</translation>
+    </message>
+    <message>
+      <source>Chromaticity: the more vivid a pixel's colour, the higher its mask value.
+Lightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.</source>
+      <translation>Цветность: чем ярче цвет пикселя, тем выше его значение маски.
+Светлота: чем ярче пиксель, тем выше его значение маски; пиксели почти без цвета не попадают в маску.</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>Мягко (пропорционально)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Цветность</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>по</translation>
+    </message>
+    <message>
+      <source>Show mask on image</source>
+      <translation>Показывать маску на изображении</translation>
+    </message>
+    <message>
+      <source>Tint the image red where the mask selects it, updated as you change settings or shapes.
+Off: show the mask in a separate Live Mask Preview window instead.</source>
+      <translation>Окрашивает изображение красным там, где его выбирает маска; обновляется при изменении настроек или фигур.
+Выкл.: показывать маску в отдельном окне живого предпросмотра маски.</translation>
+    </message>
+    <message>
+      <source>Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.</source>
+      <translation>Инвертирует маску: выбранное становится невыбранным. Если нарисованы фигуры, инвертирует внутри них; для Binary выбирает всё вне фигур.</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Включать крупные звезды</translation>
+    </message>
+    <message>
+      <source>Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.
+Galaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).</source>
+      <translation>Также маскировать обнаружения крупнее 10 px, похожие на звезды: яркие, круглые, четко выделяющиеся на фоне окружения, с крутым краем.
+Ядра галактик и узлы туманностей не включаются. Выкл.: ни одно обнаружение крупнее 10 px не маскируется (прежнее поведение).</translation>
+    </message>
+    <message>
+      <source>Detect stars with the current threshold, report how many were found and show the mask on the image.
+Preview Mask and OK reuse this detection until the threshold changes.</source>
+      <translation>Находит звезды с текущим порогом, сообщает, сколько найдено, и показывает маску на изображении.
+Предпросмотр маски и OK повторно используют этот поиск, пока порог не изменится.</translation>
+    </message>
+    <message>
+      <source>Detecting stars…</source>
+      <translation>Поиск звезд…</translation>
+    </message>
+    <message>
+      <source>Star detection cancelled.</source>
+      <translation>Поиск звезд отменен.</translation>
+    </message>
+    <message>
+      <source>Star detection failed:
+{0}</source>
+      <translation>Не удалось найти звезды:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).</source>
+      <translation>{0:,} крупнее 10 px: {1:,} похожи на звезды, {2:,} на ядра галактик или туманность (не включены).</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Star Mask</source>
+      <translation>Маска звезд</translation>
+    </message>
   </context>
   <context>
     <name>MaskMixin</name>
@@ -71601,6 +71683,30 @@ xdg-mime default setiastrosuitepro.desktop application/x-xisf&lt;/pre&gt;
     <message>
       <source>Upper:</source>
       <translation>Верхний:</translation>
+    </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Цветовая маска</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>Мягко (пропорционально)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Цветность</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>по</translation>
+    </message>
+    <message>
+      <source>Invert mask</source>
+      <translation>Инвертировать маску</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Включать крупные звезды</translation>
     </message>
   </context>
   <context>

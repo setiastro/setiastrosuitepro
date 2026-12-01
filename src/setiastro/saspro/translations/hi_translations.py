@@ -18307,3 +18307,51 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'रंग मास्क',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': 'कठोर अंदर/बाहर चयन के बजाय मास्क को इस आधार पर वेट करें कि हर पिक्सेल रंग को कितनी प्रबलता से दिखाता है। ह्यू रेंज के किनारे 10° में फ़ेड होते हैं, और धूसर पिक्सेल बाहर हो जाते हैं। धब्बेदार, चित्तीदार रंग मास्क को नरम करता है।',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": 'क्रोमैटिसिटी: पिक्सेल का रंग जितना जीवंत, उसका मास्क मान उतना अधिक।\nलाइटनेस: पिक्सेल जितना चमकीला, उसका मास्क मान उतना अधिक; लगभग रंगहीन पिक्सेल छोड़ दिए जाते हैं।',
+        'Soft (proportional)': 'सॉफ़्ट (आनुपातिक)',
+        'Chromaticity': 'क्रोमैटिसिटी',
+        'by': 'द्वारा',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'रंग मास्क',
+        'Soft (proportional)': 'सॉफ़्ट (आनुपातिक)',
+        'Chromaticity': 'क्रोमैटिसिटी',
+        'by': 'द्वारा',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': 'छवि पर मास्क दिखाएँ',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'जहाँ मास्क छवि को चुनता है वहाँ छवि को लाल रंग देता है, सेटिंग्स या आकार बदलने पर अपडेट होता है।\nबंद: मास्क को इसके बजाय अलग लाइव मास्क पूर्वावलोकन विंडो में दिखाता है।',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'मास्क को उल्टा करता है: जो चुना है वह अचयनित हो जाता है। आकार बने हों तो उनके भीतर उल्टा करता है; Binary में आकारों के बाहर सब कुछ चुनता है।',
+        'Include large stars': 'बड़े तारे शामिल करें',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': '10 px से बड़ी उन पहचानों को भी मास्क करें जो तारों जैसी दिखती हैं: चमकीली, गोल, अपने आसपास से साफ़ अलग, तीखे किनारे वाली।\nआकाशगंगा के केंद्र और नीहारिका की गाँठें बाहर रहती हैं। बंद: 10 px से बड़ी कोई पहचान मास्क नहीं होती (पुराना व्यवहार)।',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': 'मौजूदा थ्रेशोल्ड से तारे पहचानें, बताएँ कि कितने मिले और छवि पर मास्क दिखाएँ।\nथ्रेशोल्ड बदलने तक मास्क पूर्वावलोकन और OK इसी पहचान का दोबारा उपयोग करते हैं।',
+        'Detecting stars…': 'तारे पहचाने जा रहे हैं…',
+        'Star detection cancelled.': 'तारों की पहचान रद्द की गई।',
+        'Star detection failed:\n{0}': 'तारों की पहचान विफल रही:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '10 px से बड़े {0:,}: {1:,} तारों जैसे दिखते हैं, {2:,} आकाशगंगा के केंद्र या नीहारिका जैसे (बाहर रखे गए)।',
+        'Cancel': 'रद्द करें',
+        'Star Mask': 'तारा मास्क',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'मास्क उल्टा करें',
+        'Include large stars': 'बड़े तारे शामिल करें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

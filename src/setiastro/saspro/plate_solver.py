@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import re
 import math
 import tempfile
@@ -6885,7 +6886,7 @@ class PlateSolverDialog(QDialog):
         files = [
             os.path.join(in_dir, f)
             for f in os.listdir(in_dir)
-            if os.path.splitext(f)[1].lower() in exts
+            if os.path.splitext(f)[1].lower() in exts and not is_appledouble(f)
         ]
         if not files:
             QMessageBox.information(self, self.tr("Batch"), self.tr("No acceptable image files found."))

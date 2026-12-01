@@ -16533,6 +16533,88 @@ zimepatikana — bila kutengeneza maski kamili.</translation>
       <source>🔍 Trial Detect</source>
       <translation>🔍 Ugunduzi wa Majaribio</translation>
     </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Maski ya Rangi</translation>
+    </message>
+    <message>
+      <source>Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.</source>
+      <translation>Pa maski uzani kulingana na jinsi kila pikseli inavyoonyesha rangi kwa nguvu, badala ya uchaguzi mgumu wa ndani/nje. Kingo za masafa ya hue hufifia kwa 10°, na pikseli za kijivu huondolewa. Hulainisha maski za rangi zenye mabaka na madoadoa.</translation>
+    </message>
+    <message>
+      <source>Chromaticity: the more vivid a pixel's colour, the higher its mask value.
+Lightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.</source>
+      <translation>Chromaticity: kadiri rangi ya pikseli inavyong'aa zaidi, ndivyo thamani yake ya maski inavyokuwa juu zaidi.
+Ung'avu: kadiri pikseli inavyokuwa angavu zaidi, ndivyo thamani yake ya maski inavyokuwa juu zaidi; pikseli zisizo na rangi karibu kabisa huachwa nje.</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>Laini (kwa uwiano)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Chromaticity</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>kwa</translation>
+    </message>
+    <message>
+      <source>Show mask on image</source>
+      <translation>Onyesha maski kwenye picha</translation>
+    </message>
+    <message>
+      <source>Tint the image red where the mask selects it, updated as you change settings or shapes.
+Off: show the mask in a separate Live Mask Preview window instead.</source>
+      <translation>Hupaka picha rangi nyekundu pale maski inapoichagua, na husasishwa unapobadilisha mipangilio au maumbo.
+Imezimwa: onyesha maski katika dirisha tofauti la Muhtasari wa Mask wa Moja kwa Moja badala yake.</translation>
+    </message>
+    <message>
+      <source>Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.</source>
+      <translation>Geuza maski: kilichochaguliwa kinakuwa hakijachaguliwa. Maumbo yakiwa yamechorwa, hugeuza ndani yake; kwa Binary huchagua kila kitu nje ya maumbo.</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Jumuisha nyota kubwa</translation>
+    </message>
+    <message>
+      <source>Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.
+Galaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).</source>
+      <translation>Pia weka maski kwenye ugunduzi mkubwa kuliko px 10 unaofanana na nyota: angavu, wa mviringo, unaojitokeza wazi kutoka mazingira yake, wenye ukingo mkali.
+Viini vya galaksi na mafundo ya nebula huachwa nje. Imezimwa: hakuna ugunduzi mkubwa kuliko px 10 unaowekwa maski (tabia ya zamani).</translation>
+    </message>
+    <message>
+      <source>Detect stars with the current threshold, report how many were found and show the mask on the image.
+Preview Mask and OK reuse this detection until the threshold changes.</source>
+      <translation>Gundua nyota kwa kizingiti cha sasa, ripoti ngapi zimepatikana na uonyeshe maski kwenye picha.
+Muhtasari wa Maski na OK hutumia tena ugunduzi huu hadi kizingiti kibadilike.</translation>
+    </message>
+    <message>
+      <source>Detecting stars…</source>
+      <translation>Inagundua nyota…</translation>
+    </message>
+    <message>
+      <source>Star detection cancelled.</source>
+      <translation>Ugunduzi wa nyota umeghairiwa.</translation>
+    </message>
+    <message>
+      <source>Star detection failed:
+{0}</source>
+      <translation>Ugunduzi wa nyota umeshindwa:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).</source>
+      <translation>{0:,} kubwa kuliko px 10: {1:,} zinafanana na nyota, {2:,} na viini vya galaksi au nebula (zimeachwa nje).</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Star Mask</source>
+      <translation>Maski ya Nyota</translation>
+    </message>
   </context>
   <context>
     <name>MaskMixin</name>
@@ -72900,6 +72982,30 @@ xdg-mime default setiastrosuitepro.desktop application/x-xisf&lt;/pre&gt;
     <message>
       <source>Upper:</source>
       <translation>Juu:</translation>
+    </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Maski ya Rangi</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>Laini (kwa uwiano)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Chromaticity</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>kwa</translation>
+    </message>
+    <message>
+      <source>Invert mask</source>
+      <translation>Geuza maski</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Jumuisha nyota kubwa</translation>
     </message>
   </context>
   <context>

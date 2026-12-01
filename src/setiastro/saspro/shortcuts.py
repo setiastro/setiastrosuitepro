@@ -31,6 +31,7 @@ from setiastro.saspro.dnd_mime import (MIME_VIEWSTATE, MIME_CMD, MIME_MASK,
 from pathlib import Path
 import os  # ← NEW
 from setiastro.saspro.shortcut_registry import declare_key, declare_gesture
+from setiastro.saspro.file_utils import is_appledouble
 
 
 def _tr(text: str) -> str:
@@ -1864,7 +1865,7 @@ class ShortcutCanvas(QWidget):
         super().mouseDoubleClickEvent(e)
 
     def _is_openable_path(self, path: str) -> bool:
-        return path.lower().endswith(OPENABLE_ENDINGS)
+        return path.lower().endswith(OPENABLE_ENDINGS) and not is_appledouble(path)
 
     def _md_has_openable_urls(self, md) -> bool:
         if not md.hasUrls():
@@ -3554,6 +3555,12 @@ class _MaskCreationPresetDialog(QDialog):
         self.sp_blur.setValue(int(init.get("blur_amount", 0)))
         form_core.addRow(self.tr("Edge blur (px):"), self.sp_blur)
 
+        # Invert for the types without their own (Range Selection and
+        # Diffuse Structure keep "invert" / "diffuse_invert" in their groups)
+        self.chk_invert_mask = QCheckBox(self.tr("Invert mask"))
+        self.chk_invert_mask.setChecked(bool(init.get("invert_mask", False)))
+        form_core.addRow("", self.chk_invert_mask)
+
         # Default name is derived from the current mask type (e.g. a Color:
         # Green preset lands as "ColorMaskGreen", a Diffuse Structure preset
         # as "DiffuseMask"). We also auto-sync when the user flips the type
@@ -3708,6 +3715,10 @@ class _MaskCreationPresetDialog(QDialog):
         self.sp_star_thresh.setValue(float(init.get("star_threshold", 3.0)))
         fs.addRow(self.tr("Detection threshold (σ):"), self.sp_star_thresh)
 
+        self.chk_big_stars = QCheckBox(self.tr("Include large stars"))
+        self.chk_big_stars.setChecked(bool(init.get("star_include_large", True)))
+        fs.addRow("", self.chk_big_stars)
+
         self.chk_gaia = QCheckBox(self.tr("Augment with Gaia Local DB (requires plate-solved WCS)"))
         self.chk_gaia.setChecked(bool(init.get("gaia_augment", False)))
         fs.addRow("", self.chk_gaia)
@@ -3719,6 +3730,27 @@ class _MaskCreationPresetDialog(QDialog):
         fs.addRow(self.tr("Max Gaia G mag:"), self.sp_gaia_g)
 
         root.addWidget(self.grp_star)
+
+        # ── Color mask group ───────────────────────────────────────────────
+        # Presets without these keys replay as the hard (in/out) mask.
+        self.grp_color = QGroupBox(self.tr("Color Mask"))
+        fc = QHBoxLayout(self.grp_color)
+        self.chk_color_soft = QCheckBox(self.tr("Soft (proportional)"))
+        self.chk_color_soft.setChecked(bool(init.get("color_soft", False)))
+        self.cmb_color_soft_by = QComboBox()
+        self.cmb_color_soft_by.addItem(self.tr("Chromaticity"), userData="chroma")
+        self.cmb_color_soft_by.addItem(self.tr("Lightness"), userData="lightness")
+        _by = str(init.get("color_soft_by", "chroma"))
+        self.cmb_color_soft_by.setCurrentIndex(
+            1 if _by.lower().startswith("light") else 0)
+        lbl_by = QLabel(self.tr("by"))
+        for _w in (self.cmb_color_soft_by, lbl_by):
+            _w.setEnabled(self.chk_color_soft.isChecked())
+            self.chk_color_soft.toggled.connect(_w.setEnabled)
+        fc.addWidget(self.chk_color_soft)
+        fc.addWidget(lbl_by)
+        fc.addWidget(self.cmb_color_soft_by, 1)
+        root.addWidget(self.grp_color)
 
         # ── Visibility: hide the groups that don't apply to the chosen type
         self.cmb_type.currentTextChanged.connect(self._sync_visibility)
@@ -3737,11 +3769,15 @@ class _MaskCreationPresetDialog(QDialog):
         self.grp_range.setVisible(mask_type == "Range Selection")
         self.grp_diffuse.setVisible(mask_type == "Diffuse Structure")
         self.grp_star.setVisible(mask_type == "Star Mask")
+        self.grp_color.setVisible(mask_type.startswith("Color:"))
+        self.chk_invert_mask.setVisible(
+            mask_type not in ("Range Selection", "Diffuse Structure"))
 
     def result_dict(self) -> dict:
         return {
             "mask_type":  self.cmb_type.currentText(),
             "blur_amount": int(self.sp_blur.value()),
+            "invert_mask": bool(self.chk_invert_mask.isChecked()),
             "mask_name":   self.ed_name.text().strip() or "Mask",
             "apply_mode":    str(self.cmb_apply.currentData() or "push_only"),
             # Apply-side knobs — distinct keys so they can't be shadowed
@@ -3769,8 +3805,13 @@ class _MaskCreationPresetDialog(QDialog):
             "diffuse_quality":       int(self.cmb_quality.currentData() or 0),
             "diffuse_invert":        bool(self.chk_diff_invert.isChecked()),
 
+            # Color masks
+            "color_soft":    bool(self.chk_color_soft.isChecked()),
+            "color_soft_by": str(self.cmb_color_soft_by.currentData() or "chroma"),
+
             # Star Mask
             "star_threshold": float(self.sp_star_thresh.value()),
+            "star_include_large": bool(self.chk_big_stars.isChecked()),
             "gaia_augment":   bool(self.chk_gaia.isChecked()),
             "gaia_max_g":     float(self.sp_gaia_g.value()),
         }

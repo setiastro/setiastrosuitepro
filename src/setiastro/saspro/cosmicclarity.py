@@ -1,6 +1,7 @@
 # setiastro/saspro/cosmicclarity.py
 from __future__ import annotations
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import sys
 import glob
 import time
@@ -2542,7 +2543,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         tree.clear()
         if not folder or not os.path.isdir(folder): return
         for fn in sorted(os.listdir(folder)):
-            if fn.lower().endswith(SAT_INPUT_EXTS):
+            if fn.lower().endswith(SAT_INPUT_EXTS) and not is_appledouble(fn):
                 QTreeWidgetItem(tree, [fn])
 
     # ---------- Sensitivity ----------
@@ -3129,7 +3130,7 @@ class SatelliteEngineThread(QThread):
                 # Skip files we already processed
                 if stem.endswith('_satellited'):
                     continue
-                if fn.lower().endswith(SAT_INPUT_EXTS):
+                if fn.lower().endswith(SAT_INPUT_EXTS) and not is_appledouble(fn):
                     yield fn
         except Exception:
             return

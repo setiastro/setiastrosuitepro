@@ -18621,3 +18621,51 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'قناع اللون',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': 'ترجيح القناع بحسب مدى قوة إظهار كل بكسل للون بدلاً من تحديد صارم داخل/خارج. تتلاشى حواف نطاق التدرج اللوني على مدى 10°، وتُستبعد البكسلات الرمادية. يلطّف أقنعة اللون الكتلية والمرقطة.',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": 'اللونية: كلما كان لون البكسل أكثر حيوية، ارتفعت قيمة قناعه.\nالإضاءة: كلما كان البكسل أسطع، ارتفعت قيمة قناعه؛ وتُستبعد البكسلات التي تكاد تخلو من اللون.',
+        'Soft (proportional)': 'ناعم (تناسبي)',
+        'Chromaticity': 'اللونية',
+        'by': 'بمقدار',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'قناع اللون',
+        'Soft (proportional)': 'ناعم (تناسبي)',
+        'Chromaticity': 'اللونية',
+        'by': 'بمقدار',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': 'إظهار القناع على الصورة',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'يلوّن الصورة بالأحمر حيث يحددها القناع، ويتحدث كلما غيّرت الإعدادات أو الأشكال.\nعند الإيقاف: يُعرض القناع في نافذة معاينة القناع المباشرة منفصلة بدلاً من ذلك.',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'يعكس القناع: ما يحدده يصبح غير محدد. عند رسم أشكال يعكس داخلها؛ وفي Binary يحدد كل ما هو خارج الأشكال.',
+        'Include large stars': 'تضمين النجوم الكبيرة',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': 'يغطي القناع أيضاً الاكتشافات الأكبر من 10 px التي تبدو نجوماً: ساطعة، مستديرة، بارزة بوضوح عمّا حولها، وذات حافة حادة.\nتُستبعد أنوية المجرات وعُقد السدم. عند الإيقاف: لا يُغطّى أي اكتشاف أكبر من 10 px (السلوك السابق).',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': 'يكشف النجوم بالعتبة الحالية، ويُبلغ بعدد ما وُجد، ويعرض القناع على الصورة.\nتعيد معاينة القناع وOK استخدام هذا الكشف حتى تتغير العتبة.',
+        'Detecting stars…': 'جارٍ كشف النجوم…',
+        'Star detection cancelled.': 'أُلغي كشف النجوم.',
+        'Star detection failed:\n{0}': 'فشل كشف النجوم:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} أكبر من 10 px: {1:,} تبدو نجوماً، و{2:,} أنوية مجرات أو سديماً (مستبعدة).',
+        'Cancel': 'إلغاء',
+        'Star Mask': 'قناع النجوم',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'عكس القناع',
+        'Include large stars': 'تضمين النجوم الكبيرة',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

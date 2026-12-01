@@ -22,6 +22,7 @@ import io
 import json
 import math
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import sys
 from pathlib import Path
 
@@ -945,7 +946,7 @@ def main(argv: list[str] | None = None) -> int:
         write_img = args.in_place or bool(args.output)
         outdir = Path(args.output) if (args.output and not args.in_place) else None
         for f in sorted(src.iterdir()):
-            if f.is_file() and f.suffix.lower() in IMAGE_EXTS:
+            if f.is_file() and f.suffix.lower() in IMAGE_EXTS and not is_appledouble(f):
                 if args.in_place:
                     outp = f
                 elif outdir is not None:

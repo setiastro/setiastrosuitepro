@@ -17,6 +17,7 @@ module is presentation only.
 from __future__ import annotations
 
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import threading
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt, QTimer, pyqtSignal
@@ -288,7 +289,7 @@ def _read_frame_headers(runs, roots, cancelled) -> dict:
                 continue
             for n in names:
                 stem, ext = os.path.splitext(n)
-                if ext.lower() not in (".fit", ".fits", ".fts"):
+                if ext.lower() not in (".fit", ".fits", ".fts") or is_appledouble(n):
                     continue
                 exact.setdefault(stem, os.path.join(sub, n))
                 for s in frame_stems(n)[:-1]:     # a later stage of frame s

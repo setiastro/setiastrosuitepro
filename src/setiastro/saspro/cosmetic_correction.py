@@ -22,6 +22,7 @@ Standard tool shape (mirrors remove_green.py / stat_stretch.py):
 """
 from __future__ import annotations
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import platform
 import numpy as np
 
@@ -2391,7 +2392,7 @@ class CosmeticCorrectionBatchDialog(QDialog):
         for root, _dirs, files in os.walk(d):
             for f in files:
                 low = f.lower()
-                if any(low.endswith(e) for e in exts):
+                if any(low.endswith(e) for e in exts) and not is_appledouble(f):
                     found.append(os.path.join(root, f))
         if found:
             self._add_paths(sorted(found))
@@ -2435,7 +2436,7 @@ class CosmeticCorrectionBatchDialog(QDialog):
                         if os.path.isdir(p):
                             for root, _dirs, files in os.walk(p):
                                 for f in files:
-                                    if any(f.lower().endswith(e) for e in exts):
+                                    if any(f.lower().endswith(e) for e in exts) and not is_appledouble(f):
                                         expanded.append(os.path.join(root, f))
                         else:
                             expanded.append(p)

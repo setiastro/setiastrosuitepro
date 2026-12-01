@@ -16565,6 +16565,88 @@ stars were found — without generating the full mask.</source>
       <source>🔍 Trial Detect</source>
       <translation>🔍 试检测</translation>
     </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>颜色蒙版</translation>
+    </message>
+    <message>
+      <source>Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.</source>
+      <translation>按每个像素呈现该颜色的强弱为蒙版加权，而非硬性的内/外选择。色相范围的边缘在 10° 内渐变，灰色像素被排除。可柔化块状、斑点状的颜色蒙版。</translation>
+    </message>
+    <message>
+      <source>Chromaticity: the more vivid a pixel's colour, the higher its mask value.
+Lightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.</source>
+      <translation>色度：像素的颜色越鲜艳，其蒙版值越高。
+明度：像素越亮，其蒙版值越高；几乎没有颜色的像素会被排除。</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>柔和（按比例）</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>色度</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>依据</translation>
+    </message>
+    <message>
+      <source>Show mask on image</source>
+      <translation>在图像上显示蒙版</translation>
+    </message>
+    <message>
+      <source>Tint the image red where the mask selects it, updated as you change settings or shapes.
+Off: show the mask in a separate Live Mask Preview window instead.</source>
+      <translation>在蒙版选中的位置把图像染成红色，随设置或形状的改变而更新。
+关闭：改为在单独的实时蒙版预览窗口中显示蒙版。</translation>
+    </message>
+    <message>
+      <source>Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.</source>
+      <translation>反转蒙版：选中的部分变为未选中。绘制了形状时，在形状内部反转；对于 Binary，则选中形状以外的全部区域。</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>包含大星点</translation>
+    </message>
+    <message>
+      <source>Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.
+Galaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).</source>
+      <translation>同时遮罩大于 10 px 且看起来像星点的检测结果：明亮、圆形、与周围明显分离、边缘陡峭。
+星系核心和星云结点不包括在内。关闭：不遮罩任何大于 10 px 的检测结果（旧行为）。</translation>
+    </message>
+    <message>
+      <source>Detect stars with the current threshold, report how many were found and show the mask on the image.
+Preview Mask and OK reuse this detection until the threshold changes.</source>
+      <translation>按当前阈值检测星点，报告找到的数量，并在图像上显示蒙版。
+在阈值改变之前，预览蒙版和 OK 会复用此次检测结果。</translation>
+    </message>
+    <message>
+      <source>Detecting stars…</source>
+      <translation>正在检测星点…</translation>
+    </message>
+    <message>
+      <source>Star detection cancelled.</source>
+      <translation>星点检测已取消。</translation>
+    </message>
+    <message>
+      <source>Star detection failed:
+{0}</source>
+      <translation>星点检测失败：
+{0}</translation>
+    </message>
+    <message>
+      <source>{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).</source>
+      <translation>{0:,} 个大于 10 px：{1:,} 个看起来像星点，{2:,} 个像星系核心或星云（不包括）。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Star Mask</source>
+      <translation>星点蒙版</translation>
+    </message>
   </context>
   <context>
     <name>MaskMixin</name>
@@ -72620,6 +72702,30 @@ xdg-mime default setiastrosuitepro.desktop application/x-xisf&lt;/pre&gt;
     <message>
       <source>Upper:</source>
       <translation>上限：</translation>
+    </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>颜色蒙版</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>柔和（按比例）</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>色度</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>依据</translation>
+    </message>
+    <message>
+      <source>Invert mask</source>
+      <translation>反转蒙版</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>包含大星点</translation>
     </message>
   </context>
   <context>

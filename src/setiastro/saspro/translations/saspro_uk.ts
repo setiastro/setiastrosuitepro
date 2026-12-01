@@ -18226,6 +18226,84 @@ stars were found — without generating the full mask.</source>
       <source>🔍 Trial Detect</source>
       <translation>🔍 Пробне виявлення</translation>
     </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Маска кольору</translation>
+    </message>
+    <message>
+      <source>Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.</source>
+      <translation>Зважувати маску за тим, наскільки виразно кожен піксель показує колір, замість жорсткого вибору «всередині/зовні». Краї діапазону відтінку плавно згасають на 10°, а сірі пікселі випадають. Пом'якшує плямисті, крапчасті маски кольору.</translation>
+    </message>
+    <message>
+      <source>Chromaticity: the more vivid a pixel's colour, the higher its mask value.
+Lightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.</source>
+      <translation>Кольоровість: що яскравіший колір пікселя, то вище його значення маски.
+Світлота: що яскравіший піксель, то вище його значення маски; пікселі майже без кольору не потрапляють у маску.</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>М'яко (пропорційно)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Кольоровість</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>за</translation>
+    </message>
+    <message>
+      <source>Show mask on image</source>
+      <translation>Показувати маску на зображенні</translation>
+    </message>
+    <message>
+      <source>Tint the image red where the mask selects it, updated as you change settings or shapes.
+Off: show the mask in a separate Live Mask Preview window instead.</source>
+      <translation>Підфарбовує зображення червоним там, де його вибирає маска; оновлюється, коли ви змінюєте налаштування чи фігури.
+Вимкнено: показує маску в окремому вікні попереднього перегляду маски наживо.</translation>
+    </message>
+    <message>
+      <source>Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.</source>
+      <translation>Інвертує маску: вибране стає невибраним. Якщо намальовано фігури, інвертує всередині них; для Binary вибирає все поза фігурами.</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Включати великі зірки</translation>
+    </message>
+    <message>
+      <source>Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.
+Galaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).</source>
+      <translation>Також маскувати виявлення, більші за 10 px, що схожі на зірки: яскраві, круглі, чітко відокремлені від оточення, з крутим краєм.
+Ядра галактик і вузли туманностей не включаються. Вимкнено: жодне виявлення, більше за 10 px, не маскується (попередня поведінка).</translation>
+    </message>
+    <message>
+      <source>Detect stars with the current threshold, report how many were found and show the mask on the image.
+Preview Mask and OK reuse this detection until the threshold changes.</source>
+      <translation>Виявляє зірки з поточним порогом, повідомляє, скільки знайдено, і показує маску на зображенні.
+Перегляд маски та OK повторно використовують це виявлення, доки поріг не зміниться.</translation>
+    </message>
+    <message>
+      <source>Detecting stars…</source>
+      <translation>Виявлення зірок…</translation>
+    </message>
+    <message>
+      <source>Star detection cancelled.</source>
+      <translation>Виявлення зірок скасовано.</translation>
+    </message>
+    <message>
+      <source>Star detection failed:
+{0}</source>
+      <translation>Не вдалося виявити зірки:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).</source>
+      <translation>{0:,} більших за 10 px: {1:,} схожі на зірки, {2:,} на ядра галактик або туманність (не включено).</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
   </context>
   <context>
     <name>MaskMixin</name>
@@ -73668,6 +73746,30 @@ xdg-mime default setiastrosuitepro.desktop application/x-xisf&lt;/pre&gt;
     <message>
       <source>Upper:</source>
       <translation>Верхня:</translation>
+    </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>Маска кольору</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>М'яко (пропорційно)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>Кольоровість</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>за</translation>
+    </message>
+    <message>
+      <source>Invert mask</source>
+      <translation>Інвертувати маску</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>Включати великі зірки</translation>
     </message>
   </context>
   <context>

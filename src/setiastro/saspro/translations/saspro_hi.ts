@@ -16553,6 +16553,88 @@ stars were found — without generating the full mask.</source>
       <source>🔍 Trial Detect</source>
       <translation>🔍 परीक्षण पहचान</translation>
     </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>रंग मास्क</translation>
+    </message>
+    <message>
+      <source>Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.</source>
+      <translation>कठोर अंदर/बाहर चयन के बजाय मास्क को इस आधार पर वेट करें कि हर पिक्सेल रंग को कितनी प्रबलता से दिखाता है। ह्यू रेंज के किनारे 10° में फ़ेड होते हैं, और धूसर पिक्सेल बाहर हो जाते हैं। धब्बेदार, चित्तीदार रंग मास्क को नरम करता है।</translation>
+    </message>
+    <message>
+      <source>Chromaticity: the more vivid a pixel's colour, the higher its mask value.
+Lightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.</source>
+      <translation>क्रोमैटिसिटी: पिक्सेल का रंग जितना जीवंत, उसका मास्क मान उतना अधिक।
+लाइटनेस: पिक्सेल जितना चमकीला, उसका मास्क मान उतना अधिक; लगभग रंगहीन पिक्सेल छोड़ दिए जाते हैं।</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>सॉफ़्ट (आनुपातिक)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>क्रोमैटिसिटी</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>द्वारा</translation>
+    </message>
+    <message>
+      <source>Show mask on image</source>
+      <translation>छवि पर मास्क दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Tint the image red where the mask selects it, updated as you change settings or shapes.
+Off: show the mask in a separate Live Mask Preview window instead.</source>
+      <translation>जहाँ मास्क छवि को चुनता है वहाँ छवि को लाल रंग देता है, सेटिंग्स या आकार बदलने पर अपडेट होता है।
+बंद: मास्क को इसके बजाय अलग लाइव मास्क पूर्वावलोकन विंडो में दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.</source>
+      <translation>मास्क को उल्टा करता है: जो चुना है वह अचयनित हो जाता है। आकार बने हों तो उनके भीतर उल्टा करता है; Binary में आकारों के बाहर सब कुछ चुनता है।</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>बड़े तारे शामिल करें</translation>
+    </message>
+    <message>
+      <source>Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.
+Galaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).</source>
+      <translation>10 px से बड़ी उन पहचानों को भी मास्क करें जो तारों जैसी दिखती हैं: चमकीली, गोल, अपने आसपास से साफ़ अलग, तीखे किनारे वाली।
+आकाशगंगा के केंद्र और नीहारिका की गाँठें बाहर रहती हैं। बंद: 10 px से बड़ी कोई पहचान मास्क नहीं होती (पुराना व्यवहार)।</translation>
+    </message>
+    <message>
+      <source>Detect stars with the current threshold, report how many were found and show the mask on the image.
+Preview Mask and OK reuse this detection until the threshold changes.</source>
+      <translation>मौजूदा थ्रेशोल्ड से तारे पहचानें, बताएँ कि कितने मिले और छवि पर मास्क दिखाएँ।
+थ्रेशोल्ड बदलने तक मास्क पूर्वावलोकन और OK इसी पहचान का दोबारा उपयोग करते हैं।</translation>
+    </message>
+    <message>
+      <source>Detecting stars…</source>
+      <translation>तारे पहचाने जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>Star detection cancelled.</source>
+      <translation>तारों की पहचान रद्द की गई।</translation>
+    </message>
+    <message>
+      <source>Star detection failed:
+{0}</source>
+      <translation>तारों की पहचान विफल रही:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).</source>
+      <translation>10 px से बड़े {0:,}: {1:,} तारों जैसे दिखते हैं, {2:,} आकाशगंगा के केंद्र या नीहारिका जैसे (बाहर रखे गए)।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Star Mask</source>
+      <translation>तारा मास्क</translation>
+    </message>
   </context>
   <context>
     <name>MaskMixin</name>
@@ -72350,6 +72432,30 @@ xdg-mime default setiastrosuitepro.desktop application/x-xisf&lt;/pre&gt;
     <message>
       <source>Upper:</source>
       <translation>ऊपरी:</translation>
+    </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>रंग मास्क</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>सॉफ़्ट (आनुपातिक)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>क्रोमैटिसिटी</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>द्वारा</translation>
+    </message>
+    <message>
+      <source>Invert mask</source>
+      <translation>मास्क उल्टा करें</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>बड़े तारे शामिल करें</translation>
     </message>
   </context>
   <context>

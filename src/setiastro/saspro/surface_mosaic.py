@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from itertools import combinations
 from typing import Optional, List, Tuple, Dict, Any, Callable
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.file_utils import is_appledouble
 import numpy as np
 from PyQt6.QtCore import QCoreApplication
 
@@ -2577,7 +2578,8 @@ if _HAVE_QT:
                     except OSError:
                         continue
                     found += [os.path.join(p, f) for f in names
-                              if f.lower().endswith(TILE_FILE_EXTS) and os.path.isfile(os.path.join(p, f))]
+                              if f.lower().endswith(TILE_FILE_EXTS) and not is_appledouble(f)
+                              and os.path.isfile(os.path.join(p, f))]
                 elif os.path.isfile(p) and (any_file or p.lower().endswith(TILE_FILE_EXTS)):
                     found.append(p)
             have = {os.path.normcase(path) for path, _on in self._file_rows()}

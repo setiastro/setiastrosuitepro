@@ -16489,6 +16489,88 @@ stars were found — without generating the full mask.</source>
       <source>🔍 Trial Detect</source>
       <translation>🔍 كشف تجريبي</translation>
     </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>قناع اللون</translation>
+    </message>
+    <message>
+      <source>Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.</source>
+      <translation>ترجيح القناع بحسب مدى قوة إظهار كل بكسل للون بدلاً من تحديد صارم داخل/خارج. تتلاشى حواف نطاق التدرج اللوني على مدى 10°، وتُستبعد البكسلات الرمادية. يلطّف أقنعة اللون الكتلية والمرقطة.</translation>
+    </message>
+    <message>
+      <source>Chromaticity: the more vivid a pixel's colour, the higher its mask value.
+Lightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.</source>
+      <translation>اللونية: كلما كان لون البكسل أكثر حيوية، ارتفعت قيمة قناعه.
+الإضاءة: كلما كان البكسل أسطع، ارتفعت قيمة قناعه؛ وتُستبعد البكسلات التي تكاد تخلو من اللون.</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>ناعم (تناسبي)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>اللونية</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>بمقدار</translation>
+    </message>
+    <message>
+      <source>Show mask on image</source>
+      <translation>إظهار القناع على الصورة</translation>
+    </message>
+    <message>
+      <source>Tint the image red where the mask selects it, updated as you change settings or shapes.
+Off: show the mask in a separate Live Mask Preview window instead.</source>
+      <translation>يلوّن الصورة بالأحمر حيث يحددها القناع، ويتحدث كلما غيّرت الإعدادات أو الأشكال.
+عند الإيقاف: يُعرض القناع في نافذة معاينة القناع المباشرة منفصلة بدلاً من ذلك.</translation>
+    </message>
+    <message>
+      <source>Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.</source>
+      <translation>يعكس القناع: ما يحدده يصبح غير محدد. عند رسم أشكال يعكس داخلها؛ وفي Binary يحدد كل ما هو خارج الأشكال.</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>تضمين النجوم الكبيرة</translation>
+    </message>
+    <message>
+      <source>Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.
+Galaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).</source>
+      <translation>يغطي القناع أيضاً الاكتشافات الأكبر من 10 px التي تبدو نجوماً: ساطعة، مستديرة، بارزة بوضوح عمّا حولها، وذات حافة حادة.
+تُستبعد أنوية المجرات وعُقد السدم. عند الإيقاف: لا يُغطّى أي اكتشاف أكبر من 10 px (السلوك السابق).</translation>
+    </message>
+    <message>
+      <source>Detect stars with the current threshold, report how many were found and show the mask on the image.
+Preview Mask and OK reuse this detection until the threshold changes.</source>
+      <translation>يكشف النجوم بالعتبة الحالية، ويُبلغ بعدد ما وُجد، ويعرض القناع على الصورة.
+تعيد معاينة القناع وOK استخدام هذا الكشف حتى تتغير العتبة.</translation>
+    </message>
+    <message>
+      <source>Detecting stars…</source>
+      <translation>جارٍ كشف النجوم…</translation>
+    </message>
+    <message>
+      <source>Star detection cancelled.</source>
+      <translation>أُلغي كشف النجوم.</translation>
+    </message>
+    <message>
+      <source>Star detection failed:
+{0}</source>
+      <translation>فشل كشف النجوم:
+{0}</translation>
+    </message>
+    <message>
+      <source>{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).</source>
+      <translation>{0:,} أكبر من 10 px: {1:,} تبدو نجوماً، و{2:,} أنوية مجرات أو سديماً (مستبعدة).</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Star Mask</source>
+      <translation>قناع النجوم</translation>
+    </message>
   </context>
   <context>
     <name>MaskMixin</name>
@@ -73472,6 +73554,30 @@ xdg-mime default setiastrosuitepro.desktop application/x-xisf&lt;/pre&gt;
     <message>
       <source>Upper:</source>
       <translation>الأعلى:</translation>
+    </message>
+    <message>
+      <source>Color Mask</source>
+      <translation>قناع اللون</translation>
+    </message>
+    <message>
+      <source>Soft (proportional)</source>
+      <translation>ناعم (تناسبي)</translation>
+    </message>
+    <message>
+      <source>Chromaticity</source>
+      <translation>اللونية</translation>
+    </message>
+    <message>
+      <source>by</source>
+      <translation>بمقدار</translation>
+    </message>
+    <message>
+      <source>Invert mask</source>
+      <translation>عكس القناع</translation>
+    </message>
+    <message>
+      <source>Include large stars</source>
+      <translation>تضمين النجوم الكبيرة</translation>
     </message>
   </context>
   <context>

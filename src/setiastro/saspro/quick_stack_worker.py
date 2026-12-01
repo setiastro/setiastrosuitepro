@@ -44,6 +44,7 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import re
 import tempfile
 import threading
@@ -1198,7 +1199,7 @@ def forget_masters() -> None:
 
 
 def is_frame_path(path: str) -> bool:
-    return str(path).lower().endswith(FRAME_EXTS)
+    return str(path).lower().endswith(FRAME_EXTS) and not is_appledouble(path)
 
 
 def probe_frame(path: str) -> FrameInfo:

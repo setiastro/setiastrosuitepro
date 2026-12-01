@@ -18672,3 +18672,50 @@ _ADDITIONS_2026_12_01_NBX_FILTER = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_NBX_FILTER.items():
     TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Mask Creation colour masks, Soft (proportional) option.
+_ADDITIONS_2026_12_01_MASK_SOFT = {
+    'MaskCreationDialog': {
+        'Color Mask': 'Máscara de color',
+        'Weight the mask by how strongly each pixel shows the colour instead of a hard in/out selection. The edges of the hue range fade over 10°, and grey pixels drop out. Softens blobby, speckled colour masks.': 'Ponderar la máscara según la intensidad con la que cada píxel muestra el color, en lugar de una selección dentro/fuera estricta. Los bordes del rango de tono se difuminan a lo largo de 10° y los píxeles grises quedan fuera. Suaviza las máscaras de color con manchas y moteado.',
+        "Chromaticity: the more vivid a pixel's colour, the higher its mask value.\nLightness: the brighter the pixel, the higher its mask value; pixels with almost no colour are left out.": 'Cromaticidad: cuanto más vivo es el color de un píxel, mayor es su valor de máscara.\nLuminosidad: cuanto más brillante es el píxel, mayor es su valor de máscara; los píxeles casi sin color quedan fuera.',
+        'Soft (proportional)': 'Suave (proporcional)',
+        'Chromaticity': 'Cromaticidad',
+        'by': 'según',
+    },
+    '_MaskCreationPresetDialog': {
+        'Color Mask': 'Máscara de color',
+        'Soft (proportional)': 'Suave (proporcional)',
+        'Chromaticity': 'Cromaticidad',
+        'by': 'según',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_SOFT.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: Mask Creation mask overlay on the canvas, Invert for every type, large stars in star masks, star detection progress.
+_ADDITIONS_2026_12_01_MASK_UX = {
+    'MaskCreationDialog': {
+        'Show mask on image': 'Mostrar la máscara sobre la imagen',
+        'Tint the image red where the mask selects it, updated as you change settings or shapes.\nOff: show the mask in a separate Live Mask Preview window instead.': 'Tiñe de rojo la imagen donde la máscara la selecciona, actualizado al cambiar ajustes o formas.\nDesactivado: muestra la máscara en una ventana aparte de Previsualización de Máscara en Vivo.',
+        'Invert the mask: what it selects becomes unselected. With shapes drawn, it inverts inside them; for Binary it selects everything outside them.': 'Invierte la máscara: lo que selecciona pasa a no estar seleccionado. Con formas dibujadas, invierte dentro de ellas; en Binary selecciona todo lo que queda fuera de las formas.',
+        'Include large stars': 'Incluir estrellas grandes',
+        'Also mask detections larger than 10 px that look like stars: bright, round, standing clear of their surroundings, with a steep edge.\nGalaxy cores and nebula knots are left out. Off: no detection larger than 10 px is masked (the old behaviour).': 'Enmascara también las detecciones de más de 10 px que parecen estrellas: brillantes, redondas, bien destacadas de su entorno y con un borde nítido.\nLos núcleos de galaxias y los nudos de nebulosa quedan fuera. Desactivado: no se enmascara ninguna detección de más de 10 px (el comportamiento anterior).',
+        'Detect stars with the current threshold, report how many were found and show the mask on the image.\nPreview Mask and OK reuse this detection until the threshold changes.': 'Detecta estrellas con el umbral actual, indica cuántas se encontraron y muestra la máscara sobre la imagen.\nVista previa de máscara y OK reutilizan esta detección hasta que cambie el umbral.',
+        'Detecting stars…': 'Detectando estrellas…',
+        'Star detection cancelled.': 'Detección de estrellas cancelada.',
+        'Star detection failed:\n{0}': 'La detección de estrellas falló:\n{0}',
+        '{0:,} larger than 10 px: {1:,} look like stars, {2:,} like galaxy cores or nebula (left out).': '{0:,} de más de 10 px: {1:,} parecen estrellas, {2:,} núcleos de galaxias o nebulosa (excluidas).',
+        'Cancel': 'Cancelar',
+    },
+    '_MaskCreationPresetDialog': {
+        'Invert mask': 'Invertir máscara',
+        'Include large stars': 'Incluir estrellas grandes',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_MASK_UX.items():
+    TRANSLATIONS_ES.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

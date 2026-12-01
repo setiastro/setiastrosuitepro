@@ -97,7 +97,7 @@ _ROW_KWARGS = ("err", "var", "mask")
 
 
 def extract_strips(sep, sub: np.ndarray, thresh, *, core: int = 256,
-                   margin: int = 64, edge_tol: int = 2, **kw):
+                   margin: int = 64, edge_tol: int = 2, progress=None, **kw):
     """
     sep.extract(sub, thresh, **kw) over horizontal strips, merged.
 
@@ -112,6 +112,10 @@ def extract_strips(sep, sub: np.ndarray, thresh, *, core: int = 256,
     that also reaches into its core is redone with twice the margin, until
     none does or the strip is the whole image. Big stars, halos and blends
     therefore cost a wider strip, never a truncated measurement.
+
+    ``progress(rows_done, rows_total)``, if given, is called after each
+    strip. sep.extract holds the GIL for a whole call, so this is where a GUI
+    caller can process events (and cancel, by raising).
     """
     sub = np.ascontiguousarray(sub, dtype=np.float32)
     H = int(sub.shape[0])
@@ -156,10 +160,161 @@ def extract_strips(sep, sub: np.ndarray, thresh, *, core: int = 256,
                         own[f] += a0
             parts.append(own)
         y0 = y1
+        if progress is not None:
+            progress(y0, H)
 
     if not parts:
         return cat[:0]
     return np.concatenate(parts)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2-D tiles (optionally on a process pool)
+# ─────────────────────────────────────────────────────────────────────────────
+# One call's cost grows much faster than its pixels on stretched frames: NGC
+# 4151 (7000x3937, sigma 3) took 90 s as one call and 8 s as 1024 px tiles
+# (none over 1 s), and its 14000x7874 version 17 minutes as one call. Strips
+# did not help there: galaxy halos and nebulosity cross every horizontal cut,
+# so extract_strips' margin doubled toward the whole frame (102 s on 8
+# processes). Tiles bound that: a tile whose owned object reaches its cut
+# edge is redone with twice the overlap, but only up to max_pad; beyond that
+# the object is kept as measured (only huge nebula / galaxy footprints get
+# that far, and their exact shape does not matter to a star detector).
+_XY_FIELDS = (("x", "xmin", "xmax", "xpeak", "xcpeak"), ("y", "ymin", "ymax", "ypeak", "ycpeak"))
+_PIX_KWARGS = ("err", "var", "mask")
+
+
+def _tile_job(tile, core, cut, open_sides, offset, thresh, edge_tol, final, kw):
+    """One tile of extract_tiles; module level so a spawn pool can run it.
+
+    core = (y0, y1, x0, x1) of the owned core inside the tile; cut = (top,
+    bottom, left, right): True where that side is a cut, not the image edge;
+    open_sides: True where the core reaches the image edge (ownership is then
+    unbounded on that side); offset = (oy, ox) of the tile in the image.
+    Returns (owned catalogue in image coordinates or None, needs_wider)."""
+    import sep as _sep
+    ensure_pixstack(_sep, int(tile.size))
+    cat = _sep.extract(tile, thresh, **kw)
+    if len(cat) == 0:
+        return cat, False
+    y0, y1, x0, x1 = core
+    cy = np.asarray(cat["y"]); cx = np.asarray(cat["x"])
+    lo_y = -np.inf if open_sides[0] else y0 - 0.5
+    hi_y = np.inf if open_sides[1] else y1 - 0.5
+    lo_x = -np.inf if open_sides[2] else x0 - 0.5
+    hi_x = np.inf if open_sides[3] else x1 - 0.5
+    own = (cy >= lo_y) & (cy < hi_y) & (cx >= lo_x) & (cx < hi_x)
+    if not final and own.any():
+        th, tw = tile.shape[:2]
+        touch = np.zeros(len(cat), dtype=bool)
+        if cut[0]:
+            touch |= np.asarray(cat["ymin"]) <= edge_tol
+        if cut[1]:
+            touch |= np.asarray(cat["ymax"]) >= th - 1 - edge_tol
+        if cut[2]:
+            touch |= np.asarray(cat["xmin"]) <= edge_tol
+        if cut[3]:
+            touch |= np.asarray(cat["xmax"]) >= tw - 1 - edge_tol
+        if np.any(touch & own):
+            return None, True
+    out = cat[own].copy()
+    for axis, fields in enumerate(_XY_FIELDS):
+        shift = offset[1] if axis == 0 else offset[0]
+        for f in fields:
+            if f in out.dtype.names:
+                out[f] += shift
+    return out, False
+
+
+def extract_tiles(sep, sub: np.ndarray, thresh, *, tile: int = 1024, pad: int = 32,
+                  max_pad: int = 256, edge_tol: int = 2, progress=None,
+                  executor=None, **kw):
+    """
+    sep.extract(sub, thresh, **kw) over overlapping 2-D tiles, merged.
+
+    ``sub`` is background-SUBTRACTED (subtract the full-frame background
+    first, so every tile sees the same pixels one call would). Each object
+    is kept by the tile whose core holds its centroid; a tile with an owned
+    object touching a cut edge is redone with twice the overlap, up to
+    ``max_pad``. Per-pixel ``err``/``var``/``mask`` are cut with the tiles.
+
+    ``executor``: a concurrent.futures executor (a spawn process pool) to run
+    the tiles in parallel; the caller owns it. Without one the tiles run here,
+    one SEP call at a time. ``progress(tiles_done, tiles_total)`` is called
+    as tiles finish (and every ~0.1 s while a pool works), so a GUI caller can
+    repaint and cancel by raising.
+    """
+    sub = np.ascontiguousarray(sub, dtype=np.float32)
+    H, W = int(sub.shape[0]), int(sub.shape[1])
+    tile = max(64, int(tile))
+    cores = [(y0, min(H, y0 + tile), x0, min(W, x0 + tile))
+             for y0 in range(0, H, tile) for x0 in range(0, W, tile)]
+
+    def _job_args(core, m):
+        y0, y1, x0, x1 = core
+        a0, a1, b0, b1 = max(0, y0 - m), min(H, y1 + m), max(0, x0 - m), min(W, x1 + m)
+        t = np.ascontiguousarray(sub[a0:a1, b0:b1])
+        jkw = dict(kw)
+        for k in _PIX_KWARGS:
+            v = jkw.get(k)
+            if isinstance(v, np.ndarray) and v.shape[:2] == (H, W):
+                jkw[k] = np.ascontiguousarray(v[a0:a1, b0:b1])
+        whole = (a0 == 0 and a1 == H and b0 == 0 and b1 == W)
+        final = whole or m >= max_pad
+        return (t, (y0 - a0, y1 - a0, x0 - b0, x1 - b0), (a0 > 0, a1 < H, b0 > 0, b1 < W),
+                (y0 == 0, y1 == H, x0 == 0, x1 == W), (a0, b0), thresh, edge_tol, final, jkw)
+
+    parts = []
+    empty = None
+    done = 0
+    total = len(cores)
+    if executor is None:
+        for core in cores:
+            m = int(pad)
+            while True:
+                own, wider = _tile_job(*_job_args(core, m))
+                if not wider:
+                    break
+                m *= 2
+            if own is not None:
+                if len(own):
+                    parts.append(own)
+                elif empty is None:
+                    empty = own
+            done += 1
+            if progress is not None:
+                progress(done, total)
+    else:
+        from concurrent.futures import wait, FIRST_COMPLETED
+        pending = {}
+
+        def _submit(core, m):
+            pending[executor.submit(_tile_job, *_job_args(core, m))] = (core, m)
+
+        for core in cores:
+            _submit(core, int(pad))
+        while pending:
+            finished, _ = wait(list(pending), timeout=0.1, return_when=FIRST_COMPLETED)
+            for f in finished:
+                core, m = pending.pop(f)
+                own, wider = f.result()
+                if wider:
+                    _submit(core, m * 2)
+                    continue
+                if own is not None:
+                    if len(own):
+                        parts.append(own)
+                    elif empty is None:
+                        empty = own
+                done += 1
+            if progress is not None:
+                progress(done, total)
+    if parts:
+        return np.concatenate(parts)
+    if empty is not None:
+        return empty
+    ensure_pixstack(sep, 1024)
+    return sep.extract(np.zeros((16, 16), np.float32), 1e9)[:0]
 
 
 # ─────────────────────────────────────────────────────────────────────────────

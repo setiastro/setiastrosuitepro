@@ -217,6 +217,18 @@ _sanitize_filename = sanitize_filename
 # Path Utilities
 # ---------------------------------------------------------------------------
 
+def is_appledouble(path) -> bool:
+    """
+    True for a macOS AppleDouble file: the "._<name>" stub macOS writes next
+    to each file on exFAT, FAT32, SMB and other non-Apple volumes.
+
+    A stub keeps the real file's name and extension ("._frame_c.fit") but holds
+    only Finder metadata (4 KB), so a folder scan that filters on extension
+    alone takes it for an image. Every image-folder scan should skip these.
+    """
+    return os.path.basename(str(path)).startswith("._")
+
+
 def get_unique_path(path: str) -> str:
     """
     Get a unique file path by appending a number if the file exists.

@@ -33,6 +33,7 @@ abort a run report.
 from __future__ import annotations
 
 import os
+from setiastro.saspro.file_utils import is_appledouble
 import re
 from collections import Counter, OrderedDict, defaultdict
 from dataclasses import dataclass, field
@@ -1873,7 +1874,7 @@ def find_stacking_logs(directory: str) -> list:
     out = []
     try:
         for f in os.listdir(directory or ""):
-            if not f.lower().endswith(".txt"):
+            if not f.lower().endswith(".txt") or is_appledouble(f):
                 continue
             if "stacking_log" not in f.lower():
                 continue

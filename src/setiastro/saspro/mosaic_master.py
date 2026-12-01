@@ -54,6 +54,7 @@ from PyQt6.QtWidgets import (
 
 from setiastro.saspro import astroalign
 from setiastro.saspro.memory_utils import smart_zeros
+from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.legacy.image_manager import load_image, save_image, _wcs_pc_to_cd
 from setiastro.saspro.blink_comparator_pro import CustomDoubleSpinBox, CustomSpinBox
 from setiastro.saspro.abe import (
@@ -4563,7 +4564,8 @@ class MosaicMasterDialog(QDialog):
         self._persist("mosaic/last_dir", d)
         exts = (".fit", ".fits", ".fts", ".fz", ".xisf", ".tif", ".tiff")
         paths = sorted(os.path.join(d, f) for f in os.listdir(d)
-                       if f.lower().endswith(exts) and os.path.isfile(os.path.join(d, f)))
+                       if f.lower().endswith(exts) and not is_appledouble(f)
+                       and os.path.isfile(os.path.join(d, f)))
         if not paths:
             self.status_label.setText(self.tr("No image files in that folder."))
             return
