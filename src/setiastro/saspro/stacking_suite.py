@@ -16834,6 +16834,15 @@ class StackingSuiteDialog(QDialog):
         detector_rej.toggled.connect(weight_errors.setEnabled)
         weight_errors.toggled.connect(lambda on: self.settings.setValue("stacking/detector_weight_errors", on))
         layout.addWidget(weight_errors)
+        across_frame = QCheckBox(self.tr("Clip same-colour residuals within each frame first"))
+        across_frame.setChecked(self.settings.value("stacking/detector_across_frame", True, type=bool))
+        def update_pool_control():
+            across_frame.setEnabled(detector_rej.isChecked() and weight_errors.isChecked())
+        detector_rej.toggled.connect(update_pool_control)
+        weight_errors.toggled.connect(update_pool_control)
+        update_pool_control()
+        across_frame.toggled.connect(lambda on: self.settings.setValue("stacking/detector_across_frame", on))
+        layout.addWidget(across_frame)
 
         # ─────────────────────────────────────────
         # 5) Reference Frame Selection
@@ -39866,6 +39875,7 @@ class StackingSuiteDialog(QDialog):
                 clipper=clipper, frame_weights=_entry_w,
                 geometry=lambda i: entries[i].get("colour_geometry"),
                 weighted=self.settings.value("stacking/detector_weight_errors", True, type=bool),
+                across_frame=self.settings.value("stacking/detector_across_frame", True, type=bool),
             )
 
         try:

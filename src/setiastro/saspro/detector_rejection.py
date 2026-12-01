@@ -67,6 +67,33 @@ def _weighted_residual(residual, variance, native):
     return result
 
 
+def _frame_flags(scores, low, high):
+    """Two-sided Winsorized clipping of one exposure and one colour."""
+    sample = scores[np.isfinite(scores)]
+    flags = np.zeros(scores.shape, bool)
+    while sample.size > 4:
+        center = np.median(sample)
+        sigma = sample.std(dtype=np.float64, ddof=1)
+        work = sample.copy()
+        for _ in range(100):
+            np.clip(work, center - 1.5*sigma, center + 1.5*sigma, out=work)
+            updated = 1.134 * work.std(dtype=np.float64, ddof=1)
+            if abs(updated - sigma) <= .0005 * sigma:
+                sigma = updated
+                break
+            sigma = updated
+        # Scores are in units of predicted detector noise.
+        sigma = max(1., sigma)
+        lower, upper = center - low*sigma, center + high*sigma
+        keep = (sample >= lower) & (sample <= upper)
+        count = np.count_nonzero(keep)
+        if count == sample.size or count < 4:
+            break
+        flags |= (scores < lower) | (scores > upper)
+        sample = sample[keep]
+    return flags
+
+
 def _coordinate_flags(scores, low, high, weighted):
     center = _median(scores)
     delta = scores - center
@@ -80,7 +107,7 @@ def _coordinate_flags(scores, low, high, weighted):
 
 
 def rejected_frames(frames, ref_shape, directory, low, high, dilation, check, log, *,
-                    clipper=None, frame_weights=None, geometry=None, weighted=True):
+                    clipper=None, frame_weights=None, geometry=None, weighted=True, across_frame=True):
     """Yield the original frame order, masking each native colour independently.
 
     Pixels equal to zero are missing observations in SASpro's drizzle inputs.
@@ -140,6 +167,8 @@ def rejected_frames(frames, ref_shape, directory, low, high, dilation, check, lo
                         var = variance[..., c]
                         mapped = _warp(var, np.isfinite(var), matrices[c], raw.shape[:2], inverse=True)
                         residual = _weighted_residual(residual, mapped, plane)
+                        if across_frame:
+                            residual[_frame_flags(residual, low, high)] = np.inf
                     scores[..., c] = residual
                 path = root / f"scores-{index}.npy"
                 np.save(path, scores)
@@ -150,12 +179,16 @@ def rejected_frames(frames, ref_shape, directory, low, high, dilation, check, lo
             # Store the final flags in the score cache a strip at a time.
             for rows, scores in _strips(score_paths, detector_shape):
                 check()
+                # Preserve frame-wide flags and exclude them from the coordinate fit.
+                pooled = np.isinf(scores)
+                scores[pooled] = np.nan
                 if clipper is None:
                     flags = _coordinate_flags(scores, low, high, weighted)
                 else:
                     finite = np.isfinite(scores)
                     _, clipped = clipper(np.ma.array(scores, mask=~finite), weights)
                     flags = clipped & finite & (finite.sum(axis=0) >= 3)
+                flags |= pooled
                 for path, mask in zip(score_paths, flags):
                     target = np.load(path, mmap_mode="r+")
                     target[rows] = mask

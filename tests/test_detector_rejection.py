@@ -63,3 +63,22 @@ def test_sky_variance_and_detector_noise_floor(tmp_path):
     score = _weighted_residual(residual, var, np.ones_like(var))
     np.testing.assert_allclose(score[5:7], [99/2.9652, 9.9], rtol=1e-5)
     assert np.isnan(score[-1])
+
+
+def test_frame_pass_catches_a_repeat_defect_in_a_dithered_cfa_stack(tmp_path):
+    yy, xx = np.indices((40, 40))
+    colors = np.array([[0, 1], [1, 2]])[yy % 2, xx % 2]
+    frames = []
+    for i in range(7):
+        h = np.eye(3)
+        h[0, 2] = 2*i
+        rgb = np.where(colors[..., None] == np.arange(3), [100., 150., 90.], 0.).astype("f4")
+        rgb[18, 18, 0] += 10
+        rgb[19, 19, 2] -= 10
+        frames.append((i, rgb, h, False))
+    for pool in (False, True):
+        for _, raw, _, _ in rejected_frames(frames, colors.shape, tmp_path, 3, 3, None,
+                                             lambda: None, lambda _: None, across_frame=pool):
+            assert (raw[18, 18, 0] == 0) == pool
+            assert (raw[19, 19, 2] == 0) == pool
+            assert raw[18, 19, 1] == 150
