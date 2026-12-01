@@ -4345,13 +4345,18 @@ def _np_nanmedian_low(x):
 
 def _rej_prepare(ts, weights):
     """Normalize to (F,H,W,C) float32 + validity mask; remember 3D inputs."""
+    # Drizzle residuals carry their own coverage: an exact zero is a fit.
+    explicit_valid = ~np.ma.getmaskarray(ts) if np.ma.isMaskedArray(ts) else None
     ts = np.asarray(ts, dtype=np.float32)
     was_3d = (ts.ndim == 3)
     if was_3d:
         ts = ts[..., None]
     F = ts.shape[0]
     w = np.asarray(weights, dtype=np.float32).reshape(F, 1, 1, 1)
-    valid = np.isfinite(ts) & (ts != 0.0)
+    if explicit_valid is None:
+        valid = np.isfinite(ts) & (ts != 0.0)
+    else:
+        valid = np.isfinite(ts) & explicit_valid.reshape(ts.shape)
     return ts, w, valid, was_3d
 
 
@@ -16813,6 +16818,16 @@ class StackingSuiteDialog(QDialog):
         drizzle_layout.addWidget(self.debayer_method_combo)
 
         layout.addLayout(drizzle_layout)
+
+        detector_rej = QCheckBox(self.tr("Drizzle: apply the selected clipping method in detector space"))
+        detector_rej.setToolTip(self.tr(
+            "Blot the median sky onto each original light, then clip residuals at each "
+            "detector coordinate using the selected integration clipping method. Frames with "
+            "only registered pixels use the integration rejection mask."
+        ))
+        detector_rej.setChecked(self.settings.value("stacking/detector_rejection", False, type=bool))
+        detector_rej.toggled.connect(lambda on: self.settings.setValue("stacking/detector_rejection", on))
+        layout.addWidget(detector_rej)
 
         # ─────────────────────────────────────────
         # 5) Reference Frame Selection
@@ -39281,6 +39296,27 @@ class StackingSuiteDialog(QDialog):
         return arr
 
 
+    def _drizzle_residual_clipper(self):
+        """Use the integration's clipping controls on explicitly masked residuals."""
+        from functools import partial
+
+        algo = self.rejection_algorithm
+        if algo in ("Weighted Winsorized Sigma Clipping", "Winsorized Sigma Clipping"):
+            return partial(winsorized_sigma_clip_weighted_np, lower=self.sigma_low,
+                           upper=self.sigma_high, iterations=self.iterations)
+        if algo == "Kappa-Sigma Clipping":
+            return partial(kappa_sigma_clip_weighted_np, kappa=self.kappa, iterations=self.iterations)
+        if algo == "Extreme Studentized Deviate (ESD)":
+            return partial(esd_clip_weighted_np, threshold=self.esd_threshold,
+                           esd_bonferroni=self.esd_bonferroni)
+        if algo == "Trimmed Mean":
+            return partial(trimmed_mean_weighted_np, trim_fraction=self.trim_fraction)
+        if algo == "Biweight Estimator":
+            return partial(biweight_location_weighted_np, tuning_constant=self.biweight_constant)
+        if algo == "Modified Z-Score Clipping":
+            return partial(modified_zscore_clip_weighted_np, threshold=self.modz_threshold)
+        return None
+
     def drizzle_stack_one_group(
         self,
         *,
@@ -39685,7 +39721,8 @@ class StackingSuiteDialog(QDialog):
             workers=min(4, (os.cpu_count() or 4)),
         )
 
-        try:
+        def prepared_frames():
+            nonlocal afn_done, afn_missing, afn_chan_skip
             for i, ent in enumerate(entries):
                 orig_file = os.path.normpath(ent.get("orig", ""))
                 aligned_file = os.path.normpath(ent.get("aligned", ""))  # this is what rejections/weights reference
@@ -39694,9 +39731,6 @@ class StackingSuiteDialog(QDialog):
                 if not orig_file or not aligned_file:
                     log(f"⚠️ Bad drizzle entry (missing orig/aligned) – skipping: {ent}")
                     continue
-
-                # Weight: resolved above through the integration's own lookup
-                weight = _entry_w[i]
 
                 kind, X = xforms.get(orig_file, (None, None))
 
@@ -39805,8 +39839,37 @@ class StackingSuiteDialog(QDialog):
                             None if pixels_are_registered else H_canvas)
                         afn_done += 1
 
+                yield i, img_data, H_canvas, pixels_are_registered
+
+        detector_rejection = self.settings.value("stacking/detector_rejection", False, type=bool)
+        clipper = self._drizzle_residual_clipper() if detector_rejection else None
+        detector_rejection = clipper is not None
+        native_count = 0
+        frames = prepared_frames()
+        if detector_rejection:
+            from .detector_rejection import rejected_frames
+
+            def check_cancel():
+                if self._cancelled():
+                    raise StackCancelled()
+
+            log("Building the median sky and blotting it onto original drizzle frames.")
+            frames = rejected_frames(
+                frames, (ref_H, ref_W), self.stacking_directory, self.sigma_low, self.sigma_high,
+                _dilate_kernel, check_cancel, log,
+                clipper=clipper, frame_weights=_entry_w,
+                geometry=lambda i: entries[i].get("colour_geometry"),
+            )
+
+        try:
+            for i, img_data, H_canvas, pixels_are_registered in frames:
+                if detector_rejection and not pixels_are_registered:
+                    native_count += 1
+                aligned_file = os.path.normpath(entries[i]["aligned"])
+                weight = _entry_w[i]
                 # ---- apply per-file rejections (FAST: tile masks -> full mask -> optional warp) ----
-                rej_mask_ref = _build_rej_mask_ref(aligned_file)
+                rej_mask_ref = (_build_rej_mask_ref(aligned_file)
+                                if pixels_are_registered or not detector_rejection else None)
                 if rej_mask_ref is not None:
                     rej_frames += 1
                     rej_px += int(np.count_nonzero(rej_mask_ref))
@@ -39853,7 +39916,7 @@ class StackingSuiteDialog(QDialog):
                     _extra += f"; {afn_chan_skip} channel mismatch"
                 log(f"🔆 AFN drizzle: deposits corrected for '{group_key}': "
                     f"{afn_done} of {len(entries)} frame(s){_extra}")
-            if total_tiles:
+            if total_tiles and not detector_rejection:
                 if rej_frames:
                     log(f"🚫 Drizzle rejections for '{group_key}': applied to {rej_frames} of "
                         f"{len(entries)} frame(s), {rej_px} reference pixel(s) masked.")
@@ -39873,6 +39936,7 @@ class StackingSuiteDialog(QDialog):
         except Exception as exc:
             if gpu_drizzle is None:
                 raise
+            frames.close()
             log(f"GPU drizzle failed: {exc}; restarting the complete group on CPU.")
             gpu_drizzle.close()
             gpu_drizzle = None
@@ -39887,6 +39951,7 @@ class StackingSuiteDialog(QDialog):
                 rejection_map=rejection_map, autocrop_enabled=autocrop_enabled,
                 rect_override=rect_override, status_cb=status_cb, _force_cpu=True)
         finally:
+            frames.close()
             _prefetch.close()
             if gpu_drizzle is not None:
                 gpu_drizzle.close()
@@ -39911,6 +39976,8 @@ class StackingSuiteDialog(QDialog):
 
         hdr_orig = hdr.copy() if hdr is not None else fits.Header()
         hdr_orig["IMAGETYP"] = "MASTER STACK - DRIZZLE"
+        if native_count:
+            hdr_orig.add_history(f"Blotted detector residuals: {self.rejection_algorithm}, {native_count} frames")
         hdr_orig["DRIZFACTOR"] = (float(scale_factor), "Drizzle scale factor")
         hdr_orig["DROPFRAC"] = (float(drop_shrink), "Drizzle drop shrink/pixfrac")
         hdr_orig["CREATOR"] = "SetiAstroSuite"
