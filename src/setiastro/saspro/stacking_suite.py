@@ -16817,6 +16817,15 @@ class StackingSuiteDialog(QDialog):
         # ─────────────────────────────────────────
         # 5) Reference Frame Selection
         # ─────────────────────────────────────────
+        cfa_geometry = QCheckBox(self.tr("CFA drizzle: align colours and balance drop widths"))
+        cfa_geometry.setToolTip(self.tr(
+            "Register red and blue stars to green before depositing the Bayer samples. "
+            "The green drop width is 1/√2 of the red and blue widths."
+        ))
+        cfa_geometry.setChecked(self.settings.value("stacking/cfa_colour_geometry", False, type=bool))
+        cfa_geometry.toggled.connect(lambda on: self.settings.setValue("stacking/cfa_colour_geometry", on))
+        layout.addWidget(cfa_geometry)
+
         self.ref_frame_label = QLabel(self.tr("Select Reference Frame:"))
         self.ref_frame_path = QLabel(self.tr("No file selected"))
         self.ref_frame_path.setWordWrap(True)
@@ -39434,8 +39443,14 @@ class StackingSuiteDialog(QDialog):
         drizzle_buffer = np.zeros((out_h, out_w) if is_mono else (out_h, out_w, c), dtype=self._dtype())
         coverage_buffer = np.zeros_like(drizzle_buffer, dtype=self._dtype())
         finalize_func = finalize_drizzle_2d if is_mono else finalize_drizzle_3d
+        cfa_active = getattr(self, "_cfa_for_this_run", None)
+        if cfa_active is None:
+            cfa_active = bool(getattr(self, "cfa_drizzle_cb", None) and self.cfa_drizzle_cb.isChecked())
+        per_colour = cfa_active and self.settings.value("stacking/cfa_colour_geometry", False, type=bool)
+        entries = list(entries)  # Per-colour fits belong to this group/run.
         gpu_drizzle = None
-        if not _force_cpu and self._hw_accel_enabled() and _torch_ok():
+        # The GPU accumulator has one immutable kernel width for the whole group.
+        if not per_colour and not _force_cpu and self._hw_accel_enabled() and _torch_ok():
             try:
                 from setiastro.saspro.torch_drizzle import DrizzleAccumulator
                 gpu_drizzle = DrizzleAccumulator.create(
@@ -39584,12 +39599,7 @@ class StackingSuiteDialog(QDialog):
             transform is still resolved by the original _n.fit path. Falls back
             to the original if no sibling exists."""
             try:
-                _active = (
-                    bool(self._cfa_for_this_run)
-                    if getattr(self, "_cfa_for_this_run", None) is not None
-                    else bool(getattr(self, "cfa_drizzle_cb", None) and self.cfa_drizzle_cb.isChecked())
-                )
-                if _active:
+                if cfa_active:
                     _sib = self._cfa_sibling_path(orig_path)
                     if os.path.exists(_sib):
                         return _sib
@@ -39771,6 +39781,13 @@ class StackingSuiteDialog(QDialog):
                     if img_data is None:
                         log(f"⚠️ Failed to read {os.path.basename(pixel_path)} – skipping")
                         continue
+                if (per_colour and not pixels_are_registered and pixel_path != orig_file
+                        and img_data.ndim == 3 and img_data.shape[-1] == 3):
+                    from .cfa_drizzle_geometry import bayer_geometry
+                    geometry = bayer_geometry(img_data, H_canvas, log)
+                    if chan in ("R", "G", "B"):
+                        geometry = [geometry["RGB".index(chan)]]
+                    entries[i] = dict(ent, colour_geometry=geometry)
                 # If this is a split dual-band entry, extract channel from the pixel source
                 if chan in ("R", "G", "B"):
                     if img_data.ndim == 3 and img_data.shape[2] >= 3:
@@ -39824,7 +39841,11 @@ class StackingSuiteDialog(QDialog):
                 # ---- deposit ----
                 A23 = H_canvas[:2, :]
 
-                if gpu_drizzle is not None:
+                if entries[i].get("colour_geometry"):
+                    from .cfa_drizzle_geometry import deposit_colours
+                    deposit_colours(img_data, entries[i]["colour_geometry"], drizzle_buffer, coverage_buffer,
+                                    scale_factor, drop_shrink, weight, _kcode, float(gauss_sigma))
+                elif gpu_drizzle is not None:
                     gpu_drizzle.add(img_data, H_canvas, weight)
                 elif deposit_func is drizzle_deposit_numba_naive:
                     drizzle_buffer, coverage_buffer = deposit_func(
@@ -39912,6 +39933,8 @@ class StackingSuiteDialog(QDialog):
         hdr_orig = hdr.copy() if hdr is not None else fits.Header()
         hdr_orig["IMAGETYP"] = "MASTER STACK - DRIZZLE"
         hdr_orig["DRIZFACTOR"] = (float(scale_factor), "Drizzle scale factor")
+        if any(ent.get("colour_geometry") for ent in entries):
+            hdr_orig.add_history("CFA per-colour alignment; RGB drop-width factors 1, 1/sqrt(2), 1")
         hdr_orig["DROPFRAC"] = (float(drop_shrink), "Drizzle drop shrink/pixfrac")
         hdr_orig["CREATOR"] = "SetiAstroSuite"
         hdr_orig["DATE-OBS"] = datetime.utcnow().isoformat()
