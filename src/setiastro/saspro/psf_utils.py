@@ -402,3 +402,147 @@ def compute_psf_kernel_for_image(
         psfs.append(psf / (s + EPS))
     psf = psfs[0] if planes is None else np.stack(psfs, axis=0)
     return (psf, info) if return_info else psf
+
+
+def _window_centroid(patch: np.ndarray, sigma: float, iters: int = 3) -> tuple[float, float]:
+    """Gaussian-windowed centroid (SExtractor winpos style), offsets from the patch centre."""
+    k = patch.shape[0]
+    c = (k - 1) / 2.0
+    yy, xx = np.mgrid[0:k, 0:k].astype(np.float64)
+    p = np.clip(patch.astype(np.float64), 0.0, None)
+    dy = dx = 0.0
+    s2 = 2.0 * max(sigma, 0.5) ** 2
+    for _ in range(iters):
+        w = p * np.exp(-((yy - c - dy) ** 2 + (xx - c - dx) ** 2) / s2)
+        tot = w.sum()
+        if tot <= 0:
+            return 0.0, 0.0
+        ndy = float((w * (yy - c)).sum() / tot)
+        ndx = float((w * (xx - c)).sum() / tot)
+        if abs(ndy) > c or abs(ndx) > c:
+            return 0.0, 0.0
+        dy, dx = ndy, ndx
+    return dy, dx
+
+
+def psf_from_positions(
+    image: np.ndarray,
+    xs, ys,
+    ksize: int,
+    *,
+    planes=None,
+    fwhm_px: float = 3.0,
+    max_stars: int = 80,
+    max_frac_saturation: float = 0.95,
+    clip_levels=None,
+    bg_pad: int = 4,
+    radial_wings: bool = True,
+):
+    """PSF of one frame from stars at KNOWN positions, with no detection pass.
+
+    MFDeconv frames are registered, so their stars sit where the median seed's
+    catalogue says. Detecting them again on every frame (SEP background + an
+    extract waterfall, retried over a ladder of sigmas and kernel sizes) was
+    most of the setup time, and on noisy or background-flattened frames it
+    failed outright and fell back to a Gaussian.
+
+    Per star: a local sky from the median of a ring just outside the k x k cut,
+    the same clipped-core tests as compute_psf_kernel_for_image (raw peak at the
+    clip level, or a flat top), a windowed centroid on this frame's own pixels
+    (alignment residuals), a sub-pixel recentre, and a sum normalisation; the
+    PSF is the median over stars. `image` is the detection plane (luma); with
+    `planes`, the same stars are cut from each plane (the luma centroid for all,
+    so channel registration is untouched) and a star clipped in any plane is
+    dropped from all. Returns (psf, used) or (None, 0): psf is (k,k), or (C,k,k)
+    with planes.
+    """
+    k = int(ksize) | 1
+    h = k // 2
+    srcs = [np.asarray(image)] if planes is None else [np.asarray(p) for p in planes]
+    H, W = srcs[0].shape[-2:]
+    if clip_levels is None:
+        clip_levels = []
+        for p in srcs:
+            f = p[np.isfinite(p)] if p.dtype.kind == "f" else p
+            clip_levels.append(float(np.max(f)) if f.size else 0.0)
+    r_out = h + int(bg_pad)
+    yy, xx = np.mgrid[-r_out:r_out + 1, -r_out:r_out + 1]
+    ring = (np.maximum(np.abs(yy), np.abs(xx)) > h)
+    sig = max(float(fwhm_px), 1.0) / 2.3548
+    stacks = [[] for _ in srcs]
+    for x, y in zip(xs, ys):
+        if len(stacks[0]) >= int(max_stars):
+            break
+        cy, cx = int(round(float(y))), int(round(float(x)))
+        if cy - r_out < 0 or cx - r_out < 0 or cy + r_out + 1 > H or cx + r_out + 1 > W:
+            continue
+        cut, ok = [], True
+        for p, clip in zip(srcs, clip_levels):
+            box = np.asarray(p[cy - r_out:cy + r_out + 1, cx - r_out:cx + r_out + 1], dtype=np.float32)
+            if not np.all(np.isfinite(box)) or np.any(box[r_out - h:r_out + h + 1, r_out - h:r_out + h + 1] == 0.0):
+                ok = False; break                       # no-data or non-finite inside the cut
+            raw = box[r_out - h:r_out + h + 1, r_out - h:r_out + h + 1]
+            if clip > 0 and float(raw.max()) >= max_frac_saturation * clip:
+                ok = False; break
+            patch = raw - float(np.median(box[ring]))
+            peak = float(patch.max())
+            if peak <= 0 or int(np.count_nonzero(patch >= 0.99 * peak)) >= 5:
+                ok = False; break                       # no star here, or a clipped flat top
+            cut.append(patch)
+        if not ok:
+            continue
+        lum = cut[0] if planes is None else np.sum(cut, axis=0)
+        dy, dx = _window_centroid(lum, sig)
+        out = []
+        for patch in cut:
+            try:
+                patch = _shift_patch(patch, -dy, -dx)
+            except Exception:
+                pass
+            s = float(patch.sum())
+            if s <= 0:
+                ok = False; break
+            out.append(patch / (s + EPS))
+        if not ok:
+            continue
+        for st, pt in zip(stacks, out):
+            st.append(pt)
+    used = len(stacks[0])
+    if used == 0:
+        return None, 0
+    psfs = []
+    cc = np.arange(k, dtype=np.float64) - (k - 1) / 2.0
+    ring = np.rint(np.hypot(*np.meshgrid(cc, cc, indexing="ij"))).astype(np.int64)
+    r_core = int(np.ceil(0.75 * max(float(fwhm_px), 2.0))) + 1
+    for st in stacks:
+        psf = np.median(np.stack(st, axis=0), axis=0).astype(np.float64, copy=False)
+        if radial_wings and h > r_core + 2:
+            # Wings as the ring average of the median kernel, minus the outermost ring's
+            # residual pedestal, BEFORE clipping. Clipping a noisy wing at zero keeps only its
+            # positive half: a pedestal over the whole outer kernel, which the deconvolution
+            # then pulls into the star (an undershoot ring that grew with kernel size, -0.7
+            # sigma at 35 px on IC 410). The 2-D core (seeing, guiding) is kept as measured.
+            nr = int(ring.max()) + 1
+            cnt = np.bincount(ring.ravel(), minlength=nr)
+            prof = np.bincount(ring.ravel(), weights=psf.ravel(), minlength=nr) / np.maximum(cnt, 1)
+            ped = float(prof[h])                      # the ring at the kernel's edge is the pedestal
+            prof = prof - ped
+            prof[h:] = 0.0                            # nothing beyond the inscribed circle
+            psf = np.where(ring >= r_core, prof[np.minimum(ring, nr - 1)], psf - ped)
+        psf = np.clip(psf, 0.0, None).astype(np.float32)
+        s = float(psf.sum())
+        if s <= 0:
+            return None, 0
+        # Put the kernel's flux centroid on its centre: deconvolution moves the image
+        # by any offset left there. The per-star windowed centroids align the cores
+        # for a sharp median, but on an asymmetric PSF they are not the flux centroid.
+        my = float((psf.sum(axis=1) * cc).sum() / s)
+        mx = float((psf.sum(axis=0) * cc).sum() / s)
+        if 0.005 < max(abs(my), abs(mx)) < 2.0:
+            try:
+                psf = np.clip(_shift_patch(psf, -my, -mx), 0.0, None)
+                s = float(psf.sum())
+            except Exception:
+                pass
+        psfs.append(psf / (s + EPS))
+    return (psfs[0] if planes is None else np.stack(psfs, axis=0)), used

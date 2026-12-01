@@ -280,7 +280,31 @@ class ViewMixin:
         sw = self.mdi.activeSubWindow()
         if not sw:
             return
-        view = sw.widget()
+        self._zoom_fit_view(sw.widget())
+
+    def _zoom_fit_views_of_docs(self, docs):
+        """Fit every visible view showing one of `docs`, active or not (e.g.
+        after a batch crop). Works on each view directly: making each one
+        active in turn would fire every tool's active-view hook."""
+        def _base(d):   # views hold a _DocProxy; compare the documents behind them
+            return getattr(d, "_base_doc", None) or d
+
+        bases = [_base(d) for d in (docs or []) if d is not None]
+        if not bases:
+            return
+        for sw in self._visible_subwindows():
+            view = sw.widget()
+            doc = getattr(view, "document", None)
+            if doc is not None and any(_base(doc) is b for b in bases):
+                try:
+                    self._zoom_fit_view(view)
+                except Exception:
+                    pass
+
+    def _zoom_fit_view(self, view):
+        """Fit one view's image to its viewport."""
+        if view is None:
+            return
 
         # No 1:1 prelude. This used to call view.set_scale(1.0) first, purely so
         # that _infer_image_size -- which read the label pixmap -- would see the

@@ -3115,7 +3115,9 @@ def multiframe_deconv_normal_rebuild(
 
     if use_torch:
         try:
-            torch.backends.cudnn.benchmark = True
+            # Autotune OFF: 32-240 s per kernel size on full frames, then slower algorithms
+            # than cuDNN's heuristics (measured on IC 410, see mfdeconvsport).
+            torch.backends.cudnn.benchmark = False
             if hasattr(torch.backends, "cudnn"):
                 torch.backends.cudnn.allow_tf32 = False
             if hasattr(torch.backends, "cuda") and hasattr(torch.backends.cuda, "matmul"):

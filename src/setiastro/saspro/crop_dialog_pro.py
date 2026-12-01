@@ -2865,9 +2865,21 @@ class CropDialogPro(QDialog):
             )
             self._maybe_notify_wcs_update(new_meta)
             self.crop_applied.emit(out)
+            self._fit_views_after_crop([self.doc])
             self.close()
         except Exception as e:
             QMessageBox.critical(self, self.tr("Apply failed"), str(e))
+
+    def _fit_views_after_crop(self, docs):
+        """Fit every view showing a cropped document, as Zoom > Fit does,
+        once the views have taken the new size. The dialog asks rather than
+        its openers wiring it, so the toolbar and the preset-shortcut opener
+        behave alike, and a batch fits every cropped view, not just the
+        active one."""
+        fit = getattr(self._main, "_zoom_fit_views_of_docs", None)
+        docs = [d for d in (docs or []) if d is not None]
+        if callable(fit) and docs:
+            QTimer.singleShot(0, lambda: fit(docs))
 
     def _apply_batch(self):
         try:
@@ -2932,6 +2944,7 @@ class CropDialogPro(QDialog):
             return
 
         last_cropped = None
+        cropped_docs = []
         for d in docs:
             img = np.asarray(d.image)
             if img.dtype.kind in "ui":
@@ -2994,6 +3007,7 @@ class CropDialogPro(QDialog):
                     step_name="Crop",
                 )
                 last_cropped = cropped
+                cropped_docs.append(d)
             except Exception:
                 pass
 
@@ -3003,6 +3017,7 @@ class CropDialogPro(QDialog):
         )
         if last_cropped is not None:
             self.crop_applied.emit(last_cropped)
+        self._fit_views_after_crop(cropped_docs)
         self.close()
 
     # =========================================================================

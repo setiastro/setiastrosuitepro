@@ -3,8 +3,10 @@ from __future__ import annotations
 
 # --- stdlib ---
 import os
+import re
 import sys
 import shutil
+import threading
 import warnings
 import webbrowser
 from datetime import datetime
@@ -27,7 +29,7 @@ from PyQt6.QtWidgets import (
     QDialog, QLabel, QLineEdit, QComboBox, QCheckBox, QRadioButton, QButtonGroup,
     QPushButton, QGridLayout, QTreeWidget, QTreeWidgetItem, QHeaderView, QFileDialog,
     QScrollArea, QInputDialog, QMessageBox, QWidget, QHBoxLayout, QVBoxLayout,
-    QSplitter, QFrame, QTabWidget, QTextEdit, QMenu
+    QSplitter, QFrame, QTabWidget, QTextEdit, QMenu, QDoubleSpinBox
 )
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
@@ -39,6 +41,7 @@ except ImportError:
     _HAS_PG = False
 
 from setiastro.saspro.altaz_field_rotation import AltAzFieldRotationDialog
+from setiastro.saspro.equipment_profiles import EquipmentPicker, fov_deg
 
 # ---------------------------------------------------
 #  paths / globals
@@ -586,8 +589,14 @@ class ObjectSearchResultDialog(QDialog):
         pw.addLine(y=0,  pen=pg.mkPen("w", width=1, style=Qt.PenStyle.DashLine))
         pw.addLine(y=30, pen=pg.mkPen("g", width=1, style=Qt.PenStyle.DotLine))
 
-        # ── Custom horizon overlay ────────────────────────────────────────────
+        # ── Imaging floor (WIMS Min Altitude, 20° while unset) ────────────────
         horizon_pts = observer.get("horizon_points", [])
+        imaging_mask, floor_deg, floor_txt = _imaging_window(
+            obj_alts, obj_az, sun_alts, observer, horizon_pts)
+        pw.addLine(y=floor_deg, pen=pg.mkPen((90, 200, 255), width=1,
+                                             style=Qt.PenStyle.DashDotLine))
+
+        # ── Custom horizon overlay ────────────────────────────────────────────
         h_lim = None
         if horizon_pts:
             try:
@@ -653,27 +662,12 @@ class ObjectSearchResultDialog(QDialog):
         layout.addWidget(pw)
 
         # ── Stats label ───────────────────────────────────────────────────────
-        imaging_hrs = float(np.sum((obj_alts >= 20) & (sun_alts < -18))) * (24.0 / len(times))
-
-        if horizon_pts and h_lim is not None:
-            try:
-                effective_mask = (obj_alts >= np.maximum(h_lim, 20.0)) & (sun_alts < -18)
-                effective_hrs  = float(np.sum(effective_mask)) * (24.0 / len(times))
-                stats = QLabel(self.tr(
-                    "Peak altitude: {0:.1f}°  |  "
-                    "Imaging window (>20°, astro night): {1:.1f} h  |  "
-                    "Effective above horizon: {2:.1f} h"
-                ).format(peak_alt, imaging_hrs, effective_hrs))
-            except Exception:
-                stats = QLabel(self.tr(
-                    "Peak altitude: {0:.1f}°  |  "
-                    "Imaging window (>20°, astro night): {1:.1f} h"
-                ).format(peak_alt, imaging_hrs))
-        else:
-            stats = QLabel(self.tr(
-                "Peak altitude: {0:.1f}°  |  "
-                "Imaging window (>20°, astro night): {1:.1f} h"
-            ).format(peak_alt, imaging_hrs))
+        # The window respects the WIMS Min Altitude and the custom horizon.
+        imaging_hrs = float(np.sum(imaging_mask)) * (24.0 / len(times))
+        stats = QLabel(self.tr(
+            "Peak altitude: {0:.1f}°  |  "
+            "Imaging window (above {1}, astro night): {2:.1f} h"
+        ).format(peak_alt, floor_txt, imaging_hrs))
         stats.setStyleSheet("font-size: 11px; padding: 2px 4px;")
         layout.addWidget(stats)
 
@@ -1238,6 +1232,125 @@ def _load_full_catalog(catalog_file: str) -> pd.DataFrame:
         return pd.DataFrame(columns=_USER_OBJECTS_COLS)
 
     return pd.concat(frames, ignore_index=True)
+
+
+# ---------------------------------------------------
+#  Object sizes and frame fill
+# ---------------------------------------------------
+_SIZE_INDEX = None
+_SIZE_BY_ROW: dict = {}
+_SIZE_LOCK = threading.Lock()
+
+
+def _size_index() -> dict:
+    """Name key -> (major, minor) in arcmin for every object the sky chart's
+    catalogs give a size: OpenNGC (NGC/IC/Messier), Sharpless, LBN, LDN, PNG,
+    Caldwell, RCW, the merged dark nebulae, vdB and Cederblad. Built once."""
+    global _SIZE_INDEX
+    with _SIZE_LOCK:
+        if _SIZE_INDEX is None:
+            idx = {}
+            try:
+                from setiastro.saspro import skychart_engine as sce
+                data = sce.get_data(log=lambda _m: None)
+
+                def add(key, r):
+                    maj, mnr = float(r[5]), float(r[6])
+                    if key and maj == maj and maj > 0 and key not in idx:
+                        idx[key] = (maj, mnr if (mnr == mnr and mnr > 0) else maj)
+
+                for r in data.dsos:
+                    for a in r[10]:
+                        add(str(a).upper(), r)
+                for rows in data.extra.values():
+                    for r in rows:
+                        add(sce.canon_id(r[1]) or re.sub(r"\s+", "", r[1]).upper(), r)
+                        for a in r[10]:
+                            add(str(a).upper(), r)
+            except Exception as e:
+                print(f"[WIMS] object sizes unavailable: {e}")
+            _SIZE_INDEX = idx
+        return _SIZE_INDEX
+
+
+def _row_size(name, alt_name, idx) -> tuple:
+    """(major, minor) arcmin for one catalog row, matched by its name or any of
+    its alternative names; (nan, nan) when no catalog gives a size."""
+    key = (str(name), str(alt_name))
+    hit = _SIZE_BY_ROW.get(key)
+    if hit is None:
+        from setiastro.saspro.skychart_engine import canon_id
+        hit = (np.nan, np.nan)
+        for text in key:
+            for part in re.split(r"[,/;]", text):
+                part = part.strip()
+                if not part or part.lower() == "nan":
+                    continue
+                for k in (canon_id(part), re.sub(r"\s+", "", part).upper()):
+                    if k and k in idx:
+                        hit = idx[k]
+                        break
+                if hit[0] == hit[0]:
+                    break
+            if hit[0] == hit[0]:
+                break
+        _SIZE_BY_ROW[key] = hit
+    return hit
+
+
+def _target_sizes(names, alt_names) -> tuple:
+    """(major, minor) arcmin arrays for catalog rows; NaN where unknown."""
+    idx = _size_index()
+    out = np.array([_row_size(a, b, idx) for a, b in zip(names, alt_names)], dtype=float)
+    if out.size == 0:
+        return np.zeros(0), np.zeros(0)
+    return out[:, 0], out[:, 1]
+
+
+def _frame_fill_pct(maj, mnr, fov_w_arcmin, fov_h_arcmin):
+    """Percent of the frame a target spans with the camera turned to suit:
+    the larger of major axis / frame long side and minor axis / frame short
+    side. Over 100 needs a mosaic; NaN where the size is unknown."""
+    long_side = max(fov_w_arcmin, fov_h_arcmin)
+    short_side = min(fov_w_arcmin, fov_h_arcmin)
+    a = np.fmax(maj, mnr)
+    b = np.fmin(maj, mnr)
+    return np.maximum(a / long_side, b / short_side) * 100.0
+
+
+def _size_text(maj, mnr) -> str:
+    """'13.0 x 2.5' (or '6.5' for a round object), in arcmin; '' if unknown."""
+    if not (maj == maj):
+        return ""
+    if not (mnr == mnr) or abs(mnr - maj) < 0.05:
+        return f"{maj:.1f}"
+    return f"{maj:.1f} x {mnr:.1f}"
+
+
+def _imaging_floor(observer) -> float:
+    """Lowest altitude that counts as imaging time: the WIMS Min Altitude, or
+    20 degrees while that is 0 (left at its default)."""
+    try:
+        m = float((observer or {}).get("min_alt", 0.0) or 0.0)
+    except (TypeError, ValueError):
+        m = 0.0
+    return m if m > 0 else 20.0
+
+
+def _imaging_window(obj_alts, obj_az, sun_alts, observer, horizon_points):
+    """(mask, floor in degrees, floor text) of the steps that count as imaging
+    time: astronomical night with the object above the floor (_imaging_floor),
+    or above the custom horizon where that is higher."""
+    base = _imaging_floor(observer)
+    floor = np.full(np.shape(obj_alts), base, dtype=float)
+    if horizon_points:
+        floor = np.maximum(floor, _horizon_limits(obj_az, horizon_points))
+        text = _tr("{0}° and the horizon").format(f"{base:g}")
+    else:
+        text = f"{base:g}°"
+    return (np.asarray(obj_alts) >= floor) & (np.asarray(sun_alts) < -18), base, text
+
+
 # ---------------------------------------------------
 #  Worker thread
 # ---------------------------------------------------
@@ -1249,8 +1362,13 @@ class CalculationThread(QThread):
 
     def __init__(self, latitude, longitude, date, time, timezone,
                 min_altitude, catalog_filters, object_limit,
-                horizon_points=None, type_filters=None, sort_by_score=False):  
+                horizon_points=None, type_filters=None, sort_by_score=False,
+                fov_arcmin=None, fill_gate=None):
         super().__init__()
+        # Frame (width, height) in arcmin of the chosen equipment, or None.
+        self.fov_arcmin = tuple(fov_arcmin) if fov_arcmin else None
+        # (min %, max %, keep targets without a size) or None: no fill gate.
+        self.fill_gate = tuple(fill_gate) if fill_gate else None
         self.latitude        = float(latitude)
         self.longitude       = float(longitude)
         self.date            = date
@@ -1367,6 +1485,18 @@ class CalculationThread(QThread):
             else:
                 df = df[df["Altitude"] >= self.min_altitude]
 
+            # ── Frame fill gate (sizes from the sky chart catalogs) ────────
+            # Sizes for every candidate only when gating; otherwise just for
+            # the rows listed (below), which keeps the first Calculate quick.
+            if self.fov_arcmin and self.fill_gate is not None:
+                _maj, _mnr, fill = self._sizes_and_fill(df)
+                lo, hi, keep_unknown = self.fill_gate
+                lo, hi = min(lo, hi), max(lo, hi)
+                known = np.isfinite(fill)
+                with np.errstate(invalid="ignore"):
+                    keep = (known & (fill >= lo) & (fill <= hi)) | (~known & bool(keep_unknown))
+                df = df[keep]
+
             ra_hours = df["RA"].to_numpy() * (24.0 / 360.0)
             minutes  = ((ra_hours - lst.hour) * u.hour) % (24 * u.hour)
             mins     = minutes.to_value(u.hour) * 60.0
@@ -1411,9 +1541,24 @@ class CalculationThread(QThread):
                     horizon_points=self.horizon_points,
                 )
 
+            # Size and Fill % of the rows listed
+            df = df.copy()
+            maj, mnr, fill = self._sizes_and_fill(df)
+            df["Size"] = [_size_text(a, b) for a, b in zip(maj, mnr)]
+            if fill is not None:
+                df["Fill %"] = np.round(fill, 1)
+
             self.calculation_complete.emit(df, self.tr("Calculation complete."))
         except Exception as e:
             self.calculation_complete.emit(pd.DataFrame(), self.tr("Error: {0!s}").format(e))
+
+    def _sizes_and_fill(self, df):
+        """(major, minor) arcmin and Fill % (None without equipment) per row."""
+        alt_names = (df["Alt Name"].to_numpy() if "Alt Name" in df.columns
+                     else np.full(len(df), "", dtype=object))
+        maj, mnr = _target_sizes(df["Name"].to_numpy(), alt_names)
+        fill = _frame_fill_pct(maj, mnr, *self.fov_arcmin) if self.fov_arcmin else None
+        return maj, mnr, fill
 
     def calculate_lunar_phase(self, t, loc, tz_name):
         moon  = get_body("moon", t, loc)
@@ -2130,7 +2275,10 @@ class ObjectVisibilityDialog(QDialog):
                                  style=Qt.PenStyle.DashLine),
                     name=self.tr("Moon"))
 
-            # Horizon and 30° guide lines already added in _build_ui
+            # Horizon and 30° guide lines already added in _build_ui.
+            # Imaging floor: the WIMS Min Altitude (20° while it is unset).
+            pw.addLine(y=_imaging_floor(self.observer),
+                       pen=pg.mkPen((90, 200, 255), width=1, style=Qt.PenStyle.DashDotLine))
 
             # Mark current observing time
             local_tz  = pytz.timezone(tz)
@@ -2238,8 +2386,11 @@ class ObjectVisibilityDialog(QDialog):
         obj_transit = _to_local(times[peak_idx])
         peak_alt    = float(obj_alts[peak_idx])
 
-        # Imaging window: above 20° during astronomical night
-        imaging_mask = (obj_alts >= 20) & (sun_alts < -18)
+        # Imaging window: astronomical night, above the WIMS Min Altitude (20°
+        # while unset) or the custom horizon where that is higher
+        imaging_mask, _floor, floor_txt = _imaging_window(
+            obj_alts, obj_az, sun_alts, self.observer,
+            self.item_data.get("horizon_points", []))
         imaging_hrs  = float(np.sum(imaging_mask)) * (24.0 / len(times))
 
         # Moon interference: moon above horizon during imaging window
@@ -2254,7 +2405,7 @@ class ObjectVisibilityDialog(QDialog):
             self.tr("Transit:       {0}  (peak alt {1:.1f}°)").format(obj_transit, peak_alt),
             self.tr("Set:           {0}").format(obj_set),
             f"",
-            self.tr("Imaging window (>20°, astro night):  {0:.1f} h").format(imaging_hrs),
+            self.tr("Imaging window (above {0}, astro night):  {1:.1f} h").format(floor_txt, imaging_hrs),
             self.tr("Moon above horizon during window:    {0:.1f} h").format(moon_interference_hrs),
             f"",
         ]
@@ -2368,7 +2519,7 @@ class ObjectVisibilityDialog(QDialog):
 class SortableTreeWidgetItem(QTreeWidgetItem):
     def __lt__(self, other):
         col = self.treeWidget().sortColumn()
-        if col in [3, 4, 5, 7, 10, 12]:
+        if col in [3, 4, 5, 7, 10, 12, 13]:   # ... Magnitude, Fill %, Score
             def _to_float(txt):
                 try:
                     return (0, float(txt))
@@ -3008,11 +3159,14 @@ class WhatsInMySkyDialog(QDialog):
 
         self._build_ui(wrench_path)
         # location, date and time are line edits (not captured); the time zone
-        # is the observer's own setting
-        self._factory = snapshot_controls(self, exclude=(self.timezone_combo,),
+        # and the equipment are the observer's own settings
+        self._factory = snapshot_controls(self, exclude=(self.timezone_combo, self.equipment_picker),
                                           text_fields=(self.min_altitude_entry,))
         self._load_settings_into_ui()
         self._preload_type_filters()
+        # Object sizes come from the sky chart catalogs (~1 s to load once):
+        # start now so the first Calculate doesn't wait. No Qt in there.
+        threading.Thread(target=_size_index, name="wims-sizes", daemon=True).start()
 
         self.calc_thread: Optional[CalculationThread] = None
         self.catalog_file: Optional[str] = None
@@ -3104,6 +3258,49 @@ class WhatsInMySkyDialog(QDialog):
             cat_lay.addWidget(cb, i // 2, i % 2)
             self.catalog_vars[key] = cb
         form.addWidget(cat_grid)
+
+        # Framing: the equipment's field of view and a gate on frame fill
+        form.addWidget(_section(self.tr("Framing")))
+        self.equipment_picker = EquipmentPicker(self, settings=self.settings)
+        self.equipment_picker.setFixedWidth(fixed_w)
+        form.addWidget(self.equipment_picker)
+        fill_tip = self.tr(
+            "Fill % = how much of the frame a target spans with the camera turned to suit: "
+            "the larger of its major axis over the frame's long side and its minor axis "
+            "over the short side. Over 100% needs a mosaic. Sizes come from the sky chart "
+            "catalogs (OpenNGC, Sharpless, LBN, LDN and others).")
+        self.fill_gate_chk = QCheckBox(self.tr("Filter by frame fill"))
+        self.fill_gate_chk.setToolTip(fill_tip)
+        form.addWidget(self.fill_gate_chk)
+        fill_row = QHBoxLayout()
+        fill_row.setContentsMargins(18, 0, 0, 2)
+        fill_row.setSpacing(4)
+        self.fill_min_spin = QDoubleSpinBox()
+        self.fill_max_spin = QDoubleSpinBox()
+        for sp, v in ((self.fill_min_spin, 20.0), (self.fill_max_spin, 100.0)):
+            sp.setRange(0.0, 1000.0)
+            sp.setDecimals(0)
+            sp.setSingleStep(5.0)
+            sp.setSuffix(" %")
+            sp.setValue(v)
+            sp.setToolTip(fill_tip)
+        fill_row.addWidget(self.fill_min_spin)
+        fill_row.addWidget(QLabel("–"))
+        fill_row.addWidget(self.fill_max_spin)
+        fill_row.addStretch(1)
+        form.addLayout(fill_row)
+        self.fill_keep_unknown_chk = QCheckBox(self.tr("Keep targets without a known size"))
+        self.fill_keep_unknown_chk.setChecked(True)
+        self.fill_keep_unknown_chk.setToolTip(self.tr(
+            "Abell clusters, many planetary nebulae and some galaxies have no size in "
+            "the catalogs. Untick to leave them out while filtering by fill."))
+        self.fill_keep_unknown_chk.setStyleSheet("margin-left: 18px;")
+        form.addWidget(self.fill_keep_unknown_chk)
+        self.fill_gate_chk.toggled.connect(self._on_fill_controls_changed)
+        self.fill_min_spin.valueChanged.connect(self._on_fill_controls_changed)
+        self.fill_max_spin.valueChanged.connect(self._on_fill_controls_changed)
+        self.fill_keep_unknown_chk.toggled.connect(self._on_fill_controls_changed)
+        self.equipment_picker.profileChanged.connect(lambda _p: self._sync_fill_controls())
 
         form.addWidget(_section(self.tr("RA/Dec Format")))
         self.ra_dec_degrees = QRadioButton(self.tr("Degrees"))
@@ -3330,7 +3527,7 @@ class WhatsInMySkyDialog(QDialog):
         self.tree.setHeaderLabels([
             "Name","RA","Dec","Altitude","Azimuth",
             "Min→Transit","B/A Transit","°from Moon",
-            "Alt Name","Type","Magnitude","Size (arcmin)","Score","Community"])
+            "Alt Name","Type","Magnitude","Size (arcmin)","Fill %","Score","Community"])
         self.tree.setSortingEnabled(True)
         hdr = self.tree.header()
         hdr.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
@@ -3340,7 +3537,7 @@ class WhatsInMySkyDialog(QDialog):
         self.tree.setAlternatingRowColors(True)
         self.tree.setUniformRowHeights(True)
         self.tree.setFrameShape(QFrame.Shape.NoFrame)
-        for col, w in enumerate([90,65,65,55,55,70,65,70,90,100,50,80,50,50]):
+        for col, w in enumerate([90,65,65,55,55,70,65,70,90,100,50,80,50,50,50]):
             self.tree.setColumnWidth(col, w)
 
         self.tree.itemDoubleClicked.connect(self.on_row_double_click)
@@ -3399,6 +3596,10 @@ class WhatsInMySkyDialog(QDialog):
             date_str = datetime.now().strftime("%Y-%m-%d")
         if not time_str:
             time_str = "22:00"
+        try:
+            _min_alt = float(self.min_altitude_entry.text())
+        except ValueError:
+            _min_alt = 0.0
 
         observer = {
             "lat":             lat,
@@ -3407,6 +3608,7 @@ class WhatsInMySkyDialog(QDialog):
             "time":            time_str,
             "tz":              tz_str,
             "horizon_points":  self._horizon_points,  # ← add this
+            "min_alt":         _min_alt,
         }
 
         dlg = ObjectSearchDialog(catalog, observer, parent=self)
@@ -3811,6 +4013,45 @@ class WhatsInMySkyDialog(QDialog):
         self.object_limit = cast(self.settings.value("object_limit", 100), int, 100)
         if self.settings.value("wims/sort_by_score", False, type=bool):
             self.sort_score_rb.setChecked(True)
+        self._loading_fill = True
+        try:
+            self.fill_gate_chk.setChecked(self.settings.value("wims/fill_gate", False, type=bool))
+            self.fill_min_spin.setValue(cast(self.settings.value("wims/fill_min", 20.0), float, 20.0))
+            self.fill_max_spin.setValue(cast(self.settings.value("wims/fill_max", 100.0), float, 100.0))
+            self.fill_keep_unknown_chk.setChecked(
+                self.settings.value("wims/fill_keep_unknown", True, type=bool))
+        finally:
+            self._loading_fill = False
+        self._sync_fill_controls()
+
+    def _on_fill_controls_changed(self, *_):
+        """Saved on change, like a choice should be (Calculate isn't the only exit)."""
+        if not getattr(self, "_loading_fill", False):
+            self.settings.setValue("wims/fill_gate", self.fill_gate_chk.isChecked())
+            self.settings.setValue("wims/fill_min", float(self.fill_min_spin.value()))
+            self.settings.setValue("wims/fill_max", float(self.fill_max_spin.value()))
+            self.settings.setValue("wims/fill_keep_unknown", self.fill_keep_unknown_chk.isChecked())
+        self._sync_fill_controls()
+
+    def _sync_fill_controls(self):
+        """The gate needs a field of view: off without equipment."""
+        has = self.equipment_picker.profile() is not None
+        self.fill_gate_chk.setEnabled(has)
+        on = has and self.fill_gate_chk.isChecked()
+        for w in (self.fill_min_spin, self.fill_max_spin, self.fill_keep_unknown_chk):
+            w.setEnabled(on)
+
+    def _fill_request(self):
+        """(fov (w, h) arcmin or None, fill gate tuple or None) for a Calculate."""
+        prof = self.equipment_picker.profile()
+        if prof is None:
+            return None, None
+        fw, fh = fov_deg(prof)
+        fov = (fw * 60.0, fh * 60.0)
+        if not self.fill_gate_chk.isChecked():
+            return fov, None
+        return fov, (float(self.fill_min_spin.value()), float(self.fill_max_spin.value()),
+                     self.fill_keep_unknown_chk.isChecked())
 
     def _save_settings(self, lat, lon, date, time, tz, min_alt):
         for k, v in [("latitude", lat), ("longitude", lon), ("date", date),
@@ -3875,12 +4116,14 @@ class WhatsInMySkyDialog(QDialog):
 
         catalogs = [n for n, cb in self.catalog_vars.items() if cb.isChecked()]
         type_filters = self._get_selected_types()
+        fov, fill_gate = self._fill_request()
         self.calc_thread = CalculationThread(
             latitude, longitude, date_str, time_str, tz_str,
             min_alt, catalogs, self.object_limit,
             horizon_points=self._horizon_points,
             type_filters=type_filters,
-            sort_by_score=self.sort_score_rb.isChecked()) 
+            sort_by_score=self.sort_score_rb.isChecked(),
+            fov_arcmin=fov, fill_gate=fill_gate)
         self.catalog_file = self.calc_thread.catalog_file
         self.calc_thread.calculation_complete.connect(self.on_calculation_complete)
         self.calc_thread.lunar_phase_calculated.connect(self.update_lunar_phase)
@@ -3931,13 +4174,13 @@ class WhatsInMySkyDialog(QDialog):
                     dec = float(dec_txt)
  
                 if _ra_in_atlas(ra, dec, self._atlas_entries):
-                    item.setText(13, "✓")
-                    item.setForeground(13,
+                    item.setText(14, "✓")
+                    item.setForeground(14,
                         __import__("PyQt6.QtGui", fromlist=["QBrush"]).QBrush(
                             __import__("PyQt6.QtGui", fromlist=["QColor"]).QColor(
                                 80, 200, 120)))
                 else:
-                    item.setText(13, "")
+                    item.setText(14, "")
             except Exception:
                 pass
 
@@ -3978,7 +4221,12 @@ class WhatsInMySkyDialog(QDialog):
                 sc = SkyCoord(ra=row["RA"] * u.deg, dec=row["Dec"] * u.deg)
                 ra_disp  = sc.ra.to_string(unit=u.hour, sep=":")
                 dec_disp = sc.dec.to_string(unit=u.deg, sep=":")
-            size_arcmin = str(row.get("Info","")) if pd.notna(row.get("Info","")) else ""
+            # the catalogs' size where one is known (the one Fill % uses), else Info
+            size_arcmin = str(row.get("Size", "") or "")
+            if not size_arcmin:
+                size_arcmin = str(row.get("Info","")) if pd.notna(row.get("Info","")) else ""
+            fill = row.get("Fill %", np.nan)
+            fill_txt = f"{float(fill):.1f}" if pd.notna(fill) else ""
             alt_full = str(row.get("Alt Name","")) if pd.notna(row.get("Alt Name","")) else ""
             vals = [
                 str(row.get("Name","") or ""),
@@ -3993,6 +4241,7 @@ class WhatsInMySkyDialog(QDialog):
                 row.get("Type","")     if pd.notna(row.get("Type",""))     else "",
                 str(row.get("Magnitude","")) if pd.notna(row.get("Magnitude","")) else "",
                 size_arcmin,
+                fill_txt,
                 str(row.get("Score", 0.0)),
                 ""  # Community column, to be filled in later
             ]

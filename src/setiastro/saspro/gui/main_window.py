@@ -3227,7 +3227,7 @@ class AstroSuiteProMainWindow(
         except Exception:
             pass
 
-        dlg.crop_applied.connect(lambda *_: QTimer.singleShot(0, self._zoom_active_fit))
+        # The dialog fits every cropped view itself (_fit_views_after_crop).
         dlg.show()
 
     def _open_statistical_stretch(self):

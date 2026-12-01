@@ -26,6 +26,7 @@ from pathlib import Path
 from setiastro.saspro.resources import get_data_path
 from setiastro.saspro.bright_stars import BRIGHT_STARS
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.equipment_profiles import EquipmentPicker
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 if TYPE_CHECKING:
@@ -1806,39 +1807,13 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         self.chk_fov_box = QCheckBox(self.tr("Show FOV box"))
         row3.addWidget(self.chk_fov_box)
 
+        # Focal length, pixel pitch and sensor size: the shared equipment
+        # profiles (also used by WIMS and Field Rotation).
         row3.addSpacing(8)
-        row3.addWidget(QLabel(self.tr("Focal length (mm):")))
-        self.sb_focal = QDoubleSpinBox()
-        self.sb_focal.setRange(1.0, 20000.0)
-        self.sb_focal.setDecimals(1)
-        self.sb_focal.setSingleStep(50.0)
-        self.sb_focal.setValue(500.0)
-        self.sb_focal.setFixedWidth(80)
-        row3.addWidget(self.sb_focal)
-
-        row3.addSpacing(8)
-        row3.addWidget(QLabel(self.tr("Pixel pitch (μm):")))
-        self.sb_pitch = QDoubleSpinBox()
-        self.sb_pitch.setRange(0.5, 30.0)
-        self.sb_pitch.setDecimals(2)
-        self.sb_pitch.setSingleStep(0.5)
-        self.sb_pitch.setValue(3.76)
-        self.sb_pitch.setFixedWidth(70)
-        row3.addWidget(self.sb_pitch)
-
-        row3.addSpacing(8)
-        row3.addWidget(QLabel(self.tr("Sensor (px W×H):")))
-        self.sb_sensor_w = QSpinBox()
-        self.sb_sensor_w.setRange(1, 100000)
-        self.sb_sensor_w.setValue(6248)
-        self.sb_sensor_w.setFixedWidth(70)
-        row3.addWidget(self.sb_sensor_w)
-        row3.addWidget(QLabel("×"))
-        self.sb_sensor_h = QSpinBox()
-        self.sb_sensor_h.setRange(1, 100000)
-        self.sb_sensor_h.setValue(4176)
-        self.sb_sensor_h.setFixedWidth(70)
-        row3.addWidget(self.sb_sensor_h)
+        row3.addWidget(QLabel(self.tr("Equipment:")))
+        self.equipment_picker = EquipmentPicker(self, settings=self._settings, show_summary=False)
+        self.equipment_picker.setMinimumWidth(240)
+        row3.addWidget(self.equipment_picker)
 
         row3.addSpacing(8)
         row3.addWidget(QLabel(self.tr("Rotation (°CW):")))
@@ -1896,15 +1871,11 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         self.chk_compass.toggled.connect(lambda _=False: self._schedule_render(force_refetch=False, delay_ms=150))
         self.chk_scale.toggled.connect(lambda _=False: self._schedule_render(force_refetch=False, delay_ms=150))
         self.chk_fov_box.toggled.connect(lambda _=False: self._on_imaging_train_changed())
-        self.sb_focal.valueChanged.connect(lambda _=0: self._on_imaging_train_changed())
-        self.sb_pitch.valueChanged.connect(lambda _=0: self._on_imaging_train_changed())
-        self.sb_sensor_w.valueChanged.connect(lambda _=0: self._on_imaging_train_changed())
-        self.sb_sensor_h.valueChanged.connect(lambda _=0: self._on_imaging_train_changed())
+        self.equipment_picker.profileChanged.connect(lambda _p: self._on_imaging_train_changed())
         self.sb_rotation.valueChanged.connect(lambda _=0: self._on_imaging_train_changed())
 
-        # focal length, pixel pitch and sensor size are the user's equipment
-        self._factory = snapshot_controls(self._survey_page, exclude=(
-            self.sb_focal, self.sb_pitch, self.sb_sensor_w, self.sb_sensor_h))
+        # the equipment is the user's own, not a setting to reset
+        self._factory = snapshot_controls(self._survey_page, exclude=(self.equipment_picker,))
         self._load_imaging_settings()
         self._on_imaging_train_changed()  # update the FOV readout label
         self.lbl.setText(self.tr("Fetching survey background…"))
@@ -1940,8 +1911,7 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         quiet = (self.cmb_survey, self.cmb_fov, self.sb_px, self.chk_grid,
                  self.chk_stars, self.sb_star_mag, self.chk_dso, self.cmb_dso,
                  self.sb_dso_mag, self.chk_compass, self.chk_scale,
-                 self.chk_fov_box, self.sb_focal, self.sb_pitch,
-                 self.sb_sensor_w, self.sb_sensor_h, self.sb_rotation)
+                 self.chk_fov_box, self.sb_rotation)
         for w in quiet:
             w.blockSignals(True)
         try:
@@ -1967,10 +1937,8 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         self.chk_compass.setChecked(s.value("finder_coord/show_compass", True, type=bool))
         self.chk_scale.setChecked(s.value("finder_coord/show_scale", True, type=bool))
         self.chk_fov_box.setChecked(s.value("finder_coord/show_fov_box", False, type=bool))
-        self.sb_focal.setValue(s.value("finder_coord/focal_mm", 500.0, type=float))
-        self.sb_pitch.setValue(s.value("finder_coord/pixel_pitch", 3.76, type=float))
-        self.sb_sensor_w.setValue(s.value("finder_coord/sensor_w", 6248, type=int))
-        self.sb_sensor_h.setValue(s.value("finder_coord/sensor_h", 4176, type=int))
+        # (finder_coord/focal_mm, pixel_pitch, sensor_w/h only seed the first
+        # equipment profile now)
         self.sb_rotation.setValue(s.value("finder_coord/rotation", 0.0, type=float))
 
     def _save_imaging_settings(self):
@@ -1987,10 +1955,6 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         s.setValue("finder_coord/show_compass", self.chk_compass.isChecked())
         s.setValue("finder_coord/show_scale", self.chk_scale.isChecked())
         s.setValue("finder_coord/show_fov_box", self.chk_fov_box.isChecked())
-        s.setValue("finder_coord/focal_mm", self.sb_focal.value())
-        s.setValue("finder_coord/pixel_pitch", self.sb_pitch.value())
-        s.setValue("finder_coord/sensor_w", self.sb_sensor_w.value())
-        s.setValue("finder_coord/sensor_h", self.sb_sensor_h.value())
         s.setValue("finder_coord/rotation", self.sb_rotation.value())
 
     def _fov_deg(self) -> float:
@@ -2001,6 +1965,7 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
             return 1.0
 
     def _req(self) -> FinderChartRequest:
+        prof = self.equipment_picker.profile()
         return FinderChartRequest(
             survey=str(self.cmb_survey.currentText()),
             scale_mult=1,
@@ -2016,21 +1981,23 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
             show_scale_bar=bool(self.chk_scale.isChecked()),
             out_px=int(self.sb_px.value()),
             overlay_opacity=0.0,
-            show_fov_box=bool(self.chk_fov_box.isChecked()),
-            focal_length_mm=float(self.sb_focal.value()),
-            pixel_pitch_um=float(self.sb_pitch.value()),
-            sensor_w_px=int(self.sb_sensor_w.value()),
-            sensor_h_px=int(self.sb_sensor_h.value()),
+            # no equipment profile: no frame to draw
+            show_fov_box=bool(self.chk_fov_box.isChecked()) and prof is not None,
+            focal_length_mm=float(prof["focal_mm"]) if prof else 500.0,
+            pixel_pitch_um=float(prof["pixel_um"]) if prof else 3.76,
+            sensor_w_px=int(prof["sensor_w_px"]) if prof else 6248,
+            sensor_h_px=int(prof["sensor_h_px"]) if prof else 4176,
             rotation_deg=float(self.sb_rotation.value()),
             **self._skychart_req_fields(),
         )
 
     def _on_imaging_train_changed(self):
         """Update the FOV readout label and schedule a re-render."""
-        fl = float(self.sb_focal.value())
-        pitch = float(self.sb_pitch.value())
-        sw = int(self.sb_sensor_w.value())
-        sh = int(self.sb_sensor_h.value())
+        prof = self.equipment_picker.profile()
+        fl = float(prof["focal_mm"]) if prof else 0.0
+        pitch = float(prof["pixel_um"]) if prof else 0.0
+        sw = int(prof["sensor_w_px"]) if prof else 0
+        sh = int(prof["sensor_h_px"]) if prof else 0
         if fl > 0 and pitch > 0 and sw > 0 and sh > 0:
             fov_w_deg = math.degrees(2 * math.atan((pitch * sw) / (2000.0 * fl)))
             fov_h_deg = math.degrees(2 * math.atan((pitch * sh) / (2000.0 * fl)))

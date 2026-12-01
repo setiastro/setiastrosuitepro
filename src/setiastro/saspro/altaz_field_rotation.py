@@ -33,6 +33,8 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtGui import QFont
 
+from setiastro.saspro.equipment_profiles import EquipmentPicker, sensor_mm
+
 try:
     import pyqtgraph as pg
     _HAS_PG = True
@@ -171,6 +173,12 @@ class AltAzFieldRotationDialog(QDialog):
 
         if alt is not None and az is not None:
             self._calculate()
+        # Another profile changes every number: recalculate once there is a target.
+        self._equipment.profileChanged.connect(self._on_equipment_changed)
+
+    def _on_equipment_changed(self, _profile):
+        if self._alt_edit.text().strip() and self._az_edit.text().strip():
+            self._calculate()
 
     # ── UI ────────────────────────────────────────────────────────────────
 
@@ -219,33 +227,23 @@ class AltAzFieldRotationDialog(QDialog):
         az_hint.setStyleSheet("color: palette(placeholderText);")
         grid.addWidget(az_hint, 0, 4)
 
-        grid.addWidget(QLabel(self.tr("Focal length (mm):")), 1, 0, Qt.AlignmentFlag.AlignRight)
-        self._fl_edit = _le(self.tr("e.g. 600"))
-        grid.addWidget(self._fl_edit, 1, 1)
+        # Focal length, pixel pitch and sensor size come from the shared
+        # equipment profiles (also used by WIMS and the Finder Chart).
+        grid.addWidget(QLabel(self.tr("Equipment:")), 1, 0, Qt.AlignmentFlag.AlignRight)
+        self._equipment = EquipmentPicker(self, settings=self._settings)
+        grid.addWidget(self._equipment, 1, 1, 1, 4)
 
-        grid.addWidget(QLabel(self.tr("Pixel pitch (µm):")),  1, 2, Qt.AlignmentFlag.AlignRight)
-        self._px_edit = _le(self.tr("e.g. 3.76"))
-        grid.addWidget(self._px_edit, 1, 3)
-
-        grid.addWidget(QLabel(self.tr("Sensor width (mm):")),  2, 0, Qt.AlignmentFlag.AlignRight)
-        self._sw_edit = _le(self.tr("e.g. 23.5"))
-        grid.addWidget(self._sw_edit, 2, 1)
-
-        grid.addWidget(QLabel(self.tr("Sensor height (mm):")), 2, 2, Qt.AlignmentFlag.AlignRight)
-        self._sh_edit = _le(self.tr("e.g. 15.6"))
-        grid.addWidget(self._sh_edit, 2, 3)
-
-        grid.addWidget(QLabel(self.tr("Max corner pixels:")),  3, 0, Qt.AlignmentFlag.AlignRight)
+        grid.addWidget(QLabel(self.tr("Max corner pixels:")),  2, 0, Qt.AlignmentFlag.AlignRight)
         self._tol_edit = _le(self.tr("default: 1"))
         self._tol_edit.setText("1")
-        grid.addWidget(self._tol_edit, 3, 1)
+        grid.addWidget(self._tol_edit, 2, 1)
 
         tol_hint = QLabel(
             self.tr("<small>Corner pixel movement before trailing is objectionable. "
                     "1 = tightest, 5–10 = relaxed.</small>"))
         tol_hint.setWordWrap(True)
         tol_hint.setStyleSheet("color: palette(placeholderText);")
-        grid.addWidget(tol_hint, 3, 2, 1, 3)
+        grid.addWidget(tol_hint, 2, 2, 1, 3)
 
         outer.addWidget(input_box)
 
@@ -333,29 +331,17 @@ class AltAzFieldRotationDialog(QDialog):
 
     # ── Persistence ───────────────────────────────────────────────────────
 
+    # The equipment lives in equipment_profiles; the old focal_length /
+    # pixel_pitch / sensor_w / sensor_h keys only seed the first profile.
     def _load_persisted(self):
         s, p = self._settings, self._SETTINGS_PREFIX
-        for edit, key, default in [
-            (self._fl_edit,  "focal_length", ""),
-            (self._px_edit,  "pixel_pitch",  ""),
-            (self._sw_edit,  "sensor_w",     ""),
-            (self._sh_edit,  "sensor_h",     ""),
-            (self._tol_edit, "tolerance",    "1"),
-        ]:
-            val = s.value(p + key, default, str)
-            if val:
-                edit.setText(val)
+        val = s.value(p + "tolerance", "1", str)
+        if val:
+            self._tol_edit.setText(val)
 
     def _save_persisted(self):
         s, p = self._settings, self._SETTINGS_PREFIX
-        for edit, key in [
-            (self._fl_edit,  "focal_length"),
-            (self._px_edit,  "pixel_pitch"),
-            (self._sw_edit,  "sensor_w"),
-            (self._sh_edit,  "sensor_h"),
-            (self._tol_edit, "tolerance"),
-        ]:
-            s.setValue(p + key, edit.text().strip())
+        s.setValue(p + "tolerance", self._tol_edit.text().strip())
 
     # ── Calculate ─────────────────────────────────────────────────────────
 
@@ -377,10 +363,12 @@ class AltAzFieldRotationDialog(QDialog):
         try:
             alt = self._parse_float(self._alt_edit, "Altitude")
             az  = self._parse_float(self._az_edit,  "Azimuth")
-            fl  = self._parse_float(self._fl_edit,  "Focal length")   # noqa: F841
-            px  = self._parse_float(self._px_edit,  "Pixel pitch")
-            sw  = self._parse_float(self._sw_edit,  "Sensor width")
-            sh  = self._parse_float(self._sh_edit,  "Sensor height")
+            prof = self._equipment.profile()
+            if prof is None:
+                raise ValueError(self.tr("Choose your equipment (Edit… adds a profile)"))
+            fl  = prof["focal_mm"]
+            px  = prof["pixel_um"]
+            sw, sh = sensor_mm(prof)
             tol = self._parse_float(self._tol_edit, "Max corner pixels")
 
             if not (0.0 <= alt < 90.0):
