@@ -39,29 +39,48 @@ def _median(values):
         return np.nanmedian(values, axis=0)
 
 
-def _sky_model(paths, shape, check):
+def _sky_model(paths, shape, check, weighted):
     model = np.empty(shape, np.float32)
+    variance = np.empty_like(model) if weighted else None
     for rows, values in _strips(paths, shape):
         check()
         center = _median(values)
-        center[np.isfinite(values).sum(axis=0) < 2] = np.nan
+        count = np.isfinite(values).sum(axis=0)
+        center[count < 2] = np.nan
+        if weighted:
+            sigma = 1.4826 * _median(np.abs(values - center))
+            sigma[count == 2] = 0.  # Use the detector noise floor for a pair.
+            variance[rows] = np.square(sigma)
         model[rows] = center
-    return model
+    return model, variance
 
 
-def _coordinate_flags(scores, low, high):
+def _weighted_residual(residual, variance, native):
+    valid = np.isfinite(residual) & np.isfinite(variance)
+    result = np.full_like(residual, np.nan)
+    if valid.any():
+        centered = residual[valid] - np.median(residual[valid])
+        floor = 1.4826 * np.median(np.abs(centered))
+        sigma = np.maximum(np.sqrt(variance[valid]), floor)
+        sigma = np.maximum(sigma, np.finfo(np.float32).eps * np.abs(native[valid]))
+        result[valid] = centered / np.maximum(sigma, np.finfo(np.float32).tiny)
+    return result
+
+
+def _coordinate_flags(scores, low, high, weighted):
     center = _median(scores)
     delta = scores - center
     sigma = 1.4826 * _median(np.abs(delta))
     # In a noiseless stack the MAD may be exactly zero.
     tolerance = np.finfo(np.float32).eps * np.maximum(1, np.abs(center))
-    sigma = np.maximum(sigma, tolerance)
+    # Standardized measurements already have a predicted unit noise scale.
+    sigma = np.maximum(sigma, 1. if weighted else tolerance)
     return ((delta < -low * sigma) | (delta > high * sigma)) & (
         np.isfinite(scores).sum(axis=0) >= 3)
 
 
 def rejected_frames(frames, ref_shape, directory, low, high, dilation, check, log, *,
-                    clipper=None, frame_weights=None, geometry=None):
+                    clipper=None, frame_weights=None, geometry=None, weighted=True):
     """Yield the original frame order, masking each native colour independently.
 
     Pixels equal to zero are missing observations in SASpro's drizzle inputs.
@@ -102,7 +121,7 @@ def rejected_frames(frames, ref_shape, directory, low, high, dilation, check, lo
             records.append((index, native, transform, registered, levels, matrices))
 
         if sky_paths:
-            model = _sky_model(sky_paths, (*ref_shape, detector_shape[2]), check)
+            model, variance = _sky_model(sky_paths, (*ref_shape, detector_shape[2]), check, weighted)
             for path in sky_paths:
                 path.unlink()
             for index, native, transform, registered, levels, matrices in records:
@@ -116,7 +135,12 @@ def rejected_frames(frames, ref_shape, directory, low, high, dilation, check, lo
                     sky = model[..., c]
                     prediction = _warp(sky, np.isfinite(sky), matrices[c], raw.shape[:2], inverse=True)
                     valid = np.isfinite(plane) & (plane != 0)
-                    scores[..., c] = np.where(valid, (plane - level) - prediction, np.nan)
+                    residual = np.where(valid, (plane - level) - prediction, np.nan)
+                    if weighted:
+                        var = variance[..., c]
+                        mapped = _warp(var, np.isfinite(var), matrices[c], raw.shape[:2], inverse=True)
+                        residual = _weighted_residual(residual, mapped, plane)
+                    scores[..., c] = residual
                 path = root / f"scores-{index}.npy"
                 np.save(path, scores)
                 score_paths.append(path)
@@ -127,7 +151,7 @@ def rejected_frames(frames, ref_shape, directory, low, high, dilation, check, lo
             for rows, scores in _strips(score_paths, detector_shape):
                 check()
                 if clipper is None:
-                    flags = _coordinate_flags(scores, low, high)
+                    flags = _coordinate_flags(scores, low, high, weighted)
                 else:
                     finite = np.isfinite(scores)
                     _, clipped = clipper(np.ma.array(scores, mask=~finite), weights)

@@ -16828,6 +16828,12 @@ class StackingSuiteDialog(QDialog):
         detector_rej.setChecked(self.settings.value("stacking/detector_rejection", False, type=bool))
         detector_rej.toggled.connect(lambda on: self.settings.setValue("stacking/detector_rejection", on))
         layout.addWidget(detector_rej)
+        weight_errors = QCheckBox(self.tr("Weight detector residuals by mapped sky variance"))
+        weight_errors.setChecked(self.settings.value("stacking/detector_weight_errors", True, type=bool))
+        weight_errors.setEnabled(detector_rej.isChecked())
+        detector_rej.toggled.connect(weight_errors.setEnabled)
+        weight_errors.toggled.connect(lambda on: self.settings.setValue("stacking/detector_weight_errors", on))
+        layout.addWidget(weight_errors)
 
         # ─────────────────────────────────────────
         # 5) Reference Frame Selection
@@ -39859,6 +39865,7 @@ class StackingSuiteDialog(QDialog):
                 _dilate_kernel, check_cancel, log,
                 clipper=clipper, frame_weights=_entry_w,
                 geometry=lambda i: entries[i].get("colour_geometry"),
+                weighted=self.settings.value("stacking/detector_weight_errors", True, type=bool),
             )
 
         try:

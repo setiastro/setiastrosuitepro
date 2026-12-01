@@ -46,3 +46,20 @@ def test_integration_clipper_distinguishes_a_perfect_fit_from_missing_data():
     # A zero-valued intensity still means missing data in ordinary integration.
     _, rejected = winsorized_sigma_clip_weighted_np(raw, np.ones(5))
     np.testing.assert_equal(rejected.ravel(), [True, True, True, False, True])
+
+
+def test_sky_variance_and_detector_noise_floor(tmp_path):
+    from setiastro.saspro.detector_rejection import _sky_model, _weighted_residual
+
+    paths = []
+    for i in range(-2, 3):
+        path = tmp_path / f"sky{i}.npy"
+        np.save(path, np.array([[[i], [10*i]]], dtype="f4"))
+        paths.append(path)
+    _, variance = _sky_model(paths, (1, 2, 1), lambda: None, weighted=True)
+    np.testing.assert_allclose(variance.ravel(), np.square([1.4826, 14.826]), rtol=1e-6)
+    residual = np.array([11., 9., 10., 9., 11., 110., 110., np.nan], "f4")
+    var = np.array([0., 0., 0., 0., 0., 1., 100., 4.], "f4")
+    score = _weighted_residual(residual, var, np.ones_like(var))
+    np.testing.assert_allclose(score[5:7], [99/2.9652, 9.9], rtol=1e-5)
+    assert np.isnan(score[-1])
