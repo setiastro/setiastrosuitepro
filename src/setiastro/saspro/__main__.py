@@ -16,8 +16,8 @@ CLI_SUBCOMMANDS = {
     # wrapper aliases
     "cosmicclarity", "cc",
 
-    # cosmicclarity subcommands
-    "sharpen", "denoise", "both", "superres", "satellite",
+    # cosmicclarity subcommands (keep in step with cli.build_cc_parser)
+    "sharpen", "correct", "denoise", "both", "superres", "satellite", "darkstar",
 
     # plate solving (headless; blind-capable)
     "solve", "platesolve",

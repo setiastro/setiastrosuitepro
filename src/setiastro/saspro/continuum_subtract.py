@@ -2,6 +2,7 @@
 from __future__ import annotations
 from setiastro.saspro.main_helpers import non_blocking_sleep
 import os
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 # Optional deps used by the processing threads
@@ -23,10 +24,10 @@ from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QGroupBox, QScrollArea, QDialog, QInputDialog, QFileDialog,
     QMessageBox, QCheckBox, QApplication, QMainWindow, QCheckBox, QComboBox, QSlider, QSizePolicy, QGraphicsScene,QGraphicsPixmapItem,
-    QTabWidget, QSplitter, QGridLayout
+    QTabWidget, QSplitter, QGridLayout, QGraphicsView
 )
 from PyQt6.QtGui import (
-    QPixmap, QImage, QCursor, QWheelEvent
+    QPixmap, QImage, QCursor, QWheelEvent, QTransform
 )
 
 # register QImage for cross-thread signals
@@ -34,7 +35,8 @@ from PyQt6.QtGui import (
 
 from .doc_manager import ImageDocument  # add this import
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image, save_image as legacy_save_image  # CHANGED
-from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
+from setiastro.saspro.imageops.stretch import (
+    stretch_mono_image, stretch_color_image, numba_mono_from_img)
 from setiastro.saspro.imageops.starbasedwhitebalance import (
     apply_star_based_white_balance,
     # Same MAD-sigma-clipped iteration the WB slope solve uses. Private by
@@ -45,6 +47,7 @@ from setiastro.saspro.imageops.starbasedwhitebalance import (
 from setiastro.saspro.legacy.numba_utils import apply_curves_numba
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 # At the top of continuum_subtract.py, with the other imports:
@@ -109,14 +112,99 @@ def apply_curves_adjustment(image, target_median, curves_boost):
     adjusted_image = apply_curves_numba(image_32, xvals, yvals)
     return adjusted_image
 
+# ── Q Preview rendering (pure functions: the full-res layer runs them on a
+#    worker thread) ───────────────────────────────────────────────────────────
+def _q_subtract01(rgb, q, gmed):
+    """clip(r - q*(g - gmed), 0, 1), in place: same operations in the same
+    order as the expression, so bit-identical, without its temporaries."""
+    t = rgb[..., 1] - gmed
+    t *= q
+    np.subtract(rgb[..., 0], t, out=t)
+    np.clip(t, 0.0, 1.0, out=t)
+    return t.astype(np.float32, copy=False)
+
+
+def _q_stretch01(img, params):
+    """stretch_mono_image(no_black_clip=True, target 0.25) with its black
+    point and median given, not measured: the full-res layer uses the whole
+    preview's, since a crop stretched on its own statistics would not match
+    the preview around it."""
+    bp, med = params
+    denom = max(1.0 - bp, 1e-12)
+    out = numba_mono_from_img(np.ascontiguousarray(img, dtype=np.float32),
+                              bp, denom, (med - bp) / denom, 0.25)
+    return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
+
+
+def _q_u8(img01):
+    t = img01 * 255.0
+    t += 0.5
+    return t.astype(np.uint8)
+
+
+def _render_q_detail(full, rect, out_size, q, gmed, stretch_params):
+    """One area of the full-res frame at screen resolution, as uint8."""
+    x0, y0, x1, y1 = rect
+    crop = full[y0:y1, x0:x1]
+    if tuple(out_size) != (x1 - x0, y1 - y0):
+        crop = cv2.resize(crop, tuple(out_size), interpolation=cv2.INTER_AREA)
+    res = _q_subtract01(crop, q, gmed)
+    if stretch_params is not None:
+        res = _q_stretch01(res, stretch_params)
+    return np.ascontiguousarray(_q_u8(res))
+
+
+class _QPreviewView(ZoomableGraphicsView):
+    """ZoomableGraphicsView that says when the visible area has changed (pan,
+    zoom, resize), so the Q preview can redraw it at full resolution."""
+
+    viewChanged = pyqtSignal()
+
+    def scrollContentsBy(self, dx, dy):
+        super().scrollContentsBy(dx, dy)
+        self.viewChanged.emit()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.viewChanged.emit()
+
+    def _apply_zoom(self, up, anchor=None):
+        super()._apply_zoom(up, anchor)
+        self.viewChanged.emit()
+
+    def set_zoom(self, level):
+        super().set_zoom(level)
+        self.viewChanged.emit()
+
+    def fit_to_item(self, item):
+        super().fit_to_item(item)
+        self.viewChanged.emit()
+
+    def reset_zoom(self):
+        super().reset_zoom()
+        self.viewChanged.emit()
+
+
 class QPreviewDialog(QDialog):
     """
     Non-blocking dialog shown after calibration, before final subtraction.
     Lets the user tweak Q per filter with a slider + live autostretch preview.
+
+    Two layers: the downsampled preview (instant while the slider moves) and,
+    once the view magnifies it, the visible area redrawn from the
+    full-resolution frame at screen resolution. The cost depends on the
+    viewport, not the frame: 16-68 ms on a 96 MP frame.
     """
+
+    # How far past 1:1 (one frame pixel per screen pixel) the view may zoom.
+    MAX_PIXEL_ZOOM = 8.0
+    # Opens beside WB Diagnostics the first time; after that, where it was left.
+    GEOMETRY_KEY = _SKEY + "q_preview_geometry"
 
     # emitted when user accepts: dict of {filter_name: q_value}
     accepted_q = pyqtSignal(dict)
+    # full-res layer finished on the worker: (generation, uint8 image, placement)
+    _detail_ready = pyqtSignal(int, object, object)
 
     def __init__(self, calibration_entries: list[dict], parent=None):
         """
@@ -138,12 +226,17 @@ class QPreviewDialog(QDialog):
             Qt.WindowType.WindowMaximizeButtonHint
         )
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
-        self.resize(900, 700)
+        self.geometry_restored = self._restore_geometry()
+        if not self.geometry_restored:
+            self.resize(900, 700)
 
         self._entries     = {e["name"]: e for e in calibration_entries}
         self._q_values    = {e["name"]: DEFAULT_Q for e in calibration_entries}
         self._current     = calibration_entries[0]["name"] if calibration_entries else ""
         self._autostretch = True
+        # (black point, median) of the current preview, so the full-res
+        # layer is stretched exactly like the preview under it.
+        self._stretch_params = None
 
         # debounce timer
         self._debounce = QTimer(self)
@@ -151,14 +244,53 @@ class QPreviewDialog(QDialog):
         self._debounce.setInterval(150)
         self._debounce.timeout.connect(self._update_preview)
 
+        self._detail_timer = QTimer(self)
+        self._detail_timer.setSingleShot(True)
+        self._detail_timer.setInterval(120)
+        self._detail_timer.timeout.connect(self._update_detail)
+
+        self._detail_pool = ThreadPoolExecutor(max_workers=1,
+                                               thread_name_prefix="q-preview")
+        self._detail_gen = 0
+        self._detail_busy = False
+        self._detail_pending = False
+        self._detail_ready.connect(self._on_detail_ready)
+
         self._build_ui()
         self._update_preview()
 
+    # ── geometry ──────────────────────────────────────────────────────────────
+    def _restore_geometry(self) -> bool:
+        try:
+            geom = QSettings().value(self.GEOMETRY_KEY, None)
+            return bool(geom is not None and self.restoreGeometry(geom))
+        except Exception:
+            return False
+
+    def _save_geometry(self):
+        try:
+            QSettings().setValue(self.GEOMETRY_KEY, self.saveGeometry())
+        except Exception:
+            pass
+
+    def closeEvent(self, event):
+        self._save_geometry()
+        super().closeEvent(event)
+
+    def done(self, result):
+        self._save_geometry()
+        self._debounce.stop()
+        self._detail_timer.stop()
+        self._detail_gen += 1                   # a render still running is dropped
+        self._detail_pool.shutdown(wait=False, cancel_futures=True)
+        super().done(result)
+        # Never shown again once finished, but the tab keeps the object
+        # until the next run: drop the full-resolution frames it points at.
+        self._entries = {}
+        self._stretch_params = None
+
     # ── UI construction ───────────────────────────────────────────────────────
     def _build_ui(self):
-        from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
-        from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
-
         outer = QVBoxLayout(self)
         outer.setSpacing(8)
         outer.setContentsMargins(10, 10, 10, 10)
@@ -232,20 +364,24 @@ class QPreviewDialog(QDialog):
 
         # ── graphics view ─────────────────────────────────────────────────────
         self._scene = QGraphicsScene(self)
-        self._view  = ZoomableGraphicsView(self._scene)
+        self._view  = _QPreviewView(self._scene)
         self._view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._pix_item = QGraphicsPixmapItem()
         self._scene.addItem(self._pix_item)
+        # Full-resolution redraw of the visible area, laid over the preview.
+        self._detail_item = QGraphicsPixmapItem()
+        self._detail_item.setZValue(1)
+        self._detail_item.hide()
+        self._scene.addItem(self._detail_item)
+        self._view.viewChanged.connect(self._schedule_detail)
         outer.addWidget(self._view, stretch=1)
 
         # wire zoom buttons
         btn_zoom_out.clicked.connect(self._view.zoom_out)
         btn_zoom_in.clicked.connect(self._view.zoom_in)
-        btn_zoom_1to1.clicked.connect(
-            self._view.one_to_one if hasattr(self._view, "one_to_one") else (lambda: None)
-        )
-        btn_zoom_fit.clicked.connect(lambda: self._view.fit_to_item(self._pix_item))
+        btn_zoom_1to1.clicked.connect(self._zoom_one_to_one)
+        btn_zoom_fit.clicked.connect(self._fit_view)
 
         # ── status + buttons ──────────────────────────────────────────────────
         self._status = QLabel(self.tr("Adjust Q and click Accept to run final subtraction."))
@@ -273,6 +409,7 @@ class QPreviewDialog(QDialog):
 
     def _on_filter_changed(self, name: str):
         self._current = name
+        self._detail_item.hide()        # the last filter's layer, not this one's
         q = self._q_values.get(name, DEFAULT_Q)
         self._q_slider.blockSignals(True)
         self._q_slider.setValue(int(round(q * 100)))
@@ -288,6 +425,7 @@ class QPreviewDialog(QDialog):
 
     def _on_stretch_toggled(self, checked: bool):
         self._autostretch = checked
+        self._detail_item.hide()        # stretched the other way
         self._debounce.start()
 
     def _reset_q(self):
@@ -299,7 +437,60 @@ class QPreviewDialog(QDialog):
         self.accepted_q.emit(dict(self._q_values))
         self.accept()
 
+    # ── view ──────────────────────────────────────────────────────────────────
+    def showEvent(self, event):
+        super().showEvent(event)
+        # Fit once the window has its real size: fitting in __init__ fitted
+        # to the view's pre-layout default size. Deferred so the tab's
+        # first-time tiling has already placed the window.
+        if not getattr(self, "_initial_fit_done", False):
+            self._initial_fit_done = True
+            QTimer.singleShot(0, self._initial_fit)
+
+    def _initial_fit(self):
+        try:
+            if self.layout() is not None:
+                self.layout().activate()
+            self._fit_view()
+        except RuntimeError:
+            pass                                # closed before the timer fired
+
+    def _frame_ratio(self) -> float:
+        """Frame pixels per preview pixel (1.0 when not downsampled)."""
+        entry = self._entries.get(self._current) or {}
+        full, prev = entry.get("balanced"), entry.get("preview")
+        if full is None or prev is None:
+            return 1.0
+        return max(1.0, full.shape[1] / max(1, prev.shape[1]))
+
+    def _fit_view(self):
+        self._view.fit_to_item(self._pix_item)
+        # The view's zoom cap is relative to the fit; let it reach
+        # MAX_PIXEL_ZOOM screen pixels per frame pixel, whatever the fit.
+        m = self._view.transform().m11()
+        if m > 0:
+            self._view._zoom_max = max(
+                12.0, self.MAX_PIXEL_ZOOM * self._frame_ratio() / m)
+
+    def _zoom_one_to_one(self):
+        """One frame pixel per screen pixel (not per preview pixel)."""
+        v = self._view
+        m = v.transform().m11()
+        if m <= 0:
+            return
+        old = v.transformationAnchor()
+        v.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        v.set_zoom(v.zoom_level * self._frame_ratio() / m)
+        v.setTransformationAnchor(old)
+
     # ── preview rendering ─────────────────────────────────────────────────────
+    @staticmethod
+    def _pixmap_u8(u8):
+        u8 = np.ascontiguousarray(u8)
+        h, w = u8.shape[:2]
+        qimg = QImage(u8.data, w, h, w, QImage.Format.Format_Grayscale8).copy()
+        return QPixmap.fromImage(qimg)
+
     def _update_preview(self):
         entry = self._entries.get(self._current)
         if entry is None:
@@ -309,33 +500,132 @@ class QPreviewDialog(QDialog):
         preview = entry["preview"]
         gmed    = entry["green_med"]
 
-        r = preview[..., 0]
-        g = preview[..., 1]
-        result = np.clip(r - q * (g - gmed), 0.0, 1.0).astype(np.float32, copy=False)
-
+        result = _q_subtract01(preview, q, gmed)
         if self._autostretch:
-            from setiastro.saspro.imageops.stretch import stretch_mono_image
-            result = stretch_mono_image(result, target_median=0.25, no_black_clip=True)
-            result = np.clip(result, 0.0, 1.0).astype(np.float32, copy=False)
+            self._stretch_params = (float(result.min()), float(np.median(result)))
+            result = _q_stretch01(result, self._stretch_params)
+        else:
+            self._stretch_params = None
 
-        u8 = (result * 255.0 + 0.5).astype(np.uint8, copy=False)
-        h, w = u8.shape[:2]
-        qimg = QImage(u8.data, w, h, w, QImage.Format.Format_Grayscale8).copy()
-        pm   = QPixmap.fromImage(qimg)
-
-        self._pix_item.setPixmap(pm)
+        self._pix_item.setPixmap(self._pixmap_u8(_q_u8(result)))
         self._scene.setSceneRect(self._pix_item.boundingRect())
 
-        # fit on first render; subsequent slider updates leave zoom alone
-        if not getattr(self, "_initial_fit_done", False):
-            self._initial_fit_done = True
-            self._view.fit_to_item(self._pix_item)
+        # Now, not on the timer: the slider is already debounced. The old
+        # full-res layer stays up until the new one replaces it.
+        self._update_detail()
 
+    def _schedule_detail(self):
+        self._detail_timer.start()
+
+    def _detail_request(self):
+        """What the full-res layer should show now, or None for no layer
+        (the preview already has every pixel the screen can show)."""
+        entry = self._entries.get(self._current)
+        full = entry.get("balanced") if entry else None
+        prev = entry.get("preview") if entry else None
+        if (full is None or prev is None or cv2 is None
+                or (self._autostretch and self._stretch_params is None)):
+            return None
+        fh, fw = full.shape[:2]
+        ph, pw = prev.shape[:2]
+        v = self._view
+        dpr = float(v.devicePixelRatioF() or 1.0)
+        m = v.transform().m11()
+        if fw <= pw or m * dpr <= 1.02:
+            return None
+        sx, sy = pw / fw, ph / fh
+        vis = v.mapToScene(v.viewport().rect()).boundingRect()
+        x0 = max(0, int(np.floor(vis.left() / sx)) - 2)
+        x1 = min(fw, int(np.ceil(vis.right() / sx)) + 2)
+        y0 = max(0, int(np.floor(vis.top() / sy)) - 2)
+        y1 = min(fh, int(np.ceil(vis.bottom() / sy)) + 2)
+        cw, ch = x1 - x0, y1 - y0
+        if cw < 2 or ch < 2:
+            return None
+        # Screen size of that area, never above native.
+        ow = max(1, min(cw, int(np.ceil(cw * sx * m * dpr))))
+        oh = max(1, min(ch, int(np.ceil(ch * sy * m * dpr))))
+        return {
+            "args": (full, (x0, y0, x1, y1), (ow, oh),
+                     self._q_values.get(self._current, DEFAULT_Q),
+                     entry["green_med"],
+                     self._stretch_params if self._autostretch else None),
+            "pos": (x0 * sx, y0 * sy),
+            "scale": (sx * cw / ow, sy * ch / oh),
+        }
+
+    def _update_detail(self):
+        """Redraw the visible area from the full-resolution frame, at screen
+        resolution, once the view magnifies the preview.
+
+        Off the GUI thread: on a 96 MP frame a barely-magnified view covers
+        the whole frame, and that resize alone is ~300 ms. One render at a
+        time; a request made meanwhile runs when it finishes, against the
+        view as it is then.
+        """
+        self._detail_gen += 1
+        try:
+            req = self._detail_request()
+        except Exception as e:
+            print(f"[Continuum Q preview] full-resolution redraw failed: {e}")
+            req = None
+        if req is None:
+            self._detail_item.hide()
+            self._refresh_status()
+            return
+        if self._detail_busy:
+            self._detail_pending = True
+            return
+        gen = self._detail_gen
+        try:
+            fut = self._detail_pool.submit(_render_q_detail, *req["args"])
+        except RuntimeError:
+            return                              # pool shut down: dialog finished
+        self._detail_busy = True
+
+        def _done(f, gen=gen, req=req, sig=self._detail_ready):
+            try:
+                u8 = f.result()
+            except Exception as e:
+                print(f"[Continuum Q preview] full-resolution redraw failed: {e}")
+                u8 = None
+            try:
+                sig.emit(gen, u8, (req["pos"], req["scale"]))
+            except RuntimeError:
+                pass                    # dialog already deleted
+
+        fut.add_done_callback(_done)
+
+    def _on_detail_ready(self, gen, u8, place):
+        self._detail_busy = False
+        if gen == self._detail_gen and u8 is not None:
+            (px, py), (kx, ky) = place
+            item = self._detail_item
+            item.setPixmap(self._pixmap_u8(u8))
+            item.setTransform(QTransform.fromScale(kx, ky))
+            item.setPos(px, py)
+            item.show()
+            self._refresh_status()
+        if self._detail_pending:
+            self._detail_pending = False
+            self._update_detail()
+
+    def _refresh_status(self):
+        entry = self._entries.get(self._current)
+        if not entry:
+            return
+        q = self._q_values.get(self._current, DEFAULT_Q)
         stars = entry.get("star_count", 0)
-        self._status.setText(
-            self.tr("Filter: {0}   Q: {1:.2f}   "
-                    "Stars used for WB: {2}   (preview is downsampled)").format(self._current, q, stars)
-        )
+        full, prev = entry.get("balanced"), entry.get("preview")
+        full_res = self._detail_item.isVisible() or (
+            full is not None and prev is not None and full.shape[1] <= prev.shape[1])
+        if full_res:
+            text = self.tr("Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   "
+                           "(shown at full resolution)")
+        else:
+            text = self.tr("Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   "
+                           "(downsampled preview; zoom in for full resolution)")
+        self._status.setText(text.format(self._current, q, stars))
 
 
 class _CalibrationRunner(QThread):
@@ -1843,6 +2133,9 @@ class ContinuumSubtractTab(QWidget):
             return
 
         self.showSpinner()
+        # A Q Preview from the last run would apply its Q to this run's
+        # entries; close it (it saves its geometry) before they change.
+        self._close_q_preview()
         self._threads          = []
         self._calib_entries    = {}   # name -> entry dict
         self._calib_threads    = {}   # name -> ContinuumProcessingThread
@@ -1905,6 +2198,7 @@ class ContinuumSubtractTab(QWidget):
         self.hideSpinner()
         entries = list(self._calib_entries.values())
 
+        self._close_q_preview()
         dlg = QPreviewDialog(entries, parent=self)
         dlg.accepted_q.connect(self._onQAccepted)
         self._q_preview_dlg = dlg   # prevent GC
@@ -1915,15 +2209,29 @@ class ContinuumSubtractTab(QWidget):
         # fit sit behind a button you have not pressed yet.
         if self._wb_diag_entries:
             self._show_wb_diagnostics()
-            self._tile_with_preview(dlg, getattr(self, "_wb_diag_dlg", None))
+            # Side by side the first time only. After that both windows
+            # reopen where they were closed (each saves its own geometry).
+            if not dlg.geometry_restored:
+                self._tile_with_preview(dlg, getattr(self, "_wb_diag_dlg", None))
+
+    def _close_q_preview(self):
+        """Close the Q Preview if one is open, so it saves its geometry.
+        Closing it is a Cancel: nothing is emitted."""
+        dlg = getattr(self, "_q_preview_dlg", None)
+        self._q_preview_dlg = None
+        if dlg is not None:
+            try:
+                dlg.close()
+                dlg.deleteLater()           # no threads of its own
+            except RuntimeError:
+                pass
 
     @staticmethod
     def _tile_with_preview(q_dlg, diag_dlg):
         """Put the Q dialog and the diagnostics side by side.
 
-        Only on this paired open: a diagnostics window the user has
-        already sized and placed is left where it is when opened on its
-        own from the button.
+        Only on the first paired open (no saved Q Preview geometry yet):
+        after that both windows come back where they were closed.
         """
         if q_dlg is None or diag_dlg is None:
             return
@@ -2528,9 +2836,10 @@ class ContinuumSubtractTab(QWidget):
             QSettings().setValue(_SKEY + "geometry", self.saveGeometry())
         except Exception:
             pass
-        # Parented here, so Qt would destroy it with us anyway -- close it
-        # explicitly so it saves its own geometry first.
+        # Parented here, so Qt would destroy them with us anyway -- close
+        # them explicitly so they save their own geometry first.
         self._close_wb_diag()
+        self._close_q_preview()
         # Disconnect all threads to prevent signals firing into a dead widget
         for t in list(getattr(self, '_calib_threads', {}).values()):
             try:
@@ -2602,8 +2911,10 @@ class ContinuumProcessingThread(QThread):
     processing_complete_starless = pyqtSignal(np.ndarray, int, np.ndarray, np.ndarray)
     status_update = pyqtSignal(str)
 
-    # Max pixels on the long axis for the interactive preview
-    PREVIEW_MAX = 1024
+    # Max pixels on the long axis for the interactive preview. Big enough
+    # that a fitted view rarely magnifies it; past that, the Q Preview
+    # redraws what is on screen from the full-resolution frame.
+    PREVIEW_MAX = 2048
 
     def __init__(self, nb_image, continuum_image, output_linear, *,
                  starless_nb=None, starless_cont=None, starless_only=False,

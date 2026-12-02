@@ -18701,3 +18701,204 @@ _ADDITIONS_2026_12_01_I18N_AUDIT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_I18N_AUDIT.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Texture & Clarity Dehaze slider (dialog + preset editor).
+_ADDITIONS_2026_12_01_DEHAZE = {
+    'TextureClarityDialog': {
+        'Dehaze': 'かすみの除去',
+        '0.00 – 1.00  — lifts the haze veil from the whole image:\ndarkens the sky background and deepens colour.\nNothing is clipped; white stays white.': '0.00 – 1.00  — 画像全体からかすみのベールを取り除きます：\n空の背景を暗くし、色を深めます。\nクリップは発生せず、白は白のままです。',
+    },
+    '_TextureClarityPresetDialog': {
+        'Dehaze': 'かすみの除去',
+        'Amount (0.00 – 1.00):': '量 (0.00 – 1.00):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_DEHAZE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: AAVSO Light Curves window (saved AAVSO files + AAVSO database: light curve, periodogram, phase fold) and its button in Variable Stars & Exoplanets; plot-only strings are not translated in zh/ja/hi/ar.
+_ADDITIONS_2026_12_01_AAVSO_LC = {
+    'AAVSOLightCurves': {
+        'AAVSO returned an unexpected response': 'AAVSO から予期しない応答が返されました',
+        'All points have the same time.': 'すべての点の時刻が同じです。',
+        'Converting times to BJD_TDB…': '時刻を BJD_TDB に変換中…',
+        'Looking up {0} in VSX…': 'VSX で {0} を検索中…',
+        'The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).': '最小周期は正の値で、最大周期より小さくなければなりません (最大周期はデータの期間 {0:.3g} 日までに制限されます)。',
+        'Too few points for a period search (need at least 10).': '周期探索には点が少なすぎます (10 点以上必要です)。',
+        'VSX has no star called “{0}”.': 'VSX に「{0}」という名前の星はありません。',
+        'an AAVSO Exoplanet report (relative flux, not magnitudes)': 'AAVSO 系外惑星レポート (等級ではなく相対フラックス)',
+        'no JD and magnitude columns': 'JD 列と等級列がありません',
+        'no usable observations': '使用できる観測がありません',
+        'not an AAVSO Extended, Visual or data-download file': 'AAVSO Extended、Visual、データダウンロードのいずれのファイルでもありません',
+    },
+    'AAVSOLightCurvesDialog': {
+        "AAVSO Extended or Visual Format files (what Export → AAVSO writes,\nor any WebObs submission), the CSV from the AAVSO website's data\ndownload, or a file saved here.  Pick several at once; opening\nmore adds to what is loaded.": 'AAVSO Extended または Visual 形式のファイル (「エクスポート → AAVSO」\nで書き出したもの、または WebObs への提出データ)、AAVSO ウェブサイトの\nデータダウンロードで得た CSV、またはここで保存したファイル。\n複数を一度に選択できます。さらに開くと読み込み済みのデータに追加されます。',
+        'AAVSO Light Curves': 'AAVSO 光度曲線',
+        'AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)': 'AAVSO ファイル (*.txt *.csv *.dat *.tsv);;すべてのファイル (*)',
+        'AAVSO has no observations of {0} in that date range.': 'AAVSO にはその期間の {0} の観測がありません。',
+        'AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}': 'AAVSO: {1} の観測 {0} 件 (観測者 {2} 人)、{3} → {4}',
+        'Align series': '系列を揃える',
+        'All': 'すべて',
+        'Binned points over the data in the Light Curve tab (never across\nnights).  The Phase Fold tab always bins 50 points per cycle.': '「光度曲線」タブでデータに重ねて描くビン化点 (夜をまたいでは\nビン化しません)。「位相の折りたたみ」タブは常に 1 周期あたり 50 点でビン化します。',
+        'Bins:': 'ビン:',
+        'Cancel': 'キャンセル',
+        'Canceled.': 'キャンセルしました。',
+        'Centre every night of every series on its own median before the\nperiod search and the fold.  For short-period stars (δ Scuti,\nRR Lyrae, short eclipsing binaries) whose zero point drifts from\nnight to night.  Never for slow variables (Miras, semiregulars):\ntheir change from night to night is the signal.': '周期探索と折りたたみの前に、各系列の各夜をそれぞれの中央値で\n中心化します。ゼロ点が夜ごとにずれる短周期星 (たて座δ型、\nこと座RR型、短周期の食連星) 向けです。変化の遅い変光星\n(ミラ型変光星、半規則型変光星) には決して使わないでください:\n夜ごとの変化そのものが信号です。',
+        'Check All': 'すべてチェック',
+        'Check at least one series first.': '先に系列を 1 つ以上チェックしてください。',
+        'Clear': 'クリア',
+        'Cleared.': 'クリアしました。',
+        'Computing the periodogram of {0} points…': '{0} 点のピリオドグラムを計算中…',
+        'Could not save:\n{0}': '保存できませんでした:\n{0}',
+        'Data': 'データ',
+        'Dates:': '期間:',
+        'Download from AAVSO': 'AAVSO からダウンロード',
+        'Downloading from AAVSO… {0:.1f} MB': 'AAVSO からダウンロード中… {0:.1f} MB',
+        'Downloading {0} from AAVSO…': 'AAVSO から {0} をダウンロード中…',
+        'Every observation AAVSO holds.  A well-observed star has hundreds\nof thousands (SS Cyg: ~110 MB for 2009–2026).': 'AAVSO が保有するすべての観測。よく観測されている星では数十万件に\nなります (SS Cyg: 2009–2026 年で ~110 MB)。',
+        'Failed: {0}': '失敗: {0}',
+        'Find Periods': '周期を探索',
+        'From': '範囲',
+        "Held to the span of the data: a longer period isn't covered even once.": 'データの期間までに制限されます: それより長い周期は 1 周期分すらカバーされません。',
+        'Light Curve': '光度曲線',
+        "Lomb-Scargle periodogram of the checked series, each series\ncentred on its own median.  A pulsator's period is the top peak;\nan eclipsing binary's is usually twice it (two minima per orbit).": 'チェックした系列の Lomb-Scargle ピリオドグラム (各系列は\nそれぞれの中央値で中心化)。脈動変光星の周期は最も高いピークです。\n食連星の周期は通常その 2 倍です (1 公転あたり極小が 2 回)。',
+        'Maximum light': '極大',
+        'Minimum light': '極小',
+        'Nights': '夜数',
+        'Observations of the star from the AAVSO International Database\n(VSX API, no login), added to what is loaded.  Your own\nsubmissions are there too.  When you publish AAVSO data, AAVSO\nasks for this acknowledgment:\n\n{0}': 'AAVSO 国際データベースにあるこの星の観測 (VSX API、ログイン\n不要) を、読み込み済みのデータに追加します。自分で提出した\n観測も含まれます。AAVSO のデータを公表する際は、次の謝辞を\n記載するよう AAVSO が求めています:\n\n{0}',
+        'Off': 'オフ',
+        'One row per observer and band (and star).  Checked series are\nplotted and used by the period search; the plots show up to 8.': '観測者とバンド (と星) ごとに 1 行。チェックした系列がプロット\nされ、周期探索に使われます。プロットには最大 8 系列を表示します。',
+        'Open AAVSO Files': 'AAVSO ファイルを開く',
+        'Open AAVSO Files…': 'AAVSO ファイルを開く…',
+        'Open AAVSO files, or download a star from AAVSO.  No frames needed.': 'AAVSO ファイルを開くか、AAVSO から星のデータをダウンロードしてください。フレームは不要です。',
+        'Period Search': '周期探索',
+        'Period:': '周期:',
+        'Periodogram': 'ピリオドグラム',
+        'Periodogram: best period {0:.7g} d of {1} points.': 'ピリオドグラム: 最良周期 {0:.7g} d ({1} 点)。',
+        'Periodogram: no peak found.': 'ピリオドグラム: ピークが見つかりません。',
+        'Phase 0:': '位相 0:',
+        'Phase Fold': '位相の折りたたみ',
+        'Plot': 'プロット',
+        'Points': '点数',
+        'Read {0} of {1} file(s): {2} observations added': '{1} 個中 {0} 個のファイルを読み込みました: {2} 件の観測を追加',
+        'Reading {0} file(s)…': '{0} 個のファイルを読み込み中…',
+        'Remove nightly offsets': '夜ごとのオフセットを除去',
+        'Save Data': 'データを保存',
+        'Save Data…': 'データを保存…',
+        'Save Plot': 'プロットを保存',
+        'Save Plot…': 'プロットを保存…',
+        'Saved {0}': '{0} を保存しました',
+        'Saved {0} observations to {1}': '{0} 件の観測を {1} に保存しました',
+        'Series': '系列',
+        "Shift every series onto the first one's median, removing the zero-\npoint offsets between observers, bands and comparison stars.  The\nperiod search always does this.": 'すべての系列を最初の系列の中央値に合わせてシフトし、観測者、\nバンド、比較星の間のゼロ点オフセットを取り除きます。\n周期探索では常にこの処理を行います。',
+        'Star:': '星:',
+        'The checked series as CSV in the AAVSO data-download layout,\nfor opening here again (offline) or in other software.': 'チェックした系列を AAVSO のデータダウンロードと同じ形式の CSV で保存し、\nここで (オフラインで) または他のソフトウェアで再び開けるようにします。',
+        'The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.': 'グリッドは 300 万周期で打ち切られました (10× オーバーサンプリングより粗い): 完全な分解能を得るには周期範囲を狭めてください。',
+        'The plot in the open tab: 300 dpi PNG, PDF or SVG.': '開いているタブのプロット: 300 dpi の PNG、PDF、SVG。',
+        'The strongest peaks.  Click one to fold the data at it.': '最も強いピーク。クリックするとその周期でデータを折りたたみます。',
+        'These files were not read:': '次のファイルは読み込まれませんでした:',
+        "Type the star's name first (e.g. V336 Aps).": '先に星の名前を入力してください (例: V336 Aps)。',
+        'Uncheck All': 'すべてチェック解除',
+        'VSX Period': 'VSX 周期',
+        'VSX Period: {0:.7g} d': 'VSX 周期: {0:.7g} d',
+        'VSX epoch': 'VSX 元期',
+        "Where phase 0 sits: the faintest or brightest part of the folded\ncurve, or the epoch in the star's VSX record (maximum light for a\npulsator, minimum for an eclipsing binary).": '位相 0 の位置: 折りたたんだ曲線の最も暗い部分か最も明るい部分、\nまたはその星の VSX 記録にある元期 (脈動変光星では極大、\n食連星では極小)。',
+        'e.g. V336 Aps, SS Cyg, 000-BQM-244': '例: V336 Aps、SS Cyg、000-BQM-244',
+        'none': 'なし',
+        'to': '～',
+        '{0:.7g} d   power {1:.3f}': '{0:.7g} d   パワー {1:.3f}',
+        '{0:.7g} d  ({1:.3f} h)   power {2:.3f}': '{0:.7g} d  ({1:.3f} h)   パワー {2:.3f}',
+        '{0} already loaded': '{0} 件は読み込み済み',
+        '{0} fainter-than limits left out': '「〜より暗い」上限観測 {0} 件を除外',
+        '{0} min': '{0} 分',
+        '{0} that failed AAVSO validation left out': 'AAVSO の検証で不合格の観測 {0} 件を除外',
+        '{0} unreadable rows': '{0} 行は読み取り不能',
+        '… and {0} more': '… ほか {0} 件',
+        'd': 'd',
+    },
+    'ExoPlanetWindow': {
+        'AAVSO Light Curves…': 'AAVSO 光度曲線…',
+        'Plot and period-search saved AAVSO files or the AAVSO database,\nwith no frames loaded.  Export each night once, then open the\nfiles together there instead of measuring every sub again.': '保存した AAVSO ファイルや AAVSO データベースのデータを、フレームを\n読み込まずにプロット・周期探索します。各夜を一度ずつエクスポートし、\nサブフレームをすべて測り直す代わりに、そのウィンドウでファイルをまとめて開いてください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_AAVSO_LC.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Continuum Subtract Q Preview status line (full-resolution layer when zoomed in).
+_ADDITIONS_2026_12_02_CONT_QPREVIEW = {
+    'QPreviewDialog': {
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)': 'フィルター: {0}   Q: {1:.2f}   WB に使用した星: {2}   (フル解像度)',
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)': 'フィルター: {0}   Q: {1:.2f}   WB に使用した星: {2}   (プレビューはダウンサンプリング済み。ズームインでフル解像度)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_CONT_QPREVIEW.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Lunar Solver rulers (Measure button, Shift+drag): surface distances between points.
+_ADDITIONS_2026_12_02_LUNAR_RULER = {
+    'LunarSolverDialog': {
+        'Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.': 'ホイール: ズーム。ドラッグ: パン。ダブルクリック: フィット。Shift+ドラッグ: 計測。地形を右クリックすると詳細を表示します。',
+        'Measure': '計測',
+        '{0} m': '{0} m',
+        '{0} km': '{0} km',
+        'Ruler: {0:.0f} px (solve the image to measure in km)': '定規: {0:.0f} px（km で計測するには画像をソルブしてください）',
+        'Ruler: {0:.0f} px (an end is off the Moon)': '定規: {0:.0f} px（片方の端が月の外です）',
+        'Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}': '定規: 月面に沿って {0}、{1:.0f} px、{2} から {3} まで',
+        'Copy the measurement': '計測値をコピー',
+        "Drag across the image to measure a distance along the Moon's surface,\nfor example across a crater. Shift+drag measures without this button.\nEvery drag adds a ruler. Drag an end to adjust it or the line to move it;\nright-click a ruler to delete it.": '画像上をドラッグすると、月面に沿った距離を計測します（クレーターの差し渡しなど）。\nShift+ドラッグなら、このボタンを押さなくても計測できます。\nドラッグするたびに定規が追加されます。端をドラッグすると調整、線をドラッグすると移動します。\n定規を右クリックすると削除できます。',
+        'Delete this ruler': 'この定規を削除',
+        'Copy all measurements': 'すべての計測値をコピー',
+        'Clear all rulers': 'すべての定規を消去',
+        'Open a copy of the image with the labels and rulers drawn in, as a new view': 'ラベルと定規を描き込んだ画像のコピーを新しいビューとして開く',
+        'Drag across the image to measure a distance. Every drag adds a ruler.': '画像上をドラッグすると距離を計測します。ドラッグするたびに定規が追加されます。',
+        'Measure distances: press Measure and drag across the image, or Shift+drag at any time.': '距離の計測：「計測」を押して画像上をドラッグするか、いつでも Shift+ドラッグします。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_LUNAR_RULER.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Partially Registered dialog, "Integrate New Only" choice.
+_ADDITIONS_2026_12_02_STACK_NEW_ONLY = {
+    'StackingSuiteDialog': {
+        'Register {0} New → Integrate New Only': '新規 {0} 枚を位置合わせ → 新規のみ統合',
+        '\n\nOr stack only the {0} new frame(s) into a master of their own.': '\n\nまたは、新しい {0} 枚のフレームのみを統合して別のマスターを作成します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_NEW_ONLY.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Clear All / Clear All Masters buttons.
+_ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
+    'StackingSuiteDialog': {
+        'Clear All': 'すべてクリア',
+        'Clear All Masters': 'マスターをすべてクリア',
+        'Remove every dark frame from this list. Files on disk are not touched.': 'このリストからダークフレームをすべて削除します。ディスク上のファイルは変更されません。',
+        'Remove every master dark from this list. Files on disk are not touched.': 'このリストからマスターダークをすべて削除します。ディスク上のファイルは変更されません。',
+        'Remove every flat frame from this list. Files on disk are not touched.': 'このリストからフラットフレームをすべて削除します。ディスク上のファイルは変更されません。',
+        'Remove every master flat from this list. Files on disk are not touched.': 'このリストからマスターフラットをすべて削除します。ディスク上のファイルは変更されません。',
+        'Remove every light frame from this list. Files on disk are not touched.': 'このリストからライトフレームをすべて削除します。ディスク上のファイルは変更されません。',
+        'Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.': 'このリストからフレームをすべて削除します。ファイルはディスクに残ります。この後にキャリブレーションまたは追加したフレームは再び表示されます。',
+        'The files on disk are not touched.': 'ディスク上のファイルは変更されません。',
+        'Remove all {0} dark frame(s) from the list?': '{0} 枚のダークフレームをすべてリストから削除しますか？',
+        'Remove all {0} flat frame(s) from the list?': '{0} 枚のフラットフレームをすべてリストから削除しますか？',
+        'Remove all {0} light frame(s) from the list?': '{0} 枚のライトフレームをすべてリストから削除しますか？',
+        'Remove all {0} master dark(s) from the list?': '{0} 件のマスターダークをすべてリストから削除しますか？',
+        'Remove all {0} master flat(s) from the list?': '{0} 件のマスターフラットをすべてリストから削除しますか？',
+        'Remove all {0} frame(s) from the Image Integration list?': '画像統合リストから {0} 枚のフレームをすべて削除しますか？',
+        'The files stay on disk. Frames you calibrate or add after this are listed again.': 'ファイルはディスクに残ります。この後にキャリブレーションまたは追加したフレームは再び表示されます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

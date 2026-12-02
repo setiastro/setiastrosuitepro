@@ -3511,6 +3511,11 @@ _RECOMMENDED_STACKING = {
     "mfdeconv/varmap/sample_stride": 8,
     "mfdeconv/varmap/smooth_sigma": 3.0,
     "mfdeconv/varmap/floor": 1e-8,
+    # Where MFDeconv stops (Frank, 2026-12-02): the stars after a few iterations, then the
+    # nebula's shadows and highlights each at their own tolerance (mfdeconv_prep.RegionStop).
+    "mfdeconv/stop/star_iters": 3,
+    "mfdeconv/stop/shadow_tol": 3e-4,
+    "mfdeconv/stop/highlight_tol": 3e-5,
 
     # Comet / star trails
     "comet/enabled": False,
@@ -3539,6 +3544,24 @@ _SM_DEF_MAXOBJS = _RECOMMENDED_STACKING["mfdeconv/star_mask/max_objs"]
 _SM_DEF_KEEPF = _RECOMMENDED_STACKING["mfdeconv/star_mask/keep_floor"]
 _SM_DEF_ES = _RECOMMENDED_STACKING["mfdeconv/star_mask/ellipse_scale"]
 _VM_DEF_STRIDE = _RECOMMENDED_STACKING["mfdeconv/varmap/sample_stride"]
+
+
+def _fmt_mf_tol(v) -> str:
+    """An MFDeconv stop tolerance as short scientific text: 3e-4, 2.5e-5."""
+    mant, ex = f"{float(v):.2e}".split("e")
+    mant = mant.rstrip("0").rstrip(".")
+    return f"{mant}e{int(ex)}"
+
+
+def _parse_mf_tol(text, default) -> float:
+    """Text from a stop-tolerance field (either decimal separator) -> 1e-8..0.1, else default."""
+    try:
+        v = float(str(text).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return float(default)
+    if not (v == v) or v <= 0:
+        return float(default)
+    return float(min(0.1, max(1e-8, v)))
 
 
 def _seed_recommended_stacking_defaults(settings) -> int:
@@ -9011,6 +9034,10 @@ class StackingSuiteDialog(QDialog):
         # integrates the full tree (old twins + freshly registered) instead of
         # only the frames it just aligned.
         self._integrate_full_after_register = None
+        # "Integrate New Only" variant: the new tree frames (normcased), and the
+        # keep-set the completion handler passes to integrate_registered_images.
+        self._integrate_new_only = None
+        self._integrate_keep_only = None
         self._comet_seed = None             # {'path': <original file>, 'xy': (x,y)}
         self._orig2norm = {}                # original path -> normalized *_n.fit
         self._comet_ref_xy = None           # comet coordinate in reference frame
@@ -12099,6 +12126,30 @@ class StackingSuiteDialog(QDialog):
         self.vm_floor_log.setToolTip(self.tr("log10 of variance floor (DN²). -8 ≡ 1e-8."))
         fl_mf.addRow(*_row(self.tr("VarMap floor (log10):"), self.vm_floor_log))
 
+        # Where MFDeconv stops: the stars after a few iterations, then the nebula's
+        # shadows and highlights each at their own tolerance.
+        self.mf_star_iters = QSpinBox(); self.mf_star_iters.setRange(0, 100)
+        self.mf_star_iters.setValue(self.settings.value(
+            "stacking/mfdeconv/stop/star_iters", _RECOMMENDED_STACKING["mfdeconv/stop/star_iters"], type=int))
+        self.mf_star_iters.setToolTip(self.tr(
+            "Iterations the stars get; after that they keep their state while the nebula carries on.\n"
+            "MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings."))
+        fl_mf.addRow(*_row(self.tr("Star iterations:"), self.mf_star_iters))
+
+        self.mf_shadow_tol = QLineEdit(_fmt_mf_tol(self.settings.value(
+            "stacking/mfdeconv/stop/shadow_tol", _RECOMMENDED_STACKING["mfdeconv/stop/shadow_tol"], type=float)))
+        self.mf_shadow_tol.setToolTip(self.tr(
+            "Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\n"
+            "changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4"))
+        fl_mf.addRow(*_row(self.tr("Shadows stop:"), self.mf_shadow_tol))
+
+        self.mf_highlight_tol = QLineEdit(_fmt_mf_tol(self.settings.value(
+            "stacking/mfdeconv/stop/highlight_tol", _RECOMMENDED_STACKING["mfdeconv/stop/highlight_tol"], type=float)))
+        self.mf_highlight_tol.setToolTip(self.tr(
+            "Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\n"
+            "for more detail where the data supports it. The iteration limit still applies. Example: 3e-5"))
+        fl_mf.addRow(*_row(self.tr("Highlights stop:"), self.mf_highlight_tol))
+
         btn_mf_reset = QPushButton(self.tr("Reset MFDeconv to Recommended"))
         btn_mf_reset.setToolTip(
             self.tr("Restore MFDeconv star mask + variance map tuning to the recommended defaults.")
@@ -12125,6 +12176,11 @@ class StackingSuiteDialog(QDialog):
             self.vm_stride.setValue(R("varmap/sample_stride"))        # VarMap sample stride
             self.vm_sigma.setValue(R("varmap/smooth_sigma"))          # VarMap smooth σ
             self.vm_floor_log.setValue(math.log10(R("varmap/floor"))) # VarMap floor (log10)
+
+            # Where it stops
+            self.mf_star_iters.setValue(R("stop/star_iters"))
+            self.mf_shadow_tol.setText(_fmt_mf_tol(R("stop/shadow_tol")))
+            self.mf_highlight_tol.setText(_fmt_mf_tol(R("stop/highlight_tol")))
 
             # Widgets only. OK persists them (save_stacking_settings writes every
             # key above from these widgets); Cancel must leave QSettings untouched.
@@ -12854,6 +12910,12 @@ class StackingSuiteDialog(QDialog):
         self.settings.setValue("stacking/mfdeconv/varmap/smooth_sigma",  float(self.vm_sigma.value()))
         vm_floor = 10.0 ** float(self.vm_floor_log.value())
         self.settings.setValue("stacking/mfdeconv/varmap/floor", vm_floor)
+
+        self.settings.setValue("stacking/mfdeconv/stop/star_iters", int(self.mf_star_iters.value()))
+        self.settings.setValue("stacking/mfdeconv/stop/shadow_tol", _parse_mf_tol(
+            self.mf_shadow_tol.text(), _RECOMMENDED_STACKING["mfdeconv/stop/shadow_tol"]))
+        self.settings.setValue("stacking/mfdeconv/stop/highlight_tol", _parse_mf_tol(
+            self.mf_highlight_tol.text(), _RECOMMENDED_STACKING["mfdeconv/stop/highlight_tol"]))
 
         if   self.mf_eng_cudnn_rb.isChecked(): mf_engine = "cudnn"
         elif self.mf_eng_sport_rb.isChecked(): mf_engine = "sport"
@@ -13635,9 +13697,15 @@ class StackingSuiteDialog(QDialog):
         dark_dir_hint.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
         dark_frames_layout.addWidget(dark_dir_hint)
 
-        self.clear_dark_selection_btn = QPushButton(self.tr("Clear Selection"))
+        self.clear_dark_selection_btn = QPushButton(self.tr("Remove Selected"))
         self.clear_dark_selection_btn.clicked.connect(lambda: self.clear_tree_selection_dark(self.dark_tree, self.dark_files))
-        dark_frames_layout.addWidget(self.clear_dark_selection_btn)
+        self.clear_all_darks_btn = QPushButton(self.tr("Clear All"))
+        self.clear_all_darks_btn.setToolTip(self.tr("Remove every dark frame from this list. Files on disk are not touched."))
+        self.clear_all_darks_btn.clicked.connect(self.clear_all_darks)
+        dark_clear_row = QHBoxLayout()
+        dark_clear_row.addWidget(self.clear_dark_selection_btn)
+        dark_clear_row.addWidget(self.clear_all_darks_btn)
+        dark_frames_layout.addLayout(dark_clear_row)
 
         darks_layout.addLayout(dark_frames_layout, 2)  # Dark Frames Tree takes more space
 
@@ -13720,12 +13788,18 @@ class StackingSuiteDialog(QDialog):
         self.master_dark_btn.clicked.connect(self.load_master_dark)
         main_layout.addWidget(self.master_dark_btn)
 
-        # Add "Clear Selection" button for Master Darks
-        self.clear_master_dark_selection_btn = QPushButton(self.tr("Clear Selection"))
+        # "Remove Selected" / "Clear All Masters" for Master Darks
+        self.clear_master_dark_selection_btn = QPushButton(self.tr("Remove Selected"))
         self.clear_master_dark_selection_btn.clicked.connect(
             lambda: self._remove_selected_masters(self.master_dark_tree)
         )
-        main_layout.addWidget(self.clear_master_dark_selection_btn)
+        self.clear_all_master_darks_btn = QPushButton(self.tr("Clear All Masters"))
+        self.clear_all_master_darks_btn.setToolTip(self.tr("Remove every master dark from this list. Files on disk are not touched."))
+        self.clear_all_master_darks_btn.clicked.connect(lambda: self.clear_all_masters("dark"))
+        master_dark_clear_row = QHBoxLayout()
+        master_dark_clear_row.addWidget(self.clear_master_dark_selection_btn)
+        master_dark_clear_row.addWidget(self.clear_all_master_darks_btn)
+        main_layout.addLayout(master_dark_clear_row)
 
         self.dark_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.dark_tree.customContextMenuRequested.connect(self.dark_tree_context_menu)
@@ -14050,11 +14124,17 @@ class StackingSuiteDialog(QDialog):
         session_hint_label.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
         flat_frames_layout.addWidget(session_hint_label)
 
-        self.clear_flat_selection_btn = QPushButton(self.tr("Clear Selection"))
+        self.clear_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
         self.clear_flat_selection_btn.clicked.connect(
             lambda: self.clear_tree_selection_flat(self.flat_tree, self.flat_files)
         )
-        flat_frames_layout.addWidget(self.clear_flat_selection_btn)
+        self.clear_all_flats_btn = QPushButton(self.tr("Clear All"))
+        self.clear_all_flats_btn.setToolTip(self.tr("Remove every flat frame from this list. Files on disk are not touched."))
+        self.clear_all_flats_btn.clicked.connect(self.clear_all_flats)
+        flat_clear_row = QHBoxLayout()
+        flat_clear_row.addWidget(self.clear_flat_selection_btn)
+        flat_clear_row.addWidget(self.clear_all_flats_btn)
+        flat_frames_layout.addLayout(flat_clear_row)
         flats_layout.addLayout(flat_frames_layout, 3)
 
         # Right controls — simplified, no single global dark override combo
@@ -14121,11 +14201,17 @@ class StackingSuiteDialog(QDialog):
         self.master_flat_btn.clicked.connect(self.load_master_flat)
         main_layout.addWidget(self.master_flat_btn)
 
-        self.clear_master_flat_selection_btn = QPushButton(self.tr("Clear Selection"))
+        self.clear_master_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
         self.clear_master_flat_selection_btn.clicked.connect(
             lambda: self._remove_selected_masters(self.master_flat_tree)
         )
-        main_layout.addWidget(self.clear_master_flat_selection_btn)
+        self.clear_all_master_flats_btn = QPushButton(self.tr("Clear All Masters"))
+        self.clear_all_master_flats_btn.setToolTip(self.tr("Remove every master flat from this list. Files on disk are not touched."))
+        self.clear_all_master_flats_btn.clicked.connect(lambda: self.clear_all_masters("flat"))
+        master_flat_clear_row = QHBoxLayout()
+        master_flat_clear_row.addWidget(self.clear_master_flat_selection_btn)
+        master_flat_clear_row.addWidget(self.clear_all_master_flats_btn)
+        main_layout.addLayout(master_flat_clear_row)
 
         # Initialize the per-group override dict
         if not hasattr(self, "flat_dark_override"):
@@ -14617,6 +14703,11 @@ class StackingSuiteDialog(QDialog):
                             tree.takeTopLevelItem(idx)
             except RuntimeError:
                 pass        # already gone with its group
+        self._forget_master_picks(dead)
+
+    def _forget_master_picks(self, dead: set) -> None:
+        """After masters left the list (dead: their _norm_path_key): forget any
+        group's or frame's pick of them, save the list and refresh the picks."""
         for d in (self.light_master_choice, self.light_frame_master):
             for k, v in list(d.items()):
                 if isinstance(v, str) and v != _PICK_NONE and _norm_path_key(v) in dead:
@@ -14627,6 +14718,191 @@ class StackingSuiteDialog(QDialog):
         self.save_master_paths_to_settings()
         self._refresh_master_picks()
         self._refresh_quick_stack_summary_later()
+
+    # ── Clear All (Darks, Flats, Lights, Image Integration) ───────────────────
+    # Remove Selected works from tree.selectedItems(), and Qt leaves rows that
+    # are not selectable out of that, so Clear All empties each tab's own file
+    # list directly and rebuilds the tree. Nothing on disk is touched.
+    def _confirm_clear_all(self, question: str, note: str | None = None) -> bool:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(self.tr("Clear All"))
+        box.setText(question)
+        box.setInformativeText(note if note is not None
+                               else self.tr("The files on disk are not touched."))
+        ok_btn = box.addButton(self.tr("Clear All"), QMessageBox.ButtonRole.AcceptRole)
+        cancel_btn = box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(cancel_btn)
+        box.exec()
+        return box.clickedButton() is ok_btn
+
+    @staticmethod
+    def _tree_frame_paths(tree) -> list:
+        """Path of every frame row in tree: hidden rows included, control rows
+        (Dark/Flat picks, "N frames") skipped."""
+        out = []
+        stack = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+        while stack:
+            it = stack.pop()
+            if it.childCount():
+                stack.extend(it.child(j) for j in range(it.childCount()))
+            elif not is_control_item(it):
+                p = it.data(0, Qt.ItemDataRole.UserRole)
+                if isinstance(p, str) and p:
+                    out.append(p)
+        return out
+
+    @staticmethod
+    def _files_map_paths(files_map) -> list:
+        return [p for lst in (files_map or {}).values() for p in (lst or [])
+                if isinstance(p, str) and p]
+
+    def clear_all_darks(self):
+        paths = list(dict.fromkeys(self._files_map_paths(self.dark_files)
+                                   + self._tree_frame_paths(self.dark_tree)))
+        if not paths:
+            return
+        if not self._confirm_clear_all(self.tr(
+                "Remove all {0} dark frame(s) from the list?").format(len(paths))):
+            return
+        self._purge_removed_paths(paths)
+        self.dark_files.clear()
+        for attr in ("_dark_temp_item", "_dark_go_item"):
+            cache = getattr(self, attr, None)
+            if isinstance(cache, dict):
+                cache.clear()
+        self.rebuild_dark_tree()
+        self._refresh_quick_stack_summary_later()
+        self.update_status(f"🧹 Cleared {len(paths)} dark frame(s) from the Darks list.")
+
+    def clear_all_flats(self):
+        paths = list(dict.fromkeys(self._files_map_paths(self.flat_files)
+                                   + self._tree_frame_paths(self.flat_tree)))
+        if not paths:
+            return
+        if not self._confirm_clear_all(self.tr(
+                "Remove all {0} flat frame(s) from the list?").format(len(paths))):
+            return
+        self._purge_removed_paths(paths)
+        self.flat_files.clear()
+        # The groups' Dark picks and listed/hidden state go with the groups.
+        self.flat_dark_override.clear()
+        for attr in ("_flat_filter_item", "_flat_exp_item", "_flat_frames_shown"):
+            cache = getattr(self, attr, None)
+            if isinstance(cache, dict):
+                cache.clear()
+        self.rebuild_flat_tree()
+        self._refresh_quick_stack_summary_later()
+        self.update_status(f"🧹 Cleared {len(paths)} flat frame(s) from the Flats list.")
+
+    def clear_all_lights(self):
+        paths = list(dict.fromkeys(self._files_map_paths(self.light_files)
+                                   + self._tree_frame_paths(self.light_tree)))
+        if not paths:
+            return
+        if not self._confirm_clear_all(self.tr(
+                "Remove all {0} light frame(s) from the list?").format(len(paths))):
+            return
+        self._purge_removed_paths(paths)
+        self.light_files = {}
+        # The groups' and frames' Dark/Flat picks go with them, so lights
+        # added later start from the automatic picks.
+        self.light_master_choice.clear()
+        self.light_frame_master.clear()
+        if isinstance(getattr(self, "_light_frames_shown", None), dict):
+            self._light_frames_shown.clear()
+        self.rebuild_light_tree()
+        self._refresh_quick_stack_summary_later()
+        self.update_status(f"🧹 Cleared {len(paths)} light frame(s) from the Lights list.")
+
+    def clear_all_masters(self, kind: str):
+        """Clear All Masters on the Darks ('dark') or Flats ('flat') tab."""
+        tree = self.master_dark_tree if kind == "dark" else self.master_flat_tree
+        paths = list(dict.fromkeys(
+            [p for k, p in (self.master_files or {}).items()
+             if isinstance(p, str) and p and self._master_kind_of_key(k, p) == kind]
+            + self._tree_frame_paths(tree)))
+        if not paths:
+            return
+        question = (self.tr("Remove all {0} master dark(s) from the list?") if kind == "dark"
+                    else self.tr("Remove all {0} master flat(s) from the list?"))
+        if not self._confirm_clear_all(question.format(len(paths))):
+            return
+        dead = {_norm_path_key(p) for p in paths}
+        for k, v in list((self.master_files or {}).items()):
+            if isinstance(v, str) and _norm_path_key(v) in dead:
+                del self.master_files[k]
+        tree.clear()
+        self._forget_master_picks(dead)
+        self.update_status(f"🧹 Cleared {len(paths)} master {kind}(s) from the list.")
+
+    def clear_all_registration(self):
+        """Clear All on the Image Integration tab. Like Remove Selected, the
+        frames are left out for this session only; a frame calibrated again
+        or added with Add Light Files afterwards is listed again."""
+        tree = self.reg_tree
+        paths = list(self._tree_frame_paths(tree))
+        for i in range(tree.topLevelItemCount()):
+            grp = tree.topLevelItem(i).data(0, Qt.ItemDataRole.UserRole) or []
+            if isinstance(grp, (list, tuple)):
+                paths.extend(p for p in grp if isinstance(p, str) and p)
+        # Still filling in the background: take the frames it will list too.
+        scan_pending = getattr(self, "_cal_scan_stop", None) is not None
+        if scan_pending:
+            paths.extend(e.path for e in self._calibrated_scan_entries())
+        paths = list(dict.fromkeys(paths))
+        if not paths:
+            return
+        if not self._confirm_clear_all(
+                self.tr("Remove all {0} frame(s) from the Image Integration list?").format(len(paths)),
+                self.tr("The files stay on disk. Frames you calibrate or add after this "
+                        "are listed again.")):
+            return
+        if scan_pending:
+            self._cancel_calibrated_scan()
+        self._exclude_reg_paths(paths)
+        self.reg_files = {}
+        tree.clear()
+        self._refresh_reg_tree_summaries()
+        self._refresh_quick_stack_summary_later()
+        self.update_status(f"🧹 Cleared {len(paths)} frame(s) from the Image Integration list.")
+
+    def _exclude_reg_paths(self, paths) -> set:
+        """Leave paths out of the Image Integration tree for this session (see
+        _calibrated_scan_entries), remembering when, so a frame written again
+        afterwards (recalibrated) comes back. Returns the normalized keys."""
+        if not isinstance(getattr(self, "deleted_calibrated_files", None), set):
+            self.deleted_calibrated_files = {
+                os.path.normcase(os.path.abspath(f))
+                for f in (getattr(self, "deleted_calibrated_files", None) or [])}
+        if not isinstance(getattr(self, "_reg_excluded_at", None), dict):
+            self._reg_excluded_at = {}
+        now = time.time_ns()
+        dead = {os.path.normcase(os.path.abspath(p)) for p in paths if isinstance(p, str)}
+        self.deleted_calibrated_files |= dead
+        for k in dead:
+            self._reg_excluded_at[k] = now
+        if getattr(self, "manual_light_files", None):
+            self.manual_light_files = [
+                p for p in self.manual_light_files
+                if os.path.normcase(os.path.abspath(p)) not in dead
+            ]
+        return dead
+
+    def _unexclude_reg_paths(self, keys) -> None:
+        """Undo _exclude_reg_paths for these normalized keys."""
+        keys = set(keys)
+        cur = getattr(self, "deleted_calibrated_files", None)
+        if isinstance(cur, set):
+            cur -= keys
+        elif cur:
+            self.deleted_calibrated_files = {
+                k for k in (os.path.normcase(os.path.abspath(f)) for f in cur)
+                if k not in keys}
+        excl_at = getattr(self, "_reg_excluded_at", None)
+        if isinstance(excl_at, dict):
+            for k in keys:
+                excl_at.pop(k, None)
 
     # -- frames rows -----------------------------------------------------------
     def _apply_frames_shown(self, group, frames_item, shown: bool):
@@ -15129,7 +15405,13 @@ class StackingSuiteDialog(QDialog):
 
         clear_selection_btn = QPushButton(self.tr("Remove Selected"))
         clear_selection_btn.clicked.connect(lambda: self.clear_tree_selection_light(self.light_tree))
-        layout.addWidget(clear_selection_btn)
+        self.clear_all_lights_btn = QPushButton(self.tr("Clear All"))
+        self.clear_all_lights_btn.setToolTip(self.tr("Remove every light frame from this list. Files on disk are not touched."))
+        self.clear_all_lights_btn.clicked.connect(self.clear_all_lights)
+        light_clear_row = QHBoxLayout()
+        light_clear_row.addWidget(clear_selection_btn)
+        light_clear_row.addWidget(self.clear_all_lights_btn)
+        layout.addLayout(light_clear_row)
 
         # Cosmetic Correction & Pedestal Controls
         correction_layout = QHBoxLayout()
@@ -16716,6 +16998,13 @@ class StackingSuiteDialog(QDialog):
         self.clear_selection_btn.clicked.connect(lambda: self.clear_tree_selection_registration(self.reg_tree))
         btn_layout.addWidget(self.clear_selection_btn)
 
+        self.clear_all_reg_btn = QPushButton(self.tr("Clear All"))
+        self.clear_all_reg_btn.setToolTip(self.tr(
+            "Remove every frame from this list. The files stay on disk; frames you "
+            "calibrate or add after this are listed again."))
+        self.clear_all_reg_btn.clicked.connect(self.clear_all_registration)
+        btn_layout.addWidget(self.clear_all_reg_btn)
+
         layout.addLayout(btn_layout)
 
         # ─────────────────────────────────────────
@@ -18039,17 +18328,11 @@ class StackingSuiteDialog(QDialog):
         # If you want a separate "Exclude" feature later, keep _reg_excluded_files for that.
         # For now, removing should be reversible via "Add Light Files".
 
-        # Persist "removed from registration" list (session)
-        dead = {os.path.normcase(os.path.abspath(p)) for p in removed_paths if isinstance(p, str)}
-        if dead:
-            self.deleted_calibrated_files |= dead
-
-        # Also prune manual list so it doesn't re-inject removed files *in this session*
-        if hasattr(self, "manual_light_files") and self.manual_light_files:
-            self.manual_light_files = [
-                p for p in self.manual_light_files
-                if os.path.normcase(os.path.abspath(p)) not in dead
-            ]
+        # Persist "removed from registration" list (session), and prune the
+        # manual list so it doesn't re-inject removed files *in this session*.
+        # A removed frame written again later (recalibrated) or picked again
+        # with Add Light Files comes back.
+        self._exclude_reg_paths(removed_paths)
 
         # refresh UI
         # IMPORTANT: do NOT call populate_calibrated_lights() here, it can resurrect removed items
@@ -18426,6 +18709,18 @@ class StackingSuiteDialog(QDialog):
                 dead = set(self.deleted_calibrated_files)
 
         if dead:
+            # A removed frame written again since it was removed (calibrated
+            # again) is a new frame: list it again.
+            excl_at = getattr(self, "_reg_excluded_at", None) or {}
+            back = set()
+            for e in entries:
+                k = os.path.normcase(os.path.abspath(e.path))
+                t = excl_at.get(k)
+                if k in dead and t is not None and e.mtime_ns is not None and e.mtime_ns > t:
+                    back.add(k)
+            if back:
+                dead -= back
+                self._unexclude_reg_paths(back)
             entries = [
                 e for e in entries
                 if os.path.normcase(os.path.abspath(e.path)) not in dead
@@ -18762,18 +19057,10 @@ class StackingSuiteDialog(QDialog):
 
         self.settings.setValue("last_opened_folder", os.path.dirname(files[0]))
 
-        dead = set()
-        if hasattr(self, "deleted_calibrated_files") and self.deleted_calibrated_files:
-            if isinstance(self.deleted_calibrated_files, list):
-                dead = {os.path.normcase(os.path.abspath(f)) for f in self.deleted_calibrated_files}
-            else:
-                dead = set(self.deleted_calibrated_files)
-
-        # Exclude files the user has removed previously in this session
-        new_files = [
-            f for f in files
-            if os.path.normcase(os.path.abspath(f)) not in dead
-        ]
+        # Picking a frame removed earlier this session (Remove Selected /
+        # Clear All) brings it back: removing is undone by adding again.
+        self._unexclude_reg_paths({os.path.normcase(os.path.abspath(f)) for f in files})
+        new_files = list(files)
 
         # Deduplicate while preserving order
         merged = list(dict.fromkeys(self.manual_light_files + new_files))
@@ -28193,6 +28480,7 @@ class StackingSuiteDialog(QDialog):
             # Start clean: no stale "integrate full set after register" request
             # can survive from a previous (e.g. cancelled) run.
             self._integrate_full_after_register = None
+            self._integrate_new_only = None
             self.extract_light_files_from_tree(debug=True)
 
             if self.star_trail_mode:
@@ -28344,8 +28632,23 @@ class StackingSuiteDialog(QDialog):
                     self.update_status("❌ Registration cancelled.")
                     self._set_registration_busy(False)
                     return
+                if _decision == "skip_set":
+                    # "Integrate New Only" chosen on an earlier set; this one
+                    # has no new frames, so there is nothing to stack.
+                    self.update_status((f"⏭️ Set '{_set_name}': no new frames — skipped "
+                        f"(integrating new frames only)."))
+                    self._set_registration_busy(False)
+                    if not self._reg_queue_advance():
+                        mon = getattr(self, "_exec_monitor", None)
+                        if mon is not None:
+                            try:
+                                mon.finish_all(ok=True)
+                            except Exception:
+                                pass
+                    return
                 # "register_new"  → self.light_files pruned to the unmatched set;
-                #                   union integration fires on completion.
+                #                   union integration fires on completion
+                #                   (only the new frames for "Integrate New Only").
                 # "register_all" / None → fall through to normal registration.
 
             # dual-band split unchanged...
@@ -29049,8 +29352,12 @@ class StackingSuiteDialog(QDialog):
             # its choices were thrown away. Leave it to that step.
             # ─────────────────────────────────────────────────────────────
             if getattr(self, "_integrate_full_after_register", None):
-                self.update_status("ℹ️ Sub rejection deferred to integration, where it "
-                                   "covers the full set (existing + new frames).")
+                if getattr(self, "_integrate_new_only", None):
+                    self.update_status("ℹ️ Sub rejection deferred to integration "
+                                       "of the new frames.")
+                else:
+                    self.update_status("ℹ️ Sub rejection deferred to integration, where it "
+                                       "covers the full set (existing + new frames).")
             else:
                 try:
                     self._apply_sub_rejection(
@@ -31786,6 +32093,7 @@ class StackingSuiteDialog(QDialog):
                 pass
         for _attr in (
             "_integrate_full_after_register",
+            "_integrate_new_only",
             "_partial_merge_sasd",
             "_partial_sasd_snapshot",
             "_partial_saved_ref",
@@ -31814,6 +32122,13 @@ class StackingSuiteDialog(QDialog):
         """
         full_tree = getattr(self, "_integrate_full_after_register", None)
         if not full_tree:
+            return False
+        # "Integrate New Only": the new frames ARE the stack, and registering
+        # them failed, so there is nothing to integrate -- abort like a
+        # normal run instead of stacking the earlier frames.
+        if getattr(self, "_integrate_new_only", None):
+            self.update_status("⚠️ The new frames did not register, so there is "
+                               "nothing to integrate (integrating new frames only).")
             return False
 
         # Work out the leave-out set BEFORE _abort_partial_reg_state() clears
@@ -32462,8 +32777,10 @@ class StackingSuiteDialog(QDialog):
                     pass
 
             # --- Clear all partial-run session flags ---
+            _new_only = getattr(self, "_integrate_new_only", None)
             for _attr in (
                 "_integrate_full_after_register",
+                "_integrate_new_only",
                 "_partial_merge_sasd",
                 "_partial_sasd_snapshot",
                 "_partial_saved_ref",
@@ -32484,8 +32801,13 @@ class StackingSuiteDialog(QDialog):
                 k for k, norm in self._orig2norm.items()
                 if os.path.normcase(os.path.normpath(norm)) not in _registered
             }
-            self.update_status(("🔗 New frames registered. Integrating the full set "
-                "(existing + newly registered)…"))
+            if _new_only:
+                # "Integrate New Only": integration keeps just these frames.
+                self._integrate_keep_only = set(_new_only)
+                self.update_status("🔗 New frames registered. Integrating only the new frames…")
+            else:
+                self.update_status(("🔗 New frames registered. Integrating the full set "
+                    "(existing + newly registered)…"))
             self._set_registration_busy(False)
             self.integrate_registered_images()
             return
@@ -33320,6 +33642,13 @@ class StackingSuiteDialog(QDialog):
                 "prepass_payload": group_prepass,
                 "reference_header": group_prepass.get("ref_header"),
                 "seed_image": seed_image_prepass,
+                # where it stops: stars, then the nebula's shadows and highlights
+                "star_iters": self.settings.value(
+                    "stacking/mfdeconv/stop/star_iters", _RECOMMENDED_STACKING["mfdeconv/stop/star_iters"], type=int),
+                "shadow_tol": self.settings.value(
+                    "stacking/mfdeconv/stop/shadow_tol", _RECOMMENDED_STACKING["mfdeconv/stop/shadow_tol"], type=float),
+                "highlight_tol": self.settings.value(
+                    "stacking/mfdeconv/stop/highlight_tol", _RECOMMENDED_STACKING["mfdeconv/stop/highlight_tol"], type=float),
             })
             mf_kwargs.update(mf_optional)
 
@@ -36914,13 +37243,19 @@ class StackingSuiteDialog(QDialog):
           "register_new"  – self.light_files has been pruned to the unmatched
                             frames; caller registers normally and the full-set
                             union integration fires automatically on completion
-                            (self._integrate_full_after_register is set).
+                            (self._integrate_full_after_register is set). With
+                            "Integrate New Only", self._integrate_new_only also
+                            holds the new frames and only they are integrated.
           "register_all"  – proceed with a normal full registration (no change).
+          "skip_set"      – a later set of a multi-set run with no new frames,
+                            after the user chose "Integrate New Only"; nothing
+                            to stack for this set.
           None            – nothing usable found / dialog unavailable; caller
                             proceeds normally.
         """
         # Clear any stale flag from a previous run.
         self._integrate_full_after_register = None
+        self._integrate_new_only = None
 
         light_files = getattr(self, "light_files", None)
         if not light_files:
@@ -36994,6 +37329,8 @@ class StackingSuiteDialog(QDialog):
                     return "register_all"
                 if cached == "cancel":
                     return "cancel"
+                if cached == "reuse_new_only":
+                    return "skip_set"  # no new frames in this set
                 return "integrate"  # cached == "reuse"
 
             msg = self.tr(
@@ -37057,82 +37394,117 @@ class StackingSuiteDialog(QDialog):
                 except Exception:
                     can_merge_append = False
 
+        # "Register N New → Integrate New Only" stacks just the new frames
+        # into a master of their own. They register exactly as for Integrate
+        # All (anchored to the existing grid, so Aligned_Images stays one
+        # grid for any later full integration); only the hand-off differs.
+        # The integrate step drizzles from per-frame header stamps, not from
+        # the .sasd, so it is offered even when no mergeable .sasd exists.
+        new_only = False
+
         if drizzle_on and not can_merge_append:
-            # Only Register-All or Cancel are meaningful here. On a later set,
-            # honor the cached choice: a prior "cancel" cancels; anything else
-            # (including a "reuse" intent that can't be satisfied under drizzle
-            # without a mergeable .sasd) falls back to a full re-registration.
+            # Integrate All is not offered here. On a later set, honor the
+            # cached choice: "cancel" cancels, "reuse_new_only" stacks the new
+            # frames, anything else (including a "reuse" intent that can't be
+            # satisfied under drizzle without a mergeable .sasd) falls back to
+            # a full re-registration.
+            cached = getattr(self, "_reg_precheck_choice", None)
+            if cached == "reuse_new_only":
+                new_only = True
+            elif cached is not None:
+                return "cancel" if cached == "cancel" else "register_all"
+            else:
+                # Drizzle wants uniform coverage. Without a mergeable .sasd
+                # we'd end up with per-frame transforms only for the newly-
+                # registered stragglers, so tell the user honestly and offer
+                # full re-reg (or stacking the new frames on their own).
+                box = QMessageBox(self)
+                box.setIcon(QMessageBox.Icon.Information)
+                box.setWindowTitle(self.tr("Partially Registered"))
+                box.setText(self.tr(
+                    "{0} of {1} frame(s) are already registered, "
+                    "but Drizzle is enabled and no compatible transform file "
+                    "(alignment_transforms.sasd) was found next to the existing "
+                    "aligned frames.\n\nWithout it, only the new frames would "
+                    "have drizzle transforms, so all {1} will be "
+                    "re-registered instead."
+                ).format(n_matched, n_total) + self.tr(
+                    "\n\nOr stack only the {0} new frame(s) into a master of "
+                    "their own."
+                ).format(n_unmatched))
+                all_btn = box.addButton(self.tr("Register All"),
+                                        QMessageBox.ButtonRole.AcceptRole)
+                new_only_btn = box.addButton(
+                    self.tr("Register {0} New → Integrate New Only").format(n_unmatched),
+                    QMessageBox.ButtonRole.ActionRole)
+                box.addButton(QMessageBox.StandardButton.Cancel)
+                box.setDefaultButton(all_btn)
+                box.exec()
+                clicked = box.clickedButton()
+                if clicked is new_only_btn:
+                    self._reg_precheck_choice = "reuse_new_only"
+                    new_only = True
+                elif clicked is all_btn:
+                    self._reg_precheck_choice = "register_all"
+                    return "register_all"
+                else:
+                    self._reg_precheck_choice = "cancel"
+                    return "cancel"
+        else:
+            # Drizzle-off partial, or drizzle-on with a mergeable .sasd →
+            # offer the real time-saver: register only the stragglers, then
+            # integrate (and, if drizzle is on, merge-append into the existing
+            # .sasd first). On a later set, reuse the first set's decision:
+            # "reuse" / "reuse_new_only" fall through to the register-new
+            # setup below, the others return immediately.
             cached = getattr(self, "_reg_precheck_choice", None)
             if cached is not None:
-                return "cancel" if cached == "cancel" else "register_all"
-
-            # Drizzle wants uniform coverage. Without a mergeable .sasd we'd
-            # end up with per-frame transforms only for the newly-registered
-            # stragglers, so tell the user honestly and offer full re-reg.
-            box = QMessageBox(self)
-            box.setIcon(QMessageBox.Icon.Information)
-            box.setWindowTitle(self.tr("Partially Registered"))
-            box.setText(self.tr(
-                "{0} of {1} frame(s) are already registered, "
-                "but Drizzle is enabled and no compatible transform file "
-                "(alignment_transforms.sasd) was found next to the existing "
-                "aligned frames.\n\nWithout it, only the new frames would "
-                "have drizzle transforms, so all {1} will be "
-                "re-registered instead."
-            ).format(n_matched, n_total))
-            box.addButton(self.tr("Register All"), QMessageBox.ButtonRole.AcceptRole)
-            box.addButton(QMessageBox.StandardButton.Cancel)
-            box.exec()
-            role = box.buttonRole(box.clickedButton())
-            if role == QMessageBox.ButtonRole.AcceptRole:
-                self._reg_precheck_choice = "register_all"
-                return "register_all"
-            self._reg_precheck_choice = "cancel"
-            return "cancel"
-
-        # Drizzle-off partial, or drizzle-on with a mergeable .sasd → offer
-        # the real time-saver: register only the stragglers, then integrate
-        # (and, if drizzle is on, merge-append into the existing .sasd first).
-        # On a later set, reuse the first set's decision: "reuse" falls through
-        # to the register-new setup below, the others return immediately.
-        cached = getattr(self, "_reg_precheck_choice", None)
-        if cached is not None:
-            if cached == "register_all":
-                return "register_all"
-            if cached == "cancel":
-                return "cancel"
-            # cached == "reuse" → fall through to the register-new setup.
-        else:
-            box = QMessageBox(self)
-            box.setIcon(QMessageBox.Icon.Question)
-            box.setWindowTitle(self.tr("Partially Registered"))
-            _dz_note = ""
-            if drizzle_on and can_merge_append:
-                _dz_note = self.tr(
-                    "\n\nDrizzle is enabled: the new transforms will be merged "
-                    "into the existing alignment_transforms.sasd so all frames "
-                    "are drizzled uniformly."
-                )
-            box.setText(self.tr(
-                "{0} of {1} frame(s) already have registered "
-                "versions in Aligned_Images.\n\nRegister only the {2} "
-                "new frame(s) and then integrate all {1} together?"
-            ).format(n_matched, n_total, n_unmatched) + _dz_note)
-            new_btn = box.addButton(self.tr("Register {0} New → Integrate All").format(n_unmatched),
-                                    QMessageBox.ButtonRole.AcceptRole)
-            all_btn = box.addButton(self.tr("Register All"),
-                                    QMessageBox.ButtonRole.DestructiveRole)
-            box.addButton(QMessageBox.StandardButton.Cancel)
-            box.setDefaultButton(new_btn)
-            box.exec()
-            clicked = box.clickedButton()
-            if clicked is all_btn:
-                self._reg_precheck_choice = "register_all"
-                return "register_all"
-            if clicked is not new_btn:
-                self._reg_precheck_choice = "cancel"
-                return "cancel"
-            self._reg_precheck_choice = "reuse"
+                if cached == "register_all":
+                    return "register_all"
+                if cached == "cancel":
+                    return "cancel"
+                new_only = (cached == "reuse_new_only")
+            else:
+                box = QMessageBox(self)
+                box.setIcon(QMessageBox.Icon.Question)
+                box.setWindowTitle(self.tr("Partially Registered"))
+                _dz_note = ""
+                if drizzle_on and can_merge_append:
+                    _dz_note = self.tr(
+                        "\n\nDrizzle is enabled: the new transforms will be merged "
+                        "into the existing alignment_transforms.sasd so all frames "
+                        "are drizzled uniformly."
+                    )
+                box.setText(self.tr(
+                    "{0} of {1} frame(s) already have registered "
+                    "versions in Aligned_Images.\n\nRegister only the {2} "
+                    "new frame(s) and then integrate all {1} together?"
+                ).format(n_matched, n_total, n_unmatched) + self.tr(
+                    "\n\nOr stack only the {0} new frame(s) into a master of "
+                    "their own."
+                ).format(n_unmatched) + _dz_note)
+                new_btn = box.addButton(self.tr("Register {0} New → Integrate All").format(n_unmatched),
+                                        QMessageBox.ButtonRole.AcceptRole)
+                new_only_btn = box.addButton(
+                    self.tr("Register {0} New → Integrate New Only").format(n_unmatched),
+                    QMessageBox.ButtonRole.ActionRole)
+                all_btn = box.addButton(self.tr("Register All"),
+                                        QMessageBox.ButtonRole.DestructiveRole)
+                box.addButton(QMessageBox.StandardButton.Cancel)
+                box.setDefaultButton(new_btn)
+                box.exec()
+                clicked = box.clickedButton()
+                if clicked is new_only_btn:
+                    self._reg_precheck_choice = "reuse_new_only"
+                    new_only = True
+                elif clicked is all_btn:
+                    self._reg_precheck_choice = "register_all"
+                    return "register_all"
+                elif clicked is not new_btn:
+                    self._reg_precheck_choice = "cancel"
+                    return "cancel"
+                else:
+                    self._reg_precheck_choice = "reuse"
 
         # Resolve the aligned (_n_r) twin the NEW frames will align to. Every
         # _n_r frame sits on the stack grid by construction, so any twin is a
@@ -37159,21 +37531,37 @@ class StackingSuiteDialog(QDialog):
         # union old + new aligned frames back together.
         self._integrate_full_after_register = {g: list(lst) for g, lst in light_files.items()}
         self.light_files = unmatched_lf
+        # "Integrate New Only": the hand-off keeps just these tree frames.
+        self._integrate_new_only = (
+            {os.path.normcase(os.path.normpath(p))
+             for lst in unmatched_lf.values() for p in lst}
+            if new_only else None
+        )
 
         # Signal the completion handler to also merge-append the fresh drizzle
         # transforms into the existing .sasd (only meaningful when drizzle is
         # on, but we set it uniformly so a later drizzle-on re-run inherits a
-        # consistent .sasd).
-        self._partial_merge_sasd = {
-            "path": sasd_path,
-            "expected_ref_shape": merge_ref_shape,  # None when drizzle was off
-            "ref_path": self.reference_frame,
-            "drizzle_on": bool(drizzle_on),
-        }
+        # consistent .sasd). Not when drizzle found no mergeable .sasd: that
+        # merge would fail and warn, and only "Integrate New Only" gets here.
+        if drizzle_on and not can_merge_append:
+            self._partial_merge_sasd = None
+        else:
+            self._partial_merge_sasd = {
+                "path": sasd_path,
+                "expected_ref_shape": merge_ref_shape,  # None when drizzle was off
+                "ref_path": self.reference_frame,
+                "drizzle_on": bool(drizzle_on),
+            }
 
-        self.update_status((f"🔗 Registering {n_unmatched} new frame(s) against existing "
-            f"reference {os.path.basename(self.reference_frame)}; will "
-            f"integrate all {n_total} once complete."))
+        if new_only:
+            self.update_status((f"🔗 Registering {n_unmatched} new frame(s) against existing "
+                f"reference {os.path.basename(self.reference_frame)}; will "
+                f"integrate only those {n_unmatched} (the other {n_matched} "
+                f"are left out)."))
+        else:
+            self.update_status((f"🔗 Registering {n_unmatched} new frame(s) against existing "
+                f"reference {os.path.basename(self.reference_frame)}; will "
+                f"integrate all {n_total} once complete."))
         return "register_new"
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -37851,6 +38239,9 @@ class StackingSuiteDialog(QDialog):
         # Set only by the "Register N New → Integrate All" hand-off.
         _leave_out = getattr(self, "_integrate_leave_out", None) or set()
         self._integrate_leave_out = None
+        # Set only by the "Register N New → Integrate New Only" hand-off.
+        _keep_only = getattr(self, "_integrate_keep_only", None) or set()
+        self._integrate_keep_only = None
         if getattr(self, "_registration_busy", False):
             self.update_status("⏸ Another job is running; ignoring extra click.")
             return
@@ -37899,6 +38290,28 @@ class StackingSuiteDialog(QDialog):
                 _n_left_out = _n_before - sum(len(lst) for lst in self.light_files.values())
                 if _n_left_out:
                     self.update_status(f"🚫 Leaving out {_n_left_out} new frame(s) that failed registration.")
+
+            # 1a'') After "Register N New → Integrate New Only": integrate just
+            # the frames registered in that run, not the earlier ones.
+            if _keep_only:
+                _n_before = sum(len(lst) for lst in self.light_files.values())
+                _kept_lf = {}
+                for g, lst in self.light_files.items():
+                    kept = [p for p in lst
+                            if os.path.normcase(os.path.normpath(p)) in _keep_only]
+                    if kept:
+                        _kept_lf[g] = kept
+                self.light_files = _kept_lf
+                _n_kept = sum(len(lst) for lst in self.light_files.values())
+                self.update_status((f"🆕 Integrating only the {_n_kept} new frame(s); leaving "
+                    f"out {_n_before - _n_kept} frame(s) registered by an earlier run."))
+                # A reference outside the new frames (e.g. one from the
+                # earlier run) would anchor the autocrop base and MFDeconv
+                # star masks to a frame that isn't in this stack; drop it so
+                # step 4 picks one of the new frames.
+                _ref = getattr(self, "reference_frame", None)
+                if _ref and os.path.normcase(os.path.normpath(_ref)) not in _keep_only:
+                    self.reference_frame = None
 
             if not self.light_files:
                 self.update_status("⚠️ No registered images found!")

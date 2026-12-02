@@ -1,5 +1,6 @@
 # src/setiastro/saspro/ser_stacker.py
 from __future__ import annotations
+import functools
 import os
 import threading
 
@@ -11,7 +12,32 @@ from typing import Optional, Tuple, List, Dict, Any
 import numpy as np
 
 import cv2
-cv2.setNumThreads(1)
+
+
+def _restores_cv2_threads(fn):
+    """Put OpenCV's thread count back when an entry point returns.
+
+    stack_ser / analyze_ser / realign_ser / export_aligned_ser pin cv2 to one
+    thread for their frame pools (one frame per worker; cv2's own threads on
+    top would oversubscribe). cv2.setNumThreads is process-wide, so without
+    this one planetary run -- and, before, merely importing this module --
+    left every other tool single-threaded for the rest of the session.
+    """
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            prev = cv2.getNumThreads() if cv2 is not None else None
+        except Exception:
+            prev = None
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            if prev is not None:
+                try:
+                    cv2.setNumThreads(prev)
+                except Exception:
+                    pass
+    return wrapper
 
 from setiastro.saspro.imageops.serloader import SERReader
 from setiastro.saspro.ser_stack_config import SERStackConfig
@@ -1561,6 +1587,7 @@ def auto_crop_log_line(diag) -> str:
     return str(diag.get("auto_crop_note") or "")
 
 
+@_restores_cv2_threads
 def stack_ser(
     source: str | list[str] | PlanetaryFrameSource,
     *,
@@ -2282,6 +2309,7 @@ def _quality_score(m: np.ndarray) -> float:
     return float(q)
 
 
+@_restores_cv2_threads
 def analyze_ser(
     cfg: SERStackConfig,
     *,
@@ -2806,6 +2834,7 @@ def analyze_ser(
         align_failed=align_failed,
     )
 
+@_restores_cv2_threads
 def realign_ser(
     cfg: SERStackConfig,
     analysis: AnalyzeResult,
@@ -3409,6 +3438,7 @@ def _write_ser_header(f, *, width: int, height: int, frames: int, color_id: int 
     f.write(bytes(hdr))
 
 
+@_restores_cv2_threads
 def export_aligned_ser(
     source: str | list[str] | PlanetaryFrameSource,
     out_path: str,

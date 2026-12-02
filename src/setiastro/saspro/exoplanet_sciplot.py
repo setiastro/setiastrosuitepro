@@ -161,6 +161,29 @@ def _set_ylim(ax, spans, invert=False, pad=0.08):
     ax.set_ylim((hi, lo) if invert else (lo, hi))
 
 
+def _robust_limits(values, q: float = 0.002, grow: float = 0.1):
+    """(lo, hi, n_outside): the q..1-q quantiles of the points, grown by
+    `grow` of their range but never past the data's own extremes.  One wild
+    point no longer sets the scale; a clean curve keeps its full range.
+    None when there is nothing to show."""
+    v = (np.concatenate([np.asarray(x, dtype=np.float64).ravel() for x in values])
+         if values else np.zeros(0))
+    v = v[np.isfinite(v)]
+    if v.size == 0:
+        return None
+    lo, hi = (float(x) for x in np.quantile(v, [q, 1.0 - q]))
+    r = hi - lo
+    lo = max(float(v.min()), lo - grow * r)
+    hi = min(float(v.max()), hi + grow * r)
+    return lo, hi, int(np.count_nonzero((v < lo) | (v > hi)))
+
+
+def _note_off_scale(ax, n: int):
+    if n > 0:
+        ax.text(0.01, 0.015, _tr("{0} points off scale").format(n), transform=ax.transAxes,
+                fontsize=8, color=INK_2, ha="left", va="bottom", zorder=5)
+
+
 def _errorbar_points(ax, x, y, e, color, alpha, label=None):
     if x.size == 0:
         return
@@ -181,7 +204,8 @@ def _errorbar_bins(ax, tb, yb, eb, color, label=None, ms=4.6):
 def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
                       units: str = "flux", bin_w: float = 0.0, bin_label: str = "",
                       xlabel: str = "", title: str = "", spans=(),
-                      ylabel: Optional[str] = None):
+                      ylabel: Optional[str] = None, y_is_mag: bool = False,
+                      stack: bool = True, clip_outliers: bool = False):
     """
     series   dicts: label, x, y (relative flux), err (or None), group (night
              index per point; bins never straddle one), rej_x, rej_y
@@ -190,13 +214,18 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
     units    'flux' (relative flux) or 'mag' (differential magnitude, y down)
     bin_w    bin width in x units, 0 for none
     spans    [(x0, x1, label)] shaded intervals (candidate dip)
+    y_is_mag y and err are magnitudes already (AAVSO data): no conversion
+    stack    offset several series vertically; False overplots them on one
+             magnitude scale (observers / bands of one star)
+    clip_outliers  y scale from the points without their extreme 0.2 %
+             (_robust_limits); the number left off scale is noted
 
     Several stars are stacked with vertical offsets (named in the legend)
     instead of overplotted.
     """
     with mpl.rc_context(STYLE):
         fig.clear()
-        mag = units == "mag"
+        mag = units == "mag" or y_is_mag
         ser = []
         for s in list(series)[:MAX_SERIES]:
             x = np.asarray(s["x"], dtype=np.float64)
@@ -204,7 +233,7 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
             e = None if s.get("err") is None else np.asarray(s["err"], dtype=np.float64)
             rx = np.asarray(s.get("rej_x", ()), dtype=np.float64)
             ry = np.asarray(s.get("rej_y", ()), dtype=np.float64)
-            if mag:
+            if mag and not y_is_mag:
                 y, e = _to_mag(y, e)
                 ry, _ = _to_mag(ry)
             g = s.get("group")
@@ -217,7 +246,7 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
             return
 
         # Stack several stars: each one's band sits below the previous one's.
-        if n > 1:
+        if n > 1 and stack:
             bands = []
             for s in ser:
                 v = s["y"][np.isfinite(s["y"])]
@@ -248,6 +277,7 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
             panels = [(None, None, "")]
 
         y_spans = []
+        all_y = []
         span_labeled = False
         for ai, (ax, (x0, x1, plabel)) in enumerate(zip(axes, panels)):
             first_ax = ai == 0
@@ -264,6 +294,7 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
                 _errorbar_points(ax, x, y, e, pcol, 0.45 if n == 1 else 0.3,
                                  label=(_tr("data (±1σ)") if n == 1 and first_ax else None))
                 y_spans.append(_span(y, e))
+                all_y.append(y)
                 if bin_w and bin_w > 0 and x.size:
                     first = True
                     for lab in np.unique(g):
@@ -296,7 +327,12 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
                 if plabel:
                     ax.set_title(str(plabel), fontsize=8.5, color=INK_2, pad=3)
 
-        _set_ylim(axes[0], y_spans, invert=mag)
+        lim = _robust_limits(all_y) if clip_outliers else None
+        if lim is not None:
+            _set_ylim(axes[0], [lim[:2]], invert=mag)
+            _note_off_scale(axes[0], lim[2])
+        else:
+            _set_ylim(axes[0], y_spans, invert=mag)
 
         if multi_panel:
             d = 0.6
@@ -316,8 +352,9 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
             axes[0].set_xlabel(xlabel)
 
         if ylabel is None:
-            ylabel = r"$\Delta m$ (mag)" if mag else _tr("Relative flux")
-            if n > 1:
+            ylabel = (_tr("Magnitude") if y_is_mag else
+                      r"$\Delta m$ (mag)" if mag else _tr("Relative flux"))
+            if n > 1 and stack:
                 ylabel += _tr(" + offset")
         axes[0].set_ylabel(ylabel)
         if title:
@@ -340,6 +377,132 @@ def draw_light_curves(fig: Figure, series: Sequence[dict], *, panels=None,
             labels = [s["label"] + (f"  ({s['off']:+.3f}{(' ' + unit) if unit else ''})"
                                     if s["off"] else "") for s in ser]
             fig.legend(handles, labels, loc="outside right upper", handletextpad=0.3)
+
+
+# ═════════════════════════════ period search ══════════════════════════════
+
+def decimate_periodogram(period, power, n_bins: int = 6000):
+    """(period, power) sorted by period and thinned to the tallest point in
+    each of `n_bins` log-spaced period bins: millions of trial periods draw
+    at once and no peak is lost."""
+    p = np.asarray(period, dtype=np.float64)
+    w = np.asarray(power, dtype=np.float64)
+    ok = np.isfinite(p) & np.isfinite(w) & (p > 0)
+    p, w = p[ok], w[ok]
+    o = np.argsort(p, kind="stable")
+    p, w = p[o], w[o]
+    if p.size <= 2 * n_bins:
+        return p, w
+    edges = np.logspace(np.log10(p[0]), np.log10(p[-1]), n_bins + 1)
+    starts = np.unique(np.searchsorted(p, edges[:-1], side="left"))
+    starts = starts[starts < p.size]
+    ends = np.concatenate((starts[1:], [p.size]))
+    pk = np.array([s + int(np.argmax(w[s:e])) for s, e in zip(starts, ends)], dtype=np.int64)
+    return p[pk], w[pk]
+
+
+def draw_periodogram(fig: Figure, period, power, *, peaks=(), marks=(), title: str = "",
+                     xlabel: str = "", ylabel: str = ""):
+    """
+    period, power  the periodogram, sorted by period (decimate_periodogram)
+    peaks          [(period, power)] best first; the three best are labelled
+    marks          [(period, label, kind)] vertical lines: kind 'chosen' (solid,
+                   the period folded at) or 'ref' (dashed, a catalogue period)
+
+    A log period axis when the range spans more than a factor of 20.
+    """
+    from matplotlib.ticker import FuncFormatter, NullFormatter
+    with mpl.rc_context(STYLE):
+        fig.clear()
+        p = np.asarray(period, dtype=np.float64)
+        w = np.asarray(power, dtype=np.float64)
+        if p.size < 2:
+            draw_message(fig, _tr("No periodogram"))
+            return
+        ax = fig.add_subplot(111)
+        ax.plot(p, w, color=INK, lw=0.7, zorder=2)
+        if p[-1] / p[0] > 20.0:
+            ax.set_xscale("log")
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _pos: f"{v:g}"))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlim(float(p[0]), float(p[-1]))
+        ax.set_ylim(0.0, max(float(np.nanmax(w)), 1e-6) * 1.15)
+        for pp, pw in list(peaks)[:3]:
+            ax.annotate(f"{pp:.6g} d", (pp, pw), xytext=(4, 2), textcoords="offset points",
+                        fontsize=8, color=INK_2, zorder=4)
+        for pp, lab, kind in marks:
+            ax.axvline(pp, color=(MODEL if kind == "chosen" else SERIES_COLORS[0]), lw=1.0,
+                       ls=("-" if kind == "chosen" else "--"), alpha=0.85, zorder=1, label=lab)
+        if marks:
+            ax.legend(loc="upper right", handlelength=1.6)
+        ax.set_xlabel(xlabel or _tr("Period (days)"))
+        ax.set_ylabel(ylabel or _tr("Power"))
+        if title:
+            fig.suptitle(title, wrap=True)
+
+
+def draw_phase_fold(fig: Figure, series: Sequence[dict], *, title: str = "", xlabel: str = "",
+                    ylabel: str = "", bins: int = 50, bin_label: str = "",
+                    clip_outliers: bool = True):
+    """
+    series  dicts: label, phase (-0.5..0.5, 0 at the chosen epoch), y
+            (magnitude), err or None.  Two cycles, -0.5..1.5, so phase 0 and
+            phase 1 both sit clear of the edges; `bins` binned points per
+            cycle for each series.  Magnitudes run downwards.
+    clip_outliers  as in draw_light_curves
+    """
+    with mpl.rc_context(STYLE):
+        fig.clear()
+        ax = fig.add_subplot(111)
+        ser = list(series)[:MAX_SERIES]
+        n = len(ser)
+        y_spans = []
+        all_y = []
+        for k, s in enumerate(ser):
+            col = INK if n == 1 else SERIES_COLORS[k]
+            pcol = POINT if n == 1 else col
+            ph = np.asarray(s["phase"], dtype=np.float64)
+            y = np.asarray(s["y"], dtype=np.float64)
+            e = None if s.get("err") is None else np.asarray(s["err"], dtype=np.float64)
+            ok = np.isfinite(ph) & np.isfinite(y)
+            ph, y = ph[ok], y[ok]
+            e = e[ok] if e is not None else None
+            dlab = _tr("data (±1σ)") if e is not None else _tr("data")
+            for shift in (0.0, 1.0):
+                _errorbar_points(ax, ph + shift, y, e, pcol, 0.45 if n == 1 else 0.3,
+                                 label=(dlab if n == 1 and shift == 0.0 else None))
+            y_spans.append(_span(y, e))
+            all_y.append(y)
+            if bins and ph.size:
+                tb, yb, eb = bin_curve(ph, y, 1.0 / bins, e=e)
+                for shift in (0.0, 1.0):
+                    _errorbar_bins(ax, tb + shift, yb, eb, col, ms=(4.6 if n == 1 else 3.8),
+                                   label=(bin_label if n == 1 and shift == 0.0 and tb.size
+                                          else None))
+                if tb.size:
+                    y_spans.append(_span(yb, eb))
+        ax.set_xlim(-0.5, 1.5)
+        lim = _robust_limits(all_y) if clip_outliers else None
+        if lim is not None:
+            _set_ylim(ax, [lim[:2]], invert=True)
+            _note_off_scale(ax, lim[2])
+        else:
+            _set_ylim(ax, y_spans, invert=True)
+        for x in (0.0, 1.0):
+            ax.axvline(x, color=INK_2, lw=0.6, ls=":", zorder=0)
+        ax.set_xlabel(xlabel or _tr("Phase"))
+        ax.set_ylabel(ylabel or _tr("Magnitude"))
+        if title:
+            fig.suptitle(title, wrap=True)
+        if n == 1:
+            h, lab = ax.get_legend_handles_labels()
+            if h:
+                ax.legend(h, lab, loc="best", handletextpad=0.4, borderaxespad=0.6)
+        elif n > 1:
+            handles = [Line2D([], [], ls="none", marker="o", ms=5, color=SERIES_COLORS[k])
+                       for k in range(n)]
+            fig.legend(handles, [s["label"] for s in ser], loc="outside right upper",
+                       handletextpad=0.3)
 
 
 # ═════════════════════════════ transit fit ════════════════════════════════

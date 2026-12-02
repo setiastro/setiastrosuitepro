@@ -13995,6 +13995,18 @@ divides out the step at a meridian flip.</source>
       <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
       <translation>P = {0:.6f} d ({1:.3f} h)   न्यूनतम प्रकाश JD {2:.5f} (UTC)   बिन आयाम {3:.3f} mag   {4:.1f} चक्र शामिल</translation>
     </message>
+    <message>
+      <source>AAVSO Light Curves…</source>
+      <translation>AAVSO प्रकाश वक्र…</translation>
+    </message>
+    <message>
+      <source>Plot and period-search saved AAVSO files or the AAVSO database,
+with no frames loaded.  Export each night once, then open the
+files together there instead of measuring every sub again.</source>
+      <translation>सहेजी गई AAVSO फ़ाइलों या AAVSO डेटाबेस को प्लॉट करें और उनमें आवर्तकाल खोजें,
+बिना कोई फ़्रेम लोड किए।  हर रात एक बार निर्यात करें, फिर हर सब को दोबारा
+मापने के बजाय फ़ाइलों को वहाँ एक साथ खोलें।</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -28732,6 +28744,78 @@ For checking what rejection removed from individual frames. Integration runs a l
     <message>
       <source>MFDeconv failed for: {0}</source>
       <translation>MFDeconv इनके लिए विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Register {0} New → Integrate New Only</source>
+      <translation>{0} नए पंजीकृत करें → केवल नए एकीकृत करें</translation>
+    </message>
+    <message>
+      <source>
+
+Or stack only the {0} new frame(s) into a master of their own.</source>
+      <translation>
+
+या केवल {0} नए फ़्रेम को एक अलग मास्टर में एकीकृत करें।</translation>
+    </message>
+    <message>
+      <source>Clear All Masters</source>
+      <translation>सभी मास्टर साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Remove every dark frame from this list. Files on disk are not touched.</source>
+      <translation>इस सूची से सभी डार्क फ़्रेम हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।</translation>
+    </message>
+    <message>
+      <source>Remove every master dark from this list. Files on disk are not touched.</source>
+      <translation>इस सूची से सभी मास्टर डार्क हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।</translation>
+    </message>
+    <message>
+      <source>Remove every flat frame from this list. Files on disk are not touched.</source>
+      <translation>इस सूची से सभी फ्लैट फ़्रेम हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।</translation>
+    </message>
+    <message>
+      <source>Remove every master flat from this list. Files on disk are not touched.</source>
+      <translation>इस सूची से सभी मास्टर फ्लैट हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।</translation>
+    </message>
+    <message>
+      <source>Remove every light frame from this list. Files on disk are not touched.</source>
+      <translation>इस सूची से सभी लाइट फ़्रेम हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।</translation>
+    </message>
+    <message>
+      <source>Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.</source>
+      <translation>इस सूची से सभी फ़्रेम हटाता है। फ़ाइलें डिस्क पर रहती हैं; इसके बाद कैलिब्रेट या जोड़े गए फ़्रेम फिर से सूची में आते हैं।</translation>
+    </message>
+    <message>
+      <source>The files on disk are not touched.</source>
+      <translation>डिस्क पर फ़ाइलें नहीं बदलतीं।</translation>
+    </message>
+    <message>
+      <source>Remove all {0} dark frame(s) from the list?</source>
+      <translation>सूची से सभी {0} डार्क फ़्रेम हटाएँ?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} flat frame(s) from the list?</source>
+      <translation>सूची से सभी {0} फ्लैट फ़्रेम हटाएँ?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} light frame(s) from the list?</source>
+      <translation>सूची से सभी {0} लाइट फ़्रेम हटाएँ?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master dark(s) from the list?</source>
+      <translation>सूची से सभी {0} मास्टर डार्क हटाएँ?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master flat(s) from the list?</source>
+      <translation>सूची से सभी {0} मास्टर फ्लैट हटाएँ?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} frame(s) from the Image Integration list?</source>
+      <translation>छवि एकीकरण सूची से सभी {0} फ़्रेम हटाएँ?</translation>
+    </message>
+    <message>
+      <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
+      <translation>फ़ाइलें डिस्क पर रहती हैं। इसके बाद कैलिब्रेट या जोड़े गए फ़्रेम फिर से सूची में आते हैं।</translation>
     </message>
   </context>
   <context>
@@ -53774,6 +53858,14 @@ Use Save 3D Viewer to put it somewhere else.</source>
       <source>Set Q back to {0:.2f} for every filter</source>
       <translation>हर फ़िल्टर के लिए Q को {0:.2f} पर वापस लाएँ</translation>
     </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)</source>
+      <translation>फ़िल्टर: {0}   Q: {1:.2f}   WB के लिए उपयोग किए गए तारे: {2}   (पूर्ण रिज़ॉल्यूशन)</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)</source>
+      <translation>फ़िल्टर: {0}   Q: {1:.2f}   WB के लिए उपयोग किए गए तारे: {2}   (पूर्वावलोकन डाउनसैंपल किया गया है; पूर्ण रिज़ॉल्यूशन के लिए ज़ूम इन करें)</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -68741,6 +68833,18 @@ No recalculation — uses cached images.</source>
       <source>⇄  Toggle Before / After</source>
       <translation>⇄  पहले / बाद में टॉगल करें</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>धुंध हटाएँ</translation>
+    </message>
+    <message>
+      <source>0.00 – 1.00  — lifts the haze veil from the whole image:
+darkens the sky background and deepens colour.
+Nothing is clipped; white stays white.</source>
+      <translation>0.00 – 1.00  — पूरी छवि से धुंध की परत हटाता है:
+आकाश की पृष्ठभूमि को गहरा करता है और रंगों को गाढ़ा करता है।
+कुछ भी क्लिप नहीं होता; सफ़ेद सफ़ेद ही रहता है।</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -75582,6 +75686,14 @@ Defined — aesthetics models.</source>
       <source>Unsharp Mask</source>
       <translation>अनशार्प मास्क</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>धुंध हटाएँ</translation>
+    </message>
+    <message>
+      <source>Amount (0.00 – 1.00):</source>
+      <translation>मात्रा (0.00 – 1.00):</translation>
+    </message>
   </context>
   <context>
     <name>_TransformDialog</name>
@@ -77459,6 +77571,72 @@ small fields without an internet connection.</source>
       <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
       <translation>लगभग {0} UTC, प्रकाश से पढ़ा गया ({1} UTC दर्ज किया गया था)</translation>
     </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.</source>
+      <translation>व्हील: ज़ूम। खींचें: पैन। डबल-क्लिक: फिट। Shift+खींचें: मापें। विवरण के लिए किसी संरचना पर राइट-क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>मापें</translation>
+    </message>
+    <message>
+      <source>{0} m</source>
+      <translation>{0} m</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (solve the image to measure in km)</source>
+      <translation>पैमाना: {0:.0f} px (km में मापने के लिए छवि को सॉल्व करें)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (an end is off the Moon)</source>
+      <translation>पैमाना: {0:.0f} px (एक सिरा चंद्रमा से बाहर है)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}</source>
+      <translation>पैमाना: सतह के साथ {0}, {1:.0f} px, {2} से {3} तक</translation>
+    </message>
+    <message>
+      <source>Copy the measurement</source>
+      <translation>माप कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance along the Moon's surface,
+for example across a crater. Shift+drag measures without this button.
+Every drag adds a ruler. Drag an end to adjust it or the line to move it;
+right-click a ruler to delete it.</source>
+      <translation>चंद्रमा की सतह के साथ दूरी मापने के लिए छवि पर खींचें,
+जैसे किसी क्रेटर के आर-पार। Shift+खींचें इस बटन के बिना भी मापता है।
+हर बार खींचने पर एक नया पैमाना जुड़ता है। समायोजित करने के लिए उसका सिरा खींचें, खिसकाने के लिए रेखा;
+हटाने के लिए पैमाने पर राइट-क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Delete this ruler</source>
+      <translation>यह पैमाना हटाएँ</translation>
+    </message>
+    <message>
+      <source>Copy all measurements</source>
+      <translation>सभी माप कॉपी करें</translation>
+    </message>
+    <message>
+      <source>Clear all rulers</source>
+      <translation>सभी पैमाने हटाएँ</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels and rulers drawn in, as a new view</source>
+      <translation>लेबल और पैमाने अंकित छवि की एक प्रति नए दृश्य के रूप में खोलें</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance. Every drag adds a ruler.</source>
+      <translation>दूरी मापने के लिए छवि पर खींचें। हर बार खींचने पर एक नया पैमाना जुड़ता है।</translation>
+    </message>
+    <message>
+      <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time.</source>
+      <translation>दूरी मापें: “मापें” दबाकर छवि पर खींचें, या कभी भी Shift+खींचें।</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -77738,6 +77916,434 @@ that image with them.</source>
       <translation>Gaia ब्लाइंड सॉल्वर इस छवि को सॉल्व नहीं कर सका:
 
 {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurves</name>
+    <message>
+      <source>AAVSO returned an unexpected response</source>
+      <translation>AAVSO ने अप्रत्याशित प्रतिक्रिया लौटाई</translation>
+    </message>
+    <message>
+      <source>All points have the same time.</source>
+      <translation>सभी बिंदुओं का समय एक ही है।</translation>
+    </message>
+    <message>
+      <source>Converting times to BJD_TDB…</source>
+      <translation>समय को BJD_TDB में बदला जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Looking up {0} in VSX…</source>
+      <translation>VSX में {0} खोजा जा रहा है…</translation>
+    </message>
+    <message>
+      <source>The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).</source>
+      <translation>न्यूनतम आवर्तकाल धनात्मक और अधिकतम से कम होना चाहिए (अधिकतम को डेटा की {0:.3g}-दिन की अवधि तक सीमित रखा जाता है)।</translation>
+    </message>
+    <message>
+      <source>Too few points for a period search (need at least 10).</source>
+      <translation>आवर्तकाल खोज के लिए बहुत कम बिंदु (कम से कम 10 चाहिए)।</translation>
+    </message>
+    <message>
+      <source>VSX has no star called “{0}”.</source>
+      <translation>VSX में “{0}” नाम का कोई तारा नहीं है।</translation>
+    </message>
+    <message>
+      <source>an AAVSO Exoplanet report (relative flux, not magnitudes)</source>
+      <translation>AAVSO एक्सोप्लैनेट रिपोर्ट (सापेक्ष फ़्लक्स, मैग्निट्यूड नहीं)</translation>
+    </message>
+    <message>
+      <source>no JD and magnitude columns</source>
+      <translation>JD और मैग्निट्यूड कॉलम नहीं हैं</translation>
+    </message>
+    <message>
+      <source>no usable observations</source>
+      <translation>कोई उपयोगी प्रेक्षण नहीं</translation>
+    </message>
+    <message>
+      <source>not an AAVSO Extended, Visual or data-download file</source>
+      <translation>AAVSO Extended, Visual या डेटा-डाउनलोड फ़ाइल नहीं है</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurvesDialog</name>
+    <message>
+      <source>AAVSO Extended or Visual Format files (what Export → AAVSO writes,
+or any WebObs submission), the CSV from the AAVSO website's data
+download, or a file saved here.  Pick several at once; opening
+more adds to what is loaded.</source>
+      <translation>AAVSO Extended या Visual Format फ़ाइलें (जो निर्यात → AAVSO लिखता है,
+या कोई भी WebObs सबमिशन), AAVSO वेबसाइट के डेटा डाउनलोड की
+CSV, या यहाँ सहेजी गई फ़ाइल।  एक साथ कई चुनें; और फ़ाइलें खोलने पर
+वे पहले से लोड डेटा में जुड़ जाती हैं।</translation>
+    </message>
+    <message>
+      <source>AAVSO Light Curves</source>
+      <translation>AAVSO प्रकाश वक्र</translation>
+    </message>
+    <message>
+      <source>AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)</source>
+      <translation>AAVSO फ़ाइलें (*.txt *.csv *.dat *.tsv);;सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+      <source>AAVSO has no observations of {0} in that date range.</source>
+      <translation>उस तिथि सीमा में AAVSO के पास {0} का कोई प्रेक्षण नहीं है।</translation>
+    </message>
+    <message>
+      <source>AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}</source>
+      <translation>AAVSO: {2} प्रेक्षक(ओं) द्वारा {1} के {0} प्रेक्षण, {3} → {4}</translation>
+    </message>
+    <message>
+      <source>Align series</source>
+      <translation>सीरीज़ संरेखित करें</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>सभी</translation>
+    </message>
+    <message>
+      <source>Binned points over the data in the Light Curve tab (never across
+nights).  The Phase Fold tab always bins 50 points per cycle.</source>
+      <translation>प्रकाश वक्र टैब में डेटा के ऊपर बिन किए गए बिंदु (कभी भी रातों के
+पार नहीं)।  फ़ेज़ फ़ोल्ड टैब हमेशा प्रति चक्र 50 बिन किए गए बिंदु दिखाता है।</translation>
+    </message>
+    <message>
+      <source>Bins:</source>
+      <translation>बिन:</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Canceled.</source>
+      <translation>रद्द किया गया।</translation>
+    </message>
+    <message>
+      <source>Centre every night of every series on its own median before the
+period search and the fold.  For short-period stars (δ Scuti,
+RR Lyrae, short eclipsing binaries) whose zero point drifts from
+night to night.  Never for slow variables (Miras, semiregulars):
+their change from night to night is the signal.</source>
+      <translation>आवर्तकाल खोज और फ़ोल्ड से पहले हर सीरीज़ की हर रात को उसकी अपनी
+माध्यिका पर केंद्रित करें।  अल्प-आवर्ती तारों (δ Scuti, RR Lyrae, छोटे
+ग्रहणकारी द्वितारे) के लिए, जिनका ज़ीरो पॉइंट रात-दर-रात खिसकता है।
+धीमे परिवर्ती तारों (मीरा, अर्ध-नियमित परिवर्ती) के लिए कभी नहीं:
+उनका रात-दर-रात परिवर्तन ही सिग्नल है।</translation>
+    </message>
+    <message>
+      <source>Check All</source>
+      <translation>सभी चेक करें</translation>
+    </message>
+    <message>
+      <source>Check at least one series first.</source>
+      <translation>पहले कम से कम एक सीरीज़ चेक करें।</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>साफ़ करें</translation>
+    </message>
+    <message>
+      <source>Cleared.</source>
+      <translation>साफ़ किया गया।</translation>
+    </message>
+    <message>
+      <source>Computing the periodogram of {0} points…</source>
+      <translation>{0} बिंदुओं के पीरियडोग्राम की गणना की जा रही है…</translation>
+    </message>
+    <message>
+      <source>Could not save:
+{0}</source>
+      <translation>सहेजा नहीं जा सका:
+{0}</translation>
+    </message>
+    <message>
+      <source>Data</source>
+      <translation>डेटा</translation>
+    </message>
+    <message>
+      <source>Dates:</source>
+      <translation>तिथियाँ:</translation>
+    </message>
+    <message>
+      <source>Download from AAVSO</source>
+      <translation>AAVSO से डाउनलोड करें</translation>
+    </message>
+    <message>
+      <source>Downloading from AAVSO… {0:.1f} MB</source>
+      <translation>AAVSO से डाउनलोड हो रहा है… {0:.1f} MB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} from AAVSO…</source>
+      <translation>AAVSO से {0} डाउनलोड हो रहा है…</translation>
+    </message>
+    <message>
+      <source>Every observation AAVSO holds.  A well-observed star has hundreds
+of thousands (SS Cyg: ~110 MB for 2009–2026).</source>
+      <translation>AAVSO के पास मौजूद हर प्रेक्षण।  अच्छी तरह प्रेक्षित तारे के लाखों
+प्रेक्षण होते हैं (SS Cyg: 2009–2026 के लिए ~110 MB)।</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>विफल: {0}</translation>
+    </message>
+    <message>
+      <source>Find Periods</source>
+      <translation>आवर्तकाल खोजें</translation>
+    </message>
+    <message>
+      <source>From</source>
+      <translation>सीमा</translation>
+    </message>
+    <message>
+      <source>Held to the span of the data: a longer period isn't covered even once.</source>
+      <translation>डेटा की अवधि तक सीमित: इससे लंबा आवर्तकाल एक बार भी पूरा कवर नहीं होता।</translation>
+    </message>
+    <message>
+      <source>Light Curve</source>
+      <translation>प्रकाश वक्र</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle periodogram of the checked series, each series
+centred on its own median.  A pulsator's period is the top peak;
+an eclipsing binary's is usually twice it (two minima per orbit).</source>
+      <translation>चेक की गई सीरीज़ का Lomb-Scargle पीरियडोग्राम, हर सीरीज़ अपनी
+माध्यिका पर केंद्रित।  स्पंदनशील तारे का आवर्तकाल सबसे ऊँचा शिखर है;
+ग्रहणकारी द्वितारे का आमतौर पर उसका दोगुना (प्रति कक्षा दो न्यूनतम)।</translation>
+    </message>
+    <message>
+      <source>Maximum light</source>
+      <translation>अधिकतम प्रकाश</translation>
+    </message>
+    <message>
+      <source>Minimum light</source>
+      <translation>न्यूनतम प्रकाश</translation>
+    </message>
+    <message>
+      <source>Nights</source>
+      <translation>रातें</translation>
+    </message>
+    <message>
+      <source>Observations of the star from the AAVSO International Database
+(VSX API, no login), added to what is loaded.  Your own
+submissions are there too.  When you publish AAVSO data, AAVSO
+asks for this acknowledgment:
+
+{0}</source>
+      <translation>AAVSO अंतर्राष्ट्रीय डेटाबेस से तारे के प्रेक्षण
+(VSX API, बिना लॉगिन), जो पहले से लोड डेटा में जुड़ते हैं।  आपके अपने
+सबमिशन भी वहाँ हैं।  AAVSO डेटा प्रकाशित करते समय AAVSO
+यह आभार-कथन माँगता है:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>बंद</translation>
+    </message>
+    <message>
+      <source>One row per observer and band (and star).  Checked series are
+plotted and used by the period search; the plots show up to 8.</source>
+      <translation>हर प्रेक्षक और बैंड (और तारे) के लिए एक पंक्ति।  चेक की गई सीरीज़
+प्लॉट होती हैं और आवर्तकाल खोज में उपयोग होती हैं; प्लॉट अधिकतम 8 दिखाते हैं।</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files</source>
+      <translation>AAVSO फ़ाइलें खोलें</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files…</source>
+      <translation>AAVSO फ़ाइलें खोलें…</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files, or download a star from AAVSO.  No frames needed.</source>
+      <translation>AAVSO फ़ाइलें खोलें, या AAVSO से किसी तारे का डेटा डाउनलोड करें।  किसी फ़्रेम की ज़रूरत नहीं।</translation>
+    </message>
+    <message>
+      <source>Period Search</source>
+      <translation>आवर्तकाल खोज</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>आवर्तकाल:</translation>
+    </message>
+    <message>
+      <source>Periodogram</source>
+      <translation>पीरियडोग्राम</translation>
+    </message>
+    <message>
+      <source>Periodogram: best period {0:.7g} d of {1} points.</source>
+      <translation>पीरियडोग्राम: {1} बिंदुओं से सर्वोत्तम आवर्तकाल {0:.7g} d।</translation>
+    </message>
+    <message>
+      <source>Periodogram: no peak found.</source>
+      <translation>पीरियडोग्राम: कोई शिखर नहीं मिला।</translation>
+    </message>
+    <message>
+      <source>Phase 0:</source>
+      <translation>फ़ेज़ 0:</translation>
+    </message>
+    <message>
+      <source>Phase Fold</source>
+      <translation>फ़ेज़ फ़ोल्ड</translation>
+    </message>
+    <message>
+      <source>Plot</source>
+      <translation>प्लॉट</translation>
+    </message>
+    <message>
+      <source>Points</source>
+      <translation>बिंदु</translation>
+    </message>
+    <message>
+      <source>Read {0} of {1} file(s): {2} observations added</source>
+      <translation>{1} में से {0} फ़ाइल(ें) पढ़ी गईं: {2} प्रेक्षण जोड़े गए</translation>
+    </message>
+    <message>
+      <source>Reading {0} file(s)…</source>
+      <translation>{0} फ़ाइल(ें) पढ़ी जा रही हैं…</translation>
+    </message>
+    <message>
+      <source>Remove nightly offsets</source>
+      <translation>रात्रिवार ऑफ़सेट हटाएँ</translation>
+    </message>
+    <message>
+      <source>Save Data</source>
+      <translation>डेटा सहेजें</translation>
+    </message>
+    <message>
+      <source>Save Data…</source>
+      <translation>डेटा सहेजें…</translation>
+    </message>
+    <message>
+      <source>Save Plot</source>
+      <translation>प्लॉट सहेजें</translation>
+    </message>
+    <message>
+      <source>Save Plot…</source>
+      <translation>प्लॉट सहेजें…</translation>
+    </message>
+    <message>
+      <source>Saved {0}</source>
+      <translation>{0} सहेजा गया</translation>
+    </message>
+    <message>
+      <source>Saved {0} observations to {1}</source>
+      <translation>{0} प्रेक्षण {1} में सहेजे गए</translation>
+    </message>
+    <message>
+      <source>Series</source>
+      <translation>सीरीज़</translation>
+    </message>
+    <message>
+      <source>Shift every series onto the first one's median, removing the zero-
+point offsets between observers, bands and comparison stars.  The
+period search always does this.</source>
+      <translation>हर सीरीज़ को पहली सीरीज़ की माध्यिका पर खिसकाएँ, जिससे प्रेक्षकों, बैंडों और
+तुलना तारों के बीच के ज़ीरो पॉइंट ऑफ़सेट हट जाते हैं।  आवर्तकाल खोज
+यह हमेशा करती है।</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>तारा:</translation>
+    </message>
+    <message>
+      <source>The checked series as CSV in the AAVSO data-download layout,
+for opening here again (offline) or in other software.</source>
+      <translation>चेक की गई सीरीज़, AAVSO डेटा-डाउनलोड लेआउट वाली CSV के रूप में,
+यहाँ दोबारा (ऑफ़लाइन) या अन्य सॉफ़्टवेयर में खोलने के लिए।</translation>
+    </message>
+    <message>
+      <source>The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.</source>
+      <translation>ग्रिड को 30 लाख आवर्तकालों पर सीमित किया गया (10× ओवरसैंपलिंग से मोटा): पूर्ण रिज़ॉल्यूशन के लिए आवर्तकाल सीमा संकरी करें।</translation>
+    </message>
+    <message>
+      <source>The plot in the open tab: 300 dpi PNG, PDF or SVG.</source>
+      <translation>खुले टैब का प्लॉट: 300 dpi PNG, PDF या SVG।</translation>
+    </message>
+    <message>
+      <source>The strongest peaks.  Click one to fold the data at it.</source>
+      <translation>सबसे प्रबल शिखर।  किसी पर क्लिक करके डेटा को उस आवर्तकाल पर फ़ोल्ड करें।</translation>
+    </message>
+    <message>
+      <source>These files were not read:</source>
+      <translation>ये फ़ाइलें नहीं पढ़ी गईं:</translation>
+    </message>
+    <message>
+      <source>Type the star's name first (e.g. V336 Aps).</source>
+      <translation>पहले तारे का नाम लिखें (उदा. V336 Aps)।</translation>
+    </message>
+    <message>
+      <source>Uncheck All</source>
+      <translation>सभी अनचेक करें</translation>
+    </message>
+    <message>
+      <source>VSX Period</source>
+      <translation>VSX आवर्तकाल</translation>
+    </message>
+    <message>
+      <source>VSX Period: {0:.7g} d</source>
+      <translation>VSX आवर्तकाल: {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>VSX epoch</source>
+      <translation>VSX युग</translation>
+    </message>
+    <message>
+      <source>Where phase 0 sits: the faintest or brightest part of the folded
+curve, or the epoch in the star's VSX record (maximum light for a
+pulsator, minimum for an eclipsing binary).</source>
+      <translation>फ़ेज़ 0 कहाँ हो: फ़ोल्ड किए गए वक्र का सबसे धुंधला या सबसे चमकीला भाग,
+या तारे के VSX रिकॉर्ड का युग (स्पंदनशील तारे के लिए अधिकतम प्रकाश,
+ग्रहणकारी द्वितारे के लिए न्यूनतम)।</translation>
+    </message>
+    <message>
+      <source>e.g. V336 Aps, SS Cyg, 000-BQM-244</source>
+      <translation>उदा. V336 Aps, SS Cyg, 000-BQM-244</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>कोई नहीं</translation>
+    </message>
+    <message>
+      <source>to</source>
+      <translation>से</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d   power {1:.3f}</source>
+      <translation>{0:.7g} d   पावर {1:.3f}</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</source>
+      <translation>{0:.7g} d  ({1:.3f} h)   पावर {2:.3f}</translation>
+    </message>
+    <message>
+      <source>{0} already loaded</source>
+      <translation>{0} पहले से लोड थे</translation>
+    </message>
+    <message>
+      <source>{0} fainter-than limits left out</source>
+      <translation>{0} “से धुंधला” सीमा-अनुमान छोड़े गए</translation>
+    </message>
+    <message>
+      <source>{0} min</source>
+      <translation>{0} मिनट</translation>
+    </message>
+    <message>
+      <source>{0} that failed AAVSO validation left out</source>
+      <translation>AAVSO सत्यापन में विफल {0} प्रेक्षण छोड़े गए</translation>
+    </message>
+    <message>
+      <source>{0} unreadable rows</source>
+      <translation>{0} अपठनीय पंक्तियाँ</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… और {0} अन्य</translation>
+    </message>
+    <message>
+      <source>d</source>
+      <translation>d</translation>
     </message>
   </context>
 </TS>

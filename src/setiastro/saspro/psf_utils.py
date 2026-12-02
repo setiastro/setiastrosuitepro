@@ -437,6 +437,7 @@ def psf_from_positions(
     clip_levels=None,
     bg_pad: int = 4,
     radial_wings: bool = True,
+    bg_radii=None,
 ):
     """PSF of one frame from stars at KNOWN positions, with no detection pass.
 
@@ -465,9 +466,17 @@ def psf_from_positions(
         for p in srcs:
             f = p[np.isfinite(p)] if p.dtype.kind == "f" else p
             clip_levels.append(float(np.max(f)) if f.size else 0.0)
-    r_out = h + int(bg_pad)
-    yy, xx = np.mgrid[-r_out:r_out + 1, -r_out:r_out + 1]
-    ring = (np.maximum(np.abs(yy), np.abs(xx)) > h)
+    if bg_radii is not None:
+        # sky from a ring BEYOND the star's halo (a ring just outside a small kernel
+        # still holds halo light and takes it off the kernel's wings)
+        r_out = max(int(bg_radii[1]), h + 2)
+        yy, xx = np.mgrid[-r_out:r_out + 1, -r_out:r_out + 1]
+        _rb = np.hypot(yy, xx)
+        ring = (_rb >= float(bg_radii[0])) & (_rb < float(r_out))
+    else:
+        r_out = h + int(bg_pad)
+        yy, xx = np.mgrid[-r_out:r_out + 1, -r_out:r_out + 1]
+        ring = (np.maximum(np.abs(yy), np.abs(xx)) > h)
     sig = max(float(fwhm_px), 1.0) / 2.3548
     stacks = [[] for _ in srcs]
     for x, y in zip(xs, ys):

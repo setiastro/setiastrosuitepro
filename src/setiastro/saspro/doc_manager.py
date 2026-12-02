@@ -160,6 +160,9 @@ _DISPLAY_DESCRIPTORS: tuple[tuple[str, tuple[str, ...]], ...] = (
                   "nostars", "no_stars", "no-stars")),
     ("stars",    ("starsonly", "stars_only", "stars-only", "onlystars")),
     ("drizzle",  ("drizzle", "drizzled", "drz")),
+    # Multi-frame deconvolution masters are saved as 'MFDeconv_MasterLight_...';
+    # without this they opened under the same title as the plain master.
+    ("mfd",      ("mfdeconv", "mfd")),
     # "autocrop": the Stacking Suite saves a master and its auto-cropped copy
     # side by side; without it the copy opened as the master's title + "_1".
     ("crop",     ("crop", "cropped", "autocrop")),

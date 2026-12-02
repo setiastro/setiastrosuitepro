@@ -6,7 +6,6 @@ from typing import Optional, Dict, Any, Tuple
 
 import numpy as np
 import cv2
-cv2.setNumThreads(1)
 try:
     import onnxruntime as ort
 except Exception:

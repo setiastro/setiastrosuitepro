@@ -104,6 +104,22 @@
 <br>The panel also has Brightness and Gamma, <b>Light up shadows</b> (reveals the terrain in shadowed and night-side areas), the rest-of-the-Moon switch and brightness, and <b>Save picture</b>. The status bar shows the latitude, longitude and height under the cursor.
 </div>
 
+<h4>Animation and video frames</h4>
+
+<p>The explorer can fly a camera path and render it as a numbered image sequence for a video, in the spirit of Google Earth Studio. Open <b>Animation &amp; video frames</b> at the bottom of the panel.</p>
+
+<ul>
+  <li><b>Keyframes.</b> Frame a view and press <b>Add keyframe</b> (or <b>K</b>). Move somewhere else and add another. The camera glides smoothly through every keyframe, starting and stopping gently. Each keyframe after the first has its seconds from the one before. Click a row to jump there, <b>Set</b> replaces it with the current view, and × deletes it. Adding a keyframe while the time slider is between two keyframes splits that stretch at that moment, so later keyframes keep their times. Two identical keyframes in a row make the camera hold still.</li>
+  <li><b>Orbit here</b> makes a 24-second circle around the spot in the middle of the view, at the current height and tilt. Far out, it turns the whole Moon about its axis instead. Untick <b>Ease in and out</b> for a seamless loop, and change <b>Length</b> to speed up or slow down the whole path.</li>
+  <li><b>Time</b> scrubs through the path; <b>Play</b> (or <b>P</b>) previews it in real time. <b>Field of view</b> is part of each keyframe, so a path can zoom like a lens as well as move.</li>
+  <li><b>The lit frame</b> on screen shows exactly what each rendered picture contains at the chosen <b>Size</b>: 720p to 8K, vertical 1080 × 1920 and 2160 × 3840 for phone video, or square.</li>
+  <li><b>Render frames…</b> asks for a folder (Chrome and Edge) and writes <code>name_00000.png</code>, <code>name_00001.png</code>, … at the chosen frame rate. PNG is lossless; JPEG is smaller. Other browsers download the frames as ZIP files of up to 1 GB each. Frames are drawn off screen in tiles with 4× antialiasing, so the size is not limited by your window or screen. When it finishes, the explorer shows an ffmpeg command that turns the frames into an MP4. Any editor that imports image sequences (DaVinci Resolve, Premiere, Blender) works too.</li>
+  <li><b>Save still</b> renders the current view at the chosen size, for example a 4K thumbnail.</li>
+  <li><b>Save / Load</b> keep the camera path as a small file. Paths are stored in Moon coordinates, so a path saved from one image also flies over another image of the same area. The current path is also remembered by the browser for this explorer file.</li>
+</ul>
+
+<p>Heights in the frames follow the explorer's exaggeration slider, and lighting is your image's own. Close-ups that go below your image's resolution show its pixels, just as the live view does.</p>
+
 <h2>3. Common workflow</h2>
 
 <ol>

@@ -13931,6 +13931,18 @@ divides out the step at a meridian flip.</source>
       <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
       <translation>P = {0:.6f} d ({1:.3f} h)   أدنى سطوع JD {2:.5f} (UTC)   سعة الصناديق {3:.3f} mag   الدورات المغطاة: {4:.1f}</translation>
     </message>
+    <message>
+      <source>AAVSO Light Curves…</source>
+      <translation>المنحنيات الضوئية لـ AAVSO…</translation>
+    </message>
+    <message>
+      <source>Plot and period-search saved AAVSO files or the AAVSO database,
+with no frames loaded.  Export each night once, then open the
+files together there instead of measuring every sub again.</source>
+      <translation>ارسم ملفات AAVSO المحفوظة أو قاعدة بيانات AAVSO وابحث فيها عن الدورات،
+دون تحميل أي إطارات.  صدّر كل ليلة مرة واحدة، ثم افتح الملفات معًا
+هناك بدلًا من قياس كل إطار فرعي من جديد.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -29962,6 +29974,78 @@ For checking what rejection removed from individual frames. Integration runs a l
     <message>
       <source>MFDeconv failed for: {0}</source>
       <translation>فشل MFDeconv لـ: {0}</translation>
+    </message>
+    <message>
+      <source>Register {0} New → Integrate New Only</source>
+      <translation>محاذاة {0} الجديدة → تكامل الجديدة فقط</translation>
+    </message>
+    <message>
+      <source>
+
+Or stack only the {0} new frame(s) into a master of their own.</source>
+      <translation>
+
+أو تكامل الإطارات الجديدة الـ {0} فقط في Master مستقل.</translation>
+    </message>
+    <message>
+      <source>Clear All Masters</source>
+      <translation>مسح كل ملفات Master</translation>
+    </message>
+    <message>
+      <source>Remove every dark frame from this list. Files on disk are not touched.</source>
+      <translation>يزيل كل إطارات Dark من هذه القائمة. لا تتغير الملفات على القرص.</translation>
+    </message>
+    <message>
+      <source>Remove every master dark from this list. Files on disk are not touched.</source>
+      <translation>يزيل كل ملفات Master Dark من هذه القائمة. لا تتغير الملفات على القرص.</translation>
+    </message>
+    <message>
+      <source>Remove every flat frame from this list. Files on disk are not touched.</source>
+      <translation>يزيل كل إطارات Flat من هذه القائمة. لا تتغير الملفات على القرص.</translation>
+    </message>
+    <message>
+      <source>Remove every master flat from this list. Files on disk are not touched.</source>
+      <translation>يزيل كل ملفات Master Flat من هذه القائمة. لا تتغير الملفات على القرص.</translation>
+    </message>
+    <message>
+      <source>Remove every light frame from this list. Files on disk are not touched.</source>
+      <translation>يزيل كل إطارات Light من هذه القائمة. لا تتغير الملفات على القرص.</translation>
+    </message>
+    <message>
+      <source>Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.</source>
+      <translation>يزيل كل الإطارات من هذه القائمة. تبقى الملفات على القرص؛ والإطارات التي تعايرها أو تضيفها بعد ذلك تظهر في القائمة مجددًا.</translation>
+    </message>
+    <message>
+      <source>The files on disk are not touched.</source>
+      <translation>لا تتغير الملفات على القرص.</translation>
+    </message>
+    <message>
+      <source>Remove all {0} dark frame(s) from the list?</source>
+      <translation>إزالة كل إطارات Dark ({0}) من القائمة؟</translation>
+    </message>
+    <message>
+      <source>Remove all {0} flat frame(s) from the list?</source>
+      <translation>إزالة كل إطارات Flat ({0}) من القائمة؟</translation>
+    </message>
+    <message>
+      <source>Remove all {0} light frame(s) from the list?</source>
+      <translation>إزالة كل إطارات Light ({0}) من القائمة؟</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master dark(s) from the list?</source>
+      <translation>إزالة كل ملفات Master Dark ({0}) من القائمة؟</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master flat(s) from the list?</source>
+      <translation>إزالة كل ملفات Master Flat ({0}) من القائمة؟</translation>
+    </message>
+    <message>
+      <source>Remove all {0} frame(s) from the Image Integration list?</source>
+      <translation>إزالة كل الإطارات ({0}) من قائمة تكامل الصور؟</translation>
+    </message>
+    <message>
+      <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
+      <translation>تبقى الملفات على القرص. والإطارات التي تعايرها أو تضيفها بعد ذلك تظهر في القائمة مجددًا.</translation>
     </message>
   </context>
   <context>
@@ -54922,6 +55006,14 @@ Use Save 3D Viewer to put it somewhere else.</source>
       <source>Set Q back to {0:.2f} for every filter</source>
       <translation>إعادة Q إلى {0:.2f} لكل المرشحات</translation>
     </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)</source>
+      <translation>المرشح: {0}   Q: {1:.2f}   النجوم المستخدمة لتوازن الأبيض: {2}   (بالدقة الكاملة)</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)</source>
+      <translation>المرشح: {0}   Q: {1:.2f}   النجوم المستخدمة لتوازن الأبيض: {2}   (المعاينة منخفضة الدقة؛ كبّر لعرض الدقة الكاملة)</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -69863,6 +69955,18 @@ No recalculation — uses cached images.</source>
       <source>⇄  Toggle Before / After</source>
       <translation>⇄  تبديل قبل / بعد</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>إزالة الضباب</translation>
+    </message>
+    <message>
+      <source>0.00 – 1.00  — lifts the haze veil from the whole image:
+darkens the sky background and deepens colour.
+Nothing is clipped; white stays white.</source>
+      <translation>0.00 – 1.00  — يزيل غشاوة الضباب من الصورة بأكملها:
+يُعتم خلفية السماء ويعمّق الألوان.
+لا يُقص أي شيء؛ ويبقى الأبيض أبيض.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -76704,6 +76808,14 @@ Defined — aesthetics models.</source>
       <source>Unsharp Mask</source>
       <translation>قناع عدم الحدة (Unsharp Mask)</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>إزالة الضباب</translation>
+    </message>
+    <message>
+      <source>Amount (0.00 – 1.00):</source>
+      <translation>المقدار (0.00 – 1.00):</translation>
+    </message>
   </context>
   <context>
     <name>_TransformDialog</name>
@@ -78581,6 +78693,72 @@ small fields without an internet connection.</source>
       <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
       <translation>نحو {0} UTC، مقروء من الإضاءة (أُدخل {1} UTC)</translation>
     </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.</source>
+      <translation>العجلة: تكبير. السحب: تحريك. النقر المزدوج: ملائمة. Shift+السحب: قياس. انقر بزر الفأرة الأيمن على معلم لعرض تفاصيله.</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>قياس</translation>
+    </message>
+    <message>
+      <source>{0} m</source>
+      <translation>{0} م</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} كم</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (solve the image to measure in km)</source>
+      <translation>المسطرة: {0:.0f} بكسل (حلّ الصورة للقياس بالكيلومتر)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (an end is off the Moon)</source>
+      <translation>المسطرة: {0:.0f} بكسل (أحد الطرفين خارج القمر)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}</source>
+      <translation>المسطرة: {0} على السطح، {1:.0f} بكسل، من {2} إلى {3}</translation>
+    </message>
+    <message>
+      <source>Copy the measurement</source>
+      <translation>نسخ القياس</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance along the Moon's surface,
+for example across a crater. Shift+drag measures without this button.
+Every drag adds a ruler. Drag an end to adjust it or the line to move it;
+right-click a ruler to delete it.</source>
+      <translation>اسحب عبر الصورة لقياس مسافة على سطح القمر،
+مثلاً من حافة فوهة إلى حافتها الأخرى. Shift+السحب يقيس دون هذا الزر.
+كل سحب يضيف مسطرة. اسحب أحد طرفيها لضبطها أو الخط لتحريكها،
+وانقر بزر الفأرة الأيمن على مسطرة لحذفها.</translation>
+    </message>
+    <message>
+      <source>Delete this ruler</source>
+      <translation>حذف هذه المسطرة</translation>
+    </message>
+    <message>
+      <source>Copy all measurements</source>
+      <translation>نسخ كل القياسات</translation>
+    </message>
+    <message>
+      <source>Clear all rulers</source>
+      <translation>مسح كل المساطر</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels and rulers drawn in, as a new view</source>
+      <translation>فتح نسخة من الصورة مرسومًا عليها التسميات والمساطر، كعرض جديد</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance. Every drag adds a ruler.</source>
+      <translation>اسحب عبر الصورة لقياس مسافة. كل سحب يضيف مسطرة.</translation>
+    </message>
+    <message>
+      <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time.</source>
+      <translation>لقياس المسافات: اضغط «قياس» واسحب عبر الصورة، أو استخدم Shift+السحب في أي وقت.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -78860,6 +79038,434 @@ that image with them.</source>
       <translation>تعذّر على حلّال Gaia الأعمى حل هذه الصورة:
 
 {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurves</name>
+    <message>
+      <source>AAVSO returned an unexpected response</source>
+      <translation>أعاد AAVSO استجابة غير متوقعة</translation>
+    </message>
+    <message>
+      <source>All points have the same time.</source>
+      <translation>جميع النقاط لها الوقت نفسه.</translation>
+    </message>
+    <message>
+      <source>Converting times to BJD_TDB…</source>
+      <translation>جارٍ تحويل الأوقات إلى BJD_TDB…</translation>
+    </message>
+    <message>
+      <source>Looking up {0} in VSX…</source>
+      <translation>جارٍ البحث عن {0} في VSX…</translation>
+    </message>
+    <message>
+      <source>The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).</source>
+      <translation>يجب أن تكون الدورة الدنيا موجبة وأقل من الدورة القصوى (القصوى محصورة في مدة البيانات البالغة {0:.3g} يوم).</translation>
+    </message>
+    <message>
+      <source>Too few points for a period search (need at least 10).</source>
+      <translation>عدد النقاط قليل جدًا للبحث عن الدورة (يلزم 10 نقاط على الأقل).</translation>
+    </message>
+    <message>
+      <source>VSX has no star called “{0}”.</source>
+      <translation>لا يوجد في VSX نجم باسم “{0}”.</translation>
+    </message>
+    <message>
+      <source>an AAVSO Exoplanet report (relative flux, not magnitudes)</source>
+      <translation>تقرير الكواكب الخارجية لـ AAVSO (تدفق نسبي، وليس أقدارًا)</translation>
+    </message>
+    <message>
+      <source>no JD and magnitude columns</source>
+      <translation>لا توجد أعمدة JD والقدر</translation>
+    </message>
+    <message>
+      <source>no usable observations</source>
+      <translation>لا توجد أرصاد صالحة</translation>
+    </message>
+    <message>
+      <source>not an AAVSO Extended, Visual or data-download file</source>
+      <translation>ليس ملف AAVSO Extended أو Visual أو ملف تنزيل بيانات</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurvesDialog</name>
+    <message>
+      <source>AAVSO Extended or Visual Format files (what Export → AAVSO writes,
+or any WebObs submission), the CSV from the AAVSO website's data
+download, or a file saved here.  Pick several at once; opening
+more adds to what is loaded.</source>
+      <translation>ملفات بتنسيق AAVSO Extended أو Visual (ما يكتبه تصدير → AAVSO،
+أو أي إرسال عبر WebObs)، أو ملف CSV من تنزيل البيانات في موقع
+AAVSO، أو ملف محفوظ هنا.  اختر عدة ملفات دفعة واحدة؛ فتح المزيد
+يضيف إلى ما هو محمّل.</translation>
+    </message>
+    <message>
+      <source>AAVSO Light Curves</source>
+      <translation>المنحنيات الضوئية لـ AAVSO</translation>
+    </message>
+    <message>
+      <source>AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)</source>
+      <translation>ملفات AAVSO (*.txt *.csv *.dat *.tsv);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+      <source>AAVSO has no observations of {0} in that date range.</source>
+      <translation>لا توجد لدى AAVSO أرصاد لـ {0} في نطاق التواريخ هذا.</translation>
+    </message>
+    <message>
+      <source>AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}</source>
+      <translation>AAVSO: {0} رصد لـ {1} من {2} راصد، {3} → {4}</translation>
+    </message>
+    <message>
+      <source>Align series</source>
+      <translation>مواءمة السلاسل</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>الكل</translation>
+    </message>
+    <message>
+      <source>Binned points over the data in the Light Curve tab (never across
+nights).  The Phase Fold tab always bins 50 points per cycle.</source>
+      <translation>نقاط مُجمَّعة في حاويات فوق البيانات في تبويب المنحنى الضوئي (لا تمتد
+عبر الليالي أبدًا).  يعرض تبويب طي الطور دائمًا 50 نقطة مُجمَّعة لكل دورة.</translation>
+    </message>
+    <message>
+      <source>Bins:</source>
+      <translation>الحاويات:</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Canceled.</source>
+      <translation>تم الإلغاء.</translation>
+    </message>
+    <message>
+      <source>Centre every night of every series on its own median before the
+period search and the fold.  For short-period stars (δ Scuti,
+RR Lyrae, short eclipsing binaries) whose zero point drifts from
+night to night.  Never for slow variables (Miras, semiregulars):
+their change from night to night is the signal.</source>
+      <translation>توسيط كل ليلة من كل سلسلة على وسيطها الخاص قبل البحث عن
+الدورة والطي.  للنجوم قصيرة الدورة (δ Scuti، RR Lyrae، الثنائيات
+الكسوفية القصيرة) التي تنجرف نقطة صفرها من ليلة لأخرى.
+لا يُستخدم أبدًا للمتغيرات البطيئة (متغيرات ميرا، شبه المنتظمة):
+فتغيّرها من ليلة لأخرى هو الإشارة نفسها.</translation>
+    </message>
+    <message>
+      <source>Check All</source>
+      <translation>تحديد الكل</translation>
+    </message>
+    <message>
+      <source>Check at least one series first.</source>
+      <translation>حدد سلسلة واحدة على الأقل أولًا.</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>مسح</translation>
+    </message>
+    <message>
+      <source>Cleared.</source>
+      <translation>تم المسح.</translation>
+    </message>
+    <message>
+      <source>Computing the periodogram of {0} points…</source>
+      <translation>جارٍ حساب مخطط الدورات لـ {0} نقطة…</translation>
+    </message>
+    <message>
+      <source>Could not save:
+{0}</source>
+      <translation>تعذر الحفظ:
+{0}</translation>
+    </message>
+    <message>
+      <source>Data</source>
+      <translation>البيانات</translation>
+    </message>
+    <message>
+      <source>Dates:</source>
+      <translation>التواريخ:</translation>
+    </message>
+    <message>
+      <source>Download from AAVSO</source>
+      <translation>تنزيل من AAVSO</translation>
+    </message>
+    <message>
+      <source>Downloading from AAVSO… {0:.1f} MB</source>
+      <translation>جارٍ التنزيل من AAVSO… {0:.1f} MB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} from AAVSO…</source>
+      <translation>جارٍ تنزيل {0} من AAVSO…</translation>
+    </message>
+    <message>
+      <source>Every observation AAVSO holds.  A well-observed star has hundreds
+of thousands (SS Cyg: ~110 MB for 2009–2026).</source>
+      <translation>كل رصد يحتفظ به AAVSO.  للنجم كثير الرصد مئات الآلاف من
+الأرصاد (SS Cyg: ~110 MB للفترة 2009–2026).</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>فشل: {0}</translation>
+    </message>
+    <message>
+      <source>Find Periods</source>
+      <translation>البحث عن الدورات</translation>
+    </message>
+    <message>
+      <source>From</source>
+      <translation>من</translation>
+    </message>
+    <message>
+      <source>Held to the span of the data: a longer period isn't covered even once.</source>
+      <translation>محصورة في مدة البيانات: الدورة الأطول لا تُغطّى ولو مرة واحدة.</translation>
+    </message>
+    <message>
+      <source>Light Curve</source>
+      <translation>المنحنى الضوئي</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle periodogram of the checked series, each series
+centred on its own median.  A pulsator's period is the top peak;
+an eclipsing binary's is usually twice it (two minima per orbit).</source>
+      <translation>مخطط دورات Lomb-Scargle للسلاسل المحددة، مع توسيط كل سلسلة
+على وسيطها الخاص.  دورة النجم النابض هي القمة العليا؛ أما دورة الثنائي
+الكسوفي فهي عادةً ضعفها (كسوفان في كل مدار).</translation>
+    </message>
+    <message>
+      <source>Maximum light</source>
+      <translation>أقصى سطوع</translation>
+    </message>
+    <message>
+      <source>Minimum light</source>
+      <translation>أدنى سطوع</translation>
+    </message>
+    <message>
+      <source>Nights</source>
+      <translation>الليالي</translation>
+    </message>
+    <message>
+      <source>Observations of the star from the AAVSO International Database
+(VSX API, no login), added to what is loaded.  Your own
+submissions are there too.  When you publish AAVSO data, AAVSO
+asks for this acknowledgment:
+
+{0}</source>
+      <translation>أرصاد النجم من قاعدة بيانات AAVSO الدولية
+(VSX API، دون تسجيل دخول)، تُضاف إلى ما هو محمّل.  أرصادك
+المُرسلة موجودة هناك أيضًا.  عند نشر بيانات AAVSO، تطلب AAVSO
+عبارة الشكر والتقدير التالية:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>إيقاف</translation>
+    </message>
+    <message>
+      <source>One row per observer and band (and star).  Checked series are
+plotted and used by the period search; the plots show up to 8.</source>
+      <translation>صف واحد لكل راصد ونطاق (ونجم).  السلاسل المحددة تُرسم
+وتُستخدم في البحث عن الدورة؛ وتعرض الرسوم 8 سلاسل كحد أقصى.</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files</source>
+      <translation>فتح ملفات AAVSO</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files…</source>
+      <translation>فتح ملفات AAVSO…</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files, or download a star from AAVSO.  No frames needed.</source>
+      <translation>افتح ملفات AAVSO، أو نزّل بيانات نجم من AAVSO.  لا حاجة إلى إطارات.</translation>
+    </message>
+    <message>
+      <source>Period Search</source>
+      <translation>البحث عن الدورة</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>الدورة:</translation>
+    </message>
+    <message>
+      <source>Periodogram</source>
+      <translation>مخطط الدورات</translation>
+    </message>
+    <message>
+      <source>Periodogram: best period {0:.7g} d of {1} points.</source>
+      <translation>مخطط الدورات: أفضل دورة {0:.7g} d من {1} نقطة.</translation>
+    </message>
+    <message>
+      <source>Periodogram: no peak found.</source>
+      <translation>مخطط الدورات: لم يُعثر على قمة.</translation>
+    </message>
+    <message>
+      <source>Phase 0:</source>
+      <translation>الطور 0:</translation>
+    </message>
+    <message>
+      <source>Phase Fold</source>
+      <translation>طي الطور</translation>
+    </message>
+    <message>
+      <source>Plot</source>
+      <translation>الرسم</translation>
+    </message>
+    <message>
+      <source>Points</source>
+      <translation>النقاط</translation>
+    </message>
+    <message>
+      <source>Read {0} of {1} file(s): {2} observations added</source>
+      <translation>تمت قراءة {0} من {1} ملف: أُضيف {2} رصد</translation>
+    </message>
+    <message>
+      <source>Reading {0} file(s)…</source>
+      <translation>جارٍ قراءة {0} ملف…</translation>
+    </message>
+    <message>
+      <source>Remove nightly offsets</source>
+      <translation>إزالة الإزاحات الليلية</translation>
+    </message>
+    <message>
+      <source>Save Data</source>
+      <translation>حفظ البيانات</translation>
+    </message>
+    <message>
+      <source>Save Data…</source>
+      <translation>حفظ البيانات…</translation>
+    </message>
+    <message>
+      <source>Save Plot</source>
+      <translation>حفظ الرسم</translation>
+    </message>
+    <message>
+      <source>Save Plot…</source>
+      <translation>حفظ الرسم…</translation>
+    </message>
+    <message>
+      <source>Saved {0}</source>
+      <translation>تم حفظ {0}</translation>
+    </message>
+    <message>
+      <source>Saved {0} observations to {1}</source>
+      <translation>تم حفظ {0} رصد في {1}</translation>
+    </message>
+    <message>
+      <source>Series</source>
+      <translation>السلسلة</translation>
+    </message>
+    <message>
+      <source>Shift every series onto the first one's median, removing the zero-
+point offsets between observers, bands and comparison stars.  The
+period search always does this.</source>
+      <translation>إزاحة كل سلسلة إلى وسيط السلسلة الأولى، لإزالة إزاحات نقطة الصفر
+بين الراصدين والنطاقات ونجوم المقارنة.  البحث عن الدورة يفعل
+ذلك دائمًا.</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>النجم:</translation>
+    </message>
+    <message>
+      <source>The checked series as CSV in the AAVSO data-download layout,
+for opening here again (offline) or in other software.</source>
+      <translation>السلاسل المحددة بصيغة CSV وفق تخطيط تنزيل بيانات AAVSO،
+لفتحها هنا مجددًا (دون اتصال) أو في برامج أخرى.</translation>
+    </message>
+    <message>
+      <source>The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.</source>
+      <translation>حُدّت الشبكة بـ 3 ملايين دورة (أخشن من فرط أخذ العينات 10×): ضيّق نطاق الدورات للحصول على الدقة الكاملة.</translation>
+    </message>
+    <message>
+      <source>The plot in the open tab: 300 dpi PNG, PDF or SVG.</source>
+      <translation>الرسم في التبويب المفتوح: PNG بدقة 300 dpi، أو PDF أو SVG.</translation>
+    </message>
+    <message>
+      <source>The strongest peaks.  Click one to fold the data at it.</source>
+      <translation>أقوى القمم.  انقر إحداها لطي البيانات عندها.</translation>
+    </message>
+    <message>
+      <source>These files were not read:</source>
+      <translation>لم تتم قراءة هذه الملفات:</translation>
+    </message>
+    <message>
+      <source>Type the star's name first (e.g. V336 Aps).</source>
+      <translation>اكتب اسم النجم أولًا (مثل V336 Aps).</translation>
+    </message>
+    <message>
+      <source>Uncheck All</source>
+      <translation>إلغاء تحديد الكل</translation>
+    </message>
+    <message>
+      <source>VSX Period</source>
+      <translation>دورة VSX</translation>
+    </message>
+    <message>
+      <source>VSX Period: {0:.7g} d</source>
+      <translation>دورة VSX: {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>VSX epoch</source>
+      <translation>حقبة VSX</translation>
+    </message>
+    <message>
+      <source>Where phase 0 sits: the faintest or brightest part of the folded
+curve, or the epoch in the star's VSX record (maximum light for a
+pulsator, minimum for an eclipsing binary).</source>
+      <translation>موضع الطور 0: الجزء الأخفت أو الأسطع من المنحنى المطوي،
+أو الحقبة في سجل النجم في VSX (أقصى سطوع للنجم النابض،
+وأدنى سطوع للثنائي الكسوفي).</translation>
+    </message>
+    <message>
+      <source>e.g. V336 Aps, SS Cyg, 000-BQM-244</source>
+      <translation>مثل V336 Aps، SS Cyg، 000-BQM-244</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>لا شيء</translation>
+    </message>
+    <message>
+      <source>to</source>
+      <translation>إلى</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d   power {1:.3f}</source>
+      <translation>{0:.7g} d   القدرة {1:.3f}</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</source>
+      <translation>{0:.7g} d  ({1:.3f} h)   القدرة {2:.3f}</translation>
+    </message>
+    <message>
+      <source>{0} already loaded</source>
+      <translation>{0} محمّلة مسبقًا</translation>
+    </message>
+    <message>
+      <source>{0} fainter-than limits left out</source>
+      <translation>استُبعد {0} من حدود “أخفت من”</translation>
+    </message>
+    <message>
+      <source>{0} min</source>
+      <translation>{0} دقيقة</translation>
+    </message>
+    <message>
+      <source>{0} that failed AAVSO validation left out</source>
+      <translation>استُبعد {0} رصد لم يجتز تحقق AAVSO</translation>
+    </message>
+    <message>
+      <source>{0} unreadable rows</source>
+      <translation>{0} صف غير مقروء</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… و{0} أخرى</translation>
+    </message>
+    <message>
+      <source>d</source>
+      <translation>d</translation>
     </message>
   </context>
 </TS>

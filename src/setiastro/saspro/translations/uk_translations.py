@@ -19047,3 +19047,235 @@ _ADDITIONS_2026_12_01_I18N_AUDIT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_I18N_AUDIT.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Texture & Clarity Dehaze slider (dialog + preset editor).
+_ADDITIONS_2026_12_01_DEHAZE = {
+    'TextureClarityDialog': {
+        'Dehaze': 'Усунення серпанку',
+        '0.00 – 1.00  — lifts the haze veil from the whole image:\ndarkens the sky background and deepens colour.\nNothing is clipped; white stays white.': '0.00 – 1.00  — знімає серпанок з усього зображення:\nзатемнює фон неба й поглиблює кольори.\nНічого не обрізається; біле лишається білим.',
+    },
+    '_TextureClarityPresetDialog': {
+        'Dehaze': 'Усунення серпанку',
+        'Amount (0.00 – 1.00):': 'Кількість (0.00 – 1.00):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_DEHAZE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: AAVSO Light Curves window (saved AAVSO files + AAVSO database: light curve, periodogram, phase fold) and its button in Variable Stars & Exoplanets; plot-only strings are not translated in zh/ja/hi/ar.
+_ADDITIONS_2026_12_01_AAVSO_LC = {
+    'AAVSOLightCurves': {
+        'AAVSO returned an unexpected response': 'Неочікувана відповідь від AAVSO',
+        'All points have the same time.': 'Усі точки мають однаковий час.',
+        'Converting times to BJD_TDB…': 'Перетворення часу в BJD_TDB…',
+        'Looking up {0} in VSX…': 'Пошук {0} у VSX…',
+        'The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).': 'Мінімальний період має бути додатним і меншим за максимальний (максимум обмежено проміжком даних у {0:.3g} д).',
+        'Too few points for a period search (need at least 10).': 'Замало точок для пошуку періоду (потрібно щонайменше 10).',
+        'VSX has no star called “{0}”.': 'У VSX немає зірки «{0}».',
+        'an AAVSO Exoplanet report (relative flux, not magnitudes)': 'звіт AAVSO Exoplanet (відносний потік, а не зоряні величини)',
+        'no JD and magnitude columns': 'немає стовпців JD і зоряної величини',
+        'no usable observations': 'немає придатних спостережень',
+        'not an AAVSO Extended, Visual or data-download file': 'не файл AAVSO формату Extended чи Visual і не вивантаження даних',
+    },
+    'AAVSOLightCurvesDialog': {
+        ', coarse grid': ', груба сітка',
+        "AAVSO Extended or Visual Format files (what Export → AAVSO writes,\nor any WebObs submission), the CSV from the AAVSO website's data\ndownload, or a file saved here.  Pick several at once; opening\nmore adds to what is loaded.": 'Файли у форматі AAVSO Extended або Visual (те, що записує «Експорт → AAVSO»,\nабо будь-яке надсилання WebObs), CSV із вивантаження даних на сайті\nAAVSO або файл, збережений тут.  Можна вибрати кілька одразу;\nвідкриті файли додаються до вже завантажених.',
+        'AAVSO Light Curves': 'Криві блиску AAVSO',
+        'AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)': 'Файли AAVSO (*.txt *.csv *.dat *.tsv);;Усі файли (*)',
+        'AAVSO has no observations of {0} in that date range.': 'В AAVSO немає спостережень {0} у цьому діапазоні дат.',
+        'AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}': 'AAVSO: {1} — спостережень: {0}, спостерігачів: {2}, {3} → {4}',
+        'Align series': 'Вирівняти серії',
+        'All': 'Усі',
+        'Binned points over the data in the Light Curve tab (never across\nnights).  The Phase Fold tab always bins 50 points per cycle.': 'Біновані точки поверх даних на вкладці «Крива блиску»\n(ніколи через межу ночі).  Вкладка «Фазова згортка» завжди дає 50 бінів на цикл.',
+        'Bins:': 'Біни:',
+        'Cancel': 'Скасувати',
+        'Canceled.': 'Скасовано.',
+        'Centre every night of every series on its own median before the\nperiod search and the fold.  For short-period stars (δ Scuti,\nRR Lyrae, short eclipsing binaries) whose zero point drifts from\nnight to night.  Never for slow variables (Miras, semiregulars):\ntheir change from night to night is the signal.': 'Центрувати кожну ніч кожної серії за її медіаною перед\nпошуком періоду та згорткою.  Для короткоперіодичних зірок (типу δ Щита\nта RR Ліри, короткоперіодичні затемнювані), у яких нуль-пункт дрейфує\nвід ночі до ночі.  Не для повільних змінних (міриди, напівправильні):\nїхня зміна від ночі до ночі і є сигналом.',
+        'Check All': 'Позначити всі',
+        'Check a series in the list': 'Позначте серію у списку',
+        'Check at least one series first.': 'Спершу позначте хоча б одну серію.',
+        'Choose a period: Find Periods, click a peak, or type one': 'Виберіть період: натисніть «Знайти періоди», клацніть пік або введіть вручну',
+        'Clear': 'Очистити',
+        'Cleared.': 'Очищено.',
+        'Computing the periodogram of {0} points…': 'Обчислення періодограми, точок: {0}…',
+        'Could not save:\n{0}': 'Не вдалося зберегти:\n{0}',
+        'Data': 'Дані',
+        'Dates:': 'Дати:',
+        'Download from AAVSO': 'Завантажити з AAVSO',
+        'Downloading from AAVSO… {0:.1f} MB': 'Завантаження з AAVSO… {0:.1f} МБ',
+        'Downloading {0} from AAVSO…': 'Завантаження {0} з AAVSO…',
+        'Every observation AAVSO holds.  A well-observed star has hundreds\nof thousands (SS Cyg: ~110 MB for 2009–2026).': 'Усі спостереження, які має AAVSO.  Для популярної зірки це сотні\nтисяч (SS Cyg: ~110 МБ за 2009–2026).',
+        'Failed: {0}': 'Помилка: {0}',
+        'Find Periods': 'Знайти періоди',
+        'Find Periods computes the periodogram of the checked series': '«Знайти періоди» обчислює періодограму позначених серій',
+        'From': 'Від',
+        "Held to the span of the data: a longer period isn't covered even once.": 'Обмежено проміжком даних: довший період не охоплено навіть одним циклом.',
+        'JD − {0:.0f}  (JD / HJD as recorded)': 'JD − {0:.0f}  (JD / HJD як у вихідних даних)',
+        'Light Curve': 'Крива блиску',
+        "Lomb-Scargle periodogram of the checked series, each series\ncentred on its own median.  A pulsator's period is the top peak;\nan eclipsing binary's is usually twice it (two minima per orbit).": 'Періодограма Ломба–Скаргла позначених серій; кожну серію\nцентровано за її медіаною.  Період пульсуючої змінної —\nнайвищий пік; у затемнюваної подвійної зазвичай удвічі більший (два мінімуми за оберт).',
+        'Lomb-Scargle power': 'Потужність Ломба–Скаргла',
+        'Magnitude': 'Зоряна величина',
+        'Magnitude (series aligned)': 'Зоряна величина (серії вирівняно)',
+        'Maximum light': 'Максимум блиску',
+        'Minimum light': 'Мінімум блиску',
+        'Nights': 'Ночі',
+        'Observations of the star from the AAVSO International Database\n(VSX API, no login), added to what is loaded.  Your own\nsubmissions are there too.  When you publish AAVSO data, AAVSO\nasks for this acknowledgment:\n\n{0}': 'Спостереження зірки з Міжнародної бази даних AAVSO\n(VSX API, без входу), додаються до вже завантажених.  Ваші\nвласні надсилання теж там.  Публікуючи дані AAVSO,\nдодавайте подяку, про яку просить AAVSO:\n\n{0}',
+        'Off': 'Вимк.',
+        'One row per observer and band (and star).  Checked series are\nplotted and used by the period search; the plots show up to 8.': 'Один рядок на спостерігача й смугу (і зірку).  Позначені серії\nвідображаються на графіках і використовуються для пошуку періоду; на графіках — до 8.',
+        'Open AAVSO Files': 'Відкрити файли AAVSO',
+        'Open AAVSO Files…': 'Відкрити файли AAVSO…',
+        'Open AAVSO files or download a star, then check a series': 'Відкрийте файли AAVSO або завантажте зірку, потім позначте серію',
+        'Open AAVSO files, or download a star from AAVSO.  No frames needed.': 'Відкрийте файли AAVSO або завантажте зірку з AAVSO.  Кадри не потрібні.',
+        'P = {0:.7g} d, phase 0 at {1}': 'P = {0:.7g} д, фаза 0: {1}',
+        'Period (days)': 'Період (дні)',
+        'Period Search': 'Пошук періоду',
+        'Period:': 'Період:',
+        'Periodogram': 'Періодограма',
+        'Periodogram: best period {0:.7g} d of {1} points.': 'Періодограма: найкращий період {0:.7g} д (точок: {1}).',
+        'Periodogram: no peak found.': 'Періодограма: пік не знайдено.',
+        'Phase': 'Фаза',
+        'Phase 0:': 'Фаза 0:',
+        'Phase Fold': 'Фазова згортка',
+        'Plot': 'Графік',
+        'Points': 'Точки',
+        'Read {0} of {1} file(s): {2} observations added': 'Прочитано файлів: {0} з {1}, додано спостережень: {2}',
+        'Reading {0} file(s)…': 'Читання файлів: {0}…',
+        'Remove nightly offsets': 'Прибрати нічні зміщення',
+        'Save Data': 'Зберегти дані',
+        'Save Data…': 'Зберегти дані…',
+        'Save Plot': 'Зберегти графік',
+        'Save Plot…': 'Зберегти графік…',
+        'Saved {0}': 'Збережено: {0}',
+        'Saved {0} observations to {1}': 'Збережено спостережень: {0} у {1}',
+        'Series': 'Серія',
+        "Shift every series onto the first one's median, removing the zero-\npoint offsets between observers, bands and comparison stars.  The\nperiod search always does this.": 'Зсунути всі серії до медіани першої, прибравши зміщення нуль-пунктів\nміж спостерігачами, смугами та зірками порівняння.  Пошук\nперіоду робить це завжди.',
+        'Star:': 'Зірка:',
+        'The checked series as CSV in the AAVSO data-download layout,\nfor opening here again (offline) or in other software.': 'Позначені серії у CSV у форматі вивантаження даних AAVSO —\nдля повторного відкриття тут (офлайн) або в інших програмах.',
+        'The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.': 'Сітку обмежено 3 мільйонами періодів (грубіше за 10× передискретизацію): звузьте діапазон періодів для повної роздільності.',
+        'The plot in the open tab: 300 dpi PNG, PDF or SVG.': 'Графік на відкритій вкладці: PNG 300 dpi, PDF або SVG.',
+        'The strongest peaks.  Click one to fold the data at it.': 'Найсильніші піки.  Клацніть пік, щоб згорнути дані з цим періодом.',
+        'These files were not read:': 'Ці файли не прочитано:',
+        "Type the star's name first (e.g. V336 Aps).": 'Спершу введіть назву зірки (напр. V336 Aps).',
+        'Uncheck All': 'Зняти всі',
+        'VSX Period': 'Період VSX',
+        'VSX Period: {0:.7g} d': 'Період VSX: {0:.7g} д',
+        'VSX epoch': 'Епоха VSX',
+        'VSX {0:.7g} d': 'VSX {0:.7g} д',
+        "Where phase 0 sits: the faintest or brightest part of the folded\ncurve, or the epoch in the star's VSX record (maximum light for a\npulsator, minimum for an eclipsing binary).": 'Де розташована фаза 0: найслабша чи найяскравіша частина згорнутої\nкривої або епоха із запису зірки у VSX (максимум блиску для\nпульсуючих, мінімум для затемнюваних подвійних).',
+        'binned (50 per cycle)': 'біни (50 на цикл)',
+        'e.g. V336 Aps, SS Cyg, 000-BQM-244': 'напр. V336 Aps, SS Cyg, 000-BQM-244',
+        'first {0} of {1} checked series': 'перші {0} з {1} позначених серій',
+        'folded at {0:.7g} d': 'згорнуто з {0:.7g} д',
+        'maximum light': 'максимум блиску',
+        'minimum light': 'мінімум блиску',
+        'none': 'немає',
+        'the VSX epoch': 'епоха VSX',
+        'to': 'до',
+        '{0:.7g} d   power {1:.3f}': '{0:.7g} д   потужність {1:.3f}',
+        '{0:.7g} d  ({1:.3f} h)   power {2:.3f}': '{0:.7g} д  ({1:.3f} год)   потужність {2:.3f}',
+        '{0} already loaded': 'вже завантажено: {0}',
+        '{0} fainter-than limits left out': 'виключено оцінок «слабше ніж»: {0}',
+        '{0} min': '{0} хв',
+        '{0} observations': 'спостережень: {0}',
+        '{0} points over {1:.1f} d': 'точок: {0} за {1:.1f} д',
+        '{0} that failed AAVSO validation left out': 'виключено спостережень, що не пройшли перевірку AAVSO: {0}',
+        '{0} unreadable rows': 'нечитабельних рядків: {0}',
+        '{0}-min bins': 'біни по {0} хв',
+        '… and {0} more': '… і ще {0}',
+        'd': 'д',
+    },
+    'ExoplanetSciplot': {
+        'Magnitude': 'Зоряна величина',
+        'Period (days)': 'Період (дні)',
+        'Phase': 'Фаза',
+        'No periodogram': 'Немає періодограми',
+        'Power': 'Потужність',
+        'data': 'дані',
+        '{0} points off scale': 'точок за межами шкали: {0}',
+    },
+    'ExoPlanetWindow': {
+        'AAVSO Light Curves…': 'Криві блиску AAVSO…',
+        'Plot and period-search saved AAVSO files or the AAVSO database,\nwith no frames loaded.  Export each night once, then open the\nfiles together there instead of measuring every sub again.': 'Графіки й пошук періоду за збереженими файлами AAVSO або базою AAVSO\nбез завантажених кадрів.  Експортуйте кожну ніч один раз, потім відкрийте\nфайли там разом замість повторного вимірювання кожного кадру.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_AAVSO_LC.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Continuum Subtract Q Preview status line (full-resolution layer when zoomed in).
+_ADDITIONS_2026_12_02_CONT_QPREVIEW = {
+    'QPreviewDialog': {
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)': 'Фільтр: {0}   Q: {1:.2f}   Зірок для WB: {2}   (повна роздільність)',
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)': 'Фільтр: {0}   Q: {1:.2f}   Зірок для WB: {2}   (перегляд зменшено; збільште для повної роздільності)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_CONT_QPREVIEW.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Lunar Solver rulers (Measure button, Shift+drag): surface distances between points.
+_ADDITIONS_2026_12_02_LUNAR_RULER = {
+    'LunarSolverDialog': {
+        'Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.': 'Коліщатко: масштаб. Перетягування: панорамування. Подвійний клік: вписати. Shift+перетягування: вимірювання. Клацніть правою кнопкою на деталі, щоб побачити відомості про неї.',
+        'Measure': 'Виміряти',
+        '{0} m': '{0} м',
+        '{0} km': '{0} км',
+        'Ruler: {0:.0f} px (solve the image to measure in km)': 'Лінійка: {0:.0f} px (вирішіть зображення, щоб вимірювати в км)',
+        'Ruler: {0:.0f} px (an end is off the Moon)': 'Лінійка: {0:.0f} px (один кінець поза Місяцем)',
+        'Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}': 'Лінійка: {0} уздовж поверхні, {1:.0f} px, від {2} до {3}',
+        'Copy the measurement': 'Копіювати вимір',
+        "Drag across the image to measure a distance along the Moon's surface,\nfor example across a crater. Shift+drag measures without this button.\nEvery drag adds a ruler. Drag an end to adjust it or the line to move it;\nright-click a ruler to delete it.": 'Перетягніть по зображенню, щоб виміряти відстань уздовж поверхні Місяця,\nнаприклад через кратер. Shift+перетягування вимірює і без цієї кнопки.\nКожне перетягування додає лінійку. Перетягніть кінець, щоб змінити її, або лінію, щоб посунути;\nклацніть лінійку правою кнопкою, щоб видалити її.',
+        'Delete this ruler': 'Видалити цю лінійку',
+        'Copy all measurements': 'Копіювати всі виміри',
+        'Clear all rulers': 'Прибрати всі лінійки',
+        'Open a copy of the image with the labels and rulers drawn in, as a new view': 'Відкрити копію зображення з нанесеними підписами та лінійками як новий вид',
+        'Drag across the image to measure a distance. Every drag adds a ruler.': 'Перетягніть по зображенню, щоб виміряти відстань. Кожне перетягування додає лінійку.',
+        'Measure distances: press Measure and drag across the image, or Shift+drag at any time.': 'Вимірювання відстаней: натисніть «Виміряти» й перетягніть по зображенню або будь-коли Shift+перетягування.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_LUNAR_RULER.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Partially Registered dialog, "Integrate New Only" choice.
+_ADDITIONS_2026_12_02_STACK_NEW_ONLY = {
+    'StackingSuiteDialog': {
+        'Register {0} New → Integrate New Only': 'Зареєструвати нові ({0}) → інтегрувати лише нові',
+        '\n\nOr stack only the {0} new frame(s) into a master of their own.': '\n\nАбо інтегрувати лише нові кадри ({0}) в окремий Master.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_NEW_ONLY.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Clear All / Clear All Masters buttons.
+_ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
+    'StackingSuiteDialog': {
+        'Clear All': 'Очистити все',
+        'Clear All Masters': 'Очистити всі Master',
+        'Remove every dark frame from this list. Files on disk are not touched.': 'Прибирає всі дарки з цього списку. Файли на диску не змінюються.',
+        'Remove every master dark from this list. Files on disk are not touched.': 'Прибирає всі Master Dark-и з цього списку. Файли на диску не змінюються.',
+        'Remove every flat frame from this list. Files on disk are not touched.': 'Прибирає всі флети з цього списку. Файли на диску не змінюються.',
+        'Remove every master flat from this list. Files on disk are not touched.': 'Прибирає всі Master Flat-и з цього списку. Файли на диску не змінюються.',
+        'Remove every light frame from this list. Files on disk are not touched.': 'Прибирає всі лайти з цього списку. Файли на диску не змінюються.',
+        'Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.': "Прибирає всі кадри з цього списку. Файли залишаються на диску; кадри, які ви калібруєте або додасте після цього, знову з'являться у списку.",
+        'The files on disk are not touched.': 'Файли на диску не змінюються.',
+        'Remove all {0} dark frame(s) from the list?': 'Прибрати всі дарки ({0}) зі списку?',
+        'Remove all {0} flat frame(s) from the list?': 'Прибрати всі флети ({0}) зі списку?',
+        'Remove all {0} light frame(s) from the list?': 'Прибрати всі лайти ({0}) зі списку?',
+        'Remove all {0} master dark(s) from the list?': 'Прибрати всі Master Dark-и ({0}) зі списку?',
+        'Remove all {0} master flat(s) from the list?': 'Прибрати всі Master Flat-и ({0}) зі списку?',
+        'Remove all {0} frame(s) from the Image Integration list?': 'Прибрати всі кадри ({0}) зі списку «Інтеграція зображень»?',
+        'The files stay on disk. Frames you calibrate or add after this are listed again.': "Файли залишаються на диску. Кадри, які ви калібруєте або додасте після цього, знову з'являться у списку.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

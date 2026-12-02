@@ -18776,3 +18776,204 @@ _ADDITIONS_2026_12_01_I18N_AUDIT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_I18N_AUDIT.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Texture & Clarity Dehaze slider (dialog + preset editor).
+_ADDITIONS_2026_12_01_DEHAZE = {
+    'TextureClarityDialog': {
+        'Dehaze': '去朦胧',
+        '0.00 – 1.00  — lifts the haze veil from the whole image:\ndarkens the sky background and deepens colour.\nNothing is clipped; white stays white.': '0.00 – 1.00  — 去除整幅图像上的朦胧雾层：\n压暗天空背景并加深色彩。\n不会截断任何像素；白色保持白色。',
+    },
+    '_TextureClarityPresetDialog': {
+        'Dehaze': '去朦胧',
+        'Amount (0.00 – 1.00):': '数量 (0.00 – 1.00)：',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_DEHAZE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: AAVSO Light Curves window (saved AAVSO files + AAVSO database: light curve, periodogram, phase fold) and its button in Variable Stars & Exoplanets; plot-only strings are not translated in zh/ja/hi/ar.
+_ADDITIONS_2026_12_01_AAVSO_LC = {
+    'AAVSOLightCurves': {
+        'AAVSO returned an unexpected response': 'AAVSO 返回了意外的响应',
+        'All points have the same time.': '所有数据点的时间都相同。',
+        'Converting times to BJD_TDB…': '正在将时间转换为 BJD_TDB…',
+        'Looking up {0} in VSX…': '正在 VSX 中查询 {0}…',
+        'The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).': '最小周期必须为正值且小于最大周期（最大周期不超过数据的时间跨度 {0:.3g} 天）。',
+        'Too few points for a period search (need at least 10).': '数据点太少，无法进行周期搜索（至少需要 10 个）。',
+        'VSX has no star called “{0}”.': 'VSX 中没有名为“{0}”的恒星。',
+        'an AAVSO Exoplanet report (relative flux, not magnitudes)': 'AAVSO 系外行星报告（相对流量，而非星等）',
+        'no JD and magnitude columns': '没有 JD 列和星等列',
+        'no usable observations': '没有可用的观测',
+        'not an AAVSO Extended, Visual or data-download file': '不是 AAVSO Extended、Visual 或数据下载文件',
+    },
+    'AAVSOLightCurvesDialog': {
+        "AAVSO Extended or Visual Format files (what Export → AAVSO writes,\nor any WebObs submission), the CSV from the AAVSO website's data\ndownload, or a file saved here.  Pick several at once; opening\nmore adds to what is loaded.": 'AAVSO Extended 或 Visual 格式文件（即“导出 → AAVSO”写出的文件，\n或任何 WebObs 提交的文件）、AAVSO 网站数据下载得到的 CSV，\n或在此处保存的文件。可一次选择多个；再次打开\n会添加到已加载的数据中。',
+        'AAVSO Light Curves': 'AAVSO 光变曲线',
+        'AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)': 'AAVSO 文件 (*.txt *.csv *.dat *.tsv);;所有文件 (*)',
+        'AAVSO has no observations of {0} in that date range.': 'AAVSO 在该日期范围内没有 {0} 的观测。',
+        'AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}': 'AAVSO：{1} 的 {0} 条观测，来自 {2} 位观测者，{3} → {4}',
+        'Align series': '对齐序列',
+        'All': '全部',
+        'Binned points over the data in the Light Curve tab (never across\nnights).  The Phase Fold tab always bins 50 points per cycle.': '在“光变曲线”选项卡中叠加在数据上的分箱点（从不跨夜\n分箱）。“相位折叠”选项卡始终按每周期 50 个点分箱。',
+        'Bins:': '分箱：',
+        'Cancel': '取消',
+        'Canceled.': '已取消。',
+        'Centre every night of every series on its own median before the\nperiod search and the fold.  For short-period stars (δ Scuti,\nRR Lyrae, short eclipsing binaries) whose zero point drifts from\nnight to night.  Never for slow variables (Miras, semiregulars):\ntheir change from night to night is the signal.': '在周期搜索和折叠之前，将每个序列的每一晚都以\n其自身的中位数为中心。适用于零点逐夜漂移的短周期变星\n（盾牌座δ型、天琴座RR型、短周期食双星）。切勿用于\n变化缓慢的变星（刍藁型变星、半规则变星）：\n它们逐夜的变化本身就是信号。',
+        'Check All': '全部勾选',
+        'Check at least one series first.': '请先勾选至少一个序列。',
+        'Clear': '清除',
+        'Cleared.': '已清除。',
+        'Computing the periodogram of {0} points…': '正在计算 {0} 个数据点的周期图…',
+        'Could not save:\n{0}': '无法保存：\n{0}',
+        'Data': '数据',
+        'Dates:': '日期：',
+        'Download from AAVSO': '从 AAVSO 下载',
+        'Downloading from AAVSO… {0:.1f} MB': '正在从 AAVSO 下载… {0:.1f} MB',
+        'Downloading {0} from AAVSO…': '正在从 AAVSO 下载 {0}…',
+        'Every observation AAVSO holds.  A well-observed star has hundreds\nof thousands (SS Cyg: ~110 MB for 2009–2026).': 'AAVSO 保存的全部观测。观测充分的恒星有数十万条观测\n（SS Cyg：2009–2026 年 ~110 MB）。',
+        'Failed: {0}': '失败：{0}',
+        'Find Periods': '搜索周期',
+        'From': '从',
+        "Held to the span of the data: a longer period isn't covered even once.": '不超过数据的时间跨度：更长的周期连一个周期都覆盖不到。',
+        'Light Curve': '光变曲线',
+        "Lomb-Scargle periodogram of the checked series, each series\ncentred on its own median.  A pulsator's period is the top peak;\nan eclipsing binary's is usually twice it (two minima per orbit).": '已勾选序列的 Lomb-Scargle 周期图，每个序列都以其自身\n中位数为中心。脉动变星的周期就是最高峰；食双星的\n周期通常是它的两倍（每个轨道周期有两次极小）。',
+        'Maximum light': '极大亮度',
+        'Minimum light': '极小亮度',
+        'Nights': '夜数',
+        'Observations of the star from the AAVSO International Database\n(VSX API, no login), added to what is loaded.  Your own\nsubmissions are there too.  When you publish AAVSO data, AAVSO\nasks for this acknowledgment:\n\n{0}': '来自 AAVSO 国际数据库的该星观测数据（VSX API，\n无需登录），会添加到已加载的数据中。您自己提交的\n观测也在其中。发表 AAVSO 数据时，AAVSO 要求\n附上以下致谢：\n\n{0}',
+        'Off': '关闭',
+        'One row per observer and band (and star).  Checked series are\nplotted and used by the period search; the plots show up to 8.': '每个观测者和波段（以及恒星）各占一行。已勾选的序列会被\n绘制并用于周期搜索；图表最多显示 8 个序列。',
+        'Open AAVSO Files': '打开 AAVSO 文件',
+        'Open AAVSO Files…': '打开 AAVSO 文件…',
+        'Open AAVSO files, or download a star from AAVSO.  No frames needed.': '打开 AAVSO 文件，或从 AAVSO 下载某颗恒星的数据。无需图像帧。',
+        'Period Search': '周期搜索',
+        'Period:': '周期：',
+        'Periodogram': '周期图',
+        'Periodogram: best period {0:.7g} d of {1} points.': '周期图：最佳周期 {0:.7g} d（{1} 个数据点）。',
+        'Periodogram: no peak found.': '周期图：未找到峰值。',
+        'Phase 0:': '相位 0：',
+        'Phase Fold': '相位折叠',
+        'Plot': '图表',
+        'Points': '点数',
+        'Read {0} of {1} file(s): {2} observations added': '已读取 {1} 个文件中的 {0} 个：添加了 {2} 条观测',
+        'Reading {0} file(s)…': '正在读取 {0} 个文件…',
+        'Remove nightly offsets': '去除逐夜偏移',
+        'Save Data': '保存数据',
+        'Save Data…': '保存数据…',
+        'Save Plot': '保存图表',
+        'Save Plot…': '保存图表…',
+        'Saved {0}': '已保存 {0}',
+        'Saved {0} observations to {1}': '已将 {0} 条观测保存到 {1}',
+        'Series': '序列',
+        "Shift every series onto the first one's median, removing the zero-\npoint offsets between observers, bands and comparison stars.  The\nperiod search always does this.": '将每个序列平移到第一个序列的中位数，消除\n观测者、波段和比较星之间的零点偏移。\n周期搜索始终会这样做。',
+        'Star:': '恒星：',
+        'The checked series as CSV in the AAVSO data-download layout,\nfor opening here again (offline) or in other software.': '将已勾选的序列按 AAVSO 数据下载的格式保存为 CSV，\n以便日后在此处（离线）或其他软件中再次打开。',
+        'The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.': '网格上限为 300 万个周期（比 10× 过采样更粗）：缩小周期范围以获得完整分辨率。',
+        'The plot in the open tab: 300 dpi PNG, PDF or SVG.': '当前选项卡中的图表：300 dpi PNG、PDF 或 SVG。',
+        'The strongest peaks.  Click one to fold the data at it.': '最强的峰值。单击其中一个即可按该周期折叠数据。',
+        'These files were not read:': '以下文件未能读取：',
+        "Type the star's name first (e.g. V336 Aps).": '请先输入恒星名称（例如 V336 Aps）。',
+        'Uncheck All': '全部取消勾选',
+        'VSX Period': 'VSX 周期',
+        'VSX Period: {0:.7g} d': 'VSX 周期：{0:.7g} d',
+        'VSX epoch': 'VSX 历元',
+        "Where phase 0 sits: the faintest or brightest part of the folded\ncurve, or the epoch in the star's VSX record (maximum light for a\npulsator, minimum for an eclipsing binary).": '相位 0 的位置：折叠曲线最暗或最亮的部分，\n或该星 VSX 记录中的历元（脉动变星为极大，\n食双星为极小）。',
+        'e.g. V336 Aps, SS Cyg, 000-BQM-244': '例如 V336 Aps、SS Cyg、000-BQM-244',
+        'none': '无',
+        'to': '至',
+        '{0:.7g} d   power {1:.3f}': '{0:.7g} d   功率 {1:.3f}',
+        '{0:.7g} d  ({1:.3f} h)   power {2:.3f}': '{0:.7g} d  ({1:.3f} h)   功率 {2:.3f}',
+        '{0} already loaded': '{0} 条此前已加载',
+        '{0} fainter-than limits left out': '已略去 {0} 条“暗于”上限估计',
+        '{0} min': '{0} 分钟',
+        '{0} that failed AAVSO validation left out': '已略去 {0} 条未通过 AAVSO 验证的观测',
+        '{0} unreadable rows': '{0} 行无法读取',
+        '… and {0} more': '… 另有 {0} 个',
+        'd': 'd',
+    },
+    'ExoPlanetWindow': {
+        'AAVSO Light Curves…': 'AAVSO 光变曲线…',
+        'Plot and period-search saved AAVSO files or the AAVSO database,\nwith no frames loaded.  Export each night once, then open the\nfiles together there instead of measuring every sub again.': '绘制已保存的 AAVSO 文件或 AAVSO 数据库中的数据并搜索周期，\n无需加载任何帧。每晚导出一次，然后在该窗口中一并打开\n这些文件，而不必再次测量每个子帧。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_AAVSO_LC.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Continuum Subtract Q Preview status line (full-resolution layer when zoomed in).
+_ADDITIONS_2026_12_02_CONT_QPREVIEW = {
+    'QPreviewDialog': {
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)': '滤镜：{0}   Q：{1:.2f}   用于白平衡的恒星：{2}   （全分辨率）',
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)': '滤镜：{0}   Q：{1:.2f}   用于白平衡的恒星：{2}   （预览已降采样；放大可查看全分辨率）',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_CONT_QPREVIEW.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Lunar Solver rulers (Measure button, Shift+drag): surface distances between points.
+_ADDITIONS_2026_12_02_LUNAR_RULER = {
+    'LunarSolverDialog': {
+        'Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.': '滚轮：缩放。拖动：平移。双击：适应视图。Shift+拖动：测量。右键单击特征可查看详情。',
+        'Measure': '测量',
+        '{0} m': '{0} m',
+        '{0} km': '{0} km',
+        'Ruler: {0:.0f} px (solve the image to measure in km)': '标尺：{0:.0f} px（解析图像后可按 km 测量）',
+        'Ruler: {0:.0f} px (an end is off the Moon)': '标尺：{0:.0f} px（有一端不在月面上）',
+        'Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}': '标尺：沿月面 {0}，{1:.0f} px，从 {2} 到 {3}',
+        'Copy the measurement': '复制测量结果',
+        "Drag across the image to measure a distance along the Moon's surface,\nfor example across a crater. Shift+drag measures without this button.\nEvery drag adds a ruler. Drag an end to adjust it or the line to move it;\nright-click a ruler to delete it.": '在图像上拖动，测量沿月面的距离，\n例如横跨一个环形山。按住 Shift 拖动，无需此按钮即可测量。\n每次拖动都会添加一把标尺。拖动端点可调整，拖动线条可整体移动；\n右键单击标尺可将其删除。',
+        'Delete this ruler': '删除此标尺',
+        'Copy all measurements': '复制所有测量结果',
+        'Clear all rulers': '清除所有标尺',
+        'Open a copy of the image with the labels and rulers drawn in, as a new view': '以新视图打开绘有标签和标尺的图像副本',
+        'Drag across the image to measure a distance. Every drag adds a ruler.': '在图像上拖动即可测量距离。每次拖动都会添加一把标尺。',
+        'Measure distances: press Measure and drag across the image, or Shift+drag at any time.': '测量距离：按下“测量”并在图像上拖动，或随时按住 Shift 拖动。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_LUNAR_RULER.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Partially Registered dialog, "Integrate New Only" choice.
+_ADDITIONS_2026_12_02_STACK_NEW_ONLY = {
+    'StackingSuiteDialog': {
+        'Register {0} New → Integrate New Only': '配准 {0} 个新帧 → 仅集成新帧',
+        '\n\nOr stack only the {0} new frame(s) into a master of their own.': '\n\n或者仅将 {0} 个新帧集成为一个单独的主场。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_NEW_ONLY.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Clear All / Clear All Masters buttons.
+_ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
+    'StackingSuiteDialog': {
+        'Clear All': '全部清除',
+        'Clear All Masters': '清除全部主场',
+        'Remove every dark frame from this list. Files on disk are not touched.': '从此列表中移除所有暗场帧。磁盘上的文件不受影响。',
+        'Remove every master dark from this list. Files on disk are not touched.': '从此列表中移除所有主暗场。磁盘上的文件不受影响。',
+        'Remove every flat frame from this list. Files on disk are not touched.': '从此列表中移除所有平场帧。磁盘上的文件不受影响。',
+        'Remove every master flat from this list. Files on disk are not touched.': '从此列表中移除所有主平场。磁盘上的文件不受影响。',
+        'Remove every light frame from this list. Files on disk are not touched.': '从此列表中移除所有亮场帧。磁盘上的文件不受影响。',
+        'Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.': '从此列表中移除所有帧。文件保留在磁盘上；之后校准或添加的帧会再次列出。',
+        'The files on disk are not touched.': '磁盘上的文件不受影响。',
+        'Remove all {0} dark frame(s) from the list?': '从列表中移除全部 {0} 个暗场帧吗？',
+        'Remove all {0} flat frame(s) from the list?': '从列表中移除全部 {0} 个平场帧吗？',
+        'Remove all {0} light frame(s) from the list?': '从列表中移除全部 {0} 个亮场帧吗？',
+        'Remove all {0} master dark(s) from the list?': '从列表中移除全部 {0} 个主暗场吗？',
+        'Remove all {0} master flat(s) from the list?': '从列表中移除全部 {0} 个主平场吗？',
+        'Remove all {0} frame(s) from the Image Integration list?': '从图像集成列表中移除全部 {0} 帧吗？',
+        'The files stay on disk. Frames you calibrate or add after this are listed again.': '文件保留在磁盘上。之后校准或添加的帧会再次列出。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

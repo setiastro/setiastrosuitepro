@@ -13815,6 +13815,18 @@ den Sprung bei einem Meridian-Flip herausdividiert.</translation>
       <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
       <translation>P = {0:.6f} d ({1:.3f} h)   Minimum JD {2:.5f} (UTC)   Amplitude (Bins) {3:.3f} mag   {4:.1f} Zyklen abgedeckt</translation>
     </message>
+    <message>
+      <source>AAVSO Light Curves…</source>
+      <translation>AAVSO-Lichtkurven…</translation>
+    </message>
+    <message>
+      <source>Plot and period-search saved AAVSO files or the AAVSO database,
+with no frames loaded.  Export each night once, then open the
+files together there instead of measuring every sub again.</source>
+      <translation>Gespeicherte AAVSO-Dateien oder die AAVSO-Datenbank darstellen und nach
+Perioden durchsuchen, ohne geladene Frames.  Jede Nacht einmal exportieren, dann
+die Dateien dort gemeinsam öffnen, statt jedes Sub erneut zu messen.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21820,7 +21832,7 @@ das heißt, der Bias wird bereits auf Sensorebene subtrahiert.</translation>
     </message>
     <message>
       <source>Clear All</source>
-      <translation>Alles löschen</translation>
+      <translation>Alle entfernen</translation>
     </message>
     <message>
       <source>Clear List</source>
@@ -28811,6 +28823,78 @@ Zum Prüfen, was die Rejektion aus einzelnen Frames entfernt hat. Die Integratio
     <message>
       <source>MFDeconv failed for: {0}</source>
       <translation>MFDeconv fehlgeschlagen für: {0}</translation>
+    </message>
+    <message>
+      <source>Register {0} New → Integrate New Only</source>
+      <translation>{0} neue registrieren → nur neue integrieren</translation>
+    </message>
+    <message>
+      <source>
+
+Or stack only the {0} new frame(s) into a master of their own.</source>
+      <translation>
+
+Oder nur die {0} neuen Frame(s) zu einem eigenen Master integrieren.</translation>
+    </message>
+    <message>
+      <source>Clear All Masters</source>
+      <translation>Alle Master entfernen</translation>
+    </message>
+    <message>
+      <source>Remove every dark frame from this list. Files on disk are not touched.</source>
+      <translation>Entfernt alle Dark-Frames aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.</translation>
+    </message>
+    <message>
+      <source>Remove every master dark from this list. Files on disk are not touched.</source>
+      <translation>Entfernt alle Master-Darks aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.</translation>
+    </message>
+    <message>
+      <source>Remove every flat frame from this list. Files on disk are not touched.</source>
+      <translation>Entfernt alle Flat-Frames aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.</translation>
+    </message>
+    <message>
+      <source>Remove every master flat from this list. Files on disk are not touched.</source>
+      <translation>Entfernt alle Master-Flats aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.</translation>
+    </message>
+    <message>
+      <source>Remove every light frame from this list. Files on disk are not touched.</source>
+      <translation>Entfernt alle Light-Frames aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.</translation>
+    </message>
+    <message>
+      <source>Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.</source>
+      <translation>Entfernt alle Frames aus dieser Liste. Die Dateien bleiben auf der Festplatte; Frames, die Sie danach kalibrieren oder hinzufügen, werden wieder aufgeführt.</translation>
+    </message>
+    <message>
+      <source>The files on disk are not touched.</source>
+      <translation>Dateien auf der Festplatte bleiben unverändert.</translation>
+    </message>
+    <message>
+      <source>Remove all {0} dark frame(s) from the list?</source>
+      <translation>Alle {0} Dark-Frame(s) aus der Liste entfernen?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} flat frame(s) from the list?</source>
+      <translation>Alle {0} Flat-Frame(s) aus der Liste entfernen?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} light frame(s) from the list?</source>
+      <translation>Alle {0} Light-Frame(s) aus der Liste entfernen?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master dark(s) from the list?</source>
+      <translation>Alle {0} Master-Dark(s) aus der Liste entfernen?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master flat(s) from the list?</source>
+      <translation>Alle {0} Master-Flat(s) aus der Liste entfernen?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} frame(s) from the Image Integration list?</source>
+      <translation>Alle {0} Frame(s) aus der Bildintegrationsliste entfernen?</translation>
+    </message>
+    <message>
+      <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
+      <translation>Die Dateien bleiben auf der Festplatte. Frames, die Sie danach kalibrieren oder hinzufügen, werden wieder aufgeführt.</translation>
     </message>
   </context>
   <context>
@@ -40056,6 +40140,34 @@ Max: {3:.6g}</translation>
     <message>
       <source>transit model</source>
       <translation>Transitmodell</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Helligkeit</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Periode (Tage)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Phase</translation>
+    </message>
+    <message>
+      <source>No periodogram</source>
+      <translation>Kein Periodogramm</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Leistung</translation>
+    </message>
+    <message>
+      <source>data</source>
+      <translation>Daten</translation>
+    </message>
+    <message>
+      <source>{0} points off scale</source>
+      <translation>{0} Punkte außerhalb der Skala</translation>
     </message>
   </context>
   <context>
@@ -53979,6 +54091,14 @@ Speichern Sie ihn mit „3D-Viewer speichern“ an einem anderen Ort.</translati
     <message>
       <source>Set Q back to {0:.2f} for every filter</source>
       <translation>Q für jeden Filter auf {0:.2f} zurücksetzen</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)</source>
+      <translation>Filter: {0}   Q: {1:.2f}   Sterne für WB: {2}   (volle Auflösung)</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)</source>
+      <translation>Filter: {0}   Q: {1:.2f}   Sterne für WB: {2}   (Vorschau verkleinert; vergrößern für volle Auflösung)</translation>
     </message>
   </context>
   <context>
@@ -69023,6 +69143,18 @@ Keine Neuberechnung — verwendet zwischengespeicherte Bilder.</translation>
       <source>⇄  Toggle Before / After</source>
       <translation>⇄  Vorher / Nachher umschalten</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Dunst entfernen</translation>
+    </message>
+    <message>
+      <source>0.00 – 1.00  — lifts the haze veil from the whole image:
+darkens the sky background and deepens colour.
+Nothing is clipped; white stays white.</source>
+      <translation>0.00 – 1.00  — entfernt den Dunstschleier aus dem ganzen Bild:
+dunkelt den Himmelshintergrund ab und vertieft die Farben.
+Nichts wird abgeschnitten; Weiß bleibt Weiß.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -75951,6 +76083,14 @@ Definiert — Ästhetik-Modelle.</translation>
       <source>Unsharp Mask</source>
       <translation>Unscharf maskieren</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Dunst entfernen</translation>
+    </message>
+    <message>
+      <source>Amount (0.00 – 1.00):</source>
+      <translation>Stärke (0.00 – 1.00):</translation>
+    </message>
   </context>
   <context>
     <name>_TransformDialog</name>
@@ -77828,6 +77968,72 @@ um kleine Felder ohne Internetverbindung zu lösen.</translation>
       <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
       <translation>etwa {0} UTC, aus der Beleuchtung abgelesen ({1} UTC wurde eingegeben)</translation>
     </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.</source>
+      <translation>Mausrad: Zoomen. Ziehen: Verschieben. Doppelklick: Einpassen. Umschalt+Ziehen: Messen. Rechtsklick auf eine Formation zeigt ihre Details.</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Messen</translation>
+    </message>
+    <message>
+      <source>{0} m</source>
+      <translation>{0} m</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (solve the image to measure in km)</source>
+      <translation>Lineal: {0:.0f} px (lösen Sie das Bild, um in km zu messen)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (an end is off the Moon)</source>
+      <translation>Lineal: {0:.0f} px (ein Ende liegt außerhalb des Mondes)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}</source>
+      <translation>Lineal: {0} entlang der Oberfläche, {1:.0f} px, von {2} bis {3}</translation>
+    </message>
+    <message>
+      <source>Copy the measurement</source>
+      <translation>Messung kopieren</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance along the Moon's surface,
+for example across a crater. Shift+drag measures without this button.
+Every drag adds a ruler. Drag an end to adjust it or the line to move it;
+right-click a ruler to delete it.</source>
+      <translation>Über das Bild ziehen, um eine Strecke auf der Mondoberfläche zu messen,
+z. B. quer über einen Krater. Umschalt+Ziehen misst auch ohne diese Schaltfläche.
+Jedes Ziehen fügt ein Lineal hinzu. Ein Ende ziehen passt es an, die Linie ziehen verschiebt es;
+Rechtsklick auf ein Lineal löscht es.</translation>
+    </message>
+    <message>
+      <source>Delete this ruler</source>
+      <translation>Dieses Lineal löschen</translation>
+    </message>
+    <message>
+      <source>Copy all measurements</source>
+      <translation>Alle Messungen kopieren</translation>
+    </message>
+    <message>
+      <source>Clear all rulers</source>
+      <translation>Alle Lineale entfernen</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels and rulers drawn in, as a new view</source>
+      <translation>Eine Kopie des Bildes mit eingezeichneten Beschriftungen und Linealen als neue Ansicht öffnen</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance. Every drag adds a ruler.</source>
+      <translation>Über das Bild ziehen, um eine Strecke zu messen. Jedes Ziehen fügt ein Lineal hinzu.</translation>
+    </message>
+    <message>
+      <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time.</source>
+      <translation>Strecken messen: Messen drücken und über das Bild ziehen, oder jederzeit Umschalt+Ziehen.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -78107,6 +78313,522 @@ dieses Bild damit zu kalibrieren.</translation>
       <translation>Der Gaia-Blind-Solver konnte dieses Bild nicht lösen:
 
 {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurves</name>
+    <message>
+      <source>AAVSO returned an unexpected response</source>
+      <translation>AAVSO lieferte eine unerwartete Antwort</translation>
+    </message>
+    <message>
+      <source>All points have the same time.</source>
+      <translation>Alle Punkte haben denselben Zeitpunkt.</translation>
+    </message>
+    <message>
+      <source>Converting times to BJD_TDB…</source>
+      <translation>Zeiten werden in BJD_TDB umgerechnet…</translation>
+    </message>
+    <message>
+      <source>Looking up {0} in VSX…</source>
+      <translation>{0} wird in VSX gesucht…</translation>
+    </message>
+    <message>
+      <source>The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).</source>
+      <translation>Die minimale Periode muss positiv und kleiner als die maximale sein (die maximale ist auf die Zeitspanne der Daten von {0:.3g} Tagen begrenzt).</translation>
+    </message>
+    <message>
+      <source>Too few points for a period search (need at least 10).</source>
+      <translation>Zu wenige Punkte für eine Periodensuche (mindestens 10 nötig).</translation>
+    </message>
+    <message>
+      <source>VSX has no star called “{0}”.</source>
+      <translation>VSX kennt keinen Stern namens „{0}“.</translation>
+    </message>
+    <message>
+      <source>an AAVSO Exoplanet report (relative flux, not magnitudes)</source>
+      <translation>ein AAVSO-Exoplanetenbericht (relativer Fluss, keine Magnituden)</translation>
+    </message>
+    <message>
+      <source>no JD and magnitude columns</source>
+      <translation>keine JD- und Magnitudenspalten</translation>
+    </message>
+    <message>
+      <source>no usable observations</source>
+      <translation>keine verwendbaren Beobachtungen</translation>
+    </message>
+    <message>
+      <source>not an AAVSO Extended, Visual or data-download file</source>
+      <translation>keine AAVSO-Datei (Extended, Visual oder Datendownload)</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurvesDialog</name>
+    <message>
+      <source>, coarse grid</source>
+      <translation>, grobes Raster</translation>
+    </message>
+    <message>
+      <source>AAVSO Extended or Visual Format files (what Export → AAVSO writes,
+or any WebObs submission), the CSV from the AAVSO website's data
+download, or a file saved here.  Pick several at once; opening
+more adds to what is loaded.</source>
+      <translation>Dateien im AAVSO Extended oder Visual Format (wie Export → AAVSO sie
+schreibt, oder jede WebObs-Einreichung), die CSV aus dem Datendownload
+der AAVSO-Website oder eine hier gespeicherte Datei.  Mehrere auf einmal
+wählbar; weiteres Öffnen ergänzt die geladenen Daten.</translation>
+    </message>
+    <message>
+      <source>AAVSO Light Curves</source>
+      <translation>AAVSO-Lichtkurven</translation>
+    </message>
+    <message>
+      <source>AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)</source>
+      <translation>AAVSO-Dateien (*.txt *.csv *.dat *.tsv);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+      <source>AAVSO has no observations of {0} in that date range.</source>
+      <translation>AAVSO hat keine Beobachtungen von {0} in diesem Zeitraum.</translation>
+    </message>
+    <message>
+      <source>AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}</source>
+      <translation>AAVSO: {0} Beobachtungen von {1} durch {2} Beobachter, {3} → {4}</translation>
+    </message>
+    <message>
+      <source>Align series</source>
+      <translation>Reihen angleichen</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Alle</translation>
+    </message>
+    <message>
+      <source>Binned points over the data in the Light Curve tab (never across
+nights).  The Phase Fold tab always bins 50 points per cycle.</source>
+      <translation>Gebinnte Punkte über den Daten in der Registerkarte „Lichtkurve“
+(nie über Nachtgrenzen hinweg).  Die Registerkarte „Phasenfaltung“ zeigt immer 50 gebinnte Punkte pro Zyklus.</translation>
+    </message>
+    <message>
+      <source>Bins:</source>
+      <translation>Binning:</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Canceled.</source>
+      <translation>Abgebrochen.</translation>
+    </message>
+    <message>
+      <source>Centre every night of every series on its own median before the
+period search and the fold.  For short-period stars (δ Scuti,
+RR Lyrae, short eclipsing binaries) whose zero point drifts from
+night to night.  Never for slow variables (Miras, semiregulars):
+their change from night to night is the signal.</source>
+      <translation>Jede Nacht jeder Reihe vor Periodensuche und Faltung auf ihren eigenen
+Median zentrieren.  Für kurzperiodische Sterne (δ-Scuti-Sterne,
+RR-Lyrae-Sterne, kurzperiodische Bedeckungsveränderliche), deren Nullpunkt
+von Nacht zu Nacht driftet.  Nie für langsame Veränderliche (Mirasterne,
+Halbregelmäßige): Ihre Änderung von Nacht zu Nacht ist das Signal.</translation>
+    </message>
+    <message>
+      <source>Check All</source>
+      <translation>Alle auswählen</translation>
+    </message>
+    <message>
+      <source>Check a series in the list</source>
+      <translation>Wählen Sie eine Reihe in der Liste aus</translation>
+    </message>
+    <message>
+      <source>Check at least one series first.</source>
+      <translation>Wählen Sie zuerst mindestens eine Reihe aus.</translation>
+    </message>
+    <message>
+      <source>Choose a period: Find Periods, click a peak, or type one</source>
+      <translation>Periode wählen: „Perioden suchen“, einen Peak anklicken oder eine eingeben</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Leeren</translation>
+    </message>
+    <message>
+      <source>Cleared.</source>
+      <translation>Geleert.</translation>
+    </message>
+    <message>
+      <source>Computing the periodogram of {0} points…</source>
+      <translation>Periodogramm aus {0} Punkten wird berechnet…</translation>
+    </message>
+    <message>
+      <source>Could not save:
+{0}</source>
+      <translation>Speichern fehlgeschlagen:
+{0}</translation>
+    </message>
+    <message>
+      <source>Data</source>
+      <translation>Daten</translation>
+    </message>
+    <message>
+      <source>Dates:</source>
+      <translation>Zeitraum:</translation>
+    </message>
+    <message>
+      <source>Download from AAVSO</source>
+      <translation>Von AAVSO herunterladen</translation>
+    </message>
+    <message>
+      <source>Downloading from AAVSO… {0:.1f} MB</source>
+      <translation>Download von AAVSO… {0:.1f} MB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} from AAVSO…</source>
+      <translation>{0} wird von AAVSO heruntergeladen…</translation>
+    </message>
+    <message>
+      <source>Every observation AAVSO holds.  A well-observed star has hundreds
+of thousands (SS Cyg: ~110 MB for 2009–2026).</source>
+      <translation>Alle Beobachtungen, die AAVSO hat.  Ein gut beobachteter Stern hat
+Hunderttausende (SS Cyg: ~110 MB für 2009–2026).</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Fehlgeschlagen: {0}</translation>
+    </message>
+    <message>
+      <source>Find Periods</source>
+      <translation>Perioden suchen</translation>
+    </message>
+    <message>
+      <source>Find Periods computes the periodogram of the checked series</source>
+      <translation>„Perioden suchen“ berechnet das Periodogramm der ausgewählten Reihen</translation>
+    </message>
+    <message>
+      <source>From</source>
+      <translation>Von</translation>
+    </message>
+    <message>
+      <source>Held to the span of the data: a longer period isn't covered even once.</source>
+      <translation>Auf die Zeitspanne der Daten begrenzt: Von einer längeren Periode enthalten die Daten keinen einzigen vollen Zyklus.</translation>
+    </message>
+    <message>
+      <source>JD − {0:.0f}  (JD / HJD as recorded)</source>
+      <translation>JD − {0:.0f}  (JD / HJD wie aufgezeichnet)</translation>
+    </message>
+    <message>
+      <source>Light Curve</source>
+      <translation>Lichtkurve</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle periodogram of the checked series, each series
+centred on its own median.  A pulsator's period is the top peak;
+an eclipsing binary's is usually twice it (two minima per orbit).</source>
+      <translation>Lomb-Scargle-Periodogramm der ausgewählten Reihen, jede auf ihren eigenen
+Median zentriert.  Bei Pulsationsveränderlichen ist die Periode der höchste Peak,
+bei Bedeckungsveränderlichen meist das Doppelte (zwei Minima pro Umlauf).</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle power</source>
+      <translation>Lomb-Scargle-Leistung</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Helligkeit</translation>
+    </message>
+    <message>
+      <source>Magnitude (series aligned)</source>
+      <translation>Helligkeit (Reihen angeglichen)</translation>
+    </message>
+    <message>
+      <source>Maximum light</source>
+      <translation>Maximum</translation>
+    </message>
+    <message>
+      <source>Minimum light</source>
+      <translation>Minimum</translation>
+    </message>
+    <message>
+      <source>Nights</source>
+      <translation>Nächte</translation>
+    </message>
+    <message>
+      <source>Observations of the star from the AAVSO International Database
+(VSX API, no login), added to what is loaded.  Your own
+submissions are there too.  When you publish AAVSO data, AAVSO
+asks for this acknowledgment:
+
+{0}</source>
+      <translation>Beobachtungen des Sterns aus der AAVSO International Database
+(VSX-API, ohne Anmeldung), zusätzlich zu den bereits geladenen.  Auch Ihre
+eigenen Einreichungen sind dort.  Wenn Sie AAVSO-Daten veröffentlichen, bittet
+AAVSO um folgende Danksagung:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Aus</translation>
+    </message>
+    <message>
+      <source>One row per observer and band (and star).  Checked series are
+plotted and used by the period search; the plots show up to 8.</source>
+      <translation>Eine Zeile pro Beobachter und Band (und Stern).  Ausgewählte Reihen werden
+gezeichnet und für die Periodensuche verwendet; die Diagramme zeigen bis zu 8.</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files</source>
+      <translation>AAVSO-Dateien öffnen</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files…</source>
+      <translation>AAVSO-Dateien öffnen…</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files or download a star, then check a series</source>
+      <translation>AAVSO-Dateien öffnen oder einen Stern herunterladen, dann eine Reihe auswählen</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files, or download a star from AAVSO.  No frames needed.</source>
+      <translation>AAVSO-Dateien öffnen oder einen Stern von AAVSO herunterladen.  Keine Frames nötig.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7g} d, phase 0 at {1}</source>
+      <translation>P = {0:.7g} d, Phase 0 = {1}</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Periode (Tage)</translation>
+    </message>
+    <message>
+      <source>Period Search</source>
+      <translation>Periodensuche</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>Periode:</translation>
+    </message>
+    <message>
+      <source>Periodogram</source>
+      <translation>Periodogramm</translation>
+    </message>
+    <message>
+      <source>Periodogram: best period {0:.7g} d of {1} points.</source>
+      <translation>Periodogramm: beste Periode {0:.7g} d aus {1} Punkten.</translation>
+    </message>
+    <message>
+      <source>Periodogram: no peak found.</source>
+      <translation>Periodogramm: kein Peak gefunden.</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Phase</translation>
+    </message>
+    <message>
+      <source>Phase 0:</source>
+      <translation>Phase 0:</translation>
+    </message>
+    <message>
+      <source>Phase Fold</source>
+      <translation>Phasenfaltung</translation>
+    </message>
+    <message>
+      <source>Plot</source>
+      <translation>Diagramm</translation>
+    </message>
+    <message>
+      <source>Points</source>
+      <translation>Punkte</translation>
+    </message>
+    <message>
+      <source>Read {0} of {1} file(s): {2} observations added</source>
+      <translation>{0} von {1} Datei(en) gelesen: {2} Beobachtungen hinzugefügt</translation>
+    </message>
+    <message>
+      <source>Reading {0} file(s)…</source>
+      <translation>{0} Datei(en) werden gelesen…</translation>
+    </message>
+    <message>
+      <source>Remove nightly offsets</source>
+      <translation>Nächtliche Versätze entfernen</translation>
+    </message>
+    <message>
+      <source>Save Data</source>
+      <translation>Daten speichern</translation>
+    </message>
+    <message>
+      <source>Save Data…</source>
+      <translation>Daten speichern…</translation>
+    </message>
+    <message>
+      <source>Save Plot</source>
+      <translation>Diagramm speichern</translation>
+    </message>
+    <message>
+      <source>Save Plot…</source>
+      <translation>Diagramm speichern…</translation>
+    </message>
+    <message>
+      <source>Saved {0}</source>
+      <translation>{0} gespeichert</translation>
+    </message>
+    <message>
+      <source>Saved {0} observations to {1}</source>
+      <translation>{0} Beobachtungen in {1} gespeichert</translation>
+    </message>
+    <message>
+      <source>Series</source>
+      <translation>Reihe</translation>
+    </message>
+    <message>
+      <source>Shift every series onto the first one's median, removing the zero-
+point offsets between observers, bands and comparison stars.  The
+period search always does this.</source>
+      <translation>Jede Reihe auf den Median der ersten verschieben und so die Nullpunkt-
+versätze zwischen Beobachtern, Bändern und Vergleichssternen entfernen.  Die
+Periodensuche macht das immer.</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>Stern:</translation>
+    </message>
+    <message>
+      <source>The checked series as CSV in the AAVSO data-download layout,
+for opening here again (offline) or in other software.</source>
+      <translation>Die ausgewählten Reihen als CSV im Layout des AAVSO-Datendownloads,
+zum erneuten Öffnen hier (offline) oder in anderer Software.</translation>
+    </message>
+    <message>
+      <source>The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.</source>
+      <translation>Das Raster wurde auf 3 Millionen Perioden begrenzt (gröber als 10× Oversampling): Schränken Sie den Periodenbereich für volle Auflösung ein.</translation>
+    </message>
+    <message>
+      <source>The plot in the open tab: 300 dpi PNG, PDF or SVG.</source>
+      <translation>Das Diagramm in der geöffneten Registerkarte: PNG mit 300 dpi, PDF oder SVG.</translation>
+    </message>
+    <message>
+      <source>The strongest peaks.  Click one to fold the data at it.</source>
+      <translation>Die stärksten Peaks.  Klicken Sie auf einen, um die Daten damit zu falten.</translation>
+    </message>
+    <message>
+      <source>These files were not read:</source>
+      <translation>Diese Dateien wurden nicht gelesen:</translation>
+    </message>
+    <message>
+      <source>Type the star's name first (e.g. V336 Aps).</source>
+      <translation>Geben Sie zuerst den Namen des Sterns ein (z. B. V336 Aps).</translation>
+    </message>
+    <message>
+      <source>Uncheck All</source>
+      <translation>Alle abwählen</translation>
+    </message>
+    <message>
+      <source>VSX Period</source>
+      <translation>VSX-Periode</translation>
+    </message>
+    <message>
+      <source>VSX Period: {0:.7g} d</source>
+      <translation>VSX-Periode: {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>VSX epoch</source>
+      <translation>VSX-Epoche</translation>
+    </message>
+    <message>
+      <source>VSX {0:.7g} d</source>
+      <translation>VSX {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>Where phase 0 sits: the faintest or brightest part of the folded
+curve, or the epoch in the star's VSX record (maximum light for a
+pulsator, minimum for an eclipsing binary).</source>
+      <translation>Wo Phase 0 liegt: am schwächsten oder hellsten Punkt der gefalteten
+Kurve oder bei der Epoche aus dem VSX-Eintrag des Sterns (Maximum bei
+Pulsationsveränderlichen, Minimum bei Bedeckungsveränderlichen).</translation>
+    </message>
+    <message>
+      <source>binned (50 per cycle)</source>
+      <translation>gebinnt (50 pro Zyklus)</translation>
+    </message>
+    <message>
+      <source>e.g. V336 Aps, SS Cyg, 000-BQM-244</source>
+      <translation>z. B. V336 Aps, SS Cyg, 000-BQM-244</translation>
+    </message>
+    <message>
+      <source>first {0} of {1} checked series</source>
+      <translation>erste {0} von {1} ausgewählten Reihen</translation>
+    </message>
+    <message>
+      <source>folded at {0:.7g} d</source>
+      <translation>gefaltet mit {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>maximum light</source>
+      <translation>Maximum</translation>
+    </message>
+    <message>
+      <source>minimum light</source>
+      <translation>Minimum</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>keine</translation>
+    </message>
+    <message>
+      <source>the VSX epoch</source>
+      <translation>VSX-Epoche</translation>
+    </message>
+    <message>
+      <source>to</source>
+      <translation>bis</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d   power {1:.3f}</source>
+      <translation>{0:.7g} d   Leistung {1:.3f}</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</source>
+      <translation>{0:.7g} d  ({1:.3f} h)   Leistung {2:.3f}</translation>
+    </message>
+    <message>
+      <source>{0} already loaded</source>
+      <translation>{0} bereits geladen</translation>
+    </message>
+    <message>
+      <source>{0} fainter-than limits left out</source>
+      <translation>{0} Schwächer-als-Schätzungen ausgelassen</translation>
+    </message>
+    <message>
+      <source>{0} min</source>
+      <translation>{0} min</translation>
+    </message>
+    <message>
+      <source>{0} observations</source>
+      <translation>{0} Beobachtungen</translation>
+    </message>
+    <message>
+      <source>{0} points over {1:.1f} d</source>
+      <translation>{0} Punkte über {1:.1f} d</translation>
+    </message>
+    <message>
+      <source>{0} that failed AAVSO validation left out</source>
+      <translation>{0} mit fehlgeschlagener AAVSO-Validierung ausgelassen</translation>
+    </message>
+    <message>
+      <source>{0} unreadable rows</source>
+      <translation>{0} unlesbare Zeilen</translation>
+    </message>
+    <message>
+      <source>{0}-min bins</source>
+      <translation>{0}-min-Bins</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… und {0} weitere</translation>
+    </message>
+    <message>
+      <source>d</source>
+      <translation>d</translation>
     </message>
   </context>
 </TS>

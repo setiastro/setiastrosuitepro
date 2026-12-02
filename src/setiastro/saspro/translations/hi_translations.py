@@ -18702,3 +18702,204 @@ _ADDITIONS_2026_12_01_I18N_AUDIT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_I18N_AUDIT.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Texture & Clarity Dehaze slider (dialog + preset editor).
+_ADDITIONS_2026_12_01_DEHAZE = {
+    'TextureClarityDialog': {
+        'Dehaze': 'धुंध हटाएँ',
+        '0.00 – 1.00  — lifts the haze veil from the whole image:\ndarkens the sky background and deepens colour.\nNothing is clipped; white stays white.': '0.00 – 1.00  — पूरी छवि से धुंध की परत हटाता है:\nआकाश की पृष्ठभूमि को गहरा करता है और रंगों को गाढ़ा करता है।\nकुछ भी क्लिप नहीं होता; सफ़ेद सफ़ेद ही रहता है।',
+    },
+    '_TextureClarityPresetDialog': {
+        'Dehaze': 'धुंध हटाएँ',
+        'Amount (0.00 – 1.00):': 'मात्रा (0.00 – 1.00):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_DEHAZE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: AAVSO Light Curves window (saved AAVSO files + AAVSO database: light curve, periodogram, phase fold) and its button in Variable Stars & Exoplanets; plot-only strings are not translated in zh/ja/hi/ar.
+_ADDITIONS_2026_12_01_AAVSO_LC = {
+    'AAVSOLightCurves': {
+        'AAVSO returned an unexpected response': 'AAVSO ने अप्रत्याशित प्रतिक्रिया लौटाई',
+        'All points have the same time.': 'सभी बिंदुओं का समय एक ही है।',
+        'Converting times to BJD_TDB…': 'समय को BJD_TDB में बदला जा रहा है…',
+        'Looking up {0} in VSX…': 'VSX में {0} खोजा जा रहा है…',
+        'The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).': 'न्यूनतम आवर्तकाल धनात्मक और अधिकतम से कम होना चाहिए (अधिकतम को डेटा की {0:.3g}-दिन की अवधि तक सीमित रखा जाता है)।',
+        'Too few points for a period search (need at least 10).': 'आवर्तकाल खोज के लिए बहुत कम बिंदु (कम से कम 10 चाहिए)।',
+        'VSX has no star called “{0}”.': 'VSX में “{0}” नाम का कोई तारा नहीं है।',
+        'an AAVSO Exoplanet report (relative flux, not magnitudes)': 'AAVSO एक्सोप्लैनेट रिपोर्ट (सापेक्ष फ़्लक्स, मैग्निट्यूड नहीं)',
+        'no JD and magnitude columns': 'JD और मैग्निट्यूड कॉलम नहीं हैं',
+        'no usable observations': 'कोई उपयोगी प्रेक्षण नहीं',
+        'not an AAVSO Extended, Visual or data-download file': 'AAVSO Extended, Visual या डेटा-डाउनलोड फ़ाइल नहीं है',
+    },
+    'AAVSOLightCurvesDialog': {
+        "AAVSO Extended or Visual Format files (what Export → AAVSO writes,\nor any WebObs submission), the CSV from the AAVSO website's data\ndownload, or a file saved here.  Pick several at once; opening\nmore adds to what is loaded.": 'AAVSO Extended या Visual Format फ़ाइलें (जो निर्यात → AAVSO लिखता है,\nया कोई भी WebObs सबमिशन), AAVSO वेबसाइट के डेटा डाउनलोड की\nCSV, या यहाँ सहेजी गई फ़ाइल।  एक साथ कई चुनें; और फ़ाइलें खोलने पर\nवे पहले से लोड डेटा में जुड़ जाती हैं।',
+        'AAVSO Light Curves': 'AAVSO प्रकाश वक्र',
+        'AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)': 'AAVSO फ़ाइलें (*.txt *.csv *.dat *.tsv);;सभी फ़ाइलें (*)',
+        'AAVSO has no observations of {0} in that date range.': 'उस तिथि सीमा में AAVSO के पास {0} का कोई प्रेक्षण नहीं है।',
+        'AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}': 'AAVSO: {2} प्रेक्षक(ओं) द्वारा {1} के {0} प्रेक्षण, {3} → {4}',
+        'Align series': 'सीरीज़ संरेखित करें',
+        'All': 'सभी',
+        'Binned points over the data in the Light Curve tab (never across\nnights).  The Phase Fold tab always bins 50 points per cycle.': 'प्रकाश वक्र टैब में डेटा के ऊपर बिन किए गए बिंदु (कभी भी रातों के\nपार नहीं)।  फ़ेज़ फ़ोल्ड टैब हमेशा प्रति चक्र 50 बिन किए गए बिंदु दिखाता है।',
+        'Bins:': 'बिन:',
+        'Cancel': 'रद्द करें',
+        'Canceled.': 'रद्द किया गया।',
+        'Centre every night of every series on its own median before the\nperiod search and the fold.  For short-period stars (δ Scuti,\nRR Lyrae, short eclipsing binaries) whose zero point drifts from\nnight to night.  Never for slow variables (Miras, semiregulars):\ntheir change from night to night is the signal.': 'आवर्तकाल खोज और फ़ोल्ड से पहले हर सीरीज़ की हर रात को उसकी अपनी\nमाध्यिका पर केंद्रित करें।  अल्प-आवर्ती तारों (δ Scuti, RR Lyrae, छोटे\nग्रहणकारी द्वितारे) के लिए, जिनका ज़ीरो पॉइंट रात-दर-रात खिसकता है।\nधीमे परिवर्ती तारों (मीरा, अर्ध-नियमित परिवर्ती) के लिए कभी नहीं:\nउनका रात-दर-रात परिवर्तन ही सिग्नल है।',
+        'Check All': 'सभी चेक करें',
+        'Check at least one series first.': 'पहले कम से कम एक सीरीज़ चेक करें।',
+        'Clear': 'साफ़ करें',
+        'Cleared.': 'साफ़ किया गया।',
+        'Computing the periodogram of {0} points…': '{0} बिंदुओं के पीरियडोग्राम की गणना की जा रही है…',
+        'Could not save:\n{0}': 'सहेजा नहीं जा सका:\n{0}',
+        'Data': 'डेटा',
+        'Dates:': 'तिथियाँ:',
+        'Download from AAVSO': 'AAVSO से डाउनलोड करें',
+        'Downloading from AAVSO… {0:.1f} MB': 'AAVSO से डाउनलोड हो रहा है… {0:.1f} MB',
+        'Downloading {0} from AAVSO…': 'AAVSO से {0} डाउनलोड हो रहा है…',
+        'Every observation AAVSO holds.  A well-observed star has hundreds\nof thousands (SS Cyg: ~110 MB for 2009–2026).': 'AAVSO के पास मौजूद हर प्रेक्षण।  अच्छी तरह प्रेक्षित तारे के लाखों\nप्रेक्षण होते हैं (SS Cyg: 2009–2026 के लिए ~110 MB)।',
+        'Failed: {0}': 'विफल: {0}',
+        'Find Periods': 'आवर्तकाल खोजें',
+        'From': 'सीमा',
+        "Held to the span of the data: a longer period isn't covered even once.": 'डेटा की अवधि तक सीमित: इससे लंबा आवर्तकाल एक बार भी पूरा कवर नहीं होता।',
+        'Light Curve': 'प्रकाश वक्र',
+        "Lomb-Scargle periodogram of the checked series, each series\ncentred on its own median.  A pulsator's period is the top peak;\nan eclipsing binary's is usually twice it (two minima per orbit).": 'चेक की गई सीरीज़ का Lomb-Scargle पीरियडोग्राम, हर सीरीज़ अपनी\nमाध्यिका पर केंद्रित।  स्पंदनशील तारे का आवर्तकाल सबसे ऊँचा शिखर है;\nग्रहणकारी द्वितारे का आमतौर पर उसका दोगुना (प्रति कक्षा दो न्यूनतम)।',
+        'Maximum light': 'अधिकतम प्रकाश',
+        'Minimum light': 'न्यूनतम प्रकाश',
+        'Nights': 'रातें',
+        'Observations of the star from the AAVSO International Database\n(VSX API, no login), added to what is loaded.  Your own\nsubmissions are there too.  When you publish AAVSO data, AAVSO\nasks for this acknowledgment:\n\n{0}': 'AAVSO अंतर्राष्ट्रीय डेटाबेस से तारे के प्रेक्षण\n(VSX API, बिना लॉगिन), जो पहले से लोड डेटा में जुड़ते हैं।  आपके अपने\nसबमिशन भी वहाँ हैं।  AAVSO डेटा प्रकाशित करते समय AAVSO\nयह आभार-कथन माँगता है:\n\n{0}',
+        'Off': 'बंद',
+        'One row per observer and band (and star).  Checked series are\nplotted and used by the period search; the plots show up to 8.': 'हर प्रेक्षक और बैंड (और तारे) के लिए एक पंक्ति।  चेक की गई सीरीज़\nप्लॉट होती हैं और आवर्तकाल खोज में उपयोग होती हैं; प्लॉट अधिकतम 8 दिखाते हैं।',
+        'Open AAVSO Files': 'AAVSO फ़ाइलें खोलें',
+        'Open AAVSO Files…': 'AAVSO फ़ाइलें खोलें…',
+        'Open AAVSO files, or download a star from AAVSO.  No frames needed.': 'AAVSO फ़ाइलें खोलें, या AAVSO से किसी तारे का डेटा डाउनलोड करें।  किसी फ़्रेम की ज़रूरत नहीं।',
+        'Period Search': 'आवर्तकाल खोज',
+        'Period:': 'आवर्तकाल:',
+        'Periodogram': 'पीरियडोग्राम',
+        'Periodogram: best period {0:.7g} d of {1} points.': 'पीरियडोग्राम: {1} बिंदुओं से सर्वोत्तम आवर्तकाल {0:.7g} d।',
+        'Periodogram: no peak found.': 'पीरियडोग्राम: कोई शिखर नहीं मिला।',
+        'Phase 0:': 'फ़ेज़ 0:',
+        'Phase Fold': 'फ़ेज़ फ़ोल्ड',
+        'Plot': 'प्लॉट',
+        'Points': 'बिंदु',
+        'Read {0} of {1} file(s): {2} observations added': '{1} में से {0} फ़ाइल(ें) पढ़ी गईं: {2} प्रेक्षण जोड़े गए',
+        'Reading {0} file(s)…': '{0} फ़ाइल(ें) पढ़ी जा रही हैं…',
+        'Remove nightly offsets': 'रात्रिवार ऑफ़सेट हटाएँ',
+        'Save Data': 'डेटा सहेजें',
+        'Save Data…': 'डेटा सहेजें…',
+        'Save Plot': 'प्लॉट सहेजें',
+        'Save Plot…': 'प्लॉट सहेजें…',
+        'Saved {0}': '{0} सहेजा गया',
+        'Saved {0} observations to {1}': '{0} प्रेक्षण {1} में सहेजे गए',
+        'Series': 'सीरीज़',
+        "Shift every series onto the first one's median, removing the zero-\npoint offsets between observers, bands and comparison stars.  The\nperiod search always does this.": 'हर सीरीज़ को पहली सीरीज़ की माध्यिका पर खिसकाएँ, जिससे प्रेक्षकों, बैंडों और\nतुलना तारों के बीच के ज़ीरो पॉइंट ऑफ़सेट हट जाते हैं।  आवर्तकाल खोज\nयह हमेशा करती है।',
+        'Star:': 'तारा:',
+        'The checked series as CSV in the AAVSO data-download layout,\nfor opening here again (offline) or in other software.': 'चेक की गई सीरीज़, AAVSO डेटा-डाउनलोड लेआउट वाली CSV के रूप में,\nयहाँ दोबारा (ऑफ़लाइन) या अन्य सॉफ़्टवेयर में खोलने के लिए।',
+        'The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.': 'ग्रिड को 30 लाख आवर्तकालों पर सीमित किया गया (10× ओवरसैंपलिंग से मोटा): पूर्ण रिज़ॉल्यूशन के लिए आवर्तकाल सीमा संकरी करें।',
+        'The plot in the open tab: 300 dpi PNG, PDF or SVG.': 'खुले टैब का प्लॉट: 300 dpi PNG, PDF या SVG।',
+        'The strongest peaks.  Click one to fold the data at it.': 'सबसे प्रबल शिखर।  किसी पर क्लिक करके डेटा को उस आवर्तकाल पर फ़ोल्ड करें।',
+        'These files were not read:': 'ये फ़ाइलें नहीं पढ़ी गईं:',
+        "Type the star's name first (e.g. V336 Aps).": 'पहले तारे का नाम लिखें (उदा. V336 Aps)।',
+        'Uncheck All': 'सभी अनचेक करें',
+        'VSX Period': 'VSX आवर्तकाल',
+        'VSX Period: {0:.7g} d': 'VSX आवर्तकाल: {0:.7g} d',
+        'VSX epoch': 'VSX युग',
+        "Where phase 0 sits: the faintest or brightest part of the folded\ncurve, or the epoch in the star's VSX record (maximum light for a\npulsator, minimum for an eclipsing binary).": 'फ़ेज़ 0 कहाँ हो: फ़ोल्ड किए गए वक्र का सबसे धुंधला या सबसे चमकीला भाग,\nया तारे के VSX रिकॉर्ड का युग (स्पंदनशील तारे के लिए अधिकतम प्रकाश,\nग्रहणकारी द्वितारे के लिए न्यूनतम)।',
+        'e.g. V336 Aps, SS Cyg, 000-BQM-244': 'उदा. V336 Aps, SS Cyg, 000-BQM-244',
+        'none': 'कोई नहीं',
+        'to': 'से',
+        '{0:.7g} d   power {1:.3f}': '{0:.7g} d   पावर {1:.3f}',
+        '{0:.7g} d  ({1:.3f} h)   power {2:.3f}': '{0:.7g} d  ({1:.3f} h)   पावर {2:.3f}',
+        '{0} already loaded': '{0} पहले से लोड थे',
+        '{0} fainter-than limits left out': '{0} “से धुंधला” सीमा-अनुमान छोड़े गए',
+        '{0} min': '{0} मिनट',
+        '{0} that failed AAVSO validation left out': 'AAVSO सत्यापन में विफल {0} प्रेक्षण छोड़े गए',
+        '{0} unreadable rows': '{0} अपठनीय पंक्तियाँ',
+        '… and {0} more': '… और {0} अन्य',
+        'd': 'd',
+    },
+    'ExoPlanetWindow': {
+        'AAVSO Light Curves…': 'AAVSO प्रकाश वक्र…',
+        'Plot and period-search saved AAVSO files or the AAVSO database,\nwith no frames loaded.  Export each night once, then open the\nfiles together there instead of measuring every sub again.': 'सहेजी गई AAVSO फ़ाइलों या AAVSO डेटाबेस को प्लॉट करें और उनमें आवर्तकाल खोजें,\nबिना कोई फ़्रेम लोड किए।  हर रात एक बार निर्यात करें, फिर हर सब को दोबारा\nमापने के बजाय फ़ाइलों को वहाँ एक साथ खोलें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_AAVSO_LC.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Continuum Subtract Q Preview status line (full-resolution layer when zoomed in).
+_ADDITIONS_2026_12_02_CONT_QPREVIEW = {
+    'QPreviewDialog': {
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)': 'फ़िल्टर: {0}   Q: {1:.2f}   WB के लिए उपयोग किए गए तारे: {2}   (पूर्ण रिज़ॉल्यूशन)',
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)': 'फ़िल्टर: {0}   Q: {1:.2f}   WB के लिए उपयोग किए गए तारे: {2}   (पूर्वावलोकन डाउनसैंपल किया गया है; पूर्ण रिज़ॉल्यूशन के लिए ज़ूम इन करें)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_CONT_QPREVIEW.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Lunar Solver rulers (Measure button, Shift+drag): surface distances between points.
+_ADDITIONS_2026_12_02_LUNAR_RULER = {
+    'LunarSolverDialog': {
+        'Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.': 'व्हील: ज़ूम। खींचें: पैन। डबल-क्लिक: फिट। Shift+खींचें: मापें। विवरण के लिए किसी संरचना पर राइट-क्लिक करें।',
+        'Measure': 'मापें',
+        '{0} m': '{0} m',
+        '{0} km': '{0} km',
+        'Ruler: {0:.0f} px (solve the image to measure in km)': 'पैमाना: {0:.0f} px (km में मापने के लिए छवि को सॉल्व करें)',
+        'Ruler: {0:.0f} px (an end is off the Moon)': 'पैमाना: {0:.0f} px (एक सिरा चंद्रमा से बाहर है)',
+        'Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}': 'पैमाना: सतह के साथ {0}, {1:.0f} px, {2} से {3} तक',
+        'Copy the measurement': 'माप कॉपी करें',
+        "Drag across the image to measure a distance along the Moon's surface,\nfor example across a crater. Shift+drag measures without this button.\nEvery drag adds a ruler. Drag an end to adjust it or the line to move it;\nright-click a ruler to delete it.": 'चंद्रमा की सतह के साथ दूरी मापने के लिए छवि पर खींचें,\nजैसे किसी क्रेटर के आर-पार। Shift+खींचें इस बटन के बिना भी मापता है।\nहर बार खींचने पर एक नया पैमाना जुड़ता है। समायोजित करने के लिए उसका सिरा खींचें, खिसकाने के लिए रेखा;\nहटाने के लिए पैमाने पर राइट-क्लिक करें।',
+        'Delete this ruler': 'यह पैमाना हटाएँ',
+        'Copy all measurements': 'सभी माप कॉपी करें',
+        'Clear all rulers': 'सभी पैमाने हटाएँ',
+        'Open a copy of the image with the labels and rulers drawn in, as a new view': 'लेबल और पैमाने अंकित छवि की एक प्रति नए दृश्य के रूप में खोलें',
+        'Drag across the image to measure a distance. Every drag adds a ruler.': 'दूरी मापने के लिए छवि पर खींचें। हर बार खींचने पर एक नया पैमाना जुड़ता है।',
+        'Measure distances: press Measure and drag across the image, or Shift+drag at any time.': 'दूरी मापें: “मापें” दबाकर छवि पर खींचें, या कभी भी Shift+खींचें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_LUNAR_RULER.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Partially Registered dialog, "Integrate New Only" choice.
+_ADDITIONS_2026_12_02_STACK_NEW_ONLY = {
+    'StackingSuiteDialog': {
+        'Register {0} New → Integrate New Only': '{0} नए पंजीकृत करें → केवल नए एकीकृत करें',
+        '\n\nOr stack only the {0} new frame(s) into a master of their own.': '\n\nया केवल {0} नए फ़्रेम को एक अलग मास्टर में एकीकृत करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_NEW_ONLY.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Clear All / Clear All Masters buttons.
+_ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
+    'StackingSuiteDialog': {
+        'Clear All': 'सभी साफ़ करें',
+        'Clear All Masters': 'सभी मास्टर साफ़ करें',
+        'Remove every dark frame from this list. Files on disk are not touched.': 'इस सूची से सभी डार्क फ़्रेम हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।',
+        'Remove every master dark from this list. Files on disk are not touched.': 'इस सूची से सभी मास्टर डार्क हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।',
+        'Remove every flat frame from this list. Files on disk are not touched.': 'इस सूची से सभी फ्लैट फ़्रेम हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।',
+        'Remove every master flat from this list. Files on disk are not touched.': 'इस सूची से सभी मास्टर फ्लैट हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।',
+        'Remove every light frame from this list. Files on disk are not touched.': 'इस सूची से सभी लाइट फ़्रेम हटाता है। डिस्क पर फ़ाइलें नहीं बदलतीं।',
+        'Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.': 'इस सूची से सभी फ़्रेम हटाता है। फ़ाइलें डिस्क पर रहती हैं; इसके बाद कैलिब्रेट या जोड़े गए फ़्रेम फिर से सूची में आते हैं।',
+        'The files on disk are not touched.': 'डिस्क पर फ़ाइलें नहीं बदलतीं।',
+        'Remove all {0} dark frame(s) from the list?': 'सूची से सभी {0} डार्क फ़्रेम हटाएँ?',
+        'Remove all {0} flat frame(s) from the list?': 'सूची से सभी {0} फ्लैट फ़्रेम हटाएँ?',
+        'Remove all {0} light frame(s) from the list?': 'सूची से सभी {0} लाइट फ़्रेम हटाएँ?',
+        'Remove all {0} master dark(s) from the list?': 'सूची से सभी {0} मास्टर डार्क हटाएँ?',
+        'Remove all {0} master flat(s) from the list?': 'सूची से सभी {0} मास्टर फ्लैट हटाएँ?',
+        'Remove all {0} frame(s) from the Image Integration list?': 'छवि एकीकरण सूची से सभी {0} फ़्रेम हटाएँ?',
+        'The files stay on disk. Frames you calibrate or add after this are listed again.': 'फ़ाइलें डिस्क पर रहती हैं। इसके बाद कैलिब्रेट या जोड़े गए फ़्रेम फिर से सूची में आते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

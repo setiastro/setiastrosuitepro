@@ -12336,6 +12336,18 @@ divides out the step at a meridian flip.</source>
       <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
       <translation>P = {0:.6f} d ({1:.3f} ч)   Минимум блеска JD {2:.5f} (UTC)   Амплитуда бинов {3:.3f} mag   Охвачено циклов: {4:.1f}</translation>
     </message>
+    <message>
+      <source>AAVSO Light Curves…</source>
+      <translation>Кривые блеска AAVSO…</translation>
+    </message>
+    <message>
+      <source>Plot and period-search saved AAVSO files or the AAVSO database,
+with no frames loaded.  Export each night once, then open the
+files together there instead of measuring every sub again.</source>
+      <translation>Графики и поиск периода по сохраненным файлам AAVSO или базе AAVSO
+без загрузки кадров.  Экспортируйте каждую ночь один раз, затем откройте
+файлы там все вместе, вместо того чтобы заново измерять каждый кадр.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -26527,6 +26539,78 @@ For checking what rejection removed from individual frames. Integration runs a l
       <source>MFDeconv failed for: {0}</source>
       <translation>Сбой MFDeconv для: {0}</translation>
     </message>
+    <message>
+      <source>Register {0} New → Integrate New Only</source>
+      <translation>Регистрировать новые ({0}) → сложить только новые</translation>
+    </message>
+    <message>
+      <source>
+
+Or stack only the {0} new frame(s) into a master of their own.</source>
+      <translation>
+
+Или сложить только новые кадры ({0}) в отдельный мастер.</translation>
+    </message>
+    <message>
+      <source>Clear All Masters</source>
+      <translation>Очистить все мастеры</translation>
+    </message>
+    <message>
+      <source>Remove every dark frame from this list. Files on disk are not touched.</source>
+      <translation>Убирает все дарки из этого списка. Файлы на диске не затрагиваются.</translation>
+    </message>
+    <message>
+      <source>Remove every master dark from this list. Files on disk are not touched.</source>
+      <translation>Убирает все Master Dark из этого списка. Файлы на диске не затрагиваются.</translation>
+    </message>
+    <message>
+      <source>Remove every flat frame from this list. Files on disk are not touched.</source>
+      <translation>Убирает все флэты из этого списка. Файлы на диске не затрагиваются.</translation>
+    </message>
+    <message>
+      <source>Remove every master flat from this list. Files on disk are not touched.</source>
+      <translation>Убирает все Master Flat из этого списка. Файлы на диске не затрагиваются.</translation>
+    </message>
+    <message>
+      <source>Remove every light frame from this list. Files on disk are not touched.</source>
+      <translation>Убирает все лайты из этого списка. Файлы на диске не затрагиваются.</translation>
+    </message>
+    <message>
+      <source>Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.</source>
+      <translation>Убирает все кадры из этого списка. Файлы остаются на диске; кадры, которые вы откалибруете или добавите после этого, снова появятся в списке.</translation>
+    </message>
+    <message>
+      <source>The files on disk are not touched.</source>
+      <translation>Файлы на диске не затрагиваются.</translation>
+    </message>
+    <message>
+      <source>Remove all {0} dark frame(s) from the list?</source>
+      <translation>Убрать все дарки ({0}) из списка?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} flat frame(s) from the list?</source>
+      <translation>Убрать все флэты ({0}) из списка?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} light frame(s) from the list?</source>
+      <translation>Убрать все лайты ({0}) из списка?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master dark(s) from the list?</source>
+      <translation>Убрать все Master Dark ({0}) из списка?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master flat(s) from the list?</source>
+      <translation>Убрать все Master Flat ({0}) из списка?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} frame(s) from the Image Integration list?</source>
+      <translation>Убрать все кадры ({0}) из списка «Сложение изображений»?</translation>
+    </message>
+    <message>
+      <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
+      <translation>Файлы остаются на диске. Кадры, которые вы откалибруете или добавите после этого, снова появятся в списке.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -38825,6 +38909,34 @@ Max: {3:.6g}</source>
     <message>
       <source>transit model</source>
       <translation>модель транзита</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Звездная величина</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Период (сутки)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Фаза</translation>
+    </message>
+    <message>
+      <source>No periodogram</source>
+      <translation>Нет периодограммы</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Мощность</translation>
+    </message>
+    <message>
+      <source>data</source>
+      <translation>данные</translation>
+    </message>
+    <message>
+      <source>{0} points off scale</source>
+      <translation>точек за пределами шкалы: {0}</translation>
     </message>
   </context>
   <context>
@@ -52763,6 +52875,14 @@ Use Save 3D Viewer to put it somewhere else.</source>
     <message>
       <source>Set Q back to {0:.2f} for every filter</source>
       <translation>Вернуть Q к {0:.2f} для каждого фильтра</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)</source>
+      <translation>Фильтр: {0}   Q: {1:.2f}   Звезд для ББ: {2}   (полное разрешение)</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)</source>
+      <translation>Фильтр: {0}   Q: {1:.2f}   Звезд для ББ: {2}   (превью уменьшено; увеличьте для полного разрешения)</translation>
     </message>
   </context>
   <context>
@@ -67905,6 +68025,18 @@ No recalculation — uses cached images.</source>
       <source>⇄  Toggle Before / After</source>
       <translation>⇄  Переключить до / после</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Удаление дымки</translation>
+    </message>
+    <message>
+      <source>0.00 – 1.00  — lifts the haze veil from the whole image:
+darkens the sky background and deepens colour.
+Nothing is clipped; white stays white.</source>
+      <translation>0.00 – 1.00  — убирает пелену дымки со всего изображения:
+затемняет фон неба и усиливает цвета.
+Ничего не обрезается; белое остаётся белым.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -74833,6 +74965,14 @@ Defined — aesthetics models.</source>
       <source>Unsharp Mask</source>
       <translation>Нерезкая маска</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Удаление дымки</translation>
+    </message>
+    <message>
+      <source>Amount (0.00 – 1.00):</source>
+      <translation>Степень (0.00 – 1.00):</translation>
+    </message>
   </context>
   <context>
     <name>_TransformDialog</name>
@@ -76710,6 +76850,72 @@ small fields without an internet connection.</source>
       <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
       <translation>около {0} UTC, по освещению (введено {1} UTC)</translation>
     </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.</source>
+      <translation>Колесо: масштаб. Перетаскивание: сдвиг. Двойной щелчок: вписать. Shift+перетаскивание: измерение. Правый щелчок по объекту: подробности.</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Измерить</translation>
+    </message>
+    <message>
+      <source>{0} m</source>
+      <translation>{0} м</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} км</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (solve the image to measure in km)</source>
+      <translation>Линейка: {0:.0f} px (выполните решение, чтобы измерять в км)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (an end is off the Moon)</source>
+      <translation>Линейка: {0:.0f} px (один конец вне Луны)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}</source>
+      <translation>Линейка: {0} по поверхности, {1:.0f} px, от {2} до {3}</translation>
+    </message>
+    <message>
+      <source>Copy the measurement</source>
+      <translation>Копировать измерение</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance along the Moon's surface,
+for example across a crater. Shift+drag measures without this button.
+Every drag adds a ruler. Drag an end to adjust it or the line to move it;
+right-click a ruler to delete it.</source>
+      <translation>Протащите по изображению, чтобы измерить расстояние по поверхности Луны,
+например поперёк кратера. Shift+перетаскивание измеряет и без этой кнопки.
+Каждое перетаскивание добавляет линейку. Перетащите конец, чтобы изменить её, или линию, чтобы сдвинуть;
+правый щелчок по линейке удаляет её.</translation>
+    </message>
+    <message>
+      <source>Delete this ruler</source>
+      <translation>Удалить эту линейку</translation>
+    </message>
+    <message>
+      <source>Copy all measurements</source>
+      <translation>Копировать все измерения</translation>
+    </message>
+    <message>
+      <source>Clear all rulers</source>
+      <translation>Убрать все линейки</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels and rulers drawn in, as a new view</source>
+      <translation>Открыть копию изображения с нанесенными подписями и линейками в новом окне</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance. Every drag adds a ruler.</source>
+      <translation>Протащите по изображению, чтобы измерить расстояние. Каждое перетаскивание добавляет линейку.</translation>
+    </message>
+    <message>
+      <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time.</source>
+      <translation>Измерение расстояний: нажмите «Измерить» и протащите по изображению или в любой момент Shift+перетаскивание.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -76989,6 +77195,522 @@ that image with them.</source>
       <translation>Слепому решателю Gaia не удалось решить это изображение:
 
 {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurves</name>
+    <message>
+      <source>AAVSO returned an unexpected response</source>
+      <translation>Неожиданный ответ от AAVSO</translation>
+    </message>
+    <message>
+      <source>All points have the same time.</source>
+      <translation>У всех точек одинаковое время.</translation>
+    </message>
+    <message>
+      <source>Converting times to BJD_TDB…</source>
+      <translation>Перевод времени в BJD_TDB…</translation>
+    </message>
+    <message>
+      <source>Looking up {0} in VSX…</source>
+      <translation>Поиск {0} в VSX…</translation>
+    </message>
+    <message>
+      <source>The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).</source>
+      <translation>Минимальный период должен быть положительным и меньше максимального (максимум ограничен интервалом данных в {0:.3g} сут).</translation>
+    </message>
+    <message>
+      <source>Too few points for a period search (need at least 10).</source>
+      <translation>Слишком мало точек для поиска периода (нужно не менее 10).</translation>
+    </message>
+    <message>
+      <source>VSX has no star called “{0}”.</source>
+      <translation>В VSX нет звезды «{0}».</translation>
+    </message>
+    <message>
+      <source>an AAVSO Exoplanet report (relative flux, not magnitudes)</source>
+      <translation>отчет AAVSO Exoplanet (относительный поток, а не звездные величины)</translation>
+    </message>
+    <message>
+      <source>no JD and magnitude columns</source>
+      <translation>нет столбцов JD и звездной величины</translation>
+    </message>
+    <message>
+      <source>no usable observations</source>
+      <translation>нет пригодных наблюдений</translation>
+    </message>
+    <message>
+      <source>not an AAVSO Extended, Visual or data-download file</source>
+      <translation>не файл AAVSO формата Extended или Visual и не выгрузка данных</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurvesDialog</name>
+    <message>
+      <source>, coarse grid</source>
+      <translation>, грубая сетка</translation>
+    </message>
+    <message>
+      <source>AAVSO Extended or Visual Format files (what Export → AAVSO writes,
+or any WebObs submission), the CSV from the AAVSO website's data
+download, or a file saved here.  Pick several at once; opening
+more adds to what is loaded.</source>
+      <translation>Файлы в формате AAVSO Extended или Visual (то, что записывает «Экспорт → AAVSO»,
+или любая отправка через WebObs), CSV из выгрузки данных на сайте
+AAVSO или файл, сохраненный здесь.  Можно выбрать несколько сразу;
+открытые файлы добавляются к уже загруженным.</translation>
+    </message>
+    <message>
+      <source>AAVSO Light Curves</source>
+      <translation>Кривые блеска AAVSO</translation>
+    </message>
+    <message>
+      <source>AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)</source>
+      <translation>Файлы AAVSO (*.txt *.csv *.dat *.tsv);;Все файлы (*)</translation>
+    </message>
+    <message>
+      <source>AAVSO has no observations of {0} in that date range.</source>
+      <translation>В AAVSO нет наблюдений {0} в этом диапазоне дат.</translation>
+    </message>
+    <message>
+      <source>AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}</source>
+      <translation>AAVSO: {1} — наблюдений: {0}, наблюдателей: {2}, {3} → {4}</translation>
+    </message>
+    <message>
+      <source>Align series</source>
+      <translation>Выровнять серии</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Все</translation>
+    </message>
+    <message>
+      <source>Binned points over the data in the Light Curve tab (never across
+nights).  The Phase Fold tab always bins 50 points per cycle.</source>
+      <translation>Бинированные точки поверх данных на вкладке «Кривая блеска»
+(никогда через границу ночи).  Вкладка «Фазовая свертка» всегда дает 50 бинов на цикл.</translation>
+    </message>
+    <message>
+      <source>Bins:</source>
+      <translation>Бины:</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Canceled.</source>
+      <translation>Отменено.</translation>
+    </message>
+    <message>
+      <source>Centre every night of every series on its own median before the
+period search and the fold.  For short-period stars (δ Scuti,
+RR Lyrae, short eclipsing binaries) whose zero point drifts from
+night to night.  Never for slow variables (Miras, semiregulars):
+their change from night to night is the signal.</source>
+      <translation>Центрировать каждую ночь каждой серии по ее медиане перед
+поиском периода и сверткой.  Для короткопериодических звезд (типа δ Щита
+и RR Лиры, короткопериодические затменные), чей нуль-пункт дрейфует
+от ночи к ночи.  Не для медленных переменных (мириды, полуправильные):
+их изменение от ночи к ночи и есть сигнал.</translation>
+    </message>
+    <message>
+      <source>Check All</source>
+      <translation>Отметить все</translation>
+    </message>
+    <message>
+      <source>Check a series in the list</source>
+      <translation>Отметьте серию в списке</translation>
+    </message>
+    <message>
+      <source>Check at least one series first.</source>
+      <translation>Сначала отметьте хотя бы одну серию.</translation>
+    </message>
+    <message>
+      <source>Choose a period: Find Periods, click a peak, or type one</source>
+      <translation>Выберите период: нажмите «Найти периоды», щелкните пик или введите вручную</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистить</translation>
+    </message>
+    <message>
+      <source>Cleared.</source>
+      <translation>Очищено.</translation>
+    </message>
+    <message>
+      <source>Computing the periodogram of {0} points…</source>
+      <translation>Вычисление периодограммы, точек: {0}…</translation>
+    </message>
+    <message>
+      <source>Could not save:
+{0}</source>
+      <translation>Не удалось сохранить:
+{0}</translation>
+    </message>
+    <message>
+      <source>Data</source>
+      <translation>Данные</translation>
+    </message>
+    <message>
+      <source>Dates:</source>
+      <translation>Даты:</translation>
+    </message>
+    <message>
+      <source>Download from AAVSO</source>
+      <translation>Скачать из AAVSO</translation>
+    </message>
+    <message>
+      <source>Downloading from AAVSO… {0:.1f} MB</source>
+      <translation>Скачивание из AAVSO… {0:.1f} МБ</translation>
+    </message>
+    <message>
+      <source>Downloading {0} from AAVSO…</source>
+      <translation>Скачивание {0} из AAVSO…</translation>
+    </message>
+    <message>
+      <source>Every observation AAVSO holds.  A well-observed star has hundreds
+of thousands (SS Cyg: ~110 MB for 2009–2026).</source>
+      <translation>Все наблюдения, имеющиеся в AAVSO.  Для популярной звезды это сотни
+тысяч (SS Cyg: ~110 МБ за 2009–2026).</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Ошибка: {0}</translation>
+    </message>
+    <message>
+      <source>Find Periods</source>
+      <translation>Найти периоды</translation>
+    </message>
+    <message>
+      <source>Find Periods computes the periodogram of the checked series</source>
+      <translation>«Найти периоды» вычисляет периодограмму отмеченных серий</translation>
+    </message>
+    <message>
+      <source>From</source>
+      <translation>От</translation>
+    </message>
+    <message>
+      <source>Held to the span of the data: a longer period isn't covered even once.</source>
+      <translation>Ограничен интервалом данных: более длинный период не охвачен даже одним циклом.</translation>
+    </message>
+    <message>
+      <source>JD − {0:.0f}  (JD / HJD as recorded)</source>
+      <translation>JD − {0:.0f}  (JD / HJD как в исходных данных)</translation>
+    </message>
+    <message>
+      <source>Light Curve</source>
+      <translation>Кривая блеска</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle periodogram of the checked series, each series
+centred on its own median.  A pulsator's period is the top peak;
+an eclipsing binary's is usually twice it (two minima per orbit).</source>
+      <translation>Периодограмма Ломба–Скаргла отмеченных серий; каждая серия
+центрируется по своей медиане.  Период пульсирующей переменной —
+высший пик; у затменной двойной обычно вдвое больше (два минимума за оборот).</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle power</source>
+      <translation>Мощность Ломба–Скаргла</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Звездная величина</translation>
+    </message>
+    <message>
+      <source>Magnitude (series aligned)</source>
+      <translation>Звездная величина (серии выровнены)</translation>
+    </message>
+    <message>
+      <source>Maximum light</source>
+      <translation>Максимум блеска</translation>
+    </message>
+    <message>
+      <source>Minimum light</source>
+      <translation>Минимум блеска</translation>
+    </message>
+    <message>
+      <source>Nights</source>
+      <translation>Ночи</translation>
+    </message>
+    <message>
+      <source>Observations of the star from the AAVSO International Database
+(VSX API, no login), added to what is loaded.  Your own
+submissions are there too.  When you publish AAVSO data, AAVSO
+asks for this acknowledgment:
+
+{0}</source>
+      <translation>Наблюдения звезды из Международной базы данных AAVSO
+(VSX API, без входа), добавляются к уже загруженным.  Ваши
+собственные отправки тоже там.  Публикуя данные AAVSO,
+указывайте благодарность, о которой просит AAVSO:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Выкл.</translation>
+    </message>
+    <message>
+      <source>One row per observer and band (and star).  Checked series are
+plotted and used by the period search; the plots show up to 8.</source>
+      <translation>Одна строка на наблюдателя и полосу (и звезду).  Отмеченные серии
+строятся на графиках и используются для поиска периода; на графиках — до 8.</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files</source>
+      <translation>Открыть файлы AAVSO</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files…</source>
+      <translation>Открыть файлы AAVSO…</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files or download a star, then check a series</source>
+      <translation>Откройте файлы AAVSO или скачайте звезду, затем отметьте серию</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files, or download a star from AAVSO.  No frames needed.</source>
+      <translation>Откройте файлы AAVSO или скачайте звезду из AAVSO.  Кадры не нужны.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7g} d, phase 0 at {1}</source>
+      <translation>P = {0:.7g} сут, фаза 0: {1}</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Период (сутки)</translation>
+    </message>
+    <message>
+      <source>Period Search</source>
+      <translation>Поиск периода</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>Период:</translation>
+    </message>
+    <message>
+      <source>Periodogram</source>
+      <translation>Периодограмма</translation>
+    </message>
+    <message>
+      <source>Periodogram: best period {0:.7g} d of {1} points.</source>
+      <translation>Периодограмма: лучший период {0:.7g} сут (точек: {1}).</translation>
+    </message>
+    <message>
+      <source>Periodogram: no peak found.</source>
+      <translation>Периодограмма: пик не найден.</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Фаза</translation>
+    </message>
+    <message>
+      <source>Phase 0:</source>
+      <translation>Фаза 0:</translation>
+    </message>
+    <message>
+      <source>Phase Fold</source>
+      <translation>Фазовая свертка</translation>
+    </message>
+    <message>
+      <source>Plot</source>
+      <translation>График</translation>
+    </message>
+    <message>
+      <source>Points</source>
+      <translation>Точки</translation>
+    </message>
+    <message>
+      <source>Read {0} of {1} file(s): {2} observations added</source>
+      <translation>Прочитано файлов: {0} из {1}, добавлено наблюдений: {2}</translation>
+    </message>
+    <message>
+      <source>Reading {0} file(s)…</source>
+      <translation>Чтение файлов: {0}…</translation>
+    </message>
+    <message>
+      <source>Remove nightly offsets</source>
+      <translation>Убрать ночные смещения</translation>
+    </message>
+    <message>
+      <source>Save Data</source>
+      <translation>Сохранить данные</translation>
+    </message>
+    <message>
+      <source>Save Data…</source>
+      <translation>Сохранить данные…</translation>
+    </message>
+    <message>
+      <source>Save Plot</source>
+      <translation>Сохранить график</translation>
+    </message>
+    <message>
+      <source>Save Plot…</source>
+      <translation>Сохранить график…</translation>
+    </message>
+    <message>
+      <source>Saved {0}</source>
+      <translation>Сохранено: {0}</translation>
+    </message>
+    <message>
+      <source>Saved {0} observations to {1}</source>
+      <translation>Сохранено наблюдений: {0} в {1}</translation>
+    </message>
+    <message>
+      <source>Series</source>
+      <translation>Серия</translation>
+    </message>
+    <message>
+      <source>Shift every series onto the first one's median, removing the zero-
+point offsets between observers, bands and comparison stars.  The
+period search always does this.</source>
+      <translation>Сдвинуть все серии к медиане первой, убрав смещения нуль-пунктов
+между наблюдателями, полосами и звездами сравнения.  Поиск
+периода делает это всегда.</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>Звезда:</translation>
+    </message>
+    <message>
+      <source>The checked series as CSV in the AAVSO data-download layout,
+for opening here again (offline) or in other software.</source>
+      <translation>Отмеченные серии в CSV в формате выгрузки данных AAVSO —
+для повторного открытия здесь (офлайн) или в других программах.</translation>
+    </message>
+    <message>
+      <source>The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.</source>
+      <translation>Сетка ограничена 3 миллионами периодов (грубее 10× передискретизации): сузьте диапазон периодов для полного разрешения.</translation>
+    </message>
+    <message>
+      <source>The plot in the open tab: 300 dpi PNG, PDF or SVG.</source>
+      <translation>График на открытой вкладке: PNG 300 dpi, PDF или SVG.</translation>
+    </message>
+    <message>
+      <source>The strongest peaks.  Click one to fold the data at it.</source>
+      <translation>Сильнейшие пики.  Щелкните пик, чтобы свернуть данные с этим периодом.</translation>
+    </message>
+    <message>
+      <source>These files were not read:</source>
+      <translation>Эти файлы не прочитаны:</translation>
+    </message>
+    <message>
+      <source>Type the star's name first (e.g. V336 Aps).</source>
+      <translation>Сначала введите имя звезды (например, V336 Aps).</translation>
+    </message>
+    <message>
+      <source>Uncheck All</source>
+      <translation>Снять все</translation>
+    </message>
+    <message>
+      <source>VSX Period</source>
+      <translation>Период VSX</translation>
+    </message>
+    <message>
+      <source>VSX Period: {0:.7g} d</source>
+      <translation>Период VSX: {0:.7g} сут</translation>
+    </message>
+    <message>
+      <source>VSX epoch</source>
+      <translation>Эпоха VSX</translation>
+    </message>
+    <message>
+      <source>VSX {0:.7g} d</source>
+      <translation>VSX {0:.7g} сут</translation>
+    </message>
+    <message>
+      <source>Where phase 0 sits: the faintest or brightest part of the folded
+curve, or the epoch in the star's VSX record (maximum light for a
+pulsator, minimum for an eclipsing binary).</source>
+      <translation>Где находится фаза 0: самая слабая или самая яркая часть свернутой
+кривой либо эпоха из записи звезды в VSX (максимум блеска для
+пульсирующих, минимум для затменных двойных).</translation>
+    </message>
+    <message>
+      <source>binned (50 per cycle)</source>
+      <translation>бины (50 на цикл)</translation>
+    </message>
+    <message>
+      <source>e.g. V336 Aps, SS Cyg, 000-BQM-244</source>
+      <translation>например, V336 Aps, SS Cyg, 000-BQM-244</translation>
+    </message>
+    <message>
+      <source>first {0} of {1} checked series</source>
+      <translation>первые {0} из {1} отмеченных серий</translation>
+    </message>
+    <message>
+      <source>folded at {0:.7g} d</source>
+      <translation>свертка при {0:.7g} сут</translation>
+    </message>
+    <message>
+      <source>maximum light</source>
+      <translation>максимум блеска</translation>
+    </message>
+    <message>
+      <source>minimum light</source>
+      <translation>минимум блеска</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>нет</translation>
+    </message>
+    <message>
+      <source>the VSX epoch</source>
+      <translation>эпоха VSX</translation>
+    </message>
+    <message>
+      <source>to</source>
+      <translation>до</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d   power {1:.3f}</source>
+      <translation>{0:.7g} сут   мощность {1:.3f}</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</source>
+      <translation>{0:.7g} сут  ({1:.3f} ч)   мощность {2:.3f}</translation>
+    </message>
+    <message>
+      <source>{0} already loaded</source>
+      <translation>уже загружено: {0}</translation>
+    </message>
+    <message>
+      <source>{0} fainter-than limits left out</source>
+      <translation>исключено оценок «слабее чем»: {0}</translation>
+    </message>
+    <message>
+      <source>{0} min</source>
+      <translation>{0} мин</translation>
+    </message>
+    <message>
+      <source>{0} observations</source>
+      <translation>наблюдений: {0}</translation>
+    </message>
+    <message>
+      <source>{0} points over {1:.1f} d</source>
+      <translation>точек: {0} за {1:.1f} сут</translation>
+    </message>
+    <message>
+      <source>{0} that failed AAVSO validation left out</source>
+      <translation>исключено наблюдений, не прошедших проверку AAVSO: {0}</translation>
+    </message>
+    <message>
+      <source>{0} unreadable rows</source>
+      <translation>нечитаемых строк: {0}</translation>
+    </message>
+    <message>
+      <source>{0}-min bins</source>
+      <translation>бины {0} мин</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… и еще {0}</translation>
+    </message>
+    <message>
+      <source>d</source>
+      <translation>сут</translation>
     </message>
   </context>
 </TS>

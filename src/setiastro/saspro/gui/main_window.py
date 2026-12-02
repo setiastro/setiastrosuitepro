@@ -6956,9 +6956,13 @@ class AstroSuiteProMainWindow(
                     base_doc,
                     texture_amount = float(preset_dict.get("t_amt", 0.0)),
                     texture_radius = float(preset_dict.get("t_rad", 1.0)),
+                    unsharp_amount = float(preset_dict.get("u_amt", 0.0)),
+                    unsharp_radius = float(preset_dict.get("u_rad", 2.0)),
+                    unsharp_threshold = float(preset_dict.get("u_thr", 0.0)),
                     clarity_amount = float(preset_dict.get("c_amt", 0.0)),
                     clarity_radius = float(preset_dict.get("c_rad", 1.0)),
                     mask_strength  = float(preset_dict.get("mask_str", 1.0)),
+                    dehaze_amount  = float(preset_dict.get("dh_amt", 0.0)),
                 )
 
                 try:
@@ -8835,6 +8839,7 @@ class AstroSuiteProMainWindow(
                 clarity_amount    = preset.get("c_amt", 0.0),
                 clarity_radius    = preset.get("c_rad", 1.0),
                 mask_strength     = preset.get("mask_str", 1.0),
+                dehaze_amount     = preset.get("dh_amt", 0.0),
             )
             return
 

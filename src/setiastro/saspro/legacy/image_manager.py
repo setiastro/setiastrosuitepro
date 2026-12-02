@@ -1508,6 +1508,64 @@ def _xisf_prop_scalar(prop, max_len: int = 160):
     return s
 
 
+# Vector properties an XISF save carries over. PixInsight's PSF signal and
+# noise estimates are per-channel vectors (F64Vector, UI32Vector counts) that
+# its weighting reads in place of the PSFFLX / NOISE keywords already kept.
+# Other vectors stay dropped on purpose: the astrometric ones only mean
+# something next to their matrices and spline grids, which are not carried.
+_XISF_SAVE_VECTOR_PREFIXES = ("PCL:Signal:", "PCL:Noise:")
+
+_XISF_VECTOR_TYPE_ALIASES = {
+    "ByteArray": "UI8Vector",
+    "IVector": "I32Vector",
+    "UIVector": "UI32Vector",
+    "Vector": "F64Vector",
+}
+
+
+def _xisf_measurement_vector_for_save(prop_id, prop_dict):
+    """
+    A writable copy of a PCL:Signal:* / PCL:Noise:* vector property, or None.
+
+    The reader leaves every vector lazy, even an inline one, so the value is
+    still the base64 text. Inline and embedded blocks decode without the
+    source file; an attachment-backed one cannot, and is skipped.
+    """
+    if not str(prop_id).startswith(_XISF_SAVE_VECTOR_PREFIXES):
+        return None
+    ptype = str(prop_dict.get("type", ""))
+    if "Vector" not in ptype and ptype != "ByteArray":
+        return None
+    ptype = _XISF_VECTOR_TYPE_ALIASES.get(ptype, ptype)
+    try:
+        val = prop_dict.get("value")
+        if isinstance(val, np.ndarray):
+            arr = np.array(val).ravel()
+        else:
+            loc = prop_dict.get("location")
+            if isinstance(loc, str):
+                loc = XISF._parse_location(loc)
+            if not loc or loc[0] not in ("inline", "embedded"):
+                return None
+            elem = dict(prop_dict, location=loc)
+            if isinstance(elem.get("compression"), str):
+                elem["compression"] = XISF._parse_compression(elem["compression"])
+            if loc[0] == "inline":
+                raw = XISF._read_inline_data_block(elem)
+            else:
+                raw = XISF._read_embedded_data_block(elem)
+            dtype = prop_dict.get("dtype") or XISF._parse_vector_dtype(ptype)
+            length = int(prop_dict.get("length", 0) or 0)
+            arr = np.frombuffer(raw, dtype=dtype, count=length or -1).copy()
+    except Exception as e:
+        print(f"⚠️ XISF save: could not carry {prop_id}: {e}")
+        return None
+    out = {"id": prop_id, "type": ptype, "value": arr}
+    if prop_dict.get("comment"):
+        out["comment"] = prop_dict["comment"]
+    return out
+
+
 def _xisf_props_dict(meta):
     """XISFProperties out of any of the shapes we see in the wild."""
     if isinstance(meta, (list, tuple)):
@@ -5431,6 +5489,10 @@ def save_image(img_array,
                                          "Float32", "Float64"}
                     for prop_id, prop_dict in xp.items():
                         if not isinstance(prop_dict, dict):
+                            continue
+                        vec = _xisf_measurement_vector_for_save(prop_id, prop_dict)
+                        if vec is not None:
+                            clean_xp[prop_id] = vec
                             continue
                         if prop_dict.get("_lazy"):
                             continue  # skip unresolved lazy blobs

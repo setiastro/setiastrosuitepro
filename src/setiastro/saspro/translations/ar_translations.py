@@ -19016,3 +19016,204 @@ _ADDITIONS_2026_12_01_I18N_AUDIT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_I18N_AUDIT.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Texture & Clarity Dehaze slider (dialog + preset editor).
+_ADDITIONS_2026_12_01_DEHAZE = {
+    'TextureClarityDialog': {
+        'Dehaze': 'إزالة الضباب',
+        '0.00 – 1.00  — lifts the haze veil from the whole image:\ndarkens the sky background and deepens colour.\nNothing is clipped; white stays white.': '0.00 – 1.00  — يزيل غشاوة الضباب من الصورة بأكملها:\nيُعتم خلفية السماء ويعمّق الألوان.\nلا يُقص أي شيء؛ ويبقى الأبيض أبيض.',
+    },
+    '_TextureClarityPresetDialog': {
+        'Dehaze': 'إزالة الضباب',
+        'Amount (0.00 – 1.00):': 'المقدار (0.00 – 1.00):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_DEHAZE.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: AAVSO Light Curves window (saved AAVSO files + AAVSO database: light curve, periodogram, phase fold) and its button in Variable Stars & Exoplanets; plot-only strings are not translated in zh/ja/hi/ar.
+_ADDITIONS_2026_12_01_AAVSO_LC = {
+    'AAVSOLightCurves': {
+        'AAVSO returned an unexpected response': 'أعاد AAVSO استجابة غير متوقعة',
+        'All points have the same time.': 'جميع النقاط لها الوقت نفسه.',
+        'Converting times to BJD_TDB…': 'جارٍ تحويل الأوقات إلى BJD_TDB…',
+        'Looking up {0} in VSX…': 'جارٍ البحث عن {0} في VSX…',
+        'The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).': 'يجب أن تكون الدورة الدنيا موجبة وأقل من الدورة القصوى (القصوى محصورة في مدة البيانات البالغة {0:.3g} يوم).',
+        'Too few points for a period search (need at least 10).': 'عدد النقاط قليل جدًا للبحث عن الدورة (يلزم 10 نقاط على الأقل).',
+        'VSX has no star called “{0}”.': 'لا يوجد في VSX نجم باسم “{0}”.',
+        'an AAVSO Exoplanet report (relative flux, not magnitudes)': 'تقرير الكواكب الخارجية لـ AAVSO (تدفق نسبي، وليس أقدارًا)',
+        'no JD and magnitude columns': 'لا توجد أعمدة JD والقدر',
+        'no usable observations': 'لا توجد أرصاد صالحة',
+        'not an AAVSO Extended, Visual or data-download file': 'ليس ملف AAVSO Extended أو Visual أو ملف تنزيل بيانات',
+    },
+    'AAVSOLightCurvesDialog': {
+        "AAVSO Extended or Visual Format files (what Export → AAVSO writes,\nor any WebObs submission), the CSV from the AAVSO website's data\ndownload, or a file saved here.  Pick several at once; opening\nmore adds to what is loaded.": 'ملفات بتنسيق AAVSO Extended أو Visual (ما يكتبه تصدير → AAVSO،\nأو أي إرسال عبر WebObs)، أو ملف CSV من تنزيل البيانات في موقع\nAAVSO، أو ملف محفوظ هنا.  اختر عدة ملفات دفعة واحدة؛ فتح المزيد\nيضيف إلى ما هو محمّل.',
+        'AAVSO Light Curves': 'المنحنيات الضوئية لـ AAVSO',
+        'AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)': 'ملفات AAVSO (*.txt *.csv *.dat *.tsv);;جميع الملفات (*)',
+        'AAVSO has no observations of {0} in that date range.': 'لا توجد لدى AAVSO أرصاد لـ {0} في نطاق التواريخ هذا.',
+        'AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}': 'AAVSO: {0} رصد لـ {1} من {2} راصد، {3} → {4}',
+        'Align series': 'مواءمة السلاسل',
+        'All': 'الكل',
+        'Binned points over the data in the Light Curve tab (never across\nnights).  The Phase Fold tab always bins 50 points per cycle.': 'نقاط مُجمَّعة في حاويات فوق البيانات في تبويب المنحنى الضوئي (لا تمتد\nعبر الليالي أبدًا).  يعرض تبويب طي الطور دائمًا 50 نقطة مُجمَّعة لكل دورة.',
+        'Bins:': 'الحاويات:',
+        'Cancel': 'إلغاء',
+        'Canceled.': 'تم الإلغاء.',
+        'Centre every night of every series on its own median before the\nperiod search and the fold.  For short-period stars (δ Scuti,\nRR Lyrae, short eclipsing binaries) whose zero point drifts from\nnight to night.  Never for slow variables (Miras, semiregulars):\ntheir change from night to night is the signal.': 'توسيط كل ليلة من كل سلسلة على وسيطها الخاص قبل البحث عن\nالدورة والطي.  للنجوم قصيرة الدورة (δ Scuti، RR Lyrae، الثنائيات\nالكسوفية القصيرة) التي تنجرف نقطة صفرها من ليلة لأخرى.\nلا يُستخدم أبدًا للمتغيرات البطيئة (متغيرات ميرا، شبه المنتظمة):\nفتغيّرها من ليلة لأخرى هو الإشارة نفسها.',
+        'Check All': 'تحديد الكل',
+        'Check at least one series first.': 'حدد سلسلة واحدة على الأقل أولًا.',
+        'Clear': 'مسح',
+        'Cleared.': 'تم المسح.',
+        'Computing the periodogram of {0} points…': 'جارٍ حساب مخطط الدورات لـ {0} نقطة…',
+        'Could not save:\n{0}': 'تعذر الحفظ:\n{0}',
+        'Data': 'البيانات',
+        'Dates:': 'التواريخ:',
+        'Download from AAVSO': 'تنزيل من AAVSO',
+        'Downloading from AAVSO… {0:.1f} MB': 'جارٍ التنزيل من AAVSO… {0:.1f} MB',
+        'Downloading {0} from AAVSO…': 'جارٍ تنزيل {0} من AAVSO…',
+        'Every observation AAVSO holds.  A well-observed star has hundreds\nof thousands (SS Cyg: ~110 MB for 2009–2026).': 'كل رصد يحتفظ به AAVSO.  للنجم كثير الرصد مئات الآلاف من\nالأرصاد (SS Cyg: ~110 MB للفترة 2009–2026).',
+        'Failed: {0}': 'فشل: {0}',
+        'Find Periods': 'البحث عن الدورات',
+        'From': 'من',
+        "Held to the span of the data: a longer period isn't covered even once.": 'محصورة في مدة البيانات: الدورة الأطول لا تُغطّى ولو مرة واحدة.',
+        'Light Curve': 'المنحنى الضوئي',
+        "Lomb-Scargle periodogram of the checked series, each series\ncentred on its own median.  A pulsator's period is the top peak;\nan eclipsing binary's is usually twice it (two minima per orbit).": 'مخطط دورات Lomb-Scargle للسلاسل المحددة، مع توسيط كل سلسلة\nعلى وسيطها الخاص.  دورة النجم النابض هي القمة العليا؛ أما دورة الثنائي\nالكسوفي فهي عادةً ضعفها (كسوفان في كل مدار).',
+        'Maximum light': 'أقصى سطوع',
+        'Minimum light': 'أدنى سطوع',
+        'Nights': 'الليالي',
+        'Observations of the star from the AAVSO International Database\n(VSX API, no login), added to what is loaded.  Your own\nsubmissions are there too.  When you publish AAVSO data, AAVSO\nasks for this acknowledgment:\n\n{0}': 'أرصاد النجم من قاعدة بيانات AAVSO الدولية\n(VSX API، دون تسجيل دخول)، تُضاف إلى ما هو محمّل.  أرصادك\nالمُرسلة موجودة هناك أيضًا.  عند نشر بيانات AAVSO، تطلب AAVSO\nعبارة الشكر والتقدير التالية:\n\n{0}',
+        'Off': 'إيقاف',
+        'One row per observer and band (and star).  Checked series are\nplotted and used by the period search; the plots show up to 8.': 'صف واحد لكل راصد ونطاق (ونجم).  السلاسل المحددة تُرسم\nوتُستخدم في البحث عن الدورة؛ وتعرض الرسوم 8 سلاسل كحد أقصى.',
+        'Open AAVSO Files': 'فتح ملفات AAVSO',
+        'Open AAVSO Files…': 'فتح ملفات AAVSO…',
+        'Open AAVSO files, or download a star from AAVSO.  No frames needed.': 'افتح ملفات AAVSO، أو نزّل بيانات نجم من AAVSO.  لا حاجة إلى إطارات.',
+        'Period Search': 'البحث عن الدورة',
+        'Period:': 'الدورة:',
+        'Periodogram': 'مخطط الدورات',
+        'Periodogram: best period {0:.7g} d of {1} points.': 'مخطط الدورات: أفضل دورة {0:.7g} d من {1} نقطة.',
+        'Periodogram: no peak found.': 'مخطط الدورات: لم يُعثر على قمة.',
+        'Phase 0:': 'الطور 0:',
+        'Phase Fold': 'طي الطور',
+        'Plot': 'الرسم',
+        'Points': 'النقاط',
+        'Read {0} of {1} file(s): {2} observations added': 'تمت قراءة {0} من {1} ملف: أُضيف {2} رصد',
+        'Reading {0} file(s)…': 'جارٍ قراءة {0} ملف…',
+        'Remove nightly offsets': 'إزالة الإزاحات الليلية',
+        'Save Data': 'حفظ البيانات',
+        'Save Data…': 'حفظ البيانات…',
+        'Save Plot': 'حفظ الرسم',
+        'Save Plot…': 'حفظ الرسم…',
+        'Saved {0}': 'تم حفظ {0}',
+        'Saved {0} observations to {1}': 'تم حفظ {0} رصد في {1}',
+        'Series': 'السلسلة',
+        "Shift every series onto the first one's median, removing the zero-\npoint offsets between observers, bands and comparison stars.  The\nperiod search always does this.": 'إزاحة كل سلسلة إلى وسيط السلسلة الأولى، لإزالة إزاحات نقطة الصفر\nبين الراصدين والنطاقات ونجوم المقارنة.  البحث عن الدورة يفعل\nذلك دائمًا.',
+        'Star:': 'النجم:',
+        'The checked series as CSV in the AAVSO data-download layout,\nfor opening here again (offline) or in other software.': 'السلاسل المحددة بصيغة CSV وفق تخطيط تنزيل بيانات AAVSO،\nلفتحها هنا مجددًا (دون اتصال) أو في برامج أخرى.',
+        'The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.': 'حُدّت الشبكة بـ 3 ملايين دورة (أخشن من فرط أخذ العينات 10×): ضيّق نطاق الدورات للحصول على الدقة الكاملة.',
+        'The plot in the open tab: 300 dpi PNG, PDF or SVG.': 'الرسم في التبويب المفتوح: PNG بدقة 300 dpi، أو PDF أو SVG.',
+        'The strongest peaks.  Click one to fold the data at it.': 'أقوى القمم.  انقر إحداها لطي البيانات عندها.',
+        'These files were not read:': 'لم تتم قراءة هذه الملفات:',
+        "Type the star's name first (e.g. V336 Aps).": 'اكتب اسم النجم أولًا (مثل V336 Aps).',
+        'Uncheck All': 'إلغاء تحديد الكل',
+        'VSX Period': 'دورة VSX',
+        'VSX Period: {0:.7g} d': 'دورة VSX: {0:.7g} d',
+        'VSX epoch': 'حقبة VSX',
+        "Where phase 0 sits: the faintest or brightest part of the folded\ncurve, or the epoch in the star's VSX record (maximum light for a\npulsator, minimum for an eclipsing binary).": 'موضع الطور 0: الجزء الأخفت أو الأسطع من المنحنى المطوي،\nأو الحقبة في سجل النجم في VSX (أقصى سطوع للنجم النابض،\nوأدنى سطوع للثنائي الكسوفي).',
+        'e.g. V336 Aps, SS Cyg, 000-BQM-244': 'مثل V336 Aps، SS Cyg، 000-BQM-244',
+        'none': 'لا شيء',
+        'to': 'إلى',
+        '{0:.7g} d   power {1:.3f}': '{0:.7g} d   القدرة {1:.3f}',
+        '{0:.7g} d  ({1:.3f} h)   power {2:.3f}': '{0:.7g} d  ({1:.3f} h)   القدرة {2:.3f}',
+        '{0} already loaded': '{0} محمّلة مسبقًا',
+        '{0} fainter-than limits left out': 'استُبعد {0} من حدود “أخفت من”',
+        '{0} min': '{0} دقيقة',
+        '{0} that failed AAVSO validation left out': 'استُبعد {0} رصد لم يجتز تحقق AAVSO',
+        '{0} unreadable rows': '{0} صف غير مقروء',
+        '… and {0} more': '… و{0} أخرى',
+        'd': 'd',
+    },
+    'ExoPlanetWindow': {
+        'AAVSO Light Curves…': 'المنحنيات الضوئية لـ AAVSO…',
+        'Plot and period-search saved AAVSO files or the AAVSO database,\nwith no frames loaded.  Export each night once, then open the\nfiles together there instead of measuring every sub again.': 'ارسم ملفات AAVSO المحفوظة أو قاعدة بيانات AAVSO وابحث فيها عن الدورات،\nدون تحميل أي إطارات.  صدّر كل ليلة مرة واحدة، ثم افتح الملفات معًا\nهناك بدلًا من قياس كل إطار فرعي من جديد.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_AAVSO_LC.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Continuum Subtract Q Preview status line (full-resolution layer when zoomed in).
+_ADDITIONS_2026_12_02_CONT_QPREVIEW = {
+    'QPreviewDialog': {
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)': 'المرشح: {0}   Q: {1:.2f}   النجوم المستخدمة لتوازن الأبيض: {2}   (بالدقة الكاملة)',
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)': 'المرشح: {0}   Q: {1:.2f}   النجوم المستخدمة لتوازن الأبيض: {2}   (المعاينة منخفضة الدقة؛ كبّر لعرض الدقة الكاملة)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_CONT_QPREVIEW.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Lunar Solver rulers (Measure button, Shift+drag): surface distances between points.
+_ADDITIONS_2026_12_02_LUNAR_RULER = {
+    'LunarSolverDialog': {
+        'Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.': 'العجلة: تكبير. السحب: تحريك. النقر المزدوج: ملائمة. Shift+السحب: قياس. انقر بزر الفأرة الأيمن على معلم لعرض تفاصيله.',
+        'Measure': 'قياس',
+        '{0} m': '{0} م',
+        '{0} km': '{0} كم',
+        'Ruler: {0:.0f} px (solve the image to measure in km)': 'المسطرة: {0:.0f} بكسل (حلّ الصورة للقياس بالكيلومتر)',
+        'Ruler: {0:.0f} px (an end is off the Moon)': 'المسطرة: {0:.0f} بكسل (أحد الطرفين خارج القمر)',
+        'Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}': 'المسطرة: {0} على السطح، {1:.0f} بكسل، من {2} إلى {3}',
+        'Copy the measurement': 'نسخ القياس',
+        "Drag across the image to measure a distance along the Moon's surface,\nfor example across a crater. Shift+drag measures without this button.\nEvery drag adds a ruler. Drag an end to adjust it or the line to move it;\nright-click a ruler to delete it.": 'اسحب عبر الصورة لقياس مسافة على سطح القمر،\nمثلاً من حافة فوهة إلى حافتها الأخرى. Shift+السحب يقيس دون هذا الزر.\nكل سحب يضيف مسطرة. اسحب أحد طرفيها لضبطها أو الخط لتحريكها،\nوانقر بزر الفأرة الأيمن على مسطرة لحذفها.',
+        'Delete this ruler': 'حذف هذه المسطرة',
+        'Copy all measurements': 'نسخ كل القياسات',
+        'Clear all rulers': 'مسح كل المساطر',
+        'Open a copy of the image with the labels and rulers drawn in, as a new view': 'فتح نسخة من الصورة مرسومًا عليها التسميات والمساطر، كعرض جديد',
+        'Drag across the image to measure a distance. Every drag adds a ruler.': 'اسحب عبر الصورة لقياس مسافة. كل سحب يضيف مسطرة.',
+        'Measure distances: press Measure and drag across the image, or Shift+drag at any time.': 'لقياس المسافات: اضغط «قياس» واسحب عبر الصورة، أو استخدم Shift+السحب في أي وقت.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_LUNAR_RULER.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Partially Registered dialog, "Integrate New Only" choice.
+_ADDITIONS_2026_12_02_STACK_NEW_ONLY = {
+    'StackingSuiteDialog': {
+        'Register {0} New → Integrate New Only': 'محاذاة {0} الجديدة → تكامل الجديدة فقط',
+        '\n\nOr stack only the {0} new frame(s) into a master of their own.': '\n\nأو تكامل الإطارات الجديدة الـ {0} فقط في Master مستقل.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_NEW_ONLY.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Clear All / Clear All Masters buttons.
+_ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
+    'StackingSuiteDialog': {
+        'Clear All': 'مسح الكل',
+        'Clear All Masters': 'مسح كل ملفات Master',
+        'Remove every dark frame from this list. Files on disk are not touched.': 'يزيل كل إطارات Dark من هذه القائمة. لا تتغير الملفات على القرص.',
+        'Remove every master dark from this list. Files on disk are not touched.': 'يزيل كل ملفات Master Dark من هذه القائمة. لا تتغير الملفات على القرص.',
+        'Remove every flat frame from this list. Files on disk are not touched.': 'يزيل كل إطارات Flat من هذه القائمة. لا تتغير الملفات على القرص.',
+        'Remove every master flat from this list. Files on disk are not touched.': 'يزيل كل ملفات Master Flat من هذه القائمة. لا تتغير الملفات على القرص.',
+        'Remove every light frame from this list. Files on disk are not touched.': 'يزيل كل إطارات Light من هذه القائمة. لا تتغير الملفات على القرص.',
+        'Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.': 'يزيل كل الإطارات من هذه القائمة. تبقى الملفات على القرص؛ والإطارات التي تعايرها أو تضيفها بعد ذلك تظهر في القائمة مجددًا.',
+        'The files on disk are not touched.': 'لا تتغير الملفات على القرص.',
+        'Remove all {0} dark frame(s) from the list?': 'إزالة كل إطارات Dark ({0}) من القائمة؟',
+        'Remove all {0} flat frame(s) from the list?': 'إزالة كل إطارات Flat ({0}) من القائمة؟',
+        'Remove all {0} light frame(s) from the list?': 'إزالة كل إطارات Light ({0}) من القائمة؟',
+        'Remove all {0} master dark(s) from the list?': 'إزالة كل ملفات Master Dark ({0}) من القائمة؟',
+        'Remove all {0} master flat(s) from the list?': 'إزالة كل ملفات Master Flat ({0}) من القائمة؟',
+        'Remove all {0} frame(s) from the Image Integration list?': 'إزالة كل الإطارات ({0}) من قائمة تكامل الصور؟',
+        'The files stay on disk. Frames you calibrate or add after this are listed again.': 'تبقى الملفات على القرص. والإطارات التي تعايرها أو تضيفها بعد ذلك تظهر في القائمة مجددًا.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

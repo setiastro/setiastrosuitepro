@@ -1353,9 +1353,9 @@ _register(Tool(
 
 
 def _run_texture_clarity(doc, p, ctx):
-    amounts = [float(p.get(k, 0.0)) for k in ("t_amt", "u_amt", "c_amt")]
+    amounts = [float(p.get(k, 0.0)) for k in ("t_amt", "u_amt", "c_amt", "dh_amt")]
     if not any(amounts):
-        ctx.warn("Texture & Clarity: --texture, --unsharp and --clarity are all 0, so nothing changes")
+        ctx.warn("Texture & Clarity: --texture, --unsharp, --clarity and --dehaze are all 0, so nothing changes")
     from setiastro.saspro.texture_clarity import texture_clarity_headless
     texture_clarity_headless(
         doc,
@@ -1369,12 +1369,14 @@ def _run_texture_clarity(doc, p, ctx):
         # dispatcher's 1.0 for a missing key looks like a slip.
         clarity_radius=p.get("c_rad", 3.0),
         mask_strength=p.get("mask_str", 1.0),
+        dehaze_amount=p.get("dh_amt", 0.0),
     )
 
 
 _register(Tool(
     "texture_clarity", "Texture & Clarity",
-    "texture (band-pass), unsharp mask and clarity (local contrast), weighted to the midtones.",
+    "texture (band-pass), unsharp mask and clarity (local contrast), weighted to the midtones; "
+    "dehaze over the whole image.",
     _run_texture_clarity, [
         Param("t_amt", "float", 0.0, "Texture amount (negative softens).", min=-1.0, max=1.0, flag="--texture"),
         Param("t_rad", "float", 1.0, "Texture radius.", min=0.1, max=10.0, flag="--texture-radius"),
@@ -1385,6 +1387,8 @@ _register(Tool(
         Param("c_rad", "float", 3.0, "Clarity radius.", min=0.1, max=10.0, flag="--clarity-radius"),
         Param("mask_str", "float", 1.0, "Midtone weighting: 1 = midtones only, 0 = everywhere.",
               min=0.0, max=1.0, flag="--midtone-mask"),
+        Param("dh_amt", "float", 0.0, "Dehaze amount: darkens the haze veil over the whole image "
+              "and deepens colour, without clipping.", min=0.0, max=1.0, flag="--dehaze"),
     ], aliases=["textureclarity", "texture", "clarity"]))
 
 

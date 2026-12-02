@@ -43,15 +43,16 @@ classical Gaussian high-pass plus optional noise-suppressing
 threshold, and <b>Clarity</b> adds mid-scale local contrast through
 an edge-preserving bilateral filter with a midtone mask. All three
 run on Rec. 709 luminance so chroma is bit-for-bit preserved; mono
-images operate on the single channel directly. Live preview with
-instant before/after toggle; all stages fully invertible by setting
-their amount to zero.</p>
+images operate on the single channel directly. A fourth, global
+stage, <b>Dehaze</b>, then lifts the haze veil from the whole image.
+Live preview with instant before/after toggle; every stage is
+skipped when its amount is zero.</p>
 
-<h2>1. The three stages</h2>
+<h2>1. The stages</h2>
 <p>Each stage runs independently with its own enable condition
 (<code>|amount|&nbsp;&lt;&nbsp;0.001</code> &rarr; skip), so you can
-use just one, two, or all three. They apply in order:</p>
-<div class="eq">source  ->  Texture  ->  Unsharp Mask  ->  Clarity  ->  result</div>
+use any combination of them. They apply in order:</p>
+<div class="eq">source  ->  Texture  ->  Unsharp Mask  ->  Clarity  ->  Dehaze  ->  result</div>
 <p>which matters a little: Texture lifts the fine detail that USM
 and Clarity then operate on, so the composition is cumulative rather
 than orthogonal. Doing the same amount of sharpening in a different
@@ -130,7 +131,29 @@ the effect concentrates where it's most visually effective
       pull contrast into shadow dust lanes too.</li>
 </ul>
 
-<h2>5. Before / after toggle</h2>
+<h2>5. Dehaze</h2>
+<p>A single global slider that works on the whole image rather than
+on one spatial scale. Haze is an additive veil, so Dehaze measures
+the image's faintest level (the 10th percentile of its luminance:
+the sky on a frame with sky, the faintest nebula on a frame filled
+with nebula), subtracts that pedestal, and stretches the rest back
+up so white stays white. The background darkens, contrast above it
+rises, and colour deepens a little.</p>
+<ul>
+  <li><b>Amount</b> &mdash; slider 0.00 to 1.00, default 0 (off). At
+      1.00 the whole measured pedestal is removed. Nothing is
+      clipped: pixels at or below the pedestal are compressed toward
+      black along a soft toe instead of being cut to zero, and pixels
+      that are exactly 0 (no data) stay 0.</li>
+</ul>
+<div class="tip"><b>Hue is kept.</b> The curve runs on luminance and
+is carried to R, G and B by the same luminance ratio as the other
+stages, so an orange nebula stays orange; only a modest saturation
+lift (up to 30&nbsp;% at full strength) is added on top. An image
+whose background is already near black has little veil to remove,
+so the slider does little there.</div>
+
+<h2>6. Before / after toggle</h2>
 <p>The <b>&#8646;&nbsp;Toggle Before&nbsp;/&nbsp;After</b> button is
 checkable: on shows the original cached pixmap, off shows the
 latest processed result. Switching is instantaneous because both
@@ -141,7 +164,7 @@ state so you see the new result immediately. The main use is
 calibrating the amount sliders: toggle a few times to see whether
 the sharpening is doing something real or just magnifying noise.</p>
 
-<h2>6. Preview panel</h2>
+<h2>7. Preview panel</h2>
 <p>Right side of the dialog. Scrollable, pannable, zoomable:</p>
 <ul>
   <li><b>Zoom buttons</b> above the preview: &minus; and + step by
@@ -159,15 +182,15 @@ up a backlog. Each computation runs on a background QThread with
 cancellation support: changing a slider mid-computation cancels the
 in-flight preview and starts a new one as soon as you stop moving.</p>
 
-<h2>7. Document mask integration</h2>
+<h2>8. Document mask integration</h2>
 <p>If the active document carries a mask, the processed result is
 blended with the untouched original through that mask so only
-masked regions receive the sharpening effect. The blend is standard
+masked regions receive the effect. The blend is standard
 <code>src&nbsp;&times;&nbsp;(1&minus;m)&nbsp;+&nbsp;out&nbsp;&times;&nbsp;m</code>,
-after all three sharpening stages have run. Both the live preview
+after all the stages have run. Both the live preview
 and the Apply result respect the mask.</p>
 
-<h2>8. Active-document tracking</h2>
+<h2>9. Active-document tracking</h2>
 <p>The dialog listens for the main window's
 <code>currentDocumentChanged</code> signal, so switching to a
 different open image updates the preview to that image's current
@@ -175,13 +198,13 @@ state without closing and re-opening the dialog. Slider settings
 carry across the document change &mdash; useful for applying the
 same sharpening recipe to several frames in a row.</p>
 
-<h2>9. Apply / Reset / Cancel and the preset grip</h2>
+<h2>10. Apply / Reset / Cancel and the preset grip</h2>
 <p><b>Apply</b> runs the final full-resolution computation and
 commits as an undoable edit named &ldquo;Texture and Clarity&rdquo;.
-All eight slider values are recorded as the preset so Replay Last
+All nine slider values are recorded as the preset so Replay Last
 Action reproduces the exact run. The dialog closes on Apply.
 <b>Reset</b> returns all sliders to their defaults (every amount at
-zero, radii at their defaults, mask strength at 1.0). <b>Cancel</b>
+zero, Dehaze included, radii at their defaults, mask strength at 1.0). <b>Cancel</b>
 closes without applying.</p>
 <p>The grip at the bottom-left of the controls column carries the
 current slider state and can be dragged onto the canvas to make a
@@ -190,13 +213,13 @@ settings headlessly. Double-clicking the shortcut tile reopens this
 dialog with those values seeded. The dialog's window geometry is
 also persisted via QSettings so it opens where you last left it.</p>
 
-<h2>10. Technical details</h2>
+<h2>11. Technical details</h2>
 <p class="tech-lead">All processing on float32 in [0, 1]. OpenCV
 provides the Gaussian and bilateral filter kernels; everything else
 is numpy. NaN inputs are nan-safe-converted to zero at each stage
 boundary.</p>
 
-<h3>10.1 Texture: difference of Gaussians</h3>
+<h3>11.1 Texture: difference of Gaussians</h3>
 <p>For slider amount <code>a</code> and radius &sigma; (the inner
 Gaussian), Texture computes:</p>
 <div class="matheq-hero">T(x) \;=\; x \;+\; 2a \,\cdot\, \left(G_{\sigma}(x) - G_{2\sigma}(x)\right)</div>
@@ -212,7 +235,7 @@ overshoot. The kernel sizes are set to
 <code>2&middot;round(3&sigma;)&nbsp;+&nbsp;1</code> and forced odd
 so OpenCV accepts them.</p>
 
-<h3>10.2 Unsharp Mask</h3>
+<h3>11.2 Unsharp Mask</h3>
 <p>Classical USM with an optional soft threshold:</p>
 <div class="matheq-hero">U(x) \;=\; x \;+\; a \,\cdot\, (x - G_{\sigma}(x))</div>
 <p>The high-pass detail <code>d&nbsp;=&nbsp;x&nbsp;&minus;&nbsp;G<sub>&sigma;</sub>(x)</code>
@@ -229,7 +252,7 @@ threshold that a hard cutoff would introduce. In practice you want
 <code>t</code> just above your background noise floor, which for a
 stacked astronomical frame is in the 0.003&ndash;0.010 range.</p>
 
-<h3>10.3 Clarity: bilateral local contrast + midtone mask</h3>
+<h3>11.3 Clarity: bilateral local contrast + midtone mask</h3>
 <p>Clarity uses an edge-preserving bilateral base layer rather than
 a Gaussian, so local contrast is enhanced <i>within</i> smooth
 regions without ringing across edges (which is where USM gets ugly
@@ -252,7 +275,7 @@ The midtone strength slider blends this with a flat all-ones mask:</p>
 midtones-only Clarity, <code>s&nbsp;=&nbsp;0</code> applies the
 effect uniformly everywhere, and intermediate values interpolate.</p>
 
-<h3>10.4 Adaptive-resolution bilateral</h3>
+<h3>11.4 Adaptive-resolution bilateral</h3>
 <p>The bilateral filter cost scales badly with
 <code>sigma_space</code>. For large radii (<code>sigma_space&nbsp;&gt;&nbsp;10</code>,
 i.e. slider radius &gt; 1.0), SASpro downsamples the image before
@@ -264,7 +287,7 @@ is already smoothing finer than the downsample factor, but the
 runtime cost is cut by the square of the downscale ratio &mdash; a
 10&times; radius becomes roughly 25&times; faster.</p>
 
-<h3>10.5 Luminance-only processing with chroma preservation</h3>
+<h3>11.5 Luminance-only processing with chroma preservation</h3>
 <p>For RGB inputs, SASpro computes luminance using the Rec. 709
 standard coefficients:</p>
 <div class="matheq-hero">L \;=\; 0.2126\,R \;+\; 0.7152\,G \;+\; 0.0722\,B</div>
@@ -276,27 +299,46 @@ every pixel is bit-for-bit the same before and after, and only the
 luminance structure changes. A tiny <code>+&epsilon;</code> is added
 to the denominator to avoid division by zero on pure black pixels.
 Mono inputs skip this step entirely and run the sharpening directly
-on the single channel.</p>
+on the single channel. (Dehaze, when on, adds a little chroma on top
+of this ratio; see 11.8.)</p>
 
-<h3>10.6 Document mask gating</h3>
+<h3>11.6 Document mask gating</h3>
 <p>If the active document carries a mask
 <code>m&nbsp;&isin;&nbsp;[0,&nbsp;1]</code>, the final composite is:</p>
 <div class="matheq">\mathrm{out} \;=\; (1 - m)\,\mathrm{src} \;+\; m\,\mathrm{processed}</div>
-<p>applied after all three sharpening stages. The mask is resampled
+<p>applied after all the stages. The mask is resampled
 to the processed image's dimensions by nearest-neighbour (OpenCV
 <code>INTER_NEAREST</code>) and broadcast to match channel count.
 Both the live preview and the final Apply respect this mask
 identically.</p>
 
-<h3>10.7 Threading and cancellation</h3>
+<h3>11.7 Threading and cancellation</h3>
 <p>Each preview computation runs on a dedicated QThread
 (<code>TextureClarityWorker</code>) that owns a cancel flag checked
 between stages. When a slider moves, the 150&nbsp;ms debounce timer
 restarts; when it fires, any still-running worker has its cancel
-flag set, is given up to 300&nbsp;ms to notice, then a fresh worker
-is spawned with the new parameters. This keeps the UI responsive
+flag set and is left to finish on its own, and a fresh worker
+starts at once with the new parameters. This keeps the UI responsive
 even on 24+&nbsp;MP frames where a single pass can take over a
 second.</p>
+
+<h3>11.8 Dehaze curve</h3>
+<p>With <code>p</code> the 10th percentile of the non-zero luminance
+(measured on about a million samples) and slider amount
+<code>a</code>, the pedestal is <code>h&nbsp;=&nbsp;a&middot;p</code>.
+The curve subtracts it through a softplus toe of width
+<code>w&nbsp;=&nbsp;h/4</code> and renormalises so that 0 maps to 0
+and 1 to 1:</p>
+<div class="matheq-hero">S(x) \;=\; w\,\ln\!\left(1 + e^{(x-h)/w}\right), \qquad D(x) \;=\; \frac{S(x) - S(0)}{S(1) - S(0)}</div>
+<p>Well above the pedestal <code>D(x)</code> is the straight
+subtraction <code>(x&nbsp;&minus;&nbsp;h)/(1&nbsp;&minus;&nbsp;h)</code>;
+at and below it the toe compresses instead of clipping. For RGB the
+curve runs on the luminance <code>L</code> (after the other stages),
+and the colour step adds chroma around the new luminance:</p>
+<div class="matheq-hero">C' \;=\; (1+k)\,C\,\frac{D(L)}{L} \;-\; k\,D(L), \qquad k = 0.3\,a</div>
+<p>The added chroma sums to zero in luminance, so the result's
+luminance is still <code>D(L)</code> wherever nothing clips. Mono
+images get <code>D</code> applied directly.</p>
 
 <div class="credit">
 <b>Credits.</b> The <b>bilateral filter</b> is Tomasi &amp; Manduchi,
@@ -313,8 +355,9 @@ own contribution is the pipeline composition: the three stages in
 sequence, the luminance-ratio chroma preservation path for RGB, the
 adaptive-resolution downsample-filter-upsample path for large-radius
 bilateral, the midtone-vs-uniform mask blend slider, the soft-ramp
-USM threshold, the debounced live-preview worker with cancellation,
-and the cached before/after instant toggle.
+USM threshold, the clip-free luminance dehaze curve, the debounced
+live-preview worker with cancellation, and the cached before/after
+instant toggle.
 </div>
 
 </body>

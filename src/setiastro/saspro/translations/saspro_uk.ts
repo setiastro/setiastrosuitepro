@@ -15034,6 +15034,18 @@ divides out the step at a meridian flip.</source>
       <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
       <translation>P = {0:.6f} д ({1:.3f} год)   Мінімум блиску JD {2:.5f} (UTC)   Амплітуда бінів {3:.3f} mag   Охоплено циклів: {4:.1f}</translation>
     </message>
+    <message>
+      <source>AAVSO Light Curves…</source>
+      <translation>Криві блиску AAVSO…</translation>
+    </message>
+    <message>
+      <source>Plot and period-search saved AAVSO files or the AAVSO database,
+with no frames loaded.  Export each night once, then open the
+files together there instead of measuring every sub again.</source>
+      <translation>Графіки й пошук періоду за збереженими файлами AAVSO або базою AAVSO
+без завантажених кадрів.  Експортуйте кожну ніч один раз, потім відкрийте
+файли там разом замість повторного вимірювання кожного кадру.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -30292,6 +30304,78 @@ For checking what rejection removed from individual frames. Integration runs a l
       <source>MFDeconv failed for: {0}</source>
       <translation>Помилка MFDeconv для: {0}</translation>
     </message>
+    <message>
+      <source>Register {0} New → Integrate New Only</source>
+      <translation>Зареєструвати нові ({0}) → інтегрувати лише нові</translation>
+    </message>
+    <message>
+      <source>
+
+Or stack only the {0} new frame(s) into a master of their own.</source>
+      <translation>
+
+Або інтегрувати лише нові кадри ({0}) в окремий Master.</translation>
+    </message>
+    <message>
+      <source>Clear All Masters</source>
+      <translation>Очистити всі Master</translation>
+    </message>
+    <message>
+      <source>Remove every dark frame from this list. Files on disk are not touched.</source>
+      <translation>Прибирає всі дарки з цього списку. Файли на диску не змінюються.</translation>
+    </message>
+    <message>
+      <source>Remove every master dark from this list. Files on disk are not touched.</source>
+      <translation>Прибирає всі Master Dark-и з цього списку. Файли на диску не змінюються.</translation>
+    </message>
+    <message>
+      <source>Remove every flat frame from this list. Files on disk are not touched.</source>
+      <translation>Прибирає всі флети з цього списку. Файли на диску не змінюються.</translation>
+    </message>
+    <message>
+      <source>Remove every master flat from this list. Files on disk are not touched.</source>
+      <translation>Прибирає всі Master Flat-и з цього списку. Файли на диску не змінюються.</translation>
+    </message>
+    <message>
+      <source>Remove every light frame from this list. Files on disk are not touched.</source>
+      <translation>Прибирає всі лайти з цього списку. Файли на диску не змінюються.</translation>
+    </message>
+    <message>
+      <source>Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.</source>
+      <translation>Прибирає всі кадри з цього списку. Файли залишаються на диску; кадри, які ви калібруєте або додасте після цього, знову з'являться у списку.</translation>
+    </message>
+    <message>
+      <source>The files on disk are not touched.</source>
+      <translation>Файли на диску не змінюються.</translation>
+    </message>
+    <message>
+      <source>Remove all {0} dark frame(s) from the list?</source>
+      <translation>Прибрати всі дарки ({0}) зі списку?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} flat frame(s) from the list?</source>
+      <translation>Прибрати всі флети ({0}) зі списку?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} light frame(s) from the list?</source>
+      <translation>Прибрати всі лайти ({0}) зі списку?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master dark(s) from the list?</source>
+      <translation>Прибрати всі Master Dark-и ({0}) зі списку?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master flat(s) from the list?</source>
+      <translation>Прибрати всі Master Flat-и ({0}) зі списку?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} frame(s) from the Image Integration list?</source>
+      <translation>Прибрати всі кадри ({0}) зі списку «Інтеграція зображень»?</translation>
+    </message>
+    <message>
+      <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
+      <translation>Файли залишаються на диску. Кадри, які ви калібруєте або додасте після цього, знову з'являться у списку.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -40970,6 +41054,34 @@ Max: {3:.6g}</source>
     <message>
       <source>transit model</source>
       <translation>модель транзиту</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Зоряна величина</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Період (дні)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Фаза</translation>
+    </message>
+    <message>
+      <source>No periodogram</source>
+      <translation>Немає періодограми</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Потужність</translation>
+    </message>
+    <message>
+      <source>data</source>
+      <translation>дані</translation>
+    </message>
+    <message>
+      <source>{0} points off scale</source>
+      <translation>точок за межами шкали: {0}</translation>
     </message>
   </context>
   <context>
@@ -54889,6 +55001,14 @@ Use Save 3D Viewer to put it somewhere else.</source>
     <message>
       <source>Set Q back to {0:.2f} for every filter</source>
       <translation>Повернути Q до {0:.2f} для кожного фільтра</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)</source>
+      <translation>Фільтр: {0}   Q: {1:.2f}   Зірок для WB: {2}   (повна роздільність)</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)</source>
+      <translation>Фільтр: {0}   Q: {1:.2f}   Зірок для WB: {2}   (перегляд зменшено; збільште для повної роздільності)</translation>
     </message>
   </context>
   <context>
@@ -69968,6 +70088,18 @@ No recalculation — uses cached images.</source>
       <source>⇄  Toggle Before / After</source>
       <translation>⇄  Перемкнути До / Після</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Усунення серпанку</translation>
+    </message>
+    <message>
+      <source>0.00 – 1.00  — lifts the haze veil from the whole image:
+darkens the sky background and deepens colour.
+Nothing is clipped; white stays white.</source>
+      <translation>0.00 – 1.00  — знімає серпанок з усього зображення:
+затемнює фон неба й поглиблює кольори.
+Нічого не обрізається; біле лишається білим.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -76896,6 +77028,14 @@ Defined — aesthetics models.</source>
       <source>Unsharp Mask</source>
       <translation>Нерізке маскування</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Усунення серпанку</translation>
+    </message>
+    <message>
+      <source>Amount (0.00 – 1.00):</source>
+      <translation>Кількість (0.00 – 1.00):</translation>
+    </message>
   </context>
   <context>
     <name>_TransformDialog</name>
@@ -78773,6 +78913,72 @@ small fields without an internet connection.</source>
       <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
       <translation>близько {0} UTC, визначено за освітленням (введено {1} UTC)</translation>
     </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.</source>
+      <translation>Коліщатко: масштаб. Перетягування: панорамування. Подвійний клік: вписати. Shift+перетягування: вимірювання. Клацніть правою кнопкою на деталі, щоб побачити відомості про неї.</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Виміряти</translation>
+    </message>
+    <message>
+      <source>{0} m</source>
+      <translation>{0} м</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} км</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (solve the image to measure in km)</source>
+      <translation>Лінійка: {0:.0f} px (вирішіть зображення, щоб вимірювати в км)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (an end is off the Moon)</source>
+      <translation>Лінійка: {0:.0f} px (один кінець поза Місяцем)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}</source>
+      <translation>Лінійка: {0} уздовж поверхні, {1:.0f} px, від {2} до {3}</translation>
+    </message>
+    <message>
+      <source>Copy the measurement</source>
+      <translation>Копіювати вимір</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance along the Moon's surface,
+for example across a crater. Shift+drag measures without this button.
+Every drag adds a ruler. Drag an end to adjust it or the line to move it;
+right-click a ruler to delete it.</source>
+      <translation>Перетягніть по зображенню, щоб виміряти відстань уздовж поверхні Місяця,
+наприклад через кратер. Shift+перетягування вимірює і без цієї кнопки.
+Кожне перетягування додає лінійку. Перетягніть кінець, щоб змінити її, або лінію, щоб посунути;
+клацніть лінійку правою кнопкою, щоб видалити її.</translation>
+    </message>
+    <message>
+      <source>Delete this ruler</source>
+      <translation>Видалити цю лінійку</translation>
+    </message>
+    <message>
+      <source>Copy all measurements</source>
+      <translation>Копіювати всі виміри</translation>
+    </message>
+    <message>
+      <source>Clear all rulers</source>
+      <translation>Прибрати всі лінійки</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels and rulers drawn in, as a new view</source>
+      <translation>Відкрити копію зображення з нанесеними підписами та лінійками як новий вид</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance. Every drag adds a ruler.</source>
+      <translation>Перетягніть по зображенню, щоб виміряти відстань. Кожне перетягування додає лінійку.</translation>
+    </message>
+    <message>
+      <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time.</source>
+      <translation>Вимірювання відстаней: натисніть «Виміряти» й перетягніть по зображенню або будь-коли Shift+перетягування.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -79052,6 +79258,522 @@ that image with them.</source>
       <translation>Сліпий розв'язувач Gaia не зміг вирішити координати цього зображення:
 
 {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurves</name>
+    <message>
+      <source>AAVSO returned an unexpected response</source>
+      <translation>Неочікувана відповідь від AAVSO</translation>
+    </message>
+    <message>
+      <source>All points have the same time.</source>
+      <translation>Усі точки мають однаковий час.</translation>
+    </message>
+    <message>
+      <source>Converting times to BJD_TDB…</source>
+      <translation>Перетворення часу в BJD_TDB…</translation>
+    </message>
+    <message>
+      <source>Looking up {0} in VSX…</source>
+      <translation>Пошук {0} у VSX…</translation>
+    </message>
+    <message>
+      <source>The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).</source>
+      <translation>Мінімальний період має бути додатним і меншим за максимальний (максимум обмежено проміжком даних у {0:.3g} д).</translation>
+    </message>
+    <message>
+      <source>Too few points for a period search (need at least 10).</source>
+      <translation>Замало точок для пошуку періоду (потрібно щонайменше 10).</translation>
+    </message>
+    <message>
+      <source>VSX has no star called “{0}”.</source>
+      <translation>У VSX немає зірки «{0}».</translation>
+    </message>
+    <message>
+      <source>an AAVSO Exoplanet report (relative flux, not magnitudes)</source>
+      <translation>звіт AAVSO Exoplanet (відносний потік, а не зоряні величини)</translation>
+    </message>
+    <message>
+      <source>no JD and magnitude columns</source>
+      <translation>немає стовпців JD і зоряної величини</translation>
+    </message>
+    <message>
+      <source>no usable observations</source>
+      <translation>немає придатних спостережень</translation>
+    </message>
+    <message>
+      <source>not an AAVSO Extended, Visual or data-download file</source>
+      <translation>не файл AAVSO формату Extended чи Visual і не вивантаження даних</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurvesDialog</name>
+    <message>
+      <source>, coarse grid</source>
+      <translation>, груба сітка</translation>
+    </message>
+    <message>
+      <source>AAVSO Extended or Visual Format files (what Export → AAVSO writes,
+or any WebObs submission), the CSV from the AAVSO website's data
+download, or a file saved here.  Pick several at once; opening
+more adds to what is loaded.</source>
+      <translation>Файли у форматі AAVSO Extended або Visual (те, що записує «Експорт → AAVSO»,
+або будь-яке надсилання WebObs), CSV із вивантаження даних на сайті
+AAVSO або файл, збережений тут.  Можна вибрати кілька одразу;
+відкриті файли додаються до вже завантажених.</translation>
+    </message>
+    <message>
+      <source>AAVSO Light Curves</source>
+      <translation>Криві блиску AAVSO</translation>
+    </message>
+    <message>
+      <source>AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)</source>
+      <translation>Файли AAVSO (*.txt *.csv *.dat *.tsv);;Усі файли (*)</translation>
+    </message>
+    <message>
+      <source>AAVSO has no observations of {0} in that date range.</source>
+      <translation>В AAVSO немає спостережень {0} у цьому діапазоні дат.</translation>
+    </message>
+    <message>
+      <source>AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}</source>
+      <translation>AAVSO: {1} — спостережень: {0}, спостерігачів: {2}, {3} → {4}</translation>
+    </message>
+    <message>
+      <source>Align series</source>
+      <translation>Вирівняти серії</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Усі</translation>
+    </message>
+    <message>
+      <source>Binned points over the data in the Light Curve tab (never across
+nights).  The Phase Fold tab always bins 50 points per cycle.</source>
+      <translation>Біновані точки поверх даних на вкладці «Крива блиску»
+(ніколи через межу ночі).  Вкладка «Фазова згортка» завжди дає 50 бінів на цикл.</translation>
+    </message>
+    <message>
+      <source>Bins:</source>
+      <translation>Біни:</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Canceled.</source>
+      <translation>Скасовано.</translation>
+    </message>
+    <message>
+      <source>Centre every night of every series on its own median before the
+period search and the fold.  For short-period stars (δ Scuti,
+RR Lyrae, short eclipsing binaries) whose zero point drifts from
+night to night.  Never for slow variables (Miras, semiregulars):
+their change from night to night is the signal.</source>
+      <translation>Центрувати кожну ніч кожної серії за її медіаною перед
+пошуком періоду та згорткою.  Для короткоперіодичних зірок (типу δ Щита
+та RR Ліри, короткоперіодичні затемнювані), у яких нуль-пункт дрейфує
+від ночі до ночі.  Не для повільних змінних (міриди, напівправильні):
+їхня зміна від ночі до ночі і є сигналом.</translation>
+    </message>
+    <message>
+      <source>Check All</source>
+      <translation>Позначити всі</translation>
+    </message>
+    <message>
+      <source>Check a series in the list</source>
+      <translation>Позначте серію у списку</translation>
+    </message>
+    <message>
+      <source>Check at least one series first.</source>
+      <translation>Спершу позначте хоча б одну серію.</translation>
+    </message>
+    <message>
+      <source>Choose a period: Find Periods, click a peak, or type one</source>
+      <translation>Виберіть період: натисніть «Знайти періоди», клацніть пік або введіть вручну</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистити</translation>
+    </message>
+    <message>
+      <source>Cleared.</source>
+      <translation>Очищено.</translation>
+    </message>
+    <message>
+      <source>Computing the periodogram of {0} points…</source>
+      <translation>Обчислення періодограми, точок: {0}…</translation>
+    </message>
+    <message>
+      <source>Could not save:
+{0}</source>
+      <translation>Не вдалося зберегти:
+{0}</translation>
+    </message>
+    <message>
+      <source>Data</source>
+      <translation>Дані</translation>
+    </message>
+    <message>
+      <source>Dates:</source>
+      <translation>Дати:</translation>
+    </message>
+    <message>
+      <source>Download from AAVSO</source>
+      <translation>Завантажити з AAVSO</translation>
+    </message>
+    <message>
+      <source>Downloading from AAVSO… {0:.1f} MB</source>
+      <translation>Завантаження з AAVSO… {0:.1f} МБ</translation>
+    </message>
+    <message>
+      <source>Downloading {0} from AAVSO…</source>
+      <translation>Завантаження {0} з AAVSO…</translation>
+    </message>
+    <message>
+      <source>Every observation AAVSO holds.  A well-observed star has hundreds
+of thousands (SS Cyg: ~110 MB for 2009–2026).</source>
+      <translation>Усі спостереження, які має AAVSO.  Для популярної зірки це сотні
+тисяч (SS Cyg: ~110 МБ за 2009–2026).</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Помилка: {0}</translation>
+    </message>
+    <message>
+      <source>Find Periods</source>
+      <translation>Знайти періоди</translation>
+    </message>
+    <message>
+      <source>Find Periods computes the periodogram of the checked series</source>
+      <translation>«Знайти періоди» обчислює періодограму позначених серій</translation>
+    </message>
+    <message>
+      <source>From</source>
+      <translation>Від</translation>
+    </message>
+    <message>
+      <source>Held to the span of the data: a longer period isn't covered even once.</source>
+      <translation>Обмежено проміжком даних: довший період не охоплено навіть одним циклом.</translation>
+    </message>
+    <message>
+      <source>JD − {0:.0f}  (JD / HJD as recorded)</source>
+      <translation>JD − {0:.0f}  (JD / HJD як у вихідних даних)</translation>
+    </message>
+    <message>
+      <source>Light Curve</source>
+      <translation>Крива блиску</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle periodogram of the checked series, each series
+centred on its own median.  A pulsator's period is the top peak;
+an eclipsing binary's is usually twice it (two minima per orbit).</source>
+      <translation>Періодограма Ломба–Скаргла позначених серій; кожну серію
+центровано за її медіаною.  Період пульсуючої змінної —
+найвищий пік; у затемнюваної подвійної зазвичай удвічі більший (два мінімуми за оберт).</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle power</source>
+      <translation>Потужність Ломба–Скаргла</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Зоряна величина</translation>
+    </message>
+    <message>
+      <source>Magnitude (series aligned)</source>
+      <translation>Зоряна величина (серії вирівняно)</translation>
+    </message>
+    <message>
+      <source>Maximum light</source>
+      <translation>Максимум блиску</translation>
+    </message>
+    <message>
+      <source>Minimum light</source>
+      <translation>Мінімум блиску</translation>
+    </message>
+    <message>
+      <source>Nights</source>
+      <translation>Ночі</translation>
+    </message>
+    <message>
+      <source>Observations of the star from the AAVSO International Database
+(VSX API, no login), added to what is loaded.  Your own
+submissions are there too.  When you publish AAVSO data, AAVSO
+asks for this acknowledgment:
+
+{0}</source>
+      <translation>Спостереження зірки з Міжнародної бази даних AAVSO
+(VSX API, без входу), додаються до вже завантажених.  Ваші
+власні надсилання теж там.  Публікуючи дані AAVSO,
+додавайте подяку, про яку просить AAVSO:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Вимк.</translation>
+    </message>
+    <message>
+      <source>One row per observer and band (and star).  Checked series are
+plotted and used by the period search; the plots show up to 8.</source>
+      <translation>Один рядок на спостерігача й смугу (і зірку).  Позначені серії
+відображаються на графіках і використовуються для пошуку періоду; на графіках — до 8.</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files</source>
+      <translation>Відкрити файли AAVSO</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files…</source>
+      <translation>Відкрити файли AAVSO…</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files or download a star, then check a series</source>
+      <translation>Відкрийте файли AAVSO або завантажте зірку, потім позначте серію</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files, or download a star from AAVSO.  No frames needed.</source>
+      <translation>Відкрийте файли AAVSO або завантажте зірку з AAVSO.  Кадри не потрібні.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7g} d, phase 0 at {1}</source>
+      <translation>P = {0:.7g} д, фаза 0: {1}</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Період (дні)</translation>
+    </message>
+    <message>
+      <source>Period Search</source>
+      <translation>Пошук періоду</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>Період:</translation>
+    </message>
+    <message>
+      <source>Periodogram</source>
+      <translation>Періодограма</translation>
+    </message>
+    <message>
+      <source>Periodogram: best period {0:.7g} d of {1} points.</source>
+      <translation>Періодограма: найкращий період {0:.7g} д (точок: {1}).</translation>
+    </message>
+    <message>
+      <source>Periodogram: no peak found.</source>
+      <translation>Періодограма: пік не знайдено.</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Фаза</translation>
+    </message>
+    <message>
+      <source>Phase 0:</source>
+      <translation>Фаза 0:</translation>
+    </message>
+    <message>
+      <source>Phase Fold</source>
+      <translation>Фазова згортка</translation>
+    </message>
+    <message>
+      <source>Plot</source>
+      <translation>Графік</translation>
+    </message>
+    <message>
+      <source>Points</source>
+      <translation>Точки</translation>
+    </message>
+    <message>
+      <source>Read {0} of {1} file(s): {2} observations added</source>
+      <translation>Прочитано файлів: {0} з {1}, додано спостережень: {2}</translation>
+    </message>
+    <message>
+      <source>Reading {0} file(s)…</source>
+      <translation>Читання файлів: {0}…</translation>
+    </message>
+    <message>
+      <source>Remove nightly offsets</source>
+      <translation>Прибрати нічні зміщення</translation>
+    </message>
+    <message>
+      <source>Save Data</source>
+      <translation>Зберегти дані</translation>
+    </message>
+    <message>
+      <source>Save Data…</source>
+      <translation>Зберегти дані…</translation>
+    </message>
+    <message>
+      <source>Save Plot</source>
+      <translation>Зберегти графік</translation>
+    </message>
+    <message>
+      <source>Save Plot…</source>
+      <translation>Зберегти графік…</translation>
+    </message>
+    <message>
+      <source>Saved {0}</source>
+      <translation>Збережено: {0}</translation>
+    </message>
+    <message>
+      <source>Saved {0} observations to {1}</source>
+      <translation>Збережено спостережень: {0} у {1}</translation>
+    </message>
+    <message>
+      <source>Series</source>
+      <translation>Серія</translation>
+    </message>
+    <message>
+      <source>Shift every series onto the first one's median, removing the zero-
+point offsets between observers, bands and comparison stars.  The
+period search always does this.</source>
+      <translation>Зсунути всі серії до медіани першої, прибравши зміщення нуль-пунктів
+між спостерігачами, смугами та зірками порівняння.  Пошук
+періоду робить це завжди.</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>Зірка:</translation>
+    </message>
+    <message>
+      <source>The checked series as CSV in the AAVSO data-download layout,
+for opening here again (offline) or in other software.</source>
+      <translation>Позначені серії у CSV у форматі вивантаження даних AAVSO —
+для повторного відкриття тут (офлайн) або в інших програмах.</translation>
+    </message>
+    <message>
+      <source>The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.</source>
+      <translation>Сітку обмежено 3 мільйонами періодів (грубіше за 10× передискретизацію): звузьте діапазон періодів для повної роздільності.</translation>
+    </message>
+    <message>
+      <source>The plot in the open tab: 300 dpi PNG, PDF or SVG.</source>
+      <translation>Графік на відкритій вкладці: PNG 300 dpi, PDF або SVG.</translation>
+    </message>
+    <message>
+      <source>The strongest peaks.  Click one to fold the data at it.</source>
+      <translation>Найсильніші піки.  Клацніть пік, щоб згорнути дані з цим періодом.</translation>
+    </message>
+    <message>
+      <source>These files were not read:</source>
+      <translation>Ці файли не прочитано:</translation>
+    </message>
+    <message>
+      <source>Type the star's name first (e.g. V336 Aps).</source>
+      <translation>Спершу введіть назву зірки (напр. V336 Aps).</translation>
+    </message>
+    <message>
+      <source>Uncheck All</source>
+      <translation>Зняти всі</translation>
+    </message>
+    <message>
+      <source>VSX Period</source>
+      <translation>Період VSX</translation>
+    </message>
+    <message>
+      <source>VSX Period: {0:.7g} d</source>
+      <translation>Період VSX: {0:.7g} д</translation>
+    </message>
+    <message>
+      <source>VSX epoch</source>
+      <translation>Епоха VSX</translation>
+    </message>
+    <message>
+      <source>VSX {0:.7g} d</source>
+      <translation>VSX {0:.7g} д</translation>
+    </message>
+    <message>
+      <source>Where phase 0 sits: the faintest or brightest part of the folded
+curve, or the epoch in the star's VSX record (maximum light for a
+pulsator, minimum for an eclipsing binary).</source>
+      <translation>Де розташована фаза 0: найслабша чи найяскравіша частина згорнутої
+кривої або епоха із запису зірки у VSX (максимум блиску для
+пульсуючих, мінімум для затемнюваних подвійних).</translation>
+    </message>
+    <message>
+      <source>binned (50 per cycle)</source>
+      <translation>біни (50 на цикл)</translation>
+    </message>
+    <message>
+      <source>e.g. V336 Aps, SS Cyg, 000-BQM-244</source>
+      <translation>напр. V336 Aps, SS Cyg, 000-BQM-244</translation>
+    </message>
+    <message>
+      <source>first {0} of {1} checked series</source>
+      <translation>перші {0} з {1} позначених серій</translation>
+    </message>
+    <message>
+      <source>folded at {0:.7g} d</source>
+      <translation>згорнуто з {0:.7g} д</translation>
+    </message>
+    <message>
+      <source>maximum light</source>
+      <translation>максимум блиску</translation>
+    </message>
+    <message>
+      <source>minimum light</source>
+      <translation>мінімум блиску</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>немає</translation>
+    </message>
+    <message>
+      <source>the VSX epoch</source>
+      <translation>епоха VSX</translation>
+    </message>
+    <message>
+      <source>to</source>
+      <translation>до</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d   power {1:.3f}</source>
+      <translation>{0:.7g} д   потужність {1:.3f}</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</source>
+      <translation>{0:.7g} д  ({1:.3f} год)   потужність {2:.3f}</translation>
+    </message>
+    <message>
+      <source>{0} already loaded</source>
+      <translation>вже завантажено: {0}</translation>
+    </message>
+    <message>
+      <source>{0} fainter-than limits left out</source>
+      <translation>виключено оцінок «слабше ніж»: {0}</translation>
+    </message>
+    <message>
+      <source>{0} min</source>
+      <translation>{0} хв</translation>
+    </message>
+    <message>
+      <source>{0} observations</source>
+      <translation>спостережень: {0}</translation>
+    </message>
+    <message>
+      <source>{0} points over {1:.1f} d</source>
+      <translation>точок: {0} за {1:.1f} д</translation>
+    </message>
+    <message>
+      <source>{0} that failed AAVSO validation left out</source>
+      <translation>виключено спостережень, що не пройшли перевірку AAVSO: {0}</translation>
+    </message>
+    <message>
+      <source>{0} unreadable rows</source>
+      <translation>нечитабельних рядків: {0}</translation>
+    </message>
+    <message>
+      <source>{0}-min bins</source>
+      <translation>біни по {0} хв</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… і ще {0}</translation>
+    </message>
+    <message>
+      <source>d</source>
+      <translation>д</translation>
     </message>
   </context>
 </TS>

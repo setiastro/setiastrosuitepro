@@ -1408,6 +1408,16 @@ class ExoPlanetWindow(QDialog):
         top_layout.addWidget(self.load_aligned_btn)
         top_layout.addWidget(self.calibrate_btn)
         top_layout.addWidget(self.measure_btn)
+        # The other way in: magnitudes already measured (AAVSO files or the
+        # AAVSO database).  Top row, beside loading frames, which also keeps
+        # the bottom rows from setting the window's minimum width.
+        self.aavso_lc_btn = QPushButton(self.tr("AAVSO Light Curves…"))
+        self.aavso_lc_btn.setToolTip(self.tr(
+            "Plot and period-search saved AAVSO files or the AAVSO database,\n"
+            "with no frames loaded.  Export each night once, then open the\n"
+            "files together there instead of measuring every sub again."))
+        self.aavso_lc_btn.clicked.connect(self.open_aavso_lightcurves)
+        top_layout.addWidget(self.aavso_lc_btn)
         top_layout.addStretch()
         self.night_label = QLabel(self.tr("Night:"))
         self.night_combo = QComboBox()
@@ -2757,7 +2767,38 @@ class ExoPlanetWindow(QDialog):
             self._release_frames()
         except Exception:
             pass
+        # The AAVSO Light Curves window is a child: close it first, so its
+        # download / period-search threads are stopped and disconnected.
+        try:
+            lc = getattr(self, "_aavso_lc_dlg", None)
+            if lc is not None:
+                lc.close()
+        except RuntimeError:
+            pass
         super().closeEvent(ev)
+
+    def open_aavso_lightcurves(self):
+        """AAVSO Light Curves: saved AAVSO files and AAVSO database downloads,
+        plotted and period-searched with no frames.  Opens on the selected
+        star's name when Identify / Find Star has named it."""
+        from setiastro.saspro.aavso_lightcurves import AAVSOLightCurvesDialog
+        name = ""
+        sels = self.star_list.selectedItems()
+        if len(sels) == 1:
+            name = _aavso_starid(self.star_names.get(sels[0].data(Qt.ItemDataRole.UserRole), "") or "")
+        dlg = getattr(self, "_aavso_lc_dlg", None)
+        try:
+            if dlg is not None and dlg.isVisible():
+                dlg.set_ident(name)
+                dlg.raise_()
+                dlg.activateWindow()
+                return
+        except RuntimeError:            # closed and deleted
+            pass
+        dlg = AAVSOLightCurvesDialog(self, ident=name)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self._aavso_lc_dlg = dlg
+        dlg.show()
 
     def load_and_measure_subs(self):
         before = len(getattr(self, "image_paths", []))

@@ -279,12 +279,18 @@ def build_cc_parser() -> argparse.ArgumentParser:
     _add_common_io(p)
     _add_chunking_opts(p)
     _add_temp_stretch_opts(p)
-    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"])
-    p.add_argument("--stellar-amount", type=float, default=0.5)
-    p.add_argument("--nonstellar-amount", type=float, default=0.5)
-    p.add_argument("--nonstellar-psf", type=float, default=3.0)
-    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True)
-    p.add_argument("--sharpen-channels-separately", action="store_true", default=False)
+    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"],
+                   help="What to sharpen: the stars, everything but the stars, or both.")
+    p.add_argument("--stellar-amount", type=float, default=0.5,
+                   help="Stellar sharpening strength, 0 to 1 (0 leaves the stars unchanged).")
+    p.add_argument("--nonstellar-amount", type=float, default=0.5,
+                   help="Non-stellar sharpening strength, 0 to 1.")
+    p.add_argument("--nonstellar-psf", type=float, default=3.0,
+                   help="Non-stellar PSF radius in pixels, 1.0 to 8.0. Used only with --no-auto-psf.")
+    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True,
+                   help="Measure the PSF from the image, tile by tile, instead of using --nonstellar-psf.")
+    p.add_argument("--sharpen-channels-separately", action="store_true", default=False,
+                   help="Run the mono sharpening model on R, G and B separately instead of the colour path.")
     p.add_argument(
         "--stellar-correct-mode",
         default="sharpen_only",
@@ -302,10 +308,16 @@ def build_cc_parser() -> argparse.ArgumentParser:
     _add_common_io(p)
     _add_chunking_opts(p)
     _add_temp_stretch_opts(p)
-    p.add_argument("--denoise-luma", type=float, default=0.5)
-    p.add_argument("--denoise-color", type=float, default=0.5)
-    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"])
-    p.add_argument("--separate-channels", action="store_true", default=False)
+    p.add_argument("--denoise-luma", type=float, default=0.5,
+                   help="Luminance denoise strength, 0 to 1.")
+    p.add_argument("--denoise-color", type=float, default=0.5,
+                   help="Colour denoise strength, 0 to 1.")
+    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"],
+                   help="full denoises luminance and colour together; luminance denoises only the "
+                        "luminance and recombines.")
+    p.add_argument("--separate-channels", action="store_true", default=False,
+                   help="Run the mono denoise model on R, G and B separately. --denoise-color and "
+                        "--denoise-mode then do nothing.")
     p.add_argument("--denoise-walking", action="store_true", default=False,
                    help="Use Walking Noise specialist model instead of standard.")
     p.add_argument("--denoise-lite", action="store_true", default=False,
@@ -315,22 +327,34 @@ def build_cc_parser() -> argparse.ArgumentParser:
     _add_common_io(p)
     _add_chunking_opts(p)
     _add_temp_stretch_opts(p)
-    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"])
-    p.add_argument("--stellar-amount", type=float, default=0.5)
-    p.add_argument("--nonstellar-amount", type=float, default=0.5)
-    p.add_argument("--nonstellar-psf", type=float, default=3.0)
-    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True)
-    p.add_argument("--sharpen-channels-separately", action="store_true", default=False)
+    p.add_argument("--sharpening-mode", default="Both", choices=["Both", "Stellar Only", "Non-Stellar Only"],
+                   help="What to sharpen: the stars, everything but the stars, or both.")
+    p.add_argument("--stellar-amount", type=float, default=0.5,
+                   help="Stellar sharpening strength, 0 to 1 (0 leaves the stars unchanged).")
+    p.add_argument("--nonstellar-amount", type=float, default=0.5,
+                   help="Non-stellar sharpening strength, 0 to 1.")
+    p.add_argument("--nonstellar-psf", type=float, default=3.0,
+                   help="Non-stellar PSF radius in pixels, 1.0 to 8.0. Used only with --no-auto-psf.")
+    p.add_argument("--auto-psf", action=argparse.BooleanOptionalAction, default=True,
+                   help="Measure the PSF from the image, tile by tile, instead of using --nonstellar-psf.")
+    p.add_argument("--sharpen-channels-separately", action="store_true", default=False,
+                   help="Run the mono sharpening model on R, G and B separately instead of the colour path.")
     p.add_argument(
         "--stellar-correct-mode",
         default="sharpen_only",
         choices=["sharpen_only", "correct_only", "correct_sharpen"],
         help="Stellar correction mode for the sharpen pass."
     )
-    p.add_argument("--denoise-luma", type=float, default=0.5)
-    p.add_argument("--denoise-color", type=float, default=0.5)
-    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"])
-    p.add_argument("--separate-channels", action="store_true", default=False)
+    p.add_argument("--denoise-luma", type=float, default=0.5,
+                   help="Luminance denoise strength, 0 to 1.")
+    p.add_argument("--denoise-color", type=float, default=0.5,
+                   help="Colour denoise strength, 0 to 1.")
+    p.add_argument("--denoise-mode", default="full", choices=["full", "luminance"],
+                   help="full denoises luminance and colour together; luminance denoises only the "
+                        "luminance and recombines.")
+    p.add_argument("--separate-channels", action="store_true", default=False,
+                   help="Run the mono denoise model on R, G and B separately. --denoise-color and "
+                        "--denoise-mode then do nothing.")
     p.add_argument("--denoise-walking", action="store_true", default=False,
                    help="Use Walking Noise specialist model instead of standard.")
     p.add_argument("--denoise-lite", action="store_true", default=False,
@@ -339,14 +363,21 @@ def build_cc_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("superres", help="Super resolution")
     _add_common_io(p)
     _add_chunking_opts(p)
-    p.add_argument("--scale", type=int, default=2, choices=[2, 3, 4])
+    p.add_argument("--scale", type=int, default=2, choices=[2, 3, 4],
+                   help="Upscale factor.")
 
     p = sub.add_parser("satellite", help="Satellite trail removal")
     _add_common_io(p)
     _add_chunking_opts(p)
-    p.add_argument("--mode", dest="sat_mode", default="full", choices=["full", "luminance"])
-    p.add_argument("--clip-trail", action=argparse.BooleanOptionalAction, default=True)
-    p.add_argument("--sensitivity", type=float, default=0.10)
+    p.add_argument("--mode", dest="sat_mode", default="full", choices=["full", "luminance"],
+                   help="full finds trails in all three channels; luminance works on the luminance "
+                        "only, about 3x faster.")
+    p.add_argument("--clip-trail", action=argparse.BooleanOptionalAction, default=True,
+                   help="Set trail pixels to 0, which the stacker's rejection treats as no data. "
+                        "--no-clip-trail fills them in with the AI instead.")
+    p.add_argument("--sensitivity", type=float, default=0.10,
+                   help="Detection threshold, 0.01 to 0.50. Lower catches dimmer trails but may "
+                        "also take bright star edges.")
     p.add_argument("--skip-save", action="store_true", default=False,
                    help="Skip saving output if no satellite trail is detected.")
 

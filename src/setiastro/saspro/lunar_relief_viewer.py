@@ -327,7 +327,8 @@ canvas.drag{cursor:grabbing}
 #hud{left:14px;bottom:10px;pointer-events:none;color:#c8ccd4}
 #hud .hint{color:#8a8f99;font-size:12px}
 #panel{position:absolute;right:12px;top:12px;width:262px;background:rgba(18,20,24,.88);
-  border:1px solid #2e333b;border-radius:8px;padding:8px 12px 10px;user-select:none}
+  border:1px solid #2e333b;border-radius:8px;padding:8px 12px 10px;user-select:none;
+  max-height:calc(100% - 46px);overflow-y:auto}
 #panel h3{margin:0;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
 #panel.min .body{display:none}
 .body{margin-top:6px}
@@ -351,9 +352,46 @@ button:hover{background:#353b46}
 #help td:first-child{white-space:nowrap;color:#fff}
 #msg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:15px;color:#ccd;
   background:rgba(0,0,0,.7);padding:12px 18px;border-radius:8px;text-align:center;max-width:70%}
+.sec{margin-top:10px;border-top:1px solid #2e333b;padding-top:7px}
+.sec>h4{margin:0;font-size:13px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;color:#e4e7ec}
+.sec>h4 small{color:#8a8f99;font-weight:400}
+.sec:not(.open) .sbody{display:none}
+.khead{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:#b9bec7}
+.khead button{padding:1px 6px;margin-left:3px}
+#klist{margin-top:4px;max-height:170px;overflow-y:auto;border:1px solid #2e333b;border-radius:5px}
+#klist:empty::before{content:"No keyframes yet. Frame a view, then Add keyframe (K).";display:block;
+  padding:6px 8px;color:#8a8f99;font-size:12px}
+.krow{display:flex;align-items:center;gap:4px;padding:2px 4px;cursor:pointer}
+.krow:hover{background:#232833}
+.krow.sel{background:#2b3446}
+.krow .kn{width:20px;color:#9aa3b2;font-variant-numeric:tabular-nums}
+.krow .kt{flex:1;color:#8a8f99;font-size:12px;white-space:nowrap}
+.krow input{width:46px}
+.krow button{padding:0 6px}
+input[type=number],select{background:#1d2128;color:#e4e7ec;border:1px solid #3b414c;border-radius:4px;
+  font:inherit;padding:1px 3px}
+.grid2{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;margin-top:8px;color:#b9bec7}
+.grid2 select{width:100%}
+.grid2 input{width:64px}
+#oinfo{margin-top:6px;color:#8a8f99;font-size:12px}
+button.primary{background:#2d4a7a;border-color:#3f63a3}
+button.primary:hover{background:#365a93}
+button:disabled{opacity:.45;cursor:default}
+#guide{position:absolute;pointer-events:none;display:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);
+  outline:1px solid rgba(255,255,255,.5)}
+#guide span{position:absolute;left:6px;bottom:4px;font-size:11px;color:rgba(255,255,255,.7);text-shadow:0 0 3px #000}
+#rbox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+#rbox.show{display:flex}
+#rbox .box{background:#15181d;border:1px solid #39404b;border-radius:10px;padding:14px 18px;width:min(540px,90vw)}
+#rbox h2{margin:0 0 6px;font-size:15px}
+#rbar{height:6px;background:#2a2f38;border-radius:3px;margin:10px 0;overflow:hidden}
+#rbar div{height:100%;width:0;background:#7fa7ff}
+#rcmd{display:none;margin-top:8px;padding:6px 8px;background:#0d0f12;border:1px solid #2e333b;border-radius:5px;
+  font:12px Consolas,monospace;user-select:all;word-break:break-all}
 </style></head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<div id="guide"><span id="gtx"></span></div>
 <div id="title" class="ov"><b>__TITLE__</b><br><span id="sub"></span><div id="notes"></div></div>
 <div id="hud" class="ov"><div id="hudc">&nbsp;</div><div id="huda">&nbsp;</div>
   <div class="hint">Left-drag rotate &middot; Right-drag move &middot; Wheel zoom &middot; Middle-drag look around &middot; WASD fly &middot; Double-click fly there &middot; H help</div></div>
@@ -380,6 +418,41 @@ button:hover{background:#353b46}
       <input type="range" id="a" min="0" max="2" step="0.05" value="1"></div>
   </div>
   <div class="btns"><button id="shot">Save picture</button><button id="helpb">Controls (H)</button></div>
+  <div class="sec" id="anim"><h4 id="animh"><span>Animation &amp; video frames</span><small id="animarr">show</small></h4>
+  <div class="sbody">
+    <div class="btns"><button id="kadd" title="Add the current view as a keyframe (K)">Add keyframe</button>
+      <button id="korbit" title="A full circle around the spot in the middle of the view (around the Moon's axis when you are far out)">Orbit here</button></div>
+    <div class="khead"><span>Keyframes <small id="kcount"></small></span><span>
+      <button id="psave" title="Save the camera path as a file">Save</button><button id="pload" title="Load a saved camera path">Load</button><button id="kclr" title="Remove every keyframe">Clear</button></span></div>
+    <div id="klist"></div>
+    <div class="row"><label>Time<output id="otm"></output></label>
+      <input type="range" id="tm" min="0" max="1" step="0.01" value="0"></div>
+    <div class="btns"><button id="play" title="Play the path (P)">&#9654; Play</button>
+      <label class="ck" style="margin:0;align-items:center" title="Start and stop gently. Turn off for a seamless loop."><input type="checkbox" id="ease" checked><span>Ease in and out</span></label></div>
+    <div class="row"><label>Field of view<output id="ofv"></output></label>
+      <input type="range" id="fv" min="5" max="90" step="1" value="45"></div>
+    <div class="grid2">
+      <span>Size</span><select id="osz">
+        <option value="1280x720">1280 &times; 720 (720p)</option>
+        <option value="1920x1080" selected>1920 &times; 1080 (1080p)</option>
+        <option value="2560x1440">2560 &times; 1440 (1440p)</option>
+        <option value="3840x2160">3840 &times; 2160 (4K)</option>
+        <option value="7680x4320">7680 &times; 4320 (8K)</option>
+        <option value="1080x1920">1080 &times; 1920 (vertical)</option>
+        <option value="2160x3840">2160 &times; 3840 (vertical 4K)</option>
+        <option value="2160x2160">2160 &times; 2160 (square)</option></select>
+      <span>Frame rate</span><select id="ofps">
+        <option value="24">24 fps</option><option value="25">25 fps</option><option value="30" selected>30 fps</option>
+        <option value="50">50 fps</option><option value="60">60 fps</option></select>
+      <span>Format</span><select id="ofmt">
+        <option value="png" selected>PNG (lossless)</option><option value="jpeg">JPEG (quality 95)</option></select>
+      <span>Length</span><span><input type="number" id="olen" min="0.5" max="3600" step="0.5"> s</span>
+    </div>
+    <div id="oinfo"></div>
+    <div class="btns"><button id="rend" class="primary" title="Render every frame of the path at the chosen size">Render frames&hellip;</button>
+      <button id="still" title="Save the current view at the chosen size">Save still</button></div>
+    <input type="file" id="pfile" accept=".json,application/json" hidden>
+  </div></div>
 </div></div>
 <div id="help"><div class="box"><h2>Controls</h2><table>
 <tr><td>Left-drag</td><td>Rotate around the spot under the cursor (around the whole Moon when far out)</td></tr>
@@ -389,9 +462,19 @@ button:hover{background:#353b46}
 <tr><td>W A S D / arrows</td><td>Fly over the surface (Q / E down / up, hold Shift for faster)</td></tr>
 <tr><td>Double-click</td><td>Fly to that spot</td></tr>
 <tr><td>1 2 3 4</td><td>From Earth, Tilted, Top down, Whole Moon</td></tr>
+<tr><td>K</td><td>Add the current view as an animation keyframe</td></tr>
+<tr><td>P</td><td>Play / pause the animation</td></tr>
 <tr><td>H, Esc</td><td>Show / hide this help</td></tr>
 </table><p style="color:#8a8f99;margin:10px 0 0">Horizontal distances are true; heights are exaggerated by
-the slider. Your image is laid on the terrain exactly where each pixel saw it.</p></div></div>
+the slider. Your image is laid on the terrain exactly where each pixel saw it.</p>
+<p style="color:#8a8f99;margin:8px 0 0"><b style="color:#d8dce2">Animation:</b> open <i>Animation &amp; video
+frames</i>, frame a view and press K, move, press K again. The camera glides smoothly through the keyframes; the
+lit frame shows exactly what each picture will contain. <i>Render frames</i> writes a numbered PNG or JPEG
+sequence for any video editor (DaVinci Resolve, Premiere, Blender) or ffmpeg.</p></div></div>
+<div id="rbox"><div class="box"><h2 id="rtitle">Rendering</h2><div id="rtext"></div>
+  <div id="rbar"><div></div></div><div id="rcmd"></div>
+  <div class="btns"><button id="rcopy" style="visibility:hidden">Copy command</button><button id="rstop">Cancel</button></div>
+</div></div>
 <div id="msg">Loading&hellip;</div>
 <script id="meta" type="application/json">__META__</script>
 <script id="b_tp" type="application/octet-stream">__TILE_P__</script>
@@ -726,17 +809,28 @@ function turn(pt, axis, ang) {           // rigid turn of the camera about a poi
 }
 
 // ---- matrices ------------------------------------------------------------------
-function frameMats() {
+// o (optional, for rendered frames): aspect, tan = tan(vertical half-angle), and
+// win = [x0, x1, y0, y1], the part of the frame this pass draws, in NDC with y running
+// DOWN, so a tile is drawn upside down and readPixels hands back top-down rows
+function frameMats(o) {
+  o = o || {};
   const f = cam.F, r = right(), u = cross(r, f), p = cam.P;
   const view = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0,
                 -dot(r, p), -dot(u, p), dot(f, p), 1];
   const dc = len(sub(p, MC));
   const near = clamp(altitude() * 0.1, 0.001, 2000), far = dc + 1.1 * R + 50;
-  const t = 1 / Math.tan(cam.fov / 2), a = W / H;
+  const t = 1 / (o.tan || Math.tan(cam.fov / 2)), a = o.aspect || W / H;
   const proj = [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
   const m = new Float32Array(16);
   for (let c = 0; c < 4; c++) for (let rr = 0; rr < 4; rr++) {
     let s = 0; for (let k = 0; k < 4; k++) s += proj[k * 4 + rr] * view[c * 4 + k]; m[c * 4 + rr] = s;
+  }
+  if (o.win) {
+    const [x0, x1, y0, y1] = o.win, sx = 2 / (x1 - x0), sy = 2 / (y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    for (let c = 0; c < 4; c++) {
+      const X = m[c * 4], Y = m[c * 4 + 1], Wc = m[c * 4 + 3];
+      m[c * 4] = sx * (X - cx * Wc); m[c * 4 + 1] = sy * (-Y - cy * Wc);
+    }
   }
   return { mvp: m, far };
 }
@@ -784,12 +878,7 @@ function resize() {
     pickFbo = null;
   }
 }
-function render() {
-  resize();
-  const mats = frameMats();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1);
-  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+function shade(mats) {                  // the scene into whatever framebuffer is bound
   const pr = progMain, u = pr.u; gl.useProgram(pr.p); common(pr, mats);
   gl.uniform1f(u.uGain, S.gain); gl.uniform1f(u.uGamma, S.gamma); gl.uniform1f(u.uFill, S.fill);
   gl.uniform1f(u.uSw, META.stretch.w); gl.uniform1f(u.uSm, META.stretch.m);
@@ -797,8 +886,17 @@ function render() {
   gl.uniform3fv(u.uSun, norm(VW.sun)); gl.uniform3fv(u.uEarth, norm(VW.earth));
   gl.uniform3fv(u.uHead, norm(add(mul(cam.F, -1), add(mul(cam.U, 0.6), mul(right(), -0.4)))));
   drawMeshes(pr, mats, false);
+}
+function render() {
+  resize();
+  const mats = frameMats();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+  shade(mats);
   pickStale = true;
   hudAlt();
+  placeGuide();
 }
 function req() { if (!raf) raf = requestAnimationFrame(tick); }
 
@@ -887,6 +985,7 @@ function slerp(a, b, s) {
   return norm(rot(a, norm(ax), om * s));
 }
 function flyTo(p, ms) {
+  stopPlay();
   anim = { a: { P: cam.P, F: cam.F, U: cam.U }, b: p, t0: performance.now(), ms: ms || 900 }; req();
 }
 function stepAnim(now) {
@@ -903,7 +1002,7 @@ function stepAnim(now) {
 let drag = null;
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 canvas.addEventListener("pointerdown", (e) => {
-  canvas.focus(); anim = null;
+  canvas.focus(); anim = null; stopPlay();
   let mode = "orbit";
   if (e.button === 2 || (e.button === 0 && e.shiftKey)) mode = "pan";
   if (e.button === 1 || (e.button === 0 && (e.ctrlKey || e.altKey || e.metaKey))) mode = "look";
@@ -961,7 +1060,7 @@ canvas.addEventListener("pointermove", (e) => {
 const endDrag = (e) => { if (drag && e.pointerId === drag.id) { drag = null; canvas.classList.remove("drag"); } };
 canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
 canvas.addEventListener("wheel", (e) => {
-  e.preventDefault(); anim = null;
+  e.preventDefault(); anim = null; stopPlay();
   let steps = e.deltaY / (e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 0.3 : 100);
   steps = clamp(steps, -4, 4);
   const k = Math.pow(0.82, -steps), dir = rayDir(e.offsetX, e.offsetY);
@@ -981,13 +1080,16 @@ canvas.addEventListener("dblclick", (e) => {
   pivot = q; flyTo({ P, F, U }, 800);
 });
 window.addEventListener("keydown", (e) => {
-  if (e.target && e.target.tagName === "INPUT") return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+  if (AN.busy) return;
   const k = e.key.toLowerCase();
   if (k === "h" || k === "?") { $("help").classList.toggle("show"); return; }
   if (k === "escape") { $("help").classList.remove("show"); return; }
   if ("1234".includes(k) && k.length === 1) { flyTo(viewPose(["earth", "tilt", "top", "globe"][+k - 1])); return; }
+  if (k === "k" && !e.ctrlKey && !e.metaKey) { openAnim(true); addKey(); return; }
+  if (k === "p" && !e.ctrlKey && !e.metaKey) { togglePlay(); return; }
   if (["w", "a", "s", "d", "q", "e", "arrowup", "arrowdown", "arrowleft", "arrowright", "pageup", "pagedown"].includes(k)) {
-    keys.add(k); e.preventDefault(); anim = null; last = 0; req();
+    keys.add(k); e.preventDefault(); anim = null; stopPlay(); last = 0; req();
   }
   if (e.key === "Shift") keys.add("shift");
 });
@@ -1018,6 +1120,7 @@ function tick(now) {
   let more = false;
   if (anim) { stepAnim(now); more = !!anim; }
   if (keys.size && [...keys].some((k) => k !== "shift")) { flyKeys(dt); more = true; } else last = 0;
+  if (AN.playing) { playStep(now); more = more || AN.playing; }
   render();
   if (more) req();
 }
@@ -1085,8 +1188,528 @@ function setupPanel() {
   });
   $("sub").textContent = META.sub || "";
   $("notes").textContent = (META.notes || []).join("  ");
+  setupAnim();
 }
 function whenLoaded(img) { return img.complete && img.naturalWidth ? Promise.resolve() : new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; }); }
+
+// ---- animation: camera keyframes -> a numbered image sequence --------------------------
+// The camera glides through the keyframes on cubic Hermite curves timed in seconds:
+// smooth through every keyframe, still at both ends with "Ease in and out", periodic when
+// the last keyframe repeats the first, and still across two identical keyframes (a hold).
+// Position travels as a direction from the Moon's centre plus log(height above the
+// lowest ground under the keyframes), so a path never cuts a chord through the Moon and
+// a dive from orbit slows as it nears the ground, like a fly-to.
+const AN = { keys: [], sel: -1, t: 0, playing: false, p0: 0, c0: 0, open: false, busy: false, stop: false,
+             fps: 30, size: "1920x1080", fmt: "png", ease: true };
+const DEF_DUR = 4, TILE = 2048;
+const STORE = "saspro.lunarRelief.path." + (META.title || "") + "." + TGH + "x" + TGW;
+const baseName = () => String(META.title || "lunar_relief").replace(/\.(fits?|fts|fit\.fz|xisf|tiff?|png|jpe?g)$/i, "")
+  .replace(/[^\w.-]+/g, "_").replace(/^[_.]+|[_.]+$/g, "") || "lunar_relief";
+const poseNow = () => ({ P: cam.P.slice(), F: cam.F.slice(), U: cam.U.slice(), fov: cam.fov });
+const samePose = (a, b) => len(sub(a.P, b.P)) < 1e-6 && len(sub(a.F, b.F)) < 1e-9 && len(sub(a.U, b.U)) < 1e-9 &&
+  Math.abs(a.fov - b.fov) < 1e-9;
+function keyTimes() { const t = [0]; for (let i = 1; i < AN.keys.length; i++) t.push(t[i - 1] + AN.keys[i].dur); return t; }
+function pathLen() { const t = keyTimes(); return t[t.length - 1]; }
+function curve() {
+  const K = AN.keys, n = K.length;
+  if (n < 2) return null;
+  const T = keyTimes();
+  let Rd = Infinity;
+  for (const k of K) { const g = groundR(k.P); Rd = Math.min(Rd, g === null ? R : g, len(sub(k.P, MC)) - 0.05); }
+  Rd -= 0.05;
+  const V = K.map((k) => { const d = radial(k.P);
+    return [d[0], d[1], d[2], Math.log(len(sub(k.P, MC)) - Rd), k.F[0], k.F[1], k.F[2], k.U[0], k.U[1], k.U[2],
+            Math.log(Math.tan(k.fov / 2))]; });
+  const loop = n > 2 && !AN.ease && samePose(K[0], K[n - 1]);
+  const still = (i) => i >= 0 && i < n - 1 && samePose(K[i], K[i + 1]);
+  // Catmull-Rom tangents read the chord, which is short of the arc on a curve (4.5% at
+  // 30 deg steps, a visible pulse in an orbit): each direction's tangent is scaled by
+  // phi / sin(phi), phi the turn between its incoming and outgoing chords
+  const arc = (m, a, x, b) => {
+    for (const g of [0, 4, 7]) {
+      const u = [x[g] - a[g], x[g + 1] - a[g + 1], x[g + 2] - a[g + 2]], w = [b[g] - x[g], b[g + 1] - x[g + 1], b[g + 2] - x[g + 2]];
+      const lu = len(u), lw = len(w);
+      if (lu < 1e-12 || lw < 1e-12) continue;
+      const phi = Math.min(Math.acos(clamp(dot(u, w) / (lu * lw), -1, 1)), 1.75);
+      if (phi > 1e-6) { const f = phi / Math.sin(phi); m[g] *= f; m[g + 1] *= f; m[g + 2] *= f; }
+    }
+    return m;
+  };
+  const Mt = V.map((_, i) => {                  // tangents, per second
+    const m = new Array(11).fill(0);
+    if (still(i - 1) || still(i)) return m;
+    let a, b, dt;
+    if (i > 0 && i < n - 1) { a = V[i - 1]; b = V[i + 1]; dt = T[i + 1] - T[i - 1]; }
+    else if (loop) { a = V[n - 2]; b = V[1]; dt = T[1] + T[n - 1] - T[n - 2]; }
+    else if (AN.ease) return m;
+    else if (i === 0) { a = V[0]; b = V[1]; dt = T[1]; }
+    else { a = V[n - 2]; b = V[n - 1]; dt = T[n - 1] - T[n - 2]; }
+    for (let c = 0; c < 11; c++) m[c] = (b[c] - a[c]) / dt;
+    return (i > 0 && i < n - 1) || loop ? arc(m, a, V[i], b) : m;
+  });
+  return { T, V, Mt, Rd };
+}
+function poseAt(t) {
+  const C = curve(); if (!C) return null;
+  const { T, V, Mt, Rd } = C, n = T.length;
+  t = clamp(t, 0, T[n - 1]);
+  let i = 0; while (i < n - 2 && t > T[i + 1]) i++;
+  const h = T[i + 1] - T[i], s = h > 0 ? (t - T[i]) / h : 0, s2 = s * s, s3 = s2 * s;
+  const h00 = 2 * s3 - 3 * s2 + 1, h10 = (s3 - 2 * s2 + s) * h, h01 = 3 * s2 - 2 * s3, h11 = (s3 - s2) * h;
+  const v = V[i].map((a, c) => h00 * a + h10 * Mt[i][c] + h01 * V[i + 1][c] + h11 * Mt[i + 1][c]);
+  const k = AN.keys[s < 0.5 ? i : i + 1];
+  let d = [v[0], v[1], v[2]]; d = len(d) > 1e-9 ? norm(d) : radial(k.P);
+  let F = [v[4], v[5], v[6]]; F = len(F) > 1e-9 ? norm(F) : k.F;
+  let U = [v[7], v[8], v[9]]; U = sub(U, mul(F, dot(U, F)));
+  if (len(U) < 1e-6) U = sub(k.U, mul(F, dot(k.U, F)));
+  if (len(U) < 1e-6) U = Math.abs(F[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0];
+  U = norm(sub(U, mul(F, dot(U, F))));
+  return { P: add(MC, mul(d, Rd + Math.exp(v[3]))), F, U, fov: clamp(2 * Math.atan(Math.exp(v[10])), 0.01, 3) };
+}
+function applyPose(p) { cam.P = p.P; cam.F = p.F; cam.U = p.U; cam.fov = p.fov; keepAbove(); }
+
+// ---- animation: timeline, list, playback ------------------------------------------------
+function showTime() {
+  const L = pathLen(), tm = $("tm");
+  tm.max = String(Math.max(L, 0.01)); tm.value = String(AN.t);
+  $("otm").textContent = AN.t.toFixed(1) + " / " + L.toFixed(1) + " s";
+}
+function syncFov() { const d = cam.fov * 180 / Math.PI; $("fv").value = String(Math.round(d)); $("ofv").textContent = d.toFixed(0) + "°"; }
+function outSize() { const m = /^(\d+)x(\d+)$/.exec(AN.size); return m ? [+m[1], +m[2]] : [1920, 1080]; }
+let noteT = 0;
+function note(t) { const o = $("oinfo"); o.textContent = t; o.style.color = "#e8c27a"; clearTimeout(noteT); noteT = setTimeout(info, 6000); }
+function info() {
+  clearTimeout(noteT);
+  const o = $("oinfo"), n = AN.keys.length, L = pathLen(), [w, h] = outSize();
+  o.style.color = "";
+  $("kcount").textContent = n ? "(" + n + ")" : "";
+  $("olen").value = n > 1 ? L.toFixed(1) : "";
+  $("olen").disabled = $("rend").disabled = $("play").disabled = $("tm").disabled = n < 2;
+  o.textContent = n < 2 ? "Add at least two keyframes to make a path." :
+    `${Math.round(L * AN.fps) + 1} frames · ${L.toFixed(1)} s at ${AN.fps} fps · ${w} × ${h}`;
+}
+function markSel() { [...$("klist").children].forEach((r, i) => r.classList.toggle("sel", i === AN.sel)); }
+function drawList() {
+  const L = $("klist"), T = keyTimes();
+  L.textContent = "";
+  AN.keys.forEach((k, i) => {
+    const row = document.createElement("div"), el = (tag, cls, txt) => {
+      const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; row.appendChild(e); return e; };
+    row.className = "krow" + (i === AN.sel ? " sel" : ""); row.title = "Go to keyframe " + (i + 1);
+    el("span", "kn", String(i + 1));
+    if (i > 0) {
+      const inp = el("input"); inp.type = "number"; inp.min = "0.1"; inp.max = "600"; inp.step = "0.5";
+      inp.value = String(+k.dur.toFixed(2)); inp.title = "Seconds from keyframe " + i;
+      inp.addEventListener("click", (e) => e.stopPropagation());
+      inp.addEventListener("change", () => { const v = parseFloat(inp.value); k.dur = isFinite(v) ? clamp(v, 0.1, 600) : DEF_DUR; changed(); });
+    }
+    el("span", "kt", i ? "s, at " + T[i].toFixed(1) + " s" : "start");
+    const set = el("button", "", "Set"); set.title = "Replace keyframe " + (i + 1) + " with the current view";
+    set.addEventListener("click", (e) => { e.stopPropagation(); AN.keys[i] = Object.assign(poseNow(), { dur: k.dur }); AN.sel = i; changed(); });
+    const del = el("button", "", "×"); del.title = "Delete keyframe " + (i + 1);
+    del.addEventListener("click", (e) => { e.stopPropagation(); delKey(i); });
+    row.addEventListener("click", () => { AN.sel = i; markSel(); seek(T[i], true); });
+    L.appendChild(row);
+  });
+  const s = L.querySelector(".sel"); if (s) s.scrollIntoView({ block: "nearest" });
+}
+function saveLocal() { try { localStorage.setItem(STORE, JSON.stringify(pathJson())); } catch (e) { /* storage blocked: the path lives until the page closes */ } }
+function changed() { AN.t = clamp(AN.t, 0, pathLen()); drawList(); info(); showTime(); saveLocal(); }
+function seek(t, keepSel) {
+  stopPlay(); anim = null;
+  AN.t = clamp(t, 0, pathLen());
+  const p = poseAt(AN.t); if (p) applyPose(p);
+  if (!keepSel && AN.keys.length) {
+    const T = keyTimes(); let i = 0; while (i < T.length - 1 && T[i + 1] <= AN.t + 1e-9) i++;
+    AN.sel = i; markSel();
+  }
+  showTime(); syncFov(); req();
+}
+function addKey() {
+  if (AN.busy) return;
+  stopPlay(); anim = null;
+  const K = AN.keys, T = keyTimes(), k = Object.assign(poseNow(), { dur: DEF_DUR });
+  const at = AN.sel >= 0 && AN.sel < K.length ? AN.sel + 1 : K.length;
+  if (at > 0 && at < K.length) {            // scrubbed inside a segment: split it there
+    const dt = AN.t - T[at - 1];
+    if (dt > 0.05 && T[at] - AN.t > 0.05) { k.dur = dt; K[at].dur -= dt; }
+  }
+  K.splice(at, 0, k); AN.sel = at;
+  AN.t = keyTimes()[at]; changed();
+}
+function delKey(i) {
+  const K = AN.keys;
+  if (i > 0 && i < K.length - 1) K[i + 1].dur += K[i].dur;   // later keyframes keep their times
+  K.splice(i, 1);
+  AN.sel = Math.min(AN.sel, K.length - 1);
+  changed();
+}
+function orbitHere() {
+  if (AN.busy) return;
+  stopPlay(); anim = null;
+  let pt, axis;
+  if (len(sub(cam.P, MC)) > 2.2 * R) { pt = MC; axis = norm(fromBody([0, 0, 1])); }   // far out: turn the Moon
+  else {
+    const q = pick(canvas.clientWidth / 2, canvas.clientHeight / 2) || sphereHit(cam.P, cam.F, R);
+    if (!q) { note("Point the middle of the view at the ground first."); return; }
+    pt = q; axis = radial(q);
+  }
+  if (AN.keys.length && !confirm("Replace the " + AN.keys.length + " keyframes with an orbit?")) return;
+  const n = 12, per = 2, p0 = poseNow(), K = [];
+  for (let i = 0; i < n; i++) {
+    const a = -2 * Math.PI * i / n;
+    K.push({ P: add(pt, rot(sub(p0.P, pt), axis, a)), F: norm(rot(p0.F, axis, a)), U: norm(rot(p0.U, axis, a)),
+             fov: p0.fov, dur: i ? per : 0 });
+  }
+  K.push(Object.assign({}, K[0], { dur: per }));             // back to the start: a closed loop
+  AN.keys = K; AN.sel = 0; AN.t = 0; changed(); seek(0);
+  note("A " + n * per + " s orbit. Untick Ease in and out for a seamless loop; change Length to slow it down.");
+}
+function playLabel() { $("play").innerHTML = AN.playing ? "&#10074;&#10074; Pause" : "&#9654; Play"; }
+function stopPlay() { if (AN.playing) { AN.playing = false; playLabel(); } }
+function togglePlay() {
+  if (AN.busy) return;
+  if (AN.playing) { stopPlay(); return; }
+  if (AN.keys.length < 2) { openAnim(true); note("Add at least two keyframes to play a path."); return; }
+  if (AN.t >= pathLen() - 1e-6) AN.t = 0;
+  anim = null; AN.playing = true; AN.p0 = AN.t; AN.c0 = performance.now(); playLabel(); req();
+}
+function playStep(now) {
+  const L = pathLen();
+  AN.t = clamp(AN.p0 + (now - AN.c0) / 1000, 0, L);
+  if (AN.t >= L) stopPlay();
+  const p = poseAt(AN.t); if (p) applyPose(p);
+  showTime(); syncFov();
+}
+
+// ---- animation: the frame guide (what the rendered pictures contain) --------------------
+function guideRect() {
+  const cw = canvas.clientWidth || 1, ch = canvas.clientHeight || 1, [w, h] = outSize(), a = w / h;
+  let gw = ch * a, gh = ch;
+  if (gw > cw) { gw = cw; gh = cw / a; }
+  return { x: (cw - gw) / 2, y: (ch - gh) / 2, w: gw, h: gh, k: gh / ch };   // k: its share of the view's height
+}
+let guideSig = "";
+function placeGuide() {
+  const g = $("guide");
+  if (!AN.open) { if (guideSig) { g.style.display = "none"; guideSig = ""; } return; }
+  const r = guideRect(), sig = [r.x, r.y, r.w, r.h].map((v) => v.toFixed(1)).join(",") + AN.size;
+  if (sig === guideSig) return;
+  guideSig = sig;
+  Object.assign(g.style, { display: "block", left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+  const [w, h] = outSize(); $("gtx").textContent = w + " × " + h;
+}
+function openAnim(on) {
+  AN.open = on === undefined ? !AN.open : !!on;
+  $("anim").classList.toggle("open", AN.open);
+  $("animarr").textContent = AN.open ? "hide" : "show";
+  try { localStorage.setItem(STORE + ".open", AN.open ? "1" : "0"); } catch (e) { /* storage blocked */ }
+  guideSig = "x"; placeGuide(); req();
+}
+
+// ---- animation: offscreen rendering in tiles -------------------------------------------
+// Each tile is its own slice of the frustum, so any size renders with bounded memory and
+// the tiles meet without seams; 4x multisampling where WebGL 2 has it.
+let OUT = null;
+function freeOut() {
+  if (!OUT) return;
+  for (const f of [OUT.fbo, OUT.rfbo]) if (f) gl.deleteFramebuffer(f);
+  for (const b of [OUT.c, OUT.d, OUT.rc]) if (b) gl.deleteRenderbuffer(b);
+  if (OUT.tex) gl.deleteTexture(OUT.tex);
+  OUT = null;
+}
+function tileSize() {
+  const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+  return Math.min(TILE, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE), vp[0], vp[1]);
+}
+function outTarget(n) {
+  if (OUT && OUT.n === n) return OUT;
+  freeOut();
+  const depth = GL2 ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT16;
+  const ok = () => gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  const rb = (fmt, ms) => {
+    const b = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, b);
+    if (ms > 1) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, ms, fmt, n, n);
+    else gl.renderbufferStorage(gl.RENDERBUFFER, fmt, n, n);
+    return b;
+  };
+  const ms = GL2 ? Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0) : 0;
+  if (ms > 1) {                                // multisampled, resolved by a blit
+    const o = OUT = { n, ms, fbo: gl.createFramebuffer(), rfbo: gl.createFramebuffer() };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo);
+    o.c = rb(gl.RGBA8, ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, o.c);
+    o.d = rb(depth, ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, o.d);
+    let good = ok();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, o.rfbo);
+    o.rc = rb(gl.RGBA8, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, o.rc);
+    good = good && ok();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (good) return o;
+    freeOut();
+  }
+  const o = OUT = { n, ms: 0, fbo: gl.createFramebuffer() };
+  gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo);
+  o.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o.tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.tex, 0);
+  o.d = rb(depth, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, o.d);
+  const good = ok();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (!good) { freeOut(); throw new Error("the graphics card could not make a " + n + " px drawing surface"); }
+  return o;
+}
+function drawOut(w, h, tanV, dst) {             // dst: Uint8Array w*h*4, top row first
+  const n = tileSize(), o = outTarget(n), vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+  const tmp = w > n || h > n ? (o.tmp || (o.tmp = new Uint8Array(n * n * 4))) : null;
+  // a frame within the largest viewport draws every tile with the whole frame's
+  // projection, shifted by whole pixels: bit-identical to one big render.  Larger
+  // frames give each tile its own slice of the frustum (equal to rounding).
+  const whole = w <= vp[0] && h <= vp[1];
+  const full = whole ? frameMats({ aspect: w / h, tan: tanV, win: [-1, 1, -1, 1] }) : null;
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1);
+  for (let y0 = 0; y0 < h; y0 += n) for (let x0 = 0; x0 < w; x0 += n) {
+    const tw = Math.min(n, w - x0), th = Math.min(n, h - y0);
+    const mats = full || frameMats({ aspect: w / h, tan: tanV,
+                                     win: [2 * x0 / w - 1, 2 * (x0 + tw) / w - 1, 2 * y0 / h - 1, 2 * (y0 + th) / h - 1] });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo);
+    if (full) gl.viewport(-x0, -y0, w, h); else gl.viewport(0, 0, tw, th);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    shade(mats);
+    if (o.rfbo) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, o.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, o.rfbo);
+      gl.blitFramebuffer(0, 0, tw, th, 0, 0, tw, th, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, o.rfbo);
+    }
+    if (!tmp) { gl.readPixels(0, 0, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, dst); continue; }
+    const v = tmp.subarray(0, tw * th * 4);
+    gl.readPixels(0, 0, tw, th, gl.RGBA, gl.UNSIGNED_BYTE, v);
+    for (let r = 0; r < th; r++) dst.set(v.subarray(r * tw * 4, (r + 1) * tw * 4), ((y0 + r) * w + x0) * 4);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (gl.isContextLost() || gl.getError() === gl.OUT_OF_MEMORY)
+    throw new Error("the graphics card ran out of memory; try a smaller size");
+}
+
+// ---- animation: where the frames go ------------------------------------------------------
+function download(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 300000);
+}
+const CRC = (() => { const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipSink(base) {                        // stored (not deflated) ZIPs of up to 1 GB each
+  const LIMIT = 1 << 30, now = new Date();
+  const dt = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dd = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let parts = [], cdir = [], off = 0, first = null, lastN = null, nzip = 0;
+  const flush = () => {
+    if (!parts.length) return;
+    let cd = 0; for (const c of cdir) cd += c.length;
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, cdir.length, true); e.setUint16(10, cdir.length, true);
+    e.setUint32(12, cd, true); e.setUint32(16, off, true);
+    download(new Blob([...parts, ...cdir, e.buffer], { type: "application/zip" }), `${base}_frames_${first}-${lastN}.zip`);
+    nzip++; parts = []; cdir = []; off = 0; first = null;
+  };
+  return {
+    where: "ZIP downloads",
+    async write(name, blob) {
+      const data = new Uint8Array(await blob.arrayBuffer()), crc = crc32(data), nm = new TextEncoder().encode(name);
+      if (parts.length && (off + 30 + nm.length + data.length > LIMIT || cdir.length >= 65000)) flush();
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(10, dt, true); lh.setUint16(12, dd, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, nm.length, true);
+      const ch = new Uint8Array(46 + nm.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(12, dt, true); cv.setUint16(14, dd, true); cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, nm.length, true);
+      cv.setUint32(42, off, true); ch.set(nm, 46);
+      parts.push(lh.buffer, nm, blob); cdir.push(ch);
+      off += 30 + nm.length + data.length;
+      const num = (/_(\d+)\.\w+$/.exec(name) || [0, "x"])[1];
+      if (first === null) first = num;
+      lastN = num;
+    },
+    async close() { flush(); return nzip; },
+  };
+}
+async function openSink(base) {                 // must be the click's first await (folder access needs the click)
+  if (typeof window.showDirectoryPicker === "function") {
+    const dir = await window.showDirectoryPicker({ id: "lunar-relief-frames", mode: "readwrite" });
+    return {
+      where: "the folder “" + dir.name + "”",
+      async write(name, blob) {
+        const fh = await dir.getFileHandle(name, { create: true }), ws = await fh.createWritable();
+        try { await ws.write(blob); await ws.close(); } catch (e) { try { await ws.abort(); } catch (e2) { /* already closed */ } throw e; }
+      },
+      async close() { return 0; },
+    };
+  }
+  if (!confirm("This browser cannot save into a folder, so the frames will download as ZIP files of up to 1 GB " +
+               "each (it may ask you to allow several downloads).\n\nChrome and Edge save the frames straight " +
+               "into a folder you pick.\n\nContinue?")) return null;
+  return zipSink(base);
+}
+
+// ---- animation: rendering ------------------------------------------------------------------
+const fmtDur = (s) => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60);
+  return m ? `${m} min ${String(s % 60).padStart(2, "0")} s` : `${s} s`; };
+function showBox(title, text, frac, running) {
+  $("rtitle").textContent = title; $("rtext").textContent = text;
+  $("rbar").style.display = running ? "block" : "none";
+  $("rbar").firstElementChild.style.width = (100 * frac).toFixed(1) + "%";
+  const st = $("rstop"); st.textContent = running ? "Cancel" : "Close"; st.disabled = false;
+  $("rcmd").style.display = "none"; $("rcopy").style.visibility = "hidden"; $("rcopy").textContent = "Copy command";
+  $("rbox").classList.add("show");
+}
+function encode(cv, type) {
+  return new Promise((ok, bad) => cv.toBlob((b) => (b ? ok(b) : bad(new Error("the browser could not encode the picture"))), type, 0.95));
+}
+async function renderFrames() {
+  if (AN.busy || AN.keys.length < 2) return;
+  stopPlay(); anim = null;
+  const [w, h] = outSize(), base = baseName(), png = AN.fmt === "png", fps = AN.fps;
+  const ext = png ? "png" : "jpg", type = png ? "image/png" : "image/jpeg";
+  let sink;
+  try { sink = await openSink(base); } catch (err) {
+    if (!err || err.name !== "AbortError") note("Could not open the folder: " + (err && err.message || err));
+    return;
+  }
+  if (!sink) return;
+  const L = pathLen(), N = Math.round(L * fps) + 1, k = guideRect().k, t0 = performance.now();
+  AN.busy = true; AN.stop = false;
+  showBox("Rendering " + N + " frames", "Starting…", 0, true);
+  let done = 0, err = null, chain = Promise.resolve();
+  const lag = [];
+  try {
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), px8 = new Uint8Array(img.data.buffer);
+    for (let f = 0; f < N && !AN.stop; f++) {
+      AN.t = N > 1 ? L * f / (N - 1) : 0;
+      applyPose(poseAt(AN.t));
+      drawOut(w, h, Math.tan(cam.fov / 2) * k, px8);
+      ctx.putImageData(img, 0, 0);
+      const name = `${base}_${String(f).padStart(5, "0")}.${ext}`, enc = encode(cv, type);   // toBlob copies the canvas now
+      chain = chain.then(() => enc).then((b) => sink.write(name, b)).then(() => { done++; });
+      lag.push(chain);
+      if (lag.length > 2) await lag.shift();
+      render(); showTime(); syncFov();
+      const per = (performance.now() - t0) / 1000 / (f + 1);
+      $("rtext").textContent = `Frame ${f + 1} of ${N} · ${w} × ${h} · about ${fmtDur(per * (N - f - 1))} left`;
+      $("rbar").firstElementChild.style.width = (100 * (f + 1) / N).toFixed(1) + "%";
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    await chain;
+  } catch (e) { err = e; lag.concat([chain]).forEach((p) => p.catch(() => {})); }
+  try { await sink.close(); } catch (e) { err = err || e; }
+  AN.busy = false;
+  render();
+  const took = fmtDur((performance.now() - t0) / 1000);
+  if (err) {
+    showBox("Rendering stopped", `${err.message || err}. ${done} of ${N} frames were saved to ${sink.where}.`, 0, false);
+  } else if (AN.stop) {
+    showBox("Cancelled", `${done} of ${N} frames were saved to ${sink.where}.`, 0, false);
+  } else {
+    showBox("Done", `${N} frames (${w} × ${h}, ${L.toFixed(1)} s at ${fps} fps) saved to ${sink.where} in ${took}. ` +
+      (sink.where === "ZIP downloads" ? "Unzip them all into one folder, then import " : "Import ") +
+      "them as an image sequence in DaVinci Resolve, Premiere or Blender, or make an MP4 with ffmpeg:", 1, false);
+    $("rcmd").textContent = `ffmpeg -framerate ${fps} -i ${base}_%05d.${ext} -c:v libx264 -crf 16 -pix_fmt yuv420p ${base}.mp4`;
+    $("rcmd").style.display = "block"; $("rcopy").style.visibility = "visible";
+  }
+}
+async function saveStill() {
+  if (AN.busy) return;
+  stopPlay(); anim = null;
+  const [w, h] = outSize(), png = AN.fmt === "png";
+  try {
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h);
+    drawOut(w, h, Math.tan(cam.fov / 2) * guideRect().k, new Uint8Array(img.data.buffer));
+    ctx.putImageData(img, 0, 0);
+    download(await encode(cv, png ? "image/png" : "image/jpeg"), `${baseName()}_${w}x${h}.${png ? "png" : "jpg"}`);
+  } catch (err) { note("Could not save the picture: " + (err.message || err)); }
+  render();
+}
+
+// ---- animation: saved paths (Moon-fixed, so a path also fits another image of the same area)
+const fin3 = (a) => Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === "number" && isFinite(x));
+function pathJson() {
+  return { kind: "saspro-lunar-relief-path", version: 1, title: META.title || "", fps: AN.fps, size: AN.size,
+           fmt: AN.fmt, ease: AN.ease,
+           keys: AN.keys.map((k) => ({ P: toBody(sub(k.P, MC)), F: toBody(k.F), U: toBody(k.U),
+                                       fov: k.fov * 180 / Math.PI, dur: k.dur })) };
+}
+function usePath(j) {
+  if (!j || j.kind !== "saspro-lunar-relief-path" || !Array.isArray(j.keys)) throw new Error("this is not a Lunar Relief camera path");
+  const ks = j.keys.map((k, i) => {
+    if (!k || !fin3(k.P) || !fin3(k.F) || !fin3(k.U)) throw new Error("keyframe " + (i + 1) + " is damaged");
+    return { P: add(MC, fromBody(k.P)), F: norm(fromBody(k.F)), U: norm(fromBody(k.U)),
+             fov: clamp(+k.fov || 45, 5, 90) * Math.PI / 180, dur: i ? clamp(+k.dur || DEF_DUR, 0.1, 600) : 0 };
+  });
+  AN.keys = ks; AN.sel = ks.length ? 0 : -1; AN.t = 0;
+  if ([24, 25, 30, 50, 60].includes(+j.fps)) AN.fps = +j.fps;
+  if ([...$("osz").options].some((o) => o.value === j.size)) AN.size = j.size;
+  if (j.fmt === "png" || j.fmt === "jpeg") AN.fmt = j.fmt;
+  if (typeof j.ease === "boolean") AN.ease = j.ease;
+  $("ofps").value = String(AN.fps); $("osz").value = AN.size; $("ofmt").value = AN.fmt; $("ease").checked = AN.ease;
+  changed(); guideSig = "x"; placeGuide();
+}
+function setupAnim() {
+  $("animh").addEventListener("click", () => openAnim());
+  $("kadd").addEventListener("click", addKey);
+  $("korbit").addEventListener("click", orbitHere);
+  $("kclr").addEventListener("click", () => {
+    if (!AN.keys.length || (AN.keys.length > 1 && !confirm("Remove all " + AN.keys.length + " keyframes?"))) return;
+    stopPlay(); AN.keys = []; AN.sel = -1; AN.t = 0; changed();
+  });
+  $("tm").addEventListener("input", () => seek(parseFloat($("tm").value)));
+  $("play").addEventListener("click", togglePlay);
+  $("ease").addEventListener("change", () => { AN.ease = $("ease").checked; changed(); });
+  $("fv").addEventListener("input", () => { cam.fov = clamp(parseFloat($("fv").value), 5, 90) * Math.PI / 180; syncFov(); req(); });
+  $("osz").addEventListener("change", () => { AN.size = $("osz").value; changed(); placeGuide(); req(); });
+  $("ofps").addEventListener("change", () => { AN.fps = +$("ofps").value; changed(); });
+  $("ofmt").addEventListener("change", () => { AN.fmt = $("ofmt").value; changed(); });
+  $("olen").addEventListener("change", () => {
+    const L = pathLen(), v = parseFloat($("olen").value);
+    if (AN.keys.length < 2 || !(v > 0) || !(L > 0)) { info(); return; }
+    const s = clamp(v, 0.5, 3600) / L;
+    AN.keys.forEach((k, i) => { if (i) k.dur = Math.max(0.1, k.dur * s); });
+    AN.t *= s; changed();
+  });
+  $("rend").addEventListener("click", renderFrames);
+  $("still").addEventListener("click", saveStill);
+  $("psave").addEventListener("click", () => {
+    if (!AN.keys.length) { openAnim(true); note("There is no path to save yet."); return; }
+    download(new Blob([JSON.stringify(pathJson(), null, 1)], { type: "application/json" }), baseName() + "_path.json");
+  });
+  $("pload").addEventListener("click", () => $("pfile").click());
+  $("pfile").addEventListener("change", async () => {
+    const f = $("pfile").files[0]; $("pfile").value = "";
+    if (!f) return;
+    try { usePath(JSON.parse(await f.text())); seek(0); note("Loaded " + AN.keys.length + " keyframes from " + f.name + "."); }
+    catch (err) { note("Could not load " + f.name + ": " + (err.message || err)); }
+  });
+  $("rstop").addEventListener("click", () => {
+    if (AN.busy) { AN.stop = true; $("rstop").textContent = "Stopping…"; $("rstop").disabled = true; }
+    else $("rbox").classList.remove("show");
+  });
+  $("rcopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("rcmd").textContent); $("rcopy").textContent = "Copied"; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($("rcmd")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  });
+  let saved = null, open = null;
+  try { saved = localStorage.getItem(STORE); open = localStorage.getItem(STORE + ".open"); } catch (e) { /* storage blocked */ }
+  if (saved) { try { usePath(JSON.parse(saved)); } catch (e) { /* damaged: start empty */ } }
+  openAnim(open === "1"); syncFov(); playLabel(); changed();
+}
 
 // ---- start ----------------------------------------------------------------------------
 setTimeout(async () => {

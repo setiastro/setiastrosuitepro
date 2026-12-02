@@ -18811,3 +18811,235 @@ _ADDITIONS_2026_12_01_I18N_AUDIT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_I18N_AUDIT.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Texture & Clarity Dehaze slider (dialog + preset editor).
+_ADDITIONS_2026_12_01_DEHAZE = {
+    'TextureClarityDialog': {
+        'Dehaze': 'Ondoa ukungu',
+        '0.00 – 1.00  — lifts the haze veil from the whole image:\ndarkens the sky background and deepens colour.\nNothing is clipped; white stays white.': '0.00 – 1.00  — huondoa pazia la ukungu kwenye picha nzima:\nhufanya mandharinyuma ya anga kuwa nyeusi zaidi na kukoleza rangi.\nHakuna kinachokatwa; nyeupe inabaki nyeupe.',
+    },
+    '_TextureClarityPresetDialog': {
+        'Dehaze': 'Ondoa ukungu',
+        'Amount (0.00 – 1.00):': 'Kiasi (0.00 – 1.00):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_DEHAZE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: AAVSO Light Curves window (saved AAVSO files + AAVSO database: light curve, periodogram, phase fold) and its button in Variable Stars & Exoplanets; plot-only strings are not translated in zh/ja/hi/ar.
+_ADDITIONS_2026_12_01_AAVSO_LC = {
+    'AAVSOLightCurves': {
+        'AAVSO returned an unexpected response': 'AAVSO ilirudisha jibu lisilotarajiwa',
+        'All points have the same time.': 'Pointi zote zina muda sawa.',
+        'Converting times to BJD_TDB…': 'Inabadilisha nyakati kuwa BJD_TDB…',
+        'Looking up {0} in VSX…': 'Inatafuta {0} katika VSX…',
+        'The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).': 'Kipindi cha chini lazima kiwe chanya na kidogo kuliko cha juu (cha juu kimebanwa kwenye muda wa data wa siku {0:.3g}).',
+        'Too few points for a period search (need at least 10).': 'Pointi ni chache mno kwa utafutaji wa kipindi (zinahitajika angalau 10).',
+        'VSX has no star called “{0}”.': 'VSX haina nyota inayoitwa “{0}”.',
+        'an AAVSO Exoplanet report (relative flux, not magnitudes)': 'ripoti ya Exoplanet ya AAVSO (flux ya uwiano, si magnitude)',
+        'no JD and magnitude columns': 'hakuna safu za JD na magnitude',
+        'no usable observations': 'hakuna uchunguzi unaoweza kutumika',
+        'not an AAVSO Extended, Visual or data-download file': 'si faili ya AAVSO Extended, Visual au ya upakuaji wa data',
+    },
+    'AAVSOLightCurvesDialog': {
+        ', coarse grid': ', gridi ya hatua kubwa',
+        "AAVSO Extended or Visual Format files (what Export → AAVSO writes,\nor any WebObs submission), the CSV from the AAVSO website's data\ndownload, or a file saved here.  Pick several at once; opening\nmore adds to what is loaded.": 'Faili za AAVSO Extended au Visual Format (zile ambazo Hamisha → AAVSO huandika,\nau uwasilishaji wowote wa WebObs), CSV kutoka upakuaji wa data wa tovuti\nya AAVSO, au faili iliyohifadhiwa hapa.  Chagua kadhaa kwa pamoja; kufungua\nzaidi huongeza kwenye kilichopakiwa.',
+        'AAVSO Light Curves': 'Light Curves za AAVSO',
+        'AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)': 'Faili za AAVSO (*.txt *.csv *.dat *.tsv);;Faili zote (*)',
+        'AAVSO has no observations of {0} in that date range.': 'AAVSO haina uchunguzi wa {0} katika masafa hayo ya tarehe.',
+        'AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}': 'AAVSO: uchunguzi {0} wa {1} na watazamaji {2}, {3} → {4}',
+        'Align series': 'Sawazisha mifululizo',
+        'All': 'Zote',
+        'Binned points over the data in the Light Curve tab (never across\nnights).  The Phase Fold tab always bins 50 points per cycle.': 'Pointi za bins juu ya data katika kichupo cha Light Curve (hazivuki\nkamwe kutoka usiku mmoja hadi mwingine).  Kichupo cha Phase Fold daima huonyesha pointi 50 za bins kwa kila mzunguko.',
+        'Bins:': 'Bins:',
+        'Cancel': 'Ghairi',
+        'Canceled.': 'Imeghairiwa.',
+        'Centre every night of every series on its own median before the\nperiod search and the fold.  For short-period stars (δ Scuti,\nRR Lyrae, short eclipsing binaries) whose zero point drifts from\nnight to night.  Never for slow variables (Miras, semiregulars):\ntheir change from night to night is the signal.': 'Weka kila usiku wa kila mfululizo katikati kwenye median yake kabla ya\nutafutaji wa kipindi na ukunjaji.  Kwa nyota za kipindi kifupi (δ Scuti,\nRR Lyrae, eclipsing binaries fupi) ambazo zero point yake huhama kutoka\nusiku hadi usiku.  Kamwe si kwa nyota zinazobadilika polepole (Miras, semiregulars):\nmabadiliko yao kutoka usiku hadi usiku ndiyo ishara.',
+        'Check All': 'Weka Alama Zote',
+        'Check a series in the list': 'Weka alama kwenye mfululizo katika orodha',
+        'Check at least one series first.': 'Weka alama kwenye angalau mfululizo mmoja kwanza.',
+        'Choose a period: Find Periods, click a peak, or type one': 'Chagua kipindi: Tafuta Vipindi, bofya kilele, au andika kimoja',
+        'Clear': 'Futa',
+        'Cleared.': 'Imefutwa.',
+        'Computing the periodogram of {0} points…': 'Inakokotoa periodogram ya pointi {0}…',
+        'Could not save:\n{0}': 'Haikuweza kuhifadhi:\n{0}',
+        'Data': 'Data',
+        'Dates:': 'Tarehe:',
+        'Download from AAVSO': 'Pakua kutoka AAVSO',
+        'Downloading from AAVSO… {0:.1f} MB': 'Inapakua kutoka AAVSO… {0:.1f} MB',
+        'Downloading {0} from AAVSO…': 'Inapakua {0} kutoka AAVSO…',
+        'Every observation AAVSO holds.  A well-observed star has hundreds\nof thousands (SS Cyg: ~110 MB for 2009–2026).': 'Uchunguzi wote ambao AAVSO inao.  Nyota inayochunguzwa sana ina mamia\nya maelfu (SS Cyg: ~110 MB kwa 2009–2026).',
+        'Failed: {0}': 'Imeshindwa: {0}',
+        'Find Periods': 'Tafuta Vipindi',
+        'Find Periods computes the periodogram of the checked series': 'Tafuta Vipindi hukokotoa periodogram ya mifululizo iliyowekwa alama',
+        'From': 'Kutoka',
+        "Held to the span of the data: a longer period isn't covered even once.": 'Imebanwa kwenye muda wa data: kipindi kirefu zaidi hakifunikwi hata mara moja.',
+        'JD − {0:.0f}  (JD / HJD as recorded)': 'JD − {0:.0f}  (JD / HJD kama ilivyorekodiwa)',
+        'Light Curve': 'Light Curve',
+        "Lomb-Scargle periodogram of the checked series, each series\ncentred on its own median.  A pulsator's period is the top peak;\nan eclipsing binary's is usually twice it (two minima per orbit).": 'Periodogram ya Lomb-Scargle ya mifululizo iliyowekwa alama, kila mfululizo\nukiwa katikati kwenye median yake.  Kipindi cha nyota inayopiga ni kilele cha juu kabisa;\ncha eclipsing binary kwa kawaida ni mara mbili yake (viwango viwili vya chini kwa kila obiti).',
+        'Lomb-Scargle power': 'Power ya Lomb-Scargle',
+        'Magnitude': 'Magnitude',
+        'Magnitude (series aligned)': 'Magnitude (mifululizo imesawazishwa)',
+        'Maximum light': 'Mwanga wa juu kabisa',
+        'Minimum light': 'Mwanga wa chini kabisa',
+        'Nights': 'Usiku',
+        'Observations of the star from the AAVSO International Database\n(VSX API, no login), added to what is loaded.  Your own\nsubmissions are there too.  When you publish AAVSO data, AAVSO\nasks for this acknowledgment:\n\n{0}': 'Uchunguzi wa nyota kutoka AAVSO International Database\n(VSX API, bila kuingia), unaoongezwa kwenye kilichopakiwa.  Uwasilishaji\nwako mwenyewe uko humo pia.  Unapochapisha data ya AAVSO, AAVSO\ninaomba shukrani hii:\n\n{0}',
+        'Off': 'Imezimwa',
+        'One row per observer and band (and star).  Checked series are\nplotted and used by the period search; the plots show up to 8.': 'Mstari mmoja kwa kila mtazamaji na bendi (na nyota).  Mifululizo iliyowekwa alama\nhuchorwa na kutumiwa na utafutaji wa kipindi; chati huonyesha hadi 8.',
+        'Open AAVSO Files': 'Fungua Faili za AAVSO',
+        'Open AAVSO Files…': 'Fungua Faili za AAVSO…',
+        'Open AAVSO files or download a star, then check a series': 'Fungua faili za AAVSO au pakua nyota, kisha weka alama kwenye mfululizo',
+        'Open AAVSO files, or download a star from AAVSO.  No frames needed.': 'Fungua faili za AAVSO, au pakua nyota kutoka AAVSO.  Hakuna fremu zinazohitajika.',
+        'P = {0:.7g} d, phase 0 at {1}': 'P = {0:.7g} d, awamu 0 = {1}',
+        'Period (days)': 'Kipindi (siku)',
+        'Period Search': 'Utafutaji wa Kipindi',
+        'Period:': 'Kipindi:',
+        'Periodogram': 'Periodogram',
+        'Periodogram: best period {0:.7g} d of {1} points.': 'Periodogram: kipindi bora {0:.7g} d kutoka pointi {1}.',
+        'Periodogram: no peak found.': 'Periodogram: hakuna kilele kilichopatikana.',
+        'Phase': 'Awamu',
+        'Phase 0:': 'Awamu 0:',
+        'Phase Fold': 'Phase Fold',
+        'Plot': 'Chati',
+        'Points': 'Pointi',
+        'Read {0} of {1} file(s): {2} observations added': 'Imesoma faili {0} kati ya {1}: uchunguzi {2} umeongezwa',
+        'Reading {0} file(s)…': 'Inasoma faili {0}…',
+        'Remove nightly offsets': 'Ondoa offsets za kila usiku',
+        'Save Data': 'Hifadhi Data',
+        'Save Data…': 'Hifadhi Data…',
+        'Save Plot': 'Hifadhi Chati',
+        'Save Plot…': 'Hifadhi Chati…',
+        'Saved {0}': 'Imehifadhi {0}',
+        'Saved {0} observations to {1}': 'Imehifadhi uchunguzi {0} kwenye {1}',
+        'Series': 'Mfululizo',
+        "Shift every series onto the first one's median, removing the zero-\npoint offsets between observers, bands and comparison stars.  The\nperiod search always does this.": 'Sogeza kila mfululizo kwenye median ya ule wa kwanza, ukiondoa offsets\nza zero point kati ya watazamaji, bendi na nyota za ulinganisho.  Utafutaji\nwa kipindi hufanya hivi kila mara.',
+        'Star:': 'Nyota:',
+        'The checked series as CSV in the AAVSO data-download layout,\nfor opening here again (offline) or in other software.': 'Mifululizo iliyowekwa alama kama CSV katika mpangilio wa upakuaji wa data wa AAVSO,\nili kufunguliwa hapa tena (nje ya mtandao) au katika programu nyingine.',
+        'The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.': 'Gridi ilibanwa kwa vipindi milioni 3 (hatua kubwa kuliko oversampling ya 10×): punguza masafa ya vipindi upate usahihi kamili.',
+        'The plot in the open tab: 300 dpi PNG, PDF or SVG.': 'Chati katika kichupo kilicho wazi: PNG ya 300 dpi, PDF au SVG.',
+        'The strongest peaks.  Click one to fold the data at it.': 'Vilele vikali zaidi.  Bofya kimoja ili kukunja data kwa kipindi hicho.',
+        'These files were not read:': 'Faili hizi hazikusomwa:',
+        "Type the star's name first (e.g. V336 Aps).": 'Andika jina la nyota kwanza (k.m. V336 Aps).',
+        'Uncheck All': 'Ondoa Alama Zote',
+        'VSX Period': 'Kipindi cha VSX',
+        'VSX Period: {0:.7g} d': 'Kipindi cha VSX: {0:.7g} d',
+        'VSX epoch': 'Epoch ya VSX',
+        'VSX {0:.7g} d': 'VSX {0:.7g} d',
+        "Where phase 0 sits: the faintest or brightest part of the folded\ncurve, or the epoch in the star's VSX record (maximum light for a\npulsator, minimum for an eclipsing binary).": 'Mahali awamu 0 ilipo: sehemu hafifu zaidi au angavu zaidi ya curve\niliyokunjwa, au epoch katika rekodi ya VSX ya nyota (mwanga wa juu kabisa kwa\nnyota inayopiga, wa chini kabisa kwa eclipsing binary).',
+        'binned (50 per cycle)': 'bins (50 kwa kila mzunguko)',
+        'e.g. V336 Aps, SS Cyg, 000-BQM-244': 'k.m. V336 Aps, SS Cyg, 000-BQM-244',
+        'first {0} of {1} checked series': 'mifululizo {0} ya kwanza kati ya {1} iliyowekwa alama',
+        'folded at {0:.7g} d': 'imekunjwa kwa {0:.7g} d',
+        'maximum light': 'mwanga wa juu kabisa',
+        'minimum light': 'mwanga wa chini kabisa',
+        'none': 'hakuna',
+        'the VSX epoch': 'epoch ya VSX',
+        'to': 'hadi',
+        '{0:.7g} d   power {1:.3f}': '{0:.7g} d   power {1:.3f}',
+        '{0:.7g} d  ({1:.3f} h)   power {2:.3f}': '{0:.7g} d  ({1:.3f} h)   power {2:.3f}',
+        '{0} already loaded': '{0} tayari zimepakiwa',
+        '{0} fainter-than limits left out': 'makadirio {0} ya “hafifu kuliko” yameachwa nje',
+        '{0} min': 'dakika {0}',
+        '{0} observations': 'uchunguzi {0}',
+        '{0} points over {1:.1f} d': 'pointi {0} katika {1:.1f} d',
+        '{0} that failed AAVSO validation left out': '{0} zilizoshindwa uthibitishaji wa AAVSO zimeachwa nje',
+        '{0} unreadable rows': 'mistari {0} isiyosomeka',
+        '{0}-min bins': 'bins za dakika {0}',
+        '… and {0} more': '… na {0} zaidi',
+        'd': 'd',
+    },
+    'ExoplanetSciplot': {
+        'Magnitude': 'Magnitude',
+        'Period (days)': 'Kipindi (siku)',
+        'Phase': 'Awamu',
+        'No periodogram': 'Hakuna periodogram',
+        'Power': 'Power',
+        'data': 'data',
+        '{0} points off scale': 'pointi {0} nje ya kipimo',
+    },
+    'ExoPlanetWindow': {
+        'AAVSO Light Curves…': 'Light Curves za AAVSO…',
+        'Plot and period-search saved AAVSO files or the AAVSO database,\nwith no frames loaded.  Export each night once, then open the\nfiles together there instead of measuring every sub again.': 'Chora na utafute vipindi kwenye faili za AAVSO zilizohifadhiwa au hifadhidata ya AAVSO,\nbila fremu kupakiwa.  Hamisha kila usiku mara moja, kisha fungua\nfaili pamoja humo badala ya kupima kila sub tena.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_AAVSO_LC.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Continuum Subtract Q Preview status line (full-resolution layer when zoomed in).
+_ADDITIONS_2026_12_02_CONT_QPREVIEW = {
+    'QPreviewDialog': {
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)': 'Kichujio: {0}   Q: {1:.2f}   Nyota zilizotumika kwa WB: {2}   (ubora kamili)',
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)': 'Kichujio: {0}   Q: {1:.2f}   Nyota zilizotumika kwa WB: {2}   (muhtasari umepunguzwa sampuli; kuza ili kuona ubora kamili)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_CONT_QPREVIEW.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Lunar Solver rulers (Measure button, Shift+drag): surface distances between points.
+_ADDITIONS_2026_12_02_LUNAR_RULER = {
+    'LunarSolverDialog': {
+        'Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.': 'Gurudumu: kuza. Vuta: sogeza. Bofya mara mbili: toshea. Shift+vuta: pima. Bofya-kulia sifa ili kuona maelezo yake.',
+        'Measure': 'Pima',
+        '{0} m': '{0} m',
+        '{0} km': '{0} km',
+        'Ruler: {0:.0f} px (solve the image to measure in km)': 'Rula: {0:.0f} px (tatua picha ili kupima kwa km)',
+        'Ruler: {0:.0f} px (an end is off the Moon)': 'Rula: {0:.0f} px (ncha moja iko nje ya Mwezi)',
+        'Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}': 'Rula: {0} kando ya uso, {1:.0f} px, kutoka {2} hadi {3}',
+        'Copy the measurement': 'Nakili kipimo',
+        "Drag across the image to measure a distance along the Moon's surface,\nfor example across a crater. Shift+drag measures without this button.\nEvery drag adds a ruler. Drag an end to adjust it or the line to move it;\nright-click a ruler to delete it.": 'Vuta juu ya picha ili kupima umbali kando ya uso wa Mwezi,\nkwa mfano kuvuka kasoko. Shift+vuta hupima bila kitufe hiki.\nKila kuvuta huongeza rula. Vuta ncha ili kuirekebisha au mstari ili kuisogeza;\nbofya-kulia rula ili kuifuta.',
+        'Delete this ruler': 'Futa rula hii',
+        'Copy all measurements': 'Nakili vipimo vyote',
+        'Clear all rulers': 'Futa rula zote',
+        'Open a copy of the image with the labels and rulers drawn in, as a new view': 'Fungua nakala ya picha yenye lebo na rula zilizochorwa, kama mwonekano mpya',
+        'Drag across the image to measure a distance. Every drag adds a ruler.': 'Vuta juu ya picha ili kupima umbali. Kila kuvuta huongeza rula.',
+        'Measure distances: press Measure and drag across the image, or Shift+drag at any time.': 'Pima umbali: bonyeza Pima kisha vuta juu ya picha, au Shift+vuta wakati wowote.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_LUNAR_RULER.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Partially Registered dialog, "Integrate New Only" choice.
+_ADDITIONS_2026_12_02_STACK_NEW_ONLY = {
+    'StackingSuiteDialog': {
+        'Register {0} New → Integrate New Only': 'Sajili {0} Mpya → Unganisha Mpya Pekee',
+        '\n\nOr stack only the {0} new frame(s) into a master of their own.': '\n\nAu unganisha fremu {0} mpya pekee kuwa master yake yenyewe.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_NEW_ONLY.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Clear All / Clear All Masters buttons.
+_ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
+    'StackingSuiteDialog': {
+        'Clear All': 'Futa Vyote',
+        'Clear All Masters': 'Futa Master Zote',
+        'Remove every dark frame from this list. Files on disk are not touched.': 'Ondoa picha zote za Dark kwenye orodha hii. Faili kwenye diski hazibadilishwi.',
+        'Remove every master dark from this list. Files on disk are not touched.': 'Ondoa Master Dark zote kwenye orodha hii. Faili kwenye diski hazibadilishwi.',
+        'Remove every flat frame from this list. Files on disk are not touched.': 'Ondoa picha zote za Flat kwenye orodha hii. Faili kwenye diski hazibadilishwi.',
+        'Remove every master flat from this list. Files on disk are not touched.': 'Ondoa Master Flat zote kwenye orodha hii. Faili kwenye diski hazibadilishwi.',
+        'Remove every light frame from this list. Files on disk are not touched.': 'Ondoa picha zote za Light kwenye orodha hii. Faili kwenye diski hazibadilishwi.',
+        'Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.': 'Ondoa fremu zote kwenye orodha hii. Faili zinabaki kwenye diski; fremu utakazocalibrate au kuongeza baadaye zitaorodheshwa tena.',
+        'The files on disk are not touched.': 'Faili kwenye diski hazibadilishwi.',
+        'Remove all {0} dark frame(s) from the list?': 'Ondoa picha zote {0} za Dark kwenye orodha?',
+        'Remove all {0} flat frame(s) from the list?': 'Ondoa picha zote {0} za Flat kwenye orodha?',
+        'Remove all {0} light frame(s) from the list?': 'Ondoa picha zote {0} za Light kwenye orodha?',
+        'Remove all {0} master dark(s) from the list?': 'Ondoa Master Dark zote {0} kwenye orodha?',
+        'Remove all {0} master flat(s) from the list?': 'Ondoa Master Flat zote {0} kwenye orodha?',
+        'Remove all {0} frame(s) from the Image Integration list?': 'Ondoa fremu zote {0} kwenye orodha ya Image Integration?',
+        'The files stay on disk. Frames you calibrate or add after this are listed again.': 'Faili zinabaki kwenye diski. Fremu utakazocalibrate au kuongeza baadaye zitaorodheshwa tena.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

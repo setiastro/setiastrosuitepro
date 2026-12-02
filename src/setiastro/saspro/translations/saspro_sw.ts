@@ -13975,6 +13975,18 @@ hugawanya hatua kwenye meridian flip.</translation>
       <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
       <translation>P = {0:.6f} d ({1:.3f} h)   Mwanga wa chini JD {2:.5f} (UTC)   Amplitudo ya mapipa {3:.3f} mag   Mizunguko {4:.1f} imefunikwa</translation>
     </message>
+    <message>
+      <source>AAVSO Light Curves…</source>
+      <translation>Light Curves za AAVSO…</translation>
+    </message>
+    <message>
+      <source>Plot and period-search saved AAVSO files or the AAVSO database,
+with no frames loaded.  Export each night once, then open the
+files together there instead of measuring every sub again.</source>
+      <translation>Chora na utafute vipindi kwenye faili za AAVSO zilizohifadhiwa au hifadhidata ya AAVSO,
+bila fremu kupakiwa.  Hamisha kila usiku mara moja, kisha fungua
+faili pamoja humo badala ya kupima kila sub tena.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21960,7 +21972,7 @@ maana yake bias tayari imeondolewa katika kiwango cha sensor.</translation>
     </message>
     <message>
       <source>Clear All</source>
-      <translation>Futa Yote</translation>
+      <translation>Futa Vyote</translation>
     </message>
     <message>
       <source>Clear List</source>
@@ -29035,6 +29047,78 @@ Kwa kukagua kile ambacho uondoaji uliondoa kutoka fremu moja moja. Integration h
     <message>
       <source>MFDeconv failed for: {0}</source>
       <translation>MFDeconv imeshindwa kwa: {0}</translation>
+    </message>
+    <message>
+      <source>Register {0} New → Integrate New Only</source>
+      <translation>Sajili {0} Mpya → Unganisha Mpya Pekee</translation>
+    </message>
+    <message>
+      <source>
+
+Or stack only the {0} new frame(s) into a master of their own.</source>
+      <translation>
+
+Au unganisha fremu {0} mpya pekee kuwa master yake yenyewe.</translation>
+    </message>
+    <message>
+      <source>Clear All Masters</source>
+      <translation>Futa Master Zote</translation>
+    </message>
+    <message>
+      <source>Remove every dark frame from this list. Files on disk are not touched.</source>
+      <translation>Ondoa picha zote za Dark kwenye orodha hii. Faili kwenye diski hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Remove every master dark from this list. Files on disk are not touched.</source>
+      <translation>Ondoa Master Dark zote kwenye orodha hii. Faili kwenye diski hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Remove every flat frame from this list. Files on disk are not touched.</source>
+      <translation>Ondoa picha zote za Flat kwenye orodha hii. Faili kwenye diski hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Remove every master flat from this list. Files on disk are not touched.</source>
+      <translation>Ondoa Master Flat zote kwenye orodha hii. Faili kwenye diski hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Remove every light frame from this list. Files on disk are not touched.</source>
+      <translation>Ondoa picha zote za Light kwenye orodha hii. Faili kwenye diski hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.</source>
+      <translation>Ondoa fremu zote kwenye orodha hii. Faili zinabaki kwenye diski; fremu utakazocalibrate au kuongeza baadaye zitaorodheshwa tena.</translation>
+    </message>
+    <message>
+      <source>The files on disk are not touched.</source>
+      <translation>Faili kwenye diski hazibadilishwi.</translation>
+    </message>
+    <message>
+      <source>Remove all {0} dark frame(s) from the list?</source>
+      <translation>Ondoa picha zote {0} za Dark kwenye orodha?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} flat frame(s) from the list?</source>
+      <translation>Ondoa picha zote {0} za Flat kwenye orodha?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} light frame(s) from the list?</source>
+      <translation>Ondoa picha zote {0} za Light kwenye orodha?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master dark(s) from the list?</source>
+      <translation>Ondoa Master Dark zote {0} kwenye orodha?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master flat(s) from the list?</source>
+      <translation>Ondoa Master Flat zote {0} kwenye orodha?</translation>
+    </message>
+    <message>
+      <source>Remove all {0} frame(s) from the Image Integration list?</source>
+      <translation>Ondoa fremu zote {0} kwenye orodha ya Image Integration?</translation>
+    </message>
+    <message>
+      <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
+      <translation>Faili zinabaki kwenye diski. Fremu utakazocalibrate au kuongeza baadaye zitaorodheshwa tena.</translation>
     </message>
   </context>
   <context>
@@ -40241,6 +40325,34 @@ Max: {3:.6g}</translation>
     <message>
       <source>transit model</source>
       <translation>modeli ya transit</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Magnitude</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Kipindi (siku)</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Awamu</translation>
+    </message>
+    <message>
+      <source>No periodogram</source>
+      <translation>Hakuna periodogram</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Power</translation>
+    </message>
+    <message>
+      <source>data</source>
+      <translation>data</translation>
+    </message>
+    <message>
+      <source>{0} points off scale</source>
+      <translation>pointi {0} nje ya kipimo</translation>
     </message>
   </context>
   <context>
@@ -54160,6 +54272,14 @@ Tumia Hifadhi Kitazamaji cha 3D ili kukiweka mahali pengine.</translation>
     <message>
       <source>Set Q back to {0:.2f} for every filter</source>
       <translation>Rejesha Q kuwa {0:.2f} kwa kila kichujio</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)</source>
+      <translation>Kichujio: {0}   Q: {1:.2f}   Nyota zilizotumika kwa WB: {2}   (ubora kamili)</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)</source>
+      <translation>Kichujio: {0}   Q: {1:.2f}   Nyota zilizotumika kwa WB: {2}   (muhtasari umepunguzwa sampuli; kuza ili kuona ubora kamili)</translation>
     </message>
   </context>
   <context>
@@ -69204,6 +69324,18 @@ Hakuna ukokotoaji upya — hutumia picha zilizohifadhiwa.</translation>
       <source>⇄  Toggle Before / After</source>
       <translation>⇄  Badilisha Kabla / Baada</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Ondoa ukungu</translation>
+    </message>
+    <message>
+      <source>0.00 – 1.00  — lifts the haze veil from the whole image:
+darkens the sky background and deepens colour.
+Nothing is clipped; white stays white.</source>
+      <translation>0.00 – 1.00  — huondoa pazia la ukungu kwenye picha nzima:
+hufanya mandharinyuma ya anga kuwa nyeusi zaidi na kukoleza rangi.
+Hakuna kinachokatwa; nyeupe inabaki nyeupe.</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -76132,6 +76264,14 @@ Imefafanuliwa — modeli za urembo.</translation>
       <source>Unsharp Mask</source>
       <translation>Unsharp Mask</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>Ondoa ukungu</translation>
+    </message>
+    <message>
+      <source>Amount (0.00 – 1.00):</source>
+      <translation>Kiasi (0.00 – 1.00):</translation>
+    </message>
   </context>
   <context>
     <name>_TransformDialog</name>
@@ -78009,6 +78149,72 @@ uga mdogo bila muunganisho wa intaneti.</translation>
       <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
       <translation>takriban {0} UTC, imesomwa kutoka uangazaji ({1} UTC iliingizwa)</translation>
     </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.</source>
+      <translation>Gurudumu: kuza. Vuta: sogeza. Bofya mara mbili: toshea. Shift+vuta: pima. Bofya-kulia sifa ili kuona maelezo yake.</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>Pima</translation>
+    </message>
+    <message>
+      <source>{0} m</source>
+      <translation>{0} m</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (solve the image to measure in km)</source>
+      <translation>Rula: {0:.0f} px (tatua picha ili kupima kwa km)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (an end is off the Moon)</source>
+      <translation>Rula: {0:.0f} px (ncha moja iko nje ya Mwezi)</translation>
+    </message>
+    <message>
+      <source>Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}</source>
+      <translation>Rula: {0} kando ya uso, {1:.0f} px, kutoka {2} hadi {3}</translation>
+    </message>
+    <message>
+      <source>Copy the measurement</source>
+      <translation>Nakili kipimo</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance along the Moon's surface,
+for example across a crater. Shift+drag measures without this button.
+Every drag adds a ruler. Drag an end to adjust it or the line to move it;
+right-click a ruler to delete it.</source>
+      <translation>Vuta juu ya picha ili kupima umbali kando ya uso wa Mwezi,
+kwa mfano kuvuka kasoko. Shift+vuta hupima bila kitufe hiki.
+Kila kuvuta huongeza rula. Vuta ncha ili kuirekebisha au mstari ili kuisogeza;
+bofya-kulia rula ili kuifuta.</translation>
+    </message>
+    <message>
+      <source>Delete this ruler</source>
+      <translation>Futa rula hii</translation>
+    </message>
+    <message>
+      <source>Copy all measurements</source>
+      <translation>Nakili vipimo vyote</translation>
+    </message>
+    <message>
+      <source>Clear all rulers</source>
+      <translation>Futa rula zote</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels and rulers drawn in, as a new view</source>
+      <translation>Fungua nakala ya picha yenye lebo na rula zilizochorwa, kama mwonekano mpya</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance. Every drag adds a ruler.</source>
+      <translation>Vuta juu ya picha ili kupima umbali. Kila kuvuta huongeza rula.</translation>
+    </message>
+    <message>
+      <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time.</source>
+      <translation>Pima umbali: bonyeza Pima kisha vuta juu ya picha, au Shift+vuta wakati wowote.</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -78288,6 +78494,522 @@ picha hiyo kwa mipangilio hiyo.</translation>
       <translation>Blind solver ya Gaia haikuweza kutatua picha hii:
 
 {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurves</name>
+    <message>
+      <source>AAVSO returned an unexpected response</source>
+      <translation>AAVSO ilirudisha jibu lisilotarajiwa</translation>
+    </message>
+    <message>
+      <source>All points have the same time.</source>
+      <translation>Pointi zote zina muda sawa.</translation>
+    </message>
+    <message>
+      <source>Converting times to BJD_TDB…</source>
+      <translation>Inabadilisha nyakati kuwa BJD_TDB…</translation>
+    </message>
+    <message>
+      <source>Looking up {0} in VSX…</source>
+      <translation>Inatafuta {0} katika VSX…</translation>
+    </message>
+    <message>
+      <source>The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).</source>
+      <translation>Kipindi cha chini lazima kiwe chanya na kidogo kuliko cha juu (cha juu kimebanwa kwenye muda wa data wa siku {0:.3g}).</translation>
+    </message>
+    <message>
+      <source>Too few points for a period search (need at least 10).</source>
+      <translation>Pointi ni chache mno kwa utafutaji wa kipindi (zinahitajika angalau 10).</translation>
+    </message>
+    <message>
+      <source>VSX has no star called “{0}”.</source>
+      <translation>VSX haina nyota inayoitwa “{0}”.</translation>
+    </message>
+    <message>
+      <source>an AAVSO Exoplanet report (relative flux, not magnitudes)</source>
+      <translation>ripoti ya Exoplanet ya AAVSO (flux ya uwiano, si magnitude)</translation>
+    </message>
+    <message>
+      <source>no JD and magnitude columns</source>
+      <translation>hakuna safu za JD na magnitude</translation>
+    </message>
+    <message>
+      <source>no usable observations</source>
+      <translation>hakuna uchunguzi unaoweza kutumika</translation>
+    </message>
+    <message>
+      <source>not an AAVSO Extended, Visual or data-download file</source>
+      <translation>si faili ya AAVSO Extended, Visual au ya upakuaji wa data</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurvesDialog</name>
+    <message>
+      <source>, coarse grid</source>
+      <translation>, gridi ya hatua kubwa</translation>
+    </message>
+    <message>
+      <source>AAVSO Extended or Visual Format files (what Export → AAVSO writes,
+or any WebObs submission), the CSV from the AAVSO website's data
+download, or a file saved here.  Pick several at once; opening
+more adds to what is loaded.</source>
+      <translation>Faili za AAVSO Extended au Visual Format (zile ambazo Hamisha → AAVSO huandika,
+au uwasilishaji wowote wa WebObs), CSV kutoka upakuaji wa data wa tovuti
+ya AAVSO, au faili iliyohifadhiwa hapa.  Chagua kadhaa kwa pamoja; kufungua
+zaidi huongeza kwenye kilichopakiwa.</translation>
+    </message>
+    <message>
+      <source>AAVSO Light Curves</source>
+      <translation>Light Curves za AAVSO</translation>
+    </message>
+    <message>
+      <source>AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)</source>
+      <translation>Faili za AAVSO (*.txt *.csv *.dat *.tsv);;Faili zote (*)</translation>
+    </message>
+    <message>
+      <source>AAVSO has no observations of {0} in that date range.</source>
+      <translation>AAVSO haina uchunguzi wa {0} katika masafa hayo ya tarehe.</translation>
+    </message>
+    <message>
+      <source>AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}</source>
+      <translation>AAVSO: uchunguzi {0} wa {1} na watazamaji {2}, {3} → {4}</translation>
+    </message>
+    <message>
+      <source>Align series</source>
+      <translation>Sawazisha mifululizo</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Zote</translation>
+    </message>
+    <message>
+      <source>Binned points over the data in the Light Curve tab (never across
+nights).  The Phase Fold tab always bins 50 points per cycle.</source>
+      <translation>Pointi za bins juu ya data katika kichupo cha Light Curve (hazivuki
+kamwe kutoka usiku mmoja hadi mwingine).  Kichupo cha Phase Fold daima huonyesha pointi 50 za bins kwa kila mzunguko.</translation>
+    </message>
+    <message>
+      <source>Bins:</source>
+      <translation>Bins:</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Canceled.</source>
+      <translation>Imeghairiwa.</translation>
+    </message>
+    <message>
+      <source>Centre every night of every series on its own median before the
+period search and the fold.  For short-period stars (δ Scuti,
+RR Lyrae, short eclipsing binaries) whose zero point drifts from
+night to night.  Never for slow variables (Miras, semiregulars):
+their change from night to night is the signal.</source>
+      <translation>Weka kila usiku wa kila mfululizo katikati kwenye median yake kabla ya
+utafutaji wa kipindi na ukunjaji.  Kwa nyota za kipindi kifupi (δ Scuti,
+RR Lyrae, eclipsing binaries fupi) ambazo zero point yake huhama kutoka
+usiku hadi usiku.  Kamwe si kwa nyota zinazobadilika polepole (Miras, semiregulars):
+mabadiliko yao kutoka usiku hadi usiku ndiyo ishara.</translation>
+    </message>
+    <message>
+      <source>Check All</source>
+      <translation>Weka Alama Zote</translation>
+    </message>
+    <message>
+      <source>Check a series in the list</source>
+      <translation>Weka alama kwenye mfululizo katika orodha</translation>
+    </message>
+    <message>
+      <source>Check at least one series first.</source>
+      <translation>Weka alama kwenye angalau mfululizo mmoja kwanza.</translation>
+    </message>
+    <message>
+      <source>Choose a period: Find Periods, click a peak, or type one</source>
+      <translation>Chagua kipindi: Tafuta Vipindi, bofya kilele, au andika kimoja</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Cleared.</source>
+      <translation>Imefutwa.</translation>
+    </message>
+    <message>
+      <source>Computing the periodogram of {0} points…</source>
+      <translation>Inakokotoa periodogram ya pointi {0}…</translation>
+    </message>
+    <message>
+      <source>Could not save:
+{0}</source>
+      <translation>Haikuweza kuhifadhi:
+{0}</translation>
+    </message>
+    <message>
+      <source>Data</source>
+      <translation>Data</translation>
+    </message>
+    <message>
+      <source>Dates:</source>
+      <translation>Tarehe:</translation>
+    </message>
+    <message>
+      <source>Download from AAVSO</source>
+      <translation>Pakua kutoka AAVSO</translation>
+    </message>
+    <message>
+      <source>Downloading from AAVSO… {0:.1f} MB</source>
+      <translation>Inapakua kutoka AAVSO… {0:.1f} MB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} from AAVSO…</source>
+      <translation>Inapakua {0} kutoka AAVSO…</translation>
+    </message>
+    <message>
+      <source>Every observation AAVSO holds.  A well-observed star has hundreds
+of thousands (SS Cyg: ~110 MB for 2009–2026).</source>
+      <translation>Uchunguzi wote ambao AAVSO inao.  Nyota inayochunguzwa sana ina mamia
+ya maelfu (SS Cyg: ~110 MB kwa 2009–2026).</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>Imeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Find Periods</source>
+      <translation>Tafuta Vipindi</translation>
+    </message>
+    <message>
+      <source>Find Periods computes the periodogram of the checked series</source>
+      <translation>Tafuta Vipindi hukokotoa periodogram ya mifululizo iliyowekwa alama</translation>
+    </message>
+    <message>
+      <source>From</source>
+      <translation>Kutoka</translation>
+    </message>
+    <message>
+      <source>Held to the span of the data: a longer period isn't covered even once.</source>
+      <translation>Imebanwa kwenye muda wa data: kipindi kirefu zaidi hakifunikwi hata mara moja.</translation>
+    </message>
+    <message>
+      <source>JD − {0:.0f}  (JD / HJD as recorded)</source>
+      <translation>JD − {0:.0f}  (JD / HJD kama ilivyorekodiwa)</translation>
+    </message>
+    <message>
+      <source>Light Curve</source>
+      <translation>Light Curve</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle periodogram of the checked series, each series
+centred on its own median.  A pulsator's period is the top peak;
+an eclipsing binary's is usually twice it (two minima per orbit).</source>
+      <translation>Periodogram ya Lomb-Scargle ya mifululizo iliyowekwa alama, kila mfululizo
+ukiwa katikati kwenye median yake.  Kipindi cha nyota inayopiga ni kilele cha juu kabisa;
+cha eclipsing binary kwa kawaida ni mara mbili yake (viwango viwili vya chini kwa kila obiti).</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle power</source>
+      <translation>Power ya Lomb-Scargle</translation>
+    </message>
+    <message>
+      <source>Magnitude</source>
+      <translation>Magnitude</translation>
+    </message>
+    <message>
+      <source>Magnitude (series aligned)</source>
+      <translation>Magnitude (mifululizo imesawazishwa)</translation>
+    </message>
+    <message>
+      <source>Maximum light</source>
+      <translation>Mwanga wa juu kabisa</translation>
+    </message>
+    <message>
+      <source>Minimum light</source>
+      <translation>Mwanga wa chini kabisa</translation>
+    </message>
+    <message>
+      <source>Nights</source>
+      <translation>Usiku</translation>
+    </message>
+    <message>
+      <source>Observations of the star from the AAVSO International Database
+(VSX API, no login), added to what is loaded.  Your own
+submissions are there too.  When you publish AAVSO data, AAVSO
+asks for this acknowledgment:
+
+{0}</source>
+      <translation>Uchunguzi wa nyota kutoka AAVSO International Database
+(VSX API, bila kuingia), unaoongezwa kwenye kilichopakiwa.  Uwasilishaji
+wako mwenyewe uko humo pia.  Unapochapisha data ya AAVSO, AAVSO
+inaomba shukrani hii:
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Imezimwa</translation>
+    </message>
+    <message>
+      <source>One row per observer and band (and star).  Checked series are
+plotted and used by the period search; the plots show up to 8.</source>
+      <translation>Mstari mmoja kwa kila mtazamaji na bendi (na nyota).  Mifululizo iliyowekwa alama
+huchorwa na kutumiwa na utafutaji wa kipindi; chati huonyesha hadi 8.</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files</source>
+      <translation>Fungua Faili za AAVSO</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files…</source>
+      <translation>Fungua Faili za AAVSO…</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files or download a star, then check a series</source>
+      <translation>Fungua faili za AAVSO au pakua nyota, kisha weka alama kwenye mfululizo</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files, or download a star from AAVSO.  No frames needed.</source>
+      <translation>Fungua faili za AAVSO, au pakua nyota kutoka AAVSO.  Hakuna fremu zinazohitajika.</translation>
+    </message>
+    <message>
+      <source>P = {0:.7g} d, phase 0 at {1}</source>
+      <translation>P = {0:.7g} d, awamu 0 = {1}</translation>
+    </message>
+    <message>
+      <source>Period (days)</source>
+      <translation>Kipindi (siku)</translation>
+    </message>
+    <message>
+      <source>Period Search</source>
+      <translation>Utafutaji wa Kipindi</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>Kipindi:</translation>
+    </message>
+    <message>
+      <source>Periodogram</source>
+      <translation>Periodogram</translation>
+    </message>
+    <message>
+      <source>Periodogram: best period {0:.7g} d of {1} points.</source>
+      <translation>Periodogram: kipindi bora {0:.7g} d kutoka pointi {1}.</translation>
+    </message>
+    <message>
+      <source>Periodogram: no peak found.</source>
+      <translation>Periodogram: hakuna kilele kilichopatikana.</translation>
+    </message>
+    <message>
+      <source>Phase</source>
+      <translation>Awamu</translation>
+    </message>
+    <message>
+      <source>Phase 0:</source>
+      <translation>Awamu 0:</translation>
+    </message>
+    <message>
+      <source>Phase Fold</source>
+      <translation>Phase Fold</translation>
+    </message>
+    <message>
+      <source>Plot</source>
+      <translation>Chati</translation>
+    </message>
+    <message>
+      <source>Points</source>
+      <translation>Pointi</translation>
+    </message>
+    <message>
+      <source>Read {0} of {1} file(s): {2} observations added</source>
+      <translation>Imesoma faili {0} kati ya {1}: uchunguzi {2} umeongezwa</translation>
+    </message>
+    <message>
+      <source>Reading {0} file(s)…</source>
+      <translation>Inasoma faili {0}…</translation>
+    </message>
+    <message>
+      <source>Remove nightly offsets</source>
+      <translation>Ondoa offsets za kila usiku</translation>
+    </message>
+    <message>
+      <source>Save Data</source>
+      <translation>Hifadhi Data</translation>
+    </message>
+    <message>
+      <source>Save Data…</source>
+      <translation>Hifadhi Data…</translation>
+    </message>
+    <message>
+      <source>Save Plot</source>
+      <translation>Hifadhi Chati</translation>
+    </message>
+    <message>
+      <source>Save Plot…</source>
+      <translation>Hifadhi Chati…</translation>
+    </message>
+    <message>
+      <source>Saved {0}</source>
+      <translation>Imehifadhi {0}</translation>
+    </message>
+    <message>
+      <source>Saved {0} observations to {1}</source>
+      <translation>Imehifadhi uchunguzi {0} kwenye {1}</translation>
+    </message>
+    <message>
+      <source>Series</source>
+      <translation>Mfululizo</translation>
+    </message>
+    <message>
+      <source>Shift every series onto the first one's median, removing the zero-
+point offsets between observers, bands and comparison stars.  The
+period search always does this.</source>
+      <translation>Sogeza kila mfululizo kwenye median ya ule wa kwanza, ukiondoa offsets
+za zero point kati ya watazamaji, bendi na nyota za ulinganisho.  Utafutaji
+wa kipindi hufanya hivi kila mara.</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>Nyota:</translation>
+    </message>
+    <message>
+      <source>The checked series as CSV in the AAVSO data-download layout,
+for opening here again (offline) or in other software.</source>
+      <translation>Mifululizo iliyowekwa alama kama CSV katika mpangilio wa upakuaji wa data wa AAVSO,
+ili kufunguliwa hapa tena (nje ya mtandao) au katika programu nyingine.</translation>
+    </message>
+    <message>
+      <source>The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.</source>
+      <translation>Gridi ilibanwa kwa vipindi milioni 3 (hatua kubwa kuliko oversampling ya 10×): punguza masafa ya vipindi upate usahihi kamili.</translation>
+    </message>
+    <message>
+      <source>The plot in the open tab: 300 dpi PNG, PDF or SVG.</source>
+      <translation>Chati katika kichupo kilicho wazi: PNG ya 300 dpi, PDF au SVG.</translation>
+    </message>
+    <message>
+      <source>The strongest peaks.  Click one to fold the data at it.</source>
+      <translation>Vilele vikali zaidi.  Bofya kimoja ili kukunja data kwa kipindi hicho.</translation>
+    </message>
+    <message>
+      <source>These files were not read:</source>
+      <translation>Faili hizi hazikusomwa:</translation>
+    </message>
+    <message>
+      <source>Type the star's name first (e.g. V336 Aps).</source>
+      <translation>Andika jina la nyota kwanza (k.m. V336 Aps).</translation>
+    </message>
+    <message>
+      <source>Uncheck All</source>
+      <translation>Ondoa Alama Zote</translation>
+    </message>
+    <message>
+      <source>VSX Period</source>
+      <translation>Kipindi cha VSX</translation>
+    </message>
+    <message>
+      <source>VSX Period: {0:.7g} d</source>
+      <translation>Kipindi cha VSX: {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>VSX epoch</source>
+      <translation>Epoch ya VSX</translation>
+    </message>
+    <message>
+      <source>VSX {0:.7g} d</source>
+      <translation>VSX {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>Where phase 0 sits: the faintest or brightest part of the folded
+curve, or the epoch in the star's VSX record (maximum light for a
+pulsator, minimum for an eclipsing binary).</source>
+      <translation>Mahali awamu 0 ilipo: sehemu hafifu zaidi au angavu zaidi ya curve
+iliyokunjwa, au epoch katika rekodi ya VSX ya nyota (mwanga wa juu kabisa kwa
+nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
+    </message>
+    <message>
+      <source>binned (50 per cycle)</source>
+      <translation>bins (50 kwa kila mzunguko)</translation>
+    </message>
+    <message>
+      <source>e.g. V336 Aps, SS Cyg, 000-BQM-244</source>
+      <translation>k.m. V336 Aps, SS Cyg, 000-BQM-244</translation>
+    </message>
+    <message>
+      <source>first {0} of {1} checked series</source>
+      <translation>mifululizo {0} ya kwanza kati ya {1} iliyowekwa alama</translation>
+    </message>
+    <message>
+      <source>folded at {0:.7g} d</source>
+      <translation>imekunjwa kwa {0:.7g} d</translation>
+    </message>
+    <message>
+      <source>maximum light</source>
+      <translation>mwanga wa juu kabisa</translation>
+    </message>
+    <message>
+      <source>minimum light</source>
+      <translation>mwanga wa chini kabisa</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>hakuna</translation>
+    </message>
+    <message>
+      <source>the VSX epoch</source>
+      <translation>epoch ya VSX</translation>
+    </message>
+    <message>
+      <source>to</source>
+      <translation>hadi</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d   power {1:.3f}</source>
+      <translation>{0:.7g} d   power {1:.3f}</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</source>
+      <translation>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</translation>
+    </message>
+    <message>
+      <source>{0} already loaded</source>
+      <translation>{0} tayari zimepakiwa</translation>
+    </message>
+    <message>
+      <source>{0} fainter-than limits left out</source>
+      <translation>makadirio {0} ya “hafifu kuliko” yameachwa nje</translation>
+    </message>
+    <message>
+      <source>{0} min</source>
+      <translation>dakika {0}</translation>
+    </message>
+    <message>
+      <source>{0} observations</source>
+      <translation>uchunguzi {0}</translation>
+    </message>
+    <message>
+      <source>{0} points over {1:.1f} d</source>
+      <translation>pointi {0} katika {1:.1f} d</translation>
+    </message>
+    <message>
+      <source>{0} that failed AAVSO validation left out</source>
+      <translation>{0} zilizoshindwa uthibitishaji wa AAVSO zimeachwa nje</translation>
+    </message>
+    <message>
+      <source>{0} unreadable rows</source>
+      <translation>mistari {0} isiyosomeka</translation>
+    </message>
+    <message>
+      <source>{0}-min bins</source>
+      <translation>bins za dakika {0}</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… na {0} zaidi</translation>
+    </message>
+    <message>
+      <source>d</source>
+      <translation>d</translation>
     </message>
   </context>
 </TS>

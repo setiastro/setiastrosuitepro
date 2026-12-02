@@ -87,7 +87,7 @@ The implementation does the hard parts right: a <b>three-tier photometric calibr
 
 <h2>2. Loading frames</h2>
 
-<p>Both modes present a multi-select file picker (FITS, FIT, XISF, TIFF, TIF supported). A file picker shows one folder at a time, so for nights kept in separate folders load the first, then Load again: with frames already loaded you are asked whether to <b>Add</b> the new ones to them or <b>Replace</b> them. Files are read in parallel for header metadata, then sorted chronologically before loading pixel data. The time parsing hierarchy is:</p>
+<p>Both modes present a multi-select file picker (FITS, FIT, XISF, TIFF, TIF supported). A file picker shows one folder at a time, so for nights kept in separate folders load the first, then Load again: with frames already loaded you are asked whether to <b>Add</b> the new ones to them or <b>Replace</b> them. Adding measures every frame again; to combine nights you have already measured, export each to AAVSO and open the files together in <b>AAVSO Light Curves</b> (§16b). Files are read in parallel for header metadata, then sorted chronologically before loading pixel data. The time parsing hierarchy is:</p>
 
 <ol>
   <li><code>UT-OBS</code> if present (already in UTC)</li>
@@ -442,6 +442,28 @@ The status line notes when raw or registered frames are loaded.
 
 <p>Useful for cross-checking ground-based variability against the much higher-cadence TESS data — if your 20-ppt dip shows up in TESS at the same period, that's independent confirmation; if TESS shows a flat line, your "candidate" is probably your own systematics.</p>
 
+<h2>16b. AAVSO Light Curves — no frames needed</h2>
+
+<p><b>AAVSO Light Curves…</b> (top row, beside the Load buttons) opens a window that starts from magnitudes already measured instead of from frames. Process each night once and export it with <b>Export → AAVSO</b>; from then on the nights are combined here in seconds, so a set of thousands of subs is never measured again to add one more night. Nothing needs to be loaded in the main window. If a star is selected and named (Identify Star, Find Star), the window opens on that name.</p>
+
+<table>
+<tr><th>Source</th><th>What it reads</th></tr>
+<tr><td><b>Open AAVSO Files…</b></td><td>AAVSO Extended Format files (what Export → AAVSO writes, single-band or TB/TG/TR, or anyone's WebObs submission), AAVSO Visual Format files, the CSV from the AAVSO website's data download, and files written by this window's <b>Save Data…</b>. Pick any number at once; opening more adds to what is loaded. Exoplanet reports carry relative flux, not magnitudes, and are refused with that reason.</td></tr>
+<tr><td><b>Download from AAVSO</b></td><td>Every observation of the star in the AAVSO International Database between the two dates (or <b>All</b>), through the VSX API, which needs no login. Your own submissions are there too. The star's VSX record supplies its position, variability type, period and epoch.</td></tr>
+</table>
+
+<p>Loaded data are listed as one <b>series</b> per observer and band (and star, when there is more than one), with point and night counts; checked series are plotted and searched, and the plots show up to 8. The same observation arriving from a file and from AAVSO counts once. Fainter-than estimates (limits, not measurements) and AAVSO observations that failed validation (flag T) are left out, and the status line says how many.</p>
+
+<ul>
+  <li><b>Times.</b> Once the star's position is known (VSX, or the <code>#RA</code>/<code>#DEC</code> lines Export → AAVSO writes), every time is converted to BJD<sub>TDB</sub>, so JD and HJD rows share one standard — HJD − JD reaches 8.3 minutes, a sizeable phase error for a 3-hour period. Without a position the times stay as recorded, and the axis says so.</li>
+  <li><b>Light Curve tab.</b> The Scientific style on one magnitude scale, with optional bins (never across nights) and one panel per night for 2–6 nights. <b>Align series</b> moves every series onto the first one's median, removing the zero-point offsets between observers, bands and comparison stars. The scale ignores the most extreme 0.2 % of the points, so one wild point can't flatten the curve; the number left off scale is noted in the corner.</li>
+  <li><b>Periodogram tab.</b> <b>Find Periods</b> runs a Lomb–Scargle periodogram of the checked series between the two periods (the maximum is held to the span of the data), each series first centred on its own median, because observers and bands sit at different zero points. The strongest peaks are listed; click one, or click the plot, to fold at it. The VSX period is marked when known.</li>
+  <li><b>Remove nightly offsets.</b> Centres every night of every series on its own median before the search and the fold. Use it for short-period stars (δ Scuti, RR Lyrae, short eclipsing binaries) whose zero point drifts from night to night, never for slow variables (Miras, semiregulars), whose change from night to night is the signal. On the V336 Aps set in AAVSO, the night levels of one observer's 3.4-hour nights span 0.13 mag: unaligned, the periodogram peaks at 2.1 days; with nightly offsets removed the 0.1322-day δ Scuti period is back among the top three peaks, level with its one-cycle-per-day aliases. Long nights don't need it: another observer's 8-hour nights give 0.1320 days either way.</li>
+  <li><b>Phase Fold tab.</b> Two cycles with 50 binned points per cycle. Phase 0 sits at minimum light, maximum light, or the VSX epoch (maximum for a pulsator, minimum for an eclipsing binary). ×2 and ÷2 fix the usual factor of two for an eclipsing binary, whose two minima put the strongest peak at half its period; <b>VSX Period</b> folds at the catalogue value.</li>
+</ul>
+
+<p><b>Save Plot…</b> writes the open tab as a 300 dpi PNG, PDF or SVG; <b>Save Data…</b> writes the checked series as CSV in the AAVSO data-download layout, for opening again offline or in other software. When you publish AAVSO data, AAVSO asks for this acknowledgment: <i>"We acknowledge with thanks the variable star observations from the AAVSO International Database contributed by observers worldwide and used in this research."</i></p>
+
 <h2>17. Workflow recipes</h2>
 
 <div class="workflow">
@@ -458,6 +480,10 @@ The status line notes when raw or registered frames are loaded.
 
 <div class="workflow">
 <b>Long-period transit vetting (BEEP-style workflow).</b> Multiple nights of a known candidate, from a known TESS TOI, with a predicted period and expected transit time. Load all nights' calibrated frames (Add for each further folder) → Measure &amp; Photometry on all of them → Find Star by TOI name → Analyze Star with BLS min period set near the TESS-reported value → verify the detected period matches TESS to within the expected uncertainty → phase-fold → compare duration to TESS → Export AAVSO. This is the workflow that produced the Lynch et al. (2025) long-period gas-giant paper — the citizen-science confirmation of TIC 358943696.01 at P = 13.56 days.
+</div>
+
+<div class="workflow">
+<b>Many nights of one variable, without re-measuring.</b> Measure each night as it comes in (Load, Measure &amp; Photometry → select the star → Export → AAVSO) and keep the files. To see every night together, open <b>AAVSO Light Curves…</b> → Open AAVSO Files… → pick all the nightly files → optionally type the star and Download from AAVSO to put other observers' data beside yours → Find Periods → click the top peak → the Phase Fold shows all nights on one cycle. Thousands of subs are measured once, and adding a night is a few seconds.
 </div>
 
 <div class="workflow">

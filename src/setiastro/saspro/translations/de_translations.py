@@ -18734,3 +18734,235 @@ _ADDITIONS_2026_12_01_I18N_AUDIT = {
 for _ctx, _msgs in _ADDITIONS_2026_12_01_I18N_AUDIT.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-01: Texture & Clarity Dehaze slider (dialog + preset editor).
+_ADDITIONS_2026_12_01_DEHAZE = {
+    'TextureClarityDialog': {
+        'Dehaze': 'Dunst entfernen',
+        '0.00 – 1.00  — lifts the haze veil from the whole image:\ndarkens the sky background and deepens colour.\nNothing is clipped; white stays white.': '0.00 – 1.00  — entfernt den Dunstschleier aus dem ganzen Bild:\ndunkelt den Himmelshintergrund ab und vertieft die Farben.\nNichts wird abgeschnitten; Weiß bleibt Weiß.',
+    },
+    '_TextureClarityPresetDialog': {
+        'Dehaze': 'Dunst entfernen',
+        'Amount (0.00 – 1.00):': 'Stärke (0.00 – 1.00):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_DEHAZE.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-01: AAVSO Light Curves window (saved AAVSO files + AAVSO database: light curve, periodogram, phase fold) and its button in Variable Stars & Exoplanets; plot-only strings are not translated in zh/ja/hi/ar.
+_ADDITIONS_2026_12_01_AAVSO_LC = {
+    'AAVSOLightCurves': {
+        'AAVSO returned an unexpected response': 'AAVSO lieferte eine unerwartete Antwort',
+        'All points have the same time.': 'Alle Punkte haben denselben Zeitpunkt.',
+        'Converting times to BJD_TDB…': 'Zeiten werden in BJD_TDB umgerechnet…',
+        'Looking up {0} in VSX…': '{0} wird in VSX gesucht…',
+        'The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).': 'Die minimale Periode muss positiv und kleiner als die maximale sein (die maximale ist auf die Zeitspanne der Daten von {0:.3g} Tagen begrenzt).',
+        'Too few points for a period search (need at least 10).': 'Zu wenige Punkte für eine Periodensuche (mindestens 10 nötig).',
+        'VSX has no star called “{0}”.': 'VSX kennt keinen Stern namens „{0}“.',
+        'an AAVSO Exoplanet report (relative flux, not magnitudes)': 'ein AAVSO-Exoplanetenbericht (relativer Fluss, keine Magnituden)',
+        'no JD and magnitude columns': 'keine JD- und Magnitudenspalten',
+        'no usable observations': 'keine verwendbaren Beobachtungen',
+        'not an AAVSO Extended, Visual or data-download file': 'keine AAVSO-Datei (Extended, Visual oder Datendownload)',
+    },
+    'AAVSOLightCurvesDialog': {
+        ', coarse grid': ', grobes Raster',
+        "AAVSO Extended or Visual Format files (what Export → AAVSO writes,\nor any WebObs submission), the CSV from the AAVSO website's data\ndownload, or a file saved here.  Pick several at once; opening\nmore adds to what is loaded.": 'Dateien im AAVSO Extended oder Visual Format (wie Export → AAVSO sie\nschreibt, oder jede WebObs-Einreichung), die CSV aus dem Datendownload\nder AAVSO-Website oder eine hier gespeicherte Datei.  Mehrere auf einmal\nwählbar; weiteres Öffnen ergänzt die geladenen Daten.',
+        'AAVSO Light Curves': 'AAVSO-Lichtkurven',
+        'AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)': 'AAVSO-Dateien (*.txt *.csv *.dat *.tsv);;Alle Dateien (*)',
+        'AAVSO has no observations of {0} in that date range.': 'AAVSO hat keine Beobachtungen von {0} in diesem Zeitraum.',
+        'AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}': 'AAVSO: {0} Beobachtungen von {1} durch {2} Beobachter, {3} → {4}',
+        'Align series': 'Reihen angleichen',
+        'All': 'Alle',
+        'Binned points over the data in the Light Curve tab (never across\nnights).  The Phase Fold tab always bins 50 points per cycle.': 'Gebinnte Punkte über den Daten in der Registerkarte „Lichtkurve“\n(nie über Nachtgrenzen hinweg).  Die Registerkarte „Phasenfaltung“ zeigt immer 50 gebinnte Punkte pro Zyklus.',
+        'Bins:': 'Binning:',
+        'Cancel': 'Abbrechen',
+        'Canceled.': 'Abgebrochen.',
+        'Centre every night of every series on its own median before the\nperiod search and the fold.  For short-period stars (δ Scuti,\nRR Lyrae, short eclipsing binaries) whose zero point drifts from\nnight to night.  Never for slow variables (Miras, semiregulars):\ntheir change from night to night is the signal.': 'Jede Nacht jeder Reihe vor Periodensuche und Faltung auf ihren eigenen\nMedian zentrieren.  Für kurzperiodische Sterne (δ-Scuti-Sterne,\nRR-Lyrae-Sterne, kurzperiodische Bedeckungsveränderliche), deren Nullpunkt\nvon Nacht zu Nacht driftet.  Nie für langsame Veränderliche (Mirasterne,\nHalbregelmäßige): Ihre Änderung von Nacht zu Nacht ist das Signal.',
+        'Check All': 'Alle auswählen',
+        'Check a series in the list': 'Wählen Sie eine Reihe in der Liste aus',
+        'Check at least one series first.': 'Wählen Sie zuerst mindestens eine Reihe aus.',
+        'Choose a period: Find Periods, click a peak, or type one': 'Periode wählen: „Perioden suchen“, einen Peak anklicken oder eine eingeben',
+        'Clear': 'Leeren',
+        'Cleared.': 'Geleert.',
+        'Computing the periodogram of {0} points…': 'Periodogramm aus {0} Punkten wird berechnet…',
+        'Could not save:\n{0}': 'Speichern fehlgeschlagen:\n{0}',
+        'Data': 'Daten',
+        'Dates:': 'Zeitraum:',
+        'Download from AAVSO': 'Von AAVSO herunterladen',
+        'Downloading from AAVSO… {0:.1f} MB': 'Download von AAVSO… {0:.1f} MB',
+        'Downloading {0} from AAVSO…': '{0} wird von AAVSO heruntergeladen…',
+        'Every observation AAVSO holds.  A well-observed star has hundreds\nof thousands (SS Cyg: ~110 MB for 2009–2026).': 'Alle Beobachtungen, die AAVSO hat.  Ein gut beobachteter Stern hat\nHunderttausende (SS Cyg: ~110 MB für 2009–2026).',
+        'Failed: {0}': 'Fehlgeschlagen: {0}',
+        'Find Periods': 'Perioden suchen',
+        'Find Periods computes the periodogram of the checked series': '„Perioden suchen“ berechnet das Periodogramm der ausgewählten Reihen',
+        'From': 'Von',
+        "Held to the span of the data: a longer period isn't covered even once.": 'Auf die Zeitspanne der Daten begrenzt: Von einer längeren Periode enthalten die Daten keinen einzigen vollen Zyklus.',
+        'JD − {0:.0f}  (JD / HJD as recorded)': 'JD − {0:.0f}  (JD / HJD wie aufgezeichnet)',
+        'Light Curve': 'Lichtkurve',
+        "Lomb-Scargle periodogram of the checked series, each series\ncentred on its own median.  A pulsator's period is the top peak;\nan eclipsing binary's is usually twice it (two minima per orbit).": 'Lomb-Scargle-Periodogramm der ausgewählten Reihen, jede auf ihren eigenen\nMedian zentriert.  Bei Pulsationsveränderlichen ist die Periode der höchste Peak,\nbei Bedeckungsveränderlichen meist das Doppelte (zwei Minima pro Umlauf).',
+        'Lomb-Scargle power': 'Lomb-Scargle-Leistung',
+        'Magnitude': 'Helligkeit',
+        'Magnitude (series aligned)': 'Helligkeit (Reihen angeglichen)',
+        'Maximum light': 'Maximum',
+        'Minimum light': 'Minimum',
+        'Nights': 'Nächte',
+        'Observations of the star from the AAVSO International Database\n(VSX API, no login), added to what is loaded.  Your own\nsubmissions are there too.  When you publish AAVSO data, AAVSO\nasks for this acknowledgment:\n\n{0}': 'Beobachtungen des Sterns aus der AAVSO International Database\n(VSX-API, ohne Anmeldung), zusätzlich zu den bereits geladenen.  Auch Ihre\neigenen Einreichungen sind dort.  Wenn Sie AAVSO-Daten veröffentlichen, bittet\nAAVSO um folgende Danksagung:\n\n{0}',
+        'Off': 'Aus',
+        'One row per observer and band (and star).  Checked series are\nplotted and used by the period search; the plots show up to 8.': 'Eine Zeile pro Beobachter und Band (und Stern).  Ausgewählte Reihen werden\ngezeichnet und für die Periodensuche verwendet; die Diagramme zeigen bis zu 8.',
+        'Open AAVSO Files': 'AAVSO-Dateien öffnen',
+        'Open AAVSO Files…': 'AAVSO-Dateien öffnen…',
+        'Open AAVSO files or download a star, then check a series': 'AAVSO-Dateien öffnen oder einen Stern herunterladen, dann eine Reihe auswählen',
+        'Open AAVSO files, or download a star from AAVSO.  No frames needed.': 'AAVSO-Dateien öffnen oder einen Stern von AAVSO herunterladen.  Keine Frames nötig.',
+        'P = {0:.7g} d, phase 0 at {1}': 'P = {0:.7g} d, Phase 0 = {1}',
+        'Period (days)': 'Periode (Tage)',
+        'Period Search': 'Periodensuche',
+        'Period:': 'Periode:',
+        'Periodogram': 'Periodogramm',
+        'Periodogram: best period {0:.7g} d of {1} points.': 'Periodogramm: beste Periode {0:.7g} d aus {1} Punkten.',
+        'Periodogram: no peak found.': 'Periodogramm: kein Peak gefunden.',
+        'Phase': 'Phase',
+        'Phase 0:': 'Phase 0:',
+        'Phase Fold': 'Phasenfaltung',
+        'Plot': 'Diagramm',
+        'Points': 'Punkte',
+        'Read {0} of {1} file(s): {2} observations added': '{0} von {1} Datei(en) gelesen: {2} Beobachtungen hinzugefügt',
+        'Reading {0} file(s)…': '{0} Datei(en) werden gelesen…',
+        'Remove nightly offsets': 'Nächtliche Versätze entfernen',
+        'Save Data': 'Daten speichern',
+        'Save Data…': 'Daten speichern…',
+        'Save Plot': 'Diagramm speichern',
+        'Save Plot…': 'Diagramm speichern…',
+        'Saved {0}': '{0} gespeichert',
+        'Saved {0} observations to {1}': '{0} Beobachtungen in {1} gespeichert',
+        'Series': 'Reihe',
+        "Shift every series onto the first one's median, removing the zero-\npoint offsets between observers, bands and comparison stars.  The\nperiod search always does this.": 'Jede Reihe auf den Median der ersten verschieben und so die Nullpunkt-\nversätze zwischen Beobachtern, Bändern und Vergleichssternen entfernen.  Die\nPeriodensuche macht das immer.',
+        'Star:': 'Stern:',
+        'The checked series as CSV in the AAVSO data-download layout,\nfor opening here again (offline) or in other software.': 'Die ausgewählten Reihen als CSV im Layout des AAVSO-Datendownloads,\nzum erneuten Öffnen hier (offline) oder in anderer Software.',
+        'The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.': 'Das Raster wurde auf 3 Millionen Perioden begrenzt (gröber als 10× Oversampling): Schränken Sie den Periodenbereich für volle Auflösung ein.',
+        'The plot in the open tab: 300 dpi PNG, PDF or SVG.': 'Das Diagramm in der geöffneten Registerkarte: PNG mit 300 dpi, PDF oder SVG.',
+        'The strongest peaks.  Click one to fold the data at it.': 'Die stärksten Peaks.  Klicken Sie auf einen, um die Daten damit zu falten.',
+        'These files were not read:': 'Diese Dateien wurden nicht gelesen:',
+        "Type the star's name first (e.g. V336 Aps).": 'Geben Sie zuerst den Namen des Sterns ein (z. B. V336 Aps).',
+        'Uncheck All': 'Alle abwählen',
+        'VSX Period': 'VSX-Periode',
+        'VSX Period: {0:.7g} d': 'VSX-Periode: {0:.7g} d',
+        'VSX epoch': 'VSX-Epoche',
+        'VSX {0:.7g} d': 'VSX {0:.7g} d',
+        "Where phase 0 sits: the faintest or brightest part of the folded\ncurve, or the epoch in the star's VSX record (maximum light for a\npulsator, minimum for an eclipsing binary).": 'Wo Phase 0 liegt: am schwächsten oder hellsten Punkt der gefalteten\nKurve oder bei der Epoche aus dem VSX-Eintrag des Sterns (Maximum bei\nPulsationsveränderlichen, Minimum bei Bedeckungsveränderlichen).',
+        'binned (50 per cycle)': 'gebinnt (50 pro Zyklus)',
+        'e.g. V336 Aps, SS Cyg, 000-BQM-244': 'z. B. V336 Aps, SS Cyg, 000-BQM-244',
+        'first {0} of {1} checked series': 'erste {0} von {1} ausgewählten Reihen',
+        'folded at {0:.7g} d': 'gefaltet mit {0:.7g} d',
+        'maximum light': 'Maximum',
+        'minimum light': 'Minimum',
+        'none': 'keine',
+        'the VSX epoch': 'VSX-Epoche',
+        'to': 'bis',
+        '{0:.7g} d   power {1:.3f}': '{0:.7g} d   Leistung {1:.3f}',
+        '{0:.7g} d  ({1:.3f} h)   power {2:.3f}': '{0:.7g} d  ({1:.3f} h)   Leistung {2:.3f}',
+        '{0} already loaded': '{0} bereits geladen',
+        '{0} fainter-than limits left out': '{0} Schwächer-als-Schätzungen ausgelassen',
+        '{0} min': '{0} min',
+        '{0} observations': '{0} Beobachtungen',
+        '{0} points over {1:.1f} d': '{0} Punkte über {1:.1f} d',
+        '{0} that failed AAVSO validation left out': '{0} mit fehlgeschlagener AAVSO-Validierung ausgelassen',
+        '{0} unreadable rows': '{0} unlesbare Zeilen',
+        '{0}-min bins': '{0}-min-Bins',
+        '… and {0} more': '… und {0} weitere',
+        'd': 'd',
+    },
+    'ExoplanetSciplot': {
+        'Magnitude': 'Helligkeit',
+        'Period (days)': 'Periode (Tage)',
+        'Phase': 'Phase',
+        'No periodogram': 'Kein Periodogramm',
+        'Power': 'Leistung',
+        'data': 'Daten',
+        '{0} points off scale': '{0} Punkte außerhalb der Skala',
+    },
+    'ExoPlanetWindow': {
+        'AAVSO Light Curves…': 'AAVSO-Lichtkurven…',
+        'Plot and period-search saved AAVSO files or the AAVSO database,\nwith no frames loaded.  Export each night once, then open the\nfiles together there instead of measuring every sub again.': 'Gespeicherte AAVSO-Dateien oder die AAVSO-Datenbank darstellen und nach\nPerioden durchsuchen, ohne geladene Frames.  Jede Nacht einmal exportieren, dann\ndie Dateien dort gemeinsam öffnen, statt jedes Sub erneut zu messen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_01_AAVSO_LC.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Continuum Subtract Q Preview status line (full-resolution layer when zoomed in).
+_ADDITIONS_2026_12_02_CONT_QPREVIEW = {
+    'QPreviewDialog': {
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)': 'Filter: {0}   Q: {1:.2f}   Sterne für WB: {2}   (volle Auflösung)',
+        'Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)': 'Filter: {0}   Q: {1:.2f}   Sterne für WB: {2}   (Vorschau verkleinert; vergrößern für volle Auflösung)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_CONT_QPREVIEW.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Lunar Solver rulers (Measure button, Shift+drag): surface distances between points.
+_ADDITIONS_2026_12_02_LUNAR_RULER = {
+    'LunarSolverDialog': {
+        'Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.': 'Mausrad: Zoomen. Ziehen: Verschieben. Doppelklick: Einpassen. Umschalt+Ziehen: Messen. Rechtsklick auf eine Formation zeigt ihre Details.',
+        'Measure': 'Messen',
+        '{0} m': '{0} m',
+        '{0} km': '{0} km',
+        'Ruler: {0:.0f} px (solve the image to measure in km)': 'Lineal: {0:.0f} px (lösen Sie das Bild, um in km zu messen)',
+        'Ruler: {0:.0f} px (an end is off the Moon)': 'Lineal: {0:.0f} px (ein Ende liegt außerhalb des Mondes)',
+        'Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}': 'Lineal: {0} entlang der Oberfläche, {1:.0f} px, von {2} bis {3}',
+        'Copy the measurement': 'Messung kopieren',
+        "Drag across the image to measure a distance along the Moon's surface,\nfor example across a crater. Shift+drag measures without this button.\nEvery drag adds a ruler. Drag an end to adjust it or the line to move it;\nright-click a ruler to delete it.": 'Über das Bild ziehen, um eine Strecke auf der Mondoberfläche zu messen,\nz. B. quer über einen Krater. Umschalt+Ziehen misst auch ohne diese Schaltfläche.\nJedes Ziehen fügt ein Lineal hinzu. Ein Ende ziehen passt es an, die Linie ziehen verschiebt es;\nRechtsklick auf ein Lineal löscht es.',
+        'Delete this ruler': 'Dieses Lineal löschen',
+        'Copy all measurements': 'Alle Messungen kopieren',
+        'Clear all rulers': 'Alle Lineale entfernen',
+        'Open a copy of the image with the labels and rulers drawn in, as a new view': 'Eine Kopie des Bildes mit eingezeichneten Beschriftungen und Linealen als neue Ansicht öffnen',
+        'Drag across the image to measure a distance. Every drag adds a ruler.': 'Über das Bild ziehen, um eine Strecke zu messen. Jedes Ziehen fügt ein Lineal hinzu.',
+        'Measure distances: press Measure and drag across the image, or Shift+drag at any time.': 'Strecken messen: Messen drücken und über das Bild ziehen, oder jederzeit Umschalt+Ziehen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_LUNAR_RULER.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Partially Registered dialog, "Integrate New Only" choice.
+_ADDITIONS_2026_12_02_STACK_NEW_ONLY = {
+    'StackingSuiteDialog': {
+        'Register {0} New → Integrate New Only': '{0} neue registrieren → nur neue integrieren',
+        '\n\nOr stack only the {0} new frame(s) into a master of their own.': '\n\nOder nur die {0} neuen Frame(s) zu einem eigenen Master integrieren.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_NEW_ONLY.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-02: Stacking Suite Clear All / Clear All Masters buttons.
+_ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
+    'StackingSuiteDialog': {
+        'Clear All': 'Alle entfernen',
+        'Clear All Masters': 'Alle Master entfernen',
+        'Remove every dark frame from this list. Files on disk are not touched.': 'Entfernt alle Dark-Frames aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.',
+        'Remove every master dark from this list. Files on disk are not touched.': 'Entfernt alle Master-Darks aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.',
+        'Remove every flat frame from this list. Files on disk are not touched.': 'Entfernt alle Flat-Frames aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.',
+        'Remove every master flat from this list. Files on disk are not touched.': 'Entfernt alle Master-Flats aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.',
+        'Remove every light frame from this list. Files on disk are not touched.': 'Entfernt alle Light-Frames aus dieser Liste. Dateien auf der Festplatte bleiben unverändert.',
+        'Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.': 'Entfernt alle Frames aus dieser Liste. Die Dateien bleiben auf der Festplatte; Frames, die Sie danach kalibrieren oder hinzufügen, werden wieder aufgeführt.',
+        'The files on disk are not touched.': 'Dateien auf der Festplatte bleiben unverändert.',
+        'Remove all {0} dark frame(s) from the list?': 'Alle {0} Dark-Frame(s) aus der Liste entfernen?',
+        'Remove all {0} flat frame(s) from the list?': 'Alle {0} Flat-Frame(s) aus der Liste entfernen?',
+        'Remove all {0} light frame(s) from the list?': 'Alle {0} Light-Frame(s) aus der Liste entfernen?',
+        'Remove all {0} master dark(s) from the list?': 'Alle {0} Master-Dark(s) aus der Liste entfernen?',
+        'Remove all {0} master flat(s) from the list?': 'Alle {0} Master-Flat(s) aus der Liste entfernen?',
+        'Remove all {0} frame(s) from the Image Integration list?': 'Alle {0} Frame(s) aus der Bildintegrationsliste entfernen?',
+        'The files stay on disk. Frames you calibrate or add after this are listed again.': 'Die Dateien bleiben auf der Festplatte. Frames, die Sie danach kalibrieren oder hinzufügen, werden wieder aufgeführt.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -1092,6 +1092,7 @@ def _open_preset_editor_for_command(parent, command_id: str, initial: dict | Non
             "u_amt": 0.0, "u_rad": 2.0, "u_thr": 0.0,
             "c_amt": 0.0, "c_rad": 3.0,
             "mask_str": 1.0,
+            "dh_amt": 0.0,
         })
         return dlg.result_dict() if dlg.exec() == QDialog.DialogCode.Accepted else None
 
@@ -4165,6 +4166,13 @@ class _TextureClarityPresetDialog(QDialog):
         _row(mg, self.tr("Midtone strength (1=midtones, 0=everywhere):"), self.mask_str)
         v.addWidget(mask_grp)
 
+        # Dehaze (whole image)
+        dh_grp = QGroupBox(self.tr("Dehaze"), self)
+        dg = QVBoxLayout(dh_grp)
+        self.dh_amt = _spin(0.0, 1.0, 0.05, 2, cur.get("dh_amt", 0.0))
+        _row(dg, self.tr("Amount (0.00 – 1.00):"), self.dh_amt)
+        v.addWidget(dh_grp)
+
         # OK / Cancel
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
@@ -4184,6 +4192,7 @@ class _TextureClarityPresetDialog(QDialog):
             "c_amt":    self.c_amt.value(),
             "c_rad":    self.c_rad.value(),
             "mask_str": self.mask_str.value(),
+            "dh_amt":   self.dh_amt.value(),
         }
 
 class _SyQonToolsPresetDialog(QDialog):

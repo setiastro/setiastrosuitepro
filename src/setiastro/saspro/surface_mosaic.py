@@ -29,8 +29,10 @@ import numpy as np
 from PyQt6.QtCore import QCoreApplication
 
 try:
+    # No setNumThreads here: it is process-wide, so pinning it at import
+    # left every tool single-threaded. The parallel phases below pin it
+    # themselves and put it back.
     import cv2
-    cv2.setNumThreads(1)
 except Exception:  # pragma: no cover - cv2 is a hard dep in practice
     cv2 = None
 

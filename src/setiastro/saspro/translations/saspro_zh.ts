@@ -14007,6 +14007,18 @@ divides out the step at a meridian flip.</source>
       <source>P = {0:.6f} d ({1:.3f} h)   Minimum light JD {2:.5f} (UTC)   Binned amplitude {3:.3f} mag   {4:.1f} cycles covered</source>
       <translation>P = {0:.6f} d ({1:.3f} h)   极小亮度 JD {2:.5f} (UTC)   分箱振幅 {3:.3f} mag   覆盖 {4:.1f} 个周期</translation>
     </message>
+    <message>
+      <source>AAVSO Light Curves…</source>
+      <translation>AAVSO 光变曲线…</translation>
+    </message>
+    <message>
+      <source>Plot and period-search saved AAVSO files or the AAVSO database,
+with no frames loaded.  Export each night once, then open the
+files together there instead of measuring every sub again.</source>
+      <translation>绘制已保存的 AAVSO 文件或 AAVSO 数据库中的数据并搜索周期，
+无需加载任何帧。每晚导出一次，然后在该窗口中一并打开
+这些文件，而不必再次测量每个子帧。</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -22008,7 +22020,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Clear All</source>
-      <translation>清除全部</translation>
+      <translation>全部清除</translation>
     </message>
     <message>
       <source>Clear List</source>
@@ -29002,6 +29014,78 @@ For checking what rejection removed from individual frames. Integration runs a l
     <message>
       <source>MFDeconv failed for: {0}</source>
       <translation>以下组的 MFDeconv 失败：{0}</translation>
+    </message>
+    <message>
+      <source>Register {0} New → Integrate New Only</source>
+      <translation>配准 {0} 个新帧 → 仅集成新帧</translation>
+    </message>
+    <message>
+      <source>
+
+Or stack only the {0} new frame(s) into a master of their own.</source>
+      <translation>
+
+或者仅将 {0} 个新帧集成为一个单独的主场。</translation>
+    </message>
+    <message>
+      <source>Clear All Masters</source>
+      <translation>清除全部主场</translation>
+    </message>
+    <message>
+      <source>Remove every dark frame from this list. Files on disk are not touched.</source>
+      <translation>从此列表中移除所有暗场帧。磁盘上的文件不受影响。</translation>
+    </message>
+    <message>
+      <source>Remove every master dark from this list. Files on disk are not touched.</source>
+      <translation>从此列表中移除所有主暗场。磁盘上的文件不受影响。</translation>
+    </message>
+    <message>
+      <source>Remove every flat frame from this list. Files on disk are not touched.</source>
+      <translation>从此列表中移除所有平场帧。磁盘上的文件不受影响。</translation>
+    </message>
+    <message>
+      <source>Remove every master flat from this list. Files on disk are not touched.</source>
+      <translation>从此列表中移除所有主平场。磁盘上的文件不受影响。</translation>
+    </message>
+    <message>
+      <source>Remove every light frame from this list. Files on disk are not touched.</source>
+      <translation>从此列表中移除所有亮场帧。磁盘上的文件不受影响。</translation>
+    </message>
+    <message>
+      <source>Remove every frame from this list. The files stay on disk; frames you calibrate or add after this are listed again.</source>
+      <translation>从此列表中移除所有帧。文件保留在磁盘上；之后校准或添加的帧会再次列出。</translation>
+    </message>
+    <message>
+      <source>The files on disk are not touched.</source>
+      <translation>磁盘上的文件不受影响。</translation>
+    </message>
+    <message>
+      <source>Remove all {0} dark frame(s) from the list?</source>
+      <translation>从列表中移除全部 {0} 个暗场帧吗？</translation>
+    </message>
+    <message>
+      <source>Remove all {0} flat frame(s) from the list?</source>
+      <translation>从列表中移除全部 {0} 个平场帧吗？</translation>
+    </message>
+    <message>
+      <source>Remove all {0} light frame(s) from the list?</source>
+      <translation>从列表中移除全部 {0} 个亮场帧吗？</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master dark(s) from the list?</source>
+      <translation>从列表中移除全部 {0} 个主暗场吗？</translation>
+    </message>
+    <message>
+      <source>Remove all {0} master flat(s) from the list?</source>
+      <translation>从列表中移除全部 {0} 个主平场吗？</translation>
+    </message>
+    <message>
+      <source>Remove all {0} frame(s) from the Image Integration list?</source>
+      <translation>从图像集成列表中移除全部 {0} 帧吗？</translation>
+    </message>
+    <message>
+      <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
+      <translation>文件保留在磁盘上。之后校准或添加的帧会再次列出。</translation>
     </message>
   </context>
   <context>
@@ -54044,6 +54128,14 @@ Use Save 3D Viewer to put it somewhere else.</source>
       <source>Set Q back to {0:.2f} for every filter</source>
       <translation>将所有滤镜的 Q 恢复为 {0:.2f}</translation>
     </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (shown at full resolution)</source>
+      <translation>滤镜：{0}   Q：{1:.2f}   用于白平衡的恒星：{2}   （全分辨率）</translation>
+    </message>
+    <message>
+      <source>Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   (downsampled preview; zoom in for full resolution)</source>
+      <translation>滤镜：{0}   Q：{1:.2f}   用于白平衡的恒星：{2}   （预览已降采样；放大可查看全分辨率）</translation>
+    </message>
   </context>
   <context>
     <name>QuadBuildWorker</name>
@@ -69011,6 +69103,18 @@ No recalculation — uses cached images.</source>
       <source>⇄  Toggle Before / After</source>
       <translation>⇄  切换 之前 / 之后</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>去朦胧</translation>
+    </message>
+    <message>
+      <source>0.00 – 1.00  — lifts the haze veil from the whole image:
+darkens the sky background and deepens colour.
+Nothing is clipped; white stays white.</source>
+      <translation>0.00 – 1.00  — 去除整幅图像上的朦胧雾层：
+压暗天空背景并加深色彩。
+不会截断任何像素；白色保持白色。</translation>
+    </message>
   </context>
   <context>
     <name>ThemeEditorDialog</name>
@@ -75852,6 +75956,14 @@ Defined — aesthetics models.</source>
       <source>Unsharp Mask</source>
       <translation>USM 锐化</translation>
     </message>
+    <message>
+      <source>Dehaze</source>
+      <translation>去朦胧</translation>
+    </message>
+    <message>
+      <source>Amount (0.00 – 1.00):</source>
+      <translation>数量 (0.00 – 1.00)：</translation>
+    </message>
   </context>
   <context>
     <name>_TransformDialog</name>
@@ -77729,6 +77841,72 @@ small fields without an internet connection.</source>
       <source>about {0} UTC, read from the lighting ({1} UTC was entered)</source>
       <translation>约 {0} UTC，由光照推断（输入的是 {1} UTC）</translation>
     </message>
+    <message>
+      <source>Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. Right-click a feature for its details.</source>
+      <translation>滚轮：缩放。拖动：平移。双击：适应视图。Shift+拖动：测量。右键单击特征可查看详情。</translation>
+    </message>
+    <message>
+      <source>Measure</source>
+      <translation>测量</translation>
+    </message>
+    <message>
+      <source>{0} m</source>
+      <translation>{0} m</translation>
+    </message>
+    <message>
+      <source>{0} km</source>
+      <translation>{0} km</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (solve the image to measure in km)</source>
+      <translation>标尺：{0:.0f} px（解析图像后可按 km 测量）</translation>
+    </message>
+    <message>
+      <source>Ruler: {0:.0f} px (an end is off the Moon)</source>
+      <translation>标尺：{0:.0f} px（有一端不在月面上）</translation>
+    </message>
+    <message>
+      <source>Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}</source>
+      <translation>标尺：沿月面 {0}，{1:.0f} px，从 {2} 到 {3}</translation>
+    </message>
+    <message>
+      <source>Copy the measurement</source>
+      <translation>复制测量结果</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance along the Moon's surface,
+for example across a crater. Shift+drag measures without this button.
+Every drag adds a ruler. Drag an end to adjust it or the line to move it;
+right-click a ruler to delete it.</source>
+      <translation>在图像上拖动，测量沿月面的距离，
+例如横跨一个环形山。按住 Shift 拖动，无需此按钮即可测量。
+每次拖动都会添加一把标尺。拖动端点可调整，拖动线条可整体移动；
+右键单击标尺可将其删除。</translation>
+    </message>
+    <message>
+      <source>Delete this ruler</source>
+      <translation>删除此标尺</translation>
+    </message>
+    <message>
+      <source>Copy all measurements</source>
+      <translation>复制所有测量结果</translation>
+    </message>
+    <message>
+      <source>Clear all rulers</source>
+      <translation>清除所有标尺</translation>
+    </message>
+    <message>
+      <source>Open a copy of the image with the labels and rulers drawn in, as a new view</source>
+      <translation>以新视图打开绘有标签和标尺的图像副本</translation>
+    </message>
+    <message>
+      <source>Drag across the image to measure a distance. Every drag adds a ruler.</source>
+      <translation>在图像上拖动即可测量距离。每次拖动都会添加一把标尺。</translation>
+    </message>
+    <message>
+      <source>Measure distances: press Measure and drag across the image, or Shift+drag at any time.</source>
+      <translation>测量距离：按下“测量”并在图像上拖动，或随时按住 Shift 拖动。</translation>
+    </message>
   </context>
   <context>
     <name>SpectralCalibrationPresetDialog</name>
@@ -78008,6 +78186,434 @@ that image with them.</source>
       <translation>Gaia 盲解析器无法解析此图像：
 
 {0}</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurves</name>
+    <message>
+      <source>AAVSO returned an unexpected response</source>
+      <translation>AAVSO 返回了意外的响应</translation>
+    </message>
+    <message>
+      <source>All points have the same time.</source>
+      <translation>所有数据点的时间都相同。</translation>
+    </message>
+    <message>
+      <source>Converting times to BJD_TDB…</source>
+      <translation>正在将时间转换为 BJD_TDB…</translation>
+    </message>
+    <message>
+      <source>Looking up {0} in VSX…</source>
+      <translation>正在 VSX 中查询 {0}…</translation>
+    </message>
+    <message>
+      <source>The minimum period must be positive and below the maximum (the maximum is held to the {0:.3g}-day span of the data).</source>
+      <translation>最小周期必须为正值且小于最大周期（最大周期不超过数据的时间跨度 {0:.3g} 天）。</translation>
+    </message>
+    <message>
+      <source>Too few points for a period search (need at least 10).</source>
+      <translation>数据点太少，无法进行周期搜索（至少需要 10 个）。</translation>
+    </message>
+    <message>
+      <source>VSX has no star called “{0}”.</source>
+      <translation>VSX 中没有名为“{0}”的恒星。</translation>
+    </message>
+    <message>
+      <source>an AAVSO Exoplanet report (relative flux, not magnitudes)</source>
+      <translation>AAVSO 系外行星报告（相对流量，而非星等）</translation>
+    </message>
+    <message>
+      <source>no JD and magnitude columns</source>
+      <translation>没有 JD 列和星等列</translation>
+    </message>
+    <message>
+      <source>no usable observations</source>
+      <translation>没有可用的观测</translation>
+    </message>
+    <message>
+      <source>not an AAVSO Extended, Visual or data-download file</source>
+      <translation>不是 AAVSO Extended、Visual 或数据下载文件</translation>
+    </message>
+  </context>
+  <context>
+    <name>AAVSOLightCurvesDialog</name>
+    <message>
+      <source>AAVSO Extended or Visual Format files (what Export → AAVSO writes,
+or any WebObs submission), the CSV from the AAVSO website's data
+download, or a file saved here.  Pick several at once; opening
+more adds to what is loaded.</source>
+      <translation>AAVSO Extended 或 Visual 格式文件（即“导出 → AAVSO”写出的文件，
+或任何 WebObs 提交的文件）、AAVSO 网站数据下载得到的 CSV，
+或在此处保存的文件。可一次选择多个；再次打开
+会添加到已加载的数据中。</translation>
+    </message>
+    <message>
+      <source>AAVSO Light Curves</source>
+      <translation>AAVSO 光变曲线</translation>
+    </message>
+    <message>
+      <source>AAVSO files (*.txt *.csv *.dat *.tsv);;All files (*)</source>
+      <translation>AAVSO 文件 (*.txt *.csv *.dat *.tsv);;所有文件 (*)</translation>
+    </message>
+    <message>
+      <source>AAVSO has no observations of {0} in that date range.</source>
+      <translation>AAVSO 在该日期范围内没有 {0} 的观测。</translation>
+    </message>
+    <message>
+      <source>AAVSO: {0} observations of {1} by {2} observer(s), {3} → {4}</source>
+      <translation>AAVSO：{1} 的 {0} 条观测，来自 {2} 位观测者，{3} → {4}</translation>
+    </message>
+    <message>
+      <source>Align series</source>
+      <translation>对齐序列</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>全部</translation>
+    </message>
+    <message>
+      <source>Binned points over the data in the Light Curve tab (never across
+nights).  The Phase Fold tab always bins 50 points per cycle.</source>
+      <translation>在“光变曲线”选项卡中叠加在数据上的分箱点（从不跨夜
+分箱）。“相位折叠”选项卡始终按每周期 50 个点分箱。</translation>
+    </message>
+    <message>
+      <source>Bins:</source>
+      <translation>分箱：</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Canceled.</source>
+      <translation>已取消。</translation>
+    </message>
+    <message>
+      <source>Centre every night of every series on its own median before the
+period search and the fold.  For short-period stars (δ Scuti,
+RR Lyrae, short eclipsing binaries) whose zero point drifts from
+night to night.  Never for slow variables (Miras, semiregulars):
+their change from night to night is the signal.</source>
+      <translation>在周期搜索和折叠之前，将每个序列的每一晚都以
+其自身的中位数为中心。适用于零点逐夜漂移的短周期变星
+（盾牌座δ型、天琴座RR型、短周期食双星）。切勿用于
+变化缓慢的变星（刍藁型变星、半规则变星）：
+它们逐夜的变化本身就是信号。</translation>
+    </message>
+    <message>
+      <source>Check All</source>
+      <translation>全部勾选</translation>
+    </message>
+    <message>
+      <source>Check at least one series first.</source>
+      <translation>请先勾选至少一个序列。</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Cleared.</source>
+      <translation>已清除。</translation>
+    </message>
+    <message>
+      <source>Computing the periodogram of {0} points…</source>
+      <translation>正在计算 {0} 个数据点的周期图…</translation>
+    </message>
+    <message>
+      <source>Could not save:
+{0}</source>
+      <translation>无法保存：
+{0}</translation>
+    </message>
+    <message>
+      <source>Data</source>
+      <translation>数据</translation>
+    </message>
+    <message>
+      <source>Dates:</source>
+      <translation>日期：</translation>
+    </message>
+    <message>
+      <source>Download from AAVSO</source>
+      <translation>从 AAVSO 下载</translation>
+    </message>
+    <message>
+      <source>Downloading from AAVSO… {0:.1f} MB</source>
+      <translation>正在从 AAVSO 下载… {0:.1f} MB</translation>
+    </message>
+    <message>
+      <source>Downloading {0} from AAVSO…</source>
+      <translation>正在从 AAVSO 下载 {0}…</translation>
+    </message>
+    <message>
+      <source>Every observation AAVSO holds.  A well-observed star has hundreds
+of thousands (SS Cyg: ~110 MB for 2009–2026).</source>
+      <translation>AAVSO 保存的全部观测。观测充分的恒星有数十万条观测
+（SS Cyg：2009–2026 年 ~110 MB）。</translation>
+    </message>
+    <message>
+      <source>Failed: {0}</source>
+      <translation>失败：{0}</translation>
+    </message>
+    <message>
+      <source>Find Periods</source>
+      <translation>搜索周期</translation>
+    </message>
+    <message>
+      <source>From</source>
+      <translation>从</translation>
+    </message>
+    <message>
+      <source>Held to the span of the data: a longer period isn't covered even once.</source>
+      <translation>不超过数据的时间跨度：更长的周期连一个周期都覆盖不到。</translation>
+    </message>
+    <message>
+      <source>Light Curve</source>
+      <translation>光变曲线</translation>
+    </message>
+    <message>
+      <source>Lomb-Scargle periodogram of the checked series, each series
+centred on its own median.  A pulsator's period is the top peak;
+an eclipsing binary's is usually twice it (two minima per orbit).</source>
+      <translation>已勾选序列的 Lomb-Scargle 周期图，每个序列都以其自身
+中位数为中心。脉动变星的周期就是最高峰；食双星的
+周期通常是它的两倍（每个轨道周期有两次极小）。</translation>
+    </message>
+    <message>
+      <source>Maximum light</source>
+      <translation>极大亮度</translation>
+    </message>
+    <message>
+      <source>Minimum light</source>
+      <translation>极小亮度</translation>
+    </message>
+    <message>
+      <source>Nights</source>
+      <translation>夜数</translation>
+    </message>
+    <message>
+      <source>Observations of the star from the AAVSO International Database
+(VSX API, no login), added to what is loaded.  Your own
+submissions are there too.  When you publish AAVSO data, AAVSO
+asks for this acknowledgment:
+
+{0}</source>
+      <translation>来自 AAVSO 国际数据库的该星观测数据（VSX API，
+无需登录），会添加到已加载的数据中。您自己提交的
+观测也在其中。发表 AAVSO 数据时，AAVSO 要求
+附上以下致谢：
+
+{0}</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>One row per observer and band (and star).  Checked series are
+plotted and used by the period search; the plots show up to 8.</source>
+      <translation>每个观测者和波段（以及恒星）各占一行。已勾选的序列会被
+绘制并用于周期搜索；图表最多显示 8 个序列。</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files</source>
+      <translation>打开 AAVSO 文件</translation>
+    </message>
+    <message>
+      <source>Open AAVSO Files…</source>
+      <translation>打开 AAVSO 文件…</translation>
+    </message>
+    <message>
+      <source>Open AAVSO files, or download a star from AAVSO.  No frames needed.</source>
+      <translation>打开 AAVSO 文件，或从 AAVSO 下载某颗恒星的数据。无需图像帧。</translation>
+    </message>
+    <message>
+      <source>Period Search</source>
+      <translation>周期搜索</translation>
+    </message>
+    <message>
+      <source>Period:</source>
+      <translation>周期：</translation>
+    </message>
+    <message>
+      <source>Periodogram</source>
+      <translation>周期图</translation>
+    </message>
+    <message>
+      <source>Periodogram: best period {0:.7g} d of {1} points.</source>
+      <translation>周期图：最佳周期 {0:.7g} d（{1} 个数据点）。</translation>
+    </message>
+    <message>
+      <source>Periodogram: no peak found.</source>
+      <translation>周期图：未找到峰值。</translation>
+    </message>
+    <message>
+      <source>Phase 0:</source>
+      <translation>相位 0：</translation>
+    </message>
+    <message>
+      <source>Phase Fold</source>
+      <translation>相位折叠</translation>
+    </message>
+    <message>
+      <source>Plot</source>
+      <translation>图表</translation>
+    </message>
+    <message>
+      <source>Points</source>
+      <translation>点数</translation>
+    </message>
+    <message>
+      <source>Read {0} of {1} file(s): {2} observations added</source>
+      <translation>已读取 {1} 个文件中的 {0} 个：添加了 {2} 条观测</translation>
+    </message>
+    <message>
+      <source>Reading {0} file(s)…</source>
+      <translation>正在读取 {0} 个文件…</translation>
+    </message>
+    <message>
+      <source>Remove nightly offsets</source>
+      <translation>去除逐夜偏移</translation>
+    </message>
+    <message>
+      <source>Save Data</source>
+      <translation>保存数据</translation>
+    </message>
+    <message>
+      <source>Save Data…</source>
+      <translation>保存数据…</translation>
+    </message>
+    <message>
+      <source>Save Plot</source>
+      <translation>保存图表</translation>
+    </message>
+    <message>
+      <source>Save Plot…</source>
+      <translation>保存图表…</translation>
+    </message>
+    <message>
+      <source>Saved {0}</source>
+      <translation>已保存 {0}</translation>
+    </message>
+    <message>
+      <source>Saved {0} observations to {1}</source>
+      <translation>已将 {0} 条观测保存到 {1}</translation>
+    </message>
+    <message>
+      <source>Series</source>
+      <translation>序列</translation>
+    </message>
+    <message>
+      <source>Shift every series onto the first one's median, removing the zero-
+point offsets between observers, bands and comparison stars.  The
+period search always does this.</source>
+      <translation>将每个序列平移到第一个序列的中位数，消除
+观测者、波段和比较星之间的零点偏移。
+周期搜索始终会这样做。</translation>
+    </message>
+    <message>
+      <source>Star:</source>
+      <translation>恒星：</translation>
+    </message>
+    <message>
+      <source>The checked series as CSV in the AAVSO data-download layout,
+for opening here again (offline) or in other software.</source>
+      <translation>将已勾选的序列按 AAVSO 数据下载的格式保存为 CSV，
+以便日后在此处（离线）或其他软件中再次打开。</translation>
+    </message>
+    <message>
+      <source>The grid was capped at 3 million periods (coarser than 10× oversampling): narrow the period range for full resolution.</source>
+      <translation>网格上限为 300 万个周期（比 10× 过采样更粗）：缩小周期范围以获得完整分辨率。</translation>
+    </message>
+    <message>
+      <source>The plot in the open tab: 300 dpi PNG, PDF or SVG.</source>
+      <translation>当前选项卡中的图表：300 dpi PNG、PDF 或 SVG。</translation>
+    </message>
+    <message>
+      <source>The strongest peaks.  Click one to fold the data at it.</source>
+      <translation>最强的峰值。单击其中一个即可按该周期折叠数据。</translation>
+    </message>
+    <message>
+      <source>These files were not read:</source>
+      <translation>以下文件未能读取：</translation>
+    </message>
+    <message>
+      <source>Type the star's name first (e.g. V336 Aps).</source>
+      <translation>请先输入恒星名称（例如 V336 Aps）。</translation>
+    </message>
+    <message>
+      <source>Uncheck All</source>
+      <translation>全部取消勾选</translation>
+    </message>
+    <message>
+      <source>VSX Period</source>
+      <translation>VSX 周期</translation>
+    </message>
+    <message>
+      <source>VSX Period: {0:.7g} d</source>
+      <translation>VSX 周期：{0:.7g} d</translation>
+    </message>
+    <message>
+      <source>VSX epoch</source>
+      <translation>VSX 历元</translation>
+    </message>
+    <message>
+      <source>Where phase 0 sits: the faintest or brightest part of the folded
+curve, or the epoch in the star's VSX record (maximum light for a
+pulsator, minimum for an eclipsing binary).</source>
+      <translation>相位 0 的位置：折叠曲线最暗或最亮的部分，
+或该星 VSX 记录中的历元（脉动变星为极大，
+食双星为极小）。</translation>
+    </message>
+    <message>
+      <source>e.g. V336 Aps, SS Cyg, 000-BQM-244</source>
+      <translation>例如 V336 Aps、SS Cyg、000-BQM-244</translation>
+    </message>
+    <message>
+      <source>none</source>
+      <translation>无</translation>
+    </message>
+    <message>
+      <source>to</source>
+      <translation>至</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d   power {1:.3f}</source>
+      <translation>{0:.7g} d   功率 {1:.3f}</translation>
+    </message>
+    <message>
+      <source>{0:.7g} d  ({1:.3f} h)   power {2:.3f}</source>
+      <translation>{0:.7g} d  ({1:.3f} h)   功率 {2:.3f}</translation>
+    </message>
+    <message>
+      <source>{0} already loaded</source>
+      <translation>{0} 条此前已加载</translation>
+    </message>
+    <message>
+      <source>{0} fainter-than limits left out</source>
+      <translation>已略去 {0} 条“暗于”上限估计</translation>
+    </message>
+    <message>
+      <source>{0} min</source>
+      <translation>{0} 分钟</translation>
+    </message>
+    <message>
+      <source>{0} that failed AAVSO validation left out</source>
+      <translation>已略去 {0} 条未通过 AAVSO 验证的观测</translation>
+    </message>
+    <message>
+      <source>{0} unreadable rows</source>
+      <translation>{0} 行无法读取</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… 另有 {0} 个</translation>
+    </message>
+    <message>
+      <source>d</source>
+      <translation>d</translation>
     </message>
   </context>
 </TS>

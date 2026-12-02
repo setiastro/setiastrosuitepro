@@ -1235,21 +1235,26 @@ EPS = 1e-6
 # -----------------------------
 
 def _to_luma_local(a: np.ndarray) -> np.ndarray:
+    # Same as the other two engines. A mono frame as (1,H,W) used to fall through to the
+    # mean over the last axis (averaging along x), and (H,W,3) went through cv2's BT.601
+    # weights while (3,H,W) and the other engines use BT.709.
     a = np.asarray(a, dtype=np.float32)
     if a.ndim == 2:
         return a
-    # (H,W,3) or (3,H,W)
-    if a.ndim == 3 and a.shape[-1] == 3:
-        try:
-            import cv2
-            return cv2.cvtColor(a, cv2.COLOR_RGB2GRAY).astype(np.float32, copy=False)
-        except Exception:
-            pass
-        r, g, b = a[..., 0], a[..., 1], a[..., 2]
-        return (0.2126*r + 0.7152*g + 0.0722*b).astype(np.float32, copy=False)
-    if a.ndim == 3 and a.shape[0] == 3:
-        r, g, b = a[0], a[1], a[2]
-        return (0.2126*r + 0.7152*g + 0.0722*b).astype(np.float32, copy=False)
+    if a.ndim == 3:
+        # mono fast paths
+        if a.shape[-1] == 1:         # HWC mono
+            return a[..., 0].astype(np.float32, copy=False)
+        if a.shape[0] == 1:          # CHW mono
+            return a[0].astype(np.float32, copy=False)
+        # RGB
+        if a.shape[-1] == 3:         # HWC RGB
+            r, g, b = a[..., 0], a[..., 1], a[..., 2]
+            return (0.2126*r + 0.7152*g + 0.0722*b).astype(np.float32, copy=False)
+        if a.shape[0] == 3:          # CHW RGB
+            r, g, b = a[0], a[1], a[2]
+            return (0.2126*r + 0.7152*g + 0.0722*b).astype(np.float32, copy=False)
+    # fallback: average last axis
     return a.mean(axis=-1).astype(np.float32, copy=False)
 
 def _normalize_layout_single(a, color_mode):
@@ -1592,11 +1597,17 @@ def _star_mask_from_precomputed(
     max_radius_px: int,
     keep_floor: float,
     max_side: int,
-    status_cb=lambda s: None
+    status_cb=lambda s: None,
+    light_prof=None,
+    light_floor: float = 0.0,
 ) -> np.ndarray:
     """
     Build a KEEP weight map using a *downscaled detection / full-res draw* path.
     **Never writes to img_2d**; all drawing happens in a fresh `mask_u8`.
+
+    light_prof / light_floor: each star's disk also reaches out to where its light
+    (its flux x light_prof, a per-pixel radial profile per unit flux) is still at or
+    above light_floor; that radius is not capped by max_radius_px.
     """
     # Optional OpenCV fast path
     try:
@@ -1673,6 +1684,14 @@ def _star_mask_from_precomputed(
     MR = int(max(1, max_radius_px))
     G  = int(max(0, grow_px))
     ES = float(max(0.1, ellipse_scale))
+    lp = None
+    if light_prof is not None and light_floor > 0 and "flux" in objs.dtype.names:
+        lp = np.asarray(light_prof, dtype=np.float64)
+
+    def _light_r(o):
+        # the profile only falls, so the count of radii at/above the floor is the reach
+        f = float(o["flux"]) * s_back * s_back      # detection ran on an area-averaged copy
+        return int(np.count_nonzero(f * lp >= light_floor)) if f > 0 else 0
 
     drawn = 0
     if _HAS_CV2:
@@ -1685,6 +1704,8 @@ def _star_mask_from_precomputed(
             b = float(o["b"]) * s_back
             r = int(math.ceil(ES * max(a, b)))
             r = min(max(r, 0) + G, MR)
+            if lp is not None:
+                r = max(r, _light_r(o))
             if r <= 0:
                 continue
             _cv2.circle(mask_u8, (x, y), r, 1, thickness=-1, lineType=_cv2.LINE_8)
@@ -1699,6 +1720,8 @@ def _star_mask_from_precomputed(
             b = float(o["b"]) * s_back
             r = int(math.ceil(ES * max(a, b)))
             r = min(max(r, 0) + G, MR)
+            if lp is not None:
+                r = max(r, _light_r(o))
             if r <= 0:
                 continue
             y0 = max(0, y - r); y1 = min(H, y + r + 1)
@@ -1829,6 +1852,23 @@ _HUBER_PER_PIXEL = True     # Huber threshold = |delta| x per-pixel sigma when a
 _PAPER_STOP = True          # stop when successive clipped updates stop changing (paper App. C)
 _PAPER_STOP_TOL = 1e-4      # mean |u_k / u_(k-1) - 1| over pixels with data; paper: 1e-4..1e-6
 _MODEL_VARIANCE = True      # variance shot term from the seed model, not each frame's own pixels
+_FAST_PREP = True           # PSFs + star mask from the median seed, no per-frame detection
+_HALO_PSF = True            # PSF = each frame's core + the halo measured on the seed (large kernels: FFT path)
+_HALO_RMAX = 60             # px out to which the seed halo is measured
+_HALO_EE = 0.9995           # kernel radius: where the halo (with its power-law tail) holds this share
+_HALO_FRACTION = 0.5        # share of the halo beyond the core that is deconvolved (1.0 rings)
+_HALO_FRACTION_FAR = 0.75   # share of the outer halo (beyond 2-3 FWHM): 0.5 left a plateau, 1.0 undershot
+_CONV_MODE = "auto"         # torch convolutions: "auto" (time both once), "fft" or "direct"
+_HUBER_STAR_ABS = 0.8       # |Huber delta| inside star footprints when the user's is larger (nebula keeps theirs)
+_REGION_STOP = True         # stars, shadows and highlights each stop on their own (mfdeconv_prep.RegionStop)
+_STAR_ITERS = 3             # iterations the star footprints get, then they keep that state
+_SHADOW_TOL = 3e-4          # stop for the low-SNR nebula (more iterations there only add mottle)
+_HIGHLIGHT_TOL = 3e-5       # stop for the high-SNR nebula
+_HIGHLIGHT_SNR = 10.0       # seed signal-to-noise where shadows turn into highlights (soft, /2 .. x2)
+_FREEZE_GROW_PX = None      # the stars stop region's grow; None = the star mask's own Dilate (grow_px)
+_FREEZE_LIGHT_SIGMA = 1.0   # ...and out to where each star's own light falls below this x seed noise; 0 = off
+_HIDE_FROZEN_STARS = True   # once the stars stop, the data under their region drops out of the update
+_REJECTION_SINGLE_PASS = True   # 0 < strength < 1: one solve, rejected samples at weight 1 - strength
 
 
 def _stack_kernels(kernels) -> np.ndarray:
@@ -1861,11 +1901,13 @@ def _estimate_scalar_variance(a):
     mad = np.median(np.abs(a - med)) + 1e-6
     return float((1.4826 * mad) ** 2)
 
-def _weight_map(y, pred, huber_delta, var_map=None, mask=None):
+def _weight_map(y, pred, huber_delta, var_map=None, mask=None, delta_scale=None):
     """
     W = [psi(r)/r] * 1/(var + eps) * mask, psi=Huber
     If huber_delta<0, delta = (-huber_delta) * RMS(residual) via MAD.
     y,pred: (H,W) or (C,H,W). var_map/mask are 2D; broadcast if needed.
+    delta_scale: per-pixel |delta| (the user's on the nebula, smaller near stars), used
+    with the per-pixel threshold.
 
     Supports both NumPy arrays and torch tensors.
     """
@@ -1885,7 +1927,7 @@ def _weight_map(y, pred, huber_delta, var_map=None, mask=None):
             sd = torch.sqrt(torch.clamp(var_map, min=1e-12))
             if sd.ndim == 2 and r.ndim == 3:
                 sd = sd.unsqueeze(0)
-            delta_map = (-huber_delta) * sd
+            delta_map = ((-huber_delta) if delta_scale is None else delta_scale) * sd
             delta = 0.0
         elif huber_delta < 0:
             med = torch.median(r)
@@ -1943,7 +1985,7 @@ def _weight_map(y, pred, huber_delta, var_map=None, mask=None):
         sd = np.sqrt(np.maximum(var_map, 1e-12)).astype(np.float32, copy=False)
         if sd.ndim == 2 and r.ndim == 3:
             sd = sd[None, ...]
-        delta_map = (-huber_delta) * sd
+        delta_map = ((-huber_delta) if delta_scale is None else delta_scale) * sd
         delta = 0.0
     elif huber_delta < 0:
         med = np.median(r)
@@ -2129,6 +2171,76 @@ def _safe_inference_context():
     except Exception:
         return torch.no_grad
 
+class _FrameMask:
+    """One frame's data weights kept in parts: the star mask (one float map shared by every
+    frame), the no-data validity and the rejection map (bool, per frame). They are combined
+    per frame where used (on the GPU in the torch loop). Building them as full float maps
+    took ~75 s per solve pass on 83 frames, and the blended rejection solve did it twice,
+    holding 83 x 187 MB of copies each time."""
+    __slots__ = ("star", "valid", "rej", "rej_w")
+
+    def __init__(self, star=None, valid=None, rej=None, rej_w=0.0):
+        # rej_w: weight a rejected sample keeps (0 = left out; soft single-pass rejection)
+        self.star, self.valid, self.rej, self.rej_w = star, valid, rej, float(rej_w)
+
+    def empty(self):
+        return self.star is None and self.valid is None and self.rej is None
+
+
+def _frame_mask_np(fm):
+    if fm is None or not isinstance(fm, _FrameMask):
+        return fm
+    if fm.empty():
+        return None
+    m = None if fm.star is None else np.asarray(fm.star, dtype=np.float32)
+    for b, w0 in ((fm.valid, 0.0), (fm.rej, fm.rej_w)):
+        if b is not None:
+            f = b.astype(np.float32) if w0 == 0.0 else (w0 + (1.0 - w0) * b.astype(np.float32))
+            m = f if m is None else m * f
+    return m
+
+
+def _frame_mask_t(fm, like, cache):
+    """Torch version: the shared star mask is uploaded once (cache), the bool maps per frame."""
+    if fm is None or not isinstance(fm, _FrameMask):
+        return None if fm is None else torch.as_tensor(fm, dtype=like.dtype, device=like.device)
+    if fm.empty():
+        return None
+    m = None
+    if fm.star is not None:
+        key = id(fm.star)
+        if key not in cache:
+            cache[key] = like.new_tensor(np.asarray(fm.star, dtype=np.float32))
+        m = cache[key]
+    for b, w0 in ((fm.valid, 0.0), (fm.rej, fm.rej_w)):
+        if b is not None:
+            bt = torch.as_tensor(np.ascontiguousarray(b).view(np.uint8), device=like.device).to(like.dtype)
+            if w0 != 0.0:
+                bt = w0 + (1.0 - w0) * bt
+            m = bt if m is None else m * bt
+    return m
+
+
+def _ensure_bool_masks(masks, data):
+    """Rejection maps as bool (H,W) per frame (True = use the sample), fitted to the data.
+    A bool map of the right shape is used as it is (no copy: 83 frames x 47 MB)."""
+    out = []
+    for a, m in zip(data, masks):
+        if m is None:
+            out.append(None)
+            continue
+        mm = np.asarray(m)
+        if mm.ndim == 3:
+            mm = mm[0]
+        base = a if a.ndim == 2 else a[0]
+        if tuple(mm.shape) != tuple(base.shape):
+            mm = _center_crop(mm, base.shape[0], base.shape[1])
+        if mm.dtype != np.bool_:
+            mm = mm > 0
+        out.append(np.ascontiguousarray(mm))
+    return out
+
+
 def _ensure_mask_list(masks, data):
     # 1s where valid, 0s where invalid (soft edges allowed)
     # np.ones(shape), not ones_like: `data` may be _ShapeProbe stand-ins, and
@@ -2137,10 +2249,13 @@ def _ensure_mask_list(masks, data):
     if masks is None:
         return [np.ones(tuple((a if a.ndim==2 else a[0]).shape), dtype=np.float32) for a in data]
     out = []
+    memo = {}                                # one mask shared by every frame: prepared once
     for a, m in zip(data, masks):
         base = a if a.ndim==2 else a[0]      # mask is 2D; shared across channels
         if m is None:
             out.append(np.ones(tuple(base.shape), dtype=np.float32))
+        elif id(m) in memo and memo[id(m)].shape == tuple(base.shape):
+            out.append(memo[id(m)])
         else:
             mm = np.asarray(m, dtype=np.float32)
             if mm.ndim == 3:   # tolerate (1,H,W) or (C,H,W)
@@ -2150,7 +2265,8 @@ def _ensure_mask_list(masks, data):
                 Ht, Wt = base.shape
                 mm = _center_crop(mm, Ht, Wt)
             # keep as float weights in [0,1] (do not threshold!)
-            out.append(np.clip(mm.astype(np.float32, copy=False), 0.0, 1.0))
+            memo[id(m)] = np.clip(mm.astype(np.float32, copy=False), 0.0, 1.0)
+            out.append(memo[id(m)])
     return out
 
 def _ensure_var_list(variances, data):
@@ -2223,6 +2339,33 @@ def _conv2_same_np(a: np.ndarray, k: np.ndarray) -> np.ndarray:
 
 def _solve_super_psf_from_native(f_native: np.ndarray, r: int, sigma: float = 1.1,
                                  iters: int = 500, lr: float = 0.1) -> np.ndarray:
+    """Super-res PSF for any kernel size. A halo kernel (70-160 px) solved whole took
+    ~18 s per frame; only its core needs the solve (below), the smooth halo is lifted by
+    the same sum-preserving replicate + tent interpolation, and the two are cross-faded."""
+    f = np.asarray(f_native, dtype=np.float64)
+    K = int(f.shape[0])
+    CORE = 41
+    if K <= CORE + 8:
+        return _solve_super_psf_core(f_native, r, sigma=sigma, iters=iters, lr=lr)
+    r = int(r)
+    c, h0 = K // 2, CORE // 2
+    f = np.clip(f, 0.0, None); f /= max(float(f.sum()), 1e-12)
+    core = f[c - h0:c + h0 + 1, c - h0:c + h0 + 1]
+    s_core = float(core.sum())
+    h_core = _solve_super_psf_core(core, r, sigma=sigma, iters=iters, lr=lr).astype(np.float64) * s_core
+    t1 = np.concatenate([np.arange(1, r + 1), np.arange(r - 1, 0, -1)]).astype(np.float64)
+    t = np.outer(t1, t1); t /= t.sum()
+    big = _conv_same_np(np.kron(f, np.ones((r, r))) / (r * r), t)          # smooth lift, sum kept
+    Kr, Cr = K * r, CORE * r
+    o = (Kr - Cr) // 2
+    yy, xx = np.mgrid[0:Cr, 0:Cr] - (Cr - 1) / 2.0
+    w = np.clip(((Cr / 2.0) - np.hypot(yy, xx)) / (2.0 * r), 0.0, 1.0)  # 1 inside, fades over the last 2 native px
+    big[o:o + Cr, o:o + Cr] = w * h_core + (1.0 - w) * big[o:o + Cr, o:o + Cr]
+    return _normalize_psf(np.clip(big, 0.0, None).astype(np.float32))
+
+
+def _solve_super_psf_core(f_native: np.ndarray, r: int, sigma: float = 1.1,
+                          iters: int = 500, lr: float = 0.1) -> np.ndarray:
     """
     Super-res PSF h, (r*k)x(r*k) for a k x k native PSF f, with f = sum_pool(h) * g_sigma.
     Returns h normalised to sum 1.
@@ -2879,6 +3022,291 @@ def _pad_kernel_to(k: np.ndarray, K: int) -> np.ndarray:
     s = float(out.sum())
     return out if s <= 0 else (out / s).astype(np.float32, copy=False)
 
+def _fft_good_size(n: int) -> int:
+    """Smallest m >= n with no prime factor above 7. cuFFT is fast there; on the raw
+    padded sizes it measured 17-64 ms per 47 MP convolution and seconds for 3 channels."""
+    m = int(n)
+    while True:
+        k = m
+        for p in (2, 3, 5, 7):
+            while k % p == 0:
+                k //= p
+        if k == 1:
+            return m
+        m += 1
+
+
+_CONV_CHOICE = {}
+
+
+class _ConvOps:
+    """Forward (convolution with each frame's PSF) and adjoint (correlation with it) for
+    the torch solver, by cuDNN direct convolution or by FFT, the same reflect-padded
+    'same' operator either way (they agree to float rounding).
+
+    Direct cost grows with the kernel area (19 px: ~50 ms, 41 px: 130 ms per 47 MP
+    frame); the FFT path costs the same for any size, which is what a kernel holding a
+    star's whole halo (70-80 px) needs. Per frame: one kernel transform (the adjoint
+    uses its conjugate), one inverse for the prediction, two forward/inverse pairs for
+    the adjoint; the image transform is made once per iteration. "auto" times one
+    frame's work both ways on the real image size and keeps the faster; a device
+    without FFT support (some DirectML builds) stays on direct.
+    """
+
+    def __init__(self, psfs, psf_t, psfT_t, shape_hw, dtype, device, mode="auto", status_cb=lambda s: None):
+        self.psfs, self.psf_t, self.psfT_t = psfs, psf_t, psfT_t
+        self.H, self.W = int(shape_hw[0]), int(shape_hw[1])
+        self.dtype, self.device = dtype, device
+        self.fft = False
+        self._xf = None
+        self._kf = (None, None)
+        kh, kw = (int(v) for v in psfs[0].shape[-2:])
+        self.kh, self.kw = kh, kw
+        if str(mode).lower() == "direct" or any(tuple(k.shape[-2:]) != (kh, kw) for k in psfs):
+            return
+        self.Nh = _fft_good_size(self.H + kh - 1)
+        self.Nw = _fft_good_size(self.W + kw - 1)
+        key = (self.H, self.W, kh, kw, int(psfs[0].shape[0]) if np.ndim(psfs[0]) == 3 else 1, str(device), str(mode))
+        if key in _CONV_CHOICE:                  # e.g. the second rejection pass: same answer
+            self.fft = _CONV_CHOICE[key]
+            return
+        try:
+            self.fft = self._choose(str(mode).lower(), status_cb)
+        except Exception as e:
+            self.fft = False
+            status_cb(f"MFDeconv: FFT convolution unavailable here ({type(e).__name__}); using direct")
+        _CONV_CHOICE[key] = self.fft
+
+    def _pad(self, t):
+        kh, kw = self.kh, self.kw
+        return torch.nn.functional.pad(t[None], (kw // 2, kw - kw // 2 - 1, kh // 2, kh - kh // 2 - 1),
+                                       mode="reflect")[0]
+
+    def _kernel(self, fidx):
+        if self._kf[0] != fidx:
+            k = torch.as_tensor(np.ascontiguousarray(self.psfs[fidx]), dtype=self.dtype, device=self.device)
+            self._kf = (fidx, torch.fft.rfft2(k, s=(self.Nh, self.Nw)))
+        return self._kf[1]
+
+    def begin(self, x):
+        """Once per iteration, before the frame loop: the transform every frame shares."""
+        if self.fft:
+            t = x if x.ndim == 3 else x[None]
+            self._xf = torch.fft.rfft2(self._pad(t), s=(self.Nh, self.Nw))
+            self._kf = (None, None)
+
+    def forward(self, x, fidx):
+        if not self.fft:
+            return _conv_same_torch(x, self.psf_t[fidx])
+        y = torch.fft.irfft2(self._xf * self._kernel(fidx), s=(self.Nh, self.Nw))
+        y = y[..., self.kh - 1:self.kh - 1 + self.H, self.kw - 1:self.kw - 1 + self.W]
+        return y if x.ndim == 3 else y[0]
+
+    def adjoint(self, a, fidx):
+        if not self.fft:
+            return _conv_same_torch(a, self.psfT_t[fidx])
+        t = a if a.ndim == 3 else a[None]
+        A = torch.fft.rfft2(self._pad(t), s=(self.Nh, self.Nw))
+        c = torch.fft.irfft2(A * torch.conj(self._kernel(fidx)), s=(self.Nh, self.Nw))[..., :self.H, :self.W]
+        return c if a.ndim == 3 else c[0]
+
+    def _choose(self, mode, status_cb):
+        import time as _time
+        C = int(self.psfs[0].shape[0]) if np.ndim(self.psfs[0]) == 3 else 1
+        x = torch.rand((C, self.H, self.W), dtype=self.dtype, device=self.device)
+
+        def frame(use_fft):
+            self.fft = use_fft
+            self.begin(x)
+            self._kf = (None, None)
+            p = self.forward(x, 0)
+            self.adjoint(p, 0)
+            self.adjoint(p, 0)
+
+        def sync():
+            if self.device.type == "cuda":
+                torch.cuda.synchronize()
+        frame(True); sync()                   # also proves the device can do it
+        if mode == "fft":
+            return True
+        times = {}
+        t0 = _time.perf_counter()
+        frame(True); sync()
+        times[True] = _time.perf_counter() - t0
+        # Direct cost is proportional to the output pixels, so it is timed on a quarter of
+        # the frame and scaled. Timing it on the full frame twice cost ~20 s per run for
+        # 314 px SR kernels (~10 s a frame); a warm-up already far slower than FFT decides.
+        h = min(self.H, max(self.H // 4, 4 * self.kh))
+        xs = x[:, :h].contiguous()
+
+        def strip():
+            p = _conv_same_torch(xs, self.psf_t[0])
+            _conv_same_torch(p, self.psfT_t[0])
+            _conv_same_torch(p, self.psfT_t[0])
+
+        t0 = _time.perf_counter()
+        strip(); sync()
+        times[False] = (_time.perf_counter() - t0) * self.H / h
+        if times[False] < 3.0 * times[True]:  # close: time it again, warmed up
+            t0 = _time.perf_counter()
+            strip(); sync()
+            times[False] = (_time.perf_counter() - t0) * self.H / h
+        pick = times[True] < times[False]
+        status_cb(f"MFDeconv: {self.kh}x{self.kw} kernels: FFT {1000 * times[True]:.0f} ms vs direct "
+                  f"{1000 * times[False]:.0f} ms per frame -> {'FFT' if pick else 'direct'}")
+        return pick
+
+
+def _seed_kernel_size(fwhm_px: float) -> int:
+    """PSF kernel size for the seed-built PSFs: about 2 x the half-max FWHM (odd, 11..51).
+
+    That is the size the per-frame estimator really used: it aimed at +-4 sigma but its
+    FWHM read about half the true width (13..21 px kernels for ~9.5 px IC 410 stars).
+    On those frames 19 px gave star flux 1.00, no ring and -31 % FWHM; +-4 sigma (35 px)
+    also collapses the halo and rang (-0.83 sigma), 25 px -0.52 sigma.
+    """
+    k = int(np.ceil(2.0 * max(float(fwhm_px), 1.0)))
+    k += 1 - (k % 2)
+    return int(min(51, max(11, k)))
+
+
+def _psfs_and_mask_from_seed(seed_native, n, get_frame, frame_max, *, per_channel, chan3, make_mask,
+                             star_mask_cfg=None, varmap_cfg=None, workers=8, status_cb=lambda s: None):
+    """Per-frame PSFs and ONE star mask from the median seed (mfdeconvsport's, for frames
+    read from their memmaps: get_frame(i) may be a lazy memmap, only the pixels around
+    the catalogue stars are read).
+
+    The frames are registered, so stars are found once on the low-noise seed and each
+    frame only cuts its own pixels there. The kernel is the frame's core plus the halo
+    measured on the seed. The star mask is drawn from the seed with its threshold in the
+    seed's own per-pixel noise and is shared by every frame. Returns (psfs, masks, freeze_keep: the stars' stop region) or
+    (None, None, None) when the seed has no usable star (the caller falls back to per-frame
+    detection).
+    """
+    from setiastro.saspro.mfdeconv_prep import (seed_star_catalog, seed_psf_fwhm, frame_psfs,
+                                                seed_halo_profile, assemble_halo_kernel)
+    sn = np.asarray(seed_native, dtype=np.float32)
+    # (1,H,W) is PerChannel on mono frames; _to_luma_local here would average over x
+    L = np.ascontiguousarray(sn[0] if (sn.ndim == 3 and sn.shape[0] == 1) else _to_luma_local(sn), dtype=np.float32)
+    cat = seed_star_catalog(L, max_stars=80, status_cb=status_cb)
+    if cat is None:
+        return None, None, None
+    # One kernel size for every frame (one convolution shape on the GPU), from the
+    # seed's own PSF: the seed carries the registration blur too, so it is no
+    # narrower than a typical frame.
+    fwhm = seed_psf_fwhm(L, cat, _auto_ksize_from_fwhm(cat["fwhm"] * 3.0, kmax=61))
+    cat = dict(cat, fwhm=fwhm)
+    k = _seed_kernel_size(fwhm)
+    status_cb(f"MFDeconv: seed PSF FWHM≈{fwhm:.2f}px → kernel {k}×{k} for all frames")
+
+    def _fallback(i):
+        g = _gaussian_psf(cat["fwhm"], ksize=k)
+        return np.stack([g] * 3, 0) if (per_channel and chan3) else g
+
+    # The halo: measured once on the seed, joined to each frame's own core. The kernel
+    # then holds (nearly) all of a star's light, so none is left behind as a halo shelf.
+    halo = seed_halo_profile(L, cat, r_max=_HALO_RMAX, ee_keep=_HALO_EE, status_cb=status_cb) if _HALO_PSF else None
+    cut_kw = None
+    if halo is not None:
+        # cores take their sky from beyond the halo, so they meet it at the same level
+        cut_kw = {"bg_radii": (halo["R"] + 8, halo["R"] + 20), "radial_wings": False}
+    raw, used = frame_psfs(n, get_frame, cat, k, per_channel=per_channel, clip_levels=frame_max,
+                           max_stars=80, fallback=_fallback, status_cb=status_cb, cut_kw=cut_kw,
+                           workers=workers)
+    if halo is not None:
+        r_b = max(3, k // 2 - 2)
+        r_t = int(min(halo["R"], round(2.5 * fwhm)))
+
+        def _one(p):
+            return assemble_halo_kernel(p, halo, r_b, frame_prof=None, r_t=r_t, fraction=_HALO_FRACTION,
+                                        fraction_far=_HALO_FRACTION_FAR, r_far=(2.0 * fwhm, 3.0 * fwhm))
+        with ThreadPoolExecutor(max_workers=max(1, min(8, os.cpu_count() or 4))) as _ex:
+            raw = list(_ex.map(_one, raw))
+    psfs = []
+    for i, p in enumerate(raw, start=1):
+        p = _per_channel_kernel(p, lambda q: _soften_psf(_normalize_psf(q.astype(np.float32, copy=False)), sigma_px=0.25))
+        psfs.append(p)
+        if p.ndim == 3:
+            fw = "/".join(f"{_psf_fwhm_px(p[c]):.2f}" for c in range(p.shape[0]))
+            status_cb(f"MFDeconv: PSF{i}: ksize={p.shape[-1]} | FWHM≈{fw}px (R/G/B) | stars={used[i - 1]}")
+        else:
+            status_cb(f"MFDeconv: PSF{i}: ksize={p.shape[0]} | FWHM≈{_psf_fwhm_px(p):.2f}px | stars={used[i - 1]}")
+    masks = None
+    freeze_keep = None
+    if make_mask or _REGION_STOP:
+        vmc = varmap_cfg or {}
+        smc = star_mask_cfg or {}
+        sky_map, _rms, err_seed = _sep_background_precompute(L, bw=int(vmc.get("bw", 64)), bh=int(vmc.get("bh", 64)))
+        # thresh_sigma in units of the SEED's own per-pixel noise (neighbour differences:
+        # nebula structure barely moves them). In one frame's noise, and with detection
+        # on a 4x-shrunk copy of the ~80-frame median, "4 sigma" was ~100 sigma of what
+        # was searched: only bright stars were masked and the ordinary ones rang
+        # (IC 410, Frank's field: -1.2 sigma at r ~ 10 px on 23 of 25 stars; -0.35, 3 of 25).
+        err = None
+        try:
+            dx = (L[::2, 1::2][:, :L.shape[1] // 2 - 1] - L[::2, 0::2][:, :L.shape[1] // 2 - 1]).ravel()
+            dx = dx[np.isfinite(dx) & (dx != 0.0)]
+            err = 1.4826 * float(np.median(np.abs(dx - np.median(dx)))) / np.sqrt(2.0)
+        except Exception:
+            err = None
+        if not err or not np.isfinite(err) or err <= 0:
+            err = float(err_seed)
+    if make_mask:
+        mask = _star_mask_from_precomputed(
+            L, sky_map, err,
+            thresh_sigma = smc.get("thresh_sigma", THRESHOLD_SIGMA),
+            max_objs     = smc.get("max_objs", STAR_MASK_MAXOBJS),
+            grow_px      = smc.get("grow_px", GROW_PX),
+            ellipse_scale= smc.get("ellipse_scale", ELLIPSE_SCALE),
+            soft_sigma   = smc.get("soft_sigma", SOFT_SIGMA),
+            max_radius_px= smc.get("max_radius_px", MAX_STAR_RADIUS),
+            keep_floor   = smc.get("keep_floor", KEEP_FLOOR),
+            max_side     = smc.get("max_side", STAR_MASK_MAXSIDE),
+            status_cb    = status_cb,
+        )
+        status_cb("MFDeconv: one star mask from the seed, shared by all frames")
+        masks = [mask] * n
+    if _REGION_STOP:
+        # The STARS stop region (mfdeconv_prep.RegionStop): the star mask's detections and
+        # Dilate, drawn hard (keep floor 0), also when the weighting mask is off. The dark
+        # ring forms in the nebula 6-16 px around ordinary stars whenever that ring keeps
+        # iterating, so the region must cover it. IC 410 Ha, Frank's field, 27 stars
+        # ringing below -0.5 sigma / nebula detail: no grow 22 (x1.70), 10 px 8 (x1.54),
+        # 16 px 4 (x1.52), 25 px 3 (x1.47); the old stop 23 (x1.67). Dilate is the knob.
+        # Bright stars: the disk above stops ~25 px out whatever the star, but a bright
+        # star's light reaches much further, and the nebula iterating just past the edge
+        # dug a moat 2-8 sigma deep (IC 410, Frank's v10). So each star's region also
+        # reaches to where its own light (flux x the seed's halo profile) falls below
+        # _FREEZE_LIGHT_SIGMA x the seed's pixel noise: ~45 px for his brightest, ~20 px
+        # for an ordinary star (under the Dilate disk, so those are unchanged).
+        lprof = None
+        if _FREEZE_LIGHT_SIGMA:
+            try:
+                hp = halo if halo is not None else seed_halo_profile(L, cat, r_max=_HALO_RMAX, ee_keep=_HALO_EE)
+                lprof = None if hp is None else hp["prof"]
+            except Exception:
+                lprof = None
+        try:
+            freeze_keep = _star_mask_from_precomputed(
+                L, sky_map, err,
+                thresh_sigma = smc.get("thresh_sigma", THRESHOLD_SIGMA),
+                max_objs     = smc.get("max_objs", STAR_MASK_MAXOBJS),
+                grow_px      = smc.get("grow_px", GROW_PX) if _FREEZE_GROW_PX is None else _FREEZE_GROW_PX,
+                ellipse_scale= smc.get("ellipse_scale", ELLIPSE_SCALE),
+                soft_sigma   = smc.get("soft_sigma", SOFT_SIGMA),
+                max_radius_px= smc.get("max_radius_px", MAX_STAR_RADIUS),
+                keep_floor   = 0.0,
+                max_side     = smc.get("max_side", STAR_MASK_MAXSIDE),
+                status_cb    = lambda s: None,
+                light_prof   = lprof,
+                light_floor  = float(_FREEZE_LIGHT_SIGMA or 0.0) * float(err),
+            )
+        except Exception as e:
+            status_cb(f"MFDeconv: star stop region skipped ({e})")
+            freeze_keep = None
+    return psfs, masks, freeze_keep
+
+
 class _ShapeProbe:
     """
     Minimal shape-only stand-in for ndarray objects used by
@@ -2943,6 +3371,10 @@ def multiframe_deconv_normal_rebuild(
     star_mask_ref_path: str | None = None,
     low_mem: bool = False,
     scratch_dir: str | None = None,
+    # >>> where to stop (None = the module defaults)
+    star_iters: int | None = None,
+    shadow_tol: float | None = None,
+    highlight_tol: float | None = None,
 ):
     """
     NORMAL rebuild, OOM-safe version:
@@ -2955,6 +3387,9 @@ def multiframe_deconv_normal_rebuild(
     """
 
     max_iters = max(1, int(iters))
+    star_iters = _STAR_ITERS if star_iters is None else max(0, int(star_iters))
+    shadow_tol = _SHADOW_TOL if shadow_tol is None else max(1e-8, float(shadow_tol))
+    highlight_tol = _HIGHLIGHT_TOL if highlight_tol is None else max(1e-8, float(highlight_tol))
     min_iters = max(1, int(min_iters))
     if min_iters > max_iters:
         min_iters = max_iters
@@ -3054,6 +3489,11 @@ def multiframe_deconv_normal_rebuild(
     def _load_frame_native(i: int) -> np.ndarray:
         return _load_frame_from_info(frame_infos[i])
 
+    def _frame_view(i: int):
+        """Frame i as a read-only memmap: only the pages actually touched are read."""
+        fi = frame_infos[int(i)]
+        return np.memmap(fi["path"], mode="r", dtype=fi["dtype"], shape=tuple(fi["shape"]))
+
     # lightweight shape probes only, not full data arrays
     data_probe = [_ShapeProbe(fi["shape"]) for fi in frame_infos]
 
@@ -3133,44 +3573,51 @@ def multiframe_deconv_normal_rebuild(
     # ------------------------------------------------------------------
     # PSFs + optional assets
     # ------------------------------------------------------------------
-    psfs, masks_auto, vars_auto, var_paths_auto = _build_psf_and_assets(
-        paths,
-        make_masks=bool(use_star_masks),
-        # With the model variance the per-frame maps are built after the seed.
-        make_varmaps=bool(use_variance_maps) and not (_MODEL_VARIANCE and variances is None),
-        status_cb=status_cb,
-        save_dir=None,
-        star_mask_cfg=star_mask_cfg,
-        varmap_cfg=varmap_cfg,
-        star_mask_ref_path=star_mask_ref_path,
-        Ht=Ht, Wt=Wt, color_mode=color_mode,
-        per_channel=(str(color_mode).lower() != "luma"),
-    )
-
-    gc.collect()
-
-    # ------------------------------------------------------------------
-    # SR lift of PSFs if needed
-    # ------------------------------------------------------------------
+    # The fast path builds them from the median seed further down (stars found once,
+    # each frame only cut at those positions, from its memmap); the per-frame
+    # detection path stays for runs that need per-frame variance maps.
     r = int(max(1, super_res_factor))
-    if r > 1:
-        status_cb(f"MFDeconv: Super-resolution r={r} with σ={sr_sigma} — solving SR PSFs…")
-        _process_gui_events_safely()
-        sr_psfs = []
-        for i, k_native in enumerate(psfs, start=1):
-            h = _per_channel_kernel(k_native, lambda k2: _solve_super_psf_from_native(
-                k2,
-                r=r,
-                sigma=float(sr_sigma),
-                iters=int(sr_psf_opt_iters),
-                lr=float(sr_psf_opt_lr),
-            ))
-            sr_psfs.append(h)
-            status_cb(f"  SR-PSF{i}: native {k_native.shape[-1]} → {h.shape[-1]} (sum={h.sum():.6f})")
-        psfs = sr_psfs
+    per_channel = (str(color_mode).lower() != "luma")
+    need_frame_varmaps = bool(use_variance_maps) and not (_MODEL_VARIANCE and variances is None)
+    fast_prep = bool(_FAST_PREP) and not need_frame_varmaps
+    psfs = masks_auto = vars_auto = var_paths_auto = freeze_keep = None
+    if not fast_prep:
+        psfs, masks_auto, vars_auto, var_paths_auto = _build_psf_and_assets(
+            paths,
+            make_masks=bool(use_star_masks),
+            make_varmaps=need_frame_varmaps,
+            status_cb=status_cb,
+            save_dir=None,
+            star_mask_cfg=star_mask_cfg,
+            varmap_cfg=varmap_cfg,
+            star_mask_ref_path=star_mask_ref_path,
+            Ht=Ht, Wt=Wt, color_mode=color_mode,
+            per_channel=per_channel,
+        )
+        gc.collect()
 
-    flip_psf = [_flip_kernel(k) for k in psfs]
-    _emit_pct(0.20, "PSF Ready")
+    def _lift_psfs(psfs):
+        # SR lift of PSFs if needed
+        if r > 1:
+            status_cb(f"MFDeconv: Super-resolution r={r} with σ={sr_sigma} — solving SR PSFs…")
+            _process_gui_events_safely()
+            sr_psfs = []
+            for i, k_native in enumerate(psfs, start=1):
+                h = _per_channel_kernel(k_native, lambda k2: _solve_super_psf_from_native(
+                    k2,
+                    r=r,
+                    sigma=float(sr_sigma),
+                    iters=int(sr_psf_opt_iters),
+                    lr=float(sr_psf_opt_lr),
+                ))
+                sr_psfs.append(h)
+                status_cb(f"  SR-PSF{i}: native {k_native.shape[-1]} → {h.shape[-1]} (sum={h.sum():.6f})")
+            psfs = sr_psfs
+        return psfs
+
+    if psfs is not None:
+        psfs = _lift_psfs(psfs)
+        _emit_pct(0.20, "PSF Ready")
 
     # ------------------------------------------------------------------
     # seed creation
@@ -3178,6 +3625,7 @@ def multiframe_deconv_normal_rebuild(
     def _seed_progress(frac, msg):
         _emit_pct(0.25 + 0.15 * float(frac), f"seed: {msg}")
 
+    frame_max = None
     seed_mode_s = str(seed_mode).lower().strip()
     if seed_mode_s not in ("integrated", "robust", "median"):
         seed_mode_s = "robust"
@@ -3214,18 +3662,27 @@ def multiframe_deconv_normal_rebuild(
         seed_native = _sanitize_numeric(seed_native)
 
     elif seed_mode_s == "median":
-        status_cb("MFDeconv: Building median seed (tiled, streaming)…")
-        seed_native = _seed_median_streaming(
-            paths,
-            Ht,
-            Wt,
-            color_mode=color_mode,
-            tile_hw=(256, 256),
-            status_cb=status_cb,
-            progress_cb=_seed_progress,
-            io_workers=(2 if low_mem else 4),
-            tile_loader=tile_loader,
-        )
+        # Row bands on the GPU through torch_rejection (lower median, 0.0 = no-data
+        # ignored; the same result on CPU), read straight from the frame memmaps, one
+        # band of every frame at a time. Also gives each frame's maximum for the PSF
+        # clipped-core test.
+        status_cb("MFDeconv: Building median seed (row bands from the frame memmaps)…")
+        from setiastro.saspro.mfdeconv_prep import median_seed
+        _shp0 = tuple(frame_infos[0]["shape"])
+        C0 = 1 if len(_shp0) == 2 else int(_shp0[0])
+
+        def _band(i, y0, y1):
+            mm = _frame_view(i)
+            b = mm[None, y0:y1] if mm.ndim == 2 else mm[:, y0:y1]
+            return np.array(b, dtype=np.float32)        # float16 memmaps (low_mem) widen here
+
+        seed_cube, frame_max = median_seed(
+            _band, len(frame_infos), C0, Ht, Wt,
+            torch=(torch if use_torch else None), device=(_torch_device() if use_torch else None),
+            status_cb=status_cb, budget_bytes=((256 << 20) if low_mem else (1 << 30)),
+            io_workers=(2 if low_mem else 4))
+        seed_native = seed_cube[0] if len(_shp0) == 2 else seed_cube
+        del seed_cube
 
     else:
         status_cb("MFDeconv: Building robust seed (live μ-σ streaming)…")
@@ -3235,6 +3692,23 @@ def multiframe_deconv_normal_rebuild(
             clip_sigma=5.0,
             progress_cb=_seed_progress,
         )
+
+    if psfs is None:
+        psfs, masks_auto, freeze_keep = _psfs_and_mask_from_seed(
+            seed_native, len(frame_infos), _frame_view, frame_max,
+            per_channel=per_channel,
+            chan3=(len(frame_infos[0]["shape"]) == 3 and int(frame_infos[0]["shape"][0]) == 3),
+            make_mask=bool(use_star_masks), star_mask_cfg=star_mask_cfg, varmap_cfg=varmap_cfg,
+            workers=(2 if low_mem else 8), status_cb=status_cb)
+        if psfs is None:                       # no usable star on the seed: per-frame path
+            psfs, masks_auto, vars_auto, var_paths_auto = _build_psf_and_assets(
+                paths, make_masks=bool(use_star_masks), make_varmaps=False, status_cb=status_cb,
+                save_dir=None, star_mask_cfg=star_mask_cfg, varmap_cfg=varmap_cfg,
+                star_mask_ref_path=star_mask_ref_path, Ht=Ht, Wt=Wt, color_mode=color_mode,
+                per_channel=per_channel)
+        psfs = _lift_psfs(psfs)
+        _emit_pct(0.42, "PSF Ready")
+    flip_psf = [_flip_kernel(k) for k in psfs]
 
     # Variance with the shot term from the seed (a low-noise model of the scene),
     # not from each frame's own pixels: one shared object map plus a quarter-res
@@ -3256,9 +3730,19 @@ def multiframe_deconv_normal_rebuild(
                 i = int(i)
                 if not (0 <= i < len(frame_infos)):
                     raise IndexError(i)
-                return _load_frame_native(i)
+                return _frame_view(i)            # lazy: the sky estimate reads a strided subset
 
         mvar = _model_variance_setup(_FrameSeq(), seed_native, varmap_cfg, status_cb)
+
+    # The shadow/highlight split for the stop regions, from the seed (mfdeconv_prep).
+    hl_map = None
+    if _PAPER_STOP and _REGION_STOP:
+        try:
+            from setiastro.saspro.mfdeconv_prep import highlight_weight
+            hl_map = highlight_weight(seed_native, snr_split=_HIGHLIGHT_SNR)
+        except Exception as e:
+            status_cb(f"MFDeconv: shadow/highlight split skipped ({e}); the nebula stops as one region")
+            hl_map = None
 
     if r > 1:
         # The forward model is y = mean_pool(h * x), so x is in native per-pixel
@@ -3294,7 +3778,8 @@ def multiframe_deconv_normal_rebuild(
     auto_masks = masks_auto if use_star_masks else None
 
     star_mask_list_base = _ensure_mask_list(auto_masks, data_probe) if auto_masks is not None else None
-    rej_mask_list_base = _ensure_mask_list(masks, data_probe) if masks is not None else None
+    # rejection maps as bool validity (True = use the sample), not float copies
+    rej_mask_list_base = _ensure_bool_masks(masks, data_probe) if masks is not None else None
 
     # user-provided variances still supported
     if variances is not None:
@@ -3313,88 +3798,105 @@ def multiframe_deconv_normal_rebuild(
         return np.clip(mm, 0.0, 1.0).astype(np.float32, copy=False)
 
     if star_mask_list_base is not None:
-        star_mask_list_base = [_prep_star_mask_for_mf(m) for m in star_mask_list_base]
+        _sm_memo = {}                 # one mask shared by every frame is prepared once
+        star_mask_list_base = [_sm_memo[id(m)] if id(m) in _sm_memo else _sm_memo.setdefault(id(m), _prep_star_mask_for_mf(m))
+                               for m in star_mask_list_base]
+
+    # Spatial Huber limit. A larger |delta| sharpens the nebula a lot (x1.65 -> x1.90
+    # band-pass detail at -2 vs -0.8 on IC 410) but brings the dark ring back around
+    # stars (-0.5 sigma). The star mask knows where the stars are: keep the user's delta
+    # on the nebula and cap it at _HUBER_STAR_ABS inside the star footprints.
+    star_fp = None                    # 0 on the nebula .. 1 on star footprints (soft edges)
+    if star_mask_list_base is not None and star_mask_list_base[0] is not None:
+        _kf = float((star_mask_cfg or {}).get("keep_floor", KEEP_FLOOR))
+        _keep = np.asarray(star_mask_list_base[0], dtype=np.float32)
+        star_fp = np.clip((1.0 - _keep) / max(1.0 - _kf, 1e-6), 0.0, 1.0).astype(np.float32)
+        del _keep
+    huber_dmap = None
+    if (star_fp is not None and huber_delta < 0 and str(rho).lower() != "l2"
+            and _HUBER_PER_PIXEL and abs(float(huber_delta)) > _HUBER_STAR_ABS):
+        huber_dmap = (abs(float(huber_delta)) + (_HUBER_STAR_ABS - abs(float(huber_delta))) * star_fp).astype(np.float32)
+        status_cb(f"MFDeconv: Huber |delta| {abs(float(huber_delta)):.2f} on the nebula, {_HUBER_STAR_ABS:.2f} "
+                  f"near stars ({100 * float((star_fp > 0.01).mean()):.1f}% of the image)")
+
+    # Where to stop: the stars after star_iters, the nebula's shadows and highlights each at
+    # their own tolerance (mfdeconv_prep.RegionStop; the same as mfdeconvsport).
+    freeze_fp = star_fp               # the stars stop region: 0 nebula .. 1 star
+    if freeze_keep is not None:
+        freeze_fp = np.clip(1.0 - np.asarray(freeze_keep, dtype=np.float32), 0.0, 1.0)
+
+    def _region_stop_for(x_like):
+        """The stop regions on x's grid (SR: each native pixel repeated r x r), as x's kind."""
+        if not (_PAPER_STOP and _REGION_STOP):
+            return None
+        from setiastro.saspro.mfdeconv_prep import RegionStop
+
+        def grid(m):
+            if m is None:
+                return None
+            mm = m if r <= 1 else np.repeat(np.repeat(m, r, axis=-2), r, axis=-1)
+            mm = mm[..., :x_like.shape[-2], :x_like.shape[-1]]
+            if tuple(mm.shape[-2:]) != tuple(x_like.shape[-2:]):
+                return None
+            mm = np.ascontiguousarray(mm, dtype=np.float32)
+            if isinstance(x_like, np.ndarray):
+                return mm
+            return torch.as_tensor(mm, dtype=x_like.dtype, device=x_like.device)
+
+        rs = RegionStop(grid(freeze_fp), grid(hl_map), star_iters=star_iters, shadow_tol=shadow_tol,
+                        highlight_tol=highlight_tol, min_iters=min_iters)
+        status_cb(rs.describe())
+        return rs
+
+    def _star_hide_for(rs, x_like):
+        """Data weight 1 - star region (native grid), used once the stars have stopped.
+
+        Each pixel's step averages data / model over every data pixel within the kernel's
+        reach (~54 px on IC 410). Frozen stars keep their pixels but, unhidden, their data
+        still drove the nebula around them, compared against a star stopped half-way: the
+        nebula just past the region went dark (Frank's v11, bright stars, also at 2 star
+        iterations). Hidden, the nebula learns only from the nebula.
+        """
+        if rs is None or freeze_fp is None or not _HIDE_FROZEN_STARS:
+            return None
+        h = np.ascontiguousarray(1.0 - freeze_fp, dtype=np.float32)
+        if isinstance(x_like, np.ndarray):
+            return h
+        return torch.as_tensor(h, dtype=x_like.dtype, device=x_like.device)
 
     def _build_effective_mask_list(rejection_mode: str):
-        if rejection_mode not in ("none", "full"):
+        """
+        rejection_mode:
+            'none' -> ignore stacking-suite rejection map
+            'full' -> use the rejection map (validity: 1 = use the sample)
+            'soft' -> rejected samples keep weight 1 - rejection_strength
+        Returns one _FrameMask per frame: the shared star mask and the frame's bool
+        rejection map, combined where used (on the GPU in the torch loop). Building
+        them as full float maps held 83 x 187 MB per pass on 47 MP frames. No-data
+        (0.0) is zero-weighted in _weight_map from the frame itself. Logs one summary
+        line, from a sample.
+        """
+        if rejection_mode not in ("none", "full", "soft"):
             raise ValueError(f"Unknown rejection_mode: {rejection_mode}")
-
-        if rej_mask_list_base is not None:
-            rej_mask_list = []
-            for m in rej_mask_list_base:
-                if m is None:
-                    rej_mask_list.append(None)
-                    continue
-                mm = np.asarray(m, dtype=np.float32)
-                if mm.ndim == 3:
-                    mm = mm[0]
-
-                if rejection_mode == "none":
-                    mm = np.ones_like(mm, dtype=np.float32)
-                else:
-                    # The worker's masks are VALIDITY masks (1 = valid, 0 = rejected or
-                    # no data, see _entry_to_valid_mask) and _weight_map multiplies
-                    # them into the weights, so they are used as they come. They were
-                    # flipped here to 1 = rejected, which made the full solve fit ONLY
-                    # the rejected samples: on real frames a rejected 20-sigma trail came
-                    # back at full strength (8x a plain mean), and everywhere else the
-                    # weight was 0, so x stayed at the seed and a 0.5 blend halved the
-                    # deconvolution.
-                    mm = np.where(mm > 0.0, 1.0, 0.0).astype(np.float32, copy=False)
-
-                rej_mask_list.append(mm.astype(np.float32, copy=False))
-        else:
-            rej_mask_list = None
-
-        star_mask_list = star_mask_list_base
-
-        if rej_mask_list is None and star_mask_list is None:
-            mask_list = _ensure_mask_list(None, data_probe)
-        elif rej_mask_list is None:
-            mask_list = star_mask_list
-        elif star_mask_list is None:
-            mask_list = rej_mask_list
-        else:
-            mask_list = []
-            for rm, sm in zip(rej_mask_list, star_mask_list):
-                if rm is None and sm is None:
-                    mask_list.append(None)
-                elif rm is None:
-                    mask_list.append(sm)
-                elif sm is None:
-                    mask_list.append(rm)
-                else:
-                    mask_list.append(np.clip(rm * sm, 0.0, 1.0).astype(np.float32, copy=False))
-
-        if mask_list is not None:
-            cleaned = []
-            for i, m in enumerate(mask_list):
-                if m is None:
-                    cleaned.append(None)
-                    continue
-                mm = np.asarray(m, dtype=np.float32)
-                if mm.ndim == 3:
-                    mm = mm[0]
-                mm = np.clip(mm, 0.0, 1.0).astype(np.float32, copy=False)
-                cleaned.append(mm)
-            mask_list = cleaned
-
-        return mask_list
-
-    def _mask_for_run(i, like_img, mask_list):
-        if mask_list is None:
-            return np.ones((like_img.shape[-2], like_img.shape[-1]), dtype=np.float32)
+        rej_w = (1.0 - float(rejection_strength)) if rejection_mode == "soft" else 0.0
+        out = []
+        for i in range(len(paths)):
+            sm = None if star_mask_list_base is None else star_mask_list_base[i]
+            rm = None if (rejection_mode == "none" or rej_mask_list_base is None) else rej_mask_list_base[i]
+            out.append(_FrameMask(sm, None, rm, rej_w))
         try:
-            m = mask_list[i]
+            ws = []
+            for fm in out:
+                p = [x[::8, ::8].astype(np.float32) for x in (fm.star, fm.valid) if x is not None]
+                if fm.rej is not None:
+                    p.append(fm.rej_w + (1.0 - fm.rej_w) * fm.rej[::8, ::8].astype(np.float32))
+                ws.append(float(np.mean(np.prod(np.stack(p), axis=0))) if p else 1.0)
+            ws = np.asarray(ws)
+            status_cb(f"MFDeconv masks ({rejection_mode}): {len(out)} frames, mean weight "
+                      f"{ws.min():.3f}..{ws.max():.3f} (median {np.median(ws):.3f})")
         except Exception:
-            m = None
-        if m is None:
-            return np.ones((like_img.shape[-2], like_img.shape[-1]), dtype=np.float32)
-        mm = np.asarray(m, dtype=np.float32)
-        if mm.ndim == 3:
-            mm = mm[0]
-        mm = _center_crop(mm, like_img.shape[-2], like_img.shape[-1]).astype(np.float32, copy=False)
-        return np.clip(mm, 0.0, 1.0)
+            pass
+        return out
 
     def _var_for_run(i, like_img):
         if mvar is not None:
@@ -3429,6 +3931,8 @@ def multiframe_deconv_normal_rebuild(
     # solver core
     # ------------------------------------------------------------------
 
+    _solve_cache = {}
+
     def _run_solver_core(mask_list, run_label: str, save_intermediate_this_run: bool):
         iter_dir = None
         hdr0_seed = None
@@ -3447,7 +3951,9 @@ def multiframe_deconv_normal_rebuild(
                 hdr0_seed = fits.Header()
             _save_iter_image(x, hdr0_seed, iter_dir, "seed", color_mode)
  
-        bg_est = _bg_rms_from_first_frame()
+        if "bg" not in _solve_cache:            # the same for every pass
+            _solve_cache["bg"] = _bg_rms_from_first_frame()
+        bg_est = _solve_cache["bg"]
         status_cb(f"MFDeconv: color_mode={color_mode}, huber_delta={huber_delta} (bg RMS~{bg_est:.3g}) [{run_label}]")
         _process_gui_events_safely()
  
@@ -3462,9 +3968,18 @@ def multiframe_deconv_normal_rebuild(
             psf_t  = [_psf_tensor(kT) for kT in flip_psf]
             psfT_t = [_psf_tensor(k)  for k in psfs]
             fft_scratch = None   # not used on torch path
+            conv = _ConvOps(psfs, psf_t, psfT_t, x_t.shape[-2:], x_t.dtype, x_t.device,
+                            mode=_CONV_MODE, status_cb=status_cb)
+            dmap = None if huber_dmap is None else torch.as_tensor(huber_dmap, dtype=x_t.dtype, device=x_t.device)
+            mask_cache = {}              # the shared star mask, uploaded once
+            rstop = _region_stop_for(x_t)
+            hide = _star_hide_for(rstop, x_t)
         else:
             x_t = x.astype(np.float32, copy=False)
  
+            dmap = huber_dmap
+            rstop = _region_stop_for(x_t)
+            hide = _star_hide_for(rstop, x_t)
             # FIX 1: metadata only, no FFTs yet
             np_meta = []
             max_fftH = max_fftW = 0
@@ -3556,21 +4071,21 @@ def multiframe_deconv_normal_rebuild(
                 if use_torch:
                     num.zero_()
                     den.zero_()
- 
-                    for fidx, (wk, wkT) in enumerate(zip(psf_t, psfT_t)):
+                    conv.begin(x_t)              # the image transform every frame shares
+
+                    for fidx in range(len(psfs)):
                         y_nat = _load_frame_native(fidx)
-                        m2d   = _mask_for_run(fidx, y_nat, mask_list)
                         v2d   = None if mvar is not None else _var_for_run(fidx, y_nat)
- 
+
                         yt = torch.as_tensor(y_nat, dtype=x_t.dtype, device=x_t.device)
-                        mt = None if m2d is None else torch.as_tensor(m2d, dtype=x_t.dtype, device=x_t.device)
+                        mt = _frame_mask_t(mask_list[fidx], x_t, mask_cache)
                         if mvar is not None:
                             vt = _mv_t(mvar, fidx, x_t, mvar_t)     # object map uploaded once
                         else:
                             vt = None if v2d is None else torch.as_tensor(v2d, dtype=x_t.dtype, device=x_t.device)
- 
+
                         if r > 1:
-                            pred_super = _conv_same_torch(x_t, wk)
+                            pred_super = conv.forward(x_t, fidx)
                             pred_low   = _downsample_avg_t(pred_super, r)
                             delta_use  = local_delta
                             # Per-pixel Huber needs the signed delta, not a cached scalar.
@@ -3583,14 +4098,16 @@ def multiframe_deconv_normal_rebuild(
                                         (-huber_delta) * torch.clamp(1.4826 * mad, min=1e-6).item()
                                     )
                                 delta_use = auto_delta_cache[fidx]
-                            wmap_low = _weight_map(yt, pred_low, delta_use, var_map=vt, mask=mt)
+                            wmap_low = _weight_map(yt, pred_low, delta_use, var_map=vt, mask=mt, delta_scale=dmap)
+                            if hide is not None and rstop.frozen["stars"]:
+                                wmap_low = wmap_low * hide
                             up_y     = _upsample_sum_t(wmap_low * yt,       r)
                             up_pred  = _upsample_sum_t(wmap_low * pred_low, r)
-                            num += _conv_same_torch(up_y,    wkT)
-                            den += _conv_same_torch(up_pred, wkT)
+                            num += conv.adjoint(up_y,    fidx)
+                            den += conv.adjoint(up_pred, fidx)
                             del pred_super, pred_low, wmap_low, up_y, up_pred
                         else:
-                            pred      = _conv_same_torch(x_t, wk)
+                            pred      = conv.forward(x_t, fidx)
                             delta_use = local_delta
                             # Per-pixel Huber needs the signed delta, not a cached scalar.
                             if auto_delta_cache is not None and not (_HUBER_PER_PIXEL and vt is not None):
@@ -3602,26 +4119,31 @@ def multiframe_deconv_normal_rebuild(
                                         (-huber_delta) * torch.clamp(1.4826 * mad, min=1e-6).item()
                                     )
                                 delta_use = auto_delta_cache[fidx]
-                            wmap    = _weight_map(yt, pred, delta_use, var_map=vt, mask=mt)
-                            num    += _conv_same_torch(wmap * yt,   wkT)
-                            den    += _conv_same_torch(wmap * pred, wkT)
+                            wmap    = _weight_map(yt, pred, delta_use, var_map=vt, mask=mt, delta_scale=dmap)
+                            if hide is not None and rstop.frozen["stars"]:
+                                wmap = wmap * hide
+                            num    += conv.adjoint(wmap * yt,   fidx)
+                            den    += conv.adjoint(wmap * pred, fidx)
                             del pred, wmap
- 
-                        del yt, mt, vt, y_nat, m2d, v2d
- 
-                        if low_mem and cuda_ok:
-                            try:
-                                torch.cuda.empty_cache()
-                            except Exception:
-                                pass
-                            gc.collect()
- 
+
+                        del yt, mt, vt, y_nat, v2d
+                        # no empty_cache() per frame: it hands every buffer back to the
+                        # driver and the next frame re-allocates them (~35 ms a frame on
+                        # 47 MP); the caching allocator reuses them as they are.
+
                     # in-place update
                     neutral = (den.abs() < 1e-12) & (num.abs() < 1e-12)
                     den.add_(EPS)
                     num.div_(den)
                     num[neutral] = 1.0
                     num.clamp_(1.0 / kappa, kappa)
+                    _fz = None if rstop is None else rstop.freeze_map()
+                    if _fz is not None:
+                        # stopped regions keep their state: u -> 1 there (soft edges)
+                        num.sub_(1.0).mul_(1.0 - _fz).add_(1.0)
+                        if rstop.changed and u_prev is not None:
+                            # measure like with like where a region has just stopped
+                            u_prev.sub_(1.0).mul_(1.0 - _fz).add_(1.0)
  
                     upd_med = torch.median(torch.abs(num - 1.0))
                     um      = float(upd_med.detach().cpu().item())
@@ -3635,8 +4157,8 @@ def multiframe_deconv_normal_rebuild(
  
                     if _PAPER_STOP:
                         stop_now = False
+                        du = None
                         if u_prev is not None:
-                            eff = ~neutral
                             # A pixel held at the kappa clamp repeats its update, so
                             # u_k/u_k-1 = 1 though it still moves by kappa each step:
                             # count it at |u - 1|. Without this an r = 2 run at kappa
@@ -3644,10 +4166,19 @@ def multiframe_deconv_normal_rebuild(
                             du = torch.abs(num / u_prev - 1.0)
                             clamped = (num >= kappa * (1.0 - 1e-6)) | (num <= (1.0 / kappa) * (1.0 + 1e-6))
                             du = torch.where(clamped, torch.maximum(du, torch.abs(num - 1.0)), du)
+                            del clamped
+                        if rstop is not None:
+                            crits, msgs, stop_now = rstop.step(it, du, None if du is None else ~neutral)
+                            if du is not None:
+                                status_cb(rstop.line(it, max_iters, crits))
+                            for _m in msgs:
+                                status_cb(f"MFDeconv iter {it}: {_m}")
+                        elif du is not None:
+                            eff = ~neutral
                             crit = float(du[eff].mean().detach().cpu().item()) if bool(eff.any()) else 0.0
-                            del du, clamped
                             status_cb(f"MFDeconv iter {it}/{max_iters}: mean|u_k/u_k-1 - 1| = {crit:.3e} (stop below {_PAPER_STOP_TOL:.0e})")
                             stop_now = (it >= min_iters) and (crit < _PAPER_STOP_TOL)
+                        del du
                         u_prev = num.clone()
                     else:
                         stop_now = early.step(it, max_iters, um, rc)
@@ -3675,14 +4206,16 @@ def multiframe_deconv_normal_rebuild(
                         KTf = _fft.rfftn(psf_kT, s=(fftH, fftW), axes=(-2, -1)).astype(np.complex64, copy=False)
  
                         y_nat = _load_frame_native(fidx)
-                        m2d   = _mask_for_run(fidx, y_nat, mask_list)
+                        m2d   = _frame_mask_np(mask_list[fidx])
                         v2d   = _var_for_run(fidx, y_nat)
  
                         if r > 1:
                             _conv_np(x_t, Kf, kh, kw, fftH, fftW, pred_buf)
                             pred_low = _downsample_avg(pred_buf, r)
                             wmap_low = _weight_map(y_nat, pred_low, local_delta,
-                                                   var_map=v2d, mask=m2d)
+                                                   var_map=v2d, mask=m2d, delta_scale=dmap)
+                            if hide is not None and rstop.frozen["stars"]:
+                                wmap_low = wmap_low * hide
                             up_y    = _upsample_sum(wmap_low * y_nat,    r,
                                                     target_hw=pred_buf.shape[-2:])
                             up_pred = _upsample_sum(wmap_low * pred_low, r,
@@ -3695,7 +4228,9 @@ def multiframe_deconv_normal_rebuild(
                         else:
                             _conv_np(x_t, Kf, kh, kw, fftH, fftW, pred_buf)
                             wmap    = _weight_map(y_nat, pred_buf, local_delta,
-                                                  var_map=v2d, mask=m2d)
+                                                  var_map=v2d, mask=m2d, delta_scale=dmap)
+                            if hide is not None and rstop.frozen["stars"]:
+                                wmap = wmap * hide
                             up_y    = wmap * y_nat
                             up_pred = wmap * pred_buf
                             _conv_np(up_y,    KTf, kh, kw, fftH, fftW, tmp_out)
@@ -3715,6 +4250,17 @@ def multiframe_deconv_normal_rebuild(
                     np.divide(num, den, out=num)
                     num[neutral] = 1.0
                     np.clip(num, 1.0 / kappa, kappa, out=num)
+                    _fz = None if rstop is None else rstop.freeze_map()
+                    if _fz is not None:
+                        # stopped regions keep their state: u -> 1 there (soft edges)
+                        num -= 1.0
+                        num *= (1.0 - _fz)
+                        num += 1.0
+                        if rstop.changed and u_prev is not None:
+                            # measure like with like where a region has just stopped
+                            u_prev -= 1.0
+                            u_prev *= (1.0 - _fz)
+                            u_prev += 1.0
  
                     um = float(np.median(np.abs(num - 1.0)))
  
@@ -3728,16 +4274,25 @@ def multiframe_deconv_normal_rebuild(
  
                     if _PAPER_STOP:
                         stop_now = False
+                        du = None
                         if u_prev is not None:
-                            eff = ~neutral
                             # clamped pixels count at |u - 1| (see the torch branch)
-                            ue, du = num[eff], np.abs(num[eff] / u_prev[eff] - 1.0)
-                            clamped = (ue >= kappa * (1.0 - 1e-6)) | (ue <= (1.0 / kappa) * (1.0 + 1e-6))
-                            du[clamped] = np.maximum(du[clamped], np.abs(ue[clamped] - 1.0))
-                            crit = float(np.mean(du)) if du.size else 0.0
-                            del ue, du, clamped
+                            du = np.abs(num / u_prev - 1.0)
+                            clamped = (num >= kappa * (1.0 - 1e-6)) | (num <= (1.0 / kappa) * (1.0 + 1e-6))
+                            du[clamped] = np.maximum(du[clamped], np.abs(num[clamped] - 1.0))
+                            del clamped
+                        if rstop is not None:
+                            crits, msgs, stop_now = rstop.step(it, du, None if du is None else ~neutral)
+                            if du is not None:
+                                status_cb(rstop.line(it, max_iters, crits))
+                            for _m in msgs:
+                                status_cb(f"MFDeconv iter {it}: {_m}")
+                        elif du is not None:
+                            eff = ~neutral
+                            crit = float(np.mean(du[eff])) if bool(eff.any()) else 0.0
                             status_cb(f"MFDeconv iter {it}/{max_iters}: mean|u_k/u_k-1 - 1| = {crit:.3e} (stop below {_PAPER_STOP_TOL:.0e})")
                             stop_now = (it >= min_iters) and (crit < _PAPER_STOP_TOL)
+                        del du
                         u_prev = num.copy()
                     else:
                         stop_now = early.step(it, max_iters, um, rc)
@@ -3790,6 +4345,7 @@ def multiframe_deconv_normal_rebuild(
                 except Exception:
                     pass
                 u_prev = None
+                conv = mask_cache = rstop = hide = dmap = None
                 mvar_t.clear()           # model-variance object map on the device
                 _free_torch_memory()
         except Exception:
@@ -3799,7 +4355,9 @@ def multiframe_deconv_normal_rebuild(
     # ------------------------------------------------------------------
     # endpoint strategy exactly like sport
     # ------------------------------------------------------------------
-    if rejection_strength <= 0.0:
+    # Without rejection maps both endpoints are the same solve: run it once (it ran
+    # twice at 0 < strength < 1, doubling the whole deconvolution).
+    if rejection_strength <= 0.0 or rej_mask_list_base is None:
         status_cb("MFDeconv: running NO-REJECTION solve.")
         mask_list_none = _build_effective_mask_list("none")
         x_final, used_iters, early_stopped = _run_solver_core(
@@ -3814,6 +4372,17 @@ def multiframe_deconv_normal_rebuild(
         x_final, used_iters, early_stopped = _run_solver_core(
             mask_list_full,
             run_label="full_rejection",
+            save_intermediate_this_run=save_intermediate,
+        )
+
+    elif _REJECTION_SINGLE_PASS:
+        # One solve with rejected samples at weight (1 - strength) instead of two full
+        # solves (none / full) blended at strength: half the deconvolution time.
+        status_cb(f"MFDeconv: running soft rejection solve (rejected samples at weight {1.0 - rejection_strength:.2f}).")
+        mask_list_soft = _build_effective_mask_list("soft")
+        x_final, used_iters, early_stopped = _run_solver_core(
+            mask_list_soft,
+            run_label="soft_rejection",
             save_intermediate_this_run=save_intermediate,
         )
 
@@ -3945,9 +4514,13 @@ class MultiFrameDeconvWorker(QObject):
                  sr_sigma: float = 1.1,
                  sr_psf_opt_iters: int = 250,
                  sr_psf_opt_lr: float = 0.1,
-                 star_mask_ref_path: str | None = None):
+                 star_mask_ref_path: str | None = None,
+                 star_iters: int | None = None,
+                 shadow_tol: float | None = None,
+                 highlight_tol: float | None = None):
 
         super().__init__(parent)
+        self.star_iters, self.shadow_tol, self.highlight_tol = star_iters, shadow_tol, highlight_tol
         self.aligned_paths = aligned_paths
         self.output_path = output_path
         self.iters = iters
@@ -4052,7 +4625,7 @@ class MultiFrameDeconvWorker(QObject):
             self._log(f"MFDeconv mask build: unsupported shape {shp} for {os.path.basename(path)}")
             return None
 
-        valid = np.ones((H, W), dtype=np.float32)
+        valid = np.ones((H, W), dtype=bool)     # bool: 1/4 the memory of float32 per frame
 
         if not isinstance(entry, (list, tuple)) or len(entry) == 0:
             self._log(f"MFDeconv mask build: empty entry for {os.path.basename(path)}")
@@ -4216,6 +4789,9 @@ class MultiFrameDeconvWorker(QObject):
                 sr_psf_opt_lr=self.sr_psf_opt_lr,
                 star_mask_ref_path=self.star_mask_ref_path,
                 scratch_dir=run_dir,
+                star_iters=self.star_iters,
+                shadow_tol=self.shadow_tol,
+                highlight_tol=self.highlight_tol,
             )
             self.finished.emit(True, "MF deconvolution complete.", out)
             _process_gui_events_safely()

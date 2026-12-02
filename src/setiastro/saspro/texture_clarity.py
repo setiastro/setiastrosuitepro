@@ -16,7 +16,8 @@ except Exception:
 
 from setiastro.saspro.widgets.image_utils import (
     to_float01 as _to_float01,
-    extract_mask_from_document as _active_mask_array_from_doc
+    extract_mask_from_document as _active_mask_array_from_doc,
+    run_row_blocks as _run_row_blocks,
 )
 
 from setiastro.saspro.help_support import make_help_button
@@ -119,6 +120,93 @@ def _apply_clarity(image: np.ndarray, amount: float, radius: float,
     return np.clip(img + amount * (img - base) * mask, 0.0, 1.0)
 
 
+# Extra colour at full dehaze, as a fraction of each pixel's chroma.
+_DEHAZE_SATURATION = 0.30
+
+
+def _haze_floor(lum: np.ndarray) -> float:
+    """The haze pedestal of a luminance (or mono) plane.
+
+    Its 10th percentile, from about a million samples, with 0.0 (no data)
+    left out. On a frame with sky that is the sky level; on one filled with
+    nebula it is the faintest nebula, the veil a dehaze lowers.
+    """
+    h, w = lum.shape[:2]
+    step = max(1, int(np.sqrt(h * w / 1_000_000)))
+    s = lum[::step, ::step]
+    s = s[np.isfinite(s) & (s > 0)]
+    return float(np.percentile(s, 10)) if s.size else 0.0
+
+
+def _dehaze_luminance(lum: np.ndarray, amount: float) -> np.ndarray:
+    """The dehaze tone curve on a luminance (or mono) plane.
+
+    Haze is an additive veil, so the curve subtracts a pedestal
+    ``h = amount * _haze_floor(lum)`` and stretches the rest back to 1: the
+    background darkens and contrast above it rises. Instead of clipping at
+    h it has a softplus toe a quarter of h wide, so pixels at or below the
+    pedestal are compressed toward 0, never cut to it. 0 stays 0 and 1
+    stays 1. Returns ``lum`` itself when there is nothing to do.
+    """
+    amount = float(amount)
+    if amount < 0.001:
+        return lum
+    h = min(1.0, amount) * _haze_floor(lum)
+    if not h > 1e-6:
+        return lum
+    w = 0.25 * h
+    s0 = w * float(np.logaddexp(0.0, -h / w))           # curve value at 0
+    s1 = w * float(np.logaddexp(0.0, (1.0 - h) / w))    # and at 1
+    gain = np.float32(w / (s1 - s0))
+    offset = np.float32(s0 / (s1 - s0))
+    inv_w = np.float32(1.0 / w)
+    pedestal = np.float32(h)
+    src = np.ascontiguousarray(lum, dtype=np.float32)
+    out = np.empty_like(src)
+
+    def _rows(r0: int, r1: int):
+        x = np.clip(src[r0:r1], 0.0, 1.0)
+        u = (x - pedestal) * inv_w
+        t = np.exp(-np.abs(u))
+        np.log1p(t, out=t)
+        t += np.maximum(u, 0.0)          # softplus(u), stable for any u
+        t *= gain
+        t -= offset
+        np.clip(t, 0.0, 1.0, out=t)
+        np.copyto(t, 0.0, where=x <= 0.0)
+        out[r0:r1] = t
+
+    _run_row_blocks(src.shape[0], _rows, block=max(1, (1 << 18) // max(1, src.shape[1])))
+    return out
+
+
+def _recolour_dehazed(src: np.ndarray, lum: np.ndarray, lum_out: np.ndarray,
+                      amount: float) -> np.ndarray:
+    """RGB for a dehazed luminance.
+
+    The same luminance ratio as the rest of the tool, so hue is kept, plus
+    ``_DEHAZE_SATURATION * amount`` more chroma around ``lum_out`` (haze
+    greys colour too). The added chroma sums to zero in luminance, so the
+    result's luminance is still ``lum_out`` until clipping. Row blocks on
+    threads: this is three full-frame passes on a large colour image.
+    """
+    k = np.float32(_DEHAZE_SATURATION * min(1.0, float(amount)))
+    one_k = np.float32(1.0) + k
+    out = np.empty(src.shape[:2] + (3,), dtype=np.float32)
+
+    def _rows(r0: int, r1: int):
+        lo = lum_out[r0:r1]
+        ratio = lo / (lum[r0:r1] + 1e-7)
+        o = src[r0:r1, :, :3] * ratio[..., None]
+        o *= one_k
+        o -= k * lo[..., None]
+        np.clip(o, 0.0, 1.0, out=o)
+        out[r0:r1] = o
+
+    _run_row_blocks(src.shape[0], _rows, block=max(1, (1 << 18) // max(1, 3 * src.shape[1])))
+    return out
+
+
 def _compute(image: np.ndarray, t_amt: float, t_rad: float,
              u_amt: float, u_rad: float, u_thr: float,
              c_amt: float, c_rad: float, mask_strength: float) -> np.ndarray:
@@ -138,18 +226,27 @@ def _process(src_float: np.ndarray, params: dict) -> np.ndarray:
     c_amt        = float(params.get("c_amt", 0.0))
     c_rad        = float(params.get("c_rad", 1.0))
     mask_str     = float(params.get("mask_str", 1.0))
+    dh_amt       = float(params.get("dh_amt", 0.0))
 
     if src_float.ndim == 3 and src_float.shape[2] >= 3:
         R, G, B = src_float[..., 0], src_float[..., 1], src_float[..., 2]
         L = 0.2126 * R + 0.7152 * G + 0.0722 * B
         L_new = _compute(L, t_amt, t_rad, u_amt, u_rad, u_thr,
                          c_amt, c_rad, mask_str)
-        ratio = L_new / (L + 1e-7)
-        out = np.clip(src_float[..., :3] * ratio[..., None], 0.0, 1.0)
+        # Dehaze last, on the whole image. Carried to RGB by the same
+        # luminance ratio as everything else here, so hue is kept and no
+        # weak channel is crushed into the toe on its own.
+        L_out = _dehaze_luminance(L_new, dh_amt)
+        if L_out is L_new:
+            ratio = L_new / (L + 1e-7)
+            out = np.clip(src_float[..., :3] * ratio[..., None], 0.0, 1.0)
+        else:
+            out = _recolour_dehazed(src_float, L, L_out, dh_amt)
     else:
         s = src_float.squeeze() if src_float.ndim == 3 else src_float
         out = _compute(s, t_amt, t_rad, u_amt, u_rad, u_thr,
                        c_amt, c_rad, mask_str)
+        out = _dehaze_luminance(out, dh_amt)
         if src_float.ndim == 3:
             out = out[..., None]
 
@@ -186,7 +283,7 @@ def texture_clarity_headless(doc, texture_amount=0.0, texture_radius=1.0,
                              unsharp_amount=0.0, unsharp_radius=2.0,
                              unsharp_threshold=0.0,
                              clarity_amount=0.0, clarity_radius=1.0,
-                             mask_strength=1.0):
+                             mask_strength=1.0, dehaze_amount=0.0):
     if doc is None or getattr(doc, "image", None) is None:
         return
     src = _to_float01(np.asarray(doc.image))
@@ -196,7 +293,7 @@ def texture_clarity_headless(doc, texture_amount=0.0, texture_radius=1.0,
                   u_amt=unsharp_amount, u_rad=unsharp_radius,
                   u_thr=unsharp_threshold,
                   c_amt=clarity_amount, c_rad=clarity_radius,
-                  mask_str=mask_strength)
+                  mask_str=mask_strength, dh_amt=dehaze_amount)
     out = _process(src, params)
     out = _blend_mask(out, src, _active_mask_array_from_doc(doc))
     doc.apply_edit(out, metadata={
@@ -392,6 +489,21 @@ class TextureClarityDialog(QDialog):
         mg.addWidget(self.sl_mask)
         left.addWidget(mask_grp)
 
+        # Dehaze (whole image)
+        dh_grp = QGroupBox(self.tr("Dehaze"))
+        dg = QVBoxLayout(dh_grp)
+        self.lbl_dh_amt = QLabel(self.tr("Amount: {0:.2f}").format(0.0))
+        self.sl_dh_amt  = QSlider(Qt.Orientation.Horizontal)
+        self.sl_dh_amt.setRange(0, 100); self.sl_dh_amt.setValue(0)
+        self.sl_dh_amt.setToolTip(
+            self.tr("0.00 – 1.00  — lifts the haze veil from the whole image:\n"
+            "darkens the sky background and deepens colour.\n"
+            "Nothing is clipped; white stays white.")
+        )
+        dg.addWidget(self.lbl_dh_amt)
+        dg.addWidget(self.sl_dh_amt)
+        left.addWidget(dh_grp)
+
         left.addSpacing(4)
 
         # ── before/after toggle ───────────────────────────────────────────────
@@ -490,6 +602,8 @@ class TextureClarityDialog(QDialog):
         self.sl_mask.valueChanged.connect(
             lambda v: self._param_changed(self.lbl_mask,
                 self.tr("Midtone strength: {0:.2f}  (1=midtones only, 0=everywhere)").format(v/100)))
+        self.sl_dh_amt.valueChanged.connect(
+            lambda v: self._param_changed(self.lbl_dh_amt, self.tr("Amount: {0:.2f}").format(v/100)))
 
     # ── param change ──────────────────────────────────────────────────────────
 
@@ -539,6 +653,7 @@ class TextureClarityDialog(QDialog):
             "c_amt":    self.sl_c_amt.value() / 100.0,
             "c_rad":    self.sl_c_rad.value() / 10.0,
             "mask_str": self.sl_mask.value()  / 100.0,
+            "dh_amt":   self.sl_dh_amt.value() / 100.0,
         }
         mask01 = _active_mask_array_from_doc(self.doc)
         w = TextureClarityWorker(self.doc.image, params, mask01)
@@ -571,7 +686,7 @@ class TextureClarityDialog(QDialog):
     def _reset(self):
         for sld in (self.sl_t_amt, self.sl_t_rad,
                     self.sl_u_amt, self.sl_u_rad, self.sl_u_thr,
-                    self.sl_c_amt, self.sl_c_rad, self.sl_mask):
+                    self.sl_c_amt, self.sl_c_rad, self.sl_mask, self.sl_dh_amt):
             sld.blockSignals(True)
         self.sl_t_amt.setValue(0)
         self.sl_t_rad.setValue(10)
@@ -581,9 +696,10 @@ class TextureClarityDialog(QDialog):
         self.sl_c_amt.setValue(0)
         self.sl_c_rad.setValue(30)
         self.sl_mask.setValue(100)
+        self.sl_dh_amt.setValue(0)
         for sld in (self.sl_t_amt, self.sl_t_rad,
                     self.sl_u_amt, self.sl_u_rad, self.sl_u_thr,
-                    self.sl_c_amt, self.sl_c_rad, self.sl_mask):
+                    self.sl_c_amt, self.sl_c_rad, self.sl_mask, self.sl_dh_amt):
             sld.blockSignals(False)
         self.lbl_t_amt.setText(self.tr("Amount: {0:.2f}").format(0.0))
         self.lbl_t_rad.setText(self.tr("Radius: {0:.1f}").format(1.0))
@@ -593,6 +709,7 @@ class TextureClarityDialog(QDialog):
         self.lbl_c_amt.setText(self.tr("Amount: {0:.2f}").format(0.0))
         self.lbl_c_rad.setText(self.tr("Radius: {0:.1f}").format(3.0))
         self.lbl_mask.setText(self.tr("Midtone strength: {0:.2f}  (1=midtones only, 0=everywhere)").format(1.0))
+        self.lbl_dh_amt.setText(self.tr("Amount: {0:.2f}").format(0.0))
         self._preview_timer.start()
 
     # ── apply ─────────────────────────────────────────────────────────────────
@@ -609,6 +726,7 @@ class TextureClarityDialog(QDialog):
             c_amt    = self.sl_c_amt.value() / 100.0,
             c_rad    = self.sl_c_rad.value() / 10.0,
             mask_str = self.sl_mask.value()  / 100.0,
+            dh_amt   = self.sl_dh_amt.value() / 100.0,
         )
 
     def _apply_preset_to_sliders(self, p: dict):
@@ -624,30 +742,30 @@ class TextureClarityDialog(QDialog):
             sld.blockSignals(False)
             lbl.setText(fmt(v))
 
+        # Same tr() sources as the slider handlers, so a seeded label is
+        # translated like one the user moved.
+        amount = lambda v: self.tr("Amount: {0:.2f}").format(v / 100)
+        radius = lambda v: self.tr("Radius: {0:.1f}").format(v / 10)
         if "t_amt" in p:
-            _seed(self.sl_t_amt, p["t_amt"], 100, self.lbl_t_amt,
-                lambda v: f"Amount: {v/100:.2f}")
+            _seed(self.sl_t_amt, p["t_amt"], 100, self.lbl_t_amt, amount)
         if "t_rad" in p:
-            _seed(self.sl_t_rad, p["t_rad"], 10, self.lbl_t_rad,
-                lambda v: f"Radius: {v/10:.1f}")
+            _seed(self.sl_t_rad, p["t_rad"], 10, self.lbl_t_rad, radius)
         if "u_amt" in p:
-            _seed(self.sl_u_amt, p["u_amt"], 100, self.lbl_u_amt,
-                lambda v: f"Amount: {v/100:.2f}")
+            _seed(self.sl_u_amt, p["u_amt"], 100, self.lbl_u_amt, amount)
         if "u_rad" in p:
-            _seed(self.sl_u_rad, p["u_rad"], 10, self.lbl_u_rad,
-                lambda v: f"Radius: {v/10:.1f}")
+            _seed(self.sl_u_rad, p["u_rad"], 10, self.lbl_u_rad, radius)
         if "u_thr" in p:
             _seed(self.sl_u_thr, p["u_thr"], 1000, self.lbl_u_thr,
-                lambda v: f"Threshold: {v/1000:.3f}")
+                lambda v: self.tr("Threshold: {0:.3f}").format(v / 1000))
         if "c_amt" in p:
-            _seed(self.sl_c_amt, p["c_amt"], 100, self.lbl_c_amt,
-                lambda v: f"Amount: {v/100:.2f}")
+            _seed(self.sl_c_amt, p["c_amt"], 100, self.lbl_c_amt, amount)
         if "c_rad" in p:
-            _seed(self.sl_c_rad, p["c_rad"], 10, self.lbl_c_rad,
-                lambda v: f"Radius: {v/10:.1f}")
+            _seed(self.sl_c_rad, p["c_rad"], 10, self.lbl_c_rad, radius)
         if "mask_str" in p:
             _seed(self.sl_mask, p["mask_str"], 100, self.lbl_mask,
-                lambda v: f"Midtone strength: {v/100:.2f}  (1=midtones only, 0=everywhere)")
+                lambda v: self.tr("Midtone strength: {0:.2f}  (1=midtones only, 0=everywhere)").format(v / 100))
+        if "dh_amt" in p:
+            _seed(self.sl_dh_amt, p["dh_amt"], 100, self.lbl_dh_amt, amount)
 
     def _apply(self):
         if self.doc is None:
@@ -662,6 +780,7 @@ class TextureClarityDialog(QDialog):
             c_amt    = self.sl_c_amt.value() / 100.0,
             c_rad    = self.sl_c_rad.value() / 10.0,
             mask_str = self.sl_mask.value()  / 100.0,
+            dh_amt   = self.sl_dh_amt.value() / 100.0,
         )
 
         texture_clarity_headless(
@@ -674,6 +793,7 @@ class TextureClarityDialog(QDialog):
             clarity_amount = params["c_amt"],
             clarity_radius = params["c_rad"],
             mask_strength  = params["mask_str"],
+            dehaze_amount  = params["dh_amt"],
         )
 
         # Register as replayable headless command — same pattern as Curves

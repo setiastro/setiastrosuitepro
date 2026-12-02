@@ -7,13 +7,16 @@ from __future__ import annotations
 import datetime as _dt
 import math
 import traceback
+import weakref
 
 import numpy as np
 from PyQt6.QtCore import (
-    QCoreApplication, QDate, QDateTime, QPointF, QUrl, QRectF, QSettings, Qt, QThread, QTime, QTimeZone, QTimer,
-    pyqtSignal,
+    QCoreApplication, QDate, QDateTime, QEvent, QPointF, QUrl, QRectF, QSettings, Qt, QThread, QTime, QTimeZone,
+    QTimer, pyqtSignal,
 )
-from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QFont, QGuiApplication, QImage, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import (
+    QBrush, QColor, QDesktopServices, QFont, QGuiApplication, QImage, QPainter, QPainterPath, QPalette, QPen,
+)
 from PyQt6.QtWidgets import (
     QCheckBox, QDateTimeEdit, QDialog, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QMenu,
     QProgressBar, QPushButton, QSizePolicy, QSpinBox, QTextBrowser, QVBoxLayout, QWidget,
@@ -134,12 +137,19 @@ class _MapsWorker(QThread):
 class _OverlayView(QWidget):
     """The image with feature outlines and names drawn as vectors on top.
     Wheel zooms about the cursor, drag pans, double-click fits; right-click
-    asks the dialog for a context menu. Reports the image pixel under the mouse."""
+    asks the dialog for a context menu. Reports the image pixel under the mouse.
+    Rulers: every drag in measure mode (or Shift+drag) adds one; drag an end to
+    adjust it or its line to move it. The dialog supplies their labels and the
+    right-click menu deletes them. The current ruler (last touched or under the
+    mouse) is drawn brightest and is the one the readout describes."""
     hovered = pyqtSignal(float, float)      # image x, y (or -1, -1 when outside)
     context = pyqtSignal(float, float, object)   # image x, y, global QPoint
     zoomed = pyqtSignal(float)              # device px per image px
+    rulers_changed = pyqtSignal()           # one added, moved or deleted, or another became current
 
     MAX_SCALE = 16.0
+    GRAB_PX = 8.0                           # how close (screen px) grabs a ruler end
+    LINE_PX = 5.0                           # ... or its line
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -154,12 +164,110 @@ class _OverlayView(QWidget):
         self._zoom = 1.0                    # times the fit scale
         self._cx = self._cy = 0.0           # image point at the widget centre
         self._drag = None
+        self.measure_mode = False
+        self._rulers = []                   # [x0, y0, x1, y1] image px each
+        self._ruler_labels = []
+        self._current = None                # index of the current ruler
+        # ("new", press pos, image point) / ("end", i, 0 or 1) / ("move", i, image point, coords)
+        self._ruler_drag = None
+        self._ctx_ruler = None              # the ruler under the last right-click
 
     def set_image(self, qimg: QImage | None, full_w: int = 0, full_h: int = 0, full: QImage | None = None):
         self._img = qimg
         self._full = full
         self._iw, self._ih = int(full_w), int(full_h)
+        self.clear_rulers()                 # a new or edited image: old pixels mean nothing
         self.fit()
+
+    # ---- ruler ----
+    def set_measure_mode(self, on):
+        self.measure_mode = bool(on)
+        if on:
+            self.setCursor(Qt.CursorShape.CrossCursor)
+        else:
+            self.unsetCursor()
+
+    def has_image(self):
+        return self._img is not None
+
+    def rulers(self):
+        return [tuple(r) for r in self._rulers]
+
+    def current_ruler(self):
+        return self._current
+
+    def context_ruler(self):
+        return self._ctx_ruler
+
+    def set_ruler_labels(self, labels):
+        self._ruler_labels = [str(t or "") for t in labels]
+        self.update()
+
+    def _set_current(self, i):
+        if i != self._current:
+            self._current = i
+            self.update()
+            self.rulers_changed.emit()
+
+    def delete_ruler(self, i):
+        if i is None or not 0 <= i < len(self._rulers):
+            return
+        del self._rulers[i]
+        del self._ruler_labels[i:i + 1]
+        cur = self._current
+        if cur == i:
+            cur = len(self._rulers) - 1 if self._rulers else None   # the newest one left
+        elif cur is not None and cur > i:
+            cur -= 1
+        self._current = cur
+        self._ruler_drag = None
+        self.update()
+        self.rulers_changed.emit()
+
+    def clear_rulers(self):
+        self._ruler_drag = self._ctx_ruler = None
+        if self._rulers:
+            self._rulers, self._ruler_labels, self._current = [], [], None
+            self.update()
+            self.rulers_changed.emit()
+
+    def _ruler_hit(self, pos):
+        """(index, part) of the ruler under a screen point: part 0 / 1 for an
+        end, "line" for the rest of it. Ends beat lines, then the nearest wins,
+        then the ruler drawn last (on top)."""
+        g = self._geom()
+        if g is None or not self._rulers:
+            return None
+        s, ox, oy = g
+        px, py = pos.x(), pos.y()
+        best = None
+        for i, (x0, y0, x1, y1) in enumerate(self._rulers):
+            ax, ay, bx, by = ox + x0 * s, oy + y0 * s, ox + x1 * s, oy + y1 * s
+            for k, (qx, qy) in ((0, (ax, ay)), (1, (bx, by))):
+                d = math.hypot(px - qx, py - qy)
+                if d <= self.GRAB_PX and (best is None or (0, d) <= best[0]):
+                    best = ((0, d), i, k)
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy
+            t = 0.0 if L2 <= 0 else min(max(((px - ax) * dx + (py - ay) * dy) / L2, 0.0), 1.0)
+            d = math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+            if d <= self.LINE_PX and (best is None or (1, d) <= best[0]):
+                best = ((1, d), i, "line")
+        return None if best is None else (best[1], best[2])
+
+    def _image_point_clamped(self, pos):
+        x, y = self._to_image(pos)
+        return min(max(x, 0.0), float(self._iw)), min(max(y, 0.0), float(self._ih))
+
+    def _idle_cursor(self, pos=None):
+        hit = self._ruler_hit(pos) if pos is not None else None
+        if hit is not None:
+            self.setCursor(Qt.CursorShape.OpenHandCursor if hit[1] == "line" else Qt.CursorShape.SizeAllCursor)
+        elif self.measure_mode:
+            self.setCursor(Qt.CursorShape.CrossCursor)
+        else:
+            self.unsetCursor()
+        return hit
 
     def set_items(self, items):
         self._items = items or []
@@ -253,6 +361,14 @@ class _OverlayView(QWidget):
         p.setClipRect(vis)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         _paint_items(p, self._items, s, ox, oy, font_px=11, min_disp_px=_PREVIEW_MIN_PX, bounds=vis)
+        if self._rulers:
+            p.setClipping(False)            # a label may stand past the image edge
+            labels = self._ruler_labels + [""] * (len(self._rulers) - len(self._ruler_labels))
+            order = [i for i in range(len(self._rulers)) if i != self._current]
+            if self._current is not None and self._current < len(self._rulers):
+                order.append(self._current)         # the current ruler on top
+            for i in order:
+                _paint_ruler(p, s, ox, oy, self._rulers[i], labels[i], i == self._current)
 
     # ---- mouse ----
     def wheelEvent(self, ev):
@@ -266,15 +382,39 @@ class _OverlayView(QWidget):
         ev.accept()
 
     def mousePressEvent(self, ev):
+        if ev.button() == Qt.MouseButton.LeftButton and self._geom() is not None:
+            shift = bool(ev.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+            # Shift always starts a new ruler (one may start on another's end)
+            hit = None if shift else self._ruler_hit(ev.position())
+            if hit is not None:
+                i, part = hit
+                self._set_current(i)
+                if part == "line":                      # move the whole ruler
+                    self._ruler_drag = ("move", i, self._to_image(ev.position()), list(self._rulers[i]))
+                    self.setCursor(Qt.CursorShape.ClosedHandCursor)
+                else:
+                    self._ruler_drag = ("end", i, part)
+                ev.accept()
+                return
+            if self.measure_mode or shift:
+                # a ruler once the mouse moves; a click alone does nothing
+                self._ruler_drag = ("new", ev.position(), self._image_point_clamped(ev.position()))
+                ev.accept()
+                return
         if ev.button() == Qt.MouseButton.LeftButton and self._zoom > 1.0:
             self._drag = (ev.position(), self._cx, self._cy)
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
         super().mousePressEvent(ev)
 
     def mouseReleaseEvent(self, ev):
+        if ev.button() == Qt.MouseButton.LeftButton and self._ruler_drag is not None:
+            self._ruler_drag = None
+            self._idle_cursor(ev.position())
+            ev.accept()
+            return
         if ev.button() == Qt.MouseButton.LeftButton and self._drag is not None:
             self._drag = None
-            self.unsetCursor()
+            self._idle_cursor(ev.position())
         super().mouseReleaseEvent(ev)
 
     def mouseDoubleClickEvent(self, ev):
@@ -285,6 +425,36 @@ class _OverlayView(QWidget):
         g = self._geom()
         if g is None:
             return
+        rd = self._ruler_drag
+        if rd is not None:
+            if rd[0] == "new":
+                _, pos0, (x0, y0) = rd
+                if abs(ev.position().x() - pos0.x()) + abs(ev.position().y() - pos0.y()) >= 3:
+                    x, y = self._image_point_clamped(ev.position())
+                    self._rulers.append([x0, y0, x, y])
+                    self._ruler_labels.append("")
+                    self._current = len(self._rulers) - 1
+                    self._ruler_drag = ("end", self._current, 1)
+                    self.update()
+                    self.rulers_changed.emit()
+            elif rd[0] == "end":
+                _, i, k = rd
+                x, y = self._image_point_clamped(ev.position())
+                self._rulers[i][2 * k], self._rulers[i][2 * k + 1] = x, y
+                self.update()
+                self.rulers_changed.emit()
+            else:                                       # move, kept inside the image
+                _, i, (px0, py0), o = rd
+                x, y = self._to_image(ev.position())
+                dx = min(max(x - px0, -min(o[0], o[2])), self._iw - max(o[0], o[2]))
+                dy = min(max(y - py0, -min(o[1], o[3])), self._ih - max(o[1], o[3]))
+                self._rulers[i] = [o[0] + dx, o[1] + dy, o[2] + dx, o[3] + dy]
+                self.update()
+                self.rulers_changed.emit()
+        elif self._drag is None:
+            hit = self._idle_cursor(ev.position())      # shows what a press would grab
+            if hit is not None:
+                self._set_current(hit[0])               # the readout follows the mouse
         if self._drag is not None:
             p0, cx0, cy0 = self._drag
             s = g[0]
@@ -299,6 +469,10 @@ class _OverlayView(QWidget):
             self.hovered.emit(-1.0, -1.0)
 
     def contextMenuEvent(self, ev):
+        hit = self._ruler_hit(QPointF(ev.pos()))
+        self._ctx_ruler = hit[0] if hit is not None else None
+        if self._ctx_ruler is not None:
+            self._set_current(self._ctx_ruler)
         pt = self._to_image(QPointF(ev.pos()))
         if pt is not None and 0 <= pt[0] < self._iw and 0 <= pt[1] < self._ih:
             self.context.emit(pt[0], pt[1], ev.globalPos())
@@ -314,6 +488,14 @@ class _OverlayView(QWidget):
 
 def _html_escape(t) -> str:
     return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _surface_km(lat1, lon1, lat2, lon2) -> float:
+    """Great-circle distance on the 1737.4 km sphere (haversine: exact for short spans)."""
+    p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
+    dp, dl = p2 - p1, math.radians(float(lon2) - float(lon1))
+    a = math.sin(dp / 2.0) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2.0) ** 2
+    return 2.0 * LS.R_MOON * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
 
 
 def _maps_height_km(lat, lon):
@@ -420,6 +602,52 @@ def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds
         p.fillPath(path, QBrush(col))
 
 
+def _paint_ruler(p: QPainter, s, ox, oy, ruler, label, current, k=1.0, bounds=None):
+    """One ruler: the line, a tick at each end and its length beside it, on
+    the side facing up. Shared by the preview (k=1, screen px) and the
+    annotated export (k scales every size up with the image). With bounds,
+    the label is kept inside them."""
+    x0, y0, x1, y1 = ruler
+    a = QPointF(ox + x0 * s, oy + y0 * s)
+    b = QPointF(ox + x1 * s, oy + y1 * s)
+    dx, dy = b.x() - a.x(), b.y() - a.y()
+    L = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / L, dx / L            # unit normal
+    if ny > 0 or (ny == 0 and nx > 0):
+        nx, ny = -nx, -ny               # the side that faces up, for the label
+    path = QPainterPath()
+    path.moveTo(a)
+    path.lineTo(b)
+    for q in (a, b):                    # end ticks
+        path.moveTo(q.x() - 7 * k * nx, q.y() - 7 * k * ny)
+        path.lineTo(q.x() + 7 * k * nx, q.y() + 7 * k * ny)
+    col = QColor(255, 255, 255) if current else QColor(185, 185, 185)
+    halo = QPen(QColor(0, 0, 0, 210), 4.0 * k)
+    halo.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen = QPen(col, (1.6 if current else 1.3) * k)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.strokePath(path, halo)
+    p.strokePath(path, pen)
+    if not label:
+        return
+    font = QFont()
+    font.setPixelSize(max(1, int(round(13 * k))))
+    font.setBold(True)
+    p.setFont(font)
+    fm = p.fontMetrics()
+    tw = fm.horizontalAdvance(label)
+    cx, cy = (a.x() + b.x()) / 2.0 + 14 * k * nx, (a.y() + b.y()) / 2.0 + 14 * k * ny
+    if bounds is not None:              # a ruler along an edge: slide its label back in
+        m = 2.0 * k
+        cx = min(max(cx, bounds.left() + tw / 2.0 + m), bounds.right() - tw / 2.0 - m)
+        cy = min(max(cy, bounds.top() + fm.ascent() / 2.0 + m), bounds.bottom() - fm.ascent() / 2.0 - m)
+    tpath = QPainterPath()
+    tpath.addText(QPointF(cx - tw / 2.0, cy + fm.ascent() / 2.0 - 1), font, label)
+    p.strokePath(tpath, QPen(QColor(0, 0, 0, 220), 3.5 * k))
+    p.fillPath(tpath, QBrush(col))
+
+
 class LunarSolverDialog(QDialog):
     """Standalone Lunar Solver. Follows the active view."""
 
@@ -437,6 +665,9 @@ class LunarSolverDialog(QDialog):
         self._base_u8 = None
         self._lit_cache = None
         self._doc_conn = None           # the document whose edits refresh the preview
+        self._shown_img = None          # weakref to the image array the preview shows
+        self._copy_uids = set()         # annotated copies made here: output, never followed
+        self._making_copy = False
         self._edit_timer = QTimer(self)
         self._edit_timer.setSingleShot(True)
         self._edit_timer.setInterval(150)
@@ -465,7 +696,7 @@ class LunarSolverDialog(QDialog):
         tl.addWidget(self.chk_unknown)
         self.lbl_time_src = QLabel()
         self.lbl_time_src.setWordWrap(True)
-        self.lbl_time_src.setStyleSheet("color: palette(mid); font-size: 11px;")
+        self._hint_col = None               # the theme's hint colour as applied (see _apply_hint_colours)
         tl.addWidget(self.lbl_time_src)
         self.btn_reread = QPushButton(self.tr("Read From Image"))
         self.btn_reread.setToolTip(self.tr("Read the capture time from the image's header or file name again"))
@@ -587,7 +818,7 @@ class LunarSolverDialog(QDialog):
             self.res_form.addRow(label, v)
 
         self.btn_annotate = QPushButton(self.tr("Create Annotated Image"))
-        self.btn_annotate.setToolTip(self.tr("Open a copy of the image with the labels drawn in, as a new view"))
+        self.btn_annotate.setToolTip(self.tr("Open a copy of the image with the labels and rulers drawn in, as a new view"))
         self.btn_annotate.setEnabled(False)
         left.addStretch(1)
 
@@ -606,16 +837,24 @@ class LunarSolverDialog(QDialog):
 
         centre = QVBoxLayout()
         self.view = _OverlayView(self)
-        self.view.setToolTip(self.tr("Wheel: zoom. Drag: pan. Double-click: fit. Right-click a feature for its details."))
+        self.view.setToolTip(self.tr("Wheel: zoom. Drag: pan. Double-click: fit. Shift+drag: measure. "
+                                     "Right-click a feature for its details."))
         centre.addWidget(self.view, 1)
         zrow = QHBoxLayout()
         self.btn_fit = QPushButton(self.tr("Fit"))
         self.btn_fit.setToolTip(self.tr("Fit the whole image in the view (double-click the image does the same)"))
         self.btn_one = QPushButton(self.tr("1:1"))
         self.btn_one.setToolTip(self.tr("One image pixel per screen pixel"))
+        self.btn_measure = QPushButton(self.tr("Measure"))
+        self.btn_measure.setCheckable(True)
+        self.btn_measure.setToolTip(self.tr(
+            "Drag across the image to measure a distance along the Moon's surface,\n"
+            "for example across a crater. Shift+drag measures without this button.\n"
+            "Every drag adds a ruler. Drag an end to adjust it or the line to move it;\n"
+            "right-click a ruler to delete it."))
         self.lbl_zoom = QLabel("")
         self.lbl_zoom.setMinimumWidth(48)
-        for b in (self.btn_fit, self.btn_one):
+        for b in (self.btn_fit, self.btn_one, self.btn_measure):
             # compact, but as wide as the translated text needs ("Einpassen")
             b.setFixedWidth(max(48, b.fontMetrics().horizontalAdvance(b.text()) + 20))
             zrow.addWidget(b)
@@ -624,6 +863,15 @@ class LunarSolverDialog(QDialog):
         self.lbl_hover.setStyleSheet("font-family: Consolas, monospace;")
         zrow.addWidget(self.lbl_hover, 1)
         centre.addLayout(zrow)
+        # always there, one line: a row that appeared or wrapped would resize the
+        # view and slide the image under the cursor in the middle of a drag.
+        # With no ruler yet it says, greyed, how to measure.
+        self.lbl_ruler = QLabel(" ")
+        self.lbl_ruler.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.lbl_ruler.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self._ruler_readouts = []           # one line per ruler, in the view's order
+        self._ruler_hint_shown = None       # the style the line has now: hint (grey) or readout
+        centre.addWidget(self.lbl_ruler)
 
         # results in their own column on the far side of the image: stacked
         # under the controls they made the window too tall for a 1080p screen
@@ -662,6 +910,9 @@ class LunarSolverDialog(QDialog):
         self.view.zoomed.connect(lambda s: self.lbl_zoom.setText("%d %%" % round(100.0 * s) if s > 0 else ""))
         self.btn_fit.clicked.connect(lambda _=False: self.view.fit())
         self.btn_one.clicked.connect(lambda _=False: self.view.set_scale(1.0))
+        self.btn_measure.toggled.connect(self.view.set_measure_mode)
+        self.btn_measure.toggled.connect(lambda _on: self._on_rulers())     # the hint names the next step
+        self.view.rulers_changed.connect(self._on_rulers)
 
         # factory defaults: label options only. The site is the observer's own
         # data and the date belongs to the image, so Reset leaves both alone.
@@ -676,6 +927,7 @@ class LunarSolverDialog(QDialog):
                 self._follow_conn = True
             except Exception:
                 self._follow_conn = None
+        self._apply_hint_colours()
         self._set_doc(self._active_doc())
 
     # ---------------- documents ----------------
@@ -695,7 +947,20 @@ class LunarSolverDialog(QDialog):
             return                      # a solve is pinned to its document
         if doc is None or getattr(doc, "image", None) is None:
             return
+        if self._making_copy or getattr(doc, "uid", None) in self._copy_uids:
+            return                      # an annotated copy: stay on the image it was made from
         self._set_doc(doc)
+
+    def _shows(self, doc):
+        """doc is the document this window shows, with the same image array:
+        activating its view again (say, after looking at the annotated copy)
+        changes nothing, so the rulers, the zoom and a typed time all stay."""
+        if doc is None or self.doc is None or self._shown_img is None:
+            return False
+        uid = getattr(doc, "uid", None)
+        same = doc is self.doc or (uid is not None and uid == getattr(self.doc, "uid", None))
+        img = getattr(doc, "image", None)
+        return same and img is not None and self._shown_img() is img
 
     def _doc_title(self, doc):
         for attr in ("display_name",):
@@ -747,6 +1012,10 @@ class LunarSolverDialog(QDialog):
 
     def _show_doc_image(self, img):
         h, w = img.shape[:2]
+        try:
+            self._shown_img = weakref.ref(img)
+        except TypeError:
+            self._shown_img = None
         self._base_u8 = None
         self._lit_cache = None
         u8 = _display_rgb8(img)
@@ -759,8 +1028,11 @@ class LunarSolverDialog(QDialog):
         full = _qimage_rgb(np.ascontiguousarray(u8)) if k < 1.0 else None
         self.view.set_image(_qimage_rgb(np.ascontiguousarray(small)), w, h, full=full)
         self.view.set_items([])
+        self._on_rulers()                   # an image to measure on: the hint
 
     def _set_doc(self, doc):
+        if self._shows(doc):
+            return
         self._watch_doc(doc)
         self.doc = doc
         self._solution = None
@@ -771,7 +1043,9 @@ class LunarSolverDialog(QDialog):
         img = getattr(doc, "image", None) if doc is not None else None
         if img is None:
             self.lbl_target.setText(self.tr("No image open."))
+            self._shown_img = None
             self.view.set_image(None)
+            self._on_rulers()
             self.btn_solve.setEnabled(False)
             return
         self.btn_solve.setEnabled(True)
@@ -1046,6 +1320,7 @@ class LunarSolverDialog(QDialog):
         self._show_result(sol)
         self._refresh_items()
         self.btn_annotate.setEnabled(True)
+        self._on_rulers()                       # rulers drawn before the solve now read in km
 
     def _store_on_doc(self, doc, sol):
         meta = getattr(doc, "metadata", None)
@@ -1276,6 +1551,77 @@ class LunarSolverDialog(QDialog):
             txt += "   " + name
         self.lbl_hover.setText(txt)
 
+    # ---------------- ruler ----------------
+    def _fmt_km(self, km):
+        if km < 1.0:
+            return self.tr("{0} m").format("%.0f" % (km * 1000.0))
+        return self.tr("{0} km").format("%.2f" % km if km < 10.0 else "%.1f" % km if km < 100.0 else "%.0f" % km)
+
+    def _ruler_texts(self, rulers):
+        """(label on the image, readout line) per ruler. The length is along the
+        surface: the great circle between the ground points the two ends see,
+        so foreshortening toward the limb is taken out (a flat km/px is right
+        only at the disc centre)."""
+        sol = self._solution
+        n = len(rulers)
+        if n == 0:
+            return []
+        if sol is not None:
+            ends = np.array([r[:2] for r in rulers] + [r[2:] for r in rulers], np.float64)
+            lat, lon = sol.pixel_to_latlon(ends)
+        out = []
+        for i, (x0, y0, x1, y1) in enumerate(rulers):
+            px = math.hypot(x1 - x0, y1 - y0)
+            if sol is None:
+                out.append(("%.0f px" % px, self.tr("Ruler: {0:.0f} px (solve the image to measure in km)").format(px)))
+                continue
+            la0, lo0, la1, lo1 = float(lat[i]), float(lon[i]), float(lat[n + i]), float(lon[n + i])
+            if not all(math.isfinite(v) for v in (la0, lo0, la1, lo1)):
+                out.append(("%.0f px" % px, self.tr("Ruler: {0:.0f} px (an end is off the Moon)").format(px)))
+                continue
+            dist = self._fmt_km(_surface_km(la0, lo0, la1, lo1))
+            out.append((dist, self.tr("Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}").format(
+                dist, px, self._fmt_latlon(la0, lo0), self._fmt_latlon(la1, lo1))))
+        return out
+
+    def _on_rulers(self):
+        texts = self._ruler_texts(self.view.rulers())
+        self._ruler_readouts = [t for _, t in texts]
+        self.view.set_ruler_labels([lab for lab, _ in texts])
+        cur = self.view.current_ruler()
+        text = self._ruler_readouts[cur] if cur is not None and cur < len(texts) else ""
+        hint = not text
+        if hint and self.view.has_image():
+            if self.btn_measure.isChecked():
+                text = self.tr("Drag across the image to measure a distance. Every drag adds a ruler.")
+            else:
+                text = self.tr("Measure distances: press Measure and drag across the image, or Shift+drag at any time.")
+        if hint != self._ruler_hint_shown:   # only on a change: the readout updates on every mouse move
+            self._ruler_hint_shown = hint
+            # colour only: a different font size would change the line's height and move the view
+            self.lbl_ruler.setStyleSheet("color: %s;" % self._hint_colour() if hint else "")
+        self.lbl_ruler.setText(text or " ")
+        self.lbl_ruler.setToolTip(text)      # in full, if a narrow window cuts the line
+
+    def _add_this_ruler_actions(self, menu):
+        """Top of the right-click menu, when it was on a ruler."""
+        i = self.view.context_ruler()
+        if i is None or i >= len(self._ruler_readouts):
+            return
+        menu.addAction(self.tr("Copy the measurement"),
+                       lambda _=False, t=self._ruler_readouts[i]: QGuiApplication.clipboard().setText(t))
+        menu.addAction(self.tr("Delete this ruler"), lambda _=False, k=i: self.view.delete_ruler(k))
+        menu.addSeparator()
+
+    def _add_ruler_actions(self, menu):
+        """Bottom of the right-click menu, whenever there are rulers."""
+        if not self._ruler_readouts:
+            return
+        menu.addSeparator()
+        menu.addAction(self.tr("Copy all measurements"),
+                       lambda _=False: QGuiApplication.clipboard().setText("\n".join(self._ruler_readouts)))
+        menu.addAction(self.tr("Clear all rulers"), lambda _=False: self.view.clear_rulers())
+
     _TYPE_NAMES = {
         "AA": "crater", "SF": "satellite crater", "RI": "rille (rima)", "MO": "mountain (mons, montes)",
         "DO": "wrinkle ridge (dorsum)", "ME": "sea (mare)", "LC": "lake (lacus)", "CA": "crater chain (catena)",
@@ -1326,9 +1672,11 @@ class LunarSolverDialog(QDialog):
     def _on_context(self, x, y, gpos):
         sol = self._solution
         menu = QMenu(self)
+        self._add_this_ruler_actions(menu)
         if sol is None:
             a = menu.addAction(self.tr("Solve the image to identify features"))
             a.setEnabled(False)
+            self._add_ruler_actions(menu)
             menu.exec(gpos)
             return
         lat, lon = sol.pixel_to_latlon(np.array([[x, y]]))
@@ -1336,6 +1684,7 @@ class LunarSolverDialog(QDialog):
         if not math.isfinite(lat):
             a = menu.addAction(self.tr("Off the Moon"))
             a.setEnabled(False)
+            self._add_ruler_actions(menu)
             menu.exec(gpos)
             return
         F = LS.load_features()
@@ -1373,6 +1722,7 @@ class LunarSolverDialog(QDialog):
                        lambda _=False: QGuiApplication.clipboard().setText("%.4f, %.4f" % (lat, lon)))
         menu.addAction(self.tr("Zoom in here"), lambda _=False: self.view.set_scale(self.view.scale() * 2.0, about=(x, y)))
         menu.addAction(self.tr("Fit the image"), lambda _=False: self.view.fit())
+        self._add_ruler_actions(menu)
         menu.exec(gpos)
 
     def _lookup(self, name, kind, t):
@@ -1476,10 +1826,17 @@ class LunarSolverDialog(QDialog):
         u8 = _display_rgb8(doc.image)
         h, w = u8.shape[:2]
         qimg = _qimage_rgb(u8).convertToFormat(QImage.Format.Format_RGB888)
+        font_px = max(12, int(round(max(w, h) / 110.0)))
+        bounds = QRectF(0, 0, w, h)
         p = QPainter(qimg)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         _paint_items(p, self._feature_items(sol, self.spin_min_px.value()), 1.0, 0.0, 0.0,
-                     font_px=max(12, int(round(max(w, h) / 110.0))), bounds=QRectF(0, 0, w, h))
+                     font_px=font_px, bounds=bounds)
+        # the rulers are part of the annotation: drawn on top, all alike, sized
+        # with the labels (the preview draws 11 px names and 13 px lengths)
+        rulers = self.view.rulers()
+        for ruler, (label, _) in zip(rulers, self._ruler_texts(rulers)):
+            _paint_ruler(p, 1.0, 0.0, 0.0, ruler, label, True, k=font_px / 11.0, bounds=bounds)
         p.end()
         ptr = qimg.constBits()
         ptr.setsize(qimg.sizeInBytes())
@@ -1487,13 +1844,50 @@ class LunarSolverDialog(QDialog):
         out = arr.astype(np.float32) / np.float32(255.0)
         title = self.tr("{0} (lunar labels)").format(self._doc_title(doc))
         dm = self._dm
+        new = None
+        # the new view becomes the active one: this window stays on the image
+        # it was made from, with its rulers (the flag covers an activation
+        # inside the call, the uid one that comes later)
+        self._making_copy = True
         try:
             if hasattr(dm, "open_array"):
-                dm.open_array(out, metadata={"is_mono": False}, title=title)
+                new = dm.open_array(out, metadata={"is_mono": False}, title=title)
             elif hasattr(dm, "create_document"):
-                dm.create_document(image=out, metadata={"is_mono": False}, name=title)
+                new = dm.create_document(image=out, metadata={"is_mono": False}, name=title)
         except Exception as ex:
             self.lbl_status.setText(self.tr("Could not open the annotated image: {0}").format(ex))
+        finally:
+            self._making_copy = False
+        uid = getattr(new, "uid", None)
+        if uid is not None:
+            self._copy_uids.add(uid)
+
+    # ---------------- theme ----------------
+    def _hint_colour(self) -> str:
+        """Secondary text for the current theme: two thirds of the way from the
+        window colour to the text colour. Readable on the light, gray, dark and
+        custom themes alike (palette(mid) sits next to the background on the
+        dark ones), and close to the placeholder greys the themes set."""
+        pal = self.palette()
+        fg, bg = pal.color(QPalette.ColorRole.WindowText), pal.color(QPalette.ColorRole.Window)
+        mix = lambda a, b: int(round(b + 0.65 * (a - b)))  # noqa: E731
+        return QColor(mix(fg.red(), bg.red()), mix(fg.green(), bg.green()), mix(fg.blue(), bg.blue())).name()
+
+    def _apply_hint_colours(self):
+        if getattr(self, "lbl_ruler", None) is None:
+            return                          # a palette event during construction
+        col = self._hint_colour()
+        if col == self._hint_col:
+            return
+        self._hint_col = col
+        self.lbl_time_src.setStyleSheet("color: %s; font-size: 11px;" % col)
+        if self._ruler_hint_shown:
+            self.lbl_ruler.setStyleSheet("color: %s;" % col)
+
+    def changeEvent(self, ev):
+        super().changeEvent(ev)
+        if ev.type() in (QEvent.Type.PaletteChange, QEvent.Type.ApplicationPaletteChange):
+            self._apply_hint_colours()      # the theme was switched with this window open
 
     # ---------------- lifetime ----------------
     def reject(self):
