@@ -144,6 +144,17 @@ from setiastro.saspro import numba_bootstrap  # noqa: E402,F401  (import for sid
 # set.
 from setiastro.saspro import ssl_bootstrap  # noqa: E402
 ssl_bootstrap.apply()
+
+# -- Open-file limit (macOS / Linux) ----------------------------------------
+# macOS starts a Finder-launched app at 256 open files. Stacking runs into
+# Errno 24 past that, and it is the likely cause of the macOS reports where
+# selecting hundreds of frames in an open panel loads a random subset (tools
+# that had raised the limit did not show it). Raised here, before any tool or
+# file dialog exists, so every tool gets it (it used to happen only once Blink
+# or the Stacking Suite had been imported). Standard library only; a no-op on
+# Windows.
+from setiastro.saspro.fd_limit import raise_open_file_limit  # noqa: E402
+raise_open_file_limit()
 # -*- coding: utf-8 -*-
 """
 Seti Astro Suite Pro - Main Entry Point Module

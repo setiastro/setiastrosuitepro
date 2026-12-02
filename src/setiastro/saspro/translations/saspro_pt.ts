@@ -28926,6 +28926,36 @@ Ou integrar apenas o(s) {0} frame(s) novo(s) em um master próprio.</translation
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>Os arquivos permanecem no disco. Os frames que você calibrar ou adicionar depois voltam a aparecer na lista.</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>Iterações que as estrelas recebem; depois disso elas mantêm seu estado enquanto a nebulosa continua.
+O MFDeconv é para a nebulosa: estrelas desconvoluídas durante toda a execução viram pontos duros com anéis escuros.</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>Iterações das estrelas:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>Parada para a nebulosa fraca, de baixa relação sinal/ruído (as sombras): ela para quando uma iteração
+a altera menos que este valor. Maior para mais cedo, com menos manchas. Exemplo: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>Parada das sombras:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>Parada para a nebulosa brilhante, de alta relação sinal/ruído (os realces). Menor roda por mais tempo,
+para mais detalhe onde os dados permitem. O limite de iterações continua valendo. Exemplo: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>Parada dos realces:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -27,6 +27,7 @@ from setiastro.saspro.debayer import debayer_array
 from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 # Memory management utilities
 from setiastro.saspro.memory_utils import (
@@ -400,25 +401,13 @@ except Exception:
 import hashlib
 
 # ---------------------------------------------------------------------------
-# Raise the per-process open-file-descriptor soft limit to its hard cap.
-# macOS default soft limit is only 256; stacking hundreds of mmap'd FITS
-# frames will hit [Errno 24] Too many open files without this.
+# Raise the per-process open-file-descriptor soft limit (macOS starts apps at
+# 256; stacking hundreds of mmap'd FITS frames hits [Errno 24] Too many open
+# files without this). gui_entry already did it at start-up; this covers a
+# headless import. See fd_limit.py for why a single fixed target failed on Macs.
 # ---------------------------------------------------------------------------
-def _try_raise_fd_limit() -> None:
-    """Silently raise RLIMIT_NOFILE soft limit to the hard cap (Unix only)."""
-    try:
-        import resource
-        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
-        if hard == resource.RLIM_INFINITY:
-            target = max(soft, 65536)
-        else:
-            target = hard
-        if target > soft:
-            resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
-    except Exception:
-        pass
-
-_try_raise_fd_limit()
+from setiastro.saspro.fd_limit import raise_open_file_limit as _raise_open_file_limit
+_raise_open_file_limit()
 
 
 def _norm_out_name(fp: str, norm_dir: str) -> str:
@@ -11493,7 +11482,7 @@ class StackingSuiteDialog(QDialog):
         _snd_note.setWordWrap(True)
         try:
             _f = _snd_note.font(); _f.setPointSizeF(max(7.0, _f.pointSizeF() - 1.0)); _snd_note.setFont(_f)
-            _snd_note.setStyleSheet("color: palette(mid);")
+            soft_text(_snd_note)
         except Exception:
             pass
         fl_general.addRow("", _snd_note)
@@ -11986,7 +11975,7 @@ class StackingSuiteDialog(QDialog):
 
         self._drizzle_gauss_hint = QLabel("")
         try:
-            self._drizzle_gauss_hint.setStyleSheet("color: palette(mid);")
+            soft_text(self._drizzle_gauss_hint)
         except Exception:
             pass
         fl_dz.addRow("", self._drizzle_gauss_hint)
@@ -15557,7 +15546,7 @@ class StackingSuiteDialog(QDialog):
         # for a solid speedup, higher costs memory. Set to 1 for serial
         # behavior if VRAM is tight.
         sat_workers_lbl = QLabel(self.tr("Workers:"))
-        sat_workers_lbl.setStyleSheet("font-size: 11px; color: palette(mid);")
+        soft_text(sat_workers_lbl, "font-size: 11px;")
         sat_workers_lbl.setToolTip(self.tr(
             "Number of frames processed in parallel during the satellite "
             "trail pass. Higher values overlap file I/O and CPU work with "

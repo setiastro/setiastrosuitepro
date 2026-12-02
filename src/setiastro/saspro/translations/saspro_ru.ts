@@ -26611,6 +26611,36 @@ Or stack only the {0} new frame(s) into a master of their own.</source>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>Файлы остаются на диске. Кадры, которые вы откалибруете или добавите после этого, снова появятся в списке.</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>Итерации, которые получают звезды; после этого они сохраняют свое состояние, а туманность обрабатывается дальше.
+MFDeconv предназначен для туманности: звезды, деконволюционируемые весь прогон, превращаются в жесткие точки с темными кольцами.</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>Итерации звезд:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>Остановка для слабой туманности с низким отношением сигнал/шум (тени): она останавливается, как только итерация
+меняет ее меньше чем на это значение. Большее значение останавливает раньше, с меньшей пятнистостью. Пример: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>Остановка теней:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>Остановка для яркой туманности с высоким отношением сигнал/шум (света). Меньшее значение работает дольше,
+для большей детализации там, где позволяют данные. Ограничение числа итераций по-прежнему действует. Пример: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>Остановка светов:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -29087,6 +29087,36 @@ Or stack only the {0} new frame(s) into a master of their own.</source>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>文件保留在磁盘上。之后校准或添加的帧会再次列出。</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>恒星获得的迭代次数；之后恒星保持当前状态，星云继续迭代。
+MFDeconv 是为星云设计的：整个运行过程中一直被反卷积的恒星会变成带暗环的硬点。</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>恒星迭代次数:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>暗弱、低信噪比星云（阴影）的停止阈值：当一次迭代对它的改变小于此值时停止。
+值越大停止越早，斑驳越少。示例：3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>阴影停止:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>明亮、高信噪比星云（高光）的停止阈值。值越小运行越久，
+在数据允许的地方获得更多细节。迭代次数上限仍然有效。示例：3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>高光停止:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

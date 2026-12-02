@@ -30047,6 +30047,36 @@ Or stack only the {0} new frame(s) into a master of their own.</source>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>تبقى الملفات على القرص. والإطارات التي تعايرها أو تضيفها بعد ذلك تظهر في القائمة مجددًا.</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>عدد التكرارات التي تحصل عليها النجوم؛ بعدها تحتفظ بحالتها بينما يستمر العمل على السديم.
+صُمِّم MFDeconv للسديم: النجوم التي يُفك تداخلها طوال التشغيل تتحول إلى نقاط صلبة بحلقات داكنة.</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>تكرارات النجوم:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>حد التوقف للسديم الخافت منخفض نسبة الإشارة إلى الضوضاء (الظلال): يتوقف عندما يغيّره تكرار واحد
+بأقل من هذه القيمة. القيمة الأكبر تتوقف أبكر مع تبقع أقل. مثال: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>توقف الظلال:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>حد التوقف للسديم الساطع عالي نسبة الإشارة إلى الضوضاء (الإضاءات). القيمة الأصغر تستمر لفترة أطول،
+لمزيد من التفاصيل حيث تسمح البيانات. يظل الحد الأقصى للتكرارات ساريًا. مثال: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>توقف الإضاءات:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

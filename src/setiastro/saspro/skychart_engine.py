@@ -33,7 +33,6 @@ import re
 import sqlite3
 import sys
 import time
-import zlib
 from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
 
@@ -988,6 +987,7 @@ class ChartData:
         if not todo:
             return out
         todo = np.array(todo, dtype=np.int64)
+        from setiastro.saspro.gaia_xp_codec import decode_flux
         t0 = time.time()
         found = 0
         for path in sorted(xdir.glob("gaia_xp_*.sqlite")):
@@ -1025,7 +1025,7 @@ class ChartData:
                     if row is None:
                         continue
                     try:
-                        f = np.frombuffer(zlib.decompress(row[0]), dtype=np.float32)
+                        f = decode_flux(row[0])     # DR3 float32 or DR4 XPH1
                     except Exception:
                         continue
                     if len(f) == 343:

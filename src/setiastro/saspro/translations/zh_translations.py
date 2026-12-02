@@ -18977,3 +18977,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': '恒星获得的迭代次数；之后恒星保持当前状态，星云继续迭代。\nMFDeconv 是为星云设计的：整个运行过程中一直被反卷积的恒星会变成带暗环的硬点。',
+        'Star iterations:': '恒星迭代次数:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': '暗弱、低信噪比星云（阴影）的停止阈值：当一次迭代对它的改变小于此值时停止。\n值越大停止越早，斑驳越少。示例：3e-4',
+        'Shadows stop:': '阴影停止:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': '明亮、高信噪比星云（高光）的停止阈值。值越小运行越久，\n在数据允许的地方获得更多细节。迭代次数上限仍然有效。示例：3e-5',
+        'Highlights stop:': '高光停止:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -56,6 +56,7 @@ from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
 )
 from setiastro.saspro.legacy.numba_utils import debayer_raw_fast, debayer_fits_fast
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -66,21 +67,10 @@ from setiastro.saspro.blink_fast_read import (
 )
 from setiastro.saspro.blink_stream import FrameCache, prefetch_window
 
-def _try_raise_fd_limit() -> None:
-    """Silently raise RLIMIT_NOFILE soft limit to the hard cap (Unix only)."""
-    try:
-        import resource
-        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
-        if hard == resource.RLIM_INFINITY:
-            target = max(soft, 65536)
-        else:
-            target = hard
-        if target > soft:
-            resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
-    except Exception:
-        pass
-
-_try_raise_fd_limit()
+# macOS starts apps at 256 open files; gui_entry raises it at start-up, this
+# covers a headless import (see fd_limit.py).
+from setiastro.saspro.fd_limit import raise_open_file_limit as _raise_open_file_limit
+_raise_open_file_limit()
 
 def _blink_thread_safety_mode() -> str:
     """Return 'safe' or 'fast'. QSettings 'blink/thread_safety' may be:
@@ -4443,7 +4433,7 @@ class BlinkTab(QWidget):
         edge_help = QLabel(self.tr(
             "Hides amp-glow / sensor-edge false positives."
         ), dlg)
-        edge_help.setStyleSheet("font-size: 10px; color: palette(mid);")
+        soft_text(edge_help, "font-size: 10px;")
         edge_help.setWordWrap(True)
 
         layout.addWidget(edge_lbl, 0, 0)
@@ -4471,7 +4461,7 @@ class BlinkTab(QWidget):
         workers_help = QLabel(self.tr(
             "Overlaps file loading with inference. GPU work is always serialized."
         ), dlg)
-        workers_help.setStyleSheet("font-size: 10px; color: palette(mid);")
+        soft_text(workers_help, "font-size: 10px;")
         workers_help.setWordWrap(True)
 
         layout.addWidget(workers_lbl, 2, 0)

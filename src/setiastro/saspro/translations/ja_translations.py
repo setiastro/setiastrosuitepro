@@ -18902,3 +18902,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': '星に与える反復回数です。その後、星はその状態を保ち、星雲だけが続行します。\nMFDeconv は星雲のためのものです。実行中ずっとデコンボリューションされた星は、暗いリングを伴う硬い点になります。',
+        'Star iterations:': '星の反復回数:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': '暗く S/N の低い星雲（シャドウ）の停止しきい値です。1 回の反復による変化がこの値より小さくなると停止します。\n大きいほど早く止まり、まだらが減ります。例: 3e-4',
+        'Shadows stop:': 'シャドウ停止:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': '明るく S/N の高い星雲（ハイライト）の停止しきい値です。小さいほど長く続き、\nデータが許す範囲でより多くのディテールが得られます。反復回数の上限は引き続き有効です。例: 3e-5',
+        'Highlights stop:': 'ハイライト停止:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

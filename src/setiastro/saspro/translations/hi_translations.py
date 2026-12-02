@@ -18903,3 +18903,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': 'तारों को मिलने वाली पुनरावृत्तियाँ; इसके बाद तारे अपनी स्थिति बनाए रखते हैं जबकि नेबुला पर काम जारी रहता है।\nMFDeconv नेबुला के लिए है: पूरे रन में डीकन्वॉल्व किए गए तारे गहरे छल्लों वाले कठोर बिंदु बन जाते हैं।',
+        'Star iterations:': 'तारा पुनरावृत्ति:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': 'धुंधले, कम सिग्नल-टू-नॉइज़ वाले नेबुला (छायाएँ) के लिए रुकने की सीमा: जब कोई पुनरावृत्ति\nउसे इस मान से कम बदलती है, तो वह रुक जाता है। बड़ा मान जल्दी रोकता है, कम धब्बों के साथ। उदाहरण: 3e-4',
+        'Shadows stop:': 'छाया रोक:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': 'चमकीले, उच्च सिग्नल-टू-नॉइज़ वाले नेबुला (हाइलाइट्स) के लिए रुकने की सीमा। छोटा मान अधिक देर चलता है,\nजहाँ डेटा अनुमति दे वहाँ अधिक विवरण के लिए। पुनरावृत्ति सीमा फिर भी लागू रहती है। उदाहरण: 3e-5',
+        'Highlights stop:': 'हाइलाइट रोक:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

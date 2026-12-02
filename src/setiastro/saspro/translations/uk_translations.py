@@ -19279,3 +19279,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': 'Ітерації, які отримують зірки; після цього вони зберігають свій стан, а туманність обробляється далі.\nMFDeconv призначено для туманності: зірки, деконвольвовані протягом усього запуску, перетворюються на тверді точки з темними кільцями.',
+        'Star iterations:': 'Ітерації зірок:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': 'Зупинка для слабкої туманності з низьким відношенням сигнал/шум (тіні): вона зупиняється, щойно ітерація\nзмінює її менше ніж на це значення. Більше значення зупиняє раніше, з меншою плямистістю. Приклад: 3e-4',
+        'Shadows stop:': 'Зупинка тіней:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': 'Зупинка для яскравої туманності з високим відношенням сигнал/шум (світлі ділянки). Менше значення працює довше,\nдля більшої деталізації там, де дозволяють дані. Обмеження кількості ітерацій і далі діє. Приклад: 3e-5',
+        'Highlights stop:': 'Зупинка світлих ділянок:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

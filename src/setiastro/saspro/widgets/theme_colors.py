@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from PyQt6.QtCore import QEvent
+from PyQt6.QtCore import QEvent, QObject
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
 
@@ -75,3 +75,66 @@ def restyle(widget, sheet: str) -> bool:
         return False
     widget.setStyleSheet(sheet)
     return True
+
+
+class _ThemedSheet(QObject):
+    """Builds a widget's style sheet again when the theme changes.
+
+    It watches the widget's WINDOW, not the widget: on a theme switch Qt sends
+    ApplicationPaletteChange to windows only, and a child with a style sheet of
+    its own gets no palette event at all (the sheet pins its palette), so a
+    filter on the widget never fires. The window is looked up again when the
+    widget is reparented or shown, since it is often built before it is put
+    in its final window."""
+
+    def __init__(self, widget, build):
+        super().__init__(widget)
+        self._widget = widget
+        self._build = build
+        self._win = None
+        widget.installEventFilter(self)
+        self._follow_window()
+
+    def _follow_window(self):
+        win = self._widget.window()
+        if win is self._win:
+            return
+        if self._win is not None and self._win is not self._widget:
+            try:
+                self._win.removeEventFilter(self)
+            except RuntimeError:            # that window is gone already
+                pass
+        self._win = win
+        if win is not self._widget:
+            win.installEventFilter(self)
+
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if obj is self._widget and t in (QEvent.Type.ParentChange, QEvent.Type.Show):
+            self._follow_window()
+            restyle(self._widget, self._build())    # a switch made while it was elsewhere
+        elif t in PALETTE_EVENTS:
+            restyle(self._widget, self._build())
+        return False
+
+
+def keep_themed(widget, build):
+    """Give `widget` the style sheet `build()` returns now, and build it again
+    whenever the theme changes. For a sheet that takes colours from
+    theme_colors(). Returns the widget."""
+    restyle(widget, build())
+    widget._themed_sheet = _ThemedSheet(widget, build)
+    return widget
+
+
+def soft_text(widget, extra: str = ""):
+    """A hint or note under a control, in theme_colors().soft, readable in
+    every theme and across a theme switch. `extra` is more CSS for the same
+    widget, such as "font-size: 10px;".
+
+    Not palette(mid) (nor palette(light) / palette(dark)): no SASpro theme
+    sets those roles, so they come from the OS palette. On a Mac or PC in dark
+    mode, Mid sits next to the Dark and Gray themes' background, and on a light
+    OS it is a pale grey that is faint on the Light theme."""
+    css = (" " + extra.strip()) if extra and extra.strip() else ""
+    return keep_themed(widget, lambda: "color: %s;%s" % (theme_colors().soft.name(), css))

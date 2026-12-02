@@ -30922,6 +30922,36 @@ Oppure integrare solo i {0} nuovi frame in un master separato.</translation>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>I file restano su disco. I frame che calibri o aggiungi dopo vengono elencati di nuovo.</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>Iterazioni concesse alle stelle; dopo di che mantengono il loro stato mentre la nebulosa prosegue.
+MFDeconv è pensato per la nebulosa: le stelle deconvolute per tutta l'esecuzione diventano punti duri con anelli scuri.</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>Iterazioni stelle:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>Arresto per la nebulosa debole, a basso rapporto segnale/rumore (le ombre): si ferma quando un'iterazione
+la cambia meno di questo valore. Più grande si ferma prima, con meno chiazze. Esempio: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>Arresto ombre:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>Arresto per la nebulosa luminosa, ad alto rapporto segnale/rumore (le luci). Più piccolo prosegue più a lungo,
+per più dettaglio dove i dati lo consentono. Il limite di iterazioni resta valido. Esempio: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>Arresto luci:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

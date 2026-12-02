@@ -28817,6 +28817,36 @@ Or stack only the {0} new frame(s) into a master of their own.</source>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>फ़ाइलें डिस्क पर रहती हैं। इसके बाद कैलिब्रेट या जोड़े गए फ़्रेम फिर से सूची में आते हैं।</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>तारों को मिलने वाली पुनरावृत्तियाँ; इसके बाद तारे अपनी स्थिति बनाए रखते हैं जबकि नेबुला पर काम जारी रहता है।
+MFDeconv नेबुला के लिए है: पूरे रन में डीकन्वॉल्व किए गए तारे गहरे छल्लों वाले कठोर बिंदु बन जाते हैं।</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>तारा पुनरावृत्ति:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>धुंधले, कम सिग्नल-टू-नॉइज़ वाले नेबुला (छायाएँ) के लिए रुकने की सीमा: जब कोई पुनरावृत्ति
+उसे इस मान से कम बदलती है, तो वह रुक जाता है। बड़ा मान जल्दी रोकता है, कम धब्बों के साथ। उदाहरण: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>छाया रोक:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>चमकीले, उच्च सिग्नल-टू-नॉइज़ वाले नेबुला (हाइलाइट्स) के लिए रुकने की सीमा। छोटा मान अधिक देर चलता है,
+जहाँ डेटा अनुमति दे वहाँ अधिक विवरण के लिए। पुनरावृत्ति सीमा फिर भी लागू रहती है। उदाहरण: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>हाइलाइट रोक:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

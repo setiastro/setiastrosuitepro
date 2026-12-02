@@ -160,7 +160,6 @@ import os
 import shutil
 import sqlite3
 import time
-import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -172,6 +171,7 @@ import numpy as np
 from setiastro.saspro.gaia_release import (
     describe_releases, release_of_connection,
 )
+from setiastro.saspro.gaia_xp_codec import decode_flux
 
 from PyQt6.QtCore import (
     Qt, QThread, QStandardPaths, QSettings, QTimer,
@@ -724,7 +724,8 @@ class CalibratedSpectrum:
 
 
 def _decompress(data: bytes) -> np.ndarray:
-    return np.frombuffer(zlib.decompress(data), dtype=np.float32)
+    # DR3 float32 or DR4 XPH1 (16-bit + scale); see gaia_xp_codec.
+    return decode_flux(data)
 
 
 @dataclass

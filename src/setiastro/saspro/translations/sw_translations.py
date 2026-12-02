@@ -19043,3 +19043,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': 'Mizunguko ambayo nyota hupata; baada ya hapo hubaki katika hali yao huku nebula ikiendelea.\nMFDeconv ni kwa ajili ya nebula: nyota zinazofanyiwa deconvolution muda wote huwa vitone vigumu vyenye pete nyeusi.',
+        'Star iterations:': 'Mizunguko ya nyota:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': 'Kituo cha nebula hafifu yenye uwiano mdogo wa ishara kwa kelele (vivuli): husimama pale mzunguko mmoja\nunapoibadilisha kwa chini ya thamani hii. Thamani kubwa husimama mapema, na madoa machache. Mfano: 3e-4',
+        'Shadows stop:': 'Kituo cha vivuli:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': 'Kituo cha nebula angavu yenye uwiano mkubwa wa ishara kwa kelele (maeneo angavu). Thamani ndogo huendelea muda mrefu zaidi,\nkwa maelezo zaidi pale data inaporuhusu. Kikomo cha mizunguko bado kinatumika. Mfano: 3e-5',
+        'Highlights stop:': 'Kituo cha maeneo angavu:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

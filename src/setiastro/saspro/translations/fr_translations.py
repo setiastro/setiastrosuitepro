@@ -19224,3 +19224,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': "Itérations accordées aux étoiles; ensuite elles gardent leur état pendant que la nébuleuse continue.\nMFDeconv est fait pour la nébuleuse: des étoiles déconvoluées pendant toute l'exécution deviennent des points durs entourés d'anneaux sombres.",
+        'Star iterations:': 'Itérations étoiles:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': "Arrêt pour la nébuleuse faible, à faible rapport signal/bruit (les ombres): elle s'arrête dès qu'une itération\nla modifie de moins que cette valeur. Plus grand s'arrête plus tôt, avec moins de marbrures. Exemple: 3e-4",
+        'Shadows stop:': 'Arrêt des ombres:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': "Arrêt pour la nébuleuse brillante, à fort rapport signal/bruit (les hautes lumières). Plus petit continue plus longtemps,\npour plus de détail là où les données le permettent. La limite d'itérations s'applique toujours. Exemple: 3e-5",
+        'Highlights stop:': 'Arrêt des hautes lumières:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

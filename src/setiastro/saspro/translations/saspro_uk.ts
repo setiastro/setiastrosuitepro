@@ -30376,6 +30376,36 @@ Or stack only the {0} new frame(s) into a master of their own.</source>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>Файли залишаються на диску. Кадри, які ви калібруєте або додасте після цього, знову з'являться у списку.</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>Ітерації, які отримують зірки; після цього вони зберігають свій стан, а туманність обробляється далі.
+MFDeconv призначено для туманності: зірки, деконвольвовані протягом усього запуску, перетворюються на тверді точки з темними кільцями.</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>Ітерації зірок:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>Зупинка для слабкої туманності з низьким відношенням сигнал/шум (тіні): вона зупиняється, щойно ітерація
+змінює її менше ніж на це значення. Більше значення зупиняє раніше, з меншою плямистістю. Приклад: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>Зупинка тіней:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>Зупинка для яскравої туманності з високим відношенням сигнал/шум (світлі ділянки). Менше значення працює довше,
+для більшої деталізації там, де дозволяють дані. Обмеження кількості ітерацій і далі діє. Приклад: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>Зупинка світлих ділянок:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

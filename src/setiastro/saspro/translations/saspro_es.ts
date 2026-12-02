@@ -30379,6 +30379,36 @@ O integrar solo los {0} cuadro(s) nuevo(s) en un master propio.</translation>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>Los archivos permanecen en disco. Los cuadros que calibre o agregue después vuelven a aparecer en la lista.</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>Iteraciones que reciben las estrellas; después conservan su estado mientras la nebulosa continúa.
+MFDeconv es para la nebulosa: las estrellas deconvolucionadas durante toda la ejecución se convierten en puntos duros con anillos oscuros.</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>Iteraciones de estrellas:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>Parada para la nebulosa tenue, de baja relación señal/ruido (las sombras): se detiene cuando una iteración
+la cambia menos que este valor. Un valor mayor se detiene antes, con menos manchas. Ejemplo: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>Parada de sombras:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>Parada para la nebulosa brillante, de alta relación señal/ruido (las altas luces). Un valor menor continúa más tiempo,
+para más detalle donde los datos lo permiten. El límite de iteraciones sigue aplicándose. Ejemplo: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>Parada de altas luces:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

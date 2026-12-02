@@ -28871,6 +28871,36 @@ Or stack only the {0} new frame(s) into a master of their own.</source>
       <source>The files stay on disk. Frames you calibrate or add after this are listed again.</source>
       <translation>ファイルはディスクに残ります。この後にキャリブレーションまたは追加したフレームは再び表示されます。</translation>
     </message>
+    <message>
+      <source>Iterations the stars get; after that they keep their state while the nebula carries on.
+MFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.</source>
+      <translation>星に与える反復回数です。その後、星はその状態を保ち、星雲だけが続行します。
+MFDeconv は星雲のためのものです。実行中ずっとデコンボリューションされた星は、暗いリングを伴う硬い点になります。</translation>
+    </message>
+    <message>
+      <source>Star iterations:</source>
+      <translation>星の反復回数:</translation>
+    </message>
+    <message>
+      <source>Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration
+changes it by less than this. Larger stops sooner, with less mottle. Example: 3e-4</source>
+      <translation>暗く S/N の低い星雲（シャドウ）の停止しきい値です。1 回の反復による変化がこの値より小さくなると停止します。
+大きいほど早く止まり、まだらが減ります。例: 3e-4</translation>
+    </message>
+    <message>
+      <source>Shadows stop:</source>
+      <translation>シャドウ停止:</translation>
+    </message>
+    <message>
+      <source>Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,
+for more detail where the data supports it. The iteration limit still applies. Example: 3e-5</source>
+      <translation>明るく S/N の高い星雲（ハイライト）の停止しきい値です。小さいほど長く続き、
+データが許す範囲でより多くのディテールが得られます。反復回数の上限は引き続き有効です。例: 3e-5</translation>
+    </message>
+    <message>
+      <source>Highlights stop:</source>
+      <translation>ハイライト停止:</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>

@@ -11,12 +11,10 @@ import weakref
 
 import numpy as np
 from PyQt6.QtCore import (
-    QCoreApplication, QDate, QDateTime, QEvent, QPointF, QUrl, QRectF, QSettings, Qt, QThread, QTime, QTimeZone,
-    QTimer, pyqtSignal,
+    QCoreApplication, QDate, QDateTime, QPointF, QUrl, QRectF, QSettings, Qt, QThread, QTime, QTimeZone, QTimer,
+    pyqtSignal,
 )
-from PyQt6.QtGui import (
-    QBrush, QColor, QDesktopServices, QFont, QGuiApplication, QImage, QPainter, QPainterPath, QPalette, QPen,
-)
+from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QFont, QGuiApplication, QImage, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import (
     QCheckBox, QDateTimeEdit, QDialog, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QMenu,
     QProgressBar, QPushButton, QSizePolicy, QSpinBox, QTextBrowser, QVBoxLayout, QWidget,
@@ -25,6 +23,7 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro import lunar_solver as LS
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button, restore_controls, snapshot_controls
+from setiastro.saspro.widgets.theme_colors import keep_themed, restyle, soft_text, theme_colors
 
 # feature classes the label options switch on
 _CRATER_TYPES = ("AA",)
@@ -696,7 +695,7 @@ class LunarSolverDialog(QDialog):
         tl.addWidget(self.chk_unknown)
         self.lbl_time_src = QLabel()
         self.lbl_time_src.setWordWrap(True)
-        self._hint_col = None               # the theme's hint colour as applied (see _apply_hint_colours)
+        soft_text(self.lbl_time_src, "font-size: 11px;")
         tl.addWidget(self.lbl_time_src)
         self.btn_reread = QPushButton(self.tr("Read From Image"))
         self.btn_reread.setToolTip(self.tr("Read the capture time from the image's header or file name again"))
@@ -870,7 +869,8 @@ class LunarSolverDialog(QDialog):
         self.lbl_ruler.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.lbl_ruler.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self._ruler_readouts = []           # one line per ruler, in the view's order
-        self._ruler_hint_shown = None       # the style the line has now: hint (grey) or readout
+        self._ruler_hint_shown = None       # the style the line has now: hint (soft) or readout
+        keep_themed(self.lbl_ruler, self._ruler_sheet)
         centre.addWidget(self.lbl_ruler)
 
         # results in their own column on the far side of the image: stacked
@@ -927,7 +927,6 @@ class LunarSolverDialog(QDialog):
                 self._follow_conn = True
             except Exception:
                 self._follow_conn = None
-        self._apply_hint_colours()
         self._set_doc(self._active_doc())
 
     # ---------------- documents ----------------
@@ -1598,10 +1597,14 @@ class LunarSolverDialog(QDialog):
                 text = self.tr("Measure distances: press Measure and drag across the image, or Shift+drag at any time.")
         if hint != self._ruler_hint_shown:   # only on a change: the readout updates on every mouse move
             self._ruler_hint_shown = hint
-            # colour only: a different font size would change the line's height and move the view
-            self.lbl_ruler.setStyleSheet("color: %s;" % self._hint_colour() if hint else "")
+            restyle(self.lbl_ruler, self._ruler_sheet())
         self.lbl_ruler.setText(text or " ")
         self.lbl_ruler.setToolTip(text)      # in full, if a narrow window cuts the line
+
+    def _ruler_sheet(self):
+        # the hint in the theme's soft text colour; colour only, since a
+        # different font size would change the line's height and move the view
+        return "color: %s;" % theme_colors().soft.name() if self._ruler_hint_shown else ""
 
     def _add_this_ruler_actions(self, menu):
         """Top of the right-click menu, when it was on a ruler."""
@@ -1861,33 +1864,6 @@ class LunarSolverDialog(QDialog):
         uid = getattr(new, "uid", None)
         if uid is not None:
             self._copy_uids.add(uid)
-
-    # ---------------- theme ----------------
-    def _hint_colour(self) -> str:
-        """Secondary text for the current theme: two thirds of the way from the
-        window colour to the text colour. Readable on the light, gray, dark and
-        custom themes alike (palette(mid) sits next to the background on the
-        dark ones), and close to the placeholder greys the themes set."""
-        pal = self.palette()
-        fg, bg = pal.color(QPalette.ColorRole.WindowText), pal.color(QPalette.ColorRole.Window)
-        mix = lambda a, b: int(round(b + 0.65 * (a - b)))  # noqa: E731
-        return QColor(mix(fg.red(), bg.red()), mix(fg.green(), bg.green()), mix(fg.blue(), bg.blue())).name()
-
-    def _apply_hint_colours(self):
-        if getattr(self, "lbl_ruler", None) is None:
-            return                          # a palette event during construction
-        col = self._hint_colour()
-        if col == self._hint_col:
-            return
-        self._hint_col = col
-        self.lbl_time_src.setStyleSheet("color: %s; font-size: 11px;" % col)
-        if self._ruler_hint_shown:
-            self.lbl_ruler.setStyleSheet("color: %s;" % col)
-
-    def changeEvent(self, ev):
-        super().changeEvent(ev)
-        if ev.type() in (QEvent.Type.PaletteChange, QEvent.Type.ApplicationPaletteChange):
-            self._apply_hint_colours()      # the theme was switched with this window open
 
     # ---------------- lifetime ----------------
     def reject(self):

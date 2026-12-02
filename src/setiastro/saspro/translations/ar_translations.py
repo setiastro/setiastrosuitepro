@@ -19217,3 +19217,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': 'عدد التكرارات التي تحصل عليها النجوم؛ بعدها تحتفظ بحالتها بينما يستمر العمل على السديم.\nصُمِّم MFDeconv للسديم: النجوم التي يُفك تداخلها طوال التشغيل تتحول إلى نقاط صلبة بحلقات داكنة.',
+        'Star iterations:': 'تكرارات النجوم:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': 'حد التوقف للسديم الخافت منخفض نسبة الإشارة إلى الضوضاء (الظلال): يتوقف عندما يغيّره تكرار واحد\nبأقل من هذه القيمة. القيمة الأكبر تتوقف أبكر مع تبقع أقل. مثال: 3e-4',
+        'Shadows stop:': 'توقف الظلال:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': 'حد التوقف للسديم الساطع عالي نسبة الإشارة إلى الضوضاء (الإضاءات). القيمة الأصغر تستمر لفترة أطول،\nلمزيد من التفاصيل حيث تسمح البيانات. يظل الحد الأقصى للتكرارات ساريًا. مثال: 3e-5',
+        'Highlights stop:': 'توقف الإضاءات:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -26,6 +26,7 @@ from setiastro.saspro.ser_stacker import stack_ser, analyze_ser, AnalyzeResult, 
 from setiastro.saspro.ser_stacker import _shift_image
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.theme_colors import keep_themed, theme_colors
 # ── Platform-aware anchor gesture text (mirrors serviewer.py) ───────
 import platform as _platform
 _IS_MAC = (_platform.system() == "Darwin")
@@ -1258,18 +1259,24 @@ class SERStackerDialog(QDialog):
         self.btn_set_disk.setEnabled(False)
         self.btn_set_disk.setFlat(False)
         self.btn_set_disk.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_set_disk.setStyleSheet(
-            "QPushButton {"
-            "  border: 1px solid palette(mid);"
-            "  border-radius: 4px;"
-            "  padding: 4px 14px;"
-            "  background-color: palette(button);"
-            "  color: palette(button-text);"
-            "}"
-            "QPushButton:hover:enabled { background-color: palette(light); }"
-            "QPushButton:pressed:enabled { background-color: palette(dark); }"
-            "QPushButton:disabled { border: 1px solid palette(mid); color: palette(mid); }"
-        )
+        def _set_disk_sheet():
+            # from the theme: palette(mid/light/dark) are not set by any SASpro
+            # theme and come from the OS, so on Dark the disabled text vanished
+            # and the hover could turn near-white under light text
+            c = theme_colors()
+            return (
+                "QPushButton {"
+                f"  border: 1px solid {c.border.name()};"
+                "  border-radius: 4px;"
+                "  padding: 4px 14px;"
+                "  background-color: palette(button);"
+                "  color: palette(button-text);"
+                "}"
+                f"QPushButton:hover:enabled {{ background-color: {c.hover.name()}; }}"
+                f"QPushButton:pressed:enabled {{ background-color: {c.line.name()}; }}"
+                f"QPushButton:disabled {{ border: 1px solid {c.line.name()}; color: {c.muted.name()}; }}"
+            )
+        keep_themed(self.btn_set_disk, _set_disk_sheet)
 
         self.lbl_derot_disk = QLabel(self.tr("(not set)"), self)
         self.lbl_derot_disk.setWordWrap(True)

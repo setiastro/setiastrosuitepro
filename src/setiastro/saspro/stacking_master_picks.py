@@ -17,6 +17,8 @@ import os
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QTreeWidgetItem, QWidget
 
+from setiastro.saspro.widgets.theme_colors import soft_text
+
 # A row's list: its first entry, the way out, and "add one".
 AUTO, NONE, BROWSE = "\x00auto", "\x00none", "\x00browse"
 BADGE_COLOUR = {"ok": "#3fb950", "warn": "#d29922", "info": "#58a6ff"}
@@ -74,7 +76,7 @@ class MasterPickRow(QWidget):
         if tag_width:
             self.tag = QLabel(tag)
             self.tag.setMinimumWidth(tag_width)
-            self.tag.setStyleSheet("color: palette(mid);")
+            soft_text(self.tag)
             lay.addWidget(self.tag)
         self.combo = QComboBox()
         self.combo.setMinimumContentsLength(34)

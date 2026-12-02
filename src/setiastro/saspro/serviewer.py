@@ -1335,6 +1335,9 @@ class SERViewer(QDialog):
         files = dlg.selectedFiles()
         if not files:
             return
+        # what the file dialog handed back: on macOS a large selection has come
+        # back as a random subset (see fd_limit.py), so the count is in the log
+        print(f"[SERViewer] open: the file dialog returned {len(files)} file(s)")
 
         # Heuristic:
         # - If exactly one file and it's .ser/.avi/etc -> open as that

@@ -18760,3 +18760,19 @@ _ADDITIONS_2026_12_02_STACK_CLEAR_ALL = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_STACK_CLEAR_ALL.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: MFDeconv stop settings (Star iterations / Shadows stop / Highlights stop) in Stacking Settings.
+_ADDITIONS_2026_12_02_MFD_STOPS = {
+    'StackingSuiteDialog': {
+        'Iterations the stars get; after that they keep their state while the nebula carries on.\nMFDeconv is for the nebula: stars deconvolved for the whole run turn into hard dots with dark rings.': 'Итерации, которые получают звезды; после этого они сохраняют свое состояние, а туманность обрабатывается дальше.\nMFDeconv предназначен для туманности: звезды, деконволюционируемые весь прогон, превращаются в жесткие точки с темными кольцами.',
+        'Star iterations:': 'Итерации звезд:',
+        'Stop for the faint, low signal-to-noise nebula (the shadows): it stops once an iteration\nchanges it by less than this. Larger stops sooner, with less mottle. Example: 3e-4': 'Остановка для слабой туманности с низким отношением сигнал/шум (тени): она останавливается, как только итерация\nменяет ее меньше чем на это значение. Большее значение останавливает раньше, с меньшей пятнистостью. Пример: 3e-4',
+        'Shadows stop:': 'Остановка теней:',
+        'Stop for the bright, high signal-to-noise nebula (the highlights). Smaller runs longer,\nfor more detail where the data supports it. The iteration limit still applies. Example: 3e-5': 'Остановка для яркой туманности с высоким отношением сигнал/шум (света). Меньшее значение работает дольше,\nдля большей детализации там, где позволяют данные. Ограничение числа итераций по-прежнему действует. Пример: 3e-5',
+        'Highlights stop:': 'Остановка светов:',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
