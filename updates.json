@@ -1,10 +1,10 @@
 {
-  "version": "2.1.2",
+  "version": "2.1.3",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.2/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.2/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.2/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.2/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.3/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.3/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.3/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.3/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.1.2\nNBExtract is now one click, like SPCC and SSSC, stays open so you can compare Q settings, and is about 70 times faster on large masters. The Sky Chart makes atlas PDFs and lets you move and edit labels, with new Reflection Nebulae, Caldwell, vdB and Cederblad layers. The Lunar Solver solves dated crescents and can read the capture time from the lighting. Cosmic Clarity keeps full discs of the Moon, Sun and planets at their own brightness, on black sky. Crop has composition guides and rulers, the Planetary Stacker can auto-crop edges, Surface Mosaic takes files, SRGC handles light-polluted frames better, and duplicated views open at the same size as the original. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.1.3\nThe Layers dock is rebuilt, with one row per layer and move, scale and rotate handles on the preview. Mask Creation shows the mask live on the image for every type, and adds Invert, soft colour masks and large stars in star masks. HDR Composition now scales from stars, so recovered cores are no longer too dark. Multi-frame deconvolution was reworked in all three engines, with separate stops for stars and nebula, fixes for results that came out too dark, and a much faster setup. SPCC and SSSC run from shortcuts and Function Bundles, the Plate Solver retries out-of-focus frames binned, and the Stacking Suite can integrate only the new frames. What's In My Sky gets frame fill and shared equipment profiles, a new AAVSO Light Curves window plots and period-searches AAVSO data, the Lunar Solver measures distances along the surface, 3D Projection renders Moon fly-through videos, and Texture and Clarity has Dehaze. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
