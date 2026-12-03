@@ -875,7 +875,7 @@ def tune_band_height(frame_shape=(3000, 4000),
     try:
         from setiastro.saspro.torch_rejection import _get_torch, band_rows_vram_cap
         _get_torch(prefer_cuda=True)
-        cap_rows, free_b = band_rows_vram_cap(n_frames, w, channels)
+        cap_rows, free_b = band_rows_vram_cap(n_frames, w, channels, algo)
         if cap_rows is not None and any(r > cap_rows for r in ladder):
             log(f"    VRAM ceiling at {n_frames} frames: {cap_rows} rows "
                 f"({free_b / 2**30:.1f} GB free).")

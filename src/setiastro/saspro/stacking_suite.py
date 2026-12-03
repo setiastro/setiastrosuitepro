@@ -3667,7 +3667,7 @@ def compute_safe_chunk(height, width, N, channels, dtype, pref_h, pref_w):
     rows = min(int(pref_h), ram_rows)
     return _band_shape(rows, height, width)
 
-def _fit_band_to_vram(chunk_h, N, width, channels, log=None):
+def _fit_band_to_vram(chunk_h, N, width, channels, log=None, algo=None):
     """chunk_h, lowered when one GPU band of N frames would not fit in free VRAM.
 
     For GPU integration only: compute_safe_chunk sizes the band for host RAM,
@@ -3675,7 +3675,7 @@ def _fit_band_to_vram(chunk_h, N, width, channels, log=None):
     value right for a 30-frame group can be 100x too big for a 3000-frame one;
     the depth is only known here. See torch_rejection.band_rows_vram_cap.
     """
-    cap, free_b = _band_rows_vram_cap(N, width, channels)
+    cap, free_b = _band_rows_vram_cap(N, width, channels, algo)
     if cap is None or cap >= int(chunk_h):
         return int(chunk_h)
     if log is not None:
@@ -35986,7 +35986,7 @@ class StackingSuiteDialog(QDialog):
         )
         log(f"📊 Comet integration: algo={algo}  GPU={'yes' if use_gpu else 'no'}")
         if use_gpu:
-            chunk_h = _fit_band_to_vram(chunk_h, len(file_list), chunk_w, C, log)
+            chunk_h = _fit_band_to_vram(chunk_h, len(file_list), chunk_w, C, log, algo)
 
         # --- CPU fallback reducer (comet-aware) ---
         def _comet_cpu_reduce(ts, th, tw):
@@ -40932,7 +40932,7 @@ class StackingSuiteDialog(QDialog):
         try:
             chunk_h, chunk_w = compute_safe_chunk(height, width, N, channels, DTYPE, pref_h, pref_w)
             if use_gpu:
-                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log)
+                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log, algo)
             log(f"🔧 Row-band mode: {chunk_h} rows × {chunk_w}px full width ({DTYPE})")
         except MemoryError as e:
             for s in sources:
@@ -41539,7 +41539,7 @@ class StackingSuiteDialog(QDialog):
                 self.chunk_height, self.chunk_width
             )
             if use_gpu:
-                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log)
+                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log, algo)
             log(f"🔧 [LowRAM] chunk {chunk_h}×{chunk_w}, {N} frames, {channels}ch, "
                 f"{(os.cpu_count() or 4)} cores")
         except MemoryError as e:
