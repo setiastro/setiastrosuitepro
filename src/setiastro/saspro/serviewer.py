@@ -1328,30 +1328,24 @@ class SERViewer(QDialog):
             "RAW camera (*.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2 *.pef)",
             "All Files (*)",
         ])
-        # macOS: the native panel has returned 200 of 250 selected frames even
-        # with the open-file limit raised. See widgets/file_dialogs.py.
-        from setiastro.saspro.widgets.file_dialogs import (
-            use_qt_dialog_on_macos, settled_selected_files, offer_whole_folder)
-        use_qt_dialog_on_macos(dlg)
-
         if not dlg.exec():
             return
 
-        files = settled_selected_files(dlg)
+        files = dlg.selectedFiles()
         if not files:
             return
-        # what the file dialog handed back, plus the open-file limit, so a
-        # short count in a user's System Log can be told apart from a load failure
-        _lim = ""
-        try:
-            import resource
-            _lim = f" (open-file limit {resource.getrlimit(resource.RLIMIT_NOFILE)[0]})"
-        except Exception:
-            pass
-        print(f"[SERViewer] open: the file dialog returned {len(files)} file(s){_lim}")
+        # what the file dialog handed back, so a short count in a user's
+        # System Log can be told apart from a load failure
+        print(f"[SERViewer] open: the file dialog returned {len(files)} file(s)")
         from setiastro.saspro.file_utils import is_appledouble
         files = [f for f in files if not is_appledouble(f)]   # macOS "._" sidecars
-        files = offer_whole_folder(self, files, title=self.tr("Open Planetary Frames"))
+        # macOS uses Qt's own dialogs (widgets/file_dialogs.py); if the native
+        # panel is back (SASPRO_NATIVE_FILE_DIALOG=1), it can drop files from a
+        # large selection, so offer the whole folder when the list comes up short
+        from setiastro.saspro.widgets.file_dialogs import (
+            native_file_dialogs_in_use, offer_whole_folder)
+        if native_file_dialogs_in_use():
+            files = offer_whole_folder(self, files, title=self.tr("Open Planetary Frames"))
         if not files:
             return
 

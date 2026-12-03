@@ -2,36 +2,46 @@
 # Copyright (c) Franklin Marek / SetiAstro (www.setiastro.com). GPLv3.
 """File-dialog workarounds for macOS large selections.
 
-The macOS open panel can hand back only part of a large selection. A user
+On macOS, Qt's native file dialog loses files from a large selection. A user
 selected all 250 FITS frames in a folder (Planetary Stacker, SASpro 2.1.3,
-macOS 27, M1 Max). The panel returned 200, then 202 on a second try, and
-sometimes all of them. SASpro never read a frame before the count came up
-short. Raising the open-file limit (fd_limit.py, 2.1.3) did not help.
+macOS 27, M1 Max) and got 200, then 202. Raising the open-file limit
+(fd_limit.py, 2.1.3) did not help.
 
-Qt (6.11, qcocoafiledialoghelper.mm) reads NSOpenPanel.URLs live on every
-selectedFiles() call and keeps the panel alive until the QFileDialog is
-deleted. Nothing on Qt's side rejects a matching regular file. So:
+Tested 2026-12-02 on a Mac mini M2, macOS 15.7.3, Qt 6.10.1, 250 frames:
+- Qt's native panel came up short in 29 of 43 trials. The panel already
+  showed the lower count ("208 items") before Open was clicked. The gaps were
+  blocks in the middle of the folder, never the first ~56 files. Neither file
+  size, the fd limit nor the name filter mattered, and neither did waiting.
+- The count never grew after the panel closed (0 of 29), so re-reading
+  selectedFiles() later recovers nothing.
+- The same macOS panel without Qt (AppleScript "choose file") lost nothing
+  in 5 of 5 trials, and Qt's own dialog lost nothing in 8 of 8. So it is
+  something Qt adds to NSOpenPanel, most likely its panel:shouldEnableURL:
+  delegate (untested).
 
-1. settled_selected_files(): if the panel is still filling its URL list when
-   it closes, a later read returns more. It re-reads, spinning the event loop,
-   until the count stops changing, and logs both counts.
-2. offer_whole_folder(): if the list is still short of the folder, ask
-   whether to load the whole folder. SASpro can't see what was highlighted,
-   so this can't tell a deliberate subset from a lost one; it asks.
-3. use_qt_dialog_on_macos(): Qt's own dialog, which lists the folder itself.
-   Used only when SASPRO_QT_FILE_DIALOG=1, for comparison.
+So on macOS every file dialog in SASpro is Qt's own: open, save and folder
+pickers alike, so the app never mixes the two looks.
+use_qt_file_dialogs_on_macos() sets Qt::AA_DontUseNativeDialogs once at
+start-up. That flag also covers Qt's colour, font and message dialogs.
+finish_macos_file_dialog_setup() then adds Desktop, Documents, Downloads,
+Pictures and every mounted drive to the sidebar of Qt's dialog, which doesn't
+show Finder's.
+SASPRO_NATIVE_FILE_DIALOG=1 keeps the native panel, for testing.
 
-All three do nothing on Windows and Linux.
+offer_whole_folder() is a safety net for when the native panel is in use.
+If the list is short of the folder, it asks whether to load the whole folder.
+SASpro can't see what was highlighted, so it asks rather than assuming.
+
+Windows and Linux keep their native dialogs: nothing here runs there.
 """
 from __future__ import annotations
 
 import logging
 import os
 import sys
-import time
 
-from PyQt6.QtCore import QCoreApplication, QDir, QEventLoop, QTimer, QUrl
-from PyQt6.QtWidgets import QFileDialog, QMessageBox
+from PyQt6.QtCore import QCoreApplication, QDir, QSettings, Qt, QUrl
+from PyQt6.QtWidgets import QMessageBox
 
 _log = logging.getLogger(__name__)
 
@@ -53,82 +63,126 @@ def _note(msg: str) -> None:
         pass
 
 
-# ---------------------------------------------------------------- Qt's dialog
+# ------------------------------------------------------------ app-wide switch
 
-def _sidebar_urls() -> list:
-    """Home, the usual user folders and every mounted volume (Qt's dialog does
-    not show Finder's sidebar)."""
-    urls = [QUrl("file:")]                          # "Computer"
+_state = "native dialogs (not macOS)"
+
+
+def _sidebar_wanted() -> list:
+    """Home, the usual user folders and every mounted volume, as local paths."""
     home = QDir.homePath()
-    urls.append(QUrl.fromLocalFile(home))
+    paths = [home]
     for sub in ("Desktop", "Documents", "Downloads", "Pictures"):
         p = os.path.join(home, sub)
         if os.path.isdir(p):
-            urls.append(QUrl.fromLocalFile(p))
+            paths.append(p)
     try:
         for name in sorted(os.listdir("/Volumes")):
             p = os.path.join("/Volumes", name)
             if os.path.isdir(p) and not os.path.islink(p):   # boot volume is a symlink to /
-                urls.append(QUrl.fromLocalFile(p))
+                paths.append(p)
     except OSError:
         pass
-    return urls
+    return paths
 
 
-def use_qt_dialog_on_macos(dlg: QFileDialog) -> bool:
-    """With SASPRO_QT_FILE_DIALOG=1 on macOS, make ``dlg`` Qt's own dialog
-    instead of the native panel. Call before exec(). Returns True if it did."""
-    if not _is_mac() or os.environ.get("SASPRO_QT_FILE_DIALOG", "") != "1":
-        return False
-    dlg.setOption(QFileDialog.Option.DontUseNativeDialog, True)
-    try:
-        dlg.setSidebarUrls(_sidebar_urls())
-    except Exception:
-        pass
-    _note("[file dialog] macOS: using Qt's own file dialog (SASPRO_QT_FILE_DIALOG=1)")
-    return True
+def _local_key(u: QUrl) -> str:
+    return QDir.cleanPath(u.toLocalFile()).rstrip("/") if u.isLocalFile() else u.toString()
 
 
-# ------------------------------------------------------------ settle re-read
+def _merge_sidebar_shortcuts() -> int:
+    """Add the wanted folders to the sidebar Qt's own dialog restores.
 
-def settled_selected_files(dlg: QFileDialog, *, quiet_ms: int = 500,
-                           max_ms: int = 3000, step_ms: int = 50) -> list:
-    """dlg.selectedFiles() after exec(). On macOS, re-read until the count has
-    not changed for ``quiet_ms`` (at most ``max_ms``), running the event loop
-    in between so the panel can finish. Elsewhere: a single read."""
-    files = list(dlg.selectedFiles())
+    Qt keeps it in QSettings(UserScope, "QtProject"), group FileDialog, key
+    "shortcuts" (shared by Qt apps for this user), and writes the whole group
+    back when a dialog is destroyed. Measured on Qt 6.11: Qt ignores the list
+    unless the rest of the group (sidebarWidth, treeViewHeader, ...) is there
+    too, and it keeps folders that no longer exist. So the caller seeds a
+    missing group first, and this drops top-level /Volumes/<name> entries
+    whose drive isn't mounted (they come back when it is). Otherwise it only
+    adds, keeping the user's own entries and their order. Returns how many
+    folders were added."""
+    s = QSettings(QSettings.Scope.UserScope, "QtProject")
+    s.beginGroup("FileDialog")
+    raw = s.value("shortcuts")
+    if raw is None:
+        raw = []
+    elif isinstance(raw, str):
+        raw = [raw]
+    cur = [QUrl(str(u)) for u in raw if str(u)]
+    if not cur:
+        cur = [QUrl("file:"), QUrl.fromLocalFile(QDir.homePath())]   # Qt's defaults
+    kept = []
+    for u in cur:
+        k = _local_key(u)
+        parts = k.split("/")
+        if len(parts) == 3 and parts[1] == "Volumes" and not os.path.isdir(k):
+            continue                                  # unplugged drive
+        kept.append(u)
+    changed = len(kept) != len(cur) or not raw
+    have = {_local_key(u) for u in kept}
+    added = 0
+    for p in _sidebar_wanted():
+        u = QUrl.fromLocalFile(p)
+        if _local_key(u) not in have:
+            kept.append(u)
+            have.add(_local_key(u))
+            added += 1
+    if added or changed:
+        s.setValue("shortcuts", [u.toString(QUrl.ComponentFormattingOption.FullyEncoded) for u in kept])
+    s.endGroup()
+    s.sync()
+    return added
+
+
+def use_qt_file_dialogs_on_macos() -> None:
+    """Call once at start-up, before any dialog exists (before QApplication is
+    fine). On macOS, every file dialog becomes Qt's own, unless
+    SASPRO_NATIVE_FILE_DIALOG=1. Does nothing on Windows and Linux."""
+    global _state
     if not _is_mac():
-        return files
-    first = len(files)
-    t0 = time.monotonic()
-    last_change = t0
-    timeline = [(0, first)]
-    loop = QEventLoop()
-    timer = QTimer()
-    timer.setInterval(int(step_ms))
+        return
+    if os.environ.get("SASPRO_NATIVE_FILE_DIALOG", "") == "1":
+        _state = "macOS native panel (SASPRO_NATIVE_FILE_DIALOG=1)"
+        return
+    QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontUseNativeDialogs, True)
+    _state = "Qt's own dialogs on macOS"
 
-    def _tick():
-        nonlocal files, last_change
-        now = time.monotonic()
-        cur = list(dlg.selectedFiles())
-        if len(cur) != len(files):
-            files = cur
-            last_change = now
-            timeline.append((int((now - t0) * 1000), len(cur)))
-        if (now - last_change) * 1000 >= quiet_ms or (now - t0) * 1000 >= max_ms:
-            loop.quit()
 
-    timer.timeout.connect(_tick)
-    timer.start()
-    loop.exec()
-    timer.stop()
-    waited = int((time.monotonic() - t0) * 1000)
-    if len(files) != first:
-        steps = ", ".join(f"{n} at {ms} ms" for ms, n in timeline)
-        _note(f"[file dialog] macOS: the list grew after the panel closed: {steps}")
-    else:
-        _note(f"[file dialog] macOS: {first} file(s), unchanged after {waited} ms")
-    return files
+def finish_macos_file_dialog_setup() -> None:
+    """Call once the QApplication exists: fills in the sidebar of Qt's dialog.
+    Does nothing unless use_qt_file_dialogs_on_macos() switched dialogs over."""
+    global _state
+    if not _is_mac() or native_file_dialogs_in_use():
+        return
+    try:
+        s = QSettings(QSettings.Scope.UserScope, "QtProject")
+        s.beginGroup("FileDialog")
+        seeded = s.value("sidebarWidth") is None
+        s.endGroup()
+        if seeded:
+            # a fresh Mac: let Qt write its full FileDialog group, or it
+            # ignores the shortcuts list below
+            from PyQt6 import sip
+            from PyQt6.QtWidgets import QFileDialog
+            sip.delete(QFileDialog())     # destroyed now: its destructor saves
+            # a never-shown dialog saves a ~47 px sidebar; give it a usable width
+            s = QSettings(QSettings.Scope.UserScope, "QtProject")
+            s.setValue("FileDialog/sidebarWidth", 160)
+            s.sync()
+        added = _merge_sidebar_shortcuts()
+        _state += f" ({added} folder(s) added to the sidebar{', settings seeded' if seeded else ''})"
+    except Exception as e:
+        _state += f" (sidebar not updated: {e})"
+
+
+def describe() -> str:
+    """One line for the start-up log."""
+    return _state
+
+
+def native_file_dialogs_in_use() -> bool:
+    return not QCoreApplication.testAttribute(Qt.ApplicationAttribute.AA_DontUseNativeDialogs)
 
 
 # --------------------------------------------------------------- folder check

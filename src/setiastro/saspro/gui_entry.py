@@ -306,6 +306,14 @@ def _init_splash():
 
     # Keep these exactly (QSettings/defaults depend on org/app names)
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
+    # macOS: Qt's native file dialog drops files from large selections, so on a
+    # Mac every dialog is Qt's own (widgets/file_dialogs.py). Windows and Linux
+    # keep their native dialogs.
+    try:
+        from setiastro.saspro.widgets.file_dialogs import use_qt_file_dialogs_on_macos
+        use_qt_file_dialogs_on_macos()
+    except Exception:
+        pass
     QCoreApplication.setOrganizationName("SetiAstro")
     QCoreApplication.setOrganizationDomain("setiastrosuite.pro")
     QCoreApplication.setApplicationName("Seti Astro Suite Pro")
@@ -1725,6 +1733,12 @@ def main(argv: list[str] | None = None, *, _skip_handoff: bool = False) -> int:
             _fdl = raise_open_file_limit()
             if _fdl:
                 logging.info("Open-file limit: %s at start, now %s", _fdl[0], _fdl[1])
+        except Exception:
+            pass
+        try:
+            from setiastro.saspro.widgets import file_dialogs as _fdlg
+            _fdlg.finish_macos_file_dialog_setup()   # sidebar; the app exists now
+            logging.info("File dialogs: %s", _fdlg.describe())
         except Exception:
             pass
     except Exception as e:
