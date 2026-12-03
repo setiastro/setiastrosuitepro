@@ -2070,8 +2070,8 @@ class SFCCDialog(QDialog):
         row = QHBoxLayout(box)
         row.setContentsMargins(10, 8, 10, 8)
         msg = QLabel(self.tr(
-            "SFCC is older technology and has been superseded by SSSC (Spectrophotometric "
-            "Standard Star Calibration), which gives more accurate color. SFCC stays for "
+            "SPCC is older technology and has been superseded by SSSC (Spectrophotometric "
+            "Standard Star Calibration), which gives more accurate color. SPCC stays for "
             "existing workflows; for new images, use SSSC."), box)
         msg.setWordWrap(True)
         row.addWidget(msg, 1)
