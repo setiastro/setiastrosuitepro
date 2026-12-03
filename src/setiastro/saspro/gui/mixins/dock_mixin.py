@@ -145,6 +145,16 @@ class DockMixin:
         self._qt_stdout.text_emitted.connect(self._append_log_text)
         self._qt_stderr.text_emitted.connect(self._append_log_text)
 
+        # PI-style process console: a small floating console (or the System
+        # Log when it's already open) shows what a tool is doing while it runs.
+        try:
+            from setiastro.saspro.process_console import ProcessConsoleFollower
+            self._process_console = ProcessConsoleFollower(self, self.system_log_dock)
+            self._qt_stdout.text_emitted.connect(self._process_console.on_log_text)
+            self._qt_stderr.text_emitted.connect(self._process_console.on_log_text)
+        except Exception:
+            self._process_console = None
+
         sys.stdout = self._qt_stdout
         sys.stderr = self._qt_stderr
     

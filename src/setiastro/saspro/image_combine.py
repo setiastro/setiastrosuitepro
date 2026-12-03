@@ -26,6 +26,8 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 _LUMA_WEIGHTS = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
@@ -246,6 +248,45 @@ def _combine_full_job(imgA, imgB, mode, alpha, luma, mask, invert):
     return {"result": result, "step": step}
 
 
+_BLEND_FORMULAS = {
+    "Average": "0.5·(A + B)",
+    "Blend": "A·(1 − α) + B·α",
+    "Add": "A·(1 − α) + clip(A + B)·α",
+    "Subtract": "A·(1 − α) + clip(A − B)·α",
+    "Multiply": "A·(1 − α) + A·B·α",
+    "Divide": "A·(1 − α) + clip(A / (B + 1e-6))·α",
+    "Screen": "A·(1 − α) + (1 − (1 − A)(1 − B))·α",
+    "Overlay": "A·(1 − α) + O·α,  O = 2·A·B where A ≤ 0.5, else 1 − 2(1 − A)(1 − B)",
+    "Difference": "A·(1 − α) + |A − B|·α",
+}
+
+
+def _describe_combine(name_a: str, name_b: str, mode: str, alpha: float, luma: bool,
+                      masked: bool, invert: bool) -> list:
+    """The lines Apply writes to the process console for _combine_full_job
+    with these settings. Never raises."""
+    try:
+        f = _BLEND_FORMULAS.get(mode, _BLEND_FORMULAS["Blend"])
+        f, _, note = f.partition(",  ")
+        lines = []
+        if luma:
+            sub = lambda s: s.replace("A", "Y_A").replace("B", "Y_B")
+            lines.append(f"Y' = clip({sub(f)})" + (f",  {sub(note)}" if note else ""))
+            lines.append("Y = 0.2126 R + 0.7152 G + 0.0722 B; Y' put back into A's RGB by "
+                         "per-pixel scaling (pedestal 0.05), so A keeps its colour")
+        else:
+            lines.append(f"x' = clip({f})" + (f",  {note}" if note else "") + "   per channel")
+        uses_alpha = mode != "Average"
+        lines.append(f"A = {name_a}   B = {name_b}   mode {mode}"
+                     + (f" · α = {alpha:.2f}" if uses_alpha else ""))
+        if masked:
+            lines.append(("x' → x'·m + A·(1 − m)" if not luma else "Y' → Y'·m + Y_A·(1 − m)")
+                         + "   with A's active mask" + (" inverted (1 − m)" if invert else ""))
+        return lines
+    except Exception:
+        return []
+
+
 # ---------- dialog ----------
 class ImageCombineDialog(QDialog):
     """
@@ -293,29 +334,59 @@ class ImageCombineDialog(QDialog):
         self.cbA = QComboBox(); self.cbB = QComboBox()
         frm.addRow(self.tr("Source A:"), self.cbA)
         frm.addRow(self.tr("Source B:"), self.cbB)
+        tipA = self.tr("The base image. Apply replaces it with the result, and its mask (if it has "
+                       "one) limits where the combine is applied.")
+        tipB = self.tr("The image combined into A. It must have the same width and height as A.")
+        for w, tip in ((self.cbA, tipA), (self.cbB, tipB)):
+            w.setToolTip(tip)
+            lab = frm.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(tip)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Mode:")))
+        tipMode = self.tr("How A and B are combined. Average = (A+B)/2. Blend mixes A to B by "
+                          "Opacity. The other modes are applied, then mixed with A by Opacity.")
+        lblMode = QLabel(self.tr("Mode:"))
+        lblMode.setToolTip(tipMode)
+        row.addWidget(lblMode)
         self.cbMode = QComboBox()
         self.cbMode.addItems(["Average","Add","Subtract","Blend","Multiply","Divide","Screen","Overlay","Difference"])
+        self.cbMode.setToolTip(tipMode)
         row.addWidget(self.cbMode, 1)
-        row.addWidget(QLabel(self.tr("Opacity:")))
+        tipAlpha = self.tr("How much of the combined result replaces A: right = all of it, left = A "
+                           "unchanged. Not used by Average.")
+        lblAlpha = QLabel(self.tr("Opacity:"))
+        lblAlpha.setToolTip(tipAlpha)
+        row.addWidget(lblAlpha)
         self.slAlpha = QSlider(Qt.Orientation.Horizontal); self.slAlpha.setRange(0,100); self.slAlpha.setValue(100)
+        self.slAlpha.setToolTip(tipAlpha)
         row.addWidget(self.slAlpha, 2)
         frm.addRow(row)
 
         # luma-only
         self.chkLuma = QCheckBox(self.tr("Combine luminance only (keep A’s color)"))
+        self.chkLuma.setToolTip(self.tr(
+            "Combine only the brightness of A and B, then put it back into A's colors. "
+            "A must be a color (RGB) image."))
         frm.addRow(self.chkLuma)
 
         # mask overlay
         mrow = QHBoxLayout()
         self.chkOverlay = QCheckBox(self.tr("Show mask overlay"))
         self.chkInvert  = QCheckBox(self.tr("Invert mask"))
+        self.chkOverlay.setToolTip(self.tr(
+            "Tint the parts of the preview that A's mask protects in red. Preview only; needs a mask "
+            "on image A."))
+        self.chkInvert.setToolTip(self.tr(
+            "Swap which part of A's mask receives the combine. Only matters when A has a mask."))
         mrow.addWidget(self.chkOverlay)
         mrow.addWidget(self.chkInvert)
-        mrow.addWidget(QLabel(self.tr("Overlay opacity:")))
+        tipOverlay = self.tr("Strength of the red mask tint in the preview.")
+        lblOverlay = QLabel(self.tr("Overlay opacity:"))
+        lblOverlay.setToolTip(tipOverlay)
+        mrow.addWidget(lblOverlay)
         self.slOverlay = QSlider(Qt.Orientation.Horizontal); self.slOverlay.setRange(5,95); self.slOverlay.setValue(40)
+        self.slOverlay.setToolTip(tipOverlay)
         mrow.addWidget(self.slOverlay, 1)
         frm.addRow(mrow)
         root.addLayout(frm)
@@ -324,6 +395,7 @@ class ImageCombineDialog(QDialog):
         self.scroll = QScrollArea(self); self.scroll.setWidgetResizable(True)
         self.lbl = QLabel(""); self.lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.lbl)
+        self.scroll.setToolTip(self.tr("Left-drag to pan. Zoom with the buttons below."))
         root.addWidget(self.scroll, 1)
 
         # zoom (themed)
@@ -347,6 +419,7 @@ class ImageCombineDialog(QDialog):
         # buttons
         btns = QDialogButtonBox()
         self.btnApply = btns.addButton(self.tr("Apply"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btnApply.setToolTip(self.tr("Replace image A with the combined result."))
         self.btnReset = make_reset_button(self)
         btns.addButton(self.btnReset, QDialogButtonBox.ButtonRole.ActionRole)
         self.btnReset.clicked.connect(self._reset_to_factory)
@@ -384,6 +457,22 @@ class ImageCombineDialog(QDialog):
         self.chkInvert.toggled.connect(lambda *_: _save())
         self.slOverlay.sliderReleased.connect(_save)
         self._populate_docs()
+        # Images opened or closed while this window is up join or leave
+        # Source A / B (on the next tick, so a burst of opens refills once).
+        # Disconnected in _drop_doc_hooks when the dialog ends.
+        self._docs_timer = QTimer(self)
+        self._docs_timer.setSingleShot(True)
+        self._docs_timer.setInterval(0)
+        self._docs_timer.timeout.connect(self._refresh_docs)
+        self._doc_hooks = None
+        if self.dm is not None and hasattr(self.dm, "documentAdded") and hasattr(self.dm, "documentRemoved"):
+            try:
+                self.dm.documentAdded.connect(self._schedule_docs_refresh)
+                self.dm.documentRemoved.connect(self._schedule_docs_refresh)
+                self._doc_hooks = self.dm
+                self.finished.connect(self._drop_doc_hooks)
+            except Exception:
+                self._doc_hooks = None
         # Factory defaults for Reset, before showEvent restores the saved
         # state. Sources A/B and the mask overlay (view only) stay.
         self._factory = snapshot_controls(self, exclude=(
@@ -524,6 +613,45 @@ class ImageCombineDialog(QDialog):
                 j = 0 if len(docs) < 2 else (1 if docs[0] is act else 0)
                 self.cbB.setCurrentIndex(j)
 
+    def _schedule_docs_refresh(self, *_):
+        self._docs_timer.start()
+
+    def _refresh_docs(self):
+        """An image opened or closed: refill Source A and B, keeping each
+        pick while that image is still open."""
+        picks =[(cb, cb.currentData()) for cb in (self.cbA, self.cbB)]
+        self._populate_docs()
+        for cb, doc in picks:
+            if doc is None:
+                continue
+            for i in range(cb.count()):
+                if cb.itemData(i) is doc:
+                    cb.setCurrentIndex(i)
+                    break
+        self._update_preview()
+
+    def _drop_doc_hooks(self, *_):
+        dm, self._doc_hooks = self._doc_hooks, None
+        if dm is None:
+            return
+        self._docs_timer.stop()
+        for sig in (dm.documentAdded, dm.documentRemoved):
+            try:
+                sig.disconnect(self._schedule_docs_refresh)
+            except Exception:
+                pass
+
+    def _open_images_via_main(self):
+        """File > Open in the main window, then refill Source A and Source B."""
+        act = getattr(self.mw, "act_open", None)
+        if act is None:
+            return
+        act.trigger()
+        self._populate_docs()
+        if self.cbA.count():
+            self._update_preview()
+            point_at(self.cbB, self.tr("Check Source A and Source B, then click Apply."))
+
     # ---------- mask helpers ----------
     def _mask01_for_doc(self, doc, *, shape_hw: tuple[int,int], channels: int | None, invert_flag: bool):
         """
@@ -589,11 +717,13 @@ class ImageCombineDialog(QDialog):
         imgA = getattr(A, "image", None); imgB = getattr(B, "image", None)
         if imgA is None or imgB is None: return
         if imgA.shape[:2] != imgB.shape[:2]:
-            self.lbl.setText(self.tr("Images must be the same size."))
+            self.lbl.setText(self.tr(
+                "Source A and Source B must be the same size. Pick a matching pair above."))
             return
         luma = self.chkLuma.isChecked()
         if luma and (imgA.ndim != 3 or imgA.shape[2] != 3):
-            self.lbl.setText(self.tr("Luminance mode requires RGB A.")); return
+            self.lbl.setText(self.tr(
+                "Combine luminance only needs a color (RGB) image as Source A.")); return
 
         H, W = imgA.shape[:2]
         self._full_hw = (H, W)
@@ -633,16 +763,29 @@ class ImageCombineDialog(QDialog):
         if thread_running(self._apply_thread):
             return
         A = self.cbA.currentData(); B = self.cbB.currentData()
-        if not (A and B): return
+        if not (A and B):
+            choice = ask_action(self, self.tr("Image Combine"), self.tr(
+                "No images are open, so Source A and Source B are empty."), [
+                Action("open", self.tr("Open Images…"), "recommended", self.tr(
+                    "Opens File > Open (pick both images), then fills Source A and Source B."))],
+                icon="info")
+            if choice == "open":
+                self._open_images_via_main()
+            return
         imgA = getattr(A, "image", None); imgB = getattr(B, "image", None)
         if imgA is None or imgB is None: return
         if imgA.shape[:2] != imgB.shape[:2]:
-            QMessageBox.warning(self, self.tr("Image Combine"), self.tr("Image sizes must match.")); return
+            point_at(self.cbB, self.tr(
+                "A and B must have the same width and height. Pick a matching image for Source B."))
+            return
 
         thr = _CombineJob(_combine_full_job, dict(
             imgA=imgA, imgB=imgB, mode=self.cbMode.currentText(),
             alpha=self.slAlpha.value()/100.0, luma=self.chkLuma.isChecked(),
             mask=self._mask_raw(A), invert=self.chkInvert.isChecked()))
+        self._apply_detail = _describe_combine(
+            _doc_name(A), _doc_name(B), self.cbMode.currentText(), self.slAlpha.value()/100.0,
+            self.chkLuma.isChecked(), thr._kwargs["mask"] is not None, self.chkInvert.isChecked())
         self._apply_target = A
         thr.ready.connect(self._on_commit_ready)
         self._apply_thread = thr
@@ -685,6 +828,13 @@ class ImageCombineDialog(QDialog):
                     A.set_image(result, step_name=f"Image Combine: {step}")
                 else:
                     A.image = result
+                lines, self._apply_detail = getattr(self, "_apply_detail", None), None
+                if lines:
+                    try:
+                        from setiastro.saspro.process_console import detail
+                        detail(*lines)
+                    except Exception:
+                        pass
                 try: self.mw._log(f"Image Combine → replaced '{_doc_name(A)}' ({step})")
                 except Exception as e:
                     import logging

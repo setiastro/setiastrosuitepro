@@ -42,7 +42,7 @@ from astropy.wcs.utils import skycoord_to_pixel
 from astropy.coordinates import SkyCoord
 import astropy.units as u
 
-from PyQt6.QtCore import Qt, QPoint, QEvent, QProcess, QSettings, QCoreApplication
+from PyQt6.QtCore import Qt, QPoint, QEvent, QProcess, QSettings, QCoreApplication, QTimer
 from PyQt6.QtGui import QImage, QPixmap, QIcon, QMovie, QColor, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QDialog, QLabel, QPushButton, QVBoxLayout, QHBoxLayout,
@@ -62,6 +62,8 @@ from setiastro.saspro.abe import (
 )
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from setiastro.saspro.mosaic_master_ui import coverage_polygon
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
@@ -70,7 +72,8 @@ except Exception:
     stretch_color_image = None
 
 # --- interdependencies that remain in star_alignment.py ---
-from setiastro.saspro.star_alignment import qs_int, qs_float, qs_bool, ASTROMETRY_API_URL
+from setiastro.saspro.star_alignment import (
+    qs_int, qs_float, qs_bool, ASTROMETRY_API_URL, _trigger_main_action)
 
 # Star refinement aims for this many stars per overlap ("Stars to detect")
 MOSAIC_STAR_TARGET = 200
@@ -78,6 +81,25 @@ MOSAIC_STAR_TARGET = 200
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("MosaicMaster", text)
+
+
+def _gaia_solver_parts() -> tuple[bool, bool]:
+    """(catalog installed, Blind Solve Index installed): what the in-house
+    Gaia solver needs. A check that can't run counts as installed, so the
+    prompts never blame a library that may well be there."""
+    have_cat = have_index = True
+    try:
+        from setiastro.saspro.gaia_database import get_astro_library, get_library
+        have_cat = bool(get_astro_library().installed_bands()) or bool(
+            get_library().installed_bands())
+    except Exception:
+        pass
+    try:
+        from setiastro.saspro.gaia_quad_index import get_quad_library
+        have_index = bool(get_quad_library().any_installed())
+    except Exception:
+        pass
+    return have_cat, have_index
 
 _AA_LOCK = _threading.Lock()
 
@@ -443,10 +465,11 @@ def generate_minimal_fits_header(image):
 
 
 class MosaicPreviewWindow(QDialog):
-    def __init__(self, image_array, title="", parent=None, push_cb=None):
+    def __init__(self, image_array, title="", parent=None, push_cb=None, push_tip=None):
         super().__init__(parent)
         self.setWindowTitle(title if title else self.tr("Preview"))
         self._push_cb = push_cb
+        self._push_tip = push_tip
 
         # Keep the original array around for re-stretch or reset
         self.original_array = image_array.copy()
@@ -478,6 +501,9 @@ class MosaicPreviewWindow(QDialog):
         # 3) Auto-Stretch Toggle
         self.stretch_toggle = QCheckBox(self.tr("Auto-Stretch for Display"))
         self.stretch_toggle.setChecked(True)
+        self.stretch_toggle.setToolTip(self.tr(
+            "Stretch the preview so faint detail shows (darkest and brightest 0.5% clipped). "
+            "Display only: the image data is not changed."))
         self.stretch_toggle.stateChanged.connect(self.update_display)
         layout.addWidget(self.stretch_toggle)
 
@@ -485,10 +511,16 @@ class MosaicPreviewWindow(QDialog):
         button_layout = QHBoxLayout()
 
         self.zoom_in_button = QPushButton(self.tr("Zoom In"))
+        self.zoom_in_button.setToolTip(self.tr(
+            "Enlarge the preview by 1.2×. Scrolling the mouse wheel over the image zooms too; "
+            "drag with the left mouse button to pan."))
         self.zoom_in_button.clicked.connect(self.zoom_in)
         button_layout.addWidget(self.zoom_in_button)
 
         self.zoom_out_button = QPushButton(self.tr("Zoom Out"))
+        self.zoom_out_button.setToolTip(self.tr(
+            "Shrink the preview by 1.2×. Scrolling the mouse wheel over the image zooms too; "
+            "drag with the left mouse button to pan."))
         self.zoom_out_button.clicked.connect(self.zoom_out)
         button_layout.addWidget(self.zoom_out_button)
 
@@ -497,10 +529,18 @@ class MosaicPreviewWindow(QDialog):
         button_layout.addWidget(self.fit_button)
 
         self.autostretch_button = QPushButton(self.tr("Reapply Stretch"))
+        self.autostretch_button.setToolTip(self.tr(
+            "Stretch the preview again from the original, all color channels together so "
+            "colors keep their balance. Display only."))
         self.autostretch_button.clicked.connect(self.autostretch_image)
         button_layout.addWidget(self.autostretch_button)
 
         self.push_btn = QPushButton(self.tr("Push to New View"))
+        self.push_btn.setToolTip(
+            (self._push_tip or
+             self.tr("Open the finished mosaic in SASpro as a new image (linear, with its plate solution)."))
+            if callable(self._push_cb) else
+            self.tr("Only available in the preview of the finished mosaic."))
         self.push_btn.clicked.connect(lambda: self._push_cb() if callable(self._push_cb) else None)
         button_layout.addWidget(self.push_btn)
 
@@ -647,16 +687,9 @@ class MosaicPreviewWindow(QDialog):
         but typically you'd do something more advanced for color.
         """
         arr = self.original_array.copy()
-        # e.g., if color, you might do a channel-by-channel approach
-        # For simplicity, let's do a grayscale approach using the mean:
-        if arr.ndim == 3:
-            # we create a single channel for stretch
-            g = np.mean(arr, axis=-1)
-            arr_stretched = self.stretch_for_display(g)
-            # Then broadcast back to 3 channels
-            arr_stretched = np.stack([arr_stretched]*3, axis=-1)
-        else:
-            arr_stretched = self.stretch_for_display(arr)
+        # One linked stretch over all channels (stretch_for_display handles
+        # colour), so a colour preview stays colour.
+        arr_stretched = self.stretch_for_display(arr)
         self.image_array = arr_stretched
         self.display_image(self.image_array)
 
@@ -1956,7 +1989,7 @@ class _ViewPickerDialog(QDialog):
         b_none = QPushButton(self.tr("None"))
         b_none.clicked.connect(lambda: self._set_all(False))
         b_wcs = QPushButton(self.tr("Only solved"))
-        b_wcs.setToolTip(self.tr("Check only views that already carry a WCS."))
+        b_wcs.setToolTip(self.tr("Check only the views that already have a plate solution (WCS) and uncheck the rest."))
         b_wcs.clicked.connect(self._only_wcs)
         for b in (b_all, b_none, b_wcs):
             row.addWidget(b)
@@ -2116,8 +2149,9 @@ class MosaicMasterDialog(QDialog):
         self.panel_table.cellClicked.connect(self._on_panel_cell_clicked)
         self.panel_table.cellDoubleClicked.connect(lambda _r, _c: self.preview_selected())
         self.panel_table.itemSelectionChanged.connect(self._on_table_selection)
-        self.panel_table.setToolTip(self.tr("Double-click a panel to preview it. Click the ★ column "
-                                            "to choose the reference panel."))
+        self.panel_table.setToolTip(self.tr("Double-click a panel to preview it. Click a panel's ★ (Ref) "
+                                            "column to make it the reference; click it again for the "
+                                            "automatic choice. Clicking a footprint on the sky map selects its row."))
         QShortcut(QKeySequence(QKeySequence.StandardKey.Delete), self.panel_table,
                   activated=self.remove_selected)
         lv.addWidget(self.panel_table, 1)
@@ -2267,7 +2301,9 @@ class MosaicMasterDialog(QDialog):
         cr.addWidget(self.cropEachCheckBox)
         for lab, sp in (("L", self.cropLeftSpin), ("R", self.cropRightSpin),
                         ("T", self.cropTopSpin), ("B", self.cropBottomSpin)):
-            cr.addWidget(QLabel(lab))
+            _lb = QLabel(lab)
+            _lb.setToolTip(sp.toolTip())
+            cr.addWidget(_lb)
             cr.addWidget(sp)
         cr.addStretch(1)
         pf.addRow(crop_w)
@@ -2358,13 +2394,19 @@ class MosaicMasterDialog(QDialog):
             "sides of the overlap. More stars: more matches, slower on rich fields."))
         self.polyDegreeSpin = QSpinBox(); self.polyDegreeSpin.setRange(1, 6)
         self.polyDegreeSpin.setValue(qs_int(s, "mosaic/poly_degree", 3))
-        self.polyDegreeSpin.setToolTip(self.tr("Degree of the polynomial-warp refinement (Star refine: Polynomial warp)."))
+        self.polyDegreeSpin.setToolTip(self.tr(
+            "Degree of the polynomial-warp refinement (Star refine: Polynomial warp). Higher follows "
+            "more complex distortion but needs more matched stars. Default 3."))
         for sp, key in ((self.starTargetSpin, "mosaic/star_target"),
                         (self.polyDegreeSpin, "mosaic/poly_degree")):
             sp.setKeyboardTracking(False)
             sp.valueChanged.connect(lambda v, k=key: self._persist(k, v))
         sf.addRow(self.tr("Stars to detect:"), self.starTargetSpin)
         sf.addRow(self.tr("Polynomial degree:"), self.polyDegreeSpin)
+        for sp in (self.starTargetSpin, self.polyDegreeSpin):
+            _lb = sf.labelForField(sp)
+            if _lb is not None:
+                _lb.setToolTip(sp.toolTip())
         self._starGroup.setToolTip(self.tr("Used only for Traditional Panels refined on stars (Star refine),\n"
                                            "for panels without SIP distortion."))
         lv.addWidget(self._starGroup)
@@ -2382,6 +2424,9 @@ class MosaicMasterDialog(QDialog):
             lambda on: self._persist("mosaic/gaia_solve_final", bool(on)))
         of.addRow(self.gaiaSolveCheckBox)
         self.autostretchPreviewCheck = QCheckBox(self.tr("Auto-stretch the full preview (data stays linear)"))
+        self.autostretchPreviewCheck.setToolTip(self.tr(
+            "On: the result and the panel previews are stretched so faint detail shows. Off: they are "
+            "shown linear with the brightest 0.1% white, and look mostly dark. Applies from the next build or preview."))
         self.autostretchPreviewCheck.setChecked(qs_bool(s, "mosaic/autostretch_preview", True))
         self.autostretchPreviewCheck.toggled.connect(
             lambda on: self._persist("mosaic/autostretch_preview", bool(on)))
@@ -2408,7 +2453,8 @@ class MosaicMasterDialog(QDialog):
         self.mapToggleBtn.clicked.connect(self._toggle_map_mode)
         top.addWidget(self.mapToggleBtn)
         self.fullPreviewBtn = QPushButton(self.tr("Full Preview…"))
-        self.fullPreviewBtn.setToolTip(self.tr("Open the finished mosaic in a zoomable window."))
+        self.fullPreviewBtn.setToolTip(self.tr("Open the finished mosaic in a zoomable window. "
+                                               "Double-clicking the mosaic does the same."))
         self.fullPreviewBtn.clicked.connect(self._open_full_preview)
         self.fullPreviewBtn.hide()
         top.addWidget(self.fullPreviewBtn)
@@ -2636,6 +2682,14 @@ class MosaicMasterDialog(QDialog):
             return
         if not self.loaded_images:
             self.status_label.setText(self.tr("Add panels first."))
+            if self._opt_seestar():
+                point_at(self.addFolderBtn,
+                         self.tr("Click + Folder… and pick the folder of sub-frames, "
+                                 "or drag the frames onto the Panels list."))
+            else:
+                point_at(self.addFilesBtn,
+                         self.tr("Click + Files… (or + Views… for images open in SASpro), "
+                                 "or drag panel files onto the Panels list."))
             return
         self._building = True
         self._build_report = None
@@ -2895,7 +2949,8 @@ class MosaicMasterDialog(QDialog):
                         if r == ref and pinned:
                             rf.setToolTip(self.tr(
                                 "Reference panel (pinned): it defines the mosaic's sky frame and sky level.\n"
-                                "Automatic choice: the plate-solved panel with the most real data."))
+                                "Click again to go back to the automatic choice: the plate-solved panel "
+                                "with the most real data."))
                         elif r == ref:
                             rf.setToolTip(self.tr(
                                 "Reference panel (automatic): it defines the mosaic's sky frame and sky level.\n"
@@ -3302,10 +3357,7 @@ class MosaicMasterDialog(QDialog):
                       and it.get("solve_state") != "failed"]
             n_fail = sum(1 for it in items if it.get("solve_state") == "failed")
             if not solved:
-                QMessageBox.warning(self, self.tr("Mosaic Master"),
-                                    self.tr("No frame could be plate-solved, so nothing can be placed.\n"
-                                            "Check that your Gaia catalogue is installed (Settings → "
-                                            "Gaia DR3 Library) and that the frames show stars."))
+                self._report_no_solutions()
                 return
 
             # 2) the canvas around every solved frame
@@ -3363,22 +3415,31 @@ class MosaicMasterDialog(QDialog):
             if self.srgcEachCheckBox.isChecked():
                 sp = self._srgc_params()
                 progress.setRange(0, 0)
-                try:
-                    srgc_ref = self._srgc_area_reference([it["wcs"] for it in solved], shapes,
-                                                         progress)
-                except InterruptedError:
-                    self.status_label.setText(self.tr("Cancelled."))
-                    return
-                except Exception as e:
-                    print(f"[Mosaic] SRGC reference unavailable: {e}")
-                    ans = QMessageBox.question(
-                        self, self.tr("Mosaic Master"),
-                        self.tr("The survey reference for SRGC could not be fetched:\n{0}\n\n"
-                                "Build without SRGC?").format(e))
-                    if ans != QMessageBox.StandardButton.Yes:
-                        self.status_label.setText(self.tr("Not built: the SRGC survey reference "
-                                                          "is unavailable."))
+                while True:
+                    try:
+                        srgc_ref = self._srgc_area_reference([it["wcs"] for it in solved], shapes,
+                                                             progress)
+                        break
+                    except InterruptedError:
+                        self.status_label.setText(self.tr("Cancelled."))
                         return
+                    except Exception as e:
+                        print(f"[Mosaic] SRGC reference unavailable: {e}")
+                        ans = ask_action(
+                            self, self.tr("Mosaic Master"),
+                            self.tr("The survey reference for SRGC could not be fetched:\n{0}").format(e),
+                            [Action("retry", self.tr("Try Again"), "recommended",
+                                    self.tr("Fetches the survey reference again.")),
+                             Action("build", self.tr("Build Without SRGC"), "neutral",
+                                    self.tr("Builds the mosaic now; the frames' gradients stay "
+                                            "uncorrected."))])
+                        if ans == "retry":
+                            continue
+                        if ans != "build":
+                            self.status_label.setText(self.tr("Not built: the SRGC survey reference "
+                                                              "is unavailable."))
+                            return
+                        break
                 if srgc_ref is not None:
                     srgc_kw = dict(work_long_side=sp["work_long_side"], degree=sp["degree"],
                                    use_rbf=sp["rbf"], num_samples=sp["samples"],
@@ -3693,6 +3754,7 @@ class MosaicMasterDialog(QDialog):
         fin = self.finalize_mosaic()
         if fin is None:
             self.status_label.setText(self.tr("No mosaic yet: build one first."))
+            point_at(self.buildBtn, self.tr("Click Build Mosaic first. Push to New View then opens the result."))
             return
         img, meta = fin
         dm = self._docman
@@ -4624,8 +4686,9 @@ class MosaicMasterDialog(QDialog):
     def add_image_from_view(self):
         entries = self._collect_view_candidates()
         if not entries:
-            QMessageBox.information(self, self.tr("Add from View"),
-                                    self.tr("No views with image data are open."))
+            point_at(self.addFilesBtn,
+                     self.tr("No images are open in SASpro. Click + Files… to add panels from disk, "
+                             "or drag the files onto the Panels list."))
             return
 
         dlg = _ViewPickerDialog(entries, parent=self)
@@ -4677,6 +4740,9 @@ class MosaicMasterDialog(QDialog):
                       reverse=True)
         if not rows:
             self.status_label.setText(self.tr("Select the panels to remove."))
+            point_at(self.panel_table,
+                     self.tr("Click a panel in the list (Ctrl+click or Shift+click for several), "
+                             "then click Remove or press Delete."))
             return
         for r in rows:
             if 0 <= r < len(self.loaded_images):
@@ -4703,7 +4769,51 @@ class MosaicMasterDialog(QDialog):
             self.status_label.setText(self.tr("Could not read {0}.").format(self._item_label(d)))
             return
         disp = self._autostretch_if_requested(d["image"])
-        MosaicPreviewWindow(disp, title=self._item_label(d), parent=self).show()
+        MosaicPreviewWindow(
+            disp, title=self._item_label(d), parent=self,
+            push_cb=lambda item=d: self._push_panel_as_view(item),
+            push_tip=self.tr("Open this panel in SASpro as a new image, as Mosaic Master holds it "
+                             "(linear, with any plate solution found here)."),
+        ).show()
+
+    def _push_panel_as_view(self, item):
+        """Panel preview's Push to New View: the panel as loaded here (linear,
+        with whatever plate solution Mosaic Master gave it) as a new document."""
+        dm = self._docman
+        if dm is None:
+            QMessageBox.warning(self, self.tr("Mosaic Master"), self.tr("No document manager is available."))
+            return
+        if not self._ensure_loaded(item):
+            self.status_label.setText(self.tr("Could not read {0}.").format(self._item_label(item)))
+            return
+        img = item["image"]
+        meta = {"step_name": "Mosaic Master",
+                "is_mono": bool(img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1))}
+        hdr = item.get("header")
+        if hdr is not None:
+            try:
+                hdr = coerce_to_header(hdr)
+            except Exception:
+                pass
+            if hdr is not None:
+                meta["original_header"] = hdr
+        # No file_path: a new, unsaved view, so Save never overwrites the panel's file.
+        title = os.path.splitext(self._item_label(item))[0] or "Panel"
+        arr = np.array(img, dtype=np.float32)      # own copy, not the panel's array
+        try:
+            if hasattr(dm, "open_array") and callable(dm.open_array):
+                newdoc = dm.open_array(arr, metadata=meta, title=title)
+            elif hasattr(dm, "open_numpy") and callable(dm.open_numpy):
+                newdoc = dm.open_numpy(arr, metadata=meta, title=title)
+            else:
+                newdoc = dm.create_document(image=arr, metadata=meta, name=title)
+            parent = self.parent()
+            if parent and hasattr(parent, "_spawn_subwindow_for"):
+                parent._spawn_subwindow_for(newdoc)
+            self.status_label.setText(self.tr("Opened {0} as a new view.").format(title))
+        except Exception as e:
+            QMessageBox.critical(self, self.tr("Mosaic Master"),
+                                 self.tr("Could not open the panel:\n{0}").format(e))
 
     # --- WCS/SIP helpers ---------------------------------------------------------
     def _ensure_image_naxis(self, hdr: dict | fits.Header, shape):
@@ -4968,6 +5078,85 @@ class MosaicMasterDialog(QDialog):
                                      kw["work_long_side"])
         return {"ref": cut, "header": hs, "kw": kw, "strength": strength}
 
+    def _report_no_solutions(self):
+        """No frame could be plate-solved. When the in-house solver is missing
+        its catalog or Blind Solve Index, offer the Gaia Library that installs
+        them."""
+        have_cat, have_index = _gaia_solver_parts()
+        text = self.tr("No frame could be plate-solved, so nothing can be placed.")
+        if have_cat and have_index:
+            QMessageBox.warning(self, self.tr("Mosaic Master"), text + "\n\n" + self.tr(
+                "The log names each frame and why it failed. The frames need clearly "
+                "visible stars."))
+            return
+        text += "\n\n" + (
+            self.tr("The Gaia star catalog the solver works from is not installed.")
+            if not have_cat else
+            self.tr("No Blind Solve Index is installed, so frames without a sky position in "
+                    "their headers can't be solved."))
+        if ask_action(
+            self, self.tr("Mosaic Master"), text,
+            [Action("gaia", self.tr("Open the Gaia Library"), "recommended",
+                    self.tr("Opens the Gaia Local Library, where the catalog and a Blind Solve "
+                            "Index can be installed. Build again once they are."))],
+        ) == "gaia":
+            _trigger_main_action(self, "act_gaia_database")
+
+    def _solve_unsolved_frames(self) -> bool:
+        """Plate-solve every frame that has no solution yet, the way Build's
+        first step does, without building. True when at least one frame has a
+        solution afterwards."""
+        todo = [it for it in self.loaded_images
+                if it.get("wcs") is None or it.get("solve_state") == "failed"]
+        if not todo:
+            return any(it.get("wcs") is not None for it in self.loaded_images)
+        progress = QProgressDialog(self.tr("Plate solving frames…"), self.tr("Cancel"),
+                                   0, len(todo), self)
+        progress.setWindowTitle(self.tr("Mosaic Master"))
+        progress.setWindowModality(Qt.WindowModality.WindowModal)
+        progress.setAutoClose(False)
+        progress.setAutoReset(False)
+        progress.setMinimumDuration(0)
+        progress.show()
+        QApplication.processEvents()
+        try:
+            if self._opt_seestar():
+                import setiastro.saspro.seestar_mosaic as sm
+                cache = getattr(self, "_seestar_cache", None) or sm.load_cache()
+                self._seestar_cache = cache
+                pool = self._seestar_pool(len(todo))
+                try:
+                    if not self._seestar_solve(todo, cache, progress, pool):
+                        return False
+                finally:
+                    if pool is not None:
+                        pool.shutdown(wait=False, cancel_futures=True)
+            else:
+                self._solve_cancel_event().clear()
+                self._astrometry_skip = False
+                for i, it in enumerate(todo):
+                    progress.setValue(i)
+                    progress.setLabelText(self.tr("Plate solving {0}/{1}: {2}").format(
+                        i + 1, len(todo), self._item_label(it)))
+                    QApplication.processEvents()
+                    if progress.wasCanceled():
+                        return False
+                    if it.get("image") is None and not self._ensure_loaded(it):
+                        continue
+                    if self.perform_blind_solve(it) is _SOLVE_CANCELLED:
+                        return False
+        finally:
+            try:
+                progress.close()
+            except Exception:
+                pass
+            self._refresh_panels()
+        if any(it.get("wcs") is not None and it.get("solve_state") != "failed"
+               for it in self.loaded_images):
+            return True
+        self._report_no_solutions()
+        return False
+
     def _srgc_view_reference(self):
         """View reference…: fetch (or reuse) the whole-area survey reference
         and show it with every frame's outline on it."""
@@ -4986,10 +5175,20 @@ class MosaicMasterDialog(QDialog):
             if ap is not None:
                 frames.append((ap[0], ap[1], True))
         if not frames:
-            QMessageBox.information(
+            if not self.loaded_images:
+                point_at(self.addFolderBtn if self._opt_seestar() else self.addFilesBtn,
+                         self.tr("Add the frames first: the reference covers the sky they show."))
+                return
+            if ask_action(
                 self, self.tr("SRGC reference"),
-                self.tr("No frame has a sky position yet. Plate-solve the frames (Build does it),\n"
-                        "or add frames whose headers carry RA/DEC and a pixel scale."))
+                self.tr("No frame has a sky position yet: none is plate-solved, and their "
+                        "headers carry no RA/DEC with a pixel scale."),
+                [Action("solve", self.tr("Plate Solve the Frames"), "recommended",
+                        self.tr("Solves the frames that aren't solved yet (Build does the same), "
+                                "then shows the reference."))],
+                icon="info",
+            ) == "solve" and self._solve_unsolved_frames():
+                return self._srgc_view_reference()
             return
         progress = QProgressDialog(self.tr("Fetching the survey reference…"), self.tr("Cancel"), 0, 0, self)
         progress.setWindowTitle(self.tr("SRGC reference"))
@@ -5003,8 +5202,17 @@ class MosaicMasterDialog(QDialog):
         except InterruptedError:
             return
         except Exception as e:
-            QMessageBox.warning(self, self.tr("SRGC reference"),
-                                self.tr("Could not fetch the survey reference:\n{0}").format(e))
+            try:
+                progress.close()
+            except Exception:
+                pass
+            if ask_action(
+                self, self.tr("SRGC reference"),
+                self.tr("Could not fetch the survey reference:\n{0}").format(e),
+                [Action("retry", self.tr("Try Again"), "recommended",
+                        self.tr("Fetches the survey reference again."))],
+            ) == "retry":
+                return self._srgc_view_reference()
             return
         finally:
             try:
@@ -5123,10 +5331,9 @@ class MosaicMasterDialog(QDialog):
 
         targets = [it for it in self.loaded_images if it.get("wcs") is not None]
         if not targets:
-            QMessageBox.warning(
-                self, self.tr("Mosaic Master"),
-                self.tr("SRGC is checked, but no panel has a usable plate solution.\n"
-                        "Solve the panels first, or uncheck SRGC."))
+            # No panel is solved, so the build stops right after this and
+            # says so (with the fix); a second message here would only repeat it.
+            print("[Mosaic] SRGC skipped: no panel has a usable plate solution.")
             return True
 
         skipped = len(self.loaded_images) - len(targets)
@@ -5233,23 +5440,31 @@ class MosaicMasterDialog(QDialog):
         top = int(self.cropTopSpin.value())
         bottom = int(self.cropBottomSpin.value())
         if left == right == top == bottom == 0:
-            QMessageBox.warning(
-                self, self.tr("Mosaic Master"),
-                self.tr("Crop each image is checked, but every margin is 0.\n"
-                        "Set how many pixels to remove from each edge, or uncheck the option."))
+            self._prepGroup.set_collapsed(False)
+            point_at(self.cropLeftSpin,
+                     self.tr("Crop every panel is checked, but every margin is 0. Set how many pixels "
+                             "to remove from each edge (L, R, T, B), or uncheck it, then build again."))
             return False
 
         too_small = []
+        narrow = False          # True: a panel's width runs out (else only its height)
         for item in self.loaded_images:
             src = item["_src_image"] if "_src_image" in item else item["image"]
             h, w = src.shape[:2]
             if (w - left - right) < 32 or (h - top - bottom) < 32:
                 too_small.append(f"{self._item_label(item)} ({w}×{h})")
+                narrow = narrow or (w - left - right) < 32
         if too_small:
-            QMessageBox.warning(
-                self, self.tr("Mosaic Master"),
-                self.tr("Those margins would leave less than 32 pixels on:\n\n")
-                + "\n".join(too_small))
+            # Point at the larger margin on the axis that runs out.
+            if narrow:
+                spin = self.cropLeftSpin if left >= right else self.cropRightSpin
+            else:
+                spin = self.cropTopSpin if top >= bottom else self.cropBottomSpin
+            self._prepGroup.set_collapsed(False)
+            shown = "\n".join(too_small[:6]) + ("\n…" if len(too_small) > 6 else "")
+            point_at(spin,
+                     self.tr("These margins would leave less than 32 pixels on:\n{0}\n"
+                             "Lower the margins, then build again.").format(shown))
             return False
 
         self._stash_panel_sources()
@@ -5391,6 +5606,7 @@ class MosaicMasterDialog(QDialog):
             _tick(0, self.tr("Plate solving 0/{0}...").format(len(images_to_process)))
 
         self._solve_cancel_event().clear()
+        self._astrometry_skip = False
         for _i_solve, item in enumerate(images_to_process):
             if not _tick(_i_solve,
                          self.tr("Plate solving {0}/{1}: "
@@ -5440,6 +5656,8 @@ class MosaicMasterDialog(QDialog):
         if not wcs_items:
             print("[Mosaic] No images have WCS; cannot build WCS mosaic.")
             _finish()
+            self.status_label.setText(self.tr("Not built: no panel could be plate-solved."))
+            self._report_no_solutions()
             return
 
         _tick(text=self.tr("Ordering panels..."))
@@ -5465,13 +5683,21 @@ class MosaicMasterDialog(QDialog):
             print(f"[Mosaic] panel centre spread = {spread:.4f} deg")
             if spread < 1e-4:
                 _finish()
-                QMessageBox.warning(
-                    self, self.tr("Mosaic Master"),
-                    self.tr("All panels report the same sky position, so the mosaic "
-                            "would collapse onto one panel.\n\n"
-                            "Their WCS parsed but carries no real astrometric solution. "
-                            "Re-plate-solve the panels and try again."))
-                return        
+                text = self.tr("All panels report the same sky position, so the mosaic "
+                               "would collapse onto one panel.\n\n"
+                               "Their WCS parsed but carries no real astrometric solution.")
+                if self.forceBlindCheckBox.isChecked():
+                    QMessageBox.warning(self, self.tr("Mosaic Master"), text)
+                elif ask_action(
+                    self, self.tr("Mosaic Master"), text,
+                    [Action("resolve", self.tr("Re-solve Every Panel and Build"), "recommended",
+                            self.tr("Ticks Re-solve every panel under Preparation and builds "
+                                    "again: each panel is plate-solved from its own stars."))],
+                ) == "resolve":
+                    self.forceBlindCheckBox.setChecked(True)
+                    # after this build has finished unwinding (_on_build's finally)
+                    QTimer.singleShot(0, self._on_build)
+                return
         # ------------------------------------------------------------
         # 3) Establish mosaic WCS + output bounding box
         # ------------------------------------------------------------
@@ -5547,16 +5773,17 @@ class MosaicMasterDialog(QDialog):
                         "Normalization can't blend across that — the seams won't "
                         "match.\n\n"
                         "Normally every panel should be either all linear, or all "
-                        "stretched the same way.\n\n"
-                        "{1}\n\n"
-                        "Continue anyway?"
-                    ).format(mad_ratio, detail)
-                    reply = QMessageBox.warning(
+                        "stretched the same way."
+                    ).format(mad_ratio)
+                    reply = ask_action(
                         self, self.tr("Mixed Panel Scales"), msg,
-                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                        QMessageBox.StandardButton.No,
-                    )
-                    if reply != QMessageBox.StandardButton.Yes:
+                        [Action("stop", self.tr("Stop and Fix the Panels"), "recommended",
+                                self.tr("Builds nothing. Make every panel linear, or stretch "
+                                        "them all the same way, then build again.")),
+                         Action("go", self.tr("Build Anyway"), "risky",
+                                self.tr("Builds with these panels; the seams won't match."))],
+                        details=detail)
+                    if reply != "go":
                         # _finish() here too -- this early return used to leave
                         # the progress dialog and spinner running forever.
                         _finish()
@@ -7909,10 +8136,56 @@ class MosaicMasterDialog(QDialog):
             return solved
         if self._solve_was_cancelled():
             return _SOLVE_CANCELLED
+        if getattr(self, "_astrometry_skip", False):
+            # the user turned Astrometry.net down earlier in this run
+            print(f"[Mosaic] {self._item_label(item)}: Astrometry.net skipped for this run.")
+            return None
         self._set_solve_status(
             self.tr("In-house blind solve failed for {0}. "
                     "Falling back to Astrometry.net...").format(self._item_label(item)))
         return self._blind_solve_astrometry(item)
+
+    def _prompt_astrometry_key(self) -> str:
+        """Ask for an Astrometry.net API key and save it; "" if none given."""
+        key, ok = QInputDialog.getText(self, self.tr("Enter API Key"),
+                                       self.tr("Please enter your Astrometry.net API key:"))
+        key = (key or "").strip()
+        if not (ok and key):
+            return ""
+        self.settings.setValue("api/astrometry_key", key)     # the key the solvers read
+        self.settings.sync()
+        return key
+
+    def _ask_astrometry_key(self, item):
+        """The in-house solver failed on `item` and there is no Astrometry.net
+        key. Returns the key entered, "" (skip Astrometry.net for this run) or
+        _SOLVE_CANCELLED (the user went to install a Blind Solve Index)."""
+        _have_cat, have_index = _gaia_solver_parts()
+        actions = []
+        if not have_index:
+            actions.append(Action(
+                "gaia", self.tr("Open the Gaia Library"), "recommended",
+                self.tr("Stops this run and opens the Gaia Local Library, where a Blind Solve "
+                        "Index can be built so SASpro solves the panels itself.")))
+        actions.append(Action(
+            "key", self.tr("Enter API Key…"), "neutral" if actions else "recommended",
+            self.tr("Saves your free Astrometry.net key (nova.astrometry.net, My Profile) in "
+                    "SASpro's settings, then sends this panel there to be solved.")))
+        text = self.tr("SASpro's own solver could not solve {0}. Astrometry.net can try "
+                       "next, but it needs your API key.").format(self._item_label(item))
+        if not have_index:
+            text += "\n\n" + self.tr("No Blind Solve Index is installed, so SASpro's own "
+                                     "solver can't find panels by their stars alone.")
+        choice = ask_action(self, self.tr("Astrometry.net API Key Needed"), text, actions,
+                            icon="info", cancel_label=self.tr("Skip Astrometry.net"))
+        if choice == "gaia":
+            self._solve_cancel_event().set()
+            _trigger_main_action(self, "act_gaia_database")
+            return _SOLVE_CANCELLED
+        key = self._prompt_astrometry_key() if choice == "key" else ""
+        if not key:
+            self._astrometry_skip = True
+        return key
 
     def _blind_solve_astrometry(self, item):
         """
@@ -7927,22 +8200,25 @@ class MosaicMasterDialog(QDialog):
             QApplication.processEvents()
             api_key = self._get_astrometry_api_key()
             if not api_key:
-                api_key, ok = QInputDialog.getText(self, self.tr("Enter API Key"), self.tr("Please enter your Astrometry.net API key:"))
-                if ok and api_key:
-                    self.settings.setValue("api/astrometry_key", api_key)
-                    self.settings.sync()
-                else:
-                    QMessageBox.warning(self, self.tr("API Key Required"), self.tr("Blind solve canceled (no API key)."))
+                api_key = self._ask_astrometry_key(item)
+                if api_key is _SOLVE_CANCELLED:
+                    return _SOLVE_CANCELLED
+                if not api_key:
                     return None
 
             session_key = self.login_to_astrometry(api_key)
             if session_key is None:
-                if QMessageBox.question(self, self.tr("Login Failed"),
-                                        self.tr("Could not log in to Astrometry.net. Try again?"),
-                                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+                choice = self._ask_astrometry_retry(
+                    self.tr("Login Failed"),
+                    self.tr("Could not log in to Astrometry.net: the API key was refused, or "
+                            "the site could not be reached."),
+                    offer_key=True)
+                if choice == "key" and self._prompt_astrometry_key():
                     continue
-                else:
-                    return None
+                if choice == "retry":
+                    continue
+                self._astrometry_skip = True      # the same login would fail for every panel
+                return None
 
             self._set_solve_status(self.tr("Status: Uploading image to Astrometry.net..."))
 
@@ -7958,9 +8234,10 @@ class MosaicMasterDialog(QDialog):
                 if self._solve_was_cancelled():
                     return _SOLVE_CANCELLED
                 if not subid:
-                    if QMessageBox.question(self, self.tr("Upload Failed"),
-                                            self.tr("Image upload failed or no subid returned. Try again?"),
-                                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+                    if self._ask_astrometry_retry(
+                            self.tr("Upload Failed"),
+                            self.tr("Astrometry.net did not accept the upload of {0}.").format(
+                                self._item_label(item))) == "retry":
                         continue
                     return None
 
@@ -7969,9 +8246,10 @@ class MosaicMasterDialog(QDialog):
                 if job_id is _SOLVE_CANCELLED:
                     return _SOLVE_CANCELLED
                 if not job_id:
-                    if QMessageBox.question(self, self.tr("Blind Solve Failed"),
-                                            self.tr("Failed to retrieve job ID from Astrometry.net. Try again?"),
-                                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+                    if self._ask_astrometry_retry(
+                            self.tr("Blind Solve Failed"),
+                            self.tr("Astrometry.net did not start solving {0} within 15 "
+                                    "minutes.").format(self._item_label(item))) == "retry":
                         continue
                     return None
 
@@ -7980,9 +8258,10 @@ class MosaicMasterDialog(QDialog):
                 if calibration_data is _SOLVE_CANCELLED:
                     return _SOLVE_CANCELLED
                 if not calibration_data:
-                    if QMessageBox.question(self, self.tr("Blind Solve Failed"),
-                                            self.tr("Calibration data did not arrive from Astrometry.net. Try again?"),
-                                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+                    if self._ask_astrometry_retry(
+                            self.tr("Blind Solve Failed"),
+                            self.tr("Astrometry.net did not return a solution for {0} within 15 "
+                                    "minutes.").format(self._item_label(item))) == "retry":
                         continue
                     return None
                 break  # success
@@ -8024,14 +8303,27 @@ class MosaicMasterDialog(QDialog):
             return None, False
 
 
+    def _ask_astrometry_retry(self, title, text, *, offer_key=False):
+        """An Astrometry.net step failed for one panel. Returns "retry" (send
+        the panel again), "key" (enter a different API key) or None (skip
+        this panel)."""
+        actions = [Action("retry", self.tr("Try Again"), "recommended",
+                          self.tr("Sends this panel to Astrometry.net again."))]
+        if offer_key:
+            actions.append(Action(
+                "key", self.tr("Enter a Different API Key…"), "advanced",
+                self.tr("Saves a new Astrometry.net key in SASpro's settings, then logs in "
+                        "again.")))
+        return ask_action(self, title, text, actions, cancel_label=self.tr("Skip This Panel"))
+
     def login_to_astrometry(self, api_key):
+        # No prompts here: the caller offers Try Again / a different key.
         url = ASTROMETRY_API_URL + "login"
         data = {'request-json': json.dumps({"apikey": api_key})}
-        response = robust_api_request("POST", url, data=data, prompt_on_failure=True)
+        response = robust_api_request("POST", url, data=data)
         if response and response.get("status") == "success":
             return response["session"]
-        print("Login failed after multiple attempts.")
-        QMessageBox.critical(self, self.tr("Login Failed"), self.tr("Could not log in to Astrometry.net. Check your API key or internet connection."))
+        print(f"Astrometry.net login failed: {response}")
         return None
 
     def upload_image_to_astrometry(self, image_path, session_key):
@@ -8049,7 +8341,7 @@ class MosaicMasterDialog(QDialog):
             response = robust_api_request("POST", url, data=data, files=files)
         if response and response.get("status") == "success":
             return response["subid"]
-        QMessageBox.critical(self, self.tr("Upload Failed"), self.tr("Image upload failed after multiple attempts."))
+        print(f"Astrometry.net upload failed: {response}")   # the caller offers Try Again
         return None
 
     def poll_submission_status(self, subid):
@@ -8067,7 +8359,7 @@ class MosaicMasterDialog(QDialog):
             non_blocking_sleep(10)
             if self._solve_was_cancelled():
                 return _SOLVE_CANCELLED
-        QMessageBox.critical(self, self.tr("Blind Solve Failed"), self.tr("Failed to retrieve job ID from Astrometry.net after multiple attempts."))
+        print("Astrometry.net: no job ID after 90 attempts.")   # the caller offers Try Again
         return None
 
     def poll_calibration_data(self, job_id):
@@ -8084,7 +8376,7 @@ class MosaicMasterDialog(QDialog):
             non_blocking_sleep(10)
             if self._solve_was_cancelled():
                 return _SOLVE_CANCELLED
-        QMessageBox.critical(self, self.tr("Blind Solve Failed"), self.tr("Calibration data did not complete in the expected timeframe."))
+        print("Astrometry.net: no calibration data after 90 attempts.")   # the caller offers Try Again
         return None
 
     def construct_wcs_header(self, calibration_data, image_shape):

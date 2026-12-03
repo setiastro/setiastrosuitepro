@@ -15,6 +15,8 @@ from setiastro.saspro.imageops.stretch import stretch_color_image
 from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _active_mask_array_from_doc
 from setiastro.saspro.widgets.image_utils import run_row_blocks, rgb_mean_f32
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
@@ -25,7 +27,7 @@ def _tr(text: str) -> str:
 # ----------------------------
 # Core neutralization function
 # ----------------------------
-def _remove_channel_pedestal(img_rgb01: np.ndarray) -> np.ndarray:
+def _remove_channel_pedestal(img_rgb01: np.ndarray, info: dict | None = None) -> np.ndarray:
     """
     Remove a per-channel pedestal using the whole image:
         out[...,c] = out[...,c] - min(out[...,c])
@@ -45,6 +47,8 @@ def _remove_channel_pedestal(img_rgb01: np.ndarray) -> np.ndarray:
     mins = np.fmin.reduce(np.stack(parts), axis=0).astype(np.float32)  # (3,)
     # If a channel is all-NaN, nanmin returns NaN; guard it:
     mins = np.where(np.isfinite(mins), mins, 0.0).astype(np.float32)
+    if info is not None:
+        info["pedestal"] = mins.copy()
     m3 = mins.reshape(1, 1, 3)
 
     def _sub_clip(r0, r1):
@@ -62,16 +66,20 @@ def background_neutralize_rgb(
     mode: str = "pivot1",
     *,
     remove_pedestal: bool = True,
+    info: dict | None = None,
 ) -> np.ndarray:
     """
     ...
     Step 0 (optional): whole-image pedestal removal (per-channel)
+
+    info: optional dict the function fills with the numbers it used (rect,
+    pedestal, box medians, target, gains), for the process console.
     """
     if img.ndim != 3 or img.shape[2] != 3:
         raise ValueError("Background Neutralization requires a 3-channel RGB image.")
 
     # Step 0: pedestal removal on the WHOLE image (optional)
-    out = _remove_channel_pedestal(img) if remove_pedestal else img.astype(np.float32, copy=True)
+    out = _remove_channel_pedestal(img, info) if remove_pedestal else img.astype(np.float32, copy=True)
 
     # Resolve sample rect (use pedestal-free image for medians)
     h, w, _ = out.shape
@@ -105,6 +113,10 @@ def background_neutralize_rgb(
     denom = np.maximum(1.0 - m, eps)         # (3,)
     g = (1.0 - t) / denom                    # (3,)
     g = np.clip(g, 0.0, 10.0)                # sanity cap
+    if info is not None:
+        info.update(rect=(x, y, rw, rh), box_median=m.copy(), target=t,
+                    gain=np.asarray(g, dtype=np.float64).copy(),
+                    pedestal_removed=bool(remove_pedestal))
 
     g3 = g.reshape(1, 1, 3)
 
@@ -266,6 +278,45 @@ def auto_rect_50x50(img_rgb: np.ndarray) -> tuple[int, int, int, int]:
     """Backward-compatible wrapper."""
     return auto_rect_box(img_rgb, box=50, margin=100)
 
+
+def _describe_bn(info: dict, how: str, masked: bool) -> None:
+    """Write what a committed neutralization computed to the process console.
+    `info` is what background_neutralize_rgb(..., info=) filled; `how` says
+    where the sample box came from. Never raises."""
+    try:
+        from setiastro.saspro.process_console import detail
+        x, y, w, h = info["rect"]
+        ped = info.get("pedestal")
+        med = info["box_median"]
+        g = info["gain"]
+        t = float(info["target"])
+        lines = []
+        if info.get("pedestal_removed", True) and ped is not None:
+            lines.append("x₁ = clip(x − min_c)   then   x' = clip(1 − (1 − x₁)·g_c),"
+                         "   g_c = (1 − t)/(1 − m_c),  t = mean(m_R, m_G, m_B)")
+        else:
+            lines.append("x' = clip(1 − (1 − x)·g_c),   g_c = (1 − t)/(1 − m_c),"
+                         "  t = mean(m_R, m_G, m_B)")
+        lines.append(f"sample box {w:,}×{h:,} px at x={x:,}, y={y:,} ({how});"
+                     f"  m_c = box median after pedestal removal")
+        for c, nm in enumerate("RGB"):
+            s = f"{nm}: "
+            if ped is not None:
+                s += f"pedestal {float(ped[c]):.5f}   "
+            s += f"m = {float(med[c]):.5f}   g = {float(g[c]):.5f}"
+            lines.append(s)
+        after = [1.0 - (1.0 - float(med[c])) * float(g[c]) for c in range(3)]
+        if all(abs(a - t) < 1e-6 for a in after):
+            s = f"box sky median → t = {t:.5f} in all three channels"
+        else:   # a gain hit its 0..10 cap
+            s = ("box sky median → " + "  ".join(
+                f"{nm} {a:.5f}" for nm, a in zip("RGB", after)) + f"  (target {t:.5f})")
+        detail_tail = "; blended through the active mask" if masked else ""
+        lines.append(s + detail_tail)
+        detail(*lines)
+    except Exception:
+        pass
+
 # --------------------------------
 # Headless apply (doc + preset in)
 # --------------------------------
@@ -323,7 +374,8 @@ def apply_background_neutral_to_doc(doc, preset: dict | None = None):
     else:
         rect = auto_rect_50x50(base)
 
-    out = background_neutralize_rgb(base, rect)
+    bn_info: dict = {}
+    out = background_neutralize_rgb(base, rect, info=bn_info)
 
     # Destination-mask blend (mask lives on the destination doc)
     m = _active_mask_array_from_doc(doc)
@@ -343,6 +395,8 @@ def apply_background_neutral_to_doc(doc, preset: dict | None = None):
         metadata={"step_name": "Background Neutralization", "preset": preset},
         step_name="Background Neutralization",
     )
+    _describe_bn(bn_info, "preset box" if mode == "rect" else "automatic 50×50 darkest-sky search",
+                 m is not None)
 
 
 # -------------------------
@@ -400,7 +454,12 @@ class BackgroundNeutralizationDialog(QDialog):
 
         # --- main layout ---
         layout = QVBoxLayout(self)
-        instruction = QLabel(self.tr("Draw a sample box or click ‘Find Background’ to auto-select."))
+        instruction = QLabel(self.tr(
+            "Left-click and drag on the preview below to draw a box over empty sky "
+            "(no stars or nebula), or click Find Background to pick one automatically. "
+            "Then click Apply Neutralization."))
+        instruction.setWordWrap(True)
+        soft_text(instruction)
         layout.addWidget(instruction)
         layout.addWidget(self.graphics_view, 1)
 
@@ -415,6 +474,15 @@ class BackgroundNeutralizationDialog(QDialog):
         btn_row.addWidget(self.btn_toggle_stretch)
         btn_row.addWidget(self.btn_find_bg)
         layout.addLayout(btn_row)
+        self.btn_apply.setToolTip(self.tr(
+            "Make the sky inside the box neutral gray across the whole image, then close "
+            "this window. Bright stars and highlights keep their color."))
+        self.btn_toggle_stretch.setToolTip(self.tr(
+            "Switch the preview between stretched (faint sky visible) and unstretched. "
+            "Display only; Apply always works on the unstretched image."))
+        self.btn_find_bg.setToolTip(self.tr(
+            "Pick a 50 × 50 pixel patch of the darkest sky automatically and mark its "
+            "center with a gold crosshair. Replaces any box you drew."))
 
         # Zoom row
         # Zoom row (standardized themed toolbuttons)
@@ -473,6 +541,7 @@ class BackgroundNeutralizationDialog(QDialog):
         self.current_rect_scene = QRectF()
         self.selection_item: QGraphicsRectItem | None = None
         self.drawing = False
+        self._box_found = False     # True: the box came from Find Background
 
         self._load_image()
 
@@ -481,9 +550,15 @@ class BackgroundNeutralizationDialog(QDialog):
         """Called when user clicks a different image window."""
         if doc is None or getattr(doc, "image", None) is None:
             return
+        # A box drawn on one image means nothing on another: drop it, so
+        # Apply asks for a new one instead of using an invisible old box.
+        same = (doc is self.doc
+                and np.asarray(doc.image).shape[:2] == getattr(self, "_shown_shape", None))
         self.doc = doc
         self.selection_item = None
-        self._load_image()
+        if not same:
+            self.current_rect_scene = QRectF()
+        self._load_image(keep_box=same)
 
     # ---------- image display ----------
     def _doc_image_normalized(self) -> np.ndarray:
@@ -496,15 +571,19 @@ class BackgroundNeutralizationDialog(QDialog):
             img = img / m
         return img
 
-    def _load_image(self):
+    def _load_image(self, keep_box: bool = False):
+        """Show the document. keep_box redraws the current sample box on the
+        new scene (same image, new display); scene.clear() deletes its item."""
         self.scene.clear()
         self.selection_item = None
 
         img = self._doc_image_normalized()
         if img is None or img.size == 0:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No Image"))
             self.reject()
             return
+        self._shown_shape = img.shape[:2]
 
         disp = img.copy()
         if self.auto_stretch and disp.ndim == 3 and disp.shape[2] == 3:
@@ -525,6 +604,9 @@ class BackgroundNeutralizationDialog(QDialog):
         self.selection_item = None
         self.pixmap_item = self.scene.addPixmap(pix)
         self.pixmap_item.setPos(0, 0)
+        self.pixmap_item.setToolTip(self.tr(
+            "Left-click and drag to draw the sample box over empty sky. "
+            "A new drag replaces the old box."))
         self.scene.setSceneRect(0, 0, pix.width(), pix.height())
 
         # Reset and fit (this sets initial view, later showEvent/resizeEvent will refit)
@@ -532,11 +614,28 @@ class BackgroundNeutralizationDialog(QDialog):
         self.graphics_view.fitInView(self.pixmap_item, Qt.AspectRatioMode.KeepAspectRatio)
         self.zoom_factor = 1.0
         self._user_zoomed = False
+        if keep_box:
+            self._draw_box()
+
+    def _draw_box(self):
+        """Put the sample box's marker on the scene: the gold crosshair for a
+        Find Background pick, the red rectangle otherwise."""
+        r = getattr(self, "current_rect_scene", None)
+        if r is None or r.isNull():
+            return
+        if getattr(self, "_box_found", False):
+            c = r.center()
+            self.selection_item = self._make_screen_stable_crosshair_group(
+                c.x(), c.y(), QColor(255, 215, 0))
+        else:
+            pen = QPen(QColor(255, 0, 0), 2, Qt.PenStyle.SolidLine)
+            pen.setCosmetic(True)
+            self.selection_item = self.scene.addRect(r, pen)
 
     def _toggle_auto_stretch(self):
         self.auto_stretch = not self.auto_stretch
         self.btn_toggle_stretch.setText(self.tr("Toggle Auto-Stretch"))
-        self._load_image()
+        self._load_image(keep_box=True)    # same image: the box still applies
 
     # ---------- zoom ----------
     def eventFilter(self, source, event):
@@ -562,12 +661,15 @@ class BackgroundNeutralizationDialog(QDialog):
                 if self.selection_item:
                     self.scene.removeItem(self.selection_item)
                 if self.current_rect_scene.width() < 10 or self.current_rect_scene.height() < 10:
-                    QMessageBox.warning(self, self.tr("Selection Too Small"), self.tr("Please draw a larger selection box."))
+                    point_at(self.graphics_view, self.tr(
+                        "That box is too small. Left-click and drag a bigger box, "
+                        "at least 10 × 10 image pixels."))
                     self.selection_item = None
                     self.current_rect_scene = QRectF()
                 else:
                     pen = QPen(QColor(255, 0, 0), 2, Qt.PenStyle.SolidLine)
                     self.selection_item = self.scene.addRect(self.current_rect_scene, pen)
+                    self._box_found = False
         return super().eventFilter(source, event)
 
     def _make_screen_stable_crosshair_group(self, cx: float, cy: float, color: QColor | None = None):
@@ -612,7 +714,9 @@ class BackgroundNeutralizationDialog(QDialog):
     def _on_find_background(self):
         img = self._doc_image_normalized()
         if img.ndim != 3 or img.shape[2] != 3:
-            QMessageBox.warning(self, self.tr("Not RGB"), self.tr("Background Neutralization supports RGB images."))
+            QMessageBox.warning(self, self.tr("Not RGB"), self.tr(
+                "Background Neutralization works on color (RGB) images only. "
+                "Click a color image's window to load it here."))
             return
 
         x, y, w, h = auto_rect_50x50(img)
@@ -620,6 +724,7 @@ class BackgroundNeutralizationDialog(QDialog):
         # Keep the REAL sample rect for the actual math
         rect_scene = QRectF(float(x), float(y), float(w), float(h))
         self.current_rect_scene = rect_scene
+        self._box_found = True
 
         # Remove previous marker
         if self.selection_item:
@@ -721,6 +826,7 @@ class BackgroundNeutralizationDialog(QDialog):
         w = max(1.0, float(np.clip(float(rn[2]), 0.0, 1.0)) * W)
         h = max(1.0, float(np.clip(float(rn[3]), 0.0, 1.0)) * H)
         self.current_rect_scene = QRectF(x, y, w, h)
+        self._box_found = False
 
         # Draw the sample rectangle; cosmetic pen keeps it visible at any zoom.
         pen = QPen(QColor(255, 0, 0), 2, Qt.PenStyle.SolidLine)
@@ -730,16 +836,21 @@ class BackgroundNeutralizationDialog(QDialog):
     def _on_apply(self):
         try:
             rect = self._scene_rect_to_image_rect()
-        except Exception as e:
-            QMessageBox.warning(self, self.tr("No Selection"), str(e))
+        except Exception:
+            point_at(self.graphics_view, self.tr(
+                "No sample box yet. Left-click and drag a box over empty sky on this "
+                "preview, or click Find Background. Then click Apply Neutralization again."))
             return
 
         img = self._doc_image_normalized()
         if img.ndim != 3 or img.shape[2] != 3:
-            QMessageBox.warning(self, self.tr("Not RGB"), self.tr("Background Neutralization supports RGB images."))
+            QMessageBox.warning(self, self.tr("Not RGB"), self.tr(
+                "Background Neutralization works on color (RGB) images only. "
+                "Click a color image's window to load it here."))
             return
 
-        out = background_neutralize_rgb(img, rect)
+        bn_info: dict = {}
+        out = background_neutralize_rgb(img, rect, info=bn_info)
 
         # Destination-mask blend
         m = _active_mask_array_from_doc(self.doc)
@@ -805,6 +916,8 @@ class BackgroundNeutralizationDialog(QDialog):
             metadata=meta,
             step_name="Background Neutralization",
         )
+        _describe_bn(bn_info, "Find Background" if getattr(self, "_box_found", False)
+                     else "drawn box", m is not None)
         # Dialog stays open so user can apply to other images
         # Refresh to use the now-active document for next operation
         self.close()
@@ -904,7 +1017,8 @@ def run_background_neutral_via_preset(main, preset=None, target_doc=None):
     main, doc, _dm = normalize_headless_main(main, target_doc)
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main or None, _tr("Background Neutralization"), _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main or None, _tr("Background Neutralization"))
         return
 
     apply_background_neutral_to_doc(doc, p)

@@ -124,10 +124,7 @@ class HistogramDialog(QDialog):
         self.hist_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll_area.setWidget(self.hist_label)
         self.hist_label.installEventFilter(self)
-        self.hist_label.setToolTip(self.tr(
-            "Ctrl+Click on the histogram to send that intensity as the "
-            "pivot to Hyperbolic Stretch (if open)."
-        ))
+        self.hist_label.setToolTip(self._hist_label_tip())
         self.scroll_area.viewport().installEventFilter(self)
 
         splitter.addWidget(self.scroll_area)
@@ -159,7 +156,15 @@ class HistogramDialog(QDialog):
         stats_v.addWidget(self.stats_table, 1)
 
         # NEW: button directly under the table
+        self.stats_table.setToolTip(self.tr(
+            "Per-channel statistics on 0–1 values. Low Clipped counts pixels at 0; High Clipped counts "
+            "pixels at or above the saturation level set with the ? button. Red cells flag clipping."
+        ))
+
         self.btn_more_stats = QPushButton(self.tr("More Stats…"), self)
+        self.btn_more_stats.setToolTip(self.tr(
+            "Opens a table with mean, variance, percentiles and clipping per channel, with Copy as Text."
+        ))
         self.btn_more_stats.clicked.connect(self._show_more_stats)
         stats_v.addWidget(self.btn_more_stats, 0)
 
@@ -183,17 +188,30 @@ class HistogramDialog(QDialog):
         self.zoom_slider.setTickInterval(10)
         self.zoom_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
         self.zoom_slider.valueChanged.connect(self._on_zoom_changed)
+        zoom_tip = self.tr(
+            "Histogram width, 50–1000%. Above 100% it shows more detail; move along it with the scroll bar under it."
+        )
+        self.zoom_slider.setToolTip(zoom_tip)
+        lbl_zoom = QLabel(self.tr("Zoom:"))
+        lbl_zoom.setToolTip(zoom_tip)
 
-        ctl.addWidget(QLabel(self.tr("Zoom:")))
+        ctl.addWidget(lbl_zoom)
         ctl.addWidget(self.zoom_slider)
 
         self.btn_logx = QPushButton(self.tr("Toggle Log X-Axis"), self)
         self.btn_logx.setCheckable(True)
+        self.btn_logx.setToolTip(self.tr(
+            "Spaces the horizontal axis logarithmically, which spreads out the dark end where "
+            "unstretched (linear) data sits."
+        ))
         self.btn_logx.toggled.connect(self._toggle_log_x)
         ctl.addWidget(self.btn_logx)
 
         self.btn_logy = QPushButton(self.tr("Toggle Log Y-Axis"), self)
         self.btn_logy.setCheckable(True)
+        self.btn_logy.setToolTip(self.tr(
+            "Draws the counts on a log scale so small peaks and faint tails show next to the main peak."
+        ))
         self.btn_logy.toggled.connect(self._toggle_log_y)
         ctl.addWidget(self.btn_logy)
 
@@ -574,7 +592,26 @@ class HistogramDialog(QDialog):
         super().resizeEvent(event)
         self._schedule_redraw()
 
+    def _hist_label_tip(self) -> str:
+        """The histogram's tooltip. The Ctrl+click pivot only does something
+        when a tool listens to pivotPicked (Hyperbolic Stretch's Histogram
+        button), so it is mentioned only then, not when opened from the menu."""
+        tip = self.tr("Pixel values from black (left) to white (right).")
+        try:
+            listening = self.receivers(self.pivotPicked) > 0
+        except Exception:
+            listening = False
+        if listening:
+            tip += " " + self.tr(
+                "Ctrl+click (Cmd+click on a Mac) here to set Hyperbolic Stretch's pivot (SP).")
+        return tip
+
     def eventFilter(self, obj, event):
+        # The pivot hint depends on who listens, which is known only after
+        # construction: refresh the tooltip just before it shows.
+        if obj is self.hist_label and event.type() == QEvent.Type.ToolTip:
+            self.hist_label.setToolTip(self._hist_label_tip())
+
         # Ctrl+click on the histogram pixmap → emit pivotPicked(u)
         if obj is self.hist_label and event.type() == QEvent.Type.MouseButtonPress:
             if (event.button() == Qt.MouseButton.LeftButton and

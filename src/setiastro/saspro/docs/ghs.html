@@ -51,14 +51,15 @@ tones below and above it move in a controlled, continuous way.</p>
 <h3>Choosing the function</h3>
 <ul>
   <li><b>Universal Hyperbolic Stretch (UHS)</b> &mdash; SASpro's own: &alpha;
-      sets the slope directly at the symmetry point, &beta; biases shadows
-      against highlights.</li>
+      sets the slope directly at the symmetry point, &beta; adds a broader,
+      gentler contrast around it.</li>
   <li><b>Generalised Hyperbolic Stretch (GHS)</b> &mdash; Cranfield/Payne: D is
       the overall stretch amount, b controls how tightly it concentrates around
       SP (and selects hyperbolic / exponential / logarithmic behaviour).</li>
   <li><b>ArcSinh</b> &mdash; gentle, highlight-preserving lift.</li>
   <li><b>Logarithmic</b> &mdash; compresses highlights harder than ArcSinh.</li>
-  <li><b>Exponential</b> &mdash; lifts upward from the pivot.</li>
+  <li><b>Exponential</b> &mdash; the opposite bend to ArcSinh: lowers contrast
+      around the pivot and steepens the curve toward black and white.</li>
   <li><b>Power of Inverted Pixels (PIP)</b> &mdash; a fixed <code>x^(1-s·x)</code>
       shape; has no pivot.</li>
 </ul>
@@ -77,8 +78,8 @@ tones below and above it move in a controlled, continuous way.</p>
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td>Channel</td><td>Apply to <b>K</b> (brightness / all RGB), or a single
       <b>R/G/B</b>.</td></tr>
-  <tr><td>&alpha; / &beta; (UHS)</td><td>Slope at SP / shadow&ndash;highlight
-      bias.</td></tr>
+  <tr><td>&alpha; / &beta; (UHS)</td><td>Slope at SP / broad contrast around
+      SP.</td></tr>
   <tr><td>D / b (GHS)</td><td>Stretch amount (entered log-scaled) / concentration
       around SP.</td></tr>
   <tr><td>LP / HP / BP (GHS)</td><td>Shadow- and highlight-<b>protection points</b>
@@ -122,11 +123,14 @@ gamma (&sect;2.6) are applied afterward, and the LUT is finally forced monotone
 
 <h3>2.2 Universal Hyperbolic Stretch (UHS)</h3>
 <p>SASpro's own function. The raw response is a rational sigmoid whose exponent
-is the slope control and whose denominator weight is the bias:</p>
+is the slope control and whose denominator weight is a second contrast term:</p>
 <div class="matheq-hero">\mathrm{raw}(u)=\frac{u^{\alpha}}{u^{\alpha}+\beta\,(1-u)^{\alpha}}</div>
-<p>&alpha; sets the slope <i>directly at the symmetry point</i>, and &beta;
-biases the two halves against each other (the right half uses <code>1/&beta;</code>),
-so shadows and highlights can be pushed asymmetrically. The result is
+<p>&alpha; sets the slope <i>directly at the symmetry point</i> (with &beta; = 1
+the slope at SP is &alpha;), and &beta; weights the two halves in opposite
+directions (the right half uses <code>1/&beta;</code>). So &beta; &gt; 1 pushes
+tones below SP darker and tones above SP brighter by matching amounts, a broad
+contrast around SP (at &alpha; = 1, &beta; = 2 raises the slope at SP to about
+1.33), and &beta; &lt; 1 flattens. The result is
 renormalised through the midpoints so it passes through (0,0), (SP, SP) and
 (1,1). This is <b>not</b> a reparameterisation of GHS &mdash; UHS gives you a
 direct handle on the local slope at SP, where GHS sets a global amount and a
@@ -166,7 +170,9 @@ With <code>d = x &minus; SP</code> and strength <code>s</code>:</p>
 <div class="matheq">\mathrm{log:}\quad \mathrm{raw}(x)=\mathrm{sign}(d)\,\ln(1+s\,|d|)</div>
 <div class="matheq">\mathrm{exp:}\quad \mathrm{raw}(x)=e^{\,s\,d}-1</div>
 <p>ArcSinh gives the gentlest highlight roll-off; Log compresses the bright end
-harder; Exp lifts away from the pivot.</p>
+harder; Exp bends the other way: it flattens the curve at the pivot (tones
+below SP brighter, tones above SP darker) and steepens it toward black and
+white.</p>
 
 <h3>2.5 Power of Inverted Pixels (PIP)</h3>
 <p>A fixed-shape power curve whose exponent falls with intensity, so faint tones

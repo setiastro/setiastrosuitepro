@@ -124,6 +124,34 @@ def remove_pedestal_array(a: np.ndarray, mode: str = "min", pct: float = 0.1,
     return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False), vals, clipped
 
 
+def _describe_pedestal(mode: str, pct: float, per_channel: bool, vals, clipped,
+                       total: int, mask_name: str | None = None) -> None:
+    """Process-console lines for one Apply (never called from a preview)."""
+    try:
+        from setiastro.saspro.process_console import detail
+        what = {"percentile": f"P{float(pct):g}",
+                "first_nonzero": "smallest value > 0"}.get(mode, "minimum")
+        if len(vals) <= 1:
+            what += " of the image"
+        elif per_channel:
+            what += " of each channel"
+        else:
+            what += " of the whole image (one p for every channel)"
+        lines = [f"x' = clamp(x − p, 0, 1),   p = {what}"]
+        names = ["R", "G", "B", "A"] if len(vals) > 1 else ["L"]
+        for i, v in enumerate(vals[:len(names)]):
+            s = f"{names[i]}: p = {float(v):.5f}"
+            if clipped is not None and i < len(clipped) and total:
+                n = int(clipped[i])
+                s += f"   {n:,} px below p → 0 ({100.0 * n / total:.3f} %)"
+            lines.append(s)
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·x' + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
+
 # Back-compat alias for anything importing the old private name.
 def _remove_pedestal_array(a: np.ndarray) -> np.ndarray:
     out, _vals, _clip = remove_pedestal_array(a, mode="min", per_channel=True)
@@ -322,7 +350,13 @@ class RemovePedestalDialog(QDialog):
             self.cmb_mode.addItem(self._mode_label(m), userData=m)
         self.cmb_mode.setCurrentIndex(0)  # "min" default
         self.cmb_mode.currentIndexChanged.connect(self._on_mode_changed)
-        left.addWidget(QLabel(self.tr("Subtract:")))
+        self.cmb_mode.setToolTip(self.tr(
+            "Which value is taken as the pedestal and subtracted from every pixel. "
+            "Image minimum suits most images; use Low percentile when a few very dark "
+            "pixels make Image minimum subtract almost nothing."))
+        _lbl_mode = QLabel(self.tr("Subtract:"))
+        _lbl_mode.setToolTip(self.cmb_mode.toolTip())
+        left.addWidget(_lbl_mode)
         left.addWidget(self.cmb_mode)
 
         # Percentile value (only relevant for percentile mode)
@@ -337,6 +371,7 @@ class RemovePedestalDialog(QDialog):
             self.tr("Percentile of pixel values to subtract.\n"
             "0.1 % is a good starting point — it steps past a handful of\n"
             "cold/hot outliers without eating real signal."))
+        self.lbl_pct.setToolTip(self.spin_pct.toolTip())
         self.spin_pct.valueChanged.connect(lambda *_: self._schedule_preview())
         left.addWidget(self.lbl_pct)
         left.addWidget(self.spin_pct)
@@ -364,6 +399,9 @@ class RemovePedestalDialog(QDialog):
         sep = QFrame(); sep.setFrameShape(QFrame.Shape.HLine); sep.setFrameShadow(QFrame.Shadow.Sunken)
         left.addWidget(sep)
         self.lbl_vals = QLabel(self.tr("Subtracting: —"))
+        self.lbl_vals.setToolTip(self.tr(
+            "The value subtracted from each channel, and how many pixels end up at "
+            "black (0). A large clipped share means real signal is being cut off."))
         self.lbl_vals.setWordWrap(True)
         self.lbl_vals.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         left.addWidget(self.lbl_vals)
@@ -373,6 +411,12 @@ class RemovePedestalDialog(QDialog):
         self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_apply = QPushButton(self.tr("Apply to Document"))
         self.btn_reset = make_reset_button(self)
+        self.btn_preview.setToolTip(self.tr(
+            "Recompute the preview now. It also updates by itself when you change a "
+            "setting."))
+        self.btn_apply.setToolTip(self.tr(
+            "Subtract the pedestal from the image as one undoable step, then close. "
+            "An active mask limits the change to the masked area."))
         rowb.addWidget(self.btn_preview)
         rowb.addWidget(self.btn_apply)
         rowb.addWidget(self.btn_reset)
@@ -420,6 +464,7 @@ class RemovePedestalDialog(QDialog):
         self.scroll.viewport().installEventFilter(self)
 
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        self.label.setToolTip(self.tr("Preview of the result. Mouse wheel zooms, drag pans."))
         self.scroll.setWidget(self.label)
 
         right.addWidget(self.scroll, 1)
@@ -515,6 +560,7 @@ class RemovePedestalDialog(QDialog):
         self._preview_params = res["params"]
         self._preview_doc = res["doc"]
         self._preview_vals = list(res["vals"])
+        self._preview_clipped = (list(res["clipped"]), int(res["total"]))
         self._update_readout(res["vals"], res["clipped"], res["total"])
         first = self._pix is None
         self._pix = QPixmap.fromImage(res["qimg"])
@@ -554,6 +600,7 @@ class RemovePedestalDialog(QDialog):
         self._preview_params = self._pedestal_params()
         self._preview_doc = self.doc
         self._preview_vals = list(vals)
+        self._preview_clipped = (list(clipped), int(total))
         self._update_readout(vals, clipped, total)
         self._update_preview_pix(out)
 
@@ -584,7 +631,8 @@ class RemovePedestalDialog(QDialog):
                 or self._preview_doc is not self.doc):
             self._recompute_preview()
         if self._preview is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             return
         self._finish_apply()
 
@@ -664,6 +712,14 @@ class RemovePedestalDialog(QDialog):
                 "mask_blend": "m*out + (1-m)*src",
             }
             self.doc.apply_edit(self._preview.copy(), metadata=meta, step_name="Pedestal Removal")
+            try:
+                if self._preview_vals is not None:
+                    _clip, _tot = getattr(self, "_preview_clipped", None) or (None, 0)
+                    _describe_pedestal(self._current_mode(), float(self.spin_pct.value()),
+                                       self.chk_per_channel.isChecked(), list(self._preview_vals),
+                                       _clip, _tot, mname if mid else None)
+            except Exception:
+                pass
 
             mw = self._find_main_window()
             if mw and hasattr(mw, "_log"):
@@ -925,6 +981,10 @@ def open_remove_pedestal_dialog(main_window):
     """Toolbar / menu entry — open the live dialog on the active document."""
     doc = _resolve_active_doc(main_window)
     if doc is None or getattr(doc, "image", None) is None:
+        # no image: offer File > Open (the menu action then runs again)
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if doc is None and callable(prompt) and prompt():
+            return open_remove_pedestal_dialog(main_window)
         return
     dlg = RemovePedestalDialog(main_window, doc)
     try:
@@ -940,6 +1000,10 @@ def open_remove_pedestal_with_preset(main_window, preset: dict | None = None):
     """Double-click preset-open path (ShortcutManager.trigger_with_preset)."""
     doc = _resolve_active_doc(main_window)
     if doc is None or getattr(doc, "image", None) is None:
+        # no image: offer File > Open, then carry on with the preset
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if doc is None and callable(prompt) and prompt():
+            return open_remove_pedestal_with_preset(main_window, preset)
         return
     dlg = RemovePedestalDialog(main_window, doc)
     try:
@@ -1002,6 +1066,7 @@ def remove_pedestal(main, target_doc=None, preset: dict | None = None):
     try:
         src = np.asarray(doc.image)
         out, vals, _clip = remove_pedestal_array(src, mode=mode, pct=pct, per_channel=per_channel)
+        _total = int(src.shape[0] * src.shape[1]) if src.ndim >= 2 else int(src.size)
         meta = {
             "step_name": "Pedestal Removal",
             "command_id": "pedestal",
@@ -1016,6 +1081,7 @@ def remove_pedestal(main, target_doc=None, preset: dict | None = None):
             },
         }
         doc.apply_edit(out, metadata=meta, step_name="Pedestal Removal")
+        _describe_pedestal(mode, pct, per_channel, vals, _clip, _total)
         if hasattr(main, "_log"):
             main._log(f"Pedestal Removal ({mode})")
     except Exception as e:

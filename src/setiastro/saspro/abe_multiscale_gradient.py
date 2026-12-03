@@ -426,6 +426,9 @@ def multiscale_gradient_correct(
                           # mask (full-res, 0..1) as an extra element, for
                           # debugging what the protection threshold catches.
     progress_cb=None,
+    info=None,            # optional dict filled with the band/layers actually
+                          # used, the protected share, each channel's gradient
+                          # range and median re-anchor (process console)
 ):
     """
     Multiplicative gradient correction via log-space multiscale band
@@ -608,6 +611,13 @@ def multiscale_gradient_correct(
     else:
         layers = max(layers, band_hi + 1)
         layers = min(layers, k_cap + 1)
+    if info is not None:
+        try:
+            info.update(band_lo=int(band_lo), band_hi=int(band_hi), layers=int(layers),
+                        base_sigma=float(base_sigma), ds=int(ds),
+                        protected=float(np.count_nonzero(sig_hole_s)) / max(1, sig_hole_s.size))
+        except Exception:
+            pass
 
     # Per-channel gradient estimation: previously the gradient was estimated
     # from luminance alone, which cannot see colour-selective gradients. A
@@ -737,6 +747,21 @@ def multiscale_gradient_correct(
             grad_lin = grad_lin.astype(np.float32, copy=False)
 
     _say("Applying multiplicative correction...")
+    if info is not None:
+        try:
+            # a gradient map is smooth: an 8 px grid plus the last row and
+            # column gives its range without a full pass
+            rows = np.unique(np.r_[0:grad_lin.shape[0]:8, grad_lin.shape[0] - 1])
+            cols = np.unique(np.r_[0:grad_lin.shape[1]:8, grad_lin.shape[1] - 1])
+            gs = grad_lin[np.ix_(rows, cols)]
+            if gs.ndim == 2:
+                info["grad_range"] = [(float(gs.min()), float(gs.max()))]
+            else:
+                info["grad_range"] = [(float(gs[..., c].min()), float(gs[..., c].max()))
+                                      for c in range(gs.shape[2])]
+            info["per_channel"] = bool(grad_lin.ndim == 3)
+        except Exception:
+            pass
     g = grad_lin[..., None] if (tgt.ndim == 3 and grad_lin.ndim == 2) else grad_lin
     corrected = tgt / np.clip(g, 1e-6, None)
 
@@ -749,6 +774,7 @@ def multiscale_gradient_correct(
     # single scalar re-anchor would reintroduce any colour-balance drift
     # the division corrected, undoing exactly what the per-channel fix is
     # supposed to achieve. For mono this reduces to the previous behaviour.
+    _anchor = []
     if (corrected.ndim == 3 and tgt.ndim == 3
             and corrected.shape[-1] == tgt.shape[-1]):
         for c in range(corrected.shape[-1]):
@@ -756,11 +782,15 @@ def multiscale_gradient_correct(
             cmc = float(np.median(corrected[..., c]))
             if cmc > 1e-8:
                 corrected[..., c] = corrected[..., c] * (tmc / cmc)
+            _anchor.append(tmc / cmc if cmc > 1e-8 else 1.0)
     else:
         tm = float(np.median(tgt))
         cm = float(np.median(corrected))
         if cm > 1e-8:
             corrected = corrected * (tm / cm)
+        _anchor.append(tm / cm if cm > 1e-8 else 1.0)
+    if info is not None:
+        info["anchor"] = _anchor
 
     # Apply-time protect mask: keep the ORIGINAL (target) pixels wherever the
     # mask says to. The gradient ran across the whole frame; this is purely a

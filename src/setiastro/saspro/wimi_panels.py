@@ -70,12 +70,16 @@ class CatalogPanel(QFrame):
         lay.addLayout(head)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Set:")))
+        set_lbl = QLabel(self.tr("Set:"))
+        row.addWidget(set_lbl)
         self.preset_combo = QComboBox()
         self.preset_combo.addItem(self.tr("Custom"), "")
         for key, (label, _keys) in ws.PRESETS.items():
             self.preset_combo.addItem(_src_text(label), key)
-        self.preset_combo.setToolTip(self.tr("Tick a ready-made set of catalogs"))
+        tip = self.tr("Tick a ready-made set of catalogs. It shows Custom when your ticks match "
+                      "no set.")
+        set_lbl.setToolTip(tip)
+        self.preset_combo.setToolTip(tip)
         self.preset_combo.activated.connect(self._on_preset)
         row.addWidget(self.preset_combo, 1)
         none_btn = QToolButton()
@@ -100,6 +104,7 @@ class CatalogPanel(QFrame):
             gf.setBold(True)
             gbox.setFont(gf)
             gbox.setTristate(True)
+            gbox.setToolTip(self.tr("Tick or untick every catalog in this group."))
             gbox.clicked.connect(lambda _c=False, k=cat_key: self._on_group_clicked(k))
             grid.addSpacing(4)
             grid.addWidget(gbox)
@@ -108,7 +113,7 @@ class CatalogPanel(QFrame):
                 line = QHBoxLayout()
                 line.setContentsMargins(16, 0, 0, 0)
                 line.setSpacing(6)
-                label = _src_text(s.label) if s.key == "darkneb" else s.label
+                label = _src_text(s.label) if s.label_tr else s.label
                 cb = QCheckBox(label.replace("&", "&&"))
                 tip = _src_text(s.desc)
                 if not s.is_available():
@@ -130,17 +135,26 @@ class CatalogPanel(QFrame):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidget(inner)
+        # as wide as the widest row in every language: Russian's "Variable & double
+        # stars, exoplanets" group title is 295 px, and a horizontal scrollbar would
+        # push the per-catalog status column out of sight
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setMinimumWidth(inner.sizeHint().width()
+                               + scroll.verticalScrollBar().sizeHint().width() + 4)
         lay.addWidget(scroll, 1)
 
         foot = QGridLayout()
         foot.setHorizontalSpacing(6)
-        foot.addWidget(QLabel(self.tr("Rows per catalog:")), 0, 0)
+        rows_lbl = QLabel(self.tr("Rows per catalog:"))
+        foot.addWidget(rows_lbl, 0, 0)
         self.max_rows_spin = QSpinBox()
         self.max_rows_spin.setRange(50, 100000)
         self.max_rows_spin.setSingleStep(500)
-        self.max_rows_spin.setToolTip(self.tr(
+        tip = self.tr(
             "The most rows one catalog may return. Star surveys (Gaia, 2MASS, "
-            "Pan-STARRS...) return their brightest stars first."))
+            "Pan-STARRS...) return their brightest stars first.")
+        rows_lbl.setToolTip(tip)
+        self.max_rows_spin.setToolTip(tip)
         self.max_rows_spin.setValue(int(self.settings.value(MAX_ROWS_KEY, DEFAULT_MAX_ROWS, type=int)))
         self.max_rows_spin.valueChanged.connect(
             lambda v: self.settings.setValue(MAX_ROWS_KEY, int(v)))
@@ -149,13 +163,16 @@ class CatalogPanel(QFrame):
         soft_text(self.count_label, "font-size: 11px;")
         foot.addWidget(self.count_label, 1, 0, 1, 2)
         self.search_btn = QPushButton(self.tr("Deep Search"))
-        self.search_btn.setToolTip(self.tr("Search the ticked catalogs"))
+        self.search_btn.setToolTip(self.tr(
+            "Search the ticked catalogs. The number beside each catalog then shows how many "
+            "objects it returned; hover it for details."))
         self.search_btn.clicked.connect(self.searchRequested)
         foot.addWidget(self.search_btn, 2, 0, 1, 2)
         lay.addLayout(foot)
 
         keep_themed(self, self._sheet)
-        self.setMinimumWidth(250)
+        # an explicit minimum overrides the layout's: never below what the rows need
+        self.setMinimumWidth(max(250, lay.minimumSize().width()))
         self.set_selected(self._saved_keys())
 
     def _sheet(self) -> str:
@@ -260,8 +277,8 @@ class CatalogPanel(QFrame):
                 CANCELLED: self.tr("stopped"), SKIPPED: "—"}.get(state, state)
         st.setText(text)
         tip = {RUNNING: self.tr("Searching…"),
-               OK: self.tr("{0} objects in {1:.1f} s").format(n, secs),
-               EMPTY: self.tr("Nothing in this field ({0:.1f} s)").format(secs),
+               OK: self.tr("{0} objects in {1:.1f} s").format(n, secs) + ("\n" + msg if msg else ""),
+               EMPTY: self.tr("Nothing in this field ({0:.1f} s)").format(secs) + ("\n" + msg if msg else ""),
                FAILED: self.tr("Failed: {0}").format(msg),
                TIMEOUT: self.tr("No answer in time: {0}").format(msg),
                UNAVAILABLE: self.tr("The service is not answering: {0}").format(msg),
@@ -365,7 +382,7 @@ class ObjectDetailsPanel(QFrame):
         self.btn_copy.setToolTip(self.tr("Copy the name, coordinates and every identifier"))
         self.btn_copy.clicked.connect(self._copy)
         self.btn_zoom = QPushButton(self.tr("Zoom to"))
-        self.btn_zoom.setToolTip(self.tr("Center the image on this object"))
+        self.btn_zoom.setToolTip(self.tr("Show this object in the middle of the view, at 1:1 zoom."))
         self.btn_zoom.clicked.connect(lambda: self._obj and self.zoomRequested.emit(self._obj))
         links.addWidget(self.btn_copy, 2, 0)
         links.addWidget(self.btn_zoom, 2, 1)
@@ -389,7 +406,10 @@ class ObjectDetailsPanel(QFrame):
             w.setVisible(has)
         if not has:
             self.name.setText(self.tr("No object selected"))
-            self.common.setText(self.tr("Click a marker or a row of the results to see what it is."))
+            self.common.setText(self.tr(
+                "Click a marker on the image or a row of the results to see what it is. "
+                "Double-click a marker to open its web page; right-click it for more."))
+            self.common.setVisible(True)        # hidden by an object with no common name
             self.kind.setText("")
             self.facts.setText("")
             self.btn_telescopius.setEnabled(False)
@@ -417,7 +437,10 @@ class ObjectDetailsPanel(QFrame):
             add(self.tr("Size"), size)
         z = _num(o.get("redshift"))
         if z is not None:
-            add(self.tr("Redshift"), f"{z:.5f}")
+            if o.get("z_phot"):
+                add(self.tr("Redshift"), self.tr("{0:.3f} (photometric)").format(z))
+            else:
+                add(self.tr("Redshift"), f"{z:.5f}")
         plx = _num(o.get("parallax_mas"))
         if plx is not None:
             add(self.tr("Parallax"), f"{plx:.3f} mas")
@@ -432,6 +455,13 @@ class ObjectDetailsPanel(QFrame):
         add(self.tr("Spectral type"), o.get("spectral_type") or "")
         if o.get("planets"):
             add(self.tr("Planets"), o["planets"])
+        sep = _num(o.get("double_sep"))
+        if sep is not None:
+            m2 = _num(o.get("double_mag2"))
+            add(self.tr("Double star"),
+                self.tr("companion {0:.1f}\" away, mag {1:.1f}").format(sep, m2) if m2 is not None
+                else self.tr("companion {0:.1f}\" away").format(sep))
+        add(self.tr("Discovered"), o.get("discovered") or "")
         add(self.tr("RA, Dec"), _sexa(o.get("ra"), o.get("dec")))
         self.facts.setText("<table>" + "".join(rows) + "</table>")
         cats = o.get("catalogs") or ([o.get("catalog")] if o.get("catalog") else [])

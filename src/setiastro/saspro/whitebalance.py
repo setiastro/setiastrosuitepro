@@ -538,9 +538,10 @@ def apply_manual_white_balance(img: np.ndarray, r_gain: float, g_gain: float, b_
     return out.astype(np.float32, copy=False)
 
 
-def apply_auto_white_balance(img: np.ndarray) -> np.ndarray:
+def apply_auto_white_balance(img: np.ndarray, info: Optional[Dict] = None) -> np.ndarray:
     """
     Gray-world auto WB: scale each channel so its mean equals the overall mean.
+    info: optional dict filled with the channel means and gains used.
     """
     if img.ndim != 3 or img.shape[2] != 3:
         raise ValueError("Auto WB requires RGB image.")
@@ -549,8 +550,91 @@ def apply_auto_white_balance(img: np.ndarray) -> np.ndarray:
     overall = float(np.mean(means))
     means = np.where(means <= 1e-8, 1e-8, means)
     scale = (overall / means).reshape((1, 1, 3))
+    if info is not None:
+        info.update(means=np.array(means, dtype=np.float64), overall=overall,
+                    gains=np.array(scale, dtype=np.float64).reshape(3))
     out = np.clip(rgb * scale, 0.0, 1.0)
     return out.astype(np.float32, copy=False)
+
+
+def _wb_star_gains(raw: np.ndarray, after: np.ndarray):
+    """Gain the star-based balance put on each channel's star signal above
+    the sky, read off the star samples it already returns (no image pass).
+
+    On a star clipped in no channel, each channel's whole chain (pedestal
+    removal, background neutralization, the balance gain) is one increasing
+    straight line, so the spread between the 25th and 75th percentile star
+    scales by exactly that line's slope. Returns (gains[3], n_stars) or None
+    (too few unclipped stars)."""
+    raw = np.asarray(raw, dtype=np.float64)
+    after = np.asarray(after, dtype=np.float64)
+    if raw.ndim != 2 or raw.shape != after.shape or raw.shape[1] != 3:
+        return None
+    ok = (np.all(np.isfinite(raw), axis=1) & np.all(np.isfinite(after), axis=1)
+          & np.all((raw > 0.005) & (raw < 0.95), axis=1)
+          & np.all((after > 0.005) & (after < 0.95), axis=1))
+    n = int(ok.sum())
+    if n < 8:
+        return None
+    r = np.sort(raw[ok], axis=0)
+    a = np.sort(after[ok], axis=0)
+    i25, i75 = n // 4, (3 * n) // 4
+    dr = r[i75] - r[i25]
+    if np.any(dr <= 1e-9):
+        return None
+    return (a[i75] - a[i25]) / dr, n
+
+
+def _describe_wb(mode: str, p: Dict, *, gains=None, auto_info=None, sigma=None,
+                 auto_sigma=False, star_count=None, raw=None, after=None,
+                 masked=False, fallback=None) -> None:
+    """Write what a committed White Balance computed to the process console.
+    Never raises."""
+    try:
+        from setiastro.saspro.process_console import detail
+        lines = []
+        if fallback:
+            lines.append(str(fallback))
+        if mode == "manual":
+            g = [float(v) for v in gains]
+            lines.append("x' = clip(x · k_c)   (manual gains)")
+            lines.append(f"R ×{g[0]:.4f}   G ×{g[1]:.4f}   B ×{g[2]:.4f}")
+        elif mode == "auto":
+            lines.append("x' = clip(x · k_c),   k_c = mean(all) / mean_c   (gray world)")
+            if auto_info:
+                mu = auto_info["means"]; k = auto_info["gains"]
+                for c, nm in enumerate("RGB"):
+                    lines.append(f"{nm}: mean {float(mu[c]):.5f} → k = {float(k[c]):.4f}")
+                lines.append(f"mean(all) = {float(auto_info['overall']):.5f}")
+        else:
+            use_cm = bool(p.get("use_color_matrix", False))
+            lines.append("x' = clip((x_BN − p)·k_c + p),   k_c = max(s) / s_c")
+            lines.append("x_BN: per-channel pedestal removed and the darkest 50×50 sky box "
+                         "neutralized; p = that box's median; s = median colour of the "
+                         "unclipped stars (r = 3 px circle medians)")
+            if sigma is not None:
+                sg = (f"σ = {float(sigma):g} (auto, picked for ≥ "
+                      f"{int(p.get('auto_sigma_min_stars', DEFAULT_AUTO_SIGMA_MIN_STARS)):,} stars)"
+                      if auto_sigma else f"σ = {float(sigma):g}")
+            else:
+                sg = "σ auto" if auto_sigma else f"σ = {float(p.get('threshold', 50.0)):g}"
+            cm = (f"then 3×3 colour matrix toward the blackbody locus, strength "
+                  f"{float(p.get('matrix_strength', 0.70)) * 100:.0f} %"
+                  if use_cm else "colour matrix off")
+            lines.append(f"{sg} · {cm}")
+            if star_count is not None:
+                lines.append(f"{int(star_count):,} stars sampled")
+            if not use_cm and raw is not None and after is not None:
+                res = _wb_star_gains(raw, after)
+                if res is not None:
+                    k, n = res
+                    lines.append(f"gain on star signal above the sky ({n:,} stars unclipped in "
+                                 f"every channel): R ×{k[0]:.4f}   G ×{k[1]:.4f}   B ×{k[2]:.4f}")
+        if masked:
+            lines.append("blended through the active mask")
+        detail(*lines)
+    except Exception:
+        pass
 
 
 # --------------------------------
@@ -597,6 +681,8 @@ def apply_white_balance_to_doc(doc, preset: Optional[Dict] = None):
         raise ValueError("White Balance requires an RGB image.")
 
     base_n = _to_float01(base)
+    # What the console is told after the commit (values the run already has).
+    _desc: dict = {"mode": mode}
 
     try:
         if mode == "manual":
@@ -604,9 +690,11 @@ def apply_white_balance_to_doc(doc, preset: Optional[Dict] = None):
             g = float(p.get("g_gain", 1.0))
             b = float(p.get("b_gain", 1.0))
             out = apply_manual_white_balance(base_n, r, g, b)
+            _desc["gains"] = (r, g, b)
 
         elif mode == "auto":
-            out = apply_auto_white_balance(base_n)
+            _desc["auto_info"] = {}
+            out = apply_auto_white_balance(base_n, _desc["auto_info"])
 
         else:  # "star"
             thr = float(p.get("threshold", 50.0))
@@ -619,25 +707,34 @@ def apply_white_balance_to_doc(doc, preset: Optional[Dict] = None):
             # and the "find too many stars" blowups at low σ.
             auto_sig = bool(p.get("auto_sigma", True))
             auto_min = int(p.get("auto_sigma_min_stars", DEFAULT_AUTO_SIGMA_MIN_STARS))
-            out, _count, _overlay = apply_star_based_white_balance(
+
+            def _capture_sigma(sig):
+                _desc["sigma"] = float(sig)
+
+            # return_star_colors only adds the star samples the call takes
+            # anyway to its return value (for the console's gain line).
+            out, _count, _overlay, _raw, _after = apply_star_based_white_balance(
                 base_n,
                 threshold=thr,
                 autostretch=False,
                 with_overlay=False,
                 reuse_cached_sources=False,
-                return_star_colors=False,
+                return_star_colors=True,
                 use_color_matrix=use_cm,
                 matrix_strength=cm_strength,
                 auto_sigma=auto_sig,
                 auto_sigma_min_stars=auto_min,
+                on_sigma_resolved=_capture_sigma,
             )
+            _desc.update(auto_sigma=auto_sig, star_count=_count, raw=_raw, after=_after)
     except Exception as e:
         # Fallback: if SEP missing or star detection fails, try Auto WB --
         # and say so, in the console and in the edit's metadata, rather than
         # hand back a gray-world balance labelled as a star-based one.
         if mode == "star":
             try:
-                out = apply_auto_white_balance(base_n)
+                _desc = {"mode": "auto", "auto_info": {}}
+                out = apply_auto_white_balance(base_n, _desc["auto_info"])
             except Exception:
                 raise e
             fallback_note = f"star-based balance failed ({e}); gray-world auto used instead"
@@ -665,6 +762,11 @@ def apply_white_balance_to_doc(doc, preset: Optional[Dict] = None):
         metadata=meta,
         step_name="White Balance" if not fallback_note else "White Balance (gray-world fallback)",
     )
+    try:
+        _d = dict(_desc)
+        _describe_wb(_d.pop("mode"), p, masked=m is not None, fallback=fallback_note, **_d)
+    except Exception:
+        pass
 
 def apply_pivot_gain(img: np.ndarray, med: np.ndarray, gains: np.ndarray) -> np.ndarray:
     # img: HxWx3 float32 in [0,1]
@@ -773,11 +875,18 @@ class WhiteBalanceDialog(QDialog):
 
         # Type selector
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("White Balance Type:")))
+        lbl_type = QLabel(self.tr("White Balance Type:"))
+        row.addWidget(lbl_type)
         self.type_combo = QComboBox()
         self.type_combo.addItem(self.tr("Star-Based"), "Star-Based")
         self.type_combo.addItem(self.tr("Manual"), "Manual")
         self.type_combo.addItem(self.tr("Auto"), "Auto")
+        tip = self.tr(
+            "Star-Based balances color from the stars in the image. Manual lets you set "
+            "each channel's gain. Auto scales each channel so its average matches the "
+            "overall average.")
+        lbl_type.setToolTip(tip)
+        self.type_combo.setToolTip(tip)
         row.addWidget(self.type_combo); row.addStretch()
         self.main_layout.addLayout(row)
 
@@ -787,9 +896,22 @@ class WhiteBalanceDialog(QDialog):
         self.r_spin = QDoubleSpinBox(); self._cfg_gain(self.r_spin, 1.0)
         self.g_spin = QDoubleSpinBox(); self._cfg_gain(self.g_spin, 1.0)
         self.b_spin = QDoubleSpinBox(); self._cfg_gain(self.b_spin, 1.0)
-        g.addWidget(QLabel(self.tr("Red gain:")),   0, 0); g.addWidget(self.r_spin, 0, 1)
-        g.addWidget(QLabel(self.tr("Green gain:")), 1, 0); g.addWidget(self.g_spin, 1, 1)
-        g.addWidget(QLabel(self.tr("Blue gain:")),  2, 0); g.addWidget(self.b_spin, 2, 1)
+        gain_rows = (
+            (self.tr("Red gain:"), self.r_spin, self.tr(
+                "Multiplies the red channel: above 1.0 adds red, below 1.0 reduces it. "
+                "Range 0.5 to 1.5.")),
+            (self.tr("Green gain:"), self.g_spin, self.tr(
+                "Multiplies the green channel: above 1.0 adds green, below 1.0 reduces it. "
+                "Range 0.5 to 1.5.")),
+            (self.tr("Blue gain:"), self.b_spin, self.tr(
+                "Multiplies the blue channel: above 1.0 adds blue, below 1.0 reduces it. "
+                "Range 0.5 to 1.5.")),
+        )
+        for r, (text, spin, tip) in enumerate(gain_rows):
+            lbl = QLabel(text)
+            lbl.setToolTip(tip)
+            spin.setToolTip(tip)
+            g.addWidget(lbl, r, 0); g.addWidget(spin, r, 1)
         self.main_layout.addWidget(self.manual_group)
 
         # Star-based controls + preview
@@ -797,12 +919,19 @@ class WhiteBalanceDialog(QDialog):
         sg = QVBoxLayout(self.star_group)
 
         thr_row = QHBoxLayout()
-        thr_row.addWidget(QLabel(self.tr("Detection threshold (σ):")))
+        lbl_thr = QLabel(self.tr("Detection threshold (σ):"))
+        thr_row.addWidget(lbl_thr)
         self.thr_slider = QSlider(Qt.Orientation.Horizontal)
         self.thr_slider.setMinimum(1); self.thr_slider.setMaximum(200)
         self.thr_slider.setValue(50); self.thr_slider.setTickInterval(10)
         self.thr_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
         self.thr_label = QLabel("50")
+        tip = self.tr(
+            "How far above the background noise (in σ) a star must be to be used. Lower "
+            "finds more, fainter stars but can pick up noise and nebulosity. Set for you "
+            "while Auto σ is on.")
+        for w in (lbl_thr, self.thr_slider, self.thr_label):
+            w.setToolTip(tip)
         thr_row.addWidget(self.thr_slider); thr_row.addWidget(self.thr_label)
         sg.addLayout(thr_row)
 
@@ -885,6 +1014,7 @@ class WhiteBalanceDialog(QDialog):
             "This is what is ASKED for, not what lands — the matrix realizes\n"
             "roughly three quarters of the request even at 100%."
         ))
+        self.cm_strength_caption.setToolTip(self.cm_strength_slider.toolTip())
         cm_row.addWidget(self.cm_strength_slider)
 
         self.cm_strength_label = QLabel("70%  " + self.tr("default"))
@@ -906,6 +1036,9 @@ class WhiteBalanceDialog(QDialog):
 
         self.chk_autostretch_overlay = QCheckBox(self.tr("Autostretch overlay preview"))
         self.chk_autostretch_overlay.setChecked(True)
+        self.chk_autostretch_overlay.setToolTip(self.tr(
+            "Stretch the star preview so faint stars are visible. Display only; the "
+            "balance is always computed on the unstretched image."))
         sg.addWidget(self.chk_autostretch_overlay)
 
         self.star_count = QLabel(self.tr("Detecting stars..."))
@@ -921,9 +1054,8 @@ class WhiteBalanceDialog(QDialog):
         self.btn_show_preview = QPushButton(self.tr("Show Preview"))
         self.btn_show_preview.setEnabled(False)
         self.btn_show_preview.setToolTip(self.tr(
-            "Reveal the star-detection overlay. Hidden by default on big\n"
-            "frames because building it needs an autostretch of the full\n"
-            "image. Enables once the SEP waterfall has settled."
+            "Show the image with the detected stars circled. Hidden at first because it "
+            "is slow to build on large images; available once star detection finishes."
         ))
         show_row.addWidget(self.btn_show_preview)
         show_row.addStretch(1)
@@ -940,6 +1072,9 @@ class WhiteBalanceDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
         self.btn_apply = QPushButton(self.tr("Apply"))
+        self.btn_apply.setToolTip(self.tr(
+            "Apply the selected white balance to the active image and close. Star-Based "
+            "also opens a before/after plot of the star colors."))
         self.btn_reset = make_reset_button(self)
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         btn_row.addWidget(self.btn_apply)
@@ -1106,10 +1241,24 @@ class WhiteBalanceDialog(QDialog):
 
     # ---- preview --------------------------------------------------------
 
+    def _is_mono_image(self) -> bool:
+        img = getattr(self.doc, "image", None)
+        return img is not None and not (np.ndim(img) == 3 and np.shape(img)[2] == 3)
+
+    def _show_mono_message(self):
+        self.star_count.setText(self.tr(
+            "This is a mono image, so it can't be white balanced: White Balance needs a color "
+            "(RGB) image. Click a color image's window to load it here."))
+        self.star_count.setWordWrap(True)
+        self.preview.clear()
+
     def _update_star_preview(self):
         if getattr(self, "_closing", False):
             return
         if self.type_combo.currentData() != "Star-Based":
+            return
+        if self._is_mono_image():
+            self._show_mono_message()     # star detection would only fail
             return
 
         auto_sigma = bool(self.auto_sigma_chk.isChecked()) if hasattr(self, "auto_sigma_chk") else False
@@ -1184,7 +1333,17 @@ class WhiteBalanceDialog(QDialog):
         worker.detected.connect(self._on_worker_done)
         worker.failed.connect(self._on_worker_failed)
         self._detection_worker = worker
-        worker.start()
+        # Process console: star detection runs as soon as the dialog opens
+        # (and again on each re-detect); started inside an activity, the
+        # worker thread keeps the console up until detection is done.
+        try:
+            from setiastro.saspro.process_console import activity as _pc_activity
+            _console = _pc_activity("White Balance", "star detection", parent=self)
+        except Exception:
+            from contextlib import nullcontext
+            _console = nullcontext()
+        with _console:
+            worker.start()
 
     def _on_worker_done(self, overlay: np.ndarray, count: int, used_sigma: float = 0.0):
         if getattr(self, "_closing", False):
@@ -1264,6 +1423,9 @@ class WhiteBalanceDialog(QDialog):
             if worker is not None:
                 worker.wait(2000)
             QTimer.singleShot(0, self._update_star_preview)
+            return
+        if self._is_mono_image():
+            self._show_mono_message()
             return
         self.star_count.setText(self.tr("Detection failed."))
         self.preview.clear()
@@ -1377,6 +1539,15 @@ class WhiteBalanceDialog(QDialog):
     # ---- apply ----------------------------------------------------------
     def _on_apply(self):
         mode = self.type_combo.currentData()
+
+        _img = getattr(self.doc, "image", None)
+        if _img is None or np.ndim(_img) != 3 or np.shape(_img)[2] != 3:
+            QMessageBox.warning(
+                self, self.tr("White Balance"),
+                self.tr("This is a mono image, so it can't be white balanced: White Balance "
+                        "needs a color (RGB) image. Click a color image's window to load it "
+                        "here, then click Apply again."))
+            return
 
         # Find the main window that carries the replay machinery
         main = self.parent()
@@ -1530,6 +1701,9 @@ class WhiteBalanceDialog(QDialog):
                     metadata={"step_name": "White Balance", "preset": preset},
                     step_name="White Balance",
                 )
+                _describe_wb("star", preset, sigma=resolved["sigma"], auto_sigma=auto_sigma,
+                             star_count=star_count, raw=raw_colors, after=after_colors,
+                             masked=m is not None)
 
                 # Record for Replay Last Action (using the same preset we just stored in metadata)
                 _record_preset_for_replay(preset)

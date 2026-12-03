@@ -79,6 +79,8 @@ from setiastro.saspro.plate_solver import plate_solve_doc_inplace, _active_doc_f
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 #################################
 # PyQt6 Imports
@@ -907,6 +909,53 @@ def _qt_is_alive(obj) -> bool:
         return False
 
 
+def _catalog_page_url(obj):
+    """The web page for a result whose source the older handlers do not know:
+    the merged catalog search labels rows by provider ('Local', 'NED', 'HEASARC',
+    'TNS', 'AAVSO', ...). A designation SIMBAD knows goes to SIMBAD by name, a
+    positional name ('LS J1219...', 'Double J0534...') to a 20" cone there."""
+    name = (obj.get("name") or "").strip()
+    source = (obj.get("source") or "").strip()
+    try:
+        ra_f, dec_f = float(obj.get("ra")), float(obj.get("dec"))
+    except (TypeError, ValueError):
+        ra_f = dec_f = None
+    if source == "TNS" and name:
+        return "https://www.wis-tns.org/object/" + quote(re.sub(r"^(SN|AT|TDE|FRB)\s*", "", name))
+    if source == "AAVSO" and name:
+        return "https://vsx.aavso.org/index.php?view=results.get&ident=" + quote(name)
+    if source == "NED" and name:
+        return "https://ned.ipac.caltech.edu/byname?objname=" + quote(name)
+    if source == "NASA Exoplanet Archive" and name:
+        return "https://exoplanetarchive.ipac.caltech.edu/overview/" + quote(name)
+    if name and not obj.get("anon_name") and not name.startswith(("Double J", "LS J")):
+        return (f"https://{cds_health.simbad_web_host()}/simbad/sim-basic?Ident={quote(name)}"
+                "&submit=SIMBAD+search")
+    if ra_f is not None:
+        return (f"https://{cds_health.simbad_web_host()}/simbad/sim-coo?"
+                f"Coord={ra_f:+.6f}{dec_f:+.6f}&CooFrame=ICRS&CooEpoch=2000&CooEqui=2000"
+                "&Radius=20&Radius.unit=arcsec&submit=submit+query")
+    return None
+
+
+def _arrow_path(start, end):
+    """The Draw Arrow annotation: a straight line from start to end with an
+    open arrowhead at end (scene/image pixels)."""
+    path = QPainterPath(start)
+    path.lineTo(end)
+    dx, dy = end.x() - start.x(), end.y() - start.y()
+    length = math.hypot(dx, dy)
+    if length < 1e-6:
+        return path
+    head = min(max(0.2 * length, 8.0), 40.0)
+    back = math.atan2(dy, dx) + math.pi
+    for side in (-1.0, 1.0):
+        a = back + side * math.radians(25.0)
+        path.moveTo(end)
+        path.lineTo(QPointF(end.x() + head * math.cos(a), end.y() + head * math.sin(a)))
+    return path
+
+
 class CustomGraphicsView(QGraphicsView):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -939,7 +988,15 @@ class CustomGraphicsView(QGraphicsView):
                 self.start_pos = self.mapToScene(event.pos())
 
                 # Check which tool is currently selected
-                if self.parent.current_tool == "Ellipse":
+                if self.parent.current_tool is None:
+                    # Ctrl+click with no drawing tool picked did nothing at all
+                    sec = self.parent.annotation_tools_section
+                    point_at(self.parent.draw_ellipse_button if sec.isVisible()
+                             else self.parent.show_annotations_button,
+                             self.tr("Pick a drawing tool first (Show Annotation Tools, then Draw "
+                                     "Ellipse, Add Text...), then Ctrl+click (Cmd+click on a Mac) "
+                                     "on the image."))
+                elif self.parent.current_tool == "Ellipse":
                     self.drawing_item = QGraphicsEllipseItem()
                     self.drawing_item.setPen(QPen(self.parent.selected_color, 2))
                     self.parent.main_scene.addItem(self.drawing_item)
@@ -950,7 +1007,9 @@ class CustomGraphicsView(QGraphicsView):
                     self.parent.main_scene.addItem(self.drawing_item)
 
                 elif self.parent.current_tool == "Arrow":
-                    self.drawing_item = QGraphicsLineItem()
+                    # A path item (line + head), so the arrowhead shows while
+                    # dragging; it is stored and redrawn like a freehand path.
+                    self.drawing_item = QGraphicsPathItem(_arrow_path(self.start_pos, self.start_pos))
                     self.drawing_item.setPen(QPen(self.parent.selected_color, 2))
                     self.parent.main_scene.addItem(self.drawing_item)
 
@@ -1072,7 +1131,11 @@ class CustomGraphicsView(QGraphicsView):
             elif source == "Mast":
                 # Open MAST URL using RA and Dec with a small radius for object lookup
                 mast_url = f"https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html?searchQuery={ra}%2C{dec}%2Cradius%3D0.0006"
-                webbrowser.open(mast_url)                
+                webbrowser.open(mast_url)
+            else:
+                url = _catalog_page_url(clicked_object)
+                if url:
+                    webbrowser.open(url)
         else:
             super().mouseDoubleClickEvent(event)
 
@@ -1107,10 +1170,9 @@ class CustomGraphicsView(QGraphicsView):
                 rect = QRectF(self.start_pos, scene_pos).normalized()
                 self.drawing_item.setRect(rect)
 
-            elif isinstance(self.drawing_item, QGraphicsLineItem) and self.parent.current_tool == "Arrow":
-                # For Arrow tool, set the line from start_pos to current mouse position
-                line = QLineF(self.start_pos, scene_pos)
-                self.drawing_item.setLine(line)
+            elif isinstance(self.drawing_item, QGraphicsPathItem) and self.parent.current_tool == "Arrow":
+                # For Arrow tool, the line from start_pos to the mouse, head at the mouse
+                self.drawing_item.setPath(_arrow_path(self.start_pos, scene_pos))
 
             elif isinstance(self.drawing_item, QGraphicsPathItem) and self.parent.current_tool == "Freehand":
                 # For Freehand tool, add a line to the path to follow the mouse movement
@@ -1222,7 +1284,7 @@ class CustomGraphicsView(QGraphicsView):
                 text = self.drawing_item.toPlainText()
                 color = self.drawing_item.defaultTextColor()
                 self.annotation_items.append(('text', text, pos, color))
-            elif isinstance(self.drawing_item, QGraphicsPathItem):  # Handle Freehand
+            elif isinstance(self.drawing_item, QGraphicsPathItem):  # Handle Freehand (and Arrow: line + head)
                 path = self.drawing_item.path()
                 color = self.drawing_item.pen().color()
                 self.annotation_items.append(('freehand', path, color))        
@@ -1291,7 +1353,8 @@ class CustomGraphicsView(QGraphicsView):
         act_spectrum = menu.addAction(self.tr("View Gaia XP Spectrum"))
         act_spectrum.setEnabled(has_lib)
         if not has_lib:
-            act_spectrum.setToolTip(self.tr("No Gaia library installed — use Settings → Gaia XP Spectral Library"))
+            act_spectrum.setToolTip(self.tr("No Gaia library installed. Install one with Settings > Gaia Local Library..."))
+            menu.setToolTipsVisible(True)
         act_spectrum.triggered.connect(lambda: self.parent._show_gaia_spectrum_for_item(
             self._tree_item_for_object(clicked_object)
         ))
@@ -1358,6 +1421,10 @@ class CustomGraphicsView(QGraphicsView):
                 f"https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html?"
                 f"searchQuery={ra_f}%2C{dec_f}%2Cradius%3D0.0006"
             )
+        else:
+            url = _catalog_page_url(obj)
+            if url:
+                webbrowser.open(url)
 
     def _copy_object_radec(self, obj):
         ra  = obj.get("ra")
@@ -1585,6 +1652,9 @@ class CustomGraphicsView(QGraphicsView):
         items = self.parent.results_tree.selectedItems()
         if not items:
             self.parent.status_label.setText(self.tr("No objects selected to delete."))
+            point_at(self.parent.results_tree,
+                     self.tr("Click the rows to remove in the results list (Ctrl+click, Cmd+click "
+                             "on a Mac, or Shift+click for several), then press Delete."))
             return
 
         # Collect names from the selected rows (column 2 is "Name")
@@ -2156,41 +2226,65 @@ class ThreeDSettingsDialog(QDialog):
         layout = QVBoxLayout(self)
 
         # Image Plane Style
-        layout.addWidget(QLabel(self.tr("Image Plane Style:")))
+        plane_lbl = QLabel(self.tr("Image Plane Style:"))
+        layout.addWidget(plane_lbl)
         self.plane_style_cb = QComboBox()
         self.plane_style_cb.addItems([
             "Mesh RGB Scatter Plane",
             "Smooth Grayscale Image Plane"
         ])
+        tip = self.tr("How the image is drawn under the objects. Mesh: one colored dot per "
+                      "sampled pixel, keeping the colors. Smooth Grayscale: a solid gray surface.")
+        plane_lbl.setToolTip(tip)
+        self.plane_style_cb.setToolTip(tip)
         layout.addWidget(self.plane_style_cb)
 
         # Resolution
         res_layout = QHBoxLayout()
-        res_layout.addWidget(QLabel(self.tr("Resolution:")))
+        res_lbl = QLabel(self.tr("Resolution:"))
+        res_layout.addWidget(res_lbl)
         self.res_spin = QSpinBox()
         self.res_spin.setRange(50, 2000)
         self.res_spin.setSingleStep(50)
         self.res_spin.setValue(500)
+        tip = self.tr("Longest side of the image plane, in pixels; the image is shrunk to fit. "
+                      "Higher = sharper plane but a bigger, slower page. 500 is typical.")
+        res_lbl.setToolTip(tip)
+        self.res_spin.setToolTip(tip)
         res_layout.addWidget(self.res_spin)
         layout.addLayout(res_layout)
 
         # Z-Axis Range Options (Min-Max/Custom as before)
-        layout.addWidget(QLabel(self.tr("Z-Axis Range:")))
+        zrange_lbl = QLabel(self.tr("Z-Axis Range:"))
+        layout.addWidget(zrange_lbl)
         self.zaxis_cb = QComboBox()
         self.zaxis_cb.addItems(["Default", "Min-Max", "Custom"])
+        tip = self.tr("Default: from 0, where the image plane sits, to the farthest object (or to "
+                      "Linear Z-Max). Min-Max: nearest to farthest object. Custom: your Min and "
+                      "Max; objects outside are left out.")
+        zrange_lbl.setToolTip(tip)
+        self.zaxis_cb.setToolTip(tip)
         layout.addWidget(self.zaxis_cb)
 
         self.custom_widget = QWidget()
         cl = QHBoxLayout(self.custom_widget)
-        cl.addWidget(QLabel(self.tr("Min:")))
+        tip = self.tr("Distance range for Custom, in the axis units: log10 of light-years with "
+                      "the Logarithmic scale (3 = 1,000 ly), light-years with Linear.")
+        zmin_lbl = QLabel(self.tr("Min:"))
+        zmin_lbl.setToolTip(tip)
+        cl.addWidget(zmin_lbl)
         self.zmin_spin = QDoubleSpinBox()
         self.zmin_spin.setRange(-1e6, 1e6)
         self.zmin_spin.setValue(0.0)
+        self.zmin_spin.setToolTip(tip)
         cl.addWidget(self.zmin_spin)
-        cl.addWidget(QLabel(self.tr("Max:")))
+        zmax_lbl = QLabel(self.tr("Max:"))
+        zmax_lbl.setToolTip(tip)
+        cl.addWidget(zmax_lbl)
         self.zmax_spin = QDoubleSpinBox()
         self.zmax_spin.setRange(-1e6, 1e6)
         self.zmax_spin.setValue(10.0)
+        self.zmax_spin.setToolTip(tip)
         cl.addWidget(self.zmax_spin)
         layout.addWidget(self.custom_widget)
         self.custom_widget.setVisible(False)
@@ -2199,18 +2293,28 @@ class ThreeDSettingsDialog(QDialog):
         )
 
         # Z-Axis Scale: Log vs Linear
-        layout.addWidget(QLabel(self.tr("Z-Axis Scale:")))
+        zscale_lbl = QLabel(self.tr("Z-Axis Scale:"))
+        layout.addWidget(zscale_lbl)
         self.zscale_cb = QComboBox()
         self.zscale_cb.addItems(["Logarithmic", "Linear"])
+        tip = self.tr("Logarithmic fits nearby stars and distant galaxies on one axis (log10 of "
+                      "light-years). Linear shows true proportions, in light-years.")
+        zscale_lbl.setToolTip(tip)
+        self.zscale_cb.setToolTip(tip)
         layout.addWidget(self.zscale_cb)
 
         # Linear max input
         self.linear_widget = QWidget()
         ll = QHBoxLayout(self.linear_widget)
-        ll.addWidget(QLabel(self.tr("Linear Z-Max:")))
+        tip = self.tr("Top of the distance axis in light-years, used with the Linear scale and "
+                      "the Default range.")
+        lmax_lbl = QLabel(self.tr("Linear Z-Max:"))
+        lmax_lbl.setToolTip(tip)
+        ll.addWidget(lmax_lbl)
         self.linear_max_spin = QDoubleSpinBox()
         self.linear_max_spin.setRange(0.1, 1e12)
         self.linear_max_spin.setValue(1e4)
+        self.linear_max_spin.setToolTip(tip)
         ll.addWidget(self.linear_max_spin)
         layout.addWidget(self.linear_widget)
         self.linear_widget.setVisible(False)
@@ -2220,12 +2324,19 @@ class ThreeDSettingsDialog(QDialog):
 
         self.reverse_cb = QCheckBox(self.tr("Reverse Z-Axis"))
         self.reverse_cb.setChecked(False)
+        self.reverse_cb.setToolTip(self.tr("Flip the distance axis so distance grows downward "
+                                           "instead of upward."))
         layout.addWidget(self.reverse_cb)
 
         # Object Color
-        layout.addWidget(QLabel(self.tr("Object Color:")))
+        ocol_lbl = QLabel(self.tr("Object Color:"))
+        layout.addWidget(ocol_lbl)
         self.color_cb = QComboBox()
         self.color_cb.addItems(["Image-Based", "Legend Color", "Solid (Custom)"])
+        tip = self.tr("Color of each object's dot. Image-Based: the average image color around it "
+                      "(11×11 px). Legend Color: its object-type color. Solid: one color you choose.")
+        ocol_lbl.setToolTip(tip)
+        self.color_cb.setToolTip(tip)
         layout.addWidget(self.color_cb)
 
         self.color_btn = QPushButton(self.tr("Choose Color…"))
@@ -2238,16 +2349,23 @@ class ThreeDSettingsDialog(QDialog):
         )
 
         # Z-Axis Height control
-        layout.addWidget(QLabel(self.tr("Z-Axis Height (aspect ratio z):")))
+        zh_lbl = QLabel(self.tr("Z-Axis Height (aspect ratio z):"))
+        layout.addWidget(zh_lbl)
         self.zheight_spin = QDoubleSpinBox()
         self.zheight_spin.setRange(0.1, 10.0)
         self.zheight_spin.setSingleStep(0.1)
         self.zheight_spin.setValue(0.5)
+        tip = self.tr("Height of the distance axis compared with the image plane's width "
+                      "(1 = as tall as the image is wide). Lower = flatter model. 0.5 is typical.")
+        zh_lbl.setToolTip(tip)
+        self.zheight_spin.setToolTip(tip)
         layout.addWidget(self.zheight_spin)
 
         # ─── Show Connector Lines ─────────────────────────────
         self.lines_cb = QCheckBox(self.tr("Show Connector Lines"))
         self.lines_cb.setChecked(True)
+        self.lines_cb.setToolTip(self.tr("Draw a thin gray line from each object down to the "
+                                         "image plane, so you can see where it sits on the image."))
         layout.addWidget(self.lines_cb)
 
         # OK / Cancel
@@ -2628,26 +2746,34 @@ class HRSettingsDialog(QDialog):
         layout.addWidget(self.use_xp_chk)
  
         # ── 2) Teff source ────────────────────────────────────────────────
-        layout.addWidget(QLabel(self.tr("Teff estimation:")))
+        teff_lbl = QLabel(self.tr("Teff estimation:"))
+        layout.addWidget(teff_lbl)
         self.teff_mode_cb = QComboBox()
         self.teff_mode_cb.addItems([
             "Blackbody fit to XP spectrum (best, requires XP)",
             "Ballesteros B-V formula (classic)",
         ])
-        self.teff_mode_cb.setToolTip(self.tr(
+        tip = self.tr(
             "Blackbody fit directly fits a Planck function to the XP continuum.\n"
             "More accurate especially for cool/red stars. Falls back to Ballesteros\n"
-            "if no XP spectrum is available."))
+            "if no XP spectrum is available.")
+        teff_lbl.setToolTip(tip)
+        self.teff_mode_cb.setToolTip(tip)
         layout.addWidget(self.teff_mode_cb)
  
         # ── 3) Star Color Mode ────────────────────────────────────────────
-        layout.addWidget(QLabel(self.tr("Star Color Mode:")))
+        cmode_lbl = QLabel(self.tr("Star Color Mode:"))
+        layout.addWidget(cmode_lbl)
         self.color_mode_cb = QComboBox()
         self.color_mode_cb.addItems([
             "Realistic (blackbody)",
             "Spectral class (O/B/A/F/G/K/M)",
             "Solid (Custom)",
         ])
+        tip = self.tr("Realistic: each star in the color of a blackbody at its temperature. "
+                      "Spectral class: one color per O/B/A/F/G/K/M class. Solid: one color you choose.")
+        cmode_lbl.setToolTip(tip)
+        self.color_mode_cb.setToolTip(tip)
         layout.addWidget(self.color_mode_cb)
  
         self.color_btn = QPushButton(self.tr("Choose Solid Color…"))
@@ -2666,30 +2792,44 @@ class HRSettingsDialog(QDialog):
             self.tr("Flag spectral outliers (carbon stars, emission-line, peculiar)"))
         self.flag_outliers_chk.setChecked(True)
         self.flag_outliers_chk.setToolTip(self.tr(
-            "Stars whose XP-derived Teff diverges strongly from the B-V prediction\n"
-            "are marked with a distinct symbol (triangle) so they stand out as\n"
-            "non-standard objects rather than appearing as H-R diagram noise."))
+            "Draw stars whose blackbody Teff and color Teff differ by more than 2× as open "
+            "triangles (carbon, emission-line and peculiar stars). Works only with Gaia XP and "
+            "the Blackbody Teff option."))
         layout.addWidget(self.flag_outliers_chk)
  
         # ── 5) Background ─────────────────────────────────────────────────
-        layout.addWidget(QLabel(self.tr("Background:")))
+        bg_lbl = QLabel(self.tr("Background:"))
+        layout.addWidget(bg_lbl)
         self.bg_mode_cb = QComboBox()
         self.bg_mode_cb.addItems(["HR Diagram Image", "Solid Black"])
+        tip = self.tr("HR Diagram Image: a reference H-R chart behind the stars, so the main "
+                      "sequence, giants and white dwarfs show. Solid Black: no background.")
+        bg_lbl.setToolTip(tip)
+        self.bg_mode_cb.setToolTip(tip)
         layout.addWidget(self.bg_mode_cb)
  
         # ── 6) Marker Size ────────────────────────────────────────────────
-        layout.addWidget(QLabel(self.tr("Marker Size:")))
+        msm_lbl = QLabel(self.tr("Marker Size:"))
+        layout.addWidget(msm_lbl)
         self.marker_size_mode_cb = QComboBox()
         self.marker_size_mode_cb.addItems(["Auto (recommended)", "Manual"])
+        tip = self.tr("Auto sizes the dots from the number of stars (fewer stars = bigger dots, "
+                      "4 to 12 px). Manual uses the size you set.")
+        msm_lbl.setToolTip(tip)
+        self.marker_size_mode_cb.setToolTip(tip)
         layout.addWidget(self.marker_size_mode_cb)
  
         self.marker_size_widget = QWidget()
         ms_layout = QHBoxLayout(self.marker_size_widget)
         ms_layout.setContentsMargins(0, 0, 0, 0)
-        ms_layout.addWidget(QLabel(self.tr("Marker Size:")))
+        ms_lbl = QLabel(self.tr("Marker Size:"))
+        ms_layout.addWidget(ms_lbl)
         self.marker_size_spin = QSpinBox()
         self.marker_size_spin.setRange(2, 40)
         self.marker_size_spin.setValue(8)
+        tip = self.tr("Dot size in pixels for the Manual marker size.")
+        ms_lbl.setToolTip(tip)
+        self.marker_size_spin.setToolTip(tip)
         ms_layout.addWidget(self.marker_size_spin)
         ms_layout.addStretch(1)
         layout.addWidget(self.marker_size_widget)
@@ -2701,24 +2841,33 @@ class HRSettingsDialog(QDialog):
         )
  
         # ── 7) Axis Range ─────────────────────────────────────────────────
-        layout.addWidget(QLabel(self.tr("Axis Range:")))
+        range_lbl = QLabel(self.tr("Axis Range:"))
+        layout.addWidget(range_lbl)
         self.range_mode_cb = QComboBox()
         self.range_mode_cb.addItems(["Default (–0.3→2.25, –9→19)", "Custom"])
+        tip = self.tr("Default: B−V −0.3 to 2.25 and absolute V −9 to 19, widened when stars fall "
+                      "outside. Custom: the X and Y limits you set, never widened.")
+        range_lbl.setToolTip(tip)
+        self.range_mode_cb.setToolTip(tip)
         layout.addWidget(self.range_mode_cb)
  
         self.custom_range_widget = QWidget()
         cr_layout = QHBoxLayout(self.custom_range_widget)
+        tip = self.tr("Custom axis limits: X is the B−V color (mag), Y is the absolute V magnitude.")
         for lbl, attr, val in [
             (self.tr("X Min:"), "xmin_spin", -0.3),
             (self.tr("X Max:"), "xmax_spin",  2.25),
             (self.tr("Y Min:"), "ymin_spin", -9.0),
             (self.tr("Y Max:"), "ymax_spin", 19.0),
         ]:
-            cr_layout.addWidget(QLabel(lbl))
+            axis_lbl = QLabel(lbl)
+            axis_lbl.setToolTip(tip)
+            cr_layout.addWidget(axis_lbl)
             spin = QDoubleSpinBox()
             spin.setRange(-50.0, 50.0)
             spin.setDecimals(3)
             spin.setValue(val)
+            spin.setToolTip(tip)
             cr_layout.addWidget(spin)
             setattr(self, attr, spin)
         layout.addWidget(self.custom_range_widget)
@@ -2732,6 +2881,8 @@ class HRSettingsDialog(QDialog):
         # ── 8) Show Sun ───────────────────────────────────────────────────
         self.show_sun_cb = QCheckBox(self.tr("Include Sun on diagram"))
         self.show_sun_cb.setChecked(True)
+        self.show_sun_cb.setToolTip(self.tr("Mark the Sun (B−V 0.66, absolute V 4.8) with a gold "
+                                            "star for reference."))
         layout.addWidget(self.show_sun_cb)
         # ── 3D CMD options ────────────────────────────────────────────────
         from PyQt6.QtWidgets import QFrame
@@ -2744,6 +2895,9 @@ class HRSettingsDialog(QDialog):
 
         self.cmd_3d_btn_chk = QCheckBox(self.tr("Add '3D CMD' button to output"))
         self.cmd_3d_btn_chk.setChecked(True)
+        self.cmd_3d_btn_chk.setToolTip(self.tr(
+            "Also open a 3D color-magnitude diagram (B−V, absolute V and distance from parallax) "
+            "in a second browser tab. Only stars with a parallax are placed."))
         layout.addWidget(self.cmd_3d_btn_chk)
 
         layout.addWidget(QLabel(self.tr("Distance axis units:")))
@@ -2751,30 +2905,46 @@ class HRSettingsDialog(QDialog):
         self.dist_units_cb.addItems(["Parsecs", "Light-years"])
         layout.addWidget(self.dist_units_cb)
 
-        layout.addWidget(QLabel(self.tr("Distance axis scale:")))
+        dscale_lbl = QLabel(self.tr("Distance axis scale:"))
+        layout.addWidget(dscale_lbl)
         self.dist_scale_cb = QComboBox()
         self.dist_scale_cb.addItems(["Linear", "Logarithmic"])
+        tip = self.tr("Logarithmic spreads out the nearby stars when the field spans a wide range "
+                      "of distances.")
+        dscale_lbl.setToolTip(tip)
+        self.dist_scale_cb.setToolTip(tip)
         layout.addWidget(self.dist_scale_cb)
 
-        layout.addWidget(QLabel(self.tr("Distance range:")))
+        drange_lbl = QLabel(self.tr("Distance range:"))
+        layout.addWidget(drange_lbl)
         self.dist_range_cb = QComboBox()
         self.dist_range_cb.addItems(["Auto", "Custom"])
+        tip = self.tr("Auto: every star with a parallax. Custom: only stars between Min and Max.")
+        drange_lbl.setToolTip(tip)
+        self.dist_range_cb.setToolTip(tip)
         layout.addWidget(self.dist_range_cb)
 
         self.dist_range_widget = QWidget()
         dr_layout = QHBoxLayout(self.dist_range_widget)
         dr_layout.setContentsMargins(0, 0, 0, 0)
-        dr_layout.addWidget(QLabel(self.tr("Min:")))
+        tip = self.tr("Distance limits for Custom, in the distance axis units above.")
+        dmin_lbl = QLabel(self.tr("Min:"))
+        dmin_lbl.setToolTip(tip)
+        dr_layout.addWidget(dmin_lbl)
         self.dist_min_spin = QDoubleSpinBox()
         self.dist_min_spin.setRange(0.1, 1e7)
         self.dist_min_spin.setDecimals(1)
         self.dist_min_spin.setValue(0.0)
+        self.dist_min_spin.setToolTip(tip)
         dr_layout.addWidget(self.dist_min_spin)
-        dr_layout.addWidget(QLabel(self.tr("Max:")))
+        dmax_lbl = QLabel(self.tr("Max:"))
+        dmax_lbl.setToolTip(tip)
+        dr_layout.addWidget(dmax_lbl)
         self.dist_max_spin = QDoubleSpinBox()
         self.dist_max_spin.setRange(1.0, 1e7)
         self.dist_max_spin.setDecimals(1)
         self.dist_max_spin.setValue(1000.0)
+        self.dist_max_spin.setToolTip(tip)
         dr_layout.addWidget(self.dist_max_spin)
         layout.addWidget(self.dist_range_widget)
         self.dist_range_widget.setVisible(False)
@@ -2909,6 +3079,7 @@ class LegendDialog(QDialog):
 
             # edit‐color button
             btn = QPushButton(self.tr("Edit…"))
+            btn.setToolTip(self.tr("Choose the marker color for this object type."))
             btn.clicked.connect(lambda _, cat=category: self.change_color(cat))
             row.addWidget(btn)
 
@@ -3471,14 +3642,14 @@ def prompt_minor_body_choice(window, name: str, kind: str = "Asteroid") -> None:
 
 class _CrosshairOverlay(QWidget):
     """Transparent overlay that draws a crosshair at the viewport center."""
-    MODES = ["off", "thin", "full", "gap"]
+    MODES = ["off", "thin", "gap", "rings"]
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self._mode = 0  # 0=off, 1=thin full lines, 2=thick full lines, 3=gap center
+        self._mode = 0  # 0=off, 1=thin full lines, 2=gap center + dot, 3=rings + thin lines
 
     def set_mode(self, mode: int):
         self._mode = mode
@@ -3900,6 +4071,9 @@ class WIMIDialog(QDialog):
             "border-radius: 4px; padding: 4px 10px; font-size: 11px; }"
             "QPushButton:hover { background: #3a5a3a; border-color: #5a9a5a; }"
         )
+        self._atlas_banner_btn.setToolTip(self.tr(
+            "Open the SetiAstro Community Atlas in your web browser at this image's position, "
+            "to see other users' images of this field."))
         self._atlas_banner_btn.clicked.connect(self._open_atlas_at_center)
         atlas_banner_layout.addWidget(self._atlas_banner_btn)
 
@@ -3911,10 +4085,16 @@ class WIMIDialog(QDialog):
         # Load button
         self.load_button = QPushButton(self.tr("Load Image File"))
         self.load_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogStart))
+        self.load_button.setToolTip(self.tr(
+            "Open a FITS, XISF, TIFF, PNG or JPG file. An image without a plate solution is "
+            "solved automatically."))
         self.load_button.clicked.connect(self.open_image)
 
         self.load_from_view_btn = QToolButton()
         self.load_from_view_btn.setText(self.tr("Load from View"))
+        self.load_from_view_btn.setToolTip(self.tr(
+            "Use an image that is already open in SASpro: click and pick it from the list. "
+            "One without a plate solution is solved automatically."))
         self.load_from_view_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.load_from_view_btn.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon))
         self.load_from_view_menu = QMenu(self)
@@ -3925,6 +4105,10 @@ class WIMIDialog(QDialog):
 
         # AutoStretch button
         self.auto_stretch_button = QPushButton(self.tr("AutoStretch"))
+        self.auto_stretch_button.setToolTip(self.tr(
+            "Brighten a linear (dark-looking) image so you can see what is in it. Only WIMI's "
+            "display changes, not your image; annotated exports use the display. Click again to "
+            "turn it off."))
         self.auto_stretch_button.clicked.connect(self.toggle_autostretch)
 
         # Add both buttons to the horizontal layout
@@ -3954,6 +4138,8 @@ class WIMIDialog(QDialog):
         self.query_button.clicked.connect(self.quick_search)
 
         self.legend_button = QPushButton(self.tr("Legend"))
+        self.legend_button.setToolTip(self.tr(
+            "Show the marker color of each object type, and change any of them."))
         self.legend_button.clicked.connect(self.show_legend)
         left_panel.addWidget(self.legend_button)
 
@@ -3962,12 +4148,16 @@ class WIMIDialog(QDialog):
 
         # Create the Show Object Names checkbox
         self.show_names_checkbox = QCheckBox(self.tr("Show Object Names"))
+        self.show_names_checkbox.setToolTip(self.tr(
+            "Write each object's name beside its marker on the image. Font and color: Settings."))
         self.show_names_checkbox.stateChanged.connect(self.toggle_object_names)  # Connect to a function to toggle names
         show_clear_layout.addWidget(self.show_names_checkbox)
 
         # Create the Clear Results button
         self.clear_results_button = QPushButton(self.tr("Clear Results"))
         self.clear_results_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_DialogCloseButton))
+        self.clear_results_button.setToolTip(self.tr(
+            "Remove every result and its marker from the image. Your drawings stay."))
         self.clear_results_button.clicked.connect(self.clear_search_results)  # Connect to a function to clear results
         show_clear_layout.addWidget(self.clear_results_button)
 
@@ -3978,6 +4168,9 @@ class WIMIDialog(QDialog):
         # selected object (clicked in the tree or on the preview) even when
         # "Show Object Names" is off.
         self.show_active_name_checkbox = QCheckBox(self.tr("Show Active Object Name"))
+        self.show_active_name_checkbox.setToolTip(self.tr(
+            "Write only the selected object's name on the image, even when Show Object Names "
+            "is off."))
         self.show_active_name_checkbox.stateChanged.connect(self.toggle_active_object_name)
         left_panel.addWidget(self.show_active_name_checkbox)
 
@@ -3989,7 +4182,10 @@ class WIMIDialog(QDialog):
         self.toggle_visible_objects_button.setCheckable(True)  # Toggle button state
         self.toggle_visible_objects_button.setIcon(QIcon(eye_icon_path))
         self.toggle_visible_objects_button.clicked.connect(self.filter_visible_objects)
-        self.toggle_visible_objects_button.setToolTip(self.tr("Toggle the visibility of objects based on brightness."))
+        self.toggle_visible_objects_button.setToolTip(self.tr(
+            "Remove the results whose spot on the displayed image is no brighter than the "
+            "background (8×8 px average under median + 0.2 σ). With a linear image, AutoStretch "
+            "first. Search again to get them back."))
         button_layout.addWidget(self.toggle_visible_objects_button)
 
         # Save CSV button
@@ -4030,7 +4226,9 @@ class WIMIDialog(QDialog):
 
         # Settings button (wrench icon)
         self.settings_button = QPushButton(self.tr("⚙ Settings"))
-        self.settings_button.setToolTip(self.tr("Settings"))
+        self.settings_button.setToolTip(self.tr(
+            "Marker style, the font and color of object names, and Force Blind Solve to "
+            "plate-solve the image again."))
         self.settings_button.clicked.connect(self.open_settings_dialog)
         button_layout.addWidget(self.settings_button)
 
@@ -4052,6 +4250,12 @@ class WIMIDialog(QDialog):
         self.ra_label = QLabel(self.tr("RA: N/A"))
         self.dec_label = QLabel(self.tr("Dec: N/A"))
         self.orientation_label = QLabel(self.tr("Orientation: N/A°"))
+        tip = self.tr("Sky position under the mouse pointer on the image (needs a plate-solved "
+                      "image). Export > Copy RA/Dec to Clipboard copies it.")
+        self.ra_label.setToolTip(tip)
+        self.dec_label.setToolTip(tip)
+        self.orientation_label.setToolTip(self.tr(
+            "Rotation of the image relative to north, in degrees, from its plate solution."))
         ra_dec_layout.addWidget(self.ra_label)
         ra_dec_layout.addWidget(self.dec_label)
         ra_dec_layout.addWidget(self.orientation_label)
@@ -4059,6 +4263,9 @@ class WIMIDialog(QDialog):
 
         # Mini Preview
         self.mini_preview = QLabel(self.tr("Mini Preview"))
+        self.mini_preview.setToolTip(self.tr(
+            "The whole image; the green box is the part shown in the main view. Click or drag "
+            "here to move the view."))
         self.mini_preview.setMaximumSize(300, 300)
         self.mini_preview.mousePressEvent = self.on_mini_preview_press
         self.mini_preview.mouseMoveEvent = self.on_mini_preview_drag
@@ -4079,11 +4286,11 @@ class WIMIDialog(QDialog):
 
         # Zoom buttons above the main preview
         zoom_controls_layout = QHBoxLayout()
-        self.zoom_in_button  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.zoom_out_button = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
-        self.zoom_100_button = themed_toolbtn("zoom-original", self.tr("1:1"))
+        self.zoom_in_button  = themed_toolbtn("zoom-in",       self.tr("Zoom In (or roll the mouse wheel forward over the image)"))
+        self.zoom_out_button = themed_toolbtn("zoom-out",      self.tr("Zoom Out (or roll the mouse wheel back over the image)"))
+        self.zoom_100_button = themed_toolbtn("zoom-original", self.tr("1:1 (one image pixel per screen pixel)"))
         self.zoom_100_button.clicked.connect(self.zoom_100)        
-        self.fit_preview_button = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
+        self.fit_preview_button = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the view"))
         self.zoom_in_button.clicked.connect(self.zoom_in)
         self.zoom_out_button.clicked.connect(self.zoom_out)
         self.fit_preview_button.clicked.connect(self.fit_to_preview)
@@ -4096,12 +4303,15 @@ class WIMIDialog(QDialog):
         # Crosshair toggle button
         self.crosshair_button = QPushButton(self.tr("⊕ Crosshair"))
         self.crosshair_button.setCheckable(True)
+        self.crosshair_button.setToolTip(self.tr(
+            "Crosshair at the center of the view: off. Click to show it; each click steps to the "
+            "next style."))
         self.crosshair_button.clicked.connect(self._cycle_crosshair)
         zoom_controls_layout.addWidget(self.crosshair_button)
         zoom_controls_layout.addStretch(1)
         right_panel.addLayout(zoom_controls_layout)
 
-        # Crosshair state: 0=off, 1=thin, 2=full, 3=dot+lines
+        # Crosshair state: 0=off, 1=thin, 2=gap + dot, 3=rings + lines
         self._crosshair_mode = 0
         self._crosshair_overlay = None  # created lazily after main_preview exists
 
@@ -4136,6 +4346,9 @@ class WIMIDialog(QDialog):
         # Button to toggle annotation tools section
         self.show_annotations_button = QPushButton(self.tr("Show Annotation Tools"))
         self.show_annotations_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_DialogResetButton))
+        self.show_annotations_button.setToolTip(self.tr(
+            "Show the drawing tools: ellipses, rectangles, arrows, freehand, text and a "
+            "north/east compass, placed with Ctrl+click (Cmd+click on a Mac) on the image."))
         self.show_annotations_button.clicked.connect(self.toggle_annotation_tools)
         save_buttons_layout.addWidget(self.show_annotations_button)
         
@@ -4156,11 +4369,18 @@ class WIMIDialog(QDialog):
 
         # New 3D View Button
         self.show_3d_view_button = QPushButton(self.tr("3D Distance Model"))
+        self.show_3d_view_button.setToolTip(self.tr(
+            "Place every result with a known distance (parallax or redshift) in 3D above the "
+            "image, as an interactive page in your web browser. Run a search first."))
         self.show_3d_view_button.clicked.connect(self.show_3d_model_view)
         self.show_3d_view_button.setIcon(    QApplication.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarNormalButton))
         save_buttons_layout.addWidget(self.show_3d_view_button)
 
         self.show_hr_button = QPushButton(self.tr("H-R Diagram"))
+        self.show_hr_button.setToolTip(self.tr(
+            "Plot the stars in the results on a Hertzsprung-Russell diagram (color against "
+            "absolute magnitude) in your web browser. Needs stars with a parallax; run a search "
+            "first."))
         # Optionally give it an icon:
         self.show_hr_button.setIcon(QApplication.style().standardIcon(
             QStyle.StandardPixmap.SP_DesktopIcon))
@@ -4187,6 +4407,10 @@ class WIMIDialog(QDialog):
 
         # Create the label with instructions
         self.instructions_label = QLabel(self.tr("Right Click a Row for More Options"))
+        self.instructions_label.setToolTip(self.tr(
+            "Click a row to select its marker; arrow keys step through the rows. Ctrl+click "
+            "(Cmd+click on a Mac) or Shift+click selects several; Delete removes them. Click a "
+            "column header to sort."))
 
         # Add both labels to the horizontal layout
         label_layout.addWidget(self.object_count_label)
@@ -4214,61 +4438,92 @@ class WIMIDialog(QDialog):
         self.annotation_tools_section = QWidget()
         annotation_tools_layout = QGridLayout(self.annotation_tools_section)
 
-        annotation_instruction_label = QLabel(self.tr("Ctrl+Click to add items, Alt+Click to measure distance"))
+        from setiastro.saspro.widgets.theme_colors import soft_text
+        annotation_instruction_label = QLabel(self.tr(
+            "Pick a tool, then hold Ctrl (Cmd on a Mac) and click or drag on the image. "
+            "Alt+drag (Option+drag on a Mac) measures the sky distance between two points."))
         annotation_instruction_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        annotation_instruction_label.setStyleSheet("font-size: 10px; color: gray;")        
+        annotation_instruction_label.setWordWrap(True)
+        soft_text(annotation_instruction_label, "font-size: 10px;")
 
         self.draw_ellipse_button = QPushButton(self.tr("Draw Ellipse"))
+        self.draw_ellipse_button.setToolTip(self.tr(
+            "Then hold Ctrl (Cmd on a Mac) and drag on the image to draw an ellipse."))
         self.draw_ellipse_button.tool_name = "Ellipse"
         self.draw_ellipse_button.clicked.connect(lambda: self.set_tool("Ellipse"))
         self.annotation_buttons.append(self.draw_ellipse_button)
 
         self.freehand_button = QPushButton(self.tr("Freehand (Lasso)"))
+        self.freehand_button.setToolTip(self.tr(
+            "Then hold Ctrl (Cmd on a Mac) and drag on the image to draw a freehand line."))
         self.freehand_button.tool_name = "Freehand"
         self.freehand_button.clicked.connect(lambda: self.set_tool("Freehand"))
         self.annotation_buttons.append(self.freehand_button)
 
         self.draw_rectangle_button = QPushButton(self.tr("Draw Rectangle"))
+        self.draw_rectangle_button.setToolTip(self.tr(
+            "Then hold Ctrl (Cmd on a Mac) and drag on the image to draw a rectangle."))
         self.draw_rectangle_button.tool_name = "Rectangle"
         self.draw_rectangle_button.clicked.connect(lambda: self.set_tool("Rectangle"))
         self.annotation_buttons.append(self.draw_rectangle_button)
 
         self.draw_arrow_button = QPushButton(self.tr("Draw Arrow"))
+        self.draw_arrow_button.setToolTip(self.tr(
+            "Then hold Ctrl (Cmd on a Mac) and drag on the image to draw an arrow from where you "
+            "press to where you let go; the head is where you let go."))
         self.draw_arrow_button.tool_name = "Arrow"
         self.draw_arrow_button.clicked.connect(lambda: self.set_tool("Arrow"))
         self.annotation_buttons.append(self.draw_arrow_button)
 
         self.place_compass_button = QPushButton(self.tr("Place Celestial Compass"))
+        self.place_compass_button.setToolTip(self.tr(
+            "Then Ctrl+click (Cmd+click on a Mac) on the image to place north (N, red) and east "
+            "(E, blue) lines there, worked out from the plate solution."))
         self.place_compass_button.tool_name = "Compass"
         self.place_compass_button.clicked.connect(lambda: self.set_tool("Compass"))
         self.annotation_buttons.append(self.place_compass_button)
 
         self.add_text_button = QPushButton(self.tr("Add Text"))
+        self.add_text_button.setToolTip(self.tr(
+            "Then Ctrl+click (Cmd+click on a Mac) on the image where the text should go, and "
+            "type it."))
         self.add_text_button.tool_name = "Text"
         self.add_text_button.clicked.connect(lambda: self.set_tool("Text"))
         self.annotation_buttons.append(self.add_text_button)
 
         # Add Color and Font buttons
         self.color_button = QPushButton(self.tr("Select Color"))
+        self.color_button.setToolTip(self.tr(
+            "Color of the next ellipses, rectangles, arrows, freehand lines and text."))
         self.color_button.setIcon(QIcon(colorwheel_path))
         self.color_button.clicked.connect(self.select_color)
 
         self.font_button = QPushButton(self.tr("Select Font"))
+        self.font_button.setToolTip(self.tr(
+            "Font of the text you add and of the Alt+drag distance labels."))
         self.font_button.setIcon(QIcon(font_path))
         self.font_button.clicked.connect(self.select_font)
 
         # Undo button
         self.undo_button = QPushButton(self.tr("Undo"))
+        self.undo_button.setToolTip(self.tr(
+            "Remove the last thing drawn. A measurement goes in two steps: its label, then its "
+            "line."))
         self.undo_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_ArrowLeft))  # Left arrow icon for undo
         self.undo_button.clicked.connect(self.main_preview.undo_annotation)  # Connect to undo_annotation in CustomGraphicsView
 
         # Clear Annotations button
         self.clear_annotations_button = QPushButton(self.tr("Clear Annotations"))
+        self.clear_annotations_button.setToolTip(self.tr(
+            "Remove every drawing and measurement from the image. The results stay."))
         self.clear_annotations_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_TrashIcon))  # Trash icon
         self.clear_annotations_button.clicked.connect(self.main_preview.clear_annotations)  # Connect to clear_annotations in CustomGraphicsView
 
         # Delete Selected Object button
         self.delete_selected_object_button = QPushButton(self.tr("Delete Selected Items"))
+        self.delete_selected_object_button.setToolTip(self.tr(
+            "Remove the rows selected in the results list and their markers (the Delete key does "
+            "the same). Drawings are not affected."))
         self.delete_selected_object_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_DialogCloseButton))  # Trash icon
         self.delete_selected_object_button.clicked.connect(self.main_preview.delete_selected_objects)
 
@@ -4314,16 +4569,22 @@ class WIMIDialog(QDialog):
 
         # Toggle All
         self.toggle_all_button = QPushButton(self.tr("Toggle All"))
+        self.toggle_all_button.setToolTip(self.tr(
+            "Tick every object type, or untick them all when every one is already ticked."))
         self.toggle_all_button.clicked.connect(self.toggle_all_items)
         toggle_buttons_layout.addWidget(self.toggle_all_button)
 
         # Save Custom List
         self.save_list_button = QPushButton(self.tr("Save List…"))
+        self.save_list_button.setToolTip(self.tr(
+            "Save the ticked object types to a JSON file, to load later or share."))
         self.save_list_button.clicked.connect(self.save_custom_list)
         toggle_buttons_layout.addWidget(self.save_list_button)
 
         # Load Custom List
         self.load_list_button = QPushButton(self.tr("Load List…"))
+        self.load_list_button.setToolTip(self.tr(
+            "Load a list saved with Save List: only the types in it are ticked."))
         self.load_list_button.clicked.connect(self.load_custom_list)
         toggle_buttons_layout.addWidget(self.load_list_button)
 
@@ -4335,12 +4596,12 @@ class WIMIDialog(QDialog):
         # match within 10". Silently no-op if no astrometric bands are
         # installed. Persists across sessions.
         self.augment_with_gaia_checkbox = QCheckBox(
-            self.tr("Augment search with local Gaia DR3"))
+            self.tr("Augment search with local Gaia"))
         self.augment_with_gaia_checkbox.setToolTip(self.tr(
-            "Adds Gaia DR3 sources from the local astrometric library that\n"
-            "Simbad didn't return. Useful for faint fields where most stars\n"
-            "aren't in Simbad. Requires an installed astrometric band (Settings\n"
-            "→ Gaia DR3 Library → Astrometry)."
+            "Adds Gaia stars (DR4 or DR3, whichever your library holds) from the\n"
+            "local astrometric library that the other catalogs didn't return.\n"
+            "Useful for faint fields where most stars aren't in SIMBAD. Requires\n"
+            "an installed astrometric band (Gaia Local Library...)."
         ))
         self.augment_with_gaia_checkbox.setChecked(
             self.settings.value("wimi/augment_with_gaia", False, type=bool))
@@ -4463,6 +4724,9 @@ class WIMIDialog(QDialog):
         ))
 
         self.btn_minor_search = QPushButton(self.tr("Search Minor Bodies"))
+        self.btn_minor_search.setToolTip(self.tr(
+            "Mark the asteroids and comets that were in the image when it was taken (time from "
+            "DATE-OBS, or you are asked). Uses the scope and limits below."))
         self.btn_minor_search.clicked.connect(self.perform_minor_body_search)
 
         # Row 0: status label across full width
@@ -4475,10 +4739,13 @@ class WIMIDialog(QDialog):
         # --- Search scope (Defined Circle vs Entire Image) ---
         scope_label = QLabel(self.tr("Search scope:"))
         self.minor_scope_combo = QComboBox()
-        self.minor_scope_combo.addItems([
-            self.tr("Defined Region"),
-            self.tr("Entire Image"),
-        ])
+        # Item data is the search mode; never compare the (translated) text.
+        self.minor_scope_combo.addItem(self.tr("Defined Region"), "circle")
+        self.minor_scope_combo.addItem(self.tr("Entire Image"), "full")
+        tip = self.tr("Defined Region: inside the circle drawn with Shift+drag on the image. "
+                      "Entire Image: the whole frame.")
+        scope_label.setToolTip(tip)
+        self.minor_scope_combo.setToolTip(tip)
 
         minor_layout.addWidget(scope_label,          2, 0)
         minor_layout.addWidget(self.minor_scope_combo, 2, 1, 1, 3)
@@ -4492,6 +4759,10 @@ class WIMIDialog(QDialog):
         self.minor_ast_H_spin.setValue(
             float(self.settings.value("wimi/minor/asteroid_H_max", 20.0))
         )
+        tip = self.tr("Faintest absolute magnitude (H) of asteroids to include. Higher = more, "
+                      "smaller asteroids and a slower search. 18 to 20 is typical.")
+        ast_H_label.setToolTip(tip)
+        self.minor_ast_H_spin.setToolTip(tip)
 
         ast_max_label = QLabel(self.tr("Max asteroids:"))
         self.minor_ast_max_spin = QSpinBox()
@@ -4500,6 +4771,10 @@ class WIMIDialog(QDialog):
         self.minor_ast_max_spin.setValue(
             int(self.settings.value("wimi/minor/asteroid_max", 20000))
         )
+        tip = self.tr("The most asteroids to compute positions for, brightest (lowest H) first. "
+                      "Higher = more complete, slower.")
+        ast_max_label.setToolTip(tip)
+        self.minor_ast_max_spin.setToolTip(tip)
 
         minor_layout.addWidget(ast_H_label,          3, 0)
         minor_layout.addWidget(self.minor_ast_H_spin, 3, 1)
@@ -4515,6 +4790,10 @@ class WIMIDialog(QDialog):
         self.minor_com_H_spin.setValue(
             float(self.settings.value("wimi/minor/comet_H_max", 15.0))
         )
+        tip = self.tr("Faintest absolute magnitude of comets to include. Higher = more, fainter "
+                      "comets. 15 is the default.")
+        com_H_label.setToolTip(tip)
+        self.minor_com_H_spin.setToolTip(tip)
 
         com_max_label = QLabel(self.tr("Max comets:"))
         self.minor_com_max_spin = QSpinBox()
@@ -4523,6 +4802,9 @@ class WIMIDialog(QDialog):
         self.minor_com_max_spin.setValue(
             int(self.settings.value("wimi/minor/comet_max", 5000))
         )
+        tip = self.tr("The most comets to compute positions for, brightest first.")
+        com_max_label.setToolTip(tip)
+        self.minor_com_max_spin.setToolTip(tip)
 
         minor_layout.addWidget(com_H_label,          4, 0)
         minor_layout.addWidget(self.minor_com_H_spin, 4, 1)
@@ -4533,13 +4815,19 @@ class WIMIDialog(QDialog):
         target_label = QLabel(self.tr("Target (optional):"))
         self.minor_target_edit = QLineEdit()
         self.minor_target_edit.setPlaceholderText(self.tr("e.g. 584, Semiramis, C/2023 A3..."))
+        tip = self.tr("Look for one asteroid or comet by number, name or designation (part of it "
+                      "is enough). The H and count limits are then ignored. Leave empty to "
+                      "search them all.")
+        target_label.setToolTip(tip)
+        self.minor_target_edit.setToolTip(tip)
 
         minor_layout.addWidget(target_label,          5, 0)
         minor_layout.addWidget(self.minor_target_edit, 5, 1, 1, 3)
 
         self.minor_count_button = QPushButton(self.tr("Count Objects Brighter Than Limits"))
         self.minor_count_button.setToolTip(self.tr(
-            "Show how many catalog objects are brighter than the selected H limits."
+            "Show how many asteroids and comets in the whole catalog (not only this image) pass "
+            "the H limits above, to judge how long a search will take."
         ))
         self.minor_count_button.clicked.connect(self.count_minor_bodies_brighter_than_limits)
         # Put it on its own row spanning all 4 columns
@@ -4554,10 +4842,12 @@ class WIMIDialog(QDialog):
         self.minor_time_offset_spin.setValue(
             float(self.settings.value("wimi/minor/time_offset_hours", 0.0))
         )
-        self.minor_time_offset_spin.setToolTip(self.tr(
+        tip = self.tr(
             "Applied to observation time before computing minor-body ephemerides.\n"
             "Negative = earlier, positive = later."
-        ))
+        )
+        time_offset_label.setToolTip(tip)
+        self.minor_time_offset_spin.setToolTip(tip)
 
         minor_layout.addWidget(time_offset_label,          7, 0)
         minor_layout.addWidget(self.minor_time_offset_spin, 7, 1)
@@ -4574,8 +4864,9 @@ class WIMIDialog(QDialog):
         self.deep_vizier_button = QPushButton(self.tr("Deep Search"))
         self.deep_vizier_button.setIcon(QIcon(nuke_path))
         self.deep_vizier_button.setToolTip(self.tr(
-            "Search every catalog ticked in the catalog list: SIMBAD, NED, VizieR, IRSA, MAST, "
-            "HEASARC, Gaia and the catalogs installed with SASpro, merged into one row per object."))
+            "Search every catalog ticked in the catalog list (open it with the ⋯ button): SIMBAD, "
+            "NED, VizieR, IRSA, MAST, HEASARC, Gaia and the catalogs installed with SASpro, merged "
+            "into one row per object."))
         self.deep_vizier_button.clicked.connect(self.deep_search)
 
         # Add the Deep Vizier button to the advanced search layout
@@ -4584,7 +4875,9 @@ class WIMIDialog(QDialog):
         self.mast_search_button = QPushButton(self.tr("Search M.A.S.T Database"))
         self.mast_search_button.setIcon(QIcon(hubble_path))
         self.mast_search_button.clicked.connect(self.perform_mast_search)
-        self.mast_search_button.setToolTip(self.tr("Search Hubble, JWST, Spitzer, TESS and More."))
+        self.mast_search_button.setToolTip(self.tr(
+            "List Hubble, JWST, Spitzer, TESS and other space-telescope observations inside the "
+            "circle drawn with Shift+drag (up to 100). Double-click a row to open it in MAST."))
         self.advanced_search_panel.addWidget(self.mast_search_button)                        
 
         delete_shortcut = QShortcut(QKeySequence.StandardKey.Delete, self.results_tree)
@@ -4738,6 +5031,9 @@ class WIMIDialog(QDialog):
         bar.addWidget(self.overlay_btn)
         export_btn = QToolButton()
         export_btn.setText(self.tr("Export"))
+        export_btn.setToolTip(self.tr(
+            "Save the annotated image, a collage of the objects, the results as CSV or the image "
+            "as a plate-solved FITS, or copy the RA/Dec readout."))
         export_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         ex_menu = QMenu(export_btn)
         ex_menu.addAction(self.tr("Save Annotated Image…"), self.save_annotated_image)
@@ -4771,16 +5067,27 @@ class WIMIDialog(QDialog):
         stl = QVBoxLayout(st)
         stl.setContentsMargins(6, 6, 6, 6)
         stl.setSpacing(6)
-        hint = QLabel(self.tr("Shift+drag on the image to draw a search region."))
+        hint = QLabel(self.tr(
+            "On the image: Shift+drag draws a search circle, drag pans, the wheel zooms, and the "
+            "RA/Dec under the pointer shows below. Click a marker for its details, double-click "
+            "for its web page, right-click for more."))
         hint.setWordWrap(True)
         soft_text(hint, "font-size: 11px;")
         stl.addWidget(hint)
         scope_row = QHBoxLayout()
-        scope_row.addWidget(QLabel(self.tr("Search in:")))
+        scope_lbl = QLabel(self.tr("Search in:"))
+        scope_lbl.setToolTip(self.tr(
+            "Where Search and Deep Search look: the whole image, or the circle drawn with "
+            "Shift+drag."))
+        scope_row.addWidget(scope_lbl)
         self.scope_whole_rb = QRadioButton(self.tr("Whole image"))
         self.scope_region_rb = QRadioButton(self.tr("Region"))
         self.scope_whole_rb.setChecked(True)
-        self.scope_region_rb.setToolTip(self.tr("The circle drawn with Shift+drag"))
+        self.scope_whole_rb.setToolTip(self.tr(
+            "Search a circle that reaches the image corners, so the whole frame is covered."))
+        self.scope_region_rb.setToolTip(self.tr(
+            "Search only inside the circle drawn on the image with Shift+drag. Drawing one "
+            "picks this."))
         self._scope_group = QButtonGroup(self)
         self._scope_group.addButton(self.scope_whole_rb)
         self._scope_group.addButton(self.scope_region_rb)
@@ -4795,7 +5102,9 @@ class WIMIDialog(QDialog):
         self.catalog_toggle_btn = QToolButton()
         self.catalog_toggle_btn.setText("⋯")
         self.catalog_toggle_btn.setCheckable(True)
-        self.catalog_toggle_btn.setToolTip(self.tr("Choose the catalogs Deep Search asks"))
+        self.catalog_toggle_btn.setToolTip(self.tr(
+            "Show or hide the list of catalogs Deep Search asks. After a search it shows how many "
+            "objects each catalog returned."))
         self.catalog_toggle_btn.toggled.connect(lambda on: self.catalog_panel.setVisible(on))
         deep_row.addWidget(self.catalog_toggle_btn)
         stl.addLayout(deep_row)
@@ -4811,6 +5120,7 @@ class WIMIDialog(QDialog):
         prog_row.addWidget(self.search_progress, 1)
         self.stop_search_btn = QToolButton()
         self.stop_search_btn.setText(self.tr("Stop"))
+        self.stop_search_btn.setToolTip(self.tr("Stop the search. The objects found so far stay."))
         self.stop_search_btn.clicked.connect(self._stop_catalog_search)
         prog_row.addWidget(self.stop_search_btn)
         self._prog_widget = QWidget()
@@ -4824,10 +5134,10 @@ class WIMIDialog(QDialog):
         stl.addWidget(disp)
         put(stl, self.show_names_checkbox)
         put(stl, self.show_active_name_checkbox)
-        vis_row = QHBoxLayout()
-        put(vis_row, self.toggle_visible_objects_button)
-        put(vis_row, self.clear_results_button)
-        stl.addLayout(vis_row)
+        # one per row: side by side, "Show Visible Objects Only" clips in German
+        # ("Nur sichtbare Objekte anzeigen") and longer in the sidebar's width
+        put(stl, self.toggle_visible_objects_button)
+        put(stl, self.clear_results_button)
         obs = QLabel(self.tr("Observations"))
         soft_text(obs, "font-weight: bold;")
         stl.addWidget(obs)
@@ -4902,6 +5212,8 @@ class WIMIDialog(QDialog):
         put(head, self.object_count_label)
         self.results_filter_edit = QLineEdit()
         self.results_filter_edit.setPlaceholderText(self.tr("Filter results: name, type, catalog…"))
+        self.results_filter_edit.setToolTip(self.tr(
+            "Show only the rows whose name, other names, type or catalog contain this text."))
         self.results_filter_edit.setClearButtonEnabled(True)
         self.results_filter_edit.textChanged.connect(self._apply_results_filter)
         head.addWidget(self.results_filter_edit, 1)
@@ -4982,21 +5294,108 @@ class WIMIDialog(QDialog):
         if getattr(self, "scope_region_rb", None) is not None and self.circle_radius > 0:
             self.scope_region_rb.setChecked(True)
 
+    # "do this first" hints: take the user to the control instead of a message box
+    def _hint_load_image(self):
+        point_at(self.load_button, self.tr(
+            "Load an image first: click Load Image File, or Load from View for an image that is "
+            "already open in SASpro."))
+
+    def _offer_plate_solve(self) -> bool:
+        """The image has no plate solution: offer to solve it now (buttons, from
+        plate_solution_check). True when it is solved and the caller should
+        carry on with what the user asked for."""
+        doc = self._doc_for_solver()
+        if doc is None:
+            self._hint_load_image()
+            return False
+        # a view solved meanwhile (in the Plate Solver window): just use it
+        if self._take_wcs_from_doc(doc):
+            return True
+        from setiastro.saspro.plate_solution_check import offer_plate_solve
+        if not offer_plate_solve(self, doc, tool="What's In My Image"):
+            return False
+        if self._take_wcs_from_doc(doc):
+            self.status_label.setText(self.tr("Status: Solve complete."))
+            return True
+        return False
+
+    def _take_wcs_from_doc(self, doc) -> bool:
+        """Use the plate solution on `doc` (the solver writes wcs_header, and
+        original_header). True when WIMI now has a WCS and a pixel scale."""
+        meta = getattr(doc, "metadata", None) or {}
+        for key in ("wcs_header", "original_header"):
+            hdr = meta.get(key)
+            if not self.check_astrometry_data(hdr):
+                continue
+            try:
+                self.initialize_wcs_from_header(self._sanitize_wcs_header(hdr))
+            except Exception as e:
+                print(f"[WIMI] plate solution in {key} not usable: {e}")
+                self.wcs = None
+                continue
+            if getattr(self, "wcs", None) is not None and self.pixscale:
+                return True
+        return False
+
+    def _trigger_main_action(self, name: str) -> bool:
+        """Trigger one of the main window's QActions (act_plate_solve,
+        act_gaia_database...). False when there is no main window to ask."""
+        mw = _find_main_window(self)
+        act = getattr(mw, name, None) if mw is not None else None
+        if act is None:
+            for top in QApplication.topLevelWidgets():
+                act = getattr(top, name, None)
+                if act is not None:
+                    break
+        if act is None:
+            return False
+        act.trigger()
+        return True
+
+    def _open_gaia_library(self):
+        self._trigger_main_action("act_gaia_database")
+
+    @staticmethod
+    def _gaia_xp_installed() -> bool:
+        try:
+            from setiastro.saspro.gaia_database import get_library
+            return bool(get_library().installed_bands())
+        except Exception:
+            return False
+
+    def _report_solve_failed(self, reason=""):
+        """The automatic solve failed: say so, and offer the Plate Solver window,
+        where another solver or other settings can be tried."""
+        choice = ask_action(
+            self, self.tr("Plate Solve Failed"),
+            self.tr("The plate solver could not solve this image, so catalog objects can't be "
+                    "placed on it yet."),
+            [Action("open", self.tr("Open the Plate Solver"), "advanced",
+                    self.tr("Opens the Plate Solver window, to pick the solver and its settings "
+                            "yourself."))],
+            details=str(reason or ""), icon="error", cancel_label=self.tr("Close"))
+        if choice == "open":
+            self._trigger_main_action("act_plate_solve")
+
+    def _hint_draw_region(self, text):
+        point_at(self.main_preview, text)
+
+    def _hint_run_search(self, text):
+        point_at(self.query_button, text)
+
     def _search_cone(self, whole: bool):
         """(ra, dec, radius deg) of the search: the drawn circle, or the circle
         around the whole image. None (after telling the user) if there is no
         solved image."""
         if self.main_image is None:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("Load an image first."))
+            self._hint_load_image()
             return None
-        if not self.pixscale or getattr(self, "wcs", None) is None:
-            QMessageBox.warning(self, self.tr("Not Plate Solved"),
-                                self.tr("The image needs a plate solution (WCS) to search."))
+        if (not self.pixscale or getattr(self, "wcs", None) is None) and not self._offer_plate_solve():
             return None
         if not whole and (not self.circle_center or self.circle_radius <= 0):
-            QMessageBox.warning(self, self.tr("No Search Area"),
-                                self.tr("Please define a search circle by Shift-clicking and dragging, "
-                                        "or search the whole image."))
+            self._hint_draw_region(self.tr(
+                "Hold Shift and drag on the image to draw a search circle, or pick Whole image "
+                "under Search in."))
             return None
         if whole:
             w, h = self.main_image.width(), self.main_image.height()
@@ -5030,8 +5429,9 @@ class WIMIDialog(QDialog):
         keys = self.catalog_panel.selected_keys()
         if not keys:
             self.catalog_toggle_btn.setChecked(True)
-            QMessageBox.information(self, self.tr("Deep Search"),
-                                    self.tr("Tick at least one catalog in the catalog list."))
+            point_at(self.catalog_panel.preset_combo, self.tr(
+                "Tick at least one catalog in this list, or pick a ready-made set here, then "
+                "click Deep Search again."))
             return
         self.run_catalog_search(keys, title=self.tr("Deep Search"))
 
@@ -5046,8 +5446,9 @@ class WIMIDialog(QDialog):
             return
         otypes = self._selected_otypes()
         if otypes is not None and not otypes:
-            QMessageBox.warning(self, self.tr("No Object Types Selected"),
-                                self.tr("Please select at least one object type."))
+            point_at(self.object_tree, self.tr(
+                "Tick at least one object type in this list (Toggle All ticks them all), then "
+                "search again."))
             return
         ra, dec, rad = cone
         if not whole:
@@ -5150,7 +5551,11 @@ class WIMIDialog(QDialog):
         self._chart_key = None
         self._chart_pm = None
         if on and (getattr(self, "wcs", None) is None or self.main_image is None):
-            self.status_label.setText(self.tr("Status: the sky chart needs a plate-solved image."))
+            if self.main_image is None:
+                self.status_label.setText(self.tr("Status: the sky chart needs a plate-solved image."))
+                self._hint_load_image()
+            elif not self._offer_plate_solve():
+                self.status_label.setText(self.tr("Status: the sky chart needs a plate-solved image."))
         self.main_preview.viewport().update()
 
     def _pick_chart_layers(self):
@@ -5297,7 +5702,11 @@ class WIMIDialog(QDialog):
 
         self._crosshair_overlay.set_mode(self._crosshair_mode)
         self.crosshair_button.setChecked(self._crosshair_mode != 0)
-        labels = ["Crosshair: Off", "Crosshair: Thin", "Crosshair: Outlined", "Crosshair: Gap"]
+        labels = [self.tr("Crosshair at the center of the view: off. Click to show it; each click "
+                          "steps to the next style."),
+                  self.tr("Crosshair: thin white lines. Click for a yellow cross with an open center."),
+                  self.tr("Crosshair: yellow, open center with a dot. Click for rings."),
+                  self.tr("Crosshair: thin lines and rings of 30, 60 and 100 px radius. Click to turn it off.")]
         self.crosshair_button.setToolTip(labels[self._crosshair_mode])
 
     def eventFilter(self, obj, event):
@@ -5339,11 +5748,9 @@ class WIMIDialog(QDialog):
             return
 
         if not db_path:
-            QMessageBox.warning(
-                self,
-                self.tr("Minor-Body Catalog"),
-                self.tr("Minor-body database is not available. Please download it first."),
-            )
+            point_at(self.btn_minor_download, self.tr(
+                "Click Download Catalog first. If the download fails, the arrow beside it offers "
+                "Install from Local File."))
             return
 
         db_path = Path(db_path)
@@ -5856,7 +6263,7 @@ class WIMIDialog(QDialog):
         try:
             if force_blind and prev_mode != "none":
                 _set_seed_mode(settings, "none")  # blind just for this solve
-            ok, _ = plate_solve_doc_inplace(mw, doc, settings)
+            ok, res = plate_solve_doc_inplace(mw, doc, settings)
         finally:
             # restore user preference
             if force_blind and prev_mode != "none":
@@ -5874,12 +6281,12 @@ class WIMIDialog(QDialog):
                 pass
             return bool(got)
 
-        # unified solver already tried ASTAP and Astrometry.net; just report failure
+        # unified solver already tried ASTAP and Astrometry.net: report it, and
+        # offer the Plate Solver window to try other settings
         try:
-            QMessageBox.critical(self, self.tr("Solve Failed"),
-                                self.tr("Automatic plate solve failed (ASTAP → Astrometry.net)."))
             if hasattr(self, "status_label"):
                 self.status_label.setText(self.tr("Status: Solve failed."))
+            self._report_solve_failed(res)
         except Exception:
             pass
         return False
@@ -5994,7 +6401,8 @@ class WIMIDialog(QDialog):
         act_spectrum.setEnabled(has_lib)
         if not has_lib:
             act_spectrum.setToolTip(
-                self.tr("No Gaia library installed — use Settings → Gaia XP Spectral Library"))
+                self.tr("No Gaia library installed. Install one with Settings > Gaia Local Library..."))
+            menu.setToolTipsVisible(True)
         menu.addAction(act_spectrum)
 
         menu.exec(self.results_tree.viewport().mapToGlobal(position))
@@ -6014,20 +6422,36 @@ class WIMIDialog(QDialog):
 
         lib = get_library()
         if not lib.installed_bands():
-            QMessageBox.information(
-                self, self.tr("Gaia Library"),
-                self.tr("No Gaia XP spectral library installed.\n"
-                "Open Settings → Gaia XP Spectral Library to install bands.")
-            )
+            if ask_action(
+                    self, self.tr("Gaia Library"),
+                    self.tr("No Gaia XP spectral library is installed, so there is no spectrum to "
+                            "show."),
+                    [Action("library", self.tr("Open the Gaia Library"), "recommended",
+                            self.tr("Opens the Gaia Library, where the XP spectra tiers can be "
+                                    "installed."))],
+                    icon="info", cancel_label=self.tr("Close")) == "library":
+                self._open_gaia_library()
             return
 
         result = lib.find_nearest(ra, dec, radius_arcsec=3.0)
         if result is None:
-            QMessageBox.information(
-                self, self.tr("No Spectrum"),
-                self.tr("No Gaia XP spectrum found within 3\" of {0}.\n"
-                "The relevant magnitude band may not be installed.").format(name)
-            )
+            text = self.tr("No Gaia XP spectrum found within 3\" of {0}.").format(name)
+            try:
+                from setiastro.saspro.gaia_database import GROUP_DEFS
+                every = {f for g in GROUP_DEFS for f in g.filenames}
+                all_in = every <= set(lib.installed_bands())
+            except Exception:
+                all_in = False
+            if all_in:
+                QMessageBox.information(self, self.tr("No Spectrum"), text)
+            elif ask_action(
+                    self, self.tr("No Spectrum"),
+                    text + "\n\n" + self.tr("The XP tier for its magnitude may not be installed."),
+                    [Action("library", self.tr("Open the Gaia Library"), "advanced",
+                            self.tr("Shows which XP tiers are installed; a fainter tier may hold "
+                                    "this star."))],
+                    icon="info", cancel_label=self.tr("Close")) == "library":
+                self._open_gaia_library()
             return
 
         source_id, sep = result
@@ -6053,9 +6477,14 @@ class WIMIDialog(QDialog):
         dlg.exec()
 
     def toggle_autostretch(self):
-        if not hasattr(self, 'original_image'):
+        if getattr(self, "image_data", None) is None:
+            self._hint_load_image()
+            return
+        if getattr(self, "original_image", None) is None:
             # Store the original image the first time AutoStretch is applied
+            # (_set_image_from_array clears it whenever a new image loads)
             self.original_image = self.image_data.copy()
+        turning_on = not getattr(self, "_autostretch_on", False)
         
         # Determine if the image is mono or color based on the number of dimensions
         if self.image_data.ndim == 2:
@@ -6068,13 +6497,15 @@ class WIMIDialog(QDialog):
             stretched_image = stretch_color_image(self.image_data, target_median=0.25, linked=False, normalize=True, no_black_clip=True)
         
         # If the AutoStretch is toggled off (using the same button), restore the original image
-        if self.auto_stretch_button.text() == self.tr("AutoStretch"):
+        if turning_on:
             # Store the stretched image and update the button text to indicate it's on
             self.stretched_image = stretched_image
+            self._autostretch_on = True
             self.auto_stretch_button.setText(self.tr("Turn Off AutoStretch"))
         else:
             # Revert to the original image and update the button text to indicate it's off
             stretched_image = self.original_image
+            self._autostretch_on = False
             self.auto_stretch_button.setText(self.tr("AutoStretch"))
         
 
@@ -6132,7 +6563,7 @@ class WIMIDialog(QDialog):
         self.update_green_box()
 
         # Optionally, you can also update any other parts of the UI after stretching the image
-        print(f"AutoStretch {'applied to' if self.auto_stretch_button.text() == self.tr('Turn Off AutoStretch') else 'removed from'} the image.")
+        print(f"AutoStretch {'applied to' if self._autostretch_on else 'removed from'} the image.")
 
 
     def zoom_to_object(self, item):
@@ -6179,6 +6610,11 @@ class WIMIDialog(QDialog):
         self.show_annotations_button.setText(self.tr("Hide Annotation Tools") if not is_visible else self.tr("Show Annotation Tools"))
 
     def save_plate_solved_fits(self):
+        if self.main_image is None:
+            self._hint_load_image()
+            return
+        if self.wcs is None and not self._offer_plate_solve():
+            return
         bit_depth, ok = QInputDialog.getItem(
             self, self.tr("Select Bit Depth"), self.tr("Choose the bit depth for the FITS file:"),
             ["8-bit", "16-bit", "32-bit"], 0, False
@@ -6253,7 +6689,7 @@ class WIMIDialog(QDialog):
 
     def push_annotated_to_view(self):
         if not self.main_image:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("No image loaded."))
+            self._hint_load_image()
             return
         if self._doc_manager is None:
             QMessageBox.warning(self, self.tr("No Document Manager"), self.tr("Cannot push to view without a document manager."))
@@ -6304,10 +6740,14 @@ class WIMIDialog(QDialog):
 
     def save_annotated_image(self):
         """Save the annotated image as a full or cropped view, excluding the search circle."""
+        if not self.main_image:
+            self._hint_load_image()
+            return
         # Create a custom message box
         msg_box = QMessageBox(self)
         msg_box.setWindowTitle(self.tr("Save Annotated Image"))
-        msg_box.setText(self.tr("Do you want to save the Full Image or Cropped Only?"))
+        msg_box.setText(self.tr("Save the whole image (Save Full), or only the part shown in the "
+                                "view (Save Cropped)?"))
         
         # Add custom buttons
         full_image_button = msg_box.addButton(self.tr("Save Full"), QMessageBox.ButtonRole.AcceptRole)
@@ -6380,6 +6820,14 @@ class WIMIDialog(QDialog):
 
     def save_collage_of_objects(self):
         """Save a collage of 128x128 pixel patches centered around each object, with dynamically spaced text below."""
+        if not self.main_image:
+            self._hint_load_image()
+            return
+        if not self.results:
+            self._hint_run_search(self.tr(
+                "Run Search (or Deep Search) first; the collage shows a cutout of each object it "
+                "finds."))
+            return
         # Options for display
         options = ["Name", "RA", "Dec", "Short Type", "Long Type", "Redshift", "Parallax", "Distance"]
 
@@ -6545,11 +6993,15 @@ class WIMIDialog(QDialog):
             return f"{val:.2f}{prefixes.get(exp, f'e{exp}')}"
 
         # ─── 1) Sanity checks ─────────────────────────────────────────
-        if not self.results or self.image_data is None:
-            QMessageBox.warning(self, self.tr("Data Error"), self.tr("No image or results available."))
+        if getattr(self, "image_data", None) is None:
+            self._hint_load_image()
             return
-        if self.wcs is None:
-            QMessageBox.warning(self, self.tr("WCS Missing"), self.tr("WCS data is required to generate the 3D plot."))
+        if self.wcs is None and not self._offer_plate_solve():
+            return
+        if not self.results:
+            self._hint_run_search(self.tr(
+                "Run Search (or Deep Search) first; the 3D model places the objects it finds that "
+                "have a known distance."))
             return
 
         # ─── 2) Get user settings ────────────────────────────────────
@@ -6672,7 +7124,10 @@ class WIMIDialog(QDialog):
                 continue
 
         if not rows:
-            QMessageBox.warning(self, self.tr("No Objects"), self.tr("No valid distance objects to plot."))
+            QMessageBox.warning(self, self.tr("No Objects"), self.tr(
+                "None of the results inside the image has a known distance (parallax or redshift). "
+                "Deep Search asks more catalogs; Augment search with local Gaia adds star "
+                "parallaxes."))
             return
 
         # ─── 6) Filter rows by finite z (and optional range) ──────────
@@ -6834,6 +7289,11 @@ class WIMIDialog(QDialog):
         import plotly.graph_objects as go
         from PyQt6.QtWidgets import QFileDialog, QMessageBox
     
+        if not getattr(self, "results", None):
+            self._hint_run_search(self.tr(
+                "Run Search (or Deep Search) first; the H-R diagram plots the stars it finds."))
+            return
+
         settings = HRSettingsDialog(self).getSettings()
         if settings is None:
             return
@@ -6875,10 +7335,20 @@ class WIMIDialog(QDialog):
             except Exception:
                 lib = None
             if lib is None:
-                QMessageBox.information(
+                choice = ask_action(
                     self, self.tr("Gaia Library"),
-                    self.tr("No Gaia XP library installed — falling back to SIMBAD catalog photometry.\n"
-                    "Install bands via Settings → Gaia XP Spectral Library for best results."))
+                    self.tr("No Gaia XP library is installed, so the diagram can't take its colors "
+                            "from Gaia XP spectra. SIMBAD catalog photometry can stand in."),
+                    [Action("simbad", self.tr("Use SIMBAD Photometry"), "recommended",
+                            self.tr("Draws the diagram now from the catalog B and V magnitudes.")),
+                     Action("library", self.tr("Open the Gaia Library"), "advanced",
+                            self.tr("Opens the Gaia Library, where the XP spectra tiers can be "
+                                    "installed for better colors. Draw the diagram again after."))],
+                    icon="info")
+                if choice == "library":
+                    self._open_gaia_library()
+                if choice != "simbad":
+                    return
     
         # ── Build stellar data ────────────────────────────────────────────────
         # We'll build from self.results (all objects from SIMBAD) so we can
@@ -7078,9 +7548,33 @@ class WIMIDialog(QDialog):
             QApplication.restoreOverrideCursor()
     
         if not B_list:
-            QMessageBox.warning(self, self.tr("Insufficient Data"),
-                self.tr("No stars with usable photometry found.\n"
-                "Run a SIMBAD query first, and install the Gaia XP library for best results."))
+            text = self.tr("No stars with usable photometry found. A star needs a color and a "
+                           "parallax.")
+            if not self._gaia_xp_installed():
+                if ask_action(
+                        self, self.tr("Insufficient Data"),
+                        text + "\n\n" + self.tr("The Gaia XP library gives colors to many more "
+                                                "stars, and it isn't installed."),
+                        [Action("library", self.tr("Open the Gaia Library"), "recommended",
+                                self.tr("Opens the Gaia Library, where the XP spectra tiers can be "
+                                        "installed. Draw the diagram again after, with Use Gaia XP "
+                                        "ticked."))],
+                        cancel_label=self.tr("Close")) == "library":
+                    self._open_gaia_library()
+            elif not use_xp:
+                if ask_action(
+                        self, self.tr("Insufficient Data"),
+                        text + "\n\n" + self.tr("Gaia XP synthetic photometry was off. The installed "
+                                                "Gaia XP library gives colors to many more stars."),
+                        [Action("again", self.tr("Draw Again with Gaia XP"), "recommended",
+                                self.tr("Opens the diagram settings again, with Use Gaia XP "
+                                        "synthetic photometry ticked."))],
+                        cancel_label=self.tr("Close")) == "again":
+                    QSettings().setValue("HR/use_xp", True)     # what HRSettingsDialog reads
+                    from PyQt6.QtCore import QTimer   # a local name in this function
+                    QTimer.singleShot(0, self.show_hr_diagram)
+            else:
+                QMessageBox.warning(self, self.tr("Insufficient Data"), text)
             return
     
         bv_arr   = np.array(bv_list, dtype=float)
@@ -7340,13 +7834,14 @@ class WIMIDialog(QDialog):
         if fn:
             if not fn.lower().endswith(".html"):
                 fn += ".html"
-            with open(fn, "w", encoding="utf-8") as f:
-                f.write(html)
     
         tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".html",
                                         mode="w", encoding="utf-8")
-        tmp.write(html); tmp.close()
 
+        # The 3D CMD page is written FIRST, beside the H-R page, so the
+        # H-R page's button (added before that page is written) has a file
+        # to open.
+        cmd_3d_path = None
         if settings.get("show_3d_cmd"):
             self._cmd_3d_data = {
                 "bv":    bv_arr.tolist(),
@@ -7359,24 +7854,52 @@ class WIMIDialog(QDialog):
                 "plx":   [qr_by_name.get(n, {}).get("parallax_mas") for n in names_list],
                 "settings": settings,
             }
-            # Add a 3D CMD button to the HR diagram HTML
+            cmd_3d_path = self.show_3d_cmd(
+                self._cmd_3d_data,
+                out_path=os.path.splitext(tmp.name)[0] + "_cmd3d.html",
+                open_browser=False)
+
+        def _page_with_cmd_button(page_path):
+            """The H-R page for page_path, with a button opening the 3D CMD
+            written beside it (<page>_cmd3d.html)."""
+            if not cmd_3d_path:
+                return html
+            cmd_file = os.path.splitext(page_path)[0] + "_cmd3d.html"
+            try:
+                if os.path.normcase(os.path.abspath(cmd_file)) != \
+                        os.path.normcase(os.path.abspath(cmd_3d_path)):
+                    import shutil
+                    shutil.copyfile(cmd_3d_path, cmd_file)
+            except OSError as e:
+                print(f"[HR] 3D CMD copy failed: {e}")
+                return html
             cmd_btn_html = (
                 '<div style="text-align:center;margin:10px;">'
-                '<button onclick="window.open(\'cmd3d.html\')" '
+                '<button onclick="window.open(\''
+                + quote(os.path.basename(cmd_file)) + '\')" '
                 'style="background:#1a4f2a;color:#e8f8ee;border:1px solid #2a8040;'
                 'border-radius:4px;padding:8px 20px;font-size:13px;cursor:pointer;">'
-                '🌌 Open 3D CMD</button></div>'
+                '🌌 ' + self.tr("Open 3D CMD") + '</button></div>'
             )
-            html = html.replace("</body>", cmd_btn_html + "</body>")
+            return html.replace("</body>", cmd_btn_html + "</body>")
+
+        if fn:
+            with open(fn, "w", encoding="utf-8") as f:
+                f.write(_page_with_cmd_button(fn))
+
+        tmp.write(_page_with_cmd_button(tmp.name)); tmp.close()
 
         import webbrowser
         webbrowser.open("file://" + tmp.name)
 
-        if settings.get("show_3d_cmd") and hasattr(self, "_cmd_3d_data"):
+        if cmd_3d_path:
             from PyQt6.QtCore import QTimer
-            QTimer.singleShot(500, lambda: self.show_3d_cmd(self._cmd_3d_data))
+            QTimer.singleShot(500, lambda: webbrowser.open("file://" + cmd_3d_path))
 
-    def show_3d_cmd(self, data: dict):
+    def show_3d_cmd(self, data: dict, out_path: str | None = None,
+                    open_browser: bool = True):
+        """Write the 3D CMD page (to out_path, or a temp file) and return its
+        path; None when no star can be placed."""
         import os, tempfile, webbrowser, math
         import plotly.graph_objects as go
 
@@ -7563,11 +8086,19 @@ class WIMIDialog(QDialog):
         html = fig.to_html(include_plotlyjs="cdn", full_html=True)
         html = html.replace("</body>", js + "</body>")
 
-        tmp = tempfile.NamedTemporaryFile(
-            delete=False, suffix=".html", mode="w", encoding="utf-8")
-        tmp.write(html)
-        tmp.close()
-        webbrowser.open("file://" + tmp.name)
+        if out_path:
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(html)
+            path = out_path
+        else:
+            tmp = tempfile.NamedTemporaryFile(
+                delete=False, suffix=".html", mode="w", encoding="utf-8")
+            tmp.write(html)
+            tmp.close()
+            path = tmp.name
+        if open_browser:
+            webbrowser.open("file://" + path)
+        return path
 
     def search_defined_region(self):
         """Search (SIMBAD + SASpro's catalogs) in the drawn circle."""
@@ -7712,6 +8243,10 @@ class WIMIDialog(QDialog):
         stellar columns (B, V, B-V, Abs V, parallax, distance, spectral type, source)
         matched by name.
         """
+        if self.results_tree.topLevelItemCount() == 0:
+            self._hint_run_search(self.tr(
+                "Run Search (or Deep Search) first; the CSV holds the results list."))
+            return
         path, _ = QFileDialog.getSaveFileName(
             self, self.tr("Save CSV"), "", "CSV Files (*.csv)"
         )
@@ -7835,7 +8370,7 @@ class WIMIDialog(QDialog):
     def filter_visible_objects(self):
         """Filter objects based on visibility threshold."""
         if not self.main_image:  # Ensure there's an image loaded
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("Please load an image first."))
+            self._hint_load_image()
             return
 
         n = 0.2  # Threshold multiplier, adjust as needed
@@ -8035,7 +8570,6 @@ class WIMIDialog(QDialog):
             None
         )
         source = (entry.get('source') if entry else 'Simbad') or 'Simbad'
-        print(f"[DEBUG] Matched source: {source!r}")  # ← debug print
 
         s = source.strip().lower()
         # --- Minor-body rows (local MinorDB results) → choose how to explore ----
@@ -8069,6 +8603,24 @@ class WIMIDialog(QDialog):
                 f"https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html?"
                 f"searchQuery={ra}%2C{dec}%2Cradius%3D0.0006"
             )
+
+        elif s == "gaialocal":
+            # Same as the on-image path: Simbad has no reverse index on Gaia
+            # DR3 ids, so a 20" cone at the star's coords.
+            webbrowser.open(
+                f"https://{cds_health.simbad_web_host()}/simbad/sim-coo?"
+                f"Coord={ra:+.6f}{dec:+.6f}"
+                "&CooFrame=ICRS&CooEpoch=2000&CooEqui=2000"
+                "&Radius=20&Radius.unit=arcsec"
+                "&submit=submit+query"
+            )
+
+        else:
+            # Merged catalog search rows ('Local', 'NED', 'HEASARC', 'IRSA',
+            # 'TNS', 'AAVSO', ...): same fallback as the on-image paths.
+            url = _catalog_page_url(entry) if entry else None
+            if url:
+                webbrowser.open(url)
            
 
     def copy_ra_dec_to_clipboard(self):
@@ -8162,6 +8714,12 @@ class WIMIDialog(QDialog):
 
     def _set_image_from_array(self, arr: np.ndarray):
         self.image_data = arr
+        # A new image is shown unstretched: drop the AutoStretch cache so
+        # turning AutoStretch off later restores THIS image, not the last one.
+        self.original_image = None
+        self._autostretch_on = False
+        if getattr(self, "auto_stretch_button", None) is not None:
+            self.auto_stretch_button.setText(self.tr("AutoStretch"))
         img = arr
         if img is None:
             return
@@ -8489,7 +9047,7 @@ class WIMIDialog(QDialog):
                 QMessageBox.warning(self, self.tr("Apply WCS"), self.tr("Solve succeeded but WCS init failed: {0}").format(e))
         else:
             self.status_label.setText(self.tr("Status: Blind solve failed — {0}").format(res))
-            QMessageBox.critical(self, self.tr("Auto-Solve Failed"), str(res))
+            self._report_solve_failed(res)
 
     def extract_xisf_metadata(self, xisf_path):
         """
@@ -8978,11 +9536,29 @@ class WIMIDialog(QDialog):
         if not result["ok"]:
             self.status_label.setText(self.tr("Status: Minor-body catalog download failed."))
             msg = result["error"] or self.tr("Unknown error.")
-            QMessageBox.critical(
-                self,
-                self.tr("Minor-Body Catalog Error"),
-                self.tr("Failed to download minor-body catalog:\n{0}").format(msg),
-            )
+            # SSL certificate errors (macOS Python without a CA bundle) won't
+            # clear on a retry; a browser download does
+            ssl = "CERTIFICATE_VERIFY_FAILED" in msg or "SSL" in msg
+            retry = Action("retry", self.tr("Try Again"), "advanced" if ssl else "recommended",
+                           self.tr("Downloads the catalog again."))
+            browser = Action("browser", self.tr("Download in the Browser"),
+                             "recommended" if ssl else "advanced",
+                             self.tr("Opens the download page in your browser. Then install the "
+                                     "file with Install from Local File… (the arrow beside "
+                                     "Download Catalog)."))
+            local = Action("local", self.tr("Install from Local File…"), "advanced",
+                           self.tr("Installs a catalog .sqlite you already downloaded."))
+            choice = ask_action(
+                self, self.tr("Minor-Body Catalog Error"),
+                self.tr("The minor-body catalog could not be downloaded:\n{0}").format(msg),
+                [browser, retry, local] if ssl else [retry, browser, local],
+                icon="error")
+            if choice == "retry":
+                self.download_minor_body_catalog(force=force)
+            elif choice == "browser":
+                self.open_minor_body_download_page()
+            elif choice == "local":
+                self.install_minor_body_catalog_from_file()
             return
 
         # Success
@@ -9020,29 +9596,29 @@ class WIMIDialog(QDialog):
                 self.minor_db_path = p_str
                 return p_str
 
-        # 2) Ask user to download / update
-        reply = QMessageBox.question(
-            self,
-            self.tr("Minor-Body Catalog"),
-            self.tr("The minor-body catalog is not available.\n"
-            "Do you want to download or update it now?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+        # 2) Offer the download (or a file downloaded in a browser)
+        choice = ask_action(
+            self, self.tr("Minor-Body Catalog"),
+            self.tr("The minor-body catalog isn't installed yet. It holds the orbits that place "
+                    "the asteroids and comets."),
+            [Action("download", self.tr("Download and Continue"), "recommended",
+                    self.tr("Downloads the catalog (about 350 MB), then carries on.")),
+             Action("local", self.tr("Install from Local File…"), "advanced",
+                    self.tr("Installs a catalog .sqlite you downloaded in a browser (for when the "
+                            "automatic download fails), then carries on."))],
+            icon="info")
+        if choice == "local":
+            self.install_minor_body_catalog_from_file()
+        elif choice == "download":
+            # This will check manifest and only re-download if needed
+            self.download_minor_body_catalog(force=False)
+        else:
             return None
 
-        # This will check manifest and only re-download if needed
-        self.download_minor_body_catalog(force=False)
-
+        # each route reports its own failure
         p_str = getattr(self, "minor_db_path", "")
         if p_str and Path(p_str).is_file():
             return p_str
-
-        QMessageBox.critical(
-            self,
-            self.tr("Minor-Body Catalog"),
-            self.tr("Failed to download or locate the minor-body database."),
-        )
         return None
 
 
@@ -9412,8 +9988,8 @@ class WIMIDialog(QDialog):
         """
         # Scope from combo overrides the default 'mode' argument
         if hasattr(self, "minor_scope_combo"):
-            scope = self.minor_scope_combo.currentText()
-            if "Entire" in scope:
+            scope = self.minor_scope_combo.currentData()
+            if scope == "full":
                 mode = "full"
             else:
                 mode = "circle"
@@ -9436,12 +10012,11 @@ class WIMIDialog(QDialog):
 
         # Need WCS + pixscale for either mode
         if self.wcs is None or self.pixscale is None:
-            QMessageBox.warning(
-                self,
-                self.tr("No WCS"),
-                self.tr("No valid WCS/pixel scale is available. Please solve the image first.")
-            )
-            return
+            if self.main_image is None:
+                self._hint_load_image()
+                return
+            if not self._offer_plate_solve():
+                return
 
         # 1) Determine center + radius
         if mode == "full":
@@ -9456,11 +10031,9 @@ class WIMIDialog(QDialog):
         else:
             # Default: use the defined search circle
             if not self.circle_center or self.circle_radius <= 0:
-                QMessageBox.warning(
-                    self,
-                    self.tr("No Search Area"),
-                    self.tr("Please define a search circle by Shift-clicking and dragging.")
-                )
+                self._hint_draw_region(self.tr(
+                    "Hold Shift and drag on the image to draw a search circle, or set Search "
+                    "scope to Entire Image."))
                 return
 
             ra_center, dec_center = self.calculate_ra_dec_from_pixel(
@@ -11170,8 +11743,14 @@ class WIMIDialog(QDialog):
 
     def perform_mast_search(self):
         """Perform a MAST cone search in the user-defined region using astroquery."""
+        if self.main_image is None:
+            self._hint_load_image()
+            return
+        if (getattr(self, "wcs", None) is None or not self.pixscale) and not self._offer_plate_solve():
+            return
         if not self.circle_center or self.circle_radius <= 0:
-            QMessageBox.warning(self, self.tr("No Search Area"), self.tr("Please define a search circle by Shift-clicking and dragging."))
+            self._hint_draw_region(self.tr(
+                "Hold Shift and drag on the image to draw a circle; the MAST search looks inside it."))
             return
 
         # Calculate RA and Dec for the center point
@@ -11318,6 +11897,9 @@ class WIMIDialog(QDialog):
         marker_style_combo = QComboBox(dialog)
         marker_style_combo.addItems(["Circle", "Crosshair"])
         marker_style_combo.setCurrentText(getattr(self, "marker_style", "Circle"))
+        marker_style_combo.setToolTip(self.tr(
+            "How objects without a known size are marked: a small circle or a cross. Objects with "
+            "a catalog size are always drawn as a circle or ellipse of that size."))
         layout.addRow(self.tr("Marker Style:"), marker_style_combo)
 
         # --- Object-name label font + colour ----------------------------
@@ -11382,6 +11964,9 @@ class WIMIDialog(QDialog):
 
         # --- Force Blind Solve ---
         force_blind_solve_button = QPushButton(self.tr("Force Blind Solve"), dialog)
+        force_blind_solve_button.setToolTip(self.tr(
+            "Plate-solve the image again from scratch, ignoring any position in its header. Use "
+            "it when the image has no solution or the markers land in the wrong place."))
         force_blind_solve_button.clicked.connect(self.force_blind_solve)
         layout.addRow(force_blind_solve_button)
 
@@ -11470,7 +12055,8 @@ class WIMIDialog(QDialog):
     def force_blind_solve(self):
         doc = self._doc_for_solver()
         if doc is None:
-            QMessageBox.information(self, self.tr("Force Blind Solve"), self.tr("No image is loaded."))
+            QMessageBox.information(self, self.tr("Force Blind Solve"), self.tr(
+                "No image is loaded. Close Settings, then click Load Image File or Load from View."))
             return
 
         mw = _find_main_window(self) or self.parent()
@@ -11498,8 +12084,8 @@ class WIMIDialog(QDialog):
                 QMessageBox.warning(self, self.tr("Apply WCS"), self.tr("Solve succeeded but WCS init failed: {0}").format(e))
                 self.status_label.setText(self.tr("Status: WCS init failed — {0}").format(e))
         else:
-            QMessageBox.critical(self, self.tr("Blind Solve Failed"), str(res))
             self.status_label.setText(self.tr("Status: Blind solve failed — {0}").format(res))
+            self._report_solve_failed(res)
 
     def _restore_ui_state(self):
         """

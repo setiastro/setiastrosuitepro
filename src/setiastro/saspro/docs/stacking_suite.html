@@ -164,7 +164,6 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 </ul>
 
 <h3>3.3 Right-click &amp; context</h3>
-<p>Right-click any raw-dark row for <b>Set Session Tag&hellip;</b>. Darks don't use session tags (see 3.1); they split by capture date instead (3.2). The tag is kept in the tree for your reference.</p>
 
 <h3>3.4 Master Darks list</h3>
 <p>Shows every master dark currently loaded, with its exposure and file path. <b>Load Master Dark</b> adds a pre-built master from disk; <b>Remove Selected</b> removes items from the list and persists the change, and <b>Clear All Masters</b> removes every master dark from it (the Master Flats list on the Flats tab has the same two buttons). Files on disk are not touched.</p>
@@ -461,9 +460,8 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 
 <h3>7.10 Cosmetic Correction (Advanced)</h3>
 <ul>
-  <li><b>Enable advanced cosmetic tuning</b> &mdash; unlocks the hot/cold sigma spinboxes below. Off = defaults apply.</li>
-  <li><b>Hot &sigma;</b>, <b>Cold &sigma;</b> &mdash; 0.1&ndash;20 (default 5.0 each).</li>
-  <li><b>Protect &sigma;</b> &mdash; always applied, regardless of the advanced toggle. 2&ndash;50 (default 5.0). Patches whose local median sits this many &sigma; above background are treated as real signal (star / nebula cores) and left untouched by the hot pass. A lone hot pixel can't move a median, so it's still corrected. Lower = protect more; higher = correct more aggressively. Set very high to disable protection.</li>
+  <li><b>Hot &sigma;</b>, <b>Cold &sigma;</b> &mdash; 0.1&ndash;20 (recommended 10 / 5). Calibration uses the values shown. To pick them against a live preview of your own lights, use <b>🔬 Tune Cosmetic Correction &sigma;&hellip;</b> on the Lights tab (&sect;5.4).</li>
+  <li><b>Protect &sigma;</b> &mdash; always applied. 2&ndash;50 (default 5.0). Patches whose local median sits this many &sigma; above background are treated as real signal (star / nebula cores) and left untouched by the hot pass. A lone hot pixel can't move a median, so it's still corrected. Lower = protect more; higher = correct more aggressively. Set very high to disable protection.</li>
   <li><b>Restore Recommended</b> &mdash; one-click defaults.</li>
 </ul>
 

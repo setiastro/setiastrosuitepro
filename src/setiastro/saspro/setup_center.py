@@ -622,6 +622,8 @@ class SetupCenter(QDialog):
         for code, name in get_available_languages().items():
             self._lang.addItem(name, code)
         self._lang.setCurrentIndex(max(0, self._lang.findData(get_current_language())))
+        self._lang.setToolTip(_t(
+            "The language of SASpro's menus and windows. Pick one, then click the restart button that appears below."))
         self._lang.currentIndexChanged.connect(lambda _i: self._sync_language())
         row.addWidget(globe)
         row.addWidget(self._lang, 1)
@@ -848,6 +850,7 @@ class SetupCenter(QDialog):
         self._accel_btn = _button(_t("Install"), "sc_primary", self._mgr.install_accel)
         self._accel_py = _button(_t("Get Python"), "sc_primary", self._get_python)
         self._accel_again = _button(_t("Check again"), "sc_plain", self._mgr.refresh)
+        self._accel_again.setToolTip(_t("Look again for a supported Python, once you have installed it."))
         self._accel_restart = _button(_t("Restart SASpro now"), "sc_primary", self._restart)
         self._accel.add(self._accel_py, self._accel_btn, self._accel_restart, self._accel_again)
         lay.addWidget(self._accel)
@@ -1155,12 +1158,18 @@ class SetupCenter(QDialog):
         lay.addWidget(_label(_t("Find your way around"), "sc_label"))
         row = QHBoxLayout()
         row.setSpacing(10)
-        row.addWidget(_button(_t("First Steps tour"), "sc_plain", self._tour))
-        row.addWidget(_button(_t("Beginner video"), "sc_plain",
-                              lambda: QDesktopServices.openUrl(QUrl(TUTORIAL_URL))))
-        row.addWidget(_button(_t("Documentation"), "sc_plain", self._docs))
-        row.addWidget(_button(_t("Discord"), "sc_plain",
-                              lambda: QDesktopServices.openUrl(QUrl(DISCORD_URL))))
+        b = _button(_t("First Steps tour"), "sc_plain", self._tour)
+        b.setToolTip(_t("Close this window and take a short guided tour: open, crop, stretch and add contrast to an image."))
+        row.addWidget(b)
+        b = _button(_t("Beginner video"), "sc_plain", lambda: QDesktopServices.openUrl(QUrl(TUTORIAL_URL)))
+        b.setToolTip(_t("Watch the beginner tutorial on YouTube, in your web browser."))
+        row.addWidget(b)
+        b = _button(_t("Documentation"), "sc_plain", self._docs)
+        b.setToolTip(_t("Browse and search SASpro's built-in help pages."))
+        row.addWidget(b)
+        b = _button(_t("Discord"), "sc_plain", lambda: QDesktopServices.openUrl(QUrl(DISCORD_URL)))
+        b.setToolTip(_t("Open the SetiAstro Discord server in your web browser."))
+        row.addWidget(b)
         row.addStretch(1)
         lay.addLayout(row)
         lay.addWidget(_label(_t(
@@ -1330,22 +1339,23 @@ def find_main_window(widget=None):
 def offer_setup(parent, step: str, title: str, text: str, detail: str = "") -> bool:
     """A tool needs something that isn't installed: say so, with a button that
     opens the setup window on the right step. True if it was opened."""
-    box = QMessageBox(parent)
-    box.setIcon(QMessageBox.Icon.Information)
-    box.setWindowTitle(title)
-    box.setText(text)
-    if detail:
-        box.setInformativeText(detail)
     main_window = find_main_window(parent)
-    go = None
-    if main_window is not None and hasattr(main_window, "_open_setup_center"):
-        go = box.addButton(_t("Set it up now"), QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(_t("Not now"), QMessageBox.ButtonRole.RejectRole)
-        box.setDefaultButton(go)
-    else:
+    if main_window is None or not hasattr(main_window, "_open_setup_center"):
+        box = QMessageBox(parent)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setWindowTitle(title)
+        box.setText(text)
+        if detail:
+            box.setInformativeText(detail)
         box.addButton(QMessageBox.StandardButton.Ok)
-    box.exec()
-    if go is None or box.clickedButton() is not go:
+        box.exec()
+        return False
+    # The fix as a green button (widgets/action_prompt.py, as every tool's).
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+    if ask_action(parent, title, text + ("\n\n" + detail if detail else ""), [
+            Action("setup", _t("Set it up now"), "recommended",
+                   _t("Opens Welcome and Setup at this step.")),
+    ], icon="info", cancel_label=_t("Not now")) != "setup":
         return False
     QTimer.singleShot(0, lambda: main_window._open_setup_center(step))
     return True
@@ -1402,7 +1412,9 @@ class SetupPill(QFrame):
         row = QHBoxLayout()
         row.setSpacing(8)
         self._go = _button(_t("Continue"), "sp_go", lambda: self._mw._open_setup_center(self._target()))
+        self._go.setToolTip(_t("Open Welcome and Setup at this step."))
         self._off = _button(_t("Don't remind me"), "sp_x", self._never)
+        self._off.setToolTip(_t("Stop this reminder for good. Help > Welcome and Setup still has every step."))
         row.addWidget(self._go)
         row.addWidget(self._off)
         row.addStretch(1)

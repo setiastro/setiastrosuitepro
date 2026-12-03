@@ -97,6 +97,7 @@ class _SolveStatusPopup(QDialog):
         row = QHBoxLayout()
         row.addStretch(1)
         hide_btn = QPushButton(self.tr("Hide"), self)
+        hide_btn.setToolTip(self.tr("Hide this window. The solve keeps running."))
         hide_btn.clicked.connect(self.hide)
         row.addWidget(hide_btn)
         lay.addLayout(row)
@@ -1047,13 +1048,25 @@ def _build_astap_seed_with_overrides(settings, header: Header | None, image: np.
         dbg = []
         if ra_deg is None:  dbg.append("RA?")
         if dec_deg is None: dbg.append("Dec?")
-        if scl is None or not np.isfinite(scl) or scl <= 0: dbg.append("scale?")
         if dbg:
             return [], "manual seed invalid: " + ", ".join(dbg), None
+        # An empty Scale field falls back to the header, as in the Gaia pass
+        # and as Lookup tells the user; with neither, ASTAP gets the position
+        # alone, like a header with RA/Dec but no scale.
+        scl_src = "manual"
+        if scl is None or not np.isfinite(scl) or scl <= 0:
+            scl = _estimate_scale_arcsec_from_header(header) if isinstance(header, Header) else None
+            scl_src = "header"
         ra_h = ra_deg / 15.0
         spd  = dec_deg + 90.0
-        args = ["-ra", f"{ra_h:.6f}", "-spd", f"{spd:.6f}", "-scale", f"{scl:.3f}"]
-        return args, f"manual RA={ra_h:.6f}h | SPD={spd:.6f}° | scale={scl:.3f}\"/px", float(scl)
+        args = ["-ra", f"{ra_h:.6f}", "-spd", f"{spd:.6f}"]
+        dbg_str = f"manual RA={ra_h:.6f}h | SPD={spd:.6f}°"
+        if scl is not None:
+            args += ["-scale", f"{scl:.3f}"]
+            dbg_str += f" | scale={scl:.3f}\"/px ({scl_src})"
+        else:
+            dbg_str += " | scale unknown"
+        return args, dbg_str, (float(scl) if scl is not None else None)
 
     # auto (default): from header
     if isinstance(header, Header):
@@ -1115,7 +1128,7 @@ def _astrometry_login(settings, parent=None) -> str | None:
     api_key = _get_astrometry_api_key(settings)
     if not api_key:
         from PyQt6.QtWidgets import QInputDialog
-        key, ok = QInputDialog.getText(None, QCoreApplication.translate("PlateSolver", "Astrometry.net API Key"), QCoreApplication.translate("PlateSolver", "Enter your Astrometry.net API key:"))
+        key, ok = QInputDialog.getText(None, QCoreApplication.translate("PlateSolver", "Astrometry.net API Key"), QCoreApplication.translate("PlateSolver", "Enter your Astrometry.net API key (free: sign in at nova.astrometry.net to see it):"))
         if not ok or not key:
             _set_status_ui(parent, QCoreApplication.translate("PlateSolver", "Status: Login canceled (no API key)."))
             return None
@@ -1793,9 +1806,23 @@ def _solve_numpy_with_fallback(parent, settings, image, seed_header):
     Wrapping the real implementation here closes it on every exit path —
     success, failure, or raised exception — in exactly one place rather
     than at every one of the implementation's many `return` statements.
+
+    Every solve passes here, whatever started it (the dialog's Start, an
+    action prompt's "Plate Solve and Retry", Magnitude, SFCC, WIMI ...), so
+    this is also where the process console follows it (not inside the
+    Stacking Suite, which has its own log).
     """
+    # The console is a nicety: if it can't be loaded (an older
+    # process_console already in memory, anything), solve without it.
     try:
-        return _solve_numpy_with_fallback_impl(parent, settings, image, seed_header)
+        from setiastro.saspro.process_console import activity as _pc_activity
+        _console = _pc_activity("Plate Solver", parent=parent)
+    except Exception:
+        from contextlib import nullcontext
+        _console = nullcontext()
+    try:
+        with _console:
+            return _solve_numpy_with_fallback_impl(parent, settings, image, seed_header)
     finally:
         try:
             _status_popup_close()
@@ -2204,8 +2231,9 @@ def _solve_numpy_with_fallback_impl(
               recovers one blind from the local quad index first, so a missing
               or wrong pointing no longer forces the chain down to ASTAP.
 
-    Pass 2 — ASTAP seeded (auto from header, compute FOV from scale).
-              Fast when header has good RA/Dec.
+    Pass 2 — ASTAP seeded (from the header, or from the manual RA/Dec and
+              scale when Seed mode is Manual; FOV computed from the scale).
+              Fast when the seed is good.
 
     Pass 3 — ASTAP blind (-r 179, -fov 0, -z 0, no RA/Dec seed).
               Slower but handles completely wrong or missing coordinates.
@@ -2315,7 +2343,9 @@ def _solve_numpy_with_fallback_impl(
             print(f"[PlateSolver] Manual seed: RA={ra_deg:.4f}° Dec={dec_deg:.4f}°")
         else:
             print("[PlateSolver] Manual mode selected but RA/Dec fields are invalid/empty")
-    elif isinstance(seed_header, Header):
+    elif _seed_mode != "none" and isinstance(seed_header, Header):
+        # Seed mode None and Force blind skip the seeded pass: the header
+        # pointing is exactly what the user asked to leave out.
         ra  = _parse_ra_deg(seed_header)
         dec = _parse_dec_deg(seed_header)
         _has_seed = (ra is not None and dec is not None)
@@ -2323,12 +2353,25 @@ def _solve_numpy_with_fallback_impl(
     # ── Pass 2: ASTAP seeded ─────────────────────────────────────────────────
     if _has_seed and astap_ready:
         _r_display = "auto" if _orig_radius_mode == "auto" else f"{_orig_radius_val}°"
-        _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-            "Status: ASTAP solving (seeded from header, r={0})…").format(_r_display))
+        if _seed_mode == "manual":
+            _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
+                "Status: ASTAP solving (seeded from the manual RA/Dec, r={0})…").format(_r_display))
+        else:
+            _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
+                "Status: ASTAP solving (seeded from header, r={0})…").format(_r_display))
 
         _pass2_scale = None
         _pass2_fov   = None
-        if isinstance(seed_header, Header):
+        if _seed_mode == "manual":
+            # A typed scale outranks the header, as in the Gaia pass. It is
+            # this image's own scale, so no header bin factor applies.
+            _ms = _get_manual_scale(settings)
+            if _ms is not None and np.isfinite(_ms) and _ms > 0:
+                _pass2_scale = float(_ms)
+                H_img = int(image.shape[0]) if image.ndim >= 2 else 0
+                if H_img > 0:
+                    _pass2_fov = (H_img * _pass2_scale) / 3600.0
+        if _pass2_scale is None and isinstance(seed_header, Header):
             _pass2_scale = _estimate_scale_arcsec_from_header(seed_header)
             if _pass2_scale is not None:
                 H_img = int(image.shape[0]) if image.ndim >= 2 else 0
@@ -2343,7 +2386,9 @@ def _solve_numpy_with_fallback_impl(
                     _pass2_fov = (H_effective * _pass2_scale) / 3600.0
                     print(f"[PlateSolver] Pass 2: H_img={H_img}  H_full(hdr)={H_effective}  bin_factor={bin_factor}")
 
-        settings.setValue("astap/seed_mode", "auto")
+        # Manual stays manual, so ASTAP gets the RA/Dec the user typed rather
+        # than the header's (missing, or the very values being overridden).
+        settings.setValue("astap/seed_mode", "manual" if _seed_mode == "manual" else "auto")
         if _pass2_fov is not None and _pass2_fov > 0:
             settings.setValue("astap/seed_fov_mode",  "value")
             settings.setValue("astap/seed_fov_value",  _pass2_fov)
@@ -2351,7 +2396,7 @@ def _solve_numpy_with_fallback_impl(
         else:
             settings.setValue("astap/seed_fov_mode",  "auto")
             settings.setValue("astap/seed_fov_value",  0.0)
-            print(f"[PlateSolver] Pass 2: no scale in header, fov=auto  r={_orig_radius_mode}/{_orig_radius_val}")
+            print(f"[PlateSolver] Pass 2: no scale (seed={_seed_mode}), fov=auto  r={_orig_radius_mode}/{_orig_radius_val}")
 
         try:
             ok2, res2 = _solve_numpy_with_astap(parent, settings, image, seed_header)
@@ -6019,8 +6064,253 @@ def show_solve_summary(parent, hdr: Header, img_w: int, img_h: int,
     box.raise_()
 
 # ---------------------------------------------------------------------
+# A solver that is not set up: offer to set it up, then solve again.
+# Interactive paths only -- headless and preset solves never prompt.
+# ---------------------------------------------------------------------
+
+def _solver_gaps(settings) -> list:
+    """The solvers in the chosen chain that are not set up, in the order they
+    are offered: "gaia" (no Gaia catalog installed), "astap" (no ASTAP
+    program), "astrometry" (no API key and no local solve-field)."""
+    pref = _get_solver_preference(settings)
+    gaps = []
+    if pref in ("both", "gaia_only"):
+        try:
+            from setiastro.saspro.gaia_database import get_astro_library, get_library
+            if not (get_astro_library().installed_bands() or get_library().installed_bands()):
+                gaps.append("gaia")
+        except Exception:
+            pass
+    if pref in ("both", "astap_only"):
+        exe = _get_astap_exe(settings)
+        if not (exe and os.path.exists(exe)):
+            gaps.append("astap")
+    if pref in ("both", "astrometry_only"):
+        sf = _get_solvefield_exe(settings)
+        if not ((sf and os.path.exists(sf)) or _get_astrometry_api_key(settings)):
+            gaps.append("astrometry")
+    return gaps
+
+
+def _solver_main_window(widget):
+    """The main window (it has the Plate Solver action), from any child."""
+    w = widget
+    while w is not None:
+        if hasattr(w, "act_plate_solve"):
+            return w
+        w = w.parent() if hasattr(w, "parent") else None
+    for top in QApplication.topLevelWidgets():
+        if hasattr(top, "act_plate_solve"):
+            return top
+    return None
+
+
+def locate_astap(parent, settings) -> bool:
+    """File picker for the ASTAP program. Saves it under paths/astap (the key
+    Preferences writes). True when a program was picked."""
+    if settings is None:
+        settings = QSettings()
+    cur = _get_astap_exe(settings)
+    start = os.path.dirname(cur) if cur else ""
+    path, _ = QFileDialog.getOpenFileName(
+        parent, tr("Locate ASTAP"), start,
+        tr("ASTAP program (astap* ASTAP*);;All files (*)"))
+    if not path:
+        return False
+    # macOS: the picker hands back the .app bundle; ASTAP runs from inside it.
+    if os.path.isdir(path) and path.lower().endswith(".app"):
+        macos = os.path.join(path, "Contents", "MacOS")
+        try:
+            names = sorted(os.listdir(macos))
+        except Exception:
+            names = []
+        pick = next((n for n in names if n.lower() == "astap"), None) or \
+            next((n for n in names if n.lower().startswith("astap")), None)
+        if pick:
+            path = os.path.join(macos, pick)
+    settings.setValue("paths/astap", path)
+    try:
+        settings.sync()
+    except Exception:
+        pass
+    print(f"[PlateSolver] ASTAP set to {path}")
+    return True
+
+
+def enter_astrometry_key(parent, settings) -> bool:
+    """Ask for the Astrometry.net API key (masked) and save it under
+    api/astrometry_key. True when a key was entered. The key is never
+    printed or logged."""
+    if settings is None:
+        settings = QSettings()
+    from PyQt6.QtWidgets import QInputDialog
+    key, ok = QInputDialog.getText(
+        parent, tr("Astrometry.net API Key"),
+        tr("Paste your Astrometry.net API key. It is free: sign in at "
+           "nova.astrometry.net and it is shown on your profile page."),
+        QLineEdit.EchoMode.Password)
+    key = (key or "").strip()
+    if not ok or not key:
+        return False
+    _set_astrometry_api_key(settings, key)
+    print("[PlateSolver] Astrometry.net API key saved")
+    return True
+
+
+def _open_gaia_library(parent) -> None:
+    """The Gaia Library window: the Plate Solver's own opener when it is the
+    caller (it refreshes the blind-index line), else the main window's."""
+    w = parent
+    while w is not None:
+        fn = getattr(w, "_open_gaia_database", None)
+        if callable(fn):
+            fn()
+            return
+        act = getattr(w, "act_gaia_database", None)
+        if act is not None:
+            act.trigger()
+            return
+        w = w.parent() if hasattr(w, "parent") else None
+    for top in QApplication.topLevelWidgets():
+        act = getattr(top, "act_gaia_database", None)
+        if act is not None:
+            act.trigger()
+            return
+
+
+def offer_solver_fix(parent, settings, failure: str, *, open_solver: bool = False):
+    """
+    A plate solve just failed. When a solver in the chosen chain is not set
+    up, offer to set it up, as buttons (widgets/action_prompt.py);
+    open_solver=True also offers the Plate Solver window.
+
+    Returns "retry" (a solver was just set up: solve again), "shown" (the
+    prompt was shown, nothing to retry) or None (nothing to offer: the caller
+    reports the failure its own way).
+    """
+    if settings is None:
+        settings = QSettings()
+    gaps = _solver_gaps(settings)
+    if not gaps and not open_solver:
+        return None
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+    lines, actions = [], []
+    for gap in gaps:
+        role = "recommended" if not actions else "advanced"
+        if gap == "gaia":
+            lines.append(tr("The in-house Gaia solver has no Gaia catalog installed."))
+            actions.append(Action(
+                "gaia", tr("Open the Gaia Library"), role,
+                tr("Download Gaia catalog tiers for the in-house solver, which "
+                   "works offline. Solve again once they are installed.")))
+        elif gap == "astap":
+            lines.append(tr("SASpro does not know where ASTAP is installed."))
+            actions.append(Action(
+                "astap", tr("Locate ASTAP and Retry"), role,
+                tr("Pick the ASTAP program on this computer. SASpro remembers "
+                   "it and solves again.")))
+        else:
+            lines.append(tr("Astrometry.net has no API key set."))
+            actions.append(Action(
+                "key", tr("Enter API Key and Retry"), role,
+                tr("Paste your free Astrometry.net API key. SASpro remembers it "
+                   "and solves again, sending the image to nova.astrometry.net.")))
+    if open_solver:
+        actions.append(Action(
+            "open", tr("Open the Plate Solver"), "advanced",
+            tr("Opens the Plate Solver window, to pick the solver and its "
+               "settings yourself.")))
+    if gaps:
+        text = (tr("The image could not be plate solved. Some solvers never ran "
+                   "because they are not set up:") + "\n\n"
+                + "\n".join("• " + s for s in lines))
+    else:
+        text = tr("The image could not be plate solved.")
+    choice = ask_action(parent, tr("Plate Solve Failed"), text, actions,
+                        details=str(failure or ""))
+    if choice == "astap":
+        return "retry" if locate_astap(parent, settings) else "shown"
+    if choice == "key":
+        return "retry" if enter_astrometry_key(parent, settings) else "shown"
+    if choice == "gaia":
+        _open_gaia_library(parent)
+    elif choice == "open":
+        act = getattr(_solver_main_window(parent), "act_plate_solve", None)
+        if act is not None:
+            act.trigger()
+    return "shown"
+
+
+def solve_doc_with_fixes(parent, doc, settings=None, *, solve_parent=None) -> bool:
+    """
+    Plate solve `doc` in place for an interactive tool. On failure, offer
+    the fixes (offer_solver_fix) and solve again after one is set up.
+    True when solved. solve_parent receives the solver's status text
+    (default: the main window).
+    """
+    if settings is None:
+        settings = QSettings()
+    host = solve_parent or _solver_main_window(parent) or parent
+    while True:
+        try:
+            ok, res = plate_solve_doc_inplace(host, doc, settings)
+        except Exception as e:
+            ok, res = False, str(e)
+        if ok:
+            return True
+        if offer_solver_fix(parent, settings, str(res), open_solver=True) != "retry":
+            return False
+
+# ---------------------------------------------------------------------
 # Dialog UI with Active/File and Batch modes
 # ---------------------------------------------------------------------
+
+def _solver_control_tips() -> dict:
+    """Tooltips shared by the Plate Solver dialog and its preset editor."""
+    return {
+        "seed_mode": tr(
+            "Where the starting guess of sky position and pixel scale comes "
+            "from: Auto reads the image header, Manual uses the values typed "
+            "below, None solves from the stars alone."),
+        "ra": tr(
+            "Right ascension of the image center, in hours (22:32:14 or "
+            "22.537h) or degrees (338.1385°). A plain number of 24 or less is "
+            "read as hours. Used in Manual seed mode."),
+        "dec": tr(
+            "Declination of the image center, as +40:42:43 or 40.7123 degrees. "
+            "Used in Manual seed mode."),
+        "scale": tr(
+            "Sky size of one pixel in arcseconds: 206.265 × pixel size in µm "
+            "(× binning) ÷ focal length in mm. 3.76 µm at 530 mm gives 1.46. "
+            "Used in Manual seed mode."),
+        "radius_mode": tr(
+            "How far from the starting position ASTAP searches. Auto suits a "
+            "header you trust; pick Value when the mount pointing may be off. "
+            "Only ASTAP uses this."),
+        "radius_val": tr(
+            "ASTAP search radius in degrees: 1-5 for a tight search, 10-20 "
+            "when the pointing is doubtful, 179 for the whole sky."),
+        "fov_mode": tr(
+            "Image height on the sky, passed to ASTAP. Compute from scale uses "
+            "image height × pixel scale, Auto lets ASTAP work it out, Value "
+            "uses your number. Only ASTAP uses this."),
+        "fov_val": tr(
+            "Image height on the sky in degrees, for ASTAP (for example 1.8). "
+            "Use it when you know the field size but have no pixel scale."),
+        "solver": tr(
+            "Which solvers run. The default tries the in-house Gaia solver, "
+            "then ASTAP, then Astrometry.net, and stops at the first success; "
+            "a solver that is not set up is skipped."),
+        "blind": tr(
+            "When there is no RA/Dec, find the field from the star pattern "
+            "alone using the local quad index. Off: fall back to ASTAP's "
+            "blind solve."),
+        "force_blind": tr(
+            "Ignore any RA/Dec, from the header or typed in, and find the field "
+            "from the star pattern. Use it when the coordinates are wrong, not "
+            "missing."),
+    }
+
 
 class PlateSolverPresetDialog(QDialog):
     """Compact preset editor used by shortcuts / Function Bundles."""
@@ -6087,6 +6377,22 @@ class PlateSolverPresetDialog(QDialog):
         self.chk_blind.setEnabled(not spec["force_blind"])
         form.addRow("", self.chk_force_blind)
 
+        tips = _solver_control_tips()
+        for w, key, row in ((self.cb_seed_mode, "seed_mode", self.cb_seed_mode),
+                            (self.le_ra, "ra", None), (self.le_dec, "dec", None),
+                            (self.le_scale, "scale", None),
+                            (self.cb_radius_mode, "radius_mode", rad_w),
+                            (self.le_radius_val, "radius_val", None),
+                            (self.cb_fov_mode, "fov_mode", fov_w),
+                            (self.le_fov_val, "fov_val", None),
+                            (self.cb_solver_pref, "solver", self.cb_solver_pref),
+                            (self.chk_blind, "blind", None),
+                            (self.chk_force_blind, "force_blind", None)):
+            w.setToolTip(tips[key])
+            lbl = form.labelForField(row) if row is not None else None
+            if lbl is not None:
+                lbl.setToolTip(tips[key])
+
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=self,
@@ -6151,11 +6457,17 @@ class PlateSolverDialog(QDialog):
 
         # ---- Top row: Mode selector ----
         top = QHBoxLayout()
-        top.addWidget(QLabel(self.tr("Mode:"), self))
+        mode_label = QLabel(self.tr("Mode:"), self)
+        top.addWidget(mode_label)
         self.mode_combo = QComboBox(self)
         self.mode_combo.addItem(self.tr("Active View"), "Active View")
         self.mode_combo.addItem(self.tr("File"), "File")
         self.mode_combo.addItem(self.tr("Batch"), "Batch")
+        tip = self.tr("Active View solves the selected image window in place. File "
+                      "solves an image on disk and saves a solved FITS. Batch "
+                      "solves every image in a folder.")
+        mode_label.setToolTip(tip)
+        self.mode_combo.setToolTip(tip)
         top.addWidget(self.mode_combo, 1)
         top.addStretch(1)
         main.addLayout(top)
@@ -6184,7 +6496,9 @@ class PlateSolverDialog(QDialog):
         self.le_dec = QLineEdit(seed_box);  self.le_dec.setPlaceholderText(self.tr("Dec (e.g. +40:42:43 or 40.7123)"))
         self.le_scale = QLineEdit(seed_box); self.le_scale.setPlaceholderText(self.tr('Scale [" / px] (e.g. 1.46)'))
         self.btn_lookup = QPushButton(self.tr("Lookup…"), seed_box)
-        self.btn_lookup.setToolTip(self.tr("Search the celestial catalog by name (e.g. M42, NGC 1499, Abell 426)"))
+        self.btn_lookup.setToolTip(self.tr(
+            "Find an object by name (M42, NGC 1499, Abell 426, Sirius) and fill "
+            "in its RA and Dec. Also switches Seed mode to Manual."))
         self.btn_lookup.clicked.connect(self._lookup_catalog_object)
         manual_row.addWidget(self.le_ra, 1)
         manual_row.addWidget(self.le_dec, 1)
@@ -6264,11 +6578,20 @@ class PlateSolverDialog(QDialog):
         quad_row.addWidget(self.btn_gaia_db, 0, Qt.AlignmentFlag.AlignTop)
         seed_form.addRow("", quad_row)
 
-        # Tooltips
-        self.cb_seed_mode.setToolTip(self.tr("Use FITS header, your manual RA/Dec/scale, or blind solve."))
-        self.le_scale.setToolTip(self.tr('Pixel scale in arcseconds/pixel (e.g., 1.46).'))
-        self.cb_radius_mode.setToolTip(self.tr("ASTAP -r. Auto lets ASTAP choose; Value forces a cone radius."))
-        self.cb_fov_mode.setToolTip(self.tr("ASTAP -fov. Compute uses image height × scale; Auto lets ASTAP infer."))
+        # Tooltips (the label of each row gets its control's tip too)
+        tips = _solver_control_tips()
+        for w, key, row in ((self.cb_seed_mode, "seed_mode", self.cb_seed_mode),
+                            (self.le_dec, "dec", None),
+                            (self.le_scale, "scale", None),
+                            (self.cb_radius_mode, "radius_mode", rad_row),
+                            (self.le_radius_val, "radius_val", None),
+                            (self.cb_fov_mode, "fov_mode", fov_row),
+                            (self.le_fov_val, "fov_val", None),
+                            (self.cb_solver_pref, "solver", self.cb_solver_pref)):
+            w.setToolTip(tips[key])
+            lbl = seed_form.labelForField(row) if row is not None else None
+            if lbl is not None:
+                lbl.setToolTip(tips[key])
 
         main.addWidget(seed_box)
 
@@ -6278,7 +6601,11 @@ class PlateSolverDialog(QDialog):
 
         # Page 0: Active View
         p0 = QWidget(self); l0 = QVBoxLayout(p0)
-        l0.addWidget(QLabel(self.tr("Solve the currently active image view."), p0))
+        l0_hint = QLabel(self.tr("Solve the currently active image view. Click an "
+                                 "image's window to make it the active one, then "
+                                 "click Start."), p0)
+        l0_hint.setWordWrap(True)
+        l0.addWidget(l0_hint)
         l0.addStretch(1)
         self.stack.addWidget(p0)
 
@@ -6296,6 +6623,12 @@ class PlateSolverDialog(QDialog):
         in_row  = QHBoxLayout(); out_row = QHBoxLayout()
         self.le_in  = QLineEdit(p2);  self.le_in.setPlaceholderText(self.tr("Input directory"))
         self.le_out = QLineEdit(p2);  self.le_out.setPlaceholderText(self.tr("Output directory"))
+        self.le_in.setToolTip(self.tr(
+            "Folder of images to solve. Only files directly in it are read "
+            "(FITS, XISF, TIFF, PNG, JPEG), not subfolders."))
+        self.le_out.setToolTip(self.tr(
+            "Solved copies are saved here, named after each original with "
+            "_plate_solved.fits added. The original files are not changed."))
         b_in  = QPushButton(self.tr("Browse Input…"), p2)
         b_out = QPushButton(self.tr("Browse Output…"), p2)
         in_row.addWidget(self.le_in, 1);   in_row.addWidget(b_in)
@@ -6312,12 +6645,15 @@ class PlateSolverDialog(QDialog):
 
         btn_row = QHBoxLayout()
         self.btn_apply_vbundle = QPushButton(self.tr("Apply to View Bundle…"), self)
-        self.btn_apply_vbundle.setToolTip(
-            self.tr("Plate-solve every open view (and on-disk files) in a View Bundle.")
-        )
+        self.btn_apply_vbundle.setToolTip(self.tr(
+            "Plate-solve every view in a View Bundle with these settings. Files "
+            "in the bundle are solved and saved back over the original file."))
         btn_row.addWidget(self.btn_apply_vbundle)
         btn_row.addStretch(1)
         self.btn_go = QPushButton(self.tr("Start"), self)
+        self.btn_go.setToolTip(self.tr(
+            "Solve with the settings above. In Active View mode the solution is "
+            "written into the image's header and this window closes on success."))
         from setiastro.saspro.widgets.factory_reset import make_reset_button
         self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"), self)
@@ -6641,7 +6977,9 @@ class PlateSolverDialog(QDialog):
         if not results:
             QMessageBox.information(
                 self, self.tr("Object Lookup"),
-                self.tr("No match found for '{0}'.").format(query)
+                self.tr("No match found for '{0}'. Try a catalog name such as "
+                        "M42, NGC 1499 or Sh2-155, or type the RA and Dec "
+                        "yourself.").format(query)
             )
             return
 
@@ -6692,10 +7030,39 @@ class PlateSolverDialog(QDialog):
         disp = chosen["name"]
         if chosen.get("alt"):
             disp += f" / {chosen['alt']}"
-        self.status.setText(
-            self.tr("Loaded: {0}  RA={1:.4f}°  Dec={2:+.4f}°").format(
-                disp, chosen["ra"], chosen["dec"])
-        )
+        msg = self.tr("Loaded: {0}  RA={1:.4f}°  Dec={2:+.4f}°").format(
+            disp, chosen["ra"], chosen["dec"])
+
+        # Lookup gives the position only.  An empty Scale field falls back to
+        # the image header (WCS, or FOCALLEN + XPIXSZ via _header_pixel_um), so
+        # say which applies -- and point at the field when the header has none.
+        # Not copied into the field: it is saved with the settings, and a stale
+        # manual scale on the next image discards the right matches.
+        if not self.le_scale.text().strip():
+            hdr_scale = None
+            doc = (_active_doc_from_parent(self.parent())
+                   if self.stack.currentIndex() == 0 else None)
+            meta = getattr(doc, "metadata", None) if doc is not None else None
+            if isinstance(meta, dict):
+                try:
+                    hdr_scale = _estimate_scale_arcsec_from_header(_seed_header_from_meta(meta))
+                except Exception:
+                    hdr_scale = None
+            if hdr_scale:
+                msg += self.tr('  ·  scale {0:.3f}"/px from the image header').format(hdr_scale)
+            else:
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.le_scale, (
+                    self.tr("Lookup fills RA and Dec only, and this image's header has "
+                            "no pixel scale. Type it here in arcseconds per pixel: "
+                            "206.265 × pixel size (µm) ÷ focal length (mm). Without "
+                            "it the solver has to search every scale, which is slower.")
+                    if doc is not None else
+                    self.tr("Lookup fills RA and Dec only. The pixel scale comes from "
+                            "each image's header (focal length and pixel size); if the "
+                            "header has none, type it here in arcseconds per pixel: "
+                            "206.265 × pixel size (µm) ÷ focal length (mm).")))
+        self.status.setText(msg)
     # ---------- file/batch pickers ----------
     def _browse_file(self):
         f, _ = QFileDialog.getOpenFileName(
@@ -6714,6 +7081,53 @@ class PlateSolverDialog(QDialog):
         if d: self.le_out.setText(d)
 
     # ---------- actions ----------
+    def _offer_only_solver_fix(self, pref: str) -> bool:
+        """The one solver picked under Solver is not set up. Offer to set it
+        up, or to use the whole chain. True = start the solve now."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        use_all = Action(
+            "all", self.tr("Use All Solvers"), "neutral",
+            self.tr("Switches Solver to Gaia DR3 → ASTAP → Astrometry.net and "
+                    "starts the solve. Solvers that are not set up are skipped."))
+        if pref == "astap_only":
+            self.status.setText(self.tr("ASTAP path missing. Set Preferences → ASTAP executable."))
+            title = self.tr("ASTAP Not Found")
+            text = self.tr("ASTAP only is selected, but SASpro does not know where "
+                           "ASTAP is installed.")
+            fix = Action("astap", self.tr("Locate ASTAP…"), "recommended",
+                         self.tr("Pick the ASTAP program on this computer. SASpro "
+                                 "remembers it and starts the solve."))
+        elif pref == "astrometry_only":
+            self.status.setText(self.tr("Astrometry.net API key missing."))
+            title = self.tr("Astrometry.net Not Set Up")
+            text = self.tr("Astrometry.net only is selected, but there is no "
+                           "Astrometry.net API key and no local solve-field.")
+            fix = Action("key", self.tr("Enter API Key…"), "recommended",
+                         self.tr("Paste your free Astrometry.net API key. SASpro "
+                                 "remembers it and starts the solve, sending the "
+                                 "image to nova.astrometry.net."))
+        else:
+            self.status.setText(self.tr("No Gaia catalog installed."))
+            title = self.tr("No Gaia Catalog")
+            text = self.tr("In-House Gaia DR3 only is selected, but no Gaia "
+                           "catalog is installed.")
+            fix = Action("gaia", self.tr("Open the Gaia Library"), "recommended",
+                         self.tr("Download Gaia catalog tiers for the in-house "
+                                 "solver, which works offline. Click Start again "
+                                 "once they are installed."))
+        choice = ask_action(self, title, text, [fix, use_all])
+        if choice == "astap":
+            return locate_astap(self, self.settings)
+        if choice == "key":
+            return enter_astrometry_key(self, self.settings)
+        if choice == "gaia":
+            self._open_gaia_database()
+            return False
+        if choice == "all":
+            self.cb_solver_pref.setCurrentIndex(0)
+            return True
+        return False
+
     def _run(self):
         if not self.btn_go.isEnabled():
             return
@@ -6740,23 +7154,22 @@ class PlateSolverDialog(QDialog):
         spec = self._persist_ui_to_settings()
         pref = spec["solver"]
 
-        # ── ASTAP check only when ASTAP is the ONLY solver ───────────────────
+        # ── Check the solver only when it is the ONLY one ────────────────────
         # The default chain (Gaia → ASTAP → Astrometry.net) skips any solver
         # that is not set up, so a missing ASTAP path must not stop it here
         # before the in-house Gaia pass even runs.
-        if pref == "astap_only":
-            astap_exe = _get_astap_exe(self.settings)
-            if not astap_exe or not os.path.exists(astap_exe):
-                self.status.setText(self.tr("ASTAP path missing. Set Preferences → ASTAP executable."))
-                QMessageBox.warning(self, self.tr("Plate Solver"), self.tr("ASTAP path missing.\nSet it in Preferences → ASTAP executable."))
-                return
+        if pref != "both" and _solver_gaps(self.settings):
+            if self._offer_only_solver_fix(pref):
+                self._run_impl()
+            return
 
         # ── Dispatch ─────────────────────────────────────────────────────────
         mode = self.stack.currentIndex()
         if mode == 0:
             doc = _active_doc_from_parent(self.parent())
             if not doc:
-                QMessageBox.information(self, self.tr("Plate Solver"), self.tr("No active image view."))
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(self, self.tr("Plate Solver"))
                 return
             ok, res = plate_solve_doc_inplace(self, doc, self.settings)
             if ok:
@@ -6780,13 +7193,21 @@ class PlateSolverDialog(QDialog):
                 QTimer.singleShot(0, self.accept)
             else:
                 self.status.setText(str(res))
+                if offer_solver_fix(self, self.settings, str(res)) == "retry":
+                    self._run_impl()
         elif mode == 1:
             path = self.le_path.text().strip()
             if not path:
-                QMessageBox.information(self, self.tr("Plate Solver"), self.tr("Choose a file to solve."))
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.le_path, self.tr(
+                    "Click Browse… and pick the image file to solve, or paste "
+                    "its path here."))
                 return
             if not os.path.exists(path):
-                QMessageBox.warning(self, self.tr("Plate Solver"), self.tr("Selected file does not exist."))
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.le_path, self.tr(
+                    "There is no file at this path. Click Browse… to pick the "
+                    "image again."))
                 return
             self._solve_file(path)
         else:
@@ -6815,6 +7236,8 @@ class PlateSolverDialog(QDialog):
         ok, res = _solve_numpy_with_fallback(self, self.settings, image_data, seed_h)
         if not ok:
             self.status.setText(str(res))
+            if offer_solver_fix(self, self.settings, str(res)) == "retry":
+                self._solve_file(path)
             return
         solver_hdr: Header = res
 
@@ -6876,10 +7299,15 @@ class PlateSolverDialog(QDialog):
         in_dir  = self.le_in.text().strip()
         out_dir = self.le_out.text().strip()
         if not in_dir or not os.path.isdir(in_dir):
-            QMessageBox.warning(self, self.tr("Batch"), self.tr("Please choose a valid input directory."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.le_in, self.tr(
+                "Click Browse Input… and pick the folder of images to solve."))
             return
         if not out_dir or not os.path.isdir(out_dir):
-            QMessageBox.warning(self, self.tr("Batch"), self.tr("Please choose a valid output directory."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.le_out, self.tr(
+                "Click Browse Output… and pick the folder where the solved "
+                "copies go."))
             return
 
         exts = {".xisf", ".fits", ".fit", ".tif", ".tiff", ".png", ".jpg", ".jpeg"}
@@ -6889,7 +7317,10 @@ class PlateSolverDialog(QDialog):
             if os.path.splitext(f)[1].lower() in exts and not is_appledouble(f)
         ]
         if not files:
-            QMessageBox.information(self, self.tr("Batch"), self.tr("No acceptable image files found."))
+            QMessageBox.information(self, self.tr("Batch"), self.tr(
+                "No images found in the input folder. Batch reads .fits, .fit, "
+                ".xisf, .tif, .tiff, .png, .jpg and .jpeg files directly in that "
+                "folder, not in subfolders."))
             return
 
         self.log.clear()
@@ -6995,7 +7426,21 @@ class PlateSolverDialog(QDialog):
     def _pick_view_bundle(self):
         choices = self._load_view_bundle_choices()
         if not choices:
-            QMessageBox.information(self, self.tr("Plate Solver"), self.tr("No View Bundles found."))
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            act = getattr(_solver_main_window(self), "act_view_bundles", None)
+            if act is None:
+                QMessageBox.information(self, self.tr("Plate Solver"), self.tr(
+                    "There are no View Bundles yet. Create one with Tools > Bundles > "
+                    "View Bundles..., then use Apply to View Bundle… again."))
+                return None
+            if ask_action(self, self.tr("No View Bundles"), self.tr(
+                    "There are no View Bundles yet, so there is nothing to apply "
+                    "the solve to."), [
+                    Action("open", self.tr("Open View Bundles"), "recommended",
+                           self.tr("Opens View Bundles, to make one. Then click "
+                                   "Apply to View Bundle… again."))],
+                    icon="info") == "open":
+                act.trigger()
             return None
         dlg = QDialog(self)
         dlg.setWindowTitle(self.tr("Apply to View Bundle…"))
@@ -7098,7 +7543,23 @@ class PlateSolverDialog(QDialog):
             except Exception:
                 pass
         if applied == 0 and not errors:
-            QMessageBox.information(self, self.tr("Plate Solver"), self.tr("No valid targets in the selected bundle."))
+            act = getattr(_solver_main_window(self), "act_view_bundles", None)
+            if act is None:
+                QMessageBox.information(self, self.tr("Plate Solver"), self.tr(
+                    "Nothing to solve: none of this bundle's views are open, and it "
+                    "lists no files. Open its images, or add views to it in Tools > "
+                    "Bundles > View Bundles..."))
+                return
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(self, self.tr("Plate Solver"), self.tr(
+                    "Nothing to solve: none of this bundle's views are open, and "
+                    "it lists no files."), [
+                    Action("open", self.tr("Open View Bundles"), "recommended",
+                           self.tr("Opens View Bundles, to add views to this "
+                                   "bundle. Or open its images, then click Apply "
+                                   "to View Bundle… again."))],
+                    icon="info") == "open":
+                act.trigger()
             return
         if errors:
             QMessageBox.warning(

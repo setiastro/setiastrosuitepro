@@ -158,11 +158,38 @@ class SoftProofDialog(QDialog):
         self.chk_bpc.setChecked(True)   # the settings default; the saved choice is applied below
         form.addRow("", self.chk_bpc)
 
+        def _tip(field, text):
+            field.setToolTip(text)
+            lab = form.labelForField(field)
+            if lab is not None:
+                lab.setToolTip(text)
+
+        _tip(self.combo_display, self.tr(
+            "Your monitor's color space; the preview is converted to it last. sRGB suits most "
+            "monitors, Display P3 many wide-gamut screens."))
+        _tip(proof_widget, self.tr(
+            "Output profile to simulate, such as a printer and paper profile. Lists the .icc and "
+            ".icm files in the system color folders; use Browse… for one elsewhere."))
+        _tip(self.combo_intent, self.tr(
+            "How colors the proof profile cannot reproduce are mapped. Relative colorimetric keeps "
+            "in-range colors exact and clips the rest; perceptual squeezes all colors to fit."))
+        self.chk_bpc.setToolTip(self.tr(
+            "When converting colors, map black to the target profile's black so shadow detail "
+            "is not crushed or grayed."))
+
         controls = QHBoxLayout()
         self.chk_softproof = QCheckBox(self.tr("Soft proof view"), self)
         self.chk_softproof.setChecked(True)
         self.chk_display_gamut = QCheckBox(self.tr("Show display out-of-gamut areas"), self)
         self.chk_proof_gamut = QCheckBox(self.tr("Show proof out-of-gamut areas"), self)
+        self.chk_softproof.setToolTip(self.tr(
+            "Show the image as it will look through the proof profile. Untick to see it in the "
+            "display profile only."))
+        self.chk_display_gamut.setToolTip(self.tr(
+            "Paint red the pixels whose colors the display profile cannot show exactly."))
+        self.chk_proof_gamut.setToolTip(self.tr(
+            "Paint blue the pixels whose colors the proof profile cannot reproduce, for example "
+            "beyond a printer's range."))
         controls.addWidget(self.chk_softproof)
         controls.addWidget(self.chk_display_gamut)
         controls.addWidget(self.chk_proof_gamut)
@@ -347,4 +374,5 @@ class SoftProofDialog(QDialog):
         if proof_path:
             self.lbl_status.setText(self.tr("Proof profile: {profile}").format(profile=Path(str(proof_path)).name))
         else:
-            self.lbl_status.setText(self.tr("No proof profile selected."))
+            self.lbl_status.setText(self.tr("No proof profile selected. Click Browse… beside Proof "
+                                            "profile to pick an .icc or .icm file."))

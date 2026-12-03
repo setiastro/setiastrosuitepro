@@ -38,6 +38,7 @@ from PyQt6.QtWidgets import (
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 # ─────────────────────────────────────────────────────────────
 # Constants
@@ -165,6 +166,39 @@ def _apply_chroma_lab(img: np.ndarray, lut: np.ndarray) -> np.ndarray:
         out = _lab2rgb(lab)
 
     return np.clip(out, 0.0, 1.0).astype(np.float32)
+
+
+def _describe_satchroma(mode: int, strength: float, points, lut: np.ndarray,
+                        mask_name: Optional[str] = None) -> None:
+    """Process-console lines for one Apply (never called from a preview)."""
+    try:
+        from setiastro.saspro.process_console import detail
+        if int(mode) == 0:
+            lines = ["HSV: S' = clamp(S × k(H), 0, 1),   V and H kept"]
+        else:
+            lines = ["Lab: (a*, b*)' = k(h) × (a*, b*),   h = atan2(b*, a*) / 2π,   L* kept"]
+        lines.append(f"k(h) = clamp(PCHIP through the hue points × {float(strength):.2f}, 0, 3)")
+        pts = ", ".join(f"{float(x):.3f}→{float(y):.2f}" for x, y in points)
+        lines.append(f"{len(points)} hue points: {pts}")
+        n = len(lut) - 1
+        if int(mode) == 0:
+            hues = (("R", 0.0), ("Y", 1 / 6), ("G", 2 / 6), ("C", 3 / 6), ("B", 4 / 6), ("M", 5 / 6))
+        else:   # Lab hue angles are not the HSV primaries: name them by angle
+            hues = tuple((f"{60 * i}°", i / 6) for i in range(6))
+        lines.append("k at   " + "   ".join(f"{nm} {float(lut[int(h * n)]):.3f}" for nm, h in hues))
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·out + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
+
+def _mask_name(doc, mid) -> Optional[str]:
+    try:
+        layer = (getattr(doc, "masks", {}) or {}).get(mid) if mid else None
+        return (getattr(layer, "name", None) or "mask") if layer is not None else None
+    except Exception:
+        return None
 
 
 # ─────────────────────────────────────────────────────────────
@@ -737,32 +771,51 @@ class SatChromaTool(QDialog):
         left_lay.setSpacing(5)
 
         mode_row = QHBoxLayout()
-        mode_row.addWidget(QLabel(self.tr("Mode:")))
+        tip_mode = self.tr(
+            "Saturation (HSV) scales color purity; quick, but big boosts can shift "
+            "hue and brightness. Chroma (CIE Lab) scales color strength while "
+            "keeping each pixel's hue and lightness.")
+        lbl_mode = QLabel(self.tr("Mode:"))
+        lbl_mode.setToolTip(tip_mode)
+        mode_row.addWidget(lbl_mode)
         self.combo_mode = QComboBox(self)
         self.combo_mode.addItems(["Saturation  (HSV)", "Chroma  (CIE Lab)"])
-        self.combo_mode.setToolTip(self.tr(
-            "Saturation (HSV): adjusts colour purity in HSV.\n"
-            "Chroma (Lab): adjusts perceptual colour strength — less hue shift."
-        ))
+        self.combo_mode.setToolTip(tip_mode)
         self.combo_mode.currentIndexChanged.connect(self._on_changed)
         mode_row.addWidget(self.combo_mode, 1)
         left_lay.addLayout(mode_row)
 
-        left_lay.addWidget(QLabel(self.tr(
-            "<span style='color:#777; font-size:10px;'>"
-            "Drag · Click to add · Dbl-click to delete · Endpoints linked</span>"
-        )))
+        lbl_curve_help = QLabel(self.tr(
+            "On the hue curve below: drag a point up to boost that hue's color, "
+            "down to mute it, sideways to move it along the hue strip. Click empty "
+            "space to add a point; double-click or right-click a point to delete "
+            "it. The two red end points move together."
+        ), self)
+        lbl_curve_help.setWordWrap(True)
+        soft_text(lbl_curve_help, "font-size: 10px;")
+        left_lay.addWidget(lbl_curve_help)
 
         self.canvas = HueCurveCanvas(self)
+        self.canvas.setToolTip(self.tr(
+            "Left to right is hue (0-360°, colors in the strip below); height is "
+            "that hue's color multiplier: 1× = no change, 0 = gray, up to 3×. "
+            "Right-click for Delete point and Reset curve."))
         self.canvas.curve_changed.connect(self._on_changed)
         left_lay.addWidget(self.canvas, 1)
 
         str_row = QHBoxLayout()
-        str_row.addWidget(QLabel(self.tr("Global strength:")))
+        tip_str = self.tr(
+            "Multiplies the whole curve: 1.00 uses it as drawn, 2.00 doubles every "
+            "hue's multiplier, 0 removes all color. The result is capped at 3×.")
+        lbl_str = QLabel(self.tr("Global strength:"))
+        lbl_str.setToolTip(tip_str)
+        str_row.addWidget(lbl_str)
         self.sld_strength = QSlider(Qt.Orientation.Horizontal, self)
         self.sld_strength.setRange(0, 300)
         self.sld_strength.setValue(100)
+        self.sld_strength.setToolTip(tip_str)
         self.spin_strength = QDoubleSpinBox(self)
+        self.spin_strength.setToolTip(tip_str)
         self.spin_strength.setRange(0.0, 3.0)
         self.spin_strength.setSingleStep(0.05)
         self.spin_strength.setValue(1.0)
@@ -777,6 +830,8 @@ class SatChromaTool(QDialog):
 
         btn_reset = QPushButton(self.tr("Reset Curve"))
         btn_reset.setFixedWidth(88)
+        btn_reset.setToolTip(self.tr(
+            "Return every hue to 1× (no change). Mode and Global strength are kept."))
         btn_reset.clicked.connect(self.canvas.reset_points)
 
         str_row.addWidget(self.sld_strength, 1)
@@ -787,11 +842,20 @@ class SatChromaTool(QDialog):
         opt_row = QHBoxLayout()
         self.chk_mask = QCheckBox(self.tr("Respect active mask"), self)
         self.chk_mask.setChecked(True)
+        self.chk_mask.setToolTip(self.tr(
+            "When the image has an active mask, change only the masked (white) "
+            "areas; black areas keep their original color. No effect without a mask."))
         self.chk_live = QCheckBox(self.tr("Live preview"), self)
         self.chk_live.setChecked(True)
+        self.chk_live.setToolTip(self.tr(
+            "Update the preview automatically shortly after each change. Turn off "
+            "to update it only when you click Preview."))
         self.chk_live.toggled.connect(self._on_live_toggled)
 
         self.btn_prev = QPushButton(self.tr("Preview"))
+        self.btn_prev.setToolTip(self.tr(
+            "Update the preview now with the current settings (for use when Live "
+            "preview is off)."))
         self.btn_prev.clicked.connect(self._update_preview)
 
         opt_row.addWidget(self.chk_mask)
@@ -812,6 +876,9 @@ class SatChromaTool(QDialog):
         btn_row = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply to Document"))
         self.btn_apply.setDefault(True)
+        self.btn_apply.setToolTip(self.tr(
+            "Process the full-resolution image (the preview is a reduced copy) and "
+            "add the result as an undoable step. The dialog stays open."))
         self.btn_apply.clicked.connect(self._apply)
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_cancel.clicked.connect(self.close)
@@ -876,7 +943,18 @@ class SatChromaTool(QDialog):
         right_lay.addLayout(prev_hdr_row)
 
         self.preview = _SplitPreviewWidget(self)
+        self.preview.setToolTip(self.tr(
+            "Left of the yellow line is before, right is after. Drag the yellow "
+            "line to move the split; drag elsewhere to pan, wheel to zoom, "
+            "double-click to fit."))
         right_lay.addWidget(self.preview, 1)
+
+        lbl_prev_help = QLabel(self.tr(
+            "Drag the yellow line on the preview to compare before and after. "
+            "Wheel zooms, drag pans, double-click fits."), self)
+        lbl_prev_help.setWordWrap(True)
+        soft_text(lbl_prev_help, "font-size: 10px;")
+        right_lay.addWidget(lbl_prev_help)
 
         splitter.addWidget(right)
         splitter.setSizes([380, 340])
@@ -994,7 +1072,8 @@ class SatChromaTool(QDialog):
 
     def _apply(self):
         if self.document is None or self._source is None:
-            QMessageBox.information(self, "SatChroma", self.tr("No document loaded."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, "SatChroma")
             return
         if self._apply_thread is not None:
             return  # already running
@@ -1063,6 +1142,12 @@ class SatChromaTool(QDialog):
             self._remember_last_headless_command()
             self.document.apply_edit(out, metadata=meta,
                                      step_name=f"SatChroma — {mode_name}")
+            try:
+                _describe_satchroma(self.combo_mode.currentIndex(), self.spin_strength.value(),
+                                    self.canvas.get_points(), self._build_lut(),
+                                    _mask_name(self.document, mid))
+            except Exception:
+                pass
             self._load_source(out.copy())
             self.lbl_status.setText(self.tr("Applied."))
         except Exception:
@@ -1238,6 +1323,7 @@ def apply_satchroma_headless(doc, preset: dict, main_window=None) -> bool:
             }
 
         doc.apply_edit(out, metadata=meta, step_name=f"SatChroma — {mode_name}")
+        _describe_satchroma(mode, scale, pts, lut, _mask_name(doc, mid))
         return True
 
     except Exception:

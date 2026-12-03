@@ -284,7 +284,8 @@ def starnet_starless_from_array(arr_rgb01: np.ndarray, settings, *, tmp_prefix="
     arr = np.asarray(arr_rgb01, dtype=np.float32)
     was_single = (arr.ndim == 2) or (arr.ndim == 3 and arr.shape[2] == 1)
 
-    exe = _get_setting_any(settings, ("starnet/exe_path", "paths/starnet"), "")
+    # paths/starnet is the Settings key; starnet/exe_path is the old one (read as a fallback).
+    exe = _get_setting_any(settings, ("paths/starnet", "starnet/exe_path"), "")
     if not exe or not os.path.exists(exe):
         raise RuntimeError("StarNet executable not configured (settings 'paths/starnet').")
 
@@ -360,6 +361,29 @@ def remove_stars(main, target_doc=None):
     if getattr(main, "_remove_stars_guard", False):
         return
 
+    # Check for an image first, so nobody picks a tool only to be told there is none.
+    doc = target_doc
+    if doc is None:
+        doc = getattr(main, "_active_doc", None)
+        if callable(doc):
+            doc = doc()
+
+    if doc is None or getattr(doc, "image", None) is None:
+        # Offer File > Open (the main window's prompt); once an image is open,
+        # carry on with it.
+        prompt = getattr(main, "_prompt_open_image", None)
+        if callable(prompt):
+            if not prompt("Remove Stars"):
+                return
+            doc = getattr(main, "_active_doc", None)
+            if callable(doc):
+                doc = doc()
+        if doc is None or getattr(doc, "image", None) is None:
+            if not callable(prompt):
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(main, _tr("No Image"))
+            return
+
     labels = [t["label"] for t in _STAR_REMOVAL_TOOLS]
     settings = QSettings()
     settings_key = "remove_stars/last_tool_label"
@@ -371,7 +395,11 @@ def remove_stars(main, target_doc=None):
         current_index = 0
 
     label, ok = QInputDialog.getItem(
-        main, _tr("Select Star Removal Tool"), _tr("Choose a tool:"), labels, current_index, False
+        main, _tr("Select Star Removal Tool"),
+        _tr("Choose a tool. SyQon Starless needs a SyQon model or SyQon's standalone program "
+            "(both set up from its window); StarNet needs the separate StarNet program; "
+            "CosmicClarity Dark Star uses SASpro's own AI models."),
+        labels, current_index, False
     )
     if not ok:
         return
@@ -383,16 +411,6 @@ def remove_stars(main, target_doc=None):
 
     tool = next((t for t in _STAR_REMOVAL_TOOLS if t["label"] == label), None)
     if not tool:
-        return
-
-    doc = target_doc
-    if doc is None:
-        doc = getattr(main, "_active_doc", None)
-        if callable(doc):
-            doc = doc()
-
-    if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, _tr("No Image"), _tr("Please load an image before removing stars."))
         return
 
     fn = globals().get(tool["runner"])
@@ -849,10 +867,20 @@ class SyQonStarlessDialog(QDialog):
         self.edt_cli_path  = QLineEdit(self)
         self.btn_cli_browse = QPushButton(self.tr("Browse…"), self)
         self.btn_cli_browse.clicked.connect(self._browse_cli_exe)
+        tip = self.tr("Location of SyQon's standalone Starless program, which you install "
+                      "yourself (the .exe on Windows, the .app on macOS). Click Browse… to pick it.")
+        self.lbl_cli_path.setToolTip(tip)
+        self.edt_cli_path.setToolTip(tip)
+        self.btn_cli_browse.setToolTip(self.tr("Pick SyQon's standalone Starless program file."))
 
         eng_box = QGroupBox(self.tr("Engine"), self)
         eng_lay = QFormLayout(eng_box)
         eng_lay.addRow(self.tr("Processing engine:"), self.cmb_engine)
+        tip = self.tr("SyQon Model (Integrated) runs a SyQon model you install below, inside "
+                      "SASpro. Starless Standalone CLI runs SyQon's separate Starless program "
+                      "instead.")
+        self.cmb_engine.setToolTip(tip)
+        eng_lay.labelForField(self.cmb_engine).setToolTip(tip)
         cli_row = QHBoxLayout()
         cli_row.addWidget(self.edt_cli_path, 1)
         cli_row.addWidget(self.btn_cli_browse)
@@ -873,13 +901,27 @@ class SyQonStarlessDialog(QDialog):
             self.cmb_model.addItem(_SYQON_MODEL_LABELS[key], userData=key)
         self.cmb_model.setCurrentIndex(0)
 
-        model_lay.addWidget(QLabel(self.tr("Model variant:"), self))
+        lbl_model_variant = QLabel(self.tr("Model variant:"), self)
+        model_lay.addWidget(lbl_model_variant)
         model_lay.addWidget(self.cmb_model)
+        tip = self.tr("Which SyQon starless model to use. Each variant is a separate download "
+                      "and install. AxiomV2.2 can also use the optional Signal 1.0 model for "
+                      "star-core inpainting.")
+        lbl_model_variant.setToolTip(tip)
+        self.cmb_model.setToolTip(tip)
 
         row = QHBoxLayout()
         self.btn_buy     = QPushButton(self.tr("Get Starless Model Here…"), self)
         self.btn_install = QPushButton(self.tr("Install Downloaded Model…"), self)
         self.btn_remove  = QPushButton(self.tr("Remove Model"), self)
+        self.btn_buy.setToolTip(self.tr(
+            "Opens the page for the selected model variant in your web browser, where you can "
+            "get the model file."))
+        self.btn_install.setToolTip(self.tr(
+            "Pick the model file you downloaded and install it for the selected variant. "
+            "Choose the variant first."))
+        self.btn_remove.setToolTip(self.tr(
+            "Delete the installed model file for the selected variant from disk."))
 
         self.btn_buy.clicked.connect(self._open_buy_page)
         self.btn_install.clicked.connect(self._install_model)
@@ -912,15 +954,10 @@ class SyQonStarlessDialog(QDialog):
         self.spin_mtf_median.setValue(0.10)
         self.lbl_mtf_median = QLabel(self.tr("Temp stretch target median:"), self)
 
+        # Recorded in the replay metadata only: the SyQon engine has no
+        # target-background input (the temp stretch target is the median
+        # control above), so there is no control for it.
         self._auto_bg = _syqon_compute_target_bg_from_doc(doc)
-        self.lbl_target_bg = QLabel(self.tr("Target background:"), self)
-        self.spin_bg = QDoubleSpinBox(self)
-        self.spin_bg.setRange(0.01, 0.50); self.spin_bg.setSingleStep(0.01)
-        self.spin_bg.setDecimals(3);       self.spin_bg.setValue(self._auto_bg)
-
-        self.chk_show_bg = QCheckBox(self.tr("Advanced: show Target Background control"), self)
-        self.chk_show_bg.setChecked(False)
-        self.chk_show_bg.toggled.connect(self._toggle_bg)
 
         self.chk_make_stars = QCheckBox(self.tr("Also create stars-only document (_stars)"), self)
         self.chk_make_stars.setChecked(True)
@@ -933,11 +970,10 @@ class SyQonStarlessDialog(QDialog):
         )
         self.chk_rgb_perchan.setChecked(False)
         self.chk_rgb_perchan.setToolTip(self.tr(
-            "Runs the model twice: once on the full RGB image and once per channel independently.\n"
-            "The two results are averaged, then Lab chroma correction is applied.\n"
-            "Can reduce colour fringing on narrowband or colour-imbalanced images.\n"
-            "Takes approximately 4× longer than standard mode.\n"
-            "Note: not available for AxiomV3 (model uses internal per-tile normalisation)."
+            "Runs the model on the full RGB image and again on each channel, averages the "
+            "results, then corrects the color. Can reduce color fringing on narrowband or "
+            "color-imbalanced images. About 4 times slower.\n"
+            "Not available for AxiomV3 (that model normalizes each tile itself)."
         ))
         self.spin_pad = QSpinBox(self)
         self.spin_pad.setRange(0, 1024); self.spin_pad.setSingleStep(16)
@@ -983,10 +1019,6 @@ class SyQonStarlessDialog(QDialog):
         form.addRow(self.tr("Overlap:"),   self.spin_overlap)
         self.spin_shadow.hide()
 
-        self.lbl_bginfo = QLabel(self.tr("Target background (auto): {0:.3f}").format(self._auto_bg), self)
-        form.addRow(self.lbl_bginfo)
-        form.addRow(self.lbl_target_bg, self.spin_bg)
-        form.addRow("", self.chk_show_bg)
         form.addRow("", self.chk_mtf)
         form.addRow(self.lbl_mtf_median, self.spin_mtf_median)
         form.addRow("", self.chk_make_stars)
@@ -996,13 +1028,52 @@ class SyQonStarlessDialog(QDialog):
         form.addRow("", self.chk_rgb_perchan)
         form.addRow(self.tr("Stars-only extraction:"), self.cmb_stars_extract)
 
+        tip = self.tr("Size in pixels of the tiles the model processes at a time. Larger = fewer "
+                      "seams but more GPU memory. 512 is typical.")
+        self.spin_tile.setToolTip(tip)
+        form.labelForField(self.spin_tile).setToolTip(tip)
+        tip = self.tr("Pixels shared by neighboring tiles, blended to hide seams. Must be smaller "
+                      "than Tile size; 128 is typical with 512 tiles.")
+        self.spin_overlap.setToolTip(tip)
+        form.labelForField(self.spin_overlap).setToolTip(tip)
+        self.chk_mtf.setToolTip(self.tr(
+            "Stretches the image for the model and reverses the stretch afterwards, so linear "
+            "data stays linear. Leave on unless the image is already stretched."))
+        tip = self.tr("Background level the temporary stretch aims for (0.01 to 0.50). "
+                      "Higher = brighter stretched image for the model. 0.10 is typical.")
+        self.lbl_mtf_median.setToolTip(tip)
+        self.spin_mtf_median.setToolTip(tip)
+        self.chk_make_stars.setToolTip(self.tr(
+            "Also opens the removed stars as a new image (name ending in _stars), for adding back "
+            "later with Add Stars."))
+        self.chk_pad.setToolTip(self.tr(
+            "Adds a mirrored border before processing and crops it afterwards, so stars at the "
+            "image edges are removed cleanly."))
+        tip = self.tr("Width of the mirrored border added on each side, in pixels. "
+                      "256 is typical; larger is slower.")
+        self.spin_pad.setToolTip(tip)
+        form.labelForField(self.spin_pad).setToolTip(tip)
+        self.chk_amp.setToolTip(self.tr(
+            "Runs the model at half precision (fp16) on the GPU. Faster on some GPUs, at a small "
+            "cost in precision. Not used by the standalone CLI."))
+        tip = self.tr("How the stars-only image is computed. unscreen: for adding stars back with "
+                      "a Screen blend; cleaner around bright cores. subtract: original minus "
+                      "starless, for adding back with an Add blend.")
+        self.cmb_stars_extract.setToolTip(tip)
+        form.labelForField(self.cmb_stars_extract).setToolTip(tip)
+
         self.chk_live_preview = QCheckBox(self.tr("Live tile preview (slower)"), self)
         self.chk_live_preview.setChecked(False)
+        self.chk_live_preview.setToolTip(self.tr(
+            "Shows each tile in a separate window as it finishes. Integrated engine only."))
         lay.addWidget(self.chk_live_preview)
         lay.addWidget(formw)
 
         btns = QHBoxLayout()
         self.btn_process = QPushButton(self.tr("Process"), self)
+        self.btn_process.setToolTip(self.tr(
+            "Remove the stars from the image this window was opened for. An active mask limits "
+            "the change to its white areas."))
         self.btn_reset   = make_reset_button(self)
         self.btn_close   = QPushButton(self.tr("Close"), self)
         self.btn_process.clicked.connect(self._process)
@@ -1043,7 +1114,6 @@ class SyQonStarlessDialog(QDialog):
 
         self.cmb_engine.currentIndexChanged.connect(self._on_engine_changed)
         self.edt_cli_path.textChanged.connect(self._refresh_state)
-        self._toggle_bg(self.chk_show_bg.isChecked())
         self.cmb_model.currentTextChanged.connect(self._on_model_changed)
         self.chk_mtf.toggled.connect(lambda on: self.spin_mtf_median.setEnabled(bool(on)))
         self.spin_mtf_median.setEnabled(self.chk_mtf.isChecked())
@@ -1417,12 +1487,6 @@ class SyQonStarlessDialog(QDialog):
             print(f"[SyQon _have_model] exception: {e}")
             return False
 
-    def _toggle_bg(self, on: bool):
-        on = bool(on)
-        self.lbl_bginfo.setVisible(on)
-        self.lbl_target_bg.setVisible(on)
-        self.spin_bg.setVisible(on)
-
     def _refresh_state(self):
         standalone = (self._engine_mode() == "standalone_cli")
     
@@ -1535,16 +1599,18 @@ class SyQonStarlessDialog(QDialog):
     
         # AxiomV2.2: offer Signal 1.0 install immediately after Axiom install
         if mk == "axiomv2.2":
-            reply = QMessageBox.question(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            reply = ask_action(
                 self,
                 self.tr("Install Signal 1.0?"),
-                self.tr("Axiom V2.2 works with Signal 1.0 for star-core inpainting.\n\n"
-                "Would you like to install the Signal 1.0 model now?\n"
-                "(You can install it later via Install Downloaded Model…)"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes,
+                self.tr("Axiom V2.2 works with Signal 1.0 for star-core inpainting. "
+                        "You can also install it later with Install Downloaded Model…"),
+                [Action("signal", self.tr("Install Signal 1.0…"), "recommended",
+                        self.tr("Pick the Signal 1.0 model file you downloaded "
+                                "(signal_v1.pt) and install it now."))],
+                icon="question", cancel_label=self.tr("Not Now"),
             )
-            if reply == QMessageBox.StandardButton.Yes:
+            if reply == "signal":
                 sig_src_path, _ = QFileDialog.getOpenFileName(
                     self, self.tr("Select Signal 1.0 Model File (signal_v1.pt)"), "",
                     "Model Files (*.pt *.pth *.bin);;All Files (*)"
@@ -1575,12 +1641,17 @@ class SyQonStarlessDialog(QDialog):
             self._refresh_state()
             return
 
-        reply = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        reply = ask_action(
             self, self.tr("Remove Model"), self.tr("Remove the installed SyQon model from disk?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
+            [Action("keep", self.tr("Keep Model"), "recommended",
+                    self.tr("Leaves the model installed.")),
+             Action("remove", self.tr("Remove Model"), "risky",
+                    self.tr("Deletes the installed model file. To use it again, install "
+                            "it again from the file you downloaded."))],
+            icon="question",
         )
-        if reply != QMessageBox.StandardButton.Yes:
+        if reply != "remove":
             return
 
         try:
@@ -1630,14 +1701,14 @@ class SyQonStarlessDialog(QDialog):
         tile    = int(self.spin_tile.value())
         overlap = int(self.spin_overlap.value())
         if overlap >= tile:
-            QMessageBox.warning(self, "SyQon", self.tr("Overlap must be smaller than tile size."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.spin_overlap, self.tr(
+                "Set Overlap below the Tile size (for example 128 with 512 tiles), then click Process."))
             return
 
         pad_edges  = bool(self.chk_pad.isChecked())
         pad_pixels = int(self.spin_pad.value())
         target_bg  = float(self._auto_bg)
-        if self.chk_show_bg.isChecked():
-            target_bg = float(self.spin_bg.value())
 
         src = np.asarray(self.doc.image).astype(np.float32, copy=False)
         orig_was_mono = (src.ndim == 2) or (src.ndim == 3 and src.shape[2] == 1)
@@ -1684,7 +1755,10 @@ class SyQonStarlessDialog(QDialog):
                 exe_path = os.path.join(exe_path, "Contents", "MacOS", app_name)
             if not exe_path or not (os.path.isfile(exe_path) or os.path.isdir(exe_path)):
                 self._set_busy(False)
-                QMessageBox.warning(self, "SyQon", self.tr("Please select a valid Starless Standalone executable."))
+                self._refresh_state()
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.btn_cli_browse, self.tr(
+                    "Click Browse… and pick SyQon's standalone Starless program, then click Process."))
                 return
  
             # The real C++ CLI has no MTF/AMP/channel-mode/pad flags --
@@ -1721,7 +1795,12 @@ class SyQonStarlessDialog(QDialog):
         # --- Integrated model ---
         if not self._have_model():
             self._set_busy(False)
-            QMessageBox.warning(self, "SyQon", self.tr("SyQon model is not installed. Install it first."))
+            self._refresh_state()
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.btn_install, self.tr(
+                "The {0} model is not installed. Click Install Downloaded Model… and pick the model "
+                "file. No file yet? Click Get Starless Model Here… first."
+            ).format(_SYQON_MODEL_LABELS.get(self._model_kind(), self._model_kind())))
             return
 
         ckpt_path  = str(self._model_dst_path())
@@ -2101,6 +2180,25 @@ def _detect_starnet_version(exe: str) -> str:
 
     return "v2"
 
+def _starnet_guess_linear(doc) -> bool:
+    """Default answer for StarNet's "is the image linear?" question. Documents
+    carry no linear/stretched flag, so this is the rule Display-Stretch uses to
+    follow linear data (first_steps_tour.looks_linear: a median near black),
+    on the image scaled to 0..1 the way StarNet receives it."""
+    try:
+        from setiastro.saspro.first_steps_tour import looks_linear
+        a = np.asarray(doc.image)
+        if a.size == 0:
+            return False
+        step = max(1, int(max(a.shape[:2]) // 512))   # looks_linear's own sampling
+        s = a[::step, ::step].astype(np.float32)
+        mx = float(np.nanmax(a))
+        if np.isfinite(mx) and mx > 1.0:
+            s = s / mx
+        return bool(looks_linear(s))
+    except Exception:
+        return False
+
 def _run_starnet(main, doc, icon_path=None):
     import os
     import platform
@@ -2108,12 +2206,15 @@ def _run_starnet(main, doc, icon_path=None):
     import re
     from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
-    # --- Resolve StarNet exe, persist in settings
+    # --- Resolve StarNet exe, persist in settings. paths/starnet is the key
+    # Settings > Preferences edits, so it wins; starnet/exe_path is the old
+    # key, read as a fallback (both are written when a program is picked).
     exe = _get_setting_any(getattr(main, "settings", None),
-                           ("starnet/exe_path", "paths/starnet"), "")
+                           ("paths/starnet", "starnet/exe_path"), "")
     if not exe or not os.path.exists(exe):
         exe_path, _ = QFileDialog.getOpenFileName(
-            main, _tr("Select StarNet Executable"), "", "Executable Files (*)"
+            main, _tr("Select the StarNet program you installed (StarNet++ or StarNet2)"), "",
+            "Executable Files (*)"
         )
         if not exe_path:
             return
@@ -2134,11 +2235,17 @@ def _run_starnet(main, doc, icon_path=None):
         )
         return
 
-    # --- Ask linearity (SASv2 behavior)
+    # --- Ask linearity (SASv2 behavior); the default button is the image's
+    # likely answer, so Enter is right for most runs.
     reply = QMessageBox.question(
-        main, _tr("Image Linearity"), _tr("Is the current image linear?"),
+        main, _tr("Image Linearity"), _tr(
+            "Is the current image linear (not stretched yet)?\n\n"
+            "Yes: SASpro stretches it for StarNet and reverses the stretch afterwards, so the "
+            "result stays linear.\n"
+            "No: the image goes to StarNet as it is."),
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        QMessageBox.StandardButton.No
+        (QMessageBox.StandardButton.Yes if _starnet_guess_linear(doc)
+         else QMessageBox.StandardButton.No)
     )
     is_linear = (reply == QMessageBox.StandardButton.Yes)
     did_stretch = is_linear
@@ -2364,7 +2471,9 @@ def _run_starnet(main, doc, icon_path=None):
     # cancel kills subprocess
     dlg.cancel_button.clicked.connect(thr.cancel)
 
-    thr.start()
+    # Held until it finishes: `thr` is a local, dropped when this returns.
+    from setiastro.saspro.thread_keeper import start_owned_thread
+    start_owned_thread(thr)
     dlg.exec()
 
 def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path, did_stretch):
@@ -2388,10 +2497,30 @@ def _on_starnet_finished(main, doc, return_code, dialog, input_path, output_path
     dialog.append_text(f"\nProcess finished with return code {return_code}.\n")
     _tmp_dir = os.path.dirname(input_path)
     if return_code != 0:
-        QMessageBox.critical(main, _tr("StarNet Error"), _tr("StarNet failed with return code {0}.").format(return_code))
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(main, _tr("StarNet Error"), _tr(
+            "StarNet failed with return code {0}. Its own messages are in the StarNet Progress "
+            "window behind this box."
+        ).format(return_code), [
+            Action("locate", _tr("Choose Another StarNet Program…"), "advanced",
+                   _tr("Pick the StarNet command-line program (StarNet++ or StarNet2). "
+                       "SASpro remembers it and runs StarNet again.")),
+        ], icon="error", cancel_label=_tr("Close"))
         _safe_rm(input_path); _safe_rm(output_path)
         _safe_rmdir(_tmp_dir)
         dialog.close()
+        if choice == "locate":
+            from PyQt6.QtWidgets import QFileDialog
+            exe_path, _ = QFileDialog.getOpenFileName(
+                main, _tr("Select the StarNet program you installed (StarNet++ or StarNet2)"), "",
+                "Executable Files (*)"
+            )
+            if exe_path:
+                s = getattr(main, "settings", None)
+                if s:
+                    s.setValue("starnet/exe_path", exe_path)
+                    s.setValue("paths/starnet", exe_path)
+                _run_starnet(main, doc)
         return
     if not os.path.exists(output_path):
         QMessageBox.critical(main, _tr("StarNet Error"), _tr("Starless image was not created."))
@@ -2747,7 +2876,9 @@ def _darkstar_run_from_dialog(main, doc, cfg):
     dlg = _ProcDialog(main, title=_tr("Dark Star Progress"))
     dlg.append_text("Starting Dark Star (engine)…\n")
 
-    thr = _DarkStarThread(x, params, parent=dlg)
+    # No Qt parent (CLAUDE.md): thread_keeper holds it until it finishes, so
+    # closing the progress window mid-run can't destroy a running QThread.
+    thr = _DarkStarThread(x, params, parent=None)
 
     def _on_prog(done, total, stage):
         dlg.set_progress(done, total, stage)
@@ -2876,7 +3007,8 @@ def _darkstar_run_from_dialog(main, doc, cfg):
 
     dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for in-process engine.\n"))
     dlg.show()
-    thr.start()
+    from setiastro.saspro.thread_keeper import start_owned_thread
+    start_owned_thread(thr)
     dlg.exec()
 
 # ------------------------------------------------------------
@@ -3350,6 +3482,36 @@ class DarkStarConfigDialog(QDialog):
         form.addRow("", self.chk_disable_gpu)
         form.addRow("", self.chk_show_stars)
 
+        tip = self.tr("How the stars-only image is computed; the starless result is the same "
+                      "either way. unscreen: for adding stars back with a Screen blend. "
+                      "additive: original minus starless, for adding back with an Add blend.")
+        self.cmb_mode.setToolTip(tip)
+        form.labelForField(self.cmb_mode).setToolTip(tip)
+        tip = self.tr("Mono AI per channel: the mono model on R, G and B (three passes, slowest). "
+                      "Hybrid: mono-model brightness with the color model's color (two passes). "
+                      "Color AI only: the color model once (fastest).")
+        self.cmb_processing.setToolTip(tip)
+        form.labelForField(self.cmb_processing).setToolTip(tip)
+        tip = self.tr("Size in pixels of the tiles the model processes at a time. Larger = fewer "
+                      "tiles but more GPU memory. 512 is the default.")
+        self.cmb_chunk_size.setToolTip(tip)
+        form.labelForField(self.cmb_chunk_size).setToolTip(tip)
+        tip = self.tr("How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides "
+                      "seams better but is slower. 12.5% is the default.")
+        self.cmb_overlap.setToolTip(tip)
+        form.labelForField(self.cmb_overlap).setToolTip(tip)
+        tip = self.tr("Mirrored border in pixels added around the image before processing and "
+                      "cropped afterwards, so stars at the edges are removed cleanly. "
+                      "64 is the default.")
+        self.cmb_padding.setToolTip(tip)
+        form.labelForField(self.cmb_padding).setToolTip(tip)
+        self.chk_compatibility.setToolTip(self.tr(
+            "Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a "
+            "run fails with a GPU or out-of-memory error."))
+        self.chk_show_stars.setToolTip(self.tr(
+            "Also opens the removed stars as a new image (name ending in _stars), for adding back "
+            "later with Add Stars."))
+
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=self
@@ -3607,13 +3769,35 @@ def _run_sxt(main, doc, icon_path=None):
     s = QSettings()
     exe = str(s.value("rcastro/exe_path", ""))
     if not exe or not os.path.exists(exe):
-        QMessageBox.warning(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
             main, "StarXTerminator",
-            _tr("RC-Astro executable not set.\n\n"
-            "Open RC-Astro Tools from the toolbar and browse for the\n"
-            "rc-astro executable first, then try again.")
+            _tr("StarXTerminator runs through RC-Astro's rc-astro program, and SASpro "
+                "doesn't know where it is yet."),
+            [Action("locate", _tr("Locate rc-astro…"), "recommended",
+                    _tr("Pick rc-astro (rc-astro.exe on Windows). SASpro remembers it and "
+                        "opens StarXTerminator.")),
+             Action("open", _tr("Open RC-Astro Tools"), "advanced",
+                    _tr("Opens RC-Astro Tools on the StarXTerminator tab, where Browse… "
+                        "sets rc-astro."))],
+            icon="info",
         )
-        return
+        if choice == "locate":
+            from PyQt6.QtWidgets import QFileDialog
+            filt = ("Executable Files (*.exe);;All Files (*)" if os.name == "nt"
+                    else "All Files (*)")
+            fn, _ = QFileDialog.getOpenFileName(main, _tr("Select rc-astro Executable"), "", filt)
+            if not fn:
+                return
+            # The same keys RC-Astro Tools' Browse… writes.
+            s.setValue("rcastro/exe_path", fn)
+            try:
+                from setiastro.saspro.rcastro import _detect_cli_uses_device_flag
+                s.setValue("rcastro/uses_device_flag", bool(_detect_cli_uses_device_flag(fn)))
+            except Exception:
+                pass
+        elif choice != "open":
+            return
 
     icon = QIcon(icon_path) if icon_path else None
 

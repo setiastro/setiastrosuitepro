@@ -148,7 +148,7 @@ class EraserFillPicker(QWidget):
         self.rb_black = QRadioButton(self.tr("Black"))
         self.rb_median = QRadioButton(self.tr("Image median"))
         self.rb_color = QRadioButton(self.tr("Color"))
-        self.rb_black.setToolTip(self.tr("Paints 0.0 in every channel."))
+        self.rb_black.setToolTip(self.tr("Paints pure black (0.0 in every channel)."))
         if self._mono:
             self.rb_median.setToolTip(self.tr("Paints the image's median, measured when you choose this."))
         else:
@@ -163,7 +163,7 @@ class EraserFillPicker(QWidget):
 
         self.btn_color = QPushButton(self)
         self.btn_color.setFixedSize(34, 20)
-        self.btn_color.setToolTip(self.tr("Choose the fill color"))
+        self.btn_color.setToolTip(self.tr("Choose the fill color. Picking one also selects Color."))
         self.btn_color.clicked.connect(self._pick_color)
 
         self.lbl_value = QLabel(self)

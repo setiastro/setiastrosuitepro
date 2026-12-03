@@ -1,6 +1,11 @@
 #saspro.fitsmodifier.py
 from __future__ import annotations
 import os
+import copy
+import gzip
+import re
+import shutil
+import uuid
 from typing import Optional, Tuple
 
 import numpy as np
@@ -22,9 +27,164 @@ from setiastro.saspro.legacy.image_manager import (
     load_image as legacy_load_image,
     save_image as legacy_save_image,
     _drop_invalid_cards,    # ← new
+    _apply_roworder_flip,
+    _flip_vertical_wcs_header,
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
+
+# File names load_image reads as FITS (legacy.image_manager.load_image).
+_FITS_EXTS = ('.fits', '.fit', '.fts', '.fits.gz', '.fit.gz', '.fts.gz', '.fz')
+
+
+def _looks_like_fits(path) -> bool:
+    return bool(path) and str(path).lower().endswith(_FITS_EXTS)
+
+
+def _same_path(a, b) -> bool:
+    if not a or not b:
+        return False
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def _file_signature(path):
+    """(size, mtime) to tell whether a file changed on disk; None if unreadable."""
+    try:
+        st = os.stat(path)
+        return (st.st_size, st.st_mtime_ns)
+    except OSError:
+        return None
+
+
+class _HeaderOnlyHDU:
+    """One HDU's header, held in memory after its file was closed."""
+    __slots__ = ("header", "name")
+
+    def __init__(self, header, name):
+        self.header = header
+        self.name = name
+
+
+# Keywords that say how a data unit is laid out or scaled: the mandatory
+# structure, BZERO/BSCALE/BLANK, table columns and tile compression. Writing a
+# header back keeps the file's own cards for these, so no edit can change how
+# the (untouched) data bytes are read.
+_DATA_KEYWORD_RE = re.compile(
+    r"^(SIMPLE|XTENSION|BITPIX|NAXIS\d*|EXTEND|PCOUNT|GCOUNT|GROUPS|BZERO|BSCALE|"
+    r"BLANK|DATASUM|TFIELDS|THEAP|T(TYPE|FORM|BCOL|SCAL|ZERO|NULL|DIM|UNIT|DISP)\d+|"
+    r"P(TYPE|SCAL|ZERO)\d+|Z(IMAGE|CMPTYPE|BITPIX|NAXIS\d*|TILE\d+|NAME\d+|VAL\d+|"
+    r"MASKCMP|SIMPLE|TENSION|EXTEND|BLOCKED|PCOUNT|GCOUNT|HECKSUM|DATASUM|QUANTIZ|"
+    r"DITHER0|BLANK|SCALE|ZERO|THEAP))$")
+
+
+def _is_data_keyword(key) -> bool:
+    return bool(_DATA_KEYWORD_RE.match(str(key or "").strip().upper()))
+
+
+def _data_keyword_edits(baseline, edited) -> set:
+    """Data-layout keywords that differ between two headers."""
+    keys = {k for k in list(baseline.keys()) + list(edited.keys()) if _is_data_keyword(k)}
+    return {k for k in keys
+            if (k in baseline) != (k in edited) or baseline.get(k) != edited.get(k)}
+
+
+def _header_for_disk(raw_hdr, edited_hdr, compressed: bool):
+    """The header to write for one HDU: the file's own data-layout cards (in
+    file order, so the mandatory ones stay first), then every other card as
+    edited. CHECKSUM is dropped because it stops matching once the header
+    changes; DATASUM still matches, as the data is not touched."""
+    out = fits.Header()
+    for card in raw_hdr.cards:
+        if _is_data_keyword(card.keyword):
+            out.append(copy.copy(card), end=True)
+    # a tile-compressed image does not show its table's EXTNAME
+    if compressed and "EXTNAME" in raw_hdr and "EXTNAME" not in edited_hdr:
+        out.append(copy.copy(raw_hdr.cards["EXTNAME"]), end=True)
+    for card in edited_hdr.cards:
+        key = str(card.keyword).upper()
+        if _is_data_keyword(key) or key == "CHECKSUM":
+            continue
+        out.append(copy.copy(card), end=True)
+    return out
+
+
+def _copy_bytes(src, dst, start, length=None, chunk=8 << 20):
+    """Copy `length` bytes of src from `start` into dst (None: to the end)."""
+    src.seek(start)
+    while length is None or length > 0:
+        buf = src.read(chunk if length is None else min(chunk, length))
+        if not buf:
+            break
+        dst.write(buf)
+        if length is not None:
+            length -= len(buf)
+
+
+def _write_fits_with_headers(src_path, out_path, new_headers):
+    """Write the FITS file src_path to out_path with new HDU headers.
+
+    new_headers[i] replaces HDU i's header; None keeps the file's own header
+    bytes. Every data unit is copied byte for byte, so bit depth, BZERO/BSCALE
+    and tile compression come out exactly as they were (astropy's update mode
+    recompresses a quantized .fz image, which changes its pixels). out_path may
+    be src_path.
+    """
+    with open(src_path, "rb") as f:
+        magic = f.read(4)
+    if magic[:3] == b"BZh" or magic == b"PK\x03\x04":
+        raise ValueError("bzip2/zip-compressed FITS files can't be written here")
+    src_gz = magic[:2] == b"\x1f\x8b"
+
+    with fits.open(src_path, mode="readonly", memmap=False, lazy_load_hdus=False,
+                   disable_image_compression=True) as raw:
+        if len(raw) != len(new_headers):
+            raise ValueError(f"the file now has {len(raw)} HDUs, not {len(new_headers)}; reload it")
+        locs, blobs = [], []
+        for hdu, new in zip(raw, new_headers):
+            info = hdu.fileinfo()
+            locs.append((info["hdrLoc"], info["datLoc"]))
+            if new is None:
+                blobs.append(None)
+            else:
+                hdr = _header_for_disk(hdu.header, new, bool(hdu.header.get("ZIMAGE", False)))
+                blobs.append(hdr.tostring(sep="", endcard=True, padding=True).encode("ascii"))
+
+    same = _same_path(src_path, out_path)
+    if same and not src_gz and all(b is None or len(b) == d - h
+                                   for b, (h, d) in zip(blobs, locs)):
+        # every new header fills exactly the blocks of the old one: rewrite
+        # only those bytes, as astropy does, instead of the whole file
+        with open(src_path, "r+b") as f:
+            for b, (h, _d) in zip(blobs, locs):
+                if b is not None:
+                    f.seek(h)
+                    f.write(b)
+        return
+
+    gz_out = src_gz if same else out_path.lower().endswith(".gz")
+    tmp = f"{out_path}.{uuid.uuid4().hex[:8]}.tmp"
+    try:
+        with (gzip.open if src_gz else open)(src_path, "rb") as src, \
+                (gzip.open if gz_out else open)(tmp, "xb") as dst:
+            for i, (hdr_loc, dat_loc) in enumerate(locs):
+                if blobs[i] is None:
+                    _copy_bytes(src, dst, hdr_loc, dat_loc - hdr_loc)
+                else:
+                    dst.write(blobs[i])
+                nxt = locs[i + 1][0] if i + 1 < len(locs) else None
+                _copy_bytes(src, dst, dat_loc, None if nxt is None else nxt - dat_loc)
+        if same and os.name != "nt":
+            shutil.copymode(src_path, tmp)
+        os.replace(tmp, out_path)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
 
 class FITSModifier(QDialog):
     def __init__(self, file_path: Optional[str], header,
@@ -40,8 +200,17 @@ class FITSModifier(QDialog):
         self.image_manager = None  # stop using old ImageManager path
 
         self.file_path = file_path if (file_path and os.path.isfile(file_path)) else None
+        # Only a FITS file is edited on disk here. A TIFF, XISF, PNG... image
+        # shows the document's own header, held in memory.
+        if self.file_path and not _looks_like_fits(self.file_path):
+            self.file_path = None
 
+        # The headers live in memory (_HeaderOnlyHDU); the file is closed once
+        # read and written only by Save. _baseline: the headers as read, to
+        # tell which HDUs were edited. _file_sig: the file as it was then.
         self.hdul = None
+        self._baseline = []
+        self._file_sig = None
         self.current_hdu_index = 0
         self._fallback_header = header
 
@@ -58,18 +227,35 @@ class FITSModifier(QDialog):
         self.saveas_btn = QPushButton(self.tr("Save a Copy As…"))
         # self.apply_to_slot_btn = QPushButton("Apply to Slot Metadata")  # optional
 
+        hdu_tip = self.tr("A FITS file can hold several header-data units (HDUs). Pick which "
+                          "one's header to show and edit; 0 is the main image.")
+        self.hdu_combo.setToolTip(hdu_tip)
+        lbl_hdu = QLabel(self.tr("HDU:"))
+        lbl_hdu.setToolTip(hdu_tip)
+        self.open_btn.setToolTip(self.tr("Edit the header of another FITS file on disk instead "
+                                         "of the active image's."))
+        self.saveas_btn.setToolTip(self.tr("Write a new file you choose (FITS, TIFF, PNG, JPEG or "
+                                           "XISF) with the header shown here and the pixels of the "
+                                           "image it belongs to."))
+        self.save_btn.setToolTip(self.tr("Write the edited header into this FITS file. The pixel "
+                                         "data is copied unchanged. Nothing is written until you "
+                                         "click Save. An image already open in SASpro keeps its "
+                                         "old header until you open the file again."))
         top.addWidget(QLabel(self.tr("File:")))
         top.addWidget(self.path_label, 1)
-        top.addWidget(QLabel(self.tr("HDU:")))
+        top.addWidget(lbl_hdu)
         top.addWidget(self.hdu_combo)
         top.addWidget(self.open_btn)
         top.addWidget(self.reload_btn)
-        #top.addWidget(self.save_btn)
+        top.addWidget(self.save_btn)
         top.addWidget(self.saveas_btn)
         # top.addWidget(self.apply_to_slot_btn)
 
         batch = QHBoxLayout()
         self.batch_btn = QPushButton(self.tr("Batch Modify..."))
+        self.batch_btn.setToolTip(self.tr("Apply one keyword change to many FITS files at once. "
+                                          "The selected row's keyword, value and comment are "
+                                          "filled in for you."))
         batch.addStretch()
         batch.addWidget(self.batch_btn)
         batch.addStretch()
@@ -83,6 +269,8 @@ class FITSModifier(QDialog):
         self.tree.setUniformRowHeights(True)
         self.tree.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.tree.setToolTip(self.tr("Double-click a cell to edit it in place. Clicking a row also "
+                                     "copies it into the fields below for Add/Update or Delete Selected."))
         self.tree.setStyleSheet("""
         QTreeWidget::item:selected:active { background-color: #1E90FF; color: white; }
         QTreeWidget::item:selected:!active { background-color: #5AA7FF; color: white; }
@@ -97,6 +285,16 @@ class FITSModifier(QDialog):
         self.add_btn = QPushButton(self.tr("Add/Update"))
         self.del_btn = QPushButton(self.tr("Delete Selected"))
         self.all_hdus_chk = QCheckBox(self.tr("Apply add/update/delete to all HDUs"))
+        self.add_key_edit.setToolTip(self.tr("Keyword to add or change, e.g. OBJECT or FILTER. "
+                                             "Standard keywords are up to 8 characters."))
+        self.add_val_edit.setToolTip(self.tr("Value to store. Numbers and True/False are stored as "
+                                             "such, anything else as text. Put text in quotes to "
+                                             "keep a number as text."))
+        self.add_btn.setToolTip(self.tr("Set the keyword to this value in the header shown: added "
+                                        "if missing, replaced if present."))
+        self.del_btn.setToolTip(self.tr("Remove the selected row's keyword from the header shown."))
+        self.all_hdus_chk.setToolTip(self.tr("Make Add/Update and Delete Selected change every HDU "
+                                             "in the file, not only the one shown."))
         # shown with the checkbox: it is the only setting here
         self.btn_reset = make_reset_button(self)
         bottom.addWidget(self.add_key_edit)
@@ -167,6 +365,8 @@ class FITSModifier(QDialog):
         n = len(self.hdul) if self.hdul else 0
         self.all_hdus_chk.setVisible(n > 1)
         self.btn_reset.setVisible(n > 1)
+        # Save writes into the FITS file; an in-memory header has only Save a Copy As
+        self.save_btn.setVisible(bool(self.file_path))
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
@@ -205,8 +405,11 @@ class FITSModifier(QDialog):
                 except Exception:
                     pass
         self.hdul = fits.HDUList([phdu])
+        self._baseline = []
+        self._file_sig = None
         self._refresh_hdu_combo()
         self._populate_tree_from_header(phdu.header)
+        self._set_dirty(False)
 
     def _apply_to_slot_metadata(self):
         try:
@@ -235,35 +438,54 @@ class FITSModifier(QDialog):
         fn, _ = QFileDialog.getOpenFileName(self, self.tr("Open FITS"), self._last_dir(), self.tr("FITS files (*.fits *.fit *.fts *.fz)"))
         if not fn:
             return
+        if not self._ok_to_leave():
+            return
         self._load_file(fn)
 
     def _load_file(self, path) -> bool:
+        # Read the headers and close the file at once (never update mode):
+        # edits live in memory and reach the disk only through Save.
         try:
-            if self.hdul is not None:
-                self.hdul.close()
-        except Exception:
-            pass
-        try:
-            self.hdul = fits.open(path, mode='update', memmap=False)
+            hdus = []
+            with fits.open(path, mode='readonly', memmap=False, lazy_load_hdus=False) as f:
+                for hdu in f:
+                    hdr = fits.Header(hdu.header.cards)   # plain, detached Header
+                    # Sanitize to drop invalid cards (e.g. bad TELESCOP); this copies
+                    try:
+                        hdr = _drop_invalid_cards(hdr)
+                    except Exception as e:
+                        print(f"[FITSModifier] Header sanitize failed for HDU: {e}")
+                        hdr = hdr.copy()
+                    hdus.append(_HeaderOnlyHDU(hdr, getattr(hdu, 'name', 'UNKNOWN')))
         except Exception as e:
-            QMessageBox.warning(self, self.tr("Invalid FITS"),
-                                self.tr("This file does not appear to be a valid FITS:\n\n{0}\n\n{1}\n\n"
-                                "Tip: Choose a FITS file via 'Open FITS…' or edit an in-memory header.").format(path, e))
             self.hdul = None
+            self._baseline = []
+            self._file_sig = None
             self.file_path = None
             self.path_label.setText(self.tr("(no file)"))
             self.hdu_combo.clear()
             self._update_multi_hdu_ui()
+            self._set_dirty(False)
+            actions = [Action("open", self.tr("Open Another FITS File…"), "recommended",
+                              self.tr("Picks a different FITS file to edit."))]
+            if self._fallback_header is not None:
+                actions.append(Action("image", self.tr("Edit the Image's Header"), "neutral",
+                                      self.tr("Shows the open image's own header (held in "
+                                              "memory) instead.")))
+            choice = ask_action(
+                self, self.tr("Invalid FITS"),
+                self.tr("This file does not appear to be a valid FITS:\n\n{0}\n\n{1}").format(path, e),
+                actions, icon="error")
+            if choice == "open":
+                from PyQt6.QtCore import QTimer
+                QTimer.singleShot(0, self._choose_file)      # after this load has unwound
+            elif choice == "image":
+                self._init_from_header(self._fallback_header)
             return False
 
-        # Sanitize all HDU headers to drop invalid cards (e.g. bad TELESCOP)
-        for hdu in self.hdul:
-            try:
-                if isinstance(hdu.header, fits.Header):
-                    hdu.header = _drop_invalid_cards(hdu.header)
-            except Exception as e:
-                print(f"[FITSModifier] Header sanitize failed for HDU: {e}")
-
+        self.hdul = hdus
+        self._baseline = [h.header.copy() for h in hdus]
+        self._file_sig = _file_signature(path)
         self.file_path = path
         self.path_label.setText(path)
         self._save_last_dir(os.path.dirname(path))
@@ -272,16 +494,45 @@ class FITSModifier(QDialog):
         # Use the sanitized header for the current HDU
         hdr = self.hdul[self.current_hdu_index].header
         self._populate_tree_from_header(hdr)
+        self._set_dirty(False)
         return True
 
 
     def _reload(self):
         if not self.hdul and not self.file_path:
             return
+        if not self._ok_to_leave():
+            return
         if self.file_path:
             self._load_file(self.file_path)
         else:
-            self._populate_tree_from_header(self.hdul[0].header)
+            # back to the image's own header, as when the editor opened
+            self._init_from_header(self._fallback_header if self._fallback_header is not None
+                                   else fits.Header())
+
+    def _ok_to_leave(self) -> bool:
+        """Before unsaved edits would be dropped (close, Reload, Open FITS…):
+        ask Save / Discard / Cancel. True means go ahead."""
+        if not self._dirty:
+            return True
+        if self.file_path:
+            text = self.tr("The header changes are not saved to {0} yet. "
+                           "Save them?").format(os.path.basename(self.file_path))
+            save_a = Action("save", self.tr("Save"), "recommended",
+                            self.tr("Writes the changes into {0}, then carries on."
+                                    ).format(os.path.basename(self.file_path)))
+        else:
+            text = self.tr("The header changes are not saved yet. Save them to a new file?")
+            save_a = Action("save", self.tr("Save to a New File…"), "recommended",
+                            self.tr("Saves a copy with these changes, then carries on."))
+        clicked = ask_action(self, self.tr("Unsaved Header Changes"), text, [
+            save_a,
+            Action("discard", self.tr("Discard Changes"), "risky",
+                   self.tr("Drops the header changes made here.")),
+        ])
+        if clicked == "save":
+            return bool(self._save_in_place())
+        return clicked == "discard"
 
     def _refresh_hdu_combo(self):
         self.hdu_combo.blockSignals(True)
@@ -295,6 +546,8 @@ class FITSModifier(QDialog):
         self._update_multi_hdu_ui()
 
     def _on_hdu_changed(self, idx):
+        if not self.hdul or not (0 <= int(idx) < len(self.hdul)):
+            return   # combo cleared after a failed open
         self.current_hdu_index = int(idx)
         hdr = self.hdul[self.current_hdu_index].header
         hdr = _drop_invalid_cards(hdr)
@@ -307,24 +560,32 @@ class FITSModifier(QDialog):
             self.tree.clear()
             for card in header.cards:
                 key = card.keyword
+                orig = None
                 if key in ("HISTORY", "COMMENT"):
-                    val = ""
+                    # show the line's text: shown blank, any edit then saved
+                    # the header without a single HISTORY/COMMENT line
+                    val = str(card.value)
                     com = ""
                 else:
                     try:
-                        val = self._val_to_str(card.value)
+                        orig = card.value
+                        val = self._val_to_str(orig)
                         com = card.comment or ""
                     except VerifyError as e:
                         print(f"[FITSModifier] Skipping invalid card {key!r}: {e}")
                         continue  # Don't add this card to the tree
                 it = QTreeWidgetItem([key, val, com])
                 it.setFlags(it.flags() | Qt.ItemFlag.ItemIsEditable)
+                if orig is not None:
+                    try:  # so an untouched value keeps its type (see _collect_tree_into_header)
+                        it.setData(1, Qt.ItemDataRole.UserRole, orig)
+                    except Exception:
+                        pass
                 self.tree.addTopLevelItem(it)
             self.tree.resizeColumnToContents(0)
         finally:
             self.tree.blockSignals(False)
             self._populating = False
-            self._set_dirty(False)
 
 
 
@@ -347,7 +608,12 @@ class FITSModifier(QDialog):
                         new_header.add_comment(com)
                 continue
             try:
-                val = self._parse_val(val_txt)
+                # an untouched value keeps its type: text '0012' stays text
+                orig = it.data(1, Qt.ItemDataRole.UserRole)
+                if orig is not None and val_txt == self._val_to_str(orig):
+                    val = orig
+                else:
+                    val = self._parse_val(val_txt)
                 new_header[key] = (val, com if com else None)
             except Exception:
                 new_header[key] = (val_txt, com if com else None)
@@ -367,13 +633,51 @@ class FITSModifier(QDialog):
     def _edited_primary_header(self) -> fits.Header:
         """Header we’ll write back out (primary HDU for single-image saves)."""
         if self.hdul is not None and len(self.hdul) > 0:
-            return self.hdul[0].header.copy()
+            return self.hdul[self._image_hdu_index()].header.copy()
         if isinstance(self._fallback_header, fits.Header):
             return self._fallback_header.copy()
         return fits.Header()
 
+    def _image_hdu_index(self) -> int:
+        """The HDU holding the image: 0, unless the primary is empty (as in .fz)."""
+        for i, hdu in enumerate(self.hdul or []):
+            try:
+                h = hdu.header
+                if (int(h.get("NAXIS", 0) or 0) > 0
+                        and str(h.get("XTENSION", "IMAGE")).strip().upper() == "IMAGE"):
+                    return i
+            except Exception:
+                pass
+        return 0
+
+    def _changed_headers(self):
+        """Per HDU: its edited header if that differs from the file's, else None."""
+        out = []
+        for i, hdu in enumerate(self.hdul or []):
+            base = self._baseline[i] if i < len(self._baseline) else None
+            try:
+                same = base is not None and hdu.header.tostring() == base.tostring()
+            except Exception:
+                same = False
+            out.append(None if same else hdu.header)
+        return out
+
     def _active_doc(self):
         return self._doc_manager.get_active_document() if self._doc_manager else None
+
+    def _header_for_topdown_rows(self, edited_hdr, height):
+        """(header, file_is_bottom_up): the edited header turned to describe
+        top-down rows the way load_image turned the file's. The file's header
+        as read decides, not as edited here: a ROWORDER or PROGRAM edit re-tags
+        (as Save does) and must never re-order a copy's rows or mirror its WCS."""
+        idx = self._image_hdu_index()
+        as_read = self._baseline[idx] if idx < len(self._baseline) else edited_hdr
+        _img, as_read_td = _apply_roworder_flip(np.zeros((height, 1), np.float32), as_read)
+        if as_read_td is as_read:   # a new header only when it flipped
+            return edited_hdr, False
+        hdr = _flip_vertical_wcs_header(edited_hdr, height)
+        hdr["ROWORDER"] = (as_read_td["ROWORDER"], as_read_td.comments["ROWORDER"])
+        return hdr, True
 
     # 1) Change _write_to_path to optionally NOT touch the active doc
     def _write_to_path(self, out_path: str, *, update_doc_metadata: bool = True) -> bool:
@@ -384,12 +688,26 @@ class FITSModifier(QDialog):
         If update_doc_metadata=False, this is a pure 'Save Copy' and we leave the
         active document + dialog state untouched (no open, no rename).
         """
-        doc = self._active_doc()
+        # the image this editor was opened from, not whichever is active now
+        doc = self._get_active_doc()
+        # A FITS file opened here that is not that image's own file: the copy
+        # gets the file's own pixels, not the image's.
+        if self.file_path and not _same_path(
+                self.file_path, doc.metadata.get("file_path") if doc is not None else None):
+            return self._write_copy_of_file(out_path)
         if doc is None or doc.image is None:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("No active image/document to save."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No Image"))
             return False
 
         edited_hdr = self._edited_primary_header()
+        save_hdr, bottom_up = edited_hdr, False
+        if self.file_path:
+            # The header shown is the image's own FITS file as stored. load_image
+            # turned a BOTTOM-UP file's pixels top-down, so turn its header (WCS,
+            # ROWORDER) the same way; a FITS copy then goes back BOTTOM-UP like
+            # the file, as Save As does.
+            save_hdr, bottom_up = self._header_for_topdown_rows(edited_hdr, doc.image.shape[0])
 
         # pick format from the extension (fallback to doc’s current)
         ext = os.path.splitext(out_path)[1].lower().lstrip(".")
@@ -408,10 +726,11 @@ class FITSModifier(QDialog):
                 filename=out_path,
                 original_format=ext,
                 bit_depth=bit_depth,
-                original_header=edited_hdr,
+                original_header=save_hdr,
                 is_mono=is_mono,
                 image_meta=image_meta,
                 file_meta=file_meta,
+                fits_bottom_up=bottom_up,   # FITS only; other formats stay top-down
             )
         except Exception as e:
             QMessageBox.critical(self, self.tr("Save Error"), self.tr("Could not save:\n{0}").format(e))
@@ -423,30 +742,94 @@ class FITSModifier(QDialog):
             self.path_label.setText(out_path)
             doc.metadata["file_path"] = out_path
             doc.metadata["original_format"] = ext
-            doc.metadata["original_header"] = edited_hdr
+            doc.metadata["original_header"] = save_hdr
             doc.changed.emit()
             self._set_dirty(False)
 
         return True
 
 
-    def _save_in_place(self):
-        # If the editor was opened on a file, use that.
-        # Else use the active document’s file_path if present,
-        # otherwise fall back to Save As…
-        target = self.file_path
-        if not target:
-            doc = self._get_active_doc() 
-            target = (doc.metadata.get("file_path") if doc else None)
-            if not target:
+    def _write_copy_of_file(self, out_path: str) -> bool:
+        """Save a Copy As for the FITS file opened here: its own pixels with
+        the edited header(s). FITS out: the file's bytes, every data unit as it
+        is. Other formats: the pixels as load_image reads them."""
+        src = self.file_path
+        if not os.path.splitext(out_path)[1]:
+            out_path += next((e for e in _FITS_EXTS if src.lower().endswith(e)), ".fits")
+        try:
+            if _looks_like_fits(out_path):
+                _write_fits_with_headers(src, out_path, self._changed_headers())
+            else:
+                img, _hdr, bit_depth, is_mono = legacy_load_image(src)[:4]
+                if img is None:
+                    raise ValueError(f"could not read the pixels of {src}")
+                # load_image turned a BOTTOM-UP file top-down: turn its header the same way
+                hdr, _bu = self._header_for_topdown_rows(self._edited_primary_header(), img.shape[0])
+                ext = os.path.splitext(out_path)[1].lower().lstrip(".")
+                legacy_save_image(
+                    img_array=img,
+                    filename=out_path,
+                    original_format=ext,
+                    bit_depth=bit_depth,
+                    original_header=hdr,
+                    is_mono=is_mono,
+                )
+        except Exception as e:
+            QMessageBox.critical(self, self.tr("Save Error"), self.tr("Could not save:\n{0}").format(e))
+            return False
+        return True
+
+    def _save_in_place(self) -> bool:
+        """Save: write the edited header(s) into the FITS file opened here.
+        Only header bytes change; every data unit is copied as it is."""
+        if not self.file_path:
+            # No FITS file open (the header is the image's own, in memory):
+            # a copy is the only place these edits can go.
+            return self._save_as_copy()
+        path = self.file_path
+        if _file_signature(path) != self._file_sig:
+            choice = ask_action(
+                self, self.tr("File Changed"),
+                self.tr("{0} changed on disk after it was opened here. Saving replaces "
+                        "its header with the one shown here.").format(os.path.basename(path)),
+                [Action("copy", self.tr("Save a Copy Instead…"), "recommended",
+                        self.tr("Writes the changes to a new file; {0} stays as it is now."
+                                ).format(os.path.basename(path))),
+                 Action("anyway", self.tr("Save Anyway"), "risky",
+                        self.tr("Writes the header shown here into {0}; header changes made "
+                                "to the file since it was opened here are lost."
+                                ).format(os.path.basename(path)))])
+            if choice == "copy":
                 return self._save_as_copy()
-        # apply any in-tree edits first
-        self._sync_tree_to_header()
-        self._write_to_path(target)
+            if choice != "anyway":
+                return False
+
+        changed = self._changed_headers()
+        kept = set()
+        for base, new in zip(self._baseline, changed):
+            if new is not None:
+                kept |= _data_keyword_edits(base, new)
+        idx = self.current_hdu_index
+        if any(h is not None for h in changed):
+            try:
+                _write_fits_with_headers(path, path, changed)
+            except Exception as e:
+                QMessageBox.critical(self, self.tr("Save Error"), self.tr("Could not save:\n{0}").format(e))
+                return False
+            print(f"[FITSModifier] Saved header(s) to {path}")
+        # show what the file holds now (kept data keywords, no stale CHECKSUM)
+        self._load_file(path)
+        if 0 < idx < self.hdu_combo.count():
+            self.hdu_combo.setCurrentIndex(idx)
+        if kept:
+            QMessageBox.information(
+                self, self.tr("Header Saved"),
+                self.tr("These keywords describe how the pixel data is stored, so the file keeps "
+                        "its own values for them:\n{0}").format(", ".join(sorted(kept))))
+        return True
 
 
-    def _save_as_copy(self):
-        self._sync_tree_to_header()
+    def _save_as_copy(self) -> bool:
         last = self._settings().value("fits_modifier/last_dir", "", type=str) or ""
         path, _ = QFileDialog.getSaveFileName(
             self, self.tr("Save Image As"),
@@ -454,12 +837,15 @@ class FITSModifier(QDialog):
             self.tr("FITS (*.fits *.fit);;TIFF (*.tif *.tiff);;PNG (*.png);;JPEG (*.jpg *.jpeg);;XISF (*.xisf)")
         )
         if not path:
-            return
+            return False
         ok = self._write_to_path(path, update_doc_metadata=False)  # <<— key change
         if ok:
             self._save_last_dir(os.path.dirname(path))
+            if not self.file_path:
+                self._set_dirty(False)   # the in-memory header's only save is a copy
             # Optional: toast confirmation only
             QMessageBox.information(self, self.tr("Saved Copy"), self.tr("Saved a copy to:\n{0}").format(path))
+        return bool(ok)
 
 
     def _save_to_path(self, path: str) -> bool:
@@ -532,6 +918,8 @@ class FITSModifier(QDialog):
     def _add_or_update_keyword(self):
         key = self.add_key_edit.text().strip()
         if not key:
+            point_at(self.add_key_edit, self.tr("Type a keyword here first, or click a row in the "
+                                                "list above to fill it in."))
             return
         val = self.add_val_edit.text()
         com = self.add_com_edit.text()
@@ -545,12 +933,14 @@ class FITSModifier(QDialog):
             hdr = self.hdul[idx].header
             hdr[key] = (parsed_val, com if com else None)
 
-        if not self.all_hdus_chk.isChecked():
-            self._populate_tree_from_header(self.hdul[self.current_hdu_index].header)
+        # always: a stale tree's next cell edit would rebuild the header without it
+        self._populate_tree_from_header(self.hdul[self.current_hdu_index].header)
+        self._set_dirty(True)
 
     def _delete_selected(self):
         items = self.tree.selectedItems()
         if not items:
+            point_at(self.tree, self.tr("Click the row you want to delete in this list first."))
             return
         targets = range(len(self.hdul)) if self.all_hdus_chk.isChecked() and self.hdul else [self.current_hdu_index]
         for it in items:
@@ -570,6 +960,7 @@ class FITSModifier(QDialog):
                     if key in hdr:
                         del hdr[key]
         self._populate_tree_from_header(self.hdul[self.current_hdu_index].header)
+        self._set_dirty(True)
 
     # ---- value parsing helpers ----
     def _parse_val(self, s: str):
@@ -598,13 +989,14 @@ class FITSModifier(QDialog):
             return "nan"
         return str(v)
 
-    def closeEvent(self, e):
-        try:
-            if self.hdul is not None:
-                self.hdul.close()
-        except Exception:
-            pass
-        super().closeEvent(e)
+    def reject(self):
+        # Esc lands here, and so does the window's X (QDialog.closeEvent calls
+        # reject() and keeps the dialog open if it is still visible after).
+        # No file is held open, so there is nothing else to close.
+        if not self._ok_to_leave():
+            return
+        self._set_dirty(False)   # asked once; don't ask again on the way out
+        super().reject()
 
     # ---- QSettings helpers ----
     def _settings(self):
@@ -631,22 +1023,36 @@ class BatchFITSHeaderDialog(QDialog):
 
         row1 = QHBoxLayout()
         self.files_edit = QLineEdit(); self.files_edit.setPlaceholderText(self.tr("No files selected"))
+        self.files_edit.setReadOnly(True)   # a summary only: the files come from Choose FITS Files…
         self.pick_btn = QPushButton(self.tr("Choose FITS Files…"))
+        self.pick_btn.setToolTip(self.tr("Pick the FITS files to change. They are edited in place, "
+                                         "so keep a backup."))
         row1.addWidget(self.files_edit, 1); row1.addWidget(self.pick_btn)
 
         row2 = QHBoxLayout()
         self.key_edit = QLineEdit(); self.key_edit.setPlaceholderText(self.tr("KEYWORD"))
-        self.val_edit = QLineEdit(); self.val_edit.setPlaceholderText(self.tr("Value (leave blank for delete)"))
+        self.val_edit = QLineEdit(); self.val_edit.setPlaceholderText(self.tr("Value"))
         self.com_edit = QLineEdit(); self.com_edit.setPlaceholderText(self.tr("Comment (optional)"))
+        self.key_edit.setToolTip(self.tr("Keyword to change in every selected file, e.g. OBJECT "
+                                         "or FILTER."))
+        self.val_edit.setToolTip(self.tr(
+            "Value to write in Add/Update mode. Delete mode ignores it, except for HISTORY or "
+            "COMMENT: then only lines with this text go (leave value and comment blank to remove all)."))
         row2.addWidget(self.key_edit); row2.addWidget(self.val_edit); row2.addWidget(self.com_edit)
 
         row3 = QHBoxLayout()
         self.mode_combo = QComboBox()
         self.mode_combo.addItem(self.tr("Add/Update"), "Add/Update")
         self.mode_combo.addItem(self.tr("Delete"), "Delete")
+        self.mode_combo.setToolTip(self.tr("Add/Update writes the keyword into each file; Delete "
+                                           "removes it."))
         self.all_hdus_chk = QCheckBox(self.tr("Apply to all HDUs"))
+        self.all_hdus_chk.setToolTip(self.tr("Change every HDU (extension) in each file, not only "
+                                             "the primary header."))
         self.add_if_missing_chk = QCheckBox(self.tr("Add if missing (for Add/Update)"))
         self.add_if_missing_chk.setChecked(True)
+        self.add_if_missing_chk.setToolTip(self.tr("Ticked, files without the keyword get it added. "
+                                                   "Unticked, only files that already have it are changed."))
         row3.addWidget(self.mode_combo)
         row3.addWidget(self.all_hdus_chk)
         row3.addWidget(self.add_if_missing_chk)
@@ -654,6 +1060,7 @@ class BatchFITSHeaderDialog(QDialog):
 
         row4 = QHBoxLayout()
         self.run_btn = QPushButton(self.tr("Run"))
+        self.run_btn.setToolTip(self.tr("Edit the selected files on disk now. This cannot be undone."))
         self.reset_btn = make_reset_button(self)
         self.close_btn = QPushButton(self.tr("Close"))
         row4.addStretch(); row4.addWidget(self.run_btn); row4.addWidget(self.reset_btn); row4.addWidget(self.close_btn)
@@ -716,11 +1123,17 @@ class BatchFITSHeaderDialog(QDialog):
 
     def _run(self):
         if not self.files:
-            QMessageBox.warning(self, self.tr("No files"), self.tr("Please choose one or more FITS files."))
+            point_at(self.pick_btn, self.tr("Click Choose FITS Files… and select the files to "
+                                            "change first."))
             return
         key = self.key_edit.text().strip()
         if not key:
-            QMessageBox.warning(self, self.tr("Missing keyword"), self.tr("Please enter a FITS keyword."))
+            point_at(self.key_edit, self.tr("Type the keyword to change here first, for example "
+                                            "OBJECT."))
+            return
+        if _is_data_keyword(key):
+            point_at(self.key_edit, self.tr("{0} describes how the pixel data is stored, so it "
+                                            "can't be changed here.").format(key.upper()))
             return
 
         mode = self.mode_combo.currentData()
@@ -732,7 +1145,13 @@ class BatchFITSHeaderDialog(QDialog):
         n_ok, n_err = 0, 0
         for fp in self.files:
             try:
-                with fits.open(fp, mode='update', memmap=False) as hdul:
+                # Edit detached copies of the headers, then write them back with
+                # every data unit copied as it is (astropy's update mode
+                # recompresses a quantized .fz image, changing its pixels).
+                with fits.open(fp, mode='readonly', memmap=False, lazy_load_hdus=False) as f:
+                    hdul = [_HeaderOnlyHDU(_drop_invalid_cards(fits.Header(h.header.cards)), h.name)
+                            for h in f]
+                    before = [h.header.tostring() for h in hdul]
                     targets = range(len(hdul)) if apply_all_hdus else [0]
                     if mode == "Delete":
                         for i in targets:
@@ -752,7 +1171,6 @@ class BatchFITSHeaderDialog(QDialog):
                             else:
                                 if key in hdr:
                                     del hdr[key]
-                        hdul.flush()
                     else:
                         try:
                             val = self._parse_val(value_txt)
@@ -762,7 +1180,10 @@ class BatchFITSHeaderDialog(QDialog):
                             hdr = hdul[i].header
                             if key in hdr or add_if_missing:
                                 hdr[key] = (val, com if com else None)
-                        hdul.flush()
+                changed = [h.header if h.header.tostring() != b else None
+                           for h, b in zip(hdul, before)]
+                if any(c is not None for c in changed):
+                    _write_fits_with_headers(fp, fp, changed)
                 n_ok += 1
             except Exception as e:
                 print(f"[Batch FITS] Error on {fp}: {e}")

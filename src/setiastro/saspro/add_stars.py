@@ -19,6 +19,8 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 try:
     import cv2
@@ -431,6 +433,9 @@ class AddStarsDialog(QDialog):
         self.scroll_area.setWidgetResizable(False)
         self.scroll_area.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll_area.setWidget(self.preview_label)
+        self.scroll_area.setToolTip(self.tr(
+            "Live preview of the blend. Zoom with the buttons below or the mouse wheel; "
+            "when zoomed in, use the scroll bars to move around."))
         layout.addWidget(self.scroll_area)
 
         # Zoom row (standardized themed toolbuttons)
@@ -470,10 +475,36 @@ class AddStarsDialog(QDialog):
         btn_stars_file = QPushButton(self.tr("Load from File")); btn_stars_file.clicked.connect(lambda: self._load_from_file('stars'))
         grid.addWidget(btn_stars_file, 2, 2)
 
+        tip = self.tr("How the stars combine with the background. Screen keeps bright stars from "
+                      "clipping and reverses Remove Stars' unscreen mode; Add is a straight sum and "
+                      "reverses its additive mode.")
+        self.cmb_blend.setToolTip(tip); grid.itemAtPosition(0, 0).widget().setToolTip(tip)
+        tip = self.tr("The starless background. Apply writes the result into this image (into the "
+                      "active image if it came from a file). Its active mask, if any, limits where "
+                      "stars are added.")
+        self.cmb_starless.setToolTip(tip); grid.itemAtPosition(1, 0).widget().setToolTip(tip)
+        tip = self.tr("The stars-only image to add back, for example the stars output of Remove "
+                      "Stars. It must be the same size as the starless image.")
+        self.cmb_stars.setToolTip(tip); grid.itemAtPosition(2, 0).widget().setToolTip(tip)
+        btn_sless_file.setToolTip(self.tr(
+            "Load the starless image from a FITS, TIFF, XISF, PNG or JPG file instead of an open "
+            "image. Apply then writes the result into the active image."))
+        btn_stars_file.setToolTip(self.tr(
+            "Load the stars-only image from a FITS, TIFF, XISF, PNG or JPG file instead of an "
+            "open image."))
+
+        lbl_how = QLabel(self.tr(
+            "Starless View is the background and receives the result when you click Apply. "
+            "Stars-Only View is the stars layer added on top of it. Both must be the same size."))
+        lbl_how.setWordWrap(True)
+        soft_text(lbl_how)
+        layout.addWidget(lbl_how)
+
         layout.addLayout(grid)
 
         refresh_row = QHBoxLayout()
         btn_refresh = QPushButton(self.tr("Refresh Views"))
+        btn_refresh.setToolTip(self.tr("Rebuild both lists after opening or closing images in SASpro."))
         btn_refresh.clicked.connect(self._populate_doc_combos)
         refresh_row.addStretch(1)
         refresh_row.addWidget(btn_refresh)
@@ -481,8 +512,12 @@ class AddStarsDialog(QDialog):
 
         # Ratio slider
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Blend Ratio (Screen/Add Intensity):")))
+        lbl_ratio = QLabel(self.tr("Blend Ratio (Screen/Add Intensity):"))
+        row.addWidget(lbl_ratio)
         self.slider_ratio = QSlider(Qt.Orientation.Horizontal)
+        tip = self.tr("How strongly the stars are mixed in: 0 leaves the starless image untouched, "
+                      "100 is the full Screen or Add result. Lower it to tone the stars down.")
+        lbl_ratio.setToolTip(tip); self.slider_ratio.setToolTip(tip)
         self.slider_ratio.setRange(0, 100); self.slider_ratio.setValue(100)
         self.slider_ratio.setTickInterval(10); self.slider_ratio.setTickPosition(QSlider.TickPosition.TicksBelow)
         self.slider_ratio.valueChanged.connect(self.update_preview)
@@ -493,6 +528,9 @@ class AddStarsDialog(QDialog):
         brow = QHBoxLayout()
         brow.addStretch(1)
         btn_apply = QPushButton(self.tr("Apply")); btn_apply.clicked.connect(self._apply)
+        btn_apply.setToolTip(self.tr(
+            "Write the blend into the Starless View image as an undoable Stars Added step, "
+            "then close."))
         self.btn_apply = btn_apply
         self.btn_reset = make_reset_button(self); self.btn_reset.clicked.connect(self._reset_to_factory)
         btn_cancel= QPushButton(self.tr("Cancel")); btn_cancel.clicked.connect(self.reject)
@@ -514,6 +552,10 @@ class AddStarsDialog(QDialog):
         # signals for combos
         self.cmb_starless.currentIndexChanged.connect(self._pick_starless_from_combo)
         self.cmb_stars.currentIndexChanged.connect(self._pick_stars_from_combo)
+        # The "Load from File" entry opens the file picker. activated is the
+        # user's pick only (not a programmatic setCurrentIndex or a restore).
+        self.cmb_starless.activated.connect(lambda i: self._on_source_activated('starless', i))
+        self.cmb_stars.activated.connect(lambda i: self._on_source_activated('stars', i))
 
         def _save():
             self._save_ui_state()
@@ -525,10 +567,12 @@ class AddStarsDialog(QDialog):
 
     # Populate combos with open docs (+ sentinel for file)
     def _populate_doc_combos(self):
-        items = [("Select View", None)]
+        # Entries are keyed by item data: None = "Select View", "file" = "Load
+        # from File", otherwise the document. The labels are display only.
+        items = [(self.tr("Select View"), None)]
         for name, d in _iter_open_docs(self.main):
             items.append((name, d))
-        items.append(("Load from File", "file"))
+        items.append((self.tr("Load from File"), "file"))
 
         # prevent currentIndexChanged from firing while we rebuild lists
         self.cmb_starless.blockSignals(True)
@@ -542,26 +586,45 @@ class AddStarsDialog(QDialog):
         finally:
             self.cmb_starless.blockSignals(False)
             self.cmb_stars.blockSignals(False)
+        # the entry each list goes back to when a file pick is cancelled
+        self._src_idx = {"starless": 0, "stars": 0}
 
     # File load ----------------------------------------------------------------
-    def _load_from_file(self, which: str):
+    def _on_source_activated(self, which: str, index: int):
+        """The user picked an entry; "Load from File" opens the file picker. A
+        cancelled or failed pick puts the list back on the previous entry."""
+        cmb = self.cmb_starless if which == 'starless' else self.cmb_stars
+        if cmb.itemData(index) != "file":
+            return
+        if not self._load_from_file(which):
+            prev = getattr(self, "_src_idx", {}).get(which, 0)
+            if 0 <= prev < cmb.count() and prev != cmb.currentIndex():
+                cmb.blockSignals(True)
+                cmb.setCurrentIndex(prev)
+                cmb.blockSignals(False)
+                self._save_ui_state()
+
+    def _load_from_file(self, which: str) -> bool:
         fn, _ = QFileDialog.getOpenFileName(
             self, self.tr("Select Starless Image") if which=='starless' else self.tr("Select Stars-Only Image"), "",
             "Image Files (*.png *.tif *.tiff *.fits *.fit *.xisf *.jpg *.jpeg)"
         )
         if not fn:
-            return
+            return False
         img, _, _, _ = load_image(fn)
         if img is None:
             QMessageBox.critical(self, self.tr("Load Error"), self.tr("Failed to load: {0}").format(os.path.basename(fn)))
-            return
+            return False
         if which == 'starless':
             self.starless = self._to_rgb01(img)
             self.cmb_starless.setCurrentIndex(self.cmb_starless.count()-1)  # "Load from File"
+            self._src_idx = dict(getattr(self, "_src_idx", {}), starless=self.cmb_starless.count()-1)
         else:
             self.stars_only = self._to_rgb01(img)
             self.cmb_stars.setCurrentIndex(self.cmb_stars.count()-1)
+            self._src_idx = dict(getattr(self, "_src_idx", {}), stars=self.cmb_stars.count()-1)
         self.update_preview()
+        return True
 
     @staticmethod
     def _resolve_doc_object(doc_like):
@@ -591,25 +654,33 @@ class AddStarsDialog(QDialog):
     # Combo selects ------------------------------------------------------------
     def _pick_starless_from_combo(self):
         data = self.cmb_starless.currentData()
+        if data != "file":
+            self._src_idx = dict(getattr(self, "_src_idx", {}), starless=self.cmb_starless.currentIndex())
         if data is None or data == "file":
-            # None or "Load from File" (the button sets image)
+            # None or "Load from File" (picking it opens the file picker)
             self.update_preview()
             return
         img = _doc_image(data)
         if img is None:
-            QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected starless view has no image."))
+            point_at(self.cmb_starless, self.tr(
+                "That view no longer has an image. Click Refresh Views, then pick the starless "
+                "image again."))
             return
         self.starless = self._to_rgb01(img)
         self.update_preview()
 
     def _pick_stars_from_combo(self):
         data = self.cmb_stars.currentData()
+        if data != "file":
+            self._src_idx = dict(getattr(self, "_src_idx", {}), stars=self.cmb_stars.currentIndex())
         if data is None or data == "file":
             self.update_preview()
             return
         img = _doc_image(data)
         if img is None:
-            QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected stars-only view has no image."))
+            point_at(self.cmb_stars, self.tr(
+                "That view no longer has an image. Click Refresh Views, then pick the stars-only "
+                "image again."))
             return
         self.stars_only = self._to_rgb01(img)
         self.update_preview()
@@ -674,7 +745,7 @@ class AddStarsDialog(QDialog):
             self.blended_image = None
             self._pix = None
             self.preview_label.clear()
-            QMessageBox.critical(self, self.tr("Size Mismatch"), self.tr("Starless and Stars-Only views are different sizes."))
+            self._point_at_size_mismatch()
             return
         H, W = self.starless.shape[:2]
         scale = float(self.scale_factor)
@@ -689,6 +760,14 @@ class AddStarsDialog(QDialog):
         thr.finished.connect(self._on_preview_finished)
         self._pv_thread = thr
         start_owned_thread(thr)
+
+    def _point_at_size_mismatch(self):
+        """The two layers differ in size: say so at the Stars-Only picker."""
+        def _wh(a):
+            return "{0}×{1}".format(a.shape[1], a.shape[0])
+        point_at(self.cmb_stars, self.tr(
+            "The starless image is {0} and the stars-only image is {1}. Pick two images of the "
+            "same size.").format(_wh(self.starless), _wh(self.stars_only)))
 
     def _on_preview_ready(self, res: dict):
         if "error" in res:
@@ -780,9 +859,16 @@ class AddStarsDialog(QDialog):
         """
         if thread_running(self._apply_thread):
             return
-        if (self.starless is None or self.stars_only is None
-                or self.starless.shape != self.stars_only.shape):
-            QMessageBox.warning(self, self.tr("No Blend"), self.tr("No blended image to apply."))
+        if self.starless is None:
+            point_at(self.cmb_starless, self.tr(
+                "Pick the starless image in this list (or click Load from File), then click Apply."))
+            return
+        if self.stars_only is None:
+            point_at(self.cmb_stars, self.tr(
+                "Pick the stars-only image in this list (or click Load from File), then click Apply."))
+            return
+        if self.starless.shape != self.stars_only.shape:
+            self._point_at_size_mismatch()
             return
 
         sel = self.cmb_starless.currentData()
@@ -805,8 +891,9 @@ class AddStarsDialog(QDialog):
             target_doc = self._resolve_doc_object(sel)
 
         if target_doc is None:
-            QMessageBox.warning(self, self.tr("No Target"),
-                                self.tr("Pick a starless view to overwrite (or activate a destination window)."))
+            point_at(self.cmb_starless, self.tr(
+                "Choose where the result goes: pick an open starless image in this list, or "
+                "click the image window that should receive it, then click Apply."))
             return
 
         mode, r, m = self._blend_inputs()
@@ -866,9 +953,11 @@ class AddStarsDialog(QDialog):
             s.setValue(self._k("blend_type"), str(self.cmb_blend.currentText()))
             s.setValue(self._k("ratio"), int(self.slider_ratio.value()))
 
-            # Save selections as LABELS (stable), not doc pointers
-            s.setValue(self._k("starless_label"), str(self.cmb_starless.currentText()))
-            s.setValue(self._k("stars_label"),   str(self.cmb_stars.currentText()))
+            # Save selections as document LABELS (stable), not doc pointers. The
+            # "Select View" / "Load from File" entries save as "" (their labels
+            # are translated; a loaded file is not reopened next time anyway).
+            s.setValue(self._k("starless_label"), self._source_label_to_save(self.cmb_starless))
+            s.setValue(self._k("stars_label"),   self._source_label_to_save(self.cmb_stars))
 
             try:
                 s.sync()
@@ -876,6 +965,22 @@ class AddStarsDialog(QDialog):
                 pass
         except Exception:
             pass
+
+    @staticmethod
+    def _source_label_to_save(cmb) -> str:
+        data = cmb.currentData()
+        return "" if (data is None or data == "file") else str(cmb.currentText())
+
+    @staticmethod
+    def _find_doc_entry(cmb, label: str) -> int:
+        """Index of the document entry with this label, or -1."""
+        if not label:
+            return -1
+        for i in range(cmb.count()):
+            data = cmb.itemData(i)
+            if data is not None and data != "file" and cmb.itemText(i) == label:
+                return i
+        return -1
 
     def _restore_ui_state(self):
         self._restoring_ui = True
@@ -900,17 +1005,18 @@ class AddStarsDialog(QDialog):
             self.slider_ratio.setValue(max(0, min(100, r)))
             self.slider_ratio.blockSignals(False)
 
-            # selections by label
-            sl_lab = str(s.value(self._k("starless_label"), "Select View"))
-            st_lab = str(s.value(self._k("stars_label"), "Select View"))
+            # selections by document label ("" or an old "Select View" /
+            # "Load from File" finds no document and stays on Select View)
+            sl_lab = str(s.value(self._k("starless_label"), ""))
+            st_lab = str(s.value(self._k("stars_label"), ""))
 
-            j = self.cmb_starless.findText(sl_lab)
+            j = self._find_doc_entry(self.cmb_starless, sl_lab)
             if j >= 0:
                 self.cmb_starless.blockSignals(True)
                 self.cmb_starless.setCurrentIndex(j)
                 self.cmb_starless.blockSignals(False)
 
-            k = self.cmb_stars.findText(st_lab)
+            k = self._find_doc_entry(self.cmb_stars, st_lab)
             if k >= 0:
                 self.cmb_stars.blockSignals(True)
                 self.cmb_stars.setCurrentIndex(k)
@@ -946,7 +1052,8 @@ def add_stars(main):
     if callable(doc):
         doc = doc()
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, _tr("No Image"), _tr("Please activate a destination image window first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("No Image"))
         return
 
     dlg = AddStarsDialog(main, parent=main)

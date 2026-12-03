@@ -618,6 +618,7 @@ class StackingMonitorDialog(QDialog):
         bot.addWidget(self.btn_stop)
 
         btn_clear = QPushButton(self.tr("Clear"))
+        btn_clear.setToolTip(self.tr("Empty this list of steps and the total time shown below it."))
         btn_clear.setFixedHeight(26)
         btn_clear.clicked.connect(self.clear)
         bot.addWidget(btn_clear)

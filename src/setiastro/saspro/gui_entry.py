@@ -1741,6 +1741,16 @@ def main(argv: list[str] | None = None, *, _skip_handoff: bool = False) -> int:
             logging.info("File dialogs: %s", _fdlg.describe())
         except Exception:
             pass
+        try:
+            from setiastro.saspro.widgets import tooltip_wrap as _ttw
+            _ttw.install()   # long tooltips wrap instead of running off screen
+        except Exception:
+            pass
+        try:
+            from setiastro.saspro.widgets import dialog_wrap as _dw
+            _dw.install()    # long input-dialog prompts wrap too
+        except Exception:
+            pass
     except Exception as e:
         print(f"Warning: could not initialize file logging at {log_file_path}: {e}")
 

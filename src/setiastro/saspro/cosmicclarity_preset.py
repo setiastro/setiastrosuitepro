@@ -307,12 +307,16 @@ def run_cosmicclarity_via_preset(main, preset: dict | None = None, *, doc=None, 
             if ctx is not None:
                 failure = "Cosmic Clarity: no image to process."
                 return False
-            QMessageBox.warning(main, "Cosmic Clarity", _tr("Load an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(main, "Cosmic Clarity")
             return False
 
         dlg = CosmicClarityDialogPro(main, doc, headless=True, bypass_guard=True)
         if getattr(dlg, "_headless", False) is not True:
-            failure = "Cosmic Clarity: another Cosmic Clarity run is in progress."
+            # The dialog stopped in __init__; with bypass_guard that means the
+            # models are missing, and it says so in _headless_error.
+            failure = (getattr(dlg, "_headless_error", None)
+                       or "Cosmic Clarity: another Cosmic Clarity run is in progress.")
             return False
 
         try:
@@ -328,7 +332,8 @@ def run_cosmicclarity_via_preset(main, preset: dict | None = None, *, doc=None, 
             # _run_main returned before starting the worker (no image, a
             # missing model, ...) and has already said why. Waiting for
             # finished() here would block forever.
-            failure = "Cosmic Clarity did not start (see the message shown)."
+            failure = (getattr(dlg, "_headless_error", None)
+                       or "Cosmic Clarity did not start (see the message shown).")
             try:
                 dlg.close()
                 dlg.deleteLater()
@@ -362,6 +367,17 @@ def run_cosmicclarity_via_preset(main, preset: dict | None = None, *, doc=None, 
                 setattr(main, name, False)
         if failure and ctx is not None:
             raise RuntimeError(failure)
+        if failure:
+            # Shortcut drops and bundles get no prompt from a headless run, so
+            # say in the log why nothing was applied.
+            try:
+                log = getattr(main, "_log", None)
+                if callable(log):
+                    log(failure)
+                else:
+                    print(failure)
+            except Exception:
+                pass
 
 
 
@@ -388,9 +404,16 @@ class _CosmicClarityPresetDialog(QDialog):
         self.mode.setCurrentText(str(p.get("mode", "sharpen")))
         self.mode.currentTextChanged.connect(self._mode_changed)
         f.addRow(self.tr("Mode:"), self.mode)
+        tip = self.tr("sharpen, denoise, both (sharpen, then denoise), or superres (Super Resolution: "
+                      "upscale 2x to 4x). Only the settings for the chosen mode are shown.")
+        self.mode.setToolTip(tip)
+        f.labelForField(self.mode).setToolTip(tip)
 
         self.gpu = QCheckBox(self.tr("Use GPU"))
         self.gpu.setChecked(bool(p.get("gpu", True)))
+        self.gpu.setToolTip(self.tr(
+            "Uses your GPU when one is available and falls back to the CPU if the GPU fails. "
+            "Off runs on the CPU only, which is slower."))
         f.addRow(self.gpu)
 
         self.ab_first = QCheckBox(self.tr("Run Aberration Remover first"))
@@ -400,19 +423,27 @@ class _CosmicClarityPresetDialog(QDialog):
 
         self.newview = QCheckBox(self.tr("Create new view"))
         self.newview.setChecked(bool(p.get("create_new_view", False)))
+        self.newview.setToolTip(self.tr(
+            "On: the result opens in a new window and the original stays as it is. "
+            "Off: the result replaces the image (Undo brings it back)."))
         f.addRow(self.newview)
 
         # --- Global controls (apply to sharpen AND denoise) ---
         self.compat = QCheckBox(self.tr("GPU Compatibility Mode (slower, safer)"))
         self.compat.setChecked(bool(p.get("compat_mode", p.get("denoise_compat_mode", False))))
         self.compat.setToolTip(self.tr(
-            "Safer inference settings. Recommended if sharpen/denoise fails,\n"
-            "hangs, or produces GPU errors on older hardware."
+            "Uses safer inference settings for Cosmic Clarity processing.\n"
+            "Recommended if sharpen or denoise fails, hangs, or produces GPU errors on older or fragile hardware."
         ))
         f.addRow(self.compat)
 
         self.temp_stretch = QCheckBox(self.tr("Temporary Stretch for AI (linear assist)"))
         self.temp_stretch.setChecked(bool(p.get("temp_stretch", False)))
+        self.temp_stretch.setToolTip(self.tr(
+            "Stretches the image before the AI runs and reverses the stretch afterwards, so linear "
+            "data looks like what the models were trained on. When off, a stretch is still applied "
+            "automatically to very dark (linear) images."
+        ))
         f.addRow(self.temp_stretch)
 
         self.target_median = QDoubleSpinBox()
@@ -424,6 +455,11 @@ class _CosmicClarityPresetDialog(QDialog):
             self.target_median.setValue(0.25)
         self._target_median_label = QLabel(self.tr("Target Median (0.01–0.50):"))
         f.addRow(self._target_median_label, self.target_median)
+        tip = self.tr("Background level the temporary stretch aims for. Raise it (about 0.30) for "
+                      "very dim linear data; lower it (about 0.15) for data that is already bright. "
+                      "0.25 suits most images.")
+        self._target_median_label.setToolTip(tip)
+        self.target_median.setToolTip(tip)
         self.temp_stretch.toggled.connect(
             lambda on: (self.target_median.setEnabled(on), self._target_median_label.setEnabled(on)))
         self.target_median.setEnabled(self.temp_stretch.isChecked())
@@ -439,6 +475,18 @@ class _CosmicClarityPresetDialog(QDialog):
         self.rb_correct_sharpen = QRadioButton(self.tr("Correct + Sharpen"))
         self.rb_sharpen_only    = QRadioButton(self.tr("Sharpen Only"))
         self.rb_sharpen_only.setChecked(True)
+        self.rb_correct_only.setToolTip(self.tr(
+            "Run the Aberration Correction model only.\n"
+            "Fixes pinched optics, coma, spherical aberration, chromatic aberration etc.\n"
+            "No sharpening is applied."
+        ))
+        self.rb_correct_sharpen.setToolTip(self.tr(
+            "Run Aberration Correction first, then Stellar Sharpening.\n"
+            "Best for images with both shape aberrations and soft stars."
+        ))
+        self.rb_sharpen_only.setToolTip(self.tr(
+            "Standard Cosmic Clarity stellar sharpening — no correction pre-pass."
+        ))
         corr_lay.addWidget(self.rb_correct_only)
         corr_lay.addWidget(self.rb_correct_sharpen)
         corr_lay.addWidget(self.rb_sharpen_only)
@@ -485,19 +533,44 @@ class _CosmicClarityPresetDialog(QDialog):
 
         self._sh_mode_label = QLabel(self.tr("Sharpening Mode:"))
         f.addRow(self._sh_mode_label, self.sh_mode)
+        tip = self.tr("Both sharpens stars and extended detail (nebulae, galaxies). "
+                      "Stellar Only sharpens stars and leaves the rest alone. "
+                      "Non-Stellar Only sharpens extended detail and leaves stars alone.")
+        self._sh_mode_label.setToolTip(tip)
+        self.sh_mode.setToolTip(tip)
+        self.auto_psf.setToolTip(self.tr(
+            "Measures the star size in each tile and uses it for non-stellar sharpening. "
+            "Turn off to set Non-stellar PSF yourself."))
         f.addRow(self.auto_psf)
         self._psf_label = QLabel(self.tr("Non-stellar PSF:"))
         f.addRow(self._psf_label, self.psf)
+        tip = self.tr("Star blur radius in pixels (half the star FWHM) that non-stellar sharpening "
+                      "corrects for. Higher = treats the image as blurrier. "
+                      "Ignored while Auto PSF is on.")
+        self._psf_label.setToolTip(tip)
+        self.psf.setToolTip(tip)
         self._st_label = QLabel(self.tr("Stellar Amount (0-1):"))
         f.addRow(self._st_label, self.st_amt)
+        tip = self.tr("Blend between the original (0) and the full stellar sharpening result (1). "
+                      "Higher = tighter stars. 0.5 is a good start.")
+        self._st_label.setToolTip(tip)
+        self.st_amt.setToolTip(tip)
         self._nst_label = QLabel(self.tr("Non-stellar Amount (0-1):"))
         f.addRow(self._nst_label, self.nst_amt)
+        tip = self.tr("Blend between the original (0) and the full non-stellar sharpening result (1). "
+                      "Higher = more detail in nebulae and galaxies. 0.3 to 0.5 is typical.")
+        self._nst_label.setToolTip(tip)
+        self.nst_amt.setToolTip(tip)
+        self.sh_sep.setToolTip(self.tr(
+            "Run the mono sharpening model independently on R, G, and B instead of a shared color model.\n"
+            "Use for difficult color data where channels need slightly different sharpening."
+        ))
         f.addRow(self.sh_sep)
         self.correct_conservative = QCheckBox(self.tr("Conservative White Compression (reduces tiling on high-contrast images)"))
         self.correct_conservative.setChecked(bool(p.get("correct_conservative", False)))
         self.correct_conservative.setToolTip(self.tr(
-            "Uses stronger white point compression (0.75 vs 0.95) during aberration correction.\n"
-            "Reduces tiling artifacts on images with extreme bright/dark contrast within a single tile."
+            "Compresses highlights more (white point 0.75 instead of 0.95) during aberration correction. "
+            "Use it if correction leaves tile seams where very bright cores sit next to dark sky."
         ))
         f.addRow(self.correct_conservative)
 
@@ -509,6 +582,12 @@ class _CosmicClarityPresetDialog(QDialog):
             self.correct_ver.setCurrentText(cv)
         self._correct_ver_label = QLabel(self.tr("Correction Model:"))
         f.addRow(self._correct_ver_label, self.correct_ver)
+        tip = self.tr(
+            "V2: Updated weights, improved correction quality (recommended).\n"
+            "V1: Original correction model."
+        )
+        self._correct_ver_label.setToolTip(tip)
+        self.correct_ver.setToolTip(tip)
 
         # Tiling (sharpen-only; mirrors main dialog chunk/overlap dropdowns)
         self.chunk = QComboBox()
@@ -516,12 +595,16 @@ class _CosmicClarityPresetDialog(QDialog):
         self.chunk.setCurrentText(str(int(p.get("chunk_size", 256))))
         self._chunk_label = QLabel(self.tr("Chunk Size:"))
         f.addRow(self._chunk_label, self.chunk)
+        tip = self.tr("Size in pixels of the tiles the AI processes at a time. Larger = fewer seams "
+                      "but more memory; try 128 or 192 on 4 GB GPUs. 256 suits most systems.")
+        self._chunk_label.setToolTip(tip)
+        self.chunk.setToolTip(tip)
 
         self.overlap = QComboBox()
         self.overlap.addItems([f"{c}%" for c in OVERLAP_PCT_CHOICES])
         self.overlap.setToolTip(self.tr(
-            "Tile overlap as a percentage of the chunk size (capped at 50%).\n"
-            "Higher overlap reduces seams but is slower. 25% is a good default."
+            "Tile overlap as a percentage of Chunk Size. Higher = fewer visible seams but slower; "
+            "runtime climbs steeply, so it is capped at 50%. 25% is a good default."
         ))
         # Seed from overlap_pct if present, else migrate a legacy pixel overlap.
         if p.get("overlap_pct") is not None:
@@ -536,6 +619,7 @@ class _CosmicClarityPresetDialog(QDialog):
             _init_pct = DEFAULT_OVERLAP_PCT
         self.overlap.setCurrentText(f"{nearest_overlap_pct(_init_pct)}%")
         self._overlap_label = QLabel(self.tr("Overlap (% of tile):"))
+        self._overlap_label.setToolTip(self.overlap.toolTip())
         f.addRow(self._overlap_label, self.overlap)
         # Track sharpen sub-widgets for visibility toggling
         self._sharpen_sub_widgets = [
@@ -582,6 +666,32 @@ class _CosmicClarityPresetDialog(QDialog):
         self._dn_col_label = QLabel(self.tr("Denoise Color:"))
         self._dn_mode_label = QLabel(self.tr("Denoise Mode:"))
         self._dn_model_label = QLabel(self.tr("Denoise Model:"))
+        tip = self.tr("Strength of brightness (luminance) noise reduction: 0 = none, 1 = the full "
+                      "model result. 0.4 to 0.5 suits most images. With RGB channels denoised "
+                      "separately, this sets the strength for each channel.")
+        self._dn_lum_label.setToolTip(tip)
+        self.dn_lum.setToolTip(tip)
+        tip = self.tr("Strength of color noise (blotchy color speckle) reduction: "
+                      "0 = none, 1 = the full model result. "
+                      "Used only when Denoise Mode is full.")
+        self._dn_col_label.setToolTip(tip)
+        self.dn_col.setToolTip(tip)
+        tip = self.tr("full reduces both brightness and color noise. luminance reduces "
+                      "brightness noise only and leaves color as it is "
+                      "(Denoise Color is not used).")
+        self._dn_mode_label.setToolTip(tip)
+        self.dn_mode.setToolTip(tip)
+        self.dn_sep.setToolTip(self.tr(
+            "Runs the mono denoise model on R, G and B one at a time, at the Denoise Luma "
+            "strength. Slower; Denoise Color and Denoise Mode are not used."))
+        tip = self.tr(
+            "Standard: general-purpose denoise model.\n"
+            "Walking Noise: for diagonal streaks left by drift between frames (polar "
+            "misalignment, no guiding); also handles normal noise. Needs its own model download.\n"
+            "Lite: smaller and faster, slightly less detail."
+        )
+        self._dn_model_label.setToolTip(tip)
+        self.dn_model.setToolTip(tip)
         f.addRow(self._dn_lum_label, self.dn_lum)
         f.addRow(self._dn_col_label, self.dn_col)
         f.addRow(self._dn_mode_label, self.dn_mode)
@@ -602,6 +712,10 @@ class _CosmicClarityPresetDialog(QDialog):
         self.scale.setCurrentText(str(int(p.get("scale", 2))))
         self._scale_label = QLabel(self.tr("Super-Res Scale:"))
         f.addRow(self._scale_label, self.scale)
+        tip = self.tr("How many times larger the result is in width and height. "
+                      "2x is typical; 3x and 4x take longer and invent more detail.")
+        self._scale_label.setToolTip(tip)
+        self.scale.setToolTip(tip)
 
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,

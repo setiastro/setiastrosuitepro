@@ -344,12 +344,18 @@ class StackingLogAnalysisTab(QWidget):
 
         # picker row
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Log:")))
+        lbl_log = QLabel(self.tr("Log:"))
+        row.addWidget(lbl_log)
         self.cmb_logs = QComboBox()
         self.cmb_logs.setMinimumWidth(380)
         self.cmb_logs.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.cmb_logs.activated.connect(self._on_pick)
+        log_tip = self.tr(
+            "The stacking logs in the current stacking folder, newest first. Pick one to analyze it; "
+            "use Open log… for a log from anywhere else.")
+        lbl_log.setToolTip(log_tip)
+        self.cmb_logs.setToolTip(log_tip)
         row.addWidget(self.cmb_logs, 1)
 
         self.btn_rescan = QPushButton(self.tr("Rescan folder"))
@@ -442,6 +448,8 @@ class StackingLogAnalysisTab(QWidget):
         top.addWidget(self.lbl_acq, 1)
         # Only shown when one log holds several finished runs.
         self.cmb_acq = QComboBox()
+        self.cmb_acq.setToolTip(self.tr(
+            "This log holds several finished runs: pick the run whose summary to show."))
         self.cmb_acq.setVisible(False)
         self.cmb_acq.currentIndexChanged.connect(self._show_acq)
         top.addWidget(self.cmb_acq)
@@ -457,6 +465,9 @@ class StackingLogAnalysisTab(QWidget):
 
         row = QHBoxLayout()
         self.btn_acq_copy = QPushButton(self.tr("📋  Copy Summary"))
+        self.btn_acq_copy.setToolTip(self.tr(
+            "Copy this summary to the clipboard as plain text, ready to paste into a forum post or "
+            "an image description."))
         self.btn_acq_copy.clicked.connect(self._copy_acq)
         row.addWidget(self.btn_acq_copy)
         row.addStretch(1)
@@ -656,6 +667,7 @@ class StackingLogAnalysisTab(QWidget):
         self.lbl_afn_head.setWordWrap(True)
         lay.addWidget(self.lbl_afn_head)
         self.tbl_afn = self._mk_table()
+        self.tbl_afn.setToolTip(self.tr("Click a group's row to see its details below."))
         self.tbl_afn.itemSelectionChanged.connect(self._on_afn_pick)
         lay.addWidget(self.tbl_afn, 1)
         self.lbl_afn_detail = QLabel("")
@@ -693,10 +705,16 @@ class StackingLogAnalysisTab(QWidget):
         w = QWidget()
         lay = QVBoxLayout(w)
         bar = QHBoxLayout()
-        bar.addWidget(QLabel(self.tr("Filter:")))
+        lbl_ff = QLabel(self.tr("Filter:"))
+        bar.addWidget(lbl_ff)
         self.ed_frame_filter = QLineEdit()
         self.ed_frame_filter.setPlaceholderText(
             self.tr("substring of the frame name…"))
+        ff_tip = self.tr(
+            "Show only the frames whose file name contains this text, for example Ha or a date. "
+            "Empty shows them all.")
+        lbl_ff.setToolTip(ff_tip)
+        self.ed_frame_filter.setToolTip(ff_tip)
         self.ed_frame_filter.textChanged.connect(self._apply_frame_filter)
         bar.addWidget(self.ed_frame_filter, 1)
         self.lbl_frames_stats = QLabel("")
@@ -713,9 +731,13 @@ class StackingLogAnalysisTab(QWidget):
         w = QWidget()
         lay = QVBoxLayout(w)
         bar = QHBoxLayout()
-        bar.addWidget(QLabel(self.tr("Search:")))
+        lbl_search = QLabel(self.tr("Search:"))
+        bar.addWidget(lbl_search)
         self.ed_search = QLineEdit()
         self.ed_search.setPlaceholderText(self.tr("substring…"))
+        search_tip = self.tr("Show only the log lines that contain this text (upper or lower case alike).")
+        lbl_search.setToolTip(search_tip)
+        self.ed_search.setToolTip(search_tip)
         self.ed_search.textChanged.connect(self._apply_raw_filter)
         bar.addWidget(self.ed_search, 1)
         self.chk_problems_only = QCheckBox(self.tr("Warnings && errors only"))

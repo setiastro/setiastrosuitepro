@@ -21,16 +21,24 @@ GALEX from MAST, X-ray from HEASARC, galaxies from NED), the rest from VizieR
 through cds_health's mirror selection. VizieR mirrors are partial and CDS has
 outages (2026-12-02: the primary was down and the Harvard mirror timed out on
 Gaia, 2MASS, AllWISE and TIC), so a search that leaned on VizieR alone lost
-most of its catalogs whenever Strasbourg did.
+most of its catalogs whenever Strasbourg did. So most VizieR catalogs also
+name the HEASARC table that holds the same data (Source.alt): when VizieR is
+down, or a query of it fails, the search asks HEASARC instead -- same catalog,
+same row in the results. (CDS was still down that evening.)
 """
 from __future__ import annotations
 
 import csv
+import io
+import json
 import math
 import re
 import threading
 import time
-from dataclasses import dataclass, field
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass, field, replace
 from typing import Callable, Optional
 
 import numpy as np
@@ -43,6 +51,11 @@ except Exception:                       # pragma: no cover
 
 _CTX = "WimiSources"
 NA = "N/A"
+
+
+class NoRows(RuntimeError):
+    """An empty answer from an archive that may lack the table (a partial VizieR
+    mirror): the search asks the catalog's other archive before calling it empty."""
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -229,12 +242,16 @@ PROVIDERS = {
     "local": "Local", "simbad": "Simbad", "ned": "NED", "vizier": "Vizier",
     "irsa": "IRSA", "mast": "MAST", "heasarc": "HEASARC", "gaia": "Gaia",
     "sdss": "SDSS", "nexsci": "NASA Exoplanet Archive",
+    "aavso": "AAVSO", "tns": "TNS", "datalab": "NOIRLab Data Lab",
 }
 # How many of a provider's sources may query at once. One astroquery class per
 # provider is shared module state, and archives throttle bursts (ESA's Gaia
 # archive answered 429 to a single small cone on 2026-12-02).
+# TNS answers 429 to a second request within ~10 s, so it gets one at a time;
+# HEASARC's TAP answered 502/504 to three at once (2026-12-02).
 PROVIDER_CONCURRENCY = {"local": 4, "simbad": 1, "ned": 1, "vizier": 4, "irsa": 2,
-                        "mast": 2, "heasarc": 1, "gaia": 1, "sdss": 1, "nexsci": 1}
+                        "mast": 2, "heasarc": 2, "gaia": 1, "sdss": 1, "nexsci": 1,
+                        "aavso": 1, "tns": 1, "datalab": 2}
 
 # Categories, in the order the catalog picker shows them.
 CATEGORIES = [
@@ -244,6 +261,7 @@ CATEGORIES = [
     ("nebulae", QT_TRANSLATE_NOOP(_CTX, "Nebulae")),
     ("stars", QT_TRANSLATE_NOOP(_CTX, "Stars")),
     ("variables", QT_TRANSLATE_NOOP(_CTX, "Variable & double stars, exoplanets")),
+    ("transients", QT_TRANSLATE_NOOP(_CTX, "Supernovae & transients")),
     ("infrared", QT_TRANSLATE_NOOP(_CTX, "Infrared & ultraviolet")),
     ("xray", QT_TRANSLATE_NOOP(_CTX, "X-ray & gamma-ray")),
     ("radio", QT_TRANSLATE_NOOP(_CTX, "Radio")),
@@ -265,10 +283,26 @@ class Source:
     timeout: float = 90.0
     cfg: dict = field(default_factory=dict)
     available: Callable[[], bool] = None     # e.g. the local Gaia library is installed
+    alt: Optional[dict] = None               # another archive with this catalog: see via_alt
+    label_tr: bool = False                   # label is a description to translate, not a name
 
     @property
     def provider_label(self) -> str:
         return PROVIDERS.get(self.provider, self.provider)
+
+    @property
+    def alt_provider(self) -> Optional[str]:
+        return self.alt.get("provider") if self.alt else None
+
+    def via_alt(self) -> "Source":
+        """This catalog served by its other archive (alt = {provider, run, cfg,
+        pos_err?, max_radius_deg?, timeout?}). Same key, label and priority, so
+        its rows merge exactly as the primary's would."""
+        a = self.alt
+        return replace(self, provider=a["provider"], run=a["run"], cfg=a.get("cfg") or {},
+                       pos_err=a.get("pos_err") or self.pos_err,
+                       max_radius_deg=a.get("max_radius_deg", self.max_radius_deg),
+                       timeout=a.get("timeout", self.timeout), alt=None)
 
     def is_available(self) -> bool:
         try:
@@ -416,16 +450,39 @@ def _run_openngc(src, q):
     return out
 
 
-# SASpro's own celestial_catalog.csv: Sharpless, LBN, LDN, Abell, PNG, Arp (and Caldwell)
+# SASpro's own celestial_catalog.csv: Sharpless, LBN, LDN, Abell, PNG, Arp (and Caldwell),
+# and since 2026-12 Abell's planetary nebulae, the Hickson groups, the MBM clouds,
+# Galactic Wolf-Rayet stars, Herbig-Haro objects and the star-cluster catalogs named
+# for their discoverers (built from SIMBAD; clusters with an M / NGC / IC number left
+# out, OpenNGC has those).
 _SAS_CATS = {"Sharpless": ("HII", "HII region (Sharpless)"),
              "LBN": ("GNe", "Bright nebula (Lynds)"), "LDN": ("DNe", "Dark nebula (Lynds)"),
              "Abell": ("ClG", "Galaxy cluster (Abell)"), "PNG": ("PN", "Planetary nebula"),
-             "Arp": ("IG", "Peculiar galaxy (Arp)")}
+             "Arp": ("IG", "Peculiar galaxy (Arp)"),
+             "Abell PN": ("PN", "Planetary nebula (Abell 1966)"),
+             "HCG": ("GrG", "Compact group of galaxies (Hickson)"),
+             "MBM": ("MoC", "High-latitude molecular cloud (MBM)"),
+             "WR": ("WR*", "Wolf-Rayet star"), "HH": ("HH", "Herbig-Haro object")}
+# Collinder, Melotte, Trumpler...: one source; each row keeps its own catalog name
+SAS_CLUSTER_CATS = ("Melotte", "Collinder", "Trumpler", "Stock", "Berkeley", "King", "Dolidze",
+                    "Ruprecht", "Czernik", "Haffner", "Pismis", "Basel", "Bochum", "Roslund",
+                    "Alessi", "Hogg", "Lynga", "Westerlund", "Platais", "Tombaugh", "Upgren",
+                    "Feinstein", "Loden", "Terzan", "Waterloo", "Biurakan", "Sher", "Harvard",
+                    "Turner", "Mamajek", "Blanco", "Graff", "Antalova", "Bica", "Teutsch",
+                    "Juchert", "Kronberger")
+for _c in SAS_CLUSTER_CATS:
+    _SAS_CATS[_c] = ("OpC", "Star cluster")
+# the catalogs added in 2026-12: their own long type, and a common name from Alt Name
+_SAS_NEW = {"Abell PN", "HCG", "MBM", "WR", "HH", *SAS_CLUSTER_CATS}
+_SAS_OWN_LT = ("Abell PN", "HCG", "MBM", "HH", "WR")
 _SAS_TYPE_OTYPE = {"bright nebula": "GNe", "hii region": "HII", "dark nebula": "DNe",
                    "reflection nebula": "RNe", "planetary nebula": "PN", "true pn": "PN",
                    "likely pn": "PN", "possible pn": "PN?", "supernova remnant": "SNR",
                    "galaxy cluster": "ClG", "peculiar galaxy": "IG", "galaxy": "G",
-                   "open cluster": "OpC", "globular cluster": "GlC", "cluster nebulosity": "Cl*"}
+                   "open cluster": "OpC", "globular cluster": "GlC", "cluster nebulosity": "Cl*",
+                   "galaxy group": "GrG", "molecular cloud": "MoC", "wolf-rayet star": "WR*",
+                   "herbig-haro object": "HH", "star cluster": "Cl*", "moving group": "MGr",
+                   "asterism": "As*"}
 
 
 def _sas_name(cat, raw):
@@ -464,8 +521,16 @@ def _build_saspro():
                     maj = nums[0]
                     mnr = nums[1] if len(nums) > 1 else maj
                 alt = [a.strip() for a in re.split(r"[,/;]", r.get("Alt Name") or "") if a.strip()]
+                new = cat in _SAS_NEW
+                common = next((a for a in alt if re.search(r"[a-z]{3}", a)), "") if new else ""
+                if cat in _SAS_OWN_LT:
+                    lt = _SAS_CATS[cat][1]
+                elif new and typ:
+                    lt = typ.capitalize()              # 'Open Cluster' -> 'Open cluster', as OpenNGC
+                else:
+                    lt = typ or _SAS_CATS[cat][1]
                 rows.append(dict(cat=cat, ra=ra, dec=dec, name=_sas_name(cat, r.get("Name") or ""),
-                                 otype=otype, lt=typ or _SAS_CATS[cat][1], aliases=alt,
+                                 otype=otype, lt=lt, aliases=alt, common=common,
                                  mag=_num(r.get("Magnitude")), maj=maj, mnr=mnr))
     ra = np.array([r["ra"] for r in rows])
     dec = np.array([r["dec"] for r in rows])
@@ -474,15 +539,21 @@ def _build_saspro():
 
 def _run_saspro(src, q):
     rows, ra, dec = _local("saspro", _build_saspro)
-    want = src.cfg["cat"]
+    want = set(src.cfg.get("cats") or (src.cfg["cat"],))
     out = []
     for i in np.nonzero(_in_cone(ra, dec, q))[0]:
         r = rows[i]
-        if r["cat"] != want:
+        if r["cat"] not in want:
             continue
-        out.append(make_hit(src, ra=r["ra"], dec=r["dec"], name=r["name"], otype=r["otype"],
-                            long_type=r["lt"], aliases=r["aliases"], mag=r["mag"],
-                            maj=r["maj"], mnr=r["mnr"]))
+        h = make_hit(src, ra=r["ra"], dec=r["dec"], name=r["name"], otype=r["otype"],
+                     long_type=r["lt"], aliases=r["aliases"], mag=r["mag"],
+                     maj=r["maj"], mnr=r["mnr"], common=r.get("common", ""))
+        if len(want) > 1:                       # 'Collinder', not "Named clusters"
+            h["catalog"] = r["cat"]
+            h["catalogs"] = [r["cat"]]
+        if src.cfg.get("name_wins"):
+            h["name_wins"] = True
+        out.append(h)
     return out
 
 
@@ -578,9 +649,28 @@ def _gaia_lib_installed() -> bool:
         return False
 
 
+def _gaia_release_of_epoch(epoch, default):
+    """A library row's release from its ref_epoch (DR3 2016.0, DR4 2017.5): a
+    library mid-upgrade holds both, and the same source_id can be different
+    stars in different releases, so each star is named by its own."""
+    try:
+        from setiastro.saspro.gaia_release import RELEASE_EPOCH
+        e = float(epoch)
+        for rel, ep in RELEASE_EPOCH.items():
+            if abs(e - ep) < 0.01:
+                return rel
+    except Exception:
+        pass
+    return default
+
+
 def _run_gaia_local(src, q):
     from setiastro.saspro.gaia_database import get_astro_library
     lib = get_astro_library()
+    try:
+        default_rel = lib.release() or "DR3"
+    except Exception:
+        default_rel = "DR3"
     cosd = max(1e-6, abs(math.cos(math.radians(q.dec))))
     r = q.radius_deg
     stars = lib.find_stars_in_box((q.ra - r / cosd) % 360.0, (q.ra + r / cosd) % 360.0,
@@ -598,13 +688,65 @@ def _run_gaia_local(src, q):
         s = stars[i]
         plx = _num(s.parallax)
         gm = _num(s.gmag)
-        h = make_hit(src, ra=s.ra, dec=s.dec, name=f"Gaia DR3 {int(s.source_id)}", otype="*",
-                     long_type="Star (Gaia DR3)", mag=gm, band="G", vmag=None,
+        rel = _gaia_release_of_epoch(getattr(s, "ref_epoch", None), default_rel)
+        h = make_hit(src, ra=s.ra, dec=s.dec, name=f"Gaia {rel} {int(s.source_id)}", otype="*",
+                     long_type=f"Star (Gaia {rel})", mag=gm, band="G", vmag=None,
                      plx=plx if (plx is not None and plx > 0.1) else None)
         if plx is not None and plx > 0.1 and gm is not None:
             h["absolute_mag"] = gm - 5.0 * (math.log10(1000.0 / plx) - 1.0)
         h["source"] = "GaiaLocal"
         out.append(h)
+    return out
+
+
+def _jname(ra, dec) -> str:
+    """'J053300.5-081200': a positional name for a row with no catalog id."""
+    t = int(round((float(ra) % 360.0) / 15.0 * 36000.0)) % (24 * 36000)
+    hh, t = divmod(t, 36000)
+    mm, ss10 = divmod(t, 600)
+    a = int(round(abs(float(dec)) * 3600.0))
+    dd, a = divmod(a, 3600)
+    dm, ds = divmod(a, 60)
+    return f"J{hh:02d}{mm:02d}{ss10 / 10.0:04.1f}{'-' if dec < 0 else '+'}{dd:02d}{dm:02d}{ds:02d}"
+
+
+def _build_wds_local():
+    """The sky chart's WDS pairs (primary, separation, companion mag), one row per
+    primary: a primary with two companions is listed twice in the file."""
+    z = np.load(_skychart_dir() / "wds_doubles.npz", allow_pickle=False)
+    ra = np.asarray(z["ra"], dtype=float)
+    dec = np.asarray(z["dec"], dtype=float)
+    mag = np.asarray(z["mag"], dtype=float)
+    sep = np.asarray(z["sep"], dtype=float) if "sep" in z.files else np.full(ra.shape, np.nan)
+    mag2 = np.asarray(z["mag2"], dtype=float) if "mag2" in z.files else np.full(ra.shape, np.nan)
+    groups: dict = {}
+    for i in range(ra.size):
+        groups.setdefault((round(ra[i], 6), round(dec[i], 6)), []).append(i)
+    rows = []
+    for idx in groups.values():
+        idx.sort(key=lambda i: sep[i] if np.isfinite(sep[i]) else 1e9)
+        i = idx[0]
+        rows.append(dict(ra=ra[i], dec=dec[i], mag=_num(mag[i]),
+                         pairs=[(_num(sep[j]), _num(mag2[j])) for j in idx]))
+    return rows, np.array([r["ra"] for r in rows]), np.array([r["dec"] for r in rows])
+
+
+def _run_wds_local(src, q):
+    rows, ra, dec = _local("wds_local", _build_wds_local)
+    idx = np.nonzero(_in_cone(ra, dec, q))[0]
+    if idx.size > q.max_rows:
+        mags = np.array([rows[i]["mag"] if rows[i]["mag"] is not None else 99.0 for i in idx])
+        idx = idx[np.argsort(mags)[:q.max_rows]]
+    out = []
+    for i in idx:
+        r = rows[i]
+        parts = [f"{s_:.1f}\" (mag {m2:.1f})" if m2 is not None else f"{s_:.1f}\""
+                 for s_, m2 in r["pairs"] if s_ is not None]
+        lt = "Double star" + (": companion at " + ", ".join(parts) if parts else "")
+        sep0, m20 = r["pairs"][0]
+        out.append(make_hit(src, ra=r["ra"], dec=r["dec"], name=f"Double {_jname(r['ra'], r['dec'])}",
+                            otype="**", long_type=lt, mag=r["mag"],
+                            extra={"double_sep": sep0, "double_mag2": m20, "anon_name": True}))
     return out
 
 
@@ -795,87 +937,102 @@ def _run_vizier(src, q):
         return []
     want = cfg.get("table")
     tables = [res[k] for k in res.keys() if (not want or want in k)] or [res[k] for k in res.keys()]
+    if not tables or not len(tables[0]):
+        # Nothing -- or a mirror that lacks the table (the Harvard mirror answers
+        # empty for B/wds and others): let the other archive confirm it.
+        if src.alt:
+            raise NoRows("no rows")
+        return []
+    return _hits_from_table(src, q, tables[0], cfg)
+
+
+def _hits_from_table(src, q, t, cfg, racol="_RAJ2000", deccol="_DEJ2000"):
+    """Hits from one catalog table whose columns carry UCDs. VizieR's do, and so
+    do HEASARC's (UCD1+), so one reader serves both archives; cfg names the
+    columns a UCD would not find."""
     out = []
-    for t in tables[:1]:
-        def col(name, *ucds):
-            """The configured column if this table has it, else one found by UCD."""
-            if name and name in t.colnames:
-                return name
-            return _find_col(t, *ucds) if ucds else None
-        idc = col(cfg.get("idcol"), "id_main", "meta.id;meta.main", "meta.id")
-        magc = col(cfg.get("mag"), "phot_mag_v", "phot.mag;em.opt.v", "phot_mag_g",
-                   "phot.mag;em.opt.r", "phot_mag_b", "phot.mag;em.opt.b", "phot_mag*", "phot.mag*")
-        sizec = col(cfg.get("size"), "extension_diam", "phys.angsize")
-        radc = None if sizec else col(cfg.get("radius"), "extension_rad", "phys.angsize;src")
-        minc = col(cfg.get("minor"), "extension_min", "phys.angsize;arith.min")
-        zc = col(cfg.get("z"), "redshift_hc", "src.redshift", "redshift*")
-        # a velocity is a redshift only for something outside the Galaxy: a star
-        # cluster's 5 km/s radial velocity is not z = 2e-5 and 0.25 Mly away
-        czc = None if (zc or src.category != "galaxies") else col(
-            cfg.get("cz"), "veloc_hc", "spect.dopplerveloc*", "veloc*")
-        distc = col(cfg.get("dist"), "pos_gal_hc", "phys_distance_true", "pos.distance")
-        plxc = col(cfg.get("plx"), "pos_parlx_trig", "pos.parallax.trig", "pos.parallax")
-        spc = col(cfg.get("sptype"), "spect_type_mk", "src.sptype")
-        typc = col(cfg.get("typecol"))
-        altc = cfg.get("aliascols", ())
-        for r in t:
-            if len(out) >= q.max_rows:
-                break
-            ra, dec = _num(r["_RAJ2000"]), _num(r["_DEJ2000"])
-            if ra is None or dec is None:
-                continue
-            raw = _txt(r[idc]) if idc else ""
-            if callable(cfg.get("name")):
-                name = cfg["name"](r, raw)
-            elif raw:
-                name = cfg.get("fmt", "{}").format(raw.replace("_", " ") if cfg.get("underscores") else raw)
-            else:
-                name = f"{src.label} J{ra:.5f}{dec:+.5f}"
-            ot = cfg.get("otype", "?")
-            lt = cfg.get("lt", "")
-            if typc and typc in t.colnames and callable(cfg.get("typemap")):
-                ot, lt = cfg["typemap"](_txt(r[typc]), ot, lt)
-            if q.otypes and ot not in q.otypes:
-                continue
-            mag = _num(r[magc]) if magc else None
-            maj = None
-            if sizec:
-                maj = _to_arcmin(t[sizec], _num(r[sizec]))
-            elif radc:
-                rv = _to_arcmin(t[radc], _num(r[radc]))
-                maj = 2.0 * rv if rv is not None else None
-            mnr = _to_arcmin(t[minc], _num(r[minc])) if minc else None
-            if cfg.get("logr25") and maj is not None and "logR25" in t.colnames:
-                lr = _num(r["logR25"])
-                if lr is not None:
-                    mnr = maj / (10 ** lr)
-            z = _num(r[zc]) if zc else None
-            if z is None and czc:
-                cz = _num(r[czc])
-                z = cz / 299792.458 if cz is not None else None
-            plx = _num(r[plxc]) if plxc else None
-            dist_ly = None
-            if distc:
-                dv = _num(r[distc])
-                per = {"pc": 3.261563777, "kpc": 3261.563777, "mpc": 3.261563777e6}.get(
-                    str(t[distc].unit or "").strip().lower())
-                dist_ly = dv * per if (dv and per and dv > 0) else None
-            aliases = []
-            for ac in altc:
-                if ac in t.colnames:
-                    val = _txt(r[ac])
-                    if val:      # HyperLEDA lists them space-separated: 'NGC891 UGC1831 ...'
-                        aliases.extend(a.strip() for a in re.split(cfg.get("aliassplit", r"[,;]"), val)
-                                       if a.strip())
-            if callable(cfg.get("aliases")):
-                aliases.extend(cfg["aliases"](r))
-            out.append(make_hit(src, ra=ra, dec=dec, name=name, otype=ot, long_type=lt,
-                                aliases=aliases, mag=mag, band=cfg.get("band", "V"),
-                                maj=maj, mnr=mnr if mnr is not None else maj,
-                                pa=_num(r["PA"]) if (cfg.get("pa") and "PA" in t.colnames) else None,
-                                z=z, plx=plx if (plx is not None and plx > 0) else None,
-                                dist_ly=dist_ly, sptype=_txt(r[spc]) if spc else "",
-                                common=(cfg["common"](r) if callable(cfg.get("common")) else "")))
+
+    def col(name, *ucds):
+        """The configured column if this table has it, else one found by UCD."""
+        if name and name in t.colnames:
+            return name
+        return _find_col(t, *ucds) if ucds else None
+    idc = col(cfg.get("idcol"), "id_main", "meta.id;meta.main", "meta.id")
+    magc = col(cfg.get("mag"), "phot_mag_v", "phot.mag;em.opt.v", "phot_mag_g",
+               "phot.mag;em.opt.r", "phot_mag_b", "phot.mag;em.opt.b", "phot_mag*", "phot.mag*")
+    sizec = col(cfg.get("size"), "extension_diam", "phys.angsize")
+    radc = None if sizec else col(cfg.get("radius"), "extension_rad", "phys.angsize;src")
+    minc = col(cfg.get("minor"), "extension_min", "phys.angsize;arith.min")
+    zc = col(cfg.get("z"), "redshift_hc", "src.redshift", "redshift*")
+    # a velocity is a redshift only for something outside the Galaxy: a star
+    # cluster's 5 km/s radial velocity is not z = 2e-5 and 0.25 Mly away
+    czc = None if (zc or src.category != "galaxies") else col(
+        cfg.get("cz"), "veloc_hc", "spect.dopplerveloc*", "veloc*")
+    distc = col(cfg.get("dist"), "pos_gal_hc", "phys_distance_true", "pos.distance")
+    plxc = col(cfg.get("plx"), "pos_parlx_trig", "pos.parallax.trig", "pos.parallax")
+    spc = col(cfg.get("sptype"), "spect_type_mk", "src.sptype")
+    typc = col(cfg.get("typecol"))
+    altc = cfg.get("aliascols", ())
+    for r in t:
+        if len(out) >= q.max_rows:
+            break
+        ra, dec = _num(r[racol]), _num(r[deccol])
+        if ra is None or dec is None:
+            continue
+        raw = _txt(r[idc]) if idc else ""
+        if callable(cfg.get("name")):
+            name = cfg["name"](r, raw)
+        elif raw:
+            name = cfg.get("fmt", "{}").format(raw.replace("_", " ") if cfg.get("underscores") else raw)
+        else:
+            name = f"{src.label} J{ra:.5f}{dec:+.5f}"
+        ot = cfg.get("otype", "?")
+        lt = cfg.get("lt", "")
+        if typc and typc in t.colnames and callable(cfg.get("typemap")):
+            ot, lt = cfg["typemap"](_txt(r[typc]), ot, lt)
+        if callable(cfg.get("lt_fn")):
+            lt = cfg["lt_fn"](r, lt)
+        if q.otypes and ot not in q.otypes:
+            continue
+        mag = _num(r[magc]) if magc else None
+        maj = None
+        if sizec:
+            maj = _to_arcmin(t[sizec], _num(r[sizec]))
+        elif radc:
+            rv = _to_arcmin(t[radc], _num(r[radc]))
+            maj = 2.0 * rv if rv is not None else None
+        mnr = _to_arcmin(t[minc], _num(r[minc])) if minc else None
+        if cfg.get("logr25") and maj is not None and "logR25" in t.colnames:
+            lr = _num(r["logR25"])
+            if lr is not None:
+                mnr = maj / (10 ** lr)
+        z = _num(r[zc]) if zc else None
+        if z is None and czc:
+            cz = _num(r[czc])
+            z = cz / 299792.458 if cz is not None else None
+        plx = _num(r[plxc]) if plxc else None
+        dist_ly = None
+        if distc:
+            dv = _num(r[distc])
+            per = {"pc": 3.261563777, "kpc": 3261.563777, "mpc": 3.261563777e6}.get(
+                str(t[distc].unit or "").strip().lower())
+            dist_ly = dv * per if (dv and per and dv > 0) else None
+        aliases = []
+        for ac in altc:
+            if ac in t.colnames:
+                val = _txt(r[ac])
+                if val:      # HyperLEDA lists them space-separated: 'NGC891 UGC1831 ...'
+                    aliases.extend(a.strip() for a in re.split(cfg.get("aliassplit", r"[,;]"), val)
+                                   if a.strip())
+        if callable(cfg.get("aliases")):
+            aliases.extend(cfg["aliases"](r))
+        out.append(make_hit(src, ra=ra, dec=dec, name=name, otype=ot, long_type=lt,
+                            aliases=aliases, mag=mag, band=cfg.get("band", "V"),
+                            maj=maj, mnr=mnr if mnr is not None else maj,
+                            pa=_num(r["PA"]) if (cfg.get("pa") and "PA" in t.colnames) else None,
+                            z=z, plx=plx if (plx is not None and plx > 0) else None,
+                            dist_ly=dist_ly, sptype=_txt(r[spc]) if spc else "",
+                            common=(cfg["common"](r) if callable(cfg.get("common")) else "")))
     return out
 
 
@@ -1047,36 +1204,386 @@ def _run_heasarc(src, q):
 
 
 def _run_gaia_esa(src, q):
+    """Gaia DR4 (public 2026-12-02), or DR3 when the archive will not run the
+    DR4 query. A 429 is the archive throttling, not a missing table: retried,
+    never answered from the older release."""
     from astroquery.gaia import Gaia
-    adql = (f"SELECT TOP {int(q.max_rows)} source_id, ra, dec, phot_g_mean_mag, parallax, bp_rp "
-            f"FROM gaiadr3.gaia_source WHERE CONTAINS(POINT('ICRS', ra, dec), "
-            f"CIRCLE('ICRS', {q.ra:.8f}, {q.dec:.8f}, {q.radius_deg:.8f})) = 1 "
-            f"ORDER BY phot_g_mean_mag ASC")
     last = None
-    for wait in (0, 4, 10):                  # the archive answers 429 to bursts
-        if q.cancelled():
-            return []
-        if wait:
-            time.sleep(wait)
+    for rel in ("DR4", "DR3"):
+        adql = (f"SELECT TOP {int(q.max_rows)} source_id, ra, dec, phot_g_mean_mag, parallax, bp_rp "
+                f"FROM gaia{rel.lower()}.gaia_source WHERE CONTAINS(POINT('ICRS', ra, dec), "
+                f"CIRCLE('ICRS', {q.ra:.8f}, {q.dec:.8f}, {q.radius_deg:.8f})) = 1 "
+                f"ORDER BY phot_g_mean_mag ASC")
+        t = None
+        for wait in (0, 4, 10):                  # the archive answers 429 to bursts
+            if q.cancelled():
+                return []
+            if wait:
+                time.sleep(wait)
+            try:
+                t = Gaia.launch_job_async(adql).get_results()     # sync jobs stop at 2,000 rows
+                break
+            except Exception as e:               # noqa: BLE001
+                last = e
+                if "429" not in str(e):
+                    break
+        if t is None:
+            if last is not None and "429" in str(last):
+                break
+            continue
+        out = []
+        for r in t:
+            ra, dec = _num(r["ra"]), _num(r["dec"])
+            if ra is None or dec is None:
+                continue
+            plx = _num(r["parallax"])
+            out.append(make_hit(src, ra=ra, dec=dec, name=f"Gaia {rel} {_txt(r['source_id'])}", otype="*",
+                                long_type=f"Star (Gaia {rel})", mag=_num(r["phot_g_mean_mag"]), band="G",
+                                vmag=None, plx=plx if (plx is not None and plx > 0.1) else None,
+                                extra={"bp_rp": _num(r["bp_rp"])}))
+        return out
+    raise RuntimeError(f"ESA Gaia archive: {last}")
+
+
+_UA = "SetiAstroSuitePro (What's In My Image)"
+HEASARC_TAP = "https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync"
+
+
+def _http(url, data=None, headers=None, timeout=60.0, retries=0) -> bytes:
+    """GET (or POST, with data). retries: how often a gateway error (502/503/504,
+    which HEASARC's TAP answers under load) is tried again."""
+    h = {"User-Agent": _UA}
+    h.update(headers or {})
+    if isinstance(data, dict):
+        data = urllib.parse.urlencode(data).encode()
+    for k in range(retries + 1):
+        req = urllib.request.Request(url, data=data, headers=h)
         try:
-            t = Gaia.launch_job_async(adql).get_results()     # sync jobs stop at 2,000 rows
-            break
-        except Exception as e:               # noqa: BLE001
-            last = e
-            if "429" not in str(e):
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (502, 503, 504) or k >= retries:
                 raise
-    else:
-        raise RuntimeError(f"ESA Gaia archive: {last}")
-    out = []
-    for r in t:
-        ra, dec = _num(r["ra"]), _num(r["dec"])
+            time.sleep(2.0 + 3.0 * k)
+    raise RuntimeError("unreachable")
+
+
+def _tap_votable(url, adql, timeout):
+    """A synchronous TAP query as an astropy Table. Each column keeps its UCD in
+    .meta, which _hits_from_table reads."""
+    from astropy.io.votable import parse_single_table
+    body = _http(url, {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable", "QUERY": adql},
+                 timeout=timeout, retries=2)
+    if b'value="ERROR"' in body[:6000]:
+        m = re.search(rb'value="ERROR"[^>]*>([^<]*)', body)
+        raise RuntimeError("TAP error: " + (m.group(1).decode("utf-8", "replace").strip() if m else "?"))
+    return parse_single_table(io.BytesIO(body)).to_table()
+
+
+def _run_heasarc_tap(src, q):
+    """One HEASARC table by TAP: the catalogs NASA mirrors (Milliquas, Veron,
+    MCXC, 4FGL, ROSAT, XMM, Chandra, Hipparcos, Tycho-2, GCVS, WDS, NVSS...),
+    and pulsars and Markarian galaxies, which only come from here."""
+    cfg = src.cfg
+    order = f" ORDER BY {cfg['order']}" if cfg.get("order") else ""
+    adql = (f"SELECT TOP {int(q.max_rows)} {cfg.get('select', '*')} FROM {cfg['hea']} "
+            f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {q.ra:.8f}, {q.dec:.8f}, "
+            f"{q.radius_deg:.8f})) = 1{order}")
+    t = _tap_votable(HEASARC_TAP, adql, src.timeout)
+    return _hits_from_table(src, q, t, cfg, racol="ra", deccol="dec")
+
+
+def _first_of(colname):
+    """cfg 'common': the first of a comma-separated names column."""
+    def get(r):
+        try:
+            return _txt(r[colname]).split(",")[0].strip()
+        except Exception:
+            return ""
+    return get
+
+
+def _wds_hea_name(r, raw):
+    disc = ""
+    try:
+        disc = clean_name(_txt(r["discoverer"]))
+    except Exception:
+        pass
+    return raw + (f" ({disc})" if disc else "")
+
+
+def _pulsar_lt(r, lt):
+    p = _num(r["period"]) if "period" in r.colnames else None
+    if p is None:
+        return lt
+    return f"Pulsar, period {p * 1000.0:.2f} ms" if p < 1.0 else f"Pulsar, period {p:.3f} s"
+
+
+# ── AAVSO VSX, directly ───────────────────────────────────────────────────────
+VSX_API = "https://aavso.org/vsx/index.php"         # www.aavso.org answers with a 301
+
+
+def _vsx_mag(text):
+    """'16.91 G' -> (16.91, 'G'). A range in brackets is an amplitude: no magnitude."""
+    t = (text or "").strip()
+    m = re.match(r"[<>]?\s*(-?\d+(?:\.\d+)?)\s*([A-Za-z]*)", t)
+    if not m or t.startswith("("):
+        return None, ""
+    return float(m.group(1)), m.group(2)
+
+
+def _run_vsx(src, q):
+    """The VSX itself: every variable star AAVSO knows, as of today. VizieR's
+    copy (B/vsx) lags it and goes down with CDS."""
+    url = VSX_API + "?" + urllib.parse.urlencode(
+        {"view": "api.list", "ra": f"{q.ra:.6f}", "dec": f"{q.dec:.6f}",
+         "radius": f"{q.radius_deg:.6f}", "format": "json"})
+    data = json.loads(_http(url, timeout=src.timeout).decode("utf-8", "replace") or "{}")
+    objs = (data.get("VSXObjects") or {}).get("VSXObject") or []
+    if isinstance(objs, dict):
+        objs = [objs]
+    rows = []
+    for o in objs:
+        ra, dec = _num(o.get("RA2000")), _num(o.get("Declination2000"))
         if ra is None or dec is None:
             continue
-        plx = _num(r["parallax"])
-        out.append(make_hit(src, ra=ra, dec=dec, name=f"Gaia DR3 {_txt(r['source_id'])}", otype="*",
-                            long_type="Star (Gaia DR3)", mag=_num(r["phot_g_mean_mag"]), band="G",
-                            vmag=None, plx=plx if (plx is not None and plx > 0.1) else None,
-                            extra={"bp_rp": _num(r["bp_rp"])}))
+        mag, band = _vsx_mag(o.get("MaxMag", ""))
+        rows.append((mag if mag is not None else 99.0, o, ra, dec, mag, band))
+    rows.sort(key=lambda x: x[0])
+    out = []
+    for _m, o, ra, dec, mag, band in rows[:q.max_rows]:
+        vt = (o.get("VariabilityType") or "").strip()
+        lt = f"Variable star ({vt})" if vt else "Variable star"
+        per = _num(o.get("Period"))
+        if per:
+            lt += f", period {per:g} d"
+        if (o.get("Category") or "").lower().startswith("suspect"):
+            lt = "Suspected v" + lt[1:]
+        lo, _b = _vsx_mag(o.get("MinMag", ""))
+        if mag is not None and lo is not None:
+            lt += f", {mag:g} to {lo:g} {band}".rstrip()
+        out.append(make_hit(src, ra=ra, dec=dec, name=o.get("Name", ""), otype="V*", long_type=lt,
+                            aliases=[f"AUID {o['AUID']}"] if o.get("AUID") else [],
+                            mag=mag, band=band or "V", sptype=o.get("SpectralType", "")))
+    return out
+
+
+# ── TNS: supernovae and other transients ─────────────────────────────────────
+TNS_SEARCH = "https://www.wis-tns.org/search"
+
+
+def _tns_kind(t):
+    t = (t or "").strip()
+    if not t:
+        return "ev", "Transient (unclassified)"
+    if t.startswith("SN"):
+        sub = t[2:].strip()
+        return "SN*", f"Supernova {sub}" if sub else "Supernova"
+    low = t.lower()
+    if low.startswith("nova"):
+        return "No*", "Nova"
+    if t.startswith("CV"):
+        return "CV*", "Cataclysmic variable outburst"
+    if t.startswith(("AGN", "QSO")):
+        return "AGN", "Flare of an active galaxy"
+    if low.startswith("varstar"):
+        return "V*", "Variable star"
+    if t.startswith("TDE"):
+        return "ev", "Tidal disruption event"
+    return "ev", t
+
+
+def _sexa(text, hours):
+    parts = [x for x in re.split(r"[:\s]+", (text or "").strip()) if x]
+    if len(parts) < 3:
+        v = _num(text)
+        if v is None:
+            raise ValueError(text)
+        return v
+    neg = parts[0].startswith("-")
+    v = abs(float(parts[0])) + float(parts[1]) / 60.0 + float(parts[2]) / 3600.0
+    return (-v if neg else v) * (15.0 if hours else 1.0)
+
+
+def _run_tns(src, q):
+    """The IAU Transient Name Server's public search, as CSV: one request per
+    search (it answers 429 to a second one within ~10 s; its JSON API needs a
+    registered bot key). Kept: every classified object, and unclassified ones
+    found brighter than mag 19.5 -- the faint survey detections are noise here.
+    The discovery magnitude goes in the description, not the magnitude column,
+    so the magnitude limit never hides a supernova."""
+    url = TNS_SEARCH + "?" + urllib.parse.urlencode(
+        {"ra": f"{q.ra:.6f}", "decl": f"{q.dec:.6f}", "radius": f"{max(0.1, q.radius_deg * 60.0):.3f}",
+         "coords_unit": "arcmin", "format": "csv", "num_page": "100"})
+    body = None
+    for wait in (0, 12):
+        if wait:
+            for _ in range(wait * 4):
+                if q.cancelled():
+                    return []
+                time.sleep(0.25)
+        try:
+            body = _http(url, timeout=src.timeout)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+    if body is None:
+        raise RuntimeError("TNS is limiting requests: try again in a minute")
+    out = []
+    for r in csv.DictReader(io.StringIO(body.decode("utf-8", "replace"))):
+        try:
+            ra, dec = _sexa(r.get("RA"), True), _sexa(r.get("DEC"), False)
+        except Exception:
+            continue
+        typ = (r.get("Obj. Type") or "").strip()
+        dmag = _num(r.get("Discovery Mag/Flux"))
+        if not typ and (dmag is None or dmag > 19.5):
+            continue
+        ot, lt = _tns_kind(typ)
+        date = (r.get("Discovery Date (UT)") or "").strip()[:10]
+        host = (r.get("Host Name") or "").strip()
+        filt = (r.get("Discovery Filter") or "").strip()
+        if date:
+            lt += f", discovered {date}"
+        if dmag is not None:
+            lt += f" at mag {dmag:.1f}" + (f" ({filt})" if filt else "")
+        if host:
+            lt += f", in {host}"
+        z = _num(r.get("Redshift"))
+        if z is None:
+            z = _num(r.get("Host Redshift"))
+        al = [a.strip() for a in (r.get("Disc. Internal Name") or "").split(",") if a.strip()]
+        out.append(make_hit(src, ra=ra, dec=dec, name=r.get("Name", ""), otype=ot, long_type=lt,
+                            aliases=al, z=z if (z is not None and z > 0) else None, vmag=None,
+                            extra={"discovered": date}))
+        if len(out) >= q.max_rows:
+            break
+    return out
+
+
+# ── NOIRLab Astro Data Lab: DESI DR1 redshifts, Legacy Surveys photo-z ───────
+DATALAB_QUERY = "https://datalab.noirlab.edu/query/query"
+_DATALAB_ANON = {"X-DL-AuthToken": "anonymous.0.0.anon_access"}   # the public, anonymous user
+
+
+def _datalab_rows(sql, timeout):
+    """Data Lab's query service (its TAP endpoint timed out on every cone,
+    2026-12-02; this one answers in 1-4 s)."""
+    url = DATALAB_QUERY + "?" + urllib.parse.urlencode({"sql": sql, "ofmt": "csv", "async": "false"})
+    body = _http(url, headers=_DATALAB_ANON, timeout=timeout).decode("utf-8", "replace")
+    head = body.lstrip()[:200].lower()
+    if head.startswith(("error", "<", "{")):
+        raise RuntimeError("Data Lab: " + body.strip()[:200])
+    return list(csv.DictReader(io.StringIO(body)))
+
+
+def _run_desi(src, q):
+    sql = (f"SELECT desiname, mean_fiber_ra AS ra, mean_fiber_dec AS dec, z, spectype, subtype "
+           f"FROM desi_dr1.zpix WHERE q3c_radial_query(mean_fiber_ra, mean_fiber_dec, "
+           f"{q.ra:.7f}, {q.dec:.7f}, {q.radius_deg:.7f}) AND zcat_primary AND zwarn = 0 "
+           f"LIMIT {int(q.max_rows)}")
+    out = []
+    for r in _datalab_rows(sql, src.timeout):
+        ra, dec = _num(r.get("ra")), _num(r.get("dec"))
+        if ra is None or dec is None:
+            continue
+        kind = (r.get("spectype") or "").strip().upper()
+        ot, lt = {"GALAXY": ("G", "Galaxy"), "QSO": ("QSO", "Quasar"),
+                  "STAR": ("*", "Star")}.get(kind, ("?", kind.title() or "Object"))
+        sub = (r.get("subtype") or "").strip()
+        z = _num(r.get("z"))
+        out.append(make_hit(src, ra=ra, dec=dec, name=(r.get("desiname") or "").strip()
+                            or f"DESI {_jname(ra, dec)}", otype=ot,
+                            long_type=f"{lt} (DESI spectrum{', ' + sub if sub else ''})",
+                            z=z if (ot != "*" and z is not None and z > 0) else None, vmag=None))
+    return out
+
+
+def _run_ls_photoz(src, q):
+    """Legacy Surveys DR10 galaxies with photometric redshifts (Zhou et al.),
+    brightest first: a distance for the faint smudges no spectrum has reached."""
+    sql = (f"SELECT t.ra, t.dec, t.type, t.mag_r, t.shape_r, p.z_phot_median, p.z_phot_std, p.z_spec "
+           f"FROM ls_dr10.tractor AS t JOIN ls_dr10.photo_z AS p ON t.ls_id = p.ls_id "
+           f"WHERE q3c_radial_query(t.ra, t.dec, {q.ra:.7f}, {q.dec:.7f}, {q.radius_deg:.7f}) "
+           f"AND t.type <> 'PSF' AND t.type <> 'DUP' AND t.mag_r < 22 "
+           f"ORDER BY t.mag_r LIMIT {int(q.max_rows)}")
+    out = []
+    for r in _datalab_rows(sql, src.timeout):
+        ra, dec = _num(r.get("ra")), _num(r.get("dec"))
+        if ra is None or dec is None:
+            continue
+        zs = _num(r.get("z_spec"))
+        zp = _num(r.get("z_phot_median"))
+        zstd = _num(r.get("z_phot_std"))
+        phot = not (zs is not None and zs > 0)
+        z = zp if phot else zs
+        lt = "Galaxy (Legacy Surveys"
+        if z is not None and phot:
+            lt += f", photometric z {zp:.3f}" + (f" ± {zstd:.3f}" if zstd is not None else "")
+        lt += ")"
+        rh = _num(r.get("shape_r"))                 # half-light radius, arcsec
+        maj = 2.0 * rh / 60.0 if (rh is not None and rh > 0) else None
+        out.append(make_hit(src, ra=ra, dec=dec, name=f"LS {_jname(ra, dec)}", otype="G",
+                            long_type=lt, mag=_num(r.get("mag_r")), band="r", vmag=None, maj=maj,
+                            z=z if (z is not None and z > 0) else None,
+                            extra={"z_phot": phot, "anon_name": True}))
+    return out
+
+
+# ── TESS Objects of Interest (NASA Exoplanet Archive) ────────────────────────
+NEXSCI_TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+_TOI_DISP = {"PC": "planet candidate", "APC": "ambiguous candidate", "CP": "confirmed planet",
+             "KP": "known planet"}
+
+
+def _run_toi(src, q):
+    """TESS planet candidates around their host stars. The toi table has no
+    spatial index (CONTAINS fails), so a box, then the cone."""
+    cosd = max(1e-6, math.cos(math.radians(q.dec)))
+    dra = min(180.0, q.radius_deg / cosd)
+    lo, hi = q.ra - dra, q.ra + dra
+    if dra >= 180.0 or abs(q.dec) + q.radius_deg >= 89.0:
+        ra_clause = "1=1"
+    elif lo < 0:
+        ra_clause = f"(ra >= {lo + 360.0:.6f} OR ra <= {hi:.6f})"
+    elif hi >= 360.0:
+        ra_clause = f"(ra >= {lo:.6f} OR ra <= {hi - 360.0:.6f})"
+    else:
+        ra_clause = f"ra BETWEEN {lo:.6f} AND {hi:.6f}"
+    adql = (f"SELECT toi, tid, ra, dec, st_tmag, tfopwg_disp, pl_orbper FROM toi "
+            f"WHERE dec BETWEEN {q.dec - q.radius_deg:.6f} AND {q.dec + q.radius_deg:.6f} AND {ra_clause}")
+    body = _http(NEXSCI_TAP, {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql},
+                 timeout=src.timeout).decode("utf-8", "replace")
+    hosts: dict = {}
+    for r in csv.DictReader(io.StringIO(body)):
+        disp = (r.get("tfopwg_disp") or "").strip().upper()
+        if disp in ("FP", "FA"):                   # false positive / false alarm
+            continue
+        ra, dec = _num(r.get("ra")), _num(r.get("dec"))
+        if ra is None or dec is None:
+            continue
+        hosts.setdefault((r.get("tid") or "").strip(), []).append((r, ra, dec, disp))
+    out = []
+    for tid, rows in hosts.items():
+        r0, ra, dec, _d = rows[0]
+        if not _in_cone(np.array([ra]), np.array([dec]), q)[0]:
+            continue
+        rows.sort(key=lambda x: _num(x[0].get("toi")) or 0.0)
+        parts = []
+        for r, _ra, _dec, disp in rows:
+            per = _num(r.get("pl_orbper"))
+            txt = f"TOI-{r.get('toi', '').strip()}"
+            extra = ", ".join(x for x in (_TOI_DISP.get(disp, ""),
+                                          f"period {per:.2f} d" if per else "") if x)
+            parts.append(txt + (f" ({extra})" if extra else ""))
+        toi0 = _num(r0.get("toi"))
+        name = f"TOI-{int(toi0)}" if toi0 is not None else f"TIC {tid}"
+        planets = "; ".join(parts)
+        out.append(make_hit(src, ra=ra, dec=dec, name=name, otype="*",
+                            long_type=f"TESS Object of Interest: {planets}",
+                            aliases=[f"TIC {tid}"] if tid else [], mag=_num(r0.get("st_tmag")),
+                            band="T", vmag=None, extra={"planets": planets}))
     return out
 
 
@@ -1160,6 +1667,29 @@ for _k, _lbl, _desc in (("Sharpless", "Sharpless", _T("Sharpless HII regions (SA
     _add(Source(f"sas_{_k.lower()}", _lbl, "local",
                 "galaxies" if _k in ("Abell", "Arp") else "nebulae", _desc, _run_saspro,
                 pos_err=30.0, priority=20, cfg={"cat": _k}))
+# added 2026-12 (celestial_catalog.csv): their designations are the names people
+# use ('Abell 39', not SIMBAD's 'PN A66 39'), so they name the merged row
+for _k, _key, _lbl, _cat, _desc, _perr, _prio in (
+        ("Abell PN", "sas_abellpn", "Abell PN", "nebulae",
+         _T("Abell's 86 old planetary nebulae (1966): Abell 39, the Medusa (Abell 21)..."), 10.0, 19),
+        ("HCG", "sas_hcg", "Hickson", "galaxies",
+         _T("Hickson's 100 compact groups of galaxies: Stephan's Quintet is HCG 92"), 60.0, 21),
+        ("MBM", "sas_mbm", "MBM", "nebulae",
+         _T("Magnani, Blitz & Mundy high-latitude molecular clouds: the integrated flux nebula"),
+         120.0, 26),
+        ("WR", "sas_wr", "Wolf-Rayet", "stars",
+         _T("Galactic Wolf-Rayet stars: WR 136 in the Crescent, WR 7 in Thor's Helmet, WR 134..."),
+         2.0, 18),
+        ("HH", "sas_hh", "Herbig-Haro", "nebulae",
+         _T("Herbig-Haro objects: jets from newborn stars, such as HH 555 in the Pelican"), 10.0, 27)):
+    _add(Source(_key, _lbl, "local", _cat, _desc, _run_saspro, pos_err=_perr, priority=_prio,
+                cfg={"cat": _k, "name_wins": True}))
+_add(Source("sas_clusters", _T("Named clusters"), "local", "clusters",
+            _T("Star clusters known by their discoverers' names: Collinder, Melotte, Trumpler, Stock, "
+               "Berkeley, King, Ruprecht, Teutsch... (from SIMBAD; those with a Messier, NGC or IC "
+               "number come from OpenNGC)"),
+            _run_saspro, pos_err=60.0, priority=24, cfg={"cats": SAS_CLUSTER_CATS, "name_wins": True},
+            label_tr=True))
 _add(Source("vdb", "vdB", "local", "nebulae", _T("Van den Bergh reflection nebulae (1966)"),
             _run_chart_extra, pos_err=30.0, priority=22, cfg={"layer": "vdB", "otype": "RNe",
                                                               "lt": "Reflection nebula"}))
@@ -1173,14 +1703,19 @@ _add(Source("darkneb", _T("Dark nebulae"), "local", "nebulae",
             _T("Dark nebulae of the whole sky merged from 21 catalogs: Barnard, Lynds, Sandqvist, "
                "Feitzinger & Stuwe... (Dutra & Bica 2002)"),
             _run_chart_extra, pos_err=60.0, priority=25, cfg={"layer": "DarkNeb", "otype": "DNe",
-                                                              "lt": "Dark nebula"}))
+                                                              "lt": "Dark nebula"}, label_tr=True))
 _add(Source("hyg", "HYG", "local", "stars",
             _T("Bright stars with proper names, Bayer and Flamsteed designations, HD and HIP "
                "numbers (HYG 4.1); installed with SASpro"),
             _run_hyg, pos_err=2.0, priority=15, point=True))
-_add(Source("gaia_local", "Gaia DR3 (local)", "local", "stars",
-            _T("Stars from SASpro's local Gaia DR3 library (Settings > Gaia), brightest first"),
+_add(Source("gaia_local", "Gaia (local)", "local", "stars",
+            _T("Stars from SASpro's local Gaia library, DR4 or DR3 (Gaia Local Library...), "
+               "brightest first"),
             _run_gaia_local, pos_err=1.0, priority=60, point=True, available=_gaia_lib_installed))
+_add(Source("wds_local", "WDS (local)", "local", "variables",
+            _T("Double stars a small telescope splits, from the Washington Double Star Catalog; "
+               "installed with SASpro"),
+            _run_wds_local, pos_err=3.0, priority=19, point=True))
 
 # CDS SIMBAD, NED
 _add(Source("simbad", "SIMBAD", "simbad", "deepsky",
@@ -1261,7 +1796,8 @@ _VZ = [
     ("ps1", "Pan-STARRS", "stars", _T("Pan-STARRS1 DR1: 1.9 billion sources, brightest first (II/349)"),
      dict(id="II/349/ps1", otype="*", lt="Source (Pan-STARRS)", mag="rmag", band="r", sort="rmag"),
      1.0, 65, True),
-    ("vsx", "VSX", "variables", _T("AAVSO International Variable Star Index (B/vsx)"),
+    ("vsx", "VSX", "variables", _T("AAVSO International Variable Star Index: every known variable "
+                                   "star, as of today (AAVSO; VizieR's B/vsx when AAVSO is not answering)"),
      dict(id="B/vsx/vsx", idcol="Name", otype="V*", lt="Variable star", typecol="Type",
           typemap=_vsx_type, band="V"), 2.0, 17, False),
     ("gcvs", "GCVS", "variables", _T("General Catalogue of Variable Stars (B/gcvs)"),
@@ -1297,9 +1833,67 @@ _VZ = [
      dict(id="J/ApJS/260/53", fmt="4FGL {}", otype="gam", lt="Gamma-ray source (Fermi)"),
      300.0, 90, False),
 ]
+# The same catalogs at HEASARC (column names differ; UCDs find the rest). Asked
+# when VizieR is down or fails. Its WDS positions are the designation's, rounded
+# to 0.1 min / 1 arcmin, hence the wide pos_err.
+_HEA_ALT = {
+    "2mrs": dict(hea="twomassrsc", select="name, ra, dec, ks_mag_0_tot, radial_velocity",
+                 mag="ks_mag_0_tot", band="Ks", cz="radial_velocity"),
+    "6dfgs": dict(hea="sixdfgs", select="name, ra, dec, bj_mag, radial_velocity", mag="bj_mag",
+                  band="bJ", cz="radial_velocity"),
+    "milliquas": dict(hea="milliquas", select="name, ra, dec, rmag, redshift", mag="rmag", band="R",
+                      z="redshift"),
+    "vcv": dict(hea="veroncat", select="name, ra, dec, app_mag, redshift", mag="app_mag", z="redshift"),
+    "mcxc": dict(hea="mcxc", select="name, ra, dec, redshift, alt_name", z="redshift",
+                 aliascols=("alt_name",)),
+    "iras": dict(hea="iraspsc", select="name, ra, dec"),
+    "harris": dict(hea="globclust", select="name, ra, dec, vmag, helio_distance, alt_name", mag="vmag",
+                   dist="helio_distance", aliascols=("alt_name",)),
+    "mwsc": dict(hea="mwsc", select='name, ra, dec, cluster_radius, "distance"', radius="cluster_radius",
+                 dist="distance"),
+    "green": dict(hea="snrgreen", select="name, ra, dec, major_diameter, minor_diameter, alt_names",
+                  size="major_diameter", minor="minor_diameter", aliascols=("alt_names",),
+                  common=_first_of("alt_names")),
+    "sepn": dict(hea="plnebulae", select="name, pn_name, ra, dec, opt_diameter", idcol="name",
+                 size="opt_diameter", aliascols=("pn_name",)),
+    "hip": dict(hea="hipnewcat", select="name, ra, dec, hip_mag, parallax", mag="hip_mag", band="Hp",
+                plx="parallax", order="hip_mag"),
+    "tyc2": dict(hea="tycho2", select="name, ra, dec, vt_mag", mag="vt_mag", band="VT", order="vt_mag"),
+    "bsc": dict(hea="bsc5p", select="name, ra, dec, vmag, alt_name, spect_type", mag="vmag",
+                sptype="spect_type", aliascols=("alt_name",), order="vmag"),
+    "gcvs": dict(hea="gcvs", select="name, ra, dec, max_mag, variability_type", mag="max_mag",
+                 typecol="variability_type"),
+    "wds": dict(hea="wds", select="name, ra, dec, comp1_mag, discoverer", mag="comp1_mag",
+                name=_wds_hea_name, pos_err=60.0),
+    "nvss": dict(hea="nvss", select="name, ra, dec"),
+    "first": dict(hea='"first"', select="name, ra, dec"),
+    "sumss": dict(hea="sumss", select="name, ra, dec"),
+    "2rxs": dict(hea="rass2rxs", select="name, ra, dec"),
+    "erass1": dict(hea="erass1main", select="name, ra, dec"),
+    "4xmm": dict(hea="xmmssc", select="name, ra, dec"),
+    "csc2": dict(hea="csc", select="name, ra, dec"),
+    "4fgl": dict(hea="fermilpsc", select="name, ra, dec, assoc_name", aliascols=("assoc_name",)),
+}
+
+
+def _hea_alt(key, base):
+    h = dict(_HEA_ALT[key])
+    perr = h.pop("pos_err", None)
+    # 'name' always: HEASARC's FIRST table carries no UCDs at all
+    cfg = {"otype": base.get("otype"), "lt": base.get("lt"), "band": base.get("band", "V"),
+           "typemap": base.get("typemap"), "fmt": "{}", "idcol": "name"}
+    cfg.update(h)
+    return {"provider": "heasarc", "run": _run_heasarc_tap, "cfg": cfg, "pos_err": perr}
+
+
 for _key, _lbl, _cat, _desc, _cfg, _perr, _prio, _point in _VZ:
+    if _key == "vsx":
+        _add(Source(_key, _lbl, "aavso", _cat, _desc, _run_vsx, pos_err=_perr, priority=_prio,
+                    timeout=60.0, alt={"provider": "vizier", "run": _run_vizier, "cfg": _cfg}))
+        continue
     _add(Source(_key, _lbl, "vizier", _cat, _desc, _run_vizier, pos_err=_perr, priority=_prio,
-                point=_point, cfg=_cfg, max_radius_deg=(1.0 if _point else None)))
+                point=_point, cfg=_cfg, max_radius_deg=(1.0 if _point else None),
+                alt=_hea_alt(_key, _cfg) if _key in _HEA_ALT else None))
 
 # home archives
 _add(Source("2mass_psc", "2MASS PSC", "irsa", "infrared",
@@ -1330,36 +1924,66 @@ _add(Source("heasarc_x", "HEASARC X-ray", "heasarc", "xray",
             _T("HEASARC master X-ray catalog: sources from Chandra, XMM-Newton, ROSAT, Swift and "
                "other missions (NASA HEASARC)"), _run_heasarc,
             pos_err=10.0, priority=87, max_radius_deg=1.0, cfg={"catalog": "xray"}))
-_add(Source("gaia_esa", "Gaia DR3 (ESA)", "gaia", "stars",
-            _T("Gaia DR3 from the ESA archive, brightest first"), _run_gaia_esa,
-            pos_err=1.0, priority=62, point=True, max_radius_deg=1.0))
+_add(Source("gaia_esa", "Gaia (ESA)", "gaia", "stars",
+            _T("Gaia DR4 from the ESA archive (DR3 if DR4 does not answer), brightest first"),
+            _run_gaia_esa, pos_err=1.0, priority=62, point=True, max_radius_deg=1.0))
 _add(Source("sdss_spec", "SDSS spectra", "sdss", "galaxies",
             _T("SDSS spectroscopic objects: galaxies, quasars and stars with measured redshifts "
                "(SkyServer)"), _run_sdss, pos_err=1.5, priority=39, max_radius_deg=1.0))
 _add(Source("exoplanets", "Exoplanets", "nexsci", "variables",
             _T("Stars with confirmed planets (NASA Exoplanet Archive)"), _run_exoplanets,
             pos_err=2.0, priority=14))
+_add(Source("toi", "TESS TOIs", "nexsci", "variables",
+            _T("TESS Objects of Interest: stars with planet candidates, false positives left out "
+               "(NASA Exoplanet Archive)"), _run_toi, pos_err=2.0, priority=43))
+_add(Source("tns", "TNS", "tns", "transients",
+            _T("Transient Name Server: supernovae, novae and other transients reported to the IAU, "
+               "with discovery dates; unclassified ones only when found brighter than mag 19.5"),
+            _run_tns, pos_err=2.0, priority=12, max_radius_deg=3.0, timeout=45.0))
+_add(Source("desi", "DESI DR1", "datalab", "galaxies",
+            _T("DESI Data Release 1: 18 million galaxies, quasars and stars with measured redshifts, "
+               "mostly northern sky (NOIRLab Astro Data Lab)"),
+            _run_desi, pos_err=1.0, priority=38, max_radius_deg=1.5, timeout=60.0))
+_add(Source("ls_photoz", "Legacy Surveys", "datalab", "galaxies",
+            _T("DESI Legacy Imaging Surveys DR10: galaxies to mag 22 with photometric redshifts, "
+               "brightest first (NOIRLab Astro Data Lab)"),
+            _run_ls_photoz, pos_err=1.0, priority=66, max_radius_deg=1.0, timeout=60.0))
+_add(Source("atnf", "ATNF pulsars", "heasarc", "radio",
+            _T("ATNF Pulsar Catalogue: pulsars with periods and distances (HEASARC)"), _run_heasarc_tap,
+            pos_err=2.0, priority=44,
+            cfg=dict(hea="atnfpulsar", select='name, ra, dec, period, "distance", alt_name',
+                     otype="Psr", lt="Pulsar", fmt="{}", dist="distance", aliascols=("alt_name",),
+                     lt_fn=_pulsar_lt)))
+_add(Source("markarian", "Markarian", "heasarc", "galaxies",
+            _T("Markarian's 1,500 ultraviolet-excess galaxies: starbursts, Seyferts, BL Lac objects "
+               "(First Byurakan Survey, HEASARC)"), _run_heasarc_tap, pos_err=10.0, priority=34,
+            cfg=dict(hea="markarian", select="name, ra, dec, vmag, major_axis, minor_axis, redshift",
+                     otype="G", lt="Markarian galaxy (ultraviolet excess)", fmt="{}", mag="vmag",
+                     size="major_axis", minor="minor_axis", z="redshift")))
 
 
 # Presets: catalog sets the picker offers. "Quick" is the plain Search button.
 PRESETS = {
     "quick": (_T("Quick"), ["openngc", "sas_sharpless", "sas_lbn", "sas_ldn", "sas_abell", "sas_png",
-                            "sas_arp", "vdb", "ced", "rcw", "darkneb", "hyg", "simbad"]),
+                            "sas_arp", "sas_abellpn", "sas_hcg", "sas_mbm", "sas_wr", "sas_clusters",
+                            "vdb", "ced", "rcw", "darkneb", "hyg", "simbad"]),
     "deep": (_T("Deep"), ["openngc", "sas_sharpless", "sas_lbn", "sas_ldn", "sas_abell", "sas_png",
-                          "sas_arp", "vdb", "ced", "rcw", "darkneb", "hyg", "simbad", "ned", "leda",
-                          "2mrs", "milliquas", "mcxc", "hunt", "harris", "green", "wisehii",
-                          "magakian", "sepn", "bsc", "vsx", "wds", "exoplanets", "gaia_local",
-                          "2mass_xsc", "sdss_spec"]),
-    "galaxies": (_T("Galaxies"), ["openngc", "sas_abell", "sas_arp", "simbad", "ned", "leda", "2mrs",
-                                  "6dfgs", "glade", "milliquas", "vcv", "mcxc", "2mass_xsc",
-                                  "sdss_spec", "iras"]),
+                          "sas_arp", "sas_abellpn", "sas_hcg", "sas_mbm", "sas_wr", "sas_hh",
+                          "sas_clusters", "vdb", "ced", "rcw", "darkneb", "hyg", "simbad", "ned",
+                          "leda", "2mrs", "milliquas", "mcxc", "markarian", "hunt", "harris", "green",
+                          "wisehii", "magakian", "sepn", "bsc", "vsx", "wds", "wds_local",
+                          "exoplanets", "toi", "tns", "atnf", "gaia_local", "2mass_xsc", "sdss_spec"]),
+    "galaxies": (_T("Galaxies"), ["openngc", "sas_abell", "sas_arp", "sas_hcg", "simbad", "ned", "leda",
+                                  "2mrs", "6dfgs", "glade", "milliquas", "vcv", "mcxc", "markarian",
+                                  "2mass_xsc", "sdss_spec", "desi", "ls_photoz", "tns", "iras"]),
     "nebulae": (_T("Nebulae & clusters"), ["openngc", "sas_sharpless", "sas_lbn", "sas_ldn", "sas_png",
+                                           "sas_abellpn", "sas_mbm", "sas_hh", "sas_wr", "sas_clusters",
                                            "vdb", "ced", "rcw", "darkneb", "simbad", "hunt", "harris",
                                            "mwsc", "green", "wisehii", "magakian", "sepn"]),
-    "stars": (_T("Stars"), ["hyg", "simbad", "gaia_local", "bsc", "hip", "tyc2", "tic", "vsx", "gcvs",
-                            "wds", "sb9", "exoplanets"]),
+    "stars": (_T("Stars"), ["hyg", "simbad", "gaia_local", "sas_wr", "bsc", "hip", "tyc2", "tic", "vsx",
+                            "gcvs", "wds", "wds_local", "sb9", "exoplanets", "toi"]),
     "highenergy": (_T("X-ray, gamma & radio"), ["simbad", "2rxs", "erass1", "4xmm", "csc2", "4fgl",
-                                                "heasarc_x", "nvss", "first", "sumss"]),
+                                                "heasarc_x", "atnf", "nvss", "first", "sumss"]),
     "everything": (_T("Everything"), [s.key for s in SOURCES]),
 }
 DEFAULT_PRESET = "deep"
@@ -1389,6 +2013,10 @@ def set_category_lookup(otype_to_category: dict):
 def match_class(otype: str) -> str:
     if otype == "SNR":
         return "nebula"
+    if otype in ("Psr", "PSR", "Pulsar"):     # a neutron star, not a detection of the Crab Nebula
+        return "star"
+    if otype in ("SN*", "SN", "ev"):          # a supernova is neither its host galaxy nor
+        return "transient"                    # (SN 1054) the pulsar it left: a row of its own
     cat = _CATEGORY_LOOKUP.get(otype)
     if cat is None:
         o = (otype or "").strip()
@@ -1435,7 +2063,7 @@ def _chord(arcsec):
 
 _MERGE_FIELDS = ("diameter", "minor_arcmin", "pa_deg", "redshift", "parallax_mas", "Bmag", "Vmag",
                  "spectral_type", "absolute_mag", "common_name", "mag", "Teff", "bp_rp", "bv",
-                 "planets", "xray_flux")
+                 "planets", "xray_flux", "double_sep", "double_mag2", "discovered")
 
 
 def merge_hits(hits: list) -> list:
@@ -1486,12 +2114,16 @@ def merge_hits(hits: list) -> list:
             hcls = match_class(h.get("short_type", ""))
             hsize = h.get("diameter") if isinstance(h.get("diameter"), (int, float)) else None
             target = None
-            # 1) a shared identifier, close enough to be the same thing
+            # 1) a shared identifier, close enough to be the same thing -- and of
+            # a compatible kind: OpenNGC lists the central star's ids on the
+            # nebula (NGC 6888: HD 192163, HIP 99546), and WR 136 is not NGC 6888
             for k in hk:
                 j = keys_to_obj.get(k)
                 if j is None:
                     continue
                 o = objs[j]
+                if not _compatible(hcls, o["_cls"]):
+                    continue
                 lim = max(180.0, 60.0 * max(hsize or 0.0, o.get("_size") or 0.0))
                 if float(sep_arcsec(ra, dec, o["ra"], o["dec"])) <= lim:
                     target = j
@@ -1519,6 +2151,7 @@ def merge_hits(hits: list) -> list:
                 o["_cls"] = hcls
                 o["_err"] = max(float(h.get("pos_err", 2.0)), 1.0)
                 o["_size"] = hsize
+                o["_pref"] = bool(h.get("name_wins"))
                 objs.append(o)
                 new_xyz.append(x)
                 j = len(objs) - 1
@@ -1529,15 +2162,28 @@ def merge_hits(hits: list) -> list:
             cat = h.get("catalog", "")
             if cat and cat not in o["catalogs"]:
                 o["catalogs"].append(cat)
+            hname = clean_name(h.get("name", ""))
+            if h.get("name_wins") and not o.get("_pref") and hname and hname != o["name"]:
+                # the designation people use ('Abell 39', 'Collinder 399', 'WR 136')
+                # names the row; SIMBAD's main id ('PN A66 39') becomes an alias
+                o["aliases"].insert(0, o["name"])
+                o["name"] = hname
+                o["aliases"] = [a for a in o["aliases"] if a != hname]
+                o["_pref"] = True
             for n in [h.get("name", "")] + list(h.get("aliases") or []):
                 n = clean_name(n)
+                if h.get("anon_name") and n == hname:
+                    continue                     # a made-up positional name is no alias
                 if n and n != o["name"] and n not in o["aliases"]:
                     o["aliases"].append(n)
             for k in hk:
                 keys_to_obj.setdefault(k, target)
+            had_z = o.get("redshift") not in (None, NA, "")
             for f in _MERGE_FIELDS:
                 if f in h:
                     o[f] = _better(o.get(f), h.get(f))
+            if not had_z and o.get("redshift") not in (None, NA, ""):
+                o["z_phot"] = bool(h.get("z_phot"))
             if o.get("diameter_display") in (None, NA, "") and h.get("diameter_display") not in (None, NA, ""):
                 o["diameter_display"] = h["diameter_display"]
             if not o.get("mag_display") and h.get("mag_display"):
@@ -1557,7 +2203,7 @@ def merge_hits(hits: list) -> list:
         if new_xyz:
             oxyz = np.vstack([oxyz, np.asarray(new_xyz)])
     for o in objs:
-        for k in ("_cls", "_err", "_size"):
+        for k in ("_cls", "_err", "_size", "_pref"):
             o.pop(k, None)
     _unique_names(objs)
     return objs

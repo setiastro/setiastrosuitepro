@@ -1619,6 +1619,7 @@ class BandpassDialog(QDialog):
                                               self.tr("Peak (%)"), self.tr("Sharpness")])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().setVisible(False)
+        self.table.setToolTip(self.tr("One row per passband. Double-click a cell to edit it."))
         self.table.itemChanged.connect(lambda *_: self._preview())
         left.addWidget(self.table, 1)
 
@@ -1629,19 +1630,25 @@ class BandpassDialog(QDialog):
         self.def_fwhm.setValue(7.0)
         self.def_fwhm.setSuffix(" nm")
         self.def_fwhm.setDecimals(1)
+        self.def_fwhm.setToolTip(self.tr(
+            "Bandwidth (FWHM) given to rows added with the line buttons and + Row."))
         defaults.addWidget(self.def_fwhm)
         self.def_peak = QDoubleSpinBox()
         self.def_peak.setRange(1.0, 100.0)
         self.def_peak.setValue(90.0)
         self.def_peak.setSuffix(" %")
         self.def_peak.setDecimals(0)
+        self.def_peak.setToolTip(self.tr(
+            "Peak transmission given to rows added with the line buttons and + Row."))
         defaults.addWidget(self.def_peak)
         defaults.addStretch(1)
         left.addLayout(defaults)
 
         lines = QHBoxLayout()
+        line_tip = self.tr("Add a passband at this emission line, with the FWHM and peak set under New lines.")
         for lbl, code, cwl in EMISSION_LINES:
             b = QPushButton(f"+ {lbl}")
+            b.setToolTip(line_tip)
             b.clicked.connect(lambda _=False, c=cwl, k=code: self._add_row(
                 c, self.def_fwhm.value(), self.def_peak.value(), 4.0, k))
             lines.addWidget(b)
@@ -1651,9 +1658,11 @@ class BandpassDialog(QDialog):
         b_bb.clicked.connect(lambda: self._add_row(550.0, 300.0, 95.0, 20.0, "L"))
         lines2.addWidget(b_bb)
         b_empty = QPushButton(self.tr("+ Row"))
+        b_empty.setToolTip(self.tr("Add a passband at 550 nm to edit by hand."))
         b_empty.clicked.connect(lambda: self._add_row(550.0, self.def_fwhm.value(), self.def_peak.value(), 4.0, ""))
         lines2.addWidget(b_empty)
         b_rm = QPushButton(self.tr("− Remove Row"))
+        b_rm.setToolTip(self.tr("Remove the selected rows, or the last row when none is selected."))
         b_rm.clicked.connect(self._remove_rows)
         lines2.addWidget(b_rm)
         lines2.addStretch(1)
@@ -2009,7 +2018,7 @@ class CurveDigitizerDialog(QDialog):
         elif image_path:
             self._load_image_file(image_path)
         else:
-            self._set_status(self.tr("Open, paste (Ctrl+V) or drop a chart image to begin."))
+            self._set_status(self.tr("Open, paste (Ctrl+V, Cmd+V on a Mac) or drop a chart image to begin."))
 
     # ── UI ────────────────────────────────────────────────────────────────
     def _build_ui(self):
@@ -2019,13 +2028,19 @@ class CurveDigitizerDialog(QDialog):
         b_open.clicked.connect(self._open_image)
         bar.addWidget(b_open)
         b_paste = QPushButton(self.tr("Paste Image"))
+        b_paste.setToolTip(self.tr(
+            "Paste a chart image from the clipboard (Ctrl+V), e.g. a screenshot (Win+Shift+S on "
+            "Windows, Cmd+Ctrl+Shift+4 on macOS). You can also drop an image file onto the picture area."))
         b_paste.clicked.connect(self._paste_image)
         bar.addWidget(b_paste)
         b_fit = QPushButton(self.tr("Fit"))
+        b_fit.setToolTip(self.tr("Zoom out to show the whole chart image."))
         b_fit.clicked.connect(lambda: self.view.fit())
         bar.addWidget(b_fit)
-        hint = QLabel(self.tr("Wheel: zoom · Middle-drag: pan"))
-        hint.setStyleSheet("color:#888;")
+        hint = QLabel(self.tr("In the image: mouse wheel zooms · middle-button drag pans · "
+                              "left-click does what the line at the bottom says"))
+        from setiastro.saspro.widgets.theme_colors import soft_text
+        soft_text(hint)
         bar.addWidget(hint)
         bar.addStretch(1)
         root.addLayout(bar)
@@ -2033,6 +2048,9 @@ class CurveDigitizerDialog(QDialog):
         split = QSplitter(Qt.Orientation.Horizontal)
         self._split = split
         self.view = _ImageView()
+        self.view.setToolTip(self.tr(
+            "Left-click does what the step you picked on the right asks; drag markers and points "
+            "to move them, right-click a point to delete it. Wheel zooms, middle-drag pans."))
         self.view.sceneClicked.connect(self._on_scene_click)
         self.view.sceneRectDragged.connect(self._on_rect_dragged)
         self.view.sceneMouseMoved.connect(self._on_mouse_moved)
@@ -2065,7 +2083,9 @@ class CurveDigitizerDialog(QDialog):
             c = _CAL_COLORS[key]
             b.setStyleSheet(f"QPushButton {{ color: rgb({c.red()},{c.green()},{c.blue()}); font-weight:bold; }}"
                             "QPushButton:checked { background:#3a5a3a; }")
-            b.setToolTip(self.tr("Then click {0}.").format(tips[key]))
+            b.setToolTip(self.tr(
+                "Click this, then click {0} in the image and type its value in the box beside it. "
+                "Drag the marker to adjust it.").format(tips[key]))
             b.setFixedWidth(44)
             self.mode_group.addButton(b)
             b.toggled.connect(lambda on, k=key: on and self._set_mode(f"calib:{k}"))
@@ -2073,6 +2093,7 @@ class CurveDigitizerDialog(QDialog):
             sp.setRange(-1e6, 1e6)
             sp.setDecimals(3)
             sp.setValue(self.cal.val[key])
+            sp.setToolTip(self.tr("The axis value at this marker, as labeled on the chart."))
             sp.valueChanged.connect(lambda v, k=key: self._on_cal_value(k, v))
             st = QLabel("○")
             gl.addWidget(b, r, 0)
@@ -2102,7 +2123,9 @@ class CurveDigitizerDialog(QDialog):
         g2l = QGridLayout(g2)
         self.pick_btn = QPushButton(self.tr("Pick Curve Color"))
         self.pick_btn.setCheckable(True)
-        self.pick_btn.setToolTip(self.tr("Click on the curve line in the image."))
+        self.pick_btn.setToolTip(self.tr(
+            "Click this, then click on the curve's line in the image: pixels of that color are "
+            "traced. Zoom in with the wheel if the line is thin."))
         self.mode_group.addButton(self.pick_btn)
         self.pick_btn.toggled.connect(lambda on: on and self._set_mode("pick"))
         self.swatch = QLabel()
@@ -2110,18 +2133,26 @@ class CurveDigitizerDialog(QDialog):
         self.swatch.setStyleSheet("border:1px solid #666; background:transparent;")
         g2l.addWidget(self.pick_btn, 0, 0)
         g2l.addWidget(self.swatch, 0, 1)
-        g2l.addWidget(QLabel(self.tr("Color tolerance:")), 1, 0)
+        tol_lbl = QLabel(self.tr("Color tolerance:"))
+        g2l.addWidget(tol_lbl, 1, 0)
         self.tol_slider = QSlider(Qt.Orientation.Horizontal)
         self.tol_slider.setRange(4, 120)
         self.tol_slider.setValue(40)
+        tol_tip = self.tr(
+            "How close to the picked color a pixel must be to be traced. Raise it if parts of the "
+            "curve are missing, lower it if a neighboring curve gets picked up.")
+        self.tol_slider.setToolTip(tol_tip)
+        tol_lbl.setToolTip(tol_tip)
         self.tol_slider.valueChanged.connect(lambda *_: self._retrace_timer.start())
         g2l.addWidget(self.tol_slider, 1, 1)
-        g2l.addWidget(QLabel(self.tr("Ignore specks under:")), 2, 0)
+        speck_lbl = QLabel(self.tr("Ignore specks under:"))
+        g2l.addWidget(speck_lbl, 2, 0)
         self.speck_spin = QSpinBox()
         self.speck_spin.setRange(1, 200)
         self.speck_spin.setValue(6)
         self.speck_spin.setSuffix(" px")
         self.speck_spin.setToolTip(self.tr("Ink blobs narrower than this (text, tick labels, markers) are ignored."))
+        speck_lbl.setToolTip(self.speck_spin.toolTip())
         self.speck_spin.valueChanged.connect(lambda *_: self._retrace_timer.start())
         g2l.addWidget(self.speck_spin, 2, 1)
         self.roi_btn = QPushButton(self.tr("Draw Plot-Area Box"))
@@ -2130,6 +2161,7 @@ class CurveDigitizerDialog(QDialog):
         self.mode_group.addButton(self.roi_btn)
         self.roi_btn.toggled.connect(lambda on: on and self._set_mode("roi"))
         b_roi_clear = QPushButton(self.tr("Clear Box"))
+        b_roi_clear.setToolTip(self.tr("Remove the plot-area box, so the whole image is traced."))
         b_roi_clear.clicked.connect(self._clear_roi)
         g2l.addWidget(self.roi_btn, 3, 0)
         g2l.addWidget(b_roi_clear, 3, 1)
@@ -2139,6 +2171,7 @@ class CurveDigitizerDialog(QDialog):
         self.mode_group.addButton(self.erase_btn)
         self.erase_btn.toggled.connect(lambda on: on and self._set_mode("erase"))
         b_unerase = QPushButton(self.tr("Undo Erasing"))
+        b_unerase.setToolTip(self.tr("Bring back every traced point the erase boxes removed."))
         b_unerase.clicked.connect(self._clear_erase)
         g2l.addWidget(self.erase_btn, 4, 0)
         g2l.addWidget(b_unerase, 4, 1)
@@ -2149,10 +2182,13 @@ class CurveDigitizerDialog(QDialog):
         g3l = QGridLayout(g3)
         self.points_btn = QPushButton(self.tr("Add / Move Points"))
         self.points_btn.setCheckable(True)
-        self.points_btn.setToolTip(self.tr("Click to add a point, drag to move it, right-click to delete it."))
+        self.points_btn.setToolTip(self.tr(
+            "Click this, then click in the image to add a point; drag a point to move it, "
+            "right-click it to delete it."))
         self.mode_group.addButton(self.points_btn)
         self.points_btn.toggled.connect(lambda on: on and self._set_mode("points"))
         b_clear_pts = QPushButton(self.tr("Clear Points"))
+        b_clear_pts.setToolTip(self.tr("Remove every hand-placed point."))
         b_clear_pts.clicked.connect(self._clear_points)
         g3l.addWidget(self.points_btn, 0, 0)
         g3l.addWidget(b_clear_pts, 0, 1)
@@ -2168,12 +2204,18 @@ class CurveDigitizerDialog(QDialog):
         g4 = QGroupBox(self.tr("Result"))
         g4l = QVBoxLayout(g4)
         step_row = QHBoxLayout()
-        step_row.addWidget(QLabel(self.tr("Sample every:")))
+        step_lbl = QLabel(self.tr("Sample every:"))
+        step_row.addWidget(step_lbl)
         self.step_spin = QDoubleSpinBox()
         self.step_spin.setRange(0.05, 20.0)
         self.step_spin.setDecimals(2)
         self.step_spin.setValue(1.0)
         self.step_spin.setSuffix(" nm")
+        step_tip = self.tr(
+            "Wavelength spacing of the finished curve's points. Smaller keeps finer detail and "
+            "makes more points. Default 1 nm.")
+        self.step_spin.setToolTip(step_tip)
+        step_lbl.setToolTip(step_tip)
         self.step_spin.valueChanged.connect(lambda *_: self._recompute())
         step_row.addWidget(self.step_spin)
         step_row.addStretch(1)
@@ -2207,7 +2249,7 @@ class CurveDigitizerDialog(QDialog):
         split.setStretchFactor(1, 1)
         split.setSizes([900, 380])
 
-        hint = self.view.scene().addSimpleText(self.tr("Open, paste (Ctrl+V) or drop a chart image here"))
+        hint = self.view.scene().addSimpleText(self.tr("Open, paste (Ctrl+V, Cmd+V on a Mac) or drop a chart image here"))
         hint.setBrush(QBrush(QColor(170, 170, 170)))
         f = hint.font()
         f.setPointSize(13)
@@ -2216,7 +2258,11 @@ class CurveDigitizerDialog(QDialog):
 
         self.status_lbl = QLabel("")
         self.status_lbl.setWordWrap(True)
-        self.status_lbl.setStyleSheet("color:#cfe8e0; padding:4px; background:#20302c; border-radius:3px;")
+        # theme colors (the fixed dark teal box was a dark bar on the Light theme)
+        from setiastro.saspro.widgets.theme_colors import keep_themed, theme_colors
+        keep_themed(self.status_lbl, lambda: (
+            "color: %s; padding:4px; background: %s; border-radius:3px;"
+            % (theme_colors().text.name(), theme_colors().selected.name())))
         root.addWidget(self.status_lbl)
 
         bb = QHBoxLayout()
@@ -2228,6 +2274,8 @@ class CurveDigitizerDialog(QDialog):
         bb.addWidget(self.keep_btn)
         self.use_btn = QPushButton(self.tr("Use Curve"))
         self.use_btn.setDefault(True)
+        self.use_btn.setToolTip(self.tr(
+            "Send this curve, and any kept ones, to the Curve Manager's editor to label and save."))
         self.use_btn.clicked.connect(self._finish)
         bb.addWidget(self.use_btn)
         b_cancel = QPushButton(self.tr("Cancel"))
@@ -2778,6 +2826,8 @@ class SpectralCurveManager(QDialog):
         for lbl, code in ((self.tr("All"), "all"), (self.tr("Filters"), "FILTER"),
                           (self.tr("Sensors"), "SENSOR"), (self.tr("My curves"), "mine")):
             self.show_combo.addItem(lbl, code)
+        self.show_combo.setToolTip(self.tr(
+            "Which curves the library lists: all, filters only, sensors only, or the ones you added."))
         self.show_combo.currentIndexChanged.connect(lambda *_: self._apply_filter())
         srow.addWidget(self.show_combo)
         lv.addLayout(srow)
@@ -2792,11 +2842,17 @@ class SpectralCurveManager(QDialog):
         hdr.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         hdr.setStretchLastSection(False)
+        self.tree.setToolTip(self.tr(
+            "Click a curve to plot it; Ctrl-click (Cmd-click on a Mac) or Shift-click to plot several together. "
+            "Double-click a curve to open it in the editor."))
         self.tree.itemSelectionChanged.connect(self._on_selection)
         self.tree.itemDoubleClicked.connect(self._on_double_click)
         lv.addWidget(self.tree, 1)
-        tip = QLabel(self.tr("Select several to compare · double-click to edit"))
-        tip.setStyleSheet("color:#888; font-size:11px;")
+        tip = QLabel(self.tr("Click to plot · Ctrl-click (Cmd-click on a Mac) or Shift-click to compare several · "
+                             "double-click to edit"))
+        tip.setWordWrap(True)
+        from setiastro.saspro.widgets.theme_colors import soft_text
+        soft_text(tip, "font-size:11px;")
         lv.addWidget(tip)
 
         lb1 = QHBoxLayout()
@@ -2815,6 +2871,9 @@ class SpectralCurveManager(QDialog):
         self.btn_export.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.btn_export.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         self.btn_export.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.btn_export.setToolTip(self.tr(
+            "Save the selected curves as CSV files (one per curve) or as one curve pack (.fits) "
+            "to share."))
         em = QMenu(self.btn_export)
         em.addAction(self.tr("Selected as CSV…"), self._export_csv)
         em.addAction(self.tr("Selected as curve pack (.fits)…"), self._export_pack)
@@ -2837,6 +2896,9 @@ class SpectralCurveManager(QDialog):
         self.plot.setXRange(350, 1050, padding=0)
         self.plot.setYRange(0, 1.05, padding=0)
         self.plot.scene().sigMouseMoved.connect(self._on_plot_hover)
+        self.plot.setToolTip(self.tr(
+            "Mouse wheel zooms, left-drag pans, right-drag stretches an axis. After zooming, the "
+            "small A button at the bottom left fits the curves again."))
         pv.addWidget(self.plot, 1)
         self.hover_lbl = QLabel(" ")
         self.hover_lbl.setStyleSheet("color:#999; font-size:11px;")
@@ -2871,14 +2933,20 @@ class SpectralCurveManager(QDialog):
         v = QVBoxLayout(box)
 
         self.queue_frame = QFrame()
-        self.queue_frame.setStyleSheet("QFrame { background:#20302c; border-left:3px solid #3dbf9f; }"
-                                       "QLabel { color:#d8f0e8; background:transparent; border:none; }")
+        self.queue_frame.setObjectName("CurveQueueBanner")
+        from setiastro.saspro.widgets.theme_colors import keep_themed, theme_colors
+        keep_themed(self.queue_frame, lambda: (
+            "#CurveQueueBanner { background:%s; border-left:3px solid %s; }"
+            "#CurveQueueBanner QLabel { color:%s; background:transparent; border:none; }"
+            % (theme_colors().selected.name(), theme_colors().accent.name(),
+               theme_colors().text.name())))
         qf = QHBoxLayout(self.queue_frame)
         qf.setContentsMargins(8, 4, 8, 4)
         self.queue_lbl = QLabel("")
         self.queue_lbl.setWordWrap(True)
         qf.addWidget(self.queue_lbl, 1)
         self.btn_skip = QPushButton(self.tr("Skip This One"))
+        self.btn_skip.setToolTip(self.tr("Load the next waiting curve without saving this one."))
         self.btn_skip.clicked.connect(self._advance_queue)
         qf.addWidget(self.btn_skip)
         self.queue_frame.setVisible(False)
@@ -2928,8 +2996,12 @@ class SpectralCurveManager(QDialog):
         tm.addAction(self.tr("Wavelength Å → nm (÷10)"), lambda: self._tool_scale_wl(0.1))
         tm.addAction(self.tr("Wavelength µm → nm (×1000)"), lambda: self._tool_scale_wl(1000.0))
         self.btn_tools.setMenu(tm)
+        self.btn_tools.setToolTip(self.tr(
+            "Clean up the curve in the editor: sort, resample, smooth, trim, clip, normalize or "
+            "convert units."))
         src.addWidget(self.btn_tools)
         self.btn_undo = QPushButton(self.tr("Undo"))
+        self.btn_undo.setToolTip(self.tr("Undo the last change to the curve in the editor (Ctrl+Z)."))
         self.btn_undo.clicked.connect(self._undo_last)
         src.addWidget(self.btn_undo)
         v.addLayout(src)
@@ -2948,12 +3020,17 @@ class SpectralCurveManager(QDialog):
         self.table.itemChanged.connect(self._on_table_item_changed)
         self.table.pasteRequested.connect(self._paste_data)
         self.table.deleteRequested.connect(self._delete_rows)
+        self.table.setToolTip(self.tr(
+            "The curve's points. Double-click a cell to edit it. Ctrl+V pastes columns, Ctrl+C "
+            "copies the selected rows, Delete removes them."))
         tv.addWidget(self.table, 1)
         trow = QHBoxLayout()
         b_add = QPushButton(self.tr("+ Row"))
+        b_add.setToolTip(self.tr("Add a point after the last wavelength and start editing it."))
         b_add.clicked.connect(self._add_row)
         trow.addWidget(b_add)
         b_del = QPushButton(self.tr("− Rows"))
+        b_del.setToolTip(self.tr("Delete the selected rows (Delete key)."))
         b_del.clicked.connect(self._delete_rows)
         trow.addWidget(b_del)
         self.points_lbl = QLabel("")
@@ -2971,15 +3048,27 @@ class SpectralCurveManager(QDialog):
         self.kind_combo.addItem(self.tr("Filter"), "FILTER")
         self.kind_combo.addItem(self.tr("Sensor (QE)"), "SENSOR")
         self.kind_combo.currentIndexChanged.connect(self._on_kind_changed)
+        self.kind_combo.setToolTip(self.tr(
+            "Filter curves appear in the R, G, B and LP/Cut lists of SPCC and SSSC; Sensor (QE) "
+            "curves in SPCC's Sensor list."))
         form.addRow(self.tr("Type:"), self.kind_combo)
         self.cat_combo = QComboBox()
+        self.cat_combo.setToolTip(self.tr(
+            "A label shown in the library's Category column and found by search; it doesn't change "
+            "the data. An OSC color channel is a color camera's own response (sensor × color filter)."))
         self.cat_combo.currentIndexChanged.connect(lambda *_: self._mark_dirty())
         form.addRow(self.tr("Category:"), self.cat_combo)
         self.chan_combo = QComboBox()
         for code, lbl in CHANNEL_CHOICES:
             self.chan_combo.addItem(lbl, code)
+        self.chan_combo.setToolTip(self.tr(
+            "The channel or line this curve passes. With Auto on, it ends the curve's name."))
         self.chan_combo.currentIndexChanged.connect(lambda *_: self._on_label_changed())
         form.addRow(self.tr("Channel:"), self.chan_combo)
+        for w in (self.kind_combo, self.cat_combo, self.chan_combo):
+            lbl = form.labelForField(w)
+            if lbl is not None:
+                lbl.setToolTip(w.toolTip())
         self.maker_edit = QLineEdit()
         self.maker_edit.setPlaceholderText(self.tr("e.g. Antlia, Baader, ZWO, Sony"))
         self.maker_edit.textEdited.connect(lambda *_: self._on_label_changed())
@@ -3025,11 +3114,10 @@ class SpectralCurveManager(QDialog):
         srow.addStretch(1)
         self.btn_save = QPushButton(self.tr("Save to My Curves"))
         self.btn_save.setToolTip(self.tr("Ctrl+S. Saved curves appear in the SPCC and SSSC filter / sensor lists."))
-        self.btn_save.setStyleSheet(
-            "QPushButton { background:#1a4f2a; color:#e8f8ee; border:1px solid #2a8040; border-radius:4px;"
-            " padding:5px 14px; font-weight:bold; }"
-            "QPushButton:hover { background:#1f6535; }"
-            "QPushButton:disabled { background:#2d2d2d; color:#777; border-color:#444; }")
+        # SASpro's green "recommended" button, which reads on every theme (the
+        # fixed sheet's disabled state was a dark box on the Light theme)
+        from setiastro.saspro.widgets.action_prompt import style_action_button
+        style_action_button(self.btn_save, "recommended")
         self.btn_save.clicked.connect(self._save_working)
         srow.addWidget(self.btn_save)
         fv.addLayout(srow)
@@ -3072,15 +3160,27 @@ class SpectralCurveManager(QDialog):
 
     def done(self, r):
         if self._dirty and self._wl.size >= 2:
-            ans = QMessageBox.question(
-                self, self.tr("Unsaved Curve"),
-                self.tr("The curve in the editor hasn't been saved. Close anyway?"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No)
-            if ans != QMessageBox.StandardButton.Yes:
+            choice = self._ask_unsaved(
+                self.tr("The curve in the editor hasn't been saved."),
+                self.tr("Save and Close"), self.tr("Close Without Saving"))
+            if choice == "save":
+                if not self._save_working():
+                    return
+            elif choice != "discard":
                 return
         self._save_state()
         super().done(r)
+
+    def _ask_unsaved(self, text: str, save_label: str, discard_label: str):
+        """The editor holds unsaved points: "save", "discard" or None, as
+        buttons (widgets/action_prompt.py)."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        return ask_action(self, self.tr("Unsaved Curve"), text, [
+            Action("save", save_label, "recommended",
+                   self.tr("Saves it to My Curves first, under the name in the editor.")),
+            Action("discard", discard_label, "risky",
+                   self.tr("The unsaved points are lost.")),
+        ], icon="question")
 
     # ── library ──────────────────────────────────────────────────────────
     def reload_library(self, select: list[str] | None = None):
@@ -3488,12 +3588,12 @@ class SpectralCurveManager(QDialog):
     def _confirm_discard(self) -> bool:
         if not (self._dirty and self._wl.size >= 2):
             return True
-        ans = QMessageBox.question(
-            self, self.tr("Unsaved Curve"),
-            self.tr("The curve in the editor hasn't been saved. Discard it?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No)
-        return ans == QMessageBox.StandardButton.Yes
+        choice = self._ask_unsaved(
+            self.tr("The curve in the editor hasn't been saved."),
+            self.tr("Save It First"), self.tr("Discard It"))
+        if choice == "save":
+            return bool(self._save_working())
+        return choice == "discard"
 
     def _new_curve(self):
         if not self._confirm_discard():
@@ -3549,19 +3649,26 @@ class SpectralCurveManager(QDialog):
         editor already has points."""
         if self._wl.size == 0 or not self._dirty:
             return "replace"
-        box = QMessageBox(self)
-        box.setWindowTitle(self.tr("Editor Has Data"))
-        box.setText(self.tr("The editor already holds {0} points. Replace them, or append the new "
-                            "points to them?").format(self._wl.size))
-        b_rep = box.addButton(self.tr("Replace"), QMessageBox.ButtonRole.AcceptRole)
-        b_app = box.addButton(self.tr("Append"), QMessageBox.ButtonRole.ActionRole)
-        box.addButton(QMessageBox.StandardButton.Cancel)
-        box.exec()
-        if box.clickedButton() is b_rep:
-            return "replace"
-        if box.clickedButton() is b_app:
-            return "append"
-        return None
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        actions = []
+        if self._wl.size >= 2:
+            actions.append(Action(
+                "save", self.tr("Save, Then Replace"), "recommended",
+                self.tr("Saves the points in the editor to My Curves first, then loads the "
+                        "new ones in their place.")))
+        actions += [
+            Action("append", self.tr("Append"), "neutral",
+                   self.tr("Adds the new points to the ones in the editor.")),
+            Action("replace", self.tr("Replace"), "risky",
+                   self.tr("Loads the new points in place of the unsaved ones, which are lost.")),
+        ]
+        choice = ask_action(
+            self, self.tr("Editor Has Data"),
+            self.tr("The editor already holds {0} points. Replace them, or append the new "
+                    "points to them?").format(self._wl.size), actions, icon="question")
+        if choice == "save":
+            return "replace" if self._save_working() else None
+        return choice
 
     def _ingest(self, curves: list[dict], origin: str, notes: list[str] | None = None,
                 meta: dict | None = None):
@@ -3657,10 +3764,13 @@ class SpectralCurveManager(QDialog):
         if not text.strip() and md is not None and md.hasImage():
             img = cb.image()
             if not img.isNull():
-                if QMessageBox.question(
+                from setiastro.saspro.widgets.action_prompt import Action, ask_action
+                if ask_action(
                         self, self.tr("Paste"),
-                        self.tr("The clipboard holds an image, not numbers. Open it in the digitizer?")
-                ) == QMessageBox.StandardButton.Yes:
+                        self.tr("The clipboard holds an image, not numbers."),
+                        [Action("digitize", self.tr("Open It in the Digitizer"), "recommended",
+                                self.tr("Traces the curve off the picture of the chart."))],
+                        icon="question") == "digitize":
                     self._open_digitizer(image=img)
                 return
         if not text.strip():
@@ -3746,7 +3856,8 @@ class SpectralCurveManager(QDialog):
     # ── tools ────────────────────────────────────────────────────────────
     def _need_data(self) -> bool:
         if self._wl.size < 2:
-            self._status(self.tr("The editor needs at least two points first."))
+            self._status(self.tr("The editor needs at least two points first: paste, import, digitize "
+                                 "or generate a curve, or double-click one in the library."))
             return False
         return True
 
@@ -3806,15 +3917,25 @@ class SpectralCurveManager(QDialog):
             self._set_working(self._wl * f, self._val)
 
     # ── saving / deleting ────────────────────────────────────────────────
+    def _free_curve_name(self, name: str) -> str:
+        """NAME_2, NAME_3 … : the first no curve in the library has yet."""
+        taken = {i.name.upper() for i in self._infos}
+        for k in range(2, 100):
+            cand = f"{name[:61]}_{k}"
+            if cand.upper() not in taken:
+                return cand
+        return ""
+
     def _save_working(self):
         if self._wl.size < 2:
-            self._status(self.tr("Nothing to save yet."))
+            self._status(self.tr("Nothing to save yet: paste, import, digitize or generate a curve "
+                                 "first, or double-click one in the library."))
             return False
         name = sanitize_curve_name(self.name_edit.text())
         if not name:
-            QMessageBox.warning(self, self.tr("Save Curve"),
-                                self.tr("Give the curve a name (or fill Maker / Model / Channel with Auto on)."))
-            self.name_edit.setFocus()
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.name_edit, self.tr(
+                "Type a name for the curve here, or fill in Maker, Model and Channel with Auto on."))
             return False
         kind = self.kind_combo.currentData()
         wl, v = clean_curve(self._wl, self._val)
@@ -3823,12 +3944,24 @@ class SpectralCurveManager(QDialog):
             QMessageBox.warning(self, self.tr("Save Curve"),
                                 self.tr("This curve can't be saved yet:\n\n") + "\n".join(errors))
             return False
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
         builtin = {i.name.upper() for i in self._infos if i.builtin}
         if name.upper() in builtin:
-            QMessageBox.warning(self, self.tr("Save Curve"),
-                                self.tr("A built-in curve is already called {0}. Pick a different name — "
-                                        "e.g. add a suffix or your rig.").format(name))
-            return False
+            free = self._free_curve_name(name)
+            if not free:
+                QMessageBox.warning(self, self.tr("Save Curve"),
+                                    self.tr("A built-in curve is already called {0}. Pick a different name — "
+                                            "e.g. add a suffix or your rig.").format(name))
+                return False
+            if ask_action(
+                    self, self.tr("Save Curve"),
+                    self.tr("A built-in curve is already called {0}.").format(name),
+                    [Action("rename", self.tr("Save as {0}").format(free), "recommended",
+                            self.tr("Saves it under this name instead. To pick your own, "
+                                    "cancel and edit the name (a suffix or your rig)."))],
+                    icon="question") != "rename":
+                return False
+            name = free
         replace = None
         editing = self._editing
         if editing and editing.upper() != name.upper():
@@ -3847,11 +3980,21 @@ class SpectralCurveManager(QDialog):
         mine = {i.name.upper() for i in self._infos if not i.builtin}
         same_as_editing = editing is not None and editing.upper() == name.upper()
         if name.upper() in mine and not same_as_editing:
-            if QMessageBox.question(
-                    self, self.tr("Overwrite?"),
-                    self.tr("You already have a curve called {0}. Overwrite it?").format(name),
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            free = self._free_curve_name(name)
+            actions = []
+            if free:
+                actions.append(Action("both", self.tr("Keep Both"), "recommended",
+                                      self.tr("Saves this one as {0}; yours stays as it is.")
+                                      .format(free)))
+            actions.append(Action("overwrite", self.tr("Overwrite"), "risky",
+                                  self.tr("Replaces your saved {0} with this curve.").format(name)))
+            choice = ask_action(
+                self, self.tr("Overwrite?"),
+                self.tr("You already have a curve called {0}. Overwrite it?").format(name),
+                actions, icon="question")
+            if choice == "both":
+                name = free
+            elif choice != "overwrite":
                 return False
         try:
             save_curve(self.user_path, name, kind, wl, v, self._meta_from_form(), replace=replace)
@@ -3875,12 +4018,14 @@ class SpectralCurveManager(QDialog):
             return
         names = [i.name for i in sel]
         listing = "\n".join(names[:12]) + ("\n…" if len(names) > 12 else "")
-        if QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
                 self, self.tr("Delete Curves"),
                 self.tr("Delete {0} curve(s) from My Curves?\n\n{1}\n\nThe previous file is kept as "
                         "usercustomcurves.fits.bak.").format(len(names), listing),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                [Action("delete", self.tr("Delete"), "risky",
+                        self.tr("Removes them from My Curves and from the SPCC and SSSC lists."))],
+                icon="question") != "delete":
             return
         try:
             n = delete_curves(self.user_path, names)
@@ -3978,16 +4123,19 @@ class SpectralCurveManager(QDialog):
         items = [it for it in items if it["name"].upper() not in builtin]
         clash = [it["name"] for it in items if it["name"].upper() in mine]
         if clash:
-            ans = QMessageBox.question(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            ans = ask_action(
                 self, self.tr("Import Pack"),
-                self.tr("{0} curve(s) in the pack have the same name as one of yours:\n\n{1}\n\n"
-                        "Overwrite yours? (No keeps yours and skips those.)")
+                self.tr("{0} curve(s) in the pack have the same name as one of yours:\n\n{1}")
                 .format(len(clash), "\n".join(clash[:12]) + ("\n…" if len(clash) > 12 else "")),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-                | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.No)
-            if ans == QMessageBox.StandardButton.Cancel:
+                [Action("keep", self.tr("Keep Yours"), "recommended",
+                        self.tr("Imports the rest and skips the pack's curves with these names.")),
+                 Action("overwrite", self.tr("Overwrite Yours"), "risky",
+                        self.tr("Replaces your curves with the pack's.")),
+                 ], icon="question")
+            if ans is None:
                 return
-            if ans != QMessageBox.StandardButton.Yes:
+            if ans != "overwrite":
                 skipped += clash
                 items = [it for it in items if it["name"].upper() not in mine]
         if not items:

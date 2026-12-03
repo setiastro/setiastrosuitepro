@@ -17,9 +17,11 @@ import math
 from PyQt6.QtCore import QCoreApplication, QObject, QSettings, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGridLayout,
-    QHBoxLayout, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QSpinBox,
+    QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton, QSpinBox,
     QVBoxLayout, QWidget,
 )
+
+from setiastro.saspro.widgets.guide_hint import point_at
 
 KEY_PROFILES = "equipment/profiles"   # JSON list of profile dicts
 KEY_ACTIVE = "equipment/active"       # name of the active profile
@@ -257,11 +259,18 @@ class EquipmentProfilesDialog(QDialog):
         root = QHBoxLayout(self)
         left = QVBoxLayout()
         self.lst = QListWidget()
+        self.lst.setToolTip(self.tr("Your saved profiles. Click one to edit it; the one selected "
+                                    "when you click OK becomes the active profile."))
         left.addWidget(self.lst, 1)
         row = QHBoxLayout()
         self.btn_new = QPushButton(self.tr("New"))
         self.btn_dup = QPushButton(self.tr("Duplicate"))
         self.btn_del = QPushButton(self.tr("Delete"))
+        self.btn_new.setToolTip(self.tr("Add a profile with example values for you to change."))
+        self.btn_dup.setToolTip(self.tr("Copy the selected profile, for example to make a version "
+                                        "with a reducer."))
+        self.btn_del.setToolTip(self.tr("Remove the selected profile. Nothing is saved until you "
+                                        "click OK."))
         for b in (self.btn_new, self.btn_dup, self.btn_del):
             row.addWidget(b)
         left.addLayout(row)
@@ -291,6 +300,20 @@ class EquipmentProfilesDialog(QDialog):
         form.addRow(self.tr("Pixel pitch:"), self.sp_pitch)
         form.addRow(self.tr("Sensor width:"), self.sp_w)
         form.addRow(self.tr("Sensor height:"), self.sp_h)
+        for field, tip in (
+            (self.sp_focal, self.sp_focal.toolTip()),
+            (self.sp_pitch, self.tr("Size of one camera pixel, from the camera's spec sheet "
+                                    "(e.g. 3.76 µm). Sets the pixel scale and, with the sensor "
+                                    "size, the field of view.")),
+            (self.sp_w, self.tr("Sensor width in pixels, from the spec sheet or the width of an "
+                                "uncropped image from the camera.")),
+            (self.sp_h, self.tr("Sensor height in pixels, from the spec sheet or the height of an "
+                                "uncropped image from the camera.")),
+        ):
+            field.setToolTip(tip)
+            lab = form.labelForField(field)
+            if lab is not None:
+                lab.setToolTip(tip)
         right.addLayout(form)
         self.lbl_derived = QLabel("")
         self.lbl_derived.setWordWrap(True)
@@ -416,10 +439,14 @@ class EquipmentProfilesDialog(QDialog):
     def _accept(self):
         names = [p["name"] for p in self._profiles]
         if any(not n for n in names):
-            QMessageBox.warning(self, self.tr("Equipment Profiles"), self.tr("Every profile needs a name."))
+            self.lst.setCurrentRow(names.index(""))
+            point_at(self.ed_name, self.tr("Every profile needs a name. Type one for this profile here."))
             return
         if len(set(names)) != len(names):
-            QMessageBox.warning(self, self.tr("Equipment Profiles"), self.tr("Profile names must be different."))
+            dup = next(i for i, n in enumerate(names) if n in names[:i])
+            self.lst.setCurrentRow(dup)
+            point_at(self.ed_name, self.tr("Another profile already has this name. "
+                                           "Type a different one here."))
             return
         save_profiles(self._profiles, self._settings)
         r = self.lst.currentRow()

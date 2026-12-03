@@ -54,6 +54,7 @@ from setiastro.saspro.widgets.image_utils import (
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
@@ -262,7 +263,38 @@ def banding_blaster_headless(doc, preset: dict | None = None, *,
         "masked": mask is not None,
     }
     doc.apply_edit(out, metadata=meta, step_name=STEP_NAME)
+    _describe_banding(p, offsets, src.ndim == 2, mask is not None)
     return True
+
+
+def _describe_banding(p: dict, offsets: np.ndarray, mono: bool, masked: bool) -> None:
+    """Write the committed correction to the process console: the formula and,
+    per channel, the size of the row (column) offsets it added. Reads only the
+    (C, N) offsets. Never raises."""
+    try:
+        from setiastro.saspro.process_console import detail
+        vert = p["direction"] == "vertical"
+        line = "column" if vert else "row"
+        a = float(p["amount"])
+        lines = [f"x' = clip(x + a·(med_c − med_{line}))   per {line}, per channel"]
+        if p["protect_highlights"]:
+            lines.append(f"med_{line} over pixels ≤ med_c + σ·1.4826·mean|x − med_c|"
+                         f"  (σ = {float(p['sigma']):.2f}; stars and bright nebula left out)")
+        lines.append(f"{p['direction']} · a = {a:.2f} · highlight protection "
+                     f"{'on' if p['protect_highlights'] else 'off'}"
+                     + (" · blended through the active mask" if masked else ""))
+        off = np.asarray(offsets, dtype=np.float64) * a
+        names = ["L"] if mono else list("RGB")[:off.shape[0]]
+        for c, nm in enumerate(names):
+            o = off[c]
+            if o.size == 0:
+                continue
+            rms = float(np.sqrt(np.mean(o * o)))
+            lines.append(f"{nm}: {o.size:,} {line}s   shift RMS {rms:.5f}   "
+                         f"range {float(o.min()):+.5f} … {float(o.max()):+.5f}")
+        detail(*lines)
+    except Exception:
+        pass
 
 
 def apply_banding_blaster_preset_to_doc(main, doc, preset: dict | None = None) -> bool:
@@ -447,6 +479,10 @@ class BandingBlasterDialog(QDialog):
         self.scene = QGraphicsScene(self)
         self.view = _PreviewView(self.scene, self)
         self._pix_item = QGraphicsPixmapItem()
+        # the view shows item tooltips only, so the hint sits on the image
+        self._pix_item.setToolTip(self.tr(
+            "Preview of the whole image. Mouse wheel zooms, drag pans; in Split mode, "
+            "drag the divider line."))
         self.scene.addItem(self._pix_item)
         self._cmp = BeforeAfterCompare(self.view, self.scene, [self._pix_item],
                                        settings_key="banding_blaster/compare", host=self)
@@ -464,11 +500,17 @@ class BandingBlasterDialog(QDialog):
         # Controls: the same ranges, defaults and words as Blemish Blaster's
         # Banding mode
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Direction:")))
+        lbl_dir = QLabel(self.tr("Direction:"))
+        lbl_dir.setToolTip(self.tr(
+            "Horizontal fixes stripes running left to right (rows); Vertical fixes "
+            "stripes running top to bottom (columns)."))
+        row.addWidget(lbl_dir)
         self.rb_horiz = QRadioButton(self.tr("Horizontal"))
         self.rb_vert = QRadioButton(self.tr("Vertical"))
-        self.rb_horiz.setToolTip(self.tr("Row banding, as on Canon DSLRs"))
-        self.rb_vert.setToolTip(self.tr("Column banding, as on some CMOS cameras"))
+        self.rb_horiz.setToolTip(self.tr(
+            "Fix horizontal stripes (row banding), the usual Canon DSLR pattern."))
+        self.rb_vert.setToolTip(self.tr(
+            "Fix vertical stripes (column banding), seen on some CMOS cameras."))
         self.rb_horiz.setChecked(True)
         self._dir_group = QButtonGroup(self)
         self._dir_group.addButton(self.rb_horiz, 0)
@@ -477,16 +519,18 @@ class BandingBlasterDialog(QDialog):
         row.addWidget(self.rb_vert)
         row.addSpacing(16)
 
-        row.addWidget(QLabel(self.tr("Amount:")))
+        lbl_amount = QLabel(self.tr("Amount:"))
+        row.addWidget(lbl_amount)
         self.sb_amount = QDoubleSpinBox(self)
         self.sb_amount.setRange(*AMOUNT_RANGE)
         self.sb_amount.setSingleStep(0.05)
         self.sb_amount.setDecimals(2)
         self.sb_amount.setValue(DEFAULTS["amount"])
         self.sb_amount.setToolTip(self.tr(
-            "Strength of the correction. 1.0 fully equalises the per-row "
-            "median to the global median. <1.0 = partial correction, "
-            ">1.0 = over-correction (rarely useful)."))
+            "Strength of the correction. 1.0 brings every row's background level to "
+            "the image's overall level; lower values correct partly. Above 1.0 "
+            "over-corrects and is rarely useful."))
+        lbl_amount.setToolTip(self.sb_amount.toolTip())
         row.addWidget(self.sb_amount)
         row.addSpacing(16)
 
@@ -505,15 +549,19 @@ class BandingBlasterDialog(QDialog):
         self.sb_sigma.setDecimals(2)
         self.sb_sigma.setValue(DEFAULTS["sigma"])
         self.sb_sigma.setToolTip(self.tr(
-            "Rejection threshold in robust-sigma units above the global "
-            "median. Lower = more aggressive rejection of bright pixels. "
-            "Only used when 'Protect highlights' is on."))
+            "How far above the background, in noise units (sigma), a pixel may be "
+            "before Protect highlights leaves it out. Lower = leaves out more. "
+            "1.0 suits most images; try 0.3-0.5 on dense star fields."))
+        self.lbl_sigma.setToolTip(self.sb_sigma.toolTip())
         row.addWidget(self.sb_sigma)
         row.addStretch(1)
         lay.addLayout(row)
 
         info = QHBoxLayout()
         self.lbl_status = QLabel(self.tr("Computing preview…"))
+        self.lbl_status.setToolTip(self.tr(
+            "The biggest brightness shift applied to any one row or column, in image "
+            "units (0 = black, 1 = white)."))
         self.lbl_status.setStyleSheet("color:#9a9a9a;")
         info.addWidget(self.lbl_status, 1)
         credit = QLabel(self.tr(
@@ -544,6 +592,8 @@ class BandingBlasterDialog(QDialog):
             pass
         bottom.addStretch(1)
         self.btn_apply = QPushButton(self.tr("Apply"))
+        self.btn_apply.setToolTip(self.tr(
+            "Apply the correction to the active image as one undoable step, then close."))
         self.btn_apply.setDefault(True)
         self.btn_apply.clicked.connect(self._apply)
         self.btn_reset = make_reset_button(self)
@@ -696,12 +746,14 @@ class BandingBlasterDialog(QDialog):
         doc = self.doc
         img = getattr(doc, "image", None)
         if img is None:
-            QMessageBox.information(self, self.tr("Banding Blaster"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Banding Blaster"))
             return
         p = self.get_preset()
         if p["amount"] <= 0.0:
-            QMessageBox.information(self, self.tr("Banding Blaster"),
-                                    self.tr("Amount is 0, so there is nothing to apply."))
+            point_at(self.sb_amount, self.tr(
+                "Amount is 0, so nothing would change. Raise it (1.0 is a full "
+                "correction), then click Apply."))
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -814,6 +866,33 @@ class _BandingBlasterPresetDialog(QDialog):
         form.addRow(self.tr("Amount:"), self.sb_amount)
         form.addRow("", self.cb_protect)
         form.addRow(self.tr("Sigma:"), self.sb_sigma)
+        # the same tooltips as the Banding Blaster window
+        self.rb_horiz.setToolTip(self.tr(
+            "Fix horizontal stripes (row banding), the usual Canon DSLR pattern."))
+        self.rb_vert.setToolTip(self.tr(
+            "Fix vertical stripes (column banding), seen on some CMOS cameras."))
+        self.cb_protect.setToolTip(self.tr(
+            "Exclude bright pixels (stars, DSO cores) from the per-row "
+            "median so they don't bias the correction. Recommended ON "
+            "for astronomical images."))
+        for _w, _tip in (
+            (dir_w, self.tr(
+                "Horizontal fixes stripes running left to right (rows); Vertical fixes "
+                "stripes running top to bottom (columns).")),
+            (self.sb_amount, self.tr(
+                "Strength of the correction. 1.0 brings every row's background level to "
+                "the image's overall level; lower values correct partly. Above 1.0 "
+                "over-corrects and is rarely useful.")),
+            (self.sb_sigma, self.tr(
+                "How far above the background, in noise units (sigma), a pixel may be "
+                "before Protect highlights leaves it out. Lower = leaves out more. "
+                "1.0 suits most images; try 0.3-0.5 on dense star fields.")),
+        ):
+            if _w is not dir_w:
+                _w.setToolTip(_tip)
+            _lbl = form.labelForField(_w)
+            if _lbl is not None:
+                _lbl.setToolTip(_tip)
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=self)
@@ -867,7 +946,8 @@ def open_banding_blaster_dialog(main, doc=None, preset: dict | None = None):
     if doc is None:
         doc = _resolve_active_doc(main)
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.information(main, _tr("Banding Blaster"), _tr("Open an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("Banding Blaster"))
         return None
     dlg = BandingBlasterDialog(main, doc)
     dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)

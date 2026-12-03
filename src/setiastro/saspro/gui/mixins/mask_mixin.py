@@ -94,7 +94,8 @@ class MaskMixin:
         
         doc = self._current_document()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             return
         created = create_mask_and_attach(self, doc)
         # Optional toast/log

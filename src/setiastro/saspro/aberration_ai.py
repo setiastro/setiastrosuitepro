@@ -997,8 +997,12 @@ class AberrationAIDialog(QDialog):
         row = QHBoxLayout()
         row.addWidget(QLabel(self.tr("Model:")))
         self.model_label = QLabel("—")
-        self.model_label.setToolTip("")
+        self.model_label.setToolTip(self._no_model_tip())
         btn_browse = QPushButton(self.tr("Browse…")); btn_browse.clicked.connect(self._browse_active_model)
+        btn_browse.setToolTip(self.tr(
+            "Choose an ONNX model file (.onnx). A file inside the model folder becomes the "
+            "downloaded model; a file anywhere else becomes your custom model."))
+        self.btn_browse = btn_browse
         row.addWidget(self.model_label, 1)
         row.addWidget(btn_browse)
         v.addLayout(row)
@@ -1006,14 +1010,19 @@ class AberrationAIDialog(QDialog):
         row_custom = QHBoxLayout()
         self.chk_use_custom = QCheckBox(self.tr("Use custom model file"))
         self.chk_use_custom.setChecked(False)
+        self.chk_use_custom.setToolTip(self.tr(
+            "Run with the custom .onnx file you picked with Browse… instead of the downloaded "
+            "model. If that file is missing, the downloaded model is used (downloaded first if needed)."))
         self.chk_use_custom.toggled.connect(self._on_use_custom_toggled)
 
         self.le_custom_model = QLineEdit()
         self.le_custom_model.setReadOnly(True)
         self.le_custom_model.setPlaceholderText(self.tr("No custom model selected"))
-        self.le_custom_model.setToolTip("")
+        self.le_custom_model.setToolTip(self.tr("Click Browse… to pick a custom .onnx model file."))
 
         btn_custom_clear = QPushButton(self.tr("Clear"))
+        btn_custom_clear.setToolTip(self.tr(
+            "Forget the custom model file and go back to the downloaded model."))
         btn_custom_clear.clicked.connect(self._clear_custom_model)
 
         row_custom.addWidget(self.chk_use_custom)
@@ -1025,28 +1034,52 @@ class AberrationAIDialog(QDialog):
         row2 = QHBoxLayout()
         self.chk_auto = QCheckBox(self.tr("Auto GPU (if available)"))
         self.chk_auto.setChecked(True)
+        self.chk_auto.setToolTip(self.tr(
+            "Picks the GPU automatically (DirectML, then CUDA) and falls back to the CPU. "
+            "Turn off to choose a Provider yourself. Apple Silicon always runs on the CPU."))
         row2.addWidget(self.chk_auto)
         self.cmb_provider = QComboBox()
-        row2.addWidget(QLabel(self.tr("Provider:")))
+        lbl_provider = QLabel(self.tr("Provider:"))
+        row2.addWidget(lbl_provider)
         row2.addWidget(self.cmb_provider, 1)
+        tip = self.tr("Backend used when Auto GPU is off: DmlExecutionProvider (DirectML, any "
+                      "Windows GPU), CUDAExecutionProvider (NVIDIA), CPUExecutionProvider "
+                      "(slowest, always works).")
+        lbl_provider.setToolTip(tip)
+        self.cmb_provider.setToolTip(tip)
         v.addLayout(row2)
 
         # Params row
         row3 = QHBoxLayout()
-        row3.addWidget(QLabel(self.tr("Patch")))
+        lbl_patch = QLabel(self.tr("Patch"))
+        row3.addWidget(lbl_patch)
         self.spin_patch = QSpinBox(minimum=128, maximum=2048); self.spin_patch.setValue(512)
         row3.addWidget(self.spin_patch)
-        row3.addWidget(QLabel(self.tr("Overlap")))
+        tip = self.tr("Tile size in pixels the model processes at a time. If the model needs a "
+                      "fixed size, Run sets it automatically. 512 is the default.")
+        lbl_patch.setToolTip(tip)
+        self.spin_patch.setToolTip(tip)
+        lbl_overlap = QLabel(self.tr("Overlap"))
+        row3.addWidget(lbl_overlap)
         self.spin_overlap = QSpinBox(minimum=16, maximum=512); self.spin_overlap.setValue(64)
         row3.addWidget(self.spin_overlap)
+        tip = self.tr("Pixels shared by neighboring tiles, blended to hide seams. Higher = smoother "
+                      "seams but slower. 64 is the default; try 128 if you see seams.")
+        lbl_overlap.setToolTip(tip)
+        self.spin_overlap.setToolTip(tip)
         v.addLayout(row3)
 
         # Download / Open folder
         row4 = QHBoxLayout()
         btn_latest = QPushButton(self.tr("Download latest model…"))
+        btn_latest.setToolTip(self.tr(
+            "Download the newest model from the author's GitHub releases into the model folder "
+            "and use it. Run also does this by itself when no model is installed."))
         btn_latest.clicked.connect(self._download_latest_model)
         row4.addWidget(btn_latest)
         btn_openfolder = QPushButton(self.tr("Open model folder"))
+        btn_openfolder.setToolTip(self.tr(
+            "Show the folder where downloaded models are kept, in your file browser."))
         btn_openfolder.clicked.connect(self._open_model_folder)
         row4.addWidget(btn_openfolder)
         row4.addStretch(1)
@@ -1056,6 +1089,9 @@ class AberrationAIDialog(QDialog):
         self.progress = QProgressBar(); self.progress.setRange(0, 100); v.addWidget(self.progress)
         row5 = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("Run")); self.btn_run.clicked.connect(self._run)
+        self.btn_run.setToolTip(self.tr(
+            "Correct the active image (the window closes when done). With no model installed, the "
+            "latest is downloaded first. An active mask limits the change to its white areas."))
         btn_close = QPushButton(self.tr("Close")); btn_close.clicked.connect(self.reject)
         btn_reset = make_reset_button(self); btn_reset.clicked.connect(self._reset_to_factory)
         row5.addStretch(1); row5.addWidget(self.btn_run); row5.addWidget(btn_reset); row5.addWidget(btn_close)
@@ -1119,6 +1155,10 @@ class AberrationAIDialog(QDialog):
         restore_controls(self._factory)
 
     # ----- model helpers -----
+    def _no_model_tip(self) -> str:
+        return self.tr("No model yet. Click Run (it downloads the latest model first), "
+                       "Download latest model…, or Browse… to pick an .onnx file.")
+
     def _set_model_path(self, p: str | None):
         self._model_path = p
         if p:
@@ -1127,7 +1167,7 @@ class AberrationAIDialog(QDialog):
             QSettings().setValue("AberrationAI/model_path", p)
         else:
             self.model_label.setText("—")
-            self.model_label.setToolTip("")
+            self.model_label.setToolTip(self._no_model_tip())
             QSettings().remove("AberrationAI/model_path")
 
     def _load_last_model_from_settings(self):
@@ -1222,7 +1262,7 @@ class AberrationAIDialog(QDialog):
             QSettings().setValue("AberrationAI/custom_model_path", p)
         else:
             self.le_custom_model.clear()
-            self.le_custom_model.setToolTip("")
+            self.le_custom_model.setToolTip(self.tr("Click Browse… to pick a custom .onnx model file."))
             QSettings().remove("AberrationAI/custom_model_path")
 
     def _load_last_custom_model_from_settings(self):
@@ -1272,7 +1312,7 @@ class AberrationAIDialog(QDialog):
             self.model_label.setToolTip(downloaded)
         else:
             self.model_label.setText("—")
-            self.model_label.setToolTip("")
+            self.model_label.setToolTip(self._no_model_tip())
 
 
     def _browse_custom_model(self):
@@ -1303,12 +1343,9 @@ class AberrationAIDialog(QDialog):
             p = QSettings().value("AberrationAI/custom_model_path", type=str) or ""
             if not (p and os.path.isfile(p)):
                 # Don’t spawn another browse button path; use the ONE browse if they want
-                QMessageBox.information(
-                    self,
-                    self.tr("Custom model"),
-                    self.tr("Custom model is enabled, but no custom file is selected.\n"
-                            "Click Browse… to choose a model file.")
-                )
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.btn_browse, self.tr(
+                    "No custom model file is chosen yet. Click Browse… and pick your .onnx model file."))
                 # Optional: auto-open the single browse:
                 # self._browse_active_model()
                 # return
@@ -1376,7 +1413,21 @@ class AberrationAIDialog(QDialog):
         self._dl.start()
 
     def _on_download_failed(self, msg: str):
-        QMessageBox.critical(self, self.tr("Download"), msg)
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("Download"),
+            self.tr("The Aberration AI model could not be downloaded:\n{0}").format(msg),
+            [Action("retry", self.tr("Try Again"), "recommended",
+                    self.tr("Downloads the latest model again."))],
+            icon="error", cancel_label=self.tr("Close"),
+        )
+        if choice == "retry":
+            dl = getattr(self, "_dl", None)
+            if dl is not None and dl.isRunning():
+                # The failed worker is still winding down: start once it has.
+                dl.finished.connect(self._download_latest_model)
+            else:
+                self._download_latest_model()
 
     def _on_download_ok(self, path: str):
         self.progress.setValue(100)
@@ -1428,8 +1479,18 @@ class AberrationAIDialog(QDialog):
 
         doc = self.get_active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("Image"), self.tr("No active image."))
-            return
+            # Offer File > Open (the main window's prompt); once an image is
+            # open, run on it.
+            prompt = getattr(self.parent(), "_prompt_open_image", None)
+            if callable(prompt):
+                if not prompt("Aberration AI"):
+                    return
+                doc = self.get_active_doc()
+            if doc is None or getattr(doc, "image", None) is None:
+                if not callable(prompt):
+                    from setiastro.saspro.widgets.action_prompt import offer_open_image
+                    offer_open_image(self, self.tr("Image"))
+                return
 
         img = np.asarray(doc.image)
         self._orig_for_border = img.copy()
@@ -1549,7 +1610,9 @@ class AberrationAIDialog(QDialog):
             model_path = resolve_aberration_model_path()
         doc = self.get_active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("Image"), self.tr("No active image."))
+            QMessageBox.warning(self, self.tr("Image"), self.tr(
+                "The result could not be applied because no image is active. Click the image's "
+                "window so it is the active image, then click Run again."))
             return
 
         # 1) Preserve a thin border from the original image (prevents “eaten” edges)

@@ -1228,6 +1228,25 @@ def _worker_display(args):
         return (args[0] if args else "?", None, str(e))
 
 
+# Threads are made with parent=None (CLAUDE.md: a parented QThread is
+# deleted with its dialog, running or not).  This set holds each one until it
+# has finished, so dropping the dialog's own reference (a new run, the dialog
+# closing) never destroys a running QThread.  Pruned on the next start, on the
+# GUI thread -- never from a finished slot, which can run on the thread itself.
+_LIVE_THREADS: set = set()
+
+
+def _keep_thread_alive(th: QThread) -> QThread:
+    for old in list(_LIVE_THREADS):
+        try:
+            if old.isFinished():
+                _LIVE_THREADS.discard(old)
+        except RuntimeError:            # its C++ side is gone (deleteLater)
+            _LIVE_THREADS.discard(old)
+    _LIVE_THREADS.add(th)
+    return th
+
+
 # ─────────────────────────────────────────────────────────────────────
 # Pipeline thread — orchestrates the pool-driven passes
 # ─────────────────────────────────────────────────────────────────────
@@ -2014,7 +2033,9 @@ class ResultsDialog(QDialog):
 
         # Zoom controls — the big ask from the previous rev.
         self.btn_zoom_in = QPushButton(self.tr("Zoom +"))
-        self.btn_zoom_in.setToolTip(self.tr("Zoom in on the viewer (Ctrl+wheel also works)."))
+        self.btn_zoom_in.setToolTip(self.tr(
+            "Zoom in on the viewer. The mouse wheel also zooms at the cursor, "
+            "and dragging pans."))
         self.btn_zoom_in.clicked.connect(lambda: self.view.zoom(1.25))
         tb.addWidget(self.btn_zoom_in)
 
@@ -2052,6 +2073,14 @@ class ResultsDialog(QDialog):
         self.btn_mode_diff.setCheckable(True)
         self.btn_mode_diff.clicked.connect(
             lambda: self._set_mode(self.MODE_DIFF))
+        self.btn_mode_search.setToolTip(self.tr(
+            "Show the current search frame with its detection boxes."))
+        self.btn_mode_ref.setToolTip(self.tr(
+            "Show the reference image, with the current search frame's "
+            "detection boxes drawn on it."))
+        self.btn_mode_diff.setToolTip(self.tr(
+            "Show the search frame minus the reference: anything new or "
+            "brighter stands out as a bright spot."))
         for b in (self.btn_mode_search, self.btn_mode_ref, self.btn_mode_diff):
             tb.addWidget(b)
 
@@ -2091,11 +2120,16 @@ class ResultsDialog(QDialog):
         self.btn_next.clicked.connect(self._next_frame)
         tb.addWidget(self.btn_next)
 
-        tb.addWidget(QLabel(self.tr("Rate (ms):")))
+        rate_lbl = QLabel(self.tr("Rate (ms):"))
+        tb.addWidget(rate_lbl)
         self.sp_rate = QSpinBox()
         self.sp_rate.setRange(50, 5000)
         self.sp_rate.setSingleStep(50)
         self.sp_rate.setValue(400)
+        tip = self.tr("How long each frame stays on screen during Play, in "
+                      "milliseconds. Lower = faster blinking.")
+        rate_lbl.setToolTip(tip)
+        self.sp_rate.setToolTip(tip)
         self.sp_rate.valueChanged.connect(
             lambda v: self._timer.setInterval(int(v)))
         tb.addWidget(self.sp_rate)
@@ -2127,33 +2161,35 @@ class ResultsDialog(QDialog):
         dp = self._payload.get("det_params", {}) or {}
         dr = QHBoxLayout()
 
-        dr.addWidget(QLabel(self.tr("Detection σ:")))
+        sigma_lbl = QLabel(self.tr("Detection σ:"))
+        dr.addWidget(sigma_lbl)
         self.sp_sigma = QDoubleSpinBox()
         self.sp_sigma.setRange(0.5, 30.0)
         self.sp_sigma.setSingleStep(0.25)
         self.sp_sigma.setDecimals(2)
         self.sp_sigma.setValue(float(dp.get("k_sigma", 5.0)))
         self.sp_sigma.setToolTip(self.tr(
-            "Threshold = σ × the measured noise of the DIFFERENCE image\n"
-            "(sigma-clipped, computed per frame on valid pixels only).\n"
-            "With star-flux photometric matching the noise floor is real,\n"
-            "so 3-4σ is usable for faint objects."
+            "Detection threshold, in multiples of the difference image's "
+            "measured noise. Lower finds fainter objects but more false "
+            "alarms; 3-4 suits faint objects, 5 is the default."
         ))
+        sigma_lbl.setToolTip(self.sp_sigma.toolTip())
         dr.addWidget(self.sp_sigma)
 
-        dr.addWidget(QLabel(self.tr("Min area:")))
+        minarea_lbl = QLabel(self.tr("Min area:"))
+        dr.addWidget(minarea_lbl)
         self.sp_minarea = QSpinBox()
         self.sp_minarea.setRange(1, 2000)
         self.sp_minarea.setValue(int(dp.get("min_area", 5)))
         self.sp_minarea.setToolTip(self.tr(
-            "Minimum number of significant pixels, counted on the\n"
-            "matched-filtered image BEFORE the connectivity dilation.\n"
-            "5 is a good faint-object value; raise it to suppress\n"
-            "marginal noise clumps."
+            "Smallest detection kept, in pixels above the threshold. Raise it "
+            "to drop small noise clumps; 5 suits faint objects."
         ))
+        minarea_lbl.setToolTip(self.sp_minarea.toolTip())
         dr.addWidget(self.sp_minarea)
 
-        dr.addWidget(QLabel(self.tr("PSF σ:")))
+        psf_lbl = QLabel(self.tr("PSF σ:"))
+        dr.addWidget(psf_lbl)
         self.sp_psf = QDoubleSpinBox()
         self.sp_psf.setRange(0.0, 6.0)
         self.sp_psf.setSingleStep(0.25)
@@ -2166,15 +2202,23 @@ class ResultsDialog(QDialog):
             "objects: filtering at the PSF scale buys roughly 3x in\n"
             "SNR over raw pixel thresholding. 0 disables the filter."
         ))
+        psf_lbl.setToolTip(self.sp_psf.toolTip())
         dr.addWidget(self.sp_psf)
 
-        dr.addWidget(QLabel(self.tr("Max dim:")))
+        maxdim_lbl = QLabel(self.tr("Max dim:"))
+        dr.addWidget(maxdim_lbl)
         self.sp_maxdim = QSpinBox()
         self.sp_maxdim.setRange(10, 10000)
         self.sp_maxdim.setValue(int(dp.get("max_dim", 200)))
+        self.sp_maxdim.setToolTip(self.tr(
+            "Detections wider or taller than this many pixels are dropped, so "
+            "nebulosity and satellite or aircraft trails are not flagged. "
+            "Raise it to keep large objects."))
+        maxdim_lbl.setToolTip(self.sp_maxdim.toolTip())
         dr.addWidget(self.sp_maxdim)
 
-        dr.addWidget(QLabel(self.tr("Star mask grow:")))
+        grow_lbl = QLabel(self.tr("Star mask grow:"))
+        dr.addWidget(grow_lbl)
         self.sp_grow = QSpinBox()
         self.sp_grow.setRange(0, 50)
         self.sp_grow.setValue(int(dp.get("star_grow_px", dp.get("grow_px", 4))))
@@ -2191,6 +2235,7 @@ class ResultsDialog(QDialog):
             "so grow only as far as the residuals actually reach.\n\n"
             "Only active while 'Reject at ref stars' is on."
         ))
+        grow_lbl.setToolTip(self.sp_grow.toolTip())
         dr.addWidget(self.sp_grow)
 
         self.chk_starmask = QCheckBox(self.tr("Reject at ref stars"))
@@ -2216,6 +2261,9 @@ class ResultsDialog(QDialog):
 
         # ── Viewer ───────────────────────────────────────────────────────
         self.view = ZoomableImageView(self)
+        self.view.setToolTip(self.tr(
+            "Mouse wheel zooms at the cursor, left-drag pans, Shift+wheel "
+            "scrolls sideways."))
         lay.addWidget(self.view, 1)
 
         # ── Summary tree ─────────────────────────────────────────────────
@@ -2228,6 +2276,10 @@ class ResultsDialog(QDialog):
         self._tree.setHeaderLabels(
             [self.tr("Image (double-click to show)"), self.tr("Anomalies"), self.tr("Peak σ"), self.tr("Identified")])
         self._tree.setMaximumHeight(220)
+        self._tree.setToolTip(self.tr(
+            "Double-click a frame, or one of its detections, to show that frame "
+            "in the viewer. Click the arrow at a frame's left to list its "
+            "detections."))
         self._tree.itemDoubleClicked.connect(self._on_tree_double)
         self._rebuild_tree()
         lay.addWidget(self._tree)
@@ -2256,8 +2308,9 @@ class ResultsDialog(QDialog):
         bb.addStretch(1)
         self.btn_minor = QPushButton(self.tr("Catalogue Minor Bodies in Field"))
         self.btn_minor.setToolTip(self.tr(
-            "Query the minor-body catalog using the frame's own WCS/JD and\n"
-            "cross-match against detected anomalies."
+            "Look up known asteroids and comets in this field at the shown "
+            "frame's time, circle them, and name the detections they match. "
+            "A setup window opens first."
         ))
         bb.addWidget(self.btn_minor)
         self.btn_explore = QPushButton(self.tr("Explore Orbit (3D)…"))
@@ -2832,6 +2885,11 @@ class SupernovaAsteroidHunterDialog(QDialog):
         self.ref_line_edit.setPlaceholderText(self.tr("No reference image selected"))
         self.ref_line_edit.setReadOnly(True)
         self.ref_button = QPushButton(self.tr("Select…"), self)
+        tip = self.tr("The \"before\" image every search image is compared with, "
+                      "such as an earlier session or a stacked master of the "
+                      "same field.")
+        self.ref_button.setToolTip(tip)
+        self.ref_line_edit.setToolTip(tip)
         self.ref_button.clicked.connect(self.selectReferenceImage)
         ref_lay.addWidget(self.ref_line_edit, 1)
         ref_lay.addWidget(self.ref_button)
@@ -2844,7 +2902,13 @@ class SupernovaAsteroidHunterDialog(QDialog):
         self.search_list.setSelectionMode(
             QAbstractItemView.SelectionMode.ExtendedSelection)
         search_btns = QVBoxLayout()
+        self.search_list.setToolTip(self.tr(
+            "Images to hunt in; each is compared with the reference. Ctrl- or "
+            "Shift-click to select several, then click Remove Selected."))
         self.search_button = QPushButton(self.tr("Add Files…"))
+        self.search_button.setToolTip(self.tr(
+            "Add the new images to search, for example tonight's subs. You can "
+            "pick many at once."))
         self.search_button.clicked.connect(self.selectSearchImages)
         self.search_remove_btn = QPushButton(self.tr("Remove Selected"))
         self.search_remove_btn.clicked.connect(self._remove_selected_search)
@@ -2898,74 +2962,100 @@ class SupernovaAsteroidHunterDialog(QDialog):
         ))
         opts_lay.addWidget(self.adbe_checkbox, 2, 0)
 
-        opts_lay.addWidget(QLabel(self.tr("Degree:")), 2, 1)
+        degree_lbl = QLabel(self.tr("Degree:"))
+        opts_lay.addWidget(degree_lbl, 2, 1)
         self.adbe_degree = QSpinBox()
         self.adbe_degree.setRange(0, 6)
         self.adbe_degree.setValue(2)
-        self.adbe_degree.setToolTip(self.tr("Polynomial degree. 0 = RBF only."))
+        self.adbe_degree.setToolTip(self.tr(
+            "Polynomial degree of the background model. 2 handles ordinary "
+            "gradients; raise it only for strong, structured backgrounds. "
+            "0 = RBF only."))
+        degree_lbl.setToolTip(self.adbe_degree.toolTip())
         opts_lay.addWidget(self.adbe_degree, 2, 2)
 
         self.adbe_rbf = QCheckBox(self.tr("RBF refinement"))
         self.adbe_rbf.setChecked(True)
+        self.adbe_rbf.setToolTip(self.tr(
+            "Refine the polynomial background with a smooth radial-basis-function "
+            "(RBF) surface, which can follow local gradients a polynomial misses."))
         opts_lay.addWidget(self.adbe_rbf, 2, 3)
 
         self.adbe_checkbox.toggled.connect(self._on_adbe_toggled)
         self._on_adbe_toggled(self.adbe_checkbox.isChecked())
 
         # row 3: detection threshold
-        opts_lay.addWidget(QLabel(self.tr("Detection σ (above MAD):")), 3, 0)
+        sigma_lbl = QLabel(self.tr("Detection σ (above MAD):"))
+        opts_lay.addWidget(sigma_lbl, 3, 0)
         self.sigma_spin = QDoubleSpinBox()
         self.sigma_spin.setRange(1.0, 20.0)
         self.sigma_spin.setSingleStep(0.5)
         self.sigma_spin.setValue(5.0)
         self.sigma_spin.setDecimals(1)
         self.sigma_spin.setToolTip(self.tr(
-            "Threshold = σ × noise of the matched-filtered difference,\n"
-            "measured per frame on valid pixels only.\n\n"
-            "All of these can be re-tuned after a run without\n"
-            "reprocessing — see 'Re-detect (cached)'."
+            "Detection threshold, in multiples of the difference image's "
+            "measured noise. Lower finds fainter objects but more false alarms. "
+            "Re-detect (cached) retunes it after a run without reprocessing."
         ))
+        sigma_lbl.setToolTip(self.sigma_spin.toolTip())
         opts_lay.addWidget(self.sigma_spin, 3, 1)
 
-        opts_lay.addWidget(QLabel(self.tr("Min area (px):")), 3, 2)
+        minarea_lbl = QLabel(self.tr("Min area (px):"))
+        opts_lay.addWidget(minarea_lbl, 3, 2)
         self.minarea_spin = QSpinBox()
         self.minarea_spin.setRange(1, 2000)
         self.minarea_spin.setValue(5)
         self.minarea_spin.setToolTip(self.tr(
-            "Minimum significant-pixel count, measured on the matched-\n"
-            "filtered image before the connectivity dilation."
+            "Smallest detection kept, in pixels above the threshold. Raise it "
+            "to drop small noise clumps; 5 suits faint objects."
         ))
+        minarea_lbl.setToolTip(self.minarea_spin.toolTip())
         opts_lay.addWidget(self.minarea_spin, 3, 3)
 
         # row 4: max dim, border
-        opts_lay.addWidget(QLabel(self.tr("Max bbox dim (px):")), 4, 0)
+        maxdim_lbl = QLabel(self.tr("Max bbox dim (px):"))
+        opts_lay.addWidget(maxdim_lbl, 4, 0)
         self.maxdim_spin = QSpinBox()
         self.maxdim_spin.setRange(10, 10000)
         self.maxdim_spin.setValue(200)
+        self.maxdim_spin.setToolTip(self.tr(
+            "Detections wider or taller than this many pixels are dropped, so "
+            "nebulosity and satellite or aircraft trails are not flagged. "
+            "Raise it to keep large objects."))
+        maxdim_lbl.setToolTip(self.maxdim_spin.toolTip())
         opts_lay.addWidget(self.maxdim_spin, 4, 1)
 
-        opts_lay.addWidget(QLabel(self.tr("Border exclude (%):")), 4, 2)
+        border_lbl = QLabel(self.tr("Border exclude (%):"))
+        opts_lay.addWidget(border_lbl, 4, 2)
         self.border_spin = QDoubleSpinBox()
         self.border_spin.setRange(0.0, 20.0)
         self.border_spin.setValue(5.0)
         self.border_spin.setSingleStep(1.0)
         self.border_spin.setDecimals(1)
+        self.border_spin.setToolTip(self.tr(
+            "Ignore this percentage of each frame edge, where leftover "
+            "misalignment can look like new objects. Raise it if detections "
+            "crowd the edges."))
+        border_lbl.setToolTip(self.border_spin.toolTip())
         opts_lay.addWidget(self.border_spin, 4, 3)
 
         # row 5: workers + bin factor (both resource knobs — group them)
-        opts_lay.addWidget(QLabel(self.tr("Parallel workers:")), 5, 0)
+        workers_lbl = QLabel(self.tr("Parallel workers:"))
+        opts_lay.addWidget(workers_lbl, 5, 0)
         self.workers_spin = QSpinBox()
         self.workers_spin.setRange(1, 64)
         default_workers = max(2, min((os.cpu_count() or 4), 16))
         self.workers_spin.setValue(default_workers)
         self.workers_spin.setToolTip(self.tr(
-            "Number of parallel processes used for each pipeline stage.\n"
-            "Defaults to roughly half your CPU count to leave headroom for\n"
-            "the GUI and the OS. Raise it on headless/benchmark runs."
+            "How many processes each pipeline stage runs at once. Defaults to "
+            "your CPU count, up to 16. Lower it to leave the computer more "
+            "responsive or if memory runs short."
         ))
+        workers_lbl.setToolTip(self.workers_spin.toolTip())
         opts_lay.addWidget(self.workers_spin, 5, 1)
 
-        opts_lay.addWidget(QLabel(self.tr("Bin factor:")), 5, 2)
+        bin_lbl = QLabel(self.tr("Bin factor:"))
+        opts_lay.addWidget(bin_lbl, 5, 2)
         self.bin_spin = QSpinBox()
         self.bin_spin.setRange(1, 8)
         # Default 2: a 45MP frame drops to ~11MP, memory footprint
@@ -2985,10 +3075,12 @@ class SupernovaAsteroidHunterDialog(QDialog):
             "The WCS is rescaled along with the pixels so minor-body\n"
             "cross-match still lands correctly."
         ))
+        bin_lbl.setToolTip(self.bin_spin.toolTip())
         opts_lay.addWidget(self.bin_spin, 5, 3)
 
         # row 6: matched-filter width — the key faint-object control
-        opts_lay.addWidget(QLabel(self.tr("PSF σ (matched filter):")), 6, 0)
+        psf_lbl = QLabel(self.tr("PSF σ (matched filter):"))
+        opts_lay.addWidget(psf_lbl, 6, 0)
         self.psf_spin = QDoubleSpinBox()
         self.psf_spin.setRange(0.0, 6.0)
         self.psf_spin.setSingleStep(0.25)
@@ -3004,6 +3096,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
             "single-pixel cosmic rays, which don't match the PSF.\n\n"
             "Set to 0 to threshold the raw difference instead."
         ))
+        psf_lbl.setToolTip(self.psf_spin.toolTip())
         opts_lay.addWidget(self.psf_spin, 6, 1)
 
         layout.addWidget(opts_box)
@@ -3012,6 +3105,9 @@ class SupernovaAsteroidHunterDialog(QDialog):
         run_row = QHBoxLayout()
         self.process_button = QPushButton(self.tr("Run Hunter"))
         self.process_button.setStyleSheet("font-weight: bold;")
+        self.process_button.setToolTip(self.tr(
+            "Compare every search image with the reference in the background, "
+            "then open the results window to review what was found."))
         self.process_button.clicked.connect(self.process)
         self.cancel_button = QPushButton(self.tr("Cancel"))
         self.cancel_button.setEnabled(False)
@@ -3060,6 +3156,9 @@ class SupernovaAsteroidHunterDialog(QDialog):
         self.reset_button.clicked.connect(self._reset_to_factory)
         bottom_row.addWidget(self.reset_button)
         self.new_instance_button = QPushButton(self.tr("New Instance"))
+        self.new_instance_button.setToolTip(self.tr(
+            "Start over: clear the reference and search lists, reset the "
+            "pipeline options, and close and drop the last run's results."))
         self.new_instance_button.clicked.connect(self.newInstance)
         bottom_row.addWidget(self.new_instance_button)
         layout.addLayout(bottom_row)
@@ -3173,11 +3272,18 @@ class SupernovaAsteroidHunterDialog(QDialog):
 
         ref_path = self.parameters["referenceImagePath"]
         if not ref_path:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Please select a reference image."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.ref_button, self.tr(
+                "Click Select… and choose the reference image: the \"before\" "
+                "view of the field, such as an earlier session or a stacked "
+                "master."))
             return
         search_paths = self.parameters["searchImagePaths"]
         if not search_paths:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Please add at least one search image."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.search_button, self.tr(
+                "Click Add Files… and pick the new images to compare with the "
+                "reference."))
             return
 
         params = {
@@ -3202,7 +3308,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
         self.progress_bar.setValue(0)
         self.status_label.setText(self.tr("Status: Running…"))
 
-        self._pipeline_thread = HunterPipelineThread(params, parent=self)
+        self._pipeline_thread = _keep_thread_alive(HunterPipelineThread(params, parent=None))
         self._pipeline_thread.progress.connect(self._on_progress)
         self._pipeline_thread.log.connect(self._append_log)
         self._pipeline_thread.finished_ok.connect(self._on_pipeline_ok)
@@ -3280,10 +3386,13 @@ class SupernovaAsteroidHunterDialog(QDialog):
 
         bodies = list(self.predicted_minor_bodies or [])
         if not bodies:
-            QMessageBox.information(
-                self, self.tr("Orbit Explorer"),
-                self.tr("No catalogued minor bodies yet — run "
-                        "'Catalogue Minor Bodies in Field' first."))
+            text = self.tr("No cataloged minor bodies yet. Click Catalogue Minor "
+                           "Bodies in Field first, then Explore Orbit (3D).")
+            if self._results_dialog is not None and self._results_dialog.isVisible():
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self._results_dialog.btn_minor, text)
+            else:
+                QMessageBox.information(self, self.tr("Orbit Explorer"), text)
             return
 
         jd = getattr(self, "_minor_jd", None) or self.ref_jd
@@ -3360,9 +3469,10 @@ class SupernovaAsteroidHunterDialog(QDialog):
         again" — it reopens the results window when it finishes.
         """
         if self._last_payload is None:
-            QMessageBox.information(
-                self, self.tr("Re-detect"),
-                self.tr("Nothing cached yet — run the hunter once first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.process_button, self.tr(
+                "Re-detect reuses the last run, and there is none yet. Click "
+                "Run Hunter first."))
             return
         # The main dialog has no "Star mask grow" widget of its own —
         # that control lives in the results window. Carry forward whatever
@@ -3386,8 +3496,8 @@ class SupernovaAsteroidHunterDialog(QDialog):
         if self._redetect_thread is not None and self._redetect_thread.isRunning():
             return
         self.status_label.setText(self.tr("Status: re-detecting (cached diffs)…"))
-        self._redetect_thread = RedetectThread(
-            self._last_payload, det_params, parent=self)
+        self._redetect_thread = _keep_thread_alive(RedetectThread(
+            self._last_payload, det_params, parent=None))
         self._redetect_thread.progress.connect(self._on_progress)
         self._redetect_thread.done.connect(self._on_redetect_done)
         self._redetect_thread.start()
@@ -3726,6 +3836,10 @@ class SupernovaAsteroidHunterDialog(QDialog):
             except Exception:
                 _tz_default = 0.0
         tz_spin.setValue(_tz_default)
+        tz_spin.setToolTip(self.tr(
+            "The UTC offset the camera's clock was set to, in hours, for example "
+            "-6 for US Central standard time. Used with Local time — fixed UTC "
+            "offset."))
         tg.addWidget(tz_spin, rr, 1)
         lbl_tz = QLabel("")
         lbl_tz.setStyleSheet("font-family: monospace;")
@@ -3877,6 +3991,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
         lat_spin = QDoubleSpinBox(dlg)
         lat_spin.setDecimals(5); lat_spin.setRange(-90.0, 90.0)
         lat_spin.setSingleStep(0.001); lat_spin.setValue(_lat)
+        lat_spin.setToolTip(self.tr("Observing site latitude in degrees, north positive."))
         sg.addWidget(lat_spin, 0, 1)
 
         sg.addWidget(QLabel(self.tr("Longitude °")), 0, 2)
@@ -3890,6 +4005,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
         elev_spin = QDoubleSpinBox(dlg)
         elev_spin.setDecimals(0); elev_spin.setRange(-500.0, 6000.0)
         elev_spin.setValue(_elev)
+        elev_spin.setToolTip(self.tr("Observing site height above sea level, in meters."))
         sg.addWidget(elev_spin, 1, 1)
 
         chk_topo = QCheckBox(self.tr("Use topocentric positions"))
@@ -3913,25 +4029,40 @@ class SupernovaAsteroidHunterDialog(QDialog):
         ast_max_default = getattr(self, "minor_ast_max_count", 5000)
         com_max_default = getattr(self, "minor_com_max_count", 1000)
 
-        row_layout.addWidget(QLabel(self.tr("Asteroid H ≤")), 0, 0)
+        h_tip = self.tr(
+            "Faintest object included, by absolute magnitude H (its intrinsic "
+            "brightness, not how bright it looks tonight). Higher includes "
+            "smaller, fainter bodies and makes the search slower.")
+        max_tip = self.tr(
+            "Most catalog entries checked, brightest H first. Higher is more "
+            "complete but slower.")
+        ast_H_lbl = QLabel(self.tr("Asteroid H ≤"))
+        row_layout.addWidget(ast_H_lbl, 0, 0)
         ast_H_spin = QDoubleSpinBox(dlg)
         ast_H_spin.setDecimals(1); ast_H_spin.setRange(-5.0, 40.0)
         ast_H_spin.setSingleStep(0.1); ast_H_spin.setValue(ast_H_default)
         row_layout.addWidget(ast_H_spin, 0, 1)
-        row_layout.addWidget(QLabel(self.tr("Max asteroid")), 0, 2)
+        ast_max_lbl = QLabel(self.tr("Max asteroid"))
+        row_layout.addWidget(ast_max_lbl, 0, 2)
         ast_max_spin = QSpinBox(dlg)
         ast_max_spin.setRange(1, 2000000); ast_max_spin.setValue(ast_max_default)
         row_layout.addWidget(ast_max_spin, 0, 3)
 
-        row_layout.addWidget(QLabel(self.tr("Comet H ≤")), 1, 0)
+        com_H_lbl = QLabel(self.tr("Comet H ≤"))
+        row_layout.addWidget(com_H_lbl, 1, 0)
         com_H_spin = QDoubleSpinBox(dlg)
         com_H_spin.setDecimals(1); com_H_spin.setRange(-5.0, 40.0)
         com_H_spin.setSingleStep(0.1); com_H_spin.setValue(com_H_default)
         row_layout.addWidget(com_H_spin, 1, 1)
-        row_layout.addWidget(QLabel(self.tr("Max comet")), 1, 2)
+        com_max_lbl = QLabel(self.tr("Max comet"))
+        row_layout.addWidget(com_max_lbl, 1, 2)
         com_max_spin = QSpinBox(dlg)
         com_max_spin.setRange(1, 200000); com_max_spin.setValue(com_max_default)
         row_layout.addWidget(com_max_spin, 1, 3)
+        for w in (ast_H_lbl, ast_H_spin, com_H_lbl, com_H_spin):
+            w.setToolTip(h_tip)
+        for w in (ast_max_lbl, ast_max_spin, com_max_lbl, com_max_spin):
+            w.setToolTip(max_tip)
 
         btn_row = QHBoxLayout()
         layout.addLayout(btn_row)
@@ -4055,15 +4186,17 @@ class SupernovaAsteroidHunterDialog(QDialog):
 
     def runMinorBodySearch(self):
         if self._last_payload is None:
-            QMessageBox.warning(
-                self, self.tr("Minor-body Search"),
-                self.tr("Run the hunter first — minor-body cross-match needs the\n"
-                        "reference image's WCS/JD."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.process_button, self.tr(
+                "Minor-body Search uses the last run's reference image, and "
+                "there is none yet. Click Run Hunter first."))
             return
         ref_path = self.parameters.get("referenceImagePath") or ""
         if not ref_path:
-            QMessageBox.warning(self, self.tr("Minor-body Search"),
-                                self.tr("No reference image selected."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.ref_button, self.tr(
+                "Click Select… and choose the reference image, then run "
+                "Minor-body Search again."))
             return
         if self.settings is None:
             QMessageBox.warning(
@@ -4075,18 +4208,25 @@ class SupernovaAsteroidHunterDialog(QDialog):
             return
 
         # ---- Astrometry: make sure we have a REAL solution ----
-        ok_solve, msg = self._ensure_wcs(
-            force=bool(getattr(self, "_minor_force_solve", False)))
-        self._append_log(f"Minor-body: WCS — {msg}")
-        if not ok_solve:
+        while True:
+            ok_solve, msg = self._ensure_wcs(
+                force=bool(getattr(self, "_minor_force_solve", False)))
+            self._append_log(f"Minor-body: WCS — {msg}")
+            if ok_solve:
+                break
             self.status_label.setText(self.tr("Minor-body search aborted: no WCS."))
-            QMessageBox.warning(
-                self, self.tr("Minor-body Search"),
-                self.tr("Could not obtain an astrometric solution for the reference "
-                        "frame.\n\n{0}\n\n"
-                        "Check that ASTAP and/or an Astrometry.net API key are set up "
-                        "in SASpro's settings, or that the local Gaia DR3 index is "
-                        "installed.").format(msg))
+            # A solver that is not set up: offer to set it up and solve again.
+            fix = None
+            if str(msg).startswith("plate solve"):
+                from setiastro.saspro.plate_solver import offer_solver_fix
+                fix = offer_solver_fix(self, self.settings, msg)
+            if fix == "retry":
+                continue
+            if fix is None:
+                QMessageBox.warning(
+                    self, self.tr("Minor-body Search"),
+                    self.tr("Could not obtain an astrometric solution for the reference "
+                            "frame.\n\n{0}").format(msg))
             return
 
         # ---- Time: use exactly the JD the user verified in the dialog ----
@@ -4152,7 +4292,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
                 f"Minor-body: {_missing} frame(s) have no usable DATE-OBS — "
                 "those keep the anchor frame's positions")
 
-        self._mb_thread = QThread(self)
+        self._mb_thread = _keep_thread_alive(QThread(None))
         self._mb_worker = MinorBodyWorker(self, jd_for_calc, frame_jds)
         self._mb_worker.moveToThread(self._mb_thread)
         self._mb_thread.started.connect(self._mb_worker.run)

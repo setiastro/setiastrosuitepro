@@ -80,11 +80,11 @@
 <br><b>Mouse wheel</b> — zoom under the cursor.
 <br><b>Zoom In / Out / Fit / 1:1</b> toolbar — explicit zoom controls.
 <br><b>Enable/Disable Auto-Stretch</b> — toggle a display-only stretch to see dim regions. Never affects the measurement.
-<br><b>Find Background</b> — re-trigger the automatic background box placement, useful after you've moved the view or want to re-roll the placement.
+<br><b>Find Background</b> — move the background box to another dark patch. The first placement is always the same; each click after that tries a different patch, and once none is left it starts over from the first.
 <br><b>Use Target</b> — commit the selection and return to the main dialog.
 </div>
 
-<p>The automatic background is a 50×50 pixel source-free box found by scanning the image for the darkest, flattest region a safe distance (100 px by default) from the edges. The box is drawn in gold so you can see where it landed and judge whether it represents a reasonable "nothing-there" background for your target. If it landed somewhere unrepresentative (another faint nebula, a star glow, inside your region of interest), zoom out, click Find Background again (which re-runs the search), or build a more deliberate workflow around the Magnitude tool's four-quadrant verification if you need that level of control over placement.</p>
+<p>The automatic background is a 50×50 pixel source-free box found by scanning the image for the darkest, flattest region a safe distance (100 px by default) from the edges. The box is drawn in gold so you can see where it landed and judge whether it represents a reasonable "nothing-there" background for your target. If it landed somewhere unrepresentative (another faint nebula, a star glow, inside your region of interest), zoom out, click Find Background again (which moves it to the next-darkest patch), or build a more deliberate workflow around the Magnitude tool's four-quadrant verification if you need that level of control over placement.</p>
 
 <div class="tip">
 <b>Choosing a good target region.</b> This is the whole game. The region you draw <i>defines what SNR means</i> for this measurement. If you draw a huge box that catches both nebula and empty sky, the median brightness drops toward the sky level and the SNR number falls — not because the nebula got worse, but because you averaged it with noise. If you draw a tight region on a bright star core, the SNR will be enormous and completely uninformative about anything else in the frame. For meaningful numbers, draw regions that match the structure you actually care about: a loose polygon around the whole dim arm, a tight box inside the faint outer halo you want to compare between stacks, a lasso of the darkest dust lane you want to characterize.
@@ -92,7 +92,7 @@
 
 <h2>3. Step 2 — Calculating SNR</h2>
 
-<p>Click <b>Calculate SNR</b>. The tool reads the native image (mono stays mono, RGB stays RGB — nothing is converted), masks it with your target region and the auto-placed background box, and reports per channel:</p>
+<p>Click <b>Calculate SNR</b>. The tool reads the image the target was drawn on, even if another image is active by now (the report names it), in its native form (mono stays mono, RGB stays RGB — nothing is converted), masks it with your target region and the auto-placed background box, and reports per channel:</p>
 
 <ul>
   <li><b>Stotal(med)</b> — median pixel value inside the target region.</li>

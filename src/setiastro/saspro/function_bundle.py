@@ -16,6 +16,8 @@ from setiastro.saspro.dnd_mime import MIME_CMD
 from setiastro.saspro.ops.commands import normalize_cid
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.shortcut_registry import add_shortcut
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 def _pin_on_top_mac(win: QDialog):
     if sys.platform == "darwin":
@@ -199,7 +201,7 @@ class FunctionBundleChip(QWidget):
         self._title.setObjectName("chipTitle")
         self._title.setAlignment(Qt.AlignmentFlag.AlignVCenter)
 
-        self._sub = QLabel(self.tr("Alt && Drop shortcuts • Alt+drag to apply"), self)
+        self._sub = QLabel(self.tr("Drop shortcuts here • Alt+drag to apply"), self)
         self._sub.setObjectName("chipSub")
         self._sub.setAlignment(Qt.AlignmentFlag.AlignVCenter)
 
@@ -213,6 +215,11 @@ class FunctionBundleChip(QWidget):
         self._badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._badge.setFixedSize(22, 16)
         outer.addWidget(self._badge)
+
+        self.setToolTip(self.tr(
+            "Alt+drag this chip onto an image to run the bundle on it, or onto a View Bundle chip "
+            "to run it on every image there. Drop shortcuts here to add steps.\n"
+            "Drag to move it, double-click to open Function Bundles, right-click or Delete to remove the chip."))
 
         self._sync_count()
 
@@ -462,7 +469,9 @@ class FunctionBundleDialog(QDialog):
         self.steps.setResizeMode(QListView.ResizeMode.Adjust)  # recompute item layout on width change
         self.steps.setUniformItemSizes(False)
 
-        self.add_hint = QLabel(self.tr("Drop shortcuts here to add steps"))
+        self.add_hint = QLabel(self.tr("Drag shortcuts from the canvas, or a tool window's grip, "
+                                       "onto the list above. Each drop adds one step."))
+        self.add_hint.setWordWrap(True)
         self.add_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.add_hint.setStyleSheet("color:#aaa; padding:6px; border:1px dashed #666; border-radius:6px;")
 
@@ -478,6 +487,34 @@ class FunctionBundleDialog(QDialog):
         self.btn_run_active  = QPushButton(self.tr("Apply to Active View"))
         self.btn_apply_to_vbundle = QPushButton(self.tr("Apply to View Bundle…"))
         self.btn_chip   = QPushButton(self.tr("Compress to Chip"))
+
+        self.list.setToolTip(self.tr(
+            "Your saved Function Bundles. Click one to see its steps. "
+            "Double-click or press F2 to rename it; right-click for Rename."))
+        self.btn_new.setToolTip(self.tr("Add an empty bundle. Then drag shortcuts onto its Steps list."))
+        self.btn_dup.setToolTip(self.tr("Copy the selected bundle and its steps into a new bundle."))
+        self.btn_del.setToolTip(self.tr(
+            "Delete the selected bundle and its chip on the canvas. There is no undo."))
+        self.steps.setToolTip(self.tr(
+            "Steps run top to bottom, each waiting for the one before to finish. "
+            "Drag a row to reorder; double-click a step or press Enter to edit its settings; "
+            "Delete removes it; right-click for more."))
+        self.btn_edit_preset.setToolTip(self.tr(
+            "Change the settings the selected step runs with (select exactly one step). "
+            "Shortcut: Enter, or double-click the step."))
+        self.btn_remove.setToolTip(self.tr("Remove the selected steps. Shortcut: Delete."))
+        self.btn_clear.setToolTip(self.tr("Remove every step from this bundle. The bundle itself stays."))
+        self.btn_up.setToolTip(self.tr("Move the selected steps earlier. You can also drag rows."))
+        self.btn_down.setToolTip(self.tr("Move the selected steps later. You can also drag rows."))
+        self.btn_run_active.setToolTip(self.tr(
+            "Run every step, in order, on the active image. Click the image window first "
+            "to make it active."))
+        self.btn_apply_to_vbundle.setToolTip(self.tr(
+            "Pick a View Bundle and run every step on each of its open images in turn, then "
+            "on each of its files (you choose first: save copies to a folder, or overwrite)."))
+        self.btn_chip.setToolTip(self.tr(
+            "Put this bundle on the canvas as a small chip. Alt+drag the chip onto an image "
+            "to run the bundle there; double-click it to come back here."))
 
         # layout
         left = QVBoxLayout()
@@ -564,6 +601,7 @@ class FunctionBundleDialog(QDialog):
 
         self.steps.itemSelectionChanged.connect(self._sync_edit_button_enabled)
         self.btn_edit_preset.clicked.connect(self._edit_selected_step_preset)
+        self.steps.itemDoubleClicked.connect(lambda _it: self._edit_selected_step_preset())
         add_shortcut(self.steps, "Return", self._edit_selected_step_preset,
                      label=QT_TRANSLATE_NOOP("CheatSheet", "Edit the selected step's preset"),
                      context=QT_TRANSLATE_NOOP("CheatSheet", "Function Bundles"))
@@ -1101,6 +1139,18 @@ class FunctionBundleDialog(QDialog):
     def _del_bundle(self):
         i = self._current_index()
         if i < 0: return
+        b = self._bundles[i]
+        n_steps = len(b.get("steps") or [])
+        if n_steps:
+            # There is no undo: the steps and their presets are gone for good.
+            choice = ask_action(self, self.tr("Delete Function Bundle"), self.tr(
+                "Delete “{0}” and its {1} step(s), with their presets? It can't be "
+                "brought back.").format(b.get("name") or "Function Bundle", n_steps), [
+                Action("delete", self.tr("Delete Bundle"), "risky",
+                       self.tr("Removes the bundle and its chip. This can't be undone.")),
+            ], cancel_label=self.tr("Keep It"))
+            if choice != "delete":
+                return
         # close any chip for that index
         ch = self._chips.pop(i, None)
         if ch:
@@ -1240,32 +1290,42 @@ class FunctionBundleDialog(QDialog):
             return result, True         # accepted via rich UI
 
         # ---- Fallback: JSON editor (only when no bespoke editor exists) ----
-        dlg = QDialog(self)
-        dlg.setWindowTitle(self.tr("Edit Preset"))
-        v = QVBoxLayout(dlg)
-        v.addWidget(QLabel(self.tr("Edit the preset as JSON (e.g. {\"name\":\"My Preset\", \"strength\": 0.8})")))
-        edit = QPlainTextEdit()
-        edit.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
         try:
             seed = json.dumps(current, ensure_ascii=False, indent=2)
         except Exception:
             seed = json.dumps(current if current is not None else {}, ensure_ascii=False, indent=2)
-        edit.setPlainText(seed)
-        v.addWidget(edit, 1)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        v.addWidget(buttons)
-        buttons.accepted.connect(dlg.accept); buttons.rejected.connect(dlg.reject)
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return current, False
-        txt = edit.toPlainText().strip()
-        if not txt:
-            return None, True
-        try:
-            val = json.loads(txt)
-        except Exception as e:
-            QMessageBox.warning(self, self.tr("Invalid JSON"), self.tr("Could not parse JSON:\n{0}").format(e))
-            return current, False
-        return val, True
+        while True:
+            dlg = QDialog(self)
+            dlg.setWindowTitle(self.tr("Edit Preset"))
+            v = QVBoxLayout(dlg)
+            v.addWidget(QLabel(self.tr("Edit the preset as JSON (e.g. {\"name\":\"My Preset\", \"strength\": 0.8})")))
+            edit = QPlainTextEdit()
+            edit.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
+            edit.setPlainText(seed)
+            v.addWidget(edit, 1)
+            buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+            v.addWidget(buttons)
+            buttons.accepted.connect(dlg.accept); buttons.rejected.connect(dlg.reject)
+            accepted = dlg.exec() == QDialog.DialogCode.Accepted
+            txt = edit.toPlainText().strip()
+            dlg.deleteLater()
+            if not accepted:
+                return current, False
+            if not txt:
+                return None, True
+            try:
+                val = json.loads(txt)
+            except Exception as e:
+                # Back into the editor with the text as typed, so the fix is one edit.
+                if ask_action(self, self.tr("Invalid JSON"),
+                              self.tr("Could not parse JSON:\n{0}").format(e), [
+                        Action("edit", self.tr("Fix the JSON"), "recommended",
+                               self.tr("Reopens the editor with your text, to correct it.")),
+                    ]) != "edit":
+                    return current, False
+                seed = txt
+                continue
+            return val, True
 
 
 
@@ -1305,16 +1365,40 @@ class FunctionBundleDialog(QDialog):
         if not mw or not hasattr(mw, "_handle_command_drop"):
             QMessageBox.information(self, self.tr("Apply"), self.tr("Main window not available."))
             return
+        if not self.current_steps():
+            point_at(self.steps, self.tr(
+                "This bundle has no steps yet. Drag shortcuts from the canvas, or a tool "
+                "window's grip, and drop them on this list."))
+            return
         sw = mw.mdi.activeSubWindow() if hasattr(mw, "mdi") else None
         if not sw:
-            QMessageBox.information(self, self.tr("Apply"), self.tr("No active view."))
-            return
+            act_open = getattr(mw, "act_open", None)
+            if act_open is None:
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(self, self.tr("Apply"))
+                return
+            if ask_action(self, self.tr("Apply"), self.tr(
+                    "There is no active image to run this bundle on."), [
+                    Action("open", self.tr("Open Image…"), "recommended",
+                           self.tr("Opens an image (File > Open), then runs the bundle on it.")),
+                ], icon="info") != "open":
+                return
+            act_open.trigger()
+            sw = mw.mdi.activeSubWindow() if hasattr(mw, "mdi") else None
+            if not sw:
+                return
         self._apply_steps_to_target_sw(mw, sw, self.current_steps())
 
     def _apply_to_view_bundle(self):
         mw = _find_main_window(self)
         if not mw:
             QMessageBox.information(self, self.tr("Apply"), self.tr("Main window not available."))
+            return
+
+        if not self.current_steps():
+            point_at(self.steps, self.tr(
+                "This bundle has no steps yet. Drag shortcuts from the canvas, or a tool "
+                "window's grip, and drop them on this list."))
             return
 
         settings = QSettings()
@@ -1346,13 +1430,23 @@ class FunctionBundleDialog(QDialog):
                 except Exception:
                     pass
 
-            # (optional) you can show how many files are in the bundle too
-            # files = b.get("file_paths") or []
+            files = [str(p) for p in (b.get("file_paths") or []) if isinstance(p, str)]
             uids = b.get("doc_uids") if isinstance(b.get("doc_uids"), dict) else {}
-            choices.append((name, ptrs, uids))
+            choices.append((name, ptrs, uids, files))
 
         if not choices:
-            QMessageBox.information(self, self.tr("Apply"), self.tr("No View Bundles found."))
+            # No View Bundle yet: open View Bundles, where one is made.
+            try:
+                from setiastro.saspro.view_bundle import show_view_bundles
+                vb = show_view_bundles(mw)
+                point_at(vb.btn_add_from_open, self.tr(
+                    "You have no View Bundles yet. Add open images to this one with "
+                    "Add from Open…, or drag an image's ⧉ tab onto this window. "
+                    "Then click Apply to View Bundle… again."))
+            except Exception:
+                QMessageBox.information(self, self.tr("Apply"), self.tr(
+                    "You have no View Bundles yet. Make one in View Bundles, "
+                    "then click Apply to View Bundle… again."))
             return
 
         # dialog
@@ -1363,9 +1457,13 @@ class FunctionBundleDialog(QDialog):
         lb = QListWidget()
         v.addWidget(lb, 1)
 
-        for name, ptrs, uids in choices:
-            it = QListWidgetItem(self.tr("{0}  ({1} views)").format(name, len(ptrs)))
-            it.setData(Qt.ItemDataRole.UserRole, (ptrs, uids))
+        for name, ptrs, uids, files in choices:
+            if files:
+                label = self.tr("{0}  ({1} views, {2} files)").format(name, len(ptrs), len(files))
+            else:
+                label = self.tr("{0}  ({1} views)").format(name, len(ptrs))
+            it = QListWidgetItem(label)
+            it.setData(Qt.ItemDataRole.UserRole, (ptrs, uids, files))
             lb.addItem(it)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -1380,11 +1478,28 @@ class FunctionBundleDialog(QDialog):
         if not cur:
             return
 
-        ptrs, uids = cur.data(Qt.ItemDataRole.UserRole) or ([], {})
+        ptrs, uids, files = cur.data(Qt.ItemDataRole.UserRole) or ([], {}, [])
         steps = self.current_steps()
         if not steps:
-            QMessageBox.information(self, self.tr("Apply"), self.tr("This Function Bundle is empty."))
             return
+
+        # Files run the View Bundle way (headless, saved to disk), and that
+        # asks first: save copies to a folder, or overwrite the originals.
+        # Asked before anything runs, so the answer never waits mid-batch.
+        vb = None
+        out_dir = None
+        if files:
+            try:
+                from setiastro.saspro.view_bundle import show_view_bundles
+                vb = show_view_bundles(mw, auto_spawn_only=True)
+            except Exception as e:
+                print(f"[FunctionBundleDialog] View Bundles unavailable for files: {e}")
+                vb = None
+            if vb is not None:
+                what = (self._current_bundle() or {}).get("name") or self.tr("Function Bundle")
+                go, out_dir = vb.ask_file_output(files, what, parent=self)
+                if not go:
+                    return
 
         try:
             QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
@@ -1408,13 +1523,68 @@ class FunctionBundleDialog(QDialog):
             self._wait_for_cosmicclarity(mw)
             self._pump_events(0)
 
+        # ---- the bundle's files: loaded, run and saved without opening a view ----
+        file_ok = 0
+        file_errors: list[str] = []
+        if files:
+            import os
+            if vb is None:
+                file_errors.append(self.tr("View Bundles could not be reached, so no file was run."))
+            else:
+                try:
+                    file_steps = json.loads(json.dumps(steps))
+                except Exception:
+                    file_steps = list(steps)
+                payload = {"command_id": "function_bundle", "steps": file_steps}
+                used: set = set()
+                for n, path in enumerate(files, 1):
+                    self._progress_busy(self.tr("File {0}/{1}: {2}").format(
+                        n, len(files), os.path.basename(path)))
+                    try:
+                        vb._apply_payload_to_single_file(
+                            payload, path, overwrite=out_dir is None, out_dir=out_dir,
+                            save_to=(vb._copy_target(path, out_dir, used) if out_dir else None))
+                        file_ok += 1
+                    except Exception as e:
+                        file_errors.append(f"{os.path.basename(path)}: {e}")
+                    self._pump_events(0)
+            self._progress_reset()
+
         try:
             QApplication.restoreOverrideCursor()
         except Exception:
             pass
 
+        if files:
+            msg = [self.tr("Applied to {0} open view(s) and {1} of {2} file(s).").format(
+                applied, file_ok, len(files))]
+            if out_dir and file_ok:
+                msg.append(self.tr("Copies saved in:\n{0}").format(out_dir))
+            if file_errors:
+                msg.append(self.tr("File errors:\n  {0}").format("\n  ".join(file_errors)))
+            (QMessageBox.warning if file_errors else QMessageBox.information)(
+                self, self.tr("Apply"), "\n\n".join(msg))
+            return
+
         if applied == 0:
-            QMessageBox.information(self, self.tr("Apply"), self.tr("No valid targets in the selected bundle."))
+            row = lb.currentRow()
+            vb_name = choices[row][0] if 0 <= row < len(choices) else None
+            if ask_action(self, self.tr("Apply"), self.tr(
+                    "None of the images in that View Bundle are open, and it holds no files. "
+                    "An image closed or reopened since it was added no longer counts."), [
+                    Action("vb", self.tr("Open View Bundles"), "recommended",
+                           self.tr("Opens that bundle, to add its images again with Add "
+                                   "from Open….")),
+                ], icon="info") != "vb":
+                return
+            try:
+                from setiastro.saspro.view_bundle import show_view_bundles
+                vb = show_view_bundles(mw, focus_name=vb_name)
+                point_at(vb.btn_add_from_open, self.tr(
+                    "Add the open images to this bundle with Add from Open…, or drag an "
+                    "image's ⧉ tab onto this window. Then click Apply to View Bundle… again."))
+            except Exception as e:
+                print(f"[FunctionBundleDialog] could not open View Bundles: {e}")
 
 
     def _apply_steps_to_target_sw(self, mw, sw, steps: list[dict]):

@@ -24,6 +24,7 @@ import numpy as np
 import cv2
 
 from setiastro.saspro import lunar_relief as LR
+from setiastro.saspro import lunar_elevation as LE
 
 R = LR.R_MOON
 _MAX_TEX = 8192
@@ -229,6 +230,29 @@ def _globe_payload(grid, camera, img_mono, C, M, dem16, albedo, w, ppd=2):
     return meta, _b64(qh), _b64(qs), _jpeg(alb8, 90)
 
 
+def _elevation_meta(hv, source, hgrid=None, km_per_px=None) -> Optional[dict]:
+    """The page's Elevation section: the colour ramp, default range and contour
+    rules shared with the Lunar Solver's overlay (lunar_elevation), so both
+    show the same colours and numbers. None when the surface has no heights.
+    hgrid (a lunar_elevation.HeightGrid of the vertices) and km_per_px give
+    slope_iv, Auto's floor where steep slopes would crowd the lines."""
+    if source == "sphere":
+        return None
+    rng = LE.auto_range(hv)
+    if rng is None:
+        return None
+    slope_iv = 0.0
+    if hgrid is not None and km_per_px:
+        try:
+            slope_iv = float(LE.slope_interval(hgrid, float(km_per_px)))
+        except Exception:
+            slope_iv = 0.0
+    return dict(lo=float(rng[0]), hi=float(rng[1]), lut=_b64(LE.lut()), shade_floor=float(LE.SHADE_FLOOR),
+                smooth_km=float(LE.SMOOTH_KM), target=int(LE.CONTOUR_TARGET),
+                min_iv=float(LE.nice_interval(0.0)),           # the smallest interval Auto gives
+                slope_iv=slope_iv)
+
+
 def viewer_html(grid, image01, camera, *, title: str, subtitle: str = "", exaggeration: float = 5.0,
                 dem16=None, albedo=None, notes=()) -> str:
     """The explorer page.  image01: float [0,1] mono or RGB (linear or stretched);
@@ -285,7 +309,10 @@ def viewer_html(grid, image01, camera, *, title: str, subtitle: str = "", exagge
         notes=[str(s) for s in notes if s], M=M.tolist(), source=grid.source,
         tile=dict(gh=gh, gw=gw, p0=p0.tolist(), ps=ps.tolist(), h0=h0, hs=hs,
                   reg=[grid.x0, grid.y0, grid.step], rect=rect, spacing_km=km_px * grid.step),
-        stretch=dict(w=w, m=m), view=view, globe=globe)
+        stretch=dict(w=w, m=m), view=view, globe=globe,
+        elev=_elevation_meta(hv, grid.source, LE.HeightGrid(
+            h=np.where(grid.valid, h, np.nan).astype(np.float32), x0=int(grid.x0), y0=int(grid.y0),
+            step=int(grid.step), ppd=0.0, shape=tuple(img.shape[:2])), km_px))
     meta_json = json.dumps(meta).replace("</", "<\\/")
     page = _TEMPLATE
     # payloads first (base64 never holds a placeholder), the user's title last
@@ -388,11 +415,17 @@ button:disabled{opacity:.45;cursor:default}
 #rbar div{height:100%;width:0;background:#7fa7ff}
 #rcmd{display:none;margin-top:8px;padding:6px 8px;background:#0d0f12;border:1px solid #2e333b;border-radius:5px;
   font:12px Consolas,monospace;user-select:all;word-break:break-all}
+#elegend{right:12px;bottom:10px;pointer-events:none;display:none}
+#elegend canvas{display:block}
+.grid2 .rng{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.grid2 .rng button{padding:1px 6px}
+#einfo{margin-top:6px;color:#8a8f99;font-size:12px}
 </style></head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
 <div id="guide"><span id="gtx"></span></div>
 <div id="title" class="ov"><b>__TITLE__</b><br><span id="sub"></span><div id="notes"></div></div>
+<div id="elegend" class="ov"><canvas id="lgc" width="1" height="1"></canvas></div>
 <div id="hud" class="ov"><div id="hudc">&nbsp;</div><div id="huda">&nbsp;</div>
   <div class="hint">Left-drag rotate &middot; Right-drag move &middot; Wheel zoom &middot; Middle-drag look around &middot; WASD fly &middot; Double-click fly there &middot; H help</div></div>
 <div id="panel"><h3><span>Lunar Relief</span><button id="min" title="Hide / show">&ndash;</button></h3>
@@ -418,6 +451,24 @@ button:disabled{opacity:.45;cursor:default}
       <input type="range" id="a" min="0" max="2" step="0.05" value="1"></div>
   </div>
   <div class="btns"><button id="shot">Save picture</button><button id="helpb">Controls (H)</button></div>
+  <div class="sec" id="elev"><h4 id="elevh"><span>Elevation</span><small id="elevarr">show</small></h4>
+  <div class="sbody">
+    <label class="ck" title="Colour the terrain by its height (NASA LOLA), with a scale in the corner"><input type="checkbox" id="ecol"><span>Colour by height</span></label>
+    <div class="row"><label>Colour strength<output id="oes"></output></label>
+      <input type="range" id="es" min="0.1" max="1" step="0.05" value="0.6"></div>
+    <label class="ck" id="econrow" title="Lines of equal height; every 4th or 5th is thicker"><input type="checkbox" id="econ"><span>Contour lines</span></label>
+    <div class="grid2">
+      <span id="eivl">Every</span><select id="eiv">
+        <option value="auto" selected>Auto</option><option value="0.025">25 m</option><option value="0.05">50 m</option>
+        <option value="0.1">100 m</option><option value="0.25">250 m</option><option value="0.5">500 m</option>
+        <option value="1">1 km</option><option value="2">2 km</option></select>
+      <span>From</span><span class="rng"><input type="number" id="elo" step="0.1" title="Height at the bottom of the colour scale"> km</span>
+      <span>To</span><span class="rng"><input type="number" id="ehi" step="0.1" title="Height at the top of the colour scale"> km
+        <button id="eauto" title="The range of heights in your image">Auto</button></span>
+    </div>
+    <label class="ck" title="Draw the colour scale into Save picture, Save still and rendered frames"><input type="checkbox" id="escale" checked><span>Scale on saved pictures</span></label>
+    <div id="einfo"></div>
+  </div></div>
   <div class="sec" id="anim"><h4 id="animh"><span>Animation &amp; video frames</span><small id="animarr">show</small></h4>
   <div class="sbody">
     <div class="btns"><button id="kadd" title="Add the current view as a keyframe (K)">Add keyframe</button>
@@ -462,6 +513,7 @@ button:disabled{opacity:.45;cursor:default}
 <tr><td>W A S D / arrows</td><td>Fly over the surface (Q / E down / up, hold Shift for faster)</td></tr>
 <tr><td>Double-click</td><td>Fly to that spot</td></tr>
 <tr><td>1 2 3 4</td><td>From Earth, Tilted, Top down, Whole Moon</td></tr>
+<tr><td>Elevation</td><td>Panel section: colour the terrain by height and draw contour lines, with a scale (heights in km above the 1737.4 km sphere)</td></tr>
 <tr><td>K</td><td>Add the current view as an animation keyframe</td></tr>
 <tr><td>P</td><td>Play / pause the animation</td></tr>
 <tr><td>H, Esc</td><td>Show / hide this help</td></tr>
@@ -530,25 +582,32 @@ if (!gl) {
 if (!gl) { msg("This browser cannot show 3D (WebGL is off or not supported).<br>Try Chrome, Edge or Firefox with hardware acceleration on."); return; }
 const ANISO = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
 
+// aH: true height (km over the 1737.4 km sphere); aC: the height the contour lines follow
+// (smoothed on the image's terrain, like the Lunar Solver's overlay)
 const VS = `
-attribute vec3 aP; attribute float aH; attribute vec2 aT; attribute vec3 aN; attribute float aS;
+attribute vec3 aP; attribute float aH; attribute vec2 aT; attribute vec3 aN; attribute float aS; attribute float aC;
 uniform mat4 uMVP; uniform vec3 uMc; uniform float uR, uK, uInset;
-varying vec2 vT; varying vec3 vN; varying vec3 vW; varying float vS; varying vec3 vR;
+varying vec2 vT; varying vec3 vN; varying vec3 vW; varying float vS; varying vec3 vR; varying vec2 vE;
 void main() {
   vec3 r = normalize(aP - uMc);
   vec3 p = uMc + r * (uR + uK * aH - uInset);
-  vW = p; vT = aT; vN = aN; vS = aS; vR = r;
+  vW = p; vT = aT; vN = aN; vS = aS; vR = r; vE = vec2(aH, aC);
   gl_Position = uMVP * vec4(p, 1.0);
 }`;
+// Elevation: the colour ramp mixed in as the Lunar Solver does it (colour x (floor +
+// (1 - floor) x brightness), so shadows still show their height); contour lines a
+// constant width on screen (uLw: device px per CSS px), faded where they crowd.
 const FS = `
 precision highp float;
-uniform sampler2D uTex; uniform int uMode;
+uniform sampler2D uTex, uLut; uniform int uMode;
 uniform float uGain, uGamma, uFill, uCut, uAlbG, uSw, uSm, uBack;
+uniform float uElev, uLo, uHi, uShF, uIv, uIdx, uLw;
 uniform vec3 uSun, uEarth, uHead;
-varying vec2 vT; varying vec3 vN; varying vec3 vW; varying float vS; varying vec3 vR;
+varying vec2 vT; varying vec3 vN; varying vec3 vW; varying float vS; varying vec3 vR; varying vec2 vE;
 float mtf(float x, float m) { return ((m - 1.0) * x) / ((2.0 * m - 1.0) * x - m); }
 void main() {
   if (uMode == 1 && vS > uCut) discard;
+  bool wall = uMode == 0 && vS > 0.5;
   vec3 n = normalize(vN);
   vec3 c;
   if (uMode == 1) {
@@ -564,12 +623,30 @@ void main() {
   }
   c = pow(max(c * uGain, vec3(0.0)), vec3(uGamma));
   c += uFill * (0.3 + 0.7 * max(dot(n, uHead), 0.0));
-  gl_FragColor = vec4(min(c, vec3(1.0)), 1.0);
+  c = min(c, vec3(1.0));
+  if (uElev > 0.0 && !wall) {
+    float t = clamp((vE.x - uLo) / max(uHi - uLo, 1e-6), 0.0, 1.0);
+    vec3 ramp = texture2D(uLut, vec2((t * 255.0 + 0.5) / 256.0, 0.5)).rgb;
+    c = mix(c, ramp * (uShF + (1.0 - uShF) * dot(c, vec3(0.299, 0.587, 0.114))), uElev);
+  }
+#ifdef DERIV
+  if (uIv > 0.0 && uMode == 0 && !wall) {           // the image only: 2 px/deg is too coarse for lines
+    float f = vE.y / uIv, fw = fwidth(f);
+    float d = abs(fract(f + 0.5) - 0.5) / max(fw, 1e-6);      // device px to the nearest line
+    float m = mod(floor(f + 0.5), uIdx);
+    bool ix = m < 0.5 || m > uIdx - 0.5;
+    float hw = 0.5 * (ix ? 1.6 : 1.0) * uLw;
+    float a = (ix ? 0.85 : 0.5) * (1.0 - smoothstep(hw - 0.5, hw + 0.5, d));
+    a *= 1.0 - smoothstep(0.15, 0.35, fw * uLw);              // lines closer than ~5 px: fade out
+    c = mix(c, vec3(1.0), a);
+  }
+#endif
+  gl_FragColor = vec4(c, 1.0);
 }`;
 const FSP = `
 precision highp float;
 uniform int uMode; uniform float uCut, uFar; uniform vec3 uEye;
-varying vec2 vT; varying vec3 vN; varying vec3 vW; varying float vS; varying vec3 vR;
+varying vec2 vT; varying vec3 vN; varying vec3 vW; varying float vS; varying vec3 vR; varying vec2 vE;
 void main() {
   if (uMode == 1 && vS > uCut) discard;
   float d = floor(clamp(length(vW - uEye) / uFar, 0.0, 1.0) * 16777215.0);
@@ -582,16 +659,47 @@ function shader(type, src) {
   if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
   return s;
 }
-function program(fs) {
+function program(fs, vs) {
   const p = gl.createProgram();
-  gl.attachShader(p, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
-  ["aP", "aH", "aT", "aN", "aS"].forEach((n, i) => gl.bindAttribLocation(p, i, n));
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, vs || VS)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+  ["aP", "aH", "aT", "aN", "aS", "aC"].forEach((n, i) => gl.bindAttribLocation(p, i, n));
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const u = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
   return { p, u };
+}
+// Contour lines need screen-space derivatives (fwidth). WebGL 2 has them only in GLSL ES
+// 3.00 (its 1.00 shaders refuse the extension), so there the main shaders are ported to
+// 3.00; WebGL 1 has them as an extension. Without them the page still runs, with colours
+// but no contours.
+let DERIV = false;
+function glsl300(src, frag) {
+  let s = src.replace(/\battribute\b/g, "in").replace(/\bvarying\b/g, frag ? "in" : "out");
+  if (frag) s = s.replace(/\btexture2D\(/g, "texture(").replace(/\bgl_FragColor\b/g, "fragColor")
+                 .replace("precision highp float;", "precision highp float;\nout vec4 fragColor;");
+  return "#version 300 es\n" + (frag ? "#define DERIV 1\n" : "") + s.replace(/^\s+/, "");
+}
+function mainProgram() {
+  try {
+    if (GL2) { const p = program(glsl300(FS, true), glsl300(VS, false)); DERIV = true; return p; }
+    if (gl.getExtension("OES_standard_derivatives")) {
+      const p = program("#extension GL_OES_standard_derivatives : enable\n#define DERIV 1\n" + FS);
+      DERIV = true; return p;
+    }
+  } catch (err) { console.warn("Contour lines are off: " + (err && err.message || err)); }
+  return program(FS);
+}
+function lutTexture(b64) {                 // the colour ramp, 256 x 1 RGB
+  const s = atob(b64 || ""), u = new Uint8Array(768);
+  for (let i = 0; i < Math.min(s.length, 768); i++) u[i] = s.charCodeAt(i);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 256, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, u);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+                        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return { t, u };
 }
 function buffer(data, target) {
   const b = gl.createBuffer(); gl.bindBuffer(target || gl.ARRAY_BUFFER, b);
@@ -660,9 +768,40 @@ function gridNormals(P, H, gh, gw, ok, k, inset, wrap, out) {
 
 const T = META.tile, TGH = T.gh, TGW = T.gw, TNV = TGH * TGW;
 const SKIRT = 4.0;          // km (true height) the walls along the image's edges hang down
-let tile, globe = null, tileClamp, globeClamp, progMain, progPick, texTile, texAlb;
-let tP, tH, tT, tN, tOK, skOrig;
+let tile, globe = null, tileClamp, globeClamp, progMain, progPick, texTile, texAlb, lut = null;
+let tP, tH, tT, tN, tOK, skOrig, tC;
 let gP, gH, gT, gS, gN, GR, GC;
+const EL = META.elev || null;              // the Elevation section (null: no heights to show)
+
+// Heights the contour lines follow: the terrain smoothed by about EL.smooth_km
+// (NaN-aware Gaussian, as lunar_elevation.smoothed does for the Lunar Solver):
+// on raw LOLA a contour at a mare's own level traces every metre of noise.
+function contourHeights(out) {
+  if (!EL) { out.set(tH.subarray(0, TNV)); return; }
+  const sig = Math.max(0.7, EL.smooth_km / Math.max(T.spacing_km, 1e-6)), r = Math.ceil(3 * sig);
+  const wt = new Float32Array(2 * r + 1);
+  let ws = 0;
+  for (let i = -r; i <= r; i++) { wt[i + r] = Math.exp(-i * i / (2 * sig * sig)); ws += wt[i + r]; }
+  for (let i = 0; i < wt.length; i++) wt[i] /= ws;
+  const nh = new Float32Array(TNV), dh = new Float32Array(TNV);
+  for (let j = 0; j < TGH; j++) for (let i = 0; i < TGW; i++) {        // along rows
+    let s = 0, w = 0;
+    for (let k = Math.max(-r, -i); k <= Math.min(r, TGW - 1 - i); k++) {
+      const v = j * TGW + i + k;
+      if (tOK[v]) { s += wt[k + r] * tH[v]; w += wt[k + r]; }
+    }
+    nh[j * TGW + i] = s; dh[j * TGW + i] = w;
+  }
+  for (let j = 0; j < TGH; j++) for (let i = 0; i < TGW; i++) {        // down columns
+    let s = 0, w = 0;
+    for (let k = Math.max(-r, -j); k <= Math.min(r, TGH - 1 - j); k++) {
+      const v = (j + k) * TGW + i;
+      s += wt[k + r] * nh[v]; w += wt[k + r] * dh[v];
+    }
+    const v = j * TGW + i;
+    out[v] = tOK[v] && w > 1e-3 ? s / w : tH[v];
+  }
+}
 
 function buildTile() {
   const qp = new Uint16Array(bytes("b_tp")), qh = new Uint16Array(bytes("b_th"));
@@ -689,6 +828,7 @@ function buildTile() {
     for (let k = 0; k < 3; k++) tP[3 * v + k] = T.p0[k] + qp[3 * v + k] * T.ps[k];
     if (tOK[v]) tH[v] = T.h0 + qh[v] * T.hs;
   }
+  tC = new Float32Array(NV); contourHeights(tC);
   const [x0, y0, st] = T.reg, [rx, ry, rw, rh] = T.rect;
   for (let j = 0; j < TGH; j++) for (let i = 0; i < TGW; i++) {
     const v = j * TGW + i;
@@ -698,7 +838,7 @@ function buildTile() {
   for (const [v, s] of sk) {
     skOrig[s - TNV] = v;
     tP[3 * s] = tP[3 * v]; tP[3 * s + 1] = tP[3 * v + 1]; tP[3 * s + 2] = tP[3 * v + 2];
-    tH[s] = tH[v] - SKIRT; tT[2 * s] = tT[2 * v]; tT[2 * s + 1] = tT[2 * v + 1];
+    tH[s] = tH[v] - SKIRT; tT[2 * s] = tT[2 * v]; tT[2 * s + 1] = tT[2 * v + 1]; tC[s] = tC[v];
   }
   const base = gridIndex(TGH, TGW, tOK), idx = new Uint32Array(base.length + edges.length * 3);
   idx.set(base);
@@ -708,7 +848,7 @@ function buildTile() {
     idx[n++] = a; idx[n++] = b; idx[n++] = sa; idx[n++] = b; idx[n++] = sb; idx[n++] = sa;
   }
   const wall = new Float32Array(NV); wall.fill(1, TNV);
-  tile = { bP: buffer(tP), bH: buffer(tH), bT: buffer(tT), bN: buffer(tN), bS: buffer(wall),
+  tile = { bP: buffer(tP), bH: buffer(tH), bT: buffer(tT), bN: buffer(tN), bS: buffer(wall), bC: buffer(tC),
            bI: buffer(idx, gl.ELEMENT_ARRAY_BUFFER), n: idx.length };
   // ground-clearance map: highest point per cell of the sphere's tangent plane
   let xmin = 1e9, xmax = -1e9, ymin = 1e9, ymax = -1e9;
@@ -764,6 +904,7 @@ function buildGlobe() {
   const idx = gridIndex(GR, GC, null);
   globe = { bP: buffer(gP), bH: buffer(gH), bT: buffer(gT), bN: buffer(gN), bS: buffer(gS),
             bI: buffer(idx, gl.ELEMENT_ARRAY_BUFFER), n: idx.length };
+  globe.bC = globe.bH;                     // (no contours are drawn on the rest of the Moon)
   const hm = new Float32Array(nv);               // max over the 4 nodes of each cell
   for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) {
     const v = r * GC + c, r1 = Math.min(r + 1, GR - 1), c1 = Math.min(c + 1, GC - 1);
@@ -779,6 +920,9 @@ function buildGlobe() {
 
 // ---- state ------------------------------------------------------------------------
 const S = { k: META.exag, gain: 1, gamma: 1, fill: 0, globe: !!G, back: 1 };
+// Elevation section: colours (col, strength), contours (con, interval km or "auto"), the
+// colour range in km, and whether saved pictures carry the scale
+const E = { col: false, str: 0.6, con: false, iv: "auto", lo: EL ? EL.lo : 0, hi: EL ? EL.hi : 1, scale: true, open: false };
 const cam = { P: [0, 0, 100], F: [0, 0, -1], U: [0, 1, 0], fov: 45 * Math.PI / 180 };
 let W = 1, H = 1, dpr = 1, pivot = null, raf = 0, anim = null, last = 0;
 const keys = new Set();
@@ -850,6 +994,7 @@ function bindMesh(m) {
   const at = (loc, b, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); };
   at(0, m.bP, 3); at(1, m.bH, 1); at(2, m.bT, 2); at(3, m.bN, 3);
   if (m.bS) at(4, m.bS, 1); else { gl.disableVertexAttribArray(4); gl.vertexAttrib1f(4, -1e6); }
+  if (m.bC) at(5, m.bC, 1); else { gl.disableVertexAttribArray(5); gl.vertexAttrib1f(5, 0); }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bI);
 }
 function common(pr, mats) {
@@ -878,13 +1023,23 @@ function resize() {
     pickFbo = null;
   }
 }
-function shade(mats) {                  // the scene into whatever framebuffer is bound
+function shade(mats, lw) {              // the scene into whatever framebuffer is bound
+  // lw: output px per CSS px, so contour lines keep their on-screen width in big frames
   const pr = progMain, u = pr.u; gl.useProgram(pr.p); common(pr, mats);
   gl.uniform1f(u.uGain, S.gain); gl.uniform1f(u.uGamma, S.gamma); gl.uniform1f(u.uFill, S.fill);
   gl.uniform1f(u.uSw, META.stretch.w); gl.uniform1f(u.uSm, META.stretch.m);
   gl.uniform1f(u.uAlbG, G ? G.gain : 1); gl.uniform1f(u.uBack, S.back);
   gl.uniform3fv(u.uSun, norm(VW.sun)); gl.uniform3fv(u.uEarth, norm(VW.earth));
   gl.uniform3fv(u.uHead, norm(add(mul(cam.F, -1), add(mul(cam.U, 0.6), mul(right(), -0.4)))));
+  const f1 = (name, v) => { if (u[name]) gl.uniform1f(u[name], v); };
+  f1("uElev", EL && E.col ? E.str : 0);
+  f1("uLo", E.lo); f1("uHi", E.hi); f1("uShF", EL ? EL.shade_floor : 0.3);
+  const iv = contoursOn() ? curIv() : 0;
+  f1("uIv", iv); f1("uIdx", iv > 0 ? indexEvery(iv) : 5); f1("uLw", lw || dpr);
+  if (u.uLut && lut) {
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lut.t); gl.uniform1i(u.uLut, 1);
+    gl.activeTexture(gl.TEXTURE0);
+  }
   drawMeshes(pr, mats, false);
 }
 function render() {
@@ -1142,6 +1297,169 @@ function hudAlt() {
   $("huda").textContent = `Camera  ${fmtKm(altitude())} above the ground over ${fmtLL(la, lo)}   (heights ×${S.k})`;
 }
 
+// ---- elevation: colours, contour lines and their scale ---------------------------------
+// The numbers follow lunar_elevation (the Lunar Solver's overlay): the same nice
+// intervals, index lines and tick labels.
+const NICE = [1, 2, 2.5, 5], MINUS = "−";
+function niceAtLeast(x) {
+  x = Math.max(x, 1e-9); const e = Math.floor(Math.log10(x));
+  for (const k of [e, e + 1]) for (const m of NICE) { const v = m * Math.pow(10, k); if (v >= x * (1 - 1e-9)) return v; }
+  return Math.pow(10, e + 1);
+}
+// Auto: about EL.target lines over the range, never closer than steep slopes allow (slope_iv)
+const niceInterval = (span) => Math.max(niceAtLeast(span / (EL ? EL.target : 12)), EL ? EL.min_iv : 0.025,
+                                        EL && EL.slope_iv ? EL.slope_iv : 0);
+function indexEvery(iv) {
+  const m = iv / Math.pow(10, Math.floor(Math.log10(iv) + 1e-9));
+  return Math.abs(m - 2.5) < 1e-6 ? 4 : 5;
+}
+function levelsIn(lo, hi, iv) {
+  if (!(iv > 0) || !(hi > lo)) return [];
+  const a = Math.ceil(lo / iv - 1e-9), b = Math.floor(hi / iv + 1e-9), out = [];
+  if (b - a > 2000) return out;
+  for (let k = a; k <= b; k++) out.push(k * iv);
+  return out;
+}
+function decimalsFor(step) {
+  for (let d = 0; d < 4; d++) { const x = step * Math.pow(10, d); if (Math.abs(x - Math.round(x)) < 1e-6) return d; }
+  return 3;
+}
+function fmtH(v, step) {
+  const s = Math.abs(v).toFixed(decimalsFor(step));
+  return parseFloat(s) === 0 ? "0" : (v > 0 ? "+" : MINUS) + s;
+}
+const fmtIv = (iv) => iv < 1 ? Math.round(iv * 1000) + " m" : +iv.toFixed(3) + " km";
+const curIv = () => (E.iv === "auto" ? niceInterval(E.hi - E.lo) : +E.iv);
+const contoursOn = () => !!(EL && E.con && DERIV);
+const elevShown = () => !!(EL && (E.col || contoursOn()));
+const sourceText = () => /image/i.test(String(META.source || "")) ? "Derived from this image" : "NASA LOLA terrain";
+let lutCanvas = null;
+function rampCanvas() {
+  if (lutCanvas || !lut) return lutCanvas;
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 1;
+  const x = cv.getContext("2d"), im = x.createImageData(256, 1);
+  for (let i = 0; i < 256; i++) { im.data.set([lut.u[3 * i], lut.u[3 * i + 1], lut.u[3 * i + 2], 255], 4 * i); }
+  x.putImageData(im, 0, 0); lutCanvas = cv; return cv;
+}
+// The scale, drawn by the page and into saved pictures: x, y its top left, s its size
+// (output px per CSS px); measure only when draw is false. -> { w, h }
+function drawLegend(ctx, x, y, s, draw) {
+  const pad = 8 * s, barW = 220 * s, barH = 10 * s, font = (px, b) => `${b ? "600 " : ""}${px * s}px "Segoe UI",system-ui,-apple-system,sans-serif`;
+  const t1 = "Height (km) above the 1737.4 km sphere", t2 = sourceText();
+  const iv = curIv(), con = contoursOn(), bar = !!(E.col && lut);
+  const t3 = con ? `Contours every ${fmtIv(iv)} · thick every ${fmtIv(iv * indexEvery(iv))}` : "";
+  ctx.save();
+  ctx.font = font(12, true); let w = ctx.measureText(t1).width;
+  ctx.font = font(11); w = Math.max(w, ctx.measureText(t2).width, t3 ? ctx.measureText(t3).width : 0, bar ? barW : 0);
+  w += 2 * pad;
+  // baselines below the top: title, source, (bar top, tick labels), contour note
+  const b1 = pad + 12 * s, b2 = b1 + 15 * s, barY = b2 + 7 * s, bT = barY + barH + 15 * s;
+  const b3 = (bar ? bT : b2) + 17 * s, last = t3 ? b3 : bar ? bT : b2;
+  const h = last + 4 * s + pad;
+  if (draw) {
+    const r = 6 * s;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    ctx.fillStyle = "rgba(18,20,24,0.82)"; ctx.fill();
+    ctx.lineWidth = Math.max(1, s); ctx.strokeStyle = "#2e333b"; ctx.stroke();
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.font = font(12, true); ctx.fillStyle = "#ffffff"; ctx.fillText(t1, x + pad, y + b1);
+    ctx.font = font(11); ctx.fillStyle = "#aab0ba"; ctx.fillText(t2, x + pad, y + b2);
+    if (bar) {
+      const bx = x + pad, by = y + barY;
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(rampCanvas(), 0, 0, 256, 1, bx, by, barW, barH);
+      ctx.lineWidth = Math.max(1, s); ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.strokeRect(bx, by, barW, barH);
+      // ticks: x on the bar, label centre (end labels kept inside the box), label
+      const place = (step) => levelsIn(E.lo, E.hi, step).map((v) => {
+        const tx = bx + barW * (v - E.lo) / (E.hi - E.lo), lab = fmtH(v, step), tw = ctx.measureText(lab).width;
+        return { tx, lab, tw, lx: Math.min(Math.max(tx, bx + tw / 2 - 2 * s), bx + barW - tw / 2 + 2 * s) };
+      });
+      let step = niceAtLeast((E.hi - E.lo) / 6), ticks = place(step);
+      const touch = (t) => t.some((a, i) => i > 0 && a.lx - a.tw / 2 < t[i - 1].lx + t[i - 1].tw / 2 + 5 * s);
+      for (let guard = 0; guard < 8 && ticks.length > 2 && touch(ticks); guard++) {   // fewer ticks
+        step = niceAtLeast(step * 1.01); ticks = place(step);
+      }
+      ctx.fillStyle = "#d8dce2"; ctx.strokeStyle = "#d8dce2"; ctx.textAlign = "center";
+      for (const t of ticks) {
+        ctx.beginPath(); ctx.moveTo(t.tx, by + barH); ctx.lineTo(t.tx, by + barH + 4 * s); ctx.stroke();
+        ctx.fillText(t.lab, t.lx, y + bT);
+      }
+      ctx.textAlign = "left";
+    }
+    if (t3) { ctx.fillStyle = "#aab0ba"; ctx.fillText(t3, x + pad, y + b3); }
+  }
+  ctx.restore();
+  return { w, h };
+}
+// the scale in rendered frames: sized by the frame's short side (a 1080p frame: 1.2x the page's)
+const legendScale = (w, h) => Math.max(0.75, Math.min(w, h) / 900);
+function burnLegend(ctx, w, h, s) {                 // into a saved picture, bottom right
+  if (!E.scale || !elevShown()) return;
+  const d = drawLegend(ctx, 0, 0, s, false);
+  drawLegend(ctx, w - d.w - 12 * s, h - d.h - 10 * s, s, true);
+}
+function showLegend() {
+  const box = $("elegend"), cv = $("lgc");
+  if (!elevShown()) { box.style.display = "none"; return; }
+  const ctx = cv.getContext("2d"), r = Math.min(window.devicePixelRatio || 1, 2), d = drawLegend(ctx, 0, 0, r, false);
+  cv.width = Math.ceil(d.w); cv.height = Math.ceil(d.h);
+  cv.style.width = d.w / r + "px"; cv.style.height = d.h / r + "px";
+  drawLegend(cv.getContext("2d"), 0, 0, r, true);
+  box.style.display = "block";
+}
+const ESTORE = () => STORE + ".elevation";
+function saveElev() { try { localStorage.setItem(ESTORE(), JSON.stringify(E)); } catch (e) { /* storage blocked: kept until the page closes */ } }
+function elevChanged() {
+  const iv = curIv();
+  $("eiv").options[0].textContent = "Auto (" + fmtIv(niceInterval(E.hi - E.lo)) + ")";
+  $("elo").value = (+E.lo.toFixed(3)).toString(); $("ehi").value = (+E.hi.toFixed(3)).toString();
+  $("oes").textContent = Math.round(E.str * 100) + "%";
+  $("es").disabled = !E.col;
+  $("eiv").disabled = !E.con;
+  const n = levelsIn(E.lo, E.hi, iv).length;
+  $("einfo").textContent = !DERIV ? "This browser cannot draw contour lines (no WebGL derivatives); the colours work." :
+    E.con && E.iv !== "auto" && n > 60 ? `${n} lines across the colour range: where they crowd they fade out.` : "";
+  showLegend(); saveElev(); req();
+}
+function openElev(on) {
+  E.open = on === undefined ? !E.open : !!on;
+  $("elev").classList.toggle("open", E.open);
+  $("elevarr").textContent = E.open ? "hide" : "show";
+  saveElev();
+}
+function setupElev() {
+  if (!EL) { $("elev").style.display = "none"; return; }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(ESTORE()) || "null"); } catch (e) { /* storage blocked or damaged */ }
+  if (saved && typeof saved === "object") {
+    for (const k of ["col", "con", "scale", "open"]) if (typeof saved[k] === "boolean") E[k] = saved[k];
+    if (typeof saved.str === "number" && saved.str >= 0.1 && saved.str <= 1) E.str = saved.str;
+    if (saved.iv === "auto" || [...$("eiv").options].some((o) => o.value === String(saved.iv))) E.iv = String(saved.iv);
+    if (typeof saved.lo === "number" && typeof saved.hi === "number" && isFinite(saved.lo) && isFinite(saved.hi) &&
+        saved.hi > saved.lo) { E.lo = saved.lo; E.hi = saved.hi; }
+  }
+  $("ecol").checked = E.col; $("econ").checked = E.con; $("escale").checked = E.scale;
+  $("es").value = String(E.str); $("eiv").value = E.iv;
+  if (!DERIV) { $("econrow").style.display = "none"; $("eiv").style.display = "none"; $("eivl").style.display = "none"; }
+  $("elevh").addEventListener("click", () => openElev());
+  $("ecol").addEventListener("change", () => { E.col = $("ecol").checked; elevChanged(); });
+  $("econ").addEventListener("change", () => { E.con = $("econ").checked; elevChanged(); });
+  $("escale").addEventListener("change", () => { E.scale = $("escale").checked; elevChanged(); });
+  $("es").addEventListener("input", () => { E.str = clamp(parseFloat($("es").value), 0.1, 1); elevChanged(); });
+  $("eiv").addEventListener("change", () => { E.iv = $("eiv").value; elevChanged(); });
+  const range = () => {
+    const a = parseFloat($("elo").value), b = parseFloat($("ehi").value);
+    if (isFinite(a) && isFinite(b) && b > a) { E.lo = a; E.hi = b; }
+    elevChanged();                                   // a bad pair: the inputs go back
+  };
+  $("elo").addEventListener("change", range); $("ehi").addEventListener("change", range);
+  $("eauto").addEventListener("click", () => { E.lo = EL.lo; E.hi = EL.hi; elevChanged(); });
+  openElev(E.open); elevChanged();
+}
+
 // ---- panel ----------------------------------------------------------------------------
 function wire(id, out, fmt, set) {
   const el = $(id), o = $(out);
@@ -1182,12 +1500,18 @@ function setupPanel() {
   $("min").addEventListener("click", () => { $("panel").classList.toggle("min"); $("min").innerHTML = $("panel").classList.contains("min") ? "+" : "&ndash;"; });
   $("shot").addEventListener("click", () => {
     render();
-    canvas.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b);
+    let out = canvas;
+    if (E.scale && elevShown()) {               // the view plus its colour scale
+      out = document.createElement("canvas"); out.width = W; out.height = H;
+      const x = out.getContext("2d"); x.drawImage(canvas, 0, 0); burnLegend(x, W, H, dpr);
+    }
+    out.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b);
       a.download = (META.title || "lunar_relief").replace(/[^\w.-]+/g, "_") + "_3d.png"; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
   });
   $("sub").textContent = META.sub || "";
   $("notes").textContent = (META.notes || []).join("  ");
+  setupElev();
   setupAnim();
 }
 function whenLoaded(img) { return img.complete && img.naturalWidth ? Promise.resolve() : new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; }); }
@@ -1462,7 +1786,8 @@ function outTarget(n) {
   if (!good) { freeOut(); throw new Error("the graphics card could not make a " + n + " px drawing surface"); }
   return o;
 }
-function drawOut(w, h, tanV, dst) {             // dst: Uint8Array w*h*4, top row first
+// lw: output px per CSS px of the frame guide (contour lines look as they do on screen)
+function drawOut(w, h, tanV, dst, lw) {         // dst: Uint8Array w*h*4, top row first
   const n = tileSize(), o = outTarget(n), vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
   const tmp = w > n || h > n ? (o.tmp || (o.tmp = new Uint8Array(n * n * 4))) : null;
   // a frame within the largest viewport draws every tile with the whole frame's
@@ -1478,7 +1803,7 @@ function drawOut(w, h, tanV, dst) {             // dst: Uint8Array w*h*4, top ro
     gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo);
     if (full) gl.viewport(-x0, -y0, w, h); else gl.viewport(0, 0, tw, th);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    shade(mats);
+    shade(mats, lw);
     if (o.rfbo) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, o.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, o.rfbo);
       gl.blitFramebuffer(0, 0, tw, th, 0, 0, tw, th, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -1584,7 +1909,8 @@ async function renderFrames() {
     return;
   }
   if (!sink) return;
-  const L = pathLen(), N = Math.round(L * fps) + 1, k = guideRect().k, t0 = performance.now();
+  const L = pathLen(), N = Math.round(L * fps) + 1, gr = guideRect(), k = gr.k, t0 = performance.now();
+  const lw = h / gr.h, ls = legendScale(w, h);
   AN.busy = true; AN.stop = false;
   showBox("Rendering " + N + " frames", "Starting…", 0, true);
   let done = 0, err = null, chain = Promise.resolve();
@@ -1595,8 +1921,9 @@ async function renderFrames() {
     for (let f = 0; f < N && !AN.stop; f++) {
       AN.t = N > 1 ? L * f / (N - 1) : 0;
       applyPose(poseAt(AN.t));
-      drawOut(w, h, Math.tan(cam.fov / 2) * k, px8);
+      drawOut(w, h, Math.tan(cam.fov / 2) * k, px8, lw);
       ctx.putImageData(img, 0, 0);
+      burnLegend(ctx, w, h, ls);
       const name = `${base}_${String(f).padStart(5, "0")}.${ext}`, enc = encode(cv, type);   // toBlob copies the canvas now
       chain = chain.then(() => enc).then((b) => sink.write(name, b)).then(() => { done++; });
       lag.push(chain);
@@ -1631,9 +1958,10 @@ async function saveStill() {
   const [w, h] = outSize(), png = AN.fmt === "png";
   try {
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-    const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h);
-    drawOut(w, h, Math.tan(cam.fov / 2) * guideRect().k, new Uint8Array(img.data.buffer));
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), gr = guideRect();
+    drawOut(w, h, Math.tan(cam.fov / 2) * gr.k, new Uint8Array(img.data.buffer), h / gr.h);
     ctx.putImageData(img, 0, 0);
+    burnLegend(ctx, w, h, legendScale(w, h));
     download(await encode(cv, png ? "image/png" : "image/jpeg"), `${baseName()}_${w}x${h}.${png ? "png" : "jpg"}`);
   } catch (err) { note("Could not save the picture: " + (err.message || err)); }
   render();
@@ -1714,7 +2042,8 @@ function setupAnim() {
 // ---- start ----------------------------------------------------------------------------
 setTimeout(async () => {
   try {
-    progMain = program(FS); progPick = program(FSP);
+    progMain = mainProgram(); progPick = program(FSP);
+    if (EL) lut = lutTexture(EL.lut);
     buildTile();
     if (G) buildGlobe();
     await whenLoaded($("tex")); texTile = texture($("tex"));

@@ -17,6 +17,7 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 import cv2
 
 
@@ -1556,6 +1557,14 @@ class PlanetProjectionDialog(QDialog):
         prev_row.addStretch(1)
         outer.addLayout(prev_row)
 
+        self.btn_preview.setToolTip(self.tr(
+            "Opens the preview window, where each result appears after Generate."))
+        self.btn_save_still.setToolTip(self.tr(
+            "Saves the last result at full size as PNG, JPEG or TIFF: the side-by-side pair for the "
+            "stereo outputs, otherwise the single image."))
+        self.btn_save_wiggle.setToolTip(self.tr(
+            "Saves the left and right views alternating every Wiggle period, as a looping GIF or a "
+            "2-second MP4."))
         self.btn_preview.clicked.connect(self._show_preview_window)
         self.btn_save_still.clicked.connect(self._save_still)
         self.btn_save_wiggle.clicked.connect(self._save_wiggle)
@@ -1572,6 +1581,9 @@ class PlanetProjectionDialog(QDialog):
             self.tr("Interactive 3D (HTML)"),
             self.tr("Galaxy Polar View (Top-Down)"),
         ])
+        self.cmb_mode.setToolTip(self.tr(
+            "How the 3D result is shown. Parallel: look past the screen to merge the pair; Cross-eye: "
+            "cross your eyes. Anaglyph needs red/cyan glasses. Interactive 3D opens in your browser."))
         form.addRow(self.tr("Output:"), self.cmb_mode)
 
         self.cmb_planet_type = QComboBox()
@@ -1582,6 +1594,9 @@ class PlanetProjectionDialog(QDialog):
             self.tr("Galaxy (Disk deprojection)"),
             self.tr("Moon (true relief: LOLA or from this image)"),
         ])
+        self.cmb_planet_type.setToolTip(self.tr(
+            "What the image shows. Normal: any round planet or moon. Saturn adds rings. Pseudo surface "
+            "turns brightness into height. Galaxy shows a tilted disk face-on. Moon uses real terrain."))
         form.addRow(self.tr("Planet type:"), self.cmb_planet_type)
 
         # Rings group
@@ -1590,13 +1605,18 @@ class PlanetProjectionDialog(QDialog):
 
         self.chk_rings = QCheckBox(self.tr("Enable rings"))
         self.chk_rings.setChecked(True)
+        self.chk_rings.setToolTip(self.tr(
+            "Model the rings as a tilted ellipse, with the near half in front of the globe. "
+            "Untick to treat Saturn as a plain sphere."))
         rings_form.addRow("", self.chk_rings)
 
         self.spin_ring_pa = QDoubleSpinBox()
         self.spin_ring_pa.setRange(-180.0, 180.0)
         self.spin_ring_pa.setSingleStep(1.0)
         self.spin_ring_pa.setValue(0.0)
-        self.spin_ring_pa.setToolTip(self.tr("Ring position angle in the image (deg). Rotate ellipse."))
+        self.spin_ring_pa.setToolTip(self.tr(
+            "Angle of the ellipse's long axis in the image, in degrees: turn it until the outline lines "
+            "up with the rings (or the galaxy's disk). Auto-detect in the disk review window sets it."))
         rings_form.addRow(self.tr("Ring PA (deg):"), self.spin_ring_pa)
 
         self.spin_ring_tilt = QDoubleSpinBox()
@@ -1660,7 +1680,7 @@ class PlanetProjectionDialog(QDialog):
             self.tr("Dual (RGB + Depth)"),
         ])
         self.cmb_ps_3d_mode.setToolTip(self.tr(
-            "3D point cloud coloring:\n"
+            "3D point cloud coloring (Interactive 3D output only):\n"
             "• Brightness: points colored from the image (RGB)\n"
             "• Depth: points colored by height (colormap)\n"
             "• Dual: overlays RGB + depth coloring"
@@ -1675,7 +1695,7 @@ class PlanetProjectionDialog(QDialog):
             self.tr("Dual (Brightness + Color)"),
         ])
         self.cmb_ps_height_from.setToolTip(self.tr(
-            "What drives the HEIGHT (Z) of the 3D point cloud:\n"
+            "What drives the HEIGHT (Z) of the 3D point cloud (Interactive 3D output only):\n"
             "• Brightness: luminance-derived height\n"
             "• Color Intensity: saturation/chroma-derived height\n"
             "• Dual: overlays TWO clouds (brightness height + saturation height)\n\n"
@@ -1689,7 +1709,7 @@ class PlanetProjectionDialog(QDialog):
         self.spin_ps_max_points.setSingleStep(50_000)
         self.spin_ps_max_points.setValue(250_000)           # good default
         self.spin_ps_max_points.setToolTip(self.tr(
-            "Maximum number of points used in the 3D plot.\n"
+            "Maximum number of points in the Interactive 3D point cloud.\n"
             "Higher = more detail but heavier in the browser."
         ))
         ps_form.addRow(self.tr("Max Points:"), self.spin_ps_max_points)
@@ -1700,7 +1720,7 @@ class PlanetProjectionDialog(QDialog):
         self.spin_ps_sat_opacity.setSingleStep(0.05)
         self.spin_ps_sat_opacity.setValue(0.45)
         self.spin_ps_sat_opacity.setToolTip(self.tr(
-            "Opacity of the saturation-height cloud when Height From is Dual.\n"
+            "Opacity of the saturation-height cloud when Height From is Dual (Interactive 3D output only).\n"
             "Lower = subtle bulk; higher = more pronounced volume."
         ))
         ps_form.addRow(self.tr("Dual Sat Opacity:"), self.spin_ps_sat_opacity)
@@ -1715,23 +1735,35 @@ class PlanetProjectionDialog(QDialog):
 
         self.chk_auto_roi = QCheckBox(self.tr("Auto ROI from planet centroid (green channel)"))
         self.chk_auto_roi.setChecked(True)
+        self.chk_auto_roi.setToolTip(self.tr(
+            "Find the planet from the bright blob in the green channel and crop around it. Untick to "
+            "start from the image center instead, then place the disk in the review window."))
+        self.chk_auto_roi.toggled.connect(self._on_auto_roi_toggled)
         form.addRow("", self.chk_auto_roi)
 
         self.spin_pad = QDoubleSpinBox()
         self.spin_pad.setRange(1.5, 6.0)
         self.spin_pad.setSingleStep(0.1)
         self.spin_pad.setValue(3.2)
-        self.spin_pad.setToolTip(self.tr("ROI size ≈ pad × planet radius"))
+        self.spin_pad.setToolTip(self.tr(
+            "Side of the square crop around the planet, as a multiple of its radius. Higher = more sky "
+            "around it. Kept between ROI min and max size."))
         form.addRow(self.tr("ROI pad (×radius):"), self.spin_pad)
 
         self.spin_min = QSpinBox()
         self.spin_min.setRange(128, 2000)
         self.spin_min.setValue(240)
+        self.spin_min.setToolTip(self.tr(
+            "Smallest side of the crop around the planet, in pixels, so a small planet still gets a "
+            "usable frame."))
         form.addRow(self.tr("ROI min size:"), self.spin_min)
 
         self.spin_max = QSpinBox()
         self.spin_max.setRange(128, 5000)
         self.spin_max.setValue(900)
+        self.spin_max.setToolTip(self.tr(
+            "Largest side of the crop around the planet, in pixels. The crop can still grow to fit the "
+            "whole disk or Saturn's rings, up to 4× this."))
         form.addRow(self.tr("ROI max size:"), self.spin_max)
 
         # Disk review + reset row
@@ -1741,10 +1773,16 @@ class PlanetProjectionDialog(QDialog):
 
         self.chk_adjust_disk = QCheckBox(self.tr("Review / adjust detected disk before generating"))
         self.chk_adjust_disk.setChecked(True)
+        self.chk_adjust_disk.setToolTip(self.tr(
+            "Generate first opens a window with the detected disk, where Ctrl+drag (Cmd+drag on a Mac) "
+            "moves the circle. Your last adjustment is the starting point next time."))
         disk_row.addWidget(self.chk_adjust_disk)
 
-        self.btn_reset_disk = themed_toolbtn("edit-undo", self.tr("Reset disk detection"))
-        ...
+        self.btn_reset_disk = themed_toolbtn("edit-undo", self.tr(
+            "Reset disk detection: forget the disk from the last Generate (and your adjustment), "
+            "so the next Generate detects it again."))
+        self.btn_reset_disk.setEnabled(False)          # nothing to reset until a Generate
+        self.btn_reset_disk.clicked.connect(self._reset_disk_cache)
         disk_row.addStretch(1)
         disk_row.addWidget(self.btn_reset_disk)
 
@@ -1765,11 +1803,16 @@ class PlanetProjectionDialog(QDialog):
         self.spin_seed = QSpinBox()
         self.spin_seed.setRange(0, 999999)
         self.spin_seed.setValue(1)
+        self.spin_seed.setToolTip(self.tr(
+            "Picks which random star pattern is drawn. The same number gives the same stars every time."))
         form.addRow(self.tr("Star seed:"), self.spin_seed)
         # Background image row
         bg_row = QHBoxLayout()
         self.chk_bg_image = QCheckBox(self.tr("Use background image"))
         self.chk_bg_image.setChecked(False)
+        self.chk_bg_image.setToolTip(self.tr(
+            "Puts an image of your own (Choose…) behind the planet, resized to the crop. "
+            "If the starfield is ticked too, its stars are added on top."))
         bg_row.addWidget(self.chk_bg_image)
 
         self.bg_path_edit = QLineEdit()
@@ -1778,6 +1821,8 @@ class PlanetProjectionDialog(QDialog):
         bg_row.addWidget(self.bg_path_edit, 1)
 
         self.btn_bg_choose = QPushButton(self.tr("Choose…"))
+        self.btn_bg_choose.setToolTip(self.tr(
+            "Pick a PNG, JPEG, TIFF or BMP file to use as the background, then tick Use background image."))
         self.btn_bg_choose.clicked.connect(self._choose_bg)
         bg_row.addWidget(self.btn_bg_choose)
 
@@ -1805,11 +1850,9 @@ class PlanetProjectionDialog(QDialog):
         _update_bg_depth_label(self.sld_bg_depth.value())
 
         tip = self.tr(
-            "Background parallax as a percent of the planet parallax.\n"
-            "0% = no parallax (screen-locked)\n"
-            "25% = far behind (recommended)\n"
-            "100% = same depth as planet (not recommended)\n\n"
-            "UI shows -2..10; internally this is multiplied by 1000."
+            "How far the background shifts between the left and right views, as a multiple of the "
+            "planet's shift. 0 = fixed at the screen, 0.25 = well behind the planet, 1 = same depth; "
+            "negative puts it in front."
         )
         self.sld_bg_depth.setToolTip(tip)
         self.lbl_bg_depth.setToolTip(tip)
@@ -1820,6 +1863,9 @@ class PlanetProjectionDialog(QDialog):
         self.spin_wiggle_ms = QSpinBox()
         self.spin_wiggle_ms.setRange(40, 800)
         self.spin_wiggle_ms.setValue(120)
+        self.spin_wiggle_ms.setToolTip(self.tr(
+            "How long each view shows before switching, in milliseconds. Lower = faster wiggle; "
+            "100 to 150 ms is comfortable."))
         form.addRow(self.tr("Wiggle period (ms):"), self.spin_wiggle_ms)
 
         outer.addWidget(box)
@@ -1873,7 +1919,8 @@ class PlanetProjectionDialog(QDialog):
                 "Explore the Moon in 3D: your image laid on real terrain heights.\n"
                 "• Placement: the Lunar Solver's solution stored with the image, or solved here\n"
                 "• Heights: NASA's LOLA terrain, or derived from this image's shadows and shading\n"
-                "• Opens in your web browser (works offline): rotate, zoom and fly over the surface"
+                "• Opens in your web browser (works offline): drag to rotate, wheel to zoom, "
+                "W A S D to fly; press H there for all controls"
             ) if is_moon else self._lbl_top_default)
 
             # These are “planet disk” concepts; don’t use for pseudo surface
@@ -2068,6 +2115,13 @@ class PlanetProjectionDialog(QDialog):
 
         QMessageBox.information(self, self._ui_title(), self.tr("Disk refinement reset. Next Generate will re-detect."))
 
+    def _on_auto_roi_toggled(self, _checked=None):
+        # an auto-found disk from the last Generate came from the old setting:
+        # find it again next time (a disk you adjusted yourself is kept)
+        if self._disk_last is not None and not self._disk_last_was_user:
+            self._disk_last = None
+            if getattr(self, "btn_reset_disk", None) is not None:
+                self.btn_reset_disk.setEnabled(False)
 
 
     def _current_image_key(self, img: np.ndarray):
@@ -2227,9 +2281,20 @@ class PlanetProjectionDialog(QDialog):
                 and getattr(self, "cmb_planet_type", None) is not None
                 and self.cmb_planet_type.currentIndex() == 4):
             ok = True
+        needs_rgb = (not ok) and isinstance(self.image, np.ndarray)
+        if needs_rgb and self.doc is not None:
+            ok = True           # Generate offers to convert it (_offer_rgb)
         if getattr(self, "_moon", None) is not None and self._moon.busy():
             ok = False
         self.btn_generate.setEnabled(bool(ok))
+        if needs_rgb:
+            self.btn_generate.setToolTip(self.tr(
+                "This planet type needs a color (RGB) image. Click Generate to convert this one to RGB, "
+                "or choose Moon for a mono lunar image."))
+        else:
+            self.btn_generate.setToolTip(self.tr(
+                "Builds the 3D result with these settings. It appears in the preview window, or in your "
+                "web browser for Interactive 3D and Moon."))
 
     def _compute_roi(self):
         img = np.asarray(self.image)
@@ -2256,12 +2321,57 @@ class PlanetProjectionDialog(QDialog):
         y1 = min(H, y0 + s)
         return (x0, y0, x1, y1)
 
+    def _offer_rgb(self) -> bool:
+        """A mono image with a planet type that needs color: offer the fixes.
+        True when Generate should run again (now RGB, or switched to Moon)."""
+        actions = [Action("rgb", self.tr("Convert to RGB and Generate"), "recommended", self.tr(
+            "Converts this image to RGB (Edit > Convert Mono to RGB; Undo reverts it), then generates."))]
+        if np.asarray(self.image).ndim == 2:
+            actions.append(Action("moon", self.tr("Switch to Moon"), "neutral", self.tr(
+                "For a mono image of the Moon: sets Planet type to Moon, then generates.")))
+        choice = ask_action(self, self._ui_title(), self.tr(
+            "This planet type needs a color (RGB) image, and this image is mono."), actions)
+        if choice == "moon":
+            self.cmb_planet_type.setCurrentIndex(4)
+            return True
+        if choice != "rgb" or self.doc is None:
+            return False
+        convert = getattr(self.parent, "_mono_to_rgb_on_doc", None)
+        if convert is None or not convert(self.doc):
+            return False
+        self.image = getattr(self.doc, "image", None)
+        self._update_enable()
+        return self.image is not None
+
+    def _open_and_adopt_image(self) -> bool:
+        """File > Open in the main window; the image opened becomes this dialog's."""
+        mw = self.parent
+        act = getattr(mw, "act_open", None)
+        dm = getattr(mw, "doc_manager", None) or getattr(mw, "docman", None)
+        if act is None or dm is None:
+            return False
+        before = {id(d) for d in (dm.all_documents() or [])}
+        act.trigger()
+        opened = [d for d in (dm.all_documents() or [])
+                  if id(d) not in before and getattr(d, "image", None) is not None]
+        if not opened:
+            return False
+        self.doc = opened[-1]
+        self.image = self.doc.image
+        self._update_enable()
+        return True
+
     def _generate(self):
         self._stop_wiggle()
         mode = int(self.cmb_mode.currentIndex())
 
         if self.image is None:
-            QMessageBox.information(self, self._ui_title(), self.tr("No image loaded."))
+            choice = ask_action(self, self._ui_title(), self.tr(
+                "There is no image to project."), [
+                Action("open", self.tr("Open Image…"), "recommended", self.tr(
+                    "Opens File > Open, then generates from the image you open."))], icon="info")
+            if choice == "open" and self._open_and_adopt_image():
+                self._generate()
             return
 
         # Moon (true relief) has its own pipeline and takes mono images too
@@ -2271,7 +2381,8 @@ class PlanetProjectionDialog(QDialog):
 
         img = np.asarray(self.image)
         if img.ndim != 3 or img.shape[2] < 3:
-            QMessageBox.information(self, self._ui_title(), self.tr("Image must be RGB (3 channels)."))
+            if self._offer_rgb():
+                self._generate()
             return
 
         img = img[..., :3]  # ensure exactly RGB
@@ -2291,7 +2402,8 @@ class PlanetProjectionDialog(QDialog):
         if self._disk_last is not None:
             cx, cy, r = self._disk_last
         else:
-            c = _planet_centroid_and_area(img[..., 1])
+            # Auto ROI off: start from the image center (the review places the disk)
+            c = _planet_centroid_and_area(img[..., 1]) if self.chk_auto_roi.isChecked() else None
             if c is not None:
                 cx, cy, area = c
                 r = max(32.0, float(np.sqrt(area / np.pi)))
@@ -2303,7 +2415,6 @@ class PlanetProjectionDialog(QDialog):
         # ---- 2) optional user adjustment (preloads previous) ----
         if (
             (not is_pseudo)
-            and self.chk_auto_roi.isChecked()
             and getattr(self, "chk_adjust_disk", None) is not None
             and self.chk_adjust_disk.isChecked()
         ):
@@ -2977,7 +3088,8 @@ class PlanetProjectionDialog(QDialog):
 
     def _start_wiggle(self):
         if self._left is None or self._right is None:
-            QMessageBox.information(self, self.tr("Wiggle"), self.tr("Nothing to wiggle yet. Click Generate first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.btn_generate, self.tr("Nothing to wiggle yet. Click Generate first."))
             return
 
         self.btn_stop.setEnabled(True)
@@ -3047,7 +3159,9 @@ class PlanetProjectionDialog(QDialog):
                 img = self._last_preview_u8
 
         if img is None:
-            QMessageBox.information(self, title, self.tr("Nothing to save yet. Click Generate first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.btn_generate, self.tr(
+                "Nothing to save yet. Click Generate first, then Save Still… again."))
             return
 
         img = np.asarray(img)
@@ -3142,7 +3256,10 @@ class PlanetProjectionDialog(QDialog):
 
     def _save_wiggle(self):
         if self._left is None or self._right is None:
-            QMessageBox.information(self, self.tr("Save Wiggle"), self.tr("Nothing to save yet. Click Generate first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.btn_generate, self.tr(
+                "Nothing to save yet. Click Generate first. Save Wiggle needs left and right views, so it "
+                "does not work with Galaxy Polar View."))
             return
 
         fn, filt = QFileDialog.getSaveFileName(
@@ -3187,12 +3304,12 @@ class PlanetProjectionDialog(QDialog):
 
         frames = [R if (i % 2 == 1) else L for i in range(n_frames)]
 
-        if want_gif:
+        def _write_gif(path):
             try:
                 from PIL import Image
                 pil_frames = [Image.fromarray(f, mode="RGB") for f in frames]
                 pil_frames[0].save(
-                    fn,
+                    path,
                     save_all=True,
                     append_images=pil_frames[1:],
                     duration=toggle_ms,
@@ -3200,10 +3317,12 @@ class PlanetProjectionDialog(QDialog):
                     disposal=2,
                     optimize=False
                 )
-                return
             except Exception as e:
                 QMessageBox.warning(self, self.tr("Save Wiggle"), self.tr("Failed to save GIF:\n{0}").format(e))
-                return
+
+        if want_gif:
+            _write_gif(fn)
+            return
 
         # MP4
         try:
@@ -3220,13 +3339,18 @@ class PlanetProjectionDialog(QDialog):
             return
 
         except Exception as e:
-            QMessageBox.warning(
-                self,
-                self.tr("Save Wiggle (MP4)"),
-                self.tr("Failed to save MP4.\n\n"
-                        "{0}\n\n"
-                        "Tip: GIF export should always work. If you need MP4 reliably, we can bundle/use ffmpeg.").format(e)
-            )
+            choice = ask_action(self, self.tr("Save Wiggle (MP4)"), self.tr(
+                "Could not save the MP4:\n\n{0}").format(e), [
+                Action("gif", self.tr("Save as GIF Instead…"), "recommended", self.tr(
+                    "Opens Save As for the same animation as an animated GIF, which needs no video codec."))])
+            if choice == "gif":
+                gif_fn, _ = QFileDialog.getSaveFileName(
+                    self, self.tr("Save Wiggle Animation"),
+                    os.path.splitext(fn)[0] + ".gif", "Animated GIF (*.gif)")
+                if gif_fn:
+                    if not gif_fn.lower().endswith(".gif"):
+                        gif_fn += ".gif"
+                    _write_gif(gif_fn)
             return
 
     def closeEvent(self, e):
@@ -3287,8 +3411,8 @@ class PlanetDiskAdjustDialog(QDialog):
         outer.setSpacing(8)
 
         help_txt = self.tr(
-            "Ctrl+Click+Drag to move the circle.\n"
-            "Use Radius controls and arrow nudges for precision."
+            "Hold Ctrl and drag on the image below (Cmd+drag on a Mac) to move the green circle onto the disk.\n"
+            "Set its size with the Radius controls; the ▲ ◀ ▶ ▼ buttons nudge it by the Nudge step."
         )
         if self.overlay_mode == "saturn":
             help_txt += self.tr("\nAdjust ring PA / tilt / inner / outer to match Saturn's rings.")
@@ -3316,8 +3440,8 @@ class PlanetDiskAdjustDialog(QDialog):
         zoom_row.addWidget(self.btn_zoom_in)
         outer.addLayout(zoom_row)
 
-        self.btn_zoom_out.clicked.connect(lambda: self._set_preview_zoom(self._preview_zoom * 0.8))
-        self.btn_zoom_in.clicked.connect(lambda: self._set_preview_zoom(self._preview_zoom * 1.25))
+        self.btn_zoom_out.clicked.connect(lambda: self._zoom_by(0.8))
+        self.btn_zoom_in.clicked.connect(lambda: self._zoom_by(1.25))
         self.btn_zoom_fit.clicked.connect(lambda: self._set_preview_zoom(1.0))
         self.btn_zoom_100.clicked.connect(lambda: self._set_preview_zoom(0.0))
 
@@ -3326,6 +3450,8 @@ class PlanetDiskAdjustDialog(QDialog):
         self.preview.setMinimumSize(780, 420)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setStyleSheet("background:#111; border:1px solid #333;")
+        self.preview.setToolTip(self.tr(
+            "Hold Ctrl and drag (Cmd+drag on a Mac) to move the circle. A plain drag does nothing here."))
         self.preview.setMouseTracking(True)
         self.preview.installEventFilter(self)
         outer.addWidget(self.preview)
@@ -3350,10 +3476,15 @@ class PlanetDiskAdjustDialog(QDialog):
             )
             if self.overlay_mode == "saturn":
                 pa_label = self.tr("Ring PA (deg):")
+                pa_tip = self.tr("Turns the ellipses, in degrees, until they line up with the rings in the image.")
             elif self.overlay_mode == "galaxy":
                 pa_label = self.tr("Disk PA (deg):")
+                pa_tip = self.tr("Turns the ellipse, in degrees, until its long axis lines up with the galaxy's.")
             else:
                 pa_label = self.tr("Axis PA (deg):")  # <-- derotation
+                pa_tip = self.tr("Turns the ellipse, in degrees, until it lines up with the planet's rotation axis.")
+            self.sld_ring_pa.setToolTip(pa_tip)
+            self.spin_ring_pa.setToolTip(pa_tip)
             rings_form.addRow(pa_label, row)
 
 
@@ -3369,6 +3500,10 @@ class PlanetDiskAdjustDialog(QDialog):
                 tilt_label = self.tr("Disk tilt (b/a):")
             else:
                 tilt_label = self.tr("Axis tilt (b/a):")  # <-- derotation
+            tilt_tip = self.tr("Ellipse width ratio, short axis over long: 1 = circle (seen face-on), "
+                               "smaller = more edge-on.")
+            self.sld_ring_tilt.setToolTip(tilt_tip)
+            self.spin_ring_tilt.setToolTip(tilt_tip)
             rings_form.addRow(tilt_label, row)
 
 
@@ -3379,6 +3514,10 @@ class PlanetDiskAdjustDialog(QDialog):
                     value=self.ring_outer, decimals=2,
                     on_change=self._on_ring_widgets_changed,
                 )
+                outer_tip = self.tr("Outer edge of the rings, in planet radii: match the outer green "
+                                    "ellipse to the ring edge.")
+                self.sld_ring_outer.setToolTip(outer_tip)
+                self.spin_ring_outer.setToolTip(outer_tip)
                 rings_form.addRow(self.tr("Outer factor:"), row)
 
                 row, self.sld_ring_inner, self.spin_ring_inner = self._make_slider_spin_row(
@@ -3386,6 +3525,10 @@ class PlanetDiskAdjustDialog(QDialog):
                     value=self.ring_inner, decimals=2,
                     on_change=self._on_ring_widgets_changed,
                 )
+                inner_tip = self.tr("Inner edge of the rings, in planet radii: match the inner green "
+                                    "ellipse to the gap next to the globe.")
+                self.sld_ring_inner.setToolTip(inner_tip)
+                self.spin_ring_inner.setToolTip(inner_tip)
                 rings_form.addRow(self.tr("Inner factor:"), row)
             outer.addWidget(rings_box)
 
@@ -3423,6 +3566,11 @@ class PlanetDiskAdjustDialog(QDialog):
 
         self.btn_r_minus.clicked.connect(lambda: self._bump_radius(-2.0))
         self.btn_r_plus.clicked.connect(lambda: self._bump_radius(+2.0))
+        self.btn_r_minus.setToolTip(self.tr("Shrink the circle by 2 image pixels."))
+        self.btn_r_plus.setToolTip(self.tr("Grow the circle by 2 image pixels."))
+        r_tip = self.tr("Disk radius in image pixels. Match the green circle to the planet's edge.")
+        self.spin_r.setToolTip(r_tip)
+        self.sld_r.setToolTip(r_tip)
 
         rad_row.addWidget(self.btn_r_minus)
         rad_row.addWidget(self.btn_r_plus)
@@ -3436,13 +3584,21 @@ class PlanetDiskAdjustDialog(QDialog):
         self.spin_step = QSpinBox()
         self.spin_step.setRange(1, 200)
         self.spin_step.setValue(2)
-        nud_row.addWidget(QLabel(self.tr("Nudge (px):")))
+        step_tip = self.tr("How many image pixels each arrow button moves the circle.")
+        self.spin_step.setToolTip(step_tip)
+        lbl_step = QLabel(self.tr("Nudge (px):"))
+        lbl_step.setToolTip(step_tip)
+        nud_row.addWidget(lbl_step)
         nud_row.addWidget(self.spin_step)
 
         self.btn_left = QPushButton("◀")
         self.btn_right = QPushButton("▶")
         self.btn_up = QPushButton("▲")
         self.btn_down = QPushButton("▼")
+        self.btn_left.setToolTip(self.tr("Move the circle left by the Nudge step."))
+        self.btn_right.setToolTip(self.tr("Move the circle right by the Nudge step."))
+        self.btn_up.setToolTip(self.tr("Move the circle up by the Nudge step."))
+        self.btn_down.setToolTip(self.tr("Move the circle down by the Nudge step."))
 
         self.btn_left.clicked.connect(lambda: self._nudge(-1, 0))
         self.btn_right.clicked.connect(lambda: self._nudge(+1, 0))
@@ -3463,6 +3619,7 @@ class PlanetDiskAdjustDialog(QDialog):
         # ok/cancel
         btn_row = QHBoxLayout()
         self.btn_ok = QPushButton(self.tr("Use This Disk"))
+        self.btn_ok.setToolTip(self.tr("Accept this circle (and ellipse) and continue."))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         btn_row.addWidget(self.btn_ok)
         btn_row.addStretch(1)
@@ -3559,30 +3716,41 @@ class PlanetDiskAdjustDialog(QDialog):
         self._redraw()
 
 
+    def _fit_scale(self) -> float:
+        cr = self.preview.contentsRect()
+        return float(min(max(1, cr.width()) / float(self.W), max(1, cr.height()) / float(self.H)))
+
     def _compute_fit_transform(self):
-        # label size
-        pw = max(1, self.preview.width())
-        ph = max(1, self.preview.height())
+        # The pixmap fills the label's content area; the image is drawn into it
+        # at the zoom (1.0 = Fit, 0.0 = 1:1, else relative to Fit).
+        cr = self.preview.contentsRect()
+        pw = max(1, cr.width())
+        ph = max(1, cr.height())
 
-        # scale factor to fit image into label
-        sw = pw / float(self.W)
-        sh = ph / float(self.H)
-        self._scale = float(min(sw, sh))
+        fit = self._fit_scale()
+        z = float(self._preview_zoom)
+        self._scale = fit if z == 1.0 else (1.0 if z == 0.0 else fit * z)
 
-        # the fitted draw size (in LABEL coords)
         draw_w = self.W * self._scale
         draw_h = self.H * self._scale
 
-        # offsets in LABEL coords (letterboxing)
-        self._offx = 0.5 * (pw - draw_w)
-        self._offy = 0.5 * (ph - draw_h)
+        # Letterbox an axis that fits; otherwise center the view on the point
+        # chosen when zooming, kept so no empty margin shows.
+        vcx, vcy = getattr(self, "_view_c", None) or (0.5 * self.W, 0.5 * self.H)
+        if draw_w <= pw:
+            pox = 0.5 * (pw - draw_w)
+        else:
+            pox = float(np.clip(0.5 * pw - vcx * self._scale, pw - draw_w, 0.0))
+        if draw_h <= ph:
+            poy = 0.5 * (ph - draw_h)
+        else:
+            poy = float(np.clip(0.5 * ph - vcy * self._scale, ph - draw_h, 0.0))
 
-        # ALSO store pixmap-space scale after scaling
-        # (pixmap is the scaled-to-fit image)
-        self._pix_w = int(round(draw_w))
-        self._pix_h = int(round(draw_h))
-
-        # pixmap space has NO offx/offy; it starts at (0,0)
+        # pixmap coords (the content area) and LABEL coords (mouse events)
+        self._pix_offx, self._pix_offy = pox, poy
+        self._offx = cr.x() + pox
+        self._offy = cr.y() + poy
+        self._pix_w, self._pix_h = pw, ph
         self._pix_scale = self._scale
 
     def _img_to_label(self, x: float, y: float) -> tuple[float, float]:
@@ -3595,23 +3763,31 @@ class PlanetDiskAdjustDialog(QDialog):
 
     def _img_to_pix(self, x: float, y: float) -> tuple[float, float]:
         # pixmap coords (0..pix_w, 0..pix_h)
-        return (x * self._pix_scale, y * self._pix_scale)
+        return (self._pix_offx + x * self._pix_scale, self._pix_offy + y * self._pix_scale)
     
     def _set_preview_zoom(self, z: float):
+        hi = max(8.0, 8.0 / max(self._fit_scale(), 1e-9))   # up to 8 screen px per image px
         if z < 0.05 and z != 0.0:
             z = 0.05
-        if z > 8.0:
-            z = 8.0
+        if z > hi:
+            z = hi
         self._preview_zoom = float(z)
-        # currently we always draw "fit"; keep behavior consistent by just redrawing
+        self._view_c = (self.cx, self.cy)      # zoom in on the disk
         self._redraw()
+
+    def _zoom_by(self, f: float):
+        z = float(self._preview_zoom)
+        if z == 0.0:                            # 1:1, as a factor of Fit
+            z = 1.0 / max(self._fit_scale(), 1e-9)
+        self._set_preview_zoom(z * float(f))
 
 
     # ---------- drawing ----------
     def _redraw(self):
         self._compute_fit_transform()
 
-        # base pixmap (fit into preview)
+        # base pixmap: the label's content area, with the visible part of the
+        # image scaled into it at the current zoom
         qimg = QImage(
             self._disp8.data,
             self.W,
@@ -3619,13 +3795,23 @@ class PlanetDiskAdjustDialog(QDialog):
             int(self._disp8.strides[0]),
             QImage.Format.Format_RGB888,
         )
-        pix = QPixmap.fromImage(qimg).scaled(
-            self.preview.size(),
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
-        )
+        pix = QPixmap(self._pix_w, self._pix_h)
+        pix.fill(QColor(17, 17, 17))
+        s = float(self._pix_scale)
+        x0 = int(np.floor(max(0.0, -self._pix_offx / s)))
+        y0 = int(np.floor(max(0.0, -self._pix_offy / s)))
+        x1 = int(np.ceil(min(float(self.W), (self._pix_w - self._pix_offx) / s)))
+        y1 = int(np.ceil(min(float(self.H), (self._pix_h - self._pix_offy) / s)))
 
         painter = QPainter(pix)
+        if x1 > x0 and y1 > y0:
+            part = qimg.copy(x0, y0, x1 - x0, y1 - y0).scaled(
+                max(1, int(round((x1 - x0) * s))), max(1, int(round((y1 - y0) * s))),
+                Qt.AspectRatioMode.IgnoreAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            painter.drawImage(QPoint(int(round(self._pix_offx + x0 * s)),
+                                     int(round(self._pix_offy + y0 * s))), part)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         # Determine overlay mode:
@@ -3813,11 +3999,10 @@ class PlanetDiskAdjustDialog(QDialog):
         """Auto-estimate disk center/radius (+ PA/tilt for ellipse modes) from the image."""
         res = _auto_fit_planet_ellipse(self.img)
         if res is None:
-            QMessageBox.information(
-                self, self.tr("Auto-detect Disk"),
-                self.tr("Could not detect a disk automatically.\n"
-                        "Adjust the circle manually instead.")
-            )
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.preview, self.tr(
+                "Could not detect a disk automatically. Place it yourself: hold Ctrl and drag the circle "
+                "here (Cmd+drag on a Mac), and set its size with the Radius controls."))
             return
 
         cx, cy, r, pa, tilt = res
@@ -3964,8 +4149,12 @@ class PlanetProjectionPreviewDialog(QDialog):
         self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
         self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
-        self.btn_save_view = themed_toolbtn("document-save", self.tr("Save current preview view…"))
+        self.btn_save_view = themed_toolbtn("document-save", self.tr(
+            "Save what the preview shows, with its zoom and pan, at the window's size, as PNG or "
+            "JPEG. Save Still… in 3D Projection saves the full result."))
         self.btn_push = QPushButton(self.tr("Push to New Document"))
+        self.btn_push.setToolTip(self.tr(
+            "Open what the preview shows, with its zoom and pan, as a new image window in SASpro."))
 
 
 
@@ -3991,9 +4180,13 @@ class PlanetProjectionPreviewDialog(QDialog):
         self.sld_img_zoom = QSlider(Qt.Orientation.Horizontal, self)
         self.sld_img_zoom.setRange(0, 200)   # 0 -> fit, +200 -> zoom in
         self.sld_img_zoom.setValue(0)
-        self.sld_img_zoom.setToolTip(self.tr("Zoom into the image content (pan with mouse drag)"))
+        zoom_tip = self.tr("Zooms into the result (a stereo pair's two views together). The mouse wheel "
+                           "over the preview does the same; drag the preview to pan.")
+        self.sld_img_zoom.setToolTip(zoom_tip)
+        lbl_img_zoom = QLabel(self.tr("Image zoom:"))
+        lbl_img_zoom.setToolTip(zoom_tip)
 
-        imgzoom_row.addWidget(QLabel(self.tr("Image zoom:")))
+        imgzoom_row.addWidget(lbl_img_zoom)
         imgzoom_row.addWidget(self.sld_img_zoom, 1)
         imgzoom_row.addWidget(self.btn_img_reset)
         outer.addLayout(imgzoom_row)
@@ -4007,6 +4200,8 @@ class PlanetProjectionPreviewDialog(QDialog):
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setStyleSheet("background:#111; border:1px solid #333;")
         self.preview.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.preview.setToolTip(self.tr(
+            "Drag to pan and scroll the wheel to zoom; a stereo pair's two views move together."))
         outer.addWidget(self.preview)
         self.preview.setMouseTracking(True)
         self.preview.installEventFilter(self)
@@ -4033,6 +4228,11 @@ class PlanetProjectionPreviewDialog(QDialog):
 
     def set_frame_u8(self, rgb8: np.ndarray):
         self._last_rgb8 = np.asarray(rgb8)
+        # a single frame replaces any stereo pair shown before: Resize, Save View
+        # and Push must not fall back to that old pair
+        self._last_left8 = self._last_right8 = None
+        self._last_L8 = self._last_R8 = None
+        self._clamp_img_view()
 
         # apply content zoom/pan by cropping to viewport size
         disp8 = self._apply_camera_crop(self._last_rgb8)
@@ -4084,6 +4284,7 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._last_right8 = np.asarray(right8)
         self._last_swap = bool(swap_eyes)
         self._gap_px = int(max(0, gap_px))
+        self._last_rgb8 = None          # the pair replaces any single frame
 
         # keep save-view path in sync
         self._last_L8 = self._last_left8
@@ -4295,6 +4496,7 @@ class PlanetProjectionPreviewDialog(QDialog):
         # negative values zoom OUT from fit: -50 -> 0.5, -100 -> 0.25
         self._content_zoom = float(2.0 ** (v / 50.0))
         self._clamp_pan()
+        self._clamp_img_view()
         self._redraw()
 
     def _reset_img_view(self):
@@ -4307,27 +4509,25 @@ class PlanetProjectionPreviewDialog(QDialog):
         self._redraw()
 
     def _clamp_img_view(self):
+        # single frames share the stereo pair's image zoom / pan (_content_zoom,
+        # _pan_x/_pan_y): the crop window is the whole image / zoom
         if self._last_rgb8 is None:
             return
         img = self._last_rgb8
         H, W = img.shape[:2]
-        z = float(max(1e-6, self._img_zoom))
-
-        # viewport size in *label* pixels (content crop target)
-        vw = max(8, self.preview.width())
-        vh = max(8, self.preview.height())
+        z = float(max(1e-6, self._content_zoom))
 
         # crop window size in source pixels
-        win_w = int(round(vw / z))
-        win_h = int(round(vh / z))
+        win_w = int(round(W / z))
+        win_h = int(round(H / z))
         win_w = max(8, min(W, win_w))
         win_h = max(8, min(H, win_h))
 
         max_pan_x = max(0.0, (W - win_w) * 0.5)
         max_pan_y = max(0.0, (H - win_h) * 0.5)
 
-        self._img_pan_x = float(np.clip(self._img_pan_x, -max_pan_x, +max_pan_x))
-        self._img_pan_y = float(np.clip(self._img_pan_y, -max_pan_y, +max_pan_y))
+        self._pan_x = float(np.clip(self._pan_x, -max_pan_x, +max_pan_x))
+        self._pan_y = float(np.clip(self._pan_y, -max_pan_y, +max_pan_y))
 
     def _fit_rect(self, view_w: int, view_h: int, img_w: int, img_h: int) -> tuple[int,int,int,int]:
         """Return (x,y,w,h) of the largest rect inside view that matches img aspect."""
@@ -4366,7 +4566,7 @@ class PlanetProjectionPreviewDialog(QDialog):
 
         a = out_w / float(out_h)  # target aspect matches IMAGE aspect, not label’s
 
-        z = float(max(1e-6, self._img_zoom))
+        z = float(max(1e-6, self._content_zoom))
 
         # aspect-correct window size in source pixels, driven by zoom
         win_w = int(round(W / z))
@@ -4377,8 +4577,8 @@ class PlanetProjectionPreviewDialog(QDialog):
 
         #win_w, win_h = self._crop_to_aspect(W, H, a)
 
-        cx = (W - 1) * 0.5 + float(self._img_pan_x)
-        cy = (H - 1) * 0.5 + float(self._img_pan_y)
+        cx = (W - 1) * 0.5 + float(self._pan_x)
+        cy = (H - 1) * 0.5 + float(self._pan_y)
 
         x0 = int(round(cx - win_w * 0.5))
         y0 = int(round(cy - win_h * 0.5))
@@ -4428,6 +4628,19 @@ class PlanetProjectionPreviewDialog(QDialog):
 
                     self._clamp_pan()
                     self._redraw()
+                elif self._last_rgb8 is not None:
+                    # single frame (anaglyph, wiggle, galaxy): same pan, one view
+                    H, W = self._last_rgb8.shape[:2]
+                    _, _, rw, rh = self._fit_rect(max(8, self.preview.width()),
+                                                  max(8, self.preview.height()), W, H)
+                    scale = max(1e-9, rw / float(W)) * float(max(1e-6, self._content_zoom))
+                    pz = float(self._preview_zoom)
+                    if pz not in (0.0, 1.0):
+                        scale *= pz
+                    self._pan_x -= float(d.x()) / scale
+                    self._pan_y -= float(d.y()) / scale
+                    self._clamp_img_view()
+                    self._redraw()
                 return True
 
             if ev.type() == ev.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
@@ -4450,9 +4663,18 @@ class PlanetProjectionPreviewDialog(QDialog):
         """
         Return exactly what the preview is displaying as an RGB uint8 canvas:
         [left_view | gap | right_view], including linked pan/zoom and preview scaling.
+        A single frame (anaglyph, wiggle, galaxy) is returned as shown, zoom and pan included.
         """
         if self._last_L8 is None or self._last_R8 is None:
-            return None
+            if self._last_rgb8 is None:
+                return None
+            view = self._ensure_rgb8(self._apply_camera_crop(self._last_rgb8))
+            pz = float(self._preview_zoom)
+            if pz not in (0.0, 1.0):
+                view = cv2.resize(view, (max(8, int(round(view.shape[1] * pz))),
+                                         max(8, int(round(view.shape[0] * pz)))),
+                                  interpolation=cv2.INTER_LINEAR)
+            return view
 
         L = np.asarray(self._last_L8)
         R = np.asarray(self._last_R8)
@@ -4512,21 +4734,21 @@ class PlanetProjectionPreviewDialog(QDialog):
 
     def _apply_camera_crop_to_viewport(self, rgb8: np.ndarray, view_w: int, view_h: int) -> np.ndarray:
         """
-        Apply linked pan/zoom (_img_zoom/_img_pan_x/_img_pan_y) to ONE eye image,
+        Apply the image zoom / pan (_content_zoom/_pan_x/_pan_y) to ONE image,
         producing exactly (view_h, view_w, 3) uint8.
         """
         img = np.asarray(rgb8)
         H, W = img.shape[:2]
 
-        z = float(max(1e-6, self._img_zoom))
+        z = float(max(1e-6, self._content_zoom))
 
         win_w = int(round(view_w / z))
         win_h = int(round(view_h / z))
         win_w = max(8, min(W, win_w))
         win_h = max(8, min(H, win_h))
 
-        cx = (W - 1) * 0.5 + float(self._img_pan_x)
-        cy = (H - 1) * 0.5 + float(self._img_pan_y)
+        cx = (W - 1) * 0.5 + float(self._pan_x)
+        cy = (H - 1) * 0.5 + float(self._pan_y)
 
         x0 = int(round(cx - win_w * 0.5))
         y0 = int(round(cy - win_h * 0.5))
@@ -4544,7 +4766,10 @@ class PlanetProjectionPreviewDialog(QDialog):
     def _save_current_view(self):
         canvas = self._get_current_view_canvas_u8()
         if canvas is None:
-            QMessageBox.information(self, self.tr("Save View"), self.tr("No preview image to save yet."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            main = self.parent()
+            point_at(getattr(main, "btn_generate", None) or self.btn_save_view, self.tr(
+                "Nothing to save yet. Click Generate in the 3D Projection window first."))
             return
 
         fn, filt = QFileDialog.getSaveFileName(
@@ -4586,7 +4811,9 @@ class PlanetProjectionPreviewDialog(QDialog):
     def _push_to_new_document(self):
         img_u8 = self._get_current_view_native_u8()
         if img_u8 is None:
-            QMessageBox.warning(self, self.tr("Push to New Document"), self.tr("Nothing to push yet."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(getattr(self.parent(), "btn_generate", None) or self.btn_push, self.tr(
+                "Nothing to push yet. Click Generate in the 3D Projection window first."))
             return
 
         arr = np.asarray(img_u8)

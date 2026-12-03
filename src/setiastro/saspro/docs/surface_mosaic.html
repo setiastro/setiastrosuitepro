@@ -135,7 +135,7 @@
 <p>Dropdown with two choices:</p>
 <ul>
   <li><b>Feather</b> (default) &mdash; distance-transform feather weights with optional quality boost. Fast, simple, visually clean on well-equalised data.</li>
-  <li><b>MultiBandBlender</b> &mdash; OpenCV's Laplacian-pyramid blender (<code>cv2.detail_MultiBandBlender</code>), run in winner-take-all mode where each pixel is owned by exactly one tile. Hides residual brightness differences across seams better than feather can. Requires the <code>opencv-contrib-python</code> extras; falls back to Feather with a console warning if the module isn't available in your build.</li>
+  <li><b>MultiBandBlender</b> &mdash; OpenCV's Laplacian-pyramid blender (<code>cv2.detail_MultiBandBlender</code>), run in winner-take-all mode where each pixel is owned by exactly one tile. Hides residual brightness differences across seams better than feather can. Included in the <code>opencv-python-headless</code> build SASpro ships with; falls back to Feather with a console warning if an OpenCV build lacks it.</li>
 </ul>
 
 <h2 id="s5">5. Advanced panel</h2>
@@ -171,7 +171,7 @@
 <ul>
   <li><b>Multiband bands</b> (default 5) &mdash; Laplacian pyramid levels when MultiBand blending is selected.</li>
   <li><b>Radial disk brightness model</b> (on) &mdash; when a disk is detected, equalise against the global limb-darkening profile (&sect;9.15) instead of pairwise overlap medians. The decoupling is the point: tiles with zero mutual overlap are still constrained by the shared profile.</li>
-  <li><b>Per-tile gradient surface fit</b> (on) &mdash; after the single-gain solve, fit a smooth quadratic gain surface per tile to match seams across panel-level gradients from etalon sweet-spots or vignetting (&sect;9.16).</li>
+  <li><b>Per-tile gradient surface fit</b> (on) &mdash; with Equalise brightness on, after the single-gain solve, fit a smooth quadratic gain surface per tile to match seams across panel-level gradients from etalon sweet-spots or vignetting (&sect;9.16).</li>
 </ul>
 
 <h3>Don't touch unless you know what you're doing</h3>
@@ -424,7 +424,7 @@
 <p>normalised per tile to a <code>[0, 1]</code> range. Optionally multiplied by the tile's quality score (sharper tiles get stronger weight near the seam midline). Accumulated: <code>sum += I &middot; w</code>, <code>W += w</code>, final <code>mosaic = sum / W</code>. Fast and visually clean when photometric equalisation has done its job.</p>
 
 <h4>MultiBand</h4>
-<p>OpenCV's Laplacian-pyramid blender (<code>cv2.detail_MultiBandBlender</code>, available with <code>opencv-contrib-python</code>). SASpro drives it in <b>winner-take-all</b> mode: each pixel gets owned by exactly one tile (the one with the highest <code>feather &times; quality</code> weight), and the blender does the cross-band smoothing across those hard ownership transitions.</p>
+<p>OpenCV's Laplacian-pyramid blender (<code>cv2.detail_MultiBandBlender</code>, part of the stitching module in the standard <code>opencv-python-headless</code> build). SASpro drives it in <b>winner-take-all</b> mode: each pixel gets owned by exactly one tile (the one with the highest <code>feather &times; quality</code> weight), and the blender does the cross-band smoothing across those hard ownership transitions.</p>
 <p>At each pyramid level <code>&ell;</code>, the output Laplacian is:</p>
 <div class="matheq">L_{\ell}^{\mathrm{out}} = \sum_i W_i^{\ell} \cdot L_i^{\ell}</div>
 <p>with the owner mask low-passed down through the pyramid levels so finer details hand off at the exact seam while coarser bands smooth out across a wide crossover zone. Final collapse of the output pyramid back to full resolution.</p>

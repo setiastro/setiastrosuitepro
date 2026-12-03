@@ -57,6 +57,7 @@ from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
 from setiastro.saspro.legacy.numba_utils import debayer_raw_fast, debayer_fits_fast
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -1574,22 +1575,28 @@ class MetricsWindow(QWidget):
         # ← **new** instructions label
         instr = QLabel(self.tr(
             "Instructions:\n"
-            " • Use the filter dropdown to restrict by FILTER.\n"
-            " • Click a dot to flag/unflag a frame.\n"
-            " • Shift-click a dot to preview the image.\n"
-            " • Drag the red lines to set thresholds."
+            " • Use the list below to show one filter at a time (from the FILTER header).\n"
+            " • Click a dot to flag or unflag that frame.\n"
+            " • Shift+click a dot to open that frame in a preview window.\n"
+            " • Drag a red line up or down (or type a value under the plot) to flag every frame past it."
         ),
             self
         )
         instr.setWordWrap(True)
-        instr.setStyleSheet("color: #ccc; font-size: 12px;")
+        soft_text(instr, "font-size: 12px;")
         vbox.addWidget(instr)
         self.chk_guides = QCheckBox(self.tr("Show median and ±1σ/2σ/3σ guides"), self)
+        self.chk_guides.setToolTip(self.tr(
+            "Draws each plot's median (gray dashes) and its 1, 2 and 3 sigma bands (yellow, orange, "
+            "red) to help you place the thresholds."))
         self.chk_guides.setChecked(True)  # default on
         self.chk_guides.toggled.connect(self._on_toggle_guides)
         vbox.addWidget(self.chk_guides)
         # → filter selector
         self.group_combo = QComboBox(self)
+        self.group_combo.setToolTip(self.tr(
+            "Shows only the frames taken through one filter (from the FILTER header). "
+            "Each filter keeps its own thresholds."))
 
         # display text is translated, internal data is stable
         self.group_combo.addItem(self.tr("All"), "__ALL__")
@@ -1977,6 +1984,9 @@ class _BlinkZoomPanel(QWidget):
         ctrl.addWidget(lbl)
 
         self.factor_combo = QComboBox()
+        _ztip = self.tr("Magnification of the zoom panel. The yellow box on the main preview shows the area it covers.")
+        lbl.setToolTip(_ztip)
+        self.factor_combo.setToolTip(_ztip)
         self.factor_combo.addItems(["2×", "4×", "8×", "16×"])
         self.factor_combo.setCurrentIndex(1)   # default 4×
         self.factor_combo.setFixedWidth(56)
@@ -1987,7 +1997,9 @@ class _BlinkZoomPanel(QWidget):
         self.lock_btn = QPushButton(self.tr("🔒 Lock"))
         self.lock_btn.setCheckable(True)
         self.lock_btn.setFixedWidth(64)
-        self.lock_btn.setToolTip(self.tr("Lock zoom position (stop following mouse)"))
+        self.lock_btn.setToolTip(self.tr(
+            "Keeps the zoom panel on one spot while you pan or change frames. Right-click the "
+            "image to pin a spot; click Lock again to follow the view center."))
         self.lock_btn.setStyleSheet("font-size: 10px; padding: 2px 4px;")
         ctrl.addWidget(self.lock_btn)
         layout.addLayout(ctrl)
@@ -2422,8 +2434,23 @@ class BlinkTab(QWidget):
     # ------------------------------------------------------------------
     # Memory guard: keep PreLoad from running the machine out of RAM
     # ------------------------------------------------------------------
-    def _force_stream_mode(self, title: str, text: str, *, ask: bool = False) -> bool:
-        """Switch to Stream because PreLoad will not fit. True if switched.
+    def _set_load_scale(self, scale: int):
+        """Set "Load at:" as a click on its radio would (saved; next load)."""
+        self._load_scale = int(scale)
+        try:
+            QSettings().setValue("blink/load_scale", self._load_scale)
+        except Exception:
+            pass
+        for btn in self._res_group.buttons():
+            if btn.property("scale") == self._load_scale:
+                btn.setChecked(True)
+                break
+
+    def _force_stream_mode(self, title: str, text: str, *, ask: bool = False,
+                           fit_scale: int | None = None):
+        """Switch to Stream because PreLoad will not fit. True if switched,
+        False to PreLoad anyway (at ``fit_scale`` if the user picked it),
+        None when the user cancelled the load.
 
         ``ask`` is for the pre-flight check, where nothing has been decoded yet
         and the estimate can legitimately be wrong -- a machine with plenty of
@@ -2431,13 +2458,29 @@ class BlinkTab(QWidget):
         guard never asks: by the time it fires the memory is already going.
         """
         if ask:
-            btn = QMessageBox.question(
-                self, title,
-                text + "\n\n" + self.tr("Switch to Stream mode?"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes,
-            )
-            if btn != QMessageBox.StandardButton.Yes:
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            actions = [Action(
+                "stream", self.tr("Switch to Stream"), "recommended",
+                self.tr("Opens the folder now and decodes each frame as you select "
+                        "it, so memory stays flat however many subs there are."))]
+            if fit_scale:
+                actions.append(Action(
+                    "scale", self.tr("PreLoad at 1:{0}").format(fit_scale), "advanced",
+                    self.tr("Sets Load at: to 1:{0}, which fits in the free memory, "
+                            "and PreLoads every frame at that size.").format(fit_scale)))
+            actions.append(Action(
+                "preload", self.tr("PreLoad Anyway"), "risky",
+                self.tr("Loads every frame at the current size. The system may "
+                        "kill SASpro when memory runs out.")))
+            choice = ask_action(self, title, text, actions)
+            if choice is None:
+                print("[Blink] load cancelled at the memory guard")
+                return None
+            if choice == "scale":
+                print(f"[Blink] memory guard: PreLoading at 1:{fit_scale} instead")
+                self._set_load_scale(fit_scale)
+                return False
+            if choice != "stream":
                 print("[Blink] memory guard declined by user; PreLoading anyway")
                 return False
         else:
@@ -2459,12 +2502,14 @@ class BlinkTab(QWidget):
                     pass
         return True
 
-    def _preflight_stream_switch(self, file_paths, *, appending: bool) -> bool:
+    def _preflight_stream_switch(self, file_paths, *, appending: bool):
         """Estimate the PreLoad before decoding anything. True if we switched.
 
         Costs a dozen header probes. Returns False -- meaning carry on with
         PreLoad -- when the guard is off, memory is unknown, the formats cannot
-        be probed, the estimate fits, or the user overrode the offer.
+        be probed, the estimate fits, or the user overrode the offer (or
+        picked a smaller Load at: scale that fits). None: the user cancelled
+        the load.
         """
         self._mem_per_frame_hint = None
         if self._stream_mode or not _blink_mem_guard_enabled():
@@ -2498,23 +2543,26 @@ class BlinkTab(QWidget):
               f"{_blink_fmt_bytes(need)}, budget {_blink_fmt_bytes(budget)} "
               f"of {_blink_fmt_bytes(avail)} available")
 
-        return self._force_stream_mode(
+        # The smallest "Load at:" step that would fit (cost goes with 1/scale²).
+        s0 = max(1, int(self._load_scale or 1))
+        fit_scale = next((s for s in (2, 4, 8) if s > s0 and
+                          int(per_frame * (s0 / s) ** 2) * n + held <= budget), None)
+
+        res = self._force_stream_mode(
             self.tr("Not enough memory to PreLoad"),
             self.tr(
                 "PreLoading these {n} frames at 1:{scale} needs about {need} "
                 "of memory, and only {avail} is free right now. Loading them "
-                "all would very likely have the system kill SASpro.\n\n"
-                "Stream mode opens the folder immediately and decodes each "
-                "frame as you select it, so memory stays flat no matter how "
-                "many subs there are.\n\n"
-                "To PreLoad instead: free some memory, or pick a smaller "
-                "\"Load at:\" setting (1:2 quarters the cost, 1:4 sixteenths "
-                "it)."
-            ).format(n=n, scale=max(1, int(self._load_scale or 1)),
+                "all would very likely have the system kill SASpro."
+            ).format(n=n, scale=s0,
                      need=_blink_fmt_bytes(need),
                      avail=_blink_fmt_bytes(avail)),
-            ask=True,
+            ask=True, fit_scale=fit_scale,
         )
+        if res is False and self._load_scale != s0:
+            # The decode working set is sized from this hint (_mem_worker_cap).
+            self._mem_per_frame_hint = int(per_frame * (s0 / self._load_scale) ** 2)
+        return res
 
     def _mem_worker_cap(self, per_frame_bytes):
         """Pool width that the decode working set can afford, or None.
@@ -2783,7 +2831,9 @@ class BlinkTab(QWidget):
         # --------------------
         # Instruction Label
         # --------------------
-        instruction_text = self.tr("Press 'F' to flag/unflag an image.\nRight-click on an image in the list for more options.")
+        instruction_text = self.tr(
+            "Click a frame in the list to view it. Press F to flag or unflag it; Space plays and pauses.\n"
+            "Right-click a frame in the list for rename, move, delete and more.")
         self.instruction_label = QLabel(instruction_text, self)
         self.instruction_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.instruction_label.setWordWrap(True)
@@ -2803,15 +2853,22 @@ class BlinkTab(QWidget):
 
         # "Select Images" Button
         self.fileButton = QPushButton(self.tr('Select Images'), self)
+        self.fileButton.setToolTip(self.tr(
+            "Opens image files to blink. Replaces the frames already in the list; "
+            "use Add Additional to add to them."))
         self.fileButton.clicked.connect(self.openFileDialog)
         button_layout.addWidget(self.fileButton)
 
         # "Select Directory" Button
         self.dirButton = QPushButton(self.tr('Select Directory'), self)
+        self.dirButton.setToolTip(self.tr(
+            "Loads every supported image in a folder and its subfolders. "
+            "Replaces the frames already in the list."))
         self.dirButton.clicked.connect(self.openDirectoryDialog)
         button_layout.addWidget(self.dirButton)
 
         self.addButton = QPushButton(self.tr("Add Additional"), self)
+        self.addButton.setToolTip(self.tr("Adds more image files to the frames already in the list."))
         self.addButton.clicked.connect(self.addAdditionalImages)
         button_layout.addWidget(self.addButton)
 
@@ -2821,6 +2878,10 @@ class BlinkTab(QWidget):
         res_layout = QHBoxLayout()
         res_lbl = QLabel(self.tr("Load at:"), self)
         res_lbl.setStyleSheet("font-size: 11px;")
+        res_tip = self.tr(
+            "Loads frames at full size (1:1) or 2, 4 or 8 times smaller. Smaller loads faster and "
+            "uses less memory. Takes effect on the next load.")
+        res_lbl.setToolTip(res_tip)
         res_layout.addWidget(res_lbl)
 
         self._load_scale = 1  # default 1:1
@@ -2828,6 +2889,7 @@ class BlinkTab(QWidget):
 
         for label, scale in [("1:1", 1), ("1:2", 2), ("1:4", 4), ("1:8", 8)]:
             rb = QRadioButton(self.tr(label), self)
+            rb.setToolTip(res_tip)
             rb.setChecked(scale == 1)
             rb.setProperty("scale", scale)
             self._res_group.addButton(rb)
@@ -2901,6 +2963,9 @@ class BlinkTab(QWidget):
         left_layout.addWidget(self.chk_cfa_color)
 
         self.metrics_button = QPushButton(self.tr("Interactive Metrics && Culling"), self)
+        self.metrics_button.setToolTip(self.tr(
+            "Measures every frame (FWHM, eccentricity, background, star count, grade) and plots "
+            "the results in the Frame Metrics window, where you can flag outliers."))
         self.metrics_button.clicked.connect(self.show_metrics)
         left_layout.addWidget(self.metrics_button)
         sat_row = QHBoxLayout()
@@ -2927,6 +2992,7 @@ class BlinkTab(QWidget):
             "in the preview so you can see exactly where it is. Significantly slower, especially on frames\n"
             "that actually contain trails."
         ))
+        sat_mode_lbl.setToolTip(self.sat_mode_combo.toolTip())
         # Factory = Fast (index 0); the saved mode: _load_saved_options.
         self.sat_mode_combo.currentIndexChanged.connect(self._on_sat_mode_changed)
         sat_row.addWidget(self.sat_mode_combo)
@@ -2971,24 +3037,28 @@ class BlinkTab(QWidget):
         # Left Arrow Button
         self.left_arrow_button = QPushButton(self)
         self.left_arrow_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ArrowLeft))
+        self.left_arrow_button.setToolTip(self.tr("Previous frame (wraps to the last one)."))
         self.left_arrow_button.clicked.connect(self.previous_item)
         playback_controls_layout.addWidget(self.left_arrow_button)
 
         # Play Button
         self.play_button = QPushButton(self)
         self.play_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay))
+        self.play_button.setToolTip(self.tr("Plays through the frames at the Speed below. Space also starts and stops it."))
         self.play_button.clicked.connect(self.start_playback)
         playback_controls_layout.addWidget(self.play_button)
 
         # Pause Button
         self.pause_button = QPushButton(self)
         self.pause_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPause))
+        self.pause_button.setToolTip(self.tr("Pauses playback (Space)."))
         self.pause_button.clicked.connect(self.stop_playback)
         playback_controls_layout.addWidget(self.pause_button)
 
         # Right Arrow Button
         self.right_arrow_button = QPushButton(self)
         self.right_arrow_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ArrowRight))
+        self.right_arrow_button.setToolTip(self.tr("Next frame (wraps to the first one)."))
         self.right_arrow_button.clicked.connect(self.next_item)
         playback_controls_layout.addWidget(self.right_arrow_button)
 
@@ -3014,6 +3084,8 @@ class BlinkTab(QWidget):
             minimum=0.1, maximum=10.0, initial=self.play_fps, step=0.1, parent=self
         )
         speed_layout.addWidget(self.speed_spin)
+        speed_label.setToolTip(self.speed_slider.toolTip())
+        self.speed_spin.setToolTip(self.speed_slider.toolTip())
 
         # IMPORTANT: remove any old direct connects like:
         # self.speed_slider.valueChanged.connect(self.speed_spin.setValue)
@@ -3029,6 +3101,9 @@ class BlinkTab(QWidget):
         left_layout.addLayout(speed_layout)
 
         self.export_button = QPushButton(self.tr("Export Video…"), self)
+        self.export_button.setToolTip(self.tr(
+            "Saves the frames as an MP4 or AVI video in the list's current order. You choose the "
+            "size, frame rate and whether to use only the selected frames."))
         self.export_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
         self.export_button.clicked.connect(self.export_blink_video)
         left_layout.addWidget(self.export_button)
@@ -3043,6 +3118,11 @@ class BlinkTab(QWidget):
         self.tree_filter_combo.addItem(self.tr("Sat Detected"),  "sat")
         self.tree_filter_combo.addItem(self.tr("Flagged Only"),  "flagged")
         self.tree_filter_combo.addItem(self.tr("Clean Only"),    "clean")
+        _ftip = self.tr(
+            "Which frames the list shows: all of them, those with a satellite trail, flagged ones, "
+            "or clean ones (not flagged and, once detection has run, no trail).")
+        filter_lbl.setToolTip(_ftip)
+        self.tree_filter_combo.setToolTip(_ftip)
         self.tree_filter_combo.setFixedWidth(140)
         # Restore previous filter selection (silently, before wiring the
         # change handler so we don't trigger a redundant filter pass).
@@ -3077,6 +3157,23 @@ class BlinkTab(QWidget):
 
         for c in (1, 2, 3, 4, 5, 6, 7, 8):
             self.fileTree.headerItem().setTextAlignment(c, Qt.AlignmentFlag.AlignCenter)
+
+        _filled = self.tr("Filled in by Interactive Metrics & Culling or Pre-flag quality.")
+        for _col, _tip in (
+            (0, self.tr("Frames grouped by object, filter and exposure; flagged frames are red. "
+                        "Click any column title to sort by it.")),
+            (1, self.tr("Satellite trail result from Detect Satellite Trails.")),
+            (2, self.tr("Number of stars detected.") + " " + _filled),
+            (3, self.tr("Median star size (FWHM) in pixels. Lower = sharper.") + " " + _filled),
+            (4, self.tr("Median star eccentricity: 0 = round, higher = more elongated.") + " " + _filled),
+            (5, self.tr("Sky background level.") + " " + _filled),
+            (6, self.tr("Quality grade from 0 to 100 against frames of the same target, filter and "
+                        "exposure. Higher = better.") + " " + _filled),
+            (7, self.tr("Sensor temperature from the header, in °C.") + " " + _filled),
+            (8, self.tr("Sky background rate in ADU per second, camera offset removed.") + " " + _filled),
+            (9, self.tr("Why Pre-flag quality flagged or noted the frame.")),
+        ):
+            self.fileTree.headerItem().setToolTip(_col, _tip)
 
         self.fileTree.setColumnWidth(0, 450)
         self.fileTree.setColumnWidth(1, 35)
@@ -3137,16 +3234,20 @@ class BlinkTab(QWidget):
 
         # "Clear Flags" Button
         self.clearFlagsButton = QPushButton(self.tr('Clear Flags'), self)
+        self.clearFlagsButton.setToolTip(self.tr("Unflags every frame. No files are changed."))
         self.clearFlagsButton.clicked.connect(self.clearFlags)
         left_layout.addWidget(self.clearFlagsButton)
 
         # "Clear Images" Button
         clear_row = QHBoxLayout()
         self.removeSelectedButton = QPushButton(self.tr('Remove Selected'), self)
+        self.removeSelectedButton.setToolTip(self.tr(
+            "Takes the selected frames out of this list. The files stay on disk."))
         self.removeSelectedButton.clicked.connect(self.remove_items_from_list)
         clear_row.addWidget(self.removeSelectedButton)
 
         self.clearButton = QPushButton(self.tr('Clear Images'), self)
+        self.clearButton.setToolTip(self.tr("Empties the list after asking. The files stay on disk."))
         self.clearButton.clicked.connect(self.clearImages)
         clear_row.addWidget(self.clearButton)
         left_layout.addLayout(clear_row)
@@ -3198,7 +3299,8 @@ class BlinkTab(QWidget):
         zoom_controls_layout.addWidget(self.fit_btn)
         zoom_controls_layout.addStretch(1)
 
-        zoom_hint = QLabel(self.tr("  ⓘ Right-click image to pin zoom box"), self)
+        zoom_hint = QLabel(self.tr(
+            "  ⓘ Image: drag to pan · wheel to zoom · right-click to pin the zoom panel there"), self)
         zoom_hint.setStyleSheet("font-size: 10px; color: #888;")
         zoom_controls_layout.addWidget(zoom_hint)
 
@@ -3206,11 +3308,15 @@ class BlinkTab(QWidget):
         zoom_controls_layout.addStretch(1)
 
         self.aggressive_button = QPushButton(self.tr("Aggressive Stretch"), self)
+        self.aggressive_button.setToolTip(self.tr(
+            "Stretches the preview harder so faint detail stands out. "
+            "Display only: the frames are not changed."))
         self.aggressive_button.setCheckable(True)
         self.aggressive_button.clicked.connect(self.toggle_aggressive)
         zoom_controls_layout.addWidget(self.aggressive_button)
         
         self.zoom_panel_btn = QPushButton(self.tr("Hide Zoom Panel"), self)
+        self.zoom_panel_btn.setToolTip(self.tr("Shows or hides the magnified zoom panel beside the preview."))
         self.zoom_panel_btn.setCheckable(True)
         self.zoom_panel_btn.setChecked(False)
         self.zoom_panel_btn.setFixedWidth(110)
@@ -3712,17 +3818,38 @@ class BlinkTab(QWidget):
                 unique_paths.append(p)
         return unique_paths
 
+    def _point_at_load_buttons(self):
+        """No frames loaded yet: show the user where to load some."""
+        point_at(self.fileButton, self.tr(
+            "Load frames first: click Select Images, or Select Directory for a whole folder."))
+
+    def _point_at_tree_selection(self):
+        """An action needs selected frames and none are."""
+        if not self.get_all_leaf_items():
+            self._point_at_load_buttons()
+            return
+        point_at(self.fileTree, self.tr(
+            "Select the frames first: click one in this list, or Ctrl+click / Shift+click for several."))
+
+    def _point_at_no_flags(self):
+        """An action works on flagged frames and none are flagged."""
+        if not self.get_all_leaf_items():
+            self._point_at_load_buttons()
+            return
+        point_at(self.fileTree, self.tr(
+            "No frames are flagged yet. Click a frame and press F to flag it, or use Pre-flag quality."))
+
     def _send_to_stacking_lights(self):
         paths = self._collect_paths_for_stacking()
         if not paths:
-            QMessageBox.information(self, self.tr("No images"), self.tr("There are no images to send."))
+            self._point_at_load_buttons()
             return
         self.sendToStacking.emit(paths, "lights")
 
     def _send_to_stacking_integration(self):
         paths = self._collect_paths_for_stacking()
         if not paths:
-            QMessageBox.information(self, self.tr("No images"), self.tr("There are no images to send."))
+            self._point_at_load_buttons()
             return
         self.sendToStacking.emit(paths, "integration")
 
@@ -3732,7 +3859,7 @@ class BlinkTab(QWidget):
         # Ensure we have frames
         leaves = self.get_all_leaf_items()
         if not leaves:
-            QMessageBox.information(self, self.tr("No Images"), self.tr("Load images before exporting."))
+            self._point_at_load_buttons()
             return
 
         # Ask options first (size, fps, selection scope)
@@ -3747,7 +3874,9 @@ class BlinkTab(QWidget):
         if only_selected:
             sel_leaves = [it for it in self.fileTree.selectedItems() if it.childCount() == 0]
             if not sel_leaves:
-                QMessageBox.information(self, self.tr("No Selection"), self.tr("No individual frames selected."))
+                point_at(self.fileTree, self.tr(
+                    "Select the frames to export in this list first (Ctrl+click or Shift+click for "
+                    "several), or untick Export only selected frames."))
                 return
             names = {it.text(0).lstrip("⚠️ ").strip() for it in sel_leaves}
             order = [i for i in self._tree_order_indices()
@@ -3760,13 +3889,25 @@ class BlinkTab(QWidget):
             return
 
         if len(order) < 2:
-            ret = QMessageBox.question(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            all_order = self._tree_order_indices()
+            actions = []
+            if only_selected and len(all_order) > 1:
+                actions.append(Action(
+                    "all", self.tr("Export All {0} Frames").format(len(all_order)),
+                    "recommended",
+                    self.tr("Exports every frame in the list, in list order.")))
+            actions.append(Action(
+                "one", self.tr("Export One Frame"), "neutral",
+                self.tr("Writes a video that shows this single frame.")))
+            ret = ask_action(
                 self, self.tr("Only one frame"),
-                self.tr("You're about to export a video with a single frame. Continue?"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if ret != QMessageBox.StandardButton.Yes:
+                self.tr("Only one frame is chosen, so the video would show a single "
+                        "still image."),
+                actions, icon="question")
+            if ret == "all":
+                order = all_order
+            elif ret != "one":
                 return
 
         # Ask where to save
@@ -3884,10 +4025,15 @@ class BlinkTab(QWidget):
         fps_edit.setDecimals(2)
         fps_edit.setSingleStep(0.1)
         fps_edit.setValue(float(default_fps))
+        fps_edit.setToolTip(self.tr(
+            "Frames per second in the video. Higher = faster blink. Starts at the playback Speed."))
         layout.addWidget(fps_edit, 1, 1)
 
         # Only selected?
         only_selected = QCheckBox(self.tr("Export only selected frames"), dlg)
+        only_selected.setToolTip(self.tr(
+            "Uses only the frames selected in the list (Ctrl+click or Shift+click to pick several). "
+            "Off: every frame, in list order."))
         only_selected.setChecked(False)  # default: export everything in tree order
         layout.addWidget(only_selected, 2, 0, 1, 2)
 
@@ -4185,6 +4331,7 @@ class BlinkTab(QWidget):
         """Flag frames that disagree with their target, filter and exposure."""
         if not self.loaded_images:
             self.loading_label.setText(self.tr("No images to pre-flag."))
+            self._point_at_load_buttons()
             return
         panel = None
         if self.metrics_window is not None:
@@ -4500,8 +4647,7 @@ class BlinkTab(QWidget):
         the first time it is used, with a 'don't show again' option.
         """
         if not self.loaded_images:
-            QMessageBox.information(self, self.tr("No Images"),
-                                    self.tr("Load images before running satellite detection."))
+            self._point_at_load_buttons()
             return
 
         mode = self._sat_detect_mode()
@@ -4895,8 +5041,9 @@ class BlinkTab(QWidget):
         except Exception:
             pass
 
-    def _sat_report_device_loss(self, device_err, *, modified: bool):
-        """Poison DirectML process-wide and tell the user plainly."""
+    def _sat_report_device_loss(self, device_err, *, modified: bool, rerun=None):
+        """Poison DirectML process-wide and tell the user plainly. ``rerun``
+        (the run that failed) is offered as Re-run on the CPU."""
         from setiastro.saspro.cosmicclarity_engines._backend_guard import (
             disable_dml as _disable_dml,
         )
@@ -4909,16 +5056,31 @@ class BlinkTab(QWidget):
                          "column — they have NOT been marked clean.")
                  if modified else
                  self.tr("No images were modified."))
-        QMessageBox.critical(
-            self, self.tr("GPU Device Lost"),
-            self.tr(
-                "The graphics adapter was reset or removed during satellite "
-                "detection:\n\n{0}\n\n{1}\n\n"
-                "GPU acceleration has been disabled for the rest of this session. "
-                "Re-run to continue on the CPU, or restart SASpro to try the GPU "
-                "again."
-            ).format(device_err[0], _what)
-        )
+        if rerun is None:
+            QMessageBox.critical(
+                self, self.tr("GPU Device Lost"),
+                self.tr(
+                    "The graphics adapter was reset or removed during satellite "
+                    "detection:\n\n{0}\n\n{1}\n\n"
+                    "GPU acceleration has been disabled for the rest of this session. "
+                    "Re-run to continue on the CPU, or restart SASpro to try the GPU "
+                    "again."
+                ).format(device_err[0], _what)
+            )
+            return
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
+                self, self.tr("GPU Device Lost"),
+                self.tr(
+                    "The graphics adapter was reset or removed during satellite "
+                    "detection, so GPU acceleration is off for the rest of this "
+                    "session. {0}").format(_what),
+                [Action("rerun", self.tr("Re-run on the CPU"), "recommended",
+                        self.tr("Runs satellite detection again on the CPU: slower, "
+                                "but it finishes. Restart SASpro to use the GPU again."))],
+                details=str(device_err[0]), icon="error") == "rerun":
+            print("[Sat] re-running satellite detection on the CPU after a device loss")
+            QTimer.singleShot(0, rerun)
 
     def _run_sat_detect_fast(self):
         """
@@ -4940,7 +5102,8 @@ class BlinkTab(QWidget):
         self._sat_finish(ctx)
 
         if ctx["device_err"]:
-            self._sat_report_device_loss(ctx["device_err"], modified=False)
+            self._sat_report_device_loss(ctx["device_err"], modified=False,
+                                         rerun=self._run_sat_detect_fast)
             return
         if res["canceled"]:
             return
@@ -5003,7 +5166,8 @@ class BlinkTab(QWidget):
             # Pass 1 wrote nothing, so there is nothing to unwind.
             self._sat_finish(ctx)
             if device_err:
-                self._sat_report_device_loss(device_err, modified=False)
+                self._sat_report_device_loss(device_err, modified=False,
+                                             rerun=self._run_sat_detect_full)
             return
 
         survivors = res["survivors"]
@@ -5125,7 +5289,8 @@ class BlinkTab(QWidget):
         self._sat_finish(ctx)
 
         if device_err:
-            self._sat_report_device_loss(device_err, modified=True)
+            self._sat_report_device_loss(device_err, modified=True,
+                                         rerun=self._run_sat_detect_full)
             return
 
         _art = ""
@@ -5180,6 +5345,8 @@ class BlinkTab(QWidget):
         )
         if file_paths:
             self._save_last_folder(file_paths[0])        
+        if not file_paths:
+            return                      # dialog cancelled: nothing to say
         # filter out duplicates
         new_paths = [p for p in file_paths if p not in self.image_paths]
         if not new_paths:
@@ -5199,7 +5366,10 @@ class BlinkTab(QWidget):
             return
 
         # Appending counts the resident frames against the budget too.
-        if self._preflight_stream_switch(file_paths, appending=True):
+        switched = self._preflight_stream_switch(file_paths, appending=True)
+        if switched is None:
+            return                      # the user cancelled the load
+        if switched:
             self._stream_scan(
                 sorted(file_paths,
                        key=lambda p: self._natural_key(os.path.basename(p))),
@@ -5286,6 +5456,9 @@ class BlinkTab(QWidget):
             QTimer.singleShot(0, self._auto_select_first_leaf_after_load)
 
     def show_metrics(self):
+        if not self.loaded_images:
+            self._point_at_load_buttons()
+            return
         if self.metrics_window is None:
             # Parent to BlinkTab so this stays in the same window hierarchy
             # as Blink — closes/hides along with Blink instead of becoming
@@ -5606,14 +5779,16 @@ class BlinkTab(QWidget):
 
     def clearImages(self):
         """Clear all loaded images and reset the tree view."""
-        confirmation = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        confirmation = ask_action(
             self,
             self.tr("Clear All Images"),
-            self.tr("Are you sure you want to clear all loaded images?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
-        if confirmation == QMessageBox.StandardButton.Yes:
+            self.tr("Clear all loaded images from Blink? Their flags and scores go "
+                    "with them. The files on disk are not touched."),
+            [Action("clear", self.tr("Clear All"), "risky",
+                    self.tr("Empties the list. Unsaved flags can't be brought back."))],
+            icon="question", cancel_label=self.tr("Keep Them"))
+        if confirmation == "clear":
             self.stop_playback()
             self.image_paths.clear()
             self.loaded_images.clear()
@@ -5792,7 +5967,10 @@ class BlinkTab(QWidget):
 
         # Would PreLoading this folder run the machine out of memory? Asked
         # before anything is decoded; may switch us into Stream.
-        if self._preflight_stream_switch(file_paths, appending=False):
+        switched = self._preflight_stream_switch(file_paths, appending=False)
+        if switched is None:
+            return                      # the user cancelled the load
+        if switched:
             self._stream_scan(file_paths, append=False)
             return
 
@@ -6127,7 +6305,10 @@ class BlinkTab(QWidget):
     def flag_current_image(self):
         item = self.fileTree.currentItem()
         if not item:
-            QMessageBox.warning(self, self.tr("No Selection"), self.tr("No image is currently selected to flag."))
+            if not self.get_all_leaf_items():
+                self._point_at_load_buttons()
+            else:
+                point_at(self.fileTree, self.tr("Click a frame in this list first, then press F to flag it."))
             return
         self._toggle_flag_on_item(item)   # ← this now updates the metrics panel too
         self.next_item()
@@ -6205,7 +6386,7 @@ class BlinkTab(QWidget):
 
         leaves = self.get_all_leaf_items()
         if not leaves:
-            QMessageBox.information(self, self.tr("No Images"), self.tr("Load some images first."))
+            self._point_at_load_buttons()
             return
 
         # Ensure a current leaf item is selected
@@ -6233,6 +6414,8 @@ class BlinkTab(QWidget):
         )
         if file_paths:
             self._save_last_folder(file_paths[0])        
+        if not file_paths:
+            return                      # dialog cancelled: nothing to say
         # Filter out already loaded images to prevent duplicates
         new_file_paths = [path for path in file_paths if path not in self.image_paths]
 
@@ -6626,7 +6809,12 @@ class BlinkTab(QWidget):
                 self._set_auto_fit(True)
         else:
             print("No image loaded. Cannot fit to preview.")
-            QMessageBox.warning(self, self.tr("Warning"), self.tr("No image loaded. Cannot fit to preview."))
+            if _from_auto:
+                return
+            if self.get_all_leaf_items():
+                point_at(self.fileTree, self.tr("Click a frame in this list to show it first."))
+            else:
+                self._point_at_load_buttons()
 
     def _is_leaf(self, item: Optional[QTreeWidgetItem]) -> bool:
         return bool(item and item.childCount() == 0)
@@ -6736,7 +6924,7 @@ class BlinkTab(QWidget):
         """Remove selected images from the blink session without touching files on disk."""
         selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
         if not selected_items:
-            QMessageBox.warning(self, self.tr("Warning"), self.tr("No individual image items selected for removal."))
+            self._point_at_tree_selection()
             return
 
         # Snapshot indices first before any mutation
@@ -6965,11 +7153,7 @@ class BlinkTab(QWidget):
                            if e.get("flagged", False)]
 
         if not flagged_indices:
-            QMessageBox.information(
-                self,
-                self.tr("Rename Flagged Images"),
-                self.tr("There are no flagged images to rename.")
-            )
+            self._point_at_no_flags()
             return
 
         # Small dialog like in your mockup: just a prefix field
@@ -7073,7 +7257,7 @@ class BlinkTab(QWidget):
         """Batch rename selected leaf items by adding a prefix and/or suffix."""
         selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
         if not selected_items:
-            QMessageBox.warning(self, self.tr("Warning"), self.tr("No individual image items selected for renaming."))
+            self._point_at_tree_selection()
             return
 
         dialog = QDialog(self)
@@ -7175,18 +7359,25 @@ class BlinkTab(QWidget):
         flagged_images = [img for img in self.loaded_images if img['flagged']]
         
         if not flagged_images:
-            QMessageBox.information(self, self.tr("No Flagged Images"), self.tr("There are no flagged images to delete."))
+            self._point_at_no_flags()
             return
 
-        confirmation = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        confirmation = ask_action(
             self,
             self.tr("Confirm Batch Deletion"),
-            self.tr("Are you sure you want to permanently delete {0} flagged images? This action is irreversible.").format(len(flagged_images)),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
+            self.tr("Permanently delete {0} flagged images from disk? This cannot be undone.").format(len(flagged_images)),
+            [Action("move", self.tr("Move to a Folder Instead…"), "neutral",
+                    self.tr("Moves the flagged files to a folder you pick and takes "
+                            "them off the list. Nothing is deleted.")),
+             Action("delete", self.tr("Delete from Disk"), "risky",
+                    self.tr("Deletes the flagged files. This cannot be undone."))],
+            icon="question", cancel_label=self.tr("Keep Them"))
+        if confirmation == "move":
+            self.batch_move_flagged_images()
+            return
 
-        if confirmation == QMessageBox.StandardButton.Yes:
+        if confirmation == "delete":
             removed_indices = []
             # snapshot the indices before mutation
             for img in flagged_images:
@@ -7218,7 +7409,7 @@ class BlinkTab(QWidget):
         """Move all flagged images to a selected directory AND remove them from the blink list."""
         flagged_indices = [i for i, e in enumerate(self.loaded_images) if e.get("flagged", False)]
         if not flagged_indices:
-            QMessageBox.information(self, self.tr("No Flagged Images"), self.tr("There are no flagged images to move."))
+            self._point_at_no_flags()
             return
 
         destination_dir = QFileDialog.getExistingDirectory(self, self.tr("Select Destination Folder"), "")
@@ -7264,7 +7455,7 @@ class BlinkTab(QWidget):
         """Move selected leaf images to a selected directory AND remove them from the blink list."""
         selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
         if not selected_items:
-            QMessageBox.warning(self, self.tr("Warning"), self.tr("No individual image items selected for moving."))
+            self._point_at_tree_selection()
             return
 
         new_dir = QFileDialog.getExistingDirectory(self, self.tr("Select Destination Folder"), "")
@@ -7370,17 +7561,24 @@ class BlinkTab(QWidget):
         """Delete selected leaf images from disk and remove them from the blink list."""
         selected_items = [it for it in self.fileTree.selectedItems() if it and it.childCount() == 0]
         if not selected_items:
-            QMessageBox.warning(self, self.tr("Warning"), self.tr("No individual image items selected for deletion."))
+            self._point_at_tree_selection()
             return
 
-        reply = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        reply = ask_action(
             self,
             self.tr("Confirm Deletion"),
-            self.tr("Are you sure you want to permanently delete {0} selected images? This action is irreversible.").format(len(selected_items)),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+            self.tr("Permanently delete {0} selected images from disk? This cannot be undone.").format(len(selected_items)),
+            [Action("move", self.tr("Move to a Folder Instead…"), "neutral",
+                    self.tr("Moves the selected files to a folder you pick and takes "
+                            "them off the list. Nothing is deleted.")),
+             Action("delete", self.tr("Delete from Disk"), "risky",
+                    self.tr("Deletes the selected files. This cannot be undone."))],
+            icon="question", cancel_label=self.tr("Keep Them"))
+        if reply == "move":
+            self.move_items()
+            return
+        if reply != "delete":
             return
 
         removed_indices = []

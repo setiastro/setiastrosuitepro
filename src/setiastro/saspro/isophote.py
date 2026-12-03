@@ -38,6 +38,8 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 # ===========================
 #  UI Helpers / Components
@@ -52,6 +54,31 @@ def _safe_int(v, default=0) -> int:
         return int(round(f))
     except Exception:
         return int(default)
+
+def _estimate_ring_count(sma0, minsma, maxsma, step, ds=1) -> int:
+    """How many isophotes a fit tries.  photutils grows geometrically: each
+    ring is (1 + step) times the last, outwards from sma0 to maxsma, then
+    inwards to max(minsma, 0.5), plus the central pixel when minsma is 0.
+    The sizes (not the step, a ratio) are scaled for `ds` as _FitWorker.run
+    does.  Rings that fail early end the outward pass sooner, so this is an
+    upper estimate."""
+    ds = int(max(1, ds))
+    a0, lo, hi = float(sma0) / ds, float(minsma) / ds, float(maxsma) / ds
+    st = float(step)
+    g = 1.0 + max(st, 1e-3)
+    n, a = 0, max(a0, 1e-6)
+    while n < 100000:                    # outwards: sma0, sma0*g, ...
+        n += 1
+        a *= g
+        if hi <= 0 or a >= hi:
+            break
+    a, floor = a0 / g, max(lo, 0.5)
+    while n < 200000:                    # inwards: sma0/g, sma0/g^2, ...
+        n += 1
+        a /= g
+        if a <= floor:
+            break
+    return n + (1 if lo == 0.0 else 0)
 
 class _SyncedView(QGraphicsView):
     """Zoom/pan-enabled view that mirrors BOTH transform and scrollbars to a peer.
@@ -68,14 +95,22 @@ class _SyncedView(QGraphicsView):
         self._sync_block = False
         self._img_item: Optional[QGraphicsPixmapItem] = None
         self._img_shape = None
+        self.image_tip = ""   # hover tooltip for the image (set by the owner)
         self.horizontalScrollBar().valueChanged.connect(self._emit_view_changed)
         self.verticalScrollBar().valueChanged.connect(self._emit_view_changed)
 
     def setSceneImage(self, qpix: QPixmap, img_shape):
+        old = self.scene()
         scene = QGraphicsScene(self)
         self._img_item = QGraphicsPixmapItem(qpix)
+        if self.image_tip:
+            self._img_item.setToolTip(self.image_tip)
         scene.addItem(self._img_item)
         self.setScene(scene)
+        if old is not None and old.parent() is self:
+            # Each scene holds a full-size pixmap; deferred, so the caller can
+            # still move overlay items out of it into the new scene first.
+            old.deleteLater()
         self._img_shape = img_shape
         self.fitInView(self._img_item, Qt.AspectRatioMode.KeepAspectRatio)
         self._emit_view_changed()
@@ -311,7 +346,9 @@ class _FitWorker(QObject):
                 )
                 minsma = minsma / ds
                 maxsma = maxsma / ds
-                step   = max(step / ds, 0.5)
+                # step stays as is: it is photutils' geometric growth factor
+                # (each ring (1 + step) x the last), a ratio, not pixels, so
+                # the preview fits the same ring ladder as the full fit.
             else:
                 full_shape = (self.img.shape[0], self.img.shape[1])
 
@@ -426,12 +463,17 @@ class IsophoteModelerDialog(QDialog):
         self._last_fit_params = None
         self._preview_right01 = None
 
-        self._perf = {1: 0.060714, 4: 0.004286}
+        # Seconds per ring (as _estimate_ring_count counts them), learned per
+        # fit; seeded from a 1200 px synthetic galaxy: ~4 s full, ~1 s at 4x.
+        self._perf = {1: 4.0, 4: 1.0}
         self._last_run_timer = None
 
         if Ellipse is None:
             QMessageBox.critical(self, self.tr("Photutils Missing"),
-                                 self.tr("photutils.isophote is required for GLIMR."))
+                                 self.tr("GLIMR needs the photutils package, which could "
+                                         "not be loaded. It comes with every SASpro "
+                                         "install, so reinstalling or updating SASpro "
+                                         "restores it."))
             self.close(); return
 
         self.setWindowTitle(title_hint or self.tr("GLIMR — GaLaxy Isophote Modeler & Residual Revealer"))
@@ -451,6 +493,12 @@ class IsophoteModelerDialog(QDialog):
         self.left.viewChanged.connect(self.right.setPeerView)
         self.right.viewChanged.connect(self.left.setPeerView)
         self.left.mousePosClicked.connect(self._on_left_click)
+        self.left.image_tip = self.tr(
+            "Shift+click to set the galaxy center. Ctrl+drag the cyan ellipse to move it. "
+            "Drag to pan, mouse wheel to zoom; the right pane follows.")
+        self.right.image_tip = self.tr(
+            "Shows the input until you run Fit Model, then the residual (image minus model); "
+            "mid-gray means the model matches. Drag to pan, mouse wheel to zoom; the left pane follows.")
 
         self._in01 = self._compute_input01()
         lpix = self._np_to_qpix_linear01(self._in01)
@@ -500,13 +548,14 @@ class IsophoteModelerDialog(QDialog):
         self.quick_preview.setChecked(True)
 
         run_btn = QPushButton(self.tr("Fit Model")); run_btn.clicked.connect(self._run_fit)
+        self._run_btn = run_btn
         self.preview_blend = QCheckBox(self.tr("Show original outside max ellipse"))
         self.preview_blend.setChecked(True)
 
         self.normalize_input = QCheckBox(self.tr("Normalize before fitting (Linear Data)"))
         self.normalize_input.setToolTip(self.tr(
-            "Apply global statistical stretch to the input before fitting/preview.\n"
-            "Uses mono median target of 0.25."
+            "Stretches the image to a median of 0.25 before fitting and in the preview, which helps "
+            "the fit on linear (unstretched) data. Leave off for an image that is already stretched."
         ))
         self.normalize_input.setChecked(False)
 
@@ -519,11 +568,25 @@ class IsophoteModelerDialog(QDialog):
         self.ring_est_label = QLabel(self.tr("≈ 0 rings")); form.addRow(self.ring_est_label)
         form.addRow(self.tr("σ-clip (sclip)"), self.sclip)
         form.addRow(self.tr("σ-clip iters"), self.nclip)
-        form.addRow(self._help_row(self.fix_center, self.tr("Fix (x0,y0) across radii.")))
-        form.addRow(self._help_row(self.fix_pa, self.tr("Fix PA across radii.")))
-        form.addRow(self._help_row(self.fix_eps, self.tr("Fix ellipticity ε across radii.")))
-        form.addRow(self._help_row(self.high_harm, self.tr("Include a3/b3/a4/b4 in model.")))
+        form.addRow(self._help_row(self.fix_center, self.tr(
+            "Keeps every ring centered on your picked center instead of letting the fit move it. "
+            "Useful when the galaxy has a clear bright nucleus.")))
+        form.addRow(self._help_row(self.fix_pa, self.tr(
+            "Keeps every ring at the PA (deg) tilt instead of letting it twist with radius.")))
+        form.addRow(self._help_row(self.fix_eps, self.tr(
+            "Keeps every ring at the ellipticity ε flattening. Only when you are sure of it.")))
+        form.addRow(self._help_row(self.high_harm, self.tr(
+            "Adds the boxy and disky shape terms (a3, b3, a4, b4) to the model, so they drop out "
+            "of the residual. Leave off to see them in the residual.")))
         form.addRow(pick_center_btn)
+        pick_center_btn.setToolTip(self.tr(
+            "Shows where to click: Shift+click the galaxy center in the left image."))
+        center_hint = QLabel(self.tr(
+            "Left image: Shift+click the galaxy center. The cyan ellipse then shows the starting "
+            "shape; hold Ctrl and drag it to move it. Drag to pan, mouse wheel to zoom (both panes follow)."))
+        center_hint.setWordWrap(True)
+        soft_text(center_hint)
+        form.addRow(center_hint)
 
         form.addRow(QLabel(self.tr("<b>Center / Shape</b>")))
         form.addRow(self.center_label)
@@ -532,8 +595,9 @@ class IsophoteModelerDialog(QDialog):
 
         form.addRow(QLabel(self.tr("<b>Wedge Mask</b>")))
         wr = QWidget(); wr_l = QHBoxLayout(wr); wr_l.setContentsMargins(0,0,0,0)
-        wr_l.addWidget(self.use_wedge); wr_l.addWidget(QLabel("PA0")); wr_l.addWidget(self.wedge_pa)
-        wr_l.addWidget(QLabel(self.tr("±width/2"))); wr_l.addWidget(self.wedge_width)
+        lbl_wpa = QLabel("PA0"); lbl_wwid = QLabel(self.tr("±width/2"))
+        wr_l.addWidget(self.use_wedge); wr_l.addWidget(lbl_wpa); wr_l.addWidget(self.wedge_pa)
+        wr_l.addWidget(lbl_wwid); wr_l.addWidget(self.wedge_width)
         form.addRow(wr)
         form.addRow(self.hq_interp)
         form.addRow(self.preview_blend)
@@ -554,6 +618,48 @@ class IsophoteModelerDialog(QDialog):
         resid_row, self._resid_lowres_hint = self._make_export_row("resid")
         form.addRow(model_row); form.addRow(resid_row)
 
+        # tooltips (the form's own row labels get the same text)
+        for w_, tip in (
+            (self.sma0, self.tr("Size (semi-major axis, in pixels) of the first ellipse fitted; the fit "
+                                "grows and shrinks from it. Set it near the galaxy's half-light radius (cyan ellipse).")),
+            (self.minsma, self.tr("Smallest ellipse fitted, in pixels (magenta dotted ellipse). Raise it a few "
+                                  "pixels when seeing blurs the core.")),
+            (self.maxsma, self.tr("Largest ellipse fitted, in pixels (yellow dashed ellipse). Set it just inside "
+                                  "the galaxy's visible edge; bigger fits sky noise and takes longer.")),
+            (self.step, self.tr("Growth from one ring to the next: each ellipse is (1 + step) times the previous "
+                                "one. Smaller = more rings, finer model, slower fit.")),
+            (self.sclip, self.tr("Samples more than this many sigma from a ring's mean are ignored, so stars on "
+                                 "the ring don't pull the fit. Lower = stricter. Typical 3.")),
+            (self.nclip, self.tr("How many rounds of sigma clipping each ring gets; 0 turns clipping off. "
+                                 "Raise to 2 or 3 if a bright star still distorts the fit.")),
+            (self.eps, self.tr("Starting flattening: 0 = circle, 0.5 = twice as long as wide. "
+                               "Match the cyan ellipse to the galaxy's shape.")),
+            (self.pa_deg, self.tr("Starting tilt of the ellipse's long axis, in degrees (0 = horizontal). "
+                                  "Match the cyan ellipse to the galaxy's tilt.")),
+        ):
+            w_.setToolTip(tip)
+            lab_ = form.labelForField(w_)
+            if lab_ is not None:
+                lab_.setToolTip(tip)
+        self.use_wedge.setToolTip(self.tr(
+            "Leaves a pie-slice out of the fit, for a star, jet or companion galaxy on one side. "
+            "The shaded area on the left image shows what is left out."))
+        tip = self.tr("Direction of the left-out wedge's center line, in degrees around the fit center.")
+        self.wedge_pa.setToolTip(tip); lbl_wpa.setToolTip(tip)
+        tip = self.tr("Full width of the left-out wedge, in degrees; it spans half this on each side of PA0.")
+        self.wedge_width.setToolTip(tip); lbl_wwid.setToolTip(tip)
+        self.quick_preview.setToolTip(self.tr(
+            "Fits on a 4× smaller copy of the image (about 4× faster, same ring spacing as the full fit), "
+            "then scales the model back up. Use while adjusting; turn off for the final fit."))
+        self.preview_blend.setToolTip(self.tr(
+            "Right pane shows the residual inside the outer fit ellipse and the original image outside "
+            "it. Also applies to New Doc: Residual (visible)."))
+        self.save_resid_shifted.setToolTip(self.tr(
+            "Adds a constant so the lowest residual value is 0 when saving FITS. The amount is "
+            "written to the PEDESTAL header keyword."))
+        run_btn.setToolTip(self.tr(
+            "Fits ellipses to the galaxy and shows the residual (image minus model) in the right pane."))
+
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.left); split.addWidget(self.right)
         split.setSizes([700, 700])
@@ -571,10 +677,10 @@ class IsophoteModelerDialog(QDialog):
         root.addLayout(grip_row)
 
         # connections
-        pick_center_btn.clicked.connect(lambda: QMessageBox.information(
-            self, self.tr("Center Picking"),
-            self.tr("Shift+LeftClick in the left image to set the center.\n"
-                    "Hold Ctrl and drag the cyan ellipse to adjust.")
+        pick_center_btn.clicked.connect(lambda: point_at(
+            self.left,
+            self.tr("Hold Shift and left-click the galaxy center in this image. "
+                    "Then hold Ctrl and drag the cyan ellipse to fine-tune it.")
         ))
         for s in (self.sma0, self.maxsma, self.eps, self.pa_deg, self.minsma):
             s.valueChanged.connect(lambda _=None: self._create_or_update_overlay())
@@ -595,7 +701,7 @@ class IsophoteModelerDialog(QDialog):
                 other = 4 if ds == 1 else 1
                 other_spr = self._perf.get(other)
                 if other_spr is not None:
-                    spr = other_spr * ((other / ds) ** 2)
+                    spr = other_spr * (other / ds)   # per-ring cost ~ perimeter ~ d
             if spr is not None and n > 0:
                 eta_sec = spr * n
                 s = max(0.0, float(eta_sec))
@@ -614,7 +720,7 @@ class IsophoteModelerDialog(QDialog):
                 new_step = max(st, (mx - mn) / 10000.0)
                 if abs(new_step - st) > 1e-12:
                     self.step.setValue(new_step)
-        for s in (self.minsma, self.maxsma, self.step):
+        for s in (self.sma0, self.minsma, self.maxsma, self.step):
             s.valueChanged.connect(lambda _=None: self._update_ring_estimate())
         self._update_ring_estimate()
 
@@ -622,7 +728,7 @@ class IsophoteModelerDialog(QDialog):
         self._update_lowres_hints()
         self.quick_preview.stateChanged.connect(lambda _=None: self._update_lowres_hints())
         self.normalize_input.stateChanged.connect(lambda _=None: self._recompute_input_view())
-        self._update_wedge_overlay()
+        self._create_or_update_overlay()   # seed / min / max ellipses (and wedge) from the start
 
         # Factory = as built; the fit centre is state too.
         self._factory = snapshot_controls(self)
@@ -662,6 +768,11 @@ class IsophoteModelerDialog(QDialog):
         self._in01 = self._compute_input01()
         pix = self._np_to_qpix_linear01(self._in01)
         self.left.setSceneImage(pix, self._in01.shape)
+        # That is a new scene: carry the overlays over (addItem takes each
+        # out of the old scene, which is deleted later).
+        for it in (self._ellipse_item, self._min_item, self._max_item, self._wedge_item):
+            if it is not None:
+                self.left.scene().addItem(it)
         if self._resid is None:
             self.right.setSceneImage(pix, self._in01.shape)
         else:
@@ -678,22 +789,32 @@ class IsophoteModelerDialog(QDialog):
         row = QWidget(self); lay = QHBoxLayout(row); lay.setContentsMargins(0,0,0,0)
         save_btn = QPushButton(self.tr("Save Model FITS…") if which == "model"
                                else self.tr("Save Resid FITS…"), row)
+        save_btn.setToolTip(self.tr("Saves the model as a 32-bit FITS file with the fit settings in the header.")
+                            if which == "model" else
+                            self.tr("Saves the residual (image minus model) as a 32-bit FITS file with the fit "
+                                    "settings in the header."))
         save_btn.clicked.connect(lambda: self._save_fits(which=which))
         lay.addWidget(save_btn, 0)
 
         new_btn = QPushButton(self.tr("New Doc: Model (normalized)") if which == "model"
                               else self.tr("New Doc: Resid (normalized)"), row)
+        new_btn.setToolTip(self.tr("Opens the model as a new image, rescaled so its lowest value is 0 and highest is 1.")
+                           if which == "model" else
+                           self.tr("Opens the residual as a new image, rescaled so its lowest value is 0 and "
+                                   "highest is 1."))
         new_btn.clicked.connect(lambda: self._push_product(which=which, variant="normalized"))
         lay.addWidget(new_btn, 0)
 
         if which == "resid":
             vis_btn = QPushButton(self.tr("New Doc: Residual (visible)"), row)
-            vis_btn.setToolTip(self.tr("Push exactly what you see in the right preview pane"))
+            vis_btn.setToolTip(self.tr("Opens exactly what the right pane shows as a new image."))
             vis_btn.clicked.connect(lambda: self._push_product(which="resid", variant="visible"))
             lay.addWidget(vis_btn, 0)
 
             stretch_btn = QPushButton(self.tr("New Doc: Residual (stretched)"), row)
-            stretch_btn.setToolTip(self.tr("Symmetric preview stretch (0 → gray)"))
+            stretch_btn.setToolTip(self.tr(
+                "Opens the residual as a new image with zero at mid-gray over the whole frame: "
+                "extra light shows lighter, missing light darker."))
             stretch_btn.clicked.connect(lambda: self._push_product(which="resid", variant="stretched"))
             lay.addWidget(stretch_btn, 0)
 
@@ -704,20 +825,11 @@ class IsophoteModelerDialog(QDialog):
 
     def _update_ring_estimate(self):
         """Update the '≈ N rings' label (and ETA if we have a profile)."""
-        mn = float(self.minsma.value())
-        mx = float(self.maxsma.value())
-        st = max(1e-6, float(self.step.value()))
-        rings = int(max(0, (mx - mn) / st))
-
-        # Soft cap to ~10k rings by raising step if needed
-        if rings > 10000:
-            new_step = (mx - mn) / 10000.0
-            if new_step > st:
-                self.step.setValue(new_step)
-                st = new_step
-                rings = int(max(0, (mx - mn) / st))
-
         ds = 4 if self.quick_preview.isChecked() else 1
+        # Geometric growth keeps this under ~1000 even at step 0.01, so the
+        # old 10 000-ring cap (which raised the step) can never apply.
+        rings = _estimate_ring_count(self.sma0.value(), self.minsma.value(),
+                                     self.maxsma.value(), self.step.value(), ds)
         txt = self.tr("≈ {0:,} rings").format(rings)
 
         # Seconds-per-ring profile (EMA-learned); scale from the other ds if missing
@@ -725,7 +837,7 @@ class IsophoteModelerDialog(QDialog):
         if spr is None:
             other = 4 if ds == 1 else 1
             if self._perf.get(other) is not None:
-                spr = self._perf[other] * ((other / ds) ** 2)
+                spr = self._perf[other] * (other / ds)   # per-ring cost ~ perimeter ~ d
 
         if spr is not None and rings > 0:
             eta = self._humanize_secs(spr * rings)
@@ -982,8 +1094,8 @@ class IsophoteModelerDialog(QDialog):
             downsample=4 if self.quick_preview.isChecked() else 1,
         )
 
-        n_est = int(max(0, (p["maxsma"] - p["minsma"]) / max(1e-6, p["step"])))
         ds    = int(max(1, p["downsample"]))
+        n_est = _estimate_ring_count(p["sma0"], p["minsma"], p["maxsma"], p["step"], ds)
         self._last_run_timer = (time.perf_counter(), n_est, ds)
 
         spr = self._perf.get(ds)
@@ -991,7 +1103,7 @@ class IsophoteModelerDialog(QDialog):
             other = 4 if ds == 1 else 1
             other_spr = self._perf.get(other)
             if other_spr is not None:
-                spr = other_spr * ((other / ds) ** 2)
+                spr = other_spr * (other / ds)   # per-ring cost ~ perimeter ~ d
         busy_hint = ""
         if spr is not None and n_est > 0:
             eta_sec = spr * n_est
@@ -1154,8 +1266,8 @@ class IsophoteModelerDialog(QDialog):
             return
         arr = self._resid if which == "resid" else self._model
         if arr is None:
-            QMessageBox.information(self, "GLIMR", self.tr("Run the fit first to generate the resid.")
-                                    if which == "resid" else self.tr("Run the fit first to generate the model."))
+            point_at(self._run_btn, self.tr("Click Fit Model first; it makes the residual.")
+                     if which == "resid" else self.tr("Click Fit Model first; it makes the model."))
             return
 
         step_name = f"Isophote {which.capitalize()}"
@@ -1252,9 +1364,8 @@ class IsophoteModelerDialog(QDialog):
     def _save_fits(self, which="resid"):
         arr = self._resid if which == "resid" else self._model
         if arr is None:
-            QMessageBox.information(self, self.tr("Nothing to save"),
-                                    self.tr("Run the fit first to generate the resid.")
-                                    if which == "resid" else self.tr("Run the fit first to generate the model."))
+            point_at(self._run_btn, self.tr("Click Fit Model first; it makes the residual.")
+                     if which == "resid" else self.tr("Click Fit Model first; it makes the model."))
             return
         fn, _ = QFileDialog.getSaveFileName(self, self.tr("Save resid FITS") if which == "resid"
                                             else self.tr("Save model FITS"),
@@ -1284,7 +1395,7 @@ class IsophoteModelerDialog(QDialog):
             hdr["ISO_SMA0"]  = (float(p.get("sma0", np.nan)),      "Initial SMA (px)")
             hdr["ISO_MIN"]   = (float(p.get("minsma", np.nan)),    "Min SMA (px)")
             hdr["ISO_MAX"]   = (float(p.get("maxsma", np.nan)),    "Max SMA (px)")
-            hdr["ISO_STEP"]  = (float(p.get("step", np.nan)),      "SMA step (px)")
+            hdr["ISO_STEP"]  = (float(p.get("step", np.nan)),      "SMA growth per ring: x(1+step)")
             hdr["ISO_SCLIP"] = (float(p.get("sclip", np.nan)),     "Sigma clip")
             hdr["ISO_NCLIP"] = (_safe_int(p.get("nclip", 0), default=0), "Sigma clip iters")
             hdr["ISO_FXC"]   = (bool(p.get("fix_center", False)),  "Fix center")

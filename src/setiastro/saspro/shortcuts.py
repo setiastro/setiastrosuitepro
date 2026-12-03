@@ -45,25 +45,87 @@ def _tr_ctx(context: str, text: str) -> str:
     return QCoreApplication.translate(context, text) if text else text
 
 
+def _label_tips(root: QWidget) -> None:
+    """Give each label the tooltip of the control it names, so hovering
+    either one explains it: a QFormLayout row's label, a QGridLayout cell's
+    left neighbour, a QBoxLayout item's predecessor. Labels that already
+    have a tooltip, and controls without one, are left alone."""
+    from PyQt6.QtWidgets import QBoxLayout, QLayout
+
+    def _tip_of(item, nested: bool = False) -> str:
+        # nested: a form row's field may be a row layout; take its first control
+        if item is None:
+            return ""
+        w = item.widget()
+        if w is None and nested and item.layout() is not None:
+            sub = item.layout()
+            w = next((sub.itemAt(i).widget() for i in range(sub.count())
+                      if sub.itemAt(i).widget() is not None
+                      and not isinstance(sub.itemAt(i).widget(), QLabel)), None)
+        if w is None or isinstance(w, QLabel):
+            return ""
+        return w.toolTip()
+
+    def _give(item, tip: str) -> None:
+        lab = item.widget() if item is not None else None
+        if tip and isinstance(lab, QLabel) and not lab.toolTip():
+            lab.setToolTip(tip)
+
+    for lay in root.findChildren(QLayout):
+        try:
+            if isinstance(lay, QFormLayout):
+                for r in range(lay.rowCount()):
+                    _give(lay.itemAt(r, QFormLayout.ItemRole.LabelRole),
+                          _tip_of(lay.itemAt(r, QFormLayout.ItemRole.FieldRole), nested=True))
+            elif isinstance(lay, QGridLayout):
+                for r in range(lay.rowCount()):
+                    for c in range(lay.columnCount() - 1):
+                        _give(lay.itemAtPosition(r, c), _tip_of(lay.itemAtPosition(r, c + 1)))
+            elif isinstance(lay, QBoxLayout):
+                for i in range(lay.count() - 1):
+                    _give(lay.itemAt(i), _tip_of(lay.itemAt(i + 1)))
+        except Exception:
+            pass
+
+
 # Cheat sheet. Keys: ShortcutCanvas.keyPressEvent. Toolbar drags:
-# _start_drag_for_action (any of Alt/Ctrl/Shift starts one; Alt also carries
-# the command, so a view accepts the drop). Canvas: ShortcutButton handlers.
+# DraggableToolBar.eventFilter -> _start_unified_drag_for_button (no modifier
+# needed; the drop target decides what happens). Canvas: ShortcutButton handlers.
 declare_key("Delete", QT_TRANSLATE_NOOP("CheatSheet", "Delete the selected desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"))
 declare_key("Backspace", QT_TRANSLATE_NOOP("CheatSheet", "Delete the selected desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"))
 declare_key("Ctrl+A", QT_TRANSLATE_NOOP("CheatSheet", "Select all desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"))
-declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Alt, Ctrl or Shift+drag a toolbar button onto the canvas"), QT_TRANSLATE_NOOP("CheatSheet", "Toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Create a desktop shortcut for that command"))
-declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Alt+drag a toolbar button onto a view"), QT_TRANSLATE_NOOP("CheatSheet", "Toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Run that command on the view"))
+declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a toolbar button onto empty canvas"), QT_TRANSLATE_NOOP("CheatSheet", "Toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Create a desktop shortcut for that command"))
+declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a toolbar button onto a view"), QT_TRANSLATE_NOOP("CheatSheet", "Toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Run that command on the view"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Double-click a desktop shortcut"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Open its tool, with its preset if it has one"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a desktop shortcut onto a view"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Run its command and preset on that view"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Move them; a selection moves together"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Ctrl/Shift+click a desktop shortcut"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Add it to or remove it from the selection"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag on empty canvas"), QT_TRANSLATE_NOOP("CheatSheet", "Desktop shortcuts"), QT_TRANSLATE_NOOP("CheatSheet", "Rubber-band select; hold Ctrl/Shift to add"))
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a tool window's grip, a desktop shortcut or a History step onto Essentials"), QT_TRANSLATE_NOOP("CheatSheet", "Toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Add that tool to Essentials"))
+declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a desktop shortcut or a tool window's grip onto an All Tools toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Put that tool there (a pinned script too)"))
+declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Right-click a toolbar button"), QT_TRANSLATE_NOOP("CheatSheet", "Toolbar"), QT_TRANSLATE_NOOP("CheatSheet", "Add or remove a divider beside it"))
 
 SASS_KIND   = "sas.shortcuts"
 SASS_VER    = 1
 
 TOOLBAR_REORDER_MIME = "application/x-saspro-toolbar-reorder"
+
+# A saved toolbar order (DraggableToolBar._persist_order) lists command ids. An
+# item with none -- Essentials' search box and Start Panel button -- goes in it
+# by this token property ("@search", "@start_panel"), and a divider as "|".
+TOOLBAR_TOKEN_PROP = "toolbar_token"
+DIVIDER_SLOT = "|"
+
+
+def toolbar_slot(act: QAction) -> str:
+    """What a saved toolbar order calls this item: its command id, its token,
+    or "|" for a divider. "" for an item it can't name (kept at the end)."""
+    if act.isSeparator():
+        return DIVIDER_SLOT
+    return str(act.property("command_id") or act.objectName()
+               or act.property(TOOLBAR_TOKEN_PROP) or "")
+
+
 # Accept these endings (case-insensitive)
 # What a file dropped on the workspace or on a view may be: everything File >
 # Open lists (file_mixin.open_files) plus .fts.gz, which load_image reads.
@@ -266,7 +328,8 @@ class DraggableToolBar(QToolBar):
 
 
     def _persist_order(self):
-        """Persist current action order (by command_id/objectName) to QSettings."""
+        """Persist the current order to QSettings: command ids, the tokens of
+        items without one, and "|" for each divider (toolbar_slot)."""
         if not self._settings_key:
             return
 
@@ -277,13 +340,50 @@ class DraggableToolBar(QToolBar):
             from PyQt6.QtCore import QSettings
             s = QSettings()
 
-        ids: list[str] = []
-        for act in self.actions():
-            cid = act.property("command_id") or act.objectName()
-            if cid:
-                ids.append(str(cid))
-
+        ids = [slot for slot in (toolbar_slot(a) for a in self.actions()) if slot]
         s.setValue(self._settings_key, ids)
+
+    # ── dividers ──
+    def _add_divider_items(self, m: QMenu, act: QAction):
+        """Right-click on an item: a divider before it and after it, Add or
+        Remove by whether there is one."""
+        if self.objectName() == "Hidden":
+            return
+        acts = self.actions()
+        if act not in acts:
+            return
+        i = acts.index(act)
+        prev = acts[i - 1] if i > 0 else None
+        nxt = acts[i + 1] if i + 1 < len(acts) else None
+        m.addSeparator()
+        if prev is not None and prev.isSeparator():
+            m.addAction(self.tr("Remove Divider Before"), lambda: self._remove_divider(prev))
+        else:
+            m.addAction(self.tr("Add Divider Before"), lambda: self._insert_divider(act))
+        if nxt is not None and nxt.isSeparator():
+            m.addAction(self.tr("Remove Divider After"), lambda: self._remove_divider(nxt))
+        else:
+            m.addAction(self.tr("Add Divider After"), lambda: self._insert_divider(nxt))
+
+    def _insert_divider(self, before: QAction | None):
+        if before is None or before not in self.actions():
+            self.addSeparator()
+        else:
+            self.insertSeparator(before)
+        self._persist_order()
+
+    def _remove_divider(self, sep: QAction):
+        if sep in self.actions():
+            self.removeAction(sep)
+            sep.deleteLater()
+            self._persist_order()
+
+    def _divider_menu_item(self, m: QMenu, pos: QPoint):
+        """Right-click on a divider itself: Remove Divider, first."""
+        act = self.actionAt(pos)
+        if act is not None and act.isSeparator():
+            m.addAction(self.tr("Remove Divider"), lambda: self._remove_divider(act))
+            m.addSeparator()
 
 
     def _is_locked(self) -> bool:
@@ -306,16 +406,27 @@ class DraggableToolBar(QToolBar):
             btn = self.widgetForAction(act)
             if isinstance(btn, QToolButton):
                 btn.installEventFilter(self)
+            elif act.isSeparator() and btn is not None:
+                # A divider is dragged like a button (_divider_mouse).
+                btn.installEventFilter(self)
+                btn.setCursor(Qt.CursorShape.OpenHandCursor)
         elif t == QEvent.Type.ActionRemoved:
             act = e.action()
             btn = self.widgetForAction(act)
-            if isinstance(btn, QToolButton):
+            if isinstance(btn, QToolButton) or (act.isSeparator() and btn is not None):
                 try:
                     btn.removeEventFilter(self)
                 except Exception:
                     pass
 
     def eventFilter(self, obj, ev):
+        if (not isinstance(obj, QToolButton) and ev.type() in (
+                QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove,
+                QEvent.Type.MouseButtonRelease)
+                and isinstance(obj, QWidget) and obj.parent() is self):
+            act = self._find_action_for_button(obj)
+            if act is not None and act.isSeparator():
+                return self._divider_mouse(obj, ev)
         if isinstance(obj, QToolButton):
             # RIGHT CLICK → show "Create Desktop Shortcut"
             if ev.type() == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.RightButton:
@@ -356,9 +467,15 @@ class DraggableToolBar(QToolBar):
                     if delta.manhattanLength() > QApplication.startDragDistance():
                         act = self._find_action_for_button(obj)
                         if act is not None:
-                            self._start_unified_drag_for_button(
-                                obj, act, allow_reorder=not self._is_locked()
-                            )
+                            if self._action_id(act):
+                                self._start_unified_drag_for_button(
+                                    obj, act, allow_reorder=not self._is_locked()
+                                )
+                            elif act.property(TOOLBAR_TOKEN_PROP) and not self._is_locked():
+                                # Essentials' Start Panel: no command to run or
+                                # make a shortcut of; it only moves (along its
+                                # bar, or to the other Essentials bar).
+                                self._start_reorder_drag_for_button(obj)
                             self._suppress_release.add(obj)
                         self._press_pos.pop(obj, None)
                         self._press_had_mod.pop(obj, None)
@@ -471,6 +588,37 @@ class DraggableToolBar(QToolBar):
         drag.setHotSpot(pm.rect().center())
         drag.exec(Qt.DropAction.MoveAction)
 
+    def _divider_mouse(self, w: QWidget, ev) -> bool:
+        """A divider's mouse events: a left drag moves it along this bar or to
+        another bar of the same set (Essentials, or All Tools), unless Lock
+        Toolbar Icons is on. Right-click reaches contextMenuEvent (Remove)."""
+        t = ev.type()
+        if t == QEvent.Type.MouseButtonPress:
+            if ev.button() == Qt.MouseButton.LeftButton:
+                self._press_pos[w] = ev.globalPosition().toPoint()
+                return True
+            return False
+        if t == QEvent.Type.MouseMove:
+            start = self._press_pos.get(w)
+            if start is None or not (ev.buttons() & Qt.MouseButton.LeftButton):
+                return False
+            if (ev.globalPosition().toPoint() - start).manhattanLength() <= QApplication.startDragDistance():
+                return True
+            self._press_pos.pop(w, None)
+            if not self._is_locked():
+                md = QMimeData()
+                md.setData(TOOLBAR_REORDER_MIME, b"1")
+                drag = QDrag(w)                  # _reorder_source finds the divider from here
+                drag.setMimeData(md)
+                pm = QPixmap(max(6, w.width()), max(16, w.height()))
+                pm.fill(Qt.GlobalColor.transparent)
+                w.render(pm)
+                drag.setPixmap(pm)
+                drag.setHotSpot(QPoint(pm.width() // 2, pm.height() // 2))
+                drag.exec(Qt.DropAction.MoveAction)
+            return True
+        self._press_pos.pop(w, None)             # release
+        return False
 
     def _find_action_for_button(self, btn: QToolButton) -> QAction | None:
         # Find the QAction that owns this toolbutton
@@ -480,58 +628,157 @@ class DraggableToolBar(QToolBar):
         return None
 
     def _accepts_reorder_from(self, src_tb) -> bool:
-        """A button dragged from src_tb may be dropped here: any full toolbar.
-        An Essentials button never leaves its own bar (EssentialsToolBar)."""
+        """A tool's button dragged from src_tb may be dropped here: any full
+        toolbar. Not an Essentials one, which another Essentials bar takes as
+        an add (_dropped_tool). Dividers and the search box: _accepts_reorder."""
         return isinstance(src_tb, DraggableToolBar) and not src_tb.is_essentials
 
+    # ── where a drag comes from and where a drop goes ──
+    def _item_action_for_widget(self, w) -> QAction | None:
+        """The item whose widget on this bar is w or holds w (a widget item,
+        such as the search box, has children under the mouse)."""
+        while isinstance(w, QWidget) and w.parent() is not self:
+            w = w.parent()
+        return self._find_action_for_button(w) if isinstance(w, QWidget) else None
+
+    def _action_at(self, pos: QPoint) -> QAction | None:
+        """actionAt(), also over a widget item."""
+        act = self.actionAt(pos)
+        if act is None:
+            act = self._item_action_for_widget(self.childAt(pos))
+        return act
+
+    def _insert_point(self, pos: QPoint) -> QAction | None:
+        """The item a drop at pos goes before: the one under it, or the next
+        one when pos is past its middle. None means the end of the bar."""
+        target = self._action_at(pos)
+        if target is None:
+            return None
+        w = self.widgetForAction(target)
+        if w is not None:
+            g = w.geometry()
+            past = (pos.y() > g.center().y() if self.orientation() == Qt.Orientation.Vertical
+                    else pos.x() > g.center().x())
+            if past:
+                acts = self.actions()
+                i = acts.index(target) + 1
+                return acts[i] if i < len(acts) else None
+        return target
+
+    @staticmethod
+    def _reorder_source(e):
+        """(toolbar, item) a move drag comes from: a toolbar button, or the
+        grip of a widget item. (None, None) for anything else."""
+        w = e.source()
+        while isinstance(w, QWidget):
+            p = w.parent()
+            if isinstance(p, DraggableToolBar):
+                return p, p._find_action_for_button(w)
+            w = p
+        return None, None
+
+    def _accepts_reorder(self, e) -> bool:
+        if not e.mimeData().hasFormat(TOOLBAR_REORDER_MIME):
+            return False
+        src_tb, act = self._reorder_source(e)
+        if act is None or src_tb is None:
+            return False
+        if src_tb is self:
+            return True
+        if act.isSeparator() or not self._action_id(act):
+            # A divider, the search box or Essentials' Start Panel: to another
+            # bar of the same set (Essentials, or All Tools), never Hidden.
+            return (src_tb.is_essentials == self.is_essentials
+                    and self.objectName() != "Hidden")
+        return self._accepts_reorder_from(src_tb)
+
+    def _dropped_command(self, e) -> QAction | None:
+        """A tool dragged here from outside the toolbars -- a desktop shortcut
+        (a pinned script too), a tool window's grip, a History step -- to put
+        on this full toolbar, as Essentials takes them. A toolbar button's own
+        drag is a move (the reorder payload, which the lock leaves out)."""
+        if self.is_essentials or self.objectName() == "Hidden":
+            return None
+        w = e.source()
+        while isinstance(w, QWidget):
+            if isinstance(w, QToolBar):
+                return None
+            w = w.parent()
+        cid = _dragged_command_id(e.mimeData())
+        act = getattr(self.window(), "_toolbar_candidate", lambda c: None)(cid)
+        if act is None or act in self.actions():
+            return None
+        return act
+
+    def _toolbar_edited(self):
+        """A move rebuilds the moved button, and with it any dropdown menu."""
+        fn = getattr(self.window(), "_after_toolbar_edit", None)
+        if fn is not None:
+            fn()
+
     def dragEnterEvent(self, e):
-        # Accept toolbar-reorder drags from any DraggableToolBar
-        if e.mimeData().hasFormat(TOOLBAR_REORDER_MIME):
-            src = e.source()
-            if isinstance(src, QToolButton) and self._accepts_reorder_from(src.parent()):
-                e.acceptProposedAction()
-                return
+        # Moves from any DraggableToolBar that may drop here
+        if self._accepts_reorder(e):
+            e.acceptProposedAction()
+            return
+        if self._dropped_command(e) is not None:
+            e.setDropAction(Qt.DropAction.CopyAction)
+            e.accept()
+            return
         super().dragEnterEvent(e)
 
     def dragMoveEvent(self, e):
-        if e.mimeData().hasFormat(TOOLBAR_REORDER_MIME):
-            src = e.source()
-            if isinstance(src, QToolButton) and self._accepts_reorder_from(src.parent()):
-                e.acceptProposedAction()
-                return
+        if self._accepts_reorder(e):
+            e.acceptProposedAction()
+            return
+        if self._dropped_command(e) is not None:
+            e.setDropAction(Qt.DropAction.CopyAction)
+            e.accept()
+            return
         super().dragMoveEvent(e)
 
     def dropEvent(self, e):
-        if e.mimeData().hasFormat(TOOLBAR_REORDER_MIME):
-            src_btn = e.source()
-            if isinstance(src_btn, QToolButton):
-                src_tb = src_btn.parent()
-                if self._accepts_reorder_from(src_tb):
-                    # Find the QAction that belongs to the dragged button
-                    src_act = src_tb._find_action_for_button(src_btn)
-                    if src_act is None:
-                        e.ignore()
-                        return
+        pos = e.position().toPoint()
+        if self._accepts_reorder(e):
+            src_tb, src_act = self._reorder_source(e)
+            before = self._insert_point(pos)
+            if before is not src_act:            # dropped on its own left half: stays
+                # Remove from source toolbar and insert into this one
+                src_tb.removeAction(src_act)
+                if src_act.isSeparator() and src_tb is not self:
+                    # A divider belongs to its bar (addSeparator): a new one here.
+                    src_act.deleteLater()
+                    src_act = QAction(self)
+                    src_act.setSeparator(True)
+                if before is None or before not in self.actions():
+                    self.addAction(src_act)
+                else:
+                    self.insertAction(before, src_act)
+                if src_act.isSeparator():
+                    # Dropped next to a divider: the two are one.
+                    acts = self.actions()
+                    i = acts.index(src_act)
+                    if ((i > 0 and acts[i - 1].isSeparator())
+                            or (i + 1 < len(acts) and acts[i + 1].isSeparator())):
+                        self.removeAction(src_act)
+                        src_act.deleteLater()
 
-                    pos = e.position().toPoint()
-                    target_act = self.actionAt(pos)
+                # Persist order for both toolbars
+                self._persist_order()
+                if src_tb is not self:
+                    src_tb._persist_order()
+                    # Also persist the cross-toolbar assignment
+                    self._update_assignment_for_action(src_act)
+                self._toolbar_edited()
+            e.acceptProposedAction()
+            return
 
-                    # Remove from source toolbar and insert into this one
-                    src_tb.removeAction(src_act)
-                    if target_act is None:
-                        self.addAction(src_act)
-                    else:
-                        self.insertAction(target_act, src_act)
-
-                    # Persist order for both toolbars
-                    self._persist_order()
-                    if src_tb is not self:
-                        src_tb._persist_order()
-                        # Also persist the cross-toolbar assignment
-                        self._update_assignment_for_action(src_act)
-
-                    e.acceptProposedAction()
-                    return
+        act = self._dropped_command(e)
+        if act is not None:
+            self.window()._add_to_toolbar(act, self, self._insert_point(pos))
+            e.setDropAction(Qt.DropAction.CopyAction)
+            e.accept()
+            return
 
         super().dropEvent(e)
 
@@ -587,11 +834,12 @@ class DraggableToolBar(QToolBar):
         if cid:
             m.addSeparator()
             m.addAction(self.tr("Hide this icon"), lambda: self.parent()._hide_action_to_hidden_toolbar(act))
+        self._add_divider_items(m, act)
 
 
-        # (Optional) teach users about Alt+Drag:
+        # Teach the drag: no modifier needed (eventFilter / unified drag)
         m.addSeparator()
-        tip = m.addAction(self.tr("Tip: Alt+Drag to create"))
+        tip = m.addAction(self.tr("Tip: drag this button onto empty canvas to create a shortcut, or onto an image to run it there"))
         tip.setEnabled(False)
 
         m.exec(gpos)
@@ -612,8 +860,9 @@ class DraggableToolBar(QToolBar):
             a.setEnabled(act not in tb.actions())
 
     def contextMenuEvent(self, ev):
-        # Right-click on empty toolbar area
+        # Right-click on empty toolbar area, or on a divider
         m = QMenu(self)
+        self._divider_menu_item(m, ev.pos())
 
         # 0. Essentials / All Tools
         mode_acts = getattr(self.window(), "_toolbar_mode_actions", None)
@@ -662,6 +911,12 @@ class DraggableToolBar(QToolBar):
         reset_all = m.addAction(self.tr("Reset to Factory Layout..."))
         reset_all.setStatusTip(self.tr("Toolbars, panels, theme and background go back to how a new install starts"))
         reset_all.triggered.connect(lambda: getattr(self.window(), "_reset_all_toolbars_to_factory", lambda: None)())
+
+        m.addSeparator()
+        tip = m.addAction(self.tr("Tip: drag a desktop shortcut or a tool window's grip here "
+                                  "to add the tool (Scripts > Pin Script to Canvas makes one "
+                                  "for a script)"))
+        tip.setEnabled(False)
 
         m.exec(ev.globalPos())
 
@@ -719,22 +974,12 @@ class EssentialsToolBar(DraggableToolBar):
         return act
 
     def _drop_before(self, pos: QPoint) -> QAction | None:
-        """Where a tool dropped at pos goes: before the button under it, or
-        after it past its middle. Never after the search box and Start Panel,
-        which have no command id and stay last."""
-        acts = self.actions()
-        target = self.actionAt(pos)
-        if target is not None and self._action_id(target):
-            w = self.widgetForAction(target)
-            if w is not None:
-                g = w.geometry()
-                past = (pos.y() > g.center().y() if self.orientation() == Qt.Orientation.Vertical
-                        else pos.x() > g.center().x())
-                if past:
-                    i = acts.index(target) + 1
-                    return acts[i] if i < len(acts) else None
-            return target
-        return next((a for a in acts if not self._action_id(a)), None)
+        """Where a tool dropped at pos goes: before the item under it, or
+        after it past its middle. Dropped on no item: at the end of the tools,
+        ahead of the search box and Start Panel when they end the bar."""
+        if self._action_at(pos) is not None:
+            return self._insert_point(pos)
+        return getattr(self.window(), "_essentials_tail", lambda tb: None)(self)
 
     def dragEnterEvent(self, e):
         if self._dropped_tool(e) is not None:
@@ -766,11 +1011,13 @@ class EssentialsToolBar(DraggableToolBar):
             m.addAction(self.tr("Create Desktop Shortcut"), lambda: self._add_shortcut_for_action(act))
             m.addAction(self.tr("Remove from Essentials"),
                         lambda: self.window()._remove_from_essentials(act))
+        self._add_divider_items(m, act)
         self._add_essentials_items(m)
         m.exec(gpos)
 
     def contextMenuEvent(self, ev):
         m = QMenu(self)
+        self._divider_menu_item(m, ev.pos())
         act_lock = m.addAction(self.tr("Lock Toolbar Icons"))
         act_lock.setCheckable(True)
         act_lock.setChecked(self._is_locked())
@@ -801,6 +1048,84 @@ class EssentialsToolBar(DraggableToolBar):
             for a in mode_acts:
                 m.addAction(a)
 
+
+class ToolbarItemGrip(QWidget):
+    """
+    The dotted handle at the left of a widget item on a DraggableToolBar (the
+    Essentials search box, whose own mouse presses are for typing). Dragging
+    it moves the item along its bar or to the other Essentials bar, as
+    dragging a button does, unless Lock Toolbar Icons is on; right-click
+    gives the item's menu (dividers).
+    """
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setFixedWidth(8)
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        self._press: QPoint | None = None
+
+    def _toolbar_item(self):
+        w = self
+        while isinstance(w, QWidget):
+            p = w.parent()
+            if isinstance(p, DraggableToolBar):
+                return p, p._find_action_for_button(w)
+            w = p
+        return None, None
+
+    def paintEvent(self, e):
+        from PyQt6.QtCore import QPointF
+        from PyQt6.QtGui import QPainter, QPalette
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        c = self.palette().color(QPalette.ColorRole.WindowText)
+        c.setAlpha(130)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(c)
+        h = self.height()
+        n = max(2, (h - 6) // 4)
+        y0 = (h - (n - 1) * 4) / 2.0
+        for i in range(n):
+            for x in (2.5, 5.5):
+                p.drawEllipse(QPointF(x, y0 + 4 * i), 1.0, 1.0)
+        p.end()
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton:
+            self._press = e.globalPosition().toPoint()
+            e.accept()
+            return
+        super().mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):
+        if self._press is None or not (e.buttons() & Qt.MouseButton.LeftButton):
+            return
+        if (e.globalPosition().toPoint() - self._press).manhattanLength() < QApplication.startDragDistance():
+            return
+        self._press = None
+        tb, act = self._toolbar_item()
+        if tb is None or act is None or tb._is_locked():
+            return
+        md = QMimeData()
+        md.setData(TOOLBAR_REORDER_MIME, b"1")
+        drag = QDrag(self)                       # the toolbar finds the item from here
+        drag.setMimeData(md)
+        item = tb.widgetForAction(act)
+        pm = item.grab() if item is not None else QPixmap()
+        if not pm.isNull():
+            drag.setPixmap(pm)
+            drag.setHotSpot(QPoint(self.width() // 2, pm.height() // 2))
+        drag.exec(Qt.DropAction.MoveAction)
+
+    def mouseReleaseEvent(self, e):
+        self._press = None
+        super().mouseReleaseEvent(e)
+
+    def contextMenuEvent(self, e):
+        tb, act = self._toolbar_item()
+        if tb is not None and act is not None:
+            tb._show_toolbutton_context_menu(self, act, e.globalPos())
+            e.accept()
 
 
 _PRESET_UI_IDS = {
@@ -1249,7 +1574,8 @@ class PresetDragHandle(QToolButton):
         self.setAutoRaise(True)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self.setToolTip(tooltip or self.tr(
-            "Drag to the canvas to create a shortcut with the current settings"))
+            "Drag onto empty canvas to create a shortcut with the current settings, "
+            "or drop it on an image to apply them to that image."))
 
     def mousePressEvent(self, e: QMouseEvent):
         if e.button() == Qt.MouseButton.LeftButton:
@@ -1358,9 +1684,20 @@ class ShortcutButton(QToolButton):
         self._start_geom = None
         self._did_command_drag = False
         self._moved = False
-        self.setToolTip(
-            self.tr("{0}\n• Double-click: open\n• Drag onto a view: headless apply\n• Drag on empty canvas: move").format(label)
-        )
+        self._update_tip()
+
+    def _update_tip(self):
+        """The chip's tooltip: its name and every way it reacts to the mouse
+        (mousePressEvent, _start_shortcut_drag, mouseDoubleClickEvent,
+        _context_menu). Refreshed on rename so the name stays current."""
+        self.setToolTip(self.tr(
+            "{0}\n"
+            "• Double-click: open its tool, with its preset if it has one\n"
+            "• Drag onto an image: run it on that image with its preset\n"
+            "• Drag onto empty canvas: move it\n"
+            "• Ctrl/Shift+click: add it to or remove it from the selection\n"
+            "• Right-click: run, edit or clear the preset, rename, delete"
+        ).format(self.text()))
 
     # --- Preset helpers (QSettings) -------------------------------------
     def _preset_key(self) -> str:
@@ -1395,7 +1732,8 @@ class ShortcutButton(QToolButton):
     # --- Context menu (run / preset / delete) ----------------------------
     def _context_menu(self, pos):
         m = QMenu(self)
-        m.addAction(self.tr("Run"), lambda: self._mgr.trigger(self.command_id))
+        # Run = double-click: opens the tool with this chip's preset, if it has one
+        m.addAction(self.tr("Run"), self._run_with_preset)
         m.addSeparator()
         m.addAction(self.tr("Edit Preset…"), self._edit_preset_ui)
         m.addAction(self.tr("Clear Preset"), lambda: self._save_preset(None))
@@ -1410,29 +1748,45 @@ class ShortcutButton(QToolButton):
         if not ok or not new_name.strip():
             return
         self.setText(new_name.strip())
+        self._update_tip()
         self._mgr.update_label(self.sid, new_name.strip())   # ← was self.shortcut_id
 
     def _edit_preset_ui(self):
         cid = self.command_id
         cur = self._load_preset() or {}
-        result = _open_preset_editor_for_command(self, cid, cur)
-        if result is not None:
+        if _has_preset_editor_for_command(cid):
+            result = _open_preset_editor_for_command(self, cid, cur)
+            if result is None:
+                return      # Cancel in the editor: nothing changes
             self._save_preset(result)
-            QMessageBox.information(self, self.tr("Preset saved"), self.tr("Preset stored on shortcut."))
+            QMessageBox.information(self, self.tr("Preset saved"), self.tr(
+                "Preset stored on this shortcut. Drag the shortcut onto an image to run it there with these settings."))
             return
 
-        # Fallback: JSON editor
+        # Fallback (no editor for this command): JSON editor
         raw = json.dumps(cur or {}, indent=2)
-        text, ok = QInputDialog.getMultiLineText(self, self.tr("Edit Preset (JSON)"), self.tr("Preset:"), raw)
-        if ok:
+        while True:
+            text, ok = QInputDialog.getMultiLineText(self, self.tr("Edit Preset (JSON)"), self.tr("Preset:"), raw)
+            if not ok:
+                return
             try:
                 preset = json.loads(text or "{}")
                 if not isinstance(preset, dict):
                     raise ValueError(self.tr("Preset must be a JSON object"))
-                self._save_preset(preset)
-                QMessageBox.information(self, self.tr("Preset saved"), self.tr("Preset stored on shortcut."))
             except Exception as e:
-                QMessageBox.warning(self, self.tr("Invalid JSON"), str(e))
+                # Back into the editor with the text as typed, so the fix is one edit.
+                from setiastro.saspro.widgets.action_prompt import Action, ask_action
+                if ask_action(self, self.tr("Invalid JSON"), str(e), [
+                        Action("edit", self.tr("Fix the JSON"), "recommended",
+                               self.tr("Reopens the editor with your text, to correct it.")),
+                    ]) != "edit":
+                    return
+                raw = text
+                continue
+            self._save_preset(preset)
+            QMessageBox.information(self, self.tr("Preset saved"), self.tr(
+                "Preset stored on this shortcut. Drag the shortcut onto an image to run it there with these settings."))
+            return
 
 
     def _start_command_drag(self):
@@ -1520,7 +1874,10 @@ class ShortcutButton(QToolButton):
                   Qt.DropAction.CopyAction)
 
     def mouseDoubleClickEvent(self, e: QMouseEvent):
-        # Double-click opens the tool. If this shortcut carries a preset, route
+        self._run_with_preset()
+
+    def _run_with_preset(self):
+        # Double-click / Run open the tool. If this shortcut carries a preset, route
         # through the preset-aware opener so the dialog is seeded (manual points,
         # correction mode, etc.); otherwise plain-trigger the QAction as before.
         preset = None
@@ -1530,7 +1887,30 @@ class ShortcutButton(QToolButton):
             preset = None
         self._mgr.trigger_with_preset(self.command_id, preset)
 
+    def _own_preset(self) -> Optional[dict]:
+        """This chip's own saved preset, the one deleting the chip removes
+        (not the legacy per-command fallback _load_preset may return), or None."""
+        try:
+            s = getattr(self._mgr, "settings", QSettings())
+            raw = s.value(self._preset_key(), "", type=str) or ""
+            p = json.loads(raw) if raw else None
+        except Exception:
+            return None
+        return p if isinstance(p, dict) and p else None
+
     def _delete(self):
+        # A chip with a saved preset loses it for good: ask first. Plain chips
+        # (no preset) go without a prompt.
+        if self._own_preset():
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(self, self.tr("Delete Shortcut"), self.tr(
+                "Delete the shortcut \"{0}\"? Its saved preset is deleted with it "
+                "and cannot be brought back.").format(self.text()), [
+                    Action("delete", self.tr("Delete Shortcut"), "risky",
+                           self.tr("Removes the shortcut and its preset.")),
+                ], icon="warning", cancel_label=self.tr("Keep It"))
+            if choice != "delete":
+                return
         self._mgr.delete_by_id(self.sid, persist=True)       # ← was command_id
 
 
@@ -1653,12 +2033,32 @@ class ShortcutCanvas(QWidget):
     # --- keyboard: Delete / Backspace / Ctrl+A ---
     def keyPressEvent(self, e: QKeyEvent):
         if e.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
-            self._mgr.delete_selected()
+            self._delete_selected_confirmed()
             e.accept(); return
         if e.key() == Qt.Key.Key_A and (e.modifiers() & Qt.KeyboardModifier.ControlModifier):
             self._mgr.select_in_rect(self.rect(), mode="replace")
             e.accept(); return
         super().keyPressEvent(e)
+
+    def _delete_selected_confirmed(self):
+        """Delete key: delete the selected chips, asking first when any of them
+        has a saved preset (it is deleted with the chip)."""
+        chips = [w for w in (self._mgr.widgets.get(sid) for sid in list(self._mgr.selected))
+                 if w is not None and not _is_dead(w)]
+        if len(chips) == 1 and hasattr(chips[0], "_delete"):
+            chips[0]._delete()          # its own prompt, if it has a preset
+            return
+        if any(getattr(w, "_own_preset", lambda: None)() for w in chips):
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(self, self.tr("Delete Shortcuts"), self.tr(
+                "Delete the {0} selected shortcuts? The presets saved on them are "
+                "deleted with them and cannot be brought back.").format(len(chips)), [
+                    Action("delete", self.tr("Delete Shortcuts"), "risky",
+                           self.tr("Removes the selected shortcuts and their presets.")),
+                ], icon="warning", cancel_label=self.tr("Keep Them"))
+            if choice != "delete":
+                return
+        self._mgr.delete_selected()
 
     def dragEnterEvent(self, e):
         md = e.mimeData()
@@ -1850,6 +2250,10 @@ class ShortcutCanvas(QWidget):
         menu.addSeparator()
         menu.addAction(self.tr("View Bundles…"), lambda: _open_view_bundles_from_canvas(self))
         menu.addAction(self.tr("Function Bundles…"), lambda: _open_function_bundles_from_canvas(self))
+        # Teach how shortcuts get here (dropEvent): no menu entry makes one
+        menu.addSeparator()
+        tip = menu.addAction(self.tr("Tip: drag a toolbar button or a tool window's grip here to create a desktop shortcut"))
+        tip.setEnabled(False)
         menu.exec(e.globalPos())
 
 
@@ -2509,6 +2913,10 @@ class ShortcutManager:
         w = self.widgets.get(shortcut_id)
         if w and not _is_dead(w):
             w.setText(new_label.strip())  # in case caller didn't already
+            try:
+                w._update_tip()
+            except Exception:
+                pass
         self.save_shortcuts()
 
     def get_action(self, command_id: str):
@@ -3228,8 +3636,18 @@ class _LevelsPresetDialog(QDialog):
         self.sp_white.setDecimals(6)
         self.sp_white.setSingleStep(0.001)
         self.sp_white.setValue(float(init.get("white", 1.0)))
+        self.sp_black.setToolTip(self.tr(
+            "Input level (0-1) that becomes pure black. Anything darker is clipped to 0."))
+        self.sp_mid.setToolTip(self.tr(
+            "Midtones balance between the black and white points. Lower = brighter image, "
+            "higher = darker; 0.5 leaves the midtones as they are."))
+        self.sp_white.setToolTip(self.tr(
+            "Input level (0-1) that becomes pure white. Anything brighter is clipped to 1."))
 
         self.cmb_channel = QComboBox(self)
+        self.cmb_channel.setToolTip(self.tr(
+            "L changes brightness and keeps the colors; K applies the same levels to R, G "
+            "and B; R, G or B changes that channel only."))
         self.cmb_channel.addItem(self.tr("L (Luminance)"), "L")
         self.cmb_channel.addItem(self.tr("K (Brightness / RGB linked)"), "K")
         self.cmb_channel.addItem("R", "R")
@@ -3273,6 +3691,7 @@ class _LevelsPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         black = float(self.sp_black.value())
@@ -3307,11 +3726,11 @@ class _FXPresetDialog(QDialog):
         self.setModal(True)
         self.resize(420, 420)
 
-        from setiastro.saspro.fx_module import EFFECTS
+        from setiastro.saspro.fx_module import EFFECTS, _migrate_fx_params
         self._effects = EFFECTS
         self._effects_by_key = {e["key"]: e for e in EFFECTS}
 
-        cur = dict(initial or {})
+        cur = _migrate_fx_params(initial)   # old Film Grain "mono" -> "colour"
         initial_key = cur.get("effect", self._effects[0]["key"])
         self._current_effect = self._effects_by_key.get(initial_key, self._effects[0])
         self._seed_values = {k: v for k, v in cur.items() if k != "effect"}
@@ -3407,6 +3826,7 @@ class _FXPresetDialog(QDialog):
                 row.addWidget(combo, 1)
                 self._controls_lay.addLayout(row)
                 self._param_widgets[spec.key] = ("combo", combo, spec)
+        _label_tips(self)
 
     def _on_effect_changed(self, idx: int):
         if 0 <= idx < len(self._effects):
@@ -3455,12 +3875,32 @@ class _SatChromaPresetDialog(QDialog):
         self._combo_mode = QComboBox(self)
         self._combo_mode.addItems([self.tr("Saturation  (HSV)"), self.tr("Chroma  (CIE Lab)")])
         self._combo_mode.setCurrentIndex(int(cur.get("mode", 0)))
+        self._combo_mode.setToolTip(self.tr(
+            "Saturation (HSV) scales color purity; quick, but big boosts can shift "
+            "hue and brightness. Chroma (CIE Lab) scales color strength while "
+            "keeping each pixel's hue and lightness."))
         mode_row.addWidget(self._combo_mode, 1)
         root.addLayout(mode_row)
  
+        # How the curve is edited (HueCurveCanvas mouse handlers)
+        from setiastro.saspro.widgets.theme_colors import soft_text
+        lbl_curve_help = QLabel(self.tr(
+            "On the hue curve below: drag a point up to boost that hue's color, "
+            "down to mute it, sideways to move it along the hue strip. Click empty "
+            "space to add a point; double-click or right-click a point to delete "
+            "it. The two red end points move together."
+        ), self)
+        lbl_curve_help.setWordWrap(True)
+        soft_text(lbl_curve_help, "font-size: 10px;")
+        root.addWidget(lbl_curve_help)
+
         # Curve canvas
         from setiastro.saspro.satchroma_tool import HueCurveCanvas
         self._canvas = HueCurveCanvas(self)
+        self._canvas.setToolTip(self.tr(
+            "Left to right is hue (0-360°, colors in the strip below); height is "
+            "that hue's color multiplier: 1× = no change, 0 = gray, up to 3×. "
+            "Right-click for Delete point and Reset curve."))
         pts = cur.get("points")
         if pts:
             self._canvas.set_points([(float(x), float(y)) for x, y in pts])
@@ -3481,11 +3921,18 @@ class _SatChromaPresetDialog(QDialog):
         self._sld.setValue(int(val * 100))
         self._sld.valueChanged.connect(lambda v: self._spin.setValue(v / 100.0))
         self._spin.valueChanged.connect(lambda v: self._sld.setValue(int(v * 100)))
+        tip_str = self.tr(
+            "Multiplies the whole curve: 1.00 uses it as drawn, 2.00 doubles every "
+            "hue's multiplier, 0 removes all color. The result is capped at 3×.")
+        self._sld.setToolTip(tip_str)
+        self._spin.setToolTip(tip_str)
         str_row.addWidget(self._sld, 1)
         str_row.addWidget(self._spin)
  
         btn_reset = QPushButton(self.tr("Reset Curve"))
         btn_reset.setFixedWidth(84)
+        btn_reset.setToolTip(self.tr(
+            "Return every hue to 1× (no change). Mode and Global strength are kept."))
         btn_reset.clicked.connect(self._canvas.reset_points)
         str_row.addWidget(btn_reset)
         root.addLayout(str_row)
@@ -3493,6 +3940,9 @@ class _SatChromaPresetDialog(QDialog):
         # Mask
         self._chk_mask = QCheckBox(self.tr("Respect active mask"), self)
         self._chk_mask.setChecked(bool(cur.get("use_mask", True)))
+        self._chk_mask.setToolTip(self.tr(
+            "When the image has an active mask, change only the masked (white) "
+            "areas; black areas keep their original color. No effect without a mask."))
         root.addWidget(self._chk_mask)
  
         # OK / Cancel
@@ -3504,6 +3954,7 @@ class _SatChromaPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         root.addWidget(btns)
+        _label_tips(self)
  
     def result_dict(self) -> dict:
         return {
@@ -3561,6 +4012,7 @@ class _MaskCreationPresetDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Mask Creation — Preset"))
         init = dict(initial or {})
+        self._initial = init   # result_dict keeps keys this editor doesn't show (apply_mode_compose)
 
         root = QVBoxLayout(self)
 
@@ -3572,17 +4024,27 @@ class _MaskCreationPresetDialog(QDialog):
         want_type = str(init.get("mask_type", "Binary"))
         i = self.cmb_type.findText(want_type)
         self.cmb_type.setCurrentIndex(max(0, i))
+        self.cmb_type.setToolTip(self.tr(
+            "What the mask selects: a brightness range, diffuse structure, lightness, "
+            "chrominance, stars or one color. A preset has no drawn shapes, so it works "
+            "on the whole image (Binary selects all of it)."))
         form_core.addRow(self.tr("Mask type:"), self.cmb_type)
 
         self.sp_blur = QSpinBox()
         self.sp_blur.setRange(0, 300)
         self.sp_blur.setValue(int(init.get("blur_amount", 0)))
+        self.sp_blur.setToolTip(self.tr(
+            "Final blur of the finished mask, in pixels. 3-10 softens hard edges; "
+            "30 or more gives a broad feather. 0 = none."))
         form_core.addRow(self.tr("Edge blur (px):"), self.sp_blur)
 
         # Invert for the types without their own (Range Selection and
         # Diffuse Structure keep "invert" / "diffuse_invert" in their groups)
         self.chk_invert_mask = QCheckBox(self.tr("Invert mask"))
         self.chk_invert_mask.setChecked(bool(init.get("invert_mask", False)))
+        self.chk_invert_mask.setToolTip(self.tr(
+            "Invert the mask: what it selects becomes unselected. An inverted Star Mask "
+            "protects the stars from a tool that should work on everything else."))
         form_core.addRow("", self.chk_invert_mask)
 
         # Default name is derived from the current mask type (e.g. a Color:
@@ -3611,6 +4073,8 @@ class _MaskCreationPresetDialog(QDialog):
             _init_name = self._derive_mask_name(want_type)
         self.ed_name = QLineEdit()
         self.ed_name.setText(_init_name)
+        self.ed_name.setToolTip(self.tr(
+            "Title of the new mask image. It follows the mask type until you type a name of your own."))
         form_core.addRow(self.tr("Mask name:"), self.ed_name)
 
         # Auto-sync when the mask type changes, unless the user customized.
@@ -3630,6 +4094,10 @@ class _MaskCreationPresetDialog(QDialog):
         _am = str(init.get("apply_mode", "push_only"))
         j = self.cmb_apply.findData(_am)
         self.cmb_apply.setCurrentIndex(max(0, j))
+        self.cmb_apply.setToolTip(self.tr(
+            "What happens when the shortcut is dropped on an image. Push as new document: "
+            "the mask opens as its own image. Push and apply: it also becomes the active "
+            "mask of that image."))
         form_core.addRow(self.tr("On apply:"), self.cmb_apply)
 
         # Apply-only knobs — only meaningful when apply_mode is attach_only
@@ -3639,6 +4107,9 @@ class _MaskCreationPresetDialog(QDialog):
         # inversion / blur controls. Confusing them was a real bug.
         self.chk_apply_invert = QCheckBox(self.tr("Invert mask when applied to view"))
         self.chk_apply_invert.setChecked(bool(init.get("apply_invert", False)))
+        self.chk_apply_invert.setToolTip(self.tr(
+            "The image uses the mask inverted; the new mask image itself is not. "
+            "Only with Push and apply."))
         form_core.addRow("", self.chk_apply_invert)
 
         self.sp_apply_feather = QDoubleSpinBox()
@@ -3647,6 +4118,9 @@ class _MaskCreationPresetDialog(QDialog):
         self.sp_apply_feather.setSingleStep(0.5)
         self.sp_apply_feather.setSuffix(" px")
         self.sp_apply_feather.setValue(float(init.get("apply_feather", 0.0)))
+        self.sp_apply_feather.setToolTip(self.tr(
+            "Softens the mask's edge by this many pixels when it is applied to the image. "
+            "Only with Push and apply. 0 = none."))
         form_core.addRow(self.tr("Feather on apply:"), self.sp_apply_feather)
 
         root.addLayout(form_core)
@@ -3670,6 +4144,22 @@ class _MaskCreationPresetDialog(QDialog):
         self.chk_light  = QCheckBox(self.tr("Lightness")); self.chk_light.setChecked(bool(init.get("lightness", False)))
         self.chk_invert = QCheckBox(self.tr("Invert"));    self.chk_invert.setChecked(bool(init.get("invert", False)))
         self.chk_link   = QCheckBox(self.tr("Link limits")); self.chk_link.setChecked(bool(init.get("link", False)))
+        self.sp_lower.setToolTip(self.tr("Lowest lightness (0-1) that is fully selected."))
+        self.sp_upper.setToolTip(self.tr("Highest lightness (0-1) that is fully selected."))
+        self.sp_fuzz.setToolTip(self.tr(
+            "Width of the soft ramp below Lower and above Upper (Transition in Mask "
+            "Creation). 0 = hard cut-off."))
+        self.sp_smooth.setToolTip(self.tr("Gaussian smoothing of the range mask, sigma in pixels."))
+        self.chk_screen.setToolTip(self.tr(
+            "Multiply the mask by the lightness, so brighter pixels get stronger mask "
+            "values even inside the range."))
+        self.chk_light.setToolTip(self.tr(
+            "Select on CIE lightness (L*) instead of luminance. Saturated color, "
+            "such as red Ha nebulosity, then counts as bright as it looks."))
+        self.chk_invert.setToolTip(self.tr("Select the pixels outside the range instead of inside it."))
+        self.chk_link.setToolTip(self.tr(
+            "When this preset opens in Mask Creation, Upper follows Lower so both move "
+            "together. It does not change the values here."))
         fr.addWidget(QLabel(self.tr("Lower:")), 0, 0); fr.addWidget(self.sp_lower, 0, 1)
         fr.addWidget(QLabel(self.tr("Upper:")), 1, 0); fr.addWidget(self.sp_upper, 1, 1)
         fr.addWidget(QLabel(self.tr("Fuzz:")),  2, 0); fr.addWidget(self.sp_fuzz,  2, 1)
@@ -3687,33 +4177,52 @@ class _MaskCreationPresetDialog(QDialog):
         _dp = str(init.get("diffuse_profile", "extended"))
         pi = self.cmb_profile.findData(_dp)
         self.cmb_profile.setCurrentIndex(max(0, pi))
+        self.cmb_profile.setToolTip(self.tr(
+            "Extended structure protects the whole detected object. Brightness "
+            "weighted protects bright cores, arms, and clumps more strongly so "
+            "nearby halo and inter-arm regions can darken."))
         fd.addRow(self.tr("Profile:"), self.cmb_profile)
 
         self.sp_sens = QDoubleSpinBox(); self.sp_sens.setRange(0.5, 20.0)
         self.sp_sens.setDecimals(2); self.sp_sens.setSingleStep(0.05)
         self.sp_sens.setValue(float(init.get("diffuse_sensitivity", 1.0)))
+        self.sp_sens.setToolTip(self.tr(
+            "Higher values retain fainter connected nebulosity; lower values are more "
+            "selective. Default 1.00."))
         fd.addRow(self.tr("Sensitivity:"), self.sp_sens)
 
         self.sp_feather = QDoubleSpinBox(); self.sp_feather.setRange(0.0, 10.0)
         self.sp_feather.setDecimals(3); self.sp_feather.setSingleStep(0.1)
         self.sp_feather.setSuffix(" %")
         self.sp_feather.setValue(float(init.get("diffuse_feather_frac", 0.0075)) * 100.0)
+        self.sp_feather.setToolTip(self.tr(
+            "Soft-edge sigma as a percentage of the image's shorter side. Higher = softer "
+            "transition from protected to unprotected."))
         fd.addRow(self.tr("Feather (% of short side):"), self.sp_feather)
 
         self.sp_minarea = QDoubleSpinBox(); self.sp_minarea.setRange(0.0, 5.0)
         self.sp_minarea.setDecimals(3); self.sp_minarea.setSingleStep(0.05)
         self.sp_minarea.setSuffix(" %")
         self.sp_minarea.setValue(float(init.get("diffuse_min_area_frac", 0.001)) * 100.0)
+        self.sp_minarea.setToolTip(self.tr(
+            "Reject disconnected objects smaller than this percentage of the image. "
+            "Each object is kept or dropped as a whole."))
         fd.addRow(self.tr("Minimum object area:"), self.sp_minarea)
 
         self.sp_envelope = QDoubleSpinBox(); self.sp_envelope.setRange(0.0, 25.0)
         self.sp_envelope.setDecimals(3); self.sp_envelope.setSingleStep(0.1)
         self.sp_envelope.setSuffix(" %")
         self.sp_envelope.setValue(float(init.get("diffuse_envelope_frac", 0.0)) * 100.0)
+        self.sp_envelope.setToolTip(self.tr(
+            "Reach into nearby faint or dark structure and fill inward gaps up "
+            "to this fraction of the image. High values may bridge nearby structures."))
         fd.addRow(self.tr("Envelope fill:"), self.sp_envelope)
 
         self.chk_reject_stars = QCheckBox(self.tr("Suppress compact stars"))
         self.chk_reject_stars.setChecked(bool(init.get("diffuse_reject_stars", False)))
+        self.chk_reject_stars.setToolTip(self.tr(
+            "Optionally suppress PSF-scale peaks during detection. Leave this "
+            "off for starless images or when stars should remain protected."))
         fd.addRow("", self.chk_reject_stars)
 
         self.cmb_quality = QComboBox()
@@ -3722,6 +4231,10 @@ class _MaskCreationPresetDialog(QDialog):
         _q = int(init.get("diffuse_quality", 1400))
         qi = self.cmb_quality.findData(_q)
         self.cmb_quality.setCurrentIndex(max(0, qi))
+        self.cmb_quality.setToolTip(self.tr(
+            "Low is fastest, Medium balances detail and speed, and Ultra "
+            "keeps the final structure outline at the document's native "
+            "pixel resolution."))
         fd.addRow(self.tr("Quality:"), self.cmb_quality)
 
         self.chk_diff_invert = QCheckBox(self.tr("Invert (protect background)"))
@@ -3737,20 +4250,32 @@ class _MaskCreationPresetDialog(QDialog):
         self.sp_star_thresh.setRange(0.5, 50.0); self.sp_star_thresh.setDecimals(1)
         self.sp_star_thresh.setSingleStep(0.5)
         self.sp_star_thresh.setValue(float(init.get("star_threshold", 3.0)))
+        self.sp_star_thresh.setToolTip(self.tr(
+            "Star detection threshold in background-noise sigmas. Lower = more and "
+            "fainter stars (may over-detect); higher = only bright stars. Default 3.0."))
         fs.addRow(self.tr("Detection threshold (σ):"), self.sp_star_thresh)
 
         self.chk_big_stars = QCheckBox(self.tr("Include large stars"))
         self.chk_big_stars.setChecked(bool(init.get("star_include_large", True)))
+        self.chk_big_stars.setToolTip(self.tr(
+            "Also mask detections larger than 10 px that look like stars: bright, round, "
+            "standing clear of their surroundings. Galaxy cores and nebula knots are left out."))
         fs.addRow("", self.chk_big_stars)
 
         self.chk_gaia = QCheckBox(self.tr("Augment with Gaia Local DB (requires plate-solved WCS)"))
         self.chk_gaia.setChecked(bool(init.get("gaia_augment", False)))
+        self.chk_gaia.setToolTip(self.tr(
+            "Add Gaia Local DB catalog stars the detection missed, such as saturated cores, "
+            "sized to match. Needs a plate-solved image and an installed astrometric band."))
         fs.addRow("", self.chk_gaia)
 
         self.sp_gaia_g = QDoubleSpinBox()
         self.sp_gaia_g.setRange(6.0, 20.0); self.sp_gaia_g.setDecimals(1)
         self.sp_gaia_g.setSingleStep(0.5)
         self.sp_gaia_g.setValue(float(init.get("gaia_max_g", 17.0)))
+        self.sp_gaia_g.setToolTip(self.tr(
+            "Skip Gaia stars fainter than this G magnitude. 17 is a good default; "
+            "raise for very deep or narrowband data."))
         fs.addRow(self.tr("Max Gaia G mag:"), self.sp_gaia_g)
 
         root.addWidget(self.grp_star)
@@ -3767,6 +4292,13 @@ class _MaskCreationPresetDialog(QDialog):
         _by = str(init.get("color_soft_by", "chroma"))
         self.cmb_color_soft_by.setCurrentIndex(
             1 if _by.lower().startswith("light") else 0)
+        self.chk_color_soft.setToolTip(self.tr(
+            "Weight the mask by how strongly each pixel shows the color instead of a hard "
+            "in/out selection. The hue range edges fade over 10° and gray pixels drop out."))
+        self.cmb_color_soft_by.setToolTip(self.tr(
+            "Chromaticity: the more vivid a pixel's color, the higher its mask value. "
+            "Lightness: the brighter the pixel, the higher its mask value; pixels with "
+            "almost no color are left out."))
         lbl_by = QLabel(self.tr("by"))
         for _w in (self.cmb_color_soft_by, lbl_by):
             _w.setEnabled(self.chk_color_soft.isChecked())
@@ -3788,6 +4320,7 @@ class _MaskCreationPresetDialog(QDialog):
         )
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         root.addWidget(btns)
+        _label_tips(self)
 
     def _sync_visibility(self, mask_type: str):
         self.grp_range.setVisible(mask_type == "Range Selection")
@@ -3798,7 +4331,8 @@ class _MaskCreationPresetDialog(QDialog):
             mask_type not in ("Range Selection", "Diffuse Structure"))
 
     def result_dict(self) -> dict:
-        return {
+        out = dict(self._initial)
+        out.update({
             "mask_type":  self.cmb_type.currentText(),
             "blur_amount": int(self.sp_blur.value()),
             "invert_mask": bool(self.chk_invert_mask.isChecked()),
@@ -3838,7 +4372,8 @@ class _MaskCreationPresetDialog(QDialog):
             "star_include_large": bool(self.chk_big_stars.isChecked()),
             "gaia_augment":   bool(self.chk_gaia.isChecked()),
             "gaia_max_g":     float(self.sp_gaia_g.value()),
-        }
+        })
+        return out
 
 
 class _StatStretchPresetDialog(QDialog):
@@ -3851,7 +4386,7 @@ class _StatStretchPresetDialog(QDialog):
       normalize: bool
       apply_curves: bool
       curves_boost: float            # 0..1
-      blackpoint_sigma: float        # 0..1 (matches your slider/100)
+      blackpoint_sigma: float        # 0.5..10 (the tool's slider/100), default 5.0
       no_black_clip: bool
       hdr_compress: bool
       hdr_amount: float              # 0..1
@@ -3864,6 +4399,7 @@ class _StatStretchPresetDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Statistical Stretch — Preset"))
         init = dict(initial or {})
+        self._initial = init   # result_dict carries values of options left off
 
         # --- Target median ---
         self.spin_target = QDoubleSpinBox()
@@ -3871,17 +4407,28 @@ class _StatStretchPresetDialog(QDialog):
         self.spin_target.setDecimals(3)
         self.spin_target.setSingleStep(0.01)
         self.spin_target.setValue(float(init.get("target_median", 0.25)))
+        self.spin_target.setToolTip(self.tr(
+            "Background brightness after the stretch, from 0 (black) to 1 (white). "
+            "Higher = brighter image. Default 0.25; try 0.10-0.20 for a darker sky."))
 
         # --- Linked / Normalize ---
         self.chk_linked = QCheckBox(self.tr("Linked RGB channels"))
         self.chk_linked.setChecked(bool(init.get("linked", False)))
+        self.chk_linked.setToolTip(self.tr(
+            "On: one black point and median for R, G and B, so color balance is kept. "
+            "Off: each channel is stretched on its own, which removes a color cast but can shift balance."))
 
         self.chk_normalize = QCheckBox(self.tr("Normalize to [0..1]"))
         self.chk_normalize.setChecked(bool(init.get("normalize", False)))
+        self.chk_normalize.setToolTip(self.tr(
+            "After the stretch, rescales the image so its brightest pixel is exactly 1.0 (full white)."))
 
         # --- Curves ---
         self.chk_curves = QCheckBox(self.tr("Apply Curves"))
         self.chk_curves.setChecked(bool(init.get("apply_curves", False)))
+        self.chk_curves.setToolTip(self.tr(
+            "Adds a gentle S-curve after the stretch for extra contrast. "
+            "Black, the target median and white stay where they are."))
 
         self.spin_curves = QDoubleSpinBox()
         self.spin_curves.setRange(0.0, 1.0)
@@ -3890,32 +4437,53 @@ class _StatStretchPresetDialog(QDialog):
         self.spin_curves.setValue(float(init.get("curves_boost", 0.0)))
         self.spin_curves.setEnabled(self.chk_curves.isChecked())
         self.chk_curves.toggled.connect(self.spin_curves.setEnabled)
+        self.spin_curves.setToolTip(self.tr(
+            "Strength of the S-curve (0–1). Higher = more contrast. Start around 0.20."))
 
         # --- Blackpoint sigma ---
+        # Same as the tool's slider (stat_stretch.py sld_bp 50..1000, /100):
+        # 0.50..10.00 at 0.01 resolution, default 5.00; the arrows step 0.10
+        # (the slider's page step). A 0..1 box capped every preset at 1.0 on OK.
         self.spin_bp = QDoubleSpinBox()
-        self.spin_bp.setRange(0.0, 1.0)
+        self.spin_bp.setRange(0.5, 10.0)
         self.spin_bp.setDecimals(2)
-        self.spin_bp.setSingleStep(0.05)
-        self.spin_bp.setValue(float(init.get("blackpoint_sigma", 0.0)))
+        self.spin_bp.setSingleStep(0.1)
+        self.spin_bp.setValue(float(init.get("blackpoint_sigma", 5.0)))
+        self.spin_bp.setToolTip(self.tr(
+            "How aggressively the dark background is clipped, in noise sigmas. Higher clips "
+            "more (darker background, more contrast) but can crush faint dust; lower keeps "
+            "faint background but may leave the image gray."))
 
         self.chk_no_black_clip = QCheckBox(self.tr("No black clip"))
         self.chk_no_black_clip.setChecked(bool(init.get("no_black_clip", False)))
+        self.chk_no_black_clip.setToolTip(self.tr(
+            "Disables black-point clipping: the image minimum is used as the black point, "
+            "which keeps faint background but can look flatter or hazier."))
 
         # --- HDR compress ---
         self.chk_hdr = QCheckBox(self.tr("HDR compression"))
         self.chk_hdr.setChecked(bool(init.get("hdr_compress", False)))
+        self.chk_hdr.setToolTip(self.tr(
+            "Compresses bright highlights after the stretch. Use lightly: high values can "
+            "flatten the image and create star ringing."))
 
         self.spin_hdr_amt = QDoubleSpinBox()
         self.spin_hdr_amt.setRange(0.0, 1.0)
         self.spin_hdr_amt.setDecimals(2)
         self.spin_hdr_amt.setSingleStep(0.05)
         self.spin_hdr_amt.setValue(float(init.get("hdr_amount", 0.0)))
+        self.spin_hdr_amt.setToolTip(self.tr(
+            "Compression strength (0–1). Start low (0.10–0.15). Too much can flatten the "
+            "image and ring stars."))
 
         self.spin_hdr_knee = QDoubleSpinBox()
         self.spin_hdr_knee.setRange(0.0, 1.0)
         self.spin_hdr_knee.setDecimals(2)
         self.spin_hdr_knee.setSingleStep(0.05)
         self.spin_hdr_knee.setValue(float(init.get("hdr_knee", 0.5)))
+        self.spin_hdr_knee.setToolTip(self.tr(
+            "Brightness where compression begins (0–1); pixels below it are not touched. "
+            "Typical: target median + 0.10 to + 0.20."))
 
         def _set_hdr_enabled(on: bool):
             on = bool(on)
@@ -3928,6 +4496,9 @@ class _StatStretchPresetDialog(QDialog):
         # --- Luma only ---
         self.chk_luma_only = QCheckBox(self.tr("Luma-only mode"))
         self.chk_luma_only.setChecked(bool(init.get("luma_only", False)))
+        self.chk_luma_only.setToolTip(self.tr(
+            "Color images: stretches only the brightness and puts it back on the original colors, "
+            "which keeps (and can boost) saturation. Linked channels is not used while this is on."))
 
         self.cmb_luma = QComboBox()
         # keep in sync with your tool’s supported modes
@@ -3936,12 +4507,17 @@ class _StatStretchPresetDialog(QDialog):
         idx = self.cmb_luma.findText(init_mode)
         if idx >= 0:
             self.cmb_luma.setCurrentIndex(idx)
+        self.cmb_luma.setToolTip(self.tr(
+            "How brightness is computed from R, G and B. rec709 suits most broadband images."))
 
         self.spin_luma_blend = QDoubleSpinBox()
         self.spin_luma_blend.setRange(0.0, 1.0)
         self.spin_luma_blend.setDecimals(2)
         self.spin_luma_blend.setSingleStep(0.05)
         self.spin_luma_blend.setValue(float(init.get("luma_blend", 0.70)))
+        self.spin_luma_blend.setToolTip(self.tr(
+            "Blend between a normal linked RGB stretch (0.00) and a luminance-only stretch "
+            "(1.00). Use this to tame the saturation punch of luma-only."))
 
         def _set_luma_enabled(on: bool):
             on = bool(on)
@@ -3963,7 +4539,7 @@ class _StatStretchPresetDialog(QDialog):
         form.addRow(self.tr("Curves boost (0–1):"), self.spin_curves)
 
         form.addRow("", QLabel(self.tr("— Blackpoint / HDR —")))
-        form.addRow(self.tr("Blackpoint σ (0–1):"), self.spin_bp)
+        form.addRow(self.tr("Blackpoint σ (0.5–10):"), self.spin_bp)
         form.addRow("", self.chk_no_black_clip)
 
         form.addRow("", self.chk_hdr)
@@ -3983,31 +4559,38 @@ class _StatStretchPresetDialog(QDialog):
         form.addRow(btns)
 
         self.setLayout(form)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         hdr_on = bool(self.chk_hdr.isChecked())
         curves_on = bool(self.chk_curves.isChecked())
         luma_on = bool(self.chk_luma_only.isChecked())
 
-        return {
+        out = dict(self._initial)   # keeps any key this editor doesn't show
+        out.update({
             "target_median": float(self.spin_target.value()),
             "linked": bool(self.chk_linked.isChecked()),
             "normalize": bool(self.chk_normalize.isChecked()),
-
             "apply_curves": curves_on,
-            "curves_boost": float(self.spin_curves.value()) if curves_on else 0.0,
-
             "blackpoint_sigma": float(self.spin_bp.value()),
             "no_black_clip": bool(self.chk_no_black_clip.isChecked()),
-
             "hdr_compress": hdr_on,
-            "hdr_amount": float(self.spin_hdr_amt.value()) if hdr_on else 0.0,
-            "hdr_knee": float(self.spin_hdr_knee.value()) if hdr_on else 0.0,
-
             "luma_only": luma_on,
-            "luma_mode": str(self.cmb_luma.currentText()) if luma_on else "rec709",
-            "luma_blend": float(self.spin_luma_blend.value()) if luma_on else 0.0,
-        }
+        })
+
+        # An option's values are saved even while it is off (they were saved as
+        # 0, so reopening showed a 0.10 knee, a 0 boost...). A key the preset
+        # never had stays out while its option is off: the tool then uses its
+        # own default. The output is the same either way.
+        def _put(key, on, value):
+            if on or key in self._initial:
+                out[key] = value
+        _put("curves_boost", curves_on, float(self.spin_curves.value()))
+        _put("hdr_amount", hdr_on, float(self.spin_hdr_amt.value()))
+        _put("hdr_knee", hdr_on, float(self.spin_hdr_knee.value()))
+        _put("luma_mode", luma_on, str(self.cmb_luma.currentText()))
+        _put("luma_blend", luma_on, float(self.spin_luma_blend.value()))
+        return out
 
 class _StarStretchPresetDialog(QDialog):
     def __init__(self, parent=None, initial: dict | None = None):
@@ -4027,6 +4610,15 @@ class _StarStretchPresetDialog(QDialog):
 
         self.chk_scnr = QCheckBox(self.tr("Remove Green via SCNR"))
         self.chk_scnr.setChecked(bool(init.get("scnr_green", False)))
+        self.spin_amount.setToolTip(self.tr(
+            "How hard faint signal is lifted (0–8). 0 = no change; higher = brighter shadows and "
+            "midtones, while bright star cores compress instead of clipping. Default 5."))
+        self.spin_sat.setToolTip(self.tr(
+            "Color saturation after the stretch (0–2). 1.00 = unchanged; higher = more saturated, "
+            "lower = less. Color images only."))
+        self.chk_scnr.setToolTip(self.tr(
+            "Removes a green cast after the stretch: green is limited to the average of red and blue. "
+            "Color images only."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Stretch amount (0–8):"), self.spin_amount)
@@ -4036,6 +4628,7 @@ class _StarStretchPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -4060,6 +4653,7 @@ class _CosmeticCorrectionPresetDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Cosmetic Correction — Preset"))
         init = dict(initial or {})
+        self._initial = init   # result_dict keeps protect_sigma / star_ratio, which this editor doesn't show
 
         self.spin_hot = QDoubleSpinBox()
         self.spin_hot.setRange(0.5, 10.0)
@@ -4097,6 +4691,14 @@ class _CosmeticCorrectionPresetDialog(QDialog):
         else:
             idx = 0
         self.cmb_bayer.setCurrentIndex(idx)
+        self.spin_hot.setToolTip(self.tr(
+            "Sigma threshold for hot-pixel detection. Lower = more aggressive. Pixels flagged "
+            "as hot are replaced by the median of their unflagged neighbors. Default 3.0."))
+        self.spin_cold.setToolTip(self.tr(
+            "Sigma threshold for cold-pixel detection. Lower = more aggressive. Default 3.0."))
+        self.cmb_bayer.setToolTip(self.tr(
+            "How neighbors are compared. Auto-detect reads BAYERPAT from the FITS header of "
+            "a 2-D mosaic; None is for mono or debayered RGB; a pattern forces same-color neighbors."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Hot pixels σ (0.5–10):"), self.spin_hot)
@@ -4112,15 +4714,18 @@ class _CosmeticCorrectionPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
-        return {
+        out = dict(self._initial)
+        out.update({
             "hot_sigma": float(self.spin_hot.value()),
             "cold_sigma": float(self.spin_cold.value()),
             "correct_hot": bool(self.chk_hot.isChecked()),
             "correct_cold": bool(self.chk_cold.isChecked()),
             "bayer_pattern": str(self.cmb_bayer.currentData() or ""),
-        }
+        })
+        return out
 
 class _TextureClarityPresetDialog(QDialog):
     """Preset editor for Texture & Clarity. Matches parameter set of
@@ -4158,6 +4763,12 @@ class _TextureClarityPresetDialog(QDialog):
         tg = QVBoxLayout(tex_grp)
         self.t_amt = _spin(-1.0, 1.0, 0.05, 2, cur.get("t_amt", 0.0))
         self.t_rad = _spin( 0.1, 10.0, 0.1, 1, cur.get("t_rad", 1.0))
+        self.t_amt.setToolTip(self.tr(
+            "Positive enhances fine texture, negative smooths it; 0 = off. 0.3-0.6 is "
+            "the usual range; above 0.7 noise starts to show."))
+        self.t_rad.setToolTip(self.tr(
+            "Size of the detail Texture works on, in pixels: small = finest grain and "
+            "filaments, large = coarser texture."))
         _row(tg, self.tr("Amount (−1.00 to 1.00):"), self.t_amt)
         _row(tg, self.tr("Radius (0.1 – 10.0 px):"),  self.t_rad)
         v.addWidget(tex_grp)
@@ -4168,6 +4779,15 @@ class _TextureClarityPresetDialog(QDialog):
         self.u_amt = _spin(0.0, 2.0,  0.05, 2, cur.get("u_amt", 0.0))
         self.u_rad = _spin(0.1, 10.0, 0.1,  1, cur.get("u_rad", 2.0))
         self.u_thr = _spin(0.0, 0.1,  0.001, 3, cur.get("u_thr", 0.0))
+        self.u_amt.setToolTip(self.tr(
+            "Strength of the sharpening; 0 = off. 0.5-1.0 is safe; above 1.5 rings "
+            "around stars and bright edges."))
+        self.u_rad.setToolTip(self.tr(
+            "Blur radius (Gaussian sigma) in pixels. 2-4 px suits dust and nebula "
+            "filaments; small values sharpen noise too."))
+        self.u_thr.setToolTip(self.tr(
+            "Differences smaller than this are not sharpened, which protects background "
+            "noise. Set it just above the noise, typically 0.003-0.010."))
         _row(ug, self.tr("Amount (0.00 – 2.00):"),     self.u_amt)
         _row(ug, self.tr("Radius (0.1 – 10.0 px):"),   self.u_rad)
         _row(ug, self.tr("Threshold (0.000 – 0.100):"), self.u_thr)
@@ -4178,6 +4798,12 @@ class _TextureClarityPresetDialog(QDialog):
         cg = QVBoxLayout(clar_grp)
         self.c_amt = _spin(-1.0, 1.0, 0.05, 2, cur.get("c_amt", 0.0))
         self.c_rad = _spin( 0.1, 10.0, 0.1, 1, cur.get("c_rad", 3.0))
+        self.c_amt.setToolTip(self.tr(
+            "Positive adds mid-scale local contrast, negative softens it; 0 = off. "
+            "0.3-0.5 is the usual range."))
+        self.c_rad.setToolTip(self.tr(
+            "Size of the features Clarity works on: larger = broader regions. 2-4 is a "
+            "usual starting point."))
         _row(cg, self.tr("Amount (−1.00 to 1.00):"), self.c_amt)
         _row(cg, self.tr("Radius (0.1 – 10.0 px):"),  self.c_rad)
         v.addWidget(clar_grp)
@@ -4186,6 +4812,9 @@ class _TextureClarityPresetDialog(QDialog):
         mask_grp = QGroupBox(self.tr("Clarity Mask"), self)
         mg = QVBoxLayout(mask_grp)
         self.mask_str = _spin(0.0, 1.0, 0.05, 2, cur.get("mask_str", 1.0))
+        self.mask_str.setToolTip(self.tr(
+            "1 = Clarity works on the midtones only; 0 = everywhere, including shadow "
+            "dust lanes and highlights."))
         _row(mg, self.tr("Midtone strength (1=midtones, 0=everywhere):"), self.mask_str)
         v.addWidget(mask_grp)
 
@@ -4193,6 +4822,9 @@ class _TextureClarityPresetDialog(QDialog):
         dh_grp = QGroupBox(self.tr("Dehaze"), self)
         dg = QVBoxLayout(dh_grp)
         self.dh_amt = _spin(0.0, 1.0, 0.05, 2, cur.get("dh_amt", 0.0))
+        self.dh_amt.setToolTip(self.tr(
+            "Lifts the haze veil from the whole image: darkens the sky background and "
+            "deepens color. 1.00 removes all the measured haze; nothing is clipped."))
         _row(dg, self.tr("Amount (0.00 – 1.00):"), self.dh_amt)
         v.addWidget(dh_grp)
 
@@ -4204,6 +4836,7 @@ class _TextureClarityPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         v.addWidget(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -4248,6 +4881,9 @@ class _SyQonToolsPresetDialog(QDialog):
         idx  = self.cmb_family.findData(fam0)
         if idx < 0: idx = 0
         self.cmb_family.setCurrentIndex(idx)
+        self.cmb_family.setToolTip(self.tr(
+            "Studio runs every SyQon model through the SyQon Studio app, which must be "
+            "installed. The legacy entries run SyQon model files you install into SASpro yourself."))
         form.addRow(self.tr("Tool family:"), self.cmb_family)
  
         lay.addLayout(form)
@@ -4286,6 +4922,9 @@ class _SyQonToolsPresetDialog(QDialog):
         _sm0 = str(init.get("studio_model", "prism-essential") or "prism-essential").strip()
         _smi = self.cmb_studio_model.findData(_sm0)
         self.cmb_studio_model.setCurrentIndex(max(0, _smi))
+        self.cmb_studio_model.setToolTip(self.tr(
+            "Which SyQon model runs: Prism denoises, Parallax corrects stars, reduces them "
+            "and deblurs, Axiom removes stars, Deep Gradient removes gradients."))
         fst.addRow(self.tr("Model:"), self.cmb_studio_model)
 
         self.cmb_studio_domain = QComboBox(self)
@@ -4294,23 +4933,34 @@ class _SyQonToolsPresetDialog(QDialog):
         self.cmb_studio_domain.addItem(self.tr("Non-linear"), userData="nonlinear")
         _sd = self.cmb_studio_domain.findData(str(init.get("studio_domain", "auto") or "auto").lower())
         self.cmb_studio_domain.setCurrentIndex(max(0, _sd))
+        self.cmb_studio_domain.setToolTip(self.tr(
+            "Whether the image is linear (not yet stretched) or non-linear (stretched). Auto "
+            "reads it from the image's metadata. Set it by hand if SyQon reports a domain error."))
         fst.addRow(self.tr("Input domain:"), self.cmb_studio_domain)
 
         self.spin_studio_tile = QSpinBox(self)
         self.spin_studio_tile.setRange(256, 2048); self.spin_studio_tile.setSingleStep(64)
         self.spin_studio_tile.setValue(int(init.get("studio_tile", 512)))
+        self.spin_studio_tile.setToolTip(self.tr(
+            "Prism and Parallax process the image in square tiles of this size, in pixels. "
+            "Larger tiles need more GPU memory. Typical 512."))
         fst.addRow(self.tr("Tile size:"), self.spin_studio_tile)
 
         self.spin_studio_overlap = QSpinBox(self)
         self.spin_studio_overlap.setRange(0, 512)
         self.spin_studio_overlap.setValue(int(init.get("studio_overlap", 64)))
+        self.spin_studio_overlap.setToolTip(self.tr(
+            "Pixels each tile shares with its neighbors, to hide seams (Prism and Parallax "
+            "only). Higher = smoother seams, slower. Typical 64."))
         fst.addRow(self.tr("Overlap:"), self.spin_studio_overlap)
 
         self.spin_studio_app = QDoubleSpinBox(self)
         self.spin_studio_app.setRange(0.0, 1.0); self.spin_studio_app.setDecimals(2)
         self.spin_studio_app.setSingleStep(0.05)
         self.spin_studio_app.setValue(float(init.get("studio_application", 1.0)))
-        self.spin_studio_app.setToolTip(self.tr("Prism only: blends the inferred result with the original (0..1)."))
+        self.spin_studio_app.setToolTip(self.tr(
+            "How much of the denoised result to keep: 1.00 = all of it, 0.50 = half original, "
+            "half denoised. Lower keeps more of the original grain."))
         self.lbl_studio_app = QLabel(self.tr("Application (blend):"), self)
         fst.addRow(self.lbl_studio_app, self.spin_studio_app)
 
@@ -4320,11 +4970,17 @@ class _SyQonToolsPresetDialog(QDialog):
         self.cmb_studio_px_family.addItem(self.tr("Classic"), userData="classic")
         _pf = self.cmb_studio_px_family.findData(str(init.get("studio_px_family", "aesthetics") or "aesthetics").lower())
         self.cmb_studio_px_family.setCurrentIndex(max(0, _pf))
+        self.cmb_studio_px_family.setToolTip(self.tr(
+            "Which Parallax model set to use: Classic (natural look) or Aesthetics (more "
+            "defined). Parallax Nano has a single set and ignores this."))
         self.row_studio_px_family_lbl = QLabel(self.tr("Parallax family:"), self)
         fst.addRow(self.row_studio_px_family_lbl, self.cmb_studio_px_family)
 
         self.chk_studio_px_correct = QCheckBox(self.tr("Stellar correction / defect repair"), self)
         self.chk_studio_px_correct.setChecked(bool(init.get("studio_px_correct", True)))
+        self.chk_studio_px_correct.setToolTip(self.tr(
+            "Repairs star shapes distorted by the optics (aberrations) and other image "
+            "defects. Runs before star reduction and deblur."))
         fst.addRow("", self.chk_studio_px_correct)
 
         _red = QWidget(self); _redl = QHBoxLayout(_red); _redl.setContentsMargins(0, 0, 0, 0)
@@ -4333,6 +4989,8 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_studio_px_reduce = QSpinBox(self); self.spin_studio_px_reduce.setRange(0, 10)
         self.spin_studio_px_reduce.setValue(int(init.get("studio_px_reduce_level", 5)))
         self.spin_studio_px_reduce.setFixedWidth(56)
+        for _w in (self.chk_studio_px_reduce, self.spin_studio_px_reduce):
+            _w.setToolTip(self.tr("Shrinks stars. Level 0-10: higher = smaller stars. Typical 5."))
         _redl.addWidget(self.chk_studio_px_reduce); _redl.addWidget(QLabel(self.tr("level:"), self))
         _redl.addWidget(self.spin_studio_px_reduce); _redl.addStretch(1)
         fst.addRow("", _red)
@@ -4344,6 +5002,10 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_studio_px_deblur.setDecimals(2); self.spin_studio_px_deblur.setSingleStep(0.05)
         self.spin_studio_px_deblur.setValue(float(init.get("studio_px_deblur_strength", 0.5)))
         self.spin_studio_px_deblur.setFixedWidth(64)
+        for _w in (self.chk_studio_px_deblur, self.spin_studio_px_deblur):
+            _w.setToolTip(self.tr(
+                "Sharpens detail by reversing blur (deconvolution). Strength 0-1: higher = sharper, "
+                "with more risk of artifacts. Typical 0.5."))
         _debl.addWidget(self.chk_studio_px_deblur); _debl.addWidget(QLabel(self.tr("strength:"), self))
         _debl.addWidget(self.spin_studio_px_deblur); _debl.addStretch(1)
         fst.addRow("", _deb)
@@ -4355,6 +5017,9 @@ class _SyQonToolsPresetDialog(QDialog):
         self.cmb_studio_ax_stretch.addItem(self.tr("Custom"), userData="custom")
         _ax = self.cmb_studio_ax_stretch.findData(str(init.get("studio_ax_stretch", "auto") or "auto").lower())
         self.cmb_studio_ax_stretch.setCurrentIndex(max(0, _ax))
+        self.cmb_studio_ax_stretch.setToolTip(self.tr(
+            "How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for "
+            "linear images). Identity: the image is already stretched. Custom: use the points below."))
         self.row_studio_ax_stretch_lbl = QLabel(self.tr("Axiom stretch:"), self)
         fst.addRow(self.row_studio_ax_stretch_lbl, self.cmb_studio_ax_stretch)
 
@@ -4368,6 +5033,10 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_studio_ax_white = QDoubleSpinBox(self); self.spin_studio_ax_white.setRange(0.0, 1.0)
         self.spin_studio_ax_white.setDecimals(4); self.spin_studio_ax_white.setSingleStep(0.001)
         self.spin_studio_ax_white.setValue(float(init.get("studio_ax_white", 1.0)))
+        for _sp in (self.spin_studio_ax_black, self.spin_studio_ax_mid, self.spin_studio_ax_white):
+            _sp.setToolTip(self.tr(
+                "Black point, midtone and white point of the Custom stretch, on a 0-1 scale. "
+                "Used only when Axiom stretch is Custom."))
         for _cap, _sp in ((self.tr("black"), self.spin_studio_ax_black), (self.tr("mid"), self.spin_studio_ax_mid), (self.tr("white"), self.spin_studio_ax_white)):
             _axcl.addWidget(QLabel(_cap, self)); _axcl.addWidget(_sp)
         _axcl.addStretch(1)
@@ -4377,11 +5046,16 @@ class _SyQonToolsPresetDialog(QDialog):
 
         self.chk_studio_ax_stars = QCheckBox(self.tr("Also create a Stars-Only document"), self)
         self.chk_studio_ax_stars.setChecked(bool(init.get("studio_ax_make_stars", True)))
+        self.chk_studio_ax_stars.setToolTip(self.tr(
+            "Also opens the removed stars as a new image, so you can add them back after "
+            "processing the starless image."))
         fst.addRow("", self.chk_studio_ax_stars)
 
         # Deep Gradient sub-control
         self.chk_studio_dg_gradient = QCheckBox(self.tr("Also create the extracted-gradient document"), self)
         self.chk_studio_dg_gradient.setChecked(bool(init.get("studio_dg_make_gradient", False)))
+        self.chk_studio_dg_gradient.setToolTip(self.tr(
+            "Also opens the removed gradient as a new image, so you can check what was taken out."))
         fst.addRow("", self.chk_studio_dg_gradient)
 
         lay.addWidget(self.grp_studio)
@@ -4418,12 +5092,18 @@ class _SyQonToolsPresetDialog(QDialog):
  
         self.chk_starless_mtf = QCheckBox(self.tr("Apply temporary stretch (recommended for linear data)"), self)
         self.chk_starless_mtf.setChecked(bool(init.get("starless_use_mtf", True)))
+        self.chk_starless_mtf.setToolTip(self.tr(
+            "Stretches a linear image before the model sees it and undoes the stretch on the "
+            "result, so the image stays linear. Turn off only if the image is already stretched."))
         fs.addRow("", self.chk_starless_mtf)
  
         self.spin_starless_mtf = QDoubleSpinBox(self)
         self.spin_starless_mtf.setRange(0.01, 0.50); self.spin_starless_mtf.setDecimals(3)
         self.spin_starless_mtf.setSingleStep(0.01)
         self.spin_starless_mtf.setValue(float(init.get("starless_mtf_target_median", 0.25)))
+        self.spin_starless_mtf.setToolTip(self.tr(
+            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
+            "Higher = brighter image fed to the model. Typical 0.25."))
         self.spin_starless_mtf.setEnabled(self.chk_starless_mtf.isChecked())
         self.chk_starless_mtf.toggled.connect(self.spin_starless_mtf.setEnabled)
         fs.addRow(self.tr("Stretch target median:"), self.spin_starless_mtf)
@@ -4440,31 +5120,54 @@ class _SyQonToolsPresetDialog(QDialog):
         pm0 = str(init.get("prism_model_kind", "prism_mini") or "prism_mini").strip().lower()
         idx = self.cmb_prism_model.findData(pm0)
         self.cmb_prism_model.setCurrentIndex(max(0, idx))
+        self.cmb_prism_model.setToolTip(self.tr(
+            "Which Prism denoise model to run. Mini is free; Deep is bought from SyQon. "
+            "Install it in SyQon Tools first."))
         fp.addRow(self.tr("Model:"), self.cmb_prism_model)
  
+        tip_tile = self.tr(
+            "The image is processed in square tiles of this size, in pixels. Larger tiles "
+            "need more GPU memory; lower it if a run fails for lack of memory. Typical 512.")
+        tip_overlap = self.tr(
+            "Pixels each tile shares with its neighbors, blended to hide seams. "
+            "Higher = smoother seams, slower. Typical 64.")
+        tip_pad = self.tr(
+            "Mirrors this many pixels around the image border before tiling so edge tiles "
+            "have context; they are cropped off afterward. 0 = no padding. Typical: same as Overlap.")
+        tip_mtf = self.tr(
+            "Stretches a linear image before the model sees it and undoes the stretch on the "
+            "result, so the image stays linear. Turn off only if the image is already stretched.")
+
         self.spin_prism_tile = QSpinBox(self)
         self.spin_prism_tile.setRange(128, 2048)
         self.spin_prism_tile.setValue(int(init.get("prism_tile_size", 512)))
+        self.spin_prism_tile.setToolTip(tip_tile)
         fp.addRow(self.tr("Tile size:"), self.spin_prism_tile)
  
         self.spin_prism_overlap = QSpinBox(self)
         self.spin_prism_overlap.setRange(16, 512)
         self.spin_prism_overlap.setValue(int(init.get("prism_overlap", 64)))
+        self.spin_prism_overlap.setToolTip(tip_overlap)
         fp.addRow(self.tr("Overlap:"), self.spin_prism_overlap)
  
         self.spin_prism_pad = QSpinBox(self)
         self.spin_prism_pad.setRange(0, 2048)
         self.spin_prism_pad.setValue(int(init.get("prism_pad", 64)))
+        self.spin_prism_pad.setToolTip(tip_pad)
         fp.addRow(self.tr("Edge pad:"), self.spin_prism_pad)
  
         self.spin_prism_strength = QDoubleSpinBox(self)
         self.spin_prism_strength.setRange(0.0, 1.0); self.spin_prism_strength.setDecimals(2)
         self.spin_prism_strength.setSingleStep(0.01)
         self.spin_prism_strength.setValue(float(init.get("prism_strength", 0.85)))
+        self.spin_prism_strength.setToolTip(self.tr(
+            "Blend of the denoised result with the original: 1.00 = fully denoised, "
+            "0 = unchanged. Lower keeps more of the original grain. Typical 0.85."))
         fp.addRow(self.tr("Strength:"), self.spin_prism_strength)
  
         self.chk_prism_mtf = QCheckBox(self.tr("Apply temporary stretch for model"), self)
         self.chk_prism_mtf.setChecked(bool(init.get("prism_use_mtf", True)))
+        self.chk_prism_mtf.setToolTip(tip_mtf)
         fp.addRow("", self.chk_prism_mtf)
  
         self.spin_prism_mtf = QDoubleSpinBox(self)
@@ -4473,10 +5176,16 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_prism_mtf.setValue(float(init.get("prism_mtf_target_median", 0.10)))
         self.spin_prism_mtf.setEnabled(self.chk_prism_mtf.isChecked())
         self.chk_prism_mtf.toggled.connect(self.spin_prism_mtf.setEnabled)
+        self.spin_prism_mtf.setToolTip(self.tr(
+            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
+            "Higher = brighter image fed to the model. Typical 0.10."))
         fp.addRow(self.tr("MTF target median:"), self.spin_prism_mtf)
  
         self.chk_prism_amp = QCheckBox(self.tr("Use AMP (mixed precision)"), self)
         self.chk_prism_amp.setChecked(bool(init.get("prism_use_amp", False)))
+        self.chk_prism_amp.setToolTip(self.tr(
+            "Runs the model at 16-bit precision on NVIDIA and Apple Silicon GPUs: faster "
+            "and uses less GPU memory. Has no effect on other devices."))
         fp.addRow("", self.chk_prism_amp)
  
         lay.addWidget(self.grp_prism)
@@ -4491,14 +5200,16 @@ class _SyQonToolsPresetDialog(QDialog):
         _pm = str(init.get("parallax_mode", "classic") or "classic").strip().lower()
         _pmi = self.cmb_par_mode.findData(_pm)
         self.cmb_par_mode.setCurrentIndex(max(0, _pmi))
-        self.cmb_par_mode.setToolTip(
-            self.tr("Model set used for all Parallax stages.\n"
-            "Natural — classic models.\n"
-            "Defined — aesthetics models."))
+        self.cmb_par_mode.setToolTip(self.tr(
+            "Which Parallax model set to run. Natural and Defined are separate sets with "
+            "different looks; each needs its own model files."))
         fpar.addRow(self.tr("Mode:"), self.cmb_par_mode)
 
         self.chk_par_correct = QCheckBox(self.tr("Aberration correction"), self)
         self.chk_par_correct.setChecked(bool(init.get("parallax_correct", True)))
+        self.chk_par_correct.setToolTip(self.tr(
+            "Runs the Correction model first, which fixes star shapes distorted by the "
+            "optics (aberrations). Needs the Correction model for the selected mode."))
         fpar.addRow("", self.chk_par_correct)
  
         # Star reduction + correction on same row
@@ -4510,6 +5221,9 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_par_star.setRange(0, 10)
         self.spin_par_star.setValue(int(init.get("parallax_star_level", 3)))
         self.spin_par_star.setFixedWidth(52)
+        self.spin_par_star.setToolTip(self.tr(
+            "How much to shrink stars. 0 = off; 1–6 set the model's strength; 7–10 run the "
+            "model at 5 and then erode the star cores (10 = stars nearly removed). Typical 3."))
         star_lay.addWidget(star_lbl)
         star_lay.addWidget(self.spin_par_star)
         star_lay.addStretch(1)
@@ -4519,22 +5233,27 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_par_sharpen.setRange(0.0, 1.0); self.spin_par_sharpen.setDecimals(2)
         self.spin_par_sharpen.setSingleStep(0.05)
         self.spin_par_sharpen.setValue(float(init.get("parallax_sharpen_alpha", 0.7)))
-        self.spin_par_sharpen.setToolTip(self.tr("0.0 = off, 1.0 = full sharpen"))
+        self.spin_par_sharpen.setToolTip(self.tr(
+            "How strongly the Sharpen model is applied: 0 = off, 1.00 = the model's full "
+            "result. Typical 0.70."))
         fpar.addRow(self.tr("Sharpen strength:"), self.spin_par_sharpen)
  
         self.spin_par_tile = QSpinBox(self)
         self.spin_par_tile.setRange(128, 2048)
         self.spin_par_tile.setValue(int(init.get("parallax_tile_size", 512)))
+        self.spin_par_tile.setToolTip(tip_tile)
         fpar.addRow(self.tr("Tile size:"), self.spin_par_tile)
  
         self.spin_par_overlap = QSpinBox(self)
         self.spin_par_overlap.setRange(8, 512)
         self.spin_par_overlap.setValue(int(init.get("parallax_overlap", 64)))
+        self.spin_par_overlap.setToolTip(tip_overlap)
         fpar.addRow(self.tr("Overlap:"), self.spin_par_overlap)
  
         self.spin_par_pad = QSpinBox(self)
         self.spin_par_pad.setRange(0, 2048)
         self.spin_par_pad.setValue(int(init.get("parallax_pad", 96)))
+        self.spin_par_pad.setToolTip(tip_pad)
         fpar.addRow(self.tr("Edge pad:"), self.spin_par_pad)
 
         self.cmb_par_batch = QComboBox(self)
@@ -4543,10 +5262,15 @@ class _SyQonToolsPresetDialog(QDialog):
         _b = str(init.get("parallax_batch_size", "Auto") or "Auto")
         _bi = self.cmb_par_batch.findData(_b)
         self.cmb_par_batch.setCurrentIndex(max(0, _bi))
+        self.cmb_par_batch.setToolTip(self.tr(
+            "How many tiles the GPU processes at once. Auto picks from the tile size and GPU "
+            "memory. Higher can be faster on a GPU with plenty of memory but may run out of "
+            "it. CPU always uses 1; DirectML at most 2."))
         fpar.addRow(self.tr("Batch size:"), self.cmb_par_batch)
  
         self.chk_par_mtf = QCheckBox(self.tr("Apply temporary stretch (recommended for linear data)"), self)
         self.chk_par_mtf.setChecked(bool(init.get("parallax_use_mtf", True)))
+        self.chk_par_mtf.setToolTip(tip_mtf)
         fpar.addRow("", self.chk_par_mtf)
  
         self.spin_par_mtf = QDoubleSpinBox(self)
@@ -4554,11 +5278,18 @@ class _SyQonToolsPresetDialog(QDialog):
         self.spin_par_mtf.setSingleStep(0.01)
         self.spin_par_mtf.setValue(float(init.get("parallax_mtf_target", 0.15)))
         self.spin_par_mtf.setEnabled(self.chk_par_mtf.isChecked())
+        self.spin_par_mtf.setToolTip(self.tr(
+            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
+            "Higher = brighter image fed to the model. Typical 0.15."))
         fpar.addRow(self.tr("MTF target median:"), self.spin_par_mtf)
 
         self.chk_par_mtf_linked = QCheckBox(self.tr("Linked stretch (preserves star colors)"), self)
         self.chk_par_mtf_linked.setChecked(bool(init.get("parallax_mtf_linked", False)))
         self.chk_par_mtf_linked.setEnabled(self.chk_par_mtf.isChecked())
+        self.chk_par_mtf_linked.setToolTip(self.tr(
+            "Unlinked stretch applies independent per-channel blackpoint which can shift star colors.\n"
+            "Linked stretch uses one combined stretch for all channels, preserving star colors."
+        ))
         fpar.addRow("", self.chk_par_mtf_linked)
         self.chk_par_mtf.toggled.connect(self.spin_par_mtf.setEnabled)
         self.chk_par_mtf.toggled.connect(self.chk_par_mtf_linked.setEnabled)
@@ -4575,6 +5306,7 @@ class _SyQonToolsPresetDialog(QDialog):
  
         self.cmb_family.currentIndexChanged.connect(self._sync_visibility)
         self._sync_visibility()
+        _label_tips(self)
  
     def _sync_visibility(self):
         fam = str(self.cmb_family.currentData() or "studio")
@@ -4719,6 +5451,9 @@ class _SRGCPresetDialog(QDialog):
             self.combo_survey.setCurrentIndex(_i)
         elif _want:
             self.combo_survey.setEditText(_want)
+        self.combo_survey.setToolTip(self.tr(
+            "The published all-sky survey downloaded as the reference for this field. "
+            "Its background tells SRGC which part of your background is gradient."))
 
         self.spin_work = QSpinBox()
         self.spin_work.setRange(256, 4096); self.spin_work.setSingleStep(256)
@@ -4738,14 +5473,23 @@ class _SRGCPresetDialog(QDialog):
 
         self.cb_rbf = QCheckBox(self.tr("RBF refinement on both backgrounds"))
         self.cb_rbf.setChecked(bool(init.get("rbf", True)))
+        self.cb_rbf.setToolTip(self.tr(
+            "Adds a second, flexible stage to both background models for irregular "
+            "gradients the polynomial cannot follow."))
 
         self.spin_samples = QSpinBox()
         self.spin_samples.setRange(20, 4000); self.spin_samples.setSingleStep(20)
         self.spin_samples.setValue(int(init.get("samples", 200)))
+        self.spin_samples.setToolTip(self.tr(
+            "Number of background sample points, placed away from stars. The same points "
+            "serve both your image and the survey, and count only where both are dim."))
 
         self.spin_patch = QSpinBox()
         self.spin_patch.setRange(5, 151); self.spin_patch.setSingleStep(2)
         self.spin_patch.setValue(int(init.get("patch", 15)))
+        self.spin_patch.setToolTip(self.tr(
+            "Patch size in work-grid pixels for each sample point. Larger is more robust "
+            "against stars but blurs the line between sky and faint extended signal."))
 
         self.spin_exclude = QSpinBox()
         self.spin_exclude.setRange(0, 95); self.spin_exclude.setSingleStep(5)
@@ -4769,6 +5513,9 @@ class _SRGCPresetDialog(QDialog):
         # Matches the live dialog: >100% is deliberate over-correction.
         self.spin_strength.setRange(0, 150); self.spin_strength.setSuffix(" %")
         self.spin_strength.setValue(int(init.get("strength", 100)))
+        self.spin_strength.setToolTip(self.tr(
+            "Percent of the modeled gradient to subtract. 100% is the fit; less leaves some "
+            "in; more over-corrects and tips the sky the other way."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Reference survey:"), self.combo_survey)
@@ -4794,6 +5541,7 @@ class _SRGCPresetDialog(QDialog):
             | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -4828,6 +5576,15 @@ class _RemovePedestalPresetDialog(QDialog):
 
         self.cb_per_channel = QCheckBox(self.tr("Per-channel (RGB)"))
         self.cb_per_channel.setChecked(bool(init.get("per_channel", True)))
+        self.combo_mode.setToolTip(self.tr(
+            "Which floor value is subtracted. Image minimum: the darkest value. Low percentile: "
+            "skips a few very low cold pixels. First non-zero value: for data on a hard zero floor."))
+        self.spin_pct.setToolTip(self.tr(
+            "Percentile of pixel values to subtract (Low percentile only). 0.1 % is a good "
+            "start: it steps past a few cold or hot outliers without eating real signal."))
+        self.cb_per_channel.setToolTip(self.tr(
+            "On: a separate pedestal for R, G and B (also removes a background color cast). "
+            "Off: one pedestal across all channels."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Subtract:"), self.combo_mode)
@@ -4841,6 +5598,7 @@ class _RemovePedestalPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -4893,6 +5651,18 @@ class _RemoveGreenPresetDialog(QDialog):
         # Preserve lightness
         self.cb_preserve = QCheckBox(self.tr("Preserve lightness"))
         self.cb_preserve.setChecked(bool(init.get("preserve_lightness", init.get("preserve", True))))
+        self.combo_channel.setToolTip(self.tr(
+            "The color cast to remove. Green is the usual SCNR use; magenta, cyan and yellow "
+            "casts can be removed the same way."))
+        self.spin_amount.setToolTip(self.tr(
+            "How much of the excess over the neutral level is removed: 1.00 = all of it "
+            "(full SCNR), 0 = nothing."))
+        self.combo_mode.setToolTip(self.tr(
+            "The level the target channel is pulled down to, from the other two channels. "
+            "Max removes the least, Min the most, Average is in between."))
+        self.cb_preserve.setToolTip(self.tr(
+            "Rescales all three channels afterward so each pixel keeps its brightness; "
+            "only the color changes."))
 
         # Layout
         form = QFormLayout(self)
@@ -4908,6 +5678,7 @@ class _RemoveGreenPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -4944,6 +5715,18 @@ class _BackgroundNeutralPresetDialog(QDialog):
         self.spin_y = QDoubleSpinBox(); self._cfg_norm_box(self.spin_y, rn[1])
         self.spin_w = QDoubleSpinBox(); self._cfg_norm_box(self.spin_w, rn[2])
         self.spin_h = QDoubleSpinBox(); self._cfg_norm_box(self.spin_h, rn[3])
+        self.radio_auto.setToolTip(self.tr(
+            "Finds the darkest 50×50 px patch of background, at least 100 px from the edges, "
+            "and neutralizes the image to it."))
+        self.radio_rect.setToolTip(self.tr(
+            "Uses the rectangle below as the background sample. Pick an area of empty sky "
+            "with no stars or nebula."))
+        self.spin_x.setToolTip(self.tr(
+            "Left edge of the sample rectangle as a fraction of the image width (0 = left edge, 1 = right edge)."))
+        self.spin_y.setToolTip(self.tr(
+            "Top edge of the sample rectangle as a fraction of the image height (0 = top edge, 1 = bottom edge)."))
+        self.spin_w.setToolTip(self.tr("Width of the sample rectangle as a fraction of the image width."))
+        self.spin_h.setToolTip(self.tr("Height of the sample rectangle as a fraction of the image height."))
 
         form = QFormLayout(self)
         form.addRow(self.radio_auto)
@@ -4965,6 +5748,7 @@ class _BackgroundNeutralPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def _cfg_norm_box(self, box: QDoubleSpinBox, val: float):
         box.setRange(0.0, 1.0)
@@ -5008,6 +5792,9 @@ class _WhiteBalancePresetDialog(QDialog):
         if m == "manual": self.mode.setCurrentText("Manual")
         elif m == "auto": self.mode.setCurrentText("Auto")
         else: self.mode.setCurrentText("Star-Based")
+        self.mode.setToolTip(self.tr(
+            "Star-Based balances to the colors of detected stars. Manual uses the channel "
+            "gains you set. Auto scales each channel so its average matches the overall average."))
         row.addWidget(self.mode); row.addStretch()
         v.addLayout(row)
         # Star options
@@ -5015,13 +5802,16 @@ class _WhiteBalancePresetDialog(QDialog):
         sv = QGridLayout(self.grp_star)
         self.spin_thr = QDoubleSpinBox(); self.spin_thr.setRange(0.5, 200.0); self.spin_thr.setDecimals(1)
         self.spin_thr.setSingleStep(0.5); self.spin_thr.setValue(float(init.get("threshold", 50.0)))
+        self.spin_thr.setToolTip(self.tr(
+            "Star detection threshold in noise sigmas, used when Auto σ is off. "
+            "Higher = only brighter stars. Default 50."))
         # The White Balance dialog's settings, with its defaults. Headless White
         # Balance always detects stars afresh, so there is no "reuse cached
         # detections" here: it never did anything.
         self.chk_auto_sigma = QCheckBox(self.tr("Auto σ (waterfall)"))
         self.chk_auto_sigma.setToolTip(self.tr(
-            "Picks the detection threshold itself, as in the White Balance dialog. "
-            "Uncheck to use the threshold above."))
+            "Picks the detection threshold itself: tries σ = 200, 100, 50, 25, 12, 8, 5, 3 "
+            "and stops at the first that finds at least 1200 stars. Uncheck to use the threshold above."))
         self.chk_auto_sigma.setChecked(bool(init.get("auto_sigma", True)))
         self.chk_color_matrix = QCheckBox(
             self.tr("Advanced Color Matrix WB  "
@@ -5038,6 +5828,9 @@ class _WhiteBalancePresetDialog(QDialog):
         self.lbl_strength = QLabel(self.tr("Rotation strength:"))
         self.spin_strength = QSpinBox(); self.spin_strength.setRange(0, 100); self.spin_strength.setSuffix("%")
         self.spin_strength.setValue(int(round(float(init.get("matrix_strength", 0.70)) * 100.0)))
+        self.spin_strength.setToolTip(self.tr(
+            "How hard the color matrix turns the star colors toward the blackbody locus: "
+            "0% = none, 70% = default, 100% = full. Keep at or below 70% on narrowband or sparse data."))
         self.lbl_thr = QLabel(self.tr("Detection threshold (σ):"))
         sv.addWidget(self.lbl_thr, 0, 0); sv.addWidget(self.spin_thr, 0, 1)
         sv.addWidget(self.chk_auto_sigma, 1, 0, 1, 2)
@@ -5059,6 +5852,9 @@ class _WhiteBalancePresetDialog(QDialog):
         self.r = QDoubleSpinBox(); self._cfg_gain(self.r, float(init.get("r_gain", 1.0)))
         self.g = QDoubleSpinBox(); self._cfg_gain(self.g, float(init.get("g_gain", 1.0)))
         self.b = QDoubleSpinBox(); self._cfg_gain(self.b, float(init.get("b_gain", 1.0)))
+        for _w in (self.r, self.g, self.b):
+            _w.setToolTip(self.tr(
+                "Multiplies this channel: above 1 makes it stronger, below 1 weaker; 1.000 = unchanged."))
         gv.addWidget(QLabel(self.tr("Red gain:")), 0, 0); gv.addWidget(self.r, 0, 1)
         gv.addWidget(QLabel(self.tr("Green gain:")), 1, 0); gv.addWidget(self.g, 1, 1)
         gv.addWidget(QLabel(self.tr("Blue gain:")), 2, 0); gv.addWidget(self.b, 2, 1)
@@ -5068,6 +5864,7 @@ class _WhiteBalancePresetDialog(QDialog):
         v.addWidget(btns)
         self.mode.currentTextChanged.connect(self._refresh)
         self._refresh()
+        _label_tips(self)
 
     def _cfg_gain(self, box: QDoubleSpinBox, val: float):
         box.setRange(0.5, 1.5); box.setDecimals(3); box.setSingleStep(0.01); box.setValue(val)
@@ -5242,10 +6039,15 @@ class _CLAHEPresetDialog(QDialog):
         self.dp_clip.setDecimals(2)
         self.dp_clip.setSingleStep(0.10)
         self.dp_clip.setValue(max(0.10, min(20.00, float(init.get("clip_limit", 2.00)))))
+        self.dp_clip.setToolTip(self.tr(
+            "How far contrast may be raised in each tile. Higher = stronger effect and more "
+            "noise. Default 2.0; use 0.1-1.0 on noisy data."))
 
         self.sp_tile_px = QSpinBox()
         self.sp_tile_px.setRange(8, 1024)
         self.sp_tile_px.setSingleStep(8)
+        self.sp_tile_px.setToolTip(self.tr(
+            "CLAHE tile size in pixels (larger = coarser, smaller = finer)."))
 
         # Support both old and new in the UI:
         if "tile_px" in init:
@@ -5275,6 +6077,9 @@ class _CLAHEPresetDialog(QDialog):
         if _b > 1.0:
             _b = _b / 100.0
         self.dp_blend.setValue(max(0.0, min(1.0, _b)))
+        self.dp_blend.setToolTip(self.tr(
+            "Mix of the CLAHE result with the original: 1.00 = full effect, 0 = no change. "
+            "0.50-0.80 tones down an effect that looks right but too strong."))
 
         self.cb_16bit = QCheckBox(self.tr("16-bit CLAHE plane"))
         try:
@@ -5301,6 +6106,7 @@ class _CLAHEPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -5328,6 +6134,13 @@ class _MorphologyPresetDialog(QDialog):
         kv = int(init.get("kernel", 3)); self.k.setValue(kv if kv%2==1 else kv+1)
 
         self.it = QSpinBox(); self.it.setRange(1,10); self.it.setValue(int(init.get("iterations",1)))
+        self.op.setToolTip(self.tr(
+            "Erosion shrinks bright features such as stars; Dilation grows them. Opening "
+            "removes bright specks smaller than the kernel; Closing fills dark gaps smaller than it."))
+        self.k.setToolTip(self.tr(
+            "Size of the round neighborhood each pixel is compared with, in pixels (odd). "
+            "Larger = acts on bigger features. Start at 3."))
+        self.it.setToolTip(self.tr("How many times the operation is repeated. More = stronger effect."))
 
         form.addRow(self.tr("Operation:"), self.op)
         form.addRow(self.tr("Kernel size (odd):"), self.k)
@@ -5336,6 +6149,7 @@ class _MorphologyPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         op = ["erosion","dilation","opening","closing"][self.op.currentIndex()]
@@ -5351,9 +6165,14 @@ class _PixelMathPresetDialog(QDialog):
         v = QVBoxLayout(self)
         self.rb_single = QRadioButton(self.tr("Single")); self.rb_single.setChecked(init.get("mode","single")=="single")
         self.rb_rgb    = QRadioButton(self.tr("Per-channel")); self.rb_rgb.setChecked(init.get("mode","single")=="rgb")
+        self.rb_single.setToolTip(self.tr("One expression for the whole image."))
+        self.rb_rgb.setToolTip(self.tr("A separate expression for the red, green and blue channels, on the tabs below."))
         row = QHBoxLayout(); row.addWidget(self.rb_single); row.addWidget(self.rb_rgb); row.addStretch(1)
         v.addLayout(row)
-        self.ed_single = QPlainTextEdit(); self.ed_single.setPlaceholderText("expr"); self.ed_single.setPlainText(init.get("expr",""))
+        self.ed_single = QPlainTextEdit(); self.ed_single.setPlaceholderText(self.tr("e.g. (img + otherView) / 2")); self.ed_single.setPlainText(init.get("expr",""))
+        self.ed_single.setToolTip(self.tr(
+            "A Pixel Math expression, written as in the Pixel Math tool. img is the image the "
+            "shortcut is dropped on; other open images are used by name."))
         v.addWidget(self.ed_single)
         self.tabs = QTabWidget(); 
         self.ed_r, self.ed_g, self.ed_b = QPlainTextEdit(), QPlainTextEdit(), QPlainTextEdit()
@@ -5413,6 +6232,9 @@ class _SignatureInsertPresetDialog(QDialog):
                                                 "", "Images (*.png *.jpg *.jpeg *.tif *.tiff)")
             if fp: self.ed_path.setText(fp)
         b_browse.clicked.connect(_pick)
+        self.ed_path.setToolTip(self.tr(
+            "The signature or logo image placed on the picture. A PNG with transparency "
+            "leaves no box around it. Click Browse… to pick the file."))
         grid.addWidget(self.ed_path, 0, 1)
         grid.addWidget(b_browse, 0, 2)
 
@@ -5424,28 +6246,38 @@ class _SignatureInsertPresetDialog(QDialog):
         want = init.get("position", "bottom_right")
         idx = max(0, next((i for i,(_,k) in enumerate(self.POS_KEYS) if k == want), 0))
         self.cb_pos.setCurrentIndex(idx)
+        self.cb_pos.setToolTip(self.tr("Which corner, edge or the center of the image the insert is placed at."))
         grid.addWidget(self.cb_pos, 1, 1)
 
         # Margins
         grid.addWidget(QLabel(self.tr("Margin X (px):")), 2, 0)
         self.sp_mx = QSpinBox(); self.sp_mx.setRange(0, 5000); self.sp_mx.setValue(int(init.get("margin_x", 20)))
+        self.sp_mx.setToolTip(self.tr(
+            "Gap in pixels between the insert and the left or right edge. Not used when the "
+            "position is centered left to right."))
         grid.addWidget(self.sp_mx, 2, 1)
 
         grid.addWidget(QLabel(self.tr("Margin Y (px):")), 3, 0)
         self.sp_my = QSpinBox(); self.sp_my.setRange(0, 5000); self.sp_my.setValue(int(init.get("margin_y", 20)))
+        self.sp_my.setToolTip(self.tr(
+            "Gap in pixels between the insert and the top or bottom edge. Not used for the "
+            "middle row of positions."))
         grid.addWidget(self.sp_my, 3, 1)
 
         # Scale / Opacity / Rotation
         grid.addWidget(QLabel(self.tr("Scale (%)")), 4, 0)
         self.sp_scale = QSpinBox(); self.sp_scale.setRange(10, 800); self.sp_scale.setValue(int(init.get("scale", 100)))
+        self.sp_scale.setToolTip(self.tr("Size of the insert relative to its file: 100 = actual pixels, 50 = half size."))
         grid.addWidget(self.sp_scale, 4, 1)
 
         grid.addWidget(QLabel(self.tr("Opacity (%)")), 5, 0)
         self.sp_op = QSpinBox(); self.sp_op.setRange(0, 100); self.sp_op.setValue(int(init.get("opacity", 100)))
+        self.sp_op.setToolTip(self.tr("100 = fully opaque; lower lets the picture show through the insert."))
         grid.addWidget(self.sp_op, 5, 1)
 
         grid.addWidget(QLabel(self.tr("Rotation (°)")), 6, 0)
         self.sp_rot = QSpinBox(); self.sp_rot.setRange(-180, 180); self.sp_rot.setValue(int(init.get("rotation", 0)))
+        self.sp_rot.setToolTip(self.tr("Turns the insert around its center; positive = clockwise."))
         grid.addWidget(self.sp_rot, 6, 1)
 
         # Auto affix
@@ -5458,6 +6290,7 @@ class _SignatureInsertPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         v.addWidget(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -5483,14 +6316,21 @@ class _HaloBGonPresetDialog(QDialog):
         self.lab = QLabel([self.tr("Extra Low"),self.tr("Low"),self.tr("Medium"),self.tr("High")][self.sl.value()])
         self.sl.valueChanged.connect(lambda v: self.lab.setText([self.tr("Extra Low"),self.tr("Low"),self.tr("Medium"),self.tr("High")][int(v)]))
         g.addWidget(self.sl, 0, 1); g.addWidget(self.lab, 0, 2)
+        self.sl.setToolTip(self.tr(
+            "How strongly star halos are reduced: Extra Low, Low, Medium or High. "
+            "Start low and raise it if halos remain."))
 
         self.cb = QCheckBox(self.tr("Linear data")); self.cb.setChecked(bool((initial or {}).get("linear",False)))
+        self.cb.setToolTip(self.tr(
+            "Tick for unstretched (linear) images: the reduction then works on a brightened "
+            "copy so faint halos are found. Leave off for stretched images."))
         g.addWidget(self.cb, 1, 1)
 
         row = QHBoxLayout(); v.addLayout(row)
         ok = QPushButton(self.tr("OK")); ok.clicked.connect(self.accept)
         ca = QPushButton(self.tr("Cancel")); ca.clicked.connect(self.reject)
         row.addStretch(1); row.addWidget(ok); row.addWidget(ca)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {"reduction": int(self.sl.value()), "linear": bool(self.cb.isChecked())}
@@ -5515,6 +6355,8 @@ class _RescalePresetDialog(QDialog):
         self.spn_factor.setRange(0.10, 10.00)
         self.spn_factor.setSingleStep(0.05)
         self.spn_factor.setValue(float(self._initial.get("factor", 1.0)))
+        self.spn_factor.setToolTip(self.tr(
+            "Multiplies the image width and height: 0.50 halves the size, 2.00 doubles it."))
         form.addRow(self.tr("Scaling factor:"), self.spn_factor)
 
         lay.addLayout(form)
@@ -5523,11 +6365,118 @@ class _RescalePresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         lay.addWidget(btns)
+        _label_tips(self)
 
         self.resize(320, 120)
 
     def result_dict(self):
-        return {"factor": float(self.spn_factor.value())}
+        # Keep keys this editor doesn't show (Rescale also stores "method").
+        out = dict(self._initial)
+        out["factor"] = float(self.spn_factor.value())
+        return out
+
+class _ResizeCanvasPresetDialog(QDialog):
+    """
+    Preset dialog for Geometry → Resize Canvas.
+    Stores what geometry_mixin._apply_geom_resize_canvas_preset_to_doc reads:
+    {"width": int, "height": int, "anchor": str, "fill_value": float,
+     "update_wcs": bool}. Width and height are absolute pixels; older presets
+    that used "new_w"/"new_h" load into the same boxes.
+    """
+    _ANCHORS = ("top-left", "top", "top-right", "left", "center", "right",
+                "bottom-left", "bottom", "bottom-right")
+
+    def __init__(self, parent=None, initial=None):
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Resize Canvas Preset"))
+        self._initial = dict(initial or {})
+        init = self._initial
+
+        lay = QVBoxLayout(self)
+        form = QFormLayout()
+
+        # 0 = "Not set" (a new shortcut has no size yet); OK needs both > 0
+        # because the runner rejects a non-positive canvas.
+        self.spn_w = QSpinBox(self)
+        self.spn_h = QSpinBox(self)
+        for _sp, _key, _old in ((self.spn_w, "width", "new_w"), (self.spn_h, "height", "new_h")):
+            _sp.setRange(0, 200000)
+            _sp.setSuffix(" px")
+            _sp.setSpecialValueText(self.tr("Not set"))
+            try:
+                _sp.setValue(max(0, int(init.get(_key, init.get(_old, 0)) or 0)))
+            except (TypeError, ValueError):
+                _sp.setValue(0)
+        self.spn_w.setToolTip(self.tr(
+            "Width of the new canvas in pixels. Larger adds a border of the fill value; "
+            "smaller cuts the image. Pixels are not resampled."))
+        self.spn_h.setToolTip(self.tr(
+            "Height of the new canvas in pixels. Larger adds a border of the fill value; "
+            "smaller cuts the image. Pixels are not resampled."))
+
+        self.cmb_anchor = QComboBox(self)
+        _names = {
+            "top-left": self.tr("Top Left"), "top": self.tr("Top"),
+            "top-right": self.tr("Top Right"), "left": self.tr("Left"),
+            "center": self.tr("Center"), "right": self.tr("Right"),
+            "bottom-left": self.tr("Bottom Left"), "bottom": self.tr("Bottom"),
+            "bottom-right": self.tr("Bottom Right"),
+        }
+        for _key in self._ANCHORS:
+            self.cmb_anchor.addItem(_names[_key], userData=_key)
+        _idx = self.cmb_anchor.findData(str(init.get("anchor", "center")))
+        self.cmb_anchor.setCurrentIndex(_idx if _idx >= 0 else self.cmb_anchor.findData("center"))
+        self.cmb_anchor.setToolTip(self.tr(
+            "Which side or corner of the image stays in place. Canvas is added, or "
+            "cut, on the opposite side."))
+
+        self.spn_fill = QDoubleSpinBox(self)
+        self.spn_fill.setRange(0.0, 1.0)
+        self.spn_fill.setDecimals(6)
+        self.spn_fill.setSingleStep(0.01)
+        self.spn_fill.setValue(float(init.get("fill_value", 0.0)))
+        self.spn_fill.setToolTip(self.tr(
+            "Brightness of the added border, from 0 (black) to 1 (white)."))
+
+        self.chk_wcs = QCheckBox(self.tr("Update WCS if present"), self)
+        self.chk_wcs.setChecked(bool(init.get("update_wcs", True)))
+        self.chk_wcs.setToolTip(self.tr(
+            "If the image is plate-solved, shift its solution (WCS) so sky coordinates "
+            "stay correct on the new canvas. Leave on."))
+
+        form.addRow(self.tr("New width:"), self.spn_w)
+        form.addRow(self.tr("New height:"), self.spn_h)
+        form.addRow(self.tr("Keep image pinned to:"), self.cmb_anchor)
+        form.addRow(self.tr("Fill value:"), self.spn_fill)
+        form.addRow("", self.chk_wcs)
+        lay.addLayout(form)
+
+        btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
+        btns.accepted.connect(self.accept)
+        btns.rejected.connect(self.reject)
+        lay.addWidget(btns)
+        self._btn_ok = btns.button(QDialogButtonBox.StandardButton.Ok)
+        self.spn_w.valueChanged.connect(self._sync_ok)
+        self.spn_h.valueChanged.connect(self._sync_ok)
+        self._sync_ok()
+        _label_tips(self)
+
+    def _sync_ok(self):
+        if self._btn_ok is not None:
+            self._btn_ok.setEnabled(self.spn_w.value() > 0 and self.spn_h.value() > 0)
+
+    def result_dict(self) -> dict:
+        # Keep any key this editor doesn't show; new_w/new_h are the old
+        # spellings of width/height, which are written below.
+        out = {k: v for k, v in self._initial.items() if k not in ("new_w", "new_h")}
+        out.update({
+            "width": int(self.spn_w.value()),
+            "height": int(self.spn_h.value()),
+            "anchor": str(self.cmb_anchor.currentData() or "center"),
+            "fill_value": float(self.spn_fill.value()),
+            "update_wcs": bool(self.chk_wcs.isChecked()),
+        })
+        return out
 
 class _ImageCombinePresetDialog(QDialog):
     def __init__(self, parent, initial: dict):
@@ -5539,6 +6488,18 @@ class _ImageCombinePresetDialog(QDialog):
         out_rep = QRadioButton(self.tr("Replace A")); out_new = QRadioButton(self.tr("Create new")); (out_new if initial.get("output")=="new" else out_rep).setChecked(True)
         from PyQt6.QtWidgets import QLineEdit
         other = QLineEdit(initial.get("docB_title","")); other.setPlaceholderText(self.tr("Optional: exact title of B"))
+        mode.setToolTip(self.tr(
+            "How image B is combined with image A, the image the shortcut is dropped on."))
+        alpha.setToolTip(self.tr(
+            "How much of the combined result replaces image A: right = all of it, left = A "
+            "unchanged. Average ignores this."))
+        luma.setToolTip(self.tr(
+            "Combine only the brightness of A and B and keep A's colors. Image A must be RGB."))
+        out_rep.setToolTip(self.tr("Write the result into image A. Undo restores it."))
+        out_new.setToolTip(self.tr("Open the result as a new image and leave A as it is."))
+        other.setToolTip(self.tr(
+            "Exact window title of image B. Empty: when only two images are open, the other "
+            "one is used."))
 
         form = QFormLayout()
         form.addRow(self.tr("Mode:"), mode)
@@ -5553,6 +6514,7 @@ class _ImageCombinePresetDialog(QDialog):
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         root.addWidget(btns)
         self._mode, self._alpha, self._luma, self._rep, self._other = mode, alpha, luma, out_rep, other
+        _label_tips(self)
 
     def result_dict(self):
         return {
@@ -5598,10 +6560,53 @@ class _StarSpikesPresetDialog(QDialog):
         self.jwst = QCheckBox(self.tr("JWST Pupil")); self.jwst.setChecked(bool(ini.get("jwst", False)))
         g.addWidget(self.jwst, row, 0, 1, 2); row += 1
 
+        for _w, _tip in (
+            (self.flux_min, self.tr(
+                "Stars fainter than this integrated flux get no spike. Raise it to spike only "
+                "the brightest stars. Default 30.")),
+            (self.flux_max, self.tr(
+                "Flux at which a star gets the biggest, brightest spike; brighter stars are "
+                "treated the same. Default 300.")),
+            (self.bmin, self.tr(
+                "Spike intensity multiplier for a star at Flux Min; it rises evenly to Boost "
+                "Max at Flux Max. Default 10.")),
+            (self.bmax, self.tr("Spike intensity multiplier for stars at Flux Max and brighter. Default 30.")),
+            (self.smin, self.tr(
+                "Shrink factor of the spike pattern for stars at Flux Max. Smaller = bigger "
+                "spikes. Default 1.")),
+            (self.smax, self.tr(
+                "Shrink factor of the spike pattern for stars at Flux Min. Larger = smaller "
+                "spikes on faint stars. Default 5.")),
+            (self.dth, self.tr("σ threshold for SEP detection (higher = fewer stars). Default 5.")),
+            (self.radius, self.tr(
+                "Size of the simulated aperture, in pixels of the 1024×1024 pupil image. "
+                "Larger = sharper, longer spikes. Default 128.")),
+            (self.obstr, self.tr(
+                "Central obstruction as a fraction of the aperture radius: 0 = refractor, "
+                "0.3 = typical SCT. Changes the rings, not the spikes.")),
+            (self.vanes, self.tr(
+                "Number of spider vanes, 2 to 8. Each vane makes two spikes: 2 vanes = 4 spikes, "
+                "3 vanes = 6.")),
+            (self.vwidth, self.tr(
+                "Thickness of each vane in pupil-image pixels. Thicker = brighter, more "
+                "concentrated spikes. Default 4.")),
+            (self.rotdeg, self.tr("Turns the vane pattern so the spikes point another way, in degrees.")),
+            (self.boost, self.tr(
+                "Overall spike brightness: 1.0 is subtle, 1.5 the default, 3.0 and up is dramatic.")),
+            (self.blur, self.tr(
+                "Blur of the simulated star pattern, in pixels. Lower = crisp spikes; "
+                "higher = softer glow. Default 2.0.")),
+            (self.jwst, self.tr(
+                "Use an image of the JWST pupil instead of the round aperture with vanes: six "
+                "main spikes plus small secondary rays. Only Rotation still applies.")),
+        ):
+            _w.setToolTip(_tip)
+
         rowbox = QHBoxLayout(); v.addLayout(rowbox)
         ok = QPushButton(self.tr("OK")); ca = QPushButton(self.tr("Cancel"))
         ok.clicked.connect(self.accept); ca.clicked.connect(self.reject)
         rowbox.addStretch(1); rowbox.addWidget(ok); rowbox.addWidget(ca)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -5627,11 +6632,15 @@ class _DebayerPresetDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Debayer — Preset"))
         init = dict(initial or {})
+        self._initial = init   # result_dict keeps "method", which this editor doesn't show
         self.combo = QComboBox(self)
         self.combo.addItems(["auto", "RGGB", "BGGR", "GRBG", "GBRG"])
         want = str(init.get("pattern", "auto")).upper()
         idx = max(0, self.combo.findText(want, Qt.MatchFlag.MatchFixedString))
         self.combo.setCurrentIndex(idx)
+        self.combo.setToolTip(self.tr(
+            "The color filter layout of the sensor. auto reads it from the image header, or "
+            "picks the pattern that fits the image best. Choose one only if auto gets it wrong."))
 
         lay = QVBoxLayout(self)
         row = QHBoxLayout(); row.addWidget(QLabel(self.tr("Bayer pattern:"))); row.addWidget(self.combo, 1)
@@ -5639,9 +6648,12 @@ class _DebayerPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         lay.addWidget(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
-        return {"pattern": self.combo.currentText().upper()}
+        out = dict(self._initial)
+        out["pattern"] = self.combo.currentText().upper()
+        return out
 
 #src/setiastro/saspro/shortcuts.py
 
@@ -5709,9 +6721,24 @@ class _CurvesPresetDialog(QDialog):
             s = "; ".join(f"{float(x):.6g},{float(y):.6g}" for x, y in init["points_norm"])
             self.points.setText(s)
 
+        self.mode.setToolTip(self.tr(
+            "Which channel the curve changes: K (Brightness) all of R, G and B together; R, G "
+            "or B one channel; L*, a*, b* in Lab color; Chroma or Saturation for color strength."))
+        self.shape.setToolTip(self.tr(
+            "A ready-made curve shape, or Custom points to type your own curve below."))
+        self.amount.setToolTip(self.tr(
+            "Strength of the chosen shape: 0 = no change, 1 = full. Not used with Custom points."))
+        self.points.setToolTip(self.tr(
+            "Curve points as x,y pairs from 0 to 1, separated by semicolons. The 0,0 and 1,1 "
+            "end points are added if missing."))
+
         # ===================== Custom Presets picker ======================
         self.preset_picker = QComboBox()
+        self.preset_picker.setToolTip(self.tr(
+            "Curves presets you saved in the Curves tool. Pick one, then click Load custom → fields."))
         self.btn_load = QPushButton(self.tr("Load custom → fields"))
+        self.btn_load.setToolTip(self.tr(
+            "Copy the selected saved preset's channel and points into the fields above."))
 
         # populate & enable/disable based on availability
         self._rebuild_customs()
@@ -5741,15 +6768,18 @@ class _CurvesPresetDialog(QDialog):
 
         # enable/disable + show/hide depending on shape
         def _update_enabled():
-            custom = (self.shape.currentData() == "custom")
+            shape = self.shape.currentData()
+            custom = (shape == "custom")
             self.points.setEnabled(custom)
-            self.amount.setEnabled(custom)
+            # Amount scales the ready-made shapes; Custom points and Linear ignore it
+            self.amount.setEnabled(shape not in ("custom", "linear"))
 
             # show/hide the custom presets UI as requested
             self._set_custom_picker_visible(custom)
 
         self.shape.currentIndexChanged.connect(_update_enabled)
         _update_enabled()
+        _label_tips(self)
     # ---------------------------------------------------------------------
 
     def _set_custom_picker_visible(self, visible: bool):
@@ -5850,23 +6880,25 @@ class _CurvesPresetDialog(QDialog):
 class _GHSPresetDialog(QDialog):
     def __init__(self, parent=None, initial: dict | None = None):
         super().__init__(parent)
-        self.setWindowTitle(self.tr("Universal Hyperbolic Stretch — Preset"))
+        self.setWindowTitle(self.tr("Hyperbolic Stretch — Preset"))
         init = dict(initial or {})
+        self._initial = init   # result_dict keeps the keys this editor doesn't show
 
         def _mk_spin(minv, maxv, step, val, dec=2):
             s = QDoubleSpinBox(); s.setRange(minv, maxv); s.setDecimals(dec); s.setSingleStep(step); s.setValue(val); return s
 
-        # Function selector
+        # Function selector: item data is the tool's MODE_* name, which is what
+        # a preset stores. Old names ("Hyperbolic Stretch") resolve the way the
+        # headless path resolves them, so OK never turns a GHS preset into UHS.
+        from setiastro.saspro.ghs_dialog_pro import GhsDialogPro as _G
+        from setiastro.saspro.ghs_preset import _resolve_mode
+        self._G = _G
         self.function = QComboBox()
-        self.function.addItems([
-            "Hyperbolic Stretch",
-            "ArcSinh Stretch",
-            "Logarithmic Stretch",
-            "Exponential Stretch",
-            "Power of Inverted Pixels",
-        ])
-        want_fn = str(init.get("function", "Hyperbolic Stretch")).strip()
-        i = self.function.findText(want_fn)
+        for _mode in (_G.MODE_UHS, _G.MODE_GHS, _G.MODE_ARCSINH,
+                      _G.MODE_LOG, _G.MODE_EXP, _G.MODE_PIP):
+            self.function.addItem(_mode, _mode)
+        want_fn = _resolve_mode(str(init.get("function", "") or "").strip(), _G)
+        i = self.function.findData(want_fn)
         self.function.setCurrentIndex(max(0, i))
 
         # Channel selector
@@ -5879,6 +6911,14 @@ class _GHSPresetDialog(QDialog):
         self.alpha = _mk_spin(0.02, 10.0, 0.02, float(init.get("alpha", 1.00)))
         self.beta  = _mk_spin(0.02, 10.0, 0.02, float(init.get("beta",  1.00)))
 
+        # Generalised Hyperbolic (Cranfield/Payne) params, ranges as in the tool:
+        # D as ln(D+1) 0..10, b -5..15, protection points LP/HP and black point BP
+        self.ghs_D  = _mk_spin(0.0, 10.0, 0.05, float(init.get("ghs_D",  0.0)))
+        self.ghs_b  = _mk_spin(-5.0, 15.0, 0.1, float(init.get("ghs_b",  0.0)))
+        self.ghs_LP = _mk_spin(0.0, 1.0, 0.01, float(init.get("ghs_LP", 0.0)), dec=4)
+        self.ghs_HP = _mk_spin(0.0, 1.0, 0.01, float(init.get("ghs_HP", 1.0)), dec=4)
+        self.ghs_BP = _mk_spin(0.0, 1.0, 0.01, float(init.get("ghs_BP", 0.0)), dec=4)
+
         # Strength-based params (arcsinh/log/exp/pip)
         self.strength = _mk_spin(0.01, 100.0, 0.5, float(init.get("strength", 5.00)))
 
@@ -5887,6 +6927,42 @@ class _GHSPresetDialog(QDialog):
         self.pivot = _mk_spin(0.00,  1.0, 0.01, float(init.get("pivot", 0.50)))
         self.lp    = _mk_spin(0.00,  1.0, 0.01, float(init.get("lp",    0.00)))
         self.hp    = _mk_spin(0.00,  1.0, 0.01, float(init.get("hp",    0.00)))
+
+        self.function.setToolTip(self.tr(
+            "The stretch curve. Universal Hyperbolic uses α and β; Generalised Hyperbolic "
+            "(Cranfield/Payne) uses D, b and its own protection points; ArcSinh, Logarithmic, "
+            "Exponential and Power of Inverted Pixels use Strength. All but Power of Inverted "
+            "Pixels pass through the pivot."))
+        self.ghs_D.setToolTip(self.tr(
+            "Stretch amount, shown as ln(D+1). 0 = no change; higher = stronger stretch."))
+        self.ghs_b.setToolTip(self.tr(
+            "How tightly the stretch concentrates around SP. Higher = more contrast right at SP; "
+            "0 = exponential, −1 = logarithmic, lower spreads it wider."))
+        self.ghs_LP.setToolTip(self.tr(
+            "Shadow protection point (0–1, at most SP). Below it the curve turns into a straight line, "
+            "so noise in the darkest tones is not boosted. 0 = off."))
+        self.ghs_HP.setToolTip(self.tr(
+            "Highlight protection point (0–1, at least SP). Above it the curve turns into a straight line, "
+            "so star cores are not blown out. 1 = off."))
+        self.ghs_BP.setToolTip(self.tr(
+            "Black point (0–1). Input at or below this level turns black before the stretch. 0 = off."))
+        self.mode.setToolTip(self.tr(
+            "Apply to K (brightness: R, G and B together) or to a single R, G or B channel."))
+        self.alpha.setToolTip(self.tr("Slope of the curve at the pivot. Higher = stronger stretch there."))
+        self.beta.setToolTip(self.tr("Balances the stretch between shadows and highlights around the pivot."))
+        self.strength.setToolTip(self.tr(
+            "Intensity of the lift or compression. Higher = stronger. Power of Inverted Pixels takes 0-2."))
+        self.gamma.setToolTip(self.tr(
+            "A final gamma after the stretch: above 1 brightens, below 1 darkens; 1.00 = no change."))
+        self.pivot.setToolTip(self.tr(
+            "Symmetry point (0-1): the brightness the curve is anchored on; tones below and "
+            "above it move around it. Not used by Power of Inverted Pixels."))
+        self.lp.setToolTip(self.tr(
+            "Shadow protection (0-1): blends the result back toward no change below the pivot. "
+            "Higher = shadows change less."))
+        self.hp.setToolTip(self.tr(
+            "Highlight protection (0-1): blends the result back toward no change above the pivot. "
+            "Higher = highlights change less."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Function:"), self.function)
@@ -5897,6 +6973,12 @@ class _GHSPresetDialog(QDialog):
         self._lbl_strength = QLabel(self.tr("Strength:"))
         form.addRow(self._lbl_alpha,    self.alpha)
         form.addRow(self._lbl_beta,     self.beta)
+        self._ghs_rows = (self.ghs_D, self.ghs_b, self.ghs_LP, self.ghs_HP, self.ghs_BP)
+        form.addRow("D (0–10):",      self.ghs_D)
+        form.addRow("b (−5–15):",     self.ghs_b)
+        form.addRow(self.tr("LP point (0–SP):"), self.ghs_LP)
+        form.addRow(self.tr("HP point (SP–1):"), self.ghs_HP)
+        form.addRow("BP (0–1):",      self.ghs_BP)
         form.addRow(self._lbl_strength, self.strength)
         form.addRow("γ (0.01–5):",  self.gamma)
         form.addRow(self.tr("Pivot (0–1):"), self.pivot)
@@ -5908,21 +6990,32 @@ class _GHSPresetDialog(QDialog):
         form.addRow(btns)
 
         self._form = form
-        self.function.currentTextChanged.connect(self._on_function_changed)
-        self._on_function_changed(self.function.currentText())
+        self.function.currentIndexChanged.connect(self._on_function_changed)
+        self._on_function_changed()
+        _label_tips(self)
 
-    def _on_function_changed(self, text: str):
-        fn = text.lower()
-        is_ghs = "hyperbolic" in fn
-        is_pip = "pip" in fn or "inverted" in fn
-        is_strength = not is_ghs
+    def _on_function_changed(self, *_):
+        G = self._G
+        mode = self.function.currentData()
+        is_uhs = mode == G.MODE_UHS
+        is_cranfield = mode == G.MODE_GHS
+        is_pip = mode == G.MODE_PIP
+        is_strength = not (is_uhs or is_cranfield)
 
-        self._lbl_alpha.setVisible(is_ghs)
-        self.alpha.setVisible(is_ghs)
-        self._lbl_beta.setVisible(is_ghs)
-        self.beta.setVisible(is_ghs)
+        self._lbl_alpha.setVisible(is_uhs)
+        self.alpha.setVisible(is_uhs)
+        self._lbl_beta.setVisible(is_uhs)
+        self.beta.setVisible(is_uhs)
         self._lbl_strength.setVisible(is_strength)
         self.strength.setVisible(is_strength)
+        # Cranfield/Payne has its own LP/HP protection points; the blend-weight
+        # LP/HP of the other curves do nothing there (hidden, as in the tool)
+        for w in self._ghs_rows:
+            w.setVisible(is_cranfield)
+            self._form.labelForField(w).setVisible(is_cranfield)
+        for w in (self.lp, self.hp):
+            w.setVisible(not is_cranfield)
+            self._form.labelForField(w).setVisible(not is_cranfield)
 
         # PIP strength range is 0..2, others are 0.01..100
         if is_pip:
@@ -5940,44 +7033,68 @@ class _GHSPresetDialog(QDialog):
         self.adjustSize()
 
     def result_dict(self) -> dict:
-        fn = self.function.currentText()
-        fn_lower = fn.lower()
-        is_ghs = "hyperbolic" in fn_lower
-        d = {
+        G = self._G
+        fn = self.function.currentData() or G.MODE_UHS
+        # Start from the preset as it came in (keeps keys this editor doesn't
+        # show), minus every curve's own keys; the chosen curve's go back in.
+        d = {k: v for k, v in self._initial.items()
+             if k not in ("alpha", "beta", "strength",
+                          "ghs_D", "ghs_b", "ghs_LP", "ghs_HP", "ghs_BP")}
+        d.update({
             "function": fn,
             "channel":  self.mode.currentText(),
             "gamma":    float(self.gamma.value()),
             "pivot":    float(self.pivot.value()),
             "lp":       float(self.lp.value()),
             "hp":       float(self.hp.value()),
-        }
-        if is_ghs:
+        })
+        if fn == G.MODE_UHS:
             d["alpha"] = float(self.alpha.value())
             d["beta"]  = float(self.beta.value())
+        elif fn == G.MODE_GHS:
+            d["ghs_D"]  = float(self.ghs_D.value())
+            d["ghs_b"]  = float(self.ghs_b.value())
+            d["ghs_LP"] = float(self.ghs_LP.value())
+            d["ghs_HP"] = float(self.ghs_HP.value())
+            d["ghs_BP"] = float(self.ghs_BP.value())
         else:
             d["strength"] = float(self.strength.value())
-        return d       
+        return d
 
 class _ABEPresetDialog(QDialog):
     def __init__(self, parent=None, initial: dict | None = None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("ABE — Preset"))
         p = dict(initial or {})
+        self._initial = p   # result_dict keeps the keys this editor doesn't show
 
         form = QFormLayout(self)
 
         # ---- core background model ----
         self.degree  = QSpinBox(); self.degree.setRange(0, 6);  self.degree.setValue(int(p.get("degree", 2)))
-        self.degree.setToolTip(self.tr("0 = skip polynomial (RBF-only)."))
+        self.degree.setToolTip(self.tr(
+            "Order of the smooth background surface. Higher fits more structure but can absorb "
+            "real signal. 0 = skip the polynomial (RBF only). Typical 2."))
         self.samples = QSpinBox(); self.samples.setRange(20, 100000); self.samples.setSingleStep(20); self.samples.setValue(int(p.get("samples", 120)))
+        self.samples.setToolTip(self.tr("How many background sample points are placed automatically."))
         self.down    = QSpinBox(); self.down.setRange(1, 64); self.down.setValue(int(p.get("downsample", 6)))
+        self.down.setToolTip(self.tr(
+            "Downsample factor for background fitting. Minimum 4 recommended: factor 1 (full "
+            "resolution) can use extreme memory with RBF on."))
         self.patch   = QSpinBox(); self.patch.setRange(5, 151); self.patch.setSingleStep(2); self.patch.setValue(int(p.get("patch", 15)))
+        self.patch.setToolTip(self.tr(
+            "The window whose median is taken at each sample point. Larger is more robust to "
+            "noise and faint stars."))
         self.rbf     = QCheckBox(self.tr("Enable RBF")); self.rbf.setChecked(bool(p.get("rbf", True)))
+        self.rbf.setToolTip(self.tr(
+            "Adds a second stage that models irregular gradients the polynomial cannot follow."))
         self.smooth  = QDoubleSpinBox(); self.smooth.setRange(0.0, 10.0); self.smooth.setDecimals(3); self.smooth.setSingleStep(0.01); self.smooth.setValue(float(p.get("rbf_smooth", 1.0)))
+        self.smooth.setToolTip(self.tr("How loosely the RBF stage fits: higher = gentler, smoother background model."))
         self.seed    = QSpinBox(); self.seed.setRange(-1, 99999); self.seed.setValue(int(p.get("seed", 42)))
         self.seed.setSpecialValueText(self.tr("Random (no seed)"))
         self.seed.setToolTip(self.tr("-1 = non-deterministic (different each run).\nAny other value = fully reproducible results."))
         self.mk_bg   = QCheckBox(self.tr("Also create background document")); self.mk_bg.setChecked(bool(p.get("make_background_doc", False)))
+        self.mk_bg.setToolTip(self.tr("Also opens the extracted background model as its own image."))
 
         form.addRow(self.tr("Polynomial degree:"), self.degree)
         form.addRow(self.tr("# samples:"),         self.samples)
@@ -6072,6 +7189,7 @@ class _ABEPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def values(self) -> dict:
         """Emit the preset in the exact schema apply_abe_via_preset() reads.
@@ -6102,22 +7220,29 @@ class _ABEPresetDialog(QDialog):
         return out
 
     def result_dict(self) -> dict:
-        return {
-            "degree":              int(self.degree.value()),
-            "samples":             int(self.samples.value()),
-            "downsample":          int(self.down.value()),
-            "patch":               int(self.patch.value()),
-            "rbf":                 bool(self.rbf.isChecked()),
-            "rbf_smooth":          float(self.smooth.value()),
-            "seed":                int(self.seed.value()),
-            "make_background_doc": bool(self.mk_bg.isChecked()),
-        }      
+        """Everything the editor shows (values()), on top of the preset as
+        loaded, so keys it doesn't show survive OK: manual_points, and the
+        multiscale keys the ABE window stores but this editor has no control
+        for (protect_grow, feather_pct, sigblur_px, disable_protect, channels).
+        Unticking multiscale removes the block, as the ABE window does."""
+        vals = self.values()
+        out = dict(self._initial)
+        out.update(vals)
+        if "multiscale" in vals:
+            ms = self._initial.get("multiscale")
+            ms = dict(ms) if isinstance(ms, dict) else {}
+            ms.update(vals["multiscale"])
+            out["multiscale"] = ms
+        else:
+            out.pop("multiscale", None)
+        return out
     
 class _CropPresetDialog(QDialog):
     def __init__(self, parent=None, initial: dict | None = None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Crop Preset"))
         init = dict(initial or {})
+        self._initial = init   # result_dict keeps the keys this editor doesn't show
         mode = str(init.get("mode", "margins")).lower()
         margins = dict(init.get("margins", {}))
 
@@ -6160,7 +7285,11 @@ class _CropPresetDialog(QDialog):
 
         self.cb_new = QCheckBox(self.tr("Create new view"))
         self.cb_new.setChecked(bool(init.get("create_new_view", False)))
+        self.cb_new.setToolTip(self.tr(
+            "On: the cropped image opens as a new view and the original is kept. Off: the "
+            "image the shortcut is dropped on is cropped (Undo restores it)."))
         self.le_title = QLineEdit(init.get("title", "Crop"))
+        self.le_title.setToolTip(self.tr("Title of the new view when Create new view is on."))
 
         form.addRow(self.tr("Top (px):"), self.top)
         form.addRow(self.tr("Right (px):"), self.right)
@@ -6173,6 +7302,7 @@ class _CropPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         lay.addWidget(btns)
+        _label_tips(self)
 
     def _show_mode_help(self):
         current = self.cmb_mode.currentText()
@@ -6196,7 +7326,11 @@ class _CropPresetDialog(QDialog):
         QMessageBox.information(self, self.tr("Crop modes help"), txt)
 
     def result_dict(self) -> dict:
-        return {
+        # Start from the preset as loaded: this editor only has margin boxes,
+        # so a rect_norm / quad_norm preset (the Crop grip stores quad_norm)
+        # must keep its "rect" / "quad", or it fails when applied.
+        out = dict(self._initial)
+        out.update({
             "mode": self.cmb_mode.currentText(),
             "margins": {
                 "top": int(self.top.value()),
@@ -6206,7 +7340,8 @@ class _CropPresetDialog(QDialog):
             },
             "create_new_view": bool(self.cb_new.isChecked()),
             "title": self.le_title.text().strip() or "Crop",
-        }
+        })
+        return out
 
 class _RGBAlignPresetDialog(QDialog):
     def __init__(self, parent=None, initial: dict | None = None):
@@ -6224,6 +7359,19 @@ class _RGBAlignPresetDialog(QDialog):
         want = init.get("model", "edge").lower()
         idx = max(0, self.cb_model.findText(want, Qt.MatchFlag.MatchFixedString))
         self.cb_model.setCurrentIndex(idx)
+        # per-model tooltips, as in the RGB Align dialog
+        for _i, _tip in enumerate((
+            self.tr("EDGE: detect stars in the outer ring of the frame, try a homography for "
+                    "corner color fringing, then affine, then fall back to astroalign."),
+            self.tr("Standard homography using astroalign matches (good general-purpose choice)."),
+            self.tr("Affine (shift + scale + rotate + shear). Good when channels are mostly parallel."),
+            self.tr("Polynomial (order 3). Use when you have mild field distortion."),
+            self.tr("Polynomial (order 4). Use for stronger distortion, but needs more/better matches."),
+        )):
+            self.cb_model.setItemData(_i, _tip, Qt.ItemDataRole.ToolTipRole)
+        self.cb_model.setToolTip(self.tr(
+            "How the red and blue channels are warped to line up with green. Hover a choice "
+            "for what it does."))
         row.addWidget(self.cb_model, 1)
         v.addLayout(row)
 
@@ -6233,14 +7381,18 @@ class _RGBAlignPresetDialog(QDialog):
         self.sb_sigma = QSpinBox()
         self.sb_sigma.setRange(1, 10)
         self.sb_sigma.setValue(int(init.get("sep_sigma", 3)))
-        self.sb_sigma.setToolTip(self.tr("Detection threshold (σ) for EDGE mode.\n"
-                                 "Higher = fewer stars. Only used when model = EDGE."))
+        self.sb_sigma.setToolTip(self.tr(
+            "EDGE only: stars are detected at σ = 100, 50, 20, 10, 5, 3 in turn until enough "
+            "are found. This is the lowest σ it may go to; below 3 adds one last step."))
         sep_row.addWidget(self.sb_sigma)
         v.addLayout(sep_row)
 
         # ── create new ──────────────────────────────────────
         self.chk_new = QCheckBox(self.tr("Create new document"))
         self.chk_new.setChecked(bool(init.get("new_doc", True)))
+        self.chk_new.setToolTip(self.tr(
+            "On: the aligned result opens as a new image. Off: the image the shortcut is "
+            "dropped on is changed (Undo restores it)."))
         v.addWidget(self.chk_new)
 
         # ── buttons ─────────────────────────────────────────
@@ -6252,6 +7404,7 @@ class _RGBAlignPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         v.addWidget(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {
@@ -6271,6 +7424,9 @@ class _GeomRotateAnyPresetDialog(QDialog):
         self.spin_angle.setDecimals(2)
         self.spin_angle.setSingleStep(0.25)
         self.spin_angle.setValue(float(init.get("angle_deg", init.get("angle", 0.0))))
+        self.spin_angle.setToolTip(self.tr(
+            "Rotation around the image center; positive = counterclockwise. The canvas grows "
+            "so no corner is cut off."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Angle (degrees):"), self.spin_angle)
@@ -6282,6 +7438,7 @@ class _GeomRotateAnyPresetDialog(QDialog):
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         form.addRow(btns)
+        _label_tips(self)
 
     def result_dict(self) -> dict:
         return {

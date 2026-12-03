@@ -30,7 +30,21 @@ def unwrap_docproxy(x, max_depth: int = 8):
             except Exception:
                 pass
 
-        # Common doc proxy fields (ordered)
+        # A view's .document (_DocProxy, mdi_widgets): _target is its resolver
+        # METHOD. The field list below took the bound method itself for the
+        # document, so every headless runner handed a view's document said
+        # "Open an image first" (Dark Enhancer drops, ...).
+        tgt = getattr(y, "_target", None)
+        if callable(tgt) and getattr(tgt, "__self__", None) is y:
+            try:
+                z = tgt()
+                if z is not None and z is not y:
+                    y = z
+                    continue
+            except Exception:
+                pass
+
+        # Common doc proxy fields (ordered); a method is never the document
         for attr in (
             "_base", "base",
             "_parent_doc", "parent_doc",
@@ -45,7 +59,7 @@ def unwrap_docproxy(x, max_depth: int = 8):
                 z = getattr(y, attr, None)
             except Exception:
                 z = None
-            if z is not None and z is not y:
+            if z is not None and z is not y and not callable(z):
                 y = z
                 break
         else:

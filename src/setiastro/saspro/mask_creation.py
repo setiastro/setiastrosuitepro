@@ -44,6 +44,7 @@ from setiastro.saspro.imageops.diffuse_structure_mask import (
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 
 def _tr(text: str) -> str:
@@ -271,6 +272,9 @@ class _ZoomableImageView(QGraphicsView):
         self._pix_item.setTransformationMode(
             Qt.TransformationMode.SmoothTransformation
         )
+        # the view shows item tooltips only, so the hint sits on the image
+        self._pix_item.setToolTip(self.tr(
+            "Mouse wheel zooms, drag pans. Keys: + and - zoom, F fits the window."))
         self._scene.addItem(self._pix_item)
 
         self._zoom = 1.0
@@ -732,6 +736,43 @@ class MaskCanvas(QGraphicsView):
         self.ellipse_origin: QPointF | None = None
         self.shapes: list[QGraphicsItem] = []
 
+        # Panning: middle-drag, or left-drag while Space is held (the dialog
+        # sets set_space_pan from its app-level key filter; nothing is drawn
+        # or moved then). _pan_last: the last mouse position of a pan drag.
+        self._space_pan = False
+        self._pan_button = None
+        self._pan_last = None
+
+    # ------------------- Panning -------------------
+    def set_space_pan(self, on: bool):
+        """Space held (on) or released. Held, a left-drag pans: the open hand
+        shows, and a stroke being drawn ends as a shape (as on a release)."""
+        on = bool(on)
+        if on == self._space_pan:
+            return
+        self._space_pan = on
+        if on and ((self.mode == 'polygon' and self.temp_path is not None)
+                   or (self.mode == 'ellipse' and self.temp_ellipse is not None)):
+            self._handle_release(None)
+            self.shapesChanged.emit()
+        if self._pan_last is None:          # a drag under way keeps its hand
+            if on:
+                self.viewport().setCursor(Qt.CursorShape.OpenHandCursor)
+            else:
+                self.viewport().unsetCursor()
+
+    def _is_pan_press(self, ev) -> bool:
+        return (ev.button() == Qt.MouseButton.MiddleButton
+                or (self._space_pan and ev.button() == Qt.MouseButton.LeftButton))
+
+    def mouseDoubleClickEvent(self, ev):
+        # the second click of a quick pair, while panning, pans as well
+        # (QGraphicsView would hand it to the shape under the mouse)
+        if self._pan_last is not None or self._is_pan_press(ev):
+            self.mousePressEvent(ev)
+            return
+        super().mouseDoubleClickEvent(ev)
+
     # ------------------- NEW: Zoom API -------------------
     def set_zoom(self, z: float):
         """Absolute zoom setter (resets transform, then scales)."""
@@ -760,12 +801,29 @@ class MaskCanvas(QGraphicsView):
         self.set_zoom(s)
 
     def wheelEvent(self, ev):
-        """Ctrl + wheel → zoom; otherwise default scroll behavior."""
-        if ev.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            self.set_zoom(self._zoom * (1.25 if ev.angleDelta().y() > 0 else 0.8))
-            ev.accept()
-            return
-        super().wheelEvent(ev)
+        """Wheel zooms at the cursor, like the other SASpro image views
+        (Ctrl+wheel in bigger steps). It used to scroll whenever a scrollbar
+        had room and zoom only at the ends."""
+        ctrl_down = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
+        dy = ev.pixelDelta().y()
+        if dy != 0:
+            abs_dy = abs(dy)
+            if abs_dy <= 3:
+                base_factor = 1.012 if ctrl_down else 1.010
+            elif abs_dy <= 10:
+                base_factor = 1.025 if ctrl_down else 1.020
+            else:
+                base_factor = 1.040 if ctrl_down else 1.030
+            factor = base_factor if dy > 0 else 1.0 / base_factor
+        else:
+            ad = ev.angleDelta().y()
+            if ad == 0:
+                ev.accept()
+                return
+            step = 1.25 if ctrl_down else 1.15
+            factor = step if ad > 0 else 1.0 / step
+        self.set_zoom(self._zoom * factor)
+        ev.accept()
     # ----------------- END: Zoom API ---------------------
 
     def set_display_stretch_enabled(self, enabled: bool):
@@ -866,6 +924,15 @@ class MaskCanvas(QGraphicsView):
 
 
     def mousePressEvent(self, ev):
+        if self._pan_last is not None:      # another button during a pan
+            ev.accept()
+            return
+        if self._is_pan_press(ev):
+            self._pan_button = ev.button()
+            self._pan_last = ev.position().toPoint()
+            self.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)
+            ev.accept()
+            return
         pt = self.mapToScene(ev.pos())
         if self.mode == 'ellipse' and ev.button() == Qt.MouseButton.LeftButton:
             for it in self.items(ev.pos()):
@@ -896,6 +963,15 @@ class MaskCanvas(QGraphicsView):
         super().mousePressEvent(ev)
 
     def mouseMoveEvent(self, ev):
+        if self._pan_last is not None:
+            p = ev.position().toPoint()
+            d = p - self._pan_last
+            self._pan_last = p
+            h, v = self.horizontalScrollBar(), self.verticalScrollBar()
+            h.setValue(h.value() - d.x())
+            v.setValue(v.value() - d.y())
+            ev.accept()
+            return
         pt = self.mapToScene(ev.pos())
         if self.mode == 'ellipse' and self.temp_ellipse is not None:
             self.temp_ellipse.setRect(QRectF(self.ellipse_origin, pt).normalized())
@@ -909,6 +985,16 @@ class MaskCanvas(QGraphicsView):
             super().mouseMoveEvent(ev)
 
     def mouseReleaseEvent(self, ev):
+        if self._pan_last is not None:      # a pan: no shape changed
+            if ev.button() == self._pan_button:
+                self._pan_last = None
+                self._pan_button = None
+                if self._space_pan:
+                    self.viewport().setCursor(Qt.CursorShape.OpenHandCursor)
+                else:
+                    self.viewport().unsetCursor()
+            ev.accept()
+            return
         self._handle_release(ev)
         # A drawn shape ends here, and so does dragging, resizing or
         # rotating one; the dialog's cached shape masks must follow.
@@ -1002,6 +1088,9 @@ class MaskPreviewDialog(QDialog):
         b_in   = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
         b_fit  = themed_toolbtn("zoom-fit-best", self.tr("Fit to Window"))
         b_push = QPushButton(self.tr("Push as New Document…"))
+        b_push.setToolTip(self.tr(
+            "Open this mask as a new image window, to save it or to use it as a mask "
+            "on other images."))
 
         b_out.clicked.connect(self._view.zoom_out)
         b_in.clicked.connect(self._view.zoom_in)
@@ -1167,13 +1256,29 @@ class MaskCreationDialog(QDialog):
             btn.clicked.connect(lambda _=False, m=mode: self._set_mode(m))
             mode_bar.addWidget(btn)
         self.free_btn.setChecked(True)
+        self.free_btn.setToolTip(self.tr(
+            "Draw freehand: hold the left mouse button and drag round an area on the image."))
+        self.ellipse_btn.setToolTip(self.tr(
+            "Draw ellipses: drag on the image, then drag the red handles to resize or "
+            "rotate them."))
+        self.select_btn.setToolTip(self.tr(
+            "Use the whole image as the area (replaces any drawn shapes). The mask "
+            "type then decides what is masked."))
         # shape actions next to the shape tools
         mode_bar.addSpacing(12)
         b_undo = QPushButton(self.tr("Undo Shape")); b_undo.clicked.connect(self._undo_shape)
         b_clear = QPushButton(self.tr("Clear Shapes")); b_clear.clicked.connect(self._clear_shapes)
+        b_undo.setToolTip(self.tr("Remove the last shape drawn (Ctrl+Z)."))
+        b_clear.setToolTip(self.tr(
+            "Remove every shape. With no shapes, the whole image is used."))
         mode_bar.addWidget(b_undo)
         mode_bar.addWidget(b_clear)
         right.addLayout(mode_bar)
+        # what to do on the image for the current shape tool (see _shape_hint)
+        self.lbl_shape_hint = QLabel(self._shape_hint('polygon'))
+        self.lbl_shape_hint.setWordWrap(True)
+        soft_text(self.lbl_shape_hint)
+        right.addWidget(self.lbl_shape_hint)
 
         zoom_bar = QHBoxLayout()
         z_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
@@ -1231,6 +1336,9 @@ class MaskCreationDialog(QDialog):
             "Color: Green","Color: Cyan","Color: Blue","Color: Magenta"
         ])
         self.type_dd.currentTextChanged.connect(lambda t: setattr(self, 'mask_type', t))
+        self.type_dd.setToolTip(self.tr(
+            "What decides the mask inside your shapes. Binary uses the shapes as they "
+            "are; the other types pick pixels by brightness, structure, color or stars."))
         controls.addWidget(self.type_dd, 0, 1, 1, 2)
 
         # Sliders with a typed value box beside them, kept in step both ways
@@ -1247,6 +1355,15 @@ class MaskCreationDialog(QDialog):
         self._pair_slider_box(self.blur_slider, self.blur_spin, 1.0)
         controls.addWidget(self.blur_spin, 1, 2)
         controls.setColumnStretch(1, 1)
+        self.blur_slider.setToolTip(self.tr(
+            "Softens the edges of the finished mask, in pixels. 0 = hard edges; "
+            "higher = a wider, smoother transition."))
+        self.blur_spin.setToolTip(self.blur_slider.toolTip())
+        # the row labels (column 0) show their control's tooltip
+        for _r, _f in ((0, self.type_dd), (1, self.blur_slider)):
+            _it = controls.itemAtPosition(_r, 0)
+            if _it is not None and _it.widget() is not None:
+                _it.widget().setToolTip(_f.toolTip())
 
         # Invert for the types without their own (Range Selection and
         # Diffuse Structure have one in their groups)
@@ -1296,6 +1413,27 @@ class MaskCreationDialog(QDialog):
             "Select on CIE lightness (L*) instead of luminance. Saturated colour, "
             "such as red Ha nebulosity, then counts as bright as it looks."
         ))
+        self.link_cb.setToolTip(self.tr(
+            "Upper follows Lower, so one slider sweeps a narrow brightness band "
+            "(widened by Transition)."))
+        self.screen_cb.setToolTip(self.tr(
+            "Weight the mask by pixel brightness, so brighter pixels get stronger mask "
+            "values even inside the range."))
+        self.invert_cb.setToolTip(self.tr(
+            "Select everything outside the Lower-Upper range instead of inside it."))
+        # one tooltip per row: the label (column 0), the slider and its value box
+        for _r, _tip in (
+            (0, self.tr("Lowest brightness included in the mask, from 0 (black) to 1 (white).")),
+            (1, self.tr("Highest brightness included in the mask, from 0 (black) to 1 (white).")),
+            (2, self.tr("Width of the soft ramp outside Lower and Upper. 0 = a hard "
+                        "cut-off; higher = a smoother fade.")),
+            (3, self.tr("Smooths the range mask (Gaussian sigma in pixels). Higher = "
+                        "softer and less speckled.")),
+        ):
+            for _c in (0, 1, 2):
+                _it = g.itemAtPosition(_r, _c)
+                if _it is not None and _it.widget() is not None:
+                    _it.widget().setToolTip(_tip)
         for _cb in (self.screen_cb, self.light_cb, self.invert_cb):
             _cb.toggled.connect(self._schedule_live_preview)
         self.lower_sl.valueChanged.connect(self._on_linked)
@@ -1390,8 +1528,9 @@ class MaskCreationDialog(QDialog):
         self.diffuse_reject_stars = QCheckBox(self.tr("Suppress compact stars"))
         self.diffuse_reject_stars.setChecked(False)
         self.diffuse_reject_stars.setToolTip(self.tr(
-            "Optionally suppress PSF-scale peaks during detection. Leave this "
-            "off for starless images or when stars should remain protected."
+            "Ignore star-sized bright points while finding the structure, so stars "
+            "are left out of the mask. Leave it off for starless images or when "
+            "stars should stay protected."
         ))
         dg.addWidget(self.diffuse_reject_stars, 6, 0, 1, 3)
 
@@ -1414,6 +1553,15 @@ class MaskCreationDialog(QDialog):
         )
         dg.addWidget(self.diffuse_invert, 8, 0, 1, 3)
         dg.setColumnStretch(2, 1)
+        # the row labels (column 0) and value readouts show their control's tooltip
+        for _r, _f in ((1, self.diffuse_profile), (2, self.diffuse_sensitivity),
+                       (3, self.diffuse_feather), (4, self.diffuse_min_area),
+                       (5, self.diffuse_envelope), (7, self.diffuse_quality)):
+            for _c in (0, 2):
+                _it = dg.itemAtPosition(_r, _c)
+                _w = _it.widget() if _it is not None else None
+                if _w is not None and _w is not _f and isinstance(_w, QLabel):
+                    _w.setToolTip(_f.toolTip())
 
         def update_diffuse_sensitivity(value):
             self.diffuse_sensitivity_label.setText(f"{value / 100.0:.2f}")
@@ -1494,6 +1642,7 @@ class MaskCreationDialog(QDialog):
             "with almost no colour are left out."
         ))
         self.color_soft_by_lbl = QLabel(self.tr("by"))
+        self.color_soft_by_lbl.setToolTip(self.color_soft_by.toolTip())
         for _w in (self.color_soft_by, self.color_soft_by_lbl):
             _w.setEnabled(False)
             self.color_soft_cb.toggled.connect(_w.setEnabled)
@@ -1513,6 +1662,9 @@ class MaskCreationDialog(QDialog):
         # Preview (Undo / Clear Shapes sit with the shape tools, right column)
         rowb = QHBoxLayout()
         b_preview = QPushButton(self.tr("Preview Mask")); b_preview.clicked.connect(self._preview_mask)
+        b_preview.setToolTip(self.tr(
+            "Build the mask at full resolution and show it in a window, where it can "
+            "also be opened as a new image."))
         rowb.addWidget(b_preview)
         rowb.addStretch(1)
         layout.addLayout(rowb)
@@ -1592,6 +1744,16 @@ class MaskCreationDialog(QDialog):
 
         self.canvas.installEventFilter(self)
 
+        # Space + left-drag pans the canvas (as in Blemish Blaster / Clone
+        # Stamp). Filtered at the application level because a focused button
+        # (Freehand, Undo Shape...) takes Space as a click. Removed when the
+        # dialog finishes (OK, Cancel, Esc or closing the window).
+        try:
+            QApplication.instance().installEventFilter(self)
+        except Exception:
+            pass
+        self.finished.connect(self._remove_space_filter)
+
         # Left column: as wide as its widest control needs (word-wrapped help
         # texts excepted), plus room for its scroll bar.
         # Hidden groups do not count in a layout's hint, so measure each one.
@@ -1642,6 +1804,7 @@ class MaskCreationDialog(QDialog):
             "Higher = only bright stars detected.\n"
             "Use Trial Detect to test before generating the mask.")
         )
+        lbl.setToolTip(self._spin_star_thresh.toolTip())
         self._spin_star_thresh.valueChanged.connect(
             lambda v: setattr(self, "_star_thresh", float(v))
         )
@@ -1717,6 +1880,7 @@ class MaskCreationDialog(QDialog):
             self.tr("Skip Gaia stars fainter than this G magnitude.\n"
             "17 is a good default; raise for very deep/narrowband data.")
         )
+        lbl_g.setToolTip(self._spin_gaia_maxg.toolTip())
 
         gar_layout.addWidget(self._chk_gaia_augment)
         gar_layout.addSpacing(12)
@@ -1962,9 +2126,31 @@ class MaskCreationDialog(QDialog):
         self._schedule_live_preview()
 
 
+    def _shape_hint(self, mode: str) -> str:
+        """The line under the shape tools: what to do on the image."""
+        if mode == 'ellipse':
+            return self.tr(
+                "Ellipse: drag on the image to draw one. Drag it to move it; drag its "
+                "red side handles to resize it and the handle above it to rotate it. "
+                "Ctrl+Z removes the last shape. The mouse wheel zooms; drag with the "
+                "middle button, or hold Space and drag, to pan.")
+        if mode == 'select':
+            return self.tr(
+                "The whole image is selected (green). To draw your own shapes instead, "
+                "click Clear Shapes, then Freehand or Ellipse.")
+        return self.tr(
+            "Freehand: on the image, hold the left mouse button and drag round the area "
+            "to mask; release to close the shape. With no shape, the whole image is "
+            "used. Ctrl+Z removes the last shape. The mouse wheel zooms; drag with the "
+            "middle button, or hold Space and drag, to pan.")
+
     # ---- callbacks
     def _set_mode(self, mode: str):
         self.canvas.set_mode(mode)
+        try:
+            self.lbl_shape_hint.setText(self._shape_hint(mode))
+        except Exception:
+            pass
         if mode == 'select':
             self.canvas.select_entire_image()
             self._invalidate_base_mask()
@@ -2736,9 +2922,47 @@ class MaskCreationDialog(QDialog):
             self._set_status("")
 
     def closeEvent(self, ev):
+        self._remove_space_filter()
         if self.live_preview and self.live_preview.isVisible():
             self.live_preview.close()
         super().closeEvent(ev)
+
+    # --- Space + left-drag pan ------------------------------------------------
+    def _remove_space_filter(self, *_):
+        """Drop the app-level Space filter (on OK, Cancel, Esc or close)."""
+        self._end_space_pan()
+        try:
+            QApplication.instance().removeEventFilter(self)
+        except Exception:
+            pass
+
+    def _handle_space_key(self, ev) -> bool:
+        """Space pressed/released over this window: start/stop the canvas's
+        Space-pan. Returns True if the key was taken."""
+        try:
+            if ev.key() != Qt.Key.Key_Space or not self.isActiveWindow():
+                return False
+            # Never steal Space from a field the user is typing into, or from
+            # another window (macOS tool windows share activation).
+            from PyQt6.QtWidgets import QAbstractSpinBox, QLineEdit
+            fw = QApplication.focusWidget()
+            if isinstance(fw, (QAbstractSpinBox, QLineEdit)):
+                return False
+            if fw is not None and fw.window() is not self:
+                return False
+            if ev.isAutoRepeat():
+                # swallow a held Space's repeats (a focused combo box opens on them)
+                return bool(self.canvas._space_pan)
+            self.canvas.set_space_pan(ev.type() == QEvent.Type.KeyPress)
+            return True
+        except Exception:
+            return False
+
+    def _end_space_pan(self):
+        try:
+            self.canvas.set_space_pan(False)
+        except Exception:
+            pass
 
     # --- NEW: generic zoom helpers -----------------------------------------
     def _zoom_canvas(self, factor: float):
@@ -2783,6 +3007,15 @@ class MaskCreationDialog(QDialog):
 
     # --- NEW: Ctrl+Wheel zoom passthrough -----------------------------------
     def eventFilter(self, obj, ev):
+        # Space + left-drag pan: app-wide key events land here too
+        et = ev.type()
+        if et == QEvent.Type.KeyPress or et == QEvent.Type.KeyRelease:
+            if self._handle_space_key(ev):
+                return True
+        elif et == QEvent.Type.WindowDeactivate or et == QEvent.Type.ApplicationDeactivate:
+            # Alt-tabbing away swallows the KeyRelease; don't get stuck panning.
+            self._end_space_pan()
+
         # Let the canvas keep its own interactions;
         # only intercept wheel to trigger our zoom.
         if obj is self.canvas and ev.type() == QEvent.Type.Wheel:
@@ -2855,7 +3088,8 @@ def create_mask_and_attach(parent, document, *, make_active: bool = False) -> bo
     refused (no image, construction failure).
     """
     if document is None or getattr(document, "image", None) is None:
-        QMessageBox.information(parent, _tr("No image"), _tr("Open an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(parent, _tr("No image"))
         return False
 
     # Pull WCS from the doc for the Gaia augment. _extract_wcs_from_document

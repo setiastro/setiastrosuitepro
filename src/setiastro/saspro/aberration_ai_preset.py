@@ -43,7 +43,8 @@ def run_aberration_ai_via_preset(main, preset: dict | None = None, doc=None):
         doc = d() if callable(d) else d
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, "Aberration AI", _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, "Aberration AI")
         return
 
     p = dict(preset or {})
@@ -51,7 +52,9 @@ def run_aberration_ai_via_preset(main, preset: dict | None = None, doc=None):
     # model path (preset beats QSettings)
     model = p.get("model") or QSettings().value("AberrationAI/model_path", type=str)
     if not model or not os.path.isfile(model):
-        QMessageBox.warning(main, "Aberration AI", _tr("Model not set. Open the Aberration AI tool once and choose a model, or put 'model' into the preset."))
+        QMessageBox.warning(main, "Aberration AI", _tr(
+            "No Aberration AI model is installed yet. Open the Aberration AI tool and click "
+            "Download latest model… (or Run once, which downloads it), then use this shortcut again."))
         return
 
     patch    = int(p.get("patch", 512))
@@ -227,7 +230,9 @@ class AberrationAIPresetDialog(QDialog):
         self.cmb_provider.setCurrentText(str(p.get("provider", "CPUExecutionProvider")))
 
         # info: model is taken from QSettings unless preset provides an absolute path from code
-        info = QLabel(self.tr("Model path is taken from the Aberration AI tool (QSettings) unless you pass 'model' in the preset programmatically."))
+        info = QLabel(self.tr("Uses the model saved with this shortcut, or else the model downloaded "
+                              "in the Aberration AI tool. If there is none yet, open that tool and "
+                              "click Download latest model… first."))
         info.setWordWrap(True); info.setStyleSheet("color:#888; font-size:11px;")
 
         form = QFormLayout(self)
@@ -237,6 +242,28 @@ class AberrationAIPresetDialog(QDialog):
         form.addRow(self.chk_auto)
         form.addRow(self.tr("Provider (if Auto off):"), self.cmb_provider)
         form.addRow(info)
+
+        tip = self.tr("Tile size in pixels the model processes at a time. If the model needs a "
+                      "fixed size, that size is used instead. 512 is typical.")
+        self.spin_patch.setToolTip(tip)
+        form.labelForField(self.spin_patch).setToolTip(tip)
+        tip = self.tr("Pixels shared by neighboring tiles, blended to hide seams. Higher = smoother "
+                      "seams but slower. 64 is typical; try 128 if you see seams.")
+        self.spin_overlap.setToolTip(tip)
+        form.labelForField(self.spin_overlap).setToolTip(tip)
+        tip = self.tr("Width in pixels of the edge strip copied back from the original after "
+                      "correction, which hides dim edges the model can leave. 10 is typical; "
+                      "0 turns it off.")
+        self.spin_border.setToolTip(tip)
+        form.labelForField(self.spin_border).setToolTip(tip)
+        self.chk_auto.setToolTip(self.tr(
+            "Picks the GPU automatically (DirectML, then CUDA) and falls back to the CPU. "
+            "Turn off to choose a Provider yourself. Apple Silicon always runs on the CPU."))
+        tip = self.tr("Backend used when Auto GPU is off: DmlExecutionProvider (DirectML, any "
+                      "Windows GPU), CUDAExecutionProvider (NVIDIA), CPUExecutionProvider "
+                      "(slowest, always works), CoreMLExecutionProvider (Intel Mac).")
+        self.cmb_provider.setToolTip(tip)
+        form.labelForField(self.cmb_provider).setToolTip(tip)
 
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)

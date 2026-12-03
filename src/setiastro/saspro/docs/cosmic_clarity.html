@@ -43,6 +43,7 @@ p { margin: 6px 0; }
 <li><b>Super Resolution</b> — 2×/3×/4× upscaling that invents detail from a learned prior, intended for cropping into small objects or printing larger than your native resolution would allow.</li>
 </ul>
 <p>The dialog's left column holds the <b>Sharpen</b> and <b>Denoise</b> groups; the right column holds <b>Super Resolution</b> and <b>Advanced</b> (chunk, overlap, temporary-stretch assist). Only the controls relevant to the current Mode are visible; the others are hidden to keep the dialog compact.</p>
+<p>The dialog works on the active view and follows it: click another image window and the next Execute runs on that image. A run already in progress stays on the image it started with.</p>
 
 <h2>2. Sharpen mode</h2>
 <p>The Sharpen group bundles two independent capabilities — stellar aberration correction and sharpening itself — behind a single Execute. The <b>Stellar Correction</b> radio row at the top of the group decides which:</p>
@@ -94,7 +95,7 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 <div class="matheq-hero">\mathrm{out} \in \mathbb{R}^{(s H) \times (s W) \times C}</div>
 <p>Unlike interpolation (bilinear, bicubic, Lanczos), the model <i>invents</i> plausible high-frequency detail based on patterns it learned during training. On stars this produces tight, round cores at the new resolution. On extended structure (nebulosity, galaxy arms, dust lanes) it produces plausible texture that reads correctly at the new scale but is not literally what a longer-focal-length scope would have captured. Use with the understanding that this is upscaling with invention, not resolution recovery — it's for printing larger, for cropping into small objects, and for making web-sized versions of large captures look pin-sharp.</p>
 
-<p>GPU is used unconditionally for Super Resolution (the models are heavy enough that CPU inference would be prohibitively slow); the GPU dropdown is hidden when this mode is selected. The sharpen and denoise sub-controls are also hidden — super-resolution runs in isolation.</p>
+<p>GPU is used unconditionally for Super Resolution (the models are heavy enough that CPU inference would be prohibitively slow); the GPU dropdown is hidden when this mode is selected. The sharpen and denoise sub-controls are also hidden — super-resolution runs in isolation — and so are Chunk Size and Overlap, which super-resolution does not use.</p>
 
 <h2>5. Tile chunk, overlap, and temporary stretch</h2>
 <p>All AI networks process images in tiles rather than all at once (memory, mostly, and because the training patch size doesn't match arbitrary image sizes). The Advanced group exposes the two knobs that control tiling behavior:</p>

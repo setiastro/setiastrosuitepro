@@ -8,7 +8,7 @@ from PyQt6.QtCore import Qt, QThread, pyqtSignal, QEvent, QTimer, QCoreApplicati
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QComboBox, QCheckBox, QMessageBox, QProgressBar, QPlainTextEdit,
-    QSpinBox, QDoubleSpinBox, QGridLayout, QWidget
+    QSpinBox, QDoubleSpinBox, QGridLayout, QWidget, QFileDialog
 )
 from PyQt6.QtGui import QImage, QPixmap, QMouseEvent, QCursor
 
@@ -18,6 +18,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from setiastro.saspro.sep_tiled import (
     ensure_pixstack, extract_small_first, waterfall_extract, STAR_LADDER,
 )
@@ -894,7 +895,8 @@ class RGBAlignDialog(QDialog):
                                      "Select model and run.")))
 
         hl = QHBoxLayout()
-        hl.addWidget(QLabel(self.tr("Alignment model:")))
+        lbl_model = QLabel(self.tr("Alignment model:"))
+        hl.addWidget(lbl_model)
         self.model_combo = QComboBox()
         self.model_combo.addItems([
             "Planet Centroid (ADC)",   # NEW
@@ -949,18 +951,25 @@ class RGBAlignDialog(QDialog):
             self.tr("Polynomial (order 4). Use for stronger distortion, but needs more/better matches."),
             Qt.ItemDataRole.ToolTipRole,
         )
+        model_tip = self.tr(
+            "How Red and Blue are fitted onto Green. EDGE (default) fixes color fringes that are worst "
+            "at the corners; Planet Centroid shifts a planet's disk. Open the list and hover an entry for details.")
+        lbl_model.setToolTip(model_tip)
+        self.model_combo.setToolTip(model_tip)
         hl.addWidget(self.model_combo)
         lay.addLayout(hl)
 
         # ── SEP controls ─────────────────────────
         sep_row = QHBoxLayout()
-        sep_row.addWidget(QLabel(self.tr("Lowest SEP sigma:")))
+        lbl_sep = QLabel(self.tr("Lowest SEP sigma:"))
+        sep_row.addWidget(lbl_sep)
         self.sep_spin = QSpinBox()
         self.sep_spin.setRange(1, 100)
         self.sep_spin.setValue(3)
         self.sep_spin.setToolTip(self.tr("EDGE detects stars at σ = 100, 50, 20, 10, 5, 3 in turn and stops at the\n"
                                          "first that finds 500 stars in green or 100 edge-ring matches.\n"
                                          "This is the lowest σ it may go to; a value below 3 adds one last step."))
+        lbl_sep.setToolTip(self.sep_spin.toolTip())
         sep_row.addWidget(self.sep_spin)
         self.btn_trial_sep = QPushButton(self.tr("Trial detect stars"))
         self.btn_trial_sep.setToolTip(self.tr("Run the EDGE star detection for red and blue against green without aligning:\n"
@@ -975,7 +984,8 @@ class RGBAlignDialog(QDialog):
         # ── Planet controls (planet centroid mode) ────────────────────────────
         from PyQt6.QtWidgets import QDoubleSpinBox
         planet_row = QHBoxLayout()
-        planet_row.addWidget(QLabel(self.tr("Signal floor (0..1):")))
+        lbl_floor = QLabel(self.tr("Signal floor (0..1):"))
+        planet_row.addWidget(lbl_floor)
         self.planet_floor_spin = QDoubleSpinBox()
         self.planet_floor_spin.setRange(0.01, 0.50)
         self.planet_floor_spin.setSingleStep(0.01)
@@ -987,6 +997,7 @@ class RGBAlignDialog(QDialog):
             "Lower = include more of the disc (better for dim limbs).\n"
             "Higher = ignore faint halo/noise (better for bright planets)."
         ))
+        lbl_floor.setToolTip(self.planet_floor_spin.toolTip())
         planet_row.addWidget(self.planet_floor_spin)
         planet_row.addStretch(1)
         self.planet_row_widget = QWidget()
@@ -995,6 +1006,9 @@ class RGBAlignDialog(QDialog):
 
         self.chk_new_doc = QCheckBox(self.tr("Create new document (keep original)"))
         self.chk_new_doc.setChecked(True)
+        self.chk_new_doc.setToolTip(self.tr(
+            "On: the aligned result opens as a new image and this one is left as it is. "
+            "Off: the result replaces this image (Undo brings it back)."))
         lay.addWidget(self.chk_new_doc)
 
         #sasprogress
@@ -1015,9 +1029,14 @@ class RGBAlignDialog(QDialog):
 
         btns = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("Align"))
+        self.btn_run.setToolTip(self.tr(
+            "Measure how far Red and Blue sit from Green with the chosen model, and warp them onto it. "
+            "The transforms are listed in the box above."))
 
         self.btn_manual = QPushButton(self.tr("Manual…"))
-        self.btn_manual.setToolTip(self.tr("Manual planetary RGB alignment (nudge channels by 1 px with preview)."))
+        self.btn_manual.setToolTip(self.tr(
+            "Line Red and Blue up with Green by hand, 1 pixel at a time, with a live preview. Good for a "
+            "final touch-up or for a planet."))
 
         self.btn_manual.clicked.connect(self._open_manual)
 
@@ -1059,9 +1078,62 @@ class RGBAlignDialog(QDialog):
             return
         restore_controls(self._factory)
 
+    def _ensure_color_image(self) -> bool:
+        """True when there is a color image to align. If not, offer the open
+        color images (or one from disk) and switch this window to the one
+        picked, so the step the user asked for carries on."""
+        img = self.image
+        if img is not None and img.ndim == 3 and img.shape[2] >= 3:
+            return True
+        colors = []                                     # (window title, view)
+        mdi = getattr(self.parent, "mdi", None)
+        if mdi is not None:
+            for sw in mdi.subWindowList():
+                view = sw.widget()
+                im = getattr(getattr(view, "document", None), "image", None)
+                if im is not None and getattr(im, "ndim", 0) == 3 and im.shape[2] >= 3:
+                    colors.append((sw.windowTitle(), view))
+        colors = colors[:6]
+        text = (self.tr("RGB Align needs a color (3-channel) image, and this one has a "
+                        "single channel.") if img is not None
+                else self.tr("RGB Align has no image to work on: its image is no longer open."))
+        actions = [Action(f"view{i}", self.tr("Use “{0}”").format(title),
+                          "recommended" if len(colors) == 1 else "neutral",
+                          self.tr("Switches RGB Align to this open color image, then carries on."))
+                   for i, (title, _view) in enumerate(colors)]
+        dm = getattr(self.parent, "docman", None) or getattr(self.parent, "doc_manager", None)
+        if dm is not None and hasattr(dm, "open_path"):
+            actions.append(Action(
+                "open", self.tr("Open a Color Image…"), "neutral" if colors else "recommended",
+                self.tr("Opens a color image from disk in SASpro and switches RGB Align to it.")))
+        if not actions:
+            QMessageBox.warning(self, self.tr("RGB Align"), text)
+            return False
+        choice = ask_action(self, self.tr("RGB Align"), text, actions, icon="info")
+        if choice is None:
+            return False
+        if choice == "open":
+            path, _ = QFileDialog.getOpenFileName(
+                self, self.tr("Open a Color Image"), "",
+                self.tr("Images (*.fits *.fit *.fts *.xisf *.tif *.tiff *.png *.jpg *.jpeg *.webp);;"
+                        "All Files (*)"))
+            if not path:
+                return False
+            try:
+                target = dm.open_path(path)
+            except Exception as e:
+                QMessageBox.warning(self, self.tr("RGB Align"),
+                                    self.tr("Could not open {0}:\n{1}").format(os.path.basename(path), e))
+                return False
+        else:
+            target = colors[int(choice[4:])][1]
+        self.doc_view = target
+        self.doc = getattr(target, "document", target)
+        self.image = getattr(self.doc, "image", None) if self.doc is not None else None
+        return self._ensure_color_image()
+
     def _open_manual(self):
-        if self.image is None or self.image.ndim != 3 or self.image.shape[2] < 3:
-            QMessageBox.warning(self, self.tr("RGB Align"), self.tr("Image must be RGB (3 channels)."))
+        if not self._ensure_color_image():
             return
 
         dlg = RGBAlignManualDialog(self, self.image, planet_roi=("planet" in self.model_combo.currentText().lower()))
@@ -1121,11 +1193,7 @@ class RGBAlignDialog(QDialog):
     def _trial_sep_detect(self):
         if self._busy():
             return
-        if self.image is None:
-            QMessageBox.warning(self, self.tr("RGB Align"), self.tr("No image loaded."))
-            return
-        if self.image.ndim != 3 or self.image.shape[2] < 3:
-            QMessageBox.warning(self, self.tr("RGB Align"), self.tr("Image must be RGB (3 channels)."))
+        if not self._ensure_color_image():
             return
         if sep is None:
             QMessageBox.warning(self, self.tr("RGB Align"), self.tr("python-sep is not available."))
@@ -1211,11 +1279,7 @@ class RGBAlignDialog(QDialog):
     def _start_align(self):
         if self._busy():
             return
-        if self.image is None:
-            QMessageBox.warning(self, self.tr("RGB Align"), self.tr("No image found in active view."))
-            return
-        if self.image.ndim != 3 or self.image.shape[2] < 3:
-            QMessageBox.warning(self, self.tr("RGB Align"), self.tr("Image must be RGB (3 channels)."))
+        if not self._ensure_color_image():
             return
         if astroalign is None:
             QMessageBox.warning(self, self.tr("RGB Align"), self.tr("astroalign is not available."))
@@ -1436,7 +1500,8 @@ def _align_rgb_off_gui(img: np.ndarray, model: str, sep_sigma: float, status=Non
 
 def run_rgb_align_headless(main_window, document, preset: dict | None = None):
     if document is None:
-        QMessageBox.warning(main_window, _tr("RGB Align"), _tr("No active document."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main_window, _tr("RGB Align"))
         return
 
     img = np.asarray(document.image)
@@ -1539,6 +1604,10 @@ class RGBAlignManualDialog(QDialog):
         btns.addWidget(self.btn_apply)
         btns.addWidget(self.btn_close)
         lay.addLayout(btns)
+        self.btn_reset.setToolTip(self.tr("Set both offsets back to 0."))
+        self.btn_apply.setToolTip(self.tr(
+            "Shift Red and Blue in the full image by these offsets. Create new document in the RGB Align "
+            "window decides whether the original is kept."))
 
         self.btn_reset.clicked.connect(self._reset)
         self.btn_apply.clicked.connect(self._apply)
@@ -1676,6 +1745,11 @@ class OffsetPad(QWidget):
         for b in (self.btn_up, self.btn_dn, self.btn_lt, self.btn_rt, self.btn_mid):
             b.setFixedSize(34, 34)
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.btn_up.setToolTip(self.tr("Move this channel up 1 pixel."))
+        self.btn_dn.setToolTip(self.tr("Move this channel down 1 pixel."))
+        self.btn_lt.setToolTip(self.tr("Move this channel left 1 pixel."))
+        self.btn_rt.setToolTip(self.tr("Move this channel right 1 pixel."))
+        self.btn_mid.setToolTip(self.tr("Set this channel's offset back to 0."))
 
         grid.addWidget(self.btn_up, 0, 1)
         grid.addWidget(self.btn_lt, 1, 0)

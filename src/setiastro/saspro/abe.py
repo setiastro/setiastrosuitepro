@@ -49,6 +49,8 @@ from setiastro.saspro.color_space_manager import tag_qimage_with_working_color_s
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.abe_multiscale_gradient import multiscale_gradient_correct
 from setiastro.saspro.thread_keeper import start_owned_thread
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
 from PyQt6.QtCore import QCoreApplication
 
 
@@ -186,7 +188,10 @@ def _upscale_bg(bg_small: np.ndarray, out_shape: tuple[int, int]) -> np.ndarray:
     return _stack_planes(planes)
 
 
-def _fit_poly_on_small(small: np.ndarray, points: np.ndarray, degree: int, patch_size: int = 15) -> np.ndarray:
+def _fit_poly_on_small(small: np.ndarray, points: np.ndarray, degree: int, patch_size: int = 15,
+                       info: dict | None = None) -> np.ndarray:
+    """info: optional dict given the RMS residual of the fit at the sample
+    points, per channel (the fitting domain's units)."""
     H, W = small.shape[:2]
     half = patch_size // 2
     pts = np.asarray(points, dtype=np.int32)
@@ -213,7 +218,14 @@ def _fit_poly_on_small(small: np.ndarray, points: np.ndarray, degree: int, patch
 
         # Solve once: A is (N, terms), Z is (N, 3) -> coeffs is (terms, 3)
         coeffs_all, *_ = np.linalg.lstsq(A, Z, rcond=None)
-        
+        if info is not None:
+            try:
+                res = (A.astype(np.float64) @ coeffs_all.astype(np.float64)) - Z
+                info["poly_rms"] = np.sqrt(np.mean(res * res, axis=0)).tolist()
+                info["poly_terms"] = int(A.shape[1])
+            except Exception:
+                pass
+
         # Evaluate per channel
         for c in range(3):
             # coeffs_all[:, c] gives the terms for channel c
@@ -228,6 +240,13 @@ def _fit_poly_on_small(small: np.ndarray, points: np.ndarray, degree: int, patch
             z.append(np.median(small[y0:y1, x0:x1]))
         z = np.asarray(z, dtype=np.float32)
         coeffs, *_ = np.linalg.lstsq(A, z, rcond=None)
+        if info is not None:
+            try:
+                res = (A.astype(np.float64) @ coeffs.astype(np.float64)) - z
+                info["poly_rms"] = [float(np.sqrt(np.mean(res * res)))]
+                info["poly_terms"] = int(A.shape[1])
+            except Exception:
+                pass
         return evaluate_polynomial(H, W, coeffs.astype(np.float32), degree)
 
 
@@ -507,7 +526,8 @@ def _descend_seeds_lockstep(
     return [(s[0], s[1]) for s in state]
 
 
-def _generate_sample_points(image, num_points=100, exclusion_mask=None, patch_size=15, rng=None):
+def _generate_sample_points(image, num_points=100, exclusion_mask=None, patch_size=15, rng=None,
+                            info: dict | None = None):
     """
     Build a well-tiled set of background sample points for the polynomial
     (and RBF) fit stage.
@@ -643,6 +663,12 @@ def _generate_sample_points(image, num_points=100, exclusion_mask=None, patch_si
         seen.add(key)
         pts.append(key)
 
+    if info is not None:
+        # grid cells, cells wholly inside the exclusion (no seed), seeds that
+        # settled on a point another seed already took
+        info.update(cells=int(nx * ny), excluded=int(nx * ny - len(seeds)),
+                    merged=int(len(seeds) - len(pts)), fallback=(len(pts) == 0))
+
     if len(pts) == 0:
         # Fallback: coarse exclusion-respecting grid. Keeps the function
         # from ever returning zero points, which would break the polyfit
@@ -658,13 +684,27 @@ def _generate_sample_points(image, num_points=100, exclusion_mask=None, patch_si
 
     return np.asarray(pts, dtype=np.int32)
 
-def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1, patch_size: int = 15) -> np.ndarray:
+def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1, patch_size: int = 15,
+                      info: dict | None = None) -> np.ndarray:
     """
     RBF background fit using scipy.interpolate.RBFInterpolator (scipy 1.7+).
     Replaces the deprecated scipy.interpolate.Rbf.
     Runs in float32 throughout — sufficient precision for smooth gradient fitting.
     Hard-capped at 1MP to prevent OOM regardless of downsample factor.
+    info: optional dict given the RMS residual at the sample points per
+    channel ("rbf_rms") -- the smoothing lets the surface miss them.
     """
+    rms = [None, None, None]
+
+    def _note_rms(c, interp, z):
+        if info is None:
+            return
+        try:
+            d = np.asarray(interp(sample_coords), dtype=np.float64).reshape(-1) - z
+            rms[c] = float(np.sqrt(np.mean(d * d)))
+        except Exception:
+            pass
+
     H, W = small.shape[:2]
     half = patch_size // 2
 
@@ -719,6 +759,7 @@ def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1
                 smoothing=float(smooth) * len(z),  # RBFInterpolator smoothing scales with N
                 epsilon=1.0
             )
+            _note_rms(c, interp, z)
             return interp(query_coords).reshape(H_r, W_r).astype(np.float32)
 
         # The channels are independent fits; scipy's evaluation kernel releases
@@ -731,10 +772,13 @@ def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1
             plane = _fit_channel(0)
             for c in range(3):
                 bg_r[..., c] = plane
+            rms[1] = rms[2] = rms[0]
         else:
             with ThreadPoolExecutor(_abe_threads(3)) as ex:
                 for c, plane in enumerate(ex.map(_fit_channel, range(3))):
                     bg_r[..., c] = plane
+        if info is not None and all(v is not None for v in rms):
+            info["rbf_rms"] = list(rms)
         return _upscale_bg(bg_r, (H, W)) if rbf_scale > 1 else bg_r
     else:
         z = np.array(
@@ -747,6 +791,9 @@ def _fit_rbf_on_small(small: np.ndarray, points: np.ndarray, smooth: float = 0.1
             smoothing=float(smooth) * len(z),
             epsilon=1.0
         )
+        _note_rms(0, interp, z)
+        if info is not None and rms[0] is not None:
+            info["rbf_rms"] = [rms[0]]
         bg_r = interp(query_coords).reshape(H_r, W_r).astype(np.float32)
         return _upscale_bg(bg_r, (H, W)) if rbf_scale > 1 else bg_r
 
@@ -849,7 +896,7 @@ def _legacy_unstretch_unlinked(image: np.ndarray, state: dict):
     return out
 
 def _anchor_median_linear_rescale(img: np.ndarray, pivot: float, eps: float = 1e-8,
-                                  *, _inplace: bool = False) -> np.ndarray:
+                                  *, _inplace: bool = False, info: dict | None = None) -> np.ndarray:
     """
     Clip-free range normalization anchored at the median (pivot).
     Step 1: lift negatives (shift so min == 0, pivot adjusts accordingly).
@@ -869,6 +916,8 @@ def _anchor_median_linear_rescale(img: np.ndarray, pivot: float, eps: float = 1e
     if mn < 0.0:
         out -= mn
         pivot = float(pivot) - mn
+    if info is not None:
+        info["lift"] = -mn if mn < 0.0 else 0.0
 
     # Step 2: compress ceiling only if needed
     mx = float(np.nanmax(out))
@@ -878,6 +927,8 @@ def _anchor_median_linear_rescale(img: np.ndarray, pivot: float, eps: float = 1e
     p = float(pivot) if np.isfinite(pivot) else 0.0
     denom = max(mx - p, eps)
     a = (1.0 - p) / denom
+    if info is not None:
+        info.update(compress=a, compress_pivot=p, compress_max=mx)
     # out = p + (out - p) * a, without two full-size temporaries (operand
     # order kept, so even NaN payloads match the expression above)
     np.subtract(out, p, out=out)
@@ -947,9 +998,14 @@ def abe_run(
     correction_mode: str = "subtract",
     ignore_nodata: bool = False,
     nodata_pad_px: int = 4,
+    info: dict | None = None,
 ) -> tuple[np.ndarray, np.ndarray] | np.ndarray:
     """
     ABE core.
+
+    `info`: optional dict filled with the numbers the run used (sample
+    counts, fit residuals, the median shift and range rescale), for the
+    process console. Filling it costs no extra pass over the image.
 
     `ignore_nodata` (default False for back-compat): when True, auto-detect
     zero-valued or non-finite border pixels and treat them as excluded
@@ -1016,6 +1072,16 @@ def abe_run(
             img_rgb, _channels_identical=(mono and img_rgb is not img_src_work))
 
     orig_med = float(_median_exact(img_rgb_stretched))
+    if info is not None:
+        info.update(mono=bool(mono), work_scale=float(work_scale), degree=int(degree),
+                    use_rbf=bool(use_rbf), rbf_smooth=float(rbf_smooth),
+                    downsample=int(downsample), patch_size=int(patch_size),
+                    num_samples=int(num_samples), correction_mode=str(correction_mode),
+                    prestretch=bool(legacy_prestretch and stretch_state is not None),
+                    excluded=exclusion_mask is not None)
+        if stretch_state is not None:
+            info["stretch_mins"] = [float(v) for v in stretch_state["mins"]]
+            info["stretch_meds"] = [float(v) for v in stretch_state["meds"]]
 
     if progress_cb: progress_cb(_tr("Downsampling image…"))
     small = _downsample_area(img_rgb_stretched, downsample)
@@ -1044,6 +1110,7 @@ def abe_run(
         bg_poly_stretched = np.zeros_like(img_rgb_stretched, dtype=np.float32)
     else:
         if progress_cb: progress_cb(_tr("Sampling points (poly stage)…"))
+        _samp = {} if info is not None else None
         if manual_small is not None and len(manual_small) > 0:
             pts = manual_small
         else:
@@ -1053,9 +1120,17 @@ def abe_run(
                 exclusion_mask=mask_small,
                 patch_size=patch_size,
                 rng=rng,
+                info=_samp,
             )
+        if info is not None:
+            info["poly_points"] = int(len(pts))
+            info["poly_manual"] = pts is manual_small
+            if manual_points is not None:
+                info["manual_given"] = int(len(np.asarray(manual_points).reshape(-1, 2)))
+            info["poly_sampler"] = _samp
         if progress_cb: progress_cb(_tr("Fitting polynomial (degree {0})…").format(degree))
-        bg_poly_small = _fit_poly_on_small(small, pts, degree=degree, patch_size=patch_size)
+        bg_poly_small = _fit_poly_on_small(small, pts, degree=degree, patch_size=patch_size,
+                                           info=info)
         if progress_cb: progress_cb(_tr("Upscaling polynomial background…"))
         bg_poly_stretched = _upscale_bg(bg_poly_small, img_rgb_stretched.shape[:2])
 
@@ -1100,9 +1175,12 @@ def abe_run(
                 patch_size=patch_size,
                 rng=rng,
             )
+        if info is not None:
+            info["rbf_points"] = int(len(pts_rbf))
 
         if progress_cb: progress_cb(_tr("Fitting RBF (smooth={0:.3f})…").format(rbf_smooth))
-        bg_rbf_small = _fit_rbf_on_small(small_rbf, pts_rbf, smooth=rbf_smooth, patch_size=patch_size)
+        bg_rbf_small = _fit_rbf_on_small(small_rbf, pts_rbf, smooth=rbf_smooth, patch_size=patch_size,
+                                         info=info)
         if progress_cb: progress_cb(_tr("Upscaling RBF background…"))
         bg_rbf_stretched = _upscale_bg(bg_rbf_small, img_rgb_stretched.shape[:2])
 
@@ -1142,13 +1220,20 @@ def abe_run(
         corr_med = float(_median_exact(corrected))
         if corr_med > 1e-8:
             corrected *= (orig_linear_med / corr_med)
+        if info is not None:
+            info.update(bg_median=bg_med, rescale=(orig_linear_med / corr_med
+                                                   if corr_med > 1e-8 else 1.0))
     else:
         corrected = img_rgb - total_bg_linear
         orig_linear_med = img_rgb_med
         corr_med = float(_median_exact(corrected))
         corrected += (orig_linear_med - corr_med)
+        if info is not None:
+            info["offset"] = orig_linear_med - corr_med
+    if info is not None:
+        info["median"] = img_rgb_med
 
-    corrected = _anchor_median_linear_rescale(corrected, img_rgb_med, _inplace=True)
+    corrected = _anchor_median_linear_rescale(corrected, img_rgb_med, _inplace=True, info=info)
     corrected = corrected.astype(np.float32, copy=False)
     total_bg_linear = total_bg_linear.astype(np.float32, copy=False)
 
@@ -1363,6 +1448,9 @@ def _abe_dialog_compute(imgf: np.ndarray, job: dict, progress=None, status=None,
     seed = int(p["seed"])
     rng = np.random.default_rng(seed if seed >= 0 else None)
 
+    # The run's numbers, for the process console on Apply (_finish_apply).
+    run_info: dict = {}
+    job["_info"] = run_info
     corrected, bg = abe_run(
         imgf,
         degree=p["degree"],
@@ -1377,6 +1465,7 @@ def _abe_dialog_compute(imgf: np.ndarray, job: dict, progress=None, status=None,
         manual_points=p["manual_points"],
         correction_mode=p["correction_mode"],
         rng=rng,
+        info=run_info,
     )
 
     # --- Stage 2: optional multiscale multiplicative-gradient refinement ---
@@ -1539,6 +1628,7 @@ def _abe_dialog_compute(imgf: np.ndarray, job: dict, progress=None, status=None,
                 return_extras=want_structure,
                 return_debug=want_debug,
                 progress_cb=(lambda m: progress(_tr("Multiscale: {0}").format(m)) if progress else None),
+                info=run_info.setdefault("ms", {}),
             )
 
             # Unpack per the (return_extras, return_debug) return shapes:
@@ -1597,6 +1687,11 @@ def _abe_dialog_compute(imgf: np.ndarray, job: dict, progress=None, status=None,
             # sanity: how much did the stage actually change the image?
             try:
                 _diff = float(np.mean(np.abs(corrected.astype(np.float32) - _pre.astype(np.float32))))
+                run_info.setdefault("ms", {}).update(
+                    mean_abs_delta=_diff, strength=strength, protect_k=protect_k,
+                    protect_grow=protect_grow, sig_blur=sig_blur, smooth=grad_smooth,
+                    residual=include_residual, channels_mode=channels_mode,
+                    estimate=("starless" if estimate_from is not _pre else "corrected"))
                 _log(
                     f"[Multiscale] stage applied: band={band_lo}-{band_hi}, "
                     f"strength={strength:.2f}, protect_k={protect_k:.1f}, "
@@ -1611,8 +1706,119 @@ def _abe_dialog_compute(imgf: np.ndarray, job: dict, progress=None, status=None,
             msg = f"Multiscale refinement FAILED: {e}"
             if status: status(msg + " — using base ABE result.")
             _log(msg + "\n" + traceback.format_exc())
+            run_info["ms_failed"] = str(e)
 
     return corrected, bg, structure_map, mad_mask
+
+
+def _describe_abe(info: dict, bg, job: dict, masked: bool) -> None:
+    """Write a committed ABE run to the process console: the model, the
+    correction formula with its numbers, samples, fit residuals, and the
+    model's range per channel. `info` is what abe_run / the multiscale stage
+    filled in; `bg` the linear background model. Never raises."""
+    try:
+        from setiastro.saspro.process_console import detail
+        p = job.get("abe", {})
+        mono = bool(info.get("mono", False))
+        names = ["L"] if mono else ["R", "G", "B"]
+        deg = int(info.get("degree", p.get("degree", 0)))
+        use_rbf = bool(info.get("use_rbf", p.get("use_rbf", False)))
+        lines = []
+        model = []
+        if deg > 0:
+            model.append(f"degree-{deg} polynomial ({int(info.get('poly_terms', 0))} terms)")
+        if use_rbf:
+            model.append(f"RBF (multiquadric, smoothing {float(info.get('rbf_smooth', 0.0)):.3f}·N)")
+        fit = f"fitted on a 1/{int(info.get('downsample', 1))}-size copy"
+        if info.get("prestretch"):
+            fit += ", unlinked stretch to median 0.25 for the fit, then back to linear"
+        lines.append("BG = " + (" + ".join(model) if model else "0 (no model stage on)") + ", " + fit)
+        med = info.get("median")
+        if info.get("correction_mode") == "divide":
+            lines.append("x' = (x / (BG / med BG)) · k,  med BG = "
+                         f"{float(info.get('bg_median', 0.0)):.5f},  k = {float(info.get('rescale', 1.0)):.5f}"
+                         + (f" keeps the median at {float(med):.5f}" if med is not None else ""))
+        else:
+            lines.append(f"x' = x − BG + c,  c = med x − med(x − BG) = {float(info.get('offset', 0.0)):+.5f}"
+                         + (f" (median kept at {float(med):.5f})" if med is not None else ""))
+        tail = []
+        if float(info.get("lift", 0.0)) > 0.0:
+            tail.append(f"lifted +{float(info['lift']):.5f} so the minimum is 0")
+        if "compress" in info:
+            tail.append(f"scaled ×{float(info['compress']):.5f} about the median "
+                        f"so the maximum ({float(info.get('compress_max', 0.0)):.5f}) lands on 1")
+        if tail:
+            lines.append("then " + "; ".join(tail))
+        if deg > 0 or use_rbf:
+            n_poly = info.get("poly_points")
+            smp = info.get("poly_sampler") or {}
+            if info.get("poly_manual"):
+                s = f"samples: {int(n_poly or 0):,} manual points"
+                given = info.get("manual_given")
+                if given is not None and int(given) != int(n_poly or 0):
+                    s += f" ({int(given) - int(n_poly or 0):,} of {int(given):,} fell in an exclusion)"
+            elif n_poly is not None and smp:
+                s = (f"samples: {int(n_poly):,} from {int(smp.get('cells', 0)):,} grid cells "
+                     f"({int(smp.get('excluded', 0)):,} inside exclusions, "
+                     f"{int(smp.get('merged', 0)):,} merged or dropped"
+                     + (", coarse-grid fallback" if smp.get("fallback") else "") + ")")
+            elif n_poly is not None:
+                s = f"samples: {int(n_poly):,}"
+            else:
+                s = "samples:"
+            s += f", median of a {int(info.get('patch_size', 0))} px patch each"
+            if use_rbf and info.get("rbf_points") is not None:
+                s += f"; RBF {int(info['rbf_points']):,} points"
+            lines.append(s)
+            res = []
+            for key, label in (("poly_rms", "polynomial"), ("rbf_rms", "RBF")):
+                v = info.get(key)
+                if v:
+                    vals = v[:1] if mono else v[:3]
+                    res.append(label + " " + "  ".join(f"{n} {float(x):.5f}" for n, x in zip(names, vals)))
+            if res:
+                lines.append("fit RMS at the samples" + (" (stretched units)" if info.get("prestretch") else "")
+                             + ": " + ";  ".join(res))
+        if bg is not None:
+            b = np.asarray(bg)
+            # The model is smooth: an 8 px grid plus the last row and column
+            # (where a gradient peaks) gives its range without a full pass.
+            rows = np.unique(np.r_[0:b.shape[0]:8, b.shape[0] - 1])
+            cols = np.unique(np.r_[0:b.shape[1]:8, b.shape[1] - 1])
+            bs = b[np.ix_(rows, cols)]
+            for c, nm in enumerate(names):
+                plane = bs if bs.ndim == 2 else bs[..., c]
+                lo, hi = float(np.nanmin(plane)), float(np.nanmax(plane))
+                lines.append(f"{nm}: BG {lo:.5f} … {hi:.5f}   (gradient removed {hi - lo:.5f})")
+        ms = info.get("ms")
+        if info.get("ms_failed"):
+            lines.append(f"multiscale stage failed ({info['ms_failed']}); the result above was kept")
+        elif ms and "mean_abs_delta" in ms:
+            lo_b, hi_b = ms.get("band_lo"), ms.get("band_hi")
+            band = f"layer {lo_b}" if lo_b == hi_b else f"layers {lo_b}–{hi_b}"
+            lines.append(f"multiscale: x' = x / g, median re-anchored per channel;  g = exp(Σ {band}"
+                         + (" + residual" if ms.get("residual") else "")
+                         + " of an à trous decomposition of log x, base σ "
+                         f"{float(ms.get('base_sigma', 1.0)):g} px), smoothed σ {float(ms.get('smooth', 0.0)):g} px")
+            k = float(ms.get("protect_k", 0.0))
+            prot = ("protection off" if not np.isfinite(k) else
+                    f"protection above median + {k:g}σ (σ = 1.4826·MAD), grow "
+                    f"{int(ms.get('protect_grow', 0))} px, blur {float(ms.get('sig_blur', 0.0)):g} px")
+            if "protected" in ms:
+                prot += f" ({100.0 * float(ms['protected']):.1f} % of pixels protected)"
+            lines.append(f"strength {float(ms.get('strength', 1.0)):.2f} · {prot} · estimated on the "
+                         f"{ms.get('estimate', 'corrected')} image"
+                         + (" (per channel)" if ms.get("per_channel") else " (luminance)"))
+            gr = ms.get("grad_range") or []
+            gnames = names if (ms.get("per_channel") and len(gr) == len(names)) else ["g"]
+            lines.append("g range " + "   ".join(
+                f"{n} {lo:.4f} … {hi:.4f}" for n, (lo, hi) in zip(gnames, gr))
+                + f"   ·  mean |Δx| {float(ms['mean_abs_delta']):.5f}")
+        if masked:
+            lines.append("blended through the active mask: m·x' + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
 
 
 def _abe_dialog_job(job: dict, progress, status, log, cancelled) -> dict:
@@ -1641,7 +1847,8 @@ def _abe_dialog_job(job: dict, progress, status, log, cancelled) -> dict:
     else:
         corrected, bg, structure_map, mad_mask = _abe_dialog_compute(
             imgf, job, progress, status, log, cancelled)
-    res.update(corrected=corrected, bg=bg, structure=structure_map, mad=mad_mask)
+    res.update(corrected=corrected, bg=bg, structure=structure_map, mad=mad_mask,
+               info=job.get("_info"))
     if corrected is None:
         return res
 
@@ -1790,8 +1997,15 @@ class _ProtectPreviewDialog(QDialog):
         v.addWidget(self.lbl_img, 1)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Protect k (MAD):")))
+        lbl_sld = QLabel(self.tr("Protect k (MAD):"))
+        row.addWidget(lbl_sld)
         self.sld = QSlider(Qt.Orientation.Horizontal)
+        tip = self.tr(
+            "Pixels brighter than median + k × MAD (a noise measure) are protected, shown "
+            "in red. Lower k protects more; higher k protects only the brightest cores. "
+            "Range 1 to 20.")
+        lbl_sld.setToolTip(tip)
+        self.sld.setToolTip(tip)
         # 1.0 .. 20.0 in 0.1 steps. The ceiling was raised from 5.0 for
         # halo-dominated frames: when bright reflections stay well above the
         # sky even at k=5, raising k further is what lets protection respond.
@@ -1814,6 +2028,8 @@ class _ProtectPreviewDialog(QDialog):
         btns = QHBoxLayout()
         btns.addStretch(1)
         self.btn_ok = QPushButton(self.tr("Use this k"))
+        self.btn_ok.setToolTip(self.tr(
+            "Copy this k into Protect k in the ADBE window and close this preview."))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_ok.clicked.connect(self.accept)
         self.btn_cancel.clicked.connect(self.reject)
@@ -2084,13 +2300,31 @@ class ABEDialog(QDialog):
         self.sp_down.setRange(4, 32)  # minimum 2, not 1
         self.sp_down.setValue(8)
         self.sp_down.setToolTip(
-            self.tr("Downsample factor for background fitting.\n"
-            "Minimum 4 recommended — factor 1 (full resolution) will\n"
-            "cause extreme memory use with RBF refinement enabled.")
+            self.tr("The background is fitted on a copy of the image shrunk by this factor. "
+            "Higher = faster; lower uses more memory and time, especially with RBF on. "
+            "Default 8.")
         )
         self.sp_patch = QSpinBox(); self.sp_patch.setRange(5, 151); self.sp_patch.setSingleStep(2); self.sp_patch.setValue(15)
         self.chk_use_rbf = QCheckBox(self.tr("Enable RBF refinement (after polynomial)")); self.chk_use_rbf.setChecked(True)
         self.sp_rbf = QSpinBox(); self.sp_rbf.setRange(0, 1000); self.sp_rbf.setValue(100)  # shown as ×0.01 below
+        self.sp_degree.setToolTip(self.tr(
+            "Order of the smooth background surface. Higher follows more complex gradients "
+            "but can absorb real nebulosity. 2 suits most images; 0 skips the polynomial "
+            "and uses RBF only."))
+        self.sp_samples.setToolTip(self.tr(
+            "How many background sample points Auto mode places. More points follow the "
+            "gradient more closely; fewer are faster. Not used in Manual mode."))
+        self.sp_patch.setToolTip(self.tr(
+            "Size of the square measured around each sample point (its median), in pixels "
+            "of the shrunk copy. Larger ignores noise and faint stars better. Default 15."))
+        self.chk_use_rbf.setToolTip(self.tr(
+            "After the polynomial, fit a flexible surface to what is left, to remove "
+            "irregular gradients a polynomial cannot follow. Slower. Turned on for you at "
+            "degree 0."))
+        self.sp_rbf.setToolTip(self.tr(
+            "How loosely the RBF surface follows the sample points, in hundredths "
+            "(100 = 1.0). Higher = smoother; lower follows local changes more closely. "
+            "Default 100."))
         corr_box = QGroupBox(self.tr("Correction Mode"))
         corr_layout = QHBoxLayout(corr_box)
         self.radio_subtract = QRadioButton(self.tr("Subtract"))
@@ -2181,6 +2415,11 @@ class ABEDialog(QDialog):
         band_row.addStretch(1)
         band_wrap = QWidget(); band_wrap.setLayout(band_row)
         ms_layout.addRow(self.tr("Scale band:"), band_wrap)
+        _lbl = ms_layout.labelForField(band_wrap)
+        if _lbl is not None:
+            _lbl.setToolTip(self.tr(
+                "Which detail layers count as gradient, from the first number to the second. "
+                "6 to 8 suits dust motes and reflections on a full-size image."))
 
         self.chk_ms_residual = QCheckBox(self.tr("Include coarsest residual"))
         self.chk_ms_residual.setChecked(False)
@@ -2237,6 +2476,10 @@ class ABEDialog(QDialog):
         ms_grid.addWidget(QLabel(self.tr("Protect k:")),    0, 2)
         ms_grid.addWidget(self.sp_ms_protect,               0, 3)
         ms_grid.setColumnStretch(4, 1)
+        for _col, _w in ((0, self.sp_ms_strength), (2, self.sp_ms_protect)):
+            _it = ms_grid.itemAtPosition(0, _col)
+            if _it is not None and _it.widget() is not None:
+                _it.widget().setToolTip(_w.toolTip())
         ms_grid_wrap = QWidget(); ms_grid_wrap.setLayout(ms_grid)
         ms_layout.addRow(ms_grid_wrap)
 
@@ -2266,8 +2509,7 @@ class ABEDialog(QDialog):
             "core) and the mask edges don't make the inpaint + pyramid ring into\n"
             "fake gradient.\n\n"
             "0 = off (hard mask). 8 px is a good default; raise it to spread the\n"
-            "protection further around bright sources. Turn on the DEBUG mask\n"
-            "document to see exactly what this is doing.")
+            "protection further around bright sources.")
         )
 
         self.sp_ms_smooth = QSpinBox()
@@ -2397,6 +2639,18 @@ class ABEDialog(QDialog):
         ms_adv_grid.addWidget(QLabel(self.tr("Refine mode:")),         4, 0)
         ms_adv_grid.addWidget(_ms_channels_wrap,                       4, 1)
         ms_adv_grid.setColumnStretch(2, 1)
+        for _row, _tip in (
+            (0, self.sp_ms_grow.toolTip()),
+            (1, self.sp_ms_sigblur.toolTip()),
+            (2, self.sp_ms_smooth.toolTip()),
+            (3, self.sp_ms_feather.toolTip()),
+            (4, self.tr("Full RGB estimates the gradient per channel, needed for colored "
+                        "gradients. Luma only uses one map for all three channels: for "
+                        "narrowband data, dust motes, or speed.")),
+        ):
+            _it = ms_adv_grid.itemAtPosition(_row, 0)
+            if _it is not None and _it.widget() is not None:
+                _it.widget().setToolTip(_tip)
 
         self._ms_adv_box = QGroupBox(self.tr("Advanced"))
         _ms_adv_lay = QVBoxLayout(self._ms_adv_box)
@@ -2407,6 +2661,11 @@ class ABEDialog(QDialog):
 
         self.chk_make_bg_doc = QCheckBox(self.tr("Create background document")); self.chk_make_bg_doc.setChecked(False)
         self.chk_preview_bg   = QCheckBox(self.tr("Preview background instead of corrected")); self.chk_preview_bg.setChecked(False)
+        self.chk_make_bg_doc.setToolTip(self.tr(
+            "On Apply, also open the removed background model as a new image."))
+        self.chk_preview_bg.setToolTip(self.tr(
+            "Show the background model in the preview instead of the corrected image. "
+            "Display only; Apply still corrects the image."))
         self.chk_make_structure_doc = QCheckBox(self.tr("Create multiscale structure document"))
         self.chk_make_structure_doc.setChecked(False)
         self.chk_make_structure_doc.setToolTip(
@@ -2458,8 +2717,9 @@ class ABEDialog(QDialog):
         # Auto points row
         self.btn_place_auto = QPushButton(self.tr("Show Auto Points"))
         self.btn_place_auto.setToolTip(
-            self.tr("Run the automatic gradient-descent sampler and show all chosen points.\n"
-            "Switches to Manual mode so you can tweak before running.")
+            self.tr("Show the sample points Auto mode would pick, as editable points. "
+            "Switches to Manual mode so you can add (left-click) or remove (right-click) "
+            "points on the preview before running.")
         )
 
         place_layout.addLayout(grid_row)
@@ -2499,6 +2759,13 @@ class ABEDialog(QDialog):
             "Does NOT clear your drawn exclusion polygons; use "
             "'Clear Exclusions' for that.")
         )
+        self.btn_preview.setToolTip(self.tr(
+            "Compute the correction and show it in the preview without changing the image. "
+            "Apply reuses this result if the settings have not changed."))
+        self.btn_apply.setToolTip(self.tr(
+            "Remove the background from the image as an undoable step, then close this window."))
+        self.btn_clear.setToolTip(self.tr(
+            "Remove every exclusion area (green outline) drawn on the preview."))
         self.btn_preview.clicked.connect(self._do_preview)
         self.btn_apply.clicked.connect(self._do_apply)
         self.btn_close.clicked.connect(self.close)
@@ -2531,6 +2798,9 @@ class ABEDialog(QDialog):
         rbf_form = QFormLayout()
         rbf_form.addRow(self.chk_use_rbf)
         rbf_form.addRow(self.tr("Smooth (x0.01):"), self.sp_rbf)
+        _lbl = rbf_form.labelForField(self.sp_rbf)
+        if _lbl is not None:
+            _lbl.setToolTip(self.sp_rbf.toolTip())
         rbf_box.setLayout(rbf_form)
 
         # Collapsible optional sections — folding these reclaims the vertical
@@ -2622,6 +2892,12 @@ class ABEDialog(QDialog):
         right.setContentsMargins(0, 0, 0, 0)
         right.addLayout(self._build_toolbar())      # Zoom In / Out / Fit / Autostretch
         right.addWidget(self.preview_scroll, 1)     # Preview below the buttons
+        # How to use the mouse on the preview; the text follows the sample
+        # mode (set in _sample_mode_changed).
+        self.lbl_preview_hint = QLabel()
+        self.lbl_preview_hint.setWordWrap(True)
+        soft_text(self.lbl_preview_hint)
+        right.addWidget(self.lbl_preview_hint)
 
         # Wrap the controls column in a scroll area so that even fully expanded
         # it can never exceed the window height on a small display — the user
@@ -2685,7 +2961,9 @@ class ABEDialog(QDialog):
         # the toolbar was built before the settings load: show the real state
         self.btn_autostr.setChecked(self._autostretch_on)
         if self._autostretch_on:
-            self.btn_autostr.setToolTip(self.tr("Autostretch preview (On)"))
+            self.btn_autostr.setToolTip(self.tr(
+                "The preview is stretched (on). Click to turn it off. Display only; "
+                "it does not change what is processed."))
 
         self._base_pixmap = None  # clean, scaled image with no overlays
         self.preview_scroll.viewport().installEventFilter(self)
@@ -2697,6 +2975,9 @@ class ABEDialog(QDialog):
         self.sp_samples.valueChanged.connect(self._save_settings)
         self.sp_down.valueChanged.connect(self._save_settings)
         self.sp_patch.valueChanged.connect(self._save_settings)
+        # The yellow sample squares are drawn at patch × downsample.
+        self.sp_down.valueChanged.connect(lambda _v: self._redraw_overlay())
+        self.sp_patch.valueChanged.connect(lambda _v: self._redraw_overlay())
         self.sp_seed.valueChanged.connect(self._save_settings)
         self.chk_use_rbf.toggled.connect(self._save_settings)
         self.sp_rbf.valueChanged.connect(self._save_settings)
@@ -2707,6 +2988,12 @@ class ABEDialog(QDialog):
         self.chk_preview_bg.toggled.connect(self._save_settings)
 
         self._sample_mode_changed(self.cmb_sample_mode.currentText())
+        # The form's row labels carry their field's tooltip too.
+        for _w in (self.sp_degree, self.sp_samples, self.sp_down, self.sp_patch,
+                   self.cmb_sample_mode, self.sp_seed):
+            _lbl = params.labelForField(_w)
+            if _lbl is not None:
+                _lbl.setToolTip(_w.toolTip())
 
         self.cmb_sample_mode.currentTextChanged.connect(self._sample_mode_changed)
         self.cmb_sample_mode.currentTextChanged.connect(self._save_settings)
@@ -2761,7 +3048,8 @@ class ABEDialog(QDialog):
         """
         if self._job_kind == "apply" or self._pending_apply is not None:
             return                      # an Apply is running on these settings
-        reply = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        reply = ask_action(
             self, self.tr("Reset ADBE to defaults?"),
             self.tr(
                 "Reset every control on this dialog to its default value?\n\n"
@@ -2771,10 +3059,11 @@ class ABEDialog(QDialog):
                 "(use 'Clear Exclusions' for that), and the preview "
                 "window size is unchanged."
             ),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            [Action("reset", self.tr("Reset to Defaults"), "risky",
+                    self.tr("Your current settings are not kept."))],
+            icon="question",
         )
-        if reply != QMessageBox.StandardButton.Yes:
+        if reply != "reset":
             return
 
         s = QSettings()
@@ -3020,10 +3309,25 @@ class ABEDialog(QDialog):
         self.sp_samples.setEnabled(not manual)
 
         tip = self.tr(
-            "Auto: ADBE picks sample points automatically.\n"
-            "Manual: left-click to add sample squares, right-click to remove nearest one."
+            "Auto: ADBE places the sample points; draw exclusion areas on the preview to "
+            "keep them off objects.\n"
+            "Manual: you place them. Left-click the preview to add a point, right-click to "
+            "remove the nearest one. Switching back to Auto discards them."
         )
         self.cmb_sample_mode.setToolTip(tip)
+        if manual:
+            hint = self.tr(
+                "Manual sample mode: left-click on empty sky in the preview to add a sample "
+                "point, right-click to remove the nearest one. Exclusion areas are drawn in "
+                "Auto mode. Wheel zooms; middle-drag or Ctrl+left-drag pans.")
+        else:
+            hint = self.tr(
+                "Left-drag on the preview to draw an exclusion area around a galaxy or nebula "
+                "so no sample points land there; it closes when you release. Wheel zooms; "
+                "middle-drag or Ctrl+left-drag pans.")
+        if getattr(self, "lbl_preview_hint", None) is not None:
+            self.lbl_preview_hint.setText(hint)
+        self.preview_label.setToolTip(hint)
         self.btn_clear_samples.setEnabled(manual and len(self._manual_points) > 0)
 
         self._redraw_overlay()
@@ -3034,6 +3338,35 @@ class ABEDialog(QDialog):
         self.btn_clear_samples.setEnabled(False)
         self._redraw_overlay()
 
+
+    def _confirm_manual_points(self) -> bool:
+        """
+        Manual mode with no sample points: abe_run would quietly sample
+        automatically instead. Say so and let the user choose. True = run
+        (after switching to Auto); False = stop so points can be placed.
+        """
+        if not self._manual_mode() or self._manual_points:
+            return True
+        if getattr(self, "_pending_manual_points", None) is not None:
+            return True             # a preset's points land in _snapshot_job
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("No sample points"),
+            self.tr("Sample mode is Manual, but no sample points are placed, so there is "
+                    "nothing to fit the background to."),
+            [Action("auto", self.tr("Switch to Auto and Run"), "recommended",
+                    self.tr("ADBE places the sample points itself, then runs.")),
+             Action("place", self.tr("Place Points"), "neutral",
+                    self.tr("Shows where to click on the preview."))],
+            icon="info")
+        if choice == "auto":
+            self.cmb_sample_mode.setCurrentText("Auto")
+            return True
+        if choice == "place":
+            point_at(self.preview_scroll, self.tr(
+                "Left-click empty sky in this preview to add a sample point; right-click "
+                "removes the nearest one. Then click Preview or Apply again."))
+        return False
 
     def _manual_points_array(self) -> np.ndarray | None:
         if not self._manual_points:
@@ -3272,7 +3605,9 @@ class ABEDialog(QDialog):
         self.btn_autostr.setText(self.tr("AutoStretch"))
         self.btn_autostr.setCheckable(True)
         self.btn_autostr.setChecked(bool(getattr(self, "_autostretch_on", False)))
-        self.btn_autostr.setToolTip(self.tr("Autostretch preview"))
+        self.btn_autostr.setToolTip(self.tr(
+            "Stretch the preview so faint gradients are visible. Display only; it does "
+            "not change what is processed."))
         self.btn_autostr.setMinimumHeight(24)
         self.btn_autostr.setMinimumWidth(44)
 
@@ -3515,7 +3850,8 @@ class ABEDialog(QDialog):
         if job is None:
             job = self._snapshot_job(kind)
         if job is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("No image is loaded in the active document."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             self._set_status(self.tr("Ready"))
             return
         self._dbg(f"_do_{kind}: excl mask is "
@@ -3574,7 +3910,8 @@ class ABEDialog(QDialog):
         job = res["job"]
         if res.get("corrected") is None:
             self._pending_apply = None
-            QMessageBox.information(self, self.tr("No image"), self.tr("No image is loaded in the active document."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             self._set_status(self.tr("Ready"))
             return
         if job["kind"] == "apply":
@@ -3589,6 +3926,7 @@ class ABEDialog(QDialog):
             "want_structure": job["want_structure"], "excl": job["excl"],
             "corrected": res["corrected"], "bg": res["bg"],
             "structure": res["structure"], "mad": res["mad"],
+            "info": res.get("info"),
         }
         self._preview_source_f01 = res["show"]
         self._src_gen += 1
@@ -3791,16 +4129,15 @@ class ABEDialog(QDialog):
         # confuse the user.
         if getattr(self, "chk_ms_disable_protect", None) is not None \
                 and self.chk_ms_disable_protect.isChecked():
-            QMessageBox.information(
-                self, self.tr("Preview protection"),
-                self.tr("Signal protection is disabled — there is no mask to preview.\n"
-                "Uncheck 'Disable signal protection' to use Protect k.")
-            )
+            point_at(self.chk_ms_disable_protect, self.tr(
+                "Signal protection is off, so there is no mask to preview. "
+                "Uncheck this box first, then click Preview protection again."))
             return
 
         src = self._get_source_float()
         if src is None:
-            QMessageBox.information(self, self.tr("Preview protection"), self.tr("No active image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Preview protection"))
             return
 
         # Downsample for responsiveness (cap the long side ~900 px).
@@ -4006,6 +4343,8 @@ class ABEDialog(QDialog):
             self._commit_pending_polygon()
             if self._job_kind == "apply" or self._pending_apply is not None:
                 return          # Apply is on its way; the dialog closes after it
+            if not self._confirm_manual_points():
+                return
             if self._job_thr is not None:
                 # Settings changed mid-run: stop the running preview at its next
                 # checkpoint and run again on the settings as they are now.
@@ -4032,9 +4371,12 @@ class ABEDialog(QDialog):
             self._commit_pending_polygon()
             if self._job_kind == "apply" or self._pending_apply is not None:
                 return
+            if not self._confirm_manual_points():
+                return
             job = self._snapshot_job("apply")
             if job is None:
-                QMessageBox.information(self, self.tr("No image"), self.tr("No image is loaded in the active document."))
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(self, self.tr("No image"))
                 self._set_status(self.tr("Ready"))
                 return
             if self._job_thr is not None:
@@ -4095,6 +4437,16 @@ class ABEDialog(QDialog):
                 step_name=step_name,
                 metadata=meta,
             )
+            try:
+                info = res.get("info")
+                if info is None:        # Apply reused the preview: its numbers
+                    c = getattr(self, "_abe_cache", None)
+                    if c is not None and c.get("corrected") is res.get("corrected"):
+                        info = c.get("info")
+                if info:
+                    _describe_abe(info, bg, job, job.get("mask") is not None)
+            except Exception:
+                pass
 
             # Background doc — do before close
             if make_bg_doc and bg is not None:
@@ -4590,7 +4942,11 @@ class ABEDialog(QDialog):
 
         # manual sample squares (yellow outlines)
         if self._manual_points:
-            patch = int(max(1, self.sp_patch.value()))
+            # The fit takes each patch on the copy shrunk by the downsample
+            # factor, as (patch // 2) * 2 + 1 pixels there, so in image pixels
+            # the square it measures is that times the factor.
+            patch = ((int(max(1, self.sp_patch.value())) // 2) * 2 + 1) \
+                * int(max(1, self.sp_down.value()))
             # On-screen half-size from the patch, but never below a visible
             # floor. At fit-scale on a large image (this file: ~4500px in a
             # ~480px viewport, scale ≈ 0.1) patch*scale collapses to ~0.8px and
@@ -5023,7 +5379,11 @@ class ABEDialog(QDialog):
         if hasattr(self, "btn_autostr"):
             self.btn_autostr.setChecked(new_state)
             self.btn_autostr.setToolTip(
-                self.tr("Autostretch preview (On)") if new_state else self.tr("Autostretch preview")
+                self.tr("The preview is stretched (on). Click to turn it off. Display only; "
+                        "it does not change what is processed.")
+                if new_state else
+                self.tr("Stretch the preview so faint gradients are visible. Display only; "
+                        "it does not change what is processed.")
             )
 
         self._save_settings()

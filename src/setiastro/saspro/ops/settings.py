@@ -33,7 +33,8 @@ import shutil
 import subprocess
 import os
 from pathlib import Path
-from PyQt6.QtCore import QStandardPaths, pyqtSignal
+from PyQt6.QtCore import QStandardPaths, pyqtSignal, QTimer
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 
 # QSettings keys for the minor-body catalog. Kept module-level and used
@@ -190,8 +191,23 @@ class SettingsDialog(QDialog):
 
         self.chk_updates_startup = QCheckBox(self.tr("Check for updates on startup"))
 
+        self.le_graxpert.setToolTip(self.tr(
+            "Where the GraXpert program is installed. SASpro runs it when you use the GraXpert tool. "
+            "Needed only if you use GraXpert."))
+        self.le_starnet.setToolTip(self.tr(
+            "Where the StarNet++ program is installed. Remove Stars uses it when you choose StarNet. "
+            "Needed only if you use StarNet."))
+        self.le_astap.setToolTip(self.tr(
+            "Where the ASTAP plate solver is installed. The plate solver tries it when it is set; "
+            "without it, the other solvers are used. Needed only if you want ASTAP."))
+
+        self.chk_updates_startup.setToolTip(self.tr(
+            "When SASpro starts, check online for a newer version and tell you if there is one."))
+
         self.le_updates_url = QLineEdit()
         self.le_updates_url.setPlaceholderText(self.tr("Raw JSON URL (advanced)"))
+        self.le_updates_url.setToolTip(self.tr(
+            "Where SASpro looks for update information. Leave the default unless you were asked to change it."))
         self.le_updates_url.setMinimumWidth(240)
 
         btn_reset_updates_url = QPushButton(self.tr("Reset"))
@@ -205,7 +221,11 @@ class SettingsDialog(QDialog):
         # Optional: “Check Now…” button
         self.btn_check_now = QPushButton(self.tr("Check Now…"))
         self.btn_check_now.setToolTip(self.tr("Run an update check immediately"))
-        self.btn_check_now.setVisible(hasattr(parent, "_check_for_updates_async"))
+        # the main window's Help > Check for Updates... (UpdateMixin). Only
+        # hide here: setVisible(True) on this still parentless button would
+        # flash it up as a window of its own.
+        if not hasattr(parent, "check_for_updates_now"):
+            self.btn_check_now.setVisible(False)
         self.btn_check_now.clicked.connect(self._check_updates_now_clicked)
 
         self.chk_start_panel = QCheckBox(self.tr("Show start panel on startup"))
@@ -237,6 +257,9 @@ class SettingsDialog(QDialog):
         self._initial_native_menu_bar = True
 
         self.chk_save_shortcuts = QCheckBox(self.tr("Save desktop shortcuts on exit"))
+        self.chk_save_shortcuts.setToolTip(self.tr(
+            "Save the tool shortcuts placed on the workspace when SASpro closes, so they are there "
+            "next time. Leave on unless you want each session to start from the last saved set."))
         self.chk_confirm_exit = QCheckBox(self.tr("Always ask before exiting"))
         self.chk_confirm_exit.setToolTip(self.tr(
             "Checked, SASpro asks before it closes.\n"
@@ -268,10 +291,14 @@ class SettingsDialog(QDialog):
                             (self.tr("Light"), "light"), (self.tr("System"), "system"),
                             (self.tr("Custom"), "custom")):
             self.cb_theme.addItem(_disp, _key)
+        self.cb_theme.setToolTip(self.tr(
+            "Colors of the whole program, applied when you click OK. Custom uses the colors and "
+            "font set with Customize…"))
 
         # "Customize…" button for custom theme
         self.btn_theme_custom = QPushButton(self.tr("Customize…"))
-        self.btn_theme_custom.setToolTip(self.tr("Edit custom colors and font"))
+        self.btn_theme_custom.setToolTip(self.tr(
+            "Edit the colors and font of the Custom theme. Choose Custom in the list to enable this button."))
         self.btn_theme_custom.clicked.connect(self._open_theme_editor)
 
         # Keep button enabled state in sync with combo
@@ -282,6 +309,7 @@ class SettingsDialog(QDialog):
         self._lang_codes = list(get_available_languages().keys())   # ["en", "it", "fr", "es"]
         self._lang_names = list(get_available_languages().values()) # ["English", "Italiano", ...]
         self.cb_language.addItems(self._lang_names)
+        self.cb_language.setToolTip(self.tr("Language of SASpro's menus and windows. Takes effect after you restart SASpro."))
         self._initial_language = "en"  # placeholder, set in refresh_ui
 
         btn_grax  = QPushButton(self.tr("Browse…")); btn_grax.clicked.connect(lambda: self._browse_into(self.le_graxpert))
@@ -334,6 +362,9 @@ class SettingsDialog(QDialog):
 
         self.le_astrometry = QLineEdit()
         self.le_astrometry.setEchoMode(QLineEdit.EchoMode.Password)
+        self.le_astrometry.setToolTip(self.tr(
+            "Your API key from nova.astrometry.net (a free account), for plate solving through the "
+            "online astrometry.net service. Leave empty if you solve offline."))
 
         self.chk_autostretch_24bit = QCheckBox(self.tr("High-quality autostretch (24-bit; slower)"))
         self.chk_autostretch_24bit.setToolTip(self.tr("Compute autostretch on a 24-bit histogram (smoother gradients)."))
@@ -352,6 +383,9 @@ class SettingsDialog(QDialog):
 
         self.slider_bg_opacity = QSlider(Qt.Orientation.Horizontal)
         self.slider_bg_opacity.setRange(0, 100)
+        self.slider_bg_opacity.setToolTip(self.tr(
+            "How strongly the background picture shows on the empty workspace. 0% hides it. "
+            "The workspace updates as you drag."))
         self._initial_bg_opacity = 50
 
         self.lbl_bg_opacity_val = QLabel("50%")
@@ -399,6 +433,9 @@ class SettingsDialog(QDialog):
         # ---- Custom background: choose/clear preview ----
         self.le_bg_path = QLineEdit()
         self.le_bg_path.setReadOnly(True)
+        self.le_bg_path.setToolTip(self.tr(
+            "Your own picture for the empty workspace, chosen with Choose Background… "
+            "Empty means the built-in background is used."))
         self.le_bg_path.setMinimumWidth(240)
         self._initial_bg_path = ""
 
@@ -469,15 +506,19 @@ class SettingsDialog(QDialog):
 
         w = QWidget(); w.setLayout(row_grax)
         left_col.addRow(self.tr("GraXpert executable:"), w)
+        left_col.labelForField(w).setToolTip(self.le_graxpert.toolTip())
 
         w = QWidget(); w.setLayout(row_star)
         left_col.addRow(self.tr("StarNet executable:"), w)
+        left_col.labelForField(w).setToolTip(self.le_starnet.toolTip())
 
         w = QWidget(); w.setLayout(row_astap)
         left_col.addRow(self.tr("ASTAP executable:"), w)
+        left_col.labelForField(w).setToolTip(self.le_astap.toolTip())
 
         w = QWidget(); w.setLayout(row_swap)
         left_col.addRow(self.tr("Undo / history swap folder:"), w)
+        left_col.labelForField(w).setToolTip(self.le_swap_workdir.toolTip())
 
         left_col.addRow(self.tr("Astrometry.net API key:"), self.le_astrometry)
         left_col.addRow(self.chk_save_shortcuts)
@@ -492,6 +533,7 @@ class SettingsDialog(QDialog):
         w_theme = QWidget()
         w_theme.setLayout(row_theme)
         left_col.addRow(self.tr("Theme:"), w_theme)
+        left_col.labelForField(w_theme).setToolTip(self.cb_theme.toolTip())
 
         left_col.addRow(self.tr("Language:"), self.cb_language)
         if sys.platform == "darwin":
@@ -510,19 +552,24 @@ class SettingsDialog(QDialog):
         left_col.addRow(self.chk_start_panel)
         left_col.addRow(self.chk_auto_expand_workspace)
         left_col.addRow(self.tr("Background Opacity:"), w_bg_opacity)
+        left_col.labelForField(w_bg_opacity).setToolTip(self.slider_bg_opacity.toolTip())
         left_col.addRow(self.tr("Built-in Background:"), self.cb_builtin_bg)
         left_col.addRow(self.tr("Background Image:"), w_bg_image)
+        left_col.labelForField(w_bg_image).setToolTip(self.le_bg_path.toolTip())
         self.sp_icon_size = QSpinBox()
         self.sp_icon_size.setRange(16, 64)
         self.sp_icon_size.setSingleStep(4)
         self.sp_icon_size.setSuffix(" px")
-        self.sp_icon_size.setToolTip(self.tr("Toolbar icon size in pixels (default: 20)"))
+        self.sp_icon_size.setToolTip(self.tr(
+            "Size of the toolbar icons in pixels (default: 20). Larger icons are easier to see "
+            "on a high-resolution screen."))
         left_col.addRow(self.tr("Toolbar Icon Size:"), self.sp_icon_size)
 
         self.cb_icon_pack = QComboBox()
         self.cb_icon_pack.setToolTip(self.tr(
             "Alternate artwork for the application's icons. "
-            "Icons a pack doesn't include keep their default look."
+            "Icons a pack doesn't include keep their default look. "
+            "Takes effect after you restart SASpro."
         ))
         btn_icon_pack_folder = QPushButton(self.tr("Open Folder…"))
         btn_icon_pack_folder.setToolTip(self.tr("Add an icon pack by placing its folder here"))
@@ -534,6 +581,7 @@ class SettingsDialog(QDialog):
         w_icon_pack = QWidget()
         w_icon_pack.setLayout(row_icon_pack)
         left_col.addRow(self.tr("Icon Pack:"), w_icon_pack)
+        left_col.labelForField(w_icon_pack).setToolTip(self.cb_icon_pack.toolTip())
 
         self.cb_color_space = QComboBox()
         self._color_space_keys = []
@@ -543,7 +591,8 @@ class SettingsDialog(QDialog):
             idx = self.cb_color_space.count() - 1
             self.cb_color_space.setItemData(idx, self._color_space_description(info.key), Qt.ItemDataRole.ToolTipRole)
         self.cb_color_space.setToolTip(self.tr(
-            "Working color space for image display and default export tagging."
+            "The color space SASpro assumes your images are in: views are tagged with it and the save "
+            "options offer it by default. Change it only if you know your work needs another one."
         ))
         left_col.addRow(self.tr("Working Color Space:"), self.cb_color_space)
 
@@ -559,7 +608,8 @@ class SettingsDialog(QDialog):
                 Qt.ItemDataRole.ToolTipRole,
             )
         self.cb_viewport_color_mode.setToolTip(self.tr(
-            "How image viewports apply color profile information before display."
+            "How image windows convert colors for your screen. Unmanaged shows the values as they are. "
+            "If colors look off on a wide-gamut monitor, pick the color space that matches it."
         ))
         left_col.addRow(self.tr("Viewport Color Management:"), self.cb_viewport_color_mode)
 
@@ -641,7 +691,10 @@ class SettingsDialog(QDialog):
         if platform.system() == "Darwin" and (
             "arm64" in platform.machine().lower() or "aarch64" in platform.machine().lower()
         ):
-            self._accel_items.append((self.tr("Apple Silicon GPU (MPS)"), "cuda"))
+            # "mps": accel_installer treats it as auto, which on macOS is what
+            # "cuda" did (no NVIDIA there). Stored as "cuda", it reloaded as the
+            # CUDA (NVIDIA) row.
+            self._accel_items.append((self.tr("Apple Silicon GPU (MPS)"), "mps"))
  
         self._accel_items.append((self.tr("CPU only"), "cpu"))
 
@@ -653,6 +706,13 @@ class SettingsDialog(QDialog):
         self.cb_accel_pref.currentIndexChanged.connect(self._accel_pref_changed)
 
         self.install_accel_btn = QPushButton(self.tr("Install/Repair Hardware Acceleration…"))
+        self.install_accel_btn.setToolTip(self.tr(
+            "Download and install the PyTorch package for the preference on the left, or repair a "
+            "broken install. About 2.5 GB; restart SASpro afterward."))
+        accel_pref_tip = self.tr(
+            "Which graphics-card support Install/Repair sets up. Auto detects your hardware. Choose "
+            "another only if Auto picked the wrong one, then click Install/Repair.")
+        self.cb_accel_pref.setToolTip(accel_pref_tip)
 
         gpu_help_btn = QToolButton()
         gpu_help_btn.setText("?")
@@ -671,7 +731,9 @@ class SettingsDialog(QDialog):
 
         accel_row_pref = QHBoxLayout()
         accel_row_pref.setContentsMargins(0, 0, 0, 0)
-        accel_row_pref.addWidget(QLabel(self.tr("Preference:")))
+        lbl_accel_pref = QLabel(self.tr("Preference:"))
+        lbl_accel_pref.setToolTip(accel_pref_tip)
+        accel_row_pref.addWidget(lbl_accel_pref)
         accel_row_pref.addWidget(self.cb_accel_pref, 1)
         accel_row_pref.addWidget(self.install_accel_btn)
 
@@ -693,14 +755,21 @@ class SettingsDialog(QDialog):
         right_col.addRow(self.lbl_models_status)
 
         self.btn_models_update = QPushButton(self.tr("Download/Update Models…"))
+        self.btn_models_update.setToolTip(self.tr(
+            "Download the Cosmic Clarity AI models (about 2.8 GB), or update them to the latest set. "
+            "Sharpening, denoise, Dark Star and other AI tools need them."))
         self.btn_models_update.clicked.connect(self._models_update_clicked)
 
         self.btn_models_install_zip = QPushButton(self.tr("Install from ZIP…"))
-        self.btn_models_install_zip.setToolTip(self.tr("Use a manually downloaded models .zip file"))
+        self.btn_models_install_zip.setToolTip(self.tr(
+            "Install the models from a .zip file you downloaded yourself, for example when the "
+            "automatic download is blocked."))
         self.btn_models_install_zip.clicked.connect(self._models_install_from_zip_clicked)
 
         self.btn_models_open_drive = QPushButton(self.tr("Open Drive…"))
-        self.btn_models_open_drive.setToolTip(self.tr("Download models (Primary/Backup/GitHub mirror)"))
+        self.btn_models_open_drive.setToolTip(self.tr(
+            "Open a download page for the models zip in your web browser: Google Drive (primary or "
+            "backup) or the GitHub release. Then use Install from ZIP…"))
         self.btn_models_open_drive.clicked.connect(self._models_open_drive_clicked)
 
         # Break wide model-buttons row into 2 rows
@@ -771,6 +840,9 @@ class SettingsDialog(QDialog):
         # a single obvious button.
         self.btn_minorbody_menu = QToolButton()
         self.btn_minorbody_menu.setText("▾")
+        self.btn_minorbody_menu.setToolTip(self.tr(
+            "More catalog options: force a fresh download, install from a file you downloaded, "
+            "or open the releases page or the catalog folder."))
         self.btn_minorbody_menu.setPopupMode(
             QToolButton.ToolButtonPopupMode.InstantPopup)
         _mb_menu = QMenu(self.btn_minorbody_menu)
@@ -797,14 +869,26 @@ class SettingsDialog(QDialog):
         # ---- RA/Dec Overlay ----
         right_col.addRow(QLabel(self.tr("<b>WCS + Chart Overlay</b>")))
         self.chk_wcs_enabled = QCheckBox(self.tr("Show RA/Dec grid"))
+        self.chk_wcs_enabled.setToolTip(self.tr(
+            "Draw RA/Dec grid lines on a plate-solved image when its view's WCS button is on. "
+            "Unchecked, the button shows only the chart layers chosen below."))
         right_col.addRow(self.chk_wcs_enabled)
 
         self.cb_wcs_mode = QComboBox(); self.cb_wcs_mode.addItems([self.tr("Auto"), self.tr("Fixed spacing")])
         self.cb_wcs_unit = QComboBox(); self.cb_wcs_unit.addItems(["deg", "arcmin"])
+        wcs_mode_tip = self.tr(
+            "Auto picks a round grid spacing that gives up to about 8 lines across the image. "
+            "Fixed spacing uses the Step value instead.")
+        self.cb_wcs_mode.setToolTip(wcs_mode_tip)
+        wcs_step_tip = self.tr(
+            "Spacing between grid lines in Fixed spacing mode, for both RA and Dec. "
+            "For example 1° for a wide field, 10 arcmin for a small galaxy.")
+        self.cb_wcs_unit.setToolTip(self.tr("Unit of the Step value: degrees or arcminutes."))
 
         self.sp_wcs_step = QDoubleSpinBox()
         self.sp_wcs_step.setDecimals(3)
         self.sp_wcs_step.setRange(0.001, 90.0)
+        self.sp_wcs_step.setToolTip(wcs_step_tip)
 
         def _sync_suffix():
             self.sp_wcs_step.setSuffix(" °" if self.cb_wcs_unit.currentIndex() == 0 else " arcmin")
@@ -815,10 +899,14 @@ class SettingsDialog(QDialog):
 
         row_wcs = QHBoxLayout()
         row_wcs.setContentsMargins(0, 0, 0, 0)
-        row_wcs.addWidget(QLabel(self.tr("Mode:")))
+        lbl_wcs_mode = QLabel(self.tr("Mode:"))
+        lbl_wcs_mode.setToolTip(wcs_mode_tip)
+        row_wcs.addWidget(lbl_wcs_mode)
         row_wcs.addWidget(self.cb_wcs_mode)
         row_wcs.addSpacing(8)
-        row_wcs.addWidget(QLabel(self.tr("Step:")))
+        lbl_wcs_step = QLabel(self.tr("Step:"))
+        lbl_wcs_step.setToolTip(wcs_step_tip)
+        row_wcs.addWidget(lbl_wcs_step)
         row_wcs.addWidget(self.sp_wcs_step, 1)
         row_wcs.addWidget(self.cb_wcs_unit)
 
@@ -870,6 +958,17 @@ class SettingsDialog(QDialog):
         w_updates = QWidget()
         w_updates.setLayout(updates_box)
         right_col.addRow(self.tr("Updates JSON URL:"), w_updates)
+        right_col.labelForField(w_updates).setToolTip(self.le_updates_url.toolTip())
+
+        # A row's label explains the same as its control, so hovering either works.
+        for form in (left_col, right_col):
+            for r in range(form.rowCount()):
+                lab = form.itemAt(r, QFormLayout.ItemRole.LabelRole)
+                fld = form.itemAt(r, QFormLayout.ItemRole.FieldRole)
+                lw = lab.widget() if lab is not None else None
+                fw = fld.widget() if fld is not None else None
+                if lw is not None and fw is not None and not lw.toolTip() and fw.toolTip():
+                    lw.setToolTip(fw.toolTip())
 
         # ---- Put columns into responsive container (initially)
         self._cols_layout.addWidget(self._left_col_widget, 1)
@@ -1071,13 +1170,29 @@ class SettingsDialog(QDialog):
 
         if not result["ok"]:
             self._refresh_minorbody_status()
-            QMessageBox.critical(
+            from setiastro.saspro import minorbodycatalog as mbc
+            choice = ask_action(
                 self, self.tr("Minor-Body Catalog Error"),
-                self.tr("Failed to download minor-body catalog:\n{0}\n\n"
-                        "If this is an SSL error (common on macOS), use the ▾ menu\n"
-                        "→ Open Releases Page to download the .sqlite in a browser,\n"
-                        "then ▾ → Install from Local File.").format(
-                            result["error"] or self.tr("Unknown error.")))
+                self.tr("Failed to download minor-body catalog:\n{0}").format(
+                    result["error"] or self.tr("Unknown error.")), [
+                    Action("retry", self.tr("Try Again"), "recommended",
+                           self.tr("Downloads the catalog again.")),
+                    Action("file", self.tr("Install from Local File…"), "advanced",
+                           self.tr("Installs a .sqlite you already downloaded.")),
+                    Action("page", self.tr("Open Releases Page"), "advanced",
+                           self.tr("For an SSL error (common on macOS): download '{0}' in "
+                                   "your browser, then choose Install from Local File."
+                                   ).format(mbc.DEFAULT_DB_BASENAME)),
+                ], icon="error")
+            if choice == "retry":
+                QTimer.singleShot(0, lambda: self._download_minorbody_clicked(force))
+            elif choice == "file":
+                QTimer.singleShot(0, self._install_minorbody_from_file)
+            elif choice == "page":
+                try:
+                    webbrowser.open(mbc.RELEASES_PAGE_URL)
+                except Exception:
+                    pass
             return
 
         self._set_minorbody_db_path(result["db_path"])
@@ -1106,9 +1221,13 @@ class SettingsDialog(QDialog):
         except Exception as exc:
             QApplication.restoreOverrideCursor()
             self._refresh_minorbody_status()
-            QMessageBox.critical(
-                self, self.tr("Minor-Body Catalog Error"),
-                self.tr("Failed to install minor-body catalog:\n{0}").format(exc))
+            if ask_action(
+                    self, self.tr("Minor-Body Catalog Error"),
+                    self.tr("Failed to install minor-body catalog:\n{0}").format(exc), [
+                        Action("again", self.tr("Choose Another File…"), "recommended",
+                               self.tr("Opens the file picker again.")),
+                    ], icon="error") == "again":
+                QTimer.singleShot(0, self._install_minorbody_from_file)
             return
         finally:
             QApplication.restoreOverrideCursor()
@@ -1435,14 +1554,35 @@ class SettingsDialog(QDialog):
 
             if ok:
                 QMessageBox.information(self, self.tr("Models"), self.tr("✅ {0}").format(msg))
-            else:
+            elif "cancel" in str(msg).lower():
                 QMessageBox.warning(self, self.tr("Models"), self.tr("❌ {0}").format(msg))
+            else:
+                self._offer_models_fix(msg, from_zip=True)
 
         self._models_worker.finished.connect(_done, Qt.ConnectionType.QueuedConnection)
         self._models_thread.finished.connect(self._models_worker.deleteLater, Qt.ConnectionType.QueuedConnection)
         self._models_thread.finished.connect(self._models_thread.deleteLater, Qt.ConnectionType.QueuedConnection)
 
         self._models_thread.start()
+
+    def _offer_models_fix(self, msg: str, *, from_zip: bool):
+        """A models install failed: offer the other route, or the same again."""
+        retry = (Action("zip", self.tr("Choose Another ZIP…"), "recommended",
+                        self.tr("Installs the models from another ZIP file."))
+                 if from_zip else
+                 Action("download", self.tr("Try Again"), "recommended",
+                        self.tr("Downloads the models again.")))
+        other = (Action("download", self.tr("Download Instead"), "advanced",
+                        self.tr("Downloads the models (about 2.8 GB)."))
+                 if from_zip else
+                 Action("zip", self.tr("Install from ZIP…"), "advanced",
+                        self.tr("Installs a models ZIP you already downloaded.")))
+        choice = ask_action(self, self.tr("Models"), self.tr("❌ {0}").format(msg),
+                            [retry, other], icon="error")
+        if choice == "download":
+            QTimer.singleShot(0, self._models_update_clicked)
+        elif choice == "zip":
+            QTimer.singleShot(0, self._models_install_from_zip_clicked)
 
     def _models_update_clicked(self):
         from PyQt6.QtWidgets import QMessageBox, QProgressDialog
@@ -1492,8 +1632,10 @@ class SettingsDialog(QDialog):
 
             if ok:
                 QMessageBox.information(self, self.tr("Models"), self.tr("✅ {0}").format(msg))
-            else:
+            elif "cancel" in str(msg).lower():
                 QMessageBox.warning(self, self.tr("Models"), self.tr("❌ {0}").format(msg))
+            else:
+                self._offer_models_fix(msg, from_zip=False)
 
         self._models_worker.finished.connect(_done, Qt.ConnectionType.QueuedConnection)
         self._models_thread.finished.connect(self._models_worker.deleteLater, Qt.ConnectionType.QueuedConnection)
@@ -1892,13 +2034,27 @@ class SettingsDialog(QDialog):
         """The setup window is already running this install ("accel" or
         "models"): say so instead of starting a second one over it."""
         from PyQt6.QtWidgets import QMessageBox
-        mgr = getattr(self.parent(), "_setup_manager", None)
+        main = self.parent()
+        mgr = getattr(main, "_setup_manager", None)
         if mgr is None or not mgr.is_running(what):
             return False
-        QMessageBox.information(
-            self, self.tr("Already Installing"),
-            self.tr("This is already being installed by the setup window. "
-                    "Help > Welcome and Setup shows its progress."))
+        if not hasattr(main, "_open_setup_center"):
+            QMessageBox.information(
+                self, self.tr("Already Installing"),
+                self.tr("This is already being installed by the setup window. "
+                        "Help > Welcome and Setup shows its progress."))
+            return True
+        if ask_action(
+                self, self.tr("Already Installing"),
+                self.tr("This is already being installed by the setup window."), [
+                    Action("show", self.tr("Show Progress"), "recommended",
+                           self.tr("Saves these settings and closes this window (as OK does), "
+                                   "then opens Welcome and Setup at this install.")),
+                ], icon="info", cancel_label=self.tr("Close")) == "show":
+            # Settings is modal: it has to close before the setup window can be used.
+            # No restart offer: a restart now would cut the running install short.
+            self._save_and_accept(offer_restart=False)
+            QTimer.singleShot(0, lambda: main._open_setup_center(what))
         return True
 
     def _install_or_update_accel(self):
@@ -2006,14 +2162,38 @@ class SettingsDialog(QDialog):
             elif "Hardware Acceleration installed successfully" in msg:
                 # Fresh install succeeded but in-process import was skipped —
                 # this is expected on some Python 3.14 builds. Show as success.
-                QMessageBox.information(
-                    self,
-                    self.tr("Acceleration"),
-                    self.tr("✅ Hardware Acceleration installed successfully.\n\n"
-                            "Please restart SASpro to activate GPU acceleration.")
-                )
+                main = self.parent()
+                if main is None or not hasattr(main, "restart_app"):
+                    QMessageBox.information(
+                        self,
+                        self.tr("Acceleration"),
+                        self.tr("✅ Hardware Acceleration installed successfully.\n\n"
+                                "Please restart SASpro to activate GPU acceleration.")
+                    )
+                    return
+                if ask_action(
+                        self, self.tr("Acceleration"),
+                        self.tr("✅ Hardware Acceleration installed successfully. It is "
+                                "used once SASpro restarts."), [
+                            Action("restart", self.tr("Restart Now"), "recommended",
+                                   self.tr("Saves these settings, then restarts SASpro "
+                                           "(it asks first if images are open).")),
+                        ], icon="info", cancel_label=self.tr("Later")) == "restart":
+                    self._save_and_accept(offer_restart=False)
+                    QTimer.singleShot(0, main.restart_app)
             else:
-                QMessageBox.warning(self, self.tr("Acceleration"), self.tr("❌ {0}").format(msg))
+                choice = ask_action(
+                    self, self.tr("Acceleration"), self.tr("❌ {0}").format(msg), [
+                        Action("retry", self.tr("Try Again"), "recommended",
+                               self.tr("Installing again often fixes this. If it doesn't, "
+                                       "update your graphics driver first.")),
+                        Action("help", self.tr("Hardware Acceleration Help"), "neutral",
+                               self.tr("What to check when the GPU isn't used.")),
+                    ], icon="error")
+                if choice == "retry":
+                    QTimer.singleShot(0, self._install_or_update_accel)
+                elif choice == "help":
+                    self._show_gpu_accel_fix_help()
 
         self._accel_worker.finished.connect(_done, Qt.ConnectionType.QueuedConnection)
         self._accel_thread.finished.connect(self._accel_worker.deleteLater, Qt.ConnectionType.QueuedConnection)
@@ -2180,7 +2360,10 @@ class SettingsDialog(QDialog):
         self.sp_wcs_step.setSuffix(" °" if self.cb_wcs_unit.currentIndex() == 0 else " arcmin")
 
         pref = (self.settings.value("accel/preferred_backend", "auto", type=str) or "auto").lower()
-        idx = next((i for i, (_lbl, key) in enumerate(self._accel_items) if key == pref), 0)
+        keys = [key for _lbl, key in self._accel_items]
+        if pref == "cuda" and "mps" in keys:
+            pref = "mps"     # saved by the MPS row before it had its own value
+        idx = next((i for i, key in enumerate(keys) if key == pref), 0)
         self.cb_accel_pref.setCurrentIndex(idx)
 
         from setiastro.saspro.accel_installer import current_backend
@@ -2266,11 +2449,11 @@ class SettingsDialog(QDialog):
         self.settings.sync()
 
         parent = self.parent()
-        if parent and hasattr(parent, "_check_for_updates_async"):
+        if parent and hasattr(parent, "check_for_updates_now"):
             try:
-                parent._check_for_updates_async(interactive=True)
-            except Exception:
-                pass
+                parent.check_for_updates_now()     # reads updates/url, saved above
+            except Exception as e:
+                print(f"[Settings] update check failed to start: {e}")
 
     def _choose_background_clicked(self):
         """Open a file picker and apply a custom background image for the app."""
@@ -2319,12 +2502,15 @@ class SettingsDialog(QDialog):
             self.cb_theme.setCurrentIndex(4)  # Custom
 
 
-    def _save_and_accept(self):
-        # Paths / Integrations
-        self.settings.setValue("paths/graxpert", self.le_graxpert.text().strip())
+    def _save_and_accept(self, *, offer_restart: bool = True):
+        # Paths / Integrations. Without the quotes Explorer's "Copy as path"
+        # puts round a pasted path (with them, the program is never found).
+        def _path_text(le):
+            return le.text().strip().strip('"').strip()
+        self.settings.setValue("paths/graxpert", _path_text(self.le_graxpert))
 
-        self.settings.setValue("paths/starnet", self.le_starnet.text().strip())
-        self.settings.setValue("paths/astap", self.le_astap.text().strip())
+        self.settings.setValue("paths/starnet", _path_text(self.le_starnet))
+        self.settings.setValue("paths/astap", _path_text(self.le_astap))
         new_swap = self.le_swap_workdir.text().strip()
         if new_swap:
             self.settings.setValue(self._swap_workdir_key, new_swap)
@@ -2339,31 +2525,38 @@ class SettingsDialog(QDialog):
         self.settings.setValue("files/smart_view_naming", self.chk_smart_view_naming.isChecked())
         self.settings.setValue("api/astrometry_key", self.le_astrometry.text().strip())
 
+        # Changes that only take effect on the next start: one restart offer
+        # at the end, after everything is saved (_offer_restart).
+        restart_reasons: list[str] = []
         if new_swap != getattr(self, "_initial_swap_workdir", ""):
-            from PyQt6.QtWidgets import QMessageBox
             import tempfile as _tf
             _tmp = os.path.abspath(_tf.gettempdir())
             _chosen = os.path.abspath(os.path.expanduser(new_swap)) if new_swap else ""
             if _chosen == _tmp or _chosen.startswith(_tmp + os.sep):
-                QMessageBox.warning(
+                choice = ask_action(
                     self,
                     self.tr("Swap folder on /tmp"),
                     self.tr(
                         "The chosen undo/history folder is under the system temp "
                         "directory ({tmp}).\n\n"
                         "On many Linux systems /tmp is a tmpfs (RAM). Large projects "
-                        "will then consume RAM for undo history instead of disk.\n\n"
-                        "Prefer a path on a real disk if you hit memory pressure."
-                    ).format(tmp=_tmp),
-                )
-            QMessageBox.information(
-                self,
-                self.tr("Restart required"),
-                self.tr(
-                    "Undo/history swap folder changed.\n"
-                    "Please restart SASpro so new sessions use the new location."
-                ),
-            )
+                        "will then consume RAM for undo history instead of disk."
+                    ).format(tmp=_tmp), [
+                        Action("choose", self.tr("Choose Another Folder…"), "recommended",
+                               self.tr("Pick a folder on a real disk for undo history.")),
+                        Action("keep", self.tr("Keep This Folder"), "advanced",
+                               self.tr("Fine while memory holds out; undo history then "
+                                       "lives in RAM.")),
+                    ])
+                if choice == "choose":
+                    picked = QFileDialog.getExistingDirectory(
+                        self, self.tr("Undo/History Swap Folder"), os.path.expanduser("~"))
+                    if picked:
+                        new_swap = picked
+                        self.le_swap_workdir.setText(new_swap)
+                        self.settings.setValue(self._swap_workdir_key, new_swap)
+            restart_reasons.append(self.tr(
+                "Undo/history swap folder changed: new sessions use the new location."))
 
         # RA/Dec Overlay
         self.settings.setValue("wcs_grid/enabled", self.chk_wcs_enabled.isChecked())
@@ -2453,22 +2646,15 @@ class SettingsDialog(QDialog):
         
         # Apply language change immediately if changed
         if new_lang != self._initial_language:
-            from PyQt6.QtWidgets import QMessageBox
-            
-            QMessageBox.information(
-                self,
-                self.tr("Restart required"),
-                self.tr("Language changed. Please manually restart the application to apply the new language.")
-            )
+            restart_reasons.append(self.tr("Language changed."))
 
         # macOS menu bar vs in-window menus: the menus are built once.
-        menus_changed = False
         if sys.platform == "darwin":
             native_menus = self.chk_native_menu_bar.isChecked()
             if native_menus != self._initial_native_menu_bar:
                 from setiastro.saspro.gui.macos_help import NATIVE_MENU_BAR_KEY
                 self.settings.setValue(NATIVE_MENU_BAR_KEY, native_menus)
-                menus_changed = True
+                restart_reasons.append(self.tr("The menus move when SASpro restarts."))
 
         self.settings.sync()
 
@@ -2497,12 +2683,7 @@ class SettingsDialog(QDialog):
         new_icon_pack = self.cb_icon_pack.currentData()
         if new_icon_pack != get_saved_icon_pack():
             save_icon_pack(new_icon_pack)
-            from PyQt6.QtWidgets import QMessageBox
-            QMessageBox.information(
-                self,
-                self.tr("Restart required"),
-                self.tr("Icon pack changed. Please restart the application to apply it.")
-            )
+            restart_reasons.append(self.tr("Icon pack changed."))
 
         # Apply live
         p = self.parent()
@@ -2525,30 +2706,29 @@ class SettingsDialog(QDialog):
             except Exception:
                 pass
 
-        if menus_changed:
-            self._offer_restart_for_menus(p)
+        if restart_reasons and offer_restart:
+            self._offer_restart(p, restart_reasons)
         self.accept()
 
-    def _offer_restart_for_menus(self, main):
-        """The menu bar is built once at startup: offer to restart now."""
+    def _offer_restart(self, main, reasons: list[str]):
+        """Swap folder, language, icon pack and the macOS menus are set up
+        once at startup: offer to restart now, once, after all is saved."""
         from PyQt6.QtWidgets import QMessageBox
-        from PyQt6.QtCore import QTimer
+        self.settings.sync()
+        text = "\n".join(reasons)
         if main is None or not hasattr(main, "restart_app"):
             QMessageBox.information(
                 self,
                 self.tr("Restart required"),
-                self.tr("The menus move when SASpro next starts."),
+                text + "\n\n" + self.tr("Please restart SASpro to apply it."),
             )
             return
-        box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Question)
-        box.setWindowTitle(self.tr("Restart required"))
-        box.setText(self.tr("The menus move when SASpro restarts. Restart now?"))
-        now = box.addButton(self.tr("Restart Now"), QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(self.tr("Later"), QMessageBox.ButtonRole.RejectRole)
-        box.setDefaultButton(now)
-        box.exec()
-        if box.clickedButton() is now:
+        if ask_action(
+                self, self.tr("Restart required"),
+                text + "\n\n" + self.tr("This takes effect when SASpro restarts."), [
+                    Action("restart", self.tr("Restart Now"), "recommended",
+                           self.tr("Restarts SASpro (it asks first if images are open).")),
+                ], icon="question", cancel_label=self.tr("Later")) == "restart":
             # After this dialog has closed; the main window asks first
             # when images are open.
             QTimer.singleShot(0, main.restart_app)
@@ -2571,17 +2751,18 @@ class ThemeEditorDialog(QDialog):
         form = QFormLayout(self)
 
         # Helper: add color pickers for key roles
-        self._add_color_picker(form, "Window / Panels",   "ui/custom/window",   QColor(40, 40, 40))
-        self._add_color_picker(form, "Base (Editors)",    "ui/custom/base",     QColor(24, 24, 24))
-        self._add_color_picker(form, "Alternate Base",    "ui/custom/altbase",  QColor(32, 32, 32))
-        self._add_color_picker(form, "Text",              "ui/custom/text",     QColor(230, 230, 230))
-        self._add_color_picker(form, "Buttons",           "ui/custom/button",   QColor(40, 40, 40))
-        self._add_color_picker(form, "Highlight / Accent","ui/custom/highlight",QColor(30, 144, 255))
-        self._add_color_picker(form, "Link",              "ui/custom/link",     QColor(120, 170, 255))
-        self._add_color_picker(form, "Visited Link",      "ui/custom/link_visited", QColor(180, 150, 255))
+        self._add_color_picker(form, self.tr("Window / Panels:"),    "ui/custom/window",   QColor(40, 40, 40))
+        self._add_color_picker(form, self.tr("Base (Editors):"),     "ui/custom/base",     QColor(24, 24, 24))
+        self._add_color_picker(form, self.tr("Alternate Base:"),     "ui/custom/altbase",  QColor(32, 32, 32))
+        self._add_color_picker(form, self.tr("Text:"),               "ui/custom/text",     QColor(230, 230, 230))
+        self._add_color_picker(form, self.tr("Buttons:"),            "ui/custom/button",   QColor(40, 40, 40))
+        self._add_color_picker(form, self.tr("Highlight / Accent:"), "ui/custom/highlight",QColor(30, 144, 255))
+        self._add_color_picker(form, self.tr("Link:"),               "ui/custom/link",     QColor(120, 170, 255))
+        self._add_color_picker(form, self.tr("Visited Link:"),       "ui/custom/link_visited", QColor(180, 150, 255))
 
         # Font picker
         self.btn_font = QPushButton(self.tr("Choose…"))
+        self.btn_font.setToolTip(self.tr("Pick the font for SASpro's menus and windows in the Custom theme."))
         self.btn_font.clicked.connect(self._pick_font)
         form.addRow(self.tr("UI Font:"), self.btn_font)
 
@@ -2606,13 +2787,14 @@ class ThemeEditorDialog(QDialog):
         btn = QPushButton(color.name())
         btn.setMinimumWidth(90)
         btn.setStyleSheet(f"background-color: {color.name()}; color: #ffffff;")
+        btn.setToolTip(self.tr("Click to choose this color. It is used when the theme is set to Custom."))
         btn.clicked.connect(lambda _=False, k=key, b=btn: self._pick_color(k, b))
 
-        form.addRow(label_text + ":", btn)
+        form.addRow(label_text, btn)    # label_text is translated, colon included
 
     def _pick_color(self, key: str, button: QPushButton):
         initial = self.colors.get(key, QColor("#404040"))
-        col = QColorDialog.getColor(initial, self, "Select Color")
+        col = QColorDialog.getColor(initial, self, self.tr("Select Color"))
         if col.isValid():
             self.colors[key] = col
             button.setText(col.name())
@@ -2632,7 +2814,7 @@ class ThemeEditorDialog(QDialog):
                 pass
 
         # ✅ NOTE: (font, ok) — NOT (ok, font)
-        font, ok = QFontDialog.getFont(base_font, self, "Select UI Font")
+        font, ok = QFontDialog.getFont(base_font, self, self.tr("Select UI Font"))
         if not ok:
             return  # user cancelled
 

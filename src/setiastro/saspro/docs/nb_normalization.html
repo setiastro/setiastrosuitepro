@@ -201,15 +201,19 @@ routine.</p>
 <h2>7. HOO-only controls</h2>
 
 <h3>7.1 Blend Mode</h3>
-<p>How the Ha and OIII signals combine in the green and blue
-channels. Options: <b>Screen</b>, <b>Add</b>, <b>Linear Dodge</b>,
-<b>Normal</b>. Screen is a soft-light-ish layer with less clipping;
-Add and Linear Dodge produce brighter, warmer results; Normal is a
-direct blend without any additive behaviour.</p>
+<p>Which two signals are mixed into the green channel. Red is Ha and
+blue is the normalized OIII in every mode; the mix is linear,
+<code>green = Ha Blend &times; first + (1 &minus; Ha Blend) &times; second</code>:</p>
+<ul>
+  <li><b>Mode 1</b> &mdash; Ha and normalized OIII.</li>
+  <li><b>Mode 2</b> &mdash; normalized OIII and original OIII.</li>
+  <li><b>Mode 3</b> &mdash; Ha and original OIII.</li>
+</ul>
 
 <h3>7.2 Ha Blend</h3>
 <p>Range 0.0&ndash;1.0, default 0.6. How much Ha contributes to the
-green and blue channels in the bicolour composite. Lower values keep
+green channel in the bicolour composite (in Mode 2, how much normalized
+OIII). Lower values keep
 HOO looking distinctly cyan-blue; higher values warm it toward
 Ha-dominant.</p>
 
@@ -420,7 +424,7 @@ exact reconstruction.</p>
 the SHO/HSO/HOS/HOO scenario math, linear and non-linear modes,
 lightness-source selection, highlight recover/reduction curves,
 blackpoint reference, Ha blend, OIII and SII boosts, and the
-PixelMath blend modes (Screen, Add, Linear Dodge, Normal) &mdash;
+HOO green-channel blend modes &mdash;
 is the original work of <b>Bill&nbsp;Blanshan</b>
 (<a href="https://www.youtube.com/@anotherastrochannel2173">YouTube</a>)
 and <b>Mike&nbsp;Cranfield</b>

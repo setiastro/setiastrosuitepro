@@ -58,7 +58,7 @@ It's non-modal and stays open after Apply so you can run it on another
 document with the same (or edited) settings.</p>
 
 <h2>2. Clip Limit</h2>
-<p>Slider, 0.1&ndash;4.0, default 2.0. The maximum height any single
+<p>Slider, 0.1&ndash;20.0, default 2.0. The maximum height any single
 histogram bin can reach within a tile before being clipped and its
 excess mass redistributed uniformly. This is what distinguishes
 CLAHE from plain adaptive histogram equalisation.</p>
@@ -74,7 +74,7 @@ CLAHE from plain adaptive histogram equalisation.</p>
 </ul>
 
 <h2>3. Tile Size (px)</h2>
-<p>Slider, 8&ndash;512&nbsp;px, step 8, default 128. The size of
+<p>Slider, 8&ndash;1024&nbsp;px, step 8, default 128. The size of
 each equalisation tile in <i>image pixels</i>, not tile count &mdash;
 which is how OpenCV itself takes the parameter. SASpro converts
 automatically (&sect;&nbsp;6.2) so the slider behaves the same way
@@ -92,7 +92,7 @@ crop.</p>
   <li><b>128&nbsp;px</b> (default) &mdash; the usual working value.
       Big enough to average over image noise, small enough to pick
       up medium-scale contrast variation.</li>
-  <li><b>Large (256&ndash;512&nbsp;px)</b> &mdash; approaches global
+  <li><b>Large (256&ndash;1024&nbsp;px)</b> &mdash; approaches global
       equalisation. Softer effect, less local adaptation. Useful for
       broad gentle contrast lift across a whole widefield.</li>
 </ul>

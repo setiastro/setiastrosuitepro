@@ -24,6 +24,7 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 # =============================================================================
 # Helpers
@@ -62,19 +63,48 @@ def _u8_to_f01(u8: np.ndarray) -> np.ndarray:
     """u8.astype(np.float32) / 255.0, as one table lookup."""
     return cv2.LUT(np.ascontiguousarray(u8), _U8_TO_F01)
 
-def _maybe_get_mask(parent, ref_img: np.ndarray) -> Optional[np.ndarray]:
-    """Fetch an applied mask as float [0..1], broadcastable to ref_img."""
+def _doc_active_mask(doc, hw) -> Optional[np.ndarray]:
+    """The document's active mask (doc.active_mask_id -> doc.masks[id].data,
+    as the other tools read it): 2-D, resized nearest to hw, or None."""
     try:
-        mm = None
-        if hasattr(parent, "mask_manager"):
-            mm = parent.mask_manager
-        elif hasattr(parent, "image_manager") and getattr(parent.image_manager, "mask_manager", None):
-            mm = parent.image_manager.mask_manager
-        if mm is None:
+        mid = getattr(doc, "active_mask_id", None) if doc is not None else None
+        if not mid:
             return None
-        m = mm.get_applied_mask()
+        layer = (getattr(doc, "masks", {}) or {}).get(mid)
+        data = getattr(layer, "data", None) if layer is not None else None
+        if data is None:
+            return None
+        a = np.asarray(data)
+        if a.ndim == 3:
+            a = a[..., 0] if a.shape[2] == 1 else a.mean(axis=2)
+        if a.ndim != 2:
+            return None
+        if a.dtype.kind in "ui":
+            a = a.astype(np.float32) / 255.0
+        a = a.astype(np.float32, copy=False)
+        h, w = int(hw[0]), int(hw[1])
+        if a.shape != (h, w):
+            a = cv2.resize(a, (w, h), interpolation=cv2.INTER_NEAREST)
+        return a
+    except Exception:
+        return None
+
+def _maybe_get_mask(parent, ref_img: np.ndarray, doc=None) -> Optional[np.ndarray]:
+    """Fetch the mask to apply as float [0..1], broadcastable to ref_img: the
+    document's active mask, else the legacy parent.mask_manager applied mask."""
+    try:
+        m = _doc_active_mask(doc, ref_img.shape[:2])
         if m is None:
-            return None
+            mm = None
+            if hasattr(parent, "mask_manager"):
+                mm = parent.mask_manager
+            elif hasattr(parent, "image_manager") and getattr(parent.image_manager, "mask_manager", None):
+                mm = parent.image_manager.mask_manager
+            if mm is None:
+                return None
+            m = mm.get_applied_mask()
+            if m is None:
+                return None
         m = np.asarray(m)
         if m.dtype.kind in "ui":
             m = m.astype(np.float32) / 255.0
@@ -123,12 +153,13 @@ def compute_halo_b_gon(image: np.ndarray, reduction_level: int = 0, is_linear: b
       - lightness mask is built in 8-bit scale (divide by 255.0), then unsharp
       - enhanced_mask = (1 - unsharp) - blur(unsharp) * (level * 0.33)
       - cv2.multiply(image, enhanced_mask)
-      - per-level curves (gamma) via LUT: [1.2, 1.5, 1.8, 2.2]
+      - per-level curves (gamma): [1.2, 1.5, 1.8, 2.2], applied in 32-bit float
+        (SASv2's 8-bit LUT posterised the result; the preview still uses it)
     Returns the SAME shape as input (2D stays 2D; RGB stays RGB; 1-chan stays 1-chan).
     """
     img = np.clip(np.asarray(image, dtype=np.float32), 0.0, 1.0)
     work, inv, dup = _halo_prep(img, is_linear)
-    out = _u8_to_f01(_halo_u8(work, inv, dup, reduction_level))
+    out = _halo_f32(work, inv, dup, reduction_level)
 
     # restore 1-channel shape if input was (H,W,1)
     if img.ndim == 3 and img.shape[2] == 1 and out.ndim == 2:
@@ -162,9 +193,31 @@ def _halo_prep(img: np.ndarray, is_linear: bool):
     dup = cv2.GaussianBlur(unsharp, (0, 0), sigmaX=2)
     return work, inv, dup
 
+_HALO_GAMMAS = (1.2, 1.5, 1.8, 2.2)
+
+
+def _halo_f32(work: np.ndarray, inv: np.ndarray, dup: np.ndarray, reduction_level: int) -> np.ndarray:
+    """The level-dependent part, in 32-bit float: clip(work · mask, 0, 1) ** gamma.
+    What Apply commits. It used to be _halo_u8 / 255: the 8-bit LUT crushed
+    the shadows of a 32-bit image to a few levels (at gamma 2.2 everything
+    below ~0.08 landed on 0-2 of 255)."""
+    scale = float(max(0, min(3, int(reduction_level)))) * 0.33
+    enhanced_mask = inv - dup * scale
+    if work.ndim == 3 and work.shape[2] == 3:
+        mask = cv2.merge((enhanced_mask, enhanced_mask, enhanced_mask)).astype(work.dtype, copy=False)
+    else:
+        mask = enhanced_mask.astype(work.dtype, copy=False)
+    if work.shape != mask.shape:
+        raise ValueError(f"Shape mismatch between image {work.shape} and enhanced_mask {mask.shape}")
+    masked = cv2.multiply(work, mask)          # our own buffer
+    np.clip(masked, 0.0, 1.0, out=masked)
+    g = _HALO_GAMMAS[int(max(0, min(3, reduction_level)))]
+    return cv2.pow(masked, g).astype(np.float32, copy=False)
+
+
 def _halo_u8(work: np.ndarray, inv: np.ndarray, dup: np.ndarray, reduction_level: int) -> np.ndarray:
-    """The level-dependent part: the 8-bit result, same shape as work.
-    compute_halo_b_gon returns exactly this / 255.0."""
+    """The level-dependent part as SASv2 computed it: the 8-bit result, same
+    shape as work. For the on-screen preview only; Apply uses _halo_f32."""
     scale = float(max(0, min(3, int(reduction_level)))) * 0.33
     enhanced_mask = inv - dup * scale
 
@@ -192,6 +245,35 @@ def _halo_u8(work: np.ndarray, inv: np.ndarray, dup: np.ndarray, reduction_level
     u8 = masked.astype(np.uint8)
     return cv2.LUT(u8, lut)
 
+def _describe_halo(level: int, linear: bool, shape, masked: bool) -> None:
+    """Process-console lines for a committed Halo-B-Gon (never the preview).
+    Transcribes _halo_prep / _halo_u8; reads no pixels."""
+    try:
+        from setiastro.saspro.process_console import detail
+        lvl = max(0, min(3, int(level)))
+        s = float(lvl) * 0.33
+        g = [1.2, 1.5, 1.8, 2.2][lvl]
+        name = ["Extra Low", "Low", "Medium", "High"][lvl]
+        mono = len(shape) == 2 or (len(shape) == 3 and shape[2] == 1)
+        w_line = ("w = x^(1/5)   (Linear on; x clipped to [0, 1]; the result stays in this domain)"
+                  if linear else "w = x   (x clipped to [0, 1])")
+        luma = "L = w/255 (SASv2 scale)" if mono else "L = luma(w)/255 (Rec. 601 luma, SASv2 scale)"
+        lines = [
+            w_line,
+            f"{luma},  U = 1.66·L − 0.66·G₂(L),  M = (1 − U) − s·G₂(U)   "
+            f"(G₂: Gaussian σ = 2 px)",
+            "out = clip(w·M, 0, 1)^γ   (32-bit float)",
+            f"level {lvl} ({name}) → s = {s:.2f}, γ = {g:g} · Linear {'on' if linear else 'off'} · "
+            + ("mono" if mono else "RGB: one luma mask M on R, G, B"),
+            f"L ≤ 1/255 bounds the mask to {1.0 - (1.0 + s) * 1.66 / 255.0:.5f} ≤ M ≤ "
+            f"{1.0 + (1.0 + s) * 0.66 / 255.0:.5f}: the γ curve does the darkening",
+        ]
+        if masked:
+            lines.append("active mask m:  out = out·m + x·(1 − m)")
+        detail(*lines)
+    except Exception:
+        pass
+
 # =============================================================================
 # Headless apply
 # =============================================================================
@@ -213,7 +295,7 @@ def apply_halo_b_gon_to_doc(parent, doc, preset: dict | None):
 
     # Blend with active mask if present
     ref = _as_rgb(img)
-    m = _maybe_get_mask(parent, ref)
+    m = _maybe_get_mask(parent, ref, doc)
     if m is not None:
         out_rgb = _as_rgb(out)
         blended = np.clip(out_rgb * m + ref * (1.0 - m), 0.0, 1.0)
@@ -234,6 +316,7 @@ def apply_halo_b_gon_to_doc(parent, doc, preset: dict | None):
         "preset": {"reduction": int(lvl), "linear": bool(lin)},
     }
     doc.set_image(out, metadata=_meta, step_name="Halo-B-Gon")
+    _describe_halo(lvl, lin, img.shape, m is not None)
 
 # =============================================================================
 # UI: dialog with preview, zoom/pan, fit, overwrite/new view
@@ -342,9 +425,14 @@ class HaloBGonDialogPro(QDialog):
         grp = QGroupBox(self.tr("Halo-B-Gon Parameters"))
         grid = QGridLayout(grp)
 
-        grid.addWidget(QLabel(self.tr("Reduction:")), 0, 0)
+        lbl_red = QLabel(self.tr("Reduction:"))
+        grid.addWidget(lbl_red, 0, 0)
         self.sl = QSlider(Qt.Orientation.Horizontal); self.sl.setRange(0, 3); self.sl.setValue(0)
         self.lbl = QLabel(self.tr("Extra Low"))
+        tip = self.tr("How hard halos are suppressed, for a stars-only image. Higher = stronger and "
+                      "darker overall. Start at Low or Medium; two Low passes are gentler than one High.")
+        for w in (lbl_red, self.sl, self.lbl):
+            w.setToolTip(tip)
         def _lab(v):
             self.lbl.setText([self.tr("Extra Low"),self.tr("Low"),self.tr("Medium"),self.tr("High")][int(v)])
         self.sl.valueChanged.connect(_lab); _lab(0)
@@ -352,12 +440,19 @@ class HaloBGonDialogPro(QDialog):
         grid.addWidget(self.sl, 0, 1); grid.addWidget(self.lbl, 0, 2)
 
         self.cb_linear = QCheckBox(self.tr("Linear data")); self.cb_linear.setChecked(False)
+        self.cb_linear.setToolTip(self.tr(
+            "Check for an unstretched (linear) image: it is brightened with a x^(1/5) curve "
+            "first, and the result stays brightened. Leave off for stretched images."))
         self.cb_linear.toggled.connect(self._debounce)
         grid.addWidget(self.cb_linear, 1, 1)
 
         # Apply target
-        grid.addWidget(QLabel(self.tr("Apply to:")), 2, 0)
+        lbl_target = QLabel(self.tr("Apply to:"))
+        grid.addWidget(lbl_target, 2, 0)
         self.cmb_target = QComboBox(); self.cmb_target.addItems([self.tr("Overwrite active view"), self.tr("Create new view")])
+        tip = self.tr("Overwrite replaces the image as an undoable step. Create new view keeps the "
+                      "original and opens the result as a new image.")
+        lbl_target.setToolTip(tip); self.cmb_target.setToolTip(tip)
         grid.addWidget(self.cmb_target, 2, 1, 1, 2)
 
         v.addWidget(grp)
@@ -367,11 +462,14 @@ class HaloBGonDialogPro(QDialog):
         self.view  = _PreviewView(self.scene)
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
+        self.view.setToolTip(self.tr("Preview of the result. Drag to pan; Ctrl+mouse wheel zooms."))
         v.addWidget(self.view, 1)
 
         # Buttons (themed)
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Zoom: Ctrl+Wheel")))
+        lbl_zoom = QLabel(self.tr("Drag the preview to pan; Ctrl+mouse wheel zooms."))
+        soft_text(lbl_zoom)
+        row.addWidget(lbl_zoom)
 
         b_minus = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         b_plus  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
@@ -390,6 +488,9 @@ class HaloBGonDialogPro(QDialog):
 
         row2 = QHBoxLayout()
         b_apply = QPushButton(self.tr("Apply")); b_apply.clicked.connect(self._apply)
+        b_apply.setToolTip(self.tr(
+            "Apply to the target chosen in Apply to. The dialog stays open and then works on "
+            "the active image (the new one, if you created one)."))
         b_reset = QPushButton(self.tr("Reset")); b_reset.clicked.connect(self._reset)
         b_cancel= QPushButton(self.tr("Cancel")); b_cancel.clicked.connect(self.reject)
         row2.addStretch(1); row2.addWidget(b_apply); row2.addWidget(b_reset); row2.addWidget(b_cancel)
@@ -510,13 +611,14 @@ class HaloBGonDialogPro(QDialog):
         self._update_preview()
 
     def _compute_out(self, lvl: int, lin: bool) -> np.ndarray:
-        """compute_halo_b_gon(self.orig, lvl, lin), reusing the preview work."""
-        r = self._pv_result
-        if r is not None and r[0] is self.orig and r[1] == lvl and r[2] == lin:
-            return _u8_to_f01(r[3])
+        """compute_halo_b_gon(self.orig, lvl, lin), reusing the preview's
+        level-independent work (not its 8-bit picture: Apply stays 32-bit)."""
         prep = self._pv_prep
         if prep is not None and prep[0] is self.orig and prep[1] == lin:
-            return _u8_to_f01(_halo_u8(*prep[2], lvl))
+            out = _halo_f32(*prep[2], lvl)
+            if self.orig.ndim == 3 and self.orig.shape[2] == 1 and out.ndim == 2:
+                out = out[:, :, None]
+            return out
         return compute_halo_b_gon(self.orig, reduction_level=lvl, is_linear=lin)
 
     def _apply_overwrite(self, out: np.ndarray):
@@ -531,7 +633,7 @@ class HaloBGonDialogPro(QDialog):
             out = self._compute_out(lvl, lin)
 
             # Mask blend (same as your preview path)
-            m = _maybe_get_mask(self.parent_ref, np.asarray(self.orig, dtype=np.float32))
+            m = _maybe_get_mask(self.parent_ref, np.asarray(self.orig, dtype=np.float32), self.doc)
             if m is not None:
                 if self.orig.ndim == 2 and m.ndim == 3:
                     m = m[..., 0]
@@ -591,6 +693,7 @@ class HaloBGonDialogPro(QDialog):
                         pass
 
                     new_doc = dm.create_document(out.copy(), metadata=meta, name=f"{title} [Halo-B-Gon]")
+                    _describe_halo(lvl, lin, self.orig.shape, m is not None)
                     try:
                         dm.set_active_document(new_doc)
                     except Exception:
@@ -607,6 +710,7 @@ class HaloBGonDialogPro(QDialog):
                     if callable(spawner):
                         title = self.doc.display_name() if hasattr(self.doc, "display_name") else "Image"
                         spawner(out, f"{title} [Halo-B-Gon]")
+                        _describe_halo(lvl, lin, self.orig.shape, m is not None)
                         # Dialog stays open - refresh document for next operation
                         self._refresh_document_from_active()
                         return
@@ -619,6 +723,7 @@ class HaloBGonDialogPro(QDialog):
 
             # Overwrite current (original behavior)
             self._apply_overwrite(out)
+            _describe_halo(lvl, lin, self.orig.shape, m is not None)
             # Dialog stays open - refresh document for next operation
             self._refresh_document_from_active()
 

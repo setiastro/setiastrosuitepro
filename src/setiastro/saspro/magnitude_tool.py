@@ -25,6 +25,7 @@
 from __future__ import annotations
 
 import math
+import weakref
 from dataclasses import dataclass
 from typing import Optional, Dict, Any, List, Tuple
 
@@ -37,14 +38,16 @@ from astropy.io import fits
 from astropy.wcs import WCS
 from astroquery.vizier import Vizier
 
-from PyQt6.QtCore import Qt, QRect, QEvent, QPointF, QRectF, QTimer, QSettings, QCoreApplication, QT_TRANSLATE_NOOP
+from PyQt6.QtCore import Qt, QRect, QEvent, QPointF, QRectF, QTimer, QSettings, QCoreApplication, QT_TRANSLATE_NOOP, QSize
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTabWidget, QWidget,
     QSpinBox, QDoubleSpinBox, QGroupBox, QFormLayout,QComboBox, QGraphicsPathItem, QGraphicsEllipseItem,
     QMessageBox, QApplication, QGraphicsView, QGraphicsScene, QGraphicsRectItem, QGraphicsItem, QListWidget, QListWidgetItem, QCheckBox, QInputDialog,
     QTableWidget, QTableWidgetItem, QLineEdit, QInputDialog,
-    QFileDialog, QAbstractItemView, QHeaderView,    
+    QFileDialog, QAbstractItemView, QHeaderView,
+    QToolButton, QPlainTextEdit, QProgressBar, QScrollArea, QFrame,
 )
+from PyQt6 import sip
 from PyQt6.QtGui import QImage, QPixmap, QPen, QColor, QPainter, QPainterPath, QPolygonF
 from astropy.coordinates import SkyCoord
 import astropy.units as u
@@ -66,6 +69,16 @@ from setiastro.saspro.imageops.stretch import stretch_color_image
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
+# The one-click run button of SFCC / SSSC / NBExtract: accent "Measure", then
+# a quiet "Measured ✓" until something relevant changes.
+from setiastro.saspro.sfcc import (
+    _RunButtonState, _primary_button_sheet, _grow_to_fit, _image_root)
+# srand(1) before each detection: the same image always gives the same stars
+# (and so the same zero points), as in SFCC and SSSC.
+from setiastro.saspro.sfcc import _seed_sep_rng
 
 import socket
 
@@ -758,6 +771,7 @@ def _detect_sources(gray: np.ndarray, sigma: float = 5.0) -> np.ndarray:
     bkg = sep.Background(gray)
     data_sub = gray - bkg.back()
     err = float(bkg.globalrms)
+    _seed_sep_rng()          # same stars every run (see sfcc._seed_sep_rng)
     sources = sep.extract(data_sub, float(sigma), err=err)
     return sources
 
@@ -947,6 +961,27 @@ def _per_star_radii(
 
     return r_ap_arr, r_in_arr, r_out_arr
 
+def _zp_star_record(matches, flux_net, magkey):
+    """What the AAVSO rows need from a zero-point run besides the ZP itself:
+    every matched catalog star's measured net flux, so the check star can be
+    standardised through the same ZP (AAVSO's KMAG for an ENSEMBLE row), and
+    how many of the comparison stars carry Gaia XP magnitudes (for NOTES)."""
+    rec, n_xp, n_other = [], 0, 0
+    for i, m in enumerate(matches):
+        st = m.get("star") or {}
+        ra, dec = _unmask_num(st.get("ra")), _unmask_num(st.get("dec"))
+        if ra is None or dec is None:
+            continue
+        f = np.atleast_1d(np.asarray(flux_net[i], dtype=np.float64))
+        rec.append((float(ra), float(dec), [float(v) for v in f]))
+        if _unmask_num(st.get(magkey)) is not None:
+            if st.get("gaia_source_id") is not None:
+                n_xp += 1
+            else:
+                n_other += 1
+    return {"star_flux": rec, "n_xp": n_xp, "n_other": n_other}
+
+
 def _compute_zero_points_mono(matches, img_f, band="L", clip_sigma=2.5):
     xs = np.array([m["x"] for m in matches], dtype=np.float64)
     ys = np.array([m["y"] for m in matches], dtype=np.float64)
@@ -985,6 +1020,7 @@ def _compute_zero_points_mono(matches, img_f, band="L", clip_sigma=2.5):
         "band": band,
         "magkey": magkey,
         "used_matches": used,
+        **_zp_star_record(matches, flux_net, magkey),
         "plot": {
             "Mono": {
                 "x": x, "y": y, "kept": keep_mono.tolist(),
@@ -1065,6 +1101,7 @@ def _compute_zero_points(matches, img_f, clip_sigma=2.5):
         "std_R": sR, "std_G": sG, "std_B": sB,
         "sem_R": semR, "sem_G": semG, "sem_B": semB,
         "used_matches": used,
+        **_zp_star_record(matches, flux_net, "Vmag"),
         "plot": {
             "R": {"x": xR, "y": yR, "kept": keep_R.tolist(), "zp": ZP_R,
                   "title": _tr("Red channel: Rmag vs m_inst (y = x + ZP_R)")},
@@ -1214,6 +1251,8 @@ class _RegionManagerDialog(QDialog):
             tag = f"   [{r.kind}]" + (f"  {r.object_name}" if r.object_name else "")
             it = QListWidgetItem(f"{n}{tag}", self._list)
             it.setData(Qt.ItemDataRole.UserRole, n)
+        self._list.setToolTip(self.tr(
+            "Saved regions: name, shape and object. Click one and press Load, or double-click it."))
         self._list.itemDoubleClicked.connect(lambda *_: self._accept())
         v.addWidget(self._list)
 
@@ -1291,7 +1330,7 @@ class ZeroPointPlotsDialog(QDialog):
     """
     Shows ZP scatter plot(s):
       x = instrumental magnitude = -2.5 log10(flux)
-      y = catalog magnitude (SIMBAD)
+      y = catalog magnitude (Gaia XP synthetic, SIMBAD or APASS)
       overlay line y = x + ZP (slope fixed to 1)
     """
     def __init__(self, parent, plots: dict):
@@ -1334,7 +1373,7 @@ class ZeroPointPlotsDialog(QDialog):
 
             ax.set_title(title)
             ax.set_xlabel(self.tr("Instrumental magnitude  m_inst = -2.5 log10(flux)"))
-            ax.set_ylabel(self.tr("Catalog magnitude  m_cat (SIMBAD)"))
+            ax.set_ylabel(self.tr("Catalog magnitude  m_cat"))
 
             # reference line for your model
             if zp is not None and len(x) > 0:
@@ -1375,7 +1414,13 @@ class _AavsoBatchDialog(QDialog):
         self.table = QTableWidget(0, len(cols))
         self.table.setHorizontalHeaderLabels(cols)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        # Read-only: the export writes the rows themselves, not these cells,
+        # so an edit here would be silently thrown away.
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.setToolTip(self.tr(
+            "One row per measurement and filter. Click a row to select it; Ctrl+click or "
+            "Shift+click selects several (Cmd on a Mac), then click Delete Selected."))
         v.addWidget(self.table, 1)
         self._reload()
  
@@ -1385,6 +1430,9 @@ class _AavsoBatchDialog(QDialog):
         self.btn_clear = QPushButton(self.tr("Clear Batch"))
         self.btn_clear.clicked.connect(self._clear)
         self.btn_export = QPushButton(self.tr("Export AAVSO File…"))
+        self.btn_export.setToolTip(self.tr(
+            "Writes the batch as an AAVSO Extended text file. Asks for your AAVSO observer code "
+            "(remembered), then offers to open the WebObs upload page."))
         self.btn_export.clicked.connect(self._export)
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_close.clicked.connect(self.accept)
@@ -1420,7 +1468,9 @@ class _AavsoBatchDialog(QDialog):
  
     def _export(self):
         if not self._rows:
-            QMessageBox.information(self, self.tr("Export"), self.tr("Batch is empty."))
+            QMessageBox.information(self, self.tr("Export"), self.tr(
+                "The batch is empty. Close this window, measure a star, then click "
+                "Add Measurement → AAVSO Batch."))
             return
         names = {r.name for (r, _ra, _dec) in self._rows}
         if len(names) > 1:
@@ -1479,9 +1529,19 @@ def _num(x):
 # ---------------------------- UI dialog (initial) ----------------------------
 class MagnitudeRegionDialog(QDialog):
     """
-    Pick ONE target rectangle (object). Background is auto-selected via auto_rect_50x50().
-    Preview can be toggled to ABE hard_autostretch to see dim regions on linear data.
+    Pick ONE target (box, ellipse, freehand outline, or a star with a fitted
+    aperture). The background box is placed automatically (auto_rect_box).
+    Measure sends the target to the Magnitude window and measures it there in
+    one go; Use Target only sends it. The preview can be stretched to see dim
+    regions on linear data.
+
+    The Magnitude window owns the active-view connection and forwards view
+    changes here (_on_active_doc_changed), so this picker follows the active
+    image without a connection of its own to clean up.
     """
+    # Mode keys (item data of mode_combo); the labels are translated.
+    MODES = ("Star (auto)", "Box", "Ellipse", "Freehand")
+
     def __init__(self, parent, doc_manager, icon=None):
         super().__init__(parent)
         self._main = parent
@@ -1541,19 +1601,27 @@ class MagnitudeRegionDialog(QDialog):
         self.view.setOptimizationFlag(QGraphicsView.OptimizationFlag.DontAdjustForAntialiasing, True)
         # --- layout ---
         v = QVBoxLayout(self)
-        self.lbl = QLabel(self.tr("Draw a Target region (Box/Ellipse/Freehand). Background will be auto-selected (gold)."))
+        self.lbl = QLabel(self._outline_hint())
 
         self.lbl.setWordWrap(True)
         v.addWidget(self.lbl)
 
         self.mode_combo = QComboBox()
-        self.mode_combo.addItems(["Box", "Ellipse", "Freehand", "Star (auto)"])
+        for key, label in (("Box", self.tr("Box")), ("Ellipse", self.tr("Ellipse")),
+                           ("Freehand", self.tr("Freehand")),
+                           ("Star (auto)", self.tr("Star (auto)"))):
+            self.mode_combo.addItem(label, key)
+        self.mode_combo.setToolTip(self.tr(
+            "Box and Ellipse: drag from corner to corner. Freehand: trace round the object; it "
+            "closes when you let go. Star (auto): click a star and an aperture is fitted to it. "
+            "Changing this clears the outline."))
         v.insertWidget(1, self.mode_combo)  # under label, above view
 
         # Auto-star controls (only meaningful in 'Star (auto)' mode)
         self._auto_ctl = QWidget()
         _ar = QHBoxLayout(self._auto_ctl); _ar.setContentsMargins(0, 0, 0, 0)
-        _ar.addWidget(QLabel(self.tr("Capture:")))
+        lbl_capture = QLabel(self.tr("Capture:"))
+        _ar.addWidget(lbl_capture)
         self.spin_capture = QDoubleSpinBox()
         self.spin_capture.setRange(90.0, 99.9)
         self.spin_capture.setSingleStep(0.5)
@@ -1565,6 +1633,7 @@ class MagnitudeRegionDialog(QDialog):
             "The half-flux radius (HFR) alone captures only ~50%; this scales the\n"
             "ellipse out along the measured curve-of-growth so the magnitude\n"
             "reflects (nearly) the full integrated flux."))
+        lbl_capture.setToolTip(self.spin_capture.toolTip())
         _ar.addWidget(self.spin_capture)
         self.chk_circular = QCheckBox(self.tr("Circular"))
         self.chk_circular.setToolTip(self.tr("Ignore the measured eccentricity and use a circular aperture."))
@@ -1576,24 +1645,42 @@ class MagnitudeRegionDialog(QDialog):
         v.addWidget(self.view, 1)
 
         btn_row = QHBoxLayout()
+        self.btn_measure = QPushButton(self.tr("Measure"))
+        self.btn_measure.setToolTip(self.tr(
+            "Sends the target and the gold background box to the Magnitude / Surface Brightness "
+            "window, closes this picker and measures it: catalog stars, zero points and the "
+            "result in one go."))
+        self.btn_measure.setStyleSheet(_primary_button_sheet())
         self.btn_apply = QPushButton(self.tr("Use Target"))
+        self.btn_apply.setToolTip(self.tr(
+            "Sends the outlined target and the gold background box to the Magnitude / Surface "
+            "Brightness window and closes this picker, without measuring (to save it as a "
+            "region, for example)."))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_find_bg = QPushButton(self.tr("Find Background"))
+        self.btn_find_bg.setToolTip(self.tr(
+            "Places the gold background box again: an automatic search for the darkest patch at "
+            "least 100 pixels from the edges. Its size is Auto background box (px) in the main window."))
         self.btn_toggle = QPushButton(self.tr("Disable Auto-Stretch") if self.auto_stretch else self.tr("Enable Auto-Stretch"))
+        self.btn_toggle.setToolTip(self.tr(
+            "Brightens this preview so faint structure on linear data is visible. "
+            "Display only: the measurement always uses the unstretched pixels."))
 
-        btn_row.addWidget(self.btn_apply)
-        btn_row.addWidget(self.btn_cancel)
         btn_row.addWidget(self.btn_toggle)
         btn_row.addWidget(self.btn_find_bg)
+        btn_row.addStretch(1)
+        btn_row.addWidget(self.btn_cancel)
+        btn_row.addWidget(self.btn_apply)
+        btn_row.addWidget(self.btn_measure)
         v.addLayout(btn_row)
 
         from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
+        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom out (or roll the mouse wheel down over the image)"))
+        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom in (or roll the mouse wheel up over the image)"))
+        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100%: one image pixel per screen pixel"))
+        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the window"))
 
         zoom_row.addWidget(self.btn_zoom_out)
         zoom_row.addWidget(self.btn_zoom_in)
@@ -1611,20 +1698,16 @@ class MagnitudeRegionDialog(QDialog):
         self.btn_zoom_out.clicked.connect(lambda: self._zoom(0.8))
         self.btn_zoom_100.clicked.connect(self.zoom_100)
         self.btn_zoom_fit.clicked.connect(self.fit_to_view)
-        self.btn_apply.clicked.connect(self._on_use_target)
+        self.btn_apply.clicked.connect(lambda: self._on_use_target())
+        self.btn_measure.clicked.connect(self._on_measure)
 
         # mouse events
         self.view.viewport().installEventFilter(self)
 
-        # active doc tracking (optional, matches your style)
-        self._connected_current_doc_changed = False
-        if hasattr(self._main, "currentDocumentChanged"):
-            try:
-                self._main.currentDocumentChanged.connect(self._on_active_doc_changed)
-                self._connected_current_doc_changed = True
-            except Exception:
-                self._connected_current_doc_changed = False
-        self.finished.connect(self._cleanup_connections)
+        # Following the active image: the Magnitude window forwards
+        # currentDocumentChanged to _on_active_doc_changed. (This used to
+        # connect to the parent's currentDocumentChanged, but the parent is the
+        # Magnitude window, which has no such signal, so it never followed.)
 
         self._pixmap_item = None
         self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
@@ -1676,12 +1759,15 @@ class MagnitudeRegionDialog(QDialog):
     def _doc_image_float01(self) -> np.ndarray:
         doc = self._active_doc()
         img = getattr(doc, "image", None)
+        no_image = self.tr(
+            "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+            "window so it is the active image.")
         if img is None:
-            raise ValueError("No active image.")
+            raise ValueError(no_image)
 
         img = np.asarray(img)
         if img.size == 0:
-            raise ValueError("No active image.")
+            raise ValueError(no_image)
 
         # normalize integers → [0,1]
         if img.dtype.kind in "ui":
@@ -1727,23 +1813,41 @@ class MagnitudeRegionDialog(QDialog):
         except Exception:
             pass
 
+    def _mode(self) -> str:
+        """The picking mode's key ("Box", "Ellipse", "Freehand", "Star (auto)"),
+        never the translated label."""
+        key = self.mode_combo.currentData()
+        return key if key else self.mode_combo.currentText()
+
+    def set_mode(self, key: str):
+        """Switch to a mode by key. A change clears the current outline."""
+        i = self.mode_combo.findData(key)
+        if i >= 0 and i != self.mode_combo.currentIndex():
+            self.mode_combo.setCurrentIndex(i)
+
+    def _outline_hint(self) -> str:
+        return self.tr(
+            "Hold the left mouse button and drag over the object on the image to outline it (no "
+            "modifier key); pick Box, Ellipse or Freehand in the list below, or Star (auto) to "
+            "click one star. The gold box is the background, placed automatically. Mouse wheel "
+            "zooms. Click Measure when done.")
+
     def _on_mode_changed(self, _idx):
         # Changing mode clears any existing selection so it's always exactly
         # one region.
         self._clear_target_items()
-        mode = self.mode_combo.currentText()
+        mode = self._mode()
         is_auto = (mode == "Star (auto)")
         if hasattr(self, "_auto_ctl"):
             self._auto_ctl.setVisible(is_auto)
         if is_auto:
             self.lbl.setText(self.tr(
-                "Click a star's core to auto-fit an aperture ellipse "
-                "(centroid + HFR + eccentricity). Set Capture% for the flux "
-                "fraction to enclose, then Use Target."))
+                "Click once on the star's core with the left mouse button (no modifier key); an "
+                "aperture ellipse is fitted to it. Capture sets how much of the star's light it "
+                "encloses: change it, then click the star again. The gold box is the background, "
+                "placed automatically. Click Measure when done."))
         else:
-            self.lbl.setText(self.tr(
-                "Draw a Target region (Box/Ellipse/Freehand). Background will "
-                "be auto-selected (gold)."))
+            self.lbl.setText(self._outline_hint())
 
     def _display_rgb01(self, img_rgb01: np.ndarray) -> np.ndarray:
         # preview-only stretch
@@ -1809,7 +1913,7 @@ class MagnitudeRegionDialog(QDialog):
         if seed is not None:
             try:
                 self.parent()._pending_seed_xy = None
-                self.mode_combo.setCurrentText("Star (auto)")
+                self.set_mode("Star (auto)")
                 self._auto_pick_star(QPointF(float(seed[0]), float(seed[1])))
                 # center the view on the star
                 self.view.centerOn(float(seed[0]), float(seed[1]))
@@ -1906,7 +2010,7 @@ class MagnitudeRegionDialog(QDialog):
         if W <= 0 or H <= 0:
             return None
 
-        mode = self.mode_combo.currentText()
+        mode = self._mode()
 
         if mode == "Star (auto)":
             return self._auto_mask
@@ -1956,7 +2060,7 @@ class MagnitudeRegionDialog(QDialog):
             et = event.type()
 
             if et == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
-                mode = self.mode_combo.currentText()
+                mode = self._mode()
                 if mode == "Star (auto)":
                     self._auto_pick_star(self.view.mapToScene(event.pos()))
                     return True
@@ -1973,7 +2077,7 @@ class MagnitudeRegionDialog(QDialog):
 
             elif et == QEvent.Type.MouseMove and self._drawing:
                 cur = self.view.mapToScene(event.pos())
-                mode = self.mode_combo.currentText()
+                mode = self._mode()
 
                 if mode == "Box":
                     self.target_rect_scene = QRectF(self._origin_scene, cur).normalized()
@@ -1999,13 +2103,15 @@ class MagnitudeRegionDialog(QDialog):
             elif et == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.LeftButton and self._drawing:
                 self._drawing = False
                 cur = self.view.mapToScene(event.pos())
-                mode = self.mode_combo.currentText()
+                mode = self._mode()
 
                 if mode in ("Box", "Ellipse"):
                     self.target_rect_scene = QRectF(self._origin_scene, cur).normalized()
                     if self.target_rect_scene.width() < 10 or self.target_rect_scene.height() < 10:
-                        QMessageBox.warning(self, self.tr("Selection Too Small"), self.tr("Please draw a larger target selection."))
                         self._clear_target_items()
+                        point_at(self.view, self.tr(
+                            "That outline is too small. Drag a larger shape, at least 10 image "
+                            "pixels wide and high."))
                         return True
 
                     # finalize pen
@@ -2017,8 +2123,10 @@ class MagnitudeRegionDialog(QDialog):
                 else:  # Freehand
                     # close path and finalize
                     if self._path.elementCount() < 10:
-                        QMessageBox.warning(self, self.tr("Selection Too Small"), self.tr("Freehand selection too small."))
                         self._clear_target_items()
+                        point_at(self.view, self.tr(
+                            "That outline is too short. Keep the left mouse button held and "
+                            "trace all the way round the object before letting go."))
                         return True
                     self._path.closeSubpath()
                     if self._path_item is not None:
@@ -2050,7 +2158,7 @@ class MagnitudeRegionDialog(QDialog):
         return QRect(x, y, w, h)
 
     def _current_geometry_px(self):
-        mode = self.mode_combo.currentText()
+        mode = self._mode()
         if mode == "Star (auto)":
             if self._auto_verts is not None and len(self._auto_verts) >= 3:
                 return {"kind": "ellipse", "verts_px": np.asarray(self._auto_verts, dtype=np.float64)}
@@ -2149,6 +2257,7 @@ class MagnitudeRegionDialog(QDialog):
         sources = None
         for thr in (5.0, 3.0, 2.0):
             try:
+                _seed_sep_rng()      # the same click always fits the same aperture
                 s = sep.extract(data_sub, float(thr), err=err)
             except Exception:
                 s = None
@@ -2211,16 +2320,17 @@ class MagnitudeRegionDialog(QDialog):
             QMessageBox.warning(self, self.tr("Auto Star"), self.tr("Detection failed:\n{0}").format(e))
             return
         if res is None:
-            QMessageBox.information(
-                self, self.tr("Auto Star"),
-                self.tr("No star found near the click. Click closer to the star's core, "
-                        "or adjust Capture% and try again."))
+            point_at(self.view, self.tr(
+                "No star found near that click. Click right on the star's core; roll the mouse "
+                "wheel over the image to zoom in and aim."))
             return
 
         Cx, Cy, A, B, theta, hfr, ecc, r_cap = res
         mask = self._rotated_ellipse_mask(H, W, Cx, Cy, A, B, theta)
         if int(mask.sum()) < 9:
-            QMessageBox.warning(self, self.tr("Auto Star"), self.tr("Detected aperture is too small."))
+            point_at(self.spin_capture, self.tr(
+                "The fitted aperture is under 9 pixels. Raise Capture and click the star again, "
+                "or click a brighter star."))
             return
         verts = self._rotated_ellipse_verts(Cx, Cy, A, B, theta, n=160)
 
@@ -2234,14 +2344,22 @@ class MagnitudeRegionDialog(QDialog):
         self.lbl.setText(self.tr(
             "Auto star @ ({0:.1f}, {1:.1f}) - HFR {2:.2f}px, ecc {3:.2f}, "
             "aperture r~={4:.1f}px (~{5:.1f}% flux, {6} px). "
-            "Re-click or adjust Capture% if needed, then Use Target.").format(
+            "Re-click or adjust Capture% if needed, then click Measure.").format(
             Cx, Cy, hfr, ecc, r_cap, capfrac * 100, int(mask.sum())))
 
-    def _on_use_target(self):
+    def _on_use_target(self) -> bool:
+        """Send the target and the background box to the Magnitude window and
+        close. Returns False (and shows what to do) when there is no target."""
         mask = self._target_mask()
         if mask is None or int(mask.sum()) < 25:
-            QMessageBox.warning(self, self.tr("No Target"), self.tr("Draw a target selection first."))
-            return
+            if self._mode() == "Star (auto)":
+                hint = self.tr("Click the star's core on this image first, then click Measure.")
+            else:
+                hint = self.tr(
+                    "Draw the target first: hold the left mouse button and drag over the object on "
+                    "this image, then click Measure.")
+            point_at(self.view, hint)
+            return False
 
         # background is whatever is drawn (gold); if missing, recompute
         if self.bg_item is None:
@@ -2280,24 +2398,35 @@ class MagnitudeRegionDialog(QDialog):
                     + (f"  (bbox x={bbox.x()}, y={bbox.y()}, w={bbox.width()}, h={bbox.height()})" if not bbox.isNull() else "")
                     + "\n"
                     + self.tr("Background(auto): x={0}, y={1}, w={2}, h={3}").format(bgq.x(), bgq.y(), bgq.width(), bgq.height())
+                    + "\n" + self.tr("Next: click Measure.")
                 )
 
         self.close()
+        return True
 
+    def _on_measure(self):
+        """Use Target, then Measure in the Magnitude window (after this picker
+        has closed)."""
+        parent = self.parent()
+        if self._on_use_target() and parent is not None and hasattr(parent, "measure"):
+            QTimer.singleShot(0, parent.measure)
 
     def _on_active_doc_changed(self, doc):
+        """Another image became active: show it. An outline drawn on the old
+        image is cleared (its pixels belong to that image); re-activating the
+        same image keeps it."""
         if doc is None or getattr(doc, "image", None) is None:
             return
+        old = getattr(self.doc, "image", None) if self.doc is not None else None
+        new = doc.image
         self.doc = doc
-        self._load_image()
+        if (old is not None and _image_root(old) is _image_root(new)
+                and getattr(old, "shape", None) == getattr(new, "shape", None)):
+            return
+        self._clear_target_items()
+        self.bg_item = None          # _load_image clears the scene, then places it anew
+        self._load_image(keep_overlays=False)
 
-    def _cleanup_connections(self):
-        try:
-            if self._connected_current_doc_changed and hasattr(self._main, "currentDocumentChanged"):
-                self._main.currentDocumentChanged.disconnect(self._on_active_doc_changed)
-        except Exception:
-            pass
-        self._connected_current_doc_changed = False
 
 def _combine_err(stat: Optional[float], sys: Optional[float]) -> Optional[float]:
     if stat is None and sys is None:
@@ -2367,8 +2496,14 @@ class FullImageAnnotatedDialog(QDialog):
         # controls row
         ctrl = QHBoxLayout()
 
-        ctrl.addWidget(QLabel(self.tr("Target opacity:")))
+        opacity_tip = self.tr(
+            "How strongly the red overlay tints the target: 0 = none, 1 = solid red. "
+            "The saved and copied image use this setting.")
+        lbl_opacity = QLabel(self.tr("Target opacity:"))
+        lbl_opacity.setToolTip(opacity_tip)
+        ctrl.addWidget(lbl_opacity)
         self._spn_opacity = QDoubleSpinBox()
+        self._spn_opacity.setToolTip(opacity_tip)
         self._spn_opacity.setRange(0.0, 1.0)
         self._spn_opacity.setSingleStep(0.05)
         self._spn_opacity.setDecimals(2)
@@ -2376,6 +2511,9 @@ class FullImageAnnotatedDialog(QDialog):
         self._spn_opacity.valueChanged.connect(self._on_opacity_changed)
         ctrl.addWidget(self._spn_opacity)
         self._btn_qual = QPushButton(self.tr("Show Qualifying Backgrounds"))
+        self._btn_qual.setToolTip(self.tr(
+            "Shows in cyan the four extra background boxes, one per image quadrant, that "
+            "Verify against 4-quadrant backgrounds measures the target against."))
         self._btn_qual.setCheckable(True)
         self._btn_qual.setEnabled(bool(self._qualifying_bgs))
         self._btn_qual.toggled.connect(self._on_toggle_qual)
@@ -2407,13 +2545,20 @@ class FullImageAnnotatedDialog(QDialog):
         self._view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self._view.viewport().installEventFilter(self)        
         self._pix_item = self._scene.addPixmap(self._annotated_pix)
+        self._pix_item.setToolTip(self.tr(
+            "Drag to move around the image. Mouse wheel zooms at the cursor."))
         self._scene.setSceneRect(self._pix_item.boundingRect())
         lay.addWidget(self._view, 1)
 
         # zoom buttons
         zoom_row = QHBoxLayout()
-        for label, factor in [(self.tr("Zoom In"), 1.25), (self.tr("Zoom Out"), 0.8), (self.tr("Fit"), None), ("1:1", 0.0)]:
+        for label, factor, tip in [
+                (self.tr("Zoom In"), 1.25, self.tr("Zoom in (or roll the mouse wheel up over the image)")),
+                (self.tr("Zoom Out"), 0.8, self.tr("Zoom out (or roll the mouse wheel down over the image)")),
+                (self.tr("Fit"), None, self.tr("Fit the whole image in the window")),
+                ("1:1", 0.0, self.tr("Zoom to 100%: one image pixel per screen pixel"))]:
             b = QPushButton(label)
+            b.setToolTip(tip)
             if factor is None:
                 b.clicked.connect(self._fit)
             elif factor == 0.0:
@@ -2554,19 +2699,85 @@ class FullImageAnnotatedDialog(QDialog):
         else:
             QMessageBox.warning(self, self.tr("Save Failed"), self.tr("Could not save to:\n{0}").format(path))
 
+class _ColumnScroll(QScrollArea):
+    """Part of the settings column in a vertical scroll area. It asks for
+    the column's own size (QScrollArea caps its hint at about 24 lines), so
+    a screen with room shows it whole and unscrolled; only its minimum
+    height is small. While the scroll bar shows, its width is added, so the
+    column is never cut off on the right; otherwise the column keeps its
+    own width."""
+
+    def __init__(self, body: QWidget):
+        super().__init__()
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setWidget(body)
+        # setWidget fills the column with the window colour; let the dialog show through
+        body.setAutoFillBackground(False)
+        self.viewport().setAutoFillBackground(False)
+        self.verticalScrollBar().rangeChanged.connect(lambda *_: self.updateGeometry())
+
+    def _bar_width(self) -> int:
+        bar = self.verticalScrollBar()
+        return bar.sizeHint().width() if bar.maximum() > 0 else 0
+
+    def sizeHint(self):
+        w = self.widget()
+        if w is None:
+            return super().sizeHint()
+        s = w.sizeHint()
+        return QSize(s.width() + self._bar_width(), s.height())
+
+    def minimumSizeHint(self):
+        w = self.widget()
+        if w is None:
+            return super().minimumSizeHint()
+        m = w.minimumSizeHint()
+        return QSize(m.width() + self._bar_width(), min(m.height(), 160))
+
+
+class _MeasureRunState(_RunButtonState):
+    """Measure's quiet "Measured ✓" state (sfcc._RunButtonState). It also goes
+    back to Measure when the plate solution changes (a re-solve keeps the
+    pixels), and it never makes Measure the dialog's default button: Enter in
+    the star-name box must only search."""
+
+    def mark_done(self, doc, wcs_sig=None):
+        self._wcs_sig = wcs_sig
+        super().mark_done(doc)
+
+    def rearm(self, *_):
+        super().rearm(*_)
+        self._btn.setDefault(False)
+
+    def _same_image(self, doc) -> bool:
+        if not super()._same_image(doc):
+            return False
+        sig = getattr(self.parent(), "_doc_wcs_signature", None)
+        return sig is None or sig(doc) == getattr(self, "_wcs_sig", None)
+
+
 class MagnitudeToolDialog(QDialog):
     """
-    Initial photometry/magnitude tool.
+    Magnitude and surface brightness (mag/arcsec²) of a target, calibrated on
+    catalog stars in the same image.
 
-    UX intent:
-      - Step 1: Fetch stars (reuses SFCC’s fetch_stars logic pattern: SIMBAD B/V/R + pixel coords)
-      - Step 2: Compute ZP from aperture photometry
-      - Step 3: Report magnitude / mag/arcsec^2 for a user-defined object/background rectangle
+    One click, like SFCC, SSSC and NBExtract: pick what to measure (a star, a
+    box, an ellipse or a freehand outline), then Measure. Measure fetches the
+    catalog stars (local Gaia XP, SIMBAD, APASS as a last resort), fits the
+    zero points and measures the target, and shows the result beside the
+    settings. Stars and zero points are kept per image and plate solution
+    (and the settings that shape the zero points), so the next target on the
+    same image measures at once. An unsolved image, or a solution that does
+    not fit the pixels, is offered a plate solve, and the run carries on.
 
-    NOTE:
-      This v0 assumes you already have a way to define two rectangles in your main UI.
-      Wire `set_object_rect()` and `set_background_rect()` from your ROI selection tool.
+    The steps stay callable on their own (fetch_stars_from_active_doc,
+    compute_zero_points, measure_object_region), and as buttons under
+    Advanced for experts.
     """
+    _PLATE_CHECK_TOOL = "MagTool"      # log tag of the plate-solution check
+
     def __init__(self, doc_manager, parent=None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Magnitude / Surface Brightness"))
@@ -2576,114 +2787,261 @@ class MagnitudeToolDialog(QDialog):
             self.setWindowFlag(Qt.WindowType.Tool, True)
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setModal(False)
-        self.setMinimumSize(780, 580)
-        self.resize(880, 760)
- 
+
         self.sys_floor_mag = 0.10  # mag (typical 0.05–0.15)
         self.object_mask = None
         self.object_geometry = None   # {"kind":..., "verts_px": Nx2} from picker/recall
         self.background_mask = None
         self.doc_manager = doc_manager
- 
+        self.main_win = parent        # the plate-solve offers and _RunButtonState use it
+
         self.star_list: List[dict] = []
         self.wcs = None
         self.pixscale = None
- 
+
         self.object_rect = QRect()
         self.background_rect = QRect()
- 
+
         self.last_zp: Dict[str, Any] = {}
         self._last_measurement = None      # dict from _record_measurement()
         self._aavso_rows = []              # list[(aav.AavsoRow, ra_deg, dec_deg)]
         self._target_name = None           # resolved STARID for the current target
         self._check_star = None            # (kname, kmag_V, star_dict) once chosen for this batch
- 
+
+        # One-click state
+        self._running = False
+        self._pinned_doc = None       # the image a run works on, whatever becomes active meanwhile
+        self._stars_key = None        # WCS signature (with the shape) the star list was made for
+        self._stars_gen = 0           # bumped on every fetch: a new list means new zero points
+        self._zp_key = None           # what the zero points were fitted on (_zp_valid)
+        self._zp_reused = False
+        self._last_results_text = ""
+        self._last_values = None      # headline numbers of the last measurement (summary line)
+        self._picker = None
+        self._pending_seed_xy = None
+        self._zp_chart_plot = None    # the zero-point fit the chart shows (redrawn only when new)
+
         self._build_ui()
         # Factory = as built; ROI overlay opacity / padding are preview only.
         self._factory = snapshot_controls(
             self, exclude=(self.roi_opacity, self.roi_pad))
+        self._load_settings()            # after the factory snapshot, so Reset still means factory
         self._update_band_controls()
- 
+
+        # The preview re-renders (a full-image display stretch) once switching
+        # between views settles, not on every switch.
+        self._preview_timer = QTimer(self)
+        self._preview_timer.setSingleShot(True)
+        self._preview_timer.setInterval(250)
+        self._preview_timer.timeout.connect(self._update_roi_preview)
+
+        # Follow the active view (CLAUDE.md idiom): the band hint, the target
+        # preview and an open picker re-point to it. Disconnected in _shutdown.
+        main = self.parent()
+        self._follow_conn = None
+        if main is not None and hasattr(main, "currentDocumentChanged"):
+            try:
+                main.currentDocumentChanged.connect(self._on_active_doc_changed)
+                self._follow_conn = True
+            except Exception:
+                self._follow_conn = None
+        self.finished.connect(self._shutdown)
+
     def _reset_to_factory(self):
         restore_controls(self._factory)
 
+    # The Advanced settings kept between sessions: QSettings key, control,
+    # kind. Saved on every change, so Close, Esc and Reset keep them too.
+    _SETTINGS_KEYS = (
+        ("MagnitudeTool/sep_sigma", "sep_sigma", int),
+        ("MagnitudeTool/clip_sigma", "clip_sigma", float),
+        ("MagnitudeTool/sys_floor_mag", "sys_floor_spin", float),
+        ("MagnitudeTool/bg_box_px", "bg_box_size", int),
+        ("MagnitudeTool/mono_band", "band_combo", str),
+        ("MagnitudeTool/verify_quadrants", "chk_verify_bg", bool),
+    )
+
+    def _load_settings(self):
+        """Put back the Advanced settings of the last session (a missing or
+        damaged value keeps the default), then save each change as it happens."""
+        s = QSettings()
+        for key, attr, kind in self._SETTINGS_KEYS:
+            w = getattr(self, attr)
+            if not s.contains(key):
+                continue
+            try:
+                v = s.value(key)
+                if kind is bool:
+                    t = str(v).strip().lower()
+                    if t in ("true", "1"):
+                        w.setChecked(True)
+                    elif t in ("false", "0"):
+                        w.setChecked(False)
+                elif kind is str:
+                    i = w.findText(str(v).strip().upper())
+                    if i >= 0:
+                        w.setCurrentIndex(i)
+                else:
+                    x = kind(float(v))
+                    if math.isfinite(x):
+                        w.setValue(x)
+            except Exception:
+                pass
+        for key, attr, kind in self._SETTINGS_KEYS:
+            w = getattr(self, attr)
+            if kind is bool:
+                w.toggled.connect(lambda on, k=key: QSettings().setValue(k, bool(on)))
+            elif kind is str:
+                w.currentTextChanged.connect(lambda t, k=key: QSettings().setValue(k, str(t)))
+            else:
+                w.valueChanged.connect(lambda v, k=key, c=kind: QSettings().setValue(k, c(v)))
+
+    def _empty_preview_text(self) -> str:
+        return self.tr(
+            "No target yet.\n\n"
+            "1. Pick what to measure: click Star above and then a star on the image, or Box, "
+            "Ellipse or Freehand and drag over the object. The picker opens on the active "
+            "image; the gold box there is the background, placed automatically.\n\n"
+            "2. Click Measure (in the picker or below). It finds the catalog stars, fits the "
+            "zero points and measures the target in one go. The image must be plate-solved; "
+            "Measure offers to solve it.")
+
     def _build_ui(self):
-        root = QVBoxLayout(self)
- 
-        # ── two columns ────────────────────────────────────────────────────
-        cols = QHBoxLayout()
-        cols.setSpacing(12)
-        left = QVBoxLayout()
-        right = QVBoxLayout()
-        cols.addLayout(left, 3)
-        cols.addLayout(right, 2)
-        root.addLayout(cols, 1)
- 
-        # ========================= LEFT COLUMN =============================
- 
-        # --- Workflow (Steps 1–4, in order, with their inline helpers) ---
-        wf_group = QGroupBox(self.tr("Workflow"))
-        wf = QVBoxLayout(wf_group)
- 
-        self.btn_fetch = QPushButton(self.tr("Step 1:  Fetch Catalog Stars  (needs WCS)"))
-        self.btn_fetch.clicked.connect(self.fetch_stars_from_active_doc)
-        wf.addWidget(self.btn_fetch)
- 
-        self.btn_zp = QPushButton(self.tr("Step 2:  Compute Zero Points"))
-        self.btn_zp.clicked.connect(self.compute_zero_points)
-        wf.addWidget(self.btn_zp)
- 
-        self.btn_zp_plot = QPushButton(self.tr("Show ZP Graphs…"))
-        self.btn_zp_plot.clicked.connect(self.show_zp_graphs)
-        self.btn_zp_plot.setEnabled(False)
-        wf.addWidget(self.btn_zp_plot)
- 
-        wf.addSpacing(8)
- 
-        self.btn_pick = QPushButton(self.tr("Step 3:  Pick Target Region…"))
-        self.btn_pick.clicked.connect(self.open_region_picker)
-        wf.addWidget(self.btn_pick)
- 
+        """One click: what to measure and the options on the left with Measure
+        under them, and the results (hidden until the first run) on the right."""
+        outer = QHBoxLayout(self)
+
+        # ── Settings column ────────────────────────────────────────────
+        self.settings_panel = QWidget()
+        col = QVBoxLayout(self.settings_panel)
+        col.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.settings_panel, 0)
+        # Target and Options scroll when the screen is too short for them
+        # (Advanced open makes the column ~950 px); the status line, Measure
+        # and Close below stay in view. A screen with room shows them whole.
+        scroll_body = QWidget()
+        body = QVBoxLayout(scroll_body)
+        body.setContentsMargins(0, 0, 0, 0)
+        self.settings_scroll = _ColumnScroll(scroll_body)
+        col.addWidget(self.settings_scroll, 1)
+
+        # --- Target: what to measure ---
+        tgt = QGroupBox(self.tr("Target"))
+        tl = QVBoxLayout(tgt)
+        pick_lbl = QLabel(self.tr("Pick what to measure on the active image:"))
+        pick_lbl.setWordWrap(True)
+        tl.addWidget(pick_lbl)
+
+        self.pick_row = QWidget()
+        pr = QHBoxLayout(self.pick_row)
+        pr.setContentsMargins(0, 0, 0, 0)
+
+        def _pick_btn(text, mode, tip):
+            b = QPushButton(text)
+            b.setToolTip(tip)
+            b.clicked.connect(lambda _=False, m=mode: self.open_region_picker(mode=m))
+            pr.addWidget(b)
+            return b
+
+        self.btn_pick_star = _pick_btn(self.tr("Star"), "Star (auto)", self.tr(
+            "Opens the picker on the active image. Click a star there and an aperture is fitted "
+            "to it."))
+        self.btn_pick_box = _pick_btn(self.tr("Box"), "Box", self.tr(
+            "Opens the picker on the active image. Drag a box over the object there with the "
+            "left mouse button."))
+        self.btn_pick_ellipse = _pick_btn(self.tr("Ellipse"), "Ellipse", self.tr(
+            "Opens the picker on the active image. Drag an ellipse over the object there with "
+            "the left mouse button."))
+        self.btn_pick_freehand = _pick_btn(self.tr("Freehand"), "Freehand", self.tr(
+            "Opens the picker on the active image. Trace round the object there with the left "
+            "mouse button; the outline closes when you let go."))
+        tl.addWidget(self.pick_row)
+
         find_row = QHBoxLayout()
+        find_tip = self.tr(
+            "Type a star name and press Enter or click Go to Star: SIMBAD finds its position and "
+            "the picker opens with an aperture fitted to that star. Needs a plate-solved image and "
+            "an internet connection.")
         self.txt_find_name = QLineEdit()
+        self.txt_find_name.setToolTip(find_tip)
         self.txt_find_name.setPlaceholderText(self.tr("…or find a star by name (e.g. IRAS 17382-5308)"))
         self.txt_find_name.returnPressed.connect(self.find_star_by_name)
         self.btn_find_name = QPushButton(self.tr("Go to Star"))
+        self.btn_find_name.setToolTip(find_tip)
         self.btn_find_name.clicked.connect(self.find_star_by_name)
         find_row.addWidget(self.txt_find_name, 1)
         find_row.addWidget(self.btn_find_name)
-        wf.addLayout(find_row)
- 
+        tl.addLayout(find_row)
+
+        # while there is no target this box says what to do, in order
+        self.roi_preview = QLabel(self._empty_preview_text())
+        self.roi_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.roi_preview.setWordWrap(True)
+        self.roi_preview.setMinimumSize(300, 180)
+        self.roi_preview.setToolTip(self.tr(
+            "The target, in red, on the active image."))
+        soft_text(self.roi_preview, "border: 1px solid #444;")
+        tl.addWidget(self.roi_preview, 1)
+
         region_row = QHBoxLayout()
-        self.btn_save_region = QPushButton(self.tr("Save Region…"))
-        self.btn_save_region.clicked.connect(self.save_region_to_library)
+        self.btn_full_view = QPushButton(self.tr("Full Image View…"))
+        self.btn_full_view.setToolTip(self.tr(
+            "Opens the whole image with the target in red and the background box in gold, to "
+            "check where they sit or to save the view as a figure (PNG or TIFF)."))
+        self.btn_full_view.clicked.connect(self._open_full_image_view)
         self.btn_load_region = QPushButton(self.tr("Load Region…"))
+        self.btn_load_region.setToolTip(self.tr(
+            "Makes a saved region the target on this image, placed through its plate solution, "
+            "so it lands on the same sky across crops, rotations and different stacks."))
         self.btn_load_region.clicked.connect(self.load_region_from_library)
-        region_row.addWidget(self.btn_save_region)
+        self.btn_save_region = QPushButton(self.tr("Save Region…"))
+        self.btn_save_region.setToolTip(self.tr(
+            "Stores the current target outline in sky coordinates under a name, so the same patch "
+            "of sky can be measured on other images of this object. Needs a plate-solved image."))
+        self.btn_save_region.clicked.connect(self.save_region_to_library)
+        region_row.addWidget(self.btn_full_view)
+        region_row.addStretch(1)
         region_row.addWidget(self.btn_load_region)
-        wf.addLayout(region_row)
- 
-        wf.addSpacing(8)
- 
-        self.btn_measure = QPushButton(self.tr("Step 4:  Measure Object Region"))
-        self.btn_measure.clicked.connect(self.measure_object_region)
-        wf.addWidget(self.btn_measure)
- 
-        left.addWidget(wf_group)
- 
-        # --- Photometry settings ---
-        box = QGroupBox(self.tr("Photometry Settings"))
-        form = QFormLayout(box)
- 
+        region_row.addWidget(self.btn_save_region)
+        tl.addLayout(region_row)
+        body.addWidget(tgt, 1)
+
+        # --- Options, with everything that tunes the calibration folded away ---
+        opts = QGroupBox(self.tr("Options"))
+        ol = QVBoxLayout(opts)
+        # which catalog magnitude each channel is calibrated on (_update_band_controls)
+        self.band_hint = QLabel("")
+        self.band_hint.setWordWrap(True)
+        soft_text(self.band_hint)
+        ol.addWidget(self.band_hint)
+
+        self.adv_toggle = QToolButton()
+        self.adv_toggle.setText(self.tr("Advanced"))
+        self.adv_toggle.setToolTip(self.tr(
+            "Show or hide the mono band, star detection, zero-point clipping, error floor and "
+            "background settings, and the individual steps."))
+        self.adv_toggle.setCheckable(True)
+        self.adv_toggle.setChecked(False)
+        self.adv_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.adv_toggle.setArrowType(Qt.ArrowType.RightArrow)
+        self.adv_toggle.setAutoRaise(True)
+        ol.addWidget(self.adv_toggle)
+
+        self.adv_panel = QWidget()
+        adv_v = QVBoxLayout(self.adv_panel)
+        adv_v.setContentsMargins(16, 0, 0, 0)
+        form = QFormLayout()
+        form.setContentsMargins(0, 0, 0, 0)
+
         self.band_combo = QComboBox()
         self.band_combo.addItems(["L", "R", "G", "B"])
         self.band_combo.setCurrentText("L")
+        self.band_combo.setToolTip(self.tr(
+            "Mono images only: which catalog magnitude the zero point is fitted to. L and G use V, "
+            "R uses R, B uses B. Narrowband: R for Hα and SII, G for OIII, B for Hβ."))
         form.addRow(self.tr("Mono/L band"), self.band_combo)
- 
-        self.band_hint = QLabel(self.tr("Mapping: L→V, R→R, G→V, B→B (SIMBAD provides B/V/R)."))
-        self.band_hint.setWordWrap(True)
-        form.addRow("", self.band_hint)
- 
+        form.labelForField(self.band_combo).setToolTip(self.band_combo.toolTip())
+
         self.sep_sigma = QSpinBox()
         self.sep_sigma.setRange(2, 50)
         self.sep_sigma.setValue(5)
@@ -2698,7 +3056,8 @@ class MagnitudeToolDialog(QDialog):
             "noisy data or crowded fields with many false detections; 5 suits most stacks."
         ))
         form.addRow(self.tr("SEP detect σ"), self.sep_sigma)
- 
+        form.labelForField(self.sep_sigma).setToolTip(self.sep_sigma.toolTip())
+
         self.clip_sigma = QDoubleSpinBox()
         self.clip_sigma.setRange(1.0, 10.0)
         self.clip_sigma.setSingleStep(0.5)
@@ -2714,7 +3073,8 @@ class MagnitudeToolDialog(QDialog):
             "crowded or blended fields, raise toward 3.0 if too few stars survive."
         ))
         form.addRow(self.tr("ZP sigma-clip"), self.clip_sigma)
- 
+        form.labelForField(self.clip_sigma).setToolTip(self.clip_sigma.toolTip())
+
         self.sys_floor_spin = QDoubleSpinBox()
         self.sys_floor_spin.setRange(0.0, 1.0)
         self.sys_floor_spin.setDecimals(3)
@@ -2731,7 +3091,8 @@ class MagnitudeToolDialog(QDialog):
             "if you know your calibration is less certain, lower only with justification."
         ))
         form.addRow(self.tr("Systematic floor (mag)"), self.sys_floor_spin)
- 
+        form.labelForField(self.sys_floor_spin).setToolTip(self.sys_floor_spin.toolTip())
+
         self.bg_box_size = QSpinBox()
         self.bg_box_size.setRange(10, 300)
         self.bg_box_size.setSingleStep(5)
@@ -2747,109 +3108,727 @@ class MagnitudeToolDialog(QDialog):
             "fits tight gaps but noisier. 50 px is a good balance for most fields."
         ))
         form.addRow(self.tr("Auto background box (px)"), self.bg_box_size)
- 
-        hint = QLabel(self.tr(
-            "Popup reports total 3σ: sqrt(stat² + sys_floor²). "
-            "sys_floor is a conservative calibration-mismatch term (surface photometry). "
+        form.labelForField(self.bg_box_size).setToolTip(self.bg_box_size.toolTip())
+        # One connection for the life of the window (each picker used to add
+        # its own and never remove it, so closed pickers kept re-placing
+        # their background).
+        self.bg_box_size.valueChanged.connect(self._on_bg_box_changed)
+
+        err_hint = QLabel(self.tr(
+            "Results report total 3σ: sqrt(stat² + sys_floor²). "
             "AAVSO rows export the 1σ statistical error only."
         ))
-        hint.setWordWrap(True)
-        form.addRow("", hint)
- 
+        err_hint.setWordWrap(True)
+        soft_text(err_hint)
+        form.addRow(err_hint)
+
         self.chk_verify_bg = QCheckBox(self.tr("Verify against 4-quadrant backgrounds"))
+        self.chk_verify_bg.setToolTip(self.tr(
+            "Also measures the target's surface brightness against four more background boxes, one "
+            "per image quadrant, and compares how much it moves with the 3σ error. Needs a "
+            "plate-solved image."))
         self.chk_verify_bg.setChecked(False)
-        form.addRow("", self.chk_verify_bg)
- 
-        left.addWidget(box)
-        left.addStretch(1)
- 
-        # ========================= RIGHT COLUMN ============================
- 
-        # --- ROI preview (fills available vertical space) ---
-        roi_group = QGroupBox(self.tr("ROI Preview"))
-        roi_v = QVBoxLayout(roi_group)
- 
-        self.roi_preview = QLabel(self.tr("No target selected."))
-        self.roi_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.roi_preview.setMinimumSize(240, 240)
-        self.roi_preview.setStyleSheet("border: 1px solid #444;")
-        roi_v.addWidget(self.roi_preview, 1)
- 
-        roi_form = QFormLayout()
+        form.addRow(self.chk_verify_bg)
+
         self.roi_opacity = QDoubleSpinBox()
+        self.roi_opacity.setToolTip(self.tr(
+            "How strongly the red overlay tints the target in the preview: 0 = none, "
+            "1 = solid red. Display only."))
         self.roi_opacity.setRange(0.0, 1.0)
         self.roi_opacity.setSingleStep(0.05)
         self.roi_opacity.setDecimals(2)
         self.roi_opacity.setValue(0.25)
         self.roi_opacity.valueChanged.connect(self._update_roi_preview)
-        roi_form.addRow(self.tr("Overlay opacity"), self.roi_opacity)
- 
+
         self.roi_pad = QSpinBox()
+        self.roi_pad.setToolTip(self.tr(
+            "How much of the image around the target the preview shows, in pixels. "
+            "Display only."))
         self.roi_pad.setRange(0, 200)
         self.roi_pad.setSingleStep(5)
         self.roi_pad.setValue(20)
+        self.roi_pad.setSuffix(" px")
         self.roi_pad.valueChanged.connect(self._update_roi_preview)
-        roi_form.addRow(self.tr("ROI padding (px)"), self.roi_pad)
-        roi_v.addLayout(roi_form)
- 
-        self.btn_full_view = QPushButton(self.tr("Full Image View…"))
-        self.btn_full_view.clicked.connect(self._open_full_image_view)
-        roi_v.addWidget(self.btn_full_view)
- 
-        right.addWidget(roi_group, 1)
- 
-        # --- AAVSO submission ---
-        aavso_group = QGroupBox(self.tr("AAVSO Submission"))
-        av = QVBoxLayout(aavso_group)
- 
-        self.btn_identify = QPushButton(self.tr("Identify Target…"))
-        self.btn_identify.clicked.connect(self.identify_target)
-        av.addWidget(self.btn_identify)
- 
-        self.btn_add_batch = QPushButton(self.tr("Add Measurement → AAVSO Batch"))
-        self.btn_add_batch.clicked.connect(self.add_last_measurement_to_batch)
-        av.addWidget(self.btn_add_batch)
- 
-        self.btn_aavso = QPushButton(self.tr("AAVSO Batch…"))
-        self.btn_aavso.clicked.connect(self.open_aavso_batch)
-        av.addWidget(self.btn_aavso)
- 
-        right.addWidget(aavso_group)
- 
-        # ========================= BOTTOM (full width) =====================
-        self.lbl_info = QLabel(self.tr("No stars fetched yet."))
-        self.lbl_info.setWordWrap(True)
-        self.lbl_info.setStyleSheet("color: #9aa0a6;")
-        root.addWidget(self.lbl_info)
- 
-        bottom = QHBoxLayout()
-        bottom.addStretch(1)
+        # the two display-only preview controls share a row
+        prev_row = QHBoxLayout()
+        prev_row.addWidget(self.roi_opacity)
+        pad_lbl = QLabel(self.tr("padding"))
+        pad_lbl.setToolTip(self.roi_pad.toolTip())
+        prev_row.addWidget(pad_lbl)
+        prev_row.addWidget(self.roi_pad)
+        form.addRow(self.tr("Overlay opacity"), prev_row)
+        form.labelForField(prev_row).setToolTip(self.roi_opacity.toolTip())
+        adv_v.addLayout(form)
+
+        steps_note = QLabel(self.tr(
+            "Measure runs these steps itself and reuses them while the image and its plate "
+            "solution stay the same."))
+        steps_note.setWordWrap(True)
+        soft_text(steps_note)
+        adv_v.addWidget(steps_note)
+        steps = QHBoxLayout()
+        self.btn_fetch = QPushButton(self.tr("Fetch Catalog Stars"))
+        self.btn_fetch.setToolTip(self.tr(
+            "Finds reference stars with known B, V and R magnitudes in this frame (local Gaia XP "
+            "library, SIMBAD, and APASS as a fallback). Needs a plate-solved image; the list is "
+            "cached on the image."))
+        self.btn_fetch.clicked.connect(self._run_fetch_only)
+        self.btn_zp = QPushButton(self.tr("Compute Zero Points"))
+        self.btn_zp.setToolTip(self.tr(
+            "Detects stars in the image, matches them to the catalog stars and measures each one, "
+            "then fits the zero point (catalog minus measured magnitude) for each channel. "
+            "Fetches the catalog stars first when needed."))
+        self.btn_zp.clicked.connect(self._run_zp_only)
+        self.btn_zp_plot = QPushButton(self.tr("Show ZP Graphs…"))
+        self.btn_zp_plot.setToolTip(self.tr(
+            "Plots catalog against measured magnitude for every matched star, with the zero-point "
+            "line. Blue points were used, red ones clipped. A tight straight line means a good "
+            "calibration."))
+        self.btn_zp_plot.clicked.connect(self.show_zp_graphs)
+        self.btn_zp_plot.setEnabled(False)
+        steps.addWidget(self.btn_fetch)
+        steps.addWidget(self.btn_zp)
+        adv_v.addLayout(steps)
+        steps2 = QHBoxLayout()
+        steps2.addWidget(self.btn_zp_plot)
         self.btn_clear_all = QPushButton(self.tr("Clear All"))
+        self.btn_clear_all.setToolTip(self.tr(
+            "Forgets the catalog stars, zero points and target, including the star list cached on "
+            "the active image, so the next Measure starts from scratch."))
         self.btn_clear_all.clicked.connect(self.clear_all)
-        bottom.addWidget(self.btn_clear_all)
+        steps2.addWidget(self.btn_clear_all)
+        steps2.addStretch(1)
+        adv_v.addLayout(steps2)
+        self.adv_panel.setVisible(False)
+        ol.addWidget(self.adv_panel)
+        self.adv_toggle.toggled.connect(self._toggle_advanced)
+        self.band_combo.currentIndexChanged.connect(lambda _i: self._update_band_controls())
+        body.addWidget(opts)
+
+        # --- Status, run, close ---
+        self.lbl_info = QLabel(self.tr(
+            "Measures the magnitude and surface brightness of a target on the active image (the "
+            "image window you clicked last), calibrated on catalog stars in the same image. It "
+            "needs a plate solution and offers to make one."))
+        self.lbl_info.setWordWrap(True)
+        self.lbl_info.setMinimumWidth(320)
+        self.lbl_info.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        col.addWidget(self.lbl_info)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 0)
+        self.progress_bar.setTextVisible(False)
+        self.progress_bar.setMaximumHeight(6)
+        self.progress_bar.setVisible(False)
+        col.addWidget(self.progress_bar)
+
+        actions = QHBoxLayout()
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
-        bottom.addWidget(self.btn_reset)
+        actions.addWidget(self.btn_reset)
+        actions.addStretch(1)
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_close.clicked.connect(self.reject)
-        bottom.addWidget(self.btn_close)
-        bottom.addStretch(1)
-        root.addLayout(bottom)
-        # Grip + help: their own row at the bottom
+        actions.addWidget(self.btn_close)
+        self.btn_measure = QPushButton(self.tr("Measure"))
+        run_tip = self.tr(
+            "Finds the catalog stars, fits the zero points and measures the target, all in one go.\n"
+            "The stars and zero points are kept for this image, so the next target measures at once.")
+        self.btn_measure.setToolTip(run_tip)
+        self.btn_measure.setStyleSheet(_primary_button_sheet())
+        self.btn_measure.clicked.connect(self.measure)
+        actions.addWidget(self.btn_measure)
+        col.addLayout(actions)
+        # After a run: a quiet "Measured ✓" until something relevant changes
+        # (another target, a setting, another view, an edit or a re-solve).
+        self._run_state = _MeasureRunState(
+            self, self.btn_measure, self.tr("Measure"), self.tr("Measured ✓"), run_tip,
+            self.tr("This target is measured. It turns back into Measure when you pick another "
+                    "target,\nchange a setting, switch to another image, edit it or solve it again."))
+        self._run_state.watch(self.band_combo, self.sep_sigma, self.clip_sigma,
+                              self.sys_floor_spin, self.bg_box_size, self.chk_verify_bg)
+
+        # Grip + help: their own row at the bottom of the column
         from setiastro.saspro.shortcuts import ShortcutGrip
         grip_row = QHBoxLayout()
         grip_row.setContentsMargins(0, 0, 0, 0)
         grip_row.addWidget(ShortcutGrip("magnitude_tool", self))
         grip_row.addStretch(1)
         grip_row.addWidget(make_help_button("magnitude_tool", self))
-        root.addLayout(grip_row)
- 
-        self._refresh_aavso_button()
+        col.addLayout(grip_row)
 
+        # ── Results: summary, the full report, the zero-point fit, AAVSO ──
+        self.results_panel = QWidget()
+        rl = QVBoxLayout(self.results_panel)
+        rl.setContentsMargins(0, 0, 0, 0)
+        self.summary_label = QLabel("")
+        self.summary_label.setWordWrap(True)
+        self.summary_label.setTextFormat(Qt.TextFormat.RichText)
+        self.summary_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        rl.addWidget(self.summary_label)
+
+        self.results_text = QPlainTextEdit()
+        self.results_text.setReadOnly(True)
+        self.results_text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        from PyQt6.QtGui import QFontDatabase
+        self.results_text.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
+        self.results_text.setMinimumSize(520, 220)
+        rl.addWidget(self.results_text, 1)
+
+        self.zp_figure = Figure(figsize=(7.0, 2.4), dpi=100)
+        self.zp_canvas = FigureCanvas(self.zp_figure)
+        self.zp_canvas.setMinimumHeight(220)
+        self.zp_canvas.setToolTip(self.tr(
+            "Catalog against measured magnitude for every matched star, with the zero-point line. "
+            "Blue points were used, red ones clipped."))
+        rl.addWidget(self.zp_canvas)
+
+        res_btns = QHBoxLayout()
+        self.btn_copy_results = QPushButton(self.tr("Copy to Clipboard"))
+        self.btn_copy_results.setToolTip(self.tr("Copies the full report above, for an observing log."))
+        self.btn_copy_results.clicked.connect(
+            lambda: QApplication.clipboard().setText(self._last_results_text or ""))
+        self.btn_pop_results = QPushButton(self.tr("Open in Window"))
+        self.btn_pop_results.setToolTip(self.tr(
+            "Opens this report in its own window, which stays open: measure the next target and "
+            "compare the two."))
+        self.btn_pop_results.clicked.connect(self._pop_out_results)
+        res_btns.addWidget(self.btn_copy_results)
+        res_btns.addWidget(self.btn_pop_results)
+        res_btns.addStretch(1)
+        rl.addLayout(res_btns)
+
+        # --- AAVSO submission ---
+        aavso_group = QGroupBox(self.tr("AAVSO Submission"))
+        av = QHBoxLayout(aavso_group)
+
+        self.btn_identify = QPushButton(self.tr("Identify Target…"))
+        self.btn_identify.setToolTip(self.tr(
+            "Looks up the object at the target's position in SIMBAD (within 5″) and its AAVSO/VSX "
+            "name, which becomes the STARID when you add the measurement to the batch. Needs internet."))
+        self.btn_identify.clicked.connect(self.identify_target)
+        av.addWidget(self.btn_identify)
+
+        self.btn_add_batch = QPushButton(self.tr("Add Measurement → AAVSO Batch"))
+        self.btn_add_batch.setToolTip(self.tr(
+            "Turns the last measurement into AAVSO Extended rows (one per color channel, or "
+            "one for mono) and adds them to the batch. Asks for the STARID, a check star and "
+            "anything the header lacks."))
+        self.btn_add_batch.clicked.connect(self.add_last_measurement_to_batch)
+        av.addWidget(self.btn_add_batch)
+
+        self.btn_aavso = QPushButton(self.tr("AAVSO Batch…"))
+        self.btn_aavso.setToolTip(self.tr(
+            "Opens the batch to review rows, delete bad ones and export the AAVSO Extended file "
+            "for upload. Available once a measurement has been added."))
+        self.btn_aavso.clicked.connect(self.open_aavso_batch)
+        av.addWidget(self.btn_aavso)
+        av.addStretch(1)
+        rl.addWidget(aavso_group)
+
+        self.results_panel.setVisible(False)
+        outer.addWidget(self.results_panel, 1)
+
+        self._refresh_aavso_button()
+        self.setMinimumSize(0, 0)     # compact until the first run's results
+
+    # ── one-click plumbing ──────────────────────────────────────────────
+
+    def changeEvent(self, ev):
+        from setiastro.saspro.widgets.theme_colors import PALETTE_EVENTS, restyle
+        if (ev.type() in PALETTE_EVENTS and getattr(self, "btn_measure", None) is not None
+                and not getattr(getattr(self, "_run_state", None), "done", False)):
+            restyle(self.btn_measure, _primary_button_sheet())
+        super().changeEvent(ev)
+
+    def reject(self):
+        if self._running:
+            return            # a run is pumping events; closing now would pull the dialog out from under it
+        super().reject()
+
+    def _shutdown(self, *_):
+        """The window closed: drop the active-view connection (guarded, so the
+        hook can't fire after close), the run button's, and an open picker."""
+        if self._follow_conn:
+            try:
+                self.parent().currentDocumentChanged.disconnect(self._on_active_doc_changed)
+            except Exception:
+                pass
+        self._follow_conn = None
+        self._preview_timer.stop()
+        try:
+            self._run_state.shutdown()
+        except Exception:
+            pass
+        p = self._live_picker()
+        if p is not None:
+            p.close()
+
+    def _set_running(self, on: bool):
+        self._running = bool(on)
+        for w in (self.settings_panel, self.results_panel):
+            w.setEnabled(not on)
+        p = self._live_picker()
+        if p is not None:
+            p.btn_measure.setEnabled(not on)
+        self.progress_bar.setVisible(bool(on))
+        QApplication.processEvents()
+
+    def _toggle_advanced(self, on: bool):
+        self.adv_panel.setVisible(bool(on))
+        self.adv_toggle.setArrowType(Qt.ArrowType.DownArrow if on else Qt.ArrowType.RightArrow)
+        if on and self.isVisible():
+            self._grow_for_column()
+
+    def _grow_for_column(self):
+        """Make the window tall enough to show the whole settings column
+        unscrolled, as far as its screen allows; the column scrolls beyond
+        that. Keeps the window on the screen. (Unfolding Advanced used to
+        force the window to the column's minimum, ~850 px, squeezing the
+        Advanced rows, and past the bottom of a shorter screen.)"""
+        try:
+            # the parents' size hints are cached until their layouts run
+            w = self.adv_panel
+            while w is not None and w is not self:
+                w.updateGeometry()
+                w = w.parentWidget()
+            sa = self.settings_scroll
+            body = sa.widget()
+            # what the scroll area gives the column: its height for this
+            # width (word-wrapped labels), never less than its minimum
+            req = body.minimumSizeHint().height()
+            if body.hasHeightForWidth():
+                req = max(req, body.heightForWidth(sa.viewport().width()))
+            need = self.height() + req - sa.viewport().height()
+            if need <= self.height():
+                return
+            scr = self.screen().availableGeometry() if self.screen() is not None else None
+            if scr is not None:
+                title = max(self.frameGeometry().height() - self.height(), 40)
+                need = min(need, scr.height() - title)
+            if need <= self.height():
+                return
+            self.resize(self.width(), need)
+            if scr is not None:
+                g = self.frameGeometry()
+                dy = min(0, scr.bottom() - g.bottom())
+                if dy:
+                    self.move(g.left(), max(scr.top(), g.top() + dy))
+        except Exception:
+            pass
+
+    def _point_at_advanced(self, widget, text: str):
+        """point_at a control in the folded Advanced section: unfold it first
+        (point_at shows nothing on a hidden widget)."""
+        if not self.adv_toggle.isChecked():
+            self.adv_toggle.setChecked(True)
+            # lay the section out now: point_at scrolls the control into view
+            # by where it sits
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest.value)
+        point_at(widget, text)
+
+    def _live_picker(self):
+        """The open picker window, or None (closed pickers delete themselves)."""
+        p = self._picker
+        if p is None:
+            return None
+        try:
+            if sip.isdeleted(p) or not p.isVisible():
+                return None
+        except RuntimeError:
+            return None
+        return p
+
+    def _on_active_doc_changed(self, doc):
+        """Another view became active: re-point the band hint, the preview and
+        an open picker. A run in progress stays on the image it started on."""
+        if self._running:
+            return
+        try:
+            self._update_band_controls()
+        except Exception:
+            pass
+        if self.object_mask is not None:
+            self._preview_timer.start()
+        p = self._live_picker()
+        if p is not None and doc is not None:
+            p._on_active_doc_changed(doc)
+
+    def _on_bg_box_changed(self, _v):
+        p = self._live_picker()
+        if p is not None:
+            p._on_find_background()
+        elif not self.background_rect.isNull():
+            # Placed again at the new size when the target is measured.
+            self.background_rect = QRect()
+
+    @staticmethod
+    def _header_of(doc):
+        meta = getattr(doc, "metadata", {}) or {}
+        return meta.get("wcs_header") or meta.get("original_header") or meta.get("header")
+
+    def _doc_wcs_signature(self, doc):
+        """Where the plate solution puts the image's corners and centre, with
+        the image size: equal signatures mean the same pixels-to-sky mapping,
+        whatever cards express it. None when the image has no celestial WCS."""
+        img = getattr(doc, "image", None) if doc is not None else None
+        if img is None:
+            return None
+        try:
+            wcs, _ps = _build_wcs_and_pixscale(self._header_of(doc))
+            if wcs is None:
+                return None
+            w2 = wcs.celestial if hasattr(wcs, "celestial") else wcs
+            if not getattr(w2, "has_celestial", False):
+                return None
+            H, W = img.shape[:2]
+            pts = np.array([[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1],
+                            [(W - 1) / 2.0, (H - 1) / 2.0]], dtype=np.float64)
+            sky = np.asarray(w2.all_pix2world(pts, 0), dtype=np.float64)
+            if not np.all(np.isfinite(sky)):
+                return None
+            return (int(H), int(W)) + tuple(np.round(sky.ravel(), 7).tolist())
+        except Exception:
+            return None
+
+    def _ensure_plate_solution(self, doc=None, text: str = "") -> bool:
+        """The image has a celestial WCS, or the user had it solved just now
+        (plate_solution_check.offer_plate_solve: Plate Solve and Retry).
+        `text` replaces the offer's standard explanation."""
+        if doc is None:
+            _img, _hdr, doc = self._get_active_image_and_header()
+        if doc is None or getattr(doc, "image", None) is None:
+            QMessageBox.warning(self, self.tr("No Image"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return False
+        if self._doc_wcs_signature(doc) is not None:
+            return True
+        from setiastro.saspro.plate_solution_check import offer_plate_solve
+        self.lbl_info.setText(self.tr("This image isn't plate-solved yet."))
+        if not offer_plate_solve(self, doc, tool=self.tr("The Magnitude tool"), text=text):
+            return False
+        if self._doc_wcs_signature(doc) is None:
+            QMessageBox.warning(self, self.tr("Plate Solve Failed"), self.tr(
+                "The Plate Solver finished, but the image still has no usable plate solution."))
+            return False
+        self.lbl_info.setText(self.tr("Plate solved. Measuring…"))
+        return True
+
+    def _solve_doc(self, doc) -> bool:
+        """Plate-solve `doc` in place with the Plate Solver's usual chain."""
+        from setiastro.saspro.plate_solver import plate_solve_doc_inplace
+        self.lbl_info.setText(self.tr("Plate solving…"))
+        QApplication.processEvents()
+        try:
+            ok, res = plate_solve_doc_inplace(self.main_win or self, doc, QSettings())
+        except Exception as e:
+            ok, res = False, str(e)
+        if not ok:
+            QMessageBox.warning(self, self.tr("Plate Solve Failed"), self.tr(
+                "The Plate Solver could not solve this image:\n\n{0}").format(res))
+            return False
+        return True
+
+    def _calib_state(self):
+        """(image root, shape, WCS signature, zero-point settings) of the image
+        a run works on, or None."""
+        img, _hdr, doc = self._get_active_image_and_header()
+        if img is None:
+            return None
+        a = np.asarray(img)
+        mono = a.ndim == 2 or (a.ndim == 3 and a.shape[2] == 1)
+        settings = (int(self.sep_sigma.value()), round(float(self.clip_sigma.value()), 6),
+                    self.band_combo.currentText().strip().upper() if mono else None)
+        return _image_root(img), tuple(a.shape), self._doc_wcs_signature(doc), settings
+
+    def _remember_zp_key(self):
+        st = self._calib_state()
+        if st is None:
+            self._zp_key = None
+            return
+        root, shape, sig, settings = st
+        try:
+            ref = weakref.ref(root)
+        except TypeError:
+            ref = (lambda r=root: r)
+        self._zp_key = (ref, shape, sig, settings, self._stars_gen)
+
+    def _stars_valid(self) -> bool:
+        """The star list was made through this image's current plate solution."""
+        _img, _hdr, doc = self._get_active_image_and_header()
+        return (bool(self.star_list) and self._stars_key is not None
+                and self._stars_key == self._doc_wcs_signature(doc))
+
+    def _zp_valid(self) -> bool:
+        """The zero points were fitted on these pixels, through this plate
+        solution, from this star list and with these settings."""
+        if not self.last_zp or self._zp_key is None or not self._stars_valid():
+            return False
+        st = self._calib_state()
+        if st is None:
+            return False
+        root, shape, sig, settings = st
+        ref, kshape, ksig, ksettings, kgen = self._zp_key
+        return (ref() is root and kshape == shape and ksig == sig
+                and ksettings == settings and kgen == self._stars_gen)
+
+    def _forget_stars(self):
+        self.star_list = []
+        self._stars_key = None
+        self.last_zp = {}
+        self._zp_key = None
+
+    def _ensure_zero_points(self) -> bool:
+        """Catalog stars and zero points for the image a run works on: reused
+        when they were made for this image and plate solution (and these
+        settings), fetched and fitted otherwise. A re-solve accepted on the
+        way starts over on the new solution."""
+        self._zp_reused = False
+        for _attempt in range(3):
+            if self._zp_valid():
+                self._zp_reused = True
+                return True
+            if not self._stars_valid():
+                got = self.fetch_stars_from_active_doc()
+                if got == "retry":
+                    self._forget_stars()
+                    continue
+                if not got:
+                    return False
+            res = self.compute_zero_points()
+            if res == "retry":
+                self._forget_stars()
+                continue
+            return bool(res)
+        return False
+
+    def _target_fits(self, img) -> bool:
+        """There is a target for this image; otherwise show where to pick one."""
+        H, W = np.asarray(img).shape[:2]
+        m = self.object_mask
+        if m is None and not self.object_rect.isNull():
+            return True                      # a rect target wired in from outside
+        if m is None or np.count_nonzero(m) < 25:
+            dlg = self.open_region_picker()
+            if dlg is not None:
+                point_at(dlg.view, self.tr(
+                    "Pick what to measure first: choose Star (auto) in the list and click a star, "
+                    "or hold the left mouse button and drag over the object. Then click Measure."))
+            return False
+        if np.asarray(m).shape != (H, W):
+            point_at(self.pick_row, self.tr(
+                "The target was picked on a different image (its size does not match the active "
+                "image). Click the window of the image you picked it on, or pick it again here."))
+            return False
+        return True
+
+    def measure(self):
+        """One click: the catalog stars and zero points (reused while the image
+        and its plate solution stay the same), then the target's magnitude and
+        surface brightness, shown beside the settings. Returns True when it
+        measured."""
+        if self._running:
+            return False
+        img, _hdr, doc = self._get_active_image_and_header()
+        if img is None:
+            QMessageBox.warning(self, self.tr("No Image"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return False
+        if not self._target_fits(img):
+            return False
+        if not self._ensure_plate_solution(doc):
+            return False
+        t0 = time.perf_counter()
+        self._pinned_doc = doc
+        self._set_running(True)
+        ok = False
+        try:
+            if self._ensure_zero_points():
+                ok = bool(self.measure_object_region())
+        finally:
+            self._pinned_doc = None
+            self._set_running(False)
+        if ok:
+            self._show_results(time.perf_counter() - t0)
+            self._run_state.mark_done(doc, self._doc_wcs_signature(doc))
+        return ok
+
+    def _run_fetch_only(self):
+        """Advanced: fetch the catalog stars, nothing else."""
+        if self._running:
+            return
+        img, _hdr, doc = self._get_active_image_and_header()
+        if img is None:
+            QMessageBox.warning(self, self.tr("No Data"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return
+        if not self._ensure_plate_solution(doc):
+            return
+        self._pinned_doc = doc
+        self._set_running(True)
+        try:
+            for _attempt in range(3):
+                if self.fetch_stars_from_active_doc() != "retry":
+                    break
+        finally:
+            self._pinned_doc = None
+            self._set_running(False)
+
+    def _run_zp_only(self):
+        """Advanced: catalog stars (when needed) and a fresh zero-point fit,
+        without measuring."""
+        if self._running:
+            return
+        img, _hdr, doc = self._get_active_image_and_header()
+        if img is None:
+            QMessageBox.warning(self, self.tr("No Data"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return
+        if not self._ensure_plate_solution(doc):
+            return
+        self._zp_key = None              # fit again even if the cached one still fits
+        self._pinned_doc = doc
+        self._set_running(True)
+        try:
+            self._ensure_zero_points()
+        finally:
+            self._pinned_doc = None
+            self._set_running(False)
+
+    def _finish_measurement(self, text: str, values: dict) -> bool:
+        """measure_object_region's report: shown in the results panel (Measure
+        adds the timing). Was a separate results window per measurement."""
+        self._last_results_text = text
+        self._last_values = values
+        if not self._running:
+            self._show_results(None)
+        return True
+
+    def _show_results(self, seconds=None):
+        from html import escape
+        zp = self.last_zp or {}
+        v = self._last_values or {}
+
+        def f3(x):
+            return "N/A" if x is None else f"{x:.3f}"
+
+        def f2(x):
+            return "N/A" if x is None else f"{x:.2f}"
+
+        lines = []
+        if seconds is not None:
+            lines.append(self.tr("<b>Measured</b> in {0:.1f} s.").format(seconds))
+        else:
+            lines.append(self.tr("<b>Measured</b>."))
+        n_xp = int(zp.get("n_xp") or 0)
+        if zp.get("mode") == "mono":
+            n_min = int(zp.get("n") or 0)
+            lines.append(self.tr(
+                "Zero point from {0} catalog stars ({1}), {2} of them with Gaia XP magnitudes."
+            ).format(n_min, escape(str(zp.get("magkey") or "")), n_xp))
+        else:
+            nR, nG, nB = (int(zp.get(k) or 0) for k in ("n_R", "n_G", "n_B"))
+            n_min = min(nR, nG, nB)
+            lines.append(self.tr(
+                "Zero points from {0} / {1} / {2} catalog stars (R / G / B), {3} of them with Gaia "
+                "XP magnitudes.").format(nR, nG, nB, n_xp))
+        if self._zp_reused:
+            lines.append(self.tr(
+                "Stars and zero points reused: same image, plate solution and settings."))
+
+        if v.get("mode") == "mono":
+            lines.append(self.tr("m = <b>{0}</b> ± {1} (band {2}, total 3σ)").format(
+                f3(v.get("m")), f3(v.get("m3")), escape(str(v.get("band") or ""))))
+            if v.get("mu") is not None:
+                lines.append(self.tr("μ = <b>{0}</b> ± {1} mag/arcsec²").format(
+                    f2(v.get("mu")), f2(v.get("mu3"))))
+        elif v:
+            m, m3 = v.get("m") or (None,) * 3, v.get("m3") or (None,) * 3
+            lines.append(self.tr("m (R, G, B) = <b>{0}, {1}, {2}</b> ± {3}, {4}, {5} (total 3σ)").format(
+                f3(m[0]), f3(m[1]), f3(m[2]), f3(m3[0]), f3(m3[1]), f3(m3[2])))
+            mu = v.get("mu")
+            if mu is not None:
+                mu3 = v.get("mu3") or (None,) * 3
+                lines.append(self.tr("μ (R, G, B) = <b>{0}, {1}, {2}</b> ± {3}, {4}, {5} mag/arcsec²").format(
+                    f2(mu[0]), f2(mu[1]), f2(mu[2]), f2(mu3[0]), f2(mu3[1]), f2(mu3[2])))
+
+        warns = []
+        if 0 < n_min < 12:
+            warns.append(self.tr("Only {0} catalog stars set the zero point; it rests on few stars.").format(n_min))
+        crowd = getattr(self, "_last_crowd_note", "")
+        if crowd:
+            warns.append(crowd)
+        for w in warns:
+            lines.append('<span style="color:#e0a030;">⚠ %s</span>' % escape(w))
+        self.summary_label.setText("<br>".join(lines))
+
+        self.results_text.setPlainText(self._last_results_text or "")
+        if zp.get("plot") is not self._zp_chart_plot:     # reused zero points: same chart (~1 s to draw)
+            self._draw_zp_chart()
+            self._zp_chart_plot = zp.get("plot")
+        self.btn_zp_plot.setEnabled(bool(zp.get("plot")))
+        self.lbl_info.setText(self.tr(
+            "Done. Pick another target and click Measure; the zero points are reused for this "
+            "image."))
+        first = not self.results_panel.isVisible()
+        self.results_panel.setVisible(True)
+        if first:
+            _grow_to_fit(self, results_w=640, min_h=760)
+
+    def _draw_zp_chart(self):
+        """The zero-point fit of the last run, one panel per channel (the
+        Show ZP Graphs window shows the same, larger)."""
+        fig = self.zp_figure
+        fig.clear()
+        plots = (self.last_zp or {}).get("plot") or {}
+        names = [n for n in ("R", "G", "B") if n in plots] or list(plots.keys())
+        for i, name in enumerate(names):
+            p = plots[name] or {}
+            ax = fig.add_subplot(1, len(names), i + 1)
+            xa = np.asarray(p.get("x", []), dtype=float)
+            ya = np.asarray(p.get("y", []), dtype=float)
+            kept = p.get("kept", None)
+            if kept is not None and len(kept) == len(xa):
+                km = np.asarray(kept, dtype=bool)
+                ax.scatter(xa[~km], ya[~km], s=7, alpha=0.5, color="red",
+                           label=self.tr("clipped ({0})").format(int((~km).sum())), zorder=2)
+                ax.scatter(xa[km], ya[km], s=7, alpha=0.8, color="C0",
+                           label=self.tr("fit ({0})").format(int(km.sum())), zorder=3)
+                ax.legend(fontsize=6, loc="upper left")
+            else:
+                ax.scatter(xa, ya, s=7, alpha=0.8, color="C0")
+            z = p.get("zp", None)
+            if z is not None and xa.size:
+                lo, hi = float(np.nanmin(xa)), float(np.nanmax(xa))
+                ax.plot([lo, hi], [lo + float(z), hi + float(z)], linewidth=1.5, color="C1")
+            label = self.tr("Mono") if name == "Mono" else name
+            ax.set_title(label + (f"   ZP = {float(z):.3f}" if z is not None else ""), fontsize=8)
+            ax.set_xlabel(self.tr("measured  −2.5 log10(flux)"), fontsize=7)
+            if i == 0:
+                ax.set_ylabel(self.tr("catalog mag"), fontsize=7)
+            ax.tick_params(labelsize=6)
+            ax.grid(True, alpha=0.25)
+        try:
+            fig.tight_layout()
+        except Exception:
+            pass
+        self.zp_canvas.draw_idle()
+
+    def _pop_out_results(self):
+        if not self._last_results_text:
+            return
+        dlg = _ResultsDialog(self, self.tr("Magnitude Results"), self._last_results_text)
+        dlg.show()
+        dlg.raise_()
 
     def _open_full_image_view(self):
         if self.object_mask is None:
-            QMessageBox.information(self, self.tr("No Target"), self.tr("Pick a target region first."))
+            point_at(self.pick_row, self.tr(
+                "No target yet. Pick what to measure first: click Star and then a star on the "
+                "image, or Box, Ellipse or Freehand and outline the object."))
             return
 
         try:
@@ -2895,13 +3874,18 @@ class MagnitudeToolDialog(QDialog):
 
     def save_region_to_library(self):
         if self.object_mask is None or np.count_nonzero(self.object_mask) < 25:
-            QMessageBox.information(self, self.tr("No Region"), self.tr("Draw or load a target region first."))
+            point_at(self.pick_row, self.tr(
+                "Nothing to save yet. Pick the target first (Star, Box, Ellipse or Freehand), then "
+                "click Save Region… again."))
             return
-        _img, hdr, _doc = self._get_active_image_and_header()
+        _img, hdr, doc = self._get_active_image_and_header()
+        if self._doc_wcs_signature(doc) is None:
+            if not self._ensure_plate_solution(doc, text=self.tr(
+                    "Regions are stored in sky coordinates, so saving one needs a plate-solved "
+                    "image. This image isn't solved yet.")):
+                return
+            _img, hdr, doc = self._get_active_image_and_header()
         wcs, pixscale = _build_wcs_and_pixscale(hdr)
-        if wcs is None:
-            QMessageBox.warning(self, self.tr("No WCS"), self.tr("Storing a region needs a plate-solved (WCS) image."))
-            return
 
         geom = getattr(self, "object_geometry", None)
         if geom and geom.get("verts_px") is not None:
@@ -2940,16 +3924,23 @@ class MagnitudeToolDialog(QDialog):
     def load_region_from_library(self):
         img, hdr, _doc = self._get_active_image_and_header()
         if img is None:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("Open an image first."))
-            return
-        wcs, _pixscale = _build_wcs_and_pixscale(hdr)
-        if wcs is None:
-            QMessageBox.warning(self, self.tr("No WCS"), self.tr("Recalling a region needs a plate-solved (WCS) image."))
+            QMessageBox.warning(self, self.tr("No Image"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
             return
         lib = mreg.RegionLibrary()
         if not lib.names():
-            QMessageBox.information(self, self.tr("Library Empty"), self.tr("No saved regions yet."))
+            point_at(self.btn_save_region, self.tr(
+                "No saved regions yet. Pick a target (Star, Box, Ellipse or Freehand), then "
+                "click Save Region… to store it."))
             return
+        if self._doc_wcs_signature(_doc) is None:
+            if not self._ensure_plate_solution(_doc, text=self.tr(
+                    "Saved regions are placed through the image's plate solution, so loading one "
+                    "needs a plate-solved image. This image isn't solved yet.")):
+                return
+            img, hdr, _doc = self._get_active_image_and_header()
+        wcs, _pixscale = _build_wcs_and_pixscale(hdr)
 
         dlg = _RegionManagerDialog(self, lib)
         if dlg.exec() != QDialog.DialogCode.Accepted or not dlg.selected_name:
@@ -2963,8 +3954,8 @@ class MagnitudeToolDialog(QDialog):
         if np.count_nonzero(mask) < 25:
             QMessageBox.warning(
                 self, self.tr("Off-Field"),
-                self.tr("The recalled region projects to <25 px on this image "
-                        "(different field, or region off-frame)."))
+                self.tr("The saved region falls outside this image, or covers fewer than 25 "
+                        "pixels on it. Check that the active image shows the same part of the sky."))
             return
 
         self.set_object_mask(mask, geometry={"kind": region.kind, "verts_px": px})
@@ -2998,54 +3989,37 @@ class MagnitudeToolDialog(QDialog):
 
         self.object_rect = QRect()
         self.background_rect = QRect()
+        self.object_geometry = None
+        self._stars_key = None
+        self._zp_key = None
+        self._stars_gen += 1
 
         # UI state
         try:
             self.btn_zp_plot.setEnabled(False)
         except Exception:
             pass
+        self._run_state.rearm()
+        self._update_roi_preview()        # it kept showing the cleared target
 
-        self.lbl_info.setText(self.tr("Cleared. No stars fetched yet."))
+        self.lbl_info.setText(self.tr("Cleared. Pick a target and click Measure to start again."))
 
         # ---- clear cached metadata on the active document ----
         img, hdr, doc = self._get_active_image_and_header()
         if doc is None:
             return
 
-        meta = dict(getattr(doc, "metadata", {}) or {})
-        # Remove / invalidate the shared SFCC cache keys (used by this tool too)
-        # IMPORTANT: set to None so metadata-merge update overwrites old values.
-        for k in ("SFCC_star_list", "SFCC_catalog",
-                  "MAG_star_list", "MAG_catalog", "MAG_last_zp"):
-            meta[k] = None
-        # Remove the shared SFCC cache keys (used by this tool too)
-        meta.pop("SFCC_star_list", None)
-        meta.pop("SFCC_catalog", None)
-
-        # Optional: if you add magnitude-specific caches later, clear them here too:
-        meta.pop("MAG_star_list", None)
-        meta.pop("MAG_catalog", None)
-        meta.pop("MAG_last_zp", None)
-        try:
-            doc.metadata = meta
-        except Exception:
-            pass
-        # Write back
-        try:
-            self.doc_manager.update_active_document(
-                doc.image,
-                metadata=meta,
-                step_name="Magnitude Tool: Clear All",
-                doc=doc,
-            )
-        except Exception as e:
-            print("MagnitudeTool clear_all: metadata update failed:", e)
+        # The shared SFCC cache keys (and the MAG_* ones), dropped straight
+        # from the metadata: forgetting a cache is no edit, so no Undo step.
+        self._cache_star_list(doc, None)
 
 
     def show_zp_graphs(self):
             p = self.last_zp.get("plot") if isinstance(self.last_zp, dict) else None
             if not p:
-                QMessageBox.information(self, self.tr("ZP Graphs"), self.tr("Compute zero points first."))
+                point_at(self.btn_measure, self.tr(
+                    "No zero points yet. Click Measure (or Compute Zero Points under Advanced) "
+                    "first."))
                 return
             dlg = ZeroPointPlotsDialog(self, p)
             dlg.setWindowFlag(Qt.WindowType.Window, True)
@@ -3058,6 +4032,7 @@ class MagnitudeToolDialog(QDialog):
     def set_object_mask(self, mask: np.ndarray, geometry=None):
         self.object_mask = mask
         self.object_geometry = geometry
+        self._run_state.rearm()           # a new target is something to measure
         self._update_roi_preview()
 
     def set_background_mask(self, mask: np.ndarray):
@@ -3071,6 +4046,7 @@ class MagnitudeToolDialog(QDialog):
         return (a.ndim == 3 and a.shape[2] >= 3)
 
     def _update_band_controls(self):
+        img, _hdr, _doc = self._get_active_image_and_header()
         is_rgb = self._active_is_rgb()
 
         # band selector only matters for mono
@@ -3078,11 +4054,16 @@ class MagnitudeToolDialog(QDialog):
 
         if is_rgb:
             self.band_hint.setText(self.tr(
-                "RGB image detected: fixed mapping is used: "
-                "R→Rmag, G→Vmag, B→Bmag. (Mono/L band selector disabled.)"
-            ))
+                "Color image: R is calibrated on catalog R, G on V and B on B magnitudes."))
+        elif img is not None:
+            band = self.band_combo.currentText().strip().upper()
+            self.band_hint.setText(self.tr(
+                "Mono image: calibrated on catalog {0} (band {1}). Set the band under Advanced: "
+                "L and G use V, R uses R, B uses B.").format(
+                    _magkey_for_band(band)[0], band))
         else:
-            self.band_hint.setText(self.tr("Mapping: L→V, R→R, G→V, B→B (SIMBAD provides B/V/R)."))
+            self.band_hint.setText(self.tr(
+                "Mapping: L→V, R→R, G→V, B→B (catalog B, V and R magnitudes)."))
 
     def _doc_image_rgb01_for_display(self) -> np.ndarray:
         """
@@ -3091,7 +4072,9 @@ class MagnitudeToolDialog(QDialog):
         """
         img, _hdr, _doc = self._get_active_image_and_header()
         if img is None:
-            raise ValueError("No active image.")
+            raise ValueError(self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
         a = np.asarray(img)
 
         # normalize ints
@@ -3231,27 +4214,26 @@ class MagnitudeToolDialog(QDialog):
 
         img, _hdr, _doc = self._get_active_image_and_header()
         if img is None or self.object_mask is None:
-            self.roi_preview.setText(self.tr("No target selected."))
-            self.roi_preview.setPixmap(QPixmap())
+            self.roi_preview.setText(self._empty_preview_text())
+            return
+
+        mask = np.asarray(self.object_mask, dtype=bool)
+        H, W = np.asarray(img).shape[:2]
+        if mask.shape != (H, W):
+            # checked before the (full-image) display stretch: this runs on every view switch
+            self.roi_preview.setText(self.tr(
+                "The target was picked on another image: its size doesn't match the active image. "
+                "Click that image's window, or pick the target again on this one."))
             return
 
         try:
             disp = self._doc_image_rgb01_for_display()
         except Exception:
             self.roi_preview.setText(self.tr("No image."))
-            self.roi_preview.setPixmap(QPixmap())
-            return
-
-        mask = np.asarray(self.object_mask, dtype=bool)
-        H, W = disp.shape[:2]
-        if mask.shape != (H, W):
-            self.roi_preview.setText(self.tr("ROI mask size mismatch."))
-            self.roi_preview.setPixmap(QPixmap())
             return
 
         if np.count_nonzero(mask) < 10:
             self.roi_preview.setText(self.tr("ROI too small."))
-            self.roi_preview.setPixmap(QPixmap())
             return
 
         # bbox + padding
@@ -3290,15 +4272,40 @@ class MagnitudeToolDialog(QDialog):
         self.roi_preview.setPixmap(pix)
 
 
-    def open_region_picker(self):
-        dlg = MagnitudeRegionDialog(parent=self, doc_manager=self.doc_manager)
-        dlg.show()
+    def open_region_picker(self, mode=None):
+        """Open the picker on the active image (or bring back the one already
+        open on it), in `mode` ("Star (auto)", "Box", "Ellipse", "Freehand")
+        when given."""
+        img, _hdr, _doc = self._get_active_image_and_header()
+        if img is None:
+            QMessageBox.warning(self, self.tr("No Image"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return None
 
-        # optional: keep bg box updated when size changes
-        try:
-            self.bg_box_size.valueChanged.connect(lambda _v: dlg._on_find_background())
-        except Exception:
-            pass
+        # reuse a picker that is still open on this image instead of stacking a
+        # second one (a name search needs a fresh one: it reads the seed on load)
+        old = self._live_picker()
+        if old is not None:
+            if (getattr(self, "_pending_seed_xy", None) is None
+                    and getattr(old, "doc", None) is _doc):
+                if mode:
+                    old.set_mode(mode)
+                old.raise_()
+                old.activateWindow()
+                return old
+            old.close()
+
+        dlg = MagnitudeRegionDialog(parent=self, doc_manager=self.doc_manager)
+        # Closed pickers go away (they used to pile up, each still wired to
+        # the background-box size). The bg box size has one connection, in
+        # _build_ui, that reaches only the open picker.
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        if mode and dlg._auto_mask is None:     # a name search has already fitted its star
+            dlg.set_mode(mode)
+        dlg.show()
+        self._picker = dlg
+        return dlg
 
 
     def set_object_rect(self, rect: QRect):
@@ -3309,7 +4316,11 @@ class MagnitudeToolDialog(QDialog):
 
     # --- internals ---
     def _get_active_image_and_header(self):
-        doc = self.doc_manager.get_active_document()
+        # A run stays on the image it started on, whatever becomes active
+        # while it waits for the catalogs.
+        doc = self._pinned_doc
+        if doc is None:
+            doc = self.doc_manager.get_active_document()
         if doc is None:
             return None, None, None
         img = getattr(doc, "image", None)
@@ -3318,17 +4329,40 @@ class MagnitudeToolDialog(QDialog):
         return img, hdr, doc
 
     def fetch_stars_from_active_doc(self):
+        """Catalog stars for the active image, from the list cached on it when
+        that still fits its plate solution, else from the catalogs. Returns
+        True when there are stars, "retry" when the user asked to try the
+        catalogs again, False otherwise."""
         self._update_band_controls()
         img, hdr, doc = self._get_active_image_and_header()
-        if img is None or hdr is None:
-            QMessageBox.warning(self, self.tr("No Data"), self.tr("Active document must have an image and WCS header."))
-            return
+        if img is None:
+            QMessageBox.warning(self, self.tr("No Data"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return False
+        if not self._ensure_plate_solution(doc):
+            return False
+        img, hdr, doc = self._get_active_image_and_header()
 
         meta = getattr(doc, "metadata", {}) or {}
         cached = meta.get("SFCC_star_list")
         cached_catalog = str(meta.get("SFCC_catalog") or "").strip().upper()
 
         cached_ok = isinstance(cached, list) and len(cached) > 0
+        # A cache holding Gaia XP magnitudes from the pre-2026-12-03 synthesis
+        # (V ~1.3 mag too faint) is refetched rather than reused.
+        if cached_ok:
+            from setiastro.saspro.gaia_xp_photometry import is_stale_xp_star
+            if any(is_stale_xp_star(s) for s in cached):
+                print("[MagTool] cached Gaia XP magnitudes are from the old "
+                      "synthesis; fetching the catalog again")
+                cached_ok = False
+        # A list cached through another plate solution (re-solved, cropped or
+        # resized since) has its stars at the wrong pixels: fetch again.
+        if cached_ok and not self._cached_stars_fit_wcs(cached, hdr):
+            print("[MagTool] the cached star list doesn't fit this image's plate "
+                  "solution; fetching the catalog again")
+            cached_ok = False
 
         # 0) Fast path: any cached stars are always better than re-querying
         #    (and avoids your “APASS empty” and “SIMBAD wedged” scenarios entirely)
@@ -3412,16 +4446,7 @@ class MagnitudeToolDialog(QDialog):
             # writes already happened as side effects; this final write
             # is authoritative and reflects the union.
             if self.star_list:
-                try:
-                    meta = dict(getattr(doc, "metadata", {}) or {})
-                    meta["SFCC_star_list"] = self.star_list
-                    meta["SFCC_catalog"] = cat_label or "Unknown"
-                    self.doc_manager.update_active_document(
-                        doc.image, metadata=meta,
-                        step_name="Magnitude Stars Cached (Merged)", doc=doc,
-                    )
-                except Exception:
-                    pass
+                self._cache_star_list(doc, self.star_list, cat_label or "Unknown")
             else:
                 # Same failure popup as before, updated to reflect the new
                 # tier order (XP primary, SIMBAD augment, APASS last-resort).
@@ -3442,14 +4467,32 @@ class MagnitudeToolDialog(QDialog):
                         "a problem with your image. Try again in a few minutes."))
                 else:
                     lines.append(self.tr("Try a wider field or verify the WCS/plate solution."))
-                if "not installed" in xp_reason.lower() or "no local gaia" in xp_reason.lower():
+                no_lib = ("not installed" in xp_reason.lower()
+                          or "no local gaia" in xp_reason.lower())
+                if no_lib:
                     lines.append("")
                     lines.append(self.tr(
                         "Tip: install the Gaia XP library — it's now the primary "
                         "catalog source and works fully offline, unaffected by "
                         "VizieR or SIMBAD outages."))
-                QMessageBox.information(self, self.tr("Catalog Unavailable"), "\n".join(lines))
-                return
+                actions = []
+                if no_lib:
+                    actions.append(Action(
+                        "library", self.tr("Open the Gaia Library"), "recommended",
+                        self.tr("Opens the Gaia Library window, where the Gaia XP library is "
+                                "downloaded. Then click Measure again.")))
+                actions.append(Action(
+                    "retry", self.tr("Try Again"), "neutral" if no_lib else "recommended",
+                    self.tr("Asks the online catalogs again.")))
+                choice = ask_action(self, self.tr("Catalog Unavailable"), "\n".join(lines),
+                                    actions, icon="info", cancel_label=self.tr("Close"))
+                if choice == "retry":
+                    return "retry"
+                if choice == "library":
+                    act = getattr(self.main_win, "act_gaia_database", None)
+                    if act is not None:
+                        act.trigger()
+                return False
                 
         # WCS / pixscale
         self.wcs, self.pixscale = _build_wcs_and_pixscale(hdr)
@@ -3459,18 +4502,85 @@ class MagnitudeToolDialog(QDialog):
         cat = str((getattr(doc, "metadata", {}) or {}).get("SFCC_catalog") or cached_catalog or "Unknown")
 
         self.lbl_info.setText(self.tr("Loaded {0} catalog stars ({1}). Pixscale: {2}").format(n, cat, ps))
+        # What this list was made for (_stars_valid); a new list means new zero points.
+        self._stars_key = self._doc_wcs_signature(doc)
+        self._stars_gen += 1
+        return bool(self.star_list)
+
+    @staticmethod
+    def _cache_star_list(doc, stars, catalog=None):
+        """Keep the catalog star list on the image, in its metadata under
+        SFCC_star_list / SFCC_catalog (the exoplanet tool reads it too), or
+        forget it when `stars` is None. Written into the metadata directly: a
+        cache, not an edit, so it adds no Undo step, saves no swap state and
+        leaves the image unmodified. A re-solve clears it
+        (plate_solver._post_solve_metadata_cleanup), and a list that no
+        longer fits the plate solution is fetched again (_cached_stars_fit_wcs)."""
+        if doc is None:
+            return
+        try:
+            meta = doc.metadata
+            if not isinstance(meta, dict):
+                meta = dict(meta or {})
+                doc.metadata = meta
+            if stars is None:
+                for k in ("SFCC_star_list", "SFCC_catalog",
+                          "MAG_star_list", "MAG_catalog", "MAG_last_zp"):
+                    meta.pop(k, None)
+            else:
+                meta["SFCC_star_list"] = stars
+                meta["SFCC_catalog"] = catalog or "Unknown"
+        except Exception as e:
+            print("[MagTool] could not keep the star list on the image:", e)
+
+    def _cached_stars_fit_wcs(self, stars, hdr) -> bool:
+        """A star list cached on the image was projected through the plate
+        solution of the moment: through the current one its RA/Dec must land
+        on the stored pixels (median within 1 px)."""
+        try:
+            wcs, _ps = _build_wcs_and_pixscale(hdr)
+            if wcs is None:
+                return False
+            w2 = wcs.celestial if hasattr(wcs, "celestial") else wcs
+            pts = []
+            for s in stars[:300]:
+                vals = [_unmask_num(s.get(k)) for k in ("ra", "dec", "x", "y")]
+                if all(v is not None and np.isfinite(v) for v in vals):
+                    pts.append(vals)
+            if not pts:
+                return False
+            a = np.asarray(pts, dtype=np.float64)
+            x, y = w2.all_world2pix(a[:, 0], a[:, 1], 0)
+            d = np.hypot(np.asarray(x, dtype=np.float64) - a[:, 2],
+                         np.asarray(y, dtype=np.float64) - a[:, 3])
+            d = d[np.isfinite(d)]
+            return bool(d.size and float(np.median(d)) <= 1.0)
+        except Exception:
+            return False
 
 
 
     def compute_zero_points(self):
+        """Detect stars, match them to the catalog stars and fit the zero
+        points. Returns True when fitted, "retry" when the image was just
+        solved again (its star list is stale: fetch again), False otherwise."""
         self._update_band_controls()
         img, hdr, doc = self._get_active_image_and_header()
-        if img is None or hdr is None:
-            QMessageBox.warning(self, self.tr("No Data"), self.tr("Active document must have an image and WCS header."))
-            return
-        if not self.star_list:
-            QMessageBox.warning(self, self.tr("No Stars"), self.tr("Fetch stars first."))
-            return
+        if img is None:
+            QMessageBox.warning(self, self.tr("No Data"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return False
+        if not self._ensure_plate_solution(doc):
+            return False
+        if not self._stars_valid():
+            # no list yet, or one made through another plate solution
+            got = self.fetch_stars_from_active_doc()
+            if got == "retry":
+                return "retry"
+            if not got:
+                return False
+        img, hdr, doc = self._get_active_image_and_header()
 
         img_f = _to_float_image(img)
         if img_f.ndim == 2:
@@ -3481,8 +4591,20 @@ class MagnitudeToolDialog(QDialog):
         QApplication.processEvents()
         sources = _detect_sources(gray, sigma=float(self.sep_sigma.value()))
         if sources.size == 0:
-            QMessageBox.warning(self, "SEP", self.tr("SEP found no sources."))
-            return
+            msg = self.tr("No stars were detected in the image. Lower SEP detect σ, then click "
+                          "Measure again.")
+            self.lbl_info.setText(msg)
+            self._point_at_advanced(self.sep_sigma, msg)
+            return False
+
+        # Does the plate solution fit the pixels? The same check SPCC and SSSC
+        # run, against the local Gaia library; it offers the re-solve.
+        verdict = self._check_plate_solution(sources, hdr)
+        if verdict == "retry":
+            return "retry"
+        if verdict == "stop":
+            self.lbl_info.setText(self.tr("Stopped: the plate solution looks wrong."))
+            return False
 
         # --- Auto-size aperture/annulus from scene FWHM ---
         fwhm = _estimate_fwhm_from_sources(sources)
@@ -3500,14 +4622,24 @@ class MagnitudeToolDialog(QDialog):
                 break
 
         if not matches:
-            QMessageBox.warning(self, self.tr("No Matches"), self.tr(
-                "No catalog stars matched SEP detections.\n\n"
-                "Likely causes:\n"
-                "• Cached star list from different crop/scale\n"
-                "• WCS header doesn't match this pixel grid\n"
-                "• Solve is offset/rotated beyond match tolerance\n"
-            ))
-            return
+            choice = ask_action(
+                self, self.tr("No Catalog Stars Match"),
+                self.tr("None of the {0} catalog stars in this field sit on a star found in the "
+                        "image. Most likely the image's plate solution doesn't fit its pixels: it "
+                        "was cropped, resized or shifted after it was solved."
+                        ).format(len(self.star_list or [])),
+                [Action("solve", self.tr("Plate Solve and Retry"), "recommended",
+                        self.tr("Solves this image again with the Plate Solver, then fetches the "
+                                "catalog stars and fits the zero points again."))],
+                details=self.tr(
+                    "Likely causes:\n"
+                    "• The plate solution (WCS) doesn't match this image's pixels\n"
+                    "• The solution is shifted or rotated too far to match\n"
+                    "• Too few stars were detected: lower SEP detect σ under Advanced"))
+            if choice == "solve" and self._solve_doc(doc):
+                return "retry"
+            self.lbl_info.setText(self.tr("Stopped: no catalog star matches a star in the image."))
+            return False
 
         # --- warn if match quality is suspiciously low ---
         n_cat = len(self.star_list or [])
@@ -3528,21 +4660,39 @@ class MagnitudeToolDialog(QDialog):
         warn = ((n_cat >= 20) and (frac_cat < 0.15)) or (n_m < 12)
 
         if warn:
-            msg = self.tr(
-                "Low catalog↔source match rate.\n\n"
+            print(f"[MagTool] low catalog/source match rate: {n_m} of {n_cat} catalog stars "
+                  f"({frac_cat * 100:.1f}%), {n_src} SEP sources")
+        if warn and verdict == "nolib":
+            # Without a local Gaia library the shared check can't judge the
+            # solution; the match rate is the hint. With one, it has judged.
+            stats = self.tr(
                 "Catalog stars: {0}\n"
                 "Matched:       {1}\n"
-                "Matched/Catalog: {2:.1f}%\n\n"
-                # informational only:
-                "(SEP sources: {3}, Matched/Sources: {4:.1f}% — informational)\n\n"
-                "This can mean the WCS header does not match the current pixel grid "
-                "(crop/resize/CRPIX shift), or cached stars were generated from a different image.\n\n"
-                "Recommended:\n"
-                "• Re-solve (or blind-solve) THIS exact image/crop.\n"
-                "• Then re-run Step 1 and Step 2.\n\n"
-                "If the image is noisy, consider raising SEP detect σ to reduce non-stellar detections."
+                "Matched/Catalog: {2:.1f}%\n"
+                "SEP sources: {3}, Matched/Sources: {4:.1f}% (informational)\n\n"
+                "If the image is noisy, raising SEP detect σ (Advanced) reduces non-stellar "
+                "detections."
             ).format(n_cat, n_m, frac_cat * 100, n_src, frac_src * 100)
-            QMessageBox.warning(self, self.tr("WCS / Match Warning"), msg)
+            choice = ask_action(
+                self, self.tr("Few Catalog Stars Match"),
+                self.tr("Only {0} of the {1} catalog stars in this field sit on a star found in "
+                        "the image. The image's plate solution probably doesn't fit its pixels "
+                        "(cropped or resized after it was solved), so the zero point may be off."
+                        ).format(n_m, n_cat),
+                [Action("solve", self.tr("Plate Solve and Retry"), "recommended",
+                        self.tr("Solves this image again with the Plate Solver, then fetches the "
+                                "catalog stars and fits the zero points again.")),
+                 Action("go", self.tr("Continue Anyway"), "risky",
+                        self.tr("Fits the zero points on these {0} matches; they may be off."
+                                ).format(n_m))],
+                details=stats)
+            if choice == "solve":
+                if self._solve_doc(doc):
+                    return "retry"
+                return False
+            if choice != "go":
+                self.lbl_info.setText(self.tr("Stopped: few catalog stars match the image."))
+                return False
         self.lbl_info.setText(self.tr("Matched {0} stars. Measuring apertures…").format(len(matches)))
         QApplication.processEvents()
         stats = _nearest_dist_stats(self.star_list, sources)
@@ -3602,15 +4752,52 @@ class MagnitudeToolDialog(QDialog):
                     zp['ZP_B'], zp['n_B'], zp['std_B'], zp['sem_B'])
                 + (f"\n\n⚠ {_crowd}" if _crowd else "")
             )
+        # What these zero points belong to: Measure reuses them while it holds.
+        self._remember_zp_key()
+        return True
+
+    def _check_plate_solution(self, sources, hdr) -> str:
+        """plate_solution_check's "does the plate solution fit?" test (as SPCC
+        and SSSC run it): the SEP detections through the WCS against the local
+        Gaia library. Returns "ok", "stop", "retry" (solved again: start over)
+        or "nolib" (no local library to judge with)."""
+        try:
+            from setiastro.saspro.gaia_database import get_library
+            if not get_library().installed_bands():
+                return "nolib"
+        except Exception:
+            return "nolib"
+        try:
+            wcs, _ps = _build_wcs_and_pixscale(hdr)
+            w2 = wcs.celestial if hasattr(wcs, "celestial") else wcs
+            xy = np.column_stack([np.asarray(sources["x"], dtype=np.float64),
+                                  np.asarray(sources["y"], dtype=np.float64)])
+            sky = np.asarray(w2.all_pix2world(xy, 0), dtype=np.float64)
+            sky = sky[np.all(np.isfinite(sky), axis=1)]
+        except Exception as e:
+            print(f"[{self._PLATE_CHECK_TOOL}] Plate solution check skipped: {e}")
+            return "ok"
+        if sky.size == 0:
+            return "ok"
+        from setiastro.saspro.plate_solution_check import check_dialog_plate_solution
+        self.lbl_info.setText(self.tr("Checking the plate solution against Gaia…"))
+        QApplication.processEvents()
+        res = check_dialog_plate_solution(self, sky, tool=self.tr("the Magnitude tool"),
+                                          log_tag=self._PLATE_CHECK_TOOL)
+        return {"resolved": "retry", "stop": "stop"}.get(res, "ok")
 
     def measure_object_region(self):
+        """Measure the target with the current zero points and show the report
+        in the results panel. Returns True when it measured. Without zero
+        points it runs the one-click Measure, which makes them first."""
         img, hdr, doc = self._get_active_image_and_header()
         if img is None:
-            QMessageBox.warning(self, self.tr("No Data"), self.tr("No active image."))
-            return
+            QMessageBox.warning(self, self.tr("No Data"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
+            return False
         if not self.last_zp:
-            QMessageBox.warning(self, self.tr("No ZP"), self.tr("Compute zero points first."))
-            return
+            return self.measure()
 
         img_f = _to_float_image(img)
         H, W = img_f.shape[:2]
@@ -3656,11 +4843,20 @@ class MagnitudeToolDialog(QDialog):
             obj_mask = rect_to_mask(self.object_rect)
 
         if obj_mask is None or np.count_nonzero(obj_mask) < 25:
-            QMessageBox.information(self, self.tr("No Regions"), self.tr("Pick a target region first."))
-            return
+            # no target yet: open the picker and show where to draw
+            dlg = self.open_region_picker()
+            if dlg is not None:
+                point_at(dlg.view, self.tr(
+                    "No target yet. Hold the left mouse button and drag over the object on this "
+                    "image to outline it (for one star, choose Star (auto) and click it), then "
+                    "click Measure."))
+            return False
         if obj_mask.shape != (H, W):
-            QMessageBox.warning(self, self.tr("Mask Mismatch"), self.tr("Object mask size does not match the active image."))
-            return
+            QMessageBox.warning(self, self.tr("Mask Mismatch"), self.tr(
+                "The target was outlined on a different image (its size does not match the "
+                "active image). Click the window of the image you outlined it on, or pick the "
+                "target again on this image."))
+            return False
 
         # ---------------- choose background mask ----------------
         bg_mask = self.background_mask
@@ -3684,11 +4880,14 @@ class MagnitudeToolDialog(QDialog):
                 bg_mask = None
 
         if bg_mask is None or np.count_nonzero(bg_mask) < 25:
-            QMessageBox.warning(self, self.tr("Background"), self.tr("Background region is missing or too small."))
-            return
+            QMessageBox.warning(self, self.tr("Background"), self.tr(
+                "Could not place a background box. The box is placed automatically at least 100 "
+                "pixels inside every edge, so this usually means the image is very small or "
+                "tightly cropped."))
+            return False
         if bg_mask.shape != (H, W):
             QMessageBox.warning(self, self.tr("Mask Mismatch"), self.tr("Background mask size does not match the active image."))
-            return
+            return False
 
         # ---------------- compute sums/areas via masks ----------------
         obj_sum = _mask_sum(img_f, obj_mask)
@@ -3698,7 +4897,7 @@ class MagnitudeToolDialog(QDialog):
         bkg_area = _mask_area(bg_mask)
         if obj_area <= 0 or bkg_area <= 0:
             QMessageBox.warning(self, self.tr("Bad Regions"), self.tr("Object or background region has zero area."))
-            return
+            return False
 
         # background scaled to object area
         scale = float(obj_area) / max(1.0, float(bkg_area))
@@ -3708,7 +4907,7 @@ class MagnitudeToolDialog(QDialog):
         sigma_bg = sigma_from_mask(img_f, bg_mask)
         if sigma_bg is None:
             QMessageBox.warning(self, self.tr("Background"), self.tr("Background stats failed."))
-            return
+            return False
 
         if img_f.ndim == 2:
             flux_err = float(sigma_bg) * math.sqrt(float(obj_area))
@@ -3812,10 +5011,8 @@ class MagnitudeToolDialog(QDialog):
                 mono_band=band, hdr=hdr,
             )
 
-            dlg = _ResultsDialog(self, self.tr("Magnitude Results"), msg)
-            dlg.show()
-            dlg.raise_()
-            return
+            return self._finish_measurement(msg, {
+                "mode": "mono", "band": band, "m": m, "m3": m_3, "mu": mu, "mu3": mu_3})
 
         # -------- RGB --------
         ZP_R = self.last_zp.get("ZP_R")
@@ -3922,23 +5119,10 @@ class MagnitudeToolDialog(QDialog):
             hdr=hdr,
         )
 
-        dlg = _ResultsDialog(self, self.tr("Magnitude Results"), msg)
-        dlg.show()
-        dlg.raise_()
-
-    @staticmethod
-    def _gaia_g_passband_on_grid(wl_nm: np.ndarray) -> np.ndarray:
-        """Approximate Gaia G passband on the given nm grid, normalized to peak 1.
-        Used only to synthesize a G magnitude for per-star anchoring to the real
-        catalog G — its exact shape is not critical (offset absorbs the rest)."""
-        wl = np.asarray(wl_nm, dtype=np.float64)
-        # Gaia G is very broad (~330–1050 nm), peak near ~600 nm.
-        center, fwhm = 600.0, 440.0
-        sigma = fwhm / (2.0 * np.sqrt(2.0 * np.log(2.0)))
-        T = np.exp(-0.5 * ((wl - center) / sigma) ** 2)
-        T *= (wl >= 330) & (wl <= 1050)
-        m = float(np.max(T)) if T.size else 0.0
-        return (T / m) if m > 0 else T
+        return self._finish_measurement(msg, {
+            "mode": "rgb", "m": (mR, mG, mB), "m3": (mR_3, mG_3, mB_3),
+            "mu": ((muR, muG, muB) if area_asec2 is not None else None),
+            "mu3": (muR_3, muG_3, muB_3)})
 
     def _merge_gaia_xp_and_simbad_stars(self, primary_stars, augment_stars,
                                         match_arcsec: float = 2.0) -> List[dict]:
@@ -4025,21 +5209,27 @@ class MagnitudeToolDialog(QDialog):
     def _fetch_local_gaia_stars_and_cache(self, img, hdr, doc) -> List[dict]:
         """
         Network-free PRIMARY catalog. Matches field positions to the local Gaia
-        XP library and synthesizes Johnson B/V/R by integrating each star's stored
-        XP spectrum through Johnson passbands. Read-only, fully offline. Preferred
-        over online catalogs because of density (~220M Gaia DR3 sources vs SIMBAD's
-        much smaller subset with real photometry). SIMBAD augments this by union
-        (see _merge_gaia_xp_and_simbad_stars).
+        XP library and synthesizes Johnson B/V and Cousins R from each star's
+        stored XP spectrum (gaia_xp_photometry). Read-only, fully offline.
+        Preferred over online catalogs because of density (~220M Gaia DR3 sources
+        vs SIMBAD's much smaller subset with real photometry). SIMBAD augments
+        this by union (see _merge_gaia_xp_and_simbad_stars).
 
-        CRITICAL: the raw XP integrals are on an arbitrary instrumental scale.
-        To be usable as catalog reference magnitudes (for the ZP fit), each star's
-        synthetic mags are anchored to the star's REAL Gaia G magnitude
-        (phot_g_mean_mag from the library) via a per-star offset. This puts B/V/R
-        on a real magnitude scale and prevents the nonsensical 30–44 mag y-axis.
+        Until 2026-12-03 this integrated Gaussian stand-in bands and anchored
+        them to a Gaussian G, which left V about 1.3 mag too faint (B 0.6, R
+        1.4) with ~0.1 mag scatter against Landolt standards -- and with it
+        every magnitude this tool measured. gaia_xp_photometry uses the real
+        SASP curves and Vega zero points with Landolt-fitted colour terms
+        (0.01-0.015 mag scatter). Each star carries xp_synth so a cache from
+        the old synthesis is recognised and refetched.
+
+        It also matched a pixel grid (every min(H,W)/200 px) within 5", which
+        found only the stars near a grid point: 51% of the library stars on a
+        1.2"/px frame, 19% on a 6248x4168 frame at 1"/px, 3% at 3.5"/px. It
+        now reads every library star inside the frame (xp_jkc_in_frame).
         """
         from setiastro.saspro.gaia_database import get_library
-        from setiastro.saspro.sfcc import (
-            _johnson_bvr_passbands_on_gaia_grid, _integrate_flux_times_T)
+        from setiastro.saspro import gaia_xp_photometry as _xpphot
 
         wcs, _ = _build_wcs_and_pixscale(hdr)
         if wcs is None:
@@ -4057,100 +5247,36 @@ class MagnitudeToolDialog(QDialog):
         self.lbl_info.setText(self.tr("Matching field against local Gaia XP library…"))
         QApplication.processEvents()
 
-        step = max(1, int(min(H, W) / 200))
-        ys, xs = np.mgrid[0:H:step, 0:W:step]
-        pix = np.column_stack([xs.ravel(), ys.ravel()]).astype(float)
+        def _progress(n):
+            self.lbl_info.setText(self.tr(
+                "Synthesizing calibrated B/V/R from {0:,} "
+                "local Gaia XP spectra…").format(n))
+            QApplication.processEvents()
+
         try:
-            sky = wcs2.all_pix2world(pix, 0)
+            field = _xpphot.xp_jkc_in_frame(wcs2, W, H, lib=lib, progress=_progress)
         except Exception as e:
-            raise RuntimeError(f"WCS conversion failed for local Gaia query: {e}")
-
-        coords = [(float(sky[i, 0]), float(sky[i, 1]))
-                  for i in range(len(sky))
-                  if np.isfinite(sky[i, 0]) and np.isfinite(sky[i, 1])]
-        if not coords:
-            return []
-
-        matched = lib.find_nearest_batch(coords, radius_arcsec=5.0)
-        source_ids = sorted({sid for (sid, _sep) in matched.values()})
-        if not source_ids:
-            return []
-
-        # Passbands on the library grid (nm).
-        probe = None
-        for sid in source_ids:
-            probe = lib.get_spectrum(int(sid))
-            if probe is not None and probe.flux is not None:
-                break
-        if probe is None:
-            return []
-        wl_nm = np.asarray(probe.wavelengths, dtype=np.float64)
-        T_B, T_V, T_R = _johnson_bvr_passbands_on_gaia_grid(wl_nm)
-        T_G = self._gaia_g_passband_on_grid(wl_nm)   # for anchoring only
-
-        self.lbl_info.setText(self.tr(
-            "Synthesizing calibrated B/V/R from {0:,} "
-            "local Gaia XP spectra…").format(len(source_ids)))
-        QApplication.processEvents()
+            raise RuntimeError(f"Local Gaia XP query failed: {e}")
 
         stars = []
-        for sid in source_ids:
-            spec = lib.get_spectrum(int(sid))
-            if spec is None or spec.flux is None:
+        for s in field:
+            G_real = s.get("gmag")
+            if G_real is None or not np.isfinite(G_real):
                 continue
-            flux = np.asarray(spec.flux, dtype=np.float64)
-
-            S_B = _integrate_flux_times_T(flux, wl_nm, T_B)
-            S_V = _integrate_flux_times_T(flux, wl_nm, T_V)
-            S_R = _integrate_flux_times_T(flux, wl_nm, T_R)
-            S_G = _integrate_flux_times_T(flux, wl_nm, T_G)
-            if min(S_B, S_V, S_R, S_G) <= 0:
-                continue
-
-            # Real Gaia G for this star — the calibration anchor.
-            info = lib.get_source_info(int(sid))
-            if not info:
-                continue
-            G_real = info.get("gmag")
-            ra, dec = info.get("ra"), info.get("dec")
-            if G_real is None or not np.isfinite(G_real) or ra is None or dec is None:
-                continue
-
-            # Per-star offset: synthetic instrumental G → real Gaia G.
-            # Applying the SAME offset to B/V/R puts them on a real mag scale.
-            g_synth = -2.5 * math.log10(S_G)
-            C = float(G_real) - g_synth
-
-            Bmag = -2.5 * math.log10(S_B) + C
-            Vmag = -2.5 * math.log10(S_V) + C
-            Rmag = -2.5 * math.log10(S_R) + C
-
-            try:
-                x, y = wcs2.all_world2pix(float(ra), float(dec), 0)
-            except Exception:
-                continue
-            if not (0 <= x < W and 0 <= y < H):
-                continue
-
             stars.append({
-                "ra": float(ra), "dec": float(dec),
-                "x": float(x), "y": float(y),
-                "Bmag": float(Bmag), "Vmag": float(Vmag), "Rmag": float(Rmag),
+                "ra": s["ra"], "dec": s["dec"],
+                "x": s["x"], "y": s["y"],
+                "Bmag": float(s["B"]), "Vmag": float(s["V"]), "Rmag": float(s["R"]),
                 "gaia_gmag": float(G_real),
-                "gaia_source_id": int(sid),
+                "gaia_source_id": int(s["source_id"]),
+                "xp_synth": _xpphot.XP_SYNTH_VERSION,
                 "sp_clean": None, "pickles_match": None,
             })
 
         if not stars:
             return []
 
-        meta = dict(getattr(doc, "metadata", {}) or {})
-        meta["SFCC_star_list"] = stars
-        meta["SFCC_catalog"] = "GAIA_XP_LOCAL"
-        self.doc_manager.update_active_document(
-            doc.image, metadata=meta,
-            step_name="Magnitude Stars Cached (Local Gaia XP)", doc=doc
-        )
+        self._cache_star_list(doc, stars, "GAIA_XP_LOCAL")
         return stars
 
     def _fetch_apass_stars_and_cache(self, img, hdr, doc) -> List[dict]:
@@ -4247,13 +5373,7 @@ class MagnitudeToolDialog(QDialog):
                 "pickles_match": None,
             })
 
-        meta = dict(getattr(doc, "metadata", {}) or {})
-        meta["SFCC_star_list"] = stars
-        meta["SFCC_catalog"] = "APASS_DR9"
-        self.doc_manager.update_active_document(
-            doc.image, metadata=meta,
-            step_name="Magnitude Stars Cached (APASS)", doc=doc
-        )
+        self._cache_star_list(doc, stars, "APASS_DR9")
 
         # optional: quick debug to confirm which column you used
         # print("APASS colnames:", tab.colnames, "picked red:", r_col)
@@ -4429,10 +5549,7 @@ class MagnitudeToolDialog(QDialog):
 
         if not rows:
             # cache empty list to avoid re-query spam
-            meta = dict(getattr(doc, "metadata", {}) or {})
-            meta["SFCC_star_list"] = []
-            meta["SFCC_catalog"] = "SIMBAD"
-            self.doc_manager.update_active_document(doc.image, metadata=meta, step_name="Magnitude Stars Cached (SIMBAD)", doc=doc)
+            self._cache_star_list(doc, [], "SIMBAD")
             return []
 
         # ---- helpers for parsing returned dict rows ----
@@ -4551,24 +5668,22 @@ class MagnitudeToolDialog(QDialog):
             })
 
         # ---- cache into metadata ----
-        meta = dict(getattr(doc, "metadata", {}) or {})
-        meta["SFCC_star_list"] = list(star_list)  # JSON-ish
-        meta["SFCC_catalog"] = "SIMBAD"
-        self.doc_manager.update_active_document(doc.image, metadata=meta, step_name="Magnitude Stars Cached (SIMBAD)", doc=doc)
+        self._cache_star_list(doc, list(star_list), "SIMBAD")  # JSON-ish
 
         return star_list
 
     def _wcs_or_build(self):
-        """Return a usable celestial WCS, building one from the header if fetch
-        hasn't run yet."""
-        w = getattr(self, "wcs", None)
-        if w is not None:
-            return w
-        _img, hdr, _doc = self._get_active_image_and_header()
+        """The active image's WCS, built from its header now; None when it has
+        no celestial solution. (It returned the WCS of the last catalog fetch
+        while there was one, which belonged to whatever image was active then:
+        Find Star placed a name through another image's plate solution.)"""
+        _img, hdr, doc = self._get_active_image_and_header()
+        if self._doc_wcs_signature(doc) is None:
+            return None
         w, _ps = _build_wcs_and_pixscale(hdr)   # module-level helper
         return w
-    
-    
+
+
     def _target_centroid_radec(self):
         """Flux-weighted centroid of the current object mask → (ra_deg, dec_deg),
         or None. Falls back to a stored measurement centroid."""
@@ -4643,12 +5758,24 @@ class MagnitudeToolDialog(QDialog):
         positioned on it (auto-fitting if the picker supports a seed)."""
         name = self.txt_find_name.text().strip()
         if not name:
+            point_at(self.txt_find_name, self.tr(
+                "Type a star name here, then press Enter or click Go to Star."))
+            return
+        img, _hdr, _doc = self._get_active_image_and_header()
+        if img is None:
+            QMessageBox.warning(self, self.tr("Find Star"), self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
             return
         w = self._wcs_or_build()
         if w is None:
-            QMessageBox.warning(self, self.tr("Find Star"),
-                                self.tr("Need a WCS. Fetch catalog stars (Step 1) first, or plate-solve the image."))
-            return
+            if not self._ensure_plate_solution(_doc, text=self.tr(
+                    "A name is placed on the image through its plate solution, and this image "
+                    "isn't plate-solved yet.")):
+                return
+            w = self._wcs_or_build()
+            if w is None:
+                return
         self.lbl_info.setText(self.tr("Resolving '{0}' via SIMBAD…").format(name))
         QApplication.processEvents()
         try:
@@ -4689,8 +5816,24 @@ class MagnitudeToolDialog(QDialog):
         designation. Sets self._target_name for AAVSO export."""
         radec = self._target_centroid_radec()
         if radec is None:
-            QMessageBox.warning(self, self.tr("Identify Target"),
-                                self.tr("Pick/measure a target region first (need a target and a WCS)."))
+            img, _hdr, _doc = self._get_active_image_and_header()
+            if img is None:
+                QMessageBox.warning(self, self.tr("Identify Target"), self.tr(
+                    "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                    "window so it is the active image."))
+            elif getattr(self, "object_mask", None) is None:
+                point_at(self.pick_row, self.tr(
+                    "No target yet. Pick it first (click Star and then the star, or outline the "
+                    "object), then click Identify Target… again."))
+            elif self._wcs_or_build() is None:
+                if self._ensure_plate_solution(_doc, text=self.tr(
+                        "The target has no sky position because this image isn't plate-solved "
+                        "yet.")) and self._target_centroid_radec() is not None:
+                    return self.identify_target()
+            else:
+                QMessageBox.warning(self, self.tr("Identify Target"), self.tr(
+                    "Could not work out the target's sky position. Pick the target again on "
+                    "this image, then try again."))
             return
         ra, dec = radec
         self.lbl_info.setText(self.tr("Querying SIMBAD…"))
@@ -4760,6 +5903,14 @@ class MagnitudeToolDialog(QDialog):
             candidates.append((float(v), s))
         if not candidates:
             return None
+        # Prefer stars the zero-point run measured (detected, matched, inside
+        # the frame): only those get a measured KMAG (_measured_check_mags).
+        measured = {(round(ra, 6), round(dec, 6))
+                    for ra, dec, _f in ((getattr(self, "last_zp", None) or {}).get("star_flux") or [])}
+        pool = [c for c in candidates
+                if (round(float(c[1]["ra"]), 6), round(float(c[1]["dec"]), 6)) in measured]
+        if pool:
+            candidates = pool
 
         if tgt_mag is not None:
             # Similar brightness to target; widen the window until something fits,
@@ -4780,16 +5931,79 @@ class MagnitudeToolDialog(QDialog):
             kname, _kv = aav.identify_name_and_vmag(s["ra"], s["dec"])
         except Exception:
             kname = None
-        return (kname or f"RA{s['ra']:.4f}", float(v), s)
+        # KNAME allows 20 characters: SIMBAD's name for a faint field star is
+        # often "Gaia DR3 <19 digits>", so a long or missing name becomes the
+        # star's position label instead.
+        if not kname or len(str(kname)) > 20:
+            from setiastro.saspro.gaia_xp_photometry import aavso_coord_label
+            kname = aavso_coord_label(s["ra"], s["dec"])
+        return (kname, float(v), s)
+
+    def _measured_check_mags(self, kstar):
+        """The check star standardised through the current zero point, per
+        band ({"R","G","B"} or {"L"}), from its aperture flux in that ZP run;
+        None when it wasn't among the measured catalog stars. For an ENSEMBLE
+        row AAVSO's KMAG is this measured value, not the catalog one -- a
+        catalog KMAG always agrees with itself and checks nothing."""
+        zp = getattr(self, "last_zp", None) or {}
+        rec = zp.get("star_flux") or []
+        if not kstar or not rec:
+            return None
+        try:
+            kra, kdec = float(kstar["ra"]), float(kstar["dec"])
+        except Exception:
+            return None
+        cosd = max(1e-6, math.cos(math.radians(kdec)))
+        best, best_d = None, 1.0                          # within 1 arcsec
+        for ra, dec, f in rec:
+            d = math.hypot((ra - kra) * cosd, dec - kdec) * 3600.0
+            if d <= best_d:
+                best, best_d = f, d
+        if best is None:
+            return None
+        out = {}
+        if zp.get("mode") == "mono":
+            Z = zp.get("ZP")
+            if Z is not None and best[0] > 0:
+                out["L"] = float(Z) - 2.5 * math.log10(best[0])
+        else:
+            for j, ch in enumerate(("R", "G", "B")):
+                Z = zp.get(f"ZP_{ch}")
+                if Z is not None and j < len(best) and best[j] > 0:
+                    out[ch] = float(Z) - 2.5 * math.log10(best[j])
+        return out or None
+
+    def _aavso_notes(self, kmeasured):
+        """NOTES for the Magnitude tool's AAVSO rows: how the zero point was
+        set, from which catalogs, and what KMAG is. No commas (NOTES is
+        comma-delimited)."""
+        from setiastro.saspro.gaia_xp_photometry import AAVSO_NOTE
+        zp = getattr(self, "last_zp", None) or {}
+        n_xp, n_other = int(zp.get("n_xp") or 0), int(zp.get("n_other") or 0)
+        cats = []
+        if n_xp:
+            cats.append(f"{n_xp} Gaia DR3 XP synthetic")
+        if n_other:
+            cats.append(f"{n_other} SIMBAD/APASS DR9")
+        bits = ["ensemble ZP = median(catalog + 2.5log10 F)"
+                + (f" over {' + '.join(cats)} comps" if cats else "")]
+        bits.append("KMAG = check star measured through the same ZP" if kmeasured
+                    else "KMAG = check star catalog mag (not among the measured stars)")
+        if n_xp:
+            bits.append(AAVSO_NOTE)
+        return "; ".join(bits).replace(",", ";")
     
     def add_last_measurement_to_batch(self):
         """Turn the last measurement into AAVSO rows and append to the batch."""
         lm = getattr(self, "_last_measurement", None)
         if not lm:
-            QMessageBox.information(self, "AAVSO", self.tr("Measure a region first (Step 4)."))
+            point_at(self.btn_measure, self.tr(
+                "No measurement yet. Click Measure first, then add it to the batch."))
             return
         if lm.get("radec") is None:
-            QMessageBox.warning(self, "AAVSO", self.tr("No target coordinates (need a WCS). Fetch stars / plate-solve first."))
+            QMessageBox.warning(self, "AAVSO", self.tr(
+                "The last measurement has no sky position because the image has no plate solution "
+                "(WCS). Plate-solve it with Analysis > Plate Solver, then click Measure again."))
             return
         if lm.get("jd") is None:
             jd, ok = QInputDialog.getDouble(self, self.tr("Observation Date"),
@@ -4842,21 +6056,28 @@ class MagnitudeToolDialog(QDialog):
             amass = float(amass_in) if ok else None
     
         ra, dec = lm["radec"]
+        # KMAG: the check star measured in THIS image through the same ZP
+        # (what AAVSO defines for ENSEMBLE rows), else its catalog mag.
+        kmeas = self._measured_check_mags(kstar)
         if lm["mode"] == "rgb":
-            kmags = aav.check_star_kmags(kstar) if kstar else None
+            kmags = (dict(kmeas) if kmeas else
+                     (aav.check_star_kmags(kstar) if kstar else None))
             rows = aav.build_rgb_rows(
                 name=star_id, date_jd=lm["jd"],
                 mags=lm["mags"], merrs=lm["merrs_stat"], amass=amass,
                 kname=kname, kmag=kmag, kmags=kmags,
+                notes=self._aavso_notes(bool(kmeas)),
             )
         else:
             filt = self._resolve_mono_filter(lm)
             if filt is None:
                 return
+            k_l = (kmeas or {}).get("L")
             rows = aav.build_mono_row(
                 name=star_id, date_jd=lm["jd"],
                 mag=lm["mags"]["L"], merr=lm["merrs_stat"]["L"], filt=filt,
-                amass=amass, kname=kname, kmag=kmag,
+                amass=amass, kname=kname, kmag=(k_l if k_l is not None else kmag),
+                notes=self._aavso_notes(k_l is not None),
             )
     
         for r in rows:
@@ -4906,7 +6127,9 @@ class MagnitudeToolDialog(QDialog):
     
     def open_aavso_batch(self):
         if not self._aavso_rows:
-            QMessageBox.information(self, self.tr("AAVSO Batch"), self.tr("No measurements in the batch yet."))
+            point_at(self.btn_add_batch, self.tr(
+                "The batch is empty. Measure a star, then click Add Measurement → "
+                "AAVSO Batch."))
             return
         dlg = _AavsoBatchDialog(self, self._aavso_rows)
         dlg.exec()

@@ -34,6 +34,7 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 try:
     import pyqtgraph as pg
     _HAS_PG = True
@@ -57,6 +58,14 @@ from setiastro.saspro.resources import get_icon_path
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("Wims", text)
+
+
+def _plot_mouse_tip(pw) -> None:
+    """pyqtgraph's mouse controls, as a tooltip on the plot item (a
+    QGraphicsView's own tooltip never shows)."""
+    pw.getPlotItem().setToolTip(_tr(
+        "Drag to pan, scroll the wheel to zoom. Right-click the plot and choose View All "
+        "to see the whole plot again."))
 
 
 getcontext().prec = 24
@@ -225,6 +234,7 @@ class ScoreChartDialog(QDialog):
         super().__init__(parent)
         self.item_data = item_data
         self.observer  = observer
+        self._night    = _observer_night(observer)   # the night Score covers
         name = item_data.get("name", self.tr("Object"))
         self.setWindowTitle(self.tr("Weekly Score — {0}").format(name))
         self.resize(820, 420)
@@ -246,6 +256,7 @@ class ScoreChartDialog(QDialog):
             self.plot.setLabel("left", self.tr("Score (0–100)"))
             self.plot.showGrid(x=True, y=True, alpha=0.3)
             self.plot.setYRange(0, 100, padding=0.05)
+            _plot_mouse_tip(self.plot)
             outer.addWidget(self.plot, 1)
         else:
             self.text = QTextEdit()
@@ -263,7 +274,7 @@ class ScoreChartDialog(QDialog):
         self._thread = WeeklyScoreThread(
             self.item_data["ra"], self.item_data["dec"],
             self.observer["lat"], self.observer["lon"],
-            self.observer["date"], self.observer["tz"],
+            self._night, self.observer["tz"],
             horizon_points=self.observer.get("horizon_points", []),
             min_alt=self.observer.get("min_alt", 0.0),
         )
@@ -283,7 +294,7 @@ class ScoreChartDialog(QDialog):
         dates  = [r[0] for r in results]
         scores = [r[1] for r in results]
         phases = [r[2] for r in results]
-        center = self.observer["date"]
+        center = self._night
 
         if _HAS_PG:
             pw = self.plot
@@ -452,6 +463,7 @@ class ObjectSearchResultDialog(QDialog):
             pw.setLabel("left", self.tr("Avg Score (0–100)"))
             pw.showGrid(x=False, y=True, alpha=0.3)
             pw.setYRange(0, 100, padding=0.05)
+            _plot_mouse_tip(pw)
 
             # Build monthly averages in order
             month_scores_ordered = defaultdict(list)
@@ -536,7 +548,7 @@ class ObjectSearchResultDialog(QDialog):
         alt_now_tab = QWidget()
         an_lay = QVBoxLayout(alt_now_tab)
         an_lay.setContentsMargins(4, 4, 4, 4)
-        tonight = self.observer.get("date", datetime.now().strftime("%Y-%m-%d"))
+        tonight = _observer_night(self.observer)
         if _HAS_PG:
             try:
                 self._add_alt_plot(an_lay, ra, dec, self.observer,
@@ -562,10 +574,16 @@ class ObjectSearchResultDialog(QDialog):
         btn_row.addStretch()
  
         btn_vis = QPushButton(self.tr("Full Visibility Dialog…"))
+        btn_vis.setToolTip(self.tr(
+            "Open the object's visibility window for the date set in What's In My Sky: "
+            "altitude plot, rise/transit/set times, SIMBAD details and planet separations."))
         btn_vis.clicked.connect(self._open_full_visibility)
         btn_row.addWidget(btn_vis)
  
         btn_aladin = QPushButton(self.tr("Open in Aladin"))
+        btn_aladin.setToolTip(_tr(
+            "Show the object in Aladin Lite, the CDS online sky atlas, in your web browser "
+            "(DSS2 color survey, 0.5° field)."))
         btn_aladin.clicked.connect(lambda: webbrowser.open(
             f"https://aladin.cds.unistra.fr/AladinLite/"
             f"?target={ra:.5f}+{dec:+.5f}&fov=0.5&survey=P/DSS2/color"))
@@ -577,10 +595,16 @@ class ObjectSearchResultDialog(QDialog):
         btn_row.addWidget(btn_telescopius)
 
         btn_finder = QPushButton(self.tr("Finder Chart…"))
+        btn_finder.setToolTip(_tr(
+            "Open a Finder Chart centered on the object: a sky survey image with optional "
+            "labels and your camera's frame."))
         btn_finder.clicked.connect(self._open_finder_chart)
         btn_row.addWidget(btn_finder)
  
         btn_fieldrot = QPushButton(self.tr("🔄 Field Rotation…"))
+        btn_fieldrot.setToolTip(self.tr(
+            "Open the Alt/Az Field Rotation calculator for this object on its best night, "
+            "prefilled at its highest point."))
         btn_fieldrot.clicked.connect(self._open_field_rotation)
         btn_row.addWidget(btn_fieldrot)
  
@@ -619,7 +643,7 @@ class ObjectSearchResultDialog(QDialog):
         times, hrs, obj_alts, sun_alts, moon_alts, loc, obj_az = _compute_alt_curve(
             ra, dec,
             observer["lat"], observer["lon"],
-            observer["date"], observer["tz"],
+            _observer_night(observer), observer["tz"],
             with_az=True,
         )
 
@@ -629,6 +653,7 @@ class ObjectSearchResultDialog(QDialog):
         pw.showGrid(x=True, y=True, alpha=0.3)
         pw.setYRange(-10, 90)
         pw.setXRange(12, 36, padding=0)
+        _plot_mouse_tip(pw)
 
         ticks = [(h, str(h if h <= 23 else h - 24)) for h in range(12, 37, 2)]
         pw.getAxis("bottom").setTicks([ticks])
@@ -762,11 +787,11 @@ class ObjectSearchResultDialog(QDialog):
         tz       = self.observer["tz"]
  
         # Use the best night if the yearly sweep found one, else fall back to
-        # the observer's current date.
+        # the observer's night (the one Score covers).
         if self.yearly_results:
             best_date = max(self.yearly_results, key=lambda r: r[1])[0]
         else:
-            best_date = self.observer.get("date", "")
+            best_date = _night_date(self.observer.get("date", ""), self.observer.get("time"))
  
         alt_prefill = None
         az_prefill  = None
@@ -967,6 +992,9 @@ class ObjectSearchDialog(QDialog):
         search_row = QHBoxLayout()
         self._search_box = QLineEdit()
         self._search_box.setPlaceholderText(self.tr("Type object name, e.g. M42, NGC 891, Abell 1242…"))
+        self._search_box.setToolTip(self.tr(
+            "Searches catalog names and common names; spaces and case don't matter (M42 = m 42), "
+            "and a PK number finds its PN G entry. Press Enter to search."))
         self._search_box.returnPressed.connect(self._do_search)
         search_row.addWidget(self._search_box, 1)
         btn_search = QPushButton(self.tr("Search"))
@@ -974,18 +1002,27 @@ class ObjectSearchDialog(QDialog):
         search_row.addWidget(btn_search)
         search_row.addSpacing(20)
         btn_manual = QPushButton(self.tr("Manual RA/Dec…"))
+        btn_manual.setToolTip(self.tr(
+            "Analyse a position that isn't in the catalog: type its RA and Dec, and a name if "
+            "you like."))
         btn_manual.clicked.connect(self._on_manual_radec)
         search_row.addWidget(btn_manual)
 
         outer.addLayout(search_row)
 
-        self._status = QLabel(self.tr("Enter an object name to search the catalog."))
+        self._status = QLabel(self.tr(
+            "Type a name and press Enter, then double-click a match to see its best nights "
+            "over the next 12 months."))
         self._status.setStyleSheet("font-size:11px; color: palette(placeholderText);")
+        self._status.setWordWrap(True)
         outer.addWidget(self._status)
 
         # Results list
         from PyQt6.QtWidgets import QListWidget
         self._results_list = QListWidget()
+        self._results_list.setToolTip(self.tr(
+            "Up to 50 matches. Double-click one to score it on every night of the next "
+            "12 months."))
         self._results_list.itemDoubleClicked.connect(self._on_item_selected)
         outer.addWidget(self._results_list, 1)
 
@@ -1000,6 +1037,9 @@ class ObjectSearchDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
         self._btn_analyse = QPushButton(self.tr("Analyse Selected Object…"))
+        self._btn_analyse.setToolTip(self.tr(
+            "Score the selected match on each of the next 365 nights (altitude, Moon, imaging "
+            "time) and show its best night and month. Double-clicking a match does the same."))
         self._btn_analyse.setEnabled(False)
         self._btn_analyse.clicked.connect(self._on_analyse)
         btn_row.addWidget(self._btn_analyse)
@@ -1025,6 +1065,8 @@ class ObjectSearchDialog(QDialog):
 
         name_edit = QLineEdit()
         name_edit.setPlaceholderText(self.tr("e.g. OU4, Squid Nebula…"))
+        name_edit.setToolTip(self.tr("Optional: the title of the results. Left empty, the "
+                                     "coordinates are used."))
 
         ra_edit = QLineEdit()
         ra_edit.setPlaceholderText(self.tr("81.629  or  5h26m31.2s  or  5:26:31.2"))
@@ -1080,7 +1122,7 @@ class ObjectSearchDialog(QDialog):
         self._progress.show()
         self._status.setText(self.tr("Computing yearly visibility for {0}…").format(name))
 
-        start = self.observer.get("date", datetime.now().strftime("%Y-%m-%d"))
+        start = _observer_night(self.observer)
         self._search_thread = ObjectSearchThread(
             ra, dec,
             self.observer["lat"], self.observer["lon"],
@@ -1097,6 +1139,8 @@ class ObjectSearchDialog(QDialog):
     def _do_search(self):
         query = self._search_box.text().strip()
         if not query:
+            point_at(self._search_box,
+                     self.tr("Type an object name here, then press Enter or click Search."))
             return
         if self._df is None:
             self._status.setText(self.tr("Catalog not loaded."))
@@ -1114,7 +1158,8 @@ class ObjectSearchDialog(QDialog):
         q_png   = _pk_to_png(q) if q_is_pk else q   # "pn-g 064.6+48.2"
 
         q_spaced = _re.sub(
-            r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?|pk|arp|vdb)\s*(\d)',
+            r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?|pk|arp|vdb|hcg|mbm|wr|hh'
+            r'|collinder|melotte|trumpler|stock|berkeley|king|ruprecht)\s*(\d)',
             r'\1 \2', q
         )
         q_compact = _re.sub(r'\s+', '', q)
@@ -1126,7 +1171,8 @@ class ObjectSearchDialog(QDialog):
             # Normalize PK → PN-G in catalog data too
             s = _re.sub(r'^pk\s*', 'pn-g ', s)
             return _re.sub(
-                r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?|vdb)\s*(\d)',
+                r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?|vdb|hcg|mbm|wr|hh'
+                r'|collinder|melotte|trumpler|stock|berkeley|king|ruprecht)\s*(\d)',
                 r'\1 \2', s
             )
 
@@ -1218,7 +1264,7 @@ class ObjectSearchDialog(QDialog):
         self._progress.show()
         self._status.setText(self.tr("Computing yearly visibility for {0}…").format(obj['name']))
 
-        start = self.observer.get("date", datetime.now().strftime("%Y-%m-%d"))
+        start = _observer_night(self.observer)
         self._search_thread = ObjectSearchThread(
             obj["ra"], obj["dec"],
             self.observer["lat"], self.observer["lon"],
@@ -1283,6 +1329,22 @@ _CHART_ROWS = None
 def _spaced_id(key: str) -> str:
     """'NGC281' -> 'NGC 281', 'IC59' -> 'IC 59' (the sky chart's canonical keys)."""
     return re.sub(r"^([A-Za-z]+)(\d)", r"\1 \2", key)
+
+
+# One checkbox for the cluster catalogs named for their discoverers (Collinder,
+# Melotte, Trumpler, ...): each is a Catalog value of its own in the CSV.
+_CLUSTERS_KEY = "__named_clusters__"
+
+
+def _cluster_catalogs() -> tuple:
+    from setiastro.saspro.wimi_sources import SAS_CLUSTER_CATS
+    return SAS_CLUSTER_CATS
+
+
+# The catalogs WIMS offered before 2026-12: a saved object-type filter only
+# knew their types, so a type it never saw is new, not one the user unticked.
+_LEGACY_TYPE_CATALOGS = ("Messier", "NGC", "IC", "Caldwell", "Abell", "Sharpless", "LBN", "LDN",
+                         "PNG", "Arp", "User")
 
 
 def _chart_catalog_rows() -> pd.DataFrame:
@@ -1670,6 +1732,12 @@ class CalculationThread(QThread):
             moon_coord = SkyCoord(ra=moon_body.ra.deg * u.deg,
                                   dec=moon_body.dec.deg * u.deg)
 
+            # A score covers one night, noon to noon. Score the night that
+            # holds Date+Time (the instant Alt/Az and the Moon are for): before
+            # noon, that night began the evening before. The night views use
+            # the same night (_night_date).
+            score_date = _night_date(self.date, self.time)
+
             if self.sort_by_score:
                 all_obj   = SkyCoord(ra=df["RA"].to_numpy() * u.deg,
                                      dec=df["Dec"].to_numpy() * u.deg)
@@ -1677,7 +1745,7 @@ class CalculationThread(QThread):
                 df["Score"] = _score_targets_batch(
                     df["RA"].to_numpy(), df["Dec"].to_numpy(),
                     self.latitude, self.longitude,
-                    self.date, self.timezone,
+                    score_date, self.timezone,
                     moon_seps, phase_pct,
                     horizon_points=self.horizon_points,
                     min_alt=self.min_altitude,
@@ -1692,7 +1760,7 @@ class CalculationThread(QThread):
                 df["Score"] = _score_targets_batch(
                     df["RA"].to_numpy(), df["Dec"].to_numpy(),
                     self.latitude, self.longitude,
-                    self.date, self.timezone,
+                    score_date, self.timezone,
                     moon_seps_trimmed, phase_pct,
                     horizon_points=self.horizon_points,
                     min_alt=self.min_altitude,
@@ -1975,6 +2043,29 @@ def _local_start_times(date_strs, tz_name, hour=12):
         nv = datetime.strptime(d, "%Y-%m-%d")
         out.append(local_tz.localize(datetime(nv.year, nv.month, nv.day, hour, 0)))
     return Time(out)
+
+
+def _night_date(date_str, time_str=None):
+    """The night (local noon to noon) that holds date_str time_str, named by
+    the date it starts on: before noon that is the day before (01:30 on the
+    4th is the night of the 3rd). The Score and every night view (visibility
+    plots, Weekly Score, Full Year, Field Rotation) use this night. Without a
+    readable time or date, date_str comes back unchanged."""
+    try:
+        hour = datetime.strptime(str(time_str or "").strip(), "%H:%M").hour
+        day = datetime.strptime(date_str, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return date_str
+    if hour >= 12:
+        return date_str
+    from datetime import timedelta
+    return (day - timedelta(days=1)).strftime("%Y-%m-%d")
+
+
+def _observer_night(observer):
+    """_night_date of an observer dict's Date and Time (today without a date)."""
+    return _night_date(observer.get("date") or datetime.now().strftime("%Y-%m-%d"),
+                       observer.get("time"))
 
 
 def _window_grid(t_start, steps):
@@ -2291,6 +2382,7 @@ class ObjectVisibilityDialog(QDialog):
             self.plot_widget.setYRange(-10, 90)
             self.plot_widget.addLine(y=0,  pen=pg.mkPen("w", width=1, style=Qt.PenStyle.DashLine))
             self.plot_widget.addLine(y=30, pen=pg.mkPen("g", width=1, style=Qt.PenStyle.DotLine))
+            _plot_mouse_tip(self.plot_widget)
             plot_lay.addWidget(self.plot_widget)
         else:
             plot_lay.addWidget(QLabel(self.tr("pyqtgraph not installed — plot unavailable.")))
@@ -2334,10 +2426,18 @@ class ObjectVisibilityDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
         open_finder = QPushButton(self.tr("Finder Chart…"))
+        open_finder.setToolTip(_tr(
+            "Open a Finder Chart centered on the object: a sky survey image with optional "
+            "labels and your camera's frame."))
         open_finder.clicked.connect(self._open_finder_chart)
         open_aladin = QPushButton(self.tr("Open in Aladin"))
+        open_aladin.setToolTip(_tr(
+            "Show the object in Aladin Lite, the CDS online sky atlas, in your web browser "
+            "(DSS2 color survey, 0.5° field)."))
         open_aladin.clicked.connect(self._open_aladin)
         open_astrobin = QPushButton(self.tr("Search AstroBin"))
+        open_astrobin.setToolTip(_tr("Search AstroBin for other people's images of this object, "
+                                     "in your web browser."))
         open_astrobin.clicked.connect(self._open_astrobin)
         close_btn = QPushButton(self.tr("Close"))
         close_btn.clicked.connect(self.close)
@@ -2369,7 +2469,7 @@ class ObjectVisibilityDialog(QDialog):
         lat = self.observer["lat"]
         lon = self.observer["lon"]
         tz  = self.observer["tz"]
-        date_str = self.observer["date"]
+        date_str = _observer_night(self.observer)   # the night Score covers
         name = self.item_data.get("name", self.tr("Object"))
 
         try:
@@ -2906,18 +3006,27 @@ class HorizonEditorDialog(QDialog):
         outer.setSpacing(6)
 
         info = QLabel(self.tr(
-            "Left-click empty area to add a point  •  "
+            "Click an empty spot on the plot to add a point to the line chosen under Edit  •  "
             "Drag a point to move it  •  "
             "Right-click a point to delete it  •  "
-            "North (0° / 360°) endpoints stay in sync"
+            "A point within 5° of north snaps to 0°, and the 0° and 360° ends always match"
         ))
         info.setStyleSheet("font-size: 10px; color: palette(window-text);")
         info.setWordWrap(True)
         outer.addWidget(info)
+        # what Load from File did goes here, so the instructions above stay
+        self._status_hint = QLabel("")
+        self._status_hint.setStyleSheet("font-size: 10px; color: palette(window-text);")
+        self._status_hint.setWordWrap(True)
+        self._status_hint.setVisible(False)
+        outer.addWidget(self._status_hint)
 
         mode_row = QHBoxLayout()
         mode_row.addWidget(QLabel(self.tr("Edit:")))
         self._rb_horizon = QRadioButton(self.tr("Horizon (lowest visible altitude)"))
+        self._rb_horizon.setToolTip(self.tr(
+            "Trees, roofs and hills: the lowest altitude you can see at each azimuth. Calculate "
+            "leaves out objects below it, and scores and plots count only the time above it."))
         self._rb_ceiling = QRadioButton(self.tr("Ceiling (highest visible altitude)"))
         self._rb_ceiling.setToolTip(self.tr(
             "For a balcony or an overhang: the highest altitude you can see at each "
@@ -2996,14 +3105,21 @@ class HorizonEditorDialog(QDialog):
         btn_row = QHBoxLayout()
 
         flat_btn = QPushButton(self.tr("Reset to Flat"))
+        flat_btn.setToolTip(self.tr("Remove every point of both lines: a flat horizon at 0° and "
+                                    "open sky up to the zenith."))
         flat_btn.clicked.connect(self._reset_flat)
         btn_row.addWidget(flat_btn)
 
         load_btn = QPushButton(self.tr("Load from File…"))
+        load_btn.setToolTip(self.tr(
+            "Load a horizon file: Stellarium .txt/.hrz (azimuth altitude per line) or CSV "
+            "(azimuth,altitude), in degrees. A third column, if present, is the ceiling."))
         load_btn.clicked.connect(self._load_file)
         btn_row.addWidget(load_btn)
 
         save_btn = QPushButton(self.tr("Save to File…"))
+        save_btn.setToolTip(self.tr("Save both lines as CSV, or as a Stellarium-style list when "
+                                    "the file name ends in .txt."))
         save_btn.clicked.connect(self._save_file)
         btn_row.addWidget(save_btn)
 
@@ -3250,7 +3366,9 @@ class HorizonEditorDialog(QDialog):
             pts = self._parse_horizon_file(path)
             if not pts:
                 QMessageBox.warning(self, self.tr("Load Horizon"),
-                                    self.tr("No valid horizon points found in file."))
+                                    self.tr("No valid horizon points found in this file. Each "
+                                            "line needs an azimuth and an altitude in degrees, "
+                                            "separated by a comma or spaces, such as: 90, 15"))
                 return
             self._lower = [[p[0], p[1]] for p in pts if p[0] < 359.999]
             self._ceil = ([[p[0], p[2]] for p in pts if p[0] < 359.999]
@@ -3328,17 +3446,11 @@ class HorizonEditorDialog(QDialog):
                       key=lambda p: p[0])
 
     def update_status_hint(self, msg: str):
-        """Update the info label if present, otherwise no-op."""
-        # Find the QLabel info widget (first child label in outer layout)
-        try:
-            layout = self.layout()
-            for i in range(layout.count()):
-                w = layout.itemAt(i).widget()
-                if isinstance(w, QLabel):
-                    w.setText(msg)
-                    return
-        except Exception:
-            pass
+        """Show a message under the instructions (which stay as they are)."""
+        lbl = getattr(self, "_status_hint", None)
+        if lbl is not None:
+            lbl.setText(msg)
+            lbl.setVisible(bool(msg))
 
     def _save_file(self):
         path, _ = QFileDialog.getSaveFileName(
@@ -3502,6 +3614,7 @@ class WhatsInMySkyDialog(QDialog):
             col.setContentsMargins(0, 0, 0, 6)
             lbl = QLabel(label_text)
             lbl.setStyleSheet("font-size: 11px; color: palette(window-text);")
+            lbl.setToolTip(widget.toolTip())       # the label names the field: same tip
             col.addWidget(lbl)
             col.addWidget(widget)
             return col
@@ -3515,6 +3628,26 @@ class WhatsInMySkyDialog(QDialog):
         self.timezone_combo     = QComboBox(); self.timezone_combo.addItems(pytz.all_timezones)
         self.timezone_combo.setFixedWidth(fixed_w)
         self.min_altitude_entry = QLineEdit("0.0"); self.min_altitude_entry.setFixedWidth(fixed_w)
+        self.latitude_entry.setToolTip(self.tr(
+            "Your site's latitude in degrees: north positive, south negative (30.5 or 30.5N; "
+            "-33.9 or 33.9S)."))
+        self.longitude_entry.setToolTip(self.tr(
+            "Your site's longitude in degrees: east positive, west negative (-90.1 or 90.1W). "
+            "Calculate compares it with the time zone and flips the sign of a plain number "
+            "that disagrees."))
+        self.date_entry.setToolTip(self.tr(
+            "Date of the moment to check, YYYY-MM-DD. The list is for this date and time; "
+            "the Score and the right-click night views cover the night that holds it "
+            "(before noon, the night that began the evening before)."))
+        self.time_entry.setToolTip(self.tr(
+            "Local time, 24-hour HH:MM (22:30). Altitude, Azimuth, transit and Moon distance "
+            "in the list are for this moment."))
+        self.timezone_combo.setToolTip(self.tr(
+            "Your site's time zone (America/Chicago, Europe/Berlin...). Click the box and type "
+            "the first letters to jump to it."))
+        self.min_altitude_entry.setToolTip(self.tr(
+            "Objects lower than this at the chosen time are left out. It is also the floor "
+            "for imaging time in scores and plots (0 = 20°). Typical: 20-30°."))
 
         for lbl, w in [(self.tr("Latitude"), self.latitude_entry),
                         (self.tr("Longitude (E+, W−)"), self.longitude_entry),
@@ -3546,6 +3679,10 @@ class WhatsInMySkyDialog(QDialog):
             ("Cederblad",     "Cederblad"),
             ("RCW",           "RCW"),
             ("Barnard",       "Barnard"),
+            ("Abell PN",      "Abell PN"),
+            ("Hickson",       "HCG"),
+            ("MBM",           "MBM"),
+            (QCoreApplication.translate("WimiSources", "Named clusters"), _CLUSTERS_KEY),
             (self.tr("User"),          "User"),
         ]
         for i, (label, key) in enumerate(catalogs):
@@ -3558,8 +3695,35 @@ class WhatsInMySkyDialog(QDialog):
                 ("Cederblad", "SkychartEngine", "Cederblad bright diffuse nebulae (1946)"),
                 ("RCW", "WimiSources", "RCW southern H-alpha emission regions (1960), with Gum numbers"),
                 ("Barnard", "WimiSources", "Barnard's dark nebulae (from the merged dark nebula "
-                                           "catalog of Dutra & Bica 2002)")):
+                                           "catalog of Dutra & Bica 2002)"),
+                ("Abell PN", "WimiSources",
+                 "Abell's 86 old planetary nebulae (1966): Abell 39, the Medusa (Abell 21)..."),
+                ("HCG", "WimiSources",
+                 "Hickson's 100 compact groups of galaxies: Stephan's Quintet is HCG 92"),
+                ("MBM", "WimiSources",
+                 "Magnani, Blitz & Mundy high-latitude molecular clouds: the integrated flux nebula"),
+                (_CLUSTERS_KEY, "WimiSources",
+                 "Star clusters known by their discoverers' names: Collinder, Melotte, Trumpler, Stock, "
+                 "Berkeley, King, Ruprecht, Teutsch... (from SIMBAD; those with a Messier, NGC or IC "
+                 "number come from OpenNGC)")):
             self.catalog_vars[key].setToolTip(QCoreApplication.translate(ctx, text))
+        for key, ctx, text in (
+                ("Messier", "SkychartEngine", "Messier catalog (110 objects)"),
+                ("Abell", "WimiSources", "Abell galaxy clusters (SASpro catalog)"),
+                ("Sharpless", "WimiSources", "Sharpless HII regions (SASpro catalog)"),
+                ("LBN", "WimiSources", "Lynds bright nebulae (SASpro catalog)"),
+                ("LDN", "WimiSources", "Lynds dark nebulae (SASpro catalog)"),
+                ("PNG", "WimiSources", "Galactic planetary nebulae (SASpro catalog)"),
+                ("Arp", "WimiSources", "Arp's Atlas of Peculiar Galaxies (SASpro catalog)")):
+            self.catalog_vars[key].setToolTip(QCoreApplication.translate(ctx, text))
+        self.catalog_vars["NGC"].setToolTip(self.tr(
+            "New General Catalogue (1888): galaxies, star clusters and nebulae"))
+        self.catalog_vars["IC"].setToolTip(self.tr(
+            "Index Catalogue, the NGC's supplement (1895, 1908): galaxies, star clusters and nebulae"))
+        self.catalog_vars["Caldwell"].setToolTip(self.tr(
+            "Caldwell catalog: 109 bright objects the Messier list leaves out"))
+        self.catalog_vars["User"].setToolTip(self.tr(
+            "Objects you added with Add Object…, kept in saspro_user_objects.csv in your home folder"))
         form.addWidget(cat_grid)
 
         # Framing: the equipment's field of view and a gate on frame fill
@@ -3573,7 +3737,9 @@ class WhatsInMySkyDialog(QDialog):
             "over the short side. Over 100% needs a mosaic. Sizes come from the sky chart "
             "catalogs (OpenNGC, Sharpless, LBN, LDN and others).")
         self.fill_gate_chk = QCheckBox(self.tr("Filter by frame fill"))
-        self.fill_gate_chk.setToolTip(fill_tip)
+        self.fill_gate_chk.setToolTip(
+            self.tr("Needs an equipment profile (above) for the frame size; grayed out without one.")
+            + "\n\n" + fill_tip)
         form.addWidget(self.fill_gate_chk)
         fill_row = QHBoxLayout()
         fill_row.setContentsMargins(18, 0, 0, 2)
@@ -3608,6 +3774,11 @@ class WhatsInMySkyDialog(QDialog):
         form.addWidget(_section(self.tr("RA/Dec Format")))
         self.ra_dec_degrees = QRadioButton(self.tr("Degrees"))
         self.ra_dec_hms     = QRadioButton("H:M:S / D:M:S")
+        self.ra_dec_degrees.setToolTip(self.tr(
+            "Show RA and Dec in the list as decimal degrees. Save CSV writes what the list shows."))
+        self.ra_dec_hms.setToolTip(self.tr(
+            "Show RA as hours:minutes:seconds and Dec as degrees:arcminutes:arcseconds. "
+            "Save CSV writes what the list shows."))
         self.ra_dec_degrees.setChecked(True)
         g = QButtonGroup(self)
         g.addButton(self.ra_dec_degrees); g.addButton(self.ra_dec_hms)
@@ -3632,6 +3803,9 @@ class WhatsInMySkyDialog(QDialog):
         left_vbox.addWidget(scroll, 1)
 
         calc_btn = QPushButton(self.tr("Calculate"))
+        calc_btn.setToolTip(self.tr(
+            "List the objects of the ticked catalogs and object types that are above Min Altitude "
+            "at this date and time. With no catalog ticked, every catalog is searched."))
         calc_btn.setFixedHeight(36)
         calc_btn.clicked.connect(self.start_calculation)
         calc_btn.setStyleSheet("margin: 6px 12px;")
@@ -3679,6 +3853,9 @@ class WhatsInMySkyDialog(QDialog):
         mid_vbox.setSpacing(4)
 
         type_hdr = QLabel(self.tr("OBJECT TYPES"))
+        type_hdr.setToolTip(self.tr(
+            "Only objects of the ticked types are listed (with every type unticked, nothing "
+            "is). Your choice is saved."))
         type_hdr.setStyleSheet(
             "font-size: 10px; font-weight: 500; color: palette(window-text);"
             "letter-spacing: 0.05em;")
@@ -3689,6 +3866,8 @@ class WhatsInMySkyDialog(QDialog):
         tog_row.setSpacing(4)
         tog_all_btn = QPushButton(self.tr("All"))
         tog_none_btn = QPushButton(self.tr("None"))
+        tog_all_btn.setToolTip(self.tr("Tick every object type"))
+        tog_none_btn.setToolTip(self.tr("Untick every object type, so you can tick just the few you want"))
         tog_all_btn.setFixedHeight(22)
         tog_none_btn.setFixedHeight(22)
         tog_all_btn.setStyleSheet("font-size: 10px;")
@@ -3727,7 +3906,8 @@ class WhatsInMySkyDialog(QDialog):
         toolbar = QHBoxLayout()
         toolbar.setContentsMargins(10, 6, 10, 6)
         toolbar.setSpacing(8)
-        self.status_label = QLabel(self.tr("Status: Idle"))
+        self.status_label = QLabel(self.tr("Status: {0}").format(self.tr(
+            "Set your location, date and time on the left, then click Calculate.")))
         self.status_label.setStyleSheet(
             "font-size: 11px; color: palette(window-text);")
         toolbar.addWidget(self.status_label, 1)
@@ -3767,21 +3947,34 @@ class WhatsInMySkyDialog(QDialog):
 
         add_btn      = QPushButton(self.tr("Add Object…")); add_btn.clicked.connect(self.add_custom_object)
         save_btn     = QPushButton(self.tr("Save CSV…"));   save_btn.clicked.connect(self.save_to_csv)
+        add_btn.setToolTip(self.tr(
+            "Add your own target (a name, then RA and Dec in decimal degrees) to the User "
+            "catalog, kept in saspro_user_objects.csv in your home folder."))
+        save_btn.setToolTip(self.tr("Save the list, as shown, to a CSV file."))
         settings_btn = QPushButton()
         if wrench_path and os.path.exists(wrench_path):
             settings_btn.setIcon(QIcon(wrench_path))
-            settings_btn.setToolTip(self.tr("Settings"))
         else:
             settings_btn.setText(self.tr("⚙ Settings"))
+        settings_btn.setToolTip(self.tr("Settings: how many objects Calculate lists (default 100)."))
         settings_btn.clicked.connect(self.open_settings)
 
         search_btn = QPushButton(self.tr("Search Object…"))
+        search_btn.setToolTip(self.tr(
+            "Find any catalog object by name, or type coordinates, and score it on every night "
+            "of the next 12 months to find its best dates. No Calculate needed."))
         search_btn.clicked.connect(self._open_object_search)
 
         horizon_btn = QPushButton(self.tr("🏔 Horizon…"))
+        horizon_btn.setToolTip(self.tr(
+            "Draw or load your local horizon (trees, buildings) and an optional ceiling. "
+            "Objects behind it are left out, and scores count only the time above it."))
         horizon_btn.clicked.connect(self.open_horizon_editor)
 
         fieldrot_btn = QPushButton(self.tr("🔄 Alt/Az Field Rotation…"))
+        fieldrot_btn.setToolTip(self.tr(
+            "Open the Alt/Az Field Rotation calculator for the site, date and time zone entered "
+            "here, prefilled with the object selected in the list, if any."))
         fieldrot_btn.clicked.connect(self._open_field_rotation)
 
         reset_btn = make_reset_button(self)
@@ -3809,6 +4002,12 @@ class WhatsInMySkyDialog(QDialog):
         sort_lbl.setStyleSheet("font-size: 11px;")
         self.sort_transit_rb = QRadioButton(self.tr("Closest to Transit"))
         self.sort_score_rb   = QRadioButton(self.tr("Best Nightly Score (Tip: Filter catalogs/types recommended — can be slow)"))
+        self.sort_transit_rb.setToolTip(self.tr(
+            "List the objects closest to transit (crossing the meridian, their highest point) "
+            "at the chosen time, before or after. Quick."))
+        self.sort_score_rb.setToolTip(self.tr(
+            "List the best scores for the whole night: 40% dark time above 30°, 35% Moon "
+            "distance and phase, 25% dark time above Min Altitude. Slow on big catalogs."))
         self.sort_transit_rb.setChecked(True)
         self.sort_transit_rb.setStyleSheet("font-size: 11px;")
         self.sort_score_rb.setStyleSheet("font-size: 11px;")
@@ -3821,7 +4020,9 @@ class WhatsInMySkyDialog(QDialog):
         sort_row.addStretch()
         right_vbox.addLayout(sort_row)
 
-        hint_lbl = QLabel(self.tr("Tip: right-click any object for visibility plot, SIMBAD details, planet separations and more."))
+        hint_lbl = QLabel(self.tr(
+            "Right-click an object in the list for its visibility plot, scores, finder chart, "
+            "SIMBAD details and more. Double-click it to search AstroBin for images of it."))
         hint_lbl.setStyleSheet("font-size: 10px; color: palette(window-text); padding: 2px 10px;")
         hint_lbl.setWordWrap(True)
         right_vbox.addWidget(hint_lbl, 0)
@@ -3831,6 +4032,23 @@ class WhatsInMySkyDialog(QDialog):
             "Name","RA","Dec","Altitude","Azimuth",
             "Min→Transit","B/A Transit","°from Moon",
             "Alt Name","Type","Magnitude","Size (arcmin)","Fill %","Score","Community"])
+        # the headers stay English (they are the CSV columns); their tooltips explain them
+        for col, tip in (
+                (3, self.tr("Degrees above the horizon at the chosen date and time")),
+                (4, self.tr("Compass direction at the chosen time: 0° north, 90° east, 180° south, 270° west")),
+                (5, self.tr("Minutes from the chosen time to the object's transit (its highest point), "
+                            "or since it: see B/A Transit")),
+                (6, self.tr("Before: the transit is still to come. After: it has passed.")),
+                (7, self.tr("Angle between the object and the Moon at the chosen time, in degrees")),
+                (11, self.tr("Catalog size in arcminutes, major x minor; without one, the catalog's "
+                             "note (Abell clusters: their galaxy count)")),
+                (12, self.tr("How much of your frame the object fills, from the equipment under "
+                             "Framing; over 100% needs a mosaic")),
+                (13, self.tr("Score for the night, 0-100: 40% dark time above 30°, 35% Moon distance "
+                             "and phase, 25% dark time above Min Altitude")),
+                (14, self.tr("✓: an image in the Seti Astro Community Atlas covers this object "
+                             "(filled in a few seconds after Calculate)"))):
+            self.tree.headerItem().setToolTip(col, tip)
         self.tree.setSortingEnabled(True)
         hdr = self.tree.header()
         hdr.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
@@ -3880,15 +4098,23 @@ class WhatsInMySkyDialog(QDialog):
             catalog = t.get_catalog_file_path()
         if not catalog or not os.path.exists(catalog):
             QMessageBox.warning(self, self.tr("Object Search"),
-                self.tr("Catalog not found. Please run Calculate once first."))
+                self.tr("The object catalog (celestial_catalog.csv) is missing from the SASpro "
+                        "installation. Reinstalling SASpro restores it."))
             return
         # Read observer fields directly from the UI — no Calculate needed
         try:
             lat = _parse_deg_with_suffix(self.latitude_entry.text(), "lat")
+        except ValueError:
+            point_at(self.latitude_entry, self.tr(
+                "Type your site's latitude here in degrees (30.5, or -33.9 for south), "
+                "then click Search Object again."))
+            return
+        try:
             lon = _parse_deg_with_suffix(self.longitude_entry.text(), "lon")
-        except ValueError as e:
-            QMessageBox.warning(self, self.tr("Object Search"),
-                self.tr("Invalid location — please fill in Latitude and Longitude first.\n{0}").format(e))
+        except ValueError:
+            point_at(self.longitude_entry, self.tr(
+                "Type your site's longitude here in degrees (-90.1 for west, 151.2 for east), "
+                "then click Search Object again."))
             return
 
         date_str = self.date_entry.text().strip()
@@ -3933,6 +4159,17 @@ class WhatsInMySkyDialog(QDialog):
 
         saved = self.settings.value("wims/type_filters", None)
         saved_set = set(saved) if isinstance(saved, list) else None
+        # The types the saved filter was chosen from. A type added since (a new
+        # catalog's 'Molecular Cloud') starts ticked: unticked, the catalog's
+        # own checkbox would show nothing.
+        known = self.settings.value("wims/type_filters_known", None)
+        if isinstance(known, list):
+            known_set = set(known)
+        elif saved_set is not None and "Catalog" in df.columns:
+            legacy = df["Catalog"].astype(str).isin(_LEGACY_TYPE_CATALOGS)
+            known_set = set(df.loc[legacy, "Type"].dropna().astype(str)) | {"(blank)"}
+        else:
+            known_set = None
 
         while self._type_filter_layout.count() > 1:
             item = self._type_filter_layout.takeAt(0)
@@ -3944,7 +4181,8 @@ class WhatsInMySkyDialog(QDialog):
         for typ in types:
             cb = QCheckBox(typ)
             cb.setStyleSheet("font-size: 11px;")
-            checked = (saved_set is None) or (typ in saved_set)
+            checked = ((saved_set is None) or (typ in saved_set)
+                       or (known_set is not None and typ not in known_set))
             cb.setChecked(checked)
             cb.stateChanged.connect(self._save_type_filters)
             self._type_filter_layout.insertWidget(
@@ -3973,6 +4211,7 @@ class WhatsInMySkyDialog(QDialog):
     def _save_type_filters(self):
         checked = [t for t, cb in self._type_filter_vars.items() if cb.isChecked()]
         self.settings.setValue("wims/type_filters", checked)
+        self.settings.setValue("wims/type_filters_known", list(self._type_filter_vars))
 
     # ─ Custom horizon handling ─────────────────────────────────────────────
     def _load_horizon_from_settings(self) -> list:
@@ -4010,16 +4249,44 @@ class WhatsInMySkyDialog(QDialog):
 
     def _open_field_rotation(self):
         """
-        Open the Alt/Az Field Rotation Calculator.
+        Open the Alt/Az Field Rotation Calculator for the site, date and time
+        zone in the fields now (not those of the last Calculate).
  
-        If a row is selected in the results tree, pre-fills Alt, Az, RA, Dec,
-        date, timezone, and target name so the night curve renders immediately.
+        If a row is selected in the results tree, pre-fills RA, Dec and target
+        name so the night curve renders immediately, and its Alt/Az when the
+        row was calculated for these same fields.
         """
         try:
-            lat = float(self.settings.value("latitude",  0.0))
-            lon = float(self.settings.value("longitude", 0.0))
-        except (TypeError, ValueError):
-            lat, lon = 0.0, 0.0
+            lat = _parse_deg_with_suffix(self.latitude_entry.text(), "lat")
+        except ValueError:
+            point_at(self.latitude_entry, self.tr(
+                "Type your site's latitude here in degrees (30.5, or -33.9 for south), "
+                "then click Alt/Az Field Rotation again."))
+            return
+        try:
+            lon = _parse_deg_with_suffix(self.longitude_entry.text(), "lon")
+        except ValueError:
+            point_at(self.longitude_entry, self.tr(
+                "Type your site's longitude here in degrees (-90.1 for west, 151.2 for east), "
+                "then click Alt/Az Field Rotation again."))
+            return
+        date_str = self.date_entry.text().strip()
+        try:
+            datetime.strptime(date_str, "%Y-%m-%d")
+        except ValueError:
+            date_str = None
+        tz_name = self.timezone_combo.currentText() or None
+        # the rows' Alt/Az belong to the last Calculate: use them only when
+        # that Calculate was for these fields
+        obs = self._observer or {}
+        try:
+            same_calc = (abs(float(obs["lat"]) - lat) < 1e-3
+                         and abs(float(obs["lon"]) - lon) < 1e-3
+                         and obs.get("date") == date_str
+                         and obs.get("time") == self.time_entry.text().strip()
+                         and obs.get("tz") == tz_name)
+        except (KeyError, TypeError, ValueError):
+            same_calc = False
  
         alt_prefill  = None
         az_prefill   = None
@@ -4030,11 +4297,12 @@ class WhatsInMySkyDialog(QDialog):
         sel = self.tree.selectedItems()
         if sel:
             item = sel[0]
-            try:
-                alt_prefill = float(item.text(3))   # column 3 = Altitude
-                az_prefill  = float(item.text(4))   # column 4 = Azimuth
-            except (ValueError, IndexError):
-                pass
+            if same_calc:
+                try:
+                    alt_prefill = float(item.text(3))   # column 3 = Altitude
+                    az_prefill  = float(item.text(4))   # column 4 = Azimuth
+                except (ValueError, IndexError):
+                    pass
             try:
                 data = self._item_data(item)
                 if data:
@@ -4044,13 +4312,6 @@ class WhatsInMySkyDialog(QDialog):
             except Exception:
                 pass
  
-        date_str = (self._observer.get("date")
-                    or self.date_entry.text().strip()
-                    or None)
-        tz_name  = (self._observer.get("tz")
-                    or self.timezone_combo.currentText()
-                    or None)
- 
         from setiastro.saspro.altaz_field_rotation import AltAzFieldRotationDialog
         dlg = AltAzFieldRotationDialog(
             lat=lat,
@@ -4059,7 +4320,8 @@ class WhatsInMySkyDialog(QDialog):
             az=az_prefill,
             ra_deg=ra_prefill,
             dec_deg=dec_prefill,
-            date_str=date_str,
+            # the night Score covers: after midnight, the one begun the evening before
+            date_str=_night_date(date_str, self.time_entry.text()),
             tz_name=tz_name,
             target_name=name_prefill,
             settings=self.settings,
@@ -4070,11 +4332,13 @@ class WhatsInMySkyDialog(QDialog):
     def _open_field_rotation_for(self, item):
         """
         Open the field rotation calculator pre-filled from a specific tree item.
-        Called from the context menu.
+        Called from the context menu. The row's Alt/Az were calculated for the
+        last Calculate's site, so that site is used (like the menu's other
+        plots), not the shared settings another window may have rewritten.
         """
         try:
-            lat = float(self.settings.value("latitude",  0.0))
-            lon = float(self.settings.value("longitude", 0.0))
+            lat = float(self._observer.get("lat", self.settings.value("latitude",  0.0)))
+            lon = float(self._observer.get("lon", self.settings.value("longitude", 0.0)))
         except (TypeError, ValueError):
             lat, lon = 0.0, 0.0
  
@@ -4098,9 +4362,13 @@ class WhatsInMySkyDialog(QDialog):
         except Exception:
             pass
  
-        date_str = (self._observer.get("date")
-                    or self.date_entry.text().strip()
-                    or None)
+        # the night Score covers (the row's Date+Time): after midnight, the
+        # night that began the evening before
+        if self._observer.get("date"):
+            date_str = _observer_night(self._observer)
+        else:
+            date_str = _night_date(self.date_entry.text().strip() or None,
+                                   self.time_entry.text())
         tz_name  = (self._observer.get("tz")
                     or self.timezone_combo.currentText()
                     or None)
@@ -4233,7 +4501,7 @@ class WhatsInMySkyDialog(QDialog):
         prog.setValue(0)
         prog.show()
 
-        start = self._observer.get("date", datetime.now().strftime("%Y-%m-%d"))
+        start = _observer_night(self._observer)
         thread = ObjectSearchThread(
             data["ra"], data["dec"],
             self._observer["lat"], self._observer["lon"],
@@ -4376,6 +4644,7 @@ class WhatsInMySkyDialog(QDialog):
         restore_controls(self._factory)
         self._set_all_type_filters(True)
         self.settings.remove("wims/type_filters")   # nothing saved = every type
+        self.settings.remove("wims/type_filters_known")
         self.object_limit = 100                      # default of the object_limit reads
         self.settings.setValue("object_limit", self.object_limit)
         # these two are otherwise saved only by Calculate
@@ -4384,19 +4653,46 @@ class WhatsInMySkyDialog(QDialog):
 
     # ── Calculation ───────────────────────────────────────────────────────
     def start_calculation(self):
+        orig_lat = self.latitude_entry.text()
+        orig_lon = self.longitude_entry.text()
+        date_str = self.date_entry.text().strip()
+        time_str = self.time_entry.text().strip()
+        tz_str   = self.timezone_combo.currentText()
+        # one field at a time, so the one to fix can be pointed at
         try:
-            orig_lat = self.latitude_entry.text()
-            orig_lon = self.longitude_entry.text()
-            latitude  = _parse_deg_with_suffix(orig_lat, "lat")
+            latitude = _parse_deg_with_suffix(orig_lat, "lat")
+        except ValueError:
+            point_at(self.latitude_entry, self.tr(
+                "Type your site's latitude here in degrees (30.5, or -33.9 for south), "
+                "then click Calculate again."))
+            return
+        try:
             longitude = _parse_deg_with_suffix(orig_lon, "lon")
-            self.latitude_entry.setText(_format_with_suffix(latitude,  "lat"))
-            self.longitude_entry.setText(_format_with_suffix(longitude, "lon"))
-            date_str = self.date_entry.text().strip()
-            time_str = self.time_entry.text().strip()
-            tz_str   = self.timezone_combo.currentText()
-            min_alt  = float(self.min_altitude_entry.text())
-        except ValueError as e:
-            self.update_status(self.tr("Invalid input: {0}").format(e)); return
+        except ValueError:
+            point_at(self.longitude_entry, self.tr(
+                "Type your site's longitude here in degrees (-90.1 for west, 151.2 for east), "
+                "then click Calculate again."))
+            return
+        try:
+            datetime.strptime(date_str, "%Y-%m-%d")
+        except ValueError:
+            point_at(self.date_entry, self.tr(
+                "Type the date here as YYYY-MM-DD (2026-03-21), then click Calculate again."))
+            return
+        try:
+            datetime.strptime(time_str, "%H:%M")
+        except ValueError:
+            point_at(self.time_entry, self.tr(
+                "Type the local time here as HH:MM, 24-hour (22:30), then click Calculate again."))
+            return
+        try:
+            min_alt = float(self.min_altitude_entry.text())
+        except ValueError:
+            point_at(self.min_altitude_entry, self.tr(
+                "Type the lowest altitude to list here, in degrees (20), then click Calculate again."))
+            return
+        self.latitude_entry.setText(_format_with_suffix(latitude,  "lat"))
+        self.longitude_entry.setText(_format_with_suffix(longitude, "lon"))
 
         warn, msg, _, central = _tz_vs_longitude_hint(tz_str, date_str, time_str, longitude)
         if warn:
@@ -4423,7 +4719,10 @@ class WhatsInMySkyDialog(QDialog):
             "horizon_points": self._horizon_points, 
         }
 
-        catalogs = [n for n, cb in self.catalog_vars.items() if cb.isChecked()]
+        catalogs = []
+        for n, cb in self.catalog_vars.items():
+            if cb.isChecked():
+                catalogs.extend(_cluster_catalogs() if n == _CLUSTERS_KEY else [n])
         type_filters = self._get_selected_types()
         fov, fill_gate = self._fill_request()
         self.calc_thread = CalculationThread(
@@ -4508,12 +4807,6 @@ class WhatsInMySkyDialog(QDialog):
             self.lunar_phase_image_label.clear()
 
     def on_calculation_complete(self, df, message):
-        # DEBUG — remove after confirming fix
-        if not df.empty and "Alt Name" in df.columns:
-            png_rows = df[df.get("Catalog", pd.Series(dtype=str)).astype(str).str.strip().str.upper() == "PNG"]
-            for _, r in png_rows.head(5).iterrows():
-                raw = r.get("Alt Name", "")
-                print(f"[DEBUG] Name={r['Name']!r}  AltName={raw!r}  type={type(raw)}")        
         if self._type_filter_vars == {} and not df.empty:
             try:
                 full_df = _load_full_catalog(self.catalog_file or "")

@@ -184,6 +184,7 @@ def apply_abe_via_preset(main_window, doc, preset: dict | None = None):
     # 🚫 No exclusion polygons in headless mode
     rng = np.random.default_rng(seed if seed >= 0 else None)
 
+    _pc_info = {}   # what the run used, for the process console (abe._describe_abe)
     corrected, bg = abe_run(
         src01,
         degree=degree, num_samples=num_samples, downsample=downsample, patch_size=patch_size,
@@ -194,6 +195,7 @@ def apply_abe_via_preset(main_window, doc, preset: dict | None = None):
         manual_points=manual_points,
         correction_mode=correction_mode,
         rng=rng,
+        info=_pc_info,
     )
 
     # --- Optional multiscale multiplicative-gradient refinement (headless) ---
@@ -228,6 +230,7 @@ def apply_abe_via_preset(main_window, doc, preset: dict | None = None):
                     except Exception:
                         pass
 
+            _est = "starless" if estimate_from is not corrected else "corrected"
             corrected = multiscale_gradient_correct(
                 corrected,
                 estimate_from=estimate_from,
@@ -244,8 +247,14 @@ def apply_abe_via_preset(main_window, doc, preset: dict | None = None):
                 protect_feather_frac=ms_cfg["feather_pct"] / 100.0,
                 protect_blur_px=ms_cfg["sigblur_px"],
                 progress_cb=None,
+                info=_pc_info.setdefault("ms", {}),
             )
+            _pc_info["ms"].update(
+                strength=ms_cfg["strength"], protect_k=ms_cfg["protect_k"], protect_grow=6,
+                sig_blur=ms_cfg["sigblur_px"], smooth=ms_cfg["smooth_px"],
+                residual=ms_cfg["include_residual"], estimate=_est)
         except Exception as e:
+            _pc_info["ms_failed"] = str(e)
             try:
                 if hasattr(main_window, "_log"):
                     main_window._log(f"[ABE/Multiscale] headless refinement failed ({e}); "
@@ -293,6 +302,11 @@ def apply_abe_via_preset(main_window, doc, preset: dict | None = None):
     )
     doc.apply_edit(out_masked.astype(np.float32, copy=False),
                    step_name=step_name, metadata=meta)
+    try:   # process console: the same lines as the dialog's Apply
+        from .abe import _describe_abe
+        _describe_abe(_pc_info, bg, {"abe": {"degree": degree, "use_rbf": use_rbf}}, bool(mid))
+    except Exception:
+        pass
 
     if make_bg_doc and bg is not None:
         dm = getattr(main_window, "docman", None)

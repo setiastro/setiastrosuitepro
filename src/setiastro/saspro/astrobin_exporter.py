@@ -30,6 +30,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QGuiApplication
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # Optional XISF support (skip .xisf if not importable)
 try:
@@ -161,14 +163,17 @@ class FilterIdDialog(QDialog):
 
         # Help row
         help_row = QHBoxLayout()
-        help_label = QLabel(self.tr("Edit filter names and their AstroBin numeric IDs."))
+        help_label = QLabel(self.tr("Type each filter name as your FITS headers write it, "
+                                    "then its AstroBin ID. Click a cell to edit it."))
         help_btn = QToolButton(self)
         help_btn.setText("?")
         help_btn.setToolTip(self.tr("Open AstroBin Equipment Explorer (Filters)"))
         help_btn.clicked.connect(lambda: webbrowser.open(ASTROBIN_FILTER_URL))
 
         self.load_db_btn = QPushButton(self)
-        self.load_db_btn.setToolTip(self.tr("Search or load the offline filters database."))
+        self.load_db_btn.setToolTip(self.tr(
+            "Load a CSV of AstroBin filters (columns id, brand, name) so ID cells suggest "
+            "matches as you type. Once it is loaded, this button searches it."))
         self.load_db_btn.clicked.connect(self._on_offline_action)
 
         help_row.addWidget(help_label)
@@ -186,6 +191,9 @@ class FilterIdDialog(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.AllEditTriggers)
+        self.table.setToolTip(self.tr(
+            "Filter names must match the FILTER value in your headers exactly, including case. "
+            "With the offline database loaded, typing in an ID cell lists matching filters."))
 
         # Offline DB → completer
         self._load_offline_db()
@@ -221,6 +229,8 @@ class FilterIdDialog(QDialog):
         row_actions = QHBoxLayout()
         self.btn_add = QPushButton(self.tr("Add row"));    self.btn_add.clicked.connect(self._add_row)
         self.btn_del = QPushButton(self.tr("Delete selected")); self.btn_del.clicked.connect(self._delete_selected_rows)
+        self.btn_del.setToolTip(self.tr("Remove the selected rows. Ctrl-click or Shift-click "
+                                        "rows to select several."))
         row_actions.addWidget(self.btn_add); row_actions.addWidget(self.btn_del); row_actions.addStretch(1)
         root.addLayout(row_actions)
 
@@ -367,8 +377,15 @@ class FilterIdDialog(QDialog):
 
     def _open_offline_search(self):
         if not getattr(self, "_offline_rows", None):
-            QMessageBox.information(self, self.tr("No DB"), self.tr("Offline filters database not loaded yet."))
-            return
+            if ask_action(self, self.tr("No DB"), self.tr(
+                    "The offline AstroBin filters database isn't loaded yet."),
+                    [Action("load", self.tr("Load the Filters CSV…"), "recommended",
+                            self.tr("Picks the AstroBin filters CSV, loads it, then opens "
+                                    "the search."))], icon="info") != "load":
+                return
+            self._on_offline_action()
+            if not getattr(self, "_offline_rows", None):
+                return
 
         dlg = QDialog(self); dlg.setWindowTitle(self.tr("Search AstroBin Filters (offline)"))
         v = QVBoxLayout(dlg)
@@ -383,6 +400,8 @@ class FilterIdDialog(QDialog):
         hdr.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         tbl.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         tbl.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        tbl.setToolTip(self.tr("Double-click a filter, or select it and click OK, to put its ID "
+                               "into the row you had selected."))
         v.addWidget(tbl, 1)
 
         rows = sorted(self._offline_rows, key=lambda r: (r.get("brand","").lower(), r.get("name","").lower()))
@@ -461,6 +480,8 @@ class FilterProfileDialog(QDialog):
         self._name_edit.setMinimumWidth(220)
         save_lay.addWidget(self._name_edit, 1)
         save_btn = QPushButton(self.tr("Save"))
+        save_btn.setToolTip(self.tr("Save the current active filter map (shown at the bottom) "
+                                    "under this name."))
         save_btn.clicked.connect(self._on_save)
         save_lay.addWidget(save_btn)
         outer.addWidget(save_box)
@@ -472,6 +493,8 @@ class FilterProfileDialog(QDialog):
         self._list = QListWidget()
         self._list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._list.itemDoubleClicked.connect(self._on_load)
+        self._list.setToolTip(self.tr("Click a profile to preview it below. Double-click it to "
+                                      "load it as the active filter map."))
         list_lay.addWidget(self._list, 1)
 
         # Preview of selected profile's mappings
@@ -484,6 +507,8 @@ class FilterProfileDialog(QDialog):
 
         btn_row = QHBoxLayout()
         load_btn   = QPushButton(self.tr("Load selected"))
+        load_btn.setToolTip(self.tr("Make the selected profile the active filter map and "
+                                    "close this window."))
         load_btn.clicked.connect(self._on_load)
         delete_btn = QPushButton(self.tr("Delete selected"))
         delete_btn.clicked.connect(self._on_delete)
@@ -539,25 +564,31 @@ class FilterProfileDialog(QDialog):
     def _on_save(self):
         name = self._name_edit.text().strip()
         if not name:
-            QMessageBox.warning(self, self.tr("Profile name required"),
-                                self.tr("Please enter a name for this profile."))
+            point_at(self._name_edit,
+                     self.tr("Type a name for this profile here first, then click Save."))
             return
-
-        profiles = self._get_profiles()
-        if name in profiles:
-            ans = QMessageBox.question(
-                self, self.tr("Overwrite profile?"),
-                self.tr("A profile named '{0}' already exists.\nOverwrite it?").format(name),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if ans != QMessageBox.StandardButton.Yes:
-                return
 
         if not self.current_map:
             QMessageBox.warning(self, self.tr("Nothing to save"),
                                 self.tr("The current filter map is empty — nothing was saved."))
             return
+
+        profiles = self._get_profiles()
+        if name in profiles:
+            ans = ask_action(
+                self, self.tr("Overwrite profile?"),
+                self.tr("A profile named '{0}' already exists.").format(name),
+                [Action("rename", self.tr("Save Under Another Name"), "recommended",
+                        self.tr("Keeps the existing profile; type a new name, then click Save.")),
+                 Action("overwrite", self.tr("Overwrite"), "risky",
+                        self.tr("Replaces the saved profile '{0}' with the current filter "
+                                "map.").format(name))])
+            if ans == "rename":
+                self._name_edit.setFocus()
+                self._name_edit.selectAll()
+                point_at(self._name_edit, self.tr("Type a new name for this profile, then click Save."))
+            if ans != "overwrite":
+                return
 
         self._save_profile_fn(name, self.current_map)
         self._name_edit.clear()
@@ -576,8 +607,9 @@ class FilterProfileDialog(QDialog):
     def _on_load(self):
         item = self._list.currentItem()
         if item is None:
-            QMessageBox.information(self, self.tr("No selection"),
-                                    self.tr("Please select a profile to load."))
+            point_at(self._list,
+                     self.tr("Click a profile in this list first, then Load selected "
+                             "(or double-click the profile)."))
             return
         profiles = self._get_profiles()
         mp = profiles.get(item.text(), {})
@@ -593,17 +625,17 @@ class FilterProfileDialog(QDialog):
     def _on_delete(self):
         item = self._list.currentItem()
         if item is None:
-            QMessageBox.information(self, self.tr("No selection"),
-                                    self.tr("Please select a profile to delete."))
+            point_at(self._list,
+                     self.tr("Click the profile you want to delete in this list first."))
             return
         name = item.text()
-        ans = QMessageBox.question(
+        ans = ask_action(
             self, self.tr("Delete profile?"),
             self.tr("Delete profile '{0}'? This cannot be undone.").format(name),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if ans != QMessageBox.StandardButton.Yes:
+            [Action("delete", self.tr("Delete Profile"), "risky",
+                    self.tr("Removes the saved profile '{0}'.").format(name))],
+            cancel_label=self.tr("Keep Profile"))
+        if ans != "delete":
             return
         self._del_profile_fn(name)
         self._refresh_list()
@@ -650,6 +682,13 @@ class AstrobinExportTab(QWidget):
         self.btn_open = QPushButton(self.tr("Select Folder…")); self.btn_open.clicked.connect(self.open_directory)
         self.btn_add_files = QPushButton(self.tr("Add Files…")); self.btn_add_files.clicked.connect(self.open_files)
         self.btn_clear = QPushButton(self.tr("Clear")); self.btn_clear.clicked.connect(self.clear_images)
+        self.btn_open.setToolTip(self.tr("Choose a folder of light frames. Every .fit, .fits and "
+                                         ".xisf file in it and its subfolders is read, replacing "
+                                         "the current list."))
+        self.btn_add_files.setToolTip(self.tr("Add individual FITS or XISF files to the current "
+                                              "list. Files already listed are skipped."))
+        self.btn_clear.setToolTip(self.tr("Remove all files from the list, the table and the "
+                                          "CSV preview. No files are changed."))
         btn_row.addWidget(self.btn_open); btn_row.addWidget(self.btn_add_files); btn_row.addWidget(self.btn_clear)
         btn_row.addStretch(1)
         lyt.addLayout(btn_row)
@@ -664,6 +703,9 @@ class AstrobinExportTab(QWidget):
         self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.tree.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
         self.tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.tree.setToolTip(self.tr("Your frames grouped by the OBJECT, FILTER and exposure in "
+                                     "their headers. Untick a group or a file to leave it out "
+                                     "of the CSV."))
         self.tree.itemChanged.connect(self._on_tree_item_changed)
         lyt.addWidget(self.tree)
 
@@ -715,19 +757,59 @@ class AstrobinExportTab(QWidget):
         grid.addWidget(self.mean_fwhm_edit, 2, 3)
 
         self.noon_cb = QCheckBox(self.tr("Group nights noon → noon (local time)"))
-        self.noon_cb.setToolTip(self.tr("Prevents splitting a single observing night at midnight."))
+        self.noon_cb.setToolTip(self.tr("Frames taken after midnight keep the previous evening's "
+                                        "date, so one night is not split in two. Uses your "
+                                        "computer's time zone."))
         self.noon_cb.setChecked(True)       # the saved value is applied by _load_defaults
         self.noon_cb.toggled.connect(self._recompute)
         grid.addWidget(self.noon_cb, 2, 4, 1, 2)
 
         grid.addItem(QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum), 2, 4, 1, 2)
 
+        # one tooltip per input, shared with the label to its left
+        for (r, c), ed, tip in (
+            ((0, 0), self.fnum_edit, self.tr(
+                "Your telescope's focal ratio, for example 5.6. It is not read from the "
+                "headers; this value goes into every row.")),
+            ((0, 2), self.darks_edit, self.tr(
+                "How many dark frames you calibrated with. Used when the frames' headers "
+                "have no DARK value.")),
+            ((0, 4), self.flats_edit, self.tr(
+                "How many flat frames you calibrated with. Used when the frames' headers "
+                "have no FLAT value.")),
+            ((1, 0), self.flatdarks_edit, self.tr(
+                "How many flat-darks (dark flats) you calibrated with. Used when the "
+                "frames' headers have no FLATDARK value.")),
+            ((1, 2), self.bias_edit, self.tr(
+                "How many bias frames you calibrated with. Used when the frames' headers "
+                "have no BIAS value.")),
+            ((1, 4), self.bortle_edit, self.tr(
+                "Bortle class of your sky, 1 (darkest) to 9 (inner city). Used when the "
+                "frames' headers have no BORTLE value.")),
+            ((2, 0), self.mean_sqm_edit, self.tr(
+                "Average sky quality meter reading in magnitudes per square arcsecond; higher "
+                "is darker (about 21.5 is a dark rural sky). Used when the headers have no MEAN_SQM.")),
+            ((2, 2), self.mean_fwhm_edit, self.tr(
+                "Average star FWHM (seeing) for the session. Used when the frames' headers "
+                "have no MEAN_FWHM value.")),
+        ):
+            ed.setToolTip(tip)
+            lbl = grid.itemAtPosition(r, c)
+            if lbl is not None and lbl.widget() is not None:
+                lbl.widget().setToolTip(tip)
+
         # Filter mapping row
         map_row = QHBoxLayout()
         self.filter_summary = QLabel(self._filters_summary_text()); map_row.addWidget(self.filter_summary)
         self.btn_edit_filters = QPushButton(self.tr("Manage Filter IDs…")); self.btn_edit_filters.clicked.connect(self._edit_filters)
+        self.btn_edit_filters.setToolTip(self.tr(
+            "Match the filter names in your headers to AstroBin's numeric filter IDs. "
+            "A filter shown in red in the table has no ID yet."))
         map_row.addWidget(self.btn_edit_filters)
         self.btn_profiles = QPushButton(self.tr("Filter Profiles…"))
+        self.btn_profiles.setToolTip(self.tr(
+            "Save the current filter ID map under a name, or load a saved one, for example "
+            "one per filter wheel."))
         self.btn_profiles.clicked.connect(self._manage_profiles)
         map_row.addWidget(self.btn_profiles)        
         qmark = QToolButton(self); qmark.setText("?")
@@ -750,6 +832,9 @@ class AstrobinExportTab(QWidget):
         hdr_tbl.setMinimumSectionSize(50)
         self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.table.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.table.setToolTip(self.tr(
+            "One row per night, filter and exposure length, as AstroBin will import it. "
+            "A filter in red has no AstroBin ID yet; set it with Manage Filter IDs…"))
         rlyt.addWidget(self.table, 1)
 
         # CSV preview
@@ -761,6 +846,10 @@ class AstrobinExportTab(QWidget):
         act_row = QHBoxLayout()
         self.btn_refresh = QPushButton(self.tr("Recompute")); self.btn_refresh.clicked.connect(self._recompute)
         self.btn_copy_csv = QPushButton(self.tr("Copy CSV")); self.btn_copy_csv.clicked.connect(self._copy_csv_to_clipboard)
+        self.btn_refresh.setToolTip(self.tr("Rebuild the table and CSV from the ticked files. "
+                                            "This normally happens on its own when you change anything."))
+        self.btn_copy_csv.setToolTip(self.tr("Copy the CSV to the clipboard, ready to paste into "
+                                             "the acquisition CSV import on AstroBin."))
         act_row.addWidget(self.btn_refresh); act_row.addWidget(self.btn_copy_csv); act_row.addStretch(1)
         rlyt.addLayout(act_row)
 
@@ -848,7 +937,9 @@ class AstrobinExportTab(QWidget):
                     paths.append(os.path.join(root, fn))
         paths.sort(key=self._natural_key)
         if not paths:
-            QMessageBox.information(self, self.tr("No Images"), self.tr("No .fit/.fits/.xisf files found."))
+            QMessageBox.information(self, self.tr("No Images"), self.tr(
+                "No .fit, .fits or .xisf files were found in that folder or its subfolders. "
+                "Choose the folder that holds your light frames."))
             return
         self.file_paths = paths
         self._read_headers(); self._build_tree(); self._recompute()
@@ -1229,8 +1320,14 @@ class AstrobinExportTab(QWidget):
 
     def _copy_csv_to_clipboard(self):
         txt = self._rows_to_csv_str()
-        if not txt.strip():
-            QMessageBox.information(self, self.tr("Nothing to copy"), self.tr("There is no CSV content yet."))
+        if not self.rows or not txt.strip():
+            # the CSV always has its header line, so "no rows" is the real test
+            if self.records:
+                point_at(self.tree, self.tr("Tick at least one file in this list; only ticked "
+                                            "files go into the CSV."))
+            else:
+                point_at(self.btn_open, self.tr("There is nothing to copy yet. Load your light "
+                                                "frames first: click Select Folder… or Add Files…"))
             return
         QGuiApplication.clipboard().setText(txt)
         QMessageBox.information(self, self.tr("Copied"), self.tr("CSV copied to clipboard."))

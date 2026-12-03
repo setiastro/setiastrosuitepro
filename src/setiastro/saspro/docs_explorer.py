@@ -257,6 +257,8 @@ class DocsExplorerDialog(QDialog):
             top.addWidget(b)
         self.search = QLineEdit(self)
         self.search.setPlaceholderText(self.tr("Search all pages (Ctrl+F)"))
+        self.search.setToolTip(self.tr(
+            "The list keeps only the pages that contain every word you type. Press Enter to open the best match."))
         self.search.setClearButtonEnabled(True)
         top.addWidget(self.search, 1)
         root.addLayout(top)
@@ -280,7 +282,7 @@ class DocsExplorerDialog(QDialog):
         bottom.addWidget(self.lbl_count)
         bottom.addStretch(1)
         self.btn_wiki = QPushButton(self.tr("Open the Online Wiki..."), self)
-        self.btn_wiki.setToolTip(WIKI_URL)
+        self.btn_wiki.setToolTip(self.tr("Open the SASpro wiki on GitHub in your web browser: {0}").format(WIKI_URL))
         self.btn_wiki.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(WIKI_URL)))
         bottom.addWidget(self.btn_wiki)
         self.btn_close = QPushButton(self.tr("Close"), self)

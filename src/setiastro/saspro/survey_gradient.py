@@ -99,6 +99,8 @@ from setiastro.saspro.autostretch import autostretch as hard_autostretch
 from PyQt6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
@@ -1022,6 +1024,75 @@ for _name, _info in SURVEYS.items():
     _info["availability"] = _SURVEY_AVAILABILITY.get(_name, "verified")
 
 
+# What "Switch to <survey> and Retry" offers when the chosen survey covers too
+# little of the field (NSNS stops at dec -16, SDSS is 36% of sky, SHASSA stops
+# at dec +15). Keyed by the kind of image; each list is best first.
+# coverage_fallback() skips the survey already in use, anything whose
+# availability tag says it cannot fetch (unavailable / moved) and anything
+# whose dec range misses the field centre, and prefers "verified" over a
+# degraded tag. Nothing is offered when the survey in use is itself all-sky:
+# that miss is not a footprint problem.
+#   colour      DSS2 colour FITS (real blue once CDS is back, "degraded" while
+#               it is down), else the 8-bit DSS2 colour tiles (real red + blue)
+#   mono        DSS2 red: all-sky, and mirrored off CDS
+#   narrowband  SHASSA below dec +15 (7x finer), else the all-sky Finkbeiner
+#               H-alpha composite: the southern order the help page gives
+# Chosen 2026-12-03 for Frank to confirm.
+_COVERAGE_FALLBACK = {
+    "colour": ("DSS2 colour (red / synth / blue) — all sky",
+               "DSS2 colour from 8-bit tiles (all sky) — colour"),
+    "mono": ("DSS2 red (all sky) — mono",),
+    "narrowband": ("SHASSA Ha (south, dec < +15) — mono",
+                   "Finkbeiner Ha composite (all sky) — mono"),
+}
+
+# A survey built from any of these line-map trees counts as narrowband.
+_LINE_TREES = ("/halpha", "/oiii", "/sii", "/ohs8",
+               SHASSA_HA["hips"], VTSS_HA["hips"], FINKBEINER_HA["hips"])
+
+
+def _survey_is_all_sky(name: str) -> bool:
+    info = SURVEYS.get(name) or {}
+    return (float(info.get("dec_min", -90.0)) <= -90.0
+            and info.get("dec_max") is None)
+
+
+def _survey_is_narrowband(name: str) -> bool:
+    for ch in (SURVEYS.get(name) or {}).get("channels") or []:
+        hips = ch.get("hips", "") if isinstance(ch, dict) else ""
+        if any(hips.endswith(t) for t in _LINE_TREES):
+            return True
+    return False
+
+
+def coverage_fallback(current: str, *, colour_image: bool,
+                      dec: float | None = None) -> str | None:
+    """The survey to offer when `current` covers too little of the field
+    (see _COVERAGE_FALLBACK), or None when there is nothing better."""
+    if current not in SURVEYS or _survey_is_all_sky(current):
+        return None
+    if _survey_is_narrowband(current):
+        kind = "narrowband"
+    else:
+        kind = "colour" if colour_image else "mono"
+    usable = []
+    for name in _COVERAGE_FALLBACK[kind]:
+        info = SURVEYS.get(name)
+        if info is None or name == current:
+            continue
+        if info.get("availability", "verified") in ("unavailable", "moved"):
+            continue
+        if not _survey_is_all_sky(name):
+            if dec is None or not (float(info.get("dec_min", -90.0)) <= dec
+                                   <= float(info.get("dec_max", 90.0))):
+                continue
+        usable.append(name)
+    for name in usable:
+        if SURVEYS[name].get("availability", "verified") == "verified":
+            return name
+    return usable[0] if usable else None
+
+
 def mirrors_for(hips_id: str) -> list[str]:
     """Direct HiPS base URLs registered for a hips id (may be empty)."""
     for info in SURVEYS.values():
@@ -1139,6 +1210,17 @@ def _work_shape(H: int, W: int, long_side: int) -> tuple[int, int]:
 
 class SurveyFetchError(RuntimeError):
     """Raised when the reference cutout cannot be obtained or is unusable."""
+
+
+class SurveyCoverageError(SurveyFetchError):
+    """The reference arrived but covers too little of the field. Carries the
+    numbers so the dialog can offer a survey that does cover it."""
+
+    def __init__(self, message: str, *, coverage: float,
+                 dec: float | None = None):
+        super().__init__(message)
+        self.coverage = float(coverage)
+        self.dec = dec
 
 
 def _flatten_to_2d(data, h: int, w: int) -> np.ndarray:
@@ -1703,12 +1785,57 @@ def _fetch_via_tiles(qw: WCS, h: int, w: int, base_url: str,
     return res
 
 
-# Hosts that did not answer at all this session. During the 2026 CDS outage a
-# colour fetch walks four CDS routes in turn and each one burns its full
-# connect timeout, so a single failed channel cost ~84 s of staring at a
-# progress bar before the error appeared. Once a host has proved unreachable
-# there is nothing to learn by waiting for it again.
-_DEAD_HOSTS: set[str] = set()
+# Hosts that did not answer at all. During the 2026 CDS outage a colour fetch
+# walks four CDS routes in turn and each one burns its full connect timeout,
+# so a single failed channel cost ~84 s of staring at a progress bar before
+# the error appeared. Once a host has proved unreachable there is nothing to
+# learn by waiting for it again -- for a while. The memory expires after
+# DEAD_HOST_TTL_S: it used to last the whole session, so one network blip
+# (Windows then caches the failed DNS lookups for minutes) made every survey
+# fail until the tool was reopened. A host still down costs one 2.5 s
+# pre-flight per TTL.
+DEAD_HOST_TTL_S = 90.0
+
+
+class _ExpiringHosts:
+    """The set operations _DEAD_HOSTS is used with (add / in / iterate /
+    clear), with each entry forgotten DEAD_HOST_TTL_S after it was added."""
+
+    def __init__(self, ttl: float):
+        self._ttl = float(ttl)
+        self._t: dict[str, float] = {}
+
+    def _prune(self) -> None:
+        import time as _time
+        now = _time.monotonic()
+        for h, t0 in list(self._t.items()):
+            if now - t0 > self._ttl:
+                del self._t[h]
+
+    def add(self, host: str) -> None:
+        import time as _time
+        self._t[host] = _time.monotonic()
+
+    def discard(self, host: str) -> None:
+        self._t.pop(host, None)
+
+    def clear(self) -> None:
+        self._t.clear()
+
+    def __contains__(self, host) -> bool:
+        self._prune()
+        return host in self._t
+
+    def __iter__(self):
+        self._prune()
+        return iter(list(self._t))
+
+    def __len__(self) -> int:
+        self._prune()
+        return len(self._t)
+
+
+_DEAD_HOSTS = _ExpiringHosts(DEAD_HOST_TTL_S)
 
 
 # Result of the TCP pre-flight, per host, for this session. Separate from
@@ -1745,7 +1872,8 @@ def _host_reachable(url: str, *, timeout: float = CONNECT_TIMEOUT) -> bool:
 
     host = _host_of(url)
     cached = _HOST_ALIVE.get(host)
-    if cached is not None:
+    # a failure is believed only while _DEAD_HOSTS still remembers it
+    if cached is True or (cached is False and host in _DEAD_HOSTS):
         return cached
 
     port = 80 if url.lower().startswith("http://") else 443
@@ -3013,6 +3141,10 @@ def _robust_joint_fit(ref: np.ndarray, tgt: np.ndarray, *, degree: int = 1,
 #                              Headless core
 # =============================================================================
 
+# Below this fraction of the field covered by the reference, a run stops.
+MIN_COVERAGE = 0.25
+
+
 def survey_gradient_model(
     image: np.ndarray,
     header,
@@ -3028,7 +3160,7 @@ def survey_gradient_model(
     protect_k: float = 3.0,
     protect_grow: int = 3,
     seed: int = 42,
-    min_coverage: float = 0.25,
+    min_coverage: float = MIN_COVERAGE,
     progress_cb=None,
     reference: np.ndarray | None = None,
     user_exclusion: np.ndarray | None = None,
@@ -3125,13 +3257,15 @@ def survey_gradient_model(
     # malformed and the server handed back an empty frame. Those look identical
     # from the array alone, so say which one it is by HOW empty it came back.
     if coverage < float(min_coverage):
+        _dec = None
         try:
             c = work_wcs.pixel_to_world(w / 2.0, h / 2.0)
             where = f"Field centre: RA={c.ra.deg:.5f}  Dec={c.dec.deg:+.5f}"
+            _dec = float(c.icrs.dec.deg)
         except Exception:
             where = ""
         if coverage == 0.0:
-            raise SurveyFetchError(
+            raise SurveyCoverageError(
                 "The reference came back with NO usable pixels at all "
                 "(100% non-finite).\n\n"
                 f"{where}\n\n"
@@ -3140,15 +3274,17 @@ def survey_gradient_model(
                 "genuine footprint miss on a partially covered survey "
                 "normally returns a mix. Check the [SRGC] trace in the log "
                 "for the exact URL and WCS that were sent, and compare the "
-                "centre above against the survey's footprint."
+                "centre above against the survey's footprint.",
+                coverage=coverage, dec=_dec,
             )
-        raise SurveyFetchError(
+        raise SurveyCoverageError(
             f"The reference covers only {coverage*100:.1f}% of this field "
             f"(minimum {min_coverage*100:.0f}%).\n\n"
             f"{where}\n\n"
             "Partial coverage like this is consistent with the field running "
             "off the edge of the survey. NSNS stops at dec -16; the DSS2 "
-            "options are all-sky."
+            "options are all-sky.",
+            coverage=coverage, dec=_dec,
         )
 
     if np.any(valid):
@@ -3763,12 +3899,17 @@ def _guard_deleted(fn):
 
 
 def ensure_solved_header(parent, img: np.ndarray, header, *, label: str,
-                         settings=None, ask: bool = True):
+                         settings=None, ask: bool = True,
+                         ref_name: str | None = None):
     """
     Return a header carrying a celestial WCS, plate-solving if need be.
 
     Returns (header, solved_now). Raises SurveyFetchError when there is still
     no WCS afterwards -- SRGC cannot do anything without one, in either image.
+
+    `label` is English, for the log and error text. The question asked is
+    about the target image, or, with `ref_name`, about the user's reference
+    image of that name.
 
     The solve is CONFIRMED, not automatic. A blind solve walks a quad index
     and can run for minutes, and it needs the Gaia databases downloaded; doing
@@ -3788,17 +3929,23 @@ def ensure_solved_header(parent, img: np.ndarray, header, *, label: str,
         )
 
     if parent is not None:
-        reply = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ref_name is None:
+            _msg = _tr("This image is not plate-solved (no WCS in its header), so the "
+                       "reference cannot be lined up with it.")
+        else:
+            _msg = _tr("The reference image ({0}) is not plate-solved (no WCS in its "
+                       "header), so it cannot be lined up with this image.").format(ref_name)
+        reply = ask_action(
             parent, _tr("Plate solve needed"),
-            _tr("{0} has no WCS, so the reference cannot be matched to it.\n"
-                "\n"
-                "Run the Gaia plate solver on it now?\n"
-                "\n"
-                "With no pointing in the header this falls back to a BLIND solve, which searches the quad index and can take a few minutes. It needs the Gaia databases to be downloaded.").format(label),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+            _msg,
+            [Action("solve", _tr("Plate Solve and Continue"), "recommended",
+                    _tr("Solves it with the Gaia plate solver, then carries on. With no "
+                        "pointing in the header this is a BLIND solve, which searches the "
+                        "quad index and can take a few minutes; it needs the Gaia databases "
+                        "to be downloaded."))],
+            icon="question")
+        if reply != "solve":
             raise SurveyFetchError(
                 f"{label} is not plate-solved. SRGC fetches and aligns the "
                 f"reference by sky coordinates, so a solution is required."
@@ -4234,15 +4381,13 @@ class SurveyGradientDialog(QDialog):
         self.cmb_source.addItem(
             self.tr("My own image (dual scope / wider frame)"), "user")
         self.cmb_source.setToolTip(
-            self.tr("Survey: a published all-sky dataset of the same field.\n\n"
-            "My own image: a frame YOU took of the same field, typically the\n"
-            "wide scope on a dual rig. It must cover the whole target field\n"
-            "and be plate-solved (SRGC will offer to solve it if not).\n\n"
-            "A simultaneous wide frame is the better reference when you have\n"
-            "one: it saw the same sky on the same night. The one thing to\n"
-            "watch is that it must not carry the SAME gradient -- if it does,\n"
-            "b absorbs it and there is nothing left to subtract. Check the\n"
-            "reference share in diagnostics.")
+            self.tr("Survey: a published all-sky dataset of the same field, downloaded "
+            "for you.\n\n"
+            "My own image: a frame you took of the same field, typically with the wide "
+            "scope on a dual rig. It must cover the whole target field and be "
+            "plate-solved (SRGC offers to solve it if not). It must not carry the same "
+            "gradient as your image, or the fit treats that gradient as real sky and "
+            "removes nothing.")
         )
         self.cmb_source.currentIndexChanged.connect(self._source_changed)
 
@@ -4250,6 +4395,9 @@ class SurveyGradientDialog(QDialog):
         for name in SURVEYS:
             self.cmb_survey.addItem(name, userData=name)
         self.cmb_survey.currentTextChanged.connect(self._survey_changed)
+        self.cmb_survey.setToolTip(self.tr(
+            "The online sky survey used as the reference. The note below describes it "
+            "and warns when it cannot be reached right now."))
 
         # User reference: an open document, or a file on disk.
         self._user_ref = None        # (image, header, label) once loaded
@@ -4276,11 +4424,9 @@ class SurveyGradientDialog(QDialog):
         self.sp_work.setSingleStep(256)
         self.sp_work.setValue(1024)
         self.sp_work.setToolTip(
-            self.tr("Long side of the grid the reference is fetched on and both\n"
-            "backgrounds are modelled at.\n\n"
-            "A gradient is low-frequency by definition and NSNS is ~10 arcsec,\n"
-            "so there is nothing above this scale to recover. Larger is slower\n"
-            "and makes the fetch heavier without improving the correction.")
+            self.tr("Long side, in pixels, of the grid the reference is downloaded on and "
+            "both backgrounds are modeled at. Gradients are smooth, so larger only makes "
+            "the download slower and heavier. Default 1024.")
         )
 
         self.sp_degree = QSpinBox()
@@ -4299,13 +4445,11 @@ class SurveyGradientDialog(QDialog):
         self.sp_exclude.setValue(50)
         self.sp_exclude.setSuffix(" %")
         self.sp_exclude.setToolTip(
-            self.tr("Fraction of the SURVEY's brightest pixels that are off-limits\n"
-            "to sampling (_exclude_bright_regions, same as gradient_abe and\n"
-            "the stacking suite use).\n\n"
-            "The survey decides, not your frame — your gradient must not\n"
-            "disqualify a location or the fit starves on the bright side.\n\n"
-            "Raise it on a field dominated by a big object (M31, M42).\n"
-            "Lower it on sparse fields where 50% is needlessly strict.")
+            self.tr("Share of the reference's brightest pixels where no sample point may be "
+            "placed. The reference decides, not your image, so your own gradient cannot "
+            "rule out a spot.\n\n"
+            "Raise it on a field dominated by a big object (M31, M42); lower it on sparse "
+            "fields where 50% is needlessly strict.")
         )
 
         self.sp_protect = QDoubleSpinBox()
@@ -4326,6 +4470,9 @@ class SurveyGradientDialog(QDialog):
 
         self.chk_rbf = QCheckBox(self.tr("RBF refinement on both backgrounds"))
         self.chk_rbf.setChecked(True)
+        self.chk_rbf.setToolTip(self.tr(
+            "After the polynomial, fit a flexible surface to both backgrounds (yours and "
+            "the reference's) so irregular gradients are followed too. Slower."))
 
         # ---- multiplicative refinement -----------------------------------
         # Dust motes, internal reflections and filter-edge shadows are
@@ -4360,10 +4507,14 @@ class SurveyGradientDialog(QDialog):
                 "the smooth gradient the additive stage already removed."))
 
         self.sp_ms_strength = QDoubleSpinBox()
-        self.sp_ms_strength.setRange(0.0, 2.0)
+        # 1.0 at most: multiscale_gradient_correct blends the correction in
+        # and clips strength to 0..1, as ADBE's own 0-100% control does.
+        self.sp_ms_strength.setRange(0.0, 1.0)
         self.sp_ms_strength.setSingleStep(0.1)
         self.sp_ms_strength.setDecimals(2)
         self.sp_ms_strength.setValue(1.0)
+        self.sp_ms_strength.setToolTip(self.tr(
+            "How much of the dust-mote correction to apply: 1.0 = full, lower eases it in."))
 
         self.sp_ms_protect = QDoubleSpinBox()
         self.sp_ms_protect.setRange(0.5, 20.0)
@@ -4426,6 +4577,11 @@ class SurveyGradientDialog(QDialog):
         _msf.addRow(self.tr("Protect k (MAD):"), self.sp_ms_protect)
         _msf.addRow(self.chk_ms_stars)
         _msf.addRow(self.chk_ms_survey_protect)
+        for _f, _w in ((_bandw, self.sp_ms_lo), (self.sp_ms_strength, self.sp_ms_strength),
+                       (self.sp_ms_protect, self.sp_ms_protect)):
+            _l = _msf.labelForField(_f)
+            if _l is not None:
+                _l.setToolTip(_w.toolTip())
         self.w_ms = QWidget(); self.w_ms.setLayout(_msf)
         self.w_ms.setVisible(False)
 
@@ -4500,6 +4656,14 @@ class SurveyGradientDialog(QDialog):
         form.addRow(self.chk_ms)
         form.addRow("", self.w_ms)
         form.addRow(self.tr("Strength:"), self.sp_strength)
+        # Row labels carry their field's tooltip too.
+        self.row_survey_label.setToolTip(self.cmb_survey.toolTip())
+        self.row_userref_label.setToolTip(self.cmb_refdoc.toolTip())
+        for _w in (self.cmb_source, self.sp_work, self.sp_degree, self.sp_samples,
+                   self.sp_patch, self.sp_exclude, self.sp_protect, self.sp_strength):
+            _l = form.labelForField(_w)
+            if _l is not None:
+                _l.setToolTip(_w.toolTip())
 
         self.lbl_note = QLabel("")
         self.lbl_note.setWordWrap(True)
@@ -4526,6 +4690,12 @@ class SurveyGradientDialog(QDialog):
         self.pane_bgr = _PreviewPane()
         self.pane_pts = _PreviewPane()
         self.pane_target.on_polygons_changed = self._exclusions_changed
+        self.pane_target.label.setToolTip(self.tr(
+            "Left-drag to draw an exclusion zone. Ctrl+drag, Space+drag or middle-drag "
+            "pans; the wheel zooms."))
+        for _p in (self.pane_ref, self.pane_grad, self.pane_bgt, self.pane_bgr,
+                   self.pane_pts):
+            _p.label.setToolTip(self.tr("Wheel zooms; drag pans."))
 
         def _tb(txt, tip, slot):
             b = QToolButton()
@@ -4534,9 +4704,8 @@ class SurveyGradientDialog(QDialog):
             b.clicked.connect(slot)
             return b
 
-        self.lbl_draw_hint = QLabel(self.tr("\u270e drag to exclude  ·  ctrl/space/middle-drag pans  ·  wheel zooms"))
-        self.lbl_draw_hint.setStyleSheet(
-            "font-size:10px; color: palette(placeholderText);")
+        self.lbl_draw_hint = QLabel(self.tr("\u270e Left-drag on the image: exclusion zone  ·  Ctrl/Space/middle-drag: pan  ·  Wheel: zoom"))
+        soft_text(self.lbl_draw_hint, "font-size:10px;")
         # Static text, but long: let it be squeezed instead of setting the
         # toolbar's minimum width.
         self.lbl_draw_hint.setSizePolicy(QSizePolicy.Policy.Ignored,
@@ -4718,7 +4887,8 @@ class SurveyGradientDialog(QDialog):
         # for, and driving it still propagates through the handler.
         self.cmb_bgstretch = self._bg_combos[0]
         self.tabs.addTab(self.pane_pts, self.tr("Sample points"))
-        self.tabs.setTabToolTip(0, self.tr("The result, and where you draw exclusions."))
+        self.tabs.setTabToolTip(0, self.tr("The result, and where you draw exclusion zones "
+                                   "(left-drag on the image)."))
         self.tabs.setTabToolTip(1, self.tr("The fetched reference. Check it is the "
                                    "right sky and the right way up."))
         self.tabs.setTabToolTip(2, self.tr("What is being subtracted. If you can see "
@@ -4750,7 +4920,14 @@ class SurveyGradientDialog(QDialog):
             "than after a full model run. The fetch is cached, so carrying\n"
             "on costs no second download."))
         self.btn_run = QPushButton(self.tr("2. Model && Correct"))
+        self.btn_run.setToolTip(self.tr(
+            "Model your background and the reference's, remove the difference and show the "
+            "result. Your image is unchanged until Apply. Grayed out while running or when "
+            "no image is open."))
         self.btn_apply = QPushButton(self.tr("Apply"))
+        self.btn_apply.setToolTip(self.tr(
+            "Write the corrected image into your document as an undoable step. Available "
+            "after 2. Model & Correct."))
         self.btn_diag = QPushButton(self.tr("Run diagnostics"))
         self.btn_diag.setToolTip(
             self.tr("Probe every route for the selected survey with a tiny cutout and\n"
@@ -4937,6 +5114,13 @@ class SurveyGradientDialog(QDialog):
         else:
             self.setWindowTitle(
                 f"{base} - {self.tr('no image (drag the grip to a bundle)')}")
+            try:
+                self.status.setText(self.tr(
+                    "No image to correct yet. Open an image (File > Open, or drag a "
+                    "file onto SASpro), then click its window; SRGC picks it up. Or "
+                    "drag the grip onto a view bundle."))
+            except Exception:
+                pass
         try:
             for _b in (self.btn_fetch, self.btn_run):
                 _b.setEnabled(self.doc is not None)
@@ -5282,6 +5466,54 @@ class SurveyGradientDialog(QDialog):
         return (meta.get("wcs_header") or meta.get("original_header")
                 or meta.get("header"))
 
+    def _offer_coverage_switch(self, img, coverage: float, dec,
+                               details: str = "") -> bool:
+        """
+        The chosen survey covers too little of this field. Offer the survey
+        coverage_fallback() picks for this kind of image and switch to it on
+        yes. True means switched: the caller runs its step again.
+        """
+        if self._source() != "survey":
+            return False
+        cur = self.cmb_survey.currentText()
+        a = np.asarray(img)
+        alt = coverage_fallback(cur, colour_image=(a.ndim == 3 and a.shape[2] >= 3),
+                                dec=dec)
+        if alt is None:
+            return False
+        info = SURVEYS.get(cur) or {}
+        lo = float(info.get("dec_min", -90.0))
+        hi = float(info.get("dec_max", 90.0))
+        if coverage > 0.0:
+            text = self.tr("{0} covers only {1:.0f}% of this field; at least {2:.0f}% is "
+                           "needed. The field runs off the edge of that survey.").format(
+                cur, coverage * 100.0, MIN_COVERAGE * 100.0)
+        elif dec is not None and not (lo <= dec <= hi):
+            text = self.tr("{0} does not reach this field: its centre is at Dec {1:+.1f}°, "
+                           "and that survey covers Dec {2:+.0f}° to {3:+.0f}°.").format(
+                cur, dec, lo, hi)
+        else:
+            text = self.tr("{0} returned no data for this field: the field is outside "
+                           "that survey, or the request failed.").format(cur)
+        if _survey_is_all_sky(alt):
+            detail = self.tr("Covers the whole sky. Fetches its reference and runs this "
+                             "step again.")
+        else:
+            detail = self.tr("Covers this field's declination. Fetches its reference and "
+                             "runs this step again.")
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("Survey does not cover this field"), text,
+            [Action("switch",
+                    self.tr("Switch to {0} and Retry").format(alt.split(" — ")[0]),
+                    "recommended", detail)],
+            details=details)
+        if choice != "switch" or not _widget_alive(self):
+            return False
+        _log(f"coverage {coverage*100:.1f}% on '{cur}': switching to '{alt}'")
+        self.cmb_survey.setCurrentText(alt)
+        return True
+
     # ---- run ------------------------------------------------------------
     @_guard_deleted
     def _do_fetch_reference(self):
@@ -5297,8 +5529,13 @@ class SurveyGradientDialog(QDialog):
         """
         img = self._source_float()
         if img is None:
-            QMessageBox.information(self, self.tr("No image"),
-                                    self.tr("No image in the active document."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
+            return
+        if self._source() == "user" and not self._user_ref:
+            point_at(self.cmb_refdoc, self.tr(
+                "Choose your reference image here (one of your open images), "
+                "or click From file… to load one from disk."))
             return
         self._save_settings()
         self.btn_fetch.setEnabled(False)
@@ -5369,6 +5606,23 @@ class SurveyGradientDialog(QDialog):
         self._redraw()
         self._set_status(self._describe_reference(ref, where,
                                                   self._ref_info))
+
+        # Too little of the field covered for a run: offer a survey that
+        # covers it now, with this reference on screen, not after Run fails.
+        if self._source() == "survey":
+            _fin = np.isfinite(np.asarray(ref))
+            if _fin.ndim == 3:
+                _fin = _fin.all(axis=2)
+            _cov = float(_fin.mean()) if _fin.size else 0.0
+            if _cov < MIN_COVERAGE:
+                _dec = None
+                try:
+                    _dec = float(work_wcs.pixel_to_world(
+                        w / 2.0, h / 2.0).icrs.dec.deg)
+                except Exception:
+                    pass
+                if self._offer_coverage_switch(img, _cov, _dec):
+                    self._do_fetch_reference()
 
     def _ms_toggled(self, on: bool):
         self.w_ms.setVisible(bool(on))
@@ -5563,7 +5817,13 @@ class SurveyGradientDialog(QDialog):
     def _do_run(self):
         img = self._source_float()
         if img is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("No image in the active document."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
+            return
+        if self._source() == "user" and not self._user_ref:
+            point_at(self.cmb_refdoc, self.tr(
+                "Choose your reference image here (one of your open images), "
+                "or click From file… to load one from disk."))
             return
 
         hdr = self._header()
@@ -5617,8 +5877,13 @@ class SurveyGradientDialog(QDialog):
             )
         except SurveyFetchError as e:
             self._set_status(self.tr("Failed"))
-            QMessageBox.warning(self, self.tr("Survey reference"), str(e))
             self.btn_run.setEnabled(True)
+            if (isinstance(e, SurveyCoverageError)
+                    and self._offer_coverage_switch(img, e.coverage, e.dec,
+                                                    details=str(e))):
+                self._do_run()
+                return
+            QMessageBox.warning(self, self.tr("Survey reference"), str(e))
             return
         except Exception as e:
             self._set_status(self.tr("Error"))
@@ -5787,7 +6052,7 @@ class SurveyGradientDialog(QDialog):
 
         ref_hdr, solved = ensure_solved_header(
             self, ref_img, ref_hdr, label=f"The reference image ({label})",
-            settings=QSettings())
+            settings=QSettings(), ref_name=label)
         if not _widget_alive(self):
             raise SurveyFetchError("The dialog was closed during the solve.")
         if solved:
@@ -6037,7 +6302,7 @@ class SurveyGradientDialog(QDialog):
             # show. Say so instead of raising a KeyError.
             self._set_status(
                 self.tr("Only the reference has been fetched so far — "
-                "run '2. Model && Correct' to see this view."))
+                "click 2. Model & Correct to see this view."))
             return
         overlay_pts = False
         # Set by the linear background path: that mapping is already a
@@ -6113,7 +6378,7 @@ class SurveyGradientDialog(QDialog):
                 if _stale:
                     self._set_status(
                         self.tr("Strength changed — this preview is the additive "
-                        "correction only. Re-run '2. Model && Correct' to "
+                        "correction only. Re-run '2. Model & Correct' to "
                         "redo the dust-mote refinement at the new strength."))
         elif mode == "Gradient removed":
             g = np.asarray(self._result["gradient_small"], dtype=np.float32)
@@ -6459,8 +6724,8 @@ class SurveyGradientDialog(QDialog):
             buf = self._render_buffer(small)
             self.pane_target.set_image(buf, img_hw=(H, W))
             self._set_status(
-                self.tr("Draw exclusion zones now if you need them, then "
-                "'1. Fetch Reference' or '2. Model && Correct'."))
+                self.tr("Draw exclusion zones now if you need them (left-drag on the "
+                "Target image), then click 1. Fetch Reference or 2. Model & Correct."))
         except Exception as e:
             _log(f"could not show the source image: {_brief(e)}")
 
@@ -6507,7 +6772,7 @@ class SurveyGradientDialog(QDialog):
                                 else self.tr("{0} exclusion zones").format(n)))
         if self._result is not None and not self._result.get("preview_only"):
             self._set_status(
-                self.tr("{0} exclusion zone(s) drawn — re-run '2. Model && Correct' so they take effect on the sampling and the dust-mote refinement.").format(n))
+                self.tr("Exclusion zones changed — re-run '2. Model & Correct' so they take effect on the sampling and the dust-mote refinement."))
 
     # ---- apply ----------------------------------------------------------
     def _sync_push_button(self, *_):
@@ -6559,17 +6824,14 @@ class SurveyGradientDialog(QDialog):
         """
         import os
         if self._result is None:
-            QMessageBox.information(
-                self, self.tr("Nothing to push"),
-                self.tr("Run '1. Fetch Reference' or '2. Model && Correct' "
-                "first."))
+            point_at(self.btn_run, self.tr(
+                "Nothing to push yet. Click 2. Model & Correct first (or 1. Fetch "
+                "Reference to push just the reference), then push the view."))
             return
         if self._result.get("preview_only") and mode != "Reference":
-            QMessageBox.information(
-                self, self.tr("Nothing to push"),
-                self.tr("Only the reference has been fetched so far, so there "
-                "is no gradient and no modelled background yet. Run "
-                "'2. Model && Correct' first."))
+            point_at(self.btn_run, self.tr(
+                "Only the reference has been fetched so far, so this view does not "
+                "exist yet. Click 2. Model & Correct, then push it."))
             return
 
         mw = self._main
@@ -6779,11 +7041,8 @@ class SurveyGradientDialog(QDialog):
 
     def _do_apply(self):
         if self.doc is None:
-            QMessageBox.information(
-                self, self.tr("No image"),
-                self.tr("This dialog is not pointed at an image. Open one, "
-                        "or drag the grip onto a view bundle to run on its "
-                        "files."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             return
         if self._result is None:
             return

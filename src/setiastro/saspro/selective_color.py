@@ -16,6 +16,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtWidgets import QSizePolicy
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
 
 # ---------------------------------------------------------------------
 # Small helpers
@@ -34,16 +36,19 @@ def _to_pixmap(img01: np.ndarray) -> QPixmap:
     return QPixmap.fromImage(qimg)
 
 def _rgb_to_hsv01(img01: np.ndarray) -> np.ndarray:
+    """HSV with every channel in [0, 1] (H = degrees / 360), float32.
+    cv2 converts float32 directly (H in degrees, S and V in 0..1), so the
+    mask sees full precision; it went through 8 bits before (H in 2-degree
+    steps, S and V in 1/255 steps, anything under 1/510 black)."""
     if cv2 is None:
         raise RuntimeError("OpenCV (cv2) is required for Selective Color.")
-    # expects 8-bit for best speed
-    u8 = _to_uint8_rgb(img01)
-    hsv = cv2.cvtColor(u8, cv2.COLOR_RGB2HSV)  # H in [0,180], S,V in [0,255]
-    out = np.empty_like(hsv, dtype=np.float32)
-    out[...,0] = hsv[...,0].astype(np.float32) / 180.0  # 0..1
-    out[...,1] = hsv[...,1].astype(np.float32) / 255.0
-    out[...,2] = hsv[...,2].astype(np.float32) / 255.0
-    return out
+    a = np.clip(np.asarray(img01, dtype=np.float32), 0.0, 1.0)
+    if a.ndim == 2:
+        a = np.repeat(a[..., None], 3, axis=2)
+    np.nan_to_num(a, copy=False)
+    hsv = cv2.cvtColor(a, cv2.COLOR_RGB2HSV)   # H in degrees, S,V in [0,1]
+    hsv[..., 0] *= np.float32(1.0 / 360.0)     # 0..1
+    return hsv
 
 def _luminance01(img01: np.ndarray) -> np.ndarray:
     if img01.ndim == 2:
@@ -146,8 +151,8 @@ def _hue_mask(img01: np.ndarray,
     "lightness" (bright pixels get the most).
 
     hsv01, when given, is the image's HSV with every channel in [0, 1]
-    (H = degrees / 360) and is used instead of the 8-bit conversion, so a
-    caller can work from float data (Mask Creation's soft colour masks).
+    (H = degrees / 360) and is used instead of converting img01, so a
+    caller can pass a precomputed subset (Mask Creation's soft colour masks).
     """
     hsv  = _rgb_to_hsv01(img01) if hsv01 is None else hsv01   # H in [0..1)
     Hdeg = _rem360(hsv[..., 0] * 360.0).astype(np.float32)
@@ -292,17 +297,36 @@ def _apply_selective_adjustments(img01: np.ndarray,
                 out = _apply_chroma_boost(out, m, chroma)
         else:
             if abs(sat) > 0:
-                hsv = _rgb_to_hsv01(out)
-                hsv[..., 1] = np.clip(hsv[..., 1] * (1.0 + sat * m), 0.0, 1.0)
-                # HSV->RGB using cv2 (expects 8-bit)
-                hv = (hsv[..., 0] * 180.0).astype(np.uint8)
-                sv = (hsv[..., 1] * 255.0).astype(np.uint8)
-                vv = (hsv[..., 2] * 255.0).astype(np.uint8)
-                hsv8 = np.stack([hv, sv, vv], axis=-1)
-                rgb8 = cv2.cvtColor(hsv8, cv2.COLOR_HSV2RGB)
-                out = rgb8.astype(np.float32) / 255.0
+                out = _apply_hsv_saturation(out, m, sat)
 
     return np.clip(out, 0.0, 1.0)
+
+def _apply_hsv_saturation(rgb01: np.ndarray, m01: np.ndarray, sat: float) -> np.ndarray:
+    """
+    HSV saturation change S' = clip(S * (1 + sat * m), 0, 1) with H and V
+    held, in float32. With H and V fixed each channel is V - (V - c) * S'/S,
+    so no HSV round trip is needed (the cv2 one it replaces sent the whole
+    frame through 8 bits, masked or not). Pixels with m = 0 come back bit
+    for bit.
+    """
+    rgb = np.asarray(rgb01, dtype=np.float32)
+    r, g_, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    # channel-wise max/min: 8x faster than max(axis=-1) on HWC
+    V = np.maximum(np.maximum(r, g_), b)
+    d = np.minimum(np.minimum(r, g_), b)
+    np.subtract(V, d, out=d)                                  # S * V
+    k = np.float32(sat) * np.asarray(m01, dtype=np.float32)
+    k += np.float32(1.0)
+    np.maximum(k, np.float32(0.0), out=k)
+    # S' tops out at 1 (lowest channel at 0): there the factor is V / d
+    np.maximum(d, np.float32(1e-30), out=d)
+    np.divide(V, d, out=d)
+    np.minimum(k, d, out=k)
+    k -= np.float32(1.0)
+    out = rgb - V[..., None]                                  # c' = c + (c - V)(k - 1)
+    out *= k[..., None]
+    out += rgb
+    return np.clip(out, 0.0, 1.0, out=out)
 
 def _apply_chroma_boost(rgb01: np.ndarray, m01: np.ndarray, chroma: float) -> np.ndarray:
     """
@@ -513,7 +537,8 @@ class SelectiveColorCorrection(QDialog):
         self.docman = doc_manager
         self.document = document
         if self.document is None or getattr(self.document, "image", None) is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             self.close(); return
 
         # one full-frame copy (np.clip makes it); astype() + .copy() made two more
@@ -586,6 +611,9 @@ class SelectiveColorCorrection(QDialog):
         # Small/fast preview toggle (placed with the preview's view toggles)
         self.cb_small_preview = QCheckBox(self.tr("Small-sized Preview (fast)"))
         self.cb_small_preview.setChecked(True)
+        self.cb_small_preview.setToolTip(self.tr(
+            "Work on a copy reduced to 1200 px on the long side so the preview "
+            "updates quickly. Apply always uses the full-resolution image."))
         self.cb_small_preview.toggled.connect(self._recompute_mask_and_preview)
 
         # ---------- SCROLLABLE CONTROLS (placed inside a QScrollArea) ----------
@@ -610,9 +638,15 @@ class SelectiveColorCorrection(QDialog):
 
         # Preset
         row_preset = QHBoxLayout()
-        row_preset.addWidget(QLabel(self.tr("Preset:")))
+        tip_preset = self.tr(
+            "Color range to select. A preset sets the wheel and Hue start/end for "
+            "you; changing those switches to Custom.")
+        lbl_preset = QLabel(self.tr("Preset:"))
+        lbl_preset.setToolTip(tip_preset)
+        row_preset.addWidget(lbl_preset)
         self.dd_preset = QComboBox()
         self.dd_preset.addItems(["Custom"] + list(_PRESETS.keys()))
+        self.dd_preset.setToolTip(tip_preset)
         self.dd_preset.currentTextChanged.connect(self._on_preset_change)
         row_preset.addWidget(self.dd_preset, 1)
         gm.addLayout(row_preset)
@@ -624,6 +658,10 @@ class SelectiveColorCorrection(QDialog):
         self.hue_wheel = HueWheel(start_deg=65, end_deg=158)
         self.hue_wheel.setMinimumSize(130, 130)
         self.hue_wheel.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        self.hue_wheel.setToolTip(self.tr(
+            "Click or drag on the wheel to move the nearer of its two handles; the "
+            "highlighted arc between them is the selected hue range. A black dot "
+            "marks the hue last clicked on the preview."))
         gh.addWidget(self.hue_wheel, 0, 0, 4, 1, Qt.AlignmentFlag.AlignTop)
 
         # Wheel -> sliders/spins (so dragging wheel updates UI and mask)
@@ -655,30 +693,54 @@ class SelectiveColorCorrection(QDialog):
         self.hue_wheel.rangeChanged.connect(_wheel_to_sliders)
 
         # Helper: integer slider + spin (0..360)
-        def _deg_pair(grid: QGridLayout, label: str, row: int):
-            grid.addWidget(QLabel(label), row, 1)
+        def _deg_pair(grid: QGridLayout, label: str, row: int, tip: str = ""):
+            lab = QLabel(label)
+            lab.setToolTip(tip)
+            grid.addWidget(lab, row, 1)
             sld = QSlider(Qt.Orientation.Horizontal)
             sld.setRange(0, 360); sld.setSingleStep(1); sld.setPageStep(10)
             spn = QSpinBox(); spn.setRange(0, 360)
+            sld.setToolTip(tip); spn.setToolTip(tip)
             sld.valueChanged.connect(spn.setValue)
             spn.valueChanged.connect(sld.setValue)
             grid.addWidget(sld, row, 2)
             grid.addWidget(spn, row, 3)
             return sld, spn
 
-        self.sl_h1, self.sp_h1 = _deg_pair(gh, self.tr("Hue start (°):"), 0)
-        self.sl_h2, self.sp_h2 = _deg_pair(gh, self.tr("Hue end (°):"),   1)
+        self.sl_h1, self.sp_h1 = _deg_pair(gh, self.tr("Hue start (°):"), 0, self.tr(
+            "Where the hue range begins, in degrees: 0 red, 60 yellow, 120 green, "
+            "180 cyan, 240 blue, 300 magenta. The range runs up to Hue end and may "
+            "wrap past 360."))
+        self.sl_h2, self.sp_h2 = _deg_pair(gh, self.tr("Hue end (°):"),   1, self.tr(
+            "Where the hue range ends, in degrees (0 red, 120 green, 240 blue). If "
+            "it is lower than Hue start, the range wraps through red at 0/360."))
         self.sp_h1.setValue(65); self.sp_h2.setValue(158)
 
-        gh.addWidget(QLabel(self.tr("Smoothness (deg):")), 2, 1)
+        tip_smooth = self.tr(
+            "Feathers both ends of the hue range so hues just outside it are partly "
+            "selected. Higher = gentler color transitions; 0 = hard cut. Default 10°.")
+        lbl_smooth = QLabel(self.tr("Smoothness (deg):"))
+        lbl_smooth.setToolTip(tip_smooth)
+        gh.addWidget(lbl_smooth, 2, 1)
         self.ds_smooth = QDoubleSpinBox(); self.ds_smooth.setRange(0,60); self.ds_smooth.setSingleStep(1.0); self.ds_smooth.setValue(10.0)
+        self.ds_smooth.setToolTip(tip_smooth)
         self.ds_smooth.valueChanged.connect(self._schedule_mask)
         gh.addWidget(self.ds_smooth, 2, 2, 1, 2, Qt.AlignmentFlag.AlignLeft)
 
         self.cb_invert = QCheckBox(self.tr("Invert hue range"))
         self.cb_invert.setChecked(False)
+        self.cb_invert.setToolTip(self.tr(
+            "Select every hue outside the range instead of inside it. Min chroma and "
+            "the lightness limits still apply."))
         self.cb_invert.toggled.connect(self._recompute_mask_and_preview)
         gh.addWidget(self.cb_invert, 3, 1, 1, 3)
+
+        lbl_wheel_help = QLabel(self.tr(
+            "Drag the white handles round the wheel to set the hue range, or "
+            "Shift+click a color on the preview to select it."))
+        lbl_wheel_help.setWordWrap(True)
+        soft_text(lbl_wheel_help, "font-size: 11px;")
+        gh.addWidget(lbl_wheel_help, 4, 0, 1, 4)
         gh.setColumnStretch(2, 1)
         gm.addLayout(gh)
         gm.addWidget(_hline())
@@ -708,25 +770,55 @@ class SelectiveColorCorrection(QDialog):
         self.ds_int = QDoubleSpinBox(); self.ds_int.setRange(0, 2.0); self.ds_int.setSingleStep(0.05); self.ds_int.setValue(1.0)
         self.ds_int.valueChanged.connect(self._schedule_mask)
 
+        def _tipped(text: str, tip: str, *widgets) -> QLabel:
+            """A label for `widgets`, the label and widgets all given `tip`."""
+            lab = QLabel(text)
+            for w in (lab,) + widgets:
+                w.setToolTip(tip)
+            return lab
+
+        tip_minc = self.tr(
+            "Leaves out pixels with weaker color than this (0-1; color strength = "
+            "saturation × brightness), so gray background is not selected. "
+            "Default 0.05.")
+        tip_blur = self.tr(
+            "Softens the mask's edges with a Gaussian blur of this size in pixels, "
+            "to hide seams around the correction. 0 = sharp edges (default).")
+        tip_sh = self.tr(
+            "Pixels darker than this (0-1) fade out of the mask over a short soft "
+            "edge. 0 = no limit (default); raise it to leave the dark background alone.")
+        tip_hi = self.tr(
+            "Pixels brighter than this (0-1) fade out of the mask over a short soft "
+            "edge. 1 = no limit (default); lower it to protect bright stars and cores.")
+        tip_light = self.tr(
+            "Only pixels whose brightness (their brightest channel, 0-1) lies between "
+            "these values are selected. Default 0 to 1 = all. With Soft by Lightness, "
+            "the weight ramps from min to max.")
+        tip_int = self.tr(
+            "Overall strength: multiplies the mask before the adjustments. 1 = as set "
+            "(default), 0 = no effect; above 1 pushes partly selected pixels toward "
+            "full strength.")
+
         gr = QGridLayout()
         gr.setHorizontalSpacing(8)
         gr.setVerticalSpacing(6)
-        gr.addWidget(QLabel(self.tr("Min chroma:")), 0, 0)
+        gr.addWidget(_tipped(self.tr("Min chroma:"), tip_minc, self.ds_minC), 0, 0)
         gr.addWidget(self.ds_minC, 0, 1)
-        gr.addWidget(QLabel(self.tr("Edge blur (px):")), 0, 2)
+        gr.addWidget(_tipped(self.tr("Edge blur (px):"), tip_blur, self.sb_blur), 0, 2)
         gr.addWidget(self.sb_blur, 0, 3)
-        gr.addWidget(QLabel(self.tr("Shadows:")), 1, 0)
+        gr.addWidget(_tipped(self.tr("Shadows:"), tip_sh, self.ds_sh), 1, 0)
         gr.addWidget(self.ds_sh, 1, 1)
-        gr.addWidget(QLabel(self.tr("Highlights:")), 1, 2)
+        gr.addWidget(_tipped(self.tr("Highlights:"), tip_hi, self.ds_hi), 1, 2)
         gr.addWidget(self.ds_hi, 1, 3)
-        gr.addWidget(QLabel(self.tr("Lightness min/max:")), 2, 0)
+        gr.addWidget(_tipped(self.tr("Lightness min/max:"), tip_light,
+                             self.ds_minL, self.ds_maxL), 2, 0)
         row_l = QHBoxLayout()
         row_l.setSpacing(6)
         row_l.addWidget(self.ds_minL, 1)
-        row_l.addWidget(QLabel(self.tr("to")))
+        row_l.addWidget(_tipped(self.tr("to"), tip_light))
         row_l.addWidget(self.ds_maxL, 1)
         gr.addLayout(row_l, 2, 1, 1, 3)
-        gr.addWidget(QLabel(self.tr("Intensity:")), 3, 0)
+        gr.addWidget(_tipped(self.tr("Intensity:"), tip_int, self.ds_int), 3, 0)
         gr.addWidget(self.ds_int, 3, 1)
         gr.setColumnStretch(1, 1)
         gr.setColumnStretch(3, 1)
@@ -756,6 +848,7 @@ class SelectiveColorCorrection(QDialog):
         ))
         self.dd_soft_by.currentIndexChanged.connect(self._recompute_mask_and_preview)
         self.lbl_soft_by = QLabel(self.tr("by"))
+        self.lbl_soft_by.setToolTip(self.dd_soft_by.toolTip())
         self.cb_soft_mask.toggled.connect(self.dd_soft_by.setEnabled)
         self.cb_soft_mask.toggled.connect(self.lbl_soft_by.setEnabled)
 
@@ -768,10 +861,18 @@ class SelectiveColorCorrection(QDialog):
 
         # Imported mask (picking one turns "Use imported mask" on)
         self.btn_import_mask = QPushButton(self.tr("Pick mask from view…"))
+        self.btn_import_mask.setToolTip(self.tr(
+            "Choose another open image to use as the mask (white = full correction, "
+            "black = none; a color image uses its red channel). It is resized to fit "
+            "and Use imported mask turns on."))
         self.btn_import_mask.clicked.connect(self._import_mask_from_view)
 
         self.cb_use_imported = QCheckBox(self.tr("Use imported mask"))
         self.cb_use_imported.setChecked(False)
+        self.cb_use_imported.setToolTip(self.tr(
+            "Use the imported mask in place of the hue mask; the hue, chroma, "
+            "lightness, shadow/highlight and blur settings are then ignored. "
+            "Intensity still applies."))
         self.cb_use_imported.toggled.connect(self._on_use_imported_mask_toggled)
 
         row_imp = QHBoxLayout()
@@ -789,6 +890,10 @@ class SelectiveColorCorrection(QDialog):
         # Overlay toggle (placed with the preview's view toggles)
         self.cb_show_mask = QCheckBox(self.tr("Show mask overlay"))
         self.cb_show_mask.setChecked(False)
+        self.cb_show_mask.setToolTip(self.tr(
+            "Tint the selected pixels red on the preview (stronger red = more "
+            "strongly selected) to check the mask. Display only; it does not change "
+            "the result."))
         self.cb_show_mask.toggled.connect(self._update_preview_pixmap)
 
         left.addWidget(gb_mask)
@@ -797,29 +902,58 @@ class SelectiveColorCorrection(QDialog):
         # CMY
         gb_cmy = QGroupBox(self.tr("Complementary colors (CMY)"))
         glc = QGridLayout(gb_cmy)
-        self.sl_c, self.ds_c = self._slider_pair(glc, self.tr("Cyan:"),    0)
-        self.sl_m, self.ds_m = self._slider_pair(glc, self.tr("Magenta:"), 1)
-        self.sl_y, self.ds_y = self._slider_pair(glc, self.tr("Yellow:"),  2)
+        self.sl_c, self.ds_c = self._slider_pair(glc, self.tr("Cyan:"),    0, tip=self.tr(
+            "Positive removes red from the selected pixels (shifting them toward "
+            "cyan); negative adds red. 0.02 = 2% of full brightness."))
+        self.sl_m, self.ds_m = self._slider_pair(glc, self.tr("Magenta:"), 1, tip=self.tr(
+            "Positive removes green from the selected pixels (toward magenta); "
+            "negative adds green. 0.02 = 2% of full brightness."))
+        self.sl_y, self.ds_y = self._slider_pair(glc, self.tr("Yellow:"),  2, tip=self.tr(
+            "Positive removes blue from the selected pixels (toward yellow); "
+            "negative adds blue. 0.02 = 2% of full brightness."))
         left.addWidget(gb_cmy)
 
         # RGB
         gb_rgb = QGroupBox(self.tr("RGB Colors"))
         glr = QGridLayout(gb_rgb)
-        self.sl_r, self.ds_r = self._slider_pair(glr, self.tr("Red:"),   0)
-        self.sl_g, self.ds_g = self._slider_pair(glr, self.tr("Green:"), 1)
-        self.sl_b, self.ds_b = self._slider_pair(glr, self.tr("Blue:"),  2)
+        self.sl_r, self.ds_r = self._slider_pair(glr, self.tr("Red:"),   0, tip=self.tr(
+            "Adds red to the selected pixels; negative removes it. 0.02 = 2% of "
+            "full brightness."))
+        self.sl_g, self.ds_g = self._slider_pair(glr, self.tr("Green:"), 1, tip=self.tr(
+            "Adds green to the selected pixels; negative removes it. 0.02 = 2% of "
+            "full brightness."))
+        self.sl_b, self.ds_b = self._slider_pair(glr, self.tr("Blue:"),  2, tip=self.tr(
+            "Adds blue to the selected pixels; negative removes it. 0.02 = 2% of "
+            "full brightness."))
         left.addWidget(gb_rgb)
 
         # LSC
         gb_lsc = QGroupBox(self.tr("Luminance, Chroma/Saturation, Contrast"))
         gll = QGridLayout(gb_lsc)
-        self.sl_l, self.ds_l           = self._slider_pair(gll, self.tr("Luminance:"),  0)
-        self.sl_chroma, self.ds_chroma = self._slider_pair(gll, self.tr("Chroma (L-preserving):"), 1)
-        self.sl_s, self.ds_s           = self._slider_pair(gll, self.tr("Saturation (HSV S):"), 2)
-        self.sl_c2, self.ds_c2         = self._slider_pair(gll, self.tr("Contrast:"),  3)
-        gll.addWidget(QLabel(self.tr("Color boost mode:")), 4, 0)
+        self.sl_l, self.ds_l           = self._slider_pair(gll, self.tr("Luminance:"),  0, tip=self.tr(
+            "Brightens the selected pixels (negative darkens them) by adding the same "
+            "amount to R, G and B. 0.02 = 2% of full brightness."))
+        self.sl_chroma, self.ds_chroma = self._slider_pair(gll, self.tr("Chroma (L-preserving):"), 1, tip=self.tr(
+            "Makes the selected colors more vivid (positive) or grayer (negative) "
+            "without changing their brightness. Used when Color boost mode is Chroma."))
+        self.sl_s, self.ds_s           = self._slider_pair(gll, self.tr("Saturation (HSV S):"), 2, tip=self.tr(
+            "Raises (positive) or lowers (negative) the HSV saturation of the selected "
+            "pixels; strong moves can change brightness. Used when Color boost mode "
+            "is Saturation."))
+        self.sl_c2, self.ds_c2         = self._slider_pair(gll, self.tr("Contrast:"),  3, tip=self.tr(
+            "Adds (positive) or reduces (negative) contrast in the selected pixels "
+            "around mid-gray 0.5: with more contrast, values below 0.5 get darker "
+            "and values above get brighter."))
+        tip_boost = self.tr(
+            "Picks which color slider is active: Chroma changes color strength and "
+            "keeps brightness; Saturation (HSV) scales saturation directly and can "
+            "shift brightness.")
+        lbl_boost = QLabel(self.tr("Color boost mode:"))
+        lbl_boost.setToolTip(tip_boost)
+        gll.addWidget(lbl_boost, 4, 0)
         self.dd_color_mode = QComboBox()
         self.dd_color_mode.addItems([self.tr("Chroma (L-preserving)"), self.tr("Saturation (HSV S)")])
+        self.dd_color_mode.setToolTip(tip_boost)
         self.dd_color_mode.setCurrentIndex(0)
         self.dd_color_mode.currentIndexChanged.connect(self._update_color_mode_enabled)
         gll.addWidget(self.dd_color_mode, 4, 1, 1, 2)
@@ -851,20 +985,38 @@ class SelectiveColorCorrection(QDialog):
         # Live toggle (placed with the preview's view toggles)
         self.cb_live = QCheckBox(self.tr("Preview changed image"))
         self.cb_live.setChecked(True)
+        self.cb_live.setToolTip(self.tr(
+            "Show the preview with the adjustments applied. Turn off to see the "
+            "original for a before/after comparison."))
         self.cb_live.toggled.connect(self._update_preview_pixmap)
 
         # Buttons row (non-scroll)
         row = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply"))
+        self.btn_apply.setToolTip(self.tr(
+            "Apply the correction to the full-resolution image (adds an undo step), "
+            "then reset the controls for another pass."))
         self.btn_apply.clicked.connect(self._apply_to_document)
         self.btn_push = QPushButton(self.tr("Apply as New Document"))
+        self.btn_push.setToolTip(self.tr(
+            "Open the corrected image as a new document and keep working on that "
+            "one; the original stays unchanged."))
         self.btn_push.clicked.connect(self._apply_as_new_doc)
         self.btn_export_mask = QPushButton(self.tr("Export Mask"))
+        self.btn_export_mask.setToolTip(self.tr(
+            "Open the mask Apply uses (the hue mask, or the imported mask when Use "
+            "imported mask is on, limited by any drawn region) as a new grayscale "
+            "image, to reuse with Pick mask from view or in other tools."))
         self.btn_export_mask.clicked.connect(self._export_mask_doc)
         self.btn_reset = QPushButton(self.tr("↺ Reset"))
+        self.btn_reset.setToolTip(self.tr(
+            "Set the mask and adjustment controls back to their defaults (preset "
+            "Red). A drawn region and an imported mask are kept."))
         self.btn_reset.clicked.connect(self._reset_controls)
         self.btn_clear_region = QPushButton(self.tr("✕ Clear Region Mask"))
-        self.btn_clear_region.setToolTip(self.tr("Remove the freehand region constraint"))
+        self.btn_clear_region.setToolTip(self.tr(
+            "Remove the region drawn with Alt+drag, so the mask is no longer "
+            "limited to it."))
         self.btn_clear_region.clicked.connect(self._clear_region_mask)
         self.btn_clear_region.setEnabled(False)        
         # Reset and Export Mask on the left, the two Applies on the right.
@@ -905,7 +1057,9 @@ class SelectiveColorCorrection(QDialog):
         self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         self.btn_zoom_1   = themed_toolbtn("zoom-original", "1:1")
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
+        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr(
+            "Fit the whole image in the preview and keep it fitted as the window is "
+            "resized."))
 
         zoom_row.addWidget(self.btn_zoom_out)
         zoom_row.addWidget(self.btn_zoom_in)
@@ -924,16 +1078,16 @@ class SelectiveColorCorrection(QDialog):
         right.addLayout(view_row)
 
         self.lbl_help = QLabel(self.tr(
-            "🖱️ <b>Click</b>: show hue  &nbsp;•&nbsp; "
-            "<b>Shift+Click</b>: select that color  &nbsp;•&nbsp; "
+            "🖱️ On the preview: <b>Click</b>: read the hue  &nbsp;•&nbsp; "
+            "<b>Shift+Click</b>: select that hue (±15°)  &nbsp;•&nbsp; "
+            "<b>Alt+Drag</b>: draw a region that limits the mask  &nbsp;•&nbsp; "
             "<b>Ctrl+Drag</b>: pan  &nbsp;•&nbsp; "
-            "<b>Alt+Drag</b>: draw region mask  &nbsp;•&nbsp; "
-            "<b>Wheel</b>: zoom"
+            "<b>Wheel</b>: zoom  &nbsp;(Ctrl/Alt are Cmd/Option on a Mac)"
         ))
 
         self.lbl_help.setWordWrap(True)
         self.lbl_help.setTextFormat(Qt.TextFormat.RichText)
-        self.lbl_help.setStyleSheet("color: #888; font-size: 11px;")
+        soft_text(self.lbl_help, "font-size: 11px;")
         right.addWidget(self.lbl_help)
 
         # Preview scroller
@@ -950,9 +1104,9 @@ class SelectiveColorCorrection(QDialog):
         vp.installEventFilter(self)
 
         self.lbl_preview.setToolTip(self.tr(
-            "Click to sample hue.\n"
-            "Ctrl + Click & Drag to pan.\n"
-            "Mouse Wheel to zoom."
+            "Click to read the hue under the cursor; Shift+click selects that hue "
+            "±15°. Alt+drag draws a region that limits the mask. Ctrl+drag pans; "
+            "the wheel zooms (bigger steps with Ctrl). Ctrl/Alt are Cmd/Option on a Mac."
         ))
         self.btn_zoom_in.setToolTip(self.tr("Zoom in (centers view)"))
         self.btn_zoom_out.setToolTip(self.tr("Zoom out (centers view)"))
@@ -1628,7 +1782,8 @@ class SelectiveColorCorrection(QDialog):
         grid.addWidget(s, row, 1)
         return s
 
-    def _slider_pair(self, grid: QGridLayout, name: str, row: int, minv=-0.2, maxv=0.2, step=0.005):
+    def _slider_pair(self, grid: QGridLayout, name: str, row: int, minv=-0.2, maxv=0.2, step=0.005,
+                     tip: str = ""):
         import math
 
         def _to_slider(v: float) -> int:
@@ -1640,13 +1795,16 @@ class SelectiveColorCorrection(QDialog):
         def _to_spin(v_int: int) -> float:
             return float(v_int) / 1000.0
 
-        grid.addWidget(QLabel(name), row, 0)
+        lab = QLabel(name)
+        lab.setToolTip(tip)
+        grid.addWidget(lab, row, 0)
 
         sld = QSlider(Qt.Orientation.Horizontal)
         sld.setRange(int(minv*1000), int(maxv*1000))   # e.g., -100..100
         sld.setSingleStep(int(step*1000))             # e.g., 5
         sld.setPageStep(int(5*step*1000))             # e.g., 25
         sld.setValue(0)
+        sld.setToolTip(tip)
 
         box = QDoubleSpinBox()
         box.setRange(minv, maxv)
@@ -1654,6 +1812,7 @@ class SelectiveColorCorrection(QDialog):
         box.setDecimals(3)
         box.setValue(0.0)
         box.setKeyboardTracking(False)  # only fire on committed changes
+        box.setToolTip(tip)
 
         # Two-way binding without ping-pong
         def _sld_to_box(v_int: int):
@@ -1784,7 +1943,10 @@ class SelectiveColorCorrection(QDialog):
 
             k = int(self.sb_blur.value())
             if k > 0 and cv2 is not None:
-                mask = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), float(k))
+                # Edge blur is in full-image pixels: shrink it with the preview
+                # so the small preview isn't blurrier than the Apply result.
+                ratio = max(base.shape[:2]) / float(max(self.img.shape[:2]))
+                mask = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), float(k) * ratio)
 
         # ── AND with region mask for preview too ───────────────────────────
         if self._region_mask_full is not None:
@@ -1809,7 +1971,9 @@ class SelectiveColorCorrection(QDialog):
         if self._use_imported_mask and self._imported_mask_full is None:
             self._use_imported_mask = False
             self.cb_use_imported.setChecked(False)
-            QMessageBox.information(self, self.tr("No imported mask"), self.tr("Pick a mask view first."))
+            point_at(self.btn_import_mask, self.tr(
+                "Click Pick mask from view… and choose the open image to use as "
+                "the mask."))
             return
 
         # just rebuild preview with the external mask
@@ -1826,7 +1990,10 @@ class SelectiveColorCorrection(QDialog):
         img_docs = [d for d in docs if hasattr(d, "image") and d.image is not None]
 
         if not img_docs:
-            QMessageBox.information(self, self.tr("No views"), self.tr("There are no image views to import a mask from."))
+            QMessageBox.information(self, self.tr("No views"), self.tr(
+                "There are no open images to use as a mask. Open the mask image first "
+                "(File > Open, or drag a file onto SASpro), then click Pick mask "
+                "from view… again."))
             return
 
         # build names as the user sees them
@@ -1961,11 +2128,7 @@ class SelectiveColorCorrection(QDialog):
     # ------------- Apply -------------
     def _apply_fullres(self) -> np.ndarray:
         base = self.img
-
-        if self._use_imported_mask and self._imported_mask_full is not None:
-            mask = np.clip(self._imported_mask_full.astype(np.float32), 0.0, 1.0)
-        else:
-            mask = self._build_mask(base)
+        mask = self._build_mask(base)
 
         out = _apply_selective_adjustments(
             base, mask,
@@ -1983,7 +2146,86 @@ class SelectiveColorCorrection(QDialog):
             use_chroma_mode=(self.dd_color_mode.currentIndex() == 0),
         )
 
+        # Lines for the process console, written once the edit is committed
+        # (built now: the controls are reset right after an apply).
+        self._apply_detail = self._describe_apply(mask)
         return out
+
+    def _describe_apply(self, mask: np.ndarray) -> list:
+        """What _apply_fullres computes, with the user's numbers. Never raises."""
+        try:
+            lines = []
+            f = lambda w: float(w.value())
+            inten = f(self.ds_int)
+            chroma_mode = (self.dd_color_mode.currentIndex() == 0)
+            # mask
+            if self._use_imported_mask and self._imported_mask_full is not None:
+                src = f"imported mask '{getattr(self, '_imported_mask_name', '') or 'view'}'"
+            else:
+                preset = self.dd_preset.currentText()
+                ranges = ([(f(self.sp_h1), f(self.sp_h2))] if preset == "Custom"
+                          else _PRESETS[preset])
+                hue = ", ".join(f"{lo:g}–{hi:g}°" for lo, hi in ranges)
+                src = (f"hue {preset} {hue}"
+                       + (" inverted" if self.cb_invert.isChecked() else "")
+                       + f", feather {f(self.ds_smooth):g}°, chroma ≥ {f(self.ds_minC):.2f}, "
+                       f"lightness {f(self.ds_minL):.2f}–{f(self.ds_maxL):.2f}")
+                if self.cb_soft_mask.isChecked():
+                    src += (", soft by "
+                            + ("lightness" if self.dd_soft_by.currentIndex() == 1 else "chroma"))
+                sh, hi = f(self.ds_sh), f(self.ds_hi)
+                if sh > 1e-3 or hi < 0.999:
+                    src += f", luminance gate {sh:.2f}–{hi:.2f}"
+                if int(self.sb_blur.value()) > 0:
+                    src += f", blur σ {int(self.sb_blur.value())} px"
+            if self._region_mask_full is not None:
+                src += " × lasso region"
+            lines.append(f"m = clip(mask × {inten:.2f})   mask: {src}")
+            # adjustments, in the order the code applies them (clip after each)
+            def t(v):       # " + 0.1000·m" / " − 0.1000·m"
+                return f" {'−' if v < 0 else '+'} {abs(v):.4f}·m"
+            adj = []
+            for ch, cmy, prim in (("R", f(self.ds_c), f(self.ds_r)),
+                                  ("G", f(self.ds_m), f(self.ds_g)),
+                                  ("B", f(self.ds_y), f(self.ds_b))):
+                terms = ""
+                if abs(cmy) > 1e-9:
+                    terms += t(-cmy)
+                if abs(prim) > 1e-9:
+                    terms += t(prim)
+                if terms:
+                    adj.append(f"{ch}' = {ch}{terms}")
+            if adj:
+                lines.append("   ".join(adj) + "   (CMY first, then RGB; clipped to [0,1])")
+            lum, con = f(self.ds_l), f(self.ds_c2)
+            if abs(lum) > 1e-9:
+                lines.append(f"lightness: x' = x{t(lum)}")
+            if abs(con) > 1e-9:
+                lines.append(f"contrast: x' = (x − 0.5)·(1{t(con)}) + 0.5")
+            if chroma_mode and abs(f(self.ds_chroma)) > 1e-9:
+                lines.append(f"chroma: x' = Y + (x − Y)·(1{t(f(self.ds_chroma))}),"
+                             "  Y = 0.2989 R + 0.5870 G + 0.1140 B")
+            if not chroma_mode and abs(f(self.ds_s)) > 1e-9:
+                lines.append(f"saturation: S' = clip(S·(1{t(f(self.ds_s))})), H and V held")
+            if len(lines) == 1:
+                lines.append("no adjustment set: the image is unchanged")
+            n = int(mask.size)
+            if n:
+                k = int(np.count_nonzero(mask > 0.0)) if inten > 0.0 else 0
+                lines.append(f"pixels selected (m > 0): {k:,} ({100.0 * k / n:.2f} %)")
+            return lines
+        except Exception:
+            return []
+
+    def _emit_apply_detail(self):
+        try:
+            lines = getattr(self, "_apply_detail", None) or []
+            self._apply_detail = None
+            if lines:
+                from setiastro.saspro.process_console import detail
+                detail(*lines)
+        except Exception:
+            pass
 
     def _export_mask_doc(self):
         if self.docman is None:
@@ -1992,7 +2234,8 @@ class SelectiveColorCorrection(QDialog):
 
         base = self.img
         if base is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             return
 
         mask = self._build_mask(base)          # H x W, float32, 0..1
@@ -2006,7 +2249,7 @@ class SelectiveColorCorrection(QDialog):
             QMessageBox.warning(self, self.tr("Export failed"), str(e))
 
 
-    def _build_mask(self, base: np.ndarray) -> np.ndarray:
+    def _build_hue_mask(self, base: np.ndarray) -> np.ndarray:
         preset = self.dd_preset.currentText()
         ranges = (
             [(float(self.sp_h1.value()), float(self.sp_h2.value()))]
@@ -2036,6 +2279,16 @@ class SelectiveColorCorrection(QDialog):
         k = int(self.sb_blur.value())
         if k > 0 and cv2 is not None:
             mask = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), float(k))
+        return mask
+
+    def _build_mask(self, base: np.ndarray) -> np.ndarray:
+        """The full-res mask Apply uses and Export Mask exports, built as the
+        preview's is: the imported mask when one is in use, else the hue mask,
+        ANDed with the Alt+drag region either way."""
+        if self._use_imported_mask and self._imported_mask_full is not None:
+            mask = np.clip(self._imported_mask_full.astype(np.float32), 0.0, 1.0)
+        else:
+            mask = self._build_hue_mask(base)
 
         # ── AND with region mask if one exists ─────────────────────────────
         if self._region_mask_full is not None:
@@ -2073,6 +2326,7 @@ class SelectiveColorCorrection(QDialog):
             name = getattr(self.document, "display_name", lambda: "Image")()
             if hasattr(self.docman, "open_array"):
                 self.docman.open_array(result, title=f"{name} [SelectiveColor]")
+        self._emit_apply_detail()
 
         # make the processed image the new working base for further tweaks
         self.img = np.clip(np.asarray(result, dtype=np.float32), 0.0, 1.0)
@@ -2093,6 +2347,7 @@ class SelectiveColorCorrection(QDialog):
         new_doc = None
         if hasattr(self.docman, "open_array"):
             new_doc = self.docman.open_array(result, title=f"{name} [SelectiveColor]")
+        self._emit_apply_detail()
 
         # continue editing the new doc if we got a handle; otherwise just keep editing current
         if new_doc is not None:

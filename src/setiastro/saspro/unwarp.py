@@ -36,7 +36,7 @@ from concurrent.futures import as_completed
 
 import numpy as np
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal as _Signal, QCoreApplication, QT_TRANSLATE_NOOP
+from PyQt6.QtCore import Qt, QThread, QTimer, pyqtSignal as _Signal, QCoreApplication, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QFormLayout, QLabel,
@@ -626,15 +626,29 @@ class _UnwarpPresetDialog(QDialog):
         for label, _ in _INTERP:
             self.combo_interp.addItem(QCoreApplication.translate("Unwarp", label))
         self.combo_interp.setCurrentIndex(_order_to_index(init.get("order", 3)))
+        interp_tip = self.tr(
+            "How pixels are resampled onto the corrected grid. Bicubic keeps "
+            "stars sharpest, Bilinear is faster, Nearest copies pixels "
+            "unblended (for masks).")
+        self.combo_interp.setToolTip(interp_tip)
 
         self.chk_expand = QCheckBox(self.tr("Expand canvas to fit corrected corners"))
         self.chk_expand.setChecked(bool(init.get("expand", True)))
+        self.chk_expand.setToolTip(self.tr(
+            "On: grow the output so nothing is clipped (recommended). Off: keep "
+            "the original size; corners pushed out by the correction are lost."))
 
         self.chk_nan = QCheckBox(self.tr("Fill outside footprint with NaN (else black)"))
         self.chk_nan.setChecked(bool(init.get("fill_nan", False)))
+        self.chk_nan.setToolTip(self.tr(
+            "Areas the source doesn't cover after correction. NaN keeps them "
+            "as 'no data'; unchecked fills them with 0 (black)."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Interpolation:"), self.combo_interp)
+        lbl = form.labelForField(self.combo_interp)
+        if lbl is not None:
+            lbl.setToolTip(interp_tip)
         form.addRow("", self.chk_expand)
         form.addRow("", self.chk_nan)
 
@@ -703,7 +717,10 @@ class UnwarpDialog(QDialog):
         self._build_ui()
         # Factory = as built, before a preset seeds it (open_unwarp_dialog).
         self._factory = snapshot_controls(self, exclude=(self._combo_src,))
+        self._watched_doc = None
+        self._sources_stale = False
         self._populate_sources(document)
+        self._watch_docs()
 
     # ── UI ────────────────────────────────────────────────────────────────
 
@@ -722,8 +739,14 @@ class UnwarpDialog(QDialog):
 
         # Source
         src_row = QHBoxLayout()
-        src_row.addWidget(QLabel(self.tr("Source image:")))
+        src_label = QLabel(self.tr("Source image:"))
+        src_row.addWidget(src_label)
         self._combo_src = QComboBox()
+        tip = self.tr("The image to unwarp. It needs a plate solution with "
+                      "distortion (SIP) terms; the box below says whether it "
+                      "has one.")
+        src_label.setToolTip(tip)
+        self._combo_src.setToolTip(tip)
         self._combo_src.currentIndexChanged.connect(self._on_source_changed)
         src_row.addWidget(self._combo_src, stretch=1)
         v.addLayout(src_row)
@@ -737,6 +760,17 @@ class UnwarpDialog(QDialog):
             "padding:6px;")
         v.addWidget(self._info)
 
+        # Shown only when the image has no plate solution: solves it here.
+        self._btn_solve = QPushButton(self.tr("Plate Solve This Image"))
+        self._btn_solve.setToolTip(self.tr(
+            "Solves this image with the Plate Solver; Unwarp turns on if the "
+            "solution has distortion (SIP) terms."))
+        from setiastro.saspro.widgets.action_prompt import style_action_button
+        style_action_button(self._btn_solve, "recommended")
+        self._btn_solve.clicked.connect(self._solve_current)
+        self._btn_solve.setVisible(False)
+        v.addWidget(self._btn_solve, 0, Qt.AlignmentFlag.AlignLeft)
+
         # Options
         opt = QFrame()
         opt.setStyleSheet("QFrame{border:1px solid #2a2a3e; border-radius:6px;}")
@@ -745,10 +779,16 @@ class UnwarpDialog(QDialog):
         og.setHorizontalSpacing(10)
         og.setVerticalSpacing(8)
 
-        og.addWidget(QLabel(self.tr("Interpolation:")), 0, 0)
+        interp_label = QLabel(self.tr("Interpolation:"))
+        og.addWidget(interp_label, 0, 0)
         self._combo_interp = QComboBox()
         for label, _ in self._INTERP:
             self._combo_interp.addItem(QCoreApplication.translate("Unwarp", label))
+        tip = self.tr("How pixels are resampled onto the corrected grid. Bicubic "
+                      "keeps stars sharpest, Bilinear is faster, Nearest copies "
+                      "pixels unblended (for masks).")
+        interp_label.setToolTip(tip)
+        self._combo_interp.setToolTip(tip)
         og.addWidget(self._combo_interp, 0, 1)
 
         self._chk_expand = QCheckBox(self.tr("Expand canvas to fit corrected corners"))
@@ -921,7 +961,7 @@ class UnwarpDialog(QDialog):
             out.append((title or doc_title(doc), doc))
         return out
 
-    def _populate_sources(self, active_doc):
+    def _populate_sources(self, active_doc, exclude=None):
         raw = None
         if callable(self._list_open_docs_fn):
             try:
@@ -929,9 +969,15 @@ class UnwarpDialog(QDialog):
             except Exception:
                 raw = None
         self._docs = self._normalize_docs(raw)
+        if exclude is not None:          # closing: its window may still be listed
+            self._docs = [(t, d) for t, d in self._docs if d is not exclude]
+            if active_doc is exclude:
+                active_doc = None
 
         if active_doc is None:
             active_doc = _resolve_active_doc(self._find_main_window())
+            if active_doc is exclude:
+                active_doc = None
 
         if active_doc is not None:
             if not any(d is active_doc for _, d in self._docs):
@@ -943,6 +989,7 @@ class UnwarpDialog(QDialog):
             self._combo_src.addItem(self.tr("— no open images —"))
             self._combo_src.setEnabled(False)
         else:
+            self._combo_src.setEnabled(True)
             for title, _ in self._docs:
                 self._combo_src.addItem(title)
             if active_doc is not None:
@@ -962,13 +1009,79 @@ class UnwarpDialog(QDialog):
     def _on_source_changed(self, _):
         self._refresh_info()
 
+    # The list and the solution check were read once at open: follow images
+    # opened / closed, and edits (a plate solve) to the selected one.
+    def _watch_docs(self):
+        self._dm_conn = None
+        dm = self._get_doc_manager()
+        if dm is not None and hasattr(dm, "documentAdded") and hasattr(dm, "documentRemoved"):
+            try:
+                dm.documentAdded.connect(self._on_doc_added)
+                dm.documentRemoved.connect(self._on_doc_removed)
+                self._dm_conn = dm
+            except Exception:
+                self._dm_conn = None
+
+    def _unwatch_docs(self):
+        dm, self._dm_conn = getattr(self, "_dm_conn", None), None
+        if dm is not None:
+            for sig, slot in ((dm.documentAdded, self._on_doc_added),
+                              (dm.documentRemoved, self._on_doc_removed)):
+                try:
+                    sig.disconnect(slot)
+                except (TypeError, RuntimeError):
+                    pass
+        self._watch_doc(None)
+
+    def _watch_doc(self, doc):
+        old = getattr(self, "_watched_doc", None)
+        if old is doc:
+            return
+        if old is not None:
+            try:
+                old.changed.disconnect(self._on_watched_doc_changed)
+            except (TypeError, RuntimeError, AttributeError):
+                pass
+        self._watched_doc = None
+        sig = getattr(doc, "changed", None)
+        if sig is not None and hasattr(sig, "connect"):
+            try:
+                sig.connect(self._on_watched_doc_changed)
+                self._watched_doc = doc
+            except Exception:
+                pass
+
+    def _on_doc_added(self, _doc):
+        # After the main window has made its subwindow (it lists from those).
+        QTimer.singleShot(0, self._repopulate_sources)
+
+    def _on_doc_removed(self, doc):
+        self._repopulate_sources(exclude=doc)
+
+    def _repopulate_sources(self, exclude=None):
+        if getattr(self, "_dm_conn", None) is None:
+            return                      # closed meanwhile
+        if self._worker is not None:
+            self._sources_stale = True  # redone when the run ends
+            return
+        cur = self._current_doc()
+        self._populate_sources(cur if cur is not exclude else None, exclude=exclude)
+
+    def _on_watched_doc_changed(self, *_):
+        if self._worker is None and self._watched_doc is self._current_doc():
+            self._refresh_info()
+
     def _refresh_info(self):
         doc = self._current_doc()
+        self._watch_doc(doc)
         for b in (self._btn_apply, self._btn_new, self._btn_save):
             b.setEnabled(False)
+        self._btn_solve.setVisible(False)
 
         if doc is None:
-            self._info.setText(self.tr("No image selected."))
+            self._info.setText(self.tr(
+                "No image to unwarp. Open a plate-solved image (File > Open, or "
+                "drag a file onto SASpro); it appears in the list above."))
             return
         img = get_doc_image(doc)
         if img is None:
@@ -977,8 +1090,9 @@ class UnwarpDialog(QDialog):
         wcs = extract_wcs(doc)
         if wcs is None:
             self._info.setText(self.tr(
-                "No astrometric solution (WCS) on this image.\n"
-                "Run the Plate Solver first — with SIP enabled — then unwarp."))
+                "No astrometric solution (WCS) on this image, so there is no "
+                "distortion model to unwarp with yet."))
+            self._btn_solve.setVisible(_HAS_ASTROPY)
             return
         if not has_sip(wcs):
             self._info.setText(self.tr(
@@ -1006,6 +1120,22 @@ class UnwarpDialog(QDialog):
                 b.setEnabled(True)
         except Exception as e:
             self._info.setText(self.tr("Could not analyze the solution: {0}").format(e))
+
+    def _solve_current(self):
+        """Plate solve the selected image in place, then re-read its solution."""
+        doc = self._current_doc()
+        if doc is None or get_doc_image(doc) is None:
+            self._refresh_info()
+            return
+        from setiastro.saspro.plate_solver import solve_doc_with_fixes
+        self._btn_solve.setEnabled(False)
+        self._combo_src.setEnabled(False)
+        try:
+            solve_doc_with_fixes(self, doc)
+        finally:
+            self._btn_solve.setEnabled(True)
+            self._combo_src.setEnabled(bool(self._docs))
+        self._refresh_info()
 
     # ── run ─────────────────────────────────────────────────────────────────
 
@@ -1049,6 +1179,12 @@ class UnwarpDialog(QDialog):
             b.setEnabled(not busy)
         if busy:
             self._bar.setValue(0)
+        elif self._sources_stale:
+            # Images were opened / closed during the run.  Deferred, so the
+            # worker has been released by then (_on_finished drops it before
+            # this, _on_failed after).
+            self._sources_stale = False
+            QTimer.singleShot(0, self._repopulate_sources)
 
     def _on_progress(self, pct: int, msg: str):
         self._bar.setValue(pct)
@@ -1137,11 +1273,16 @@ class UnwarpDialog(QDialog):
                 self._remember_replay()
                 self._show_result(self._result_summary(geom, self.tr("Opened unwarped result")))
         except Exception as e:
-            QMessageBox.warning(
-                self, self.tr("Unwarp"),
-                self.tr("The image was unwarped, but delivering it to the app failed:\n{0}\n\n"
-                        "You can still use “Save FITS…”.").format(e))
             self._status.setText(self.tr("Delivery failed: {0}").format(e))
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(
+                    self, self.tr("Unwarp"),
+                    self.tr("The image was unwarped, but delivering it to the app "
+                            "failed:\n{0}").format(e),
+                    [Action("save", self.tr("Save FITS…"), "recommended",
+                            self.tr("Saves the unwarped result to a FITS file "
+                                    "instead."))]) == "save":
+                self._save_fits(image, header)
 
     # ── delivery ─────────────────────────────────────────────────────────────
 
@@ -1204,6 +1345,7 @@ class UnwarpDialog(QDialog):
 
     def closeEvent(self, ev):
         self._stop_worker()
+        self._unwatch_docs()
         try:
             self._release_memory()
         except Exception:
@@ -1215,6 +1357,7 @@ class UnwarpDialog(QDialog):
         # the run the same way the close button does instead of leaving it
         # computing for a window that is gone.
         self._stop_worker()
+        self._unwatch_docs()
         super().reject()
 
     def _release_memory(self):

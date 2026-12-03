@@ -198,6 +198,43 @@ def apply_histogram_transform_channel(img01: np.ndarray, black: float, mid: floa
     out[..., idx] = _mtf_vect(t, m)
     return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
+def describe_levels(black: float, mid: float, white: float, channel: str, is_mono: bool,
+                    clip: tuple | None = None, mask_name: str | None = None) -> None:
+    """Process-console lines for one Levels Apply (never called from a preview).
+    `mid` is the relative MTF parameter apply_histogram_transform_channel takes;
+    `clip` = (n_low, n_high, n_total) when the caller already counted them.
+    Public so the headless runner (levels_preset.py) can report the same."""
+    try:
+        from setiastro.saspro.process_console import detail
+        b, m, w = float(black), float(mid), float(white)
+        if w <= b + 1e-8:
+            w = b + 1e-8
+        ch = str(channel).upper().strip()
+        if is_mono:
+            where = "on the mono plane"
+        elif ch == "L":
+            where = "on Y = 0.2126 R + 0.7152 G + 0.0722 B,  RGB' = RGB × Y'/(Y + 1e-6)"
+        elif ch == "K":
+            where = "the same curve on R, G and B"
+        else:
+            where = f"on {ch} only"
+        lines = ["x' = MTF(m, t),  t = clamp((x − b)/(w − b), 0, 1),  MTF(m, t) = (m − 1)·t / ((2m − 1)·t − m)",
+                 f"b = {b:.5f}   m = {m:.5f}   w = {w:.5f}   ({where})"]
+        slope = (1.0 - m) / (m * (w - b)) if 0.0 < m < 1.0 else float("nan")
+        lines.append(f"x = {b + m * (w - b):.5f} → 0.5,   slope at black {slope:.4g}×,   x ≤ b → 0,  x ≥ w → 1")
+        if clip is not None:
+            lo, hi, tot = (int(v) for v in clip)
+            if tot > 0:
+                plane = "L" if is_mono else ("Y" if ch in ("K", "L") else ch)
+                lines.append(f"clipped, {plane} on the {tot:,}-px preview: ≤ b {100.0 * lo / tot:.3f} %,"
+                             f"  ≥ w {100.0 * hi / tot:.3f} %")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = mask·x' + (1 − mask)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
+
 def _rgb_to_luma(rgb01: np.ndarray) -> np.ndarray:
     a = _ensure_rgb01(rgb01)
     return (0.2126*a[...,0] + 0.7152*a[...,1] + 0.0722*a[...,2]).astype(np.float32)
@@ -314,11 +351,6 @@ class CurveWidget(QWidget):
             self.paramsChanged.emit(self.black, self.mid, self.white)
             ev.accept()
             return
-
-        # cursor hint
-        hit = self._handle_at(x, y)
-        self.setCursor(Qt.CursorShape.SizeHorCursor if hit else Qt.CursorShape.ArrowCursor)
-        super().mouseMoveEvent(ev)
 
         # cursor hint
         hit = self._handle_at(x, y)
@@ -487,7 +519,8 @@ class HistogramTransformDialogPro(QDialog):
 
         self.document = document
         if self.document is None or getattr(self.document, "image", None) is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             self.close()
             return
 
@@ -554,9 +587,17 @@ class HistogramTransformDialogPro(QDialog):
 
         self.cb_live = QCheckBox(self.tr("Live preview"), self)
         self.cb_live.setChecked(True)
+        self.cb_live.setToolTip(self.tr(
+            "On: the preview shows the result. Off: it shows the original image, for a before/after comparison."))
         gl.addWidget(self.cb_live, 0, 0, 1, 2)
-        gl.addWidget(QLabel(self.tr("Channel:")), 1, 0)
+        self._channel_tip = self.tr(
+            "L: adjusts luminance only and keeps the colors. K: the same levels on R, G and B. "
+            "R, G or B: only that channel.")
+        lbl_channel = QLabel(self.tr("Channel:"))
+        lbl_channel.setToolTip(self._channel_tip)
+        gl.addWidget(lbl_channel, 1, 0)
         self.cb_channel = QComboBox(self)
+        self.cb_channel.setToolTip(self._channel_tip)
         self.cb_channel.addItem(self.tr("L (Luminance)"), "L")
         self.cb_channel.addItem(self.tr("K (Brightness / RGB linked)"), "K")
         self.cb_channel.addItem("R", "R")
@@ -594,9 +635,25 @@ class HistogramTransformDialogPro(QDialog):
             s.sliderReleased.connect(self._schedule)     # ensure final recompute when user lets go
 
         self.cb_live.toggled.connect(self._schedule)
-        gl.addWidget(QLabel(self.tr("Black point:")), 2, 0); gl.addWidget(self.sl_black, 2, 1); gl.addWidget(self.sp_black, 2, 2)
-        gl.addWidget(QLabel(self.tr("Midtones:")),    3, 0); gl.addWidget(self.sl_mid,   3, 1); gl.addWidget(self.sp_mid,   3, 2)
-        gl.addWidget(QLabel(self.tr("White point:")), 4, 0); gl.addWidget(self.sl_white, 4, 1); gl.addWidget(self.sp_white, 4, 2)
+        lbl_black = QLabel(self.tr("Black point:"))
+        lbl_mid   = QLabel(self.tr("Midtones:"))
+        lbl_white = QLabel(self.tr("White point:"))
+        for _ws, _tip in (
+            ((lbl_black, self.sl_black, self.sp_black), self.tr(
+                "Input level that becomes pure black; anything at or below it is clipped. "
+                "Watch the Clipped: low count below as you raise it.")),
+            ((lbl_mid, self.sl_mid, self.sp_mid), self.tr(
+                "Input level that becomes 50% gray. Lower = brighter midtones. "
+                "0.5 with black 0 and white 1 = no change.")),
+            ((lbl_white, self.sl_white, self.sp_white), self.tr(
+                "Input level that becomes pure white; anything at or above it is clipped. "
+                "Watch the Clipped: high count below as you lower it.")),
+        ):
+            for _w in _ws:
+                _w.setToolTip(_tip)
+        gl.addWidget(lbl_black, 2, 0); gl.addWidget(self.sl_black, 2, 1); gl.addWidget(self.sp_black, 2, 2)
+        gl.addWidget(lbl_mid,   3, 0); gl.addWidget(self.sl_mid,   3, 1); gl.addWidget(self.sp_mid,   3, 2)
+        gl.addWidget(lbl_white, 4, 0); gl.addWidget(self.sl_white, 4, 1); gl.addWidget(self.sp_white, 4, 2)
 
         self.lbl_clip = QLabel(
             self.tr("Clipped: low {0} ({1:.2f}%) | high {2} ({3:.2f}%)").format(0, 0.0, 0, 0.0), self)
@@ -611,15 +668,26 @@ class HistogramTransformDialogPro(QDialog):
 
         # curve + histogram
         self.curve = CurveWidget(self)
+        self.curve.setToolTip(self.tr(
+            "Drag the B, M and W triangles under the curve to set the black point, midtones and white point. "
+            "Moving B or W keeps M at the same relative place."))
         left.addWidget(self.curve, 0)
 
         self.hist = HistogramWidget(self)
+        self.hist.setToolTip(self.tr(
+            "Histogram before (thin, dim lines) and after (thick, bright lines) the levels, "
+            "for R, G, B and luminance."))
         left.addWidget(self.hist, 0)
 
         # buttons
         brow = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply"), self)
+        self.btn_apply.setToolTip(self.tr(
+            "Applies the levels to the image (only the masked area if it has an active mask). "
+            "The window stays open with the controls reset, ready for another pass."))
         self.btn_new = QPushButton(self.tr("Apply as New"), self)
+        self.btn_new.setToolTip(self.tr(
+            "Puts the result in a new image window and leaves the original image unchanged."))
         self.btn_reset = QPushButton(self.tr("Reset"), self)
         brow.addWidget(self.btn_apply)
         brow.addWidget(self.btn_new)
@@ -648,9 +716,8 @@ class HistogramTransformDialogPro(QDialog):
             self._levels_params,
             icon=_lv_icon,
             tooltip=self.tr(
-                "Drag to the canvas to create a Levels shortcut\n"
-                "with these exact settings.\n"
-                "Drop directly on an image to apply them headlessly."
+                "Drag to the canvas to create a Levels shortcut with these settings. "
+                "Drop it on an image instead to apply them there without opening this window."
             ),
             parent=self,
         )
@@ -679,6 +746,9 @@ class HistogramTransformDialogPro(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        self.lbl_preview.setToolTip(self.tr(
+            "Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold "
+            "Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above."))
         self.scroll.setWidget(self.lbl_preview)
         right.addWidget(self.scroll, 1)
 
@@ -755,7 +825,7 @@ class HistogramTransformDialogPro(QDialog):
                 self.cb_channel.setToolTip(self.tr("Mono image: channel selection disabled (L only)."))
             else:
                 self.cb_channel.setEnabled(True)
-                self.cb_channel.setToolTip("")
+                self.cb_channel.setToolTip(getattr(self, "_channel_tip", ""))
         except Exception:
             pass
 
@@ -1090,6 +1160,7 @@ class HistogramTransformDialogPro(QDialog):
         # clipping stats
         try:
             lo, hi, tot = clipping_stats_channel(self._preview_base, b, w, chan)
+            self._last_clip = (chan, b, w, (lo, hi, tot))   # reused by the Apply's console lines
             plo = 100.0 * lo / max(1, tot)
             phi = 100.0 * hi / max(1, tot)
             clip_txt = self.tr("Clipped: low {0} ({1:.2f}%) | high {2} ({3:.2f}%)").format(lo, plo, hi, phi)
@@ -1139,6 +1210,27 @@ class HistogramTransformDialogPro(QDialog):
 
     def eventFilter(self, obj, ev):
         if obj is self.scroll.viewport():
+            # wheel zoom, same steps as Curves / Hyperbolic Stretch
+            if ev.type() == QEvent.Type.Wheel:
+                ctrl = bool(ev.modifiers() & Qt.KeyboardModifier.ControlModifier)
+                dy = ev.pixelDelta().y()
+                if dy != 0:
+                    abs_dy = abs(dy)
+                    if abs_dy <= 3:
+                        base = 1.012 if ctrl else 1.010
+                    elif abs_dy <= 10:
+                        base = 1.025 if ctrl else 1.020
+                    else:
+                        base = 1.040 if ctrl else 1.030
+                    factor = base if dy > 0 else 1.0 / base
+                else:
+                    dy = ev.angleDelta().y()
+                    if dy == 0:
+                        ev.accept(); return True
+                    step = 1.25 if ctrl else 1.15
+                    factor = step if dy > 0 else 1.0 / step
+                self._zoom_at(factor)
+                ev.accept(); return True
             if ev.type() == QEvent.Type.MouseButtonPress and ev.button() == Qt.MouseButton.LeftButton:
                 self._panning = True
                 self._pan_last = ev.position().toPoint()
@@ -1255,6 +1347,21 @@ class HistogramTransformDialogPro(QDialog):
 
         return np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
+    def _describe_apply(self, result: np.ndarray) -> None:
+        """Console lines for the Apply that just produced `result`."""
+        try:
+            b, _m_abs, m_rel, w = self._sanitize_points()
+            chan = str(self.cb_channel.currentData() or "L")
+            last = getattr(self, "_last_clip", None)
+            clip = last[3] if (last and last[0] == chan and last[1] == b and last[2] == w) else None
+            mname = None
+            if self._active_mask_array() is not None:
+                layer = getattr(self.document, "masks", {}).get(getattr(self.document, "active_mask_id", None))
+                mname = getattr(layer, "name", None) or "mask"
+            describe_levels(b, m_rel, w, chan, np.ndim(result) == 2, clip, mname)
+        except Exception:
+            pass
+
     def _apply_inplace(self):
         try:
             self.lbl_status.setText(self.tr("Processing full image…"))
@@ -1290,6 +1397,7 @@ class HistogramTransformDialogPro(QDialog):
                 self.document.set_image(result, metadata=_meta, step_name="Levels")
             else:
                 self.document.image = result
+            self._describe_apply(result)
 
             # Keep "Replay last / on base" consistent with the drop path.
             try:
@@ -1352,6 +1460,7 @@ class HistogramTransformDialogPro(QDialog):
 
             if hasattr(mw, "_spawn_subwindow_for"):
                 mw._spawn_subwindow_for(doc)
+            self._describe_apply(result)
         except Exception as e:
             QMessageBox.critical(self, self.tr("Histogram Transform"), self.tr("Failed to open new view:\n{0}").format(e))
 
@@ -1443,6 +1552,7 @@ def levels_doc(
         doc.set_image(result, step_name=step_name)
     else:
         doc.image = result
+    describe_levels(black, mid, white, channel, was_mono)
 
     return result
 
@@ -1467,6 +1577,10 @@ def open_levels_with_preset(main_window, preset: dict | None = None):
             doc = (dm.get_active_document() if hasattr(dm, "get_active_document")
                    else getattr(dm, "active_document", None))
     if doc is None or getattr(doc, "image", None) is None:
+        # no image: offer File > Open, then carry on with the preset
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if doc is None and callable(prompt) and prompt():
+            return open_levels_with_preset(main_window, preset)
         return
 
     dlg = HistogramTransformDialogPro(main_window, doc)

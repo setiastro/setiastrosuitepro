@@ -96,6 +96,8 @@ class BenchmarkDialog(QDialog):
         top = QHBoxLayout()
         self.lbl_img = QLabel(self)
         self.btn_dl = QPushButton(self.tr("Download Benchmark Image…"), self)
+        self.btn_dl.setToolTip(self.tr(
+            "Download the test image the benchmark runs on. Needed once; Run Benchmark is enabled when it is in."))
         self.btn_dl.clicked.connect(self._download_image)
         top.addWidget(self.lbl_img, 1)
         top.addWidget(self.btn_dl)
@@ -103,13 +105,21 @@ class BenchmarkDialog(QDialog):
 
         # Mode row
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Run:"), self))
+        mode_tip = self.tr(
+            "CPU times two image operations on the processor. GPU times the Cosmic Clarity stellar "
+            "AI model on your graphics card, or on the CPU when no GPU is set up. Both runs all of them.")
+        lbl_mode = QLabel(self.tr("Run:"), self)
+        lbl_mode.setToolTip(mode_tip)
+        row.addWidget(lbl_mode)
         self.cmb = QComboBox(self)
         self.cmb.addItems(["CPU", "GPU", "Both"])
         self.cmb.setCurrentText("Both")
+        self.cmb.setToolTip(mode_tip)
         row.addWidget(self.cmb)
 
         self.btn_run = QPushButton(self.tr("Run Benchmark"), self)
+        self.btn_run.setToolTip(self.tr(
+            "Time this computer on the benchmark image. The results appear below when it is done."))
         self.btn_run.clicked.connect(self._run_benchmark)
         row.addWidget(self.btn_run)
         row.addStretch(1)
@@ -129,13 +139,20 @@ class BenchmarkDialog(QDialog):
         bot = QHBoxLayout()
         self.btn_copy = QPushButton(self.tr("Copy JSON"), self)
         self.btn_copy.setEnabled(False)
+        self.btn_copy.setToolTip(self.tr("Copy the results to the clipboard as text, ready to paste. Available after a run."))
         self.btn_copy.clicked.connect(self._copy_json)
 
         self.btn_save = QPushButton(self.tr("Save Locally"), self)
         self.btn_save.setEnabled(False)
+        self.btn_save.setToolTip(self.tr(
+            "Add the results to benchmark_results.json in SASpro's data folder (it tells you where "
+            "after saving). Available after a run."))
         self.btn_save.clicked.connect(self._save_local)
 
         self.btn_submit = QPushButton(self.tr("Submit…"), self)
+        self.btn_submit.setToolTip(self.tr(
+            "Open the benchmark submission page on setiastro.com in your web browser. "
+            "Copy JSON first if you want to paste your results there."))
         self.btn_submit.clicked.connect(self._submit)
 
         self.btn_close = QPushButton(self.tr("Close"), self)
@@ -207,8 +224,17 @@ class BenchmarkDialog(QDialog):
             self.refresh_ui()
         else:
             self._log(f"❌ Download failed: {msg}")
-            QMessageBox.warning(self, self.tr("Download failed"), msg)
             self.refresh_ui()
+            if "cancel" in str(msg).lower():
+                QMessageBox.warning(self, self.tr("Download failed"), msg)
+                return
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(self, self.tr("Download failed"), msg, [
+                    Action("retry", self.tr("Try Again"), "recommended",
+                           self.tr("Downloads the benchmark image again.")),
+                ], icon="error") == "retry":
+                from PyQt6.QtCore import QTimer
+                QTimer.singleShot(0, self._download_image)
 
     def closeEvent(self, e):
         self._stop_thread_if_any()
@@ -220,7 +246,9 @@ class BenchmarkDialog(QDialog):
     def _run_benchmark(self):
         p = benchmark_image_path()
         if not p.exists():
-            QMessageBox.information(self, self.tr("Benchmark image missing"), self.tr("Please download the benchmark image first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.btn_dl, self.tr(
+                "Click Download Benchmark Image first. Once it is in, click Run Benchmark again."))
             return
 
         self._stop_thread_if_any()
@@ -286,10 +314,15 @@ class BenchmarkDialog(QDialog):
     def _save_local(self):
         if not self._results:
             return
-        # reuse your existing helper if you want; simplest local save:
-        import os, time
-        fn = "benchmark_results.json"
+        import os
+        from PyQt6.QtCore import QStandardPaths
+        # A fixed per-user folder: a bare file name landed in whatever folder
+        # SASpro was started from (often a protected or unknown one).
+        base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
+        folder = os.path.join(base or os.path.join(os.path.expanduser("~"), ".saspro"), "benchmarks")
+        fn = os.path.join(folder, "benchmark_results.json")
         try:
+            os.makedirs(folder, exist_ok=True)
             if os.path.exists(fn):
                 with open(fn, "r", encoding="utf-8") as f:
                     try:
@@ -304,6 +337,16 @@ class BenchmarkDialog(QDialog):
             self._log(f"\n✅ Saved to {fn}")
         except Exception as e:
             QMessageBox.warning(self, self.tr("Save failed"), str(e))
+            return
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(self, self.tr("Saved"), self.tr(
+                "The results were added to:\n{0}").format(fn), [
+                Action("folder", self.tr("Open Folder"), "neutral",
+                       self.tr("Shows the folder in your file browser.")),
+                ], icon="info", cancel_label=self.tr("Close")) == "folder":
+            from PyQt6.QtCore import QUrl
+            from PyQt6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
 
     def _submit(self):
         import webbrowser

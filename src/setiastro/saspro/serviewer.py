@@ -25,6 +25,7 @@ from setiastro.saspro.ser_stacker_dialog import SERStackerDialog
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.theme_colors import soft_text
 # Use your stretch functions for DISPLAY
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
@@ -154,6 +155,9 @@ ANCHOR_GESTURE_LONG = (
     if _IS_MAC else
     QT_TRANSLATE_NOOP("SerViewer", "Ctrl+Shift+drag")
 )
+# Wheel zoom checks ControlModifier, which is the Command key on macOS.
+ZOOM_GESTURE = (QT_TRANSLATE_NOOP("SerViewer", "⌘+scroll") if _IS_MAC
+                else QT_TRANSLATE_NOOP("SerViewer", "Ctrl+wheel"))
 
 class SERViewer(QDialog):
     """
@@ -225,6 +229,11 @@ class SERViewer(QDialog):
         self.btn_open = QPushButton(self.tr("Open SER/AVI/Frames…"), self)
         self.btn_play = QPushButton(self.tr("Play"), self)
         self.btn_play.setEnabled(False)
+        self.btn_open.setToolTip(self.tr(
+            "Open one SER or video file (AVI, MP4, MOV, MKV), or select several image "
+            "files to load them as a frame sequence, sorted by file name."))
+        self.btn_play.setToolTip(self.tr(
+            "Play the frames in a loop at about 30 frames per second. Click again to pause."))
 
         top.addWidget(self.btn_open)
         top.addWidget(self.btn_play)
@@ -241,6 +250,9 @@ class SERViewer(QDialog):
         self.sld = QSlider(Qt.Orientation.Horizontal, self)
         self.sld.setRange(0, 0)
         self.sld.setEnabled(False)
+        self.sld.setToolTip(self.tr(
+            "Drag to show any frame of the clip. Pick a sharp, typical frame before "
+            "drawing the ROI or the surface anchor."))
         self.lbl_frame = QLabel("0 / 0", self)
         scrub.addWidget(self.sld, 1)
         scrub.addWidget(self.lbl_frame, 0)
@@ -257,10 +269,23 @@ class SERViewer(QDialog):
 
         self.btn_save_trimmed = QPushButton(self.tr("Save Trimmed SER…"), self)
         self.btn_save_trimmed.setEnabled(False)
+        self.spin_trim_start.setToolTip(self.tr(
+            "First frame to keep in the trimmed SER (frame numbers start at 0)."))
+        self.spin_trim_end.setToolTip(self.tr(
+            "Last frame to keep in the trimmed SER, included. It can't be earlier than "
+            "the start frame."))
+        self.btn_save_trimmed.setToolTip(self.tr(
+            "Write the frames from Start to End to a new SER file. A SER source is copied "
+            "as is; a video or image sequence is saved as raw Bayer when a Bayer pattern "
+            "other than AUTO is picked, otherwise as 8-bit RGB."))
 
         tform.addRow(self.tr("Start frame"), self.spin_trim_start)
         tform.addRow(self.tr("End frame"), self.spin_trim_end)
         tform.addRow("", self.btn_save_trimmed)
+        for w in (self.spin_trim_start, self.spin_trim_end):
+            lab = tform.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(w.toolTip())
 
         
 
@@ -301,6 +326,20 @@ class SERViewer(QDialog):
             zoom_row.addWidget(b)
         zoom_row.addStretch(1)
         left.addLayout(zoom_row)
+        self.btn_zoom_1_1.setToolTip(self.tr("Show the frame at 100 % (one screen pixel per image pixel)"))
+        self.btn_zoom_fit.setToolTip(self.tr("Fit the whole frame in the preview"))
+
+        # The mouse gestures on the preview, where the user looks
+        preview_hint = self.tr(
+            "On the preview: Shift+drag draws the ROI (crop box), {0} marks the surface "
+            "anchor for Surface tracking, drag pans, {1} zooms.").format(
+                QCoreApplication.translate("SerViewer", ANCHOR_GESTURE_SHORT),
+                QCoreApplication.translate("SerViewer", ZOOM_GESTURE))
+        self.lbl_preview_hint = QLabel(preview_hint, self)
+        self.lbl_preview_hint.setWordWrap(True)
+        soft_text(self.lbl_preview_hint)
+        left.addWidget(self.lbl_preview_hint)
+        self.scroll.viewport().setToolTip(preview_hint)
 
         # ---------- RIGHT: options + stacking ----------
         right = QVBoxLayout()
@@ -328,6 +367,27 @@ class SERViewer(QDialog):
         self.spin_w = QSpinBox(self); self.spin_w.setRange(1, 999999); self.spin_w.setValue(512)
         self.spin_h = QSpinBox(self); self.spin_h.setRange(1, 999999); self.spin_h.setValue(512)
 
+        self.chk_roi.setToolTip(self.tr(
+            "Crop to the region of interest. The crop is used by the preview, the Stacker "
+            "and Batch Stack. Shift+drag on the preview to draw it; this box ticks itself."))
+        self.spin_x.setToolTip(self.tr(
+            "Left edge of the ROI, in full-frame pixels. Rounded to an even number to keep "
+            "the Bayer color pattern intact."))
+        self.spin_y.setToolTip(self.tr(
+            "Top edge of the ROI, in full-frame pixels. Rounded to an even number to keep "
+            "the Bayer color pattern intact."))
+        self.spin_w.setToolTip(self.tr("Width of the ROI in pixels (always even)."))
+        self.spin_h.setToolTip(self.tr("Height of the ROI in pixels (always even)."))
+        self.chk_debayer.setToolTip(self.tr(
+            "Convert raw one-shot-color (Bayer) frames to RGB. Off shows the raw sensor "
+            "pattern in gray. No effect on mono data. The Stacker uses this setting too."))
+        self.cmb_bayer.setToolTip(self.tr(
+            "Color filter layout of the camera sensor. AUTO reads it from the SER header; "
+            "videos are checked when opened. If the colors look wrong, try another pattern."))
+        self.chk_autostretch.setToolTip(self.tr(
+            "Stretch the preview so faint detail is visible. Display only: the stack is "
+            "not affected."))
+
         form.addRow("", self.chk_roi)
 
         row1 = QHBoxLayout()
@@ -350,15 +410,23 @@ class SERViewer(QDialog):
         self.sld_brightness = QSlider(Qt.Orientation.Horizontal, self)
         self.sld_brightness.setRange(-100, 100)   # maps to -0.25 .. +0.25
         self.sld_brightness.setValue(0)
-        self.sld_brightness.setToolTip(self.tr("Preview brightness (display only)"))
+        self.sld_brightness.setToolTip(self.tr(
+            "Brighten (right) or darken (left) the preview. Display only: the stack and "
+            "the tracking crosshair are not affected."))
 
         self.sld_gamma = QSlider(Qt.Orientation.Horizontal, self)
         self.sld_gamma.setRange(30, 300)          # 0.30 .. 3.00
         self.sld_gamma.setValue(100)              # 1.00
-        self.sld_gamma.setToolTip(self.tr("Preview gamma (display only)"))
+        self.sld_gamma.setToolTip(self.tr(
+            "Preview gamma, 0.3 to 3.0 (default 1.0 = no change). Moving right darkens "
+            "the midtones, moving left brightens them. Display only."))
 
         form.addRow(self.tr("Brightness"), self.sld_brightness)
         form.addRow(self.tr("Gamma"), self.sld_gamma)
+        for w in (self.cmb_bayer, self.sld_brightness, self.sld_gamma):
+            lab = form.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(w.toolTip())
 
         right.addWidget(opts, 0)
 
@@ -370,11 +438,12 @@ class SERViewer(QDialog):
         self.cmb_track.addItems(["Planetary", "Surface", "Off"])
         self.cmb_track.setCurrentText("Planetary")
         self.cmb_track.setToolTip(
-            self.tr("Planetary: tracks planets/disks by brightness threshold centroid.\n"
-                    "Surface: tracks by surface features — use for the Moon, Sun, or\n"
-                    "         objects filling a large portion of the frame.\n"
-                    "         Set a surface anchor with {0}.\n"
-                    "Off: no tracking (stack without alignment).").format(
+            self.tr("How the Stacker aligns the frames.\n"
+                    "Planetary: follows the planet's brightness center (yellow crosshair). "
+                    "For Jupiter, Saturn, Mars, Venus.\n"
+                    "Surface: follows a surface patch you mark with {0} on the preview. "
+                    "For the Moon, the Sun, or a target that fills the frame.\n"
+                    "Off: no alignment, for clips that are already aligned.").format(
                 QCoreApplication.translate("SerViewer", ANCHOR_GESTURE_SHORT))
         )
 
@@ -383,28 +452,41 @@ class SERViewer(QDialog):
         self.spin_keep.setDecimals(1)
         self.spin_keep.setSingleStep(1.0)
         self.spin_keep.setValue(20.0)
+        self.spin_keep.setToolTip(self.tr(
+            "Percentage of frames, sharpest first, that go into the stack. Lower = "
+            "sharper but noisier. 20–30 % is typical; raise it on steady nights."))
 
         self.lbl_anchor = QLabel(self.tr("Surface anchor: (not set)"), self)
         self.lbl_anchor.setStyleSheet("color:#888;")
         self.lbl_anchor.setWordWrap(True)
         self.lbl_anchor.setToolTip(
-            self.tr("Surface tracking needs an anchor patch.\n"
-                    "{0} to define it (within ROI).").format(
+            self.tr("Surface tracking follows this patch through every frame. {0} on the "
+                    "preview around a distinctive, high-contrast feature (a crater rim or "
+                    "sunspot group) away from the frame edge; frames where it is out of "
+                    "view are dropped.").format(
                 QCoreApplication.translate("SerViewer", ANCHOR_GESTURE_LONG))
         )
 
         self.btn_stack = QPushButton(self.tr("Open Stacker…"), self)
         self.btn_stack.setEnabled(False)
+        self.btn_stack.setToolTip(self.tr(
+            "Open the Planetary Stacker for this clip, with the ROI, surface anchor, "
+            "tracking, Keep %, debayer and threshold settings from this window."))
         self.btn_batch = QPushButton(self.tr("Batch Stack…"), self)
         self.btn_batch.setEnabled(True)
+        self.btn_batch.setToolTip(self.tr(
+            "Stack several video files one after another with these settings. A video "
+            "open here is added to the list."))
 
         # Planetary detection controls
         self.sld_simple_thresh = QSlider(Qt.Orientation.Horizontal, self)
         self.sld_simple_thresh.setRange(0, 100)
         self.sld_simple_thresh.setValue(5)
-        self.sld_simple_thresh.setToolTip(self.tr(
-            "Brightness threshold (0–1). Pixels above this are used to find the planet center."
-        ))
+        thresh_tip = self.tr(
+            "Planetary tracking: pixels brighter than this (0–1) are used to find the "
+            "planet's center, shown as the yellow crosshair. Lower takes in the dim limb; "
+            "higher, the core only. Default 0.05.")
+        self.sld_simple_thresh.setToolTip(thresh_tip)
 
         def _on_simple_thresh_changed(v):
             self.lbl_simple_thresh.setText(f"{v/100:.2f}")
@@ -417,7 +499,7 @@ class SERViewer(QDialog):
         self.spin_simple_thresh.setSingleStep(0.01)
         self.spin_simple_thresh.setValue(0.05)
         self.spin_simple_thresh.setFixedWidth(64)
-        self.spin_simple_thresh.setToolTip(self.tr("Brightness threshold (0–1)"))
+        self.spin_simple_thresh.setToolTip(thresh_tip)
 
         def _on_thresh_slider(v):
             self.spin_simple_thresh.blockSignals(True)
@@ -457,6 +539,11 @@ class SERViewer(QDialog):
         sform.addRow("", self.lbl_anchor)
         sform.addRow("", self.btn_stack)
         sform.addRow("", self.btn_batch)
+        for field, src in ((self.cmb_track, self.cmb_track), (self.spin_keep, self.spin_keep),
+                           (w_thresh, self.sld_simple_thresh)):
+            lab = sform.labelForField(field)
+            if lab is not None:
+                lab.setToolTip(src.toolTip())
 
         right.addWidget(stack, 0)
 
@@ -774,13 +861,15 @@ class SERViewer(QDialog):
     def _update_anchor_label(self):
         a = getattr(self, "_surface_anchor", None)
         if a is None:
-            self.lbl_anchor.setText(self.tr("Surface anchor: (not set)  •  {0} to set").format(
+            self.lbl_anchor.setText(self.tr("Surface anchor: not set. {0} a box on the preview "
+                                            "to set it.").format(
                 QCoreApplication.translate("SerViewer", ANCHOR_GESTURE_SHORT)))
             self.lbl_anchor.setStyleSheet("color:#888;")
         else:
             x, y, w, h = a
             self.lbl_anchor.setText(
-                self.tr("Surface anchor: x={0}, y={1}, w={2}, h={3}  •  {4} to change").format(
+                self.tr("Surface anchor: x={0}, y={1}, w={2}, h={3}. {4} again on the preview "
+                        "to change it.").format(
                     x, y, w, h, QCoreApplication.translate("SerViewer", ANCHOR_GESTURE_SHORT))
             )
             self.lbl_anchor.setStyleSheet("color:#4a4;")
@@ -789,7 +878,8 @@ class SERViewer(QDialog):
         mode = self._track_mode_value()
         self._update_anchor_label()
         if mode == "surface" and self._surface_anchor is None:
-            self.lbl_anchor.setText(self.tr("Surface anchor: REQUIRED  •  {0} to set").format(
+            self.lbl_anchor.setText(self.tr("Surface anchor: REQUIRED for Surface tracking. {0} a "
+                                            "box around a crater or sunspot on the preview.").format(
                 QCoreApplication.translate("SerViewer", ANCHOR_GESTURE_SHORT)))
             self.lbl_anchor.setStyleSheet("color:#c66;")
         self._refresh()

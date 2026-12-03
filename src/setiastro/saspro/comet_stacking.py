@@ -19,6 +19,7 @@ from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
 )
 
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.legacy.image_manager import (load_image, save_image)
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
 from setiastro.saspro.starless_engines.syqon_nafnet_engine import syqonnafnetSession
@@ -132,7 +133,8 @@ def starnet_starless_pair_from_array(
     This avoids linked-MTF chroma issues and keeps both branches consistent.
     """
 
-    exe = _get_setting_any(settings, ("starnet/exe_path", "paths/starnet"), "")
+    # Settings' path first (the one Preferences edits), the picker's key second
+    exe = _get_setting_any(settings, ("paths/starnet", "starnet/exe_path"), "")
     if not exe or not os.path.exists(exe):
         raise RuntimeError("StarNet executable path is not configured.")
     _ensure_exec_bit(exe)
@@ -1336,6 +1338,9 @@ class CometCentroidPreview(QDialog):
             it.setToolTip(p)
             self.listw.addItem(it)
         self.listw.currentRowChanged.connect(self._on_select)
+        self.listw.setToolTip(self.tr(
+            "The frames to check. Click one to show it; each frame keeps its own comet mark, found "
+            "automatically the first time it is shown."))
 
         # --- center: graphics view ---
         self.scene = QGraphicsScene(self)
@@ -1357,6 +1362,9 @@ class CometCentroidPreview(QDialog):
         self.cross.setPen(pen)
         self.scene.addItem(self.cross)
         self.view.viewport().installEventFilter(self)
+        self.view.setToolTip(self.tr(
+            "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark "
+            "half a pixel. Ctrl+wheel zooms at the pointer; the wheel scrolls up and down."))
 
         # --- right: controls ---
         self.s_gamma = QSlider(Qt.Orientation.Horizontal); self._prep_slider(self.s_gamma, 10, 200, int(self.gamma*100))
@@ -1381,16 +1389,43 @@ class CometCentroidPreview(QDialog):
         self.btn_ok.clicked.connect(self.accept)
         self.btn_cancel.clicked.connect(self.reject)
 
+        self.n_prop.setToolTip(self.tr("How many of the following frames Propagate → copies the mark to."))
+        self.cb_show_gamma.setToolTip(self.tr(
+            "Show each frame blurred and gamma-stretched so a faint coma stands out. Off = the plain "
+            "frame. Display only."))
+        self.btn_auto.setToolTip(self.tr(
+            "Find the comet in this frame automatically: the strongest large, fuzzy blob with the "
+            "stars damped, searched near the current mark when there is one."))
+        self.btn_copyf.setToolTip(self.tr(
+            "Copy this frame's mark to the next frames (how many is set in the box beside it), then "
+            "show the next frame."))
+        gamma_tip = self.tr(
+            "Preview brightness with Show gamma preview on: lower = brighter faint coma. Default 0.6. "
+            "Display only.")
+        blur_tip = self.tr(
+            "Smoothing of the gamma preview, in pixels (0 to 8). Above 4 it also tells Auto the coma "
+            "is larger, so raise it for a big, diffuse comet.")
+        self.s_gamma.setToolTip(gamma_tip)
+        self.s_blur.setToolTip(blur_tip)
+
         ctrls = QVBoxLayout()
-        ctrls.addWidget(QLabel(self.tr("Gamma"))); ctrls.addWidget(self.s_gamma)
-        ctrls.addWidget(QLabel(self.tr("Blur σ"))); ctrls.addWidget(self.s_blur)
+        lbl_how = QLabel(self.tr(
+            "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow "
+            "keys nudge it half a pixel. Check the other frames in the list. Ctrl+wheel zooms."))
+        lbl_how.setWordWrap(True)
+        soft_text(lbl_how)
+        ctrls.addWidget(lbl_how)
+        lbl_gamma = QLabel(self.tr("Gamma")); lbl_gamma.setToolTip(gamma_tip)
+        lbl_blur = QLabel(self.tr("Blur σ")); lbl_blur.setToolTip(blur_tip)
+        ctrls.addWidget(lbl_gamma); ctrls.addWidget(self.s_gamma)
+        ctrls.addWidget(lbl_blur); ctrls.addWidget(self.s_blur)
         ctrls.addWidget(self.cb_show_gamma)
 
         # Zoom buttons
         zoom_row = QHBoxLayout()
         self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
+        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100% (one screen pixel per image pixel)"))
         self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
         self.btn_zoom_in.clicked.connect(self._zoom_in)
         self.btn_zoom_out.clicked.connect(self._zoom_out)
@@ -1423,8 +1458,17 @@ class CometCentroidPreview(QDialog):
             self._place_cross()
 
         self.view.viewport().installEventFilter(self)
+        self.view.installEventFilter(self)
+        # Start with the image focused so the arrow-key nudge works at once.
+        self.view.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def eventFilter(self, obj, ev):
+        # The view scrolls on arrow keys before the dialog sees them; take
+        # them first for the nudge. (The frame list keeps Up/Down for
+        # stepping frames, so arrowing through it never moves a mark.)
+        if ev.type() == QEvent.Type.KeyPress and obj is self.view:
+            if self._nudge_key(ev):
+                return True
         if obj is self.view.viewport():
             if ev.type() == QEvent.Type.CursorChange:
                 obj.setCursor(QCursor(CursorShape.ArrowCursor))
@@ -1448,6 +1492,8 @@ class CometCentroidPreview(QDialog):
                 if ev.button() == Qt.MouseButton.LeftButton:
                     pos = self.view.mapToScene(ev.position().toPoint())
                     self._set_xy_current(pos.x(), pos.y())
+                    # arrow keys now nudge this mark
+                    self.view.setFocus(Qt.FocusReason.MouseFocusReason)
                     return True
         return super().eventFilter(obj, ev)
 
@@ -1477,15 +1523,26 @@ class CometCentroidPreview(QDialog):
         t = self.view.transform()
         self.zoom = t.m11()
 
-    def keyPressEvent(self, ev):
+    def _nudge_key(self, ev) -> bool:
+        """Plain arrow key: move this frame's mark half a pixel. True if handled."""
         k = ev.key()
-        if k in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down):
-            dx = -0.5 if k == Qt.Key.Key_Left else (0.5 if k == Qt.Key.Key_Right else 0.0)
-            dy = -0.5 if k == Qt.Key.Key_Up   else (0.5 if k == Qt.Key.Key_Down  else 0.0)
-            f = self._cur_file()
-            if f in self.xy:
-                x, y = self.xy[f]; self.xy[f] = (x+dx, y+dy); self._place_cross()
-            ev.accept(); return
+        if k not in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down):
+            return False
+        mods = Qt.KeyboardModifier
+        if ev.modifiers() & (mods.ShiftModifier | mods.ControlModifier
+                             | mods.AltModifier | mods.MetaModifier):
+            return False
+        dx = -0.5 if k == Qt.Key.Key_Left else (0.5 if k == Qt.Key.Key_Right else 0.0)
+        dy = -0.5 if k == Qt.Key.Key_Up   else (0.5 if k == Qt.Key.Key_Down  else 0.0)
+        f = self._cur_file()
+        if f in self.xy:
+            x, y = self.xy[f]; self.xy[f] = (x+dx, y+dy); self._place_cross()
+        ev.accept()
+        return True
+
+    def keyPressEvent(self, ev):
+        if self._nudge_key(ev):
+            return
         super().keyPressEvent(ev)
 
     # --- logic ---

@@ -612,7 +612,12 @@ class CommandHelpDialog(QDialog):
         top = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText(self.tr("Search commands… (id, name, group, alias)"))
-        top.addWidget(QLabel(self.tr("Search:")))
+        self.search.setToolTip(self.tr(
+            "Type part of a command's id, name, group or alias to filter the list. "
+            "The Docs entries at the top explain how scripts work."))
+        lbl_search = QLabel(self.tr("Search:"))
+        lbl_search.setToolTip(self.search.toolTip())
+        top.addWidget(lbl_search)
         top.addWidget(self.search, 1)
         root.addLayout(top)
 
@@ -640,6 +645,10 @@ class CommandHelpDialog(QDialog):
         self.btn_copy_md = QPushButton(self.tr("Copy Markdown"))
         self.btn_insert_ex = QPushButton(self.tr("Insert First Example"))
         self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_copy_md.setToolTip(self.tr("Copy the page shown on the right to the clipboard as Markdown text."))
+        self.btn_insert_ex.setToolTip(self.tr(
+            "Insert the selected command's first example into the Script Editor at the cursor. "
+            "Docs pages and commands without examples insert nothing."))
         btnrow.addWidget(self.btn_copy_md)
         btnrow.addWidget(self.btn_insert_ex)
         btnrow.addStretch(1)

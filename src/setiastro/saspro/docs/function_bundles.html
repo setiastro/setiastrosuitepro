@@ -50,7 +50,7 @@
 <p class="sub">A reusable, ordered sequence of SASpro commands &mdash; each with its own preset &mdash; that can be applied in one gesture to the active view, fanned out across every view in a <b>View Bundle</b>, or packed into a chip on the shortcut canvas. Bundles are built by dragging shortcut tiles into the dialog; each tile dropped becomes a step. The dialog remembers your bundles between sessions and persists the chip layout on the canvas across restarts.</p>
 
 <div class="workflow"><b>Workflow</b><br>
-<b>Open Function Bundles</b>. <b>Create a bundle</b> (New) and give it a name (F2 or double-click to rename). <b>Drop shortcut tiles</b> from the canvas onto the Steps list &mdash; each drop appends a step with that command's current preset. <b>Reorder</b> with the arrow buttons or by dragging within the list; <b>edit a preset</b> by double-clicking a step or using the Edit Preset button. <b>Apply to Active View</b> runs the whole bundle on the focused doc; <b>Apply to View Bundle&hellip;</b> fans it out across every view (and every file path) in a saved view bundle. <b>Compress to Chip</b> drops a purple chip on the shortcut canvas &mdash; drag it onto any view to apply, or Alt-drag it elsewhere to pass the bundle as a drop payload.
+<b>Open Function Bundles</b>. <b>Create a bundle</b> (New) and give it a name (F2 or double-click to rename). <b>Drop shortcut tiles</b> from the canvas onto the Steps list &mdash; each drop appends a step with that command's current preset. <b>Reorder</b> with the arrow buttons or by dragging within the list; <b>edit a preset</b> with the Edit Preset button, <code>Enter</code>, a double-click on the step, or right-click &rarr; Edit Preset on a step. <b>Apply to Active View</b> runs the whole bundle on the focused doc; <b>Apply to View Bundle&hellip;</b> fans it out across every view (and every file path) in a saved view bundle. <b>Compress to Chip</b> drops a purple chip on the shortcut canvas &mdash; drag it onto any view to apply, or Alt-drag it elsewhere to pass the bundle as a drop payload.
 </div>
 
 <div class="hero">
@@ -107,7 +107,7 @@ bundle = {
 <div class="keys"><b>Shortcuts in the Steps list</b><br>
 <code>Delete</code> / <code>Backspace</code> &mdash; remove the selected rows.<br>
 <code>Ctrl+A</code> &mdash; select every step.<br>
-<code>Return</code> / <code>Enter</code> &mdash; open the preset editor on the selected step.<br>
+<code>Return</code> / <code>Enter</code> or a double-click &mdash; open the preset editor on the selected step.<br>
 <code>Ctrl+drag</code> within the list &mdash; reorder (standard Qt internal-move DnD).<br>
 <br>
 <b>Shortcuts in the Bundle list</b><br>

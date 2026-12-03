@@ -95,9 +95,9 @@ switches the preset to <b>Custom</b> automatically.</p>
 <h3>2.2 The Luminance Wheel</h3>
 <p>A circular grayscale ring with two draggable white handles for
 the lo and hi ends of the band. The convention is unusual but
-intuitive once you see it: <b>black</b> sits at the bottom
-(270&deg;), <b>white</b> sits at the top (90&deg;), and the ring
-transitions smoothly between the two around the circle. The yellow
+intuitive once you see it: <b>black</b> and <b>white</b> meet at
+the top, and the ring brightens smoothly counterclockwise from black,
+through mid-gray at the bottom, back up to white. The yellow
 arc between the handles shows your current luminance range. A small
 orange marker appears when you click to sample a pixel (see
 &sect;&nbsp;3).</p>
@@ -188,7 +188,8 @@ outline marks the active region in the preview until you click the
 &bull; <b>Alt&nbsp;+&nbsp;Drag</b> &mdash; draw a lasso region mask.<br>
 &bull; <b>Mouse wheel</b> &mdash; zoom cursor-anchored (plain or
        Ctrl, with Ctrl using a bigger step).<br>
-&bull; <b>Zoom buttons</b> &mdash; zoom out / in / 1:1 / fit.
+&bull; <b>Zoom buttons</b> &mdash; zoom out / in / 1:1 / fit.<br>
+On a Mac, Ctrl is <b>Cmd</b> and Alt is <b>Option</b>.
 </div>
 
 <h3>3.1 Small-sized Preview (fast)</h3>
@@ -344,15 +345,18 @@ feathered at the ends:</p>
 <p>The Invert checkbox replaces the result with <code>1 &minus; m</code>.</p>
 
 <h3>12.3 Luminance wheel geometry</h3>
-<p>The wheel maps angle (in degrees, measured counterclockwise from
-the positive x-axis) to luminance in [0,&nbsp;1]:</p>
+<p>The wheel maps angle (in degrees, measured from the positive
+x-axis in screen coordinates, where y points down, so the angle grows
+clockwise on screen) to luminance in [0,&nbsp;1]:</p>
 <div class="matheq-hero">L(\theta) \;=\; \frac{(270^{\circ} - \theta) \;\mathrm{mod}\; 360^{\circ}}{360^{\circ}}</div>
 <div class="matheq-hero">\theta(L) \;=\; (270^{\circ} - 360^{\circ} L) \;\mathrm{mod}\; 360^{\circ}</div>
-<p>Which places <code>L&nbsp;=&nbsp;0</code> (black) at the 270&deg;
-position (bottom), <code>L&nbsp;=&nbsp;1</code> (white) at 90&deg;
-(top), and midtones at the sides. The arc from <code>lo</code> to
-<code>hi</code> always moves in the direction of <i>decreasing</i>
-angle (i.e. toward higher luminance).</p>
+<p>Which places <code>L&nbsp;=&nbsp;0</code> (black) and
+<code>L&nbsp;=&nbsp;1</code> (white) together at 270&deg; (the top),
+<code>L&nbsp;=&nbsp;0.5</code> at 90&deg; (the bottom), and the
+quarter tones at the sides (0.25 left, 0.75 right). The arc from
+<code>lo</code> to <code>hi</code> always moves in the direction of
+<i>decreasing</i> angle (counterclockwise on screen, i.e. toward
+higher luminance).</p>
 
 <h3>12.4 Band-locked contrast (anchored sigmoid)</h3>
 <p>This is the maths that distinguishes Selective Luminance from
@@ -435,7 +439,7 @@ build a mask from a brightness band and apply colour/contrast
 through it &mdash; is a classical darkroom and digital-editing
 move. What's specific to this tool and Frank's work for SASpro:
 the <b>circular Luminance Wheel</b> widget (grayscale ring with
-black-at-bottom / white-at-top mapping, two draggable handles,
+black and white meeting at the top, two draggable handles,
 sampled-luminance marker), the <b>soft-mode bump mask</b> with
 endpoint-clamped shoulders that keep pure black and pure white
 in-band, the <b>anchored-sigmoid band contrast</b> formula that

@@ -2012,6 +2012,15 @@ def _ensure_wcs_cd_matrix(hdr: fits.Header) -> bool:
     return True
 
 
+def _say_safe(msg) -> None:
+    """print() that never raises: a cp1252 stdout (redirected output) can't
+    encode the emoji, and a raise here would abort the image load."""
+    try:
+        print(msg)
+    except Exception:
+        pass
+
+
 def attach_wcs_to_metadata(meta: dict, hdr: fits.Header | dict | None) -> dict:
     """
     If hdr contains WCS, create an astropy.wcs.WCS and stash in metadata.
@@ -2037,14 +2046,14 @@ def attach_wcs_to_metadata(meta: dict, hdr: fits.Header | dict | None) -> dict:
             else:
                 _ensure_wcs_cd_matrix(fhdr)
         except Exception as _e_wcs_fix:
-            print(f"⚠️ WCS CD-matrix synth failed (continuing): {_e_wcs_fix}")
+            _say_safe(f"⚠️ WCS CD-matrix synth failed (continuing): {_e_wcs_fix}")
 
         # 🔹 Drop problematic long-string cards that upset astropy.wcs
         # FILE_PATH is the one we saw erroring, but you can add more here if needed.
         if "FILE_PATH" in fhdr:
             val = str(fhdr["FILE_PATH"])
             if len(val) > 68:  # FITS cards max 80 chars, ~68 for value
-                print(f"⚠️ Dropping FILE_PATH from WCS header build (too long: {len(val)} chars)")
+                _say_safe(f"⚠️ Dropping FILE_PATH from WCS header build (too long: {len(val)} chars)")
                 del fhdr["FILE_PATH"]
 
         # Optional: also run through our invalid-card stripper
@@ -2069,8 +2078,8 @@ def attach_wcs_to_metadata(meta: dict, hdr: fits.Header | dict | None) -> dict:
             try:
                 w = WCS(fhdr, relax=True, naxis=2)
             except Exception as e1:
-                print(f"⚠️ WCS(fhdr, relax=True, naxis=2) failed: {e1}")
-                print("⚠️ Retrying WCS with naxis=2 after stripping SIP terms.")
+                _say_safe(f"⚠️ WCS(fhdr, relax=True, naxis=2) failed: {e1}")
+                _say_safe("⚠️ Retrying WCS with naxis=2 after stripping SIP terms.")
                 try:
                     fhdr2 = fhdr.copy()
                     for k in list(fhdr2.keys()):
@@ -2078,19 +2087,19 @@ def attach_wcs_to_metadata(meta: dict, hdr: fits.Header | dict | None) -> dict:
                             del fhdr2[k]
                     w = WCS(fhdr2, relax=True, naxis=2)
                 except Exception as e2:
-                    print(f"⚠️ WCS(..., naxis=2) after SIP-strip failed: {e2}")
+                    _say_safe(f"⚠️ WCS(..., naxis=2) after SIP-strip failed: {e2}")
                     raise e1  # re-raise original
 
         if getattr(w, "has_celestial", False):
             meta["wcs"] = w
             meta["wcs_header"] = w.to_header(relax=True)
             meta["wcsaxes"] = int(getattr(w, "naxis", getattr(w.wcs, "naxis", 2)))
-            print(f"🔷 Attached astropy WCS into metadata (naxis={meta['wcsaxes']})")
+            _say_safe(f"🔷 Attached astropy WCS into metadata (naxis={meta['wcsaxes']})")
         else:
-            print("⚠️ WCS parsed but has no celestial axes; not attaching.")
+            _say_safe("⚠️ WCS parsed but has no celestial axes; not attaching.")
 
     except Exception as e:
-        print(f"⚠️ Failed to build WCS from header: {e}")
+        _say_safe(f"⚠️ Failed to build WCS from header: {e}")
 
     return meta
 

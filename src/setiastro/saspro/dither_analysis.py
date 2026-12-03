@@ -41,6 +41,7 @@ from typing import Optional
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 import numpy as np
 from PyQt6.QtCore import QSettings, Qt
 from PyQt6.QtWidgets import (
@@ -1056,6 +1057,9 @@ class DitherAnalysisWindow(QWidget):
 
         top_row = QHBoxLayout()
         self._btn_mode_sasd = QPushButton(self.tr("📄 Load Previous Transform File (.sasd)…"))
+        self._btn_mode_sasd.setToolTip(self.tr(
+            "Opens a .sasd alignment file saved by an earlier registration and analyzes its "
+            "dither pattern straight away, without aligning the frames again."))
         self._btn_mode_sasd.setFixedHeight(28)
         self._btn_mode_sasd.setStyleSheet(
             "QPushButton{background:#0f3460;color:#eaeaea;border-radius:4px;}"
@@ -1073,12 +1077,20 @@ class DitherAnalysisWindow(QWidget):
         self._btn_add    = QPushButton(self.tr("Add Files…"))
         self._btn_remove = QPushButton(self.tr("Remove"))
         self._btn_clear  = QPushButton(self.tr("Clear"))
+        self._btn_add.setToolTip(self.tr(
+            "Adds light frames (FITS, TIFF or XISF). The first file in the list is the reference "
+            "that the others are measured against."))
+        self._btn_remove.setToolTip(self.tr("Removes the selected frames from the list. The files stay on disk."))
+        self._btn_clear.setToolTip(self.tr("Empties the list. The files stay on disk."))
         for b in (self._btn_add, self._btn_remove, self._btn_clear):
             b.setFixedHeight(26)
             btn_row.addWidget(b)
         gv.addLayout(btn_row)
 
         self._file_list = QListWidget()
+        self._file_list.setToolTip(self.tr(
+            "Frames to analyze; the first is the reference. Ctrl+click or Shift+click selects "
+            "several, and selected frames are highlighted on the plot. Right-click for more options."))
         self._file_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self._file_list.setStyleSheet(
             "QListWidget{background:#16213e;color:#eaeaea;"
@@ -1091,11 +1103,16 @@ class DitherAnalysisWindow(QWidget):
         gv.addWidget(self._file_list)
 
         self._chk_save = QCheckBox(self.tr("Save aligned images"))
+        self._chk_save.setToolTip(self.tr(
+            "Keeps the aligned frames in the Output folder. When off they are written to a "
+            "temporary folder and deleted after the analysis."))
         self._chk_save.setStyleSheet("color:#eaeaea;")
         gv.addWidget(self._chk_save)
 
         out_row = QHBoxLayout()
         self._btn_save_dir = QPushButton(self.tr("Output folder…"))
+        self._btn_save_dir.setToolTip(self.tr(
+            "Folder for the aligned frames. Tick Save aligned images to use it."))
         self._btn_save_dir.setEnabled(False)
         self._btn_save_dir.setFixedHeight(24)
         self._lbl_save_dir = QLabel(self.tr("(not set)"))
@@ -1115,8 +1132,8 @@ class DitherAnalysisWindow(QWidget):
         self._btn_plate_solve.setFixedWidth(200)
         self._btn_plate_solve.setEnabled(False)
         self._btn_plate_solve.setToolTip(self.tr(
-            "Plate solve the first frame to obtain sky orientation.\n"
-            "Enables RA/Dec display and true N/E/S/W rose plot."
+            "Plate solves the first frame to find its sky orientation. "
+            "Turns on the RA / Dec view and a true N/E/S/W direction plot."
         ))
         self._btn_plate_solve.setStyleSheet(
             "QPushButton{background:#0f3460;color:#eaeaea;border-radius:4px;font-size:11px;}"
@@ -1140,11 +1157,10 @@ class DitherAnalysisWindow(QWidget):
         self._sep_sigma_spin.setFixedHeight(26)
         self._sep_sigma_spin.setFixedWidth(70)
         self._sep_sigma_spin.setToolTip(self.tr(
-            "Detection threshold in sigma above background.\n"
-            "Lower = more stars (may include noise).\n"
-            "Higher = only bright stars.\n"
-            "Use Trial Detect to test before running."
+            "Star detection threshold, in sigma above the background. Lower = more stars "
+            "(may include noise); higher = only bright stars. Typical 12. Test it with Trial Detect."
         ))
+        sep_lbl.setToolTip(self._sep_sigma_spin.toolTip())
 
         self._btn_trial_detect = QPushButton(self.tr("🔍 Trial Detect"))
         self._btn_trial_detect.setFixedHeight(26)
@@ -1155,8 +1171,8 @@ class DitherAnalysisWindow(QWidget):
             "QPushButton:disabled{background:#222;color:#555;}"
         )
         self._btn_trial_detect.setToolTip(self.tr(
-            "Run SEP star detection on frame 0 with the current\n"
-            "threshold and report how many stars were found."
+            "Counts the stars found in the first frame at the current Detection σ, without "
+            "running the analysis. Roughly 100 to 10,000 stars is a good range."
         ))
         self._btn_trial_detect.clicked.connect(self._run_trial_detect)
 
@@ -1170,6 +1186,9 @@ class DitherAnalysisWindow(QWidget):
         sep_row.addWidget(self._lbl_trial_result, 1)
         lv.addLayout(sep_row)
         self._btn_run = QPushButton(self.tr("▶  Run Registration && Analyze"))
+        self._btn_run.setToolTip(self.tr(
+            "Aligns every frame to the first one, then measures how far each frame moved "
+            "(the dither pattern) and plots it. Needs at least 2 frames."))
         self._btn_run.setFixedHeight(34)
         self._btn_run.setStyleSheet(
             "QPushButton{background:#e94560;color:#fff;font-weight:700;"
@@ -1248,21 +1267,30 @@ class DitherAnalysisWindow(QWidget):
         # ── unit / WCS controls ──────────────────────────────────────
         ctrl_row = QHBoxLayout()
 
-        plot_hint = QLabel(self.tr("Left-click a point to select  ·  Right-click+drag to select multiple"))
+        plot_hint = QLabel(self.tr(
+            "On the plot: click a point to select that frame (Shift+click adds)  ·  "
+            "right-click and drag a box to select several"))
         plot_hint.setStyleSheet("color:#888;font-size:10px;padding:1px 0;")
 
         self._btn_show_px = QPushButton(self.tr("Pixels"))
+        self._btn_show_px.setToolTip(self.tr("Shows the offsets in pixels."))
         self._btn_show_px.setCheckable(True)
         self._btn_show_px.setChecked(True)
         self._btn_show_px.setFixedHeight(24)
 
         self._btn_show_arcsec = QPushButton(self.tr("Arcsec"))
+        self._btn_show_arcsec.setToolTip(self.tr(
+            "Shows the offsets in arcseconds. Available when the reference frame's header gives "
+            "a pixel scale, or after Plate Solve Frame 0."))
         self._btn_show_arcsec.setCheckable(True)
         self._btn_show_arcsec.setChecked(False)
         self._btn_show_arcsec.setEnabled(False)
         self._btn_show_arcsec.setFixedHeight(24)
 
         self._btn_show_radec = QPushButton("RA / Dec")
+        self._btn_show_radec.setToolTip(self.tr(
+            "Shows the offsets along RA and Dec, in arcseconds. Click Plate Solve Frame 0 first "
+            "to turn it on."))
         self._btn_show_radec.setCheckable(True)
         self._btn_show_radec.setChecked(False)
         self._btn_show_radec.setEnabled(False)
@@ -1463,16 +1491,23 @@ class DitherAnalysisWindow(QWidget):
 
     def _ctx_delete(self, items):
         n = len(items)
-        reply = QMessageBox.warning(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
             self, self.tr("Permanently Delete Frames"),
             (self.tr("Permanently delete {0} frames from disk?\n\n"
                      "This cannot be undone.") if n != 1
              else self.tr("Permanently delete {0} frame from disk?\n\n"
                           "This cannot be undone.")).format(n),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+            [Action("move", self.tr("Move to a Folder Instead…"), "neutral",
+                    self.tr("Moves the files to a folder you pick and takes them off "
+                            "this list. Nothing is deleted.")),
+             Action("delete", self.tr("Delete from Disk"), "risky",
+                    self.tr("Deletes the files. This cannot be undone."))],
+            cancel_label=self.tr("Keep Them"))
+        if choice == "move":
+            self._ctx_move(items)
+            return
+        if choice != "delete":
             return
 
         failed = []
@@ -1624,37 +1659,11 @@ class DitherAnalysisWindow(QWidget):
                                     os.path.dirname(path))
             self.load_sasd(path)
 
-    def _on_plate_solve_toggled(self, checked: bool):
-        if not checked:
-            self._frame0_wcs_header = None
-            self._d_ra_arcsec       = None
-            self._d_dec_arcsec      = None
-            self._wcs_rotation_deg  = None
-            self._btn_show_radec.setEnabled(False)
-            self._btn_show_radec.setChecked(False)
-            self._btn_show_px.setChecked(True)
-            if self._stats:
-                dx_full, dy_full, ft_full = _center_offsets(
-                    self._transforms, self._ref_shape
-                )
-                self._render_stats(self._stats, dx_full, dy_full, ft_full)
-                if self._plot is not None:
-                    self._plot.render(self._stats, self._unit_scale, self._unit_label)
-            return
-
-        if not self._transforms:
-            QMessageBox.warning(self, self.tr("Dither Analysis"),
-                                self.tr("Load or run analysis first before plate solving."))
-            return
-
-        self._lbl_status.setText(self.tr("Plate solving frame 0…"))
-        QApplication.processEvents()
-        self._run_plate_solve()
-
     def _run_plate_solve(self):
         """Plate solve frame 0 by mimicking plate_solve_doc_inplace with a fake doc."""
         if self._file_list.count() == 0:
-            self._lbl_status.setText(self.tr("⚠  No frames in list for plate solving."))
+            point_at(self._btn_add, self.tr(
+                "Click Add Files… to add light frames first. Plate solving uses the first frame."))
             return
 
         frame0_item = self._file_list.item(0)
@@ -1684,11 +1693,24 @@ class DitherAnalysisWindow(QWidget):
 
         if not frame0_path or not os.path.exists(frame0_path):
             self._lbl_status.setText(self.tr("⚠  Cannot locate frame 0 on disk."))
-            QMessageBox.warning(self, self.tr("Plate Solve"),
-                self.tr("Cannot locate the source file for frame 0.\n\n"
-                        "For .sasd files, the original image files must be present\n"
-                        "in the same folder as the .sasd file."))
-            return
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(
+                self, self.tr("Plate Solve"),
+                self.tr("Cannot find the image file for frame 0 ({0}). For a .sasd "
+                        "file, the original images must sit in the same folder as "
+                        "the .sasd file.").format(frame0_item.text()),
+                [Action("locate", self.tr("Locate the File…"), "recommended",
+                        self.tr("Pick frame 0's image file, then plate solve it."))])
+            if choice != "locate":
+                return
+            start = self._settings.value("DitherAnalysis/last_sasd_dir", "", type=str)
+            picked, _ = QFileDialog.getOpenFileName(
+                self, self.tr("Locate Frame 0"), start,
+                self.tr("Images (*.fit *.fits *.fts *.xisf *.tif *.tiff);;All files (*)"))
+            if not picked:
+                return
+            frame0_path = picked
+            frame0_item.setData(Qt.ItemDataRole.UserRole, picked)
 
         self._lbl_status.setText(self.tr("Plate solving {0}…").format(os.path.basename(frame0_path)))
         QApplication.processEvents()
@@ -1740,11 +1762,18 @@ class DitherAnalysisWindow(QWidget):
             if ps_settings is None:
                 ps_settings = self._settings  # last resort
 
-            ok, result = plate_solve_doc_inplace(self, doc, ps_settings)
-
-            if not ok:
+            from setiastro.saspro.plate_solver import offer_solver_fix
+            while True:
+                ok, result = plate_solve_doc_inplace(self, doc, ps_settings)
+                if ok:
+                    break
                 self._lbl_status.setText(self.tr("⚠  Plate solve failed: {0}").format(result))
-                QMessageBox.warning(self, self.tr("Plate Solve"), self.tr("Plate solve failed:\n{0}").format(result))
+                # A solver that is not set up: offer to set it up and solve again.
+                fix = offer_solver_fix(self, ps_settings, str(result))
+                if fix == "retry":
+                    continue
+                if fix is None:
+                    QMessageBox.warning(self, self.tr("Plate Solve"), self.tr("Plate solve failed:\n{0}").format(result))
                 return
 
             # doc.metadata was updated in-place by plate_solve_doc_inplace
@@ -1815,12 +1844,13 @@ class DitherAnalysisWindow(QWidget):
         ]
         paths = [p for p in raw if p is not None]
         if len(paths) < 2:
-            QMessageBox.warning(self, self.tr("Dither Analysis"),
-                                self.tr("Add at least 2 light frames using Add Files."))
+            point_at(self._btn_add, self.tr(
+                "Click Add Files… and pick at least 2 light frames. The first one is the reference."))
             return
         if self._chk_save.isChecked() and not self._save_dir:
-            QMessageBox.warning(self, self.tr("Dither Analysis"),
-                                self.tr("Please choose an output folder first."))
+            point_at(self._btn_save_dir, self.tr(
+                "Click Output folder… to choose where the aligned frames go, "
+                "or untick Save aligned images."))
             return
 
         self._filenames  = [os.path.basename(p) for p in paths]
@@ -2173,12 +2203,15 @@ class DitherAnalysisWindow(QWidget):
         from PyQt6.QtWidgets import QApplication
 
         if self._file_list.count() == 0:
+            point_at(self._btn_add, self.tr(
+                "Click Add Files… to add light frames first. Trial Detect uses the first frame."))
             return
 
         frame0_item = self._file_list.item(0)
         frame0_path = frame0_item.data(Qt.ItemDataRole.UserRole)
         if not frame0_path or not os.path.exists(frame0_path):
-            self._lbl_trial_result.setText(self.tr("⚠  Cannot locate frame 0 on disk."))
+            self._lbl_trial_result.setText(self.tr(
+                "⚠  Cannot find the first frame's file on disk. Add the frames again with Add Files…"))
             return
 
         self._btn_trial_detect.setEnabled(False)

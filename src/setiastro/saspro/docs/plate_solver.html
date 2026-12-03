@@ -127,7 +127,7 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
 <p>Every solver works better when it starts with a rough idea of where the telescope was pointed. The <b>Seed mode</b> dropdown picks where that initial guess comes from:</p>
 <ul>
   <li><b>Auto (from header)</b> &mdash; reads RA, Dec and pixel scale from the FITS header (CRVAL1/CRVAL2, OBJCTRA/OBJCTDEC, RA/DEC, CD matrix, CDELT, or FOCALLEN + XPIXSZ as a last resort). The usual pick when your acquisition software (NINA, SGP, ASIAIR, etc.) wrote proper mount coordinates.</li>
-  <li><b>Manual</b> &mdash; type RA, Dec and scale yourself, or use <b>Lookup&hellip;</b> to search for a catalogued object (&sect;4). Overrides any header values.</li>
+  <li><b>Manual</b> &mdash; type RA, Dec and scale yourself, or use <b>Lookup&hellip;</b> to search for a catalogued object (&sect;4). Overrides any header values, in the Gaia pass and the seeded ASTAP pass alike (also with <b>ASTAP only</b>).</li>
   <li><b>None (blind)</b> &mdash; no seed at all. The in-house Gaia DR3 solver handles this natively from the local quad index (&sect;15), typically in a couple of seconds; ASTAP and Astrometry.net can also solve blindly, but much more slowly.</li>
 </ul>
 <h3>Blind-solve checkboxes</h3>
@@ -143,7 +143,7 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
 <ul>
   <li><b>RA</b> &mdash; accepts <code>HH:MM:SS[.s]</code>, decimal hours (0&ndash;24), or decimal degrees (0&ndash;360).</li>
   <li><b>Dec</b> &mdash; accepts <code>&plusmn;DD:MM:SS[.s]</code> or decimal degrees (&minus;90 to +90).</li>
-  <li><b>Scale</b> &mdash; pixel scale in arcseconds per pixel. If you don't know it exactly, 1&ndash;2&quot;/px is typical for small refractors, 0.3&ndash;0.8&quot;/px for larger scopes under good seeing.</li>
+  <li><b>Scale</b> &mdash; pixel scale in arcseconds per pixel. If you don't know it exactly, 1&ndash;2&quot;/px is typical for small refractors, 0.3&ndash;0.8&quot;/px for larger scopes under good seeing. Leave it empty to use the scale from the image header (focal length and pixel size, or an existing WCS). If the header has none either, type it in (206.265 &times; pixel size in &micro;m &divide; focal length in mm): without a scale the Gaia solver cannot use the manual position, and ASTAP has to search every scale, which is slower.</li>
 </ul>
 
 <h3>Lookup&hellip;</h3>
@@ -185,7 +185,7 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
 <ol>
   <li><b>In-house Gaia DR3</b> &mdash; triangle/Hough + RANSAC against the local Gaia catalog. Fast when a seed is available, no external processes, handles rotation/scale/parity automatically. With no RA/Dec in the header it recovers one blind from the quad index first (&sect;15.5), so a missing pointing no longer forces the chain down to ASTAP.</li>
   <li><b>In-house Gaia DR3, blind retry</b> &mdash; if the seeded attempt above failed, the seed itself is the prime suspect, so SASpro discards both the pointing <i>and</i> the scale and asks the quad index outright (&sect;15.6). Runs only when the first pass actually used a seed; costs about a second on a path that has already failed.</li>
-  <li><b>ASTAP seeded</b> &mdash; runs ASTAP with <code>-ra</code>, <code>-spd</code>, <code>-scale</code>, <code>-r</code> and computed <code>-fov</code> arguments. Very fast when seed is accurate.</li>
+  <li><b>ASTAP seeded</b> &mdash; runs ASTAP with <code>-ra</code>, <code>-spd</code>, <code>-scale</code>, <code>-r</code> and computed <code>-fov</code> arguments, taken from the header in Auto seed mode and from the manual fields in Manual seed mode. Very fast when seed is accurate.</li>
   <li><b>ASTAP blind</b> &mdash; runs ASTAP with <code>-r 179 -fov 0 -z 0</code>, no coordinates. Slower but can solve from nothing.</li>
   <li><b>Astrometry.net</b> &mdash; local <code>solve-field</code> if the path is configured, otherwise uploads to <code>nova.astrometry.net</code> via API. The slowest option; a lifeboat for fields the other solvers can't crack.</li>
 </ol>
@@ -443,7 +443,7 @@ sky coordinates derived from (&xi;, &eta;) via standard gnomonic equations</div>
 <div class="eq">astap.exe -f &lt;tmp.fit&gt;
   -ra &lt;hours&gt; -spd &lt;south-pole-distance-deg&gt; -scale &lt;arcsec-per-px&gt;
   -r &lt;radius-deg&gt; -fov &lt;fov-deg&gt; -wcs -sip</div>
-<p>where SPD = Dec + 90&deg;, the radius comes from the Search Radius control (&sect;5), and the FOV comes from the FOV control. Blind invocation (Pass 3) drops the seed arguments and uses <code>-r 179 -fov 0 -z 0</code>.</p>
+<p>where SPD = Dec + 90&deg;, RA/Dec and scale come from the header (Auto seed mode) or the manual fields (Manual; an empty Scale field falls back to the header, and <code>-scale</code> is left out when neither has one), the radius comes from the Search Radius control (&sect;5), and the FOV is the image height &times; that scale (<code>-fov 0</code> without a scale). Blind invocation (Pass 3) drops the seed arguments and uses <code>-r 179 -fov 0 -z 0</code>.</p>
 <p>ASTAP's documented exit codes are decoded and reported in the log:</p>
 <table>
   <tr><th>Code</th><th>Meaning</th></tr>

@@ -23,6 +23,7 @@ from setiastro.saspro.legacy.xisf import XISF
 # we’ll reuse your loader helper for FITS headers
 from setiastro.saspro.legacy.image_manager import get_valid_header, _drop_invalid_cards
 from setiastro.saspro.doc_manager import ImageDocument
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 class HeaderViewerDock(QDockWidget):
@@ -38,10 +39,16 @@ class HeaderViewerDock(QDockWidget):
         self._tree = QTreeWidget()
         self._tree.setHeaderLabels([self.tr("Key"), self.tr("Value")])
         self._tree.setColumnWidth(0, 220)
+        self._tree.setToolTip(self.tr("Header and metadata of the active image; it follows the "
+                                      "image window you click. To change keywords, use the FITS "
+                                      "Header Editor."))
 
         self._save_btn = QPushButton(self.tr("Save Metadata…"))
+        self._save_btn.setToolTip(self.tr("Save every key and value shown here to a CSV file."))
         self._save_btn.clicked.connect(self._save_metadata)
         self._copy_btn = QPushButton(self.tr("Copy Metadata"))
+        self._copy_btn.setToolTip(self.tr("Copy every key and value as tab-separated text, ready to "
+                                          "paste into a spreadsheet."))
         self._copy_btn.clicked.connect(self._copy_metadata)
         self._dm = None              # <-- NEW: DocManager to query "active"
         self._follow_hover = False   # <-- optional toggle if you ever want hover-follow
@@ -582,8 +589,14 @@ class HeaderViewerDock(QDockWidget):
             walk(self._tree.topLevelItem(i))
         return rows
 
+    def _no_doc_hint(self):
+        point_at(self._tree, self.tr("Open an image first (File > Open, or drag a file onto "
+                                     "SASpro), then click its window so it is the active image. "
+                                     "Its header shows here."))
+
     def _copy_metadata(self):
         if not self._doc:
+            self._no_doc_hint()
             return
         rows = self._metadata_rows()
         if not rows:
@@ -606,6 +619,7 @@ class HeaderViewerDock(QDockWidget):
 
     def _save_metadata(self):
         if not self._doc:
+            self._no_doc_hint()
             return
         path, _ = QFileDialog.getSaveFileName(self, self.tr("Save Metadata"), "", self.tr("CSV (*.csv)"))
         if not path:

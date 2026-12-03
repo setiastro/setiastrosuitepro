@@ -18,6 +18,7 @@ from setiastro.saspro.clone_stamp import _circle_mask, _reset_eraser_fill
 from setiastro.saspro.eraser_brush import EraserFillPicker, StrokeTiles, fill_dab_inplace, display_fill
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 @dataclass
 class BlemishOp:
@@ -601,6 +602,24 @@ class BlemishBlasterDialogPro(QDialog):
         form.addRow(self.tr("Radius:"),  self._slider_spin_row(self.s_radius,  self.sb_radius))
         form.addRow(self.tr("Feather:"), self._slider_spin_row(self.s_feather, self.sb_feather))
         form.addRow(self.tr("Opacity:"), self._slider_spin_row(self.s_opacity, self.sb_opacity))
+        # one tooltip per row: the slider, its spin box and the row label
+        for _sl, _sb, _tip in (
+            (self.s_radius, self.sb_radius, self.tr(
+                "Brush size in image pixels, shown as the red circle on the preview "
+                "(Blemish and Eraser modes). Make it a little larger than the defect. "
+                "Keys [ and ] change it by 2 px.")),
+            (self.s_feather, self.sb_feather, self.tr(
+                "Soft edge of the brush or line band, as a share of its size. "
+                "0% = hard edge, 100% = fades all the way from the center. "
+                "50% hides the seam on most backgrounds.")),
+            (self.s_opacity, self.sb_opacity, self.tr(
+                "How strongly the result replaces the original. 100% replaces it "
+                "fully; 50-70% lets some of the structure underneath show through.")),
+        ):
+            _lbl = form.labelForField(_sl.parentWidget())
+            for _w in (_sl, _sb, _lbl):
+                if _w is not None:
+                    _w.setToolTip(_tip)
 
         # ── Mode + Linear Blaster controls ────────────────────────
         from PyQt6.QtWidgets import QRadioButton, QButtonGroup
@@ -611,6 +630,15 @@ class BlemishBlasterDialogPro(QDialog):
         self.rb_eraser.setToolTip(self.tr(
             "Paint black, the image median or a chosen color with the brush, "
             "e.g. to remove nebula left in a stars-only image."))
+        self.rb_blemish.setToolTip(self.tr(
+            "Heal round defects such as dust motes, hot pixels or leftover stars: "
+            "click each one on the preview. It is rebuilt from matching background nearby."))
+        self.rb_linear.setToolTip(self.tr(
+            "Heal a straight or curved line, such as a satellite or airplane trail: "
+            "click both ends on the preview, then click Blast Line."))
+        self.rb_banding.setToolTip(self.tr(
+            "Even out horizontal or vertical stripes (banding) across the whole image "
+            "with the Blast Banding button. Clicks on the preview do nothing in this mode."))
         self.rb_blemish.setChecked(True)
         self._mode_group = QButtonGroup(self)
         self._mode_group.addButton(self.rb_blemish, 0)
@@ -642,6 +670,10 @@ class BlemishBlasterDialogPro(QDialog):
         self.s_thickness.setRange(1, 100); self.s_thickness.setValue(10)
         self.sb_thickness = self._mk_slider_spin(self.s_thickness, suffix=" px")
         self._thickness_row = self._slider_spin_row(self.s_thickness, self.sb_thickness)
+        _tip = self.tr("Width of the healed band in pixels, outlined in red on the preview. "
+                       "Set it a little wider than the trail.")
+        for _w in (self.lbl_thickness, self.s_thickness, self.sb_thickness):
+            _w.setToolTip(_tip)
         form.addRow(self.lbl_thickness, self._thickness_row)
         # keep the outline in sync while dragging thickness
         self.s_thickness.valueChanged.connect(lambda _=None: self._lin_refresh())
@@ -657,9 +689,18 @@ class BlemishBlasterDialogPro(QDialog):
         _ext_row.addStretch(1)
         self.ext_w = QWidget(self); self.ext_w.setLayout(_ext_row)
         self.lbl_extent = QLabel(self.tr("Blast extent:"))
+        self.rb_extent_seg.setToolTip(self.tr("Heal only between the two points you placed."))
+        self.rb_extent_full.setToolTip(self.tr(
+            "Extend the line to both image edges, for a trail that runs out of the frame."))
+        self.lbl_extent.setToolTip(self.tr(
+            "Segment heals between your two points; Full line extends the line to both "
+            "image edges."))
         form.addRow(self.lbl_extent, self.ext_w)
 
         self.btn_blast_line = QPushButton(self.tr("⚡ Blast Line"))
+        self.btn_blast_line.setToolTip(self.tr(
+            "Heal everything inside the red outline. Available once both ends of the "
+            "line are placed on the preview. Undo with Ctrl+Z."))
         self.btn_blast_line.setEnabled(False)
         form.addRow("", self.btn_blast_line)
 
@@ -678,6 +719,13 @@ class BlemishBlasterDialogPro(QDialog):
         _band_dir_row.addStretch(1)
         self.band_dir_w = QWidget(self); self.band_dir_w.setLayout(_band_dir_row)
         self.lbl_band_dir = QLabel(self.tr("Direction:"))
+        self.rb_band_horiz.setToolTip(self.tr(
+            "Fix horizontal stripes (row banding), the usual Canon DSLR pattern."))
+        self.rb_band_vert.setToolTip(self.tr(
+            "Fix vertical stripes (column banding), seen on some CMOS cameras."))
+        self.lbl_band_dir.setToolTip(self.tr(
+            "Horizontal fixes stripes running left to right (rows); Vertical fixes "
+            "stripes running top to bottom (columns)."))
         form.addRow(self.lbl_band_dir, self.band_dir_w)
 
         # Amount: 0.0 .. 4.0, default 1.0 (matches Georg's default)
@@ -687,10 +735,11 @@ class BlemishBlasterDialogPro(QDialog):
         self.sb_band_amount.setDecimals(2)
         self.sb_band_amount.setValue(1.0)
         self.sb_band_amount.setToolTip(self.tr(
-            "Strength of the correction. 1.0 fully equalises the per-row "
-            "median to the global median. <1.0 = partial correction, "
-            ">1.0 = over-correction (rarely useful)."))
+            "Strength of the correction. 1.0 brings every row's background level to "
+            "the image's overall level; lower values correct partly. Above 1.0 "
+            "over-corrects and is rarely useful."))
         self.lbl_band_amount = QLabel(self.tr("Amount:"))
+        self.lbl_band_amount.setToolTip(self.sb_band_amount.toolTip())
         form.addRow(self.lbl_band_amount, self.sb_band_amount)
 
         # Highlight protection
@@ -709,10 +758,11 @@ class BlemishBlasterDialogPro(QDialog):
         self.sb_band_sigma.setDecimals(2)
         self.sb_band_sigma.setValue(1.0)
         self.sb_band_sigma.setToolTip(self.tr(
-            "Rejection threshold in robust-sigma units above the global "
-            "median. Lower = more aggressive rejection of bright pixels. "
-            "Only used when 'Protect highlights' is on."))
+            "How far above the background, in noise units (sigma), a pixel may be "
+            "before Protect highlights leaves it out. Lower = leaves out more. "
+            "1.0 suits most images; try 0.3-0.5 on dense star fields."))
         self.lbl_band_sigma = QLabel(self.tr("Sigma:"))
+        self.lbl_band_sigma.setToolTip(self.sb_band_sigma.toolTip())
         form.addRow(self.lbl_band_sigma, self.sb_band_sigma)
         # Enable/disable sigma with the checkbox
         self.cb_band_protect.toggled.connect(
@@ -771,6 +821,18 @@ class BlemishBlasterDialogPro(QDialog):
         self.cb_linked = QCheckBox(self.tr("Linked color channels"))
         self.cb_linked.setChecked(True)
         form.addRow(self.cb_linked)
+        self.cb_autostretch.setToolTip(self.tr(
+            "Brighten the preview so faint defects show on linear data. "
+            "Display only: the image itself is not changed."))
+        _tip = self.tr("How bright the stretched preview is. Higher = brighter; "
+                       "default 0.25. Display only.")
+        self.s_target_median.setToolTip(_tip)
+        _lbl = form.labelForField(self.s_target_median)
+        if _lbl is not None:
+            _lbl.setToolTip(_tip)
+        self.cb_linked.setToolTip(self.tr(
+            "Stretch R, G and B together, keeping the color balance. Uncheck to see "
+            "through a strong color cast. Display only."))
 
         # react to UI
         self.cb_autostretch.toggled.connect(self._update_display_autostretch)
@@ -788,6 +850,13 @@ class BlemishBlasterDialogPro(QDialog):
         self.btn_apply = QPushButton(self.tr("Apply to Document"))
         self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_undo.setToolTip(self.tr(
+            "Undo the last heal, line, banding pass or eraser stroke in this window "
+            "(Ctrl+Z). Up to 20 steps."))
+        self.btn_redo.setToolTip(self.tr("Redo the last undone step (Ctrl+Y)."))
+        self.btn_apply.setToolTip(self.tr(
+            "Write the edited image back to its image window as one undoable step, "
+            "then close. Close without applying discards the edits."))
 
         self.btn_undo.setEnabled(False)
         self.btn_redo.setEnabled(False)
@@ -825,9 +894,8 @@ class BlemishBlasterDialogPro(QDialog):
 
         # setText here rather than at construction so this block is the single
         # source of truth for the hint wording.
-        self.lbl_bracket_help.setText(self.tr(
-            "Brush size: [ and ]   •   Pan: hold Space and drag"))
-        self.lbl_bracket_help.setStyleSheet("color:#888; font-size:10px;")
+        self.lbl_bracket_help.setText(self._preview_hint())
+        soft_text(self.lbl_bracket_help)
         self.lbl_bracket_help.setWordWrap(True)
         self.lbl_bracket_help.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         zoom_lay.addWidget(self.lbl_bracket_help)
@@ -1244,11 +1312,7 @@ class BlemishBlasterDialogPro(QDialog):
         # Blemish brush circle: only in blemish mode
         self.circle.setVisible(False)
         try:
-            if lin or band:
-                self.lbl_bracket_help.setText(self.tr("Pan: hold Space and drag"))
-            else:
-                self.lbl_bracket_help.setText(self.tr(
-                    "Brush size: [ and ]   •   Pan: hold Space and drag"))
+            self.lbl_bracket_help.setText(self._preview_hint())
         except Exception:
             pass
         self._lin_reset()
@@ -1263,6 +1327,26 @@ class BlemishBlasterDialogPro(QDialog):
                 self.view.setDragMode(QGraphicsView.DragMode.NoDrag)
         except Exception:
             pass
+
+    def _preview_hint(self) -> str:
+        """What to do on the preview in the current mode (the line under Zoom)."""
+        mode = getattr(self, "_mode", 0)
+        if mode == 1:
+            return self.tr(
+                "On the preview: click both ends of the trail, drag the green dot to "
+                "bend the line, then click Blast Line. Right-click removes the last "
+                "point. Wheel zooms; hold Space and drag to pan.")
+        if mode == 2:
+            return self.tr(
+                "Click Blast Banding to fix the whole image. Drag the preview to pan; "
+                "the wheel zooms.")
+        if mode == 3:
+            return self.tr(
+                "On the preview: press and drag to paint the fill. Brush size: [ and ]. "
+                "Wheel zooms; hold Space and drag to pan.")
+        return self.tr(
+            "On the preview: click a defect to heal it. Brush size: [ and ]. "
+            "Wheel zooms; hold Space and drag to pan.")
 
     def _blast_banding(self):
         """Kick off a _BandingWorker with the current UI settings."""

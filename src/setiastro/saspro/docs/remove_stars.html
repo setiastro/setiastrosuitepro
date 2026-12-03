@@ -78,15 +78,14 @@ Use the <b>Get Starless Model Here…</b> button to obtain a model, then
       &sect;2.2).</td></tr>
   <tr><td>Live tile preview</td><td>Show tiles as they complete in a side window
       (slower; integrated engine only).</td></tr>
-  <tr><td>Target background (Advanced)</td><td>Auto-estimated from the image;
-      reveal the control to override it.</td></tr>
 </table>
 
 <h3>StarNet</h3>
 <div class="credit">StarNet is a separate external program (StarNet++ / StarNet2).
 SASpro runs the executable you point it at (asked for once, then remembered) and
 auto-detects the classic vs 2.5+ command style.</div>
-<p>StarNet asks whether the current image is <b>linear</b>. If yes, SASpro applies
+<p>StarNet asks whether the current image is <b>linear</b>, with the likely answer
+preselected (a background near black reads as linear). If yes, SASpro applies
 the temporary stretch (&sect;2.1) before handing the frame to StarNet and inverts
 it on the way back; if no, the image is passed through as-is. A progress window
 streams StarNet's own output, and a stars-only image is produced alongside the
@@ -97,7 +96,8 @@ starless result.</p>
 <table>
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td>Star Removal Mode</td><td><b>unscreen</b> or <b>additive</b> &mdash; how
-      the stars are separated from the background.</td></tr>
+      the stars-only image is computed (&sect;2.2; additive is the subtract
+      formula). The starless result is the same either way.</td></tr>
   <tr><td>Processing Path</td><td><b>Mono AI per channel</b>, <b>Hybrid Luma +
       Color</b> (best balance), or <b>Color AI only</b>.</td></tr>
   <tr><td>Chunk Size / Overlap (%)</td><td>Tile size (power of two) and the overlap

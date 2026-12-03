@@ -38,6 +38,8 @@ from setiastro.saspro.skychart_engine import *          # noqa: F401,F403
 from setiastro.saspro.skychart_engine import (           # underscore names
     _PROJ_FOVMAX, _PROJ_TMAX, _kind_label,
 )
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 _log = logging.getLogger("setiastro.skychart")
 _SETTINGS_KEY = "skychart/params_json"
@@ -527,6 +529,9 @@ class SkyChartPanel(QWidget):
         lv = QVBoxLayout(ltop)
         lv.setContentsMargins(0, 0, 0, 0)
         self.layer_label = QLabel(self.tr("Layers"))
+        self.layer_label.setToolTip(self.tr(
+            "Tick a layer to draw it; M and L turn its markers and its labels on or off. "
+            "Clicking a layer's description also ticks or unticks it."))
         lv.addWidget(self.layer_label)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([self.tr("Layer"), self.tr("M"), self.tr("L"), self.tr("Description")])
@@ -564,12 +569,16 @@ class SkyChartPanel(QWidget):
         self.tree.itemClicked.connect(self._layer_row_clicked)
         lv.addWidget(self.tree)
         lrow = QHBoxLayout()
-        for txt, on in ((self.tr("All"), True), (self.tr("None"), False)):
+        for txt, on, tip in ((self.tr("All"), True, self.tr("Tick every layer")),
+                             (self.tr("None"), False, self.tr("Untick every layer"))):
             b = QPushButton(txt)
             b.setFixedWidth(60)
+            b.setToolTip(tip)
             b.clicked.connect(lambda _=False, v=on: self._set_all_layers(v))
             lrow.addWidget(b)
         self.ck_auto = QCheckBox(self.tr("Update the preview automatically"))
+        self.ck_auto.setToolTip(self.tr("Redraw the preview shortly after every change. Off: "
+                                        "click Preview to redraw."))
         self.ck_auto.setChecked(True)
         lrow.addWidget(self.ck_auto)
         lrow.addStretch(1)
@@ -626,6 +635,8 @@ class SkyChartPanel(QWidget):
         bar.addWidget(self.chart_label)
         bar.addStretch(1)
         self.btn_preview = QPushButton(self.tr("Preview"))
+        self.btn_preview.setToolTip(self.tr("Draw the chart now with the current settings, fitted "
+                                            "to the view."))
         self.btn_preview.setDefault(True)
         self.btn_preview.clicked.connect(lambda: self.preview())
         bar.addWidget(self.btn_preview)
@@ -640,12 +651,26 @@ class SkyChartPanel(QWidget):
         lv.addWidget(self.view, 1)
         self.status = QLabel(" ")
         lv.addWidget(self.status)
+        how = QLabel(self.tr(
+            "Drag the chart to pan; scroll the wheel to zoom at the mouse pointer. The line above "
+            "gives the sky position under the mouse. With Edit labels ticked, drag a label to "
+            "move it or right-click it for more."))
+        how.setWordWrap(True)
+        soft_text(how)
+        lv.addWidget(how)
         hrow = QHBoxLayout()
-        hrow.addWidget(QLabel(self.tr("History:")))
+        tip = self.tr("The last 30 charts drawn. Pick one and click Restore to get its settings "
+                      "back, or step through them with ◀ and ▶.")
+        lbl = QLabel(self.tr("History:"))
+        lbl.setToolTip(tip)
+        hrow.addWidget(lbl)
         self.cb_hist = QComboBox()
         self.cb_hist.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cb_hist.setToolTip(tip)
         hrow.addWidget(self.cb_hist, 1)
         self.btn_hprev, self.btn_hnext = QPushButton("◀"), QPushButton("▶")
+        self.btn_hprev.setToolTip(self.tr("Go back to the previous chart in the history"))
+        self.btn_hnext.setToolTip(self.tr("Go forward to the next chart in the history"))
         for b, d in ((self.btn_hprev, -1), (self.btn_hnext, 1)):
             b.setFixedWidth(34)
             b.clicked.connect(lambda _=False, d=d: self._history_step(d))
@@ -723,6 +748,9 @@ class SkyChartPanel(QWidget):
         f.addLayout(dec_row, 1, 1)
         self.ed_search = QLineEdit()
         self.ed_search.setPlaceholderText(self.tr("Object or constellation: M 57, NGC 7000, Heart Nebula, Vega, Lyra..."))
+        self.ed_search.setToolTip(self.tr(
+            "Type a name or catalog number and press Enter; suggestions appear as you type. The "
+            "chart is centered on it, and the field widens if the object doesn't fit."))
         self.ed_search.returnPressed.connect(self.search)
         self.ed_search.textEdited.connect(self._ensure_completer)
         b_s = QPushButton(self.tr("Search"))
@@ -741,23 +769,34 @@ class SkyChartPanel(QWidget):
         g = QGroupBox(self.tr("Field"))
         f = QFormLayout(g)
         self.sp_fov = self._dspin(0.05, 300.0, 1.0, 3, " °")
+        self.sp_fov.setToolTip(self.tr(
+            "Width of the sky shown, in degrees. Higher = more sky at a smaller scale. Each "
+            "projection has a maximum (Gnomonic 120°)."))
         self.cb_proj = QComboBox()
         self.cb_proj.addItems(PROJECTIONS)
+        self.cb_proj.setToolTip(self.tr(
+            "How the curved sky is flattened onto the page. Stereographic keeps shapes, Gnomonic "
+            "keeps great circles straight, Lambert keeps areas. Small fields look alike in all."))
         self.sp_rot = self._dspin(-360.0, 360.0, 1.0, 2, " °")
         self.sp_rot.setToolTip(self.tr("Angle of celestial north, counter-clockwise from up"))
         self.ck_mir = QCheckBox(self.tr("Mirrored"))
+        self.ck_mir.setToolTip(self.tr("Swap east and west, to match a mirror-reversed view "
+                                       "(through a star diagonal) or image."))
         row = QHBoxLayout()
         row.addWidget(self.sp_rot)
         row.addWidget(self.ck_mir)
         f.addRow(self.tr("Field of view:"), self.sp_fov)
         f.addRow(self.tr("Projection:"), self.cb_proj)
         f.addRow(self.tr("Rotation:"), row)
+        for wdg in (self.sp_fov, self.cb_proj):
+            f.labelForField(wdg).setToolTip(wdg.toolTip())
         v.addWidget(g)
 
         g = QGroupBox(self.tr("Page"))
         f = QFormLayout(g)
         self.cb_fmt = QComboBox()
         self.cb_fmt.addItems(list(PAGE_FORMATS.keys()))
+        self.cb_fmt.setToolTip(self.tr("Paper size of the chart page. Custom unlocks Width and Height."))
         self.cb_orient = QComboBox()
         self.cb_orient.addItems(["Landscape", "Portrait"])
         row = QHBoxLayout()
@@ -781,6 +820,8 @@ class SkyChartPanel(QWidget):
         h = QHBoxLayout(g)
         self.lb_outline = QLabel(self.tr("No image outline"))
         b_rm = QPushButton(self.tr("Remove"))
+        b_rm.setToolTip(self.tr("Remove the outline of the image taken with From image..., "
+                                "and the star depth measured on it"))
         b_rm.clicked.connect(self._remove_outline)
         h.addWidget(self.lb_outline, 1)
         h.addWidget(b_rm)
@@ -809,7 +850,12 @@ class SkyChartPanel(QWidget):
         row.addWidget(self.sp_smag)
         row.addWidget(self.ck_smag_auto)
         self.sp_density = self._dspin(0.5, 200.0, 1.0, 1, self.tr(" stars/cm²"))
+        self.sp_density.setToolTip(self.tr(
+            "With Automatic on: a ceiling on stars per square centimeter of map. In rich Milky "
+            "Way fields the limit is made brighter so the chart never gets crowded."))
         self.btn_names = QPushButton(self.tr("Select..."))
+        self.btn_names.setToolTip(self.tr("Choose which star names are written; by default they "
+                                          "are picked by brightness."))
         self.btn_names.clicked.connect(self._select_names)
         self.lb_names = QLabel(self.tr("automatic"))
         nrow = QHBoxLayout()
@@ -859,6 +905,8 @@ class SkyChartPanel(QWidget):
         self.sp_dmag.setToolTip(self.tr("Applies to galaxies, clusters and nebulae only. The stars use the\n"
                                         "'Star magnitude limit' of the Stars box above."))
         self.ck_dmag_auto = QCheckBox(self.tr("Automatic"))
+        self.ck_dmag_auto.setToolTip(self.tr("Automatic: 3.5 magnitudes fainter than the star "
+                                             "limit, at most 20. Typing a value switches it off."))
         row = QHBoxLayout()
         row.addWidget(self.sp_dmag)
         row.addWidget(self.ck_dmag_auto)
@@ -955,6 +1003,7 @@ class SkyChartPanel(QWidget):
         def file_row(ext):
             ed = QLineEdit()
             b = QPushButton("...")
+            b.setToolTip(self.tr("Choose where to save the file"))
             b.setFixedWidth(30)
             b.clicked.connect(lambda: self._browse(ed, ext))
             h = QHBoxLayout()
@@ -1548,7 +1597,11 @@ class SkyChartPanel(QWidget):
 
     def search(self):
         text = self.ed_search.text().strip()
-        if not text or not self._ensure_data():
+        if not text:
+            point_at(self.ed_search, self.tr("Type an object or constellation name here "
+                                             "(M 42, Lyra...), then press Enter."))
+            return
+        if not self._ensure_data():
             return
         name = re.sub(r"\s+—\s+.*$", "", text)          # "Lyra — constellation" -> "Lyra"
         view = self.data.view_for(name, self._frame_aspect(), self.cb_proj.currentText())
@@ -1556,10 +1609,22 @@ class SkyChartPanel(QWidget):
             sug = self.data.suggestions(name)
             msg = self.tr("Object not found: {0}").format(name)
             if sug:
-                msg += self.tr("\n\nDid you mean:\n  ") + "\n  ".join(sug)
+                msg += self.tr("\n\nDid you mean one of the names below?")
             msg += self.tr("\n\nYou can also type a catalog designation (M 42, NGC 7000, IC 1805, "
                            "Sh2-155, LBN 438, LDN 1622, B 33...) or enter the coordinates.")
-            QMessageBox.information(self, self.tr("Sky Chart"), msg)
+            if not sug:
+                QMessageBox.information(self, self.tr("Sky Chart"), msg)
+                return
+            # the close matches, each a button that charts it
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            pick = ask_action(
+                self, self.tr("Sky Chart"), msg,
+                [Action(str(i), s.replace("&", "&&"), "neutral",
+                        self.tr("Charts {0}.").format(s)) for i, s in enumerate(sug)],
+                icon="info", cancel_label=self.tr("Close"))
+            if pick is not None:
+                self.ed_search.setText(sug[int(pick)])
+                self.search()
             return
         ra, dec, title, fov = view
         self._loading = True
@@ -1643,6 +1708,39 @@ class SkyChartPanel(QWidget):
                 return v
         return ""
 
+    def _offer_plate_solve(self, doc, title="", text="") -> bool:
+        """`doc` has no plate solution: offer to solve it now. True when solved."""
+        from setiastro.saspro.plate_solution_check import offer_plate_solve
+        if not text:
+            text = (self.tr("'{0}' has no plate solution, so the chart can't take its centre, "
+                            "field and orientation from it.").format(title) if title else
+                    self.tr("This image has no plate solution, so the chart can't take its "
+                            "centre, field and orientation from it."))
+        return offer_plate_solve(self, doc, tool="Sky Chart", text=text)
+
+    def _offer_open_image(self):
+        """No image is open: offer File > Open, then From image... again."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        act = getattr(getattr(self.ctx, "app", None), "act_open", None)
+        text = self.tr("No image is open, so there is none to take the chart's centre, field and "
+                       "orientation from.")
+        if act is None:
+            QMessageBox.information(self, self.tr("Sky Chart"), text)
+            return
+        if ask_action(
+                self, self.tr("Sky Chart"), text,
+                [Action("open", self.tr("Open an Image…"), "recommended",
+                        self.tr("Opens an image (File > Open), then takes the chart from it."))],
+                icon="info") != "open":
+            return
+        act.trigger()
+        try:
+            opened = bool(self.ctx.list_image_views()) or self.ctx.active_document() is not None
+        except Exception:
+            opened = False
+        if opened:
+            QTimer.singleShot(0, self.from_image)
+
     def _pick_image_document(self):
         """Ask which open SASpro image to use. Returns (doc, title) or (None, None)."""
         views = []
@@ -1653,7 +1751,8 @@ class SkyChartPanel(QWidget):
         if not views:
             doc = self._base_doc(self.ctx.active_document())
             if doc is None or getattr(doc, "image", None) is None:
-                raise RuntimeError("There is no image open in SASpro.")
+                self._offer_open_image()
+                return None, None
             return doc, ""
         active = None
         try:
@@ -1670,11 +1769,18 @@ class SkyChartPanel(QWidget):
             items.append((str(title or self.tr("Untitled")), doc, self._doc_wcs(doc) is not None,
                           int(img.shape[1]), int(img.shape[0])))
         if not items:
-            raise RuntimeError("There is no image open in SASpro.")
+            self._offer_open_image()
+            return None, None
         solved = [it for it in items if it[2]]
         if not solved:
-            raise RuntimeError("None of the open images has an astrometric solution.\n"
-                               "Plate solve the image first.")
+            # offer to solve the active image (else the first): it is named in the text
+            target = next((it for it in items if it[1] is active), items[0])
+            text = self.tr("None of the open images is plate-solved, so the chart can't take a "
+                           "centre, field and orientation from one. The buttons below act on "
+                           "'{0}'.").format(target[0]) if len(items) > 1 else ""
+            if not self._offer_plate_solve(target[1], target[0], text):
+                return None, None
+            return target[1], target[0]
         if len(items) == 1:
             return items[0][1], items[0][0]
 
@@ -1754,8 +1860,16 @@ class SkyChartPanel(QWidget):
                 raise RuntimeError("The chosen image has no pixel data.")
             wcs = self._doc_wcs(doc)
             if wcs is None:
-                raise RuntimeError(f"'{picked_title or 'The image'}' has no astrometric solution.\n"
-                                   "Plate solve it first.")
+                if not self._offer_plate_solve(doc, picked_title):
+                    return
+                wcs = self._doc_wcs(doc)
+            if wcs is None:
+                raise RuntimeError(
+                    self.tr("'{0}' has no astrometric solution (WCS). Plate-solve it with "
+                            "Analysis > Plate Solver, then try again.").format(picked_title)
+                    if picked_title else
+                    self.tr("The image has no astrometric solution (WCS). Plate-solve it with "
+                            "Analysis > Plate Solver, then try again."))
             h, w = img.shape[0], img.shape[1]
 
             def sky(px, py):
@@ -2328,7 +2442,8 @@ class SkyChartPanel(QWidget):
             return
         self.params = p
         if not (p.out_svg or p.out_pdf or p.out_png or p.out_image):
-            QMessageBox.information(self, self.tr("Sky Chart"), self.tr("Select at least one output in the Output tab."))
+            point_at(self.gb_svg, self.tr("Tick at least one output here (SVG, PDF, PNG file or "
+                                          "Image), then click Create Outputs again."))
             return
         base = re.sub(r"[^\w\-]+", "_", (p.title or self.data.constellation_at(p.ra, p.dec))).strip("_") or "chart"
         done = []

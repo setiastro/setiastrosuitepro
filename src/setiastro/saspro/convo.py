@@ -47,6 +47,9 @@ from setiastro.saspro.widgets.before_after import (
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.psf_utils import detect_stars_waterfall, median_star_stamp
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 from PyQt6.QtCore import QThread, pyqtSignal as _pyqtSignal
 from PyQt6.QtCore import QCoreApplication
@@ -224,8 +227,15 @@ class FloatSliderWithEdit(QWidget):
         self._step = step
         self._suffix = suffix
         self._factor = 1.0 / step
-        self._int_min = int(round(minimum * self._factor))
-        self._int_max = int(round(maximum * self._factor))
+        # A minimum off the step grid (3 px with step 2: the odd kernel sizes)
+        # anchors the grid at the minimum. Before, the slider held value/2 as
+        # an int, so it could only be even: "3" became 4 and ran as 5×5.
+        self._base = 0.0
+        _k = minimum * self._factor
+        if abs(_k - round(_k)) > 1e-6:
+            self._base = float(minimum)
+        self._int_min = self._to_int(minimum)
+        self._int_max = self._to_int(maximum)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -245,8 +255,17 @@ class FloatSliderWithEdit(QWidget):
         self.slider.valueChanged.connect(self._on_slider_changed)
         self.edit.editingFinished.connect(self._on_edit_finished)
 
+    def _to_int(self, f: float) -> int:
+        if self._base == 0.0:
+            return int(round(f * self._factor))
+        # half up, like the denoisers' "even -> +1": a stored 4 lands on 5
+        return int(np.floor((f - self._base) * self._factor + 0.5))
+
+    def _to_float(self, int_val: int) -> float:
+        return self._base + int_val / self._factor
+
     def _on_slider_changed(self, int_val: int):
-        f = int_val / self._factor
+        f = self._to_float(int_val)
         f = min(max(f, self._min), self._max)
         text = f"{f:.{max(0, int(-np.log10(self._step)))}f}{self._suffix}"
         self.edit.blockSignals(True)
@@ -259,25 +278,25 @@ class FloatSliderWithEdit(QWidget):
         try:
             f = float(txt)
         except ValueError:
-            f = self.slider.value() / self._factor
+            f = self.value()
         f = min(max(f, self._min), self._max)
-        int_val = int(round(f * self._factor))
+        int_val = self._to_int(f)
         self.slider.blockSignals(True)
         self.slider.setValue(int_val)
         self.slider.blockSignals(False)
 
     def value(self) -> float:
-        return self.slider.value() / self._factor
+        return self._to_float(self.slider.value())
 
     def setValue(self, f: float):
         f = min(max(f, self._min), self._max)
-        int_val = int(round(f * self._factor))
+        int_val = self._to_int(f)
         self.slider.blockSignals(True)
         self.slider.setValue(int_val)
         self.slider.blockSignals(False)
-        s = f"{(int_val / self._factor):.{max(0, int(-np.log10(self._step)))}f}{self._suffix}"
+        s = f"{self._to_float(int_val):.{max(0, int(-np.log10(self._step)))}f}{self._suffix}"
         self.edit.setText(s)
-        self.valueChanged.emit(int_val / self._factor)
+        self.valueChanged.emit(self._to_float(int_val))
 
 
 def _control_value(w):
@@ -296,6 +315,14 @@ def _set_control_value(w, v):
         w.setChecked(v)
     else:
         w.setValue(v)
+
+
+def _row_tip(form, field, tip: str):
+    """The same tooltip on a form row's control and on its label."""
+    field.setToolTip(tip)
+    lab = form.labelForField(field)
+    if lab is not None:
+        lab.setToolTip(tip)
 
 
 # ============= Convo/Deconvo dialog (DocManager-powered) =====================
@@ -328,6 +355,7 @@ class ConvoDeconvoDialog(QDialog):
         self._custom_psf: Optional[np.ndarray] = None
         self._last_stellar_psf: Optional[np.ndarray] = None
         self._psf_job = None        # running _PSFEstimateJob, if any
+        self._after_psf = None      # run once that job lands a PSF (Use/Save chose "Measure")
         self._original_image: Optional[np.ndarray] = None
         self._preview_result: Optional[np.ndarray] = None
         # Previews are computed on a worker thread, one job at a time (_start_job).
@@ -368,7 +396,8 @@ class ConvoDeconvoDialog(QDialog):
         )
         stretch_bar.addWidget(self.cb_autostretch)
 
-        stretch_bar.addWidget(QLabel(self.tr("Target median:")))
+        _tm_lbl = QLabel(self.tr("Target median:"))
+        stretch_bar.addWidget(_tm_lbl)
         self.s_target_median = QDoubleSpinBox()
         self.s_target_median.setRange(0.01, 0.60)
         self.s_target_median.setSingleStep(0.01)
@@ -376,11 +405,17 @@ class ConvoDeconvoDialog(QDialog):
         self.s_target_median.setValue(0.25)
         self.s_target_median.setFixedWidth(70)
         self.s_target_median.setEnabled(False)   # disabled until checkbox on
+        _tm_tip = self.tr("Brightness of the auto-stretch: the image median, mostly sky background, "
+                          "is stretched to this level. Higher = brighter preview. Display only; default 0.25.")
+        _tm_lbl.setToolTip(_tm_tip)
+        self.s_target_median.setToolTip(_tm_tip)
         stretch_bar.addWidget(self.s_target_median)
 
         self.cb_linked = QCheckBox(self.tr("Linked"))
         self.cb_linked.setChecked(True)
-        self.cb_linked.setToolTip(self.tr("Stretch all RGB channels together (linked)."))
+        self.cb_linked.setToolTip(self.tr("Checked: one stretch for all color channels, keeping the color balance. "
+                                          "Unchecked: each channel is stretched on its own, which helps see "
+                                          "through a strong color cast."))
         self.cb_linked.setEnabled(False)
         stretch_bar.addWidget(self.cb_linked)
 
@@ -404,11 +439,17 @@ class ConvoDeconvoDialog(QDialog):
         # PSF preview chip
         self.conv_psf_label = QLabel(); self.conv_psf_label.setFixedSize(64, 64)
         self.conv_psf_label.setStyleSheet("border: 1px solid #888;")
+        self.conv_psf_label.setToolTip(self.tr("The PSF (star shape) the next Preview uses on this tab."))
         left_layout.addWidget(self.conv_psf_label, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         # Strength
         self.strength_slider = FloatSliderWithEdit(minimum=0.0, maximum=1.0, step=0.01, initial=1.0, suffix="")
-        srow = QHBoxLayout(); srow.addWidget(QLabel(self.tr("Strength:"))); srow.addWidget(self.strength_slider)
+        _str_lbl = QLabel(self.tr("Strength:"))
+        _str_tip = self.tr("Blend of the result with the original: 1.00 = full effect, 0.50 = halfway, "
+                           "0 = no change.")
+        _str_lbl.setToolTip(_str_tip)
+        self.strength_slider.setToolTip(_str_tip)
+        srow = QHBoxLayout(); srow.addWidget(_str_lbl); srow.addWidget(self.strength_slider)
         left_layout.addLayout(srow)
 
         # Buttons
@@ -417,6 +458,8 @@ class ConvoDeconvoDialog(QDialog):
         self.undo_btn    = QPushButton(self.tr("Undo"))
         self.reset_btn   = QPushButton(self.tr("Reset"))
         self.close_btn   = QPushButton(self.tr("Close"))
+        self.preview_btn.setToolTip(self.tr("Run this tab's operation and show the result on the right. "
+                                            "The image itself changes only when you click Push."))
         self.undo_btn.setToolTip(self.tr("Discard the preview and show the original image"))
         self.reset_btn.setToolTip(self.tr("Restore this tab's settings and Strength to their defaults"))
         row1.addWidget(self.preview_btn); row1.addWidget(self.undo_btn); row1.addWidget(self.reset_btn)
@@ -481,6 +524,8 @@ class ConvoDeconvoDialog(QDialog):
 
         self.scene = QGraphicsScene()
         self.view = InteractiveGraphicsView(self.scene)
+        self.view.setToolTip(self.tr("Wheel to zoom (hold Ctrl for faster), drag to pan. For Larson-Sekanina, "
+                                     "hold Shift and click the comet nucleus to set the center."))
         self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.view.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.pixmap_item = QGraphicsPixmapItem(); self.scene.addItem(self.pixmap_item)
@@ -682,6 +727,7 @@ class ConvoDeconvoDialog(QDialog):
         self._custom_psf = None
         self._use_custom_psf = False
         self._psf_job = None        # a running estimate finishes unseen (thread_keeper holds it)
+        self._after_psf = None
         self._set_psf_busy(False, "")
         self.conv_psf_label.clear() if hasattr(self, "conv_psf_label") else None
         self.sep_psf_preview.clear() if hasattr(self, "sep_psf_preview") else None
@@ -696,6 +742,89 @@ class ConvoDeconvoDialog(QDialog):
 
 
         super().closeEvent(ev)
+
+    def _no_image_text(self) -> str:
+        return self.tr("Open an image first (File > Open, or drag a file onto SASpro), "
+                       "then click its window so it is the active image.")
+
+    def _run_sep_first_text(self) -> str:
+        return self.tr("Click Run SEP Extraction first, to measure the PSF from the stars in the image.")
+
+    # ---------------- Tooltips shared by several controls ----------------
+    def _tip_kurtosis(self) -> str:
+        return self.tr("Shape of the profile (an exponent, not a sigma). 1 = Gaussian; higher = flatter top "
+                       "and sharper edge; below 1 = sharper core with wider wings. Default 2.0.")
+
+    def _tip_aspect(self) -> str:
+        return self.tr("Length of the main axis divided by the width across it. 1.0 = round; "
+                       "2.0 = half as wide across. Use with Rotation for elongated stars.")
+
+    def _tip_rotation(self) -> str:
+        return self.tr("Angle of the main axis, in degrees. Only matters when the aspect ratio is not 1.0.")
+
+    def _tip_lum_only(self) -> str:
+        return self.tr("Color images: sharpen only the lightness (L*) and leave the color alone, which avoids "
+                       "color noise. Uncheck to process R, G and B separately.")
+
+    def _tip_dering(self) -> str:
+        return self.tr("One bilateral smoothing pass after the deconvolution, to soften rings around bright stars.")
+
+    def _tip_ls_radial(self) -> str:
+        return self.tr("How far outward, in pixels, the comparison copy is shifted. 0 = rotation only; "
+                       "2-5 px brings out jets once you see which way they point.")
+
+    def _tip_ls_angular(self) -> str:
+        return self.tr("Rotation of the comparison copy around the center, in degrees. 0.5-3° shows fine "
+                       "jets near the nucleus; larger angles show broader features.")
+
+    def _tip_ls_operator(self) -> str:
+        return self.tr("Divide keeps faint features. Subtract keeps only the positive difference: sharper "
+                       "but noisier. Changing it also sets the blend mode to its usual partner.")
+
+    def _tip_ls_blend(self) -> str:
+        return self.tr("How the result goes back onto the image. SoftLight adds contrast and keeps the "
+                       "range; Screen brightens where the result is bright.")
+
+    def _tip_vc_iter(self) -> str:
+        return self.tr("Number of sharpening passes, with a fixed Gaussian PSF (σ = 3 px). More = stronger, "
+                       "but too many run away into noise and rings. Default 10.")
+
+    def _tip_vc_relax(self) -> str:
+        return self.tr("Step size of each pass. 0 = no change; 0.1-0.3 is a safe start. Higher sharpens "
+                       "faster but can overshoot and ring. Default 0.2.")
+
+    def _tip_denoise_method(self) -> str:
+        return self.tr("TV Chambolle: keeps edges, flattens noise. Non-Local Means: good on smooth gradients "
+                       "and faint nebula. Median: removes speckles and hot pixels. Gaussian: a plain blur.")
+
+    def _tip_tv_weight(self) -> str:
+        return self.tr("Denoising strength. Higher = smoother, but fine detail flattens. 0.05-0.20 is typical.")
+
+    def _tip_tv_iter(self) -> str:
+        return self.tr("Cap on the solver's steps. Higher lets it converge further but takes longer. Default 10.")
+
+    def _tip_nlm_h(self) -> str:
+        return self.tr("Denoising strength (h). Higher = smoother, but fine detail starts to vanish. "
+                       "0.01-0.05 suits stretched images.")
+
+    def _tip_nlm_dist(self) -> str:
+        return self.tr("How far, in pixels, to search for similar patches. Larger = better quality, slower.")
+
+    def _tip_bil_d(self) -> str:
+        return self.tr("Width of the neighborhood each pixel is smoothed over, in pixels. Larger = stronger "
+                       "smoothing, slower. Default 9.")
+
+    def _tip_bil_sigma_color(self) -> str:
+        return self.tr("How different two brightness levels can be and still be mixed, on a 0-255 scale "
+                       "(the image itself stays 32-bit). Higher = smoother, but edges blur.")
+
+    def _tip_bil_sigma_space(self) -> str:
+        return self.tr("Distance falloff in pixels: higher lets pixels farther apart within the Diameter "
+                       "count more, so smoothing is stronger.")
+
+    def _tip_wav_sigma(self) -> str:
+        return self.tr("Noise level to remove, on the 0-1 image scale. 0 = estimate it from the image; "
+                       "higher = stronger smoothing.")
 
     # ---------------- Build tabs ----------------
     def _build_convolution_tab(self):
@@ -715,6 +844,12 @@ class ConvoDeconvoDialog(QDialog):
         self.conv_rotation_slider = FloatSliderWithEdit(minimum=0.0, maximum=360.0, step=1.0, initial=0.0, suffix="°")
         form.addRow(self.tr("Rotation:"), self.conv_rotation_slider)
 
+        _row_tip(form, self.conv_radius_slider, self.tr(
+            "Size of the blur kernel in pixels, along its main axis. Larger = stronger blur."))
+        _row_tip(form, self.conv_shape_slider, self._tip_kurtosis())
+        _row_tip(form, self.conv_aspect_slider, self._tip_aspect())
+        _row_tip(form, self.conv_rotation_slider, self._tip_rotation())
+
         layout.addLayout(form); layout.addStretch()
         self.tabs.addTab(conv_tab, self.tr("Convolution"))
 
@@ -724,9 +859,15 @@ class ConvoDeconvoDialog(QDialog):
 
         # Algo row
         algo_layout = QHBoxLayout()
-        algo_layout.addWidget(QLabel(self.tr("Algorithm:")))
+        _algo_lbl = QLabel(self.tr("Algorithm:"))
+        algo_layout.addWidget(_algo_lbl)
         self.deconv_algo_combo = QComboBox()
         self.deconv_algo_combo.addItems(["Richardson-Lucy", "Wiener", "Larson-Sekanina", "Van Cittert"])
+        _algo_tip = self.tr("Richardson-Lucy: iterative, the usual choice for stars and fine detail. "
+                            "Wiener: one fast pass. Larson-Sekanina: comet jet enhancer, needs a center. "
+                            "Van Cittert: simple, mild sharpening.")
+        _algo_lbl.setToolTip(_algo_tip)
+        self.deconv_algo_combo.setToolTip(_algo_tip)
         self.deconv_algo_combo.currentTextChanged.connect(self._on_deconv_algo_changed)
         algo_layout.addWidget(self.deconv_algo_combo); algo_layout.addStretch()
         outer_layout.addLayout(algo_layout)
@@ -744,6 +885,12 @@ class ConvoDeconvoDialog(QDialog):
         psf_group_layout.addRow(self.tr("PSF Aspect Ratio:"), self.rl_psf_aspect_slider)
         self.rl_psf_rotation_slider = FloatSliderWithEdit(minimum=0.0, maximum=360.0, step=1.0, initial=0.0, suffix="°")
         psf_group_layout.addRow(self.tr("PSF Rotation:"), self.rl_psf_rotation_slider)
+        _row_tip(psf_group_layout, self.rl_psf_radius_slider, self.tr(
+            "Size of the star blur (PSF) to undo, in pixels along its main axis. "
+            "With Kurtosis 1-2 it is about 0.6 × the stars' FWHM."))
+        _row_tip(psf_group_layout, self.rl_psf_shape_slider, self._tip_kurtosis())
+        _row_tip(psf_group_layout, self.rl_psf_aspect_slider, self._tip_aspect())
+        _row_tip(psf_group_layout, self.rl_psf_rotation_slider, self._tip_rotation())
         outer_layout.addWidget(self.psf_param_group)
         self.psf_param_group.setVisible(self.deconv_algo_combo.currentText() in ("Richardson-Lucy", "Wiener"))
 
@@ -752,9 +899,12 @@ class ConvoDeconvoDialog(QDialog):
         bar_layout = QHBoxLayout(self.custom_psf_bar); bar_layout.setContentsMargins(0, 0, 0, 0); bar_layout.setSpacing(4)
         self.rl_custom_label = QLabel(self.tr("Using Stellar PSF"))
         self.rl_custom_label.setStyleSheet("color:#fff;background-color:#007acc;padding:2px;")
+        self.rl_custom_label.setToolTip(self.tr("Richardson-Lucy and Wiener use the PSF measured on the "
+                                                "PSF Estimator tab, not the PSF sliders."))
         self.rl_custom_label.setVisible(False)
         self.rl_disable_custom_btn = QPushButton(self.tr("Disable Stellar PSF"))
-        self.rl_disable_custom_btn.setToolTip(self.tr("Revert to PSF sliders"))
+        self.rl_disable_custom_btn.setToolTip(self.tr("Go back to the PSF built from the sliders. "
+                                                      "Moving any PSF slider does the same."))
         self.rl_disable_custom_btn.setVisible(False)
         self.rl_disable_custom_btn.clicked.connect(self._clear_custom_psf_flag)
         bar_layout.addWidget(self.rl_custom_label); bar_layout.addWidget(self.rl_disable_custom_btn); bar_layout.addStretch()
@@ -773,10 +923,17 @@ class ConvoDeconvoDialog(QDialog):
         self.rl_reg_combo = QComboBox(); self.rl_reg_combo.addItems(["None (Plain R–L)", "Tikhonov (L2)", "Total Variation (TV)"])
         rl_form.addRow(self.tr("Regularization:"), self.rl_reg_combo)
         self.rl_clip_checkbox = QCheckBox(self.tr("Enable de‐ring")); self.rl_clip_checkbox.setChecked(True)
+        self.rl_clip_checkbox.setToolTip(self._tip_dering())
         rl_form.addRow("", self.rl_clip_checkbox)
         self.rl_luminance_only_checkbox = QCheckBox(self.tr("Deconvolve L* Only")); self.rl_luminance_only_checkbox.setChecked(True)
-        self.rl_luminance_only_checkbox.setToolTip(self.tr("If checked and the image is color, RL runs only on the L* channel."))
+        self.rl_luminance_only_checkbox.setToolTip(self._tip_lum_only())
         rl_form.addRow("", self.rl_luminance_only_checkbox)
+        _row_tip(rl_form, self.rl_iterations_slider, self.tr(
+            "More iterations sharpen more, but also raise noise and can ring around bright stars. "
+            "20-40 is typical."))
+        _row_tip(rl_form, self.rl_reg_combo, self.tr(
+            "Extra smoothing in each iteration to hold noise down. None: plain R-L, fastest. "
+            "Tikhonov: smooths fine noise. Total Variation: keeps edges, good for stars on dark sky."))
         rl_widget.setLayout(rl_form)
         self.deconv_param_stack["Richardson-Lucy"] = rl_widget
 
@@ -788,11 +945,17 @@ class ConvoDeconvoDialog(QDialog):
         self.wiener_reg_combo = QComboBox(); self.wiener_reg_combo.addItems(["None (Classical Wiener)", "Tikhonov (L2)"])
         wiener_form.addRow(self.tr("Regularization:"), self.wiener_reg_combo)
         self.wiener_luminance_only_checkbox = QCheckBox(self.tr("Deconvolve L* Only")); self.wiener_luminance_only_checkbox.setChecked(True)
-        self.wiener_luminance_only_checkbox.setToolTip(self.tr("If checked and the image is color, Wiener runs only on the L* channel."))
+        self.wiener_luminance_only_checkbox.setToolTip(self._tip_lum_only())
         wiener_form.addRow("", self.wiener_luminance_only_checkbox)
         self.wiener_dering_checkbox = QCheckBox(self.tr("Enable de-ring")); self.wiener_dering_checkbox.setChecked(True)
-        self.wiener_dering_checkbox.setToolTip(self.tr("Applies a single bilateral pass after Wiener deconvolution"))
+        self.wiener_dering_checkbox.setToolTip(self._tip_dering())
         wiener_form.addRow("", self.wiener_dering_checkbox)
+        _row_tip(wiener_form, self.wiener_nsr_slider, self.tr(
+            "Noise-to-signal constant. Higher = gentler sharpening with less noise; near 0 amplifies "
+            "noise heavily. 0.005-0.05 covers most images."))
+        _row_tip(wiener_form, self.wiener_reg_combo, self.tr(
+            "Classical uses λ as set. Tikhonov uses λ², which sharpens harder at the same value, "
+            "so raise λ when you switch to it."))
         wiener_layout.addLayout(wiener_form)
         self.deconv_param_stack["Wiener"] = wiener_widget
 
@@ -806,15 +969,31 @@ class ConvoDeconvoDialog(QDialog):
         ls_form.addRow(self.tr("Angular Step (°):"), self.ls_angular_slider)
         ls_form.addRow(self.tr("LS Operator:"), self.ls_operator_combo)
         ls_form.addRow(self.tr("Blend Mode:"), self.ls_blend_combo)
+        _row_tip(ls_form, self.ls_radial_slider, self._tip_ls_radial())
+        _row_tip(ls_form, self.ls_angular_slider, self._tip_ls_angular())
+        _row_tip(ls_form, self.ls_operator_combo, self._tip_ls_operator())
+        _row_tip(ls_form, self.ls_blend_combo, self._tip_ls_blend())
+        self.ls_center_hint = QLabel(self.tr(
+            "Set the center first: in the preview on the right, hold Shift and click the comet's "
+            "nucleus. A red cross marks it."))
+        self.ls_center_hint.setWordWrap(True)
+        soft_text(self.ls_center_hint)
+        ls_form.addRow(self.ls_center_hint)
         self.ls_operator_combo.currentTextChanged.connect(self._on_ls_operator_changed)
         self.deconv_param_stack["Larson-Sekanina"] = ls_widget
 
         # Van Cittert
         vc_widget = QWidget(); vc_form = QFormLayout(vc_widget); vc_form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
         self.vc_iterations_slider = FloatSliderWithEdit(minimum=1, maximum=1000, step=1, initial=10, suffix="")
-        self.vc_relax_slider      = FloatSliderWithEdit(minimum=0.0, maximum=1.0, step=0.01, initial=0.0, suffix="")
+        # 0 would make a default run a no-op (f += relax*(g - h*f)). Each pass
+        # adds up to `relax` to the gain on the finest detail (and noise), so
+        # 10 passes at 0.2 give at most 3x there: the mild sharpening this
+        # method is offered as. 1.0 is textbook but up to 11x at 10 passes.
+        self.vc_relax_slider      = FloatSliderWithEdit(minimum=0.0, maximum=1.0, step=0.01, initial=0.2, suffix="")
         vc_form.addRow(self.tr("Iterations:"), self.vc_iterations_slider)
         vc_form.addRow(self.tr("Relaxation (0–1):"), self.vc_relax_slider)
+        _row_tip(vc_form, self.vc_iterations_slider, self._tip_vc_iter())
+        _row_tip(vc_form, self.vc_relax_slider, self._tip_vc_relax())
         self.deconv_param_stack["Van Cittert"] = vc_widget
 
         # Add all panels (hidden initially)
@@ -862,11 +1041,10 @@ class ConvoDeconvoDialog(QDialog):
         self.sep_minarea_spin = CustomSpinBox(minimum=1, maximum=100, initial=5, step=1)
         form.addRow(self.tr("Min Area (px²):"), self.sep_minarea_spin)
         self.sep_sat_slider = FloatSliderWithEdit(minimum=1000, maximum=100000, step=500, initial=50000, suffix=" ADU")
-        self.sep_sat_slider.setToolTip(
-            self.tr("Stars whose brightest pixel reaches this level are left out of the PSF. "
-            "16-bit ADU: on a normalised (0–1) image 65535 is full scale.")
-        )
         form.addRow(self.tr("Saturation Cutoff:"), self.sep_sat_slider)
+        _row_tip(form, self.sep_sat_slider, self.tr(
+            "Stars whose brightest pixel reaches this level are left out, so clipped cores don't flatten "
+            "the PSF. In 16-bit ADU: on a 0-1 image, 65535 is full scale. 100000 keeps every star."))
         self.sep_maxstars_spin = CustomSpinBox(minimum=1, maximum=500, initial=500, step=1)
         self.sep_maxstars_spin.setToolTip(
             self.tr("Stars median-stacked into the PSF, spread evenly through the detections "
@@ -875,12 +1053,28 @@ class ConvoDeconvoDialog(QDialog):
         form.addRow(self.tr("Max Stars:"), self.sep_maxstars_spin)
         self.sep_stamp_spin = CustomSpinBox(minimum=5, maximum=50, initial=15, step=1)
         form.addRow(self.tr("Half‐Width (px):"), self.sep_stamp_spin)
+        _row_tip(form, self.sep_threshold_slider, self.tr(
+            "Detection threshold in units of background noise, used only when Auto is off. Lower finds "
+            "fainter stars but is slower; on a large, rich frame it can take minutes."))
+        _row_tip(form, self.sep_minarea_spin, self.tr(
+            "Smallest star accepted, in connected pixels. Keeps hot pixels and cosmic-ray hits out. Default 5."))
+        _row_tip(form, self.sep_maxstars_spin, self.sep_maxstars_spin.toolTip())
+        _row_tip(form, self.sep_stamp_spin, self.tr(
+            "Half-size of the cutout around each star, in pixels; the PSF is (2 × this + 1) pixels square. "
+            "Make it hold the whole star plus some sky. Default 15."))
         layout.addLayout(form)
 
         h_buttons = QHBoxLayout()
         self.sep_run_button = QPushButton(self.tr("Run SEP Extraction"))
         self.sep_save_button = QPushButton(self.tr("Save PSF…"))
         self.sep_use_button  = QPushButton(self.tr("Use as Current PSF"))
+        self.sep_run_button.setToolTip(self.tr(
+            "Find stars in the active image and median-stack them into a PSF. Runs in the background; "
+            "the PSF and a summary appear below."))
+        self.sep_save_button.setToolTip(self.tr("Save the measured PSF as a 32-bit FITS or TIFF file."))
+        self.sep_use_button.setToolTip(self.tr(
+            "Use the measured PSF for Richardson-Lucy and Wiener instead of the PSF sliders, and switch "
+            "the Deconvolution tab to Richardson-Lucy."))
         h_buttons.addWidget(self.sep_run_button); h_buttons.addWidget(self.sep_save_button); h_buttons.addWidget(self.sep_use_button)
         layout.addLayout(h_buttons)
 
@@ -909,7 +1103,8 @@ class ConvoDeconvoDialog(QDialog):
     
         # ── Algorithm selector ───────────────────────────────────
         algo_row = QHBoxLayout()
-        algo_row.addWidget(QLabel(self.tr("Method:")))
+        _method_lbl = QLabel(self.tr("Method:"))
+        algo_row.addWidget(_method_lbl)
         self.denoise_algo_combo = QComboBox()
         self.denoise_algo_combo.addItems([
             "TV Chambolle",
@@ -919,6 +1114,9 @@ class ConvoDeconvoDialog(QDialog):
             "Median",
             "Wavelet",
         ])
+        _method_tip = self._tip_denoise_method()
+        _method_lbl.setToolTip(_method_tip)
+        self.denoise_algo_combo.setToolTip(_method_tip)
         algo_row.addWidget(self.denoise_algo_combo)
         algo_row.addStretch(1)
         outer.addLayout(algo_row)
@@ -950,6 +1148,8 @@ class ConvoDeconvoDialog(QDialog):
             minimum=1, maximum=100, step=1, initial=10, suffix=""
         )
         tv_f.addRow(self.tr("Max Iterations:"), self.tv_iter_slider)
+        _row_tip(tv_f, self.tv_weight_slider, self._tip_tv_weight())
+        _row_tip(tv_f, self.tv_iter_slider, self._tip_tv_iter())
         self.tv_multichannel_checkbox = QCheckBox(self.tr("Multi-channel"))
         self.tv_multichannel_checkbox.setChecked(True)
         self.tv_multichannel_checkbox.setVisible(False)
@@ -963,11 +1163,8 @@ class ConvoDeconvoDialog(QDialog):
         self.nlm_h_slider = FloatSliderWithEdit(
             minimum=0.001, maximum=0.30, step=0.001, initial=0.015, suffix=""
         )
-        self.nlm_h_slider.setToolTip(
-            self.tr("Cut-off distance (h). Controls denoising strength.\n"
-            "Typical range: 0.01–0.05 for stretched astrophotos.")
-        )
         nlm_f.addRow(self.tr("h (strength):"), self.nlm_h_slider)
+        _row_tip(nlm_f, self.nlm_h_slider, self._tip_nlm_h())
         self.nlm_patch_slider = FloatSliderWithEdit(
             minimum=3, maximum=15, step=2, initial=5, suffix=" px"
         )
@@ -975,13 +1172,12 @@ class ConvoDeconvoDialog(QDialog):
             self.tr("Patch size (pixels). Larger = more context per comparison, slower.")
         )
         nlm_f.addRow(self.tr("Patch size:"), self.nlm_patch_slider)
+        _row_tip(nlm_f, self.nlm_patch_slider, self.nlm_patch_slider.toolTip())
         self.nlm_dist_slider = FloatSliderWithEdit(
             minimum=3, maximum=21, step=2, initial=7, suffix=" px"
         )
-        self.nlm_dist_slider.setToolTip(
-            self.tr("Search distance. Larger = better quality, slower.")
-        )
         nlm_f.addRow(self.tr("Search dist:"), self.nlm_dist_slider)
+        _row_tip(nlm_f, self.nlm_dist_slider, self._tip_nlm_dist())
         nlm_hint = QLabel(self.tr("  ⓘ  Fast mode — skimage NLM with sigma estimation."))
         nlm_hint.setStyleSheet("color: #888; font-size: 10px;")
         nlm_f.addRow("", nlm_hint)
@@ -994,25 +1190,18 @@ class ConvoDeconvoDialog(QDialog):
         self.bil_d_slider = FloatSliderWithEdit(
             minimum=1, maximum=25, step=2, initial=9, suffix=" px"
         )
-        self.bil_d_slider.setToolTip(self.tr("Diameter of each pixel neighbourhood (d)."))
         bil_f.addRow(self.tr("Diameter:"), self.bil_d_slider)
+        _row_tip(bil_f, self.bil_d_slider, self._tip_bil_d())
         self.bil_sigma_color_slider = FloatSliderWithEdit(
             minimum=1.0, maximum=200.0, step=1.0, initial=50.0, suffix=""
         )
-        self.bil_sigma_color_slider.setToolTip(
-            self.tr("Sigma in colour space. Higher = pixels further in colour are mixed.")
-        )
         bil_f.addRow(self.tr("Sigma colour:"), self.bil_sigma_color_slider)
+        _row_tip(bil_f, self.bil_sigma_color_slider, self._tip_bil_sigma_color())
         self.bil_sigma_space_slider = FloatSliderWithEdit(
             minimum=1.0, maximum=200.0, step=1.0, initial=50.0, suffix=""
         )
-        self.bil_sigma_space_slider.setToolTip(
-            self.tr("Sigma in coordinate space. Higher = pixels further apart are mixed.")
-        )
         bil_f.addRow(self.tr("Sigma space:"), self.bil_sigma_space_slider)
-        bil_hint = QLabel(self.tr("  ⓘ  Uses OpenCV bilateralFilter (8-bit internally)."))
-        bil_hint.setStyleSheet("color: #888; font-size: 10px;")
-        bil_f.addRow("", bil_hint)
+        _row_tip(bil_f, self.bil_sigma_space_slider, self._tip_bil_sigma_space())
         self._denoise_param_stack["Bilateral"] = bil_w
     
         # Gaussian
@@ -1026,6 +1215,7 @@ class ConvoDeconvoDialog(QDialog):
             self.tr("Gaussian sigma. 1.0 = gentle, 3.0+ = heavy blurring.")
         )
         gau_f.addRow(self.tr("Sigma:"), self.gau_sigma_slider)
+        _row_tip(gau_f, self.gau_sigma_slider, self.gau_sigma_slider.toolTip())
         self._denoise_param_stack["Gaussian"] = gau_w
     
         # Median
@@ -1040,6 +1230,7 @@ class ConvoDeconvoDialog(QDialog):
             "Good for cosmic ray speckles.")
         )
         med_f.addRow(self.tr("Kernel size:"), self.med_size_slider)
+        _row_tip(med_f, self.med_size_slider, self.med_size_slider.toolTip())
         self._denoise_param_stack["Median"] = med_w
     
         # Wavelet
@@ -1049,10 +1240,8 @@ class ConvoDeconvoDialog(QDialog):
         self.wav_sigma_slider = FloatSliderWithEdit(
             minimum=0.0, maximum=0.30, step=0.001, initial=0.0, suffix=""
         )
-        self.wav_sigma_slider.setToolTip(
-            self.tr("Noise sigma. 0.0 = auto-estimate (BayesShrink).")
-        )
         wav_f.addRow(self.tr("Noise σ (0=auto):"), self.wav_sigma_slider)
+        _row_tip(wav_f, self.wav_sigma_slider, self._tip_wav_sigma())
         self.wav_wavelet_combo = QComboBox()
         self.wav_wavelet_combo.addItems(
             ["db1", "db2", "db4", "db8", "sym4", "sym8", "coif1", "bior1.3"]
@@ -1063,12 +1252,14 @@ class ConvoDeconvoDialog(QDialog):
             "sym4/sym8 = near-symmetric, good for nebulosity.")
         )
         wav_f.addRow(self.tr("Wavelet:"), self.wav_wavelet_combo)
+        _row_tip(wav_f, self.wav_wavelet_combo, self.wav_wavelet_combo.toolTip())
         self.wav_mode_combo = QComboBox()
         self.wav_mode_combo.addItems(["soft", "hard"])
         self.wav_mode_combo.setToolTip(
             self.tr("soft = smoother.  hard = sharper edges, may ring.")
         )
         wav_f.addRow(self.tr("Threshold mode:"), self.wav_mode_combo)
+        _row_tip(wav_f, self.wav_mode_combo, self.wav_mode_combo.toolTip())
         wav_hint = QLabel("  ⓘ  skimage.restoration.denoise_wavelet (BayesShrink).")
         wav_hint.setStyleSheet("color: #888; font-size: 10px;")
         wav_f.addRow("", wav_hint)
@@ -1144,7 +1335,14 @@ class ConvoDeconvoDialog(QDialog):
         Handles L*-only mode for color images uniformly.
         Returns float32 [0,1].
         """
-        return _classical_denoise(img, self._denoise_params())
+        p = self._denoise_params()
+        out = _classical_denoise(img, p)
+        # Preset apply only (the dialog's Preview/Push call _classical_denoise).
+        try:
+            _pc_emit(_pc_denoise_lines(p, np.shape(img)))
+        except Exception:
+            pass
+        return out
 
     def _denoise_single_channel(self, algo: str, ch: np.ndarray) -> np.ndarray:
         """
@@ -1307,7 +1505,7 @@ class ConvoDeconvoDialog(QDialog):
             self.doc_manager.set_active_document(doc)
         img, _ = self._get_active_image_and_meta()
         if img is None:
-            self._show_message(self.tr("No active image to process."))
+            self._show_message(self._no_image_text())
             return None
 
         if self._original_image is None:
@@ -1395,16 +1593,21 @@ class ConvoDeconvoDialog(QDialog):
 
             elif algo == "Larson-Sekanina":
                 if not hasattr(self.view, "ls_center") or self.view.ls_center is None:
-                    QMessageBox.information(self, self.tr("Hold Shift + Click"),
-                        self.tr("To choose a Larson–Sekanina center, hold Shift and click on the preview."))
+                    point_at(self.view, self.tr(
+                        "Hold Shift and click the comet's nucleus in this preview to set the "
+                        "Larson-Sekanina center, then click Preview or Push again."))
                     return None
 
-                center = self.view.ls_center
+                # the view stores the click as (x, y); larson_sekanina takes
+                # (y0, x0) (as the preset path passes it). It used to get (x, y)
+                # and rotated about the mirrored point.
+                cx, cy = self.view.ls_center
+                center = (float(cy), float(cx))
                 rstep  = self.ls_radial_slider.value()
                 astep  = self.ls_angular_slider.value()
                 operator = self.ls_operator_combo.currentText()
                 blend_mode = self.ls_blend_combo.currentText()
-                spec.raw_key = ("ls", tuple(center), rstep, astep, operator, blend_mode)
+                spec.raw_key = ("ls", center, rstep, astep, operator, blend_mode)
 
                 def compute_raw(report, canceled):
                     B = larson_sekanina(image=img, center=center, radial_step=rstep, angular_step_deg=astep, operator=operator)
@@ -2000,7 +2203,7 @@ class ConvoDeconvoDialog(QDialog):
     def _on_push_to_doc(self):
         doc = self._active_doc()
         if doc is None:
-            QMessageBox.warning(self, self.tr("No Document"), self.tr("No active document to push into."))
+            QMessageBox.warning(self, self.tr("No Document"), self._no_image_text())
             return
         if self._push_spec is not None:
             return                                  # a push is already on its way
@@ -2047,7 +2250,7 @@ class ConvoDeconvoDialog(QDialog):
         prebuilt: an unstretched picture of `result` made by its push job."""
         doc = self._active_doc()
         if doc is None:
-            QMessageBox.warning(self, self.tr("No Document"), self.tr("No active document to push into."))
+            QMessageBox.warning(self, self.tr("No Document"), self._no_image_text())
             return
         if doc is not spec.doc:
             QMessageBox.warning(self, self.tr("Not pushed"),
@@ -2091,6 +2294,18 @@ class ConvoDeconvoDialog(QDialog):
             QMessageBox.critical(self, self.tr("Push failed"), str(e))
             self._refresh_display()
             return
+
+        # Process console: the math behind what was just pushed (spec = its settings).
+        try:
+            if spec.preset:
+                pp = dict(spec.preset)
+                pp["strength"] = float(spec.strength)
+                key = spec.raw_key or ()
+                _pc_emit(_describe_convo(pp, spec.img.shape,
+                                         ls_yx=key[1] if key and key[0] == "ls" else None,
+                                         masked=spec.mask_data is not None))
+        except Exception:
+            pass
 
         # Make the pushed image the new baseline so you can iterate
         img_after, _ = self._get_active_image_and_meta()
@@ -2141,7 +2356,16 @@ class ConvoDeconvoDialog(QDialog):
         Convolve image with psf_kernel using reflect padding so we don't get
         dark borders from zero–padding. Returns same H×W (and channels) as input.
         """
-        return _convolve_image(image, psf_kernel)
+        out = _convolve_image(image, psf_kernel)
+        # Only the preset apply (convo_preset) calls these four helpers: its
+        # process-console lines (Strength is blended there, after them).
+        try:
+            _pc_emit(["I′ = clip(I ⊛ P, 0, 1)   (FFT, reflect-padded edges, "
+                      + _pc_planes(np.shape(image), False) + ")",
+                      "P: " + _pc_kernel(psf_kernel)])
+        except Exception:
+            pass
+        return out
 
     def _rl_status_gui(self, text: str):
         """R-L status on the GUI thread (headless callers): label + repaint."""
@@ -2149,12 +2373,26 @@ class ConvoDeconvoDialog(QDialog):
 
     def _richardson_lucy_color(self, image: np.ndarray, psf_kernel: np.ndarray, iterations: int,
                                reg_type: str = "None (Plain R–L)", clip_flag: bool = True) -> np.ndarray:
-        return _rl_deconvolve(image, psf_kernel, iterations, reg_type, clip_flag,
-                              progress=self._rl_status_gui)
+        out = _rl_deconvolve(image, psf_kernel, iterations, reg_type, clip_flag,
+                             progress=self._rl_status_gui)
+        try:
+            shp = np.shape(image)
+            _pc_emit(_pc_rl_lines(int(round(iterations)), str(reg_type), bool(clip_flag), psf_kernel, shp[0])
+                     + ["P: " + _pc_kernel(psf_kernel), _pc_planes(shp, None if len(shp) == 2 else False)])
+        except Exception:
+            pass
+        return out
 
     def _wiener_deconv_with_kernel(self, image: np.ndarray, small_psf: np.ndarray, nsr: float,
                                    reg_type: str, do_dering: bool) -> np.ndarray:
-        return _wiener_deconvolve(image, small_psf, nsr, reg_type, do_dering)
+        out = _wiener_deconvolve(image, small_psf, nsr, reg_type, do_dering)
+        try:
+            shp = np.shape(image)
+            _pc_emit(_pc_wiener_lines(nsr, reg_type, bool(do_dering))
+                     + ["P: " + _pc_kernel(small_psf), _pc_planes(shp, None if len(shp) == 2 else False)])
+        except Exception:
+            pass
+        return out
 
     @staticmethod
     def _pixmap_from_array(array: np.ndarray) -> QPixmap:
@@ -2173,7 +2411,7 @@ class ConvoDeconvoDialog(QDialog):
     def _on_run_sep(self):
         img, _ = self._get_active_image_and_meta()
         if img is None:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("Please select an image before estimating PSF."))
+            QMessageBox.warning(self, self.tr("No Image"), self._no_image_text())
             return
         if thread_running(self._psf_job):
             return
@@ -2200,17 +2438,69 @@ class ConvoDeconvoDialog(QDialog):
         self.sep_status_label.setText(status)
 
     def _on_psf_estimate_done(self, res):
-        if self.sender() is not self._psf_job:
+        job = self.sender()
+        if job is not self._psf_job:
             return                    # dialog closed meanwhile
         self._psf_job = None
         if isinstance(res, Exception):   # sep raises plain Exception too (e.g. pixel buffer full)
             self._set_psf_busy(False, self.tr("PSF estimate failed."))
-            QMessageBox.critical(self, self.tr("PSF Error"), str(res))
+            if not self._offer_psf_retry(res, job.params):
+                self._after_psf = None
             return
         psf_kernel, info = res
         self._set_psf_busy(False, info["status"])
         self._last_stellar_psf = psf_kernel
         self._show_stellar_psf_preview(psf_kernel)
+        then, self._after_psf = self._after_psf, None
+        if then is not None:
+            then()
+
+    def _offer_psf_retry(self, err, params: dict) -> bool:
+        """A failed estimate: offer the setting that should fix it and measure
+        again. True = the new run started; otherwise the error is shown as is."""
+        if (isinstance(err, PSFNoStarsError) and not params.get("auto")
+                and float(params.get("threshold_sigma", 0.0)) > PSF_AUTO_LADDER[-1]):
+            text = self.tr("No usable stars were found at {0:g}σ.").format(float(params["threshold_sigma"]))
+            act = Action("auto", self.tr("Use Auto Detection and Retry"), "recommended",
+                         self.tr("Tries σ = 100 down to 3 and stops at about {0} good stars.").format(PSF_AUTO_TARGET))
+        elif (isinstance(err, PSFSaturatedError)
+                and float(params.get("saturation_limit", 0.0)) < self.sep_sat_slider._max):
+            top = self.sep_sat_slider._max
+            text = self.tr("Every star found reaches the Saturation Cutoff ({0} ADU), so none "
+                           "can shape the PSF.").format(int(params.get("saturation_limit", 0)))
+            act = Action("sat", self.tr("Keep Saturated Stars and Retry"), "advanced",
+                         self.tr("Raises the cutoff to {0} ADU so every star is used; their clipped "
+                                 "cores flatten the PSF's peak.").format(int(top)))
+        else:
+            QMessageBox.critical(self, self.tr("PSF Error"), str(err))
+            return False
+        choice = ask_action(self, self.tr("PSF Error"), text, [act], details=str(err))
+        if choice is None:
+            return False
+        if choice == "auto":
+            self.sep_auto_checkbox.setChecked(True)
+        else:
+            self.sep_sat_slider.setValue(top)
+        self._on_run_sep()
+        return self._psf_job is not None
+
+    def _offer_measure_psf(self, then, label: str, detail: str):
+        """Use / Save with no measured PSF: offer to measure it now with SEP,
+        then carry on with `then`."""
+        choice = ask_action(
+            self, self.tr("No Stellar PSF Yet"),
+            self.tr("No PSF has been measured from the stars in this image yet."),
+            [Action("measure", label, "recommended", detail),
+             Action("settings", self.tr("Adjust SEP Settings First"), "advanced",
+                    self.tr("Shows the star detection settings; click Run SEP Extraction when ready."))],
+            icon="info")
+        if choice == "measure":
+            self._after_psf = then
+            self._on_run_sep()
+            if self._psf_job is None:
+                self._after_psf = None          # it didn't start (no image)
+        elif choice == "settings":
+            point_at(self.sep_run_button, self._run_sep_first_text())
 
 
     def _show_stellar_psf_preview(self, psf_kernel: np.ndarray):
@@ -2224,7 +2514,9 @@ class ConvoDeconvoDialog(QDialog):
 
     def _on_use_stellar_psf(self):
         if self._last_stellar_psf is None:
-            QMessageBox.warning(self, self.tr("No PSF"), self.tr("Run SEP extraction first."))
+            self._offer_measure_psf(
+                self._on_use_stellar_psf, self.tr("Measure PSF and Use It"),
+                self.tr("Runs SEP Extraction with its current settings, then makes its PSF the current one."))
             return
         self._activate_custom_psf(self._last_stellar_psf)
         self.deconv_algo_combo.setCurrentText("Richardson-Lucy")
@@ -2253,13 +2545,17 @@ class ConvoDeconvoDialog(QDialog):
 
     def _on_save_stellar_psf(self):
         if self._last_stellar_psf is None:
-            QMessageBox.warning(self, self.tr("No PSF"), self.tr("Run SEP extraction before saving."))
+            self._offer_measure_psf(
+                self._on_save_stellar_psf, self.tr("Measure PSF and Save It"),
+                self.tr("Runs SEP Extraction with its current settings, then asks where to save its PSF."))
             return
+        self._save_stellar_psf_as("")
 
+    def _save_stellar_psf_as(self, start: str):
         path, _ = QFileDialog.getSaveFileName(
             self,
             self.tr("Save PSF as..."),
-            "",
+            start,
             "TIFF (*.tif);;FITS (*.fits)"
         )
         if not path:
@@ -2275,7 +2571,17 @@ class ConvoDeconvoDialog(QDialog):
             tifffile.imwrite(path, self._last_stellar_psf.astype(np.float32))
 
         else:
-            QMessageBox.warning(self, self.tr("Invalid Extension"), self.tr("Please choose .fits or .tif."))
+            base = os.path.splitext(path)[0]
+            name = os.path.basename(base)
+            choice = ask_action(
+                self, self.tr("Invalid Extension"),
+                self.tr("A PSF saves as a TIFF or FITS file only."),
+                [Action("tif", self.tr("Save as TIFF…"), "recommended",
+                        self.tr("Opens Save again with the name {0}.").format(name + ".tif")),
+                 Action("fits", self.tr("Save as FITS…"), "neutral",
+                        self.tr("Opens Save again with the name {0}.").format(name + ".fits"))])
+            if choice is not None:
+                self._save_stellar_psf_as(base + "." + choice)
             return
 
         QMessageBox.information(self, self.tr("Saved"), self.tr("PSF saved to:\n{0}").format(path))
@@ -2303,6 +2609,14 @@ def preset_psf_kernel(p: dict) -> Optional[np.ndarray]:
 # The PSF Viewer's detection: same sigma ladder and target.
 PSF_AUTO_LADDER = (100.0, 50.0, 25.0, 12.0, 6.0, 3.0)
 PSF_AUTO_TARGET = 1000
+
+
+class PSFNoStarsError(RuntimeError):
+    """estimate_psf_from_image found no usable stars."""
+
+
+class PSFSaturatedError(RuntimeError):
+    """estimate_psf_from_image found stars, but all reach the saturation cutoff."""
 
 
 def estimate_psf_from_image(image_array: np.ndarray,
@@ -2344,7 +2658,7 @@ def estimate_psf_from_image(image_array: np.ndarray,
                                  min_area=int(min_area), quality_filter=True, strips=True)
     if cat is None or cat["n"] == 0:
         where = "down to 3σ" if auto else f"at {float(threshold_sigma):g}σ"
-        raise RuntimeError(f"No usable stars found {where}.")
+        raise PSFNoStarsError(f"No usable stars found {where}.")
     mode = "Auto" if auto else "Manual"
     found = (f"{mode}: {cat['n']} stars at σ={cat['sigma_stopped']:g} "
              f"(kept {cat['n']}/{cat['total_at_stop']} at that threshold)")
@@ -2361,8 +2675,8 @@ def estimate_psf_from_image(image_array: np.ndarray,
     limit = float(saturation_limit) / 65535.0 if normalised else float(saturation_limit)
     keep = peak < limit
     if not np.any(keep):
-        raise RuntimeError(f"{found}, but every one reaches the saturation cutoff "
-                           f"({int(saturation_limit)} ADU). Raise the cutoff.")
+        raise PSFSaturatedError(f"{found}, but every one reaches the saturation cutoff "
+                                f"({int(saturation_limit)} ADU). Raise the cutoff.")
 
     w = int(stamp_half_width)
     stamp = median_star_stamp(gray, cat["x"][keep], cat["y"][keep], w, int(max_stars))
@@ -2483,7 +2797,10 @@ def _rl_tile_process_reg(tile_and_meta: Tuple[int, np.ndarray], cancel=None) -> 
 def van_cittert_deconv(image: np.ndarray, iterations: int, relaxation: float, cancel=None) -> np.ndarray:
     sigma = 3.0
     size = int(np.ceil(6 * sigma)); size = size + 1 if size % 2 == 0 else size
-    xs = np.linspace(-size//2, size//2, size)
+    # integer offsets -9 … 9. It was linspace(-size//2, size//2, size), and
+    # -size//2 is (-19)//2 = -10: 19 samples from -10 to 9, a kernel 0.47 px
+    # off centre (the result shifted) and ~5 % too wide.
+    xs = (np.arange(size) - size // 2).astype(np.float64)
     kernel_1d = np.exp(-(xs**2) / (2*sigma**2)); kernel_1d = kernel_1d / kernel_1d.sum()
     psf = np.outer(kernel_1d, kernel_1d).astype(np.float32)
 
@@ -3084,10 +3401,12 @@ def _denoise_channel(algo: str, ch: np.ndarray, p: dict) -> np.ndarray:
         d           = p["bil_d"]
         sigma_color = p["bil_sigma_color"]
         sigma_space = p["bil_sigma_space"]
-        # cv2 bilateral works on 8-bit; convert, filter, convert back
-        ch8 = np.clip(ch * 255.0, 0, 255).astype(np.uint8)
-        filtered = cv2.bilateralFilter(ch8, d, sigma_color, sigma_space)
-        return (filtered.astype(np.float32) / 255.0)
+        # Filter the 32-bit data itself (cv2 takes float32). It used to go
+        # through uint8 and come back with 256 levels. The colour sigma is on
+        # the 0-255 scale in the UI: in [0, 1] units it is sigma / 255.
+        ch32 = np.ascontiguousarray(np.clip(ch, 0.0, 1.0), dtype=np.float32)
+        filtered = cv2.bilateralFilter(ch32, d, float(sigma_color) / 255.0, sigma_space)
+        return np.clip(filtered, 0.0, 1.0).astype(np.float32, copy=False)
 
     elif algo == "Gaussian":
         sigma = p["gau_sigma"]
@@ -3247,6 +3566,195 @@ def _display_images(final: np.ndarray, orig, d: dict) -> dict:
     out = dict(d)
     out.update(params=params, after=after, before=before, orig=orig, shown=final)
     return out
+
+
+# ── Process console: what a Push / preset apply computed ─────────────────────
+# Lines for process_console.detail(), built from the settings that made the
+# result (never from a preview) and from the small kernels only: no pass over
+# the image. English on purpose (logs aren't translated).
+def _pc_planes(shape, lum_only) -> str:
+    """How the operator met the channels. lum_only None = unknown (a 2-D plane
+    handed in by the preset apply, which may be the L* of a colour image)."""
+    if len(shape) == 3 and shape[2] == 3:
+        return ("on L* only (RGB → Lab, L*/100; a*, b* unchanged)" if lum_only
+                else "per channel R, G, B")
+    return "on one plane (mono image, or L* of a colour one)" if lum_only is None else "mono"
+
+
+def _pc_kernel(k) -> str:
+    """A PSF kernel by its size and half-maximum footprint."""
+    k = np.asarray(k, dtype=np.float32)
+    n_half = int(np.count_nonzero(k >= 0.5 * float(k.max())))
+    return (f"{k.shape[1]}×{k.shape[0]} kernel, half-max area {n_half:,} px "
+            f"(FWHM ≈ 2√(A/π) = {2.0 * math.sqrt(n_half / math.pi):.2f} px)")
+
+
+def _pc_model_psf(r: float, beta: float, aspect: float, rot: float) -> list:
+    """make_elliptical_gaussian_psf's formula and numbers."""
+    r, beta, aspect, rot = float(r), float(beta), float(aspect), float(rot)
+    size = int(np.ceil(6 * r))
+    size = size + 1 if size % 2 == 0 else size
+    q = math.log(2.0) ** (1.0 / (2.0 * max(beta, 1e-8)))     # exp(−ρ^β) = ½ at ρ = (ln 2)^(1/β)
+    return ["P(x, y) ∝ exp(−[(x′/r)² + (y′·a/r)²]^β), (x′, y′) = (x, y) rotated by θ, Σ P = 1",
+            f"r = {r:.4g} px   a = {aspect:.4g}   β = {beta:.4g}   θ = {rot:.4g}°   "
+            f"kernel {size}×{size}   FWHM {2 * r * q:.4g} × {2 * r / max(aspect, 1e-8) * q:.4g} px"]
+
+
+def _pc_psf_lines(p: dict, kernel=None) -> list:
+    """The deconvolution PSF: the preset's stellar kernel, else the slider model."""
+    k = preset_psf_kernel(p) if kernel is None else kernel
+    if k is not None:
+        return ["P = measured stellar PSF: " + _pc_kernel(k)]
+    return _pc_model_psf(p.get("psf_radius", 3.0), p.get("psf_kurtosis", 2.0),
+                         p.get("psf_aspect", 1.0), p.get("psf_rotation", 0.0))
+
+
+def _pc_rl_lines(iters: int, reg: str, dering: bool, kernel, rows: int) -> list:
+    """_rl_deconvolve / _rl_tile_process_reg as run."""
+    step = "f ← f·(P′ ⊛ (I / (P ⊛ f + 10⁻⁸)))"
+    if reg == "Tikhonov (L2)":
+        step += ";  f ← f − 0.01·∇²f"
+    elif reg == "Total Variation (TV)":
+        step += ";  f ← TV-Chambolle(f, weight 0.01)"
+    lines = ["Richardson-Lucy:  f₀ = max(I, 10⁻⁸);  " + step + ";  f ← clip(f, 0, 1)   (P′ = P rotated 180°)",
+             f"{int(iters)} iterations run (fixed count, no convergence test) · regularisation {reg} · "
+             + ("de-ring: bilateral σ_color 0.08, σ_spatial 1 px" if dering else "no de-ring")]
+    try:
+        kh, kw = np.asarray(kernel).shape[:2]
+        pad = max(kh, kw) // 2 + 15
+        n = min((os.cpu_count() or 1), rows)
+        tile_h = math.ceil(rows / n)
+        lines.append(f"{math.ceil(rows / tile_h)} row tiles of {tile_h} rows, reflect pad and overlap "
+                     f"{pad} px, ramp-blended")
+    except Exception:
+        pass
+    return lines
+
+
+def _pc_wiener_lines(nsr: float, reg: str, dering: bool) -> list:
+    """_wiener_deconvolve as run (reg: "Tikhonov" or "Wiener", as it is passed)."""
+    nsr = float(nsr)
+    K = f"K = NSR² = {nsr * nsr:.4g}  (Tikhonov)" if reg == "Tikhonov" else f"K = NSR = {nsr:.4g}  (classical)"
+    return ["Wiener:  F = conj(Ĥ)·Î / (|Ĥ|² + K),  f = clip(Re F⁻¹(F), 0, 1)   " + K,
+            "de-ring: bilateral σ_color 0.08, σ_spatial 1 px" if dering else "no de-ring"]
+
+
+def _pc_denoise_lines(q: dict, shape) -> list:
+    """_classical_denoise / _denoise_channel as run; q = _denoise_params() keys."""
+    algo = q.get("algo")
+    where = _pc_planes(shape, q.get("lum_only"))
+    if algo == "TV Chambolle":
+        return ["TV Chambolle (ROF):  u = argmin Σ |∇u| + (λ/2)(f − u)²,  λ = 1/w",
+                f"w = {float(q.get('tv_weight', 0.1)):.4g}   ≤ {int(q.get('tv_iter', 10))} iterations "
+                f"(stops when |ΔE| < 2·10⁻⁴·E₀)   {where}"]
+    if algo == "Non-Local Means":
+        ps, pd = int(q.get("nlm_patch", 5)), int(q.get("nlm_dist", 7))
+        ps, pd = ps + (ps % 2 == 0), pd + (pd % 2 == 0)
+        return ["Non-Local Means (fast):  u(p) = Σ w(p,q)·f(q) / Σ w(p,q),  w = exp(−max(d² − 2σ², 0) / h²)",
+                f"h = {float(q.get('nlm_h', 0.015)):.4g}   patch {ps}×{ps}   search distance {pd} px   "
+                f"σ = estimate_sigma per plane   {where}"]
+    if algo == "Bilateral":
+        sc = float(q.get('bil_sigma_color', 50.0))
+        return ["Bilateral (OpenCV, 32-bit float):  u(p) = Σ f(q)·G_space(|p − q|)·G_color(|f(p) − f(q)|) / Σ weights",
+                f"d = {int(q.get('bil_d', 9))} px   σ_color = {sc:.4g}/255 = {sc / 255.0:.5f}   "
+                f"σ_space = {float(q.get('bil_sigma_space', 50.0)):.4g} px   {where}"]
+    if algo == "Gaussian":
+        s = float(q.get("gau_sigma", 1.0))
+        n = 2 * int(4.0 * s + 0.5) + 1
+        return ["Gaussian:  u = clip(G_σ ⊛ f, 0, 1)   (scipy, reflect edges, radius ⌊4σ + 0.5⌋)",
+                f"σ = {s:.4g} px → {n}×{n} support   {where}"]
+    if algo == "Median":
+        n = int(q.get("med_size", 3))
+        n = n + 1 if n % 2 == 0 else n
+        return ["Median:  u = median of the n×n neighbourhood   (scipy, reflect edges)",
+                f"n = {n}   {where}"]
+    if algo == "Wavelet":
+        s = float(q.get("wav_sigma", 0.0))
+        return ["Wavelet (BayesShrink):  detail coefficients d shrunk per sub-band at T = σ² / √max(mean(d²) − σ², ε)",
+                f"wavelet {q.get('wav_wavelet', 'db2')}   {q.get('wav_mode', 'soft')} threshold   "
+                + (f"σ = {s:.4g}" if s >= 1e-6 else "σ = auto (MAD/0.6745 of the finest diagonal sub-band, per plane)")
+                + f"   {where}"]
+    return [f"{algo}: no change"]
+
+
+def _pc_vc_kernel() -> str:
+    """van_cittert_deconv's fixed kernel, measured the way it is built."""
+    sigma = 3.0
+    size = int(np.ceil(6 * sigma)); size = size + 1 if size % 2 == 0 else size
+    return (f"G: fixed {size}×{size} Gaussian, σ = {sigma:g} px, centred "
+            f"(x = {-(size // 2)} … {size // 2}); the PSF sliders are not used")
+
+
+def _describe_convo(p: dict, shape, *, ls_yx=None, masked: bool = False) -> list:
+    """Process-console lines for a Convo/Deconvo preset `p` (the dialog's
+    get_preset schema) applied to an image of `shape`. ls_yx = the (y0, x0)
+    larson_sekanina was given."""
+    op = str(p.get("op", "convolution")).lower()
+    s = float(p.get("strength", 1.0))
+    lines = []
+    if op == "convolution":
+        lines.append("I′ = clip(I ⊛ P, 0, 1)   (FFT, reflect-padded edges, " + _pc_planes(shape, False) + ")")
+        lines += _pc_model_psf(p.get("radius", 5.0), p.get("kurtosis", 2.0),
+                               p.get("aspect", 1.0), p.get("rotation", 0.0))
+    elif op == "deconvolution":
+        algo = p.get("algo", "Richardson-Lucy")
+        lum = bool(p.get("luminance_only", True))
+        if algo == "Richardson-Lucy":
+            k = preset_psf_kernel(p)
+            if k is None:
+                k = make_elliptical_gaussian_psf(float(p.get("psf_radius", 3.0)), float(p.get("psf_kurtosis", 2.0)),
+                                                 float(p.get("psf_aspect", 1.0)), float(p.get("psf_rotation", 0.0)))
+            lines += _pc_rl_lines(int(round(float(p.get("rl_iter", 30)))), str(p.get("rl_reg", "None (Plain R–L)")),
+                                  bool(p.get("rl_dering", True)), k, int(shape[0]))
+            lines += _pc_psf_lines(p)
+            lines.append(_pc_planes(shape, lum))
+        elif algo == "Wiener":
+            reg = "Tikhonov" if str(p.get("wiener_reg", "")).startswith("Tikhonov") else "Wiener"
+            lines += _pc_wiener_lines(p.get("wiener_nsr", 0.01), reg, bool(p.get("wiener_dering", True)))
+            lines += _pc_psf_lines(p)
+            lines.append(_pc_planes(shape, lum))
+        elif algo == "Larson-Sekanina":
+            opr = str(p.get("ls_operator", "Divide"))
+            blend = str(p.get("ls_blend", "SoftLight"))
+            Y = "Y = rgb2gray(I)" if (len(shape) == 3 and shape[2] == 3) else "Y = I"
+            lines.append(f"Larson-Sekanina:  J(r, θ) = Y(r + Δr, θ + Δθ) about (x0, y0), bilinear, 0 outside;  {Y}")
+            lines.append("B = clip(Y · median(J) / (J + 10⁻⁶), 0, 1)" if opr == "Divide"
+                         else "B = max(Y − J, 0) / max(max(Y − J, 0))")
+            lines.append("C = I + B − I·B   (Screen)" if blend == "Screen"
+                         else "C = (1 − 2B)·I² + 2B·I   (SoftLight)")
+            ctr = ""
+            if ls_yx is not None:
+                ctr = f"x0 = {float(ls_yx[1]):.1f}, y0 = {float(ls_yx[0]):.1f}   "
+            lines.append(f"{ctr}Δr = {float(p.get('ls_rstep', 0.0)):.4g} px   "
+                         f"Δθ = {float(p.get('ls_astep', 1.0)):.4g}°   operator {opr}   blend {blend}   "
+                         f"out = clip(C, 0, 1)")
+        elif algo == "Van Cittert":
+            n = int(round(float(p.get("vc_iter", 10))))
+            lam = float(p.get("vc_relax", 0.2))
+            lines.append("Van Cittert:  f₀ = I;  f ← f + λ·(I − G ⊛ f);  out = clip(f, 0, 1)")
+            lines.append(_pc_vc_kernel())
+            lines.append(f"{n} iterations run (fixed count) · λ = {lam:.4g} · {_pc_planes(shape, False)}")
+        else:
+            return lines
+    else:   # denoise (or legacy "tv")
+        q = dict(p)
+        q["algo"] = str(p.get("denoise_algo", "TV Chambolle"))
+        q["lum_only"] = bool(p.get("lum_only", True))
+        lines += _pc_denoise_lines(q, shape)
+    lines.append(f"out = s·result + (1 − s)·I   s = {s:.2f}")
+    if masked:
+        lines.append("active mask m:  out ← clip(out·m + I·(1 − m), 0, 1)")
+    return lines
+
+
+def _pc_emit(lines) -> None:
+    # imported here, guarded: the console must never stop this module loading
+    try:
+        if lines:
+            from setiastro.saspro.process_console import detail
+            detail(*lines)
+    except Exception:
+        pass
 
 
 # Optional helper to open like SFCC:

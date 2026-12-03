@@ -39,6 +39,7 @@ from setiastro.saspro.shortcut_registry import declare_gesture
 from setiastro.saspro.widgets.theme_colors import (
     theme_colors, restyle, PALETTE_EVENTS, CARD_RADIUS, CONTROL_RADIUS,
 )
+from setiastro.saspro.widgets.guide_hint import point_at
 
 # Cheat sheet: what LayersDock.dropEvent accepts.
 declare_gesture(QT_TRANSLATE_NOOP("CheatSheet", "Drag a view's ⧉ tab onto the Layers list"),
@@ -722,7 +723,9 @@ class LayersPreviewWindow(QDialog):
         self.btn_split = QPushButton(self.tr("⧉  Split Before/After"))
         self.btn_split.setCheckable(True)
         self.btn_split.setChecked(True)
-        self.btn_split.setToolTip(self.tr("Toggle before/after split view"))
+        self.btn_split.setToolTip(self.tr(
+            "Show the base image left of the line and the layered result right of it; drag the "
+            "line to move it. In the preview, the wheel zooms, dragging pans and double-click fits."))
         self.btn_split.toggled.connect(self._on_split_toggled)
 
         self.btn_fit = QPushButton(self.tr("Fit"))
@@ -822,9 +825,21 @@ class LayersPreviewWindow(QDialog):
         self.btn_link.setCheckable(True)
         self.btn_link.setAutoRaise(True)
         self.btn_link.setToolTip(self.tr("Keep width and height scaled together"))
+        self.sp_tx.setToolTip(self.tr(
+            "Move the layer sideways, in image pixels (positive = right). Arrow keys on the preview nudge it."))
+        self.sp_ty.setToolTip(self.tr(
+            "Move the layer up or down, in image pixels (positive = down). Arrow keys on the preview nudge it."))
+        self.sp_rot.setToolTip(self.tr("Turn the layer about its center, in degrees."))
+        self.sp_sx.setToolTip(self.tr(
+            "Layer width as a percent of its original size (100% = unchanged). "
+            "With the link button on, the height follows."))
+        self.sp_sy.setToolTip(self.tr(
+            "Layer height as a percent of its original size (100% = unchanged)."))
         for text, w in ((self.tr("X"), self.sp_tx), (self.tr("Y"), self.sp_ty),
                         (self.tr("Rotate"), self.sp_rot), (self.tr("Scale"), self.sp_sx)):
-            r2.addWidget(QLabel(text))
+            lab = QLabel(text)
+            lab.setToolTip(w.toolTip())
+            r2.addWidget(lab)
             r2.addWidget(w)
             r2.addSpacing(6)
         r2.addWidget(self.btn_link)
@@ -1617,13 +1632,15 @@ class LayersDock(QDockWidget):
         # Which image's stack, and the preview
         top = QHBoxLayout()
         top.setSpacing(6)
-        top.addWidget(QLabel(self.tr("View:")))
+        lbl_view = QLabel(self.tr("View:"))
+        top.addWidget(lbl_view)
         self.view_combo = QComboBox()
         self.view_combo.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.view_combo.setMinimumContentsLength(8)
         self.view_combo.setToolTip(
             self.tr("The image the layers sit on. Every open view keeps its own layer stack."))
+        lbl_view.setToolTip(self.view_combo.toolTip())
         top.addWidget(self.view_combo, 1)
         self.btn_preview = QPushButton(self.tr("👁  Preview"))
         self.btn_preview.setCheckable(True)
@@ -1642,6 +1659,10 @@ class LayersDock(QDockWidget):
         self.list = _LayerList(self)
         self.list.setItemDelegate(_LayerDelegate(self._glyph, self.list))
         self.list.setMinimumHeight(3 * _ROW_H + 8)
+        self.list.setToolTip(self.tr(
+            "Top of the list is the top of the stack. Click an eye to hide or show a layer, drag "
+            "rows to reorder, right-click for more. Drag an image's ⧉ tab here to add it as a "
+            "layer; Shift+drag the tab onto a layer to make it that layer's mask."))
         v.addWidget(self.list, 1)
 
         # What you can do to the stack
@@ -1672,7 +1693,9 @@ class LayersDock(QDockWidget):
         self.btn_dup = tool(self.tr("Duplicate the selected layer"))
         self.btn_up = tool(self.tr("Move the selected layer up"))
         self.btn_down = tool(self.tr("Move the selected layer down"))
-        self.btn_merge_sel = tool(self.tr("Merge selected layers into a single raster layer."))
+        self.btn_merge_sel = tool(self.tr(
+            "Combine the selected layers into one layer. Ctrl+click or Shift+click to select "
+            "two or more."))
         self.btn_delete = tool(self.tr("Delete the selected layers (Del)"))
         sep = QFrame()
         sep.setFrameShape(QFrame.Shape.VLine)
@@ -1682,7 +1705,9 @@ class LayersDock(QDockWidget):
         bar.addWidget(sep)
         bar.addSpacing(3)
         self._bar_sep = sep
-        self.btn_clear = tool(self.tr("Clear All Layers"))
+        self.btn_clear = tool(self.tr(
+            "Clear All Layers: remove every layer from this image's stack. The base image and "
+            "the source images are not changed."))
         v.addLayout(bar)
 
         # The selected layer
@@ -1710,6 +1735,11 @@ class LayersDock(QDockWidget):
                 self.mode_combo.addItem(m, m)
         g.addWidget(self.lbl_blend, 1, 0)
         g.addWidget(self.mode_combo, 1, 1, 1, 2)
+        _tip = self.tr("How this layer combines with what is below it. Normal covers it; Screen and "
+                       "Add brighten; Multiply darkens; Luminosity keeps the color below and takes "
+                       "this layer's brightness. The help page lists every mode.")
+        self.mode_combo.setToolTip(_tip)
+        self.lbl_blend.setToolTip(_tip)
 
         self.lbl_opacity = QLabel(_rt("Opacity"))
         self.sld_opacity = QSlider(Qt.Orientation.Horizontal)
@@ -1717,6 +1747,9 @@ class LayersDock(QDockWidget):
         self.spin_opacity = QSpinBox()
         self.spin_opacity.setRange(0, 100)
         self.spin_opacity.setSuffix(" %")
+        _tip = self.tr("How strongly this layer shows: 100% = its full effect, 0% = no effect.")
+        for _w in (self.lbl_opacity, self.sld_opacity, self.spin_opacity):
+            _w.setToolTip(_tip)
         g.addWidget(self.lbl_opacity, 2, 0)
         g.addWidget(self.sld_opacity, 2, 1)
         g.addWidget(self.spin_opacity, 2, 2)
@@ -1736,11 +1769,19 @@ class LayersDock(QDockWidget):
         sr = QHBoxLayout(self.sig_row)
         sr.setContentsMargins(0, 0, 0, 0)
         sr.setSpacing(6)
-        self.sig_center = dspin(0.0, 1.0, 0.01, 3, 0.5, _rt("Sigmoid center"))
-        self.sig_strength = dspin(0.1, 50.0, 0.5, 2, 10.0)
-        sr.addWidget(QLabel(self.tr("Center")))
+        self.sig_center = dspin(0.0, 1.0, 0.01, 3, 0.5, self.tr(
+            "Base brightness (0 to 1) at which the result is half base, half layer. Brighter "
+            "parts of the base take more of this layer. Default 0.5."))
+        self.sig_strength = dspin(0.1, 50.0, 0.5, 2, 10.0, self.tr(
+            "How sharply the result switches from base to layer around Center. "
+            "Higher = harder switch. Default 10."))
+        lab_sig_c = QLabel(self.tr("Center"))
+        lab_sig_c.setToolTip(self.sig_center.toolTip())
+        lab_sig_s = QLabel(_rt("Strength"))
+        lab_sig_s.setToolTip(self.sig_strength.toolTip())
+        sr.addWidget(lab_sig_c)
         sr.addWidget(self.sig_center)
-        sr.addWidget(QLabel(_rt("Strength")))
+        sr.addWidget(lab_sig_s)
         sr.addWidget(self.sig_strength)
         sr.addStretch(1)
         g.addWidget(self.lbl_sigmoid, 3, 0)
@@ -1755,25 +1796,36 @@ class LayersDock(QDockWidget):
             self.tr("Use another view's brightness as this layer's mask:\n"
                     "white shows the layer, black hides it.\n"
                     "Shift+drag a view's ⧉ tab onto a layer does the same."))
+        self.lbl_mask.setToolTip(self.mask_combo.toolTip())
         self.mask_invert = QCheckBox(_rt("Invert"))
+        self.mask_invert.setToolTip(self.tr(
+            "Swap the mask: black areas of the mask image show the layer, white areas hide it."))
         g.addWidget(self.lbl_mask, 4, 0)
         g.addWidget(self.mask_combo, 4, 1)
         g.addWidget(self.mask_invert, 4, 2)
 
         self.levels_enable = QCheckBox(self.tr("Levels"))
-        self.levels_enable.setToolTip(_rt("Enable per-layer levels adjustment"))
+        self.levels_enable.setToolTip(self.tr(
+            "Adjust this layer's black point, midtones and white point before it is blended. "
+            "On the base row (the last one, with the lock) they adjust the base image."))
         lv = QGridLayout()
         lv.setContentsMargins(0, 0, 0, 0)
         lv.setHorizontalSpacing(6)
         lv.setVerticalSpacing(1)
-        self.levels_bp = dspin(0.0, 1.0, 0.01, 3, 0.0)
-        self.levels_mt = dspin(0.01, 1.0, 0.01, 3, 0.5)
-        self.levels_wp = dspin(0.0, 1.0, 0.01, 3, 1.0)
+        self.levels_bp = dspin(0.0, 1.0, 0.01, 3, 0.0, self.tr(
+            "Black point (0 to 1): values at or below it become black. Raise it to darken "
+            "the background. Default 0."))
+        self.levels_mt = dspin(0.01, 1.0, 0.01, 3, 0.5, self.tr(
+            "Midtones: 0.5 = no change, lower brightens, higher darkens."))
+        self.levels_wp = dspin(0.0, 1.0, 0.01, 3, 1.0, self.tr(
+            "White point (0 to 1): values at or above it become white. Lower it to "
+            "brighten. Default 1."))
         self._levels_labels = []
         for col, (text, spin) in enumerate(((_rt("Black"), self.levels_bp),
                                             (_rt("Midtones"), self.levels_mt),
                                             (_rt("White"), self.levels_wp))):
             lab = QLabel(text)
+            lab.setToolTip(spin.toolTip())
             self._levels_labels.append(lab)
             lv.addWidget(lab, 0, col)
             lv.addWidget(spin, 1, col)
@@ -1804,9 +1856,11 @@ class LayersDock(QDockWidget):
         self.btn_merge.setObjectName("LayersPrimary")
         self.btn_merge_new.setObjectName("LayersSecondary")
         self.btn_merge.setToolTip(
-            self.tr("Flatten the cached composite and push it to the current view as an undo step."))
+            self.tr("Combine the visible layers with the base and write the result into that image "
+                    "as one step (Undo brings the original back). The layer stack is then cleared."))
         self.btn_merge_new.setToolTip(
-            self.tr("Flatten the cached composite into a new document."))
+            self.tr("Combine the visible layers into a new image window. The original image and "
+                    "its layers stay as they are."))
         row.addWidget(self.btn_merge, 1)
         row.addWidget(self.btn_merge_new, 1)
         v.addLayout(row)
@@ -3134,7 +3188,8 @@ class LayersDock(QDockWidget):
         if not vw: return
         layers = list(getattr(vw, "_layers", []) or [])
         if not layers:
-            QMessageBox.information(self, self.tr("Layers"), self.tr("There are no layers to merge."))
+            point_at(self.btn_add, self.tr(
+                "There are no layers yet. Click Add Layer, or drag an image's ⧉ tab onto the layer list."))
             return
         try:
             base_doc = getattr(vw, "document", None)
@@ -3165,7 +3220,8 @@ class LayersDock(QDockWidget):
         vw = self.current_view()
         if not vw: return
         if not getattr(vw, "_layers", []):
-            QMessageBox.information(self, self.tr("Layers"), self.tr("There are no layers to merge."))
+            point_at(self.btn_add, self.tr(
+                "There are no layers yet. Click Add Layer, or drag an image's ⧉ tab onto the layer list."))
             return
         try:
             base_doc = getattr(vw, "document", None)
@@ -3187,11 +3243,13 @@ class LayersDock(QDockWidget):
         if not vw: return
         layers = list(getattr(vw, "_layers", []) or [])
         if not layers:
-            QMessageBox.information(self, self.tr("Layers"), self.tr("There are no layers to merge."))
+            point_at(self.btn_add, self.tr(
+                "There are no layers yet. Click Add Layer, or drag an image's ⧉ tab onto the layer list."))
             return
         sel = self._selected_layer_indices()
         if len(sel) < 2:
-            QMessageBox.information(self, self.tr("Layers"), self.tr("Select two or more layers to merge."))
+            point_at(self.list, self.tr(
+                "Ctrl+click or Shift+click two or more layers in this list, then merge them."))
             return
         try:
             base_doc = getattr(vw, "document", None)
@@ -3249,11 +3307,16 @@ class LayersDock(QDockWidget):
         if n == 0:
             return
         if n > 1:
-            ans = QMessageBox.question(
+            # No undo for the layer stack: its blend modes, opacities and masks go too.
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(
                 self, self.tr("Clear All Layers"),
                 self.tr("Remove all {0} layers from this view?\n"
-                        "Their source views stay open.").format(n))
-            if ans != QMessageBox.StandardButton.Yes:
+                        "Their source views stay open.").format(n), [
+                    Action("clear", self.tr("Remove All Layers"), "risky",
+                           self.tr("Drops every layer with its settings. This can't be undone.")),
+                ], icon="question", cancel_label=self.tr("Keep Layers"),
+            ) != "clear":
                 return
         vw._layers = []
         self._rewatch(vw)
@@ -3315,8 +3378,9 @@ class LayersDock(QDockWidget):
 
         layers = self._layers(vw)
         if not layers:
-            QMessageBox.information(self, self.tr("No Layers"),
-                self.tr("Add a layer first, then drop a mask onto it."))
+            point_at(self.btn_add, self.tr(
+                "Add a layer first (Add Layer, or drag an image's ⧉ tab onto the list), then "
+                "Shift+drag the mask image's ⧉ tab onto that layer."))
             return
         if 0 <= row < len(self._row_layers):
             L = self._row_layers[row]

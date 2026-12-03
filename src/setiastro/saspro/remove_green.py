@@ -67,7 +67,8 @@ _CMY_TO_RGB = {"C": "R", "M": "G", "Y": "B"}
 _VALID_CHANNELS = ("R", "G", "B", "C", "M", "Y")
 
 def _apply_scnr_rgb(rgb: np.ndarray, amount: float, mode: str = "avg",
-                    preserve_lightness: bool = True, channel: str = "G") -> np.ndarray:
+                    preserve_lightness: bool = True, channel: str = "G",
+                    stats: dict | None = None) -> np.ndarray:
     """
     SCNR channel suppression (default target: Green):
       C' = C - amount * max(0, C - neutral)
@@ -103,6 +104,10 @@ def _apply_scnr_rgb(rgb: np.ndarray, amount: float, mode: str = "avg",
     # neutral comparator from the other two channels
     neutral = _compute_neutral(A, Bc, mode)
     excess  = np.maximum(0.0, C - neutral)
+    if stats is not None:
+        # pixels whose target channel sits above neutral, i.e. the ones changed
+        stats["n_above"] = int(np.count_nonzero(excess > 0.0))
+        stats["n_px"] = int(excess.size)
     C_new   = np.clip(C - float(np.clip(amount, 0.0, 1.0)) * excess, 0.0, 1.0)
 
     out = rgb_work.astype(np.float32, copy=True)
@@ -166,9 +171,10 @@ def remove_green_headless(
     if ch not in _VALID_CHANNELS:
         ch = "G"
 
+    scnr_stats: dict = {}
     processed = _apply_scnr_rgb(rgb, amt, mode=mode,
                                 preserve_lightness=preserve_lightness,
-                                channel=ch)
+                                channel=ch, stats=scnr_stats)
 
     # put processed back into original shape if source had >=3 channels
     if src.ndim == 3 and src.shape[2] > 3:
@@ -215,6 +221,41 @@ def remove_green_headless(
         "is_mono": (out.ndim == 2),
     }
     doc.apply_edit(out.astype(np.float32, copy=False), metadata=meta, step_name=step_label)
+    _describe_scnr(ch, amt, mode, bool(preserve_lightness), scnr_stats, m is not None)
+
+
+def _describe_scnr(ch: str, amt: float, mode: str, preserve: bool, stats: dict,
+                   masked: bool) -> None:
+    """Write the SCNR that was committed to the process console. Never raises."""
+    try:
+        from setiastro.saspro.process_console import detail
+        inverted = ch in _CMY_TO_RGB
+        eff = _CMY_TO_RGB.get(ch, ch)
+        a, b = [n for n in "RGB" if n != eff]
+        neutral = {"avg": f"({a} + {b})/2", "max": f"max({a}, {b})",
+                   "min": f"min({a}, {b})"}[mode]
+        lines = []
+        if inverted:
+            lines.append(f"{_CHANNEL_LABELS[ch]} = SCNR of {eff} on the inverted image: "
+                         f"x → 1 − x, suppress {eff}, invert back")
+        lines.append(f"{eff}' = {eff} − a·max(0, {eff} − n),   n = {neutral}   "
+                     f"(neutral: {mode})")
+        if preserve:
+            lines.append("then R,G,B × s,  s = min(Y / Y', 1 / max(R', G', B')),  "
+                         "Y = 0.2126 R + 0.7152 G + 0.0722 B   (lightness kept)")
+        lines.append(f"a = {amt:.2f} · preserve lightness {'on' if preserve else 'off'}"
+                     + (" · blended through the active mask" if masked else ""))
+        n_px = int(stats.get("n_px", 0))
+        if n_px > 0 and "n_above" in stats:
+            n = int(stats["n_above"])
+            where = f"{eff} above n" if not inverted else f"inverted {eff} above n"
+            if amt > 0.0:
+                lines.append(f"{n:,} pixels changed ({100.0 * n / n_px:.2f} %): {where}")
+            else:
+                lines.append(f"a = 0: nothing removed ({n:,} pixels had {where})")
+        detail(*lines)
+    except Exception:
+        pass
 
 # ---------- dialog ----------
 class RemoveGreenDialog(QDialog):
@@ -236,8 +277,14 @@ class RemoveGreenDialog(QDialog):
 
         # target channel
         row_ch = QHBoxLayout()
-        row_ch.addWidget(QLabel(self.tr("Target channel:")))
+        tip_ch = self.tr(
+            "The color cast to remove. Green is classic SCNR; Red, Blue, Cyan, "
+            "Magenta or Yellow remove a cast of that color the same way.")
+        lbl_ch = QLabel(self.tr("Target channel:"))
+        lbl_ch.setToolTip(tip_ch)
+        row_ch.addWidget(lbl_ch)
         self.channel_box = QComboBox()
+        self.channel_box.setToolTip(tip_ch)
         self.channel_box.addItem(self.tr("Green"),   userData="G")
         self.channel_box.addItem(self.tr("Red"),     userData="R")
         self.channel_box.addItem(self.tr("Blue"),    userData="B")
@@ -249,7 +296,13 @@ class RemoveGreenDialog(QDialog):
         row_ch.addStretch(1)
         lay.addLayout(row_ch)
 
-        lay.addWidget(QLabel(self.tr("Select the amount to suppress:")))
+        tip_amt = self.tr(
+            "How much of the target color's excess over neutral to remove, 0 to 1. "
+            "1.00 removes all of it (default); lower it to keep some genuine "
+            "color, such as strong OIII green.")
+        lbl_amt = QLabel(self.tr("Select the amount to suppress:"))
+        lbl_amt.setToolTip(tip_amt)
+        lay.addWidget(lbl_amt)
 
         # amount
         self.slider = QSlider(Qt.Orientation.Horizontal)
@@ -257,15 +310,24 @@ class RemoveGreenDialog(QDialog):
         self.slider.setValue(100)
         self.slider.setTickInterval(10)
         self.slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.slider.setToolTip(tip_amt)
         self.value_label = QLabel(self.tr("Amount: {0:.2f}").format(1.00))
+        self.value_label.setToolTip(tip_amt)
         self.slider.valueChanged.connect(lambda v: self.value_label.setText(self.tr("Amount: {0:.2f}").format(v/100.0)))
         lay.addWidget(self.slider)
         lay.addWidget(self.value_label)
 
         # mode dropdown
         row_mode = QHBoxLayout()
-        row_mode.addWidget(QLabel(self.tr("Neutral mode:")))
+        tip_mode = self.tr(
+            "What counts as neutral, built from the other two channels. Average "
+            "(default) suits most images; Max removes less and protects truly "
+            "colored objects; Min removes the most.")
+        lbl_mode = QLabel(self.tr("Neutral mode:"))
+        lbl_mode.setToolTip(tip_mode)
+        row_mode.addWidget(lbl_mode)
         self.mode_box = QComboBox()
+        self.mode_box.setToolTip(tip_mode)
         # order: avg (default), max, min
         self.mode_box.addItem(_tr(_SCNR_MODE_LABELS["avg"]), userData="avg")
         self.mode_box.addItem(_tr(_SCNR_MODE_LABELS["max"]), userData="max")
@@ -278,6 +340,10 @@ class RemoveGreenDialog(QDialog):
         # preserve lightness
         self.cb_preserve = QCheckBox(self.tr("Preserve lightness"))
         self.cb_preserve.setChecked(True)
+        self.cb_preserve.setToolTip(self.tr(
+            "Rescales each pixel so its brightness stays the same after the color "
+            "is removed, without clipping highlights. Turn off for plain SCNR, "
+            "which also darkens the treated pixels."))
         lay.addWidget(self.cb_preserve)
 
         # status label (cleared on any parameter change, set on Apply)
@@ -391,8 +457,12 @@ class RemoveGreenDialog(QDialog):
             pass
 
     def _apply(self):
+        # Resolve the target now: the dialog stays open, so the user may have
+        # switched to another image since it opened or since the last Apply.
+        self._refresh_document_from_active()
         if self.doc is None or getattr(self.doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("Remove Green"), self.tr("No image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Remove Green"))
             return
 
         amount   = self.slider.value() / 100.0
@@ -453,9 +523,8 @@ class RemoveGreenDialog(QDialog):
         except Exception:
             self.status_label.setText(self.tr("✓ Applied"))
 
-        # Dialog stays open so user can apply to other images
-        # Refresh document reference for next operation
-        self._refresh_document_from_active()
+        # Dialog stays open so user can apply to other images; the next
+        # Apply resolves its target again.
 
     def _refresh_document_from_active(self):
         """
@@ -464,9 +533,9 @@ class RemoveGreenDialog(QDialog):
         """
         try:
             if self.main and hasattr(self.main, "_active_doc"):
-                new_doc = self.main._active_doc()
-                if new_doc is not None and new_doc is not self.doc:
-                    self.doc = new_doc
+                # None (every image closed) clears the stale reference, so
+                # Apply offers to open an image instead of editing a closed one.
+                self.doc = self.main._active_doc()
         except Exception:
             pass
 
@@ -486,7 +555,8 @@ def open_remove_green_dialog(main, doc=None, preset: dict | None = None):
             doc = doc()
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.information(main, _tr("Remove Green"), _tr("Open an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("Remove Green"))
         return
 
     dlg = RemoveGreenDialog(main, doc, parent=main)
@@ -540,6 +610,10 @@ def open_remove_green_with_preset(main_window, preset: dict | None = None):
             doc = (dm.get_active_document() if hasattr(dm, "get_active_document")
                    else getattr(dm, "active_document", None))
     if doc is None or getattr(doc, "image", None) is None:
+        # no image: offer File > Open, then carry on with the preset
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if doc is None and callable(prompt) and prompt():
+            return open_remove_green_with_preset(main_window, preset)
         return None
 
     dlg = RemoveGreenDialog(main_window, doc, parent=main_window)

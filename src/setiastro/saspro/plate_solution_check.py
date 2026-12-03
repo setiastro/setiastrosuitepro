@@ -216,7 +216,10 @@ def _have_blind_index() -> bool:
 
 
 def ask_about_plate_solution(parent, res: dict, tool: str) -> str:
-    """The prompt. Returns "resolve", "continue" or "cancel"."""
+    """The prompt, with its fixes as buttons (widgets/action_prompt.py).
+    Returns "resolve" (Gaia blind re-solve), "solve" (the Plate Solver's
+    usual chain), "library" (open the Gaia Library to build a Blind Solve
+    Index), "continue" or "cancel"."""
     have_index = _have_blind_index()
     if res["matched"] <= 0:
         found = _tr("No Gaia catalog star lines up with any of the {0:,} stars "
@@ -230,39 +233,91 @@ def ask_about_plate_solution(parent, res: dict, tool: str) -> str:
     text = found + "\n\n" + _tr(
         "The plate solution on this image is most likely inaccurate, so {0} "
         "would calibrate against the wrong stars.").format(tool)
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+    actions = []
     if have_index:
-        text += "\n\n" + _tr(
-            "Re-solve it with the Gaia blind solver? It ignores the current "
-            "solution and finds the field from the star pattern alone.")
+        actions.append(Action(
+            "resolve", _tr("Re-solve and Retry"), "recommended",
+            _tr("Solves the image again with the Gaia blind solver, which ignores the "
+                "current solution and finds the field from the star pattern alone, "
+                "then runs this step again.")))
     else:
-        text += "\n\n" + _tr(
-            "Re-solving it blind needs a Blind Solve Index, which isn't built "
-            "yet. Build one on the Gaia DR3 Library dialog, or re-solve the "
-            "image in the Plate Solver.")
-
-    box = QMessageBox(parent)
-    box.setIcon(QMessageBox.Icon.Warning)
-    box.setWindowTitle(_tr("Plate Solution Looks Wrong"))
-    box.setText(text)
-    resolve_btn = (box.addButton(_tr("Re-solve (Gaia Blind)"),
-                                 QMessageBox.ButtonRole.AcceptRole)
-                   if have_index else None)
-    continue_btn = box.addButton(_tr("Continue Anyway"),
-                                 QMessageBox.ButtonRole.DestructiveRole)
-    cancel_btn = box.addButton(QMessageBox.StandardButton.Cancel)
-    box.setDefaultButton(resolve_btn or cancel_btn)
-    box.setEscapeButton(cancel_btn)
-    box.exec()
-    clicked = box.clickedButton()
-    if resolve_btn is not None and clicked is resolve_btn:
-        return "resolve"
-    if clicked is continue_btn:
-        return "continue"
-    return "cancel"
+        actions.append(Action(
+            "solve", _tr("Plate Solve and Retry"), "recommended",
+            _tr("Solves the image again with the Plate Solver, then runs this step again.")))
+        actions.append(Action(
+            "library", _tr("Build a Blind Solve Index"), "advanced",
+            _tr("Opens the Gaia Library, where a Blind Solve Index can be built. "
+                "With one, images can be re-solved from their stars alone.")))
+    actions.append(Action(
+        "continue", _tr("Continue Anyway"), "risky",
+        _tr("Calibrates against the stars this solution points at; the result "
+            "is likely wrong.")))
+    choice = ask_action(parent, _tr("Plate Solution Looks Wrong"), text, actions)
+    return choice or "cancel"
 
 
-def resolve_active_doc(dlg) -> tuple[bool, str]:
-    """Gaia blind re-solve of the dialog's active document, in place."""
+def _main_window_of(widget):
+    """The main window (it has the Plate Solver action), from any child."""
+    w = widget
+    while w is not None:
+        if hasattr(w, "act_plate_solve"):
+            return w
+        w = w.parent() if hasattr(w, "parent") else None
+    try:
+        from PyQt6.QtWidgets import QApplication
+        for top in QApplication.topLevelWidgets():
+            if hasattr(top, "act_plate_solve"):
+                return top
+    except Exception:
+        pass
+    return None
+
+
+def offer_plate_solve(parent, doc, *, tool: str, text: str = "") -> bool:
+    """`doc` has no plate solution (or none this tool can use). Offer to solve
+    it now, as buttons (widgets/action_prompt.py). Returns True when it was
+    solved and the caller should carry on (retry its step); False otherwise.
+
+        if not has_wcs:
+            if not offer_plate_solve(self, doc, tool=self.tr("Magnitude")):
+                return
+            # solved: carry on with the step
+    """
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+    msg = text or _tr(
+        "{0} needs a plate-solved image: one whose header records where in the "
+        "sky it points. This image isn't solved yet.").format(tool)
+    choice = ask_action(parent, _tr("Image Not Plate-Solved"), msg, [
+        Action("solve", _tr("Plate Solve and Retry"), "recommended",
+               _tr("Solves the image with the Plate Solver, then carries on.")),
+        Action("open", _tr("Open the Plate Solver"), "advanced",
+               _tr("Opens the Plate Solver window, to pick the solver and its "
+                   "settings yourself.")),
+    ], icon="info")
+    main = _main_window_of(parent)
+    if choice == "open":
+        act = getattr(main, "act_plate_solve", None)
+        if act is not None:
+            act.trigger()
+        return False
+    if choice != "solve" or doc is None or getattr(doc, "image", None) is None:
+        return False
+    # Solve; on failure plate_solver offers the missing-solver fixes (Gaia
+    # Library, Locate ASTAP, astrometry.net key, the Plate Solver window)
+    # and solves again once one is set up.
+    from setiastro.saspro.plate_solver import solve_doc_with_fixes
+    try:
+        return bool(solve_doc_with_fixes(parent, doc, QSettings(), solve_parent=main or parent))
+    except Exception as e:
+        QMessageBox.warning(parent, _tr("Plate Solve Failed"),
+                            _tr("The Plate Solver could not solve this image:\n\n{0}").format(e))
+        return False
+
+
+def resolve_active_doc(dlg, *, blind: bool = True) -> tuple[bool, str]:
+    """Re-solve the dialog's active document in place: the Gaia blind solver
+    (blind=True) or the Plate Solver's usual chain."""
     from setiastro.saspro.plate_solver import plate_solve_doc_inplace
     dm = getattr(dlg, "doc_manager", None)
     doc = dm.get_active_document() if dm is not None else None
@@ -270,7 +325,7 @@ def resolve_active_doc(dlg) -> tuple[bool, str]:
         return False, _tr("No active image.")
     parent = getattr(dlg, "main_win", None) or dlg
     try:
-        ok, res = plate_solve_doc_inplace(parent, doc, QSettings(), gaia_blind=True)
+        ok, res = plate_solve_doc_inplace(parent, doc, QSettings(), gaia_blind=blind)
     except Exception as e:
         return False, str(e)
     return (True, "") if ok else (False, str(res))
@@ -306,13 +361,22 @@ def check_dialog_plate_solution(dlg, sky_coords, *, tool: str, log_tag: str) -> 
     if choice == "continue":
         print(f"[{log_tag}] Continuing on a plate solution that looks wrong (user's choice).")
         return "ok"
-    if choice != "resolve":
+    if choice == "library":
+        main = getattr(dlg, "main_win", None)
+        act = getattr(main, "act_gaia_database", None)
+        if act is not None:
+            act.trigger()
         return "stop"
-    ok, msg = resolve_active_doc(dlg)
+    if choice not in ("resolve", "solve"):
+        return "stop"
+    blind = choice == "resolve"
+    ok, msg = resolve_active_doc(dlg, blind=blind)
     if ok:
-        print(f"[{log_tag}] Re-solved blind; starting the step over.")
+        print(f"[{log_tag}] Re-solved ({'Gaia blind' if blind else 'Plate Solver'}); "
+              f"starting the step over.")
         return "resolved"
     QMessageBox.warning(dlg, _tr("Re-solve Failed"),
-                        _tr("The Gaia blind solver could not solve this image:\n\n{0}"
-                            ).format(msg))
+                        (_tr("The Gaia blind solver could not solve this image:\n\n{0}") if blind
+                         else _tr("The Plate Solver could not solve this image:\n\n{0}")
+                         ).format(msg))
     return "stop"

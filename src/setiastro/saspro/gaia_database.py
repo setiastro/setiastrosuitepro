@@ -169,6 +169,20 @@
 #     window + G check, ignoring release. Pin it once DR3 and DR4 libraries
 #     can be installed side by side.
 #
+# 13. Neighborhood Explorer on the normal tier files (no separate extract).
+#     The DR4 band files carry everything it needs, plus radial_velocity for
+#     space motion. Filter on parallax > 5 * parallax_error AND
+#     unreliable_astrometry = 0 -- the flag is not optional: within 100 pc
+#     the parallax cut alone keeps 3.7M stars, with the flag 0.35M (Gaia's
+#     100 pc catalogue: ~330k); RUWE < 1.4 alone leaves 0.61M. Plan: a partial
+#     index on that condition in each tier file, galactic XYZ in numpy at load.
+#     Completeness then follows the installed depth (76% of the 7.2M reliable
+#     stars within 300 pc are G < 19); the splitter could copy near stars into
+#     the base tier if that matters.
+#     DR4 also adds phot_variable_flag (0 non-variable, 1 possible,
+#     2 variable, NULL n/a) and blended (0 = not blended) for screening
+#     comparison / calibration / quad stars.
+#
 # ======================================================
 
 from __future__ import annotations
@@ -1076,6 +1090,61 @@ class GaiaBulkLibrary(_ReleaseTracking):
         arr = np.asarray(rows, dtype=np.float64)
         return arr[:, 0], arr[:, 1]
 
+    def sources_in_box(self, ra_min: float, ra_max: float,
+                       dec_min: float, dec_max: float) -> List[Tuple[int, float, float, Optional[float]]]:
+        """(source_id, ra, dec, phot_g_mean_mag) of every library star in a box:
+        positions_in_box with the ids, for callers that want the whole field
+        rather than the nearest star to given points."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        conns = list(self._connections.values())
+        if not conns:
+            return []
+
+        def _query_file(conn):
+            try:
+                cur = conn.cursor()
+                cur.execute("""
+                    SELECT source_id, ra, dec, phot_g_mean_mag FROM sources
+                    WHERE dec BETWEEN ? AND ?
+                      AND ra  BETWEEN ? AND ?
+                """, (dec_min, dec_max, ra_min, ra_max))
+                return cur.fetchall()
+            except Exception:
+                return []
+
+        out: Dict[int, Tuple[int, float, float, Optional[float]]] = {}
+        with ThreadPoolExecutor(max_workers=min(8, len(conns))) as ex:
+            for part in ex.map(_query_file, conns):      # file order: first file wins
+                for sid, ra, dec, g in part:
+                    out.setdefault(int(sid), (int(sid), float(ra), float(dec), g))
+        return list(out.values())
+
+    def get_spectra(self, source_ids) -> Dict[int, np.ndarray]:
+        """{source_id: flux on WL_GRID} for many sources: what get_spectrum gives
+        one id at a time, in a few queries per file. Files are searched in the
+        same order and the first one holding an id wins, as there."""
+        want = sorted({int(s) for s in source_ids if s is not None})
+        out: Dict[int, np.ndarray] = {}
+        CHUNK = 900                    # under SQLite's bound-variable limit
+        for conn in self._connections.values():
+            missing = [s for s in want if s not in out]
+            if not missing:
+                break
+            try:
+                cur = conn.cursor()
+                for k in range(0, len(missing), CHUNK):
+                    part = missing[k:k + CHUNK]
+                    cur.execute(
+                        "SELECT source_id, flux_compressed FROM spectra "
+                        f"WHERE source_id IN ({','.join('?' * len(part))})", part)
+                    for sid, blob in cur.fetchall():
+                        if blob is not None and int(sid) not in out:
+                            out[int(sid)] = _decompress(blob)
+            except Exception:
+                continue
+        return out
+
     def get_group_status(self) -> List[GroupStatus]:
         """
         WARNING: runs COUNT(*) on every installed file. The UI no longer calls
@@ -1808,6 +1877,9 @@ class _ChangeLocationDialog(QDialog):
                 self.tr("Copy files  (keep originals — useful as backup)"))
             self._rdo_switch = QRadioButton(
                 self.tr("Just switch pointer  (leave files where they are)"))
+            self._rdo_switch.setToolTip(self.tr(
+                "SASpro then looks only in the new folder: files left in the old one are not used "
+                "until you move them there yourself."))
             self._rdo_move.setChecked(True)
 
             grp = QButtonGroup(self)
@@ -2261,8 +2333,7 @@ class _GroupDownloadWorker(QThread):
                     self.tr("Failed to download {0}:\n"
                             "{1}\n"
                             "\n"
-                            "{2}/{3} files completed before failure.\n"
-                            "You can retry — already-downloaded files will be skipped.").format(fname, e, done_files, total_files)
+                            "{2}/{3} files completed before failure.").format(fname, e, done_files, total_files)
                 )
                 return
 
@@ -2517,6 +2588,27 @@ class _GroupRowWidget(QFrame):
         if g.warning:
             self._lbl_warning.setText(f"⚠  {_tr(g.warning)}")
             self._lbl_warning.setVisible(True)
+
+        # what the tier is for and how big it is, on the buttons that act on it
+        if g.key == "astro_neighborhood":
+            use = self.tr("3D star positions for the Neighborhood Explorer tab")
+        elif g.key.startswith("astro_"):
+            use = self.tr("Gaia star positions for plate solving, the Blind Solve Index and star identification")
+        else:
+            use = self.tr("Gaia XP spectra for color calibration (SFCC, SSSC), synthetic photometry "
+                          "and Continuum Subtraction")
+        self._btn_install.setToolTip(self.tr(
+            "Download this tier: {0}. Size: {1}. Files already here are skipped, so this also resumes "
+            "a stopped download.").format(use, " ".join(_tr(g.est_size).split())))
+        self._btn_browse.setToolTip(self.tr(
+            "Use tier files you already have: pick one .sqlite file and SASpro copies it into the library "
+            "folder, and offers to copy the tier's other files found beside it."))
+        self._btn_remove.setToolTip(self.tr(
+            "Delete this tier's files from the library folder, freeing {0:.1f} GB. You are asked to "
+            "confirm first.").format(status.total_mb / 1024))
+        self._btn_cancel.setToolTip(self.tr(
+            "Stop the download. Files that finished stay installed; the one in progress is discarded "
+            "and starts over the next time you click Install or Resume."))
 
         if status.fully_installed:
             self._dot.setStyleSheet("color: #44cc66; font-size: 14px;")
@@ -3347,7 +3439,8 @@ class _WedgeDialog(QDialog):
         v.addWidget(sub)
 
         p_row = QHBoxLayout()
-        p_row.addWidget(QLabel(self.tr("Along plane  ±")))
+        p_lbl = QLabel(self.tr("Along plane  ±"))
+        p_row.addWidget(p_lbl)
         self._sp_plane = QDoubleSpinBox()
         self._sp_plane.setRange(1.0, 90.0)
         self._sp_plane.setDecimals(0)
@@ -3356,12 +3449,14 @@ class _WedgeDialog(QDialog):
         self._sp_plane.setToolTip(self.tr("Half-width in galactic longitude — how far the "
                                   "wedge opens left/right along the disk.\n90° = no "
                                   "longitude limit."))
+        p_lbl.setToolTip(self._sp_plane.toolTip())
         p_row.addWidget(self._sp_plane)
         p_row.addStretch()
         v.addLayout(p_row)
 
         n_row = QHBoxLayout()
-        n_row.addWidget(QLabel(self.tr("North–south ±")))
+        n_lbl = QLabel(self.tr("North–south ±"))
+        n_row.addWidget(n_lbl)
         self._sp_ns = QDoubleSpinBox()
         self._sp_ns.setRange(1.0, 90.0)
         self._sp_ns.setDecimals(0)
@@ -3370,6 +3465,7 @@ class _WedgeDialog(QDialog):
         self._sp_ns.setToolTip(self.tr("Half-width in galactic latitude — how far the wedge "
                                "opens above/below the disk.\nKeep it small to slice a "
                                "flat structure edge-on."))
+        n_lbl.setToolTip(self._sp_ns.toolTip())
         n_row.addWidget(self._sp_ns)
         n_row.addStretch()
         v.addLayout(n_row)
@@ -3410,6 +3506,9 @@ class StellarNeighborhoodTab(QWidget):
     # object, NOT int: PyQt6 maps a bare `int` signal arg to a 32-bit C++ int,
     # which silently truncates every 64-bit Gaia DR3 source_id.
     spectrumRequested = _Signal(object)   # gaia source_id (Python int, 64-bit)
+    # The neighborhood extract is missing and the user wants it: the dialog
+    # owns the Astrometry tab, so it takes them to that row's Install button.
+    installRequested = _Signal()
 
     # Opens small on purpose: within a few parsecs there are only a handful of
     # stars, so the first render is instant and obviously correct (you should
@@ -3692,7 +3791,8 @@ class StellarNeighborhoodTab(QWidget):
 
         # region shape
         sh_row = QHBoxLayout()
-        sh_row.addWidget(QLabel(self.tr("Region:")))
+        sh_lbl = QLabel(self.tr("Region:"))
+        sh_row.addWidget(sh_lbl)
         self._combo_shape = QComboBox()
         self._combo_shape.addItems([self.tr("Sphere (radius)"), self.tr("Cube (fills the grid)")])
         self._combo_shape.setToolTip(
@@ -3700,6 +3800,7 @@ class StellarNeighborhoodTab(QWidget):
             "Cube: an axis-aligned box of half-side = the value below, centred\n"
             "on the Sun. Fills the square grid's corners a sphere leaves empty —\n"
             "the box spans ±value on each axis and matches the drawn grid."))
+        sh_lbl.setToolTip(self._combo_shape.toolTip())
         self._combo_shape.currentIndexChanged.connect(self._on_shape_changed)
         sh_row.addWidget(self._combo_shape, stretch=1)
         cl.addLayout(sh_row)
@@ -3716,6 +3817,11 @@ class StellarNeighborhoodTab(QWidget):
         self._spin_radius.setDecimals(1)
         self._spin_radius.setSingleStep(1.0)
         self._spin_radius.setValue(self.DEFAULT_RADIUS_PC)
+        self._spin_radius.setToolTip(self.tr(
+            "How far from the Sun to show stars, in parsecs (1 pc is about 3.26 light years); half the box "
+            "side in Cube mode. The Gaia data stops at {0:.0f} pc: beyond it only naked-eye stars are shown."
+        ).format(NEIGHBORHOOD_MAX_PC))
+        self._lbl_radius.setToolTip(self._spin_radius.toolTip())
         self._spin_radius.valueChanged.connect(self._schedule_reload)
         r_row.addWidget(self._spin_radius)
         r_row.addStretch()
@@ -3730,6 +3836,7 @@ class StellarNeighborhoodTab(QWidget):
                             "#334;border-radius:3px;padding:2px;font-size:10px;}"
                             "QPushButton:hover{background:#222240;color:#cde;}")
             b.clicked.connect(lambda _=False, v=pc: self._spin_radius.setValue(float(v)))
+            b.setToolTip(self.tr("Set the radius to {0} pc").format(pc))
             preset_row.addWidget(b)
         preset_row.addStretch()
         cl.addLayout(preset_row)
@@ -3751,6 +3858,7 @@ class StellarNeighborhoodTab(QWidget):
         self._spin_min.setDecimals(1)
         self._spin_min.setSingleStep(1.0)
         self._spin_min.setValue(0.0)
+        self._spin_min.setToolTip(self._chk_min.toolTip())
         self._spin_min.valueChanged.connect(self._schedule_reload)
         mn_row.addWidget(self._spin_min)
         mn_row.addStretch()
@@ -3767,6 +3875,11 @@ class StellarNeighborhoodTab(QWidget):
         self._spin_ruwe.setDecimals(2)
         self._spin_ruwe.setSingleStep(0.1)
         self._spin_ruwe.setValue(1.4)
+        _ruwe_tip = self.tr(
+            "Hide stars whose Gaia position fit is poor (RUWE above this), often unresolved binaries with "
+            "unreliable distances. 1.4 is the standard cut; higher keeps more stars.")
+        self._chk_ruwe.setToolTip(_ruwe_tip)
+        self._spin_ruwe.setToolTip(_ruwe_tip)
         self._spin_ruwe.valueChanged.connect(self._schedule_reload)
         q_row.addWidget(self._spin_ruwe)
         q_row.addStretch()
@@ -3783,6 +3896,11 @@ class StellarNeighborhoodTab(QWidget):
         self._spin_mag.setDecimals(1)
         self._spin_mag.setSingleStep(0.5)
         self._spin_mag.setValue(12.0)
+        _mag_tip = self.tr(
+            "Show only stars brighter than this Gaia G magnitude, as seen from Earth (lower = fewer, "
+            "brighter stars). Saves loading millions of faint dwarfs when you want the bright ones.")
+        self._chk_mag.setToolTip(_mag_tip)
+        self._spin_mag.setToolTip(_mag_tip)
         self._spin_mag.valueChanged.connect(self._schedule_reload)
         m_row.addWidget(self._spin_mag)
         m_row.addStretch()
@@ -3790,18 +3908,25 @@ class StellarNeighborhoodTab(QWidget):
 
         # colour mode
         c_row = QHBoxLayout()
-        c_row.addWidget(QLabel(self.tr("Colour by:")))
+        c_lbl = QLabel(self.tr("Colour by:"))
+        c_row.addWidget(c_lbl)
         self._combo_color = QComboBox()
         self._combo_color.addItems([self.tr("Absolute G (luminosity)"),
                                     self.tr("Apparent G"), self.tr("Distance"),
                                     self.tr("XP Spectrum (true colour)")])
+        self._combo_color.setToolTip(self.tr(
+            "Absolute G: luminous stars blue-white, dim ones orange. Apparent G: the same by brightness "
+            "from Earth. Distance: near blue-white, far orange. XP Spectrum: true color from Gaia spectra "
+            "(needs a Spectrum Library tier)."))
+        c_lbl.setToolTip(self._combo_color.toolTip())
         self._combo_color.currentIndexChanged.connect(self._on_color_mode_changed)
         c_row.addWidget(self._combo_color, stretch=1)
         cl.addLayout(c_row)
 
         # asterism overlay
         a_row = QHBoxLayout()
-        a_row.addWidget(QLabel(self.tr("Asterism:")))
+        a_lbl = QLabel(self.tr("Asterism:"))
+        a_row.addWidget(a_lbl)
         self._combo_asterism = QComboBox()
         self._combo_asterism.addItem(self.tr("— none —"))
         for nm in ASTERISM_ORDER:
@@ -3812,6 +3937,7 @@ class StellarNeighborhoodTab(QWidget):
             "only lines up from the Sun's viewpoint — orbit to see how far apart\n"
             "the stars actually are. (These stars are too bright for Gaia, so\n"
             "their positions are hardcoded from Hipparcos/Gaia parallaxes.)"))
+        a_lbl.setToolTip(self._combo_asterism.toolTip())
         # Connect AFTER populating so filling the list doesn't fire the handler.
         self._combo_asterism.currentIndexChanged.connect(self._on_asterism_changed)
         a_row.addWidget(self._combo_asterism, stretch=1)
@@ -3827,7 +3953,8 @@ class StellarNeighborhoodTab(QWidget):
 
         # render cap
         rc_row = QHBoxLayout()
-        rc_row.addWidget(QLabel(self.tr("Render cap:")))
+        rc_lbl = QLabel(self.tr("Render cap:"))
+        rc_row.addWidget(rc_lbl)
         self._spin_max_points = QSpinBox()
         self._spin_max_points.setRange(10_000, self.MAX_POINTS_HARD_CAP)
         self._spin_max_points.setSingleStep(100_000)
@@ -3840,6 +3967,7 @@ class StellarNeighborhoodTab(QWidget):
             "colours) and GPU upload time. Values above a few million may\n"
             "stutter on integrated GPUs and take tens of seconds to draw.")
         )
+        rc_lbl.setToolTip(self._spin_max_points.toolTip())
         self._spin_max_points.editingFinished.connect(self._on_max_points_changed)
         rc_row.addWidget(self._spin_max_points)
         rc_row.addStretch()
@@ -3847,10 +3975,14 @@ class StellarNeighborhoodTab(QWidget):
 
         # point size
         s_row = QHBoxLayout()
-        s_row.addWidget(QLabel(self.tr("Point size:")))
+        s_lbl = QLabel(self.tr("Point size:"))
+        s_row.addWidget(s_lbl)
         self._slider_size = QSlider(Qt.Orientation.Horizontal)
         self._slider_size.setRange(10, 120)
         self._slider_size.setValue(40)
+        self._slider_size.setToolTip(self.tr("Size of the star dots; brighter stars are always drawn bigger. "
+                                             "Right = larger dots."))
+        s_lbl.setToolTip(self._slider_size.toolTip())
         self._slider_size.valueChanged.connect(self._recolor)
         s_row.addWidget(self._slider_size, stretch=1)
         cl.addLayout(s_row)
@@ -3901,12 +4033,15 @@ class StellarNeighborhoodTab(QWidget):
         btn_fit.clicked.connect(self._fit_view)
         btn_row.addWidget(btn_fit)
         btn_reload = QPushButton(self.tr("Reload"))
+        btn_reload.setToolTip(self.tr("Load the stars again with the current settings. The radius and cut "
+                                      "controls already reload by themselves."))
         btn_reload.clicked.connect(self._reload)
         btn_row.addWidget(btn_reload)
         self._btn_clear_wedge = QPushButton(self.tr("Clear Wedge"))
         self._btn_clear_wedge.setEnabled(False)
         self._btn_clear_wedge.setToolTip(
-            self.tr("Remove the angular wedge slice and show the full field again."))
+            self.tr("Remove the wedge slice and show the full field again. To make one, right-click a star "
+                    "and choose Wedge slice from here."))
         self._btn_clear_wedge.clicked.connect(self._clear_wedge)
         btn_row.addWidget(self._btn_clear_wedge)
         cl.addLayout(btn_row)
@@ -3917,6 +4052,14 @@ class StellarNeighborhoodTab(QWidget):
         self._status.setWordWrap(True)
         self._status.setStyleSheet("color:#668; font-size:11px;")
         side.addWidget(self._status)
+        # Shown only while the neighborhood extract is missing (_reload).
+        self._btn_get_extract = QPushButton(self.tr("Install Neighborhood Library…"))
+        self._btn_get_extract.setToolTip(self.tr(
+            "Takes you to the Stellar Neighborhood (within 300 pc) row on the Astrometry tab, whose "
+            "Install button downloads the ~10M faint stars this view can show."))
+        self._btn_get_extract.clicked.connect(lambda _=False: self.installRequested.emit())
+        self._btn_get_extract.setVisible(False)
+        side.addWidget(self._btn_get_extract, 0, Qt.AlignmentFlag.AlignLeft)
 
         # nearest-star table
         self._table = QTableWidget(0, 4)
@@ -3933,6 +4076,9 @@ class StellarNeighborhoodTab(QWidget):
         self._table.itemSelectionChanged.connect(self._on_table_select)
         self._table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._table.customContextMenuRequested.connect(self._on_table_context_menu)
+        self._table.setToolTip(self.tr(
+            "The nearest {0} stars, by distance. Click a row to mark the star in the 3D view; right-click "
+            "it for its spectrum, SIMBAD and the wedge slice.").format(self.TABLE_ROWS))
         side.addWidget(self._table, stretch=1)
 
         # selected-star info
@@ -3948,16 +4094,23 @@ class StellarNeighborhoodTab(QWidget):
         sb_row = QHBoxLayout()
         self._btn_simbad = QPushButton(self.tr("Resolve in SIMBAD"))
         self._btn_simbad.setEnabled(False)
+        self._btn_simbad.setToolTip(self.tr(
+            "Look up the selected star in SIMBAD (needs internet) and add its name and type to the box "
+            "above. Click a star in the view or the table first."))
         self._btn_simbad.clicked.connect(self._resolve_simbad)
         sb_row.addWidget(self._btn_simbad)
         self._btn_simbad_web = QPushButton(self.tr("Open in browser"))
         self._btn_simbad_web.setEnabled(False)
+        self._btn_simbad_web.setToolTip(self.tr(
+            "Open the selected star's SIMBAD page in your web browser. Click a star in the view or the "
+            "table first."))
         self._btn_simbad_web.clicked.connect(self._open_simbad_web)
         sb_row.addWidget(self._btn_simbad_web)
         side.addLayout(sb_row)
 
         note = QLabel(
-            self.tr("Drag to orbit · scroll to zoom · Ctrl+drag to pan · click a star to select.<br>"
+            self.tr("Drag to orbit · scroll to zoom · Ctrl+drag (Cmd on a Mac) to pan · click a star to "
+            "select it · right-click a star for its spectrum, SIMBAD and wedge slice.<br>"
             "<span style='color:#886;'>Gaia saturates below G≈3, so the naked-eye stars "
             "(Sirius, Alpha Cen, Vega, Procyon…) carry distances and colours derived from "
             "other catalogues — Hipparcos parallaxes and B–V photometry via SIMBAD — rather "
@@ -4039,10 +4192,12 @@ class StellarNeighborhoodTab(QWidget):
             # Render them rather than showing an empty box: at 10 pc that is
             # still Alpha Cen, Sirius, Procyon, Vega, Altair, Fomalhaut.
             self._gaia_missing = True
+            self._btn_get_extract.setVisible(True)
             self._on_loaded(self._empty_gaia())
             return
 
         self._gaia_missing = False
+        self._btn_get_extract.setVisible(False)
 
         if self._worker is not None and self._worker.isRunning():
             return
@@ -4070,14 +4225,16 @@ class StellarNeighborhoodTab(QWidget):
         # session on the next reload.
         SOFT_WARN = 5_000_000
         if v > SOFT_WARN and not getattr(self, "_ack_render_cap_high", False):
-            ret = QMessageBox.warning(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            ret = ask_action(
                 self, self.tr("High render cap"),
-                self.tr("Rendering {0:,} stars can use several hundred MB of RAM and may take tens of seconds to draw and pan smoothly, especially on integrated graphics.\n"
-                        "\n"
-                        "Continue?").format(v),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No)
-            if ret != QMessageBox.StandardButton.Yes:
+                self.tr("Rendering {0:,} stars can use several hundred MB of RAM and may take tens of seconds to draw and pan smoothly, especially on integrated graphics.").format(v),
+                [Action("keep", self.tr("Keep {0:,}").format(self.MAX_POINTS), "recommended",
+                        self.tr("Leaves the render cap where it was.")),
+                 Action("raise", self.tr("Render {0:,} Stars").format(v), "advanced",
+                        self.tr("Raises the cap; drawing and panning may be slow on integrated "
+                                "graphics."))])
+            if ret != "raise":
                 self._spin_max_points.blockSignals(True)
                 self._spin_max_points.setValue(self.MAX_POINTS)
                 self._spin_max_points.blockSignals(False)
@@ -5460,6 +5617,7 @@ class GaiaDatabaseDialog(QDialog):
         # Tab: Stellar Neighborhood Explorer (3D)
         self._neighborhood_tab = StellarNeighborhoodTab()
         self._neighborhood_tab.spectrumRequested.connect(self._show_spectrum_for_source)
+        self._neighborhood_tab.installRequested.connect(self._show_neighborhood_install)
         tabs.addTab(self._neighborhood_tab, self.tr("Neighborhood Explorer"))
 
         # Tab: Spectrum Viewer
@@ -5469,10 +5627,15 @@ class GaiaDatabaseDialog(QDialog):
         viewer_layout.setSpacing(8)
 
         mode_row = QHBoxLayout()
-        mode_row.addWidget(QLabel(self.tr("Search by:")))
+        mode_lbl = QLabel(self.tr("Search by:"))
+        mode_row.addWidget(mode_lbl)
         self._search_mode = QComboBox()
         self._search_mode.addItems([self.tr("Star Name (SIMBAD)"), "RA / Dec", "Gaia source_id"])
         self._search_mode.setFixedWidth(200)
+        self._search_mode.setToolTip(self.tr(
+            "How to find the star: a name SIMBAD knows (needs internet), RA and Dec in decimal degrees, or "
+            "its Gaia source_id. Spectra come from the tiers installed on the Spectrum Library tab."))
+        mode_lbl.setToolTip(self._search_mode.toolTip())
         self._search_mode.currentIndexChanged.connect(self._on_search_mode_changed)
         mode_row.addWidget(self._search_mode)
         mode_row.addStretch()
@@ -5483,6 +5646,9 @@ class GaiaDatabaseDialog(QDialog):
         name_layout.setContentsMargins(0, 0, 0, 0)
         self._name_edit  = QLineEdit()
         self._name_edit.setPlaceholderText(self.tr("e.g. Arneb, Muphrid, Tania Australis, HD 12345…"))
+        self._name_edit.setToolTip(self.tr(
+            "A star name or catalog number, then Enter or Look Up. Stars brighter than G ≈ 2.2 (Vega, "
+            "Sirius) and fainter than G ≈ 15 have no Gaia XP spectrum."))
         self._name_edit.returnPressed.connect(self._lookup_spectrum)
         name_layout.addWidget(self._name_edit, stretch=1)
         btn_name = QPushButton(self.tr("Look Up"))
@@ -5493,10 +5659,13 @@ class GaiaDatabaseDialog(QDialog):
         self._radec_row  = QWidget()
         radec_layout = QHBoxLayout(self._radec_row)
         radec_layout.setContentsMargins(0, 0, 0, 0)
-        radec_layout.addWidget(QLabel(self.tr("RA (deg):")))
+        ra_lbl = QLabel(self.tr("RA (deg):"))
+        radec_layout.addWidget(ra_lbl)
         self._ra_edit = QLineEdit()
         self._ra_edit.setPlaceholderText(self.tr("e.g. 279.234"))
         self._ra_edit.setFixedWidth(110)
+        self._ra_edit.setToolTip(self.tr("Right ascension in decimal degrees, 0 to 360 (hours × 15), not hours."))
+        ra_lbl.setToolTip(self._ra_edit.toolTip())
         self._ra_edit.returnPressed.connect(self._lookup_spectrum)
         radec_layout.addWidget(self._ra_edit)
         radec_layout.addWidget(QLabel(self.tr("Dec (deg):")))
@@ -5505,9 +5674,14 @@ class GaiaDatabaseDialog(QDialog):
         self._dec_edit.setFixedWidth(110)
         self._dec_edit.returnPressed.connect(self._lookup_spectrum)
         radec_layout.addWidget(self._dec_edit)
-        radec_layout.addWidget(QLabel(self.tr("Radius (arcsec):")))
+        rad_lbl = QLabel(self.tr("Radius (arcsec):"))
+        radec_layout.addWidget(rad_lbl)
         self._radius_edit = QLineEdit("5.0")
         self._radius_edit.setFixedWidth(60)
+        self._radius_edit.setToolTip(self.tr(
+            "How far from RA/Dec to look for the nearest star with a spectrum, in arcseconds. Raise it "
+            "if nothing is found, for example for a high proper-motion star."))
+        rad_lbl.setToolTip(self._radius_edit.toolTip())
         radec_layout.addWidget(self._radius_edit)
         btn_radec = QPushButton(self.tr("Look Up"))
         btn_radec.clicked.connect(self._lookup_spectrum)
@@ -5731,6 +5905,14 @@ class GaiaDatabaseDialog(QDialog):
         if not isinstance(kind, str):
             kind = "spectral"
         if self._workers_dict(kind):
+            # the fix is on this tab: the running row's Cancel button
+            row = self._rows_dict(kind).get(next(iter(self._workers_dict(kind))))
+            btn = getattr(row, "_btn_cancel", None)
+            if btn is not None and not sip.isdeleted(btn):
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(btn, self.tr("A download is running on this tab. Wait for it to finish, or click "
+                                      "Cancel here, then change the location."))
+                return
             QMessageBox.warning(self, self.tr("Downloads Active"),
                                 self.tr("Please wait for active downloads to finish "
                                 "before changing the library location."))
@@ -5755,6 +5937,28 @@ class GaiaDatabaseDialog(QDialog):
         self.library_changed.emit()
 
     # ── Group management ──────────────────────────────────────────────────
+
+    def _point_at_install(self, kind: str, key: Optional[str], text: str):
+        """Take the user to a row's Install button on the Spectrum Library
+        (kind "spectral") or Astrometry tab; key None = the first row that
+        offers one. point_at switches to the tab and scrolls to the row."""
+        from setiastro.saspro.widgets.guide_hint import point_at
+        rows = self._rows_dict(kind)
+        if key is not None:
+            row = rows.get(key)
+        else:
+            row = next((r for r in rows.values() if not sip.isdeleted(r)
+                        and not r._btn_install.isHidden()), None)
+        if row is None or sip.isdeleted(row):
+            return
+        btn = row._btn_install
+        point_at(row if btn.isHidden() else btn, text)
+
+    def _show_neighborhood_install(self):
+        self._point_at_install(
+            "astro", "astro_neighborhood",
+            self.tr("Click Install to download the Stellar Neighborhood library, then go back to "
+                    "the Neighborhood Explorer tab."))
 
     def _refresh_groups(self, kind: str = "spectral"):
         rows = self._rows_dict(kind)
@@ -5902,8 +6106,21 @@ class GaiaDatabaseDialog(QDialog):
 
         if ok:
             QMessageBox.information(self, self.tr("Install Complete"), msg)
-        else:
-            QMessageBox.critical(self, self.tr("Download Failed"), msg)
+            return
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("Download Failed"), msg,
+            [Action("resume", self.tr("Resume Download"), "recommended",
+                    self.tr("Downloads the files still missing; files that finished are "
+                            "skipped.")),
+             Action("browse", self.tr("Use Files You Have…"), "advanced",
+                    self.tr("Picks tier files you already downloaded and copies them into the "
+                            "library folder."))],
+            icon="error")
+        if choice == "resume":
+            self._on_install(key, kind)
+        elif choice == "browse":
+            self._on_browse(key, kind)
 
     def _on_cancelled(self, key: str, kind: str = "spectral"):
         rows = self._rows_dict(kind)
@@ -5928,24 +6145,29 @@ class GaiaDatabaseDialog(QDialog):
             for f in installed
         )
 
-        fallback_note = (
-            self.tr("SASpro will fall back to live Gaia archive downloads for "
-                    "sources in this magnitude range.")
-            if kind == "spectral" else
-            self.tr("SASpro will no longer have offline astrometry for this "
-                    "declination band.")
-        )
+        if kind == "spectral":
+            fallback_note = self.tr("SASpro will fall back to live Gaia archive downloads for "
+                                    "sources in this magnitude range.")
+        elif key == "astro_neighborhood":
+            fallback_note = self.tr("The Neighborhood Explorer will then show only the built-in "
+                                    "naked-eye stars.")
+        else:
+            fallback_note = self.tr("SASpro will no longer have offline star positions for this "
+                                    "magnitude range.")
 
-        reply = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        reply = ask_action(
             self, self.tr("Remove Group"),
             self.tr("Delete all installed files for '{0}'?\n"
                     "\n"
-                    "{1} file(s) · {2:.1f} GB will be freed.\n"
-                    "\n"
-                    "{3}").format(_tr(group_def.label), len(installed), total_gb, fallback_note),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+                    "{1}").format(_tr(group_def.label), fallback_note),
+            [Action("keep", self.tr("Keep the Files"), "recommended",
+                    self.tr("Leaves this tier installed.")),
+             Action("remove", self.tr("Delete Files"), "risky",
+                    self.tr("Deletes {0} file(s) and frees {1:.1f} GB. Getting them back means "
+                            "downloading them again.").format(len(installed), total_gb))],
+            icon="question")
+        if reply != "remove":
             return
 
         lib = self._library_obj(kind)
@@ -5990,17 +6212,24 @@ class GaiaDatabaseDialog(QDialog):
 
         to_install = [(selected_path.name, selected_path)]
         if found_others:
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
             names_list = "\n".join(f"  {f}" for f, _ in found_others)
-            reply = QMessageBox.question(
+            try:
+                size_mb = sum(p.stat().st_size for _, p in to_install + found_others) / (1024 * 1024)
+            except OSError:
+                size_mb = 0.0
+            size_str = f"{size_mb / 1024:.1f} GB" if size_mb >= 1024 else f"{size_mb:.0f} MB"
+            # Cancel / Esc keeps the old No: only the picked file
+            reply = ask_action(
                 self, self.tr("Additional Files Found"),
                 self.tr("Found {0} other file(s) for '{1}' in the same folder:\n"
                         "\n"
-                        "{2}\n"
-                        "\n"
-                        "Install all of them?").format(len(found_others), _tr(group_def.label), names_list),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            )
-            if reply == QMessageBox.StandardButton.Yes:
+                        "{2}").format(len(found_others), _tr(group_def.label), names_list),
+                [Action("all", self.tr("Install All"), "recommended",
+                        self.tr("Copies all {0} files into the library folder, {1} in all.").format(
+                            len(found_others) + 1, size_str))],
+                icon="question", cancel_label=self.tr("Only the Picked File"))
+            if reply == "all":
                 to_install.extend(found_others)
 
         copied = 0
@@ -6093,9 +6322,22 @@ class GaiaDatabaseDialog(QDialog):
         sid   = None
         label = ""
 
+        # Name and RA/Dec searches look only in the installed XP tiers.
+        if mode in (0, 1) and not self._library.installed_bands():
+            self._viewer_status.setText(
+                self.tr("No Spectrum Library tier is installed, and searches by name or RA/Dec look "
+                        "only in the installed tiers."))
+            self._point_at_install(
+                "spectral", None,
+                self.tr("Install a tier here first, then search again on the Spectrum Viewer tab."))
+            return
+
         if mode == 0:
             name = self._name_edit.text().strip()
             if not name:
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self._name_edit,
+                         self.tr("Type a star name here, then press Enter or click Look Up."))
                 return
             self._viewer_status.setText(self.tr("Resolving '{0}' via SIMBAD…").format(name))
             QApplication.processEvents()
@@ -6190,6 +6432,15 @@ class GaiaDatabaseDialog(QDialog):
                 label = f"RA={ra:.5f}° Dec={dec:.5f}°"
             except ValueError:
                 self._viewer_status.setText(self.tr("Invalid RA or Dec — enter decimal degrees."))
+                from setiastro.saspro.widgets.guide_hint import point_at
+                bad = self._ra_edit
+                try:
+                    float(self._ra_edit.text().strip())
+                    bad = self._dec_edit
+                except ValueError:
+                    pass
+                point_at(bad, self.tr("Type RA and Dec in decimal degrees (for example 279.234 and 38.783), "
+                                      "then press Enter or click Look Up."))
                 return
 
         elif mode == 2:
@@ -6197,6 +6448,9 @@ class GaiaDatabaseDialog(QDialog):
                 sid = int(self._sid_edit.text().strip())
             except ValueError:
                 self._viewer_status.setText(self.tr("Invalid source_id — must be an integer."))
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self._sid_edit,
+                         self.tr("Type the star's Gaia source_id here (a whole number), then press Enter."))
                 return
 
         spec = None

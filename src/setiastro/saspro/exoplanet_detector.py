@@ -57,7 +57,10 @@ from setiastro.saspro import photometry_aavso as aav
 from setiastro.saspro import cds_health
 from setiastro.saspro import exoplanet_photometry as xphot
 from setiastro.saspro import exoplanet_transit as xfit
+from setiastro.saspro import gaia_xp_photometry as _xpphot
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
 
 # ------------------------------------------------------------------------
 from setiastro.saspro.legacy.xisf import XISF
@@ -888,6 +891,39 @@ def _alias_penalty(period_d: float, tol: float = 0.02) -> float:
     return float(penalty)
 
 
+# BLS box durations follow the trial period: Settings gives them as fractions
+# of it.  astropy's BoxLeastSquares takes one list of durations per call and
+# wants every duration shorter than every period in that call, so the trial
+# periods are grouped in bands 25 % wide and each band gets its own list.
+_BLS_BAND_RATIO = 1.25
+# Boxes down to an hour are tried at every period.  A transit's duration
+# grows only as P^(1/3), so at long periods it is well under 1 % of P (about
+# 2 h for an M dwarf's planet at 13.6 d), where the fraction alone would
+# start the boxes at 3.3 h.
+_BLS_SHORTEST_BOX_D = 1.0 / 24.0
+
+
+def _bls_band(periods_d) -> np.ndarray:
+    """Period band of each trial period [d]: band k holds 1.25**k <= P < 1.25**(k+1)."""
+    return np.floor(np.log(np.asarray(periods_d, dtype=np.float64))
+                    / np.log(_BLS_BAND_RATIO)).astype(np.int64)
+
+
+def _bls_band_durations(band: int, frac_min: float, frac_max: float, n: int) -> np.ndarray:
+    """
+    Box durations [d] for one period band, spaced geometrically from frac_min
+    x the band's shortest period (or 1 h, if shorter) to frac_max x its
+    longest, so every period in the band is tried with at least its own
+    frac_min..frac_max range.  All are shorter than the band's shortest
+    period, as astropy requires.
+    """
+    p_lo = _BLS_BAND_RATIO ** float(band)
+    lo, hi = sorted((max(float(frac_min), 1e-6), max(float(frac_max), 1e-6)))
+    d_hi = min(hi * p_lo * _BLS_BAND_RATIO, 0.99 * p_lo)
+    d_lo = min(lo * p_lo, _BLS_SHORTEST_BOX_D, d_hi)
+    return np.geomspace(d_lo, d_hi, max(1, int(n)))
+
+
 class OverlayView(QGraphicsView):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -989,6 +1025,7 @@ class ReferenceOverlayDialog(QDialog):
         btns.addWidget(self.zoom_out_btn)
 
         self.reset_btn = QPushButton(self.tr("Reset Zoom"))
+        self.reset_btn.setToolTip(self.tr("Back to 100% zoom: one screen pixel per pixel of the frame."))
         self.reset_btn.clicked.connect(self._fit_to_100pct)
         btns.addWidget(self.reset_btn)
 
@@ -997,14 +1034,27 @@ class ReferenceOverlayDialog(QDialog):
         btns.addWidget(self.fit_btn)
 
         self.stretch_btn = QPushButton()
+        self.stretch_btn.setToolTip(self.tr(
+            "Brighten faint stars in this preview with an automatic stretch. "
+            "Display only; the measurements don't change."))
         self.stretch_btn.clicked.connect(self._toggle_autostretch)
         btns.addWidget(self.stretch_btn)
 
         self._update_stretch_button_text()
         btns.addStretch()
 
+        # How to pick stars here: the circles are the only clickable things.
+        hint = QLabel(self.tr(
+            "Click a star's circle to select it in the Variable Stars & Exoplanets "
+            "list and plot its light curve; Shift+click adds or removes a star. "
+            "Drag empty sky to pan; zoom with the buttons below. Red = selected, "
+            "yellow = flagged by the screening, blue = other measured stars."))
+        hint.setWordWrap(True)
+        soft_text(hint)
+
         lay = QVBoxLayout(self)
         lay.addWidget(self.view)
+        lay.addWidget(hint)
         lay.addLayout(btns)
         self.resize(800, 600)
 
@@ -1239,6 +1289,34 @@ def _aavso_starid(name: str) -> str:
     return _strip_simbad_type_prefix(name)
 
 
+_AAVSO_KNAME_MAX = 20     # AAVSO Extended Format limit for CNAME and KNAME
+
+
+def _aavso_kname(name: str, ra_deg: float, dec_deg: float) -> str:
+    """Check-star KNAME: the catalog name when it fits AAVSO's 20 characters,
+    else the star's position label. SIMBAD's name for a faint field star is
+    often "Gaia DR3 <19 digits>" (28 characters) or a 2MASS J-name (23)."""
+    n = _aavso_starid(name)
+    if n and len(n) <= _AAVSO_KNAME_MAX:
+        return n
+    return _xpphot.aavso_coord_label(ra_deg, dec_deg)
+
+
+# Catalog tags in NOTES. Gaia XP magnitudes are synthetic, so say so.
+_NOTE_CATALOG = {"GaiaXP": "Gaia DR3 XP synthetic", "APASS9": "APASS DR9",
+                 "UCAC4": "UCAC4", "MagTool": "Magnitude tool cache"}
+
+
+def _note_catalogs(sources) -> str:
+    """'APASS DR9 + Gaia DR3 XP synthetic' for the catalogs that set a zero point."""
+    return " + ".join(_NOTE_CATALOG.get(s, str(s)) for s in sorted(set(sources)))
+
+
+# Once per row in NOTES whenever Gaia XP comparison magnitudes set a zero point
+# (the Magnitude tool's AAVSO rows carry the same line).
+_XP_NOTE = _xpphot.AAVSO_NOTE
+
+
 class ExoPlanetWindow(QDialog):
     def __init__(self, parent=None, wrench_path=None, settings=None):
         super().__init__(parent)
@@ -1324,6 +1402,13 @@ class ExoPlanetWindow(QDialog):
         # in every frame, so unregistered frames are the better input.
         self.aligned_mode_rb = QRadioButton(self.tr("Calibrated Subs"))
         self.raw_mode_rb     = QRadioButton(self.tr("Raw Subs"))
+        self.aligned_mode_rb.setToolTip(self.tr(
+            "Frames already dark- and flat-calibrated, registered or not (for example "
+            "Stacking Suite's Calibrated folder). One button loads and measures them. "
+            "The best input."))
+        self.raw_mode_rb.setToolTip(self.tr(
+            "Uncalibrated light frames: load them, add a master dark and flat, run "
+            "1a: Calibrate & Align Subs, then 2: Measure & Photometry."))
         self.aligned_mode_rb.setChecked(True)
         mg = QButtonGroup(self)
         mg.addButton(self.aligned_mode_rb); mg.addButton(self.raw_mode_rb)
@@ -1341,7 +1426,9 @@ class ExoPlanetWindow(QDialog):
         mode_layout.addStretch()   # move this addStretch() to after the checkbox        
         self.wrench_button = QToolButton()
         self.wrench_button.setIcon(QIcon(self.wrench_path))
-        self.wrench_button.setToolTip(self.tr("Settings…"))
+        self.wrench_button.setToolTip(self.tr(
+            "Settings: star detection, aperture, camera gain, screening, SIMBAD / "
+            "VizieR mirrors and the period search."))
         self.wrench_button.setStyleSheet("""
             QToolButton {
                 background-color: #FF4500;
@@ -1363,6 +1450,12 @@ class ExoPlanetWindow(QDialog):
         cal_layout = QHBoxLayout()
         self.load_darks_btn = QPushButton(self.tr("Load Master Dark…"))
         self.load_flats_btn = QPushButton(self.tr("Load Master Flat…"))
+        self.load_darks_btn.setToolTip(self.tr(
+            "Pick a master dark; 1a: Calibrate & Align Subs subtracts it from every "
+            "raw frame. Optional."))
+        self.load_flats_btn.setToolTip(self.tr(
+            "Pick a master flat; 1a: Calibrate & Align Subs divides every raw frame "
+            "by it. Optional, but without one a meridian flip leaves brightness steps."))
         for w in (self.load_darks_btn, self.load_flats_btn):
             w.clicked.connect(self.load_masters)
             w.hide()
@@ -1388,6 +1481,21 @@ class ExoPlanetWindow(QDialog):
         self.load_aligned_btn = QPushButton(self.tr("Load, Measure && Photometry…"))
         self.calibrate_btn    = QPushButton(self.tr("1a: Calibrate && Align Subs"))
         self.measure_btn      = QPushButton(self.tr("2: Measure && Photometry"))
+        self.load_raw_btn.setToolTip(self.tr(
+            "Pick the uncalibrated light frames (FITS, XISF or TIFF). With frames "
+            "already loaded you are asked whether to add the new ones (another "
+            "night's folder) or replace them."))
+        self.load_aligned_btn.setToolTip(self.tr(
+            "Pick calibrated frames (FITS, XISF or TIFF); the stars are then found, "
+            "the field plate-solved and every star's light curve measured. With "
+            "frames already loaded you can add another night's folder."))
+        self.calibrate_btn.setToolTip(self.tr(
+            "Subtract the master dark, divide by the master flat and align every "
+            "loaded raw frame to the first one."))
+        self.measure_btn.setToolTip(self.tr(
+            "Find the stars, plate-solve the best frame and measure every star's "
+            "light curve against the comparison stars. Opens the Reference Frame "
+            "window, where you can click stars."))
         self.load_raw_btn.    clicked.connect(self.load_raw_subs)
         self.load_aligned_btn.clicked.connect(self.load_and_measure_subs)
         self.calibrate_btn.clicked.connect(self.calibrate_and_align)
@@ -1395,13 +1503,15 @@ class ExoPlanetWindow(QDialog):
         self.detrend_combo = QComboBox()
         self.detrend_combo.addItems([self.tr("No Detrend"), self.tr("Linear"), self.tr("Quadratic"), self.tr("Airmass")])
         self.detrend_combo.setToolTip(self.tr(
-            "Baseline removed from every differential light curve, fitted in\n"
-            "TIME with 3σ clipping.  The dip search fits the same baseline\n"
-            "jointly with the dip, so detection never relies on the divided\n"
-            "curve.  Quadratic can absorb part of a transit that sits mid-\n"
-            "night; Airmass (EXOTIC's systematics term) is the physical choice\n"
-            "and falls back to Linear when there is no airmass information."))
+            "Slow trend divided out of every light curve; changing it re-screens "
+            "every star. Airmass (the default) follows atmospheric extinction and "
+            "falls back to Linear without airmass data. Quadratic can absorb part "
+            "of a transit in mid-night."))
         self.save_aligned_btn = QPushButton(self.tr("Save Aligned Frames…"))
+        self.save_aligned_btn.setToolTip(self.tr(
+            "Write the loaded frames, as calibrated and aligned here, to a folder "
+            "you choose (names end in _aligned). They are saved at the software "
+            "bin used for photometry."))
         self.save_aligned_btn.clicked.connect(self.save_aligned_frames)
 
         top_layout.addWidget(self.load_raw_btn)
@@ -1428,11 +1538,14 @@ class ExoPlanetWindow(QDialog):
             "list's σ and flags, the overlay and Fit Transit follow the choice.\n"
             "All nights plots every night with the daytime gaps collapsed."))
         self.night_combo.currentIndexChanged.connect(self.on_night_changed)
+        self.night_label.setToolTip(self.night_combo.toolTip())
         self.night_label.setVisible(False)
         self.night_combo.setVisible(False)
         top_layout.addWidget(self.night_label)
         top_layout.addWidget(self.night_combo)
-        top_layout.addWidget(QLabel(self.tr("Detrend:")))
+        detrend_lbl = QLabel(self.tr("Detrend:"))
+        detrend_lbl.setToolTip(self.detrend_combo.toolTip())
+        top_layout.addWidget(detrend_lbl)
         top_layout.addWidget(self.detrend_combo)
         top_layout.addWidget(self.save_aligned_btn)
 
@@ -1444,6 +1557,10 @@ class ExoPlanetWindow(QDialog):
         self.star_list  = QListWidget()
         self.star_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.star_list.itemSelectionChanged.connect(self.update_plot_for_selection)
+        self.star_list.setToolTip(self.tr(
+            "Click a star to plot its light curve; Ctrl+click (Cmd on a Mac) or "
+            "Shift+click selects several. Tags: [COMP] comparison star, [SAT n%] "
+            "saturated in n% of frames, DIP / VAR flagged by the screening (yellow)."))
         self.star_list.setStyleSheet("""
             QListWidget::item:selected {
                 background: #3399ff; 
@@ -1458,16 +1575,17 @@ class ExoPlanetWindow(QDialog):
         ps = self._plot_settings()
         prow = QHBoxLayout()
         prow.setContentsMargins(0, 0, 0, 0)
-        prow.addWidget(QLabel(self.tr("Plot:")))
+        plot_lbl = QLabel(self.tr("Plot:"))
+        prow.addWidget(plot_lbl)
         self.plot_style_combo = QComboBox()
         self.plot_style_combo.addItem(self.tr("Graphical"), "graphical")
         self.plot_style_combo.addItem(self.tr("Scientific"), "scientific")
         self.plot_style_combo.setToolTip(self.tr(
-            "Graphical: the interactive dark plot.\n"
-            "Scientific: publication-style figure -- every point with its\n"
-            "error bar, binned points with propagated errors, BJD_TDB time\n"
-            "axis, one panel per night.  Save Plot writes it as a 300 dpi\n"
-            "PNG, PDF or SVG."))
+            "Graphical: the interactive dark plot; the wheel zooms, dragging pans "
+            "and right-click offers View All. Scientific: a publication-style "
+            "figure with error bars, binned points and a BJD_TDB time axis (JD "
+            "UTC if the field isn't plate-solved)."))
+        plot_lbl.setToolTip(self.plot_style_combo.toolTip())
         self.plot_units_label = QLabel("Y:")
         self.plot_units_combo = QComboBox()
         self.plot_units_combo.addItem(self.tr("Relative flux"), "flux")
@@ -1475,6 +1593,7 @@ class ExoPlanetWindow(QDialog):
         self.plot_units_combo.setToolTip(self.tr(
             "Scientific plot y axis: relative flux, or differential magnitude\n"
             "(-2.5 log10 of the relative flux; brighter is up)."))
+        self.plot_units_label.setToolTip(self.plot_units_combo.toolTip())
         self.plot_bin_combo = QComboBox()
         for lab, mins in ((self.tr("No bins"), 0), (self.tr("5-min bins"), 5), (self.tr("10-min bins"), 10),
                           (self.tr("15-min bins"), 15), (self.tr("30-min bins"), 30)):
@@ -1484,6 +1603,9 @@ class ExoPlanetWindow(QDialog):
             "bar is the propagated error, scaled up by the bin's own scatter\n"
             "when the points disagree more than their error bars allow."))
         self.save_plot_btn = QPushButton(self.tr("Save Plot…"))
+        self.save_plot_btn.setToolTip(self.tr(
+            "Save the plot as shown: Scientific as a 300 dpi PNG, a PDF or an SVG; "
+            "Graphical as a PNG screenshot."))
         self.save_plot_btn.clicked.connect(self.save_plot)
         for cb, key, default in ((self.plot_style_combo, "Exoplanet/plot_style", "graphical"),
                                  (self.plot_units_combo, "Exoplanet/plot_units", "flux"),
@@ -1526,36 +1648,37 @@ class ExoPlanetWindow(QDialog):
 
         # — Bottom rows —
         row1 = QHBoxLayout()
-        row1.addWidget(QLabel(self.tr("Min depth / amplitude (ppt):")))
+        threshold_lbl = QLabel(self.tr("Min depth / amplitude (ppt):"))
+        row1.addWidget(threshold_lbl)
         self.threshold_slider = QSlider(Qt.Orientation.Horizontal)
         self.threshold_slider.setRange(0, 100)
         self.threshold_slider.setValue(5)
         self.threshold_slider.setToolTip(self.tr(
-            "A star is flagged when its best single dip is at least this deep\n"
-            "(DIP), or its smoothed light curve spans at least this much (VAR),\n"
-            "AND the signal clears the significance below.  Hot Jupiters are\n"
-            "typically 5-25 ppt deep."))
+            "A star is flagged when its best single dip is at least this deep "
+            "(DIP), or its smoothed light curve spans at least this much (VAR), "
+            "and the signal also clears Min significance. 1 ppt = 0.1%; hot "
+            "Jupiters are typically 5-25 ppt deep."))
+        threshold_lbl.setToolTip(self.threshold_slider.toolTip())
         row1.addWidget(self.threshold_slider)
         self.threshold_value_label = QLabel(f"{self.threshold_slider.value()} ppt")
+        self.threshold_value_label.setToolTip(self.threshold_slider.toolTip())
         row1.addWidget(self.threshold_value_label)
 
         row1.addSpacing(16)
-        row1.addWidget(QLabel(self.tr("Min significance (σ):")))
+        snr_lbl = QLabel(self.tr("Min significance (σ):"))
+        row1.addWidget(snr_lbl)
         self.temporal_snr_spin = QDoubleSpinBox()
         self.temporal_snr_spin.setRange(0.0, 100.0)
         self.temporal_snr_spin.setSingleStep(0.5)
         self.temporal_snr_spin.setValue(7.0)
         self.temporal_snr_spin.setDecimals(1)
         self.temporal_snr_spin.setToolTip(self.tr(
-            "DIP: signal-to-noise of the best box-shaped dip, fitted jointly\n"
-            "with the detrend baseline, against white noise PLUS the red noise\n"
-            "measured at the dip's own duration (Pont et al. 2006).  Correlated\n"
-            "wander therefore can't masquerade as a transit.\n\n"
-            "VAR: significance of smooth variability from the von Neumann ratio\n"
-            "(how much more alike neighbouring points are than white noise\n"
-            "allows).\n\n"
-            "~7σ is the usual single-transit detection threshold."
+            "How far above the noise a dip (DIP) or a variation (VAR) must stand "
+            "to be flagged. Higher = fewer, surer flags; ~7σ is the usual "
+            "single-transit threshold. Slow wander counts as noise, so drifts "
+            "don't pass for transits."
         ))
+        snr_lbl.setToolTip(self.temporal_snr_spin.toolTip())
         self.temporal_snr_spin.valueChanged.connect(
             lambda _: self.apply_threshold(self.threshold_slider.value())
         )
@@ -1563,7 +1686,13 @@ class ExoPlanetWindow(QDialog):
 
         row1.addStretch()
         self.identify_btn = QPushButton(self.tr("Identify Star…"))
+        self.identify_btn.setToolTip(self.tr(
+            "Look up the selected star in SIMBAD and VSX (within 15″) and show "
+            "its catalog name, type and V magnitude; a close match also names it "
+            "in the list and plots. Needs a plate-solved field. Available after "
+            "measuring."))
         self.identify_btn.clicked.connect(self.on_identify_star)
+        self.identify_btn.setEnabled(False)
         row1.addWidget(self.identify_btn)
         self.find_star_btn = QPushButton(self.tr("Find Star…"))
         self.find_star_btn.setToolTip(self.tr(
@@ -1573,15 +1702,32 @@ class ExoPlanetWindow(QDialog):
         ))
         self.find_star_btn.clicked.connect(self.on_find_star_by_name)
         row1.addWidget(self.find_star_btn)
+        self.show_ref_btn = QPushButton(self.tr("Reference Frame"))
+        self.show_ref_btn.setToolTip(self.tr(
+            "Open the Reference Frame window again: the measured stars circled on "
+            "the reference frame, where clicking a circle selects that star. "
+            "Available after measuring."))
+        self.show_ref_btn.clicked.connect(self.show_reference_frame)
+        self.show_ref_btn.setEnabled(False)
+        row1.addWidget(self.show_ref_btn)
         self.show_ensemble_btn = QPushButton(self.tr("Show Ensemble Members"))
+        self.show_ensemble_btn.setToolTip(self.tr(
+            "Highlight in light blue, in the list, the comparison stars the selected "
+            "star's light curve is measured against (the stars tagged [COMP]). "
+            "Available after measuring."))
         self.show_ensemble_btn.clicked.connect(self.show_ensemble_members)
+        self.show_ensemble_btn.setEnabled(False)
         self.analyze_btn = QPushButton(self.tr("Analyze Star…"))
+        self.analyze_btn.setToolTip(self.tr(
+            "Search the selected star's light curve for a period (Lomb-Scargle and "
+            "BLS) and show the periodograms, phase folds and a transit-model fit. "
+            "Available after measuring."))
         self.analyze_btn.clicked.connect(self.on_analyze)
         self.fit_transit_btn = QPushButton(self.tr("Fit Transit…"))
         self.fit_transit_btn.setToolTip(self.tr(
-            "EXOTIC-style transit fit of the selected star: archive priors,\n"
-            "aperture and comparison-set optimisation, transit x airmass\n"
-            "model, MCMC uncertainties, BJD_TDB, AAVSO Exoplanet report."))
+            "Fit a planet transit to the selected star (the host) and measure its "
+            "mid-transit time, depth and duration as EXOTIC does, with an AAVSO "
+            "Exoplanet report. Available after measuring."))
         self.fit_transit_btn.clicked.connect(self.on_fit_transit)
         self.fit_transit_btn.setEnabled(False)
 
@@ -1593,13 +1739,24 @@ class ExoPlanetWindow(QDialog):
         row2.addWidget(self.analyze_btn)
         row2.addWidget(self.fit_transit_btn)
         self.fetch_tesscut_btn = QPushButton(self.tr("Query TESScut Light Curve"))
+        self.fetch_tesscut_btn.setToolTip(self.tr(
+            "Download TESS satellite images around the selected star from TESScut "
+            "and plot its TESS light curve, to compare with yours. Available once "
+            "the field is plate-solved."))
         self.fetch_tesscut_btn.setEnabled(False)
         self.fetch_tesscut_btn.clicked.connect(self.query_tesscut)
         row2.addWidget(self.fetch_tesscut_btn)
         self.export_btn = QPushButton(self.tr("Export CSV/FITS"))
+        self.export_btn.setToolTip(self.tr(
+            "Save every star's light curve (times, flux, flags and RA/Dec) as a "
+            "CSV file or FITS tables; pick the type in the save dialog."))
         self.export_btn.clicked.connect(self.export_data)
         row2.addWidget(self.export_btn)
         self.export_aavso_btn = QPushButton(self.tr("Export → AAVSO"))
+        self.export_aavso_btn.setToolTip(self.tr(
+            "Write the selected star's magnitudes as an AAVSO Extended Format file "
+            "for WebObs, calibrated on catalog comparison stars. With color data it "
+            "can write TB, TG and TR in one file."))
         self.export_aavso_btn.clicked.connect(self.export_to_aavso)
         row2.addWidget(self.export_aavso_btn)
 
@@ -1608,6 +1765,15 @@ class ExoPlanetWindow(QDialog):
         main.addLayout(mode_layout)
         main.addLayout(cal_layout)
         main.addLayout(top_layout)
+        # Picking stars is the step nothing else on screen explains.
+        self.pick_hint = QLabel(self.tr(
+            "Select a star by clicking it in the list below, or its circle in the "
+            "Reference Frame window that opens after measuring (Ctrl+click in the "
+            "list, Cmd on a Mac, or Shift+click a circle adds more). Identify, "
+            "Analyze, Fit Transit, TESScut and Export → AAVSO use one selected star."))
+        self.pick_hint.setWordWrap(True)
+        soft_text(self.pick_hint)
+        main.addWidget(self.pick_hint)
         main.addWidget(middle, 1)
         main.addLayout(row1)
         main.addLayout(row2)
@@ -1679,6 +1845,44 @@ class ExoPlanetWindow(QDialog):
         if hasattr(self, '_ref_overlay'):
             self._ref_overlay._update_highlights()
 
+    # ---- "do this first": take the user to the missing step -------------
+
+    def _point_at_load(self, why: str = ""):
+        """Nothing measured yet: point at the button that loads or measures
+        frames in the current mode. `why`, a sentence, goes first."""
+        if self.raw_mode_rb.isChecked():
+            if self.image_paths and self._cached_images:
+                btn, step = self.measure_btn, self.tr(
+                    "Click 2: Measure & Photometry to find the stars and measure "
+                    "their light curves.")
+            else:
+                btn, step = self.load_raw_btn, self.tr(
+                    "Click 1: Load Raw Subs… and pick your frames, then "
+                    "2: Measure & Photometry.")
+        else:
+            btn, step = self.load_aligned_btn, self.tr(
+                "Click Load, Measure & Photometry… and pick your calibrated "
+                "frames; the stars are then found and measured.")
+        point_at(btn, f"{why} {step}" if why else step)
+
+    def _point_at_star_pick(self):
+        """Not exactly one star selected: point at the star list, or at the
+        load / measure button while nothing has been measured."""
+        if self.star_list.count() == 0:
+            self._point_at_load(self.tr("There are no measured stars yet."))
+            return
+        point_at(self.star_list, self.tr(
+            "Select one star first: click it in this list (a plain click, "
+            "without Ctrl/Cmd or Shift), or click its circle in the Reference "
+            "Frame window."))
+
+    def _warn_no_wcs(self, title: str):
+        """No plate solution: nothing in this window fixes that, so say how."""
+        QMessageBox.warning(self, title, self.tr(
+            "This needs a plate-solved field, and the plate solve during "
+            "Measure & Photometry did not succeed. Check the plate solver setup "
+            "in SASpro's Settings, then measure the frames again."))
+
     def open_settings(self):
         dlg = QDialog(self)
         dlg.setWindowTitle(self.tr("Photometry & Analysis Settings"))
@@ -1690,6 +1894,16 @@ class ExoPlanetWindow(QDialog):
         fb.addRow(self.tr("SEP detection σ:"), self.sep_spin)
         self.border_spin = QDoubleSpinBox(); self.border_spin.setRange(0.0, 0.5); self.border_spin.setSingleStep(0.01); self.border_spin.setValue(self.border_fraction)
         fb.addRow(self.tr("Border fraction:"), self.border_spin)
+        for _w, _tip in (
+                (self.sep_spin, self.tr(
+                    "Star detection threshold, in multiples of the background noise. "
+                    "Lower finds more and fainter stars; higher keeps only clear ones. "
+                    "Default 5.")),
+                (self.border_spin, self.tr(
+                    "Stars this close to an edge, as a fraction of the frame size, are "
+                    "not measured: 0.10 skips the outer 10% on every side. Raise it if "
+                    "edge stars drift out of the frame."))):
+            _w.setToolTip(_tip)
         self.aperture_combo = QComboBox()
         self.aperture_combo.addItem(self.tr("Auto (lowest ensemble scatter)"), 0.0)
         for _m in xphot.APERTURE_MULTS:
@@ -1898,6 +2112,9 @@ class ExoPlanetWindow(QDialog):
         cds_form.addRow(self.tr("Status:"), self.cds_status_label)
 
         _test_btn = QPushButton(self.tr("Test now"))
+        _test_btn.setToolTip(self.tr(
+            "Apply the mirror choices above and check which SIMBAD and VizieR "
+            "mirrors answer right now. Takes a few seconds."))
 
         def _test_cds():
             cds_health.set_server_preference(
@@ -1923,12 +2140,17 @@ class ExoPlanetWindow(QDialog):
         form = QFormLayout(ana_box)
         self.ls_samp_spin = QSpinBox(); self.ls_samp_spin.setRange(1, 100); self.ls_samp_spin.setValue(self.ls_samples_per_peak)
         form.addRow(self.tr("LS samples / peak:"), self.ls_samp_spin)
-        self.bls_min_spin = QDoubleSpinBox(); self.bls_min_spin.setRange(0.01, 10.0); self.bls_min_spin.setValue(self.bls_min_period)
+        self.bls_min_spin = QDoubleSpinBox(); self.bls_min_spin.setRange(0.01, 100.0); self.bls_min_spin.setValue(self.bls_min_period)
         form.addRow(self.tr("BLS min period [d]:"), self.bls_min_spin)
-        self.bls_max_spin = QDoubleSpinBox(); self.bls_max_spin.setRange(0.01, 10.0); self.bls_max_spin.setValue(self.bls_max_period)
+        self.bls_max_spin = QDoubleSpinBox(); self.bls_max_spin.setRange(0.01, 100.0); self.bls_max_spin.setValue(self.bls_max_period)
         form.addRow(self.tr("BLS max period [d]:"), self.bls_max_spin)
         self.bls_nper_spin = QSpinBox(); self.bls_nper_spin.setRange(10, 20000); self.bls_nper_spin.setValue(self.bls_n_periods)
         form.addRow(self.tr("BLS # periods:"), self.bls_nper_spin)
+        # Analyze sizes its own period grid, so this one is not shown; the
+        # setting (and its value) is kept for old presets and the reset.
+        self.bls_nper_spin.setVisible(False)
+        if form.labelForField(self.bls_nper_spin) is not None:
+            form.labelForField(self.bls_nper_spin).setVisible(False)
         self.bls_min_frac_spin = QDoubleSpinBox(); self.bls_min_frac_spin.setRange(0.0001, 1.0); self.bls_min_frac_spin.setSingleStep(0.001); self.bls_min_frac_spin.setValue(self.bls_duration_min_frac)
         form.addRow(self.tr("BLS min dur frac:"), self.bls_min_frac_spin)
         self.bls_max_frac_spin = QDoubleSpinBox(); self.bls_max_frac_spin.setRange(0.01, 1.0); self.bls_max_frac_spin.setSingleStep(0.01); self.bls_max_frac_spin.setValue(self.bls_duration_max_frac)
@@ -1936,6 +2158,38 @@ class ExoPlanetWindow(QDialog):
         self.bls_ndur_spin = QSpinBox(); self.bls_ndur_spin.setRange(1, 200); self.bls_ndur_spin.setValue(self.bls_n_durations)
         form.addRow(self.tr("BLS # durations:"), self.bls_ndur_spin)
         layout.addWidget(ana_box)
+        for _w, _tip in (
+                (self.ls_samp_spin, self.tr(
+                    "How finely the Lomb-Scargle search steps through periods, in "
+                    "samples across each peak. Higher = finer, slower. Default 10.")),
+                (self.bls_min_spin, self.tr(
+                    "Shortest period the BLS transit search tries, in days. Default 0.05 d.")),
+                (self.bls_max_spin, self.tr(
+                    "Longest period the BLS search tries, in days; it is held to 95% "
+                    "of the time your frames span. Default 2 d.")),
+                (self.bls_min_frac_spin, self.tr(
+                    "Shortest box (dip) duration tried, as a fraction of each trial "
+                    "period; boxes down to 1 h are tried at every period. Lower finds "
+                    "shorter dips but makes the search slower.")),
+                (self.bls_max_frac_spin, self.tr(
+                    "Longest box (dip) duration tried, as a fraction of each trial period.")),
+                (self.bls_ndur_spin, self.tr(
+                    "How many box durations are tried between the shortest and the "
+                    "longest. More = finer steps, slower."))):
+            _w.setToolTip(_tip)
+        # Each form label shows its field's tooltip too.
+        for _form, _w in ((fb, self.sep_spin), (fb, self.border_spin),
+                          (fb, self.aperture_combo), (fb, self.egain_spin),
+                          (fb, self.adc_combo), (fb, self.bin_combo),
+                          (ef, self.ensemble_spin), (sf, self.field_sigma_spin),
+                          (cds_form, self.cds_server_combo),
+                          (cds_form, self.cds_vizier_combo),
+                          (form, self.ls_samp_spin), (form, self.bls_min_spin),
+                          (form, self.bls_max_spin), (form, self.bls_min_frac_spin),
+                          (form, self.bls_max_frac_spin), (form, self.bls_ndur_spin)):
+            _lab = _form.labelForField(_w)
+            if _lab is not None:
+                _lab.setToolTip(_w.toolTip())
 
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         btns.accepted.connect(dlg.accept)
@@ -2963,7 +3217,8 @@ class ExoPlanetWindow(QDialog):
 
     def calibrate_and_align(self):
         if not self._cached_images:
-            QMessageBox.warning(self, self.tr("Calibrate"), self.tr("Load raw subs first."))
+            point_at(self.load_raw_btn, self.tr(
+                "Click 1: Load Raw Subs… and pick your raw light frames first."))
             return
         self.status_label.setText(self.tr("Calibrating & aligning frames…"))
         self.progress_bar.setVisible(True)
@@ -3010,7 +3265,14 @@ class ExoPlanetWindow(QDialog):
 
     def save_aligned_frames(self):
         if not self._cached_images:
-            QMessageBox.warning(self, self.tr("Save Aligned Frames"), self.tr("No images to save. Run Calibrate & Align first."))
+            if self.raw_mode_rb.isChecked():
+                point_at(self.load_raw_btn, self.tr(
+                    "No frames are loaded. Click 1: Load Raw Subs… and pick your "
+                    "frames, then 1a: Calibrate & Align Subs, then save."))
+            else:
+                point_at(self.load_aligned_btn, self.tr(
+                    "No frames are loaded. Click Load, Measure & Photometry… and "
+                    "pick your frames first."))
             return
         out_dir = QFileDialog.getExistingDirectory(self, self.tr("Choose Output Folder"))
         if not out_dir:
@@ -3322,7 +3584,7 @@ class ExoPlanetWindow(QDialog):
         """
         n_frames = len(self.image_paths)
         if n_frames == 0:
-            QMessageBox.warning(self, self.tr("Photometry"), self.tr("Load frames first."))
+            self._point_at_load()
             return
 
         # 0) ensure frames are cached (binned, with headers and saturation maps)
@@ -3362,7 +3624,10 @@ class ExoPlanetWindow(QDialog):
 
         ref_idx = max(range(n_frames), key=quality)
         if quality(ref_idx) < 0:
-            QMessageBox.warning(self, self.tr("No Stars"), self.tr("No stars found in any frame."))
+            _msg = self.tr("No stars found in any frame. Click the wrench, lower SEP "
+                           "detection σ (default 5) and measure again.")
+            self.status_label.setText(_msg)
+            point_at(self.wrench_button, _msg)
             self.progress_bar.setVisible(False)
             self._shutdown_pool()
             return
@@ -3400,7 +3665,10 @@ class ExoPlanetWindow(QDialog):
                        (ys_all > h * bf) & (ys_all < h * (1 - bf)))
         ref_xy = np.column_stack([xs_all[keep_border], ys_all[keep_border]])
         if len(ref_xy) == 0:
-            QMessageBox.warning(self, self.tr("No Stars"), self.tr("No stars found inside the border margin."))
+            _msg = self.tr("No stars found inside the border margin. Click the wrench, "
+                           "lower Border fraction (default 0.10) and measure again.")
+            self.status_label.setText(_msg)
+            point_at(self.wrench_button, _msg)
             self.progress_bar.setVisible(False)
             self._shutdown_pool()
             return
@@ -3522,6 +3790,8 @@ class ExoPlanetWindow(QDialog):
         self.progress_bar.setVisible(False)
         self.analyze_btn.setEnabled(True)
         self.fit_transit_btn.setEnabled(True)
+        for b in (self.identify_btn, self.show_ensemble_btn, self.show_ref_btn):
+            b.setEnabled(True)
         self._on_threshold_changed(self.threshold_slider.value())
         n_bad = int(np.count_nonzero(np.all((self.flags & xphot.FLAG_BADFRAME) != 0, axis=0)))
         msg = self.tr("{0} stars · ensemble of {1} comps"
@@ -3560,6 +3830,20 @@ class ExoPlanetWindow(QDialog):
             if jd.size:
                 print(f"[Exoplanet] {int(np.count_nonzero(~np.isfinite(jd)))}/{jd.size} frames "
                       "have no usable timestamp — time axis falls back to frame number")
+
+    def _frames_without_time_text(self, limit: int = 10) -> str:
+        """The frames with no timestamp, by file name when known, one per line."""
+        jd = self._frame_jd_utc
+        if jd is None or not len(jd):
+            return self.tr("(no frame times were read)")
+        bad = [int(i) for i in np.flatnonzero(~np.isfinite(np.asarray(jd, dtype=np.float64)))]
+        paths = getattr(self, "image_paths", None) or []
+        names = ([os.path.basename(str(paths[i])) for i in bad] if len(paths) == len(jd)
+                 else [self.tr("frame {0}").format(i + 1) for i in bad])
+        lines = names[:limit]
+        if len(names) > limit:
+            lines.append(self.tr("… and {0} more").format(len(names) - limit))
+        return "\n".join(lines)
 
     def _frame_time_days(self) -> np.ndarray:
         """Days since the first frame (mid-exposure), or a nominal cadence."""
@@ -3902,7 +4186,7 @@ class ExoPlanetWindow(QDialog):
     def on_fit_transit(self):
         sels = self.star_list.selectedItems()
         if len(sels) != 1:
-            QMessageBox.information(self, self.tr("Fit Transit"), self.tr("Select exactly one star (the transit host)."))
+            self._point_at_star_pick()
             return
         idx = sels[0].data(Qt.ItemDataRole.UserRole)
         ctx = self._transit_context(idx)
@@ -3917,7 +4201,7 @@ class ExoPlanetWindow(QDialog):
     def _transit_context(self, idx: int):
         cube = self.phot_cube
         if cube is None:
-            QMessageBox.warning(self, self.tr("Fit Transit"), self.tr("Run photometry first."))
+            self._point_at_load(self.tr("Fit Transit needs measured light curves."))
             return None
         jd = self._frame_jd_utc
         if jd is None or len(jd) != cube.flux.shape[2] or not np.all(np.isfinite(jd)):
@@ -4234,7 +4518,9 @@ class ExoPlanetWindow(QDialog):
 
     def show_ensemble_members(self):
         sels = self.star_list.selectedItems()
-        if len(sels) != 1: return
+        if len(sels) != 1:
+            self._point_at_star_pick()
+            return
         target = sels[0].data(Qt.ItemDataRole.UserRole)
         members = self.ensemble_map.get(target, [])
         for idx in self._last_ensemble:
@@ -4292,6 +4578,23 @@ class ExoPlanetWindow(QDialog):
         )
         self._ref_overlay = dlg
         dlg.show()
+
+    def show_reference_frame(self):
+        """Reopen the Reference Frame window of the last measurement.  Closing
+        it only hides it (it isn't deleted on close), so it comes back as left."""
+        dlg = getattr(self, "_ref_overlay", None)
+        if dlg is None or self.star_list.count() == 0:
+            self._point_at_load(self.tr("The Reference Frame window opens after measuring."))
+            return
+        try:
+            if dlg.isMinimized():
+                dlg.showNormal()
+            else:
+                dlg.show()
+            dlg.raise_()
+            dlg.activateWindow()
+        except RuntimeError:            # its C++ side is gone
+            self._point_at_load(self.tr("The Reference Frame window opens after measuring."))
 
     # ---- plot style: Graphical (pyqtgraph) / Scientific (matplotlib) ---------
 
@@ -4802,6 +5105,9 @@ class ExoPlanetWindow(QDialog):
         GUI stays responsive; a long scan shows a progress dialog with Cancel.
         Returns a namespace of plain float arrays (period, power, duration,
         transit_time, depth), or None when cancelled.
+        `dur_d` is the box durations [d], or a function of a period band
+        (_bls_band) returning that band's durations; then each chunk is cut
+        at the band edges.
         """
         from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
         if what is None:
@@ -4809,7 +5115,17 @@ class ExoPlanetWindow(QDialog):
         periods_d = np.asarray(periods_d, dtype=np.float64)
         n = int(periods_d.size)
         n_chunks = int(min(400, max(1, n // 250)))
-        chunks = np.array_split(periods_d, n_chunks)
+        if callable(dur_d):
+            chunks, durs = [], []
+            for c in np.array_split(periods_d, n_chunks):
+                for piece in np.split(c, np.flatnonzero(np.diff(_bls_band(c))) + 1):
+                    if piece.size:
+                        chunks.append(piece)
+                        durs.append(dur_d(int(_bls_band(piece[:1])[0])))
+            n_chunks = len(chunks)
+        else:
+            chunks = np.array_split(periods_d, n_chunks)
+            durs = [dur_d] * n_chunks
         workers = max(1, min(16, (os.cpu_count() or 2) - 1, n_chunks))
         dlg = None
         if n > 2000:
@@ -4821,7 +5137,7 @@ class ExoPlanetWindow(QDialog):
         out = [None] * n_chunks
         ex = ThreadPoolExecutor(max_workers=workers)
         try:
-            futs = {ex.submit(model.power, c * u.day, dur_d * u.day,
+            futs = {ex.submit(model.power, c * u.day, durs[j] * u.day,
                               objective="snr", oversample=oversample): j
                     for j, c in enumerate(chunks)}
             pending, n_done = set(futs), 0
@@ -5203,7 +5519,8 @@ class ExoPlanetWindow(QDialog):
 
         row = QHBoxLayout()
         row.setContentsMargins(4, 4, 4, 0)
-        row.addWidget(QLabel(self.tr("Fold at:")))
+        fold_lbl = QLabel(self.tr("Fold at:"))
+        row.addWidget(fold_lbl)
         src = QComboBox()
         for lab, p in ((self.tr("Lomb-Scargle peak"), p_ls), (self.tr("2 × Lomb-Scargle peak"), 2.0 * p_ls),
                        (self.tr("BLS period"), p_bls), (self.tr("2 × BLS period"), 2.0 * p_bls)):
@@ -5214,14 +5531,20 @@ class ExoPlanetWindow(QDialog):
             "Period to fold at.  Lomb-Scargle suits smooth variation (pulsating\n"
             "stars); BLS suits eclipses.  An EW binary's two minima put both at\n"
             "half its period: use the 2 × choices.  Type a period for Custom."))
+        fold_lbl.setToolTip(src.toolTip())
         row.addWidget(src)
-        row.addWidget(QLabel(self.tr("Period:")))
+        per_lbl = QLabel(self.tr("Period:"))
+        row.addWidget(per_lbl)
         per = QDoubleSpinBox()
         per.setDecimals(6)
         per.setRange(1e-4, 1e5)
         per.setSingleStep(1e-4)
         per.setSuffix(" d")
         per.setKeyboardTracking(False)
+        per.setToolTip(self.tr(
+            "The period to fold at, in days. Type one and press Enter, or step it "
+            "with the arrows; changing it switches Fold at to Custom."))
+        per_lbl.setToolTip(per.toolTip())
         row.addWidget(per)
         det_cb = QCheckBox(self.tr("Detrended"))
         det_cb.setToolTip(self.tr(
@@ -5319,9 +5642,18 @@ class ExoPlanetWindow(QDialog):
     def on_analyze(self):
         sels = self.star_list.selectedItems()
         if len(sels) != 1:
-            QMessageBox.information(self, self.tr("Analyze"), self.tr("Please select exactly one star."))
+            self._point_at_star_pick()
             return
         idx = sels[0].data(Qt.ItemDataRole.UserRole)
+        if self.times is None:
+            # _set_frame_times leaves `times` empty when any frame has no time.
+            QMessageBox.warning(self, self.tr("Analyze"), self.tr(
+                "Analyze searches for periods in time, so every frame needs an "
+                "observation time (DATE-OBS or MJD-OBS in its header). These "
+                "frames have none:\n{0}\n\nLoad and measure the frames again "
+                "without them, or add DATE-OBS to their headers with the FITS "
+                "Header Modifier first.").format(self._frames_without_time_text()))
+            return
 
         # ── 1. Build raw time/flux arrays ────────────────────────────────────
         t_jd  = self.times.utc.jd                  # full JD
@@ -5384,23 +5716,21 @@ class ExoPlanetWindow(QDialog):
 
         baseline_days = float(np.ptp(t_clean))
         bls_min_p = float(getattr(self, "bls_min_period", 0.5))
-        bls_max_p = min(
-            float(getattr(self, "bls_max_period", 30.0)),
-            0.95 * baseline_days,
-        )
+        bls_max_set = float(getattr(self, "bls_max_period", 30.0))
+        bls_max_p = min(bls_max_set, 0.95 * baseline_days)
         if bls_max_p <= bls_min_p:
             bls_max_p = max(bls_min_p * 2.0, 0.95 * baseline_days)
+        max_held = bls_max_p < 0.99 * bls_max_set
 
-        # Duration grid
-        min_p_for_dur = bls_min_p
+        # Duration grid: fractions of each trial period, one list per period
+        # band (_bls_band_durations).  It used to be fractions of the min
+        # period for every period: 0.7-36 min boxes at the defaults.
         dur_min_frac  = float(getattr(self, "bls_duration_min_frac", 0.01))
         dur_max_frac  = float(getattr(self, "bls_duration_max_frac", 0.10))
         n_durations   = int(getattr(self, "bls_n_durations", 8))
-        dur_grid = np.linspace(
-            dur_min_frac * min_p_for_dur,
-            dur_max_frac * min_p_for_dur,
-            n_durations,
-        )  # days
+
+        def dur_grid(band):     # days
+            return _bls_band_durations(band, dur_min_frac, dur_max_frac, n_durations)
 
         # ── 4. BLS with whitened power + multi-peak scanning ─────────────────
         dy_scalar = _robust_sigma(y_clean)
@@ -5415,24 +5745,53 @@ class ExoPlanetWindow(QDialog):
             dy=np.full_like(y_clean, dy_scalar),
         )
         # astropy's autoperiod grid, uniform in frequency with step
-        # min(duration) / baseline^2 -- capped.  When the cap applies (several
-        # nights), each peak of the coarse scan is refined below at the full
-        # resolution, so only the coarse pass gives up resolution.
+        # min(duration) / baseline^2 -- band by band, since the durations
+        # grow with the period -- capped.  When the cap applies (several
+        # nights), each band is scanned at a fraction k of its peak width,
+        # min(duration) / (baseline x period), with k as small as the cap
+        # allows, and each peak is refined below at the full resolution, so
+        # only the coarse pass gives up resolution.  (A grid uniform in
+        # frequency stepped past the peaks of short boxes at long periods.)
         f_lo, f_hi = 1.0 / bls_max_p, 1.0 / bls_min_p
-        df_full = float(np.min(dur_grid)) / max(baseline_days, 1e-9) ** 2
-        nf_full = int(np.ceil((f_hi - f_lo) / df_full)) + 1
-        nf = int(min(nf_full, self.BLS_MAX_PERIODS))
+        T_d = max(baseline_days, 1e-9)
+        bands = []      # per band: (band, f_start, f_end, full-res step, peak width)
+        for b in range(int(_bls_band([bls_min_p])[0]), int(_bls_band([bls_max_p])[0]) + 1):
+            p_a = max(bls_min_p, _BLS_BAND_RATIO ** b)
+            p_b = min(bls_max_p, _BLS_BAND_RATIO ** (b + 1))
+            if p_b > p_a:
+                d_min = float(np.min(dur_grid(b)))
+                bands.append((b, 1.0 / p_a, 1.0 / p_b, d_min / T_d ** 2, d_min / (T_d * p_b)))
+
+        def band_counts(k):
+            return [int(np.ceil((fa - fb) / max(dff, k * w))) + 1 for _, fa, fb, dff, w in bands]
+
+        nf_full = sum(band_counts(0.0))
+        k_w = 0.0
+        if nf_full > self.BLS_MAX_PERIODS:
+            k_w = 0.5
+            while sum(band_counts(k_w)) > self.BLS_MAX_PERIODS:
+                k_w *= 1.1
+        n_band = band_counts(k_w)
+        nf = sum(n_band)
         coarse = nf < nf_full
-        df_used = (f_hi - f_lo) / max(nf - 1, 1)
+        df_used = {}    # band -> (scan step, full-res step)
+        pieces = []
+        for j, ((b, fa, fb, dff, _w), n) in enumerate(zip(bands, n_band)):
+            last_band = j == len(bands) - 1
+            pieces.append(1.0 / np.linspace(fa, fb, n, endpoint=last_band))
+            df_used[b] = ((fa - fb) / max(n - 1 if last_band else n, 1), dff)
+        periods_scan = np.concatenate(pieces)
         if coarse:
             print(f"[Analyze] BLS: {nf_full:,} periods at full resolution over a "
                   f"{baseline_days:.1f} d baseline; scanning {nf:,}, then refining the peaks")
         prev_status = self.status_label.text()
+        last = getattr(self, "_bls_status", None)    # (status before, status shown) by the last Analyze
+        if last and prev_status == last[1]:
+            prev_status = last[0]                    # don't stack the max-period note
         self.status_label.setText(self.tr("Analyzing star #{0}: box least squares…").format(idx))
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            result = self._bls_scan(bls_model, 1.0 / np.linspace(f_hi, f_lo, nf), dur_grid,
-                                    oversample=10)
+            result = self._bls_scan(bls_model, periods_scan, dur_grid, oversample=10)
         finally:
             QApplication.restoreOverrideCursor()
         if result is None:
@@ -5484,9 +5843,11 @@ class ExoPlanetWindow(QDialog):
                 continue
             if coarse:
                 fc = 1.0 / cand_period
-                n_fine = int(min(4000, max(101, np.ceil(3.0 * df_used / df_full) + 1)))
-                p_grid = 1.0 / np.linspace(min(f_hi, fc + 1.5 * df_used),
-                                           max(f_lo, fc - 1.5 * df_used), n_fine)
+                cb = int(_bls_band([cand_period])[0])
+                d_scan, d_full = df_used[min(df_used, key=lambda bb: abs(bb - cb))]
+                n_fine = int(min(4000, max(101, np.ceil(3.0 * d_scan / d_full) + 1)))
+                p_grid = 1.0 / np.linspace(min(f_hi, fc + 1.5 * d_scan),
+                                           max(f_lo, fc - 1.5 * d_scan), n_fine)
             else:
                 half_w = max(0.01, 0.20 * cand_period)
                 p_grid = np.linspace(max(bls_min_p, cand_period - half_w),
@@ -5575,7 +5936,12 @@ class ExoPlanetWindow(QDialog):
                                         else result.depth[k])) if hasattr(result, "depth") else np.nan
             best_sde        = (float(power_metric[k]) - power_med) / power_std if power_std > 0 else 0.0
 
-        self.status_label.setText(prev_status)
+        held = (self.tr("BLS max period held to {0:.2f} d, 95% of the {1:.2f} d "
+                        "the frames span").format(bls_max_p, baseline_days)
+                if max_held else "")
+        shown = " — ".join(s for s in (prev_status, held) if s)
+        self._bls_status = (prev_status, shown)
+        self.status_label.setText(shown)
 
         # ── 5. Phase fold ────────────────────────────────────────────────────
         # Shown in hours from mid-transit with the limb-darkened transit model
@@ -5761,6 +6127,13 @@ class ExoPlanetWindow(QDialog):
 
         tabs = __import__("PyQt6.QtWidgets", fromlist=["QTabWidget"]).QTabWidget()
         layout.addWidget(tabs)
+        plot_hint = QLabel(self.tr(
+            "In the plots the mouse wheel zooms, dragging pans and right-click "
+            "offers View All; the small A button in a plot's lower-left corner "
+            "shows everything again."))
+        plot_hint.setWordWrap(True)
+        soft_text(plot_hint)
+        layout.addWidget(plot_hint)
 
         # ── Tab 1: Lomb-Scargle ───────────────────────────────────────────────
         pg_ls = pg.PlotWidget(title=self.tr("Lomb–Scargle Periodogram"))
@@ -6201,7 +6574,10 @@ class ExoPlanetWindow(QDialog):
     def on_identify_star(self):
         radec = self.get_selected_star_radec()
         if radec is None:
-            QMessageBox.warning(self, self.tr("Identify Star"), self.tr("Please select exactly one star first."))
+            if self.star_list.selectedItems() and self._wcs is None:
+                self._warn_no_wcs(self.tr("Identify Star"))
+            else:
+                self._point_at_star_pick()
             return
         ra, dec = radec
         sel = self.star_list.selectedItems()
@@ -6253,16 +6629,11 @@ class ExoPlanetWindow(QDialog):
 
     def on_find_star_by_name(self):
         if not self.star_positions:
-            QMessageBox.warning(
-                self, self.tr("Find Star"),
-                self.tr("Run photometry first so there are detected stars to search among.")
-            )
+            self._point_at_load(self.tr("Find Star searches the measured stars, "
+                                        "and there are none yet."))
             return
         if self._wcs is None:
-            QMessageBox.warning(
-                self, self.tr("Find Star"),
-                self.tr("No WCS available — plate-solve during photometry first.")
-            )
+            self._warn_no_wcs(self.tr("Find Star"))
             return
 
         name, ok = QInputDialog.getText(
@@ -6341,7 +6712,8 @@ class ExoPlanetWindow(QDialog):
                 box.setText(self.tr("No SIMBAD or Sesame mirror answered."))
                 box.setInformativeText(self.tr(
                     "Every SIMBAD mirror and every Sesame mirror was tried. You can "
-                    "still select the star directly in the image.\n\n"
+                    "still pick the star yourself: click its circle in the Reference "
+                    "Frame window, or click it in the star list.\n\n"
                     "CDS status: https://cds.unistra.fr"
                 ))
                 box.setDetailedText(self.tr(
@@ -6402,7 +6774,9 @@ class ExoPlanetWindow(QDialog):
                         "detected star (#{5}) is {6:.1f} px away — beyond\n"
                         "the {7:.1f} px tolerance.\n\n"
                         "The star may have been rejected by SEP (too faint / near\n"
-                        "the border) or the frame doesn't cover it.").format(
+                        "the border) or the frame doesn't cover it. For a faint or\n"
+                        "edge star, lower SEP detection σ or Border fraction under\n"
+                        "the wrench and measure again.").format(
                     name, ra_deg, dec_deg, xd, yd, i_near, d_near, tol_px)
             )
             return
@@ -6573,15 +6947,41 @@ class ExoPlanetWindow(QDialog):
             print(f"[DEBUG] UCAC4 name/vmag parse failed: {e}")
             return None, None
 
+    def _xp_check_star(self, ra_deg, dec_deg, radius_arcsec=3.0):
+        """
+        Gaia XP B, V and Cousins R of the local-library star at (ra, dec):
+        {"label", "B", "V", "R", "source_id"}, or None. Offline, so a check
+        star is still named and calibrated when SIMBAD and every VizieR
+        mirror are down. The label is the Gaia position: KNAME allows 20
+        characters and "Gaia DR3 <id>" needs 28.
+        """
+        try:
+            hit = _xpphot.xp_jkc_near([(float(ra_deg), float(dec_deg))],
+                                      radius_arcsec=radius_arcsec).get(0)
+        except Exception as e:
+            print(f"[DEBUG] Gaia XP check-star lookup unavailable: {e}")
+            return None
+        if hit is None:
+            return None
+        return {"label": _xpphot.aavso_coord_label(hit["ra"], hit["dec"]),
+                "B": hit["B"], "V": hit["V"], "R": hit["R"],
+                "source_id": hit["source_id"]}
+
     # ---------------- Export ----------------
 
     def export_data(self):
-        if self.fluxes is None or self.times is None:
-            QMessageBox.warning(self, self.tr("Export"), self.tr("No photometry to export. Run Measure & Photometry first."))
+        if self.fluxes is None:
+            self._point_at_load(self.tr("There is no photometry to export yet."))
+            return
+        if self.times is None:
+            QMessageBox.warning(self, self.tr("Export"), self.tr(
+                "Some frames carry no observation time (DATE-OBS or MJD-OBS in the "
+                "header), so the light curves can't be exported with times. Load "
+                "the frames again without those."))
             return
         wcs = self._wcs
         if wcs is None:
-            QMessageBox.warning(self, self.tr("Export"), self.tr("No WCS available. Run plate solve during photometry first."))
+            self._warn_no_wcs(self.tr("Export"))
             return
 
         dlg = QFileDialog(self, self.tr("Export Light Curves"))
@@ -6840,17 +7240,22 @@ class ExoPlanetWindow(QDialog):
                 "skipped and this export falls back to a single comparison "
                 "star."
             ).format(n_resolved, n_tried))
+            # The Gaia XP tier runs inside the export now (first, ahead of
+            # APASS), so the old advice (run the Magnitude tool first) is
+            # gone: this only shows when the library is missing or too few of
+            # these stars are in it, and the online catalogs failed too.
             box.setInformativeText(self.tr(
                 "This is a catalog lookup failure, not a thin field: APASS "
-                "and/or UCAC4 could not be reached.\n\n"
+                "and/or UCAC4 could not be reached, and the local Gaia XP "
+                "library did not cover enough of these stars.\n\n"
                 "Try another mirror under the wrench \u2192 CDS / SIMBAD "
                 "\u2192 VizieR mirror. During a Strasbourg outage the "
                 "mirrors still serve the viz-bin interface this tool uses; "
                 "only VizieR's TAP service is unmirrored.\n\n"
-                "Offline alternative: open this frame as a document and run "
-                "the Magnitude tool's Step 1 (Fetch Catalog Stars). That "
-                "caches comparison magnitudes from the local Gaia XP "
-                "library and needs no network at all."
+                "The Gaia XP library needs no network and covers stars to "
+                "G 15. If it isn't installed, install it with the Gaia "
+                "Database tool: this export uses it first, ahead of APASS "
+                "and UCAC4."
             ))
             box.setDetailedText("\n".join(errs))
             box.exec()
@@ -6865,9 +7270,9 @@ class ExoPlanetWindow(QDialog):
     def _catalog_bvr_mags_for_members(self, members, wcs):
         """Fetch Johnson B, V and an R-band anchor (Cousins Rc if available,
         else Sloan r') for as many ensemble members as possible.  Same
-        3-tier resolution as _catalog_vmags_for_members: MagTool cache →
+        tiers as _catalog_vmags_for_members: local Gaia XP → MagTool cache →
         APASS DR9 → UCAC4.  R_is_sloan flags when the R value is really
-        Sloan r' (for AAVSO NOTES honesty)."""
+        Sloan r' (for AAVSO NOTES honesty); Gaia XP's R is Cousins."""
         import numpy as _np
         out = {}
         self._catalog_errors = []
@@ -6936,21 +7341,42 @@ class ExoPlanetWindow(QDialog):
                     if entry["V"] is not None or entry["B"] is not None or entry["R"] is not None:
                         out[mkeys[t]] = entry
 
-        # 1) Magnitude tool's cached catalog (no network) — expect V (± B/R)
+        # 1) Gaia DR3 XP from the local library, FIRST (Frank, 2026-12-03).
+        #    Johnson B/V and Cousins R calibrated on Landolt standards to
+        #    0.010-0.015 mag (gaia_xp_photometry): tighter than APASS, whose
+        #    field zero points wander by 0.01-0.09 mag, and a true Cousins R
+        #    where APASS/UCAC4 only have Sloan r' (TR came out 0.18 mag faint
+        #    on r'). Offline, so a CDS outage no longer touches the ensemble.
+        #    The online tiers below only fill stars XP lacks (G > 15).
+        hs = self._gaia_xp_hits(mkeys, mras, mdecs, out, TOL)
+        if hs:
+            _apply_catalog([h["ra"] for h in hs], [h["dec"] for h in hs],
+                           [h["V"] for h in hs], [h["B"] for h in hs],
+                           [h["R"] for h in hs], r_is_sloan=False, source="GaiaXP")
+            print(f"[DEBUG] Gaia XP (local): "
+                  f"{sum(1 for v in out.values() if v['source'] == 'GaiaXP')} comparison stars")
+
+        # 2) Magnitude tool's cached catalog (no network) — expect V (± B/R).
+        #    Its XP stars are the same magnitudes as tier 1, so this only adds
+        #    the SIMBAD/APASS stars it merged in.
         try:
             from setiastro.saspro.plate_solver import _active_doc_from_parent
             doc = _active_doc_from_parent(self.parent())
             meta = getattr(doc, "metadata", {}) or {}
-            cat = meta.get("SFCC_star_list") or []
-            if cat:
-                _apply_catalog(
-                    [c.get("ra") for c in cat],
-                    [c.get("dec") for c in cat],
-                    [c.get("Vmag") for c in cat],
-                    [c.get("Bmag") for c in cat],
-                    [c.get("Rmag") for c in cat],
-                    r_is_sloan=False, source="MagTool",
-                )
+            cat = [c for c in (meta.get("SFCC_star_list") or [])
+                   if isinstance(c, dict) and not _xpphot.is_stale_xp_star(c)]
+            # Its Gaia XP stars are labelled as such in NOTES.
+            for part, src in (([c for c in cat if c.get("gaia_source_id") is not None], "GaiaXP"),
+                              ([c for c in cat if c.get("gaia_source_id") is None], "MagTool")):
+                if part:
+                    _apply_catalog(
+                        [c.get("ra") for c in part],
+                        [c.get("dec") for c in part],
+                        [c.get("Vmag") for c in part],
+                        [c.get("Bmag") for c in part],
+                        [c.get("Rmag") for c in part],
+                        r_is_sloan=False, source=src,
+                    )
         except Exception:
             pass
 
@@ -6959,7 +7385,7 @@ class ExoPlanetWindow(QDialog):
             rad = c0.separation(member_sc).max() * 1.15 + 30 * u.arcsec
             return c0, rad
 
-        # 2) APASS DR9 — Vmag, Bmag, r'mag (Sloan) → R proxy
+        # 3) APASS DR9 — Vmag, Bmag, r'mag (Sloan) → R proxy
         if any(m not in out for m in mkeys):
             try:
                 c0, rad = _cone()
@@ -6988,7 +7414,7 @@ class ExoPlanetWindow(QDialog):
             except Exception as _e:
                 self._note_catalog_failure("APASS9", _e)
 
-        # 3) UCAC4 — Vmag (APASS-derived), Bmag, rmag (Sloan) → R proxy
+        # 4) UCAC4 — Vmag (APASS-derived), Bmag, rmag (Sloan) → R proxy
         if any(m not in out for m in mkeys):
             try:
                 c0, rad = _cone()
@@ -7013,6 +7439,25 @@ class ExoPlanetWindow(QDialog):
 
         return out
 
+    def _gaia_xp_hits(self, mkeys, mras, mdecs, out, tol):
+        """Local Gaia XP stars (xp_jkc_near hit dicts) at the members `out`
+        doesn't hold yet. The caller applies them with its own _apply_catalog,
+        so they get the same sky match and tolerance as the online tiers. A
+        missing library or an empty result is recorded as a failed tier."""
+        todo = [i for i, m in enumerate(mkeys) if m not in out]
+        try:
+            hits = _xpphot.xp_jkc_near([(mras[i], mdecs[i]) for i in todo],
+                                       radius_arcsec=float(tol.to_value(u.arcsec)))
+        except Exception as _e:
+            self._note_catalog_failure("Gaia XP (local)", _e)
+            return []
+        if not hits:
+            self._note_catalog_failure(
+                "Gaia XP (local)",
+                RuntimeError("no library star (G <= 15) at these positions"))
+            return []
+        return list(hits.values())
+
     # ------------------------------------------------------------------
     # Multi-band AAVSO export path (TB + TG + TR interleaved in one file).
     # ------------------------------------------------------------------
@@ -7024,7 +7469,7 @@ class ExoPlanetWindow(QDialog):
         catalog can't cover that band."""
         wcs = self._wcs
         if wcs is None:
-            QMessageBox.warning(self, self.tr("Export AAVSO"), self.tr("No WCS available."))
+            self._warn_no_wcs(self.tr("Export AAVSO"))
             return
         if self.raw_flux_rgb is None or self.raw_flux_err_rgb is None:
             QMessageBox.warning(self, self.tr("Export AAVSO"),
@@ -7086,16 +7531,30 @@ class ExoPlanetWindow(QDialog):
         # Brightness-matched, constant, nearby -- see _check_star_candidates.
         members = self._check_star_candidates(idx)
 
-        # Check star: first candidate SIMBAD (or UCAC4) can name with a V mag.
+        # Check star: first candidate SIMBAD (or UCAC4) can name with a V mag,
+        # else the first one the local Gaia XP library has -- which during a
+        # CDS outage is the only way any candidate gets named. When XP has
+        # the star, its B/V/R are used even for a SIMBAD-named one: SIMBAD
+        # gives V only, and for a faint field star that V is often Tycho's
+        # (0.37 mag off the XP and ensemble value on TYC 4801-305-1).
         kname = None; k_idx = None; kstar_catalog = None
         for m in members:
             x, y = self.star_positions[m]
             bf = getattr(self, "_wcs_bin_factor", 1)
             sky = wcs.pixel_to_world(x * bf, y * bf)
             name, v = self._query_simbad_name_and_vmag(sky.ra.deg, sky.dec.deg)
+            xp = self._xp_check_star(sky.ra.deg, sky.dec.deg)
             if name and (v is not None) and np.isfinite(v):
-                kname, k_idx = _aavso_starid(name), m
-                kstar_catalog = {"Vmag": float(v), "Bmag": None, "Rmag": None}
+                kname, k_idx = _aavso_kname(name, sky.ra.deg, sky.dec.deg), m
+                kstar_catalog = ({"Vmag": xp["V"], "Bmag": xp["B"], "Rmag": xp["R"]}
+                                 if xp is not None else
+                                 {"Vmag": float(v), "Bmag": None, "Rmag": None})
+                break
+            if xp is not None:
+                kname, k_idx = xp["label"], m
+                kstar_catalog = {"Vmag": xp["V"], "Bmag": xp["B"], "Rmag": xp["R"]}
+                print(f"[DEBUG] check star from local Gaia XP: Gaia DR3 "
+                      f"{xp['source_id']} as {kname}")
                 break
         if kname is None:
             kname, ok = QInputDialog.getText(
@@ -7195,6 +7654,18 @@ class ExoPlanetWindow(QDialog):
                 [m for m in comp_members if m in cmap and cmap[m].get(band_key) is not None],
                 dtype=int
             )
+            # Sloan r' (APASS/UCAC4) and Cousins R (Gaia XP) differ by ~0.2 mag,
+            # so one R zero point must not mix them: keep whichever system more
+            # comps carry. The Sloan note goes on only if Sloan is what's used.
+            r_note_ch = ""
+            if ch == "R" and comp_idx_all.size:
+                _sl = np.array([bool(cmap[int(m)].get("R_is_sloan")) for m in comp_idx_all])
+                if _sl.any() and not _sl.all():
+                    _keep_sl = _sl.sum() >= (~_sl).sum()
+                    comp_idx_all = comp_idx_all[_sl if _keep_sl else ~_sl]
+                    _sl = _sl[_sl if _keep_sl else ~_sl]
+                if _sl.all():
+                    r_note_ch = r_note_extra
             comp_mag = np.array(
                 [cmap[m][band_key] for m in comp_idx_all], dtype=float
             )
@@ -7236,10 +7707,10 @@ class ExoPlanetWindow(QDialog):
                                    + np.nan_to_num(SEM_t) ** 2 + fn ** 2 + floor ** 2)
                 bad = ~np.isfinite(mags) | (F_T <= 0) | (n_t < 1)
                 n_ens = int(np.count_nonzero(keepC))
+                _cats = _note_catalogs(cmap[int(m)]["source"] for m in comp_idx_all[keepC])
                 note = (f"{filt}: ensemble ZP N={n_ens} vs catalog {band_key}"
-                        f"; err incl SEM+{floor:.2f}floor")
-                if ch == "R" and r_note_extra:
-                    note += r_note_extra
+                        f" ({_cats}); err incl SEM+{floor:.2f}floor")
+                note += r_note_ch
                 # AAVSO ENSEMBLE requires a check star, and for ensemble the
                 # KMAG field is that star's magnitude standardised through the
                 # SAME ensemble ZP (not its catalog value, not a raw
@@ -7277,13 +7748,13 @@ class ExoPlanetWindow(QDialog):
                     merr  = np.sqrt((LOGC ** 2) * frac2 + 2.0 * fn ** 2 + floor ** 2)
                 bad = ~np.isfinite(mags) | (F_T <= 0) | (F_C <= 0)
                 note = (f"{filt}: single-comparison vs member #{c_idx} "
-                        f"({band_key}={c_mag:.3f}); err incl {floor:.2f}floor"
+                        f"({band_key}={c_mag:.3f} {_note_catalogs([cmap[c_idx]['source']])})"
+                        f"; err incl {floor:.2f}floor"
                         f"; ensemble not used: {comp_idx_all.size} of "
                         f"{len(comp_members)} field stars had a catalog "
                         f"{band_key} (need 3)"
                         + self._catalog_failure_note())
-                if ch == "R" and r_note_extra:
-                    note += r_note_extra
+                note += r_note_ch
                 # NOT an ensemble: classic differential photometry, so CNAME is
                 # the comparison and CMAG/KMAG are raw INSTRUMENTAL mags (target
                 # standardised to the comp's catalog mag). Keep the independent
@@ -7365,6 +7836,8 @@ class ExoPlanetWindow(QDialog):
                           + f", +{len(_ids) - _MAX_IDS} more")
         else:
             comps_note = "comps[RA/Dec]: " + ", ".join(_ids)
+        if any(cmap.get(int(m), {}).get("source") == "GaiaXP" for m in used_comps):
+            comps_note = f"{comps_note}; {_XP_NOTE}" if comps_note else _XP_NOTE
 
         # -- Assemble AavsoRow list frame-by-frame -------------------------
         # Track per-band skip reasons so the summary popup can tell the
@@ -7489,11 +7962,13 @@ class ExoPlanetWindow(QDialog):
     def _catalog_vmags_for_members(self, members, wcs):
         """Return {member_index: (Vmag, source)} for as many ensemble members as
         we can attach a Johnson V catalog magnitude to. Tries, in order:
-          1) the Magnitude tool's cached catalog on the active doc
-             (metadata["SFCC_star_list"]) -- real/anchored Johnson V
-             (APASS / SIMBAD / Gaia-XP), so no network call when it's present;
-          2) APASS DR9 (VizieR II/336/apass9) -- Johnson V directly;
-          3) UCAC4 (VizieR I/322A/out) -- APASS-derived Johnson V.
+          1) the local Gaia XP library -- synthetic Johnson V, Landolt-
+             calibrated, offline (first since 2026-12-03; see
+             _catalog_bvr_mags_for_members);
+          2) the Magnitude tool's cached catalog on the active doc
+             (metadata["SFCC_star_list"]) -- its non-XP (SIMBAD / APASS) stars;
+          3) APASS DR9 (VizieR II/336/apass9) -- Johnson V directly;
+          4) UCAC4 (VizieR I/322A/out) -- APASS-derived Johnson V.
         Matching is done in SKY coordinates, so it is valid even though the two
         tools may sit on different pixel grids. Never raises: on any failure a
         member is simply left unresolved and the caller falls back to the
@@ -7553,16 +8028,27 @@ class ExoPlanetWindow(QDialog):
                 if sp <= TOL:
                     out[mkeys[t]] = (float(cvm[int(ic)]), source)
 
-        # 1) Magnitude tool's cached catalog (no network)
+        # 1) local Gaia XP first -- see _catalog_bvr_mags_for_members
+        hs = self._gaia_xp_hits(mkeys, mras, mdecs, out, TOL)
+        if hs:
+            _apply_catalog([h["ra"] for h in hs], [h["dec"] for h in hs],
+                           [h["V"] for h in hs], "GaiaXP")
+            print(f"[DEBUG] Gaia XP (local): "
+                  f"{sum(1 for v in out.values() if v[1] == 'GaiaXP')} comparison stars")
+
+        # 2) Magnitude tool's cached catalog (no network)
         try:
             from setiastro.saspro.plate_solver import _active_doc_from_parent
             doc = _active_doc_from_parent(self.parent())
             meta = getattr(doc, "metadata", {}) or {}
-            cat = meta.get("SFCC_star_list") or []
-            if cat:
-                _apply_catalog([c.get("ra") for c in cat],
-                               [c.get("dec") for c in cat],
-                               [c.get("Vmag") for c in cat], "MagTool")
+            cat = [c for c in (meta.get("SFCC_star_list") or [])
+                   if isinstance(c, dict) and not _xpphot.is_stale_xp_star(c)]
+            for part, src in (([c for c in cat if c.get("gaia_source_id") is not None], "GaiaXP"),
+                              ([c for c in cat if c.get("gaia_source_id") is None], "MagTool")):
+                if part:
+                    _apply_catalog([c.get("ra") for c in part],
+                                   [c.get("dec") for c in part],
+                                   [c.get("Vmag") for c in part], src)
         except Exception:
             pass
 
@@ -7571,7 +8057,7 @@ class ExoPlanetWindow(QDialog):
             rad = c0.separation(member_sc).max() * 1.15 + 30 * u.arcsec
             return c0, rad
 
-        # 2) APASS DR9  then  3) UCAC4  -- only for members still unresolved
+        # 3) APASS DR9  then  4) UCAC4  -- only for members still unresolved
         for cat_id, source in (("II/336/apass9", "APASS9"), ("I/322A/out", "UCAC4")):
             if not any(m not in out for m in mkeys):
                 break
@@ -7592,17 +8078,23 @@ class ExoPlanetWindow(QDialog):
         return out
 
     def export_to_aavso(self):
-        if getattr(self, "fluxes", None) is None or getattr(self, "times", None) is None:
-            QMessageBox.warning(self, self.tr("Export AAVSO"), self.tr("No photometry available. Run Measure & Photometry first."))
+        if getattr(self, "fluxes", None) is None:
+            self._point_at_load(self.tr("There is no photometry to export yet."))
+            return
+        if getattr(self, "times", None) is None:
+            QMessageBox.warning(self, self.tr("Export AAVSO"), self.tr(
+                "Some frames carry no observation time (DATE-OBS or MJD-OBS in the "
+                "header), and every AAVSO row needs one. Load the frames again "
+                "without those."))
             return
         wcs = self._wcs
         if wcs is None:
-            QMessageBox.warning(self, self.tr("Export AAVSO"), self.tr("No WCS available. Plate-solve first."))
+            self._warn_no_wcs(self.tr("Export AAVSO"))
             return
 
         sels = self.star_list.selectedItems()
         if len(sels) != 1:
-            QMessageBox.warning(self, self.tr("Export AAVSO"), self.tr("Please select exactly one star before exporting."))
+            self._point_at_star_pick()
             return
         idx = sels[0].data(Qt.ItemDataRole.UserRole)
 
@@ -7681,8 +8173,17 @@ class ExoPlanetWindow(QDialog):
             sky = wcs.pixel_to_world(x * bin_factor, y * bin_factor)
 
             name, v = self._query_simbad_name_and_vmag(sky.ra.deg, sky.dec.deg)
+            # Gaia XP: the V when it has the star, the whole check star when
+            # nothing else can name it (as in _export_aavso_multiband).
+            xp = self._xp_check_star(sky.ra.deg, sky.dec.deg)
             if name and (v is not None) and np.isfinite(v):
-                kname, kmag, k_idx = _aavso_starid(name), v, m
+                kname, k_idx = _aavso_kname(name, sky.ra.deg, sky.dec.deg), m
+                kmag = xp["V"] if xp is not None else v
+                break
+            if xp is not None:
+                kname, kmag, k_idx = xp["label"], xp["V"], m
+                print(f"[DEBUG] check star from local Gaia XP: Gaia DR3 "
+                      f"{xp['source_id']} as {kname}")
                 break
         if kname is None:
             kname, ok = QInputDialog.getText(self, self.tr("Check Star Name"), self.tr("Could not auto-identify a check star. Enter check-star ID:"))
@@ -7862,11 +8363,14 @@ class ExoPlanetWindow(QDialog):
             cmag_field  = "na"
             kname_field = kname
             kmag_field  = f"{float(np.median(_K)):.3f}" if _K.size else "na"
-            note_field  = (f"ensemble ZP=median(Vcat+2.5log10 F) N={n_ens}; "
+            note_field  = (f"ensemble ZP=median(Vcat+2.5log10 F) N={n_ens} "
+                           f"({_note_catalogs(vmap[m][1] for m in _used)}); "
                            f"err incl SEM+{floor:.2f}floor")
             _cn = _comp_radec_labels(_used)
             if _cn:
                 note_field += f"; comps[RA/Dec]: {_cn}"
+            if any(vmap[m][1] == "GaiaXP" for m in _used):
+                note_field += f"; {_XP_NOTE}"
         else:
             # Fallback: single-comparison vs the check star, raw-flux ratio.
             F_C    = np.asarray(self.raw_flux[k_idx, :],     dtype=np.float64)
@@ -7969,7 +8473,10 @@ class ExoPlanetWindow(QDialog):
     def query_tesscut(self):
         radec = self.get_selected_star_radec()
         if radec is None:
-            QMessageBox.warning(self, self.tr("No Star Selected"), self.tr("Please select a star from the list to fetch TESScut data."))
+            if self.star_list.selectedItems() and self._wcs is None:
+                self._warn_no_wcs(self.tr("TESScut"))
+            else:
+                self._point_at_star_pick()
             return
         ra, dec = radec
         print(f"[DEBUG] TESScut Query Requested for RA={ra:.6f}, Dec={dec:.6f}")

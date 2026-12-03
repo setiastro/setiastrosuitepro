@@ -56,6 +56,7 @@ The inputs stay in their own files. Apply writes a new view, <b>HDR Composition<
 <h3>Binarizing threshold</h3>
 <p>Default 0.800. Lower it when cores clip earlier than that, for example a stack whose stars flatten at 0.6. Raise it only when bright-but-real pixels are being replaced.</p>
 <p>A stack does not clip at one level. Each sub is scaled before it is averaged, so cores can flatten anywhere from about 0.7 to 1.0 in the same master. When a core flattens below the threshold, the status line says so and gives a threshold that rebuilds it.</p>
+<p>When Apply cannot measure a scale factor, the fix is a <b>higher</b> threshold, not a lower one. The scale is measured only on pixels below 90 % of the threshold in both frames, so a lower threshold leaves even fewer of them. The message offers a threshold worked out from the frames (the lowest that leaves enough pixels to measure, and never above the long frame's clip) and retries with it.</p>
 <h3>Mask growth</h3>
 <p>Default 1 px. Increase it when a halo of blooming or a hard ring remains just outside the replaced core.</p>
 <h3>Mask smoothness</h3>

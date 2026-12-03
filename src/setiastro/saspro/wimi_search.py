@@ -12,7 +12,9 @@ fills while the archives are still working.
 Archives fail in their own ways, so each provider is checked once up front:
 SIMBAD and VizieR go through cds_health's mirror selection (one forced re-check
 for VizieR, whose probe flaps on a slow mirror), and a provider that is down
-marks its sources "unavailable" in one go instead of timing each of them out.
+marks its sources "unavailable" in one go instead of timing each of them out --
+except the ones another archive also holds (Source.alt), which ask that one.
+A source whose own query fails tries its other archive too.
 """
 from __future__ import annotations
 
@@ -99,34 +101,56 @@ class CatalogSearch(QThread):
                     ok, why = False, f"{type(e).__name__}: {e}"
                 if not ok:
                     down[p] = why or "unavailable"
+        # A source whose provider is down still runs when another archive holds
+        # its catalog (Source.alt: most VizieR catalogs are mirrored at HEASARC).
         todo = []
         for s in runnable:
-            if s.provider in down:
-                report(s.key, UNAVAILABLE, msg=down[s.provider])
+            if s.provider not in down:
+                todo.append((s, False))
+            elif s.alt and s.alt_provider not in down:
+                todo.append((s, True))
             else:
-                todo.append(s)
+                report(s.key, UNAVAILABLE, msg=down[s.provider])
 
-        sems = {p: threading.Semaphore(ws.PROVIDER_CONCURRENCY.get(p, 2)) for p in providers}
-        started: dict = {}
+        sems = {p: threading.Semaphore(ws.PROVIDER_CONCURRENCY.get(p, 2))
+                for p in set(ws.PROVIDERS) | providers}
+        deadline: dict = {}
 
-        def work(src):
-            with sems[src.provider]:
+        def attempt(src, run_src):
+            """One archive's try, holding only that archive's semaphore."""
+            with sems[run_src.provider]:
                 if self._cancel.is_set():
-                    return src, None, "cancelled", 0.0
-                started[src.key] = time.time()
-                self.sourceState.emit(src.key, RUNNING, 0, 0.0, "")
-                t0 = time.time()
+                    return None, "cancelled"
+                deadline[src.key] = time.time() + run_src.timeout + 5.0
                 try:
-                    hits = src.query(q)
-                    if q.otypes:
-                        hits = [h for h in hits if h.get("short_type") in q.otypes]
-                    return src, hits, "", time.time() - t0
+                    return run_src.query(q), ""
+                except ws.NoRows as e:
+                    return None, str(e)
                 except Exception as e:                   # noqa: BLE001
-                    return src, None, f"{type(e).__name__}: {e}", time.time() - t0
+                    return None, f"{type(e).__name__}: {e}"
+
+        def work(src, use_alt):
+            self.sourceState.emit(src.key, RUNNING, 0, 0.0, "")
+            t0 = time.time()
+            run_src = src.via_alt() if use_alt else src
+            hits, err = attempt(src, run_src)
+            note = f"via {run_src.provider_label}" if use_alt else ""
+            if hits is None and err != "cancelled" and not use_alt and src.alt \
+                    and not self._cancel.is_set():
+                alt_src = src.via_alt()                 # e.g. VizieR failed: ask HEASARC
+                hits, err2 = attempt(src, alt_src)
+                note = f"via {alt_src.provider_label} ({src.provider_label}: {err})"
+                if hits is None:
+                    err = f"{err}; {alt_src.provider_label}: {err2}"
+            if hits is None:
+                return src, None, err, time.time() - t0
+            if q.otypes:
+                hits = [h for h in hits if h.get("short_type") in q.otypes]
+            return src, hits, note, time.time() - t0
 
         pool = ThreadPoolExecutor(max_workers=max(1, min(14, len(todo))),
                                   thread_name_prefix="wimi-src")
-        futs = {pool.submit(work, s): s for s in todo}
+        futs = {pool.submit(work, s, use_alt): s for s, use_alt in todo}
         pending = set(futs)
         last_partial = 0.0
         dirty = False
@@ -145,16 +169,16 @@ class CatalogSearch(QThread):
                         report(src.key, CANCELLED if err == "cancelled" else FAILED, 0, secs, err)
                         continue
                     hits_by_key[src.key] = hits
-                    report(src.key, OK if hits else EMPTY, len(hits), secs)
+                    report(src.key, OK if hits else EMPTY, len(hits), secs, err)   # err: "via ..."
                     dirty = dirty or bool(hits)
-                # sources past their deadline: stop waiting for them
+                # sources past their deadline (reset when a fallback archive starts)
                 now = time.time()
                 for f in list(pending):
                     src = futs[f]
-                    t0 = started.get(src.key)
-                    if t0 is not None and now - t0 > src.timeout + 5.0:
+                    dl = deadline.get(src.key)
+                    if dl is not None and now > dl:
                         pending.discard(f)
-                        report(src.key, TIMEOUT, 0, now - t0, f"no answer within {src.timeout:.0f} s")
+                        report(src.key, TIMEOUT, 0, 0.0, f"no answer within {src.timeout:.0f} s")
                 if self._cancel.is_set():
                     for f in pending:
                         report(futs[f].key, CANCELLED)

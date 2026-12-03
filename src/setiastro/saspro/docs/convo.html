@@ -238,8 +238,11 @@ less prone to ringing, but less adaptive to local statistics.</p>
       0.005&ndash;0.05 covers most use.</li>
   <li><b>Regularization</b> &mdash; either <i>classical Wiener</i>
       (K&nbsp;=&nbsp;&lambda;) or <i>Tikhonov L2</i>
-      (K&nbsp;=&nbsp;&lambda;&sup2;). Tikhonov is stronger for the same
-      slider value; dial &lambda; down when switching to it.</li>
+      (K&nbsp;=&nbsp;&lambda;&sup2;). Since &lambda; is below 1,
+      &lambda;&sup2; is smaller, so Tikhonov sharpens harder (and lets
+      more noise through) at the same slider value; <b>raise</b> &lambda;
+      when switching to it (the square root of the Wiener value gives the
+      same K, e.g. 0.01 &rarr; 0.1).</li>
   <li><b>Deconvolve L* Only</b> &mdash; same role as the RL checkbox.</li>
   <li><b>Enable de-ring</b> &mdash; same role as the RL checkbox; one
       bilateral pass after the FFT.</li>
@@ -290,7 +293,7 @@ with too many iterations. Useful when you want a mild sharpening pass
 without the full RL machinery, and the PSF is a smooth Gaussian.</p>
 <ul>
   <li><b>Iterations</b> (1&ndash;1000, default 10).</li>
-  <li><b>Relaxation</b> (0&ndash;1, default 0) &mdash; the step size.
+  <li><b>Relaxation</b> (0&ndash;1, default 0.2) &mdash; the step size.
       0 means no change; 0.1&ndash;0.3 is a safe exploratory range.
       Larger values converge faster but can overshoot and ring.</li>
 </ul>

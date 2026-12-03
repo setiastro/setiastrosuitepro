@@ -45,6 +45,12 @@ telescope's filter/sensor/light-pollution curves to predict the expected
 <code>R/G, B/G</code> ratios, measures them in the image, fits a correction
 model, and applies it.</p>
 
+<div class="tip"><b>SSSC supersedes SFCC.</b>
+<a href="sssc.html" style="color:#88ffcc;">SSSC</a> (Spectrophotometric
+Standard Star Calibration) gives more accurate colour. SFCC stays for existing
+workflows, and its window opens with a banner whose <b>Open SSSC</b> button
+switches over; for new images, use SSSC.</div>
+
 <h2>1. Using the tool</h2>
 <p>The window is the settings for your optical chain and one button. Pick the
 chain once (it is remembered), make the image you want calibrated the active
@@ -69,6 +75,11 @@ spectrum comes out R&nbsp;=&nbsp;G&nbsp;=&nbsp;B (&sect;2.5).</p>
 flat-unity curve. These are read from the shipped <code>sasp_data.fits</code>
 plus a per-user <code>usercustomcurves.fits</code>, and every choice is
 remembered.</p>
+<p><b>OSC or DSLR camera:</b> pick the camera's own R, G and B colour curves
+(the ones published for ZWO and other colour cameras) as the R/G/B filters and
+<code>100%_QE_CURVE</code> as the <b>Sensor (QE)</b>: those colour curves
+already include the sensor's QE, so choosing the sensor's QE as well would
+count it twice.</p>
 <ul>
   <li><b>Filter / Sensor Curves&hellip;</b> &mdash; opens the
       <a href="curve_manager.html" style="color:#88ffcc;">Curve Manager</a>, the one

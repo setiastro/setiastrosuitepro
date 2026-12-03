@@ -49,7 +49,7 @@ appear below. Then <b>Apply</b>.</p>
 <h3>Star-Based (default)</h3>
 <ul>
   <li><b>Auto &sigma; (waterfall)</b> &mdash; on by default. SASpro tries
-      <code>&sigma; = 100, 50, 25, 12, 8, 5, 3</code> in order and stops at the
+      <code>&sigma; = 200, 100, 50, 25, 12, 8, 5, 3</code> in order and stops at the
       first value that detects &ge; 1200 stars (&sect;2.3). When this is on the
       slider becomes a read-out of the resolved &sigma;; uncheck to drive it
       manually. The choice is remembered.</li>
@@ -127,7 +127,7 @@ channel).</p>
 <h3>2.3 Auto-&sigma; waterfall</h3>
 <p>Rather than guessing a detection threshold for each field, the waterfall tries
 them in order and stops at the first that works:</p>
-<div class="matheq">\sigma \in \{100,\,50,\,25,\,12,\,8,\,5,\,3\}\quad\to\quad \text{stop at first }\sigma\text{ with }N_{\mathrm{stars}}\geq 1200</div>
+<div class="matheq">\sigma \in \{200,\,100,\,50,\,25,\,12,\,8,\,5,\,3\}\quad\to\quad \text{stop at first }\sigma\text{ with }N_{\mathrm{stars}}\geq 1200</div>
 <p>Only <code>sep.extract</code> is retried per rung &mdash; the one-off BN pass
 and SEP background estimation are computed once &mdash; so the extra cost is
 modest even on large frames. If no rung reaches 1200, the lowest (most

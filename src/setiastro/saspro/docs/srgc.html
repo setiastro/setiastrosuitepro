@@ -713,7 +713,11 @@ cases, because they have very different fixes:</p>
 <ul>
   <li><b>Partial coverage</b> &mdash; the field runs off the edge of the survey.
       NSNS stops at dec &minus;16&deg;; the DSS2 options and the Finkbeiner
-      H&alpha; composite are all-sky.</li>
+      H&alpha; composite are all-sky. When the survey you chose covers only
+      part of the sky, SRGC offers <b>Switch to &hellip; and Retry</b> (from
+      <b>1. Fetch Reference</b> too): DSS2 colour for colour data, DSS2 red for mono, and
+      for narrowband SHASSA below dec +15&deg;, otherwise the Finkbeiner
+      composite.</li>
   <li><b>Zero usable pixels</b> &mdash; almost always a rejected or misparsed
       request rather than a footprint miss, since a genuine miss on a partially
       covered survey returns a mix.</li>

@@ -960,13 +960,15 @@ class NBExtractDialog(SFCCDialog):
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(2, 1)
 
-        grid.addWidget(QLabel(self.tr("Filter type:")), 0, 0)
+        ftype_lbl = QLabel(self.tr("Filter type:"))
+        grid.addWidget(ftype_lbl, 0, 0)
         self.nb_preset_combo = QComboBox()
         for name in FILTER_PRESETS:
             self.nb_preset_combo.addItem(name)
         self.nb_preset_combo.setToolTip(self.tr(
             "The dual-band filter the image was taken through.\n"
             "Pick Custom for any other pair of lines."))
+        ftype_lbl.setToolTip(self.nb_preset_combo.toolTip())
         grid.addWidget(self.nb_preset_combo, 0, 1, 1, 2)
 
         hdr_center = QLabel(self.tr("Center"))
@@ -1061,18 +1063,22 @@ class NBExtractDialog(SFCCDialog):
         self.nb_max_cal_spin.setValue(300)
         self.nb_max_cal_spin.setSingleStep(50)
         self.nb_max_cal_spin.setToolTip(self.tr(
-            "Maximum number of Gaia XP stars used to fit the mixing matrix.\n"
-            "The brightest N re-detected stars are selected.\n"
-            "300 is more than sufficient — increase only for very sparse fields."
+            "The most Gaia XP stars used to fit how the two lines mix into R, G and B, brightest "
+            "first. 300 is more than enough; raise it only for very sparse fields."
         ))
         form.addRow(self.tr("Max cal stars:"), self.nb_max_cal_spin)
+        max_cal_lbl = form.labelForField(self.nb_max_cal_spin)
+        if max_cal_lbl is not None:
+            max_cal_lbl.setToolTip(self.nb_max_cal_spin.toolTip())
 
         # Star detection is SFCC's (fetch_stars, its σ waterfall and settings)
         sig_row = QHBoxLayout()
         self.sep_thr_spin = QSpinBox()
         self.sep_thr_spin.setRange(2, 100)
         self.sep_thr_spin.setValue(5)             # = load_settings' default, what users get
-        self.sep_thr_spin.setToolTip(self.tr("Star detection threshold (SEP σ)"))
+        self.sep_thr_spin.setToolTip(self.tr(
+            "Star detection threshold, in multiples of the background noise, used when Auto is "
+            "off. Higher finds fewer, brighter stars; lower finds fainter ones. Default 5."))
         self.sep_thr_spin.valueChanged.connect(self.save_sep_threshold_setting)
         sig_row.addWidget(self.sep_thr_spin)
         self.auto_sigma_chk = QCheckBox(self.tr("Auto"))
@@ -1089,11 +1095,17 @@ class NBExtractDialog(SFCCDialog):
         sig_row.addStretch(1)
         self.sep_thr_spin.setEnabled(not self.auto_sigma_chk.isChecked())
         form.addRow(self.tr("Star detect σ:"), sig_row)
+        sig_lbl = form.labelForField(sig_row)
+        if sig_lbl is not None:
+            sig_lbl.setToolTip(self.sep_thr_spin.toolTip())
         ol.addLayout(form)
 
         adv_hdr = QHBoxLayout()
         self.nb_adv_toggle = QToolButton()
         self.nb_adv_toggle.setText(self.tr("Advanced"))
+        self.nb_adv_toggle.setToolTip(self.tr(
+            "Show or hide each line's mixing strength Q. Calibrate sets them; change them only "
+            "to tune the extraction."))
         self.nb_adv_toggle.setCheckable(True)
         self.nb_adv_toggle.setChecked(False)
         self.nb_adv_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
@@ -1101,8 +1113,9 @@ class NBExtractDialog(SFCCDialog):
         self.nb_adv_toggle.setAutoRaise(True)
         adv_hdr.addWidget(self.nb_adv_toggle)
         adv_hdr.addStretch(1)
+        from setiastro.saspro.widgets.theme_colors import soft_text
         self.nb_adv_summary = QLabel(self.tr("Q auto"))
-        self.nb_adv_summary.setStyleSheet("font-size:10px; color: palette(placeholderText);")
+        soft_text(self.nb_adv_summary, "font-size:10px;")
         adv_hdr.addWidget(self.nb_adv_summary)
         ol.addLayout(adv_hdr)
 
@@ -1113,11 +1126,11 @@ class NBExtractDialog(SFCCDialog):
 
         # Auto-Q explanation label
         self.nb_q_auto_label = QLabel(self.tr(
-            "Q values are set automatically from the matrix condition number.\n"
-            "Lower Q = more conservative (less NNLS correction, closer to raw channel).\n"
-            "Override below if needed."
+            "Calibrate sets Q for each line from how cleanly the two lines separate. "
+            "Lower Q unmixes less and keeps more of the raw color channel. "
+            "Change them only if a line image shows dark halos or holes."
         ))
-        self.nb_q_auto_label.setStyleSheet("font-size:10px; color: palette(placeholderText);")
+        soft_text(self.nb_q_auto_label, "font-size:10px;")
         self.nb_q_auto_label.setWordWrap(True)
         adv_l.addWidget(self.nb_q_auto_label)
 
@@ -1129,11 +1142,12 @@ class NBExtractDialog(SFCCDialog):
         self.nb_q1_spin.setDecimals(2)
         self.nb_q1_spin.setSingleStep(0.05)
         self.nb_q1_spin.setValue(1.0)
-        self.nb_q1_spin.setToolTip(self.tr(
-            "Blend between raw R channel (0.0) and full NNLS extraction (1.0).\n"
-            "Auto-set from condition number after calibration.\n"
-            "If the Ha channel shows dark halos or over-subtraction, reduce toward 0.5-0.7."
-        ))
+        q_tip = self.tr(
+            "How much of the unmixed result this line image uses: 0 = the raw color channel that "
+            "sees the line most, 1 = fully unmixed. Calibrate sets it; lower it toward 0.5-0.7 if "
+            "the line shows dark halos or holes.")
+        self.nb_q1_spin.setToolTip(q_tip)
+        self.nb_q1_label.setToolTip(q_tip)
         q_form.addRow(self.nb_q1_label, self.nb_q1_spin)
 
         self.nb_q2_label = QLabel(self.tr("Line 2 ({0}) mixing strength Q:").format("OIII"))
@@ -1142,11 +1156,8 @@ class NBExtractDialog(SFCCDialog):
         self.nb_q2_spin.setDecimals(2)
         self.nb_q2_spin.setSingleStep(0.05)
         self.nb_q2_spin.setValue(1.0)
-        self.nb_q2_spin.setToolTip(self.tr(
-            "Blend between raw G channel (0.0) and full NNLS extraction (1.0).\n"
-            "Auto-set from condition number after calibration.\n"
-            "If the OIII channel shows dark holes or over-subtraction, reduce toward 0.5-0.7."
-        ))
+        self.nb_q2_spin.setToolTip(q_tip)
+        self.nb_q2_label.setToolTip(q_tip)
         q_form.addRow(self.nb_q2_label, self.nb_q2_spin)
         adv_l.addLayout(q_form)
 
@@ -1332,8 +1343,8 @@ class NBExtractDialog(SFCCDialog):
         else:
             btn.setText(self.tr("Extract"))
             btn.setToolTip(self.tr(
-                "Split the calibrated image into two new images, one per emission line,\n"
-                "with the Q values under Advanced."))
+                "Split the calibrated image into two new images, one per emission line, with the "
+                "Q values under Advanced. Available after Calibrate."))
             btn.setStyleSheet(_primary_button_sheet())
 
     def _rearm_extract(self, *_):
@@ -1873,15 +1884,34 @@ class NBExtractDialog(SFCCDialog):
         data_sub = gray - bkg.back()
         err      = float(bkg.globalrms)
 
-        sep_sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
+        # With Auto on (the spin box greyed out) use the σ Auto resolved in the
+        # star search (fetch_stars' waterfall, kept as _det_sigma) rather than
+        # the unused spin value; without Auto, the spin value.
+        auto_sigma = getattr(self, "_det_sigma", None) if self._auto_sigma_enabled() else None
+        if auto_sigma is not None:
+            sep_sigma = float(auto_sigma)
+        else:
+            sep_sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
         _sfcc_status(self, f"NBExtract XP: image changed since the star search — "
-                           f"detecting stars again (SEP σ={sep_sigma:.1f})…")
+                           f"detecting stars again (SEP {'auto ' if auto_sigma is not None else ''}"
+                           f"σ={sep_sigma:.1f})…")
         QApplication.processEvents()
 
         _seed_sep_rng()                 # same stars every run
         sources = sep.extract(data_sub, sep_sigma, err=err, mask=_inv)
         if sources.size == 0:
-            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "SEP Error"), QT_TRANSLATE_NOOP("NbExtract", "SEP found no sources."))
+            # No Auto ladder runs here: the fixes set the σ spin value.
+            from setiastro.saspro.sfcc import _sigma_fix_actions
+            fixes = ([] if self._headless
+                     else _sigma_fix_actions(self, sep_sigma, auto_applies=False))
+            if self._nb_offer(QT_TRANSLATE_NOOP("NbExtract", "No Stars Found"),
+                              QT_TRANSLATE_NOOP("NbExtract", "No stars were detected in this "
+                                                "image at the Star detect σ."), fixes):
+                if auto_sigma is not None:
+                    # the fix set the spin box: Auto off, so the retry uses it
+                    self.auto_sigma_chk.setChecked(False)
+                del gray, data_sub
+                return self._nb_redetect(img)            # σ lowered: detect again
             return None
 
         r_fluxrad, _ = sep.flux_radius(
@@ -1891,8 +1921,10 @@ class NBExtractDialog(SFCCDialog):
         )
         sources = sources[(r_fluxrad > 0.2) & (r_fluxrad <= 10)]
         if sources.size == 0:
-            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "SEP Error"),
-                           QT_TRANSLATE_NOOP("NbExtract", "All SEP detections rejected by radius filter."))
+            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "No Stars Found"),
+                           QT_TRANSLATE_NOOP("NbExtract", "None of the detected stars has a size that "
+                                             "can be measured. Stars that are out of focus, trailed or "
+                                             "upscaled far past their sampling are too large."))
             return None
         return sources
 
@@ -1965,9 +1997,13 @@ class NBExtractDialog(SFCCDialog):
             lib = None
 
         if lib is None:
-            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "No Gaia Library"),
-                QT_TRANSLATE_NOOP("NbExtract", "Gaia XP spectral library is required for NBExtract calibration.\n"
-                "Please install at least the Ultra-Bright or Bright group."))
+            from setiastro.saspro.sfcc import _gaia_library_action
+            act = None if self._headless else _gaia_library_action(self)
+            self._nb_offer(QT_TRANSLATE_NOOP("NbExtract", "No Gaia Library"),
+                QT_TRANSLATE_NOOP("NbExtract", "NBExtract calibrates on Gaia XP spectra, and no "
+                                  "Gaia XP library is installed. The Ultra-Bright or Bright "
+                                  "group is enough to start."),
+                [act] if act is not None else [])
             return
 
         # ── Match star_list XP stars to SEP detections ────────────────────
@@ -2004,10 +2040,13 @@ class NBExtractDialog(SFCCDialog):
         QApplication.processEvents()
 
         if n_matched == 0:
-            self._nb_abort(QT_TRANSLATE_NOOP("NbExtract", "No XP Stars Detected"),
-                QT_TRANSLATE_NOOP("NbExtract", "No Gaia XP stars were re-detected by SEP at the current threshold.\n\n"
-                "Try lowering the Star detect σ, or install more Gaia XP library groups."),
-                level="warning")
+            fixes = [] if self._headless else self._nb_more_stars_actions(best_role="recommended")
+            choice = self._nb_offer(QT_TRANSLATE_NOOP("NbExtract", "No XP Stars Detected"),
+                QT_TRANSLATE_NOOP("NbExtract", "None of the stars detected in this image has a "
+                                  "Gaia XP spectrum in the installed Gaia library."),
+                fixes, level="warning")
+            if choice in ("sigma_auto", "sigma_set"):
+                return self._nb_retry_calibration()      # σ changed: find the stars again
             return
 
         # Sort brightest first, cap at 300
@@ -2096,17 +2135,19 @@ class NBExtractDialog(SFCCDialog):
         QApplication.processEvents()
 
         if n_used < 6:
-            if not self._nb_confirm_fallback(
+            choice = self._nb_confirm_fallback(
                 self.tr("Too Few Stars — Use Fallback?"),
                 self.tr("Only {0} Gaia XP calibration stars found (need ≥ 6 for NNLS).\n\n"
                 "  {1:,} XP stars re-detected by SEP\n"
                 "  {2} XP spectra successfully integrated\n"
-                "  {3} spectra missing from local library\n\n"
-                "Try installing more Gaia XP library groups, or lower the\n"
-                "Star detect σ to detect more stars, or use the fallback.").format(
+                "  {3} spectra missing from local library").format(
                     n_used, n_matched, n_xp_used, n_no_spectrum),
-            ):
-                return
+                extra=[] if self._headless else self._nb_more_stars_actions(best_role="advanced"),
+            )
+            if choice in ("sigma_auto", "sigma_set"):
+                return self._nb_retry_calibration()      # σ changed: find the stars again
+            if choice != "fallback":
+                return                                   # cancelled, or the Gaia Library opened
             self._run_wb_fallback(doc, _img_float(), l1_key, l2_key)
             return
 
@@ -2118,14 +2159,13 @@ class NBExtractDialog(SFCCDialog):
 
         A, n_clipped_used = fit_mixing_matrix(star_records)
         if A is None:
-            if not self._nb_confirm_fallback(
+            if self._nb_confirm_fallback(
                 self.tr("Matrix Fit Failed — Use Fallback?"),
                 self.tr("Could not fit the NNLS mixing matrix.\n\n"
                 "Common causes:\n"
                 "  • Image is a synthetic palette (e.g. HOO where G=B=OIII exactly)\n"
-                "  • Too few spectrally diverse stars survived sigma clipping.\n\n"
-                "Use the stellar flux mixing fallback instead?"),
-            ):
+                "  • Too few spectrally diverse stars survived sigma clipping."),
+            ) != "fallback":
                 return
             self._run_wb_fallback(doc, _img_float(), l1_key, l2_key)
             return
@@ -2162,14 +2202,17 @@ class NBExtractDialog(SFCCDialog):
         }
 
         if warn_severity == "severe":
+            from setiastro.saspro.widgets.action_prompt import Action
             if self._nb_confirm_fallback(
                 self.tr("Poor Channel Separation — Use Fallback?"),
                 self.tr("Condition number is {0:.1f} — noise would be amplified "
                 "~{1:.0f}× by the NNLS inversion.\n\n"
                 "At this level the extracted channels will be dominated by amplified "
-                "noise rather than real emission signal.\n\n"
-                "Switch to the stellar flux color mixing fallback instead?").format(k, k**2),
-            ):
+                "noise rather than real emission signal.").format(k, k**2),
+                keep=Action("keep", self.tr("Keep the Gaia XP Matrix"), "risky",
+                            self.tr("Extracts with this matrix anyway: the channels will be "
+                                    "mostly amplified noise.")),
+            ) == "fallback":
                 self.nb_extract_btn.setEnabled(False)
                 self._run_wb_fallback(doc, _img_float(), l1_key, l2_key)
                 return
@@ -2339,7 +2382,12 @@ class NBExtractDialog(SFCCDialog):
         _sfcc_status(self, "NBExtract fallback: applying stellar flux color mixing…")
         QApplication.processEvents()
 
-        sep_sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
+        # Auto on: the σ Auto resolved in the star search, as _nb_redetect does
+        auto_sigma = getattr(self, "_det_sigma", None) if self._auto_sigma_enabled() else None
+        if auto_sigma is not None:
+            sep_sigma = float(auto_sigma)
+        else:
+            sep_sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
 
         try:
             balanced, star_count, _overlay = apply_star_based_white_balance(
@@ -2432,20 +2480,55 @@ class NBExtractDialog(SFCCDialog):
         else:
             QMessageBox.critical(self, title, text)
 
-    def _nb_confirm_fallback(self, title: str, text: str) -> bool:
-        """Whether to run the stellar-flux WB fallback.
+    def _nb_confirm_fallback(self, title: str, text: str, *, extra=(), keep=None):
+        """Whether to run the stellar-flux WB fallback: "fallback", or the key
+        of what was picked instead (one of `extra`, or `keep`), or None.
 
-        Interactive: modal Yes/No prompt (Yes default, matching the old flow).
-        Headless: no prompt — obey self._allow_fallback.
+        Interactive: the choices as buttons (widgets/action_prompt.py), the
+        fallback first and the default, as the old Yes was. `extra` are other
+        fixes (Actions); `keep` is the button for what the old No did, when No
+        went on with something. Headless: no prompt — obey self._allow_fallback.
         """
         if self._headless:
-            return bool(self._allow_fallback)
-        reply = QMessageBox.question(
-            self, title, text,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        return reply == QMessageBox.StandardButton.Yes
+            return "fallback" if self._allow_fallback else None
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        actions = [Action("fallback", self.tr("Use the Fallback"), "recommended",
+                          self.tr("White-balances on the stars, then takes each line from "
+                                  "the color channel its wavelength falls in. Less exact than "
+                                  "a Gaia XP calibration; makes the two images now."))]
+        actions += list(extra)
+        if keep is not None:
+            actions.append(keep)
+        return ask_action(self, title, text, actions, icon="question")
+
+    def _nb_offer(self, title: str, text: str, actions, level: str = "critical"):
+        """_nb_abort, with the fixes in `actions` as buttons
+        (widgets/action_prompt.py): the picked one's key, or None. Headless
+        runs, and no actions, report through _nb_abort as before."""
+        if self._headless or not actions:
+            self._nb_abort(title, text, level=level)
+            return None
+        from setiastro.saspro.widgets.action_prompt import ask_action
+        return ask_action(self, _tr(title), _tr(text), actions)
+
+    def _nb_more_stars_actions(self, best_role: str = "recommended") -> list:
+        """Ways to more Gaia XP calibration stars, as buttons: a looser star
+        detection when Auto σ is off, and more Gaia XP library groups."""
+        from setiastro.saspro.sfcc import _gaia_library_action, _sigma_fix_actions
+        sigma = float(self.sep_thr_spin.value()) if hasattr(self, "sep_thr_spin") else 5.0
+        out = _sigma_fix_actions(self, sigma, best_role=best_role)
+        lib = _gaia_library_action(self, role="advanced" if out else best_role)
+        if lib is not None:
+            out.append(lib)
+        return out
+
+    def _nb_retry_calibration(self):
+        """Calibrate's steps again, after a prompt inside them changed the
+        star detection σ: find the stars, then fit the matrix."""
+        self.star_list = []
+        self.fetch_stars()
+        if self.star_list:
+            self._calibrate_mixing_matrix()
 
     def _apply_preset(self, preset: dict):
         """Push a preset dict onto the dialog widgets (used by headless runs)."""
@@ -2632,8 +2715,10 @@ class NBExtractDialog(SFCCDialog):
         doc = self.doc_manager.get_active_document()
         img = getattr(doc, "image", None) if doc is not None else None
         if img is not None and (img.ndim != 3 or img.shape[2] != 3):
-            QMessageBox.critical(self, self.tr("Error"),
-                                 self.tr("Active document must be RGB (3 channels)."))
+            QMessageBox.critical(self, self.tr("Error"), self.tr(
+                "NBExtract splits a color (RGB) image shot through a dual-band filter, and the "
+                "active image is mono. Click the color image's window so it is the active image, "
+                "then Calibrate again."))
             return
         if not self._ensure_plate_solution():
             return
@@ -2740,9 +2825,10 @@ class NBExtractDialog(SFCCDialog):
         doc = self._cal_doc
         if not self._doc_still_open(doc):
             self._invalidate_calibration(quiet=True)
-            QMessageBox.warning(self, self.tr("Image Closed"), self.tr(
-                "The image you calibrated has been closed.\n"
-                "Make the image you want to extract the active view and Calibrate again."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.run_btn, self.tr(
+                "The image you calibrated was closed. Click the window of the image to split so it "
+                "is the active image, then click Calibrate."))
             return
         self._last_output_docs = []
         self._set_running(True)

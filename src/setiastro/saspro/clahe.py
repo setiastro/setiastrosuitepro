@@ -315,6 +315,50 @@ def stf_apply(a: np.ndarray, lo: float, m: float) -> np.ndarray:
 
 # Note: _get_active_mask_resized imported from setiastro.saspro.widgets.image_utils
 
+def _describe_clahe(hw: tuple, is_rgb: bool, clip: float, grid: tuple, precision: int,
+                    blend: float, mask_name: str | None = None, tile_px: int | None = None) -> None:
+    """Process-console lines for one Apply (never called from a preview). The
+    tile geometry and per-bin cap are worked out exactly as the core does."""
+    try:
+        from setiastro.saspro.process_console import detail
+        H, W = int(hw[0]), int(hw[1])
+        nx, ny = int(grid[0]), int(grid[1])
+        if W % nx or H % ny:     # cv2's reflect padding (a whole tile on an axis that divides)
+            Hp, Wp = H + ny - H % ny, W + nx - W % nx
+        else:
+            Hp, Wp = H, W
+        th, tw = Hp // ny, Wp // nx
+        cap = _clahe16_cap(clip, th * tw)
+        plane = "L* (Lab; a*, b* kept)" if is_rgb else "the mono plane"
+        prec = ("16-bit: LUTs read linearly between the 256 levels"
+                if int(precision) >= 16 else "8-bit: cv2 CLAHE, 256 output levels")
+        lines = [f"CLAHE on {plane}: per tile a 256-bin histogram, bins capped, excess spread "
+                 "evenly, CDF → LUT; each pixel blends its 4 nearest tile LUTs bilinearly",
+                 f"{nx}×{ny} tiles of {tw}×{th} px"
+                 + (f" (tile size {int(tile_px)} px requested)" if tile_px else "")
+                 + (f", image padded to {Wp}×{Hp}" if (Hp, Wp) != (H, W) else "")
+                 + "   ·   " + prec,
+                 (f"clip limit {float(clip):.2f} → cap = int({float(clip):.2f} × {th * tw:,} / 256) = {cap:,} counts per bin"
+                  if cap > 0 else "clip limit 0: no clipping (plain adaptive equalization)")]
+        b = float(blend)
+        if b < 1.0:
+            lines.append(f"blend: out = {1.0 - b:.2f}·x + {b:.2f}·CLAHE(x)")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·out + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
+
+def _active_mask_name(doc) -> str | None:
+    try:
+        mid = getattr(doc, "active_mask_id", None)
+        layer = (getattr(doc, "masks", {}) or {}).get(mid) if mid else None
+        return (getattr(layer, "name", None) or "mask") if layer is not None else None
+    except Exception:
+        return None
+
+
 def apply_clahe_to_doc(doc, preset: dict | None):
     """
     Apply CLAHE to doc.image using a preset.
@@ -387,6 +431,9 @@ def apply_clahe_to_doc(doc, preset: dict | None):
         },
     }
     doc.set_image(out, metadata=_meta, step_name="CLAHE")
+    _describe_clahe(out.shape[:2], out.ndim == 3 and out.shape[2] == 3, clip, tile_grid, prec,
+                    blend, _active_mask_name(doc) if m is not None else None,
+                    int(p["tile_px"]) if "tile_px" in p else None)
 
 
 # ----------------------- preview worker -----------------------
@@ -569,20 +616,30 @@ class CLAHEDialogPro(QDialog):
         self.sp_clip.setDecimals(1); self.sp_clip.setValue(2.0)
         self.lbl_clip = QLabel("2.0")   # kept for backward compatibility
         self.lbl_clip.setVisible(False)
-        grid.addWidget(QLabel(self.tr("Clip Limit:")), 0, 0)
+        clip_tip = self.tr(
+            "Limits how much contrast each tile can gain. Higher = stronger effect but more noise; "
+            "lower = milder. Default 2.0; above 2.5 suits clean, well-stacked data.")
+        lbl_clip_name = QLabel(self.tr("Clip Limit:"))
+        for _w in (lbl_clip_name, self.s_clip, self.sp_clip):
+            _w.setToolTip(clip_tip)
+        grid.addWidget(lbl_clip_name, 0, 0)
         grid.addWidget(self.s_clip, 0, 1); grid.addWidget(self.sp_clip, 0, 2)
 
         self.s_tile = QSlider(Qt.Orientation.Horizontal)
         self.s_tile.setRange(8, 1024); self.s_tile.setSingleStep(8)
         self.s_tile.setPageStep(64); self.s_tile.setValue(128)
-        self.s_tile.setToolTip(self.tr("CLAHE tile size in pixels (larger = coarser, smaller = finer)."))
+        self.s_tile.setToolTip(self.tr(
+            "Size of each equalization tile in image pixels. Smaller (16–64) = finer, more local contrast; "
+            "larger (256+) = broader, gentler. Default 128."))
         self.sp_tile = QSpinBox()
         self.sp_tile.setRange(8, 1024); self.sp_tile.setSingleStep(8)
         self.sp_tile.setSuffix(" px"); self.sp_tile.setValue(128)
         self.sp_tile.setToolTip(self.s_tile.toolTip())
         self.lbl_tile = QLabel("128 px")
         self.lbl_tile.setVisible(False)
-        grid.addWidget(QLabel(self.tr("Tile Size:")), 1, 0)
+        lbl_tile_name = QLabel(self.tr("Tile Size:"))
+        lbl_tile_name.setToolTip(self.s_tile.toolTip())
+        grid.addWidget(lbl_tile_name, 1, 0)
         grid.addWidget(self.s_tile, 1, 1); grid.addWidget(self.sp_tile, 1, 2)
 
         self.s_blend = QSlider(Qt.Orientation.Horizontal)
@@ -592,7 +649,13 @@ class CLAHEDialogPro(QDialog):
         self.sp_blend.setValue(100)
         self.lbl_blend = QLabel("100%")
         self.lbl_blend.setVisible(False)
-        grid.addWidget(QLabel(self.tr("Blend Amount:")), 2, 0)
+        blend_tip = self.tr(
+            "Mix between the original (0%) and the full CLAHE result (100%). "
+            "Lower it to tone the effect down without changing its character.")
+        lbl_blend_name = QLabel(self.tr("Blend Amount:"))
+        for _w in (lbl_blend_name, self.s_blend, self.sp_blend):
+            _w.setToolTip(blend_tip)
+        grid.addWidget(lbl_blend_name, 2, 0)
         grid.addWidget(self.s_blend, 2, 1); grid.addWidget(self.sp_blend, 2, 2)
 
         self.chk_16bit = QCheckBox(self.tr("16-bit CLAHE plane"))
@@ -616,9 +679,8 @@ class CLAHEDialogPro(QDialog):
         pg = QGroupBox(self.tr("Preview")); pgl = QGridLayout(pg)
         self.chk_stretch = QCheckBox(self.tr("Autostretch preview (display only)"))
         self.chk_stretch.setToolTip(self.tr(
-            "Screen transfer function so linear data is judgeable.\n"
-            "Before and after share one stretch, so the comparison stays honest.\n"
-            "Never written to the document."))
+            "Brightens the preview so linear (unstretched) data can be judged. Before and after share "
+            "the same stretch, so the comparison stays fair. The image itself is not changed."))
         self.chk_stretch.toggled.connect(self._on_stretch_toggled)
         pgl.addWidget(self.chk_stretch, 0, 0, 1, 2)
         v.addWidget(pg)
@@ -633,6 +695,9 @@ class CLAHEDialogPro(QDialog):
         crow = QHBoxLayout()
         self.btn_fav_add = QPushButton(self.tr("Add current"))
         self.btn_fav_del = QPushButton(self.tr("Remove"))
+        self.btn_fav_add.setToolTip(self.tr(
+            "Adds the current Clip Limit, Tile Size, Blend Amount and 16-bit setting to the list above."))
+        self.btn_fav_del.setToolTip(self.tr("Removes the favorite selected in the list above."))
         self.btn_fav_add.clicked.connect(self._remember_favorite)
         self.btn_fav_del.clicked.connect(self._remove_favorite)
         for b in (self.btn_fav_add, self.btn_fav_del):
@@ -646,6 +711,9 @@ class CLAHEDialogPro(QDialog):
         self.btn_apply = QPushButton(self.tr("Apply"));  self.btn_apply.clicked.connect(self._apply)
         self.btn_reset = QPushButton(self.tr("Reset"));  self.btn_reset.clicked.connect(self._reset)
         self.btn_close = QPushButton(self.tr("Cancel")); self.btn_close.clicked.connect(self.reject)
+        self.btn_apply.setToolTip(self.tr(
+            "Applies CLAHE to the image (only the masked area if it has an active mask). "
+            "The window stays open and switches to the active image, ready for another run."))
         for b in (self.btn_apply, self.btn_reset, self.btn_close):
             b.setAutoDefault(False); b.setDefault(False)
         row.addStretch(1); row.addWidget(self.btn_apply); row.addWidget(self.btn_reset); row.addWidget(self.btn_close)
@@ -664,9 +732,8 @@ class CLAHEDialogPro(QDialog):
             self.preset_drag_handle = PresetDragHandle(
                 "clahe", self.get_preset, icon=_grip_icon,
                 tooltip=self.tr(
-                    "Drag to the canvas to create a CLAHE shortcut "
-                    "with these exact settings.\n"
-                    "Drop directly on an image to apply them headlessly."
+                    "Drag to the canvas to create a CLAHE shortcut with these settings. "
+                    "Drop it on an image instead to apply them there without opening this window."
                 ),
                 parent=self,
             )
@@ -700,7 +767,9 @@ class CLAHEDialogPro(QDialog):
         for mid, text, tip in (
             (_MODE_AFTER,  self.tr("After"),        self.tr("Show the CLAHE result")),
             (_MODE_BEFORE, self.tr("Before"),       self.tr("Show the untouched image")),
-            (_MODE_SPLIT,  self.tr("Split"),        self.tr("One frame, divider you can drag")),
+            (_MODE_SPLIT,  self.tr("Split"),        self.tr(
+                "One frame: before on the left (or top), after on the right (or bottom). "
+                "Drag the divider's round handle on the preview to move it.")),
             (_MODE_SBS,    self.tr("Side by side"), self.tr("Before and after, left and right")),
         ):
             b = QToolButton(); b.setText(text); b.setCheckable(True); b.setToolTip(tip)
@@ -723,6 +792,10 @@ class CLAHEDialogPro(QDialog):
         self.s_split.setRange(0, 1000); self.s_split.setValue(500)
         self.s_split.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.s_split.setMaximumWidth(160)
+        _split_tip = self.tr(
+            "Where the before/after divider sits. You can also drag the divider's round handle on the preview.")
+        self.s_split.setToolTip(_split_tip)
+        self.lbl_split.setToolTip(_split_tip)
         self.s_split.valueChanged.connect(self._on_split_slider)
         self.btn_split_axis = QToolButton()
         self.btn_split_axis.setCheckable(True)
@@ -744,6 +817,11 @@ class CLAHEDialogPro(QDialog):
         # top inside a clipping rect, so dragging the divider is a setRect() and
         # costs no pixel work at all.
         self.pix = QGraphicsPixmapItem()
+        # On the item: the graphics view answers tooltip events for the scene,
+        # so a tooltip set on the view itself never shows.
+        self.pix.setToolTip(self.tr(
+            "Drag to pan; Ctrl+scroll to zoom. In Split mode, drag the divider's round handle to move it. "
+            "Hold Space to see the original."))
         self.scene.addItem(self.pix)
 
         self._clip = QGraphicsRectItem()
@@ -1430,6 +1508,9 @@ class CLAHEDialogPro(QDialog):
                 self.doc.set_image(out, metadata=_meta, step_name="CLAHE")
             else:
                 self.doc.image = out
+            _describe_clahe(out.shape[:2], out.ndim == 3 and out.shape[2] == 3, clip, tile_grid,
+                            prec, blend, _active_mask_name(self.doc) if m is not None else None,
+                            tile_px)
 
             # ── Register as last_headless_command for replay ─────────────
             try:
@@ -1584,6 +1665,10 @@ def open_clahe_with_preset(main_window, preset: dict | None = None):
             doc = (dm.get_active_document() if hasattr(dm, "get_active_document")
                    else getattr(dm, "active_document", None))
     if doc is None or getattr(doc, "image", None) is None:
+        # no image: offer File > Open, then carry on with the preset
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if doc is None and callable(prompt) and prompt():
+            return open_clahe_with_preset(main_window, preset)
         return None
 
     _icon = QIcon()

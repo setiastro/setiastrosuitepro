@@ -21,6 +21,7 @@ from typing import Dict, List, Optional
 from PyQt6.QtCore import Qt, QSettings, QTimer, QCoreApplication, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QIcon
 from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -59,6 +60,10 @@ SLAP_MODES = [
     "Lunar",
     "Planetary",
 ]
+
+# The one mask SLaP keeps on an image: opening the toolkit or changing Mode
+# replaces it. (Before 2026-12-03 each time added another, named "SLaP — <mode>".)
+_SLAP_MASK_ID = "slap_toolkit_mask"
 
 # ─────────────────────────────────────────────────────────────
 # Canned workflow definitions (imported into WorkflowAssistant)
@@ -460,6 +465,7 @@ class _SectionCard(QGroupBox):
         self._toggle.setChecked(True)
         self._toggle.setFixedSize(16, 16)
         self._toggle.setStyleSheet("border: none; background: transparent; color: #aaa;")
+        self._toggle.setToolTip(self.tr("Collapse or expand this section."))
 
         # Icon label
         if icon:
@@ -604,6 +610,7 @@ class SLaPToolkitDialog(QDialog):
         self._status_timer.setSingleShot(True)
         self._status_timer.setInterval(4000)
         self._status_timer.timeout.connect(self._clear_status)
+        self._status_sticky = False      # an instruction shown until its step is done
         self._build_ui()
         self._restore_geometry()
         # tips, palette and mask for the restored mode, once
@@ -659,9 +666,11 @@ class SLaPToolkitDialog(QDialog):
         self.combo_mode = QComboBox(header_widget)
         self.combo_mode.addItems(SLAP_MODES)
         self.combo_mode.setToolTip(
-            self.tr("Select the type of solar-system target you are processing. "
-            "Tips and recommended settings will update automatically.")
+            self.tr("Select the type of solar-system target you are processing. The tips and palette "
+            "preset update to match, and the mode's mask is applied to the active image right away "
+            "(Surface + Prominence clears the mask instead).")
         )
+        lbl_mode.setToolTip(self.combo_mode.toolTip())
         self.combo_mode.setStyleSheet("""
             QComboBox {
                 background: rgba(255,255,255,12);
@@ -763,7 +772,7 @@ class SLaPToolkitDialog(QDialog):
         btn_qa_flip = _qa_btn(self.tr("↔ Flip"), self.tr("Flip the image horizontally."), "#6a8aaa")
         btn_qa_flip.clicked.connect(lambda: self._trigger("geom_flip_horizontal"))
 
-        btn_qa_rotate = _qa_btn(self.tr("↺ Rotate"), self.tr("Rotate the image 90°."), "#6a8aaa")
+        btn_qa_rotate = _qa_btn(self.tr("↺ Rotate"), self.tr("Rotate the image 90° clockwise."), "#6a8aaa")
         btn_qa_rotate.clicked.connect(lambda: self._trigger("geom_rotate_clockwise"))
 
         btn_qa_resize = _qa_btn(self.tr("⤢ Resize"), self.tr("Resize the image."), "#6a8aaa")
@@ -851,7 +860,7 @@ class SLaPToolkitDialog(QDialog):
         row_pre = QHBoxLayout()
         btn_crop = _LaunchButton(self.tr("Crop"), self.tr("Remove stacking edges and border artefacts."), accent_color="#e8a020")
         btn_crop.clicked.connect(lambda: self._trigger("crop"))
-        btn_pedestal = _LaunchButton(self.tr("Pedestal"), self.tr("Remove the minimum black pedestal value."), accent_color="#e8a020")
+        btn_pedestal = _LaunchButton(self.tr("Pedestal"), self.tr("Remove the minimum black pedestal value (Ctrl+P)."), accent_color="#e8a020")
         btn_pedestal.clicked.connect(lambda: self._trigger("pedestal"))
         row_pre.addWidget(btn_crop)
         row_pre.addWidget(btn_pedestal)
@@ -922,7 +931,7 @@ class SLaPToolkitDialog(QDialog):
 
         # Invert / remove mask shortcuts
         row_mask_ops = QHBoxLayout()
-        btn_invert = _LaunchButton(self.tr("Invert Mask"), self.tr("Invert the currently active mask."), accent_color="#cc4444")
+        btn_invert = _LaunchButton(self.tr("Invert Mask"), self.tr("Invert the currently active mask (Ctrl+Shift+I)."), accent_color="#cc4444")
         btn_invert.clicked.connect(lambda: self._trigger("invert_mask"))
         btn_show = _LaunchButton(self.tr("Show Mask"), self.tr("Toggle mask overlay on the active image."), accent_color="#cc4444")
         btn_show.clicked.connect(self._do_toggle_mask_overlay)
@@ -1017,8 +1026,13 @@ class SLaPToolkitDialog(QDialog):
 
         # Palette picker
         pal_row = QHBoxLayout()
-        pal_row.addWidget(QLabel(self.tr("Palette preset:")))
+        pal_tip = self.tr("Color that Mono to RGB / Colorize gives the image. Each mode picks a "
+                          "default; the note below describes the selected one.")
+        lbl_palette = QLabel(self.tr("Palette preset:"))
+        lbl_palette.setToolTip(pal_tip)
+        pal_row.addWidget(lbl_palette)
         self.combo_palette = QComboBox(self)
+        self.combo_palette.setToolTip(pal_tip)
         self.combo_palette.addItems(list(SLAP_PALETTES.keys()))
         self.combo_palette.currentTextChanged.connect(self._on_palette_changed)
         pal_row.addWidget(self.combo_palette, 1)
@@ -1111,6 +1125,24 @@ class SLaPToolkitDialog(QDialog):
             pass
         return None
 
+    def _offer_open_image(self, retry):
+        """No image to work on: offer File > Open, then run `retry` (the step
+        the user clicked) on the image they open."""
+        choice = ask_action(self, "SLaP Toolkit", self.tr(
+            "No image is open. This step works on the active image."), [
+            Action("open", self.tr("Open Image…"), "recommended", self.tr(
+                "Opens File > Open, then runs this step on the image you open."))],
+            icon="info")
+        if choice != "open":
+            return
+        act = getattr(self.main, "act_open", None)
+        if act is None:
+            return
+        act.trigger()
+        doc = self._active_doc()
+        if doc is not None and getattr(doc, "image", None) is not None:
+            retry()
+
     def _do_mono_to_rgb(self):
         """
         1. Convert the active mono image to RGB (duplicate channel).
@@ -1122,6 +1154,11 @@ class SLaPToolkitDialog(QDialog):
           output to those relative levels, giving a warm yellow cast.
         """
         import numpy as np
+
+        doc = self._active_doc()
+        if doc is None or getattr(doc, "image", None) is None:
+            self._offer_open_image(self._do_mono_to_rgb)
+            return
 
         # ── Step 1: mono → RGB ───────────────────────────────────────────
         from setiastro.saspro.workflows import _find_action_by_command_id
@@ -1239,7 +1276,7 @@ class SLaPToolkitDialog(QDialog):
         """Open MaskCreationDialog on the active document."""
         doc = self._active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, "SLaP Toolkit", self.tr("Open an image first."))
+            self._offer_open_image(self._do_create_mask)
             return
         try:
             from setiastro.saspro.mask_creation import MaskCreationDialog
@@ -1258,7 +1295,7 @@ class SLaPToolkitDialog(QDialog):
         """
         doc = self._active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, "SLaP Toolkit", self.tr("Open an image first."))
+            self._offer_open_image(self._do_disc_mask)
             return
         try:
             from setiastro.saspro.mask_creation import MaskCreationDialog
@@ -1303,9 +1340,25 @@ class SLaPToolkitDialog(QDialog):
 
             dlg.show()
             _QTimer.singleShot(150, _pre_fit_ellipse)
-            self._status(self.tr("Disc mask opened — resize the ellipse to match your disc."))
+            # The instruction stays until Mask Creation closes (a bound method:
+            # Qt drops the connection if this dialog closes first).
+            dlg.finished.connect(self._on_disc_mask_finished)
+            self._status(self.tr("Disc mask opened. In Mask Creation, drag the green ellipse to move it "
+                                 "and its edge handles to resize it to your disc, then click OK."),
+                         sticky=True)
         except Exception as e:
             QMessageBox.critical(self, "SLaP Toolkit", self.tr("Could not open Disc Mask:\n{0}").format(e))
+
+    def _on_disc_mask_finished(self, result: int):
+        """Mask Creation closed: the disc-mask instruction is done with,
+        unless a newer message has replaced it already."""
+        if not getattr(self, "_status_sticky", False):
+            return
+        if int(result) == int(QDialog.DialogCode.Accepted.value):
+            self._status(self.tr("Disc mask created."))
+        else:
+            self._status_sticky = False
+            self._clear_status()
 
     # ─────────────────────────────────────────────────────────
     # SLaP auto-mask
@@ -1331,17 +1384,16 @@ class SLaPToolkitDialog(QDialog):
 
         doc = self._active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, "SLaP Toolkit", self.tr("Open an image first."))
+            self._offer_open_image(self._apply_slap_mask)
             return
 
         mode = self.combo_mode.currentText()
 
         # ── Surface+Prominence: clear mask so all tools see the full image ──
+        # Only SLaP's own mask: a mask the user made stays (Remove Mask clears it).
         if mode == "Solar — Surface + Prominence":
             try:
-                mid = getattr(doc, "active_mask_id", None)
-                if mid:
-                    doc.remove_mask(mid)
+                if self._drop_slap_masks(doc):
                     if hasattr(doc, "changed"):
                         doc.changed.emit()
                 try:
@@ -1349,7 +1401,11 @@ class SLaPToolkitDialog(QDialog):
                         self.main._refresh_mask_action_states()
                 except Exception:
                     pass
-                self._status(self.tr("Mask cleared — full image active for Surface + Prominence."))
+                if getattr(doc, "active_mask_id", None):
+                    self._status(self.tr("Surface + Prominence needs no mask. The mask you made "
+                                         "is still active: Remove Mask clears it."))
+                else:
+                    self._status(self.tr("Mask cleared — full image active for Surface + Prominence."))
             except Exception as e:
                 self._status(self.tr("Could not clear mask: {0}").format(e))
             return
@@ -1400,13 +1456,14 @@ class SLaPToolkitDialog(QDialog):
         if invert:
             mask = 1.0 - mask
 
-        # Attach mask to document using MaskLayer
+        # Attach mask to document using MaskLayer. One SLaP mask per image:
+        # the fixed id replaces the last one instead of stacking another.
         try:
             from setiastro.saspro.masks_core import MaskLayer
-            import uuid
 
+            self._drop_slap_masks(doc)
             layer = MaskLayer(
-                id=uuid.uuid4().hex,
+                id=_SLAP_MASK_ID,
                 name=f"SLaP — {mode}",
                 data=mask,
                 invert=False,
@@ -1452,6 +1509,21 @@ class SLaPToolkitDialog(QDialog):
                 self, "SLaP Toolkit",
                 self.tr("Could not attach mask to document:\n\n{0}").format(e)
             )
+
+    @staticmethod
+    def _drop_slap_masks(doc) -> bool:
+        """Remove SLaP's own mask from ``doc``, and the copies older versions
+        stacked under random ids (layers named "SLaP — ..."). Other masks stay.
+        True if anything was removed."""
+        masks = getattr(doc, "masks", None)
+        if not isinstance(masks, dict) or not hasattr(doc, "remove_mask"):
+            return False
+        ids = [mid for mid, layer in list(masks.items())
+               if mid == _SLAP_MASK_ID
+               or str(getattr(layer, "name", "") or "").startswith("SLaP — ")]
+        for mid in ids:
+            doc.remove_mask(mid)
+        return bool(ids)
 
     def _do_toggle_mask_overlay(self):
         """Toggle the mask overlay on the active ImageSubWindow view."""
@@ -1606,9 +1678,15 @@ class SLaPToolkitDialog(QDialog):
             self._status(self.tr("Error: {0}").format(e))
             QMessageBox.critical(self, "SLaP Toolkit", self.tr("Error opening tool:\n\n{0}").format(e))
 
-    def _status(self, msg: str):
+    def _status(self, msg: str, *, sticky: bool = False):
+        """Show ``msg``; it clears after 4 s unless ``sticky`` (an instruction
+        that stays until its step is done, or until the next message)."""
         self.lbl_status.setText(msg)
-        self._status_timer.start()   # restarts if already running
+        self._status_sticky = bool(sticky)
+        if sticky:
+            self._status_timer.stop()
+        else:
+            self._status_timer.start()   # restarts if already running
 
     def _clear_status(self):
         try:

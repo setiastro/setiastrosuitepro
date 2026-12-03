@@ -72,6 +72,82 @@ except Exception:
 
 # Minimum image size (pixels) to benefit from CUDA - smaller images have too much transfer overhead
 _CUDA_MIN_PIXELS = 500_000  # ~700x700 or larger
+# cv2.medianBlur takes 32-bit float only for a 3 or 5 px window; larger needs 8-bit.
+_CPU_MEDIAN_MAX_KSIZE = 5
+
+
+def _median_ksize(radius: float) -> int:
+    """The Median split's window for `radius` (the thread's own formula)."""
+    return max(1, int(radius) // 2 * 2 + 1)
+
+
+def _describe_split(method, radius, tolerance, cuda) -> list[str]:
+    """Process-console lines for a split (FrequencySeperationThread's math)."""
+    r = float(radius)
+    if method == 'Median':
+        k = _median_ksize(r)
+        if cuda:
+            n = max(1, (k + 30) // 31) if k > 31 else 1
+            kp = k if n == 1 else min(31, max(3, k // n) | 1)
+            how = (f"CUDA, 8-bit, {k}×{k}" if n == 1 else
+                   f"CUDA, 8-bit, {n} passes of {kp}×{kp}")
+            lf = f"LF = median(x)   radius {r:.2f} → {how}"
+        else:
+            lf = f"LF = median(x, {k}×{k} window)   radius {r:.2f} · CPU, 32-bit"
+    elif method == 'Bilateral':
+        s = 50.0 * (int(tolerance) / 100.0)
+        d = max(1, int(r))
+        lf = (f"LF = bilateral(x, d = {d} px, σcolor = σspace = {s:.4g})   "
+              f"radius {r:.2f}, tolerance {int(tolerance)} %")
+        if cuda:
+            n = max(1, (d + 30) // 31) if d > 31 else 1
+            lf += (" · CUDA, 8-bit" if n == 1 else
+                   f" · CUDA, 8-bit, {n} passes of d {min(31, max(5, d // n) | 1)}, "
+                   f"σ {s / np.sqrt(n):.4g}")
+        else:
+            lf += " · CPU"
+    else:
+        if cuda and (int(r * 6) | 1) <= 31:
+            k = int(r * 6) | 1
+            how = f"CUDA, {k}×{k} kernel"
+        elif cuda and int(np.ceil((r / 5.0) ** 2)) <= 25:
+            n = max(1, int(np.ceil((r / 5.0) ** 2)))
+            sp = r / np.sqrt(n)
+            kp = min(max(3, int(sp * 6) | 1), 31)
+            how = f"CUDA, {n} passes of σ {sp:.3f} ({kp}×{kp}) ≈ σ {r:.2f}"
+        else:
+            k = int(round(r * 8 + 1)) | 1           # cv2's float32 kernel for sigma r
+            how = f"CPU, {k}×{k} kernel"
+        lf = f"LF = Gaussian(x, σ = {r:.2f} px) · {how}"
+    return [lf, "HF = x − LF   (signed, no offset: the +0.5 is only the preview's)"]
+
+
+def _describe_hf_op(op, shape) -> str:
+    """One HF Enhancements pass (HFEnhancementThread's order: scale, wavelet, denoise)."""
+    _k, scale_on, s, wav_on, level, boost, den_on, strength, cuda = op
+    parts = []
+    if scale_on:
+        parts.append(f"HF × {float(s):.2f}")
+    if wav_on:
+        lv = int(level)
+        try:
+            mx = pywt.dwt_max_level(min(shape[:2]), 'db2')
+            lv = min(lv, mx) if mx > 0 else lv
+        except Exception:
+            pass
+        parts.append(f"db2 wavelet {lv} level{'s' if lv != 1 else ''} (periodization), "
+                     f"detail coeffs × {float(boost):.2f}")
+    if den_on:
+        st = float(strength)
+        if cuda:
+            parts.append(f"NLM denoise h = {st:.2f} (CUDA, 8-bit, |HF| ≤ 0.5)")
+        else:
+            h1 = st * 257.0 * float(np.sqrt(2.0 / np.pi))
+            h2 = st * 257.0 * float(np.sqrt(4.0 / np.pi))
+            rgb = len(shape) == 3 and shape[2] == 3
+            parts.append(f"NLM denoise h = {st:.2f} → 16-bit L1 h = {h1:.1f}"
+                         + (f" (L), {h2:.1f} (a,b)" if rgb else ""))
+    return " · ".join(parts) if parts else "no enhancement enabled"
 
 from PyQt6.QtCore import (
     Qt, QSize, QPoint, QEvent, QThread, pyqtSignal, QTimer
@@ -89,6 +165,8 @@ from setiastro.saspro.legacy.image_manager import load_image as legacy_load_imag
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # ---------------------------- Display helpers ----------------------------
 
@@ -148,7 +226,9 @@ class FrequencySeperationThread(QThread):
             # both are new arrays (never views of the source): no copy needed
             lf = np.asarray(low_rgb, dtype=np.float32)
             hf = np.asarray(high_rgb, dtype=np.float32)
-            res = {"lf": lf, "hf": hf, "image": self._src}
+            res = {"lf": lf, "hf": hf, "image": self._src,
+                   # for the process console on Combine
+                   "params": (self.method, self.radius, self.tolerance, bool(self.use_cuda))}
             try:
                 u8 = _float_to_u8(lf)
                 if u8 is not None:
@@ -452,21 +532,48 @@ class HFEnhancementThread(QThread):
             # If wavelet processing fails, return original
             return mono.astype(np.float32)
 
-    def _denoise_hf_cpu(self, hf, strength=3.0):
-        """CPU-based NLM denoising."""
-        # Shift to [0..1], denoise, shift back.
+    @staticmethod
+    def _denoise_hf_cpu(hf, strength=3.0):
+        """CPU-based NLM denoising, on 16-bit data.
+
+        Same steps as the 8-bit version it replaces: shift HF to [0..1]
+        (+0.5, clipped), denoise, shift back; RGB in linear Lab with L and a/b
+        denoised separately, as fastNlMeansDenoisingColored does. That 8-bit
+        version returned HF in 1/255 steps (truncated: half a step low), which
+        wiped faint detail, and dropped HF beyond +-0.5 (bright star cores);
+        that part now passes through undenoised. OpenCV's 16-bit NLM needs
+        NORM_L1, whose weight exp(-d1^2 / (h^2 C)) on the mean absolute patch
+        difference d1 matches the 8-bit L2 weight exp(-d2 / (h^2 C)) on noise
+        for h1 = h2 * 257 * sqrt(2C / pi): `strength` keeps its 8-bit meaning.
+        """
+        def _nlm16(u16, channels):
+            h = float(strength) * 257.0 * float(np.sqrt(2.0 * channels / np.pi))
+            return cv2.fastNlMeansDenoising(np.ascontiguousarray(u16), h=[h],
+                                            templateWindowSize=7, searchWindowSize=21,
+                                            normType=cv2.NORM_L1)
+
+        excess = hf - np.clip(hf, -0.5, 0.5)     # outside the [0..1] working range
         if hf.ndim == 3 and hf.shape[2] == 3:
-            bgr = hf[..., ::-1]  # RGB->BGR
-            tmp = np.clip(bgr + 0.5, 0, 1)
-            u8 = (tmp * 255).astype(np.uint8)
-            den = cv2.fastNlMeansDenoisingColored(u8, None, strength, strength, 7, 21)
-            f32 = den.astype(np.float32) / 255.0 - 0.5
-            return f32[..., ::-1]  # back to RGB
+            bgr = np.ascontiguousarray(np.clip(hf[..., ::-1] + 0.5, 0, 1), dtype=np.float32)  # RGB->BGR
+            # linear Lab in the 8-bit encoding (L*255/100, a+128, b+128), * 257
+            gain = np.array([2.55 * 257.0, 257.0, 257.0], dtype=np.float32)
+            offs = np.array([0.0, 128.0 * 257.0, 128.0 * 257.0], dtype=np.float32)
+            lab = cv2.cvtColor(bgr, cv2.COLOR_LBGR2Lab)
+            lab *= gain
+            lab += offs
+            np.rint(lab, out=lab)
+            np.clip(lab, 0, 65535, out=lab)
+            u16 = lab.astype(np.uint16)
+            den = np.dstack([_nlm16(u16[..., 0], 1), _nlm16(u16[..., 1:], 2)]).astype(np.float32)
+            den -= offs
+            den /= gain
+            out = np.clip(cv2.cvtColor(den, cv2.COLOR_Lab2LBGR), 0, 1) - 0.5
+            return out[..., ::-1] + excess  # back to RGB
         else:
-            tmp = np.clip(hf + 0.5, 0, 1)
-            u8 = (tmp * 255).astype(np.uint8)
-            den = cv2.fastNlMeansDenoising(u8, None, strength, 7, 21)
-            return den.astype(np.float32) / 255.0 - 0.5
+            tmp = np.clip(hf + 0.5, 0, 1).astype(np.float32, copy=False)
+            u16 = np.rint(tmp * 65535.0).astype(np.uint16)
+            den = _nlm16(u16, 1)
+            return den.astype(np.float32) / 65535.0 - 0.5 + excess
 
     def _denoise_hf_cuda(self, hf, strength=3.0):
         """GPU-accelerated NLM denoising using CUDA."""
@@ -605,6 +712,12 @@ class FrequencySeperationTab(QWidget):
         self._sync_guard = False
         self._hf_history: list[np.ndarray] = []
         self._split_history: list[tuple[np.ndarray, np.ndarray]] = []  # (LF, HF) pairs
+        # What made the current LF/HF, written to the process console on Combine:
+        # the split's (method, radius, tolerance, cuda), then the HF passes and
+        # LF/HF loads since; _fs_hist runs beside _split_history for Undo Split.
+        self._fs_split = None
+        self._fs_ops: list[tuple] = []
+        self._fs_hist: list[tuple] = []
 
         # Combined preview state
         self._show_combined = False
@@ -705,7 +818,8 @@ class FrequencySeperationTab(QWidget):
         left.addSpacing(10)
 
         # Method
-        left.addWidget(QLabel(self.tr("Method:"), self))
+        _method_lbl = QLabel(self.tr("Method:"), self)
+        left.addWidget(_method_lbl)
         self.method_combo = QComboBox(self)
         self.method_combo.addItems(['Gaussian', 'Median', 'Bilateral'])
         self.method_combo.setToolTip(
@@ -714,6 +828,7 @@ class FrequencySeperationTab(QWidget):
             "- Median: Preserves edges, good for noise reduction\n"
             "- Bilateral: Edge-aware blur, protects fine boundaries")
         )
+        _method_lbl.setToolTip(self.method_combo.toolTip())
         self.method_combo.currentTextChanged.connect(self._on_method_changed)
         left.addWidget(self.method_combo)
 
@@ -721,12 +836,11 @@ class FrequencySeperationTab(QWidget):
         self.radius_label = QLabel(self.tr("Radius: {0:.2f}").format(10.0), self); left.addWidget(self.radius_label)
         self.radius_slider = QSlider(Qt.Orientation.Horizontal, self)
         self.radius_slider.setRange(1, 100); self.radius_slider.setValue(50)
-        self.radius_slider.setToolTip(
-            self.tr("Controls the frequency cutoff between LF and HF:\n"
-            "- Small radius: Only finest details go to HF (subtle sharpening)\n"
-            "- Large radius: More structure captured in HF (aggressive sharpening)\n"
-            "Larger values = smoother LF, more detail in HF")
-        )
+        self.radius_slider.setToolTip(self.tr(
+            "Size of the blur that makes the LF layer, in pixels (0.1-100): the Gaussian sigma, or the "
+            "window width for Median and Bilateral. Detail smaller than this goes to HF. Larger = "
+            "smoother LF, more structure in HF."))
+        self.radius_label.setToolTip(self.radius_slider.toolTip())
         self.radius_slider.valueChanged.connect(self._on_radius_changed)
         left.addWidget(self.radius_slider)
 
@@ -739,6 +853,7 @@ class FrequencySeperationTab(QWidget):
             "- Low: Strong edge preservation, less smoothing across edges\n"
             "- High: More smoothing, edges less protected")
         )
+        self.tol_label.setToolTip(self.tol_slider.toolTip())
         self.tol_slider.valueChanged.connect(self._on_tol_changed)
         left.addWidget(self.tol_slider)
         self._toggle_tol_enabled(False)
@@ -779,6 +894,7 @@ class FrequencySeperationTab(QWidget):
             "- > 1.0: Amplify details (sharpen)\n"
             "Simple and fast way to adjust overall sharpness")
         )
+        self.scale_label.setToolTip(self.scale_slider.toolTip())
         self.scale_slider.valueChanged.connect(lambda v: self._update_scale(v))
         left.addWidget(self.scale_slider)
 
@@ -790,7 +906,10 @@ class FrequencySeperationTab(QWidget):
         self.wavelet_level_label = QLabel(self.tr("Wavelet Level: {0}").format(2), self); left.addWidget(self.wavelet_level_label)
         self.wavelet_level_slider = QSlider(Qt.Orientation.Horizontal, self)
         self.wavelet_level_slider.setRange(1, 5); self.wavelet_level_slider.setValue(2)
-        self.wavelet_level_slider.setToolTip(self.tr("Wavelet decomposition levels (1-5): Higher = larger features affected"))
+        self.wavelet_level_slider.setToolTip(self.tr(
+            "How many wavelet levels Wavelet Boost scales, from the finest up. Level 1 holds detail of "
+            "about 1-2 px and each level doubles it, so 5 reaches about 32 px."))
+        self.wavelet_level_label.setToolTip(self.wavelet_level_slider.toolTip())
         self.wavelet_level_slider.valueChanged.connect(lambda v: self._update_wavelet_level(v))
         left.addWidget(self.wavelet_level_slider)
 
@@ -803,6 +922,7 @@ class FrequencySeperationTab(QWidget):
             "- > 1.0: Enhance details at each wavelet scale\n"
             "Works with Wavelet Level to control multi-scale sharpening")
         )
+        self.wavelet_boost_label.setToolTip(self.wavelet_boost_slider.toolTip())
         self.wavelet_boost_slider.valueChanged.connect(lambda v: self._update_wavelet_boost(v))
         left.addWidget(self.wavelet_boost_slider)
 
@@ -823,6 +943,7 @@ class FrequencySeperationTab(QWidget):
             "- High: Aggressive noise removal, may soften details\n"
             "Only affects the HF component")
         )
+        self.denoise_label.setToolTip(self.denoise_slider.toolTip())
         self.denoise_slider.valueChanged.connect(lambda v: self._update_denoise(v))
         left.addWidget(self.denoise_slider)
 
@@ -970,9 +1091,13 @@ class FrequencySeperationTab(QWidget):
         self.scrollLF = QScrollArea(self); self.scrollLF.setWidgetResizable(False); self.scrollLF.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.labelHF = QLabel(self.tr("High Frequency"), self); self.labelHF.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.labelHF.setToolTip(self.tr("High Frequency layer: fine details, edges, stars\n(displayed with +0.5 offset for visibility)"))
+        self.labelHF.setToolTip(self.tr(
+            "High-frequency layer: fine detail, edges and stars, shown around mid-gray (+0.5) so negative "
+            "values show. Wheel to zoom, drag to pan; both views move together."))
         self.labelLF = QLabel(self.tr("Low Frequency"), self); self.labelLF.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.labelLF.setToolTip(self.tr("Low Frequency layer: smooth tones, gradients, nebulosity\nLeft-click and drag to pan (synced with HF)"))
+        self.labelLF.setToolTip(self.tr(
+            "Low-frequency layer: smooth tones, gradients and nebulosity. With Preview Combined on, it shows "
+            "LF + HF instead. Wheel to zoom, drag to pan; both views move together."))
 
         self.scrollHF.setWidget(self.labelHF)
         self.scrollLF.setWidget(self.labelLF)
@@ -1082,7 +1207,8 @@ class FrequencySeperationTab(QWidget):
         """
         doc = self._get_active_document()
         if doc is None or doc.image is None:
-            QMessageBox.warning(self, self.tr("From View"), self.tr("No active view found with an image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("From View"))
             return
 
         # If this dialog was opened for an active document, it might be the same doc.
@@ -1197,7 +1323,8 @@ class FrequencySeperationTab(QWidget):
         items = self._collect_open_documents()
         if not items:
             QMessageBox.information(self, self.tr("Select View for {0}").format(which or '').strip(),
-                                    self.tr("No open views/documents found."))
+                                    self.tr("No images are open. Open one first (File > Open, or drag "
+                                            "a file onto SASpro), then try again."))
             return None
         dlg = SelectViewDialog(self, items, which=which)
         if dlg.exec() == QDialog.DialogCode.Accepted:
@@ -1248,6 +1375,11 @@ class FrequencySeperationTab(QWidget):
             self._lf_dirty = True
             self._lf_pixmap_cache = None
             self._lf_scaled_cache = None
+        try:
+            nm = doc.display_name() if hasattr(doc, "display_name") else getattr(doc, "name", "")
+            self._fs_ops.append(("load", which.upper(), f"view '{nm}'"))
+        except Exception:
+            pass
 
         # Invalidate combined cache since a component changed
         self._invalidate_combined_cache()
@@ -1375,6 +1507,7 @@ class FrequencySeperationTab(QWidget):
             ref = self._ref_shape()
             imgc = self._coerce_to_ref(img, ref)
             self.high_freq_image = imgc.astype(np.float32, copy=False)
+            self._fs_ops.append(("load", "HF", f"file '{os.path.basename(path)}'"))
             self._update_previews()
             QMessageBox.information(self, self.tr("HF Loaded"), os.path.basename(path))
         except Exception as e:
@@ -1394,6 +1527,7 @@ class FrequencySeperationTab(QWidget):
             ref = self._ref_shape()
             imgc = self._coerce_to_ref(img, ref)
             self.low_freq_image = imgc.astype(np.float32, copy=False)
+            self._fs_ops.append(("load", "LF", f"file '{os.path.basename(path)}'"))
             self._update_previews()
             QMessageBox.information(self, self.tr("LF Loaded"), os.path.basename(path))
         except Exception as e:
@@ -1480,13 +1614,22 @@ class FrequencySeperationTab(QWidget):
     # --------------- processing ---------------
     def _apply_separation(self):
         if self.image is None:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("Load or select an image first."))
+            # No source yet: open the source picker (the same as Load Source Image);
+            # picking one runs this split.
+            self._load_source_from_view()
+            return
+        if self._cpu_median_too_large() and not self._fix_cpu_median():
             return
 
         # Save current state for undo (if we have existing LF/HF)
         if self.low_freq_image is not None and self.high_freq_image is not None:
             self._split_history.append((self.low_freq_image.copy(), self.high_freq_image.copy()))
             self.btn_undo_split.setEnabled(True)
+            try:
+                self._fs_hist.append((self._fs_split, list(self._fs_ops)))
+                del self._fs_hist[:-len(self._split_history)]
+            except Exception:
+                pass
 
         self._show_spinner(True)
 
@@ -1498,8 +1641,42 @@ class FrequencySeperationTab(QWidget):
             return
         self._start_split()
 
+    def _cpu_median_too_large(self) -> bool:
+        """Median with a window the CPU path can't filter in 32-bit float."""
+        if self.method != 'Median' or self.image is None:
+            return False
+        if _median_ksize(self.radius) <= _CPU_MEDIAN_MAX_KSIZE:
+            return False
+        h, w = self.image.shape[:2]
+        return not (self.use_gpu and _CUDA_AVAILABLE and h * w >= _CUDA_MIN_PIXELS)
+
+    def _fix_cpu_median(self) -> bool:
+        """Offer settings the CPU Median split can run. True = changed: split now."""
+        s = self.radius_slider
+        pos = max((p for p in range(s.minimum(), s.maximum() + 1)
+                   if _median_ksize(self._map_slider_to_radius(p)) <= _CPU_MEDIAN_MAX_KSIZE),
+                  default=s.minimum())
+        r_ok = self._map_slider_to_radius(pos)
+        choice = ask_action(
+            self, self.tr("Median Radius Too Large"),
+            self.tr("On the CPU, the Median split works up to radius {0:.2f} (a 5-pixel "
+                    "window). This radius is {1:.2f}.").format(r_ok, self.radius),
+            [Action("radius", self.tr("Use Radius {0:.2f} and Split").format(r_ok), "recommended",
+                    self.tr("Keeps the Median method, at the largest radius it can run, then splits.")),
+             Action("gaussian", self.tr("Use Gaussian and Split"), "advanced",
+                    self.tr("Keeps radius {0:.2f}, as the Gaussian sigma: a smooth blur that "
+                            "does not protect edges.").format(self.radius))])
+        if choice == "radius":
+            s.setValue(pos)
+        elif choice == "gaussian":
+            self.method_combo.setCurrentText('Gaussian')
+        return choice is not None
+
     def _start_split(self):
         if self.image is None:
+            return
+        if self._cpu_median_too_large() and not self._fix_cpu_median():
+            self._show_spinner(False)
             return
         self._show_spinner(True)
         thr = FrequencySeperationThread(
@@ -1518,6 +1695,8 @@ class FrequencySeperationTab(QWidget):
         if res.get("image") is not self.image:
             return          # split of an image that is no longer loaded; its re-run follows
         self._on_sep_done(res["lf"], res["hf"], res.get("qlf"), res.get("qhf"))
+        self._fs_split = res.get("params")
+        self._fs_ops = []
 
     def _on_split_finished(self):
         if self._sep_pending and not getattr(self, "_memory_released", False):
@@ -1557,7 +1736,7 @@ class FrequencySeperationTab(QWidget):
         global _CUDA_DENOISE_INITIALIZED
 
         if self.high_freq_image is None:
-            QMessageBox.information(self, "HF", self.tr("No HF image to enhance."))
+            self._guide_to_split()
             return
 
         # history for undo
@@ -1587,6 +1766,9 @@ class FrequencySeperationTab(QWidget):
             denoise_strength=self.denoise_strength,
             use_cuda=self.use_gpu
         )
+        t = self.hf_thread
+        t._fs_op = ("hf", t.enable_scale, t.sharpen_scale, t.enable_wavelet, t.wavelet_level,
+                    t.wavelet_boost, t.enable_denoise, t.denoise_strength, bool(t.use_cuda))
         self.hf_thread.enhancement_done.connect(self._on_hf_done)
         self.hf_thread.error_signal.connect(self._on_hf_error)
         start_owned_thread(self.hf_thread)   # no parent; held until done
@@ -1612,6 +1794,14 @@ class FrequencySeperationTab(QWidget):
 
             # Update result
             self.high_freq_image = np.ascontiguousarray(out.astype(np.float32))
+            try:
+                self._fs_ops.append(("hf", self.cb_scale.isChecked(), self.sharpen_scale,
+                                     self.cb_wavelet.isChecked() and pywt is not None,
+                                     self.wavelet_level, self.wavelet_boost,
+                                     self.cb_denoise.isChecked() and cv2 is not None,
+                                     self.denoise_strength, out.ndim == 3))
+            except Exception:
+                pass
             self._hf_dirty = True
             self._hf_pixmap_cache = None
             self._hf_scaled_cache = None
@@ -1623,24 +1813,24 @@ class FrequencySeperationTab(QWidget):
             self.unsetCursor()
 
     def _wavelet_sharpen_sync(self, img):
-        """Synchronous wavelet sharpening."""
+        """Synchronous wavelet sharpening (RGB per channel, mono directly, as
+        HFEnhancementThread does; mono used to come back unsharpened)."""
+        def _sharpen(mono):
+            h, w = mono.shape[:2]
+            max_level = pywt.dwt_max_level(min(h, w), 'db2')
+            safe_level = min(self.wavelet_level, max_level) if max_level > 0 else self.wavelet_level
+            coeffs = pywt.wavedec2(mono, wavelet='db2', level=safe_level, mode='periodization')
+            new_coeffs = [coeffs[0]]
+            for (cH, cV, cD) in coeffs[1:]:
+                new_coeffs.append((cH * self.wavelet_boost, cV * self.wavelet_boost, cD * self.wavelet_boost))
+            rec = pywt.waverec2(new_coeffs, wavelet='db2', mode='periodization')
+            if rec.shape != mono.shape:
+                rec = rec[:h, :w]
+            return rec.astype(np.float32)
+
         if img.ndim == 3 and img.shape[2] == 3:
-            chs = []
-            for c in range(3):
-                mono = img[..., c]
-                h, w = mono.shape[:2]
-                max_level = pywt.dwt_max_level(min(h, w), 'db2')
-                safe_level = min(self.wavelet_level, max_level) if max_level > 0 else self.wavelet_level
-                coeffs = pywt.wavedec2(mono, wavelet='db2', level=safe_level, mode='periodization')
-                new_coeffs = [coeffs[0]]
-                for (cH, cV, cD) in coeffs[1:]:
-                    new_coeffs.append((cH * self.wavelet_boost, cV * self.wavelet_boost, cD * self.wavelet_boost))
-                rec = pywt.waverec2(new_coeffs, wavelet='db2', mode='periodization')
-                if rec.shape != mono.shape:
-                    rec = rec[:h, :w]
-                chs.append(rec.astype(np.float32))
-            return np.stack(chs, axis=-1)
-        return img
+            return np.stack([_sharpen(img[..., c]) for c in range(3)], axis=-1)
+        return _sharpen(img)
 
     def _denoise_sync(self, hf):
         """Synchronous CUDA denoise on main thread."""
@@ -1669,16 +1859,19 @@ class FrequencySeperationTab(QWidget):
             del gpu_dst, gpu_src
             return result
         else:
-            # Grayscale - use CPU for simplicity
-            tmp = np.clip(hf + 0.5, 0, 1)
-            u8 = (tmp * 255).astype(np.uint8)
-            den = cv2.fastNlMeansDenoising(u8, None, strength, 7, 21)
-            return den.astype(np.float32) / 255.0 - 0.5
+            # Grayscale - use CPU for simplicity (the worker's 16-bit path)
+            return HFEnhancementThread._denoise_hf_cpu(hf, strength)
 
     def _on_hf_done(self, new_hf: np.ndarray):
         self._show_spinner(False)
         # Ensure the array is valid and contiguous (the worker's own new array: no copy)
         self.high_freq_image = np.ascontiguousarray(new_hf, dtype=np.float32)
+        try:
+            op = getattr(self.sender(), "_fs_op", None) or getattr(self.hf_thread, "_fs_op", None)
+            if op is not None:
+                self._fs_ops.append(op)
+        except Exception:
+            pass
         # Invalidate HF and combined caches (base + scaled)
         self._hf_dirty = True
         self._hf_pixmap_cache = None
@@ -1695,6 +1888,10 @@ class FrequencySeperationTab(QWidget):
             return
         self.high_freq_image = self._hf_history.pop()
         self.btn_undo_hf.setEnabled(bool(self._hf_history))
+        for i in range(len(self._fs_ops) - 1, -1, -1):
+            if self._fs_ops[i][0] == "hf":
+                del self._fs_ops[i]
+                break
         self._hf_dirty = True
         self._hf_pixmap_cache = None
         self._hf_scaled_cache = None
@@ -1706,6 +1903,8 @@ class FrequencySeperationTab(QWidget):
         if not self._split_history:
             return
         lf, hf = self._split_history.pop()
+        if self._fs_hist:
+            self._fs_split, self._fs_ops = self._fs_hist.pop()
         self.low_freq_image = lf
         self.high_freq_image = hf
         self.btn_undo_split.setEnabled(bool(self._split_history))
@@ -1978,7 +2177,7 @@ class FrequencySeperationTab(QWidget):
     # --------------- pushing to new views ---------------
     def _push_array(self, arr: np.ndarray | None, title: str):
         if arr is None:
-            QMessageBox.information(self, self.tr("Push"), self.tr("No {0} image to push.").format(title))
+            self._guide_to_split()
             return
         mw = self._find_main_window()
         dm = getattr(mw, "docman", None) or self.doc_manager
@@ -1999,6 +2198,15 @@ class FrequencySeperationTab(QWidget):
                 sw = ImageSubWindow(doc, parent=mw); sw.setWindowTitle(title); sw.show()
         except Exception as e:
             QMessageBox.critical(self, self.tr("Push"), self.tr("Failed to open new view:\n{0}").format(e))
+
+    def _guide_to_split(self):
+        """The LF/HF layers are needed: point at the step that makes them."""
+        if self.image is None:
+            point_at(self.btn_load_source, self.tr(
+                "Click Load Source Image and pick the image to split into LF and HF."))
+        else:
+            point_at(self.btn_apply_split, self.tr(
+                "Click Apply - Split HF & LF first to make the LF and HF layers."))
 
     def _push_to_active(self, img: np.ndarray, step_name: str, extra_md: dict | None = None):
         dm = self.doc_manager
@@ -2044,7 +2252,7 @@ class FrequencySeperationTab(QWidget):
     def _get_combined_result(self) -> tuple[np.ndarray, dict] | None:
         """Compute combined image and build metadata. Returns (blended_image, metadata) or None."""
         if self.low_freq_image is None or self.high_freq_image is None:
-            QMessageBox.information(self, self.tr("Combine"), self.tr("LF or HF missing."))
+            self._guide_to_split()
             return None
 
         combined = np.clip(self.low_freq_image + self.high_freq_image, 0.0, 1.0).astype(np.float32)
@@ -2067,6 +2275,39 @@ class FrequencySeperationTab(QWidget):
             })
         return blended, md
 
+    def _fs_detail(self, md: dict, target: str = ""):
+        """Process console on Combine: the split, the HF passes since, the merge."""
+        try:
+            from setiastro.saspro.process_console import detail
+            lines = []
+            if self._fs_split:
+                lines += _describe_split(*self._fs_split)
+            else:
+                lines.append("LF / HF: not from a split in this session (loaded)")
+            shape = np.shape(self.high_freq_image)
+            ops = list(self._fs_ops)
+            n_hf = sum(1 for o in ops if o[0] == "hf")
+            if ops:
+                shown = ops[-6:]
+                if len(ops) > len(shown):
+                    lines.append(f"… {len(ops) - len(shown)} earlier step(s) not listed")
+                k = n_hf - sum(1 for o in shown if o[0] == "hf")
+                for o in shown:
+                    if o[0] == "hf":
+                        k += 1
+                        lines.append(f"HF pass {k}: {_describe_hf_op(o, shape)}")
+                    else:
+                        lines.append(f"{o[1]} replaced by {o[2]}")
+            else:
+                lines.append("HF unchanged since the split (no HF Enhancements applied)")
+            merge = "out = clip(LF + HF, 0, 1)"
+            if md.get("masked"):
+                merge += f"   masked by '{md.get('mask_name')}': out = m·out + (1 − m)·image"
+            lines.append(merge + (f"   → {target}" if target else ""))
+            detail(*lines)
+        except Exception:
+            pass
+
     def _combine_and_update_source(self):
         """Combine LF+HF and apply back to the source document."""
         result = self._get_combined_result()
@@ -2074,6 +2315,7 @@ class FrequencySeperationTab(QWidget):
             return
         blended, md = result
         step_name = "Frequency Separation (Combine HF+LF)"
+        self._fs_detail(md)
 
         # Apply to the source document we loaded from
         if self._source_doc is not None:
@@ -2106,6 +2348,7 @@ class FrequencySeperationTab(QWidget):
         if result is None:
             return
         blended, md = result
+        self._fs_detail(md, "new view 'Combined'")
         self._push_array(blended, "Combined")
 
     # --------------- event filter (wheel + drag pan + sync) ---------------
