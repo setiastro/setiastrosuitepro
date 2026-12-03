@@ -48,6 +48,13 @@ reposition every view they are also the way back from a view dragged off
 into the dark. What it remembers is that growth, not the viewport: the
 visible area is only a floor, and it follows the window back down.
 
+All of that growth can be switched off: Settings > Auto Expandable
+Workspace (``ui/auto_expand_workspace``, on by default). Off, the workspace
+is the window and nothing more -- the classic MDI. Nothing is added past an
+edge or at the corner, there is nothing to pan to and no scrollbars, chips
+are clamped into view, and a view left out of reach is moved back in rather
+than panned to (``set_auto_expand``).
+
 Verified against QMdiArea before building on it: subwindow moves are never
 clamped by Qt in any direction, setViewportMargins is honoured (so the
 scrollbars are real rather than floating over the canvas), and QMdiArea
@@ -73,9 +80,15 @@ class CanvasController(QObject):
     # Wheel notch -> pixels panned.
     WHEEL_STEP = 90
 
+    # With Auto Expandable Workspace off, how much of a view must stay on
+    # screen: enough of its title bar to grab it by.
+    KEEP_W = 80
+    KEEP_H = 28
+
     def __init__(self, mdi, parent=None):
         super().__init__(parent or mdi)
         self.mdi = mdi
+        self._expand = True               # Settings > Auto Expandable Workspace
         self._offset = QPoint(0, 0)
         self._size = QSize(1, 1)          # canvas size; origin is always 0,0
         self._grown = QSize(0, 0)         # the part of it growth claimed
@@ -222,7 +235,10 @@ class CanvasController(QObject):
             return
         self._suspend += 1
         try:
-            self._make_room_at_home()
+            if self._expand:
+                self._make_room_at_home()
+            else:
+                self._rescue_lost_views()
             # Showing or hiding a scrollbar resizes the viewport, and the
             # viewport is the canvas's floor, so settle that here: the
             # resize it causes arrives while we are suspended and would be
@@ -254,7 +270,13 @@ class CanvasController(QObject):
           the part that never shrinks on its own -- a canvas that shrank
           whenever you tidied up would make the scrollbars jump. Tile and
           Cascade reset it.
+
+        With Auto Expandable Workspace off, it is the viewport, exactly.
         """
+        if not self._expand:
+            self._grown = QSize(0, 0)
+            self._size = QSize(vp)
+            return
         floor_w = self._offset.x() + vp.width()
         floor_h = self._offset.y() + vp.height()
         gw, gh = self._grown.width(), self._grown.height()
@@ -395,6 +417,100 @@ class CanvasController(QObject):
             self._suspend -= 1
         self.refresh()
 
+    # ── Auto Expandable Workspace (Settings) ─────────────────────────────
+
+    def auto_expand(self) -> bool:
+        return self._expand
+
+    def set_auto_expand(self, on: bool):
+        """Turn the growing, pannable workspace on or off.
+
+        Off: what is on screen stays where it is -- views are in viewport
+        coordinates, so forgetting the pan does not move them -- while the
+        chips go back to their own placements, as after a restart, clamped
+        into the window. Any view the pan had left out of reach is brought
+        back in. On again, the canvas grows back around whatever is out
+        past the edges and the chips return to where they were placed.
+        """
+        on = bool(on)
+        if on == self._expand:
+            return
+        self._expand = on
+        if not on:
+            self._suspend += 1
+            try:
+                self._return_chips_home()
+                self._offset = QPoint(0, 0)
+                self._grown = QSize(0, 0)
+                self._size = QSize(self._viewport_size())
+                self._sync_layer()
+            finally:
+                self._suspend -= 1
+            self._pull_all_into_view()
+        self.refresh()
+        self._reflow_chips()
+
+    def _reflow_chips(self):
+        """Chips are shown clamped to the overlay; its size just changed."""
+        layer = self._resolve_layer()
+        mgr = getattr(layer, "_mgr", None) if layer is not None else None
+        reflow = getattr(mgr, "reflow_into_view", None)
+        if callable(reflow):
+            try:
+                reflow()
+            except Exception:
+                pass
+
+    def _pull_into_view(self, sw, whole: bool = False) -> bool:
+        """Move a view back within reach when the workspace cannot pan.
+
+        `whole`: all of it on screen where it fits (a view picked from the
+        Window menu); otherwise just enough of its title bar to grab.
+        """
+        try:
+            if not sw.isVisible() or sw.isMaximized() or sw.isMinimized():
+                return False
+            g = sw.geometry()
+        except RuntimeError:
+            return False
+        vp = self._viewport_size()
+        if whole:
+            lo_x = lo_y = 0
+            hi_x = max(0, vp.width() - g.width())
+            hi_y = max(0, vp.height() - g.height())
+        else:
+            lo_x, lo_y = min(0, self.KEEP_W - g.width()), 0
+            hi_x = max(lo_x, vp.width() - self.KEEP_W)
+            hi_y = max(0, vp.height() - self.KEEP_H)
+        x = min(max(g.x(), lo_x), hi_x)
+        y = min(max(g.y(), lo_y), hi_y)
+        if x == g.x() and y == g.y():
+            return False
+        try:
+            sw.move(x, y)
+        except RuntimeError:
+            return False
+        return True
+
+    def _pull_all_into_view(self):
+        if self._expand:
+            return
+        for sw in list(self.mdi.subWindowList()):
+            self._pull_into_view(sw)
+
+    def _rescue_lost_views(self):
+        """With growth off, bring back a view placed wholly outside the
+        window -- by code: a project, a bundle, a restored layout -- since
+        there is no scrollbar to reach it by. Wholly outside only, so a
+        user's drag is never fought: Qt keeps the grabbed point inside."""
+        vp = QRect(QPoint(0, 0), self._viewport_size())
+        for sw in list(self.mdi.subWindowList()):
+            try:
+                if sw.isVisible() and not vp.intersects(sw.geometry()):
+                    self._pull_into_view(sw)
+            except RuntimeError:
+                pass
+
     def _sync_layer(self):
         layer = self._resolve_layer()
         if layer is None:
@@ -432,7 +548,15 @@ class CanvasController(QObject):
         self.pan_by(x - self._offset.x(), y - self._offset.y())
 
     def pan_by(self, dx: int, dy: int):
-        dx, dy = int(dx), int(dy)
+        if not self._expand:
+            return                       # the workspace is the window: nowhere to go
+        # Never past the home corner. Unclamped, a wheel notch at the top or
+        # left edge moved every view and the next refresh clamped the offset
+        # back to 0 without moving them back: the views crept 90 px per notch
+        # away from the chips. (Past the far edges is fine: the canvas grows
+        # there to follow the visible area.)
+        dx = max(int(dx), -self._offset.x())
+        dy = max(int(dy), -self._offset.y())
         if dx == 0 and dy == 0:
             return
         self._suspend += 1
@@ -456,8 +580,13 @@ class CanvasController(QObject):
     def ensure_visible(self, sub: QMdiSubWindow, margin: int = 40):
         """Pan so a given view is on screen, moving as little as possible.
 
-        The rescue path for a view parked off the visible area.
+        The rescue path for a view parked off the visible area. With Auto
+        Expandable Workspace off there is nothing to pan, so the view is
+        moved onto the screen instead.
         """
+        if not self._expand:
+            self._pull_into_view(sub, whole=True)
+            return
         try:
             r = sub.geometry()
         except RuntimeError:
@@ -505,6 +634,9 @@ class CanvasController(QObject):
 
         if obj is self.mdi and t == QEvent.Type.Resize:
             self.schedule_refresh()
+            if not self._expand:
+                # a smaller window must not strand a view past its edge
+                QTimer.singleShot(0, self._pull_all_into_view)
             return False
 
         # Middle-drag anywhere on the background pans. Taken on the

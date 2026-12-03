@@ -20258,6 +20258,22 @@ Display-Stretch をオンにして開くため、真っ黒に近い表示にな�
       <source>Later</source>
       <translation>後で</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>ワークスペースを自動拡張</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>オンにすると、ビューやデスクトップのショートカットを端へ寄せたときに
+ワークスペースがウィンドウの外まで広がり、スクロールバー、ホイール、
+中ボタンのドラッグで移動できます。
+オフにすると、ワークスペースはウィンドウそのものになり、広がることもスクロールすることもなく、
+ビューとショートカットはウィンドウ内の手の届く位置に保たれます。</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

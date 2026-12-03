@@ -128,6 +128,13 @@
 #     to sample the coefficients. The files are sky-partitioned, not
 #     magnitude-sorted: even a G<15 subset streams all ~32 TB, or goes through
 #     the archive by source_id. A G<17 library would be ~10x today's size.
+#     -- BUILT (2026-12-02): gaia/gaia_xp_dr4_builder.py. G < 16 (~75M stars),
+#     GaiaXPy 3.0.0 on the 343-point grid, flux only, stored XPH1 (16-bit +
+#     per-star scale, gaia_xp_codec; both decoders here and in skychart_engine
+#     read DR3 and DR4 blobs). 820 B/star -> ~61 GB vs DR3's 136 GB at G < 15.
+#     Input is a columns-only mirror (~1.7 TB, no correlation matrices). Still
+#     to do: DR4 GROUP_DEFS (6 groups, the 15-16 one new; the builder prints
+#     n_items) and LIBRARY_DOWNLOAD_BASE -> .../setiastro-gaia/dr4/.
 #
 #  === GENERAL ===
 #
@@ -150,6 +157,17 @@
 #     and gaia_xp_cache.sqlite holds DR3 ids (gaia_release.LIVE_ARCHIVE_
 #     RELEASE). DR3 remains in the archive, so they keep working; switch them
 #     (and that constant) together, or match by position.
+#
+# 11. DR4 gaia_source leaves parallax / pmra / pmdec NULL for non-single
+#     stars (astrometric_params 2015 = acceleration, 2079 = two-body orbit):
+#     5.7% of G < 16 stars on the test regions. Their values are in
+#     nss_acceleration_astro (1.2 GB) and nss_two_body_orbit (2.7 GB). Merge
+#     them into the astrometric build, or nearby binaries drop out of the
+#     neighborhood explorer and those stars plate-solve without proper motion.
+#
+# 12. skychart_engine.xp_colors joins astrometric ids to XP ids by an id
+#     window + G check, ignoring release. Pin it once DR3 and DR4 libraries
+#     can be installed side by side.
 #
 # ======================================================
 

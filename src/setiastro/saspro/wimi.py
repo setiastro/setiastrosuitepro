@@ -647,6 +647,11 @@ CATEGORY_TO_COLOR = {
 # the Legend dialog edits CATEGORY_TO_COLOR in place; WIMI's Reset restores this
 _CATEGORY_TO_COLOR_FACTORY = {k: QColor(v) for k, v in CATEGORY_TO_COLOR.items()}
 
+# The catalog search engine merges hits by kind (a star never merges into the
+# galaxy behind it); it learns the kinds from the same table the colours use.
+from setiastro.saspro import wimi_sources as _wimi_sources
+_wimi_sources.set_category_lookup(OTYPE_TO_CATEGORY)
+
 
 
 # SIMBAD endpoint configuration.
@@ -1152,6 +1157,9 @@ class CustomGraphicsView(QGraphicsView):
             # Update circle data and redraw
             self.parent.update_circle_data()
             self.update_circle()
+            hook = getattr(self.parent, "_on_region_drawn", None)
+            if callable(hook):
+                hook()
 
         elif self.drawing_measurement and event.button() == Qt.MouseButton.LeftButton:
             # Complete the measurement when the mouse is released
@@ -1395,6 +1403,16 @@ class CustomGraphicsView(QGraphicsView):
 
 
     
+    def drawForeground(self, painter, rect):
+        """The sky chart overlay, when WIMI has it on (drawn in screen space)."""
+        super().drawForeground(painter, rect)
+        hook = getattr(self.parent, "_paint_chart_overlay", None)
+        if callable(hook):
+            try:
+                hook(self, painter)
+            except Exception as e:
+                print(f"[WIMI] sky chart overlay: {type(e).__name__}: {e}")
+
     def wheelEvent(self, event):
         """Handle zoom in and out with the mouse wheel."""
         if event.angleDelta().y() > 0:
@@ -3926,11 +3944,14 @@ class WIMIDialog(QDialog):
 
 
 
-        # Query Simbad button
-        self.query_button = QPushButton(self.tr("Query Simbad"))
+        # Search: SIMBAD and SASpro's own catalogs (the "Quick" set)
+        self.query_button = QPushButton(self.tr("Search"))
         self.query_button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton))
+        self.query_button.setToolTip(self.tr(
+            "Search SIMBAD and the catalogs installed with SASpro (OpenNGC, Sharpless, LBN, LDN, "
+            "Abell, Arp, vdB, Cederblad, RCW, dark nebulae, bright stars)."))
         left_panel.addWidget(self.query_button)
-        self.query_button.clicked.connect(lambda: self.query_simbad(self.get_defined_radius()))
+        self.query_button.clicked.connect(self.quick_search)
 
         self.legend_button = QPushButton(self.tr("Legend"))
         self.legend_button.clicked.connect(self.show_legend)
@@ -4175,8 +4196,9 @@ class WIMIDialog(QDialog):
         right_panel.addLayout(label_layout)
 
         self.results_tree = QTreeWidget()
-        self.results_tree.setHeaderLabels(["RA", "Dec", "Name", "Diameter", "Type", "Long Type", "Redshift (z)", "Parallax (mas)", "Distance", "Mag"])
-        self.results_tree.setFixedHeight(150)
+        self.results_tree.setHeaderLabels(["RA", "Dec", "Name", "Diameter", "Type", "Long Type", "Redshift (z)",
+                                           "Parallax (mas)", "Distance", "Mag", self.tr("Catalogs")])
+        self.results_tree.setMinimumHeight(90)
         self.results_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.results_tree.customContextMenuRequested.connect(self.open_context_menu)
         self.results_tree.itemClicked.connect(self.on_tree_item_clicked)
@@ -4547,13 +4569,14 @@ class WIMIDialog(QDialog):
         # Try to pick up an already-downloaded DB on startup
         self._load_minor_db_path()
 
-        # Adding the "Deep Vizier Search" button below the other search buttons
-        self.deep_vizier_button = QPushButton(self.tr("Caution - Deep Vizier Search"))
-        self.deep_vizier_button.setIcon(QIcon(nuke_path))  # Assuming `nuke_path` is the correct path for the icon
-        self.deep_vizier_button.setToolTip(self.tr("Perform a deep search with Vizier. Caution: May return large datasets."))
-
-        # Connect the button to a placeholder method for the deep Vizier search
-        self.deep_vizier_button.clicked.connect(self.perform_deep_vizier_search)
+        # Deep Search: every catalog ticked in the catalog list (the ⋯ button
+        # beside it opens the list)
+        self.deep_vizier_button = QPushButton(self.tr("Deep Search"))
+        self.deep_vizier_button.setIcon(QIcon(nuke_path))
+        self.deep_vizier_button.setToolTip(self.tr(
+            "Search every catalog ticked in the catalog list: SIMBAD, NED, VizieR, IRSA, MAST, "
+            "HEASARC, Gaia and the catalogs installed with SASpro, merged into one row per object."))
+        self.deep_vizier_button.clicked.connect(self.deep_search)
 
         # Add the Deep Vizier button to the advanced search layout
         self.advanced_search_panel.addWidget(self.deep_vizier_button)
@@ -4564,15 +4587,13 @@ class WIMIDialog(QDialog):
         self.mast_search_button.setToolTip(self.tr("Search Hubble, JWST, Spitzer, TESS and More."))
         self.advanced_search_panel.addWidget(self.mast_search_button)                        
 
-        # Combine left and right panels
-        main_layout.addLayout(left_panel)
-        main_layout.addLayout(right_panel)
-        main_layout.addWidget(self.advanced_search_panel_widget)
-        
         delete_shortcut = QShortcut(QKeySequence.StandardKey.Delete, self.results_tree)
         delete_shortcut.activated.connect(self.main_preview.delete_selected_objects)
 
-        self.setLayout(main_layout)
+        # The widgets above were laid out for the old PixInsight-shaped column
+        # layout; _build_workbench takes them out of it into the Workbench.
+        self._catalog_search = None
+        self._build_workbench([main_layout, left_panel, right_panel, self.advanced_search_panel])
         self._restore_ui_state()
 
         self.image_path = None
@@ -4599,7 +4620,8 @@ class WIMIDialog(QDialog):
         # read their saved value while being built (reset from their defaults).
         self._factory = snapshot_controls(self, exclude=(
             self.advanced_search_button, self.crosshair_button,
-            self.toggle_visible_objects_button,
+            self.toggle_visible_objects_button, self.catalog_panel, self.details_panel,
+            self.catalog_toggle_btn, self.overlay_btn,
             self.augment_with_gaia_checkbox, self.mag_limit_checkbox,
             self.mag_limit_spinbox, self.minor_ast_H_spin, self.minor_ast_max_spin,
             self.minor_com_H_spin, self.minor_com_max_spin, self.minor_time_offset_spin))
@@ -4650,6 +4672,568 @@ class WIMIDialog(QDialog):
         legend = LegendDialog(self)
         legend.setModal(False)
     
+    # ─────────────────────────────────────────────────────────────────────
+    # Workbench layout: toolbar on top; search sidebar, catalog list, image
+    # over results, and the selected object's card side by side below.
+    # ─────────────────────────────────────────────────────────────────────
+    @staticmethod
+    def _drain_layouts(layouts) -> list:
+        """Take every widget out of these layouts and the layouts nested in
+        them, deleting nothing; returns the widgets in order."""
+        out = []
+
+        def drain(lay):
+            while lay.count():
+                it = lay.takeAt(0)
+                w = it.widget()
+                if w is not None:
+                    out.append(w)
+                elif it.layout() is not None:
+                    drain(it.layout())
+        for lay in layouts:
+            if lay is not None:
+                drain(lay)
+        return out
+
+    def _build_workbench(self, old_layouts):
+        from PyQt6.QtWidgets import (QSplitter, QTabWidget, QRadioButton, QButtonGroup,
+                                     QProgressBar, QScrollArea)
+        from setiastro.saspro.wimi_panels import CatalogPanel, ObjectDetailsPanel
+        from setiastro.saspro.widgets.theme_colors import soft_text
+
+        drained = self._drain_layouts(old_layouts)
+        placed: set = set()
+
+        def put(lay, w, *a):
+            lay.addWidget(w, *a)
+            placed.add(id(w))
+            return w
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        # ── toolbar ──────────────────────────────────────────────────────
+        bar = QHBoxLayout()
+        bar.setSpacing(4)
+        for w in (self.load_button, self.load_from_view_btn, self.auto_stretch_button):
+            put(bar, w)
+        bar.addSpacing(12)
+        for w in (self.zoom_in_button, self.zoom_out_button, self.zoom_100_button,
+                  self.fit_preview_button, self.crosshair_button):
+            put(bar, w)
+        bar.addSpacing(12)
+        self.overlay_btn = QToolButton()
+        self.overlay_btn.setText(self.tr("Sky Chart"))
+        self.overlay_btn.setCheckable(True)
+        self.overlay_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self.overlay_btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        self.overlay_btn.setToolTip(self.tr(
+            "Draw the sky chart over the image: constellations, deep-sky catalogs and star names, "
+            "placed with the image's plate solution. The arrow picks the layers."))
+        ov_menu = QMenu(self.overlay_btn)
+        ov_menu.addAction(self.tr("Chart Layers…"), self._pick_chart_layers)
+        self.overlay_btn.setMenu(ov_menu)
+        self.overlay_btn.toggled.connect(self._toggle_chart_overlay)
+        bar.addWidget(self.overlay_btn)
+        export_btn = QToolButton()
+        export_btn.setText(self.tr("Export"))
+        export_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        ex_menu = QMenu(export_btn)
+        ex_menu.addAction(self.tr("Save Annotated Image…"), self.save_annotated_image)
+        ex_menu.addAction(self.tr("Push Annotated to View"), self.push_annotated_to_view)
+        ex_menu.addAction(self.tr("Save Collage of Objects…"), self.save_collage_of_objects)
+        ex_menu.addSeparator()
+        ex_menu.addAction(self.tr("Save Results as CSV…"), self.save_results_as_csv)
+        ex_menu.addAction(self.tr("Save Plate Solved Fits…"), self.save_plate_solved_fits)
+        ex_menu.addAction(self.tr("Copy RA/Dec to Clipboard"), self.copy_ra_dec_to_clipboard)
+        export_btn.setMenu(ex_menu)
+        bar.addWidget(export_btn)
+        for w in (self.show_3d_view_button, self.show_hr_button, self.legend_button):
+            put(bar, w)
+        bar.addStretch(1)
+        put(bar, self.settings_button)
+        put(bar, self.reset_button)
+        root.addLayout(bar)
+
+        # ── sidebar ──────────────────────────────────────────────────────
+        side = QWidget()
+        sl = QVBoxLayout(side)
+        sl.setContentsMargins(0, 0, 0, 0)
+        sl.setSpacing(6)
+        put(sl, self.logo_label)
+        put(sl, self._atlas_banner)
+
+        tabs = QTabWidget()
+        self.sidebar_tabs = tabs
+        # Search tab
+        st = QWidget()
+        stl = QVBoxLayout(st)
+        stl.setContentsMargins(6, 6, 6, 6)
+        stl.setSpacing(6)
+        hint = QLabel(self.tr("Shift+drag on the image to draw a search region."))
+        hint.setWordWrap(True)
+        soft_text(hint, "font-size: 11px;")
+        stl.addWidget(hint)
+        scope_row = QHBoxLayout()
+        scope_row.addWidget(QLabel(self.tr("Search in:")))
+        self.scope_whole_rb = QRadioButton(self.tr("Whole image"))
+        self.scope_region_rb = QRadioButton(self.tr("Region"))
+        self.scope_whole_rb.setChecked(True)
+        self.scope_region_rb.setToolTip(self.tr("The circle drawn with Shift+drag"))
+        self._scope_group = QButtonGroup(self)
+        self._scope_group.addButton(self.scope_whole_rb)
+        self._scope_group.addButton(self.scope_region_rb)
+        scope_row.addWidget(self.scope_whole_rb)
+        scope_row.addWidget(self.scope_region_rb)
+        scope_row.addStretch(1)
+        stl.addLayout(scope_row)
+        put(stl, self.query_button)
+        deep_row = QHBoxLayout()
+        deep_row.setSpacing(4)
+        put(deep_row, self.deep_vizier_button, 1)
+        self.catalog_toggle_btn = QToolButton()
+        self.catalog_toggle_btn.setText("⋯")
+        self.catalog_toggle_btn.setCheckable(True)
+        self.catalog_toggle_btn.setToolTip(self.tr("Choose the catalogs Deep Search asks"))
+        self.catalog_toggle_btn.toggled.connect(lambda on: self.catalog_panel.setVisible(on))
+        deep_row.addWidget(self.catalog_toggle_btn)
+        stl.addLayout(deep_row)
+        put(stl, self.augment_with_gaia_checkbox)
+        mag_row = QHBoxLayout()
+        put(mag_row, self.mag_limit_checkbox)
+        put(mag_row, self.mag_limit_spinbox, 1)
+        stl.addLayout(mag_row)
+        prog_row = QHBoxLayout()
+        self.search_progress = QProgressBar()
+        self.search_progress.setTextVisible(True)
+        self.search_progress.setMaximumHeight(16)
+        prog_row.addWidget(self.search_progress, 1)
+        self.stop_search_btn = QToolButton()
+        self.stop_search_btn.setText(self.tr("Stop"))
+        self.stop_search_btn.clicked.connect(self._stop_catalog_search)
+        prog_row.addWidget(self.stop_search_btn)
+        self._prog_widget = QWidget()
+        self._prog_widget.setLayout(prog_row)
+        self._prog_widget.setVisible(False)
+        stl.addWidget(self._prog_widget)
+        self.status_label.setWordWrap(True)
+        put(stl, self.status_label)
+        disp = QLabel(self.tr("Display"))
+        soft_text(disp, "font-weight: bold;")
+        stl.addWidget(disp)
+        put(stl, self.show_names_checkbox)
+        put(stl, self.show_active_name_checkbox)
+        vis_row = QHBoxLayout()
+        put(vis_row, self.toggle_visible_objects_button)
+        put(vis_row, self.clear_results_button)
+        stl.addLayout(vis_row)
+        obs = QLabel(self.tr("Observations"))
+        soft_text(obs, "font-weight: bold;")
+        stl.addWidget(obs)
+        put(stl, self.mast_search_button)
+        stl.addStretch(1)
+        tabs.addTab(st, self.tr("Search"))
+        # Object types tab
+        tt = QWidget()
+        ttl = QVBoxLayout(tt)
+        ttl.setContentsMargins(6, 6, 6, 6)
+        note = QLabel(self.tr("Only the ticked object types are searched and shown."))
+        note.setWordWrap(True)
+        soft_text(note, "font-size: 11px;")
+        ttl.addWidget(note)
+        put(ttl, self.object_tree, 1)
+        trow = QHBoxLayout()
+        for w in (self.toggle_all_button, self.save_list_button, self.load_list_button):
+            put(trow, w)
+        ttl.addLayout(trow)
+        tabs.addTab(tt, self.tr("Object Types"))
+        # Minor bodies tab
+        mt = QWidget()
+        mtl = QVBoxLayout(mt)
+        mtl.setContentsMargins(6, 6, 6, 6)
+        put(mtl, self.minor_group)
+        mtl.addStretch(1)
+        ms = QScrollArea()
+        ms.setWidgetResizable(True)
+        ms.setFrameShape(QFrame.Shape.NoFrame)
+        ms.setWidget(mt)
+        tabs.addTab(ms, self.tr("Minor Bodies"))
+        sl.addWidget(tabs, 1)
+
+        coord_row = QHBoxLayout()
+        for w in (self.ra_label, self.dec_label, self.orientation_label):
+            put(coord_row, w)
+        sl.addLayout(coord_row)
+        self.mini_preview.setMaximumSize(300, 220)
+        self.mini_preview.setMinimumHeight(150)
+        put(sl, self.mini_preview)
+        from setiastro.saspro.shortcuts import ShortcutGrip
+        grip_row = QHBoxLayout()
+        grip_row.setContentsMargins(0, 0, 0, 0)
+        grip_row.addWidget(ShortcutGrip("whats_in_my_image", self))
+        grip_row.addWidget(make_help_button("whats_in_my_image", self), 0, Qt.AlignmentFlag.AlignRight)
+        sl.addLayout(grip_row)
+        side.setMinimumWidth(270)
+        side.setMaximumWidth(460)
+
+        # ── catalog list (beside the sidebar, opened by ⋯) ───────────────
+        self.catalog_panel = CatalogPanel(self.settings, self)
+        self.catalog_panel.setVisible(False)
+        self.catalog_panel.closeRequested.connect(lambda: self.catalog_toggle_btn.setChecked(False))
+        self.catalog_panel.searchRequested.connect(self.deep_search)
+
+        # ── image over results ───────────────────────────────────────────
+        img = QWidget()
+        il = QVBoxLayout(img)
+        il.setContentsMargins(0, 0, 0, 0)
+        il.setSpacing(4)
+        put(il, self.main_preview, 1)
+        arow = QHBoxLayout()
+        put(arow, self.show_annotations_button)
+        arow.addStretch(1)
+        il.addLayout(arow)
+        put(il, self.annotation_tools_section)
+        res = QWidget()
+        rl = QVBoxLayout(res)
+        rl.setContentsMargins(0, 0, 0, 0)
+        rl.setSpacing(4)
+        head = QHBoxLayout()
+        put(head, self.object_count_label)
+        self.results_filter_edit = QLineEdit()
+        self.results_filter_edit.setPlaceholderText(self.tr("Filter results: name, type, catalog…"))
+        self.results_filter_edit.setClearButtonEnabled(True)
+        self.results_filter_edit.textChanged.connect(self._apply_results_filter)
+        head.addWidget(self.results_filter_edit, 1)
+        soft_text(self.instructions_label, "font-size: 11px;")
+        put(head, self.instructions_label)
+        rl.addLayout(head)
+        put(rl, self.results_tree, 1)
+        self.center_split = QSplitter(Qt.Orientation.Vertical)
+        self.center_split.addWidget(img)
+        self.center_split.addWidget(res)
+        self.center_split.setStretchFactor(0, 3)
+        self.center_split.setStretchFactor(1, 1)
+        self.center_split.setChildrenCollapsible(False)
+
+        # ── the selected object ──────────────────────────────────────────
+        self.details_panel = ObjectDetailsPanel(self)
+        self.details_panel.zoomRequested.connect(
+            lambda o: self.main_preview.zoom_to_coordinates(float(o["ra"]), float(o["dec"])))
+
+        self.main_split = QSplitter(Qt.Orientation.Horizontal)
+        self.main_split.addWidget(side)
+        self.main_split.addWidget(self.catalog_panel)
+        self.main_split.addWidget(self.center_split)
+        self.main_split.addWidget(self.details_panel)
+        for i, f in enumerate((0, 0, 1, 0)):
+            self.main_split.setStretchFactor(i, f)
+        self.main_split.setCollapsible(2, False)
+        self.main_split.setSizes([310, 280, 900, 270])
+        root.addWidget(self.main_split, 1)
+
+        # widgets the Workbench has no place for: kept (code still drives
+        # them) but out of sight -- a child left unplaced would paint at 0,0
+        for w in drained:
+            if id(w) not in placed:
+                w.setParent(self)
+                w.hide()
+        self.advanced_search_panel_widget.setParent(self)
+        self.advanced_search_panel_widget.hide()
+
+        # sky chart overlay state
+        self._chart_on = False
+        self._chart_pm = None
+        self._chart_key = None
+        self._chart_timer = QTimer(self)
+        self._chart_timer.setSingleShot(True)
+        self._chart_timer.setInterval(150)
+        self._chart_timer.timeout.connect(self._render_chart_overlay)
+        self.resize(1500, 900)
+
+    def _restore_splitters(self):
+        for key, sp in (("wimi/split_main", getattr(self, "main_split", None)),
+                        ("wimi/split_center", getattr(self, "center_split", None))):
+            if sp is None:
+                continue
+            try:
+                st = self.settings.value(key, None)
+                if st is not None:
+                    sp.restoreState(st)
+            except Exception:
+                pass
+        if getattr(self, "catalog_panel", None) is not None:
+            self.catalog_panel.setVisible(False)          # always starts closed
+
+    def _save_splitters(self):
+        for key, sp in (("wimi/split_main", getattr(self, "main_split", None)),
+                        ("wimi/split_center", getattr(self, "center_split", None))):
+            if sp is not None:
+                try:
+                    self.settings.setValue(key, sp.saveState())
+                except Exception:
+                    pass
+
+    # ─────────────────────────────────────────────────────────────────────
+    # Catalog search (wimi_sources / wimi_search)
+    # ─────────────────────────────────────────────────────────────────────
+    def _on_region_drawn(self):
+        """A Shift+drag circle was drawn: search it next."""
+        if getattr(self, "scope_region_rb", None) is not None and self.circle_radius > 0:
+            self.scope_region_rb.setChecked(True)
+
+    def _search_cone(self, whole: bool):
+        """(ra, dec, radius deg) of the search: the drawn circle, or the circle
+        around the whole image. None (after telling the user) if there is no
+        solved image."""
+        if self.main_image is None:
+            QMessageBox.warning(self, self.tr("No Image"), self.tr("Load an image first."))
+            return None
+        if not self.pixscale or getattr(self, "wcs", None) is None:
+            QMessageBox.warning(self, self.tr("Not Plate Solved"),
+                                self.tr("The image needs a plate solution (WCS) to search."))
+            return None
+        if not whole and (not self.circle_center or self.circle_radius <= 0):
+            QMessageBox.warning(self, self.tr("No Search Area"),
+                                self.tr("Please define a search circle by Shift-clicking and dragging, "
+                                        "or search the whole image."))
+            return None
+        if whole:
+            w, h = self.main_image.width(), self.main_image.height()
+            cx, cy = w / 2.0, h / 2.0
+            r_px = math.hypot(w / 2.0, h / 2.0)
+        else:
+            cx, cy = self.circle_center.x(), self.circle_center.y()
+            r_px = float(self.circle_radius)
+        ra, dec = self.calculate_ra_dec_from_pixel(cx, cy)
+        if ra is None or dec is None:
+            QMessageBox.warning(self, self.tr("Invalid Coordinates"),
+                                self.tr("Could not determine the RA/Dec of the search center."))
+            return None
+        return float(ra), float(dec), float(r_px * self.pixscale / 3600.0)
+
+    def _selected_otypes(self):
+        """The ticked object types, or None when every type is ticked."""
+        sel = set(self.get_selected_object_types() or [])
+        every = {li.text(0) for li in self._iterate_leaf_items()}
+        if not sel:
+            return frozenset()
+        return None if sel >= every else frozenset(sel)
+
+    def quick_search(self):
+        keys = list(_wimi_sources.PRESETS["quick"][1])
+        if self.augment_with_gaia_checkbox.isChecked():
+            keys.append("gaia_local")
+        self.run_catalog_search(keys, title=self.tr("Search"))
+
+    def deep_search(self):
+        keys = self.catalog_panel.selected_keys()
+        if not keys:
+            self.catalog_toggle_btn.setChecked(True)
+            QMessageBox.information(self, self.tr("Deep Search"),
+                                    self.tr("Tick at least one catalog in the catalog list."))
+            return
+        self.run_catalog_search(keys, title=self.tr("Deep Search"))
+
+    def run_catalog_search(self, keys, *, whole=None, title=""):
+        from setiastro.saspro.wimi_search import CatalogSearch
+        if self._catalog_search is not None and self._catalog_search.isRunning():
+            self._stop_catalog_search()
+        if whole is None:
+            whole = self.scope_whole_rb.isChecked()
+        cone = self._search_cone(whole)
+        if cone is None:
+            return
+        otypes = self._selected_otypes()
+        if otypes is not None and not otypes:
+            QMessageBox.warning(self, self.tr("No Object Types Selected"),
+                                self.tr("Please select at least one object type."))
+            return
+        ra, dec, rad = cone
+        if not whole:
+            self.scope_region_rb.setChecked(True)
+        max_rows = self.catalog_panel.max_rows()
+        q = _wimi_sources.Query(ra, dec, rad, max_rows=max_rows, otypes=otypes)
+        self._search_title = title
+        self._search_total = len(keys)
+        self._search_done = 0
+        self._search_failed = []
+        self.catalog_panel.clear_states()
+        self.search_progress.setRange(0, max(1, len(keys)))
+        self.search_progress.setValue(0)
+        self.search_progress.setFormat(self.tr("%v of %m catalogs"))
+        self._prog_widget.setVisible(True)
+        self.query_button.setEnabled(False)
+        self.deep_vizier_button.setEnabled(False)
+        self.catalog_panel.search_btn.setEnabled(False)
+        self.status_label.setText(self.tr("Status: searching {0} catalogs within {1:.1f}' of the "
+                                          "center…").format(len(keys), rad * 60.0))
+        th = CatalogSearch(keys, q)
+        th.sourceState.connect(self._on_source_state)
+        th.partial.connect(self._on_catalog_rows)
+        th.finishedAll.connect(self._on_catalog_done)
+        self._catalog_search = th
+        th.start()
+
+    def _stop_catalog_search(self):
+        th = self._catalog_search
+        if th is not None and th.isRunning():
+            th.cancel()
+            self.status_label.setText(self.tr("Status: stopping…"))
+
+    def _on_source_state(self, key, state, n, secs, msg):
+        from setiastro.saspro import wimi_search as _wsr
+        self.catalog_panel.set_state(key, state, n, secs, msg)
+        if state != _wsr.RUNNING:
+            self._search_done += 1
+            self.search_progress.setValue(min(self._search_done, self._search_total))
+            if state in (_wsr.FAILED, _wsr.TIMEOUT, _wsr.UNAVAILABLE):
+                src = _wimi_sources.source(key)
+                self._search_failed.append(src.label if src else key)
+                print(f"[WIMI] {key}: {state} {msg}")
+
+    def _on_catalog_rows(self, rows):
+        """Results so far (or final): into the markers, the table and the count."""
+        self.main_preview.set_query_results(rows)
+        self.query_results = rows
+        self.update_results_tree()
+        self.update_object_count()
+        # the card follows the selection into the new rows (more catalogs, more names)
+        self._show_details_for(getattr(self, "_selected_name", None))
+
+    def _on_catalog_done(self, rows, summary):
+        self._on_catalog_rows(rows)
+        self._prog_widget.setVisible(False)
+        self.query_button.setEnabled(True)
+        self.deep_vizier_button.setEnabled(True)
+        self.catalog_panel.search_btn.setEnabled(True)
+        n_cat = sum(1 for v in summary.get("sources", {}).values() if v.get("hits"))
+        shown = len(getattr(self, "results", []) or [])
+        if summary.get("cancelled"):
+            text = self.tr("Status: stopped — {0} objects so far.").format(shown)
+        else:
+            text = self.tr("Status: {0} objects from {1} catalogs ({2} hits merged) in {3:.0f} s.").format(
+                shown, n_cat, summary.get("hits", 0), summary.get("seconds", 0.0))
+        if self._search_failed:
+            text += " " + self.tr("No answer from: {0}.").format(", ".join(self._search_failed[:8])
+                                                                + ("…" if len(self._search_failed) > 8 else ""))
+        self.status_label.setText(text)
+        if not shown and not summary.get("cancelled"):
+            self.details_panel.show_object(None)
+
+    def _apply_results_filter(self, text=None):
+        t = (self.results_filter_edit.text() if text is None else text).strip().lower()
+        tree = self.results_tree
+        shown = 0
+        for i in range(tree.topLevelItemCount()):
+            it = tree.topLevelItem(i)
+            hay = it.data(0, Qt.ItemDataRole.UserRole + 7) or ""
+            hit = (not t) or (t in hay)
+            it.setHidden(not hit)
+            shown += 1 if hit else 0
+        if t:
+            self.object_count_label.setText(self.tr("Objects Found: {0} of {1}").format(
+                shown, tree.topLevelItemCount()))
+        else:
+            self.update_object_count()
+
+    def _show_details_for(self, name):
+        obj = next((o for o in (getattr(self, "results", None) or []) if o.get("name") == name), None)
+        if getattr(self, "details_panel", None) is not None:
+            self.details_panel.show_object(obj)
+
+    # ─────────────────────────────────────────────────────────────────────
+    # Sky chart over the image (the sky chart engine, as the views' WCS overlay)
+    # ─────────────────────────────────────────────────────────────────────
+    def _toggle_chart_overlay(self, on):
+        self._chart_on = bool(on)
+        self._chart_key = None
+        self._chart_pm = None
+        if on and (getattr(self, "wcs", None) is None or self.main_image is None):
+            self.status_label.setText(self.tr("Status: the sky chart needs a plate-solved image."))
+        self.main_preview.viewport().update()
+
+    def _pick_chart_layers(self):
+        from setiastro.saspro import skychart_engine as sce
+        from setiastro.saspro.skychart_ui import OverlayLayersDialog
+        cfg = sce.wcs_overlay_config(QSettings())
+        dlg = OverlayLayersDialog(
+            cfg["layers"], self, title=self.tr("Sky Chart Layers"),
+            note=self.tr("The same layers as the image views' WCS overlay (Settings > WCS + Chart "
+                         "Overlay). The photograph already shows the stars and nebulae, so they are "
+                         "labelled, never painted."),
+            defaults=sce.WCS_OVERLAY_DEFAULTS,
+            options={k: cfg[k] for k in sce.WCS_OVERLAY_OPTION_DEFAULTS},
+            option_defaults=sce.WCS_OVERLAY_OPTION_DEFAULTS)
+        try:
+            if dlg.exec() == QDialog.DialogCode.Accepted:
+                cfg["layers"] = dlg.layers()
+                cfg.update(dlg.options())
+                sce.save_wcs_overlay_config(QSettings(), cfg)
+                self._chart_key = None
+                if not self.overlay_btn.isChecked():
+                    self.overlay_btn.setChecked(True)
+                self.main_preview.viewport().update()
+        finally:
+            dlg.deleteLater()
+
+    def _chart_state_key(self, view):
+        t = view.transform()
+        return (round(t.m11(), 6), round(t.m12(), 6), view.horizontalScrollBar().value(),
+                view.verticalScrollBar().value(), view.viewport().width(), view.viewport().height(),
+                id(self.wcs), id(self.main_image))
+
+    def _paint_chart_overlay(self, view, painter):
+        """drawForeground hook: the cached chart for this view state, or a
+        render scheduled once panning / zooming stops."""
+        if not getattr(self, "_chart_on", False) or getattr(self, "wcs", None) is None \
+                or self.main_image is None:
+            return
+        key = self._chart_state_key(view)
+        if key != self._chart_key:
+            self._chart_timer.start()
+            return
+        if self._chart_pm is not None:
+            painter.save()
+            painter.resetTransform()
+            painter.drawPixmap(0, 0, self._chart_pm)
+            painter.restore()
+
+    def _render_chart_overlay(self):
+        view = self.main_preview
+        if not self._chart_on or getattr(self, "wcs", None) is None or self.main_image is None:
+            return
+        try:
+            from setiastro.saspro import skychart_engine as sce
+            cfg = sce.wcs_overlay_config(QSettings())
+            if not any(cfg["layers"].values()):
+                return
+            wcs = self.wcs.celestial if hasattr(self.wcs, "celestial") else self.wcs
+            vp = view.viewport()
+            dpr = vp.devicePixelRatioF()
+            pm = QPixmap(int(vp.width() * dpr), int(vp.height() * dpr))
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.GlobalColor.transparent)
+            p = QPainter(pm)
+            try:
+                p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                origin = view.mapFromScene(QPointF(0.0, 0.0))
+                p.translate(float(origin.x()), float(origin.y()))
+                dso_mag = float(cfg.get("dso_mag", 0.0))
+                sce.paint_wcs_overlay(
+                    p, wcs, int(self.main_image.width()), int(self.main_image.height()),
+                    float(view.transform().m11()), sce.get_data(log=lambda _m: None),
+                    layers=cfg["layers"], dso_mag=(dso_mag if dso_mag > 0 else None),
+                    text_scale=float(cfg.get("text_scale", 1.6)),
+                    graphics_scale=float(cfg.get("graphics_scale", 1.3)), log=lambda _m: None)
+            finally:
+                p.end()
+            self._chart_pm = pm
+            self._chart_key = self._chart_state_key(view)
+            vp.update()
+        except Exception as e:
+            print(f"[WIMI] sky chart not drawn: {type(e).__name__}: {e}")
+
     ATLAS_CATALOG_URL = "https://f005.backblazeb2.com/file/setiastro-atlas/catalog.json"
 
     def _fetch_atlas_catalog(self):
@@ -4878,6 +5462,7 @@ class WIMIDialog(QDialog):
         self._selected_name = name
         if self._marker_layer:
             self._marker_layer.update()
+        self._show_details_for(name)
 
     def _ensure_marker_layer(self):
         # need a scene and a pixmap
@@ -6985,42 +7570,18 @@ class WIMIDialog(QDialog):
         webbrowser.open("file://" + tmp.name)
 
     def search_defined_region(self):
-        """Perform a Simbad search for the defined region and filter by selected object types."""
-        selected_types = self.get_selected_object_types()
-        if not selected_types:
-            QMessageBox.warning(self, self.tr("No Object Types Selected"), self.tr("Please select at least one object type."))
-            return
-
-        # Calculate the radius in degrees for the defined region (circle radius)
-        radius_deg = self.get_defined_radius()
-
-        # Perform the Simbad search in the defined region with the calculated radius
-        self.query_simbad(radius_deg)
-
+        """Search (SIMBAD + SASpro's catalogs) in the drawn circle."""
+        keys = list(_wimi_sources.PRESETS["quick"][1])
+        if self.augment_with_gaia_checkbox.isChecked():
+            keys.append("gaia_local")
+        self.run_catalog_search(keys, whole=False, title=self.tr("Search"))
 
     def search_entire_image(self):
-        """Search the entire image using Simbad with selected object types."""
-        selected_types = self.get_selected_object_types()  # Get selected types from the advanced search panel
-        if not selected_types:
-            QMessageBox.warning(self, self.tr("No Object Types Selected"), self.tr("Please select at least one object type."))
-            return
-
-        # Calculate radius as the distance from the image center to a corner
-        width, height = self.main_image.width(), self.main_image.height()
-        center_x, center_y = width / 2, height / 2
-        corner_x, corner_y = width, height  # Bottom-right corner
-        # Calculate distance in pixels from center to corner
-        radius_px = np.sqrt((corner_x - center_x) ** 2 + (corner_y - center_y) ** 2)
-        # Convert radius from pixels to degrees
-        radius_deg = float((radius_px * self.pixscale) / 3600.0)
-
-        # Automatically set circle_center and circle_radius for the entire image
-        self.circle_center = QPointF(center_x, center_y)  # Assuming QPointF is used
-        self.circle_radius = radius_px  # Set this to allow the check in `query_simbad`
-
-        # Perform the query with the calculated radius
-        self.query_simbad(radius_deg, max_results=100000)
-
+        """Search (SIMBAD + SASpro's catalogs) over the whole image."""
+        keys = list(_wimi_sources.PRESETS["quick"][1])
+        if self.augment_with_gaia_checkbox.isChecked():
+            keys.append("gaia_local")
+        self.run_catalog_search(keys, whole=True, title=self.tr("Search"))
 
     def _iterate_leaf_items(self):
         """Yield every otype (child) under every category parent."""
@@ -7352,22 +7913,40 @@ class WIMIDialog(QDialog):
 
     def update_results_tree(self):
         """Refresh the TreeWidget to reflect current results."""
-        self.results_tree.clear()
-        for obj in self.results:
-            z_cell, plx_cell, dist_cell = wimi_result_columns(obj)
-            item = WimiResultItem([
-                str(obj['ra']),
-                str(obj['dec']),
-                obj['name'],
-                str(obj.get('diameter_display', obj['diameter'])),
-                obj['short_type'],
-                obj['long_type'],
-                z_cell,
-                plx_cell,
-                dist_cell,
-                str(obj.get('mag_display', '')),
-            ])
-            self.results_tree.addTopLevelItem(item)
+        tree = self.results_tree
+        tree.setUpdatesEnabled(False)
+        was_sorting = tree.isSortingEnabled()
+        tree.setSortingEnabled(False)
+        try:
+            tree.clear()
+            items = []
+            for obj in self.results:
+                z_cell, plx_cell, dist_cell = wimi_result_columns(obj)
+                cats = obj.get("catalogs") or ([obj["catalog"]] if obj.get("catalog") else [])
+                item = WimiResultItem([
+                    str(obj['ra']),
+                    str(obj['dec']),
+                    obj['name'],
+                    str(obj.get('diameter_display', obj['diameter'])),
+                    obj['short_type'],
+                    obj['long_type'],
+                    z_cell,
+                    plx_cell,
+                    dist_cell,
+                    str(obj.get('mag_display', '')),
+                    ", ".join(c for c in cats if c),
+                ])
+                # what the results filter matches: names, types and catalogs
+                item.setData(0, Qt.ItemDataRole.UserRole + 7, " ".join(
+                    [obj.get('name', ''), obj.get('common_name', '') or '', str(obj.get('short_type', '')),
+                     str(obj.get('long_type', ''))] + list(cats) + list(obj.get('aliases') or [])).lower())
+                items.append(item)
+            tree.addTopLevelItems(items)
+        finally:
+            tree.setSortingEnabled(was_sorting)
+            tree.setUpdatesEnabled(True)
+        if getattr(self, "results_filter_edit", None) is not None and self.results_filter_edit.text():
+            self._apply_results_filter()
 
     # Function to clear search results and remove markers
     def clear_search_results(self):
@@ -7378,6 +7957,10 @@ class WIMIDialog(QDialog):
         self.main_preview.selected_object = None
         self.main_preview.draw_query_results()  # Redraw the main image without markers
         self.status_label.setText(self.tr("Results cleared."))
+        if getattr(self, "details_panel", None) is not None:
+            self.details_panel.show_object(None)
+        if getattr(self, "catalog_panel", None) is not None:
+            self.catalog_panel.clear_states()
 
     def on_tree_current_item_changed(self, current, previous):
         """Keep arrow-key navigation in sync with the main preview, same as a click."""
@@ -10844,6 +11427,7 @@ class WIMIDialog(QDialog):
         layout stay. Searches run behind a modal progress dialog, so there is
         no running job to guard against here."""
         restore_controls(self._factory)
+        self.catalog_panel.reset_to_factory()
         # Built from their saved value: factory = the defaults of those reads.
         # The checkbox goes first so the limit change does not re-filter.
         self.augment_with_gaia_checkbox.setChecked(False)
@@ -10927,6 +11511,7 @@ class WIMIDialog(QDialog):
                 self.restoreGeometry(g)
         except Exception:
             pass
+        self._restore_splitters()
 
 
     def _save_ui_state(self):
@@ -10935,6 +11520,7 @@ class WIMIDialog(QDialog):
         """
         try:
             self.settings.setValue("wimi/window_geometry", self.saveGeometry())
+            self._save_splitters()
             self.settings.sync()
         except Exception:
             pass
@@ -10945,6 +11531,16 @@ class WIMIDialog(QDialog):
             self._save_ui_state()
         except Exception:
             pass
+        # a search still running keeps going on its own (wimi_search keeps the
+        # thread alive) but stops at its next check and reports nowhere
+        th = getattr(self, "_catalog_search", None)
+        if th is not None and th.isRunning():
+            try:
+                th.cancel()
+                for sig in (th.sourceState, th.partial, th.finishedAll):
+                    sig.disconnect()
+            except Exception:
+                pass
         super().closeEvent(event)
 
 # Function to calculate comoving radial distance (in Gly)

@@ -18932,6 +18932,22 @@ and Display-Stretch turns itself off once the image is stretched.</source>
       <source>Later</source>
       <translation>Позже</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>Автоматически расширяемое рабочее пространство</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>Если отмечено, рабочее пространство расширяется за пределы окна, когда вид или ярлык
+сдвигают к краю, а перемещаться по нему можно полосами прокрутки, колесом
+или перетаскиванием средней кнопкой.
+Если снять флажок, рабочее пространство — это окно: оно никогда не расширяется и не прокручивается,
+а виды и ярлыки остаются в пределах досягаемости внутри него.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

@@ -246,6 +246,8 @@ from setiastro.saspro.torch_rejection import (
     torch_reduce_tile as _torch_reduce_tile,
     release_flat_group_ctx as _release_flat_group_ctx,
     release_esd_graphs as _release_esd_graphs,
+    band_rows_vram_cap as _band_rows_vram_cap,
+    _BAND_VRAM_FACTOR,
     _get_torch,
     _safe_inference_ctx as _safe_inference_ctx_impl,
     # Single-sourced so the numpy reducers below reject identically to the GPU
@@ -3664,6 +3666,24 @@ def compute_safe_chunk(height, width, N, channels, dtype, pref_h, pref_w):
 
     rows = min(int(pref_h), ram_rows)
     return _band_shape(rows, height, width)
+
+def _fit_band_to_vram(chunk_h, N, width, channels, log=None):
+    """chunk_h, lowered when one GPU band of N frames would not fit in free VRAM.
+
+    For GPU integration only: compute_safe_chunk sizes the band for host RAM,
+    this for the card. "Rows per pass" is one number for every group, so a
+    value right for a 30-frame group can be 100x too big for a 3000-frame one;
+    the depth is only known here. See torch_rejection.band_rows_vram_cap.
+    """
+    cap, free_b = _band_rows_vram_cap(N, width, channels)
+    if cap is None or cap >= int(chunk_h):
+        return int(chunk_h)
+    if log is not None:
+        need = float(N) * float(chunk_h) * float(width) * float(channels) * 4.0 * _BAND_VRAM_FACTOR
+        log(f"🔧 GPU band lowered from {int(chunk_h)} to {cap} rows: {N} frames × "
+            f"{width}px × {channels}ch would need ~{need / 2**30:.1f} GB of VRAM "
+            f"per band, {free_b / 2**30:.1f} GB free")
+    return cap
 
 def compute_safe_chunk_low_ram(height, width, N, channels, dtype, pref_h, pref_w):
     """ROW-BAND MODE, low-RAM seek reader.
@@ -35965,6 +35985,8 @@ class StackingSuiteDialog(QDialog):
             and _gpu_algo_supported(algo) and _rejection_gpu_ok(status_cb=log)
         )
         log(f"📊 Comet integration: algo={algo}  GPU={'yes' if use_gpu else 'no'}")
+        if use_gpu:
+            chunk_h = _fit_band_to_vram(chunk_h, len(file_list), chunk_w, C, log)
 
         # --- CPU fallback reducer (comet-aware) ---
         def _comet_cpu_reduce(ts, th, tw):
@@ -40909,6 +40931,8 @@ class StackingSuiteDialog(QDialog):
         pref_w = self.chunk_width
         try:
             chunk_h, chunk_w = compute_safe_chunk(height, width, N, channels, DTYPE, pref_h, pref_w)
+            if use_gpu:
+                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log)
             log(f"🔧 Row-band mode: {chunk_h} rows × {chunk_w}px full width ({DTYPE})")
         except MemoryError as e:
             for s in sources:
@@ -41514,6 +41538,8 @@ class StackingSuiteDialog(QDialog):
                 height, width, N, channels, DTYPE,
                 self.chunk_height, self.chunk_width
             )
+            if use_gpu:
+                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log)
             log(f"🔧 [LowRAM] chunk {chunk_h}×{chunk_w}, {N} frames, {channels}ch, "
                 f"{(os.cpu_count() or 4)} cores")
         except MemoryError as e:

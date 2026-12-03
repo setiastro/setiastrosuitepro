@@ -1687,6 +1687,60 @@ def _finalize(torch, out, rej, reduce_rej_maps, *, return_device=False,
     return out.cpu().numpy(), maps.cpu().numpy()
 
 
+# Peak VRAM of one reducer call as a multiple of the band's float32 stack bytes
+# (frames x rows x width x channels x 4), upload included. Measured 2026-12-02
+# on a 3070 Ti, torch 2.10, at 512 and 3351 frames colour and 24 frames mono:
+#   Winsorized 5.5-6.0x   Kappa-Sigma, Mod-Z 6.8-7.3x   ESD 7.5-9.8x
+#   Trimmed Mean 9.0-9.6x   Biweight 7.9-10.3x   medians, average, max 3.4-6.6x
+# The high end of each range is the shallow mono stack, where the per-pixel
+# outputs weigh more against the frame count. ESD's graph cache can also hold a
+# second stack-sized buffer (the image's last, shorter band), so one factor of
+# 11 covers every algorithm.
+_BAND_VRAM_FACTOR = 11.0
+# Share of the free VRAM a band may plan on; the rest is slack for the caching
+# allocator's rounding and for whatever else is on the card.
+_BAND_VRAM_SHARE = 0.80
+
+
+def band_rows_vram_cap(n_frames, width, channels):
+    """Most full-width rows one GPU band can hold without outgrowing free VRAM.
+
+    Returns (rows, free_bytes), or (None, None) when there is nothing to
+    measure: torch not loaded yet, CPU, DirectML, MPS.
+
+    Windows does not run out of VRAM. WDDM pages the overflow into shared
+    system memory over PCIe and the reducer slows ~40x instead of failing, so
+    a band has to be sized to fit before it is built; there is no error to
+    catch afterwards. A user's 3351-frame colour stack (1080 px wide) at 64
+    rows wanted ~15 GB on a 12 GB card and integrated at 9 Mpx/s, against
+    400 Mpx/s at 24 rows.
+    """
+    try:
+        torch = _TORCH
+        dev = _device()
+        if torch is None or dev is None:
+            return None, None
+        if dev.type == "cuda":
+            free_b, _total = torch.cuda.mem_get_info(dev)
+            # What this process's caching allocator holds but is not using is
+            # ours to reuse, and mem_get_info counts it as taken.
+            try:
+                free_b += max(0, int(torch.cuda.memory_reserved(dev))
+                              - int(torch.cuda.memory_allocated(dev)))
+            except Exception:
+                pass
+        elif dev.type == "xpu" and hasattr(getattr(torch, "xpu", None), "mem_get_info"):
+            free_b, _total = torch.xpu.mem_get_info(dev)
+        else:
+            return None, None
+        per_row = (float(max(1, n_frames)) * float(max(1, width))
+                   * float(max(1, channels)) * 4.0 * _BAND_VRAM_FACTOR)
+        rows = int(float(free_b) * _BAND_VRAM_SHARE // per_row)
+        return max(1, rows), int(free_b)
+    except Exception:
+        return None, None
+
+
 DEBUG_INTEGRATION_ONLY = False   # <-- set True: reducer returns a ZEROED rejection map (out left untouched)
 
 

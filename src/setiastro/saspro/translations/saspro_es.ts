@@ -23229,6 +23229,22 @@ y Display-Stretch se desactiva por sí solo cuando la imagen se estira.</transla
       <source>Later</source>
       <translation>Más tarde</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>Espacio de trabajo autoexpandible</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>Si está marcado, el espacio de trabajo se amplía más allá de la ventana cuando una vista o
+un atajo de escritorio se lleva hacia un borde, y se recorre con las barras de desplazamiento,
+la rueda o arrastrando con el botón central.
+Si está desmarcado, el espacio de trabajo es la ventana: nunca se amplía ni se desplaza, y
+las vistas y los atajos se mantienen a su alcance dentro de ella.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

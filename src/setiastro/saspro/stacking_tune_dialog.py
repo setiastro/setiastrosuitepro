@@ -266,7 +266,9 @@ class StackingTuneDialog(QDialog):
         except Exception:
             pass
 
-        self.n_spin = QSpinBox(); self.n_spin.setRange(4, 256)
+        # Smart telescopes stack thousands of short frames; a 256 cap tuned
+        # them at a tenth of their real depth.
+        self.n_spin = QSpinBox(); self.n_spin.setRange(4, 100000)
         self.n_spin.setValue(int(n0))
         self.n_spin.setToolTip(self.tr(
             "Stack depth for the integration test. Use something close to a "

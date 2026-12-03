@@ -18918,3 +18918,15 @@ _ADDITIONS_2026_12_02_MFD_STOPS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: Settings > Auto Expandable Workspace (opt out of the growing, pannable workspace).
+_ADDITIONS_2026_12_02_AUTO_EXPAND_WORKSPACE = {
+    'SettingsDialog': {
+        'Auto Expandable Workspace': 'ワークスペースを自動拡張',
+        'Checked, the workspace grows past the window when a view or a desktop\nshortcut is pushed toward an edge, and scrollbars, the wheel or a\nmiddle-button drag pan around it.\nUnchecked, the workspace is the window: it never grows or scrolls, and\nviews and shortcuts are kept within reach inside it.': 'オンにすると、ビューやデスクトップのショートカットを端へ寄せたときに\nワークスペースがウィンドウの外まで広がり、スクロールバー、ホイール、\n中ボタンのドラッグで移動できます。\nオフにすると、ワークスペースはウィンドウそのものになり、広がることもスクロールすることもなく、\nビューとショートカットはウィンドウ内の手の届く位置に保たれます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_AUTO_EXPAND_WORKSPACE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

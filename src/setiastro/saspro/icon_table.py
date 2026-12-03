@@ -392,19 +392,19 @@ class _TableIcon(QToolButton):
         if mgr is None:
             return
         try:
-            # place near the top-left of the MDI viewport so the user sees it
-            pos = QPoint(40, 40)
-            mgr.add_shortcut(self.command_id, pos, label=self._label)
+            # near the top-left of what is on screen, so the user sees it
+            sid = mgr.add_shortcut(self.command_id, mgr.to_canvas(QPoint(40, 40)), label=self._label)
             if self._preset:
                 # Attach preset to the newly created canvas shortcut, using the
-                # same mechanism the drag-and-drop payload path uses.
-                for sid, w in mgr.widgets.items():
-                    if getattr(w, "command_id", None) == self.command_id and w.pos() == pos:
-                        try:
-                            w._save_preset(self._preset)
-                        except Exception:
-                            pass
-                        break
+                # same mechanism the drag-and-drop payload path uses. By the
+                # sid add_shortcut returns: it nudges a chip off an occupied
+                # spot, so matching on the requested position missed it.
+                w = mgr.widgets.get(sid) if sid else None
+                if w is not None:
+                    try:
+                        w._save_preset(self._preset)
+                    except Exception:
+                        pass
                 mgr.save_shortcuts()
         except Exception as e:
             QMessageBox.warning(self, self.tr("Copy to Canvas"), self.tr("Failed:\n{0}").format(e))

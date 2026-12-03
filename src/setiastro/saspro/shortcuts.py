@@ -574,15 +574,7 @@ class DraggableToolBar(QToolBar):
         mdi = getattr(mw, "mdi", None)
         if mgr is None or mdi is None:
             return
-        # Map current cursor pos (global) into the viewport
-        gpos = QCursor.pos()
-        vp   = mdi.viewport()
-        pos  = vp.mapFromGlobal(gpos)
-        # Clamp into viewport rect (center if way out of bounds)
-        rect = vp.rect()
-        if not rect.contains(pos):
-            pos = rect.center()
-        mgr.add_shortcut(str(act_id), pos)
+        mgr.add_shortcut(str(act_id), mgr.point_for_new_chip())
 
     def _show_toolbutton_context_menu(self, btn: QToolButton, act: QAction, gpos: QPoint):
         m = QMenu(btn)
@@ -1677,7 +1669,17 @@ class ShortcutCanvas(QWidget):
         else:
             e.ignore()
 
-    def _top_subwindow_at(self, vp_pos: QPoint) -> QMdiSubWindow | None:
+    def _top_subwindow_at(self, pos: QPoint) -> QMdiSubWindow | None:
+        """The front-most view under `pos`, a point in THIS overlay's coordinates.
+
+        Those are canvas coordinates, not the viewport's: mdi_canvas places
+        the overlay at minus the pan offset, while a subwindow's geometry is
+        in viewport coordinates. Compared unmapped, a drop on a panned
+        workspace looked a whole pan away from the cursor, found no view
+        there and moved the chip behind the view instead (2.1.3 report: works
+        on one view, falls through on another, depending on the pan) -- or
+        ran the command on whichever view sat that far down or right."""
+        vp_pos = self.mapToParent(pos)
         # Use the correct enum for PyQt6, fall back gracefully if unavailable
         try:
             order_enum = QMdiArea.WindowOrder  # PyQt6
@@ -2831,6 +2833,27 @@ class ShortcutManager:
             return self.canvas.rect()
         except Exception:
             return QRect()
+
+    def to_canvas(self, vp_pos: QPoint) -> QPoint:
+        """A point in the MDI viewport, in the coordinates chips use.
+
+        Those are canvas coordinates: mdi_canvas places the chip overlay at
+        minus the pan offset, so a viewport point handed to add_shortcut()
+        unmapped put the chip a whole pan away from it -- off screen on a
+        panned workspace."""
+        try:
+            return self.canvas.mapFromParent(QPoint(vp_pos))
+        except RuntimeError:
+            return QPoint(vp_pos)
+
+    def point_for_new_chip(self) -> QPoint:
+        """Where a chip made from a menu or toolbar goes: under the mouse if
+        it is over the workspace, else the middle of what is on screen."""
+        vp = self.mdi.viewport()
+        pos = vp.mapFromGlobal(QCursor.pos())
+        if not vp.rect().contains(pos):
+            pos = vp.rect().center()
+        return self.to_canvas(pos)
 
     def _clamp_point_for_widget(self, w: QWidget, x: int, y: int) -> QPoint:
         rect = self._viewport_rect()

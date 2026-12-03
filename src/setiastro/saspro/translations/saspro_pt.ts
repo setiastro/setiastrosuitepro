@@ -20272,6 +20272,22 @@ e o Display-Stretch se desliga sozinho quando a imagem recebe stretch.</translat
       <source>Later</source>
       <translation>Depois</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>Espaço de trabalho expansível automaticamente</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>Marcado, o espaço de trabalho cresce além da janela quando uma visualização ou um atalho
+da área de trabalho é empurrado para uma borda, e você se desloca por ele com as barras de rolagem,
+a roda do mouse ou arrastando com o botão do meio.
+Desmarcado, o espaço de trabalho é a janela: ele nunca cresce nem rola, e
+as visualizações e os atalhos ficam ao alcance dentro dela.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

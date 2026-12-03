@@ -214,6 +214,15 @@ class SettingsDialog(QDialog):
             "Unchecked, it only comes up from View > Start Panel."
         ))
 
+        self.chk_auto_expand_workspace = QCheckBox(self.tr("Auto Expandable Workspace"))
+        self.chk_auto_expand_workspace.setToolTip(self.tr(
+            "Checked, the workspace grows past the window when a view or a desktop\n"
+            "shortcut is pushed toward an edge, and scrollbars, the wheel or a\n"
+            "middle-button drag pan around it.\n"
+            "Unchecked, the workspace is the window: it never grows or scrolls, and\n"
+            "views and shortcuts are kept within reach inside it."
+        ))
+
         # macOS only (the row is added only there): system menu bar vs menus
         # inside the window. Read once when the menus are built.
         self.chk_native_menu_bar = QCheckBox(self.tr("Show menus in the macOS menu bar"))
@@ -499,6 +508,7 @@ class SettingsDialog(QDialog):
         left_col.addRow(self.chk_follow_linear)
         left_col.addRow(self.chk_smooth_zoom_settle)
         left_col.addRow(self.chk_start_panel)
+        left_col.addRow(self.chk_auto_expand_workspace)
         left_col.addRow(self.tr("Background Opacity:"), w_bg_opacity)
         left_col.addRow(self.tr("Built-in Background:"), self.cb_builtin_bg)
         left_col.addRow(self.tr("Background Image:"), w_bg_image)
@@ -2090,6 +2100,8 @@ class SettingsDialog(QDialog):
 
         # Display
         self._initial_start_panel = self.settings.value("ui/start_panel", True, type=bool)
+        self.chk_auto_expand_workspace.setChecked(
+            self.settings.value("ui/auto_expand_workspace", True, type=bool))
         self.chk_start_panel.setChecked(self._initial_start_panel)
         self.chk_autostretch_24bit.setChecked(
             self.settings.value("display/autostretch_24bit", True, type=bool)
@@ -2372,6 +2384,7 @@ class SettingsDialog(QDialog):
         self.settings.setValue("display/autostretch_24bit", self.chk_autostretch_24bit.isChecked())
         self.settings.setValue("display/smooth_zoom_settle", self.chk_smooth_zoom_settle.isChecked())
         self.settings.setValue("display/follow_linear", self.chk_follow_linear.isChecked())
+        self.settings.setValue("ui/auto_expand_workspace", self.chk_auto_expand_workspace.isChecked())
 
         # Pixel readout (loupe) — force odd size/patch for a symmetric crosshair
         self.settings.setValue("loupe/show_info", self.chk_loupe_info.isChecked())
@@ -2503,6 +2516,12 @@ class SettingsDialog(QDialog):
         if p and hasattr(p, "_apply_toolbar_icon_size"):
             try:
                 p._apply_toolbar_icon_size()
+            except Exception:
+                pass
+        canvas = getattr(p, "canvas", None) if p else None
+        if canvas is not None and hasattr(canvas, "set_auto_expand"):
+            try:
+                canvas.set_auto_expand(self.chk_auto_expand_workspace.isChecked())
             except Exception:
                 pass
 

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Callable, Optional, Any
 import numpy as np
 from PyQt6.QtCore import QStandardPaths, QObject, QSettings, Qt, QCoreApplication
-from PyQt6.QtGui import QAction, QDesktopServices, QCursor
+from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import QUrl
 
@@ -998,8 +998,8 @@ class ScriptManager(QObject):
         Also adds "Pin Script to Canvas" submenu to create desktop shortcuts for scripts.
         """
         from typing import Any
-        from PyQt6.QtCore import Qt, QPoint
-        from PyQt6.QtGui import QAction, QCursor
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtGui import QAction
 
         menu_scripts.clear()
 
@@ -1033,19 +1033,8 @@ class ScriptManager(QObject):
         def _pin_to_canvas(cmdid: str):
             if not (sc and can_add_sc):
                 return
-            mdi = getattr(self.app, "mdi", None)
-            if mdi is None:
-                return
-            vp = mdi.viewport()
-            if vp is None:
-                return
-
-            pos = vp.mapFromGlobal(QCursor.pos())
-            if not vp.rect().contains(pos):
-                pos = vp.rect().center()
-
             try:
-                sc.add_shortcut(cmdid, QPoint(int(pos.x()), int(pos.y())))
+                sc.add_shortcut(cmdid, sc.point_for_new_chip())
             except Exception:
                 pass
 
@@ -1142,16 +1131,9 @@ class ScriptManager(QObject):
 
     def _pin_command_to_canvas(self, command_id: str):
         mgr = getattr(self.app, "shortcuts", None)
-        mdi = getattr(self.app, "mdi", None)
-        if mgr is None or mdi is None:
+        if mgr is None:
             return
-
-        vp = mdi.viewport()
-        pos = vp.mapFromGlobal(QCursor.pos())
-        if not vp.rect().contains(pos):
-            pos = vp.rect().center()
-
-        mgr.add_shortcut(command_id, pos)
+        mgr.add_shortcut(command_id, mgr.point_for_new_chip())
 
     # ---- running ----
     def run_entry(self, entry: ScriptEntry, *, on_base: bool = False):

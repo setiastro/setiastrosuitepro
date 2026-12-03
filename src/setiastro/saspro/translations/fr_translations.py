@@ -19240,3 +19240,15 @@ _ADDITIONS_2026_12_02_MFD_STOPS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: Settings > Auto Expandable Workspace (opt out of the growing, pannable workspace).
+_ADDITIONS_2026_12_02_AUTO_EXPAND_WORKSPACE = {
+    'SettingsDialog': {
+        'Auto Expandable Workspace': 'Espace de travail extensible automatiquement',
+        'Checked, the workspace grows past the window when a view or a desktop\nshortcut is pushed toward an edge, and scrollbars, the wheel or a\nmiddle-button drag pan around it.\nUnchecked, the workspace is the window: it never grows or scrolls, and\nviews and shortcuts are kept within reach inside it.': "Coché, l'espace de travail s'étend au-delà de la fenêtre quand une vue ou un raccourci\ndu bureau est poussé vers un bord, et on s'y déplace avec les barres de défilement,\nla molette ou un glisser avec le bouton du milieu.\nDécoché, l'espace de travail est la fenêtre: il ne s'étend ni ne défile jamais, et\nles vues et les raccourcis restent à portée à l'intérieur.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_AUTO_EXPAND_WORKSPACE.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -42,7 +42,7 @@
 <body>
 
 <h1>Continuum Subtraction</h1>
-<p class="sub">Removes broadband continuum signal (stars and reflection light) from narrowband frames, so that only true line-emission from the nebula remains. SASpro's implementation calibrates each filter against its matching continuum (or against an OSC channel) with background neutralization, MAD-matched red/green rescaling, and star-based white balance, then lets you tune the subtraction strength <code>Q</code> interactively per filter before committing the full-resolution result.</p>
+<p class="sub">Removes broadband continuum signal (stars, galaxy light and reflection light) from narrowband frames, so that only line emission remains. By default SASpro measures the continuum scale <b>spectrophotometrically</b>: every star is measured in both frames, and when the image is plate-solved each star's own <b>Gaia DR3 XP spectrum</b> predicts its narrowband/broadband ratio through your sensor and filters, which tells continuum apart from line emission. <code>Q&nbsp;=&nbsp;1</code> is then the measured continuum rather than a starting guess, and the Q Preview lets you tune it per filter before the full-resolution result is committed. The earlier star-based white balance remains available as the classic method.</p>
 
 <div class="workflow"><b>Workflow</b><br>
 Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibration runs per filter in parallel &rarr; <b>Q Preview</b> dialog opens &rarr; tune&nbsp;Q per filter against live preview &rarr; <b>Accept</b> &rarr; final subtraction + optional denoise + optional stretch &rarr; results open as new documents.
@@ -56,6 +56,22 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
   <li><b>View</b> &mdash; pick an already-open document from a dropdown.</li>
   <li><b>File</b> &mdash; browse to a FITS/XISF/TIFF/PNG on disk.</li>
 </ul>
+
+<p><b>Filled for you.</b> When the tool opens, and whenever you click <b>Fill from Open Images</b>, open images go into the empty slots their metadata points at:</p>
+<ul>
+  <li><b>The filter keyword</b> (FILTER, FILTER1 and the INDI/ESO forms, from the FITS header or the XISF properties) says Ha, SII, OIII, R, G or B. It is read with the same parser the Stacking Suite's dual-band split and NBExtract use. A colour image goes to <b>OSC</b>, or to <b>HaO3</b> / <b>S2O3</b> when its filter is a dual-band one (L-eXtreme, ALP-T and the like).</li>
+  <li><b>Starless rows</b> take images whose stars were removed in SASpro. StarNet, Dark Star, SyQon (Starless and Studio) and RC-Astro StarXTerminator all mark the image when they remove its stars (see <i>How starless images are recognised</i>, below).</li>
+  <li><b>The file name</b> is read only when the metadata has no filter keyword at all; the status line marks those slots <i>(by name)</i>. A keyword that names something else (L, UV/IR) is an answer too: that image is not placed by its name.</li>
+  <li>Only one image per slot and one image size: two Ha images, or frames of different sizes, are left for you to load. Slots you filled yourself are never replaced.</li>
+</ul>
+
+<h3>How starless images are recognised</h3>
+<p>Every star removal SASpro runs on a whole image (StarNet, Dark Star, SyQon, SyQon Studio's star model, RC-Astro StarXTerminator) records it on the image:</p>
+<ul>
+  <li>in its metadata, with the tool that did it;</li>
+  <li>as a <code>STARLESS = T</code> card and a <code>HISTORY</code> line in the header that is saved, so a reopened file is recognised too.</li>
+</ul>
+<p>The mark belongs to that edit. Undo the star removal and the mark goes with it; later edits keep it. Removing stars from a preview region does not mark the whole image.</p>
 
 <p>Three groups of inputs:</p>
 
@@ -74,10 +90,21 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
   <tr><th>Slot</th><th>What to load</th></tr>
   <tr><td><b>Red</b></td><td>Red broadband (mono) &mdash; used as the continuum for H&alpha; and SII.</td></tr>
   <tr><td><b>Green</b></td><td>Green broadband (mono) &mdash; used as the continuum for OIII.</td></tr>
-  <tr><td><b>OSC</b></td><td>One-shot colour broadband (3-channel). Replaces Red and Green together: R-channel becomes the H&alpha;/SII continuum, G-channel becomes the OIII continuum. Loading an OSC after a mono Red/Green keeps the mono choice; the selection logic prefers the explicit mono slot when present.</td></tr>
+  <tr><td><b>Blue</b></td><td>Blue broadband (mono), optional. With the spectrophotometric method the OIII continuum becomes a fitted blend of Green and Blue (&sect;3.4): [OIII] 500.7&nbsp;nm sits on the boundary between the two filters.</td></tr>
+  <tr><td><b>OSC</b></td><td>One-shot colour broadband (3-channel). Replaces Red, Green and Blue together: R-channel becomes the H&alpha;/SII continuum, G-channel the OIII continuum, and with the spectrophotometric method the B-channel joins G in the OIII blend. Loading an OSC after a mono Red/Green/Blue keeps the mono choice; the selection logic prefers the explicit mono slot when present.</td></tr>
 </table>
 
 <div class="tip">You need at least one NB slot plus its matching continuum (or an OSC) for Execute to do anything. Load as many filters as you have &mdash; each one is calibrated and shown in the Q preview separately.</div>
+
+<h3>Calibration</h3>
+<ul>
+  <li><b>Method</b> &mdash; <b>Spectrophotometric (Gaia XP)</b>, the default, or <b>Star white balance (classic)</b>. Spectrophotometric aligns the continuum frame to the narrowband frame to a fraction of a pixel, matches their sharpness, measures every isolated star in both with aperture photometry and a local background annulus, and takes the continuum scale <code>k</code> from the stars (&sect;3). When the image is plate-solved and the Gaia XP library is installed, each star's Gaia spectrum is used as well. Without a plate solution or the library, <code>k</code> still comes from the photometry, and Diagnostics says Gaia was not used and why. If too few stars can be measured, that filter falls back to the classic white balance and the status line says so.</li>
+  <li><b>Q = 1 matches</b> &mdash; what <code>Q&nbsp;=&nbsp;1</code> removes from the diffuse light. <b>Field stars</b>: the continuum of an average star in the field. <b>Galaxy</b>: the continuum of galaxy light, from galaxy spectra run through the same Gaia-calibrated fit (needs Gaia XP; &sect;3.7). Galaxy light is a few percent redder than typical field stars, so for H&alpha; against R its <code>k</code> is about 3&ndash;4% higher, and for OIII against B+G about 3% lower. Whatever a galaxy still shows past that point is line emission, not continuum.</li>
+  <li><b>Cancel each star at its own colour</b> &mdash; red and blue stars differ by up to 40% in narrowband/broadband ratio, so no single Q removes them all. With this on, each measurable star is removed at its own measured ratio, unless that ratio is higher than its continuum allows: above its own Gaia prediction, or (for stars without an XP spectrum) above the reddest real stellar continuum. That excess is line emission and is kept (&sect;3.6).</li>
+  <li><b>Filters&hellip;</b> &mdash; the broadband filter curves the Gaia prediction runs through, plus your narrowband filter widths. The filter curves are <b>shared with SFCC</b>, so if SFCC is set up for your rig there is nothing to do here. <b>No sensor curve is used</b> (&sect;3.5): manufacturer QE curves are not trustworthy, and the fit measures your system's own response instead. Without a filter curve a typical passband is assumed. The continuum scale itself depends on neither curves nor the narrowband width; only the line-in-broadband correction and the surface-brightness figure do. A curve that does not match your filter shows up as a large <b>colour term</b> in Diagnostics, and the fit absorbs it either way.</li>
+</ul>
+
+<div class="warn"><b>Gradient removal and big galaxies.</b> Subtract the continuum from frames whose large-scale light is intact. To a gradient tool, a big galaxy's continuum in a narrowband frame is faint, smooth light that fills the frame, which is exactly what it removes. The same light is bright in the broadband and survives. No continuum scale can then match the galaxy, and it comes out dark. On an M33 OIII master processed this way, the disk's OIII/G ratio was 0.82&times; the stars' at 0.5&ndash;2&prime; scales and 0.45&times; at 2&ndash;5&prime;, while B, G and R agreed with the stars at every scale.</div>
 
 <h3>Processing Options</h3>
 <ul>
@@ -90,14 +117,14 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
       <li><b>No black clip</b> &mdash; use the image minimum as the black point instead of <code>median &minus; &sigma;</code>. Default on, preserves faint background signal.</li>
     </ul>
   </li>
-  <li><b>WB star target</b> &mdash; how many stars the white-balance fit aims to work from (default 500). Detection &sigma; is automatic. SEP is run down the ladder &sigma; = 200 &rarr; 100 &rarr; 50 &rarr; 20 &rarr; 10 &rarr; 5 &rarr; 3, strictest first, and the first rung that finds at least the target number of stars (default 500) is the one the white-balance fit uses. If no rung reaches the target, the most sensitive one is used. Click the number to change it: raise it for a tighter fit on rich fields, lower it if a sparse field is driving detection down into the noise. The resolved &sigma; is reported in the status line and again in WB Diagnostics.</li>
+  <li><b>WB star target</b> (classic method only) &mdash; how many stars the white-balance fit aims to work from (default 500). Detection &sigma; is automatic. SEP is run down the ladder &sigma; = 200 &rarr; 100 &rarr; 50 &rarr; 20 &rarr; 10 &rarr; 5 &rarr; 3, strictest first, and the first rung that finds at least the target number of stars (default 500) is the one the white-balance fit uses. If no rung reaches the target, the most sensitive one is used. Click the number to change it: raise it for a tighter fit on rich fields, lower it if a sparse field is driving detection down into the noise. The resolved &sigma; is reported in the status line and again in WB Diagnostics.</li>
 </ul>
 
 <h3>Execute, then the Q Preview dialog</h3>
 <p>Clicking <b>Execute</b> kicks off one calibration thread per loaded filter (background neutralization, red/green matching, star-based WB fit, downsampled preview). When all filters have calibrated, the <b>Interactive Q Preview</b> dialog opens &mdash; and <b>WB Diagnostics opens beside it</b>, so the numbers describing the fit are in front of you while you choose Q rather than afterwards. Neither window blocks the other or the rest of SASpro. The first time, the two are tiled side by side; after that each opens where you last closed it, at the size you left it (maximized included).</p>
 <ul>
   <li><b>Filter dropdown</b> &mdash; switch between loaded filters.</li>
-  <li><b>Q slider</b> (0.10&ndash;2.00) &mdash; moves the subtraction constant for the active filter. It opens at <b>Q&nbsp;=&nbsp;1.00</b>, which after a correct star-based white balance is the mathematically pure value (see &sect;2.5): stars cancel exactly and line emission survives untouched. Tune away from it when the WB fit was marginal &mdash; the slope and scatter in WB Diagnostics tell you whether it was.</li>
+  <li><b>Q slider</b> (0.10&ndash;2.00) &mdash; moves the subtraction constant for the active filter. It opens at <b>Q&nbsp;=&nbsp;1.00</b>. With the spectrophotometric method that is the measured continuum: the status line gives <code>k</code>, how many stars and Gaia XP stars it came from, and the Q at which galaxy light cancels. Raising Q past that point removes line emission, not continuum. With the classic method Q&nbsp;=&nbsp;1 is the value after the star-based white balance (&sect;2.5); the slope and scatter in WB Diagnostics tell you whether it landed.</li>
   <li><b>Autostretch</b> &mdash; applies a mono stretch to the preview so you can see faint residuals clearly. Does not affect the final output; purely a display aid.</li>
   <li><b>Zoom controls</b> &mdash; zoom-out / zoom-in / 1:1 / fit-to-view (Ctrl+wheel zooms too). <b>1:1</b> is one pixel of your image per screen pixel, not of the preview. Zooming goes up to 8 screen pixels per image pixel. The window opens fitted; slider updates leave your zoom alone.</li>
   <li><b>Full resolution when zoomed in</b> &mdash; once you zoom past the preview's own resolution, the part of the image on screen is redrawn from the full-resolution frame at screen resolution, on a background thread, and laid over the preview a moment later. The status line says which you are looking at: <i>downsampled preview</i> or <i>shown at full resolution</i>. The cost depends on the window size, not the image size, so a 96&nbsp;MP drizzle zooms as freely as a small frame.</li>
@@ -109,7 +136,17 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
 <h3>Results</h3>
 <p>When the final subtracts finish, each filter becomes a new document in SASpro titled <code>&lt;filter&gt;_ContSub</code> (and <code>&lt;filter&gt; (starless)_ContSub</code> if a starless partner was supplied). The original FITS header travels with the result; bit depth is 32-bit float.</p>
 
-<h3>WB Diagnostics</h3>
+<h3>Diagnostics (spectrophotometric)</h3>
+<p>With the spectrophotometric method the <b>Diagnostics&hellip;</b> button opens <b>Calibration Diagnostics</b>, with one tab per filter. Like the classic panel it opens beside the Q Preview and is modeless.</p>
+<ul>
+  <li><b>Star ratios</b> (left) &mdash; one point per star: its narrowband/continuum ratio divided by <code>k</code>. With Gaia XP the x-axis is each star's Gaia colour. Orange crosses are each star's own continuum ratio predicted from its spectrum, the dark line is <code>Q&nbsp;=&nbsp;1</code>, and the green dashed line is where galaxy light cancels. Blue points are in the fit, grey rings were clipped, and red points carry line emission. Without Gaia the x-axis is the star's brightness.</li>
+  <li><b>Scale</b> &mdash; <code>k</code>, what it is matched to, how many stars it came from, their star-to-star scatter, and for OIII the Green/Blue blend.</li>
+  <li><b>Gaia XP</b> &mdash; how many XP stars were used and how well their spectra predict the measured ratios (<b>prediction residual</b>). It also lists the <b>colour term</b> left over (near zero when your filter curves are right), the stars with <b>line emission</b>, the Q at which <b>galaxy continuum</b> cancels, how much of the line the continuum frame itself carries, a <b>surface-brightness</b> scale in Rayleigh, and the <b>filter curves</b> used (or <i>typical passband</i>). If Gaia was not used, it says why.</li>
+  <li><b>Stars</b> &mdash; detected, saturated, cancelled at their own ratio, and kept as line emission.</li>
+  <li><b>Matching</b> &mdash; each frame's PSF half-light radius, the blur applied to match them, and the alignment correction.</li>
+</ul>
+
+<h3>WB Diagnostics (classic)</h3>
 <p>Opens automatically alongside the Q Preview dialog, and from the <b>WB Diagnostics&hellip;</b> button at any time once a calibration has run &mdash; the cards are built when each filter calibrates, not after the subtraction, so they are available at the point the Q decision is made. Opens a resizable, <b>modeless</b> window &mdash; the rest of SASpro stays usable while it is open, so you can hold it alongside the result it describes. One tab per filter, each showing two images side by side on a draggable split; both scale with the window, so give it room and the scatter is actually readable. Filters that finish after you open it add their own tabs as they land.</p>
 <p><b>Starry frames only.</b> A starless frame is handed its starry partner's recipe and never fits stars of its own, and a starless-only run never fits stars at all &mdash; neither has a white balance to diagnose, so neither gets a tab.</p>
 <ul>
@@ -143,7 +180,7 @@ Load&nbsp;NB&nbsp;+ matching&nbsp;continuum &rarr; <b>Execute</b> &rarr; calibra
 <div class="tip"><b>Your settings are remembered.</b> Every option in this panel &mdash; the checkboxes, denoise strength, the star target and the window size &mdash; is written when you change it and restored the next time you open the tool. Only the loaded images start empty. Q is not among them: it belongs to the Q Preview dialog, per filter, and starts at 1.00 every run.</div>
 
 <h2>2. Technical details</h2>
-<p class="tech-lead">The subtraction pipeline, per filter, in order.</p>
+<p class="tech-lead">The subtraction pipeline, per filter, in order. &sect;2.2&ndash;2.5 describe the classic star white balance; &sect;2.6&ndash;2.8 apply to both methods. The spectrophotometric calibration is &sect;3.</p>
 
 <h3>2.1 Pipeline overview</h3>
 <p>Each filter is processed as its own three-channel RGB stack with <code>R = NB</code>, <code>G = continuum</code>, <code>B = continuum</code> (B is a copy of G so the standard colour tools work unchanged). The pipeline runs in two phases separated by the Q Preview dialog:</p>
@@ -219,6 +256,53 @@ overlap         = 64
 gpu             = (checkbox)</div>
 <p>Denoising the linear data is important for continuum subtraction: after subtraction, the sky background should sit near zero, and any residual noise there turns into visible mottling after stretch. Doing the denoise before the stretch (while noise statistics are still well-behaved and Gaussian-like) gives a much cleaner final result than denoising afterwards.</p>
 
+<h2>3. Spectrophotometric calibration (default method)</h2>
+<p class="tech-lead">How <code>k</code> is measured, what Gaia XP adds, and what was measured on real data.</p>
+
+<h3>3.1 The model</h3>
+<p>A narrowband frame records line emission <code>L</code> plus the continuum under its filter. A broadband frame records the same continuum, broader, plus some of the same line. With <code>C</code> the continuum model (the broadband frame aligned and PSF-matched to the narrowband one) and <code>k</code> the continuum's narrowband/broadband ratio, the line image is</p>
+<div class="matheq-hero">\mathrm{line} = \frac{\mathrm{NB}' - Q\,k\,(C - \bar C)}{1 - Q\,\varepsilon}</div>
+<p>where <code>NB&prime;</code> is the narrowband frame (blurred if it is the sharper one), <code>C&#772;</code> the continuum background, and <code>&epsilon;</code> the fraction of the line the broadband frame itself carries (&sect;3.8). Each star is subtracted at its own ratio (&sect;3.6). The output keeps the narrowband frame's structure but puts the floor of the line image (its emptiest sky) 5&sigma; above zero, so none of the background noise is clipped.</p>
+
+<h3>3.2 Matching the frames</h3>
+<p><b>Alignment.</b> Stars are detected in the continuum frame, and windowed centroids are measured in both frames. A RANSAC affine is fitted from continuum to narrowband positions. It is applied when it moves any part of the frame by more than 0.03&nbsp;px and stays a near-identity; anything larger is a registration problem and is left alone. On the NGC&nbsp;4151 test pair it corrected a 0.28&nbsp;px drift; residual offsets of that size leave a bright/dark dipole on every star.</p>
+<p><b>Sharpness.</b> Each frame's median half-light radius <code>r&#8325;&#8320;</code> is measured on bright isolated stars, and the sharper frame is blurred with a Gaussian of</p>
+<div class="matheq">\sigma = \sqrt{r_{50,\mathrm{target}}^2 - r_{50}^2}\,/\,1.1774</div>
+<p>Half-light radii, not SEP's second moments: on NGC&nbsp;4151 the moments reported 7.05 against 5.94&nbsp;px, while the true half-light radii were 5.57 against 5.44.</p>
+
+<h3>3.3 Measuring k</h3>
+<p>Every detected star is measured in both matched frames with a circular aperture of 2.5&times;FWHM and a background annulus from 4 to 6.5&times;FWHM. A star counts if it is isolated, unsaturated in every frame and above 20&sigma; in each. <code>k</code> is the median of the stars' ratios after iterative 2.5&sigma; MAD clipping in log space. This replaces the RGB white balance: on the NGC&nbsp;4151 H&alpha;/R pair, the white balance put Q&nbsp;=&nbsp;1 at <code>k&nbsp;=&nbsp;0.329</code> while the stars' measured ratio was <code>0.291</code>, so every star was over-subtracted by about 14%.</p>
+
+<h3>3.4 OIII: a blend of Green and Blue</h3>
+<p>[OIII] 500.7&nbsp;nm sits on the boundary between typical B and G filters, so neither alone describes the continuum under it. When a Blue frame is loaded (or an OSC supplies one), the continuum model becomes <code>C = w<sub>G</sub>&middot;G + w<sub>B</sub>&middot;B</code>. The weights are non-negative and fitted on the stars by minimising relative residuals. On 212 M33 stars the star-to-star spread fell from 4.1% (G alone) and 4.5% (B alone) to 1.6% for the blend, with B and G carrying about half each. Weights are kept non-negative on purpose: a negative weight on a band that carries emission lines would add that emission to the result.</p>
+
+<h3>3.5 Gaia XP prediction</h3>
+<p>When the frames are plate-solved, each measured star is matched (within 2&Prime;) to the local Gaia DR3 XP library, and its spectrum is run through the filter curves chosen under Filters&hellip;, photon-counting:</p>
+<div class="matheq">s_X = \int f_\lambda(\lambda)\,\lambda\,T_X(\lambda)\,d\lambda</div>
+<p><b>No sensor curve.</b> Like SSSC, this does not trust a manufacturer QE curve. Across one filter's passband the sensor's response changes by a few percent at most, and whatever tilt it has is measured by the fit's colour term (below) on this image's own stars. Measured both ways, with the IMX492 curve and without any, on NGC&nbsp;4151 (H&alpha;/R) and M33 (H&alpha;/R, OIII/B+G): <code>k</code> is identical, the galaxy factor moves by 0.1% or less, and the line-in-broadband fraction by 0.15 points or less. The filter curves do matter, for the broadband's effective width (&sect;3.8), which stars alone cannot measure because width and gain trade one for the other.</p>
+<p>Two corrections make the narrowband prediction honest:</p>
+<ul>
+  <li><b>Continuum only.</b> The spectrum is bridged across the line with a straight fit to the two windows beside it. A source whose own spectrum carries the line (an AGN nucleus, a Be star, a planetary nebula) would otherwise be predicted to carry it as &ldquo;continuum&rdquo;. The NGC&nbsp;4151 nucleus is a Gaia XP source whose spectrum shows its broad H&alpha; at 7&times; the continuum.</li>
+  <li><b>Stellar absorption.</b> XP's resolution is about 8.5&nbsp;nm at H&alpha; and 13&ndash;15&nbsp;nm near OIII (Montegriffo et al. 2023), wider than most narrowband filters, so it cannot see a star's own Balmer absorption. The correction is the ratio of a resolved stellar template's flux in your filter to the same template smoothed to XP resolution and bridged the same way, fitted as a function of colour across the Pickles library.</li>
+</ul>
+<p>The measured ratios are then fitted as <code>ln(measured / predicted) = a + b&middot;colour</code>, robustly. <code>b</code> is the <b>colour term</b>. With the right curves it is near zero: with the Antlia V-Pro R curve and IMX492 QE, R photometry matched XP to 0.3% with no colour trend, and the absorption correction took the H&alpha;/R colour term from +2.9 to +0.3%/mag. The <b>prediction residual</b> on NGC&nbsp;4151 is 1.4% over 60 stars, against a 3.8% spread in the stars' raw ratios.</p>
+
+<h3>3.6 Per-star cancellation, refereed</h3>
+<p>Each measurable star is removed at its own measured ratio: its model, the empirical PSF profile of the continuum frame scaled to its flux, is subtracted at <code>(k<sub>i</sub>&nbsp;&minus;&nbsp;k)</code> on top of the diffuse <code>k</code>. Measured, not predicted, because a well-measured star is its own best estimate. On NGC&nbsp;4151 XP over-predicted the two reddest stars by 1&ndash;3%, and one bright star read about 10% low, plausibly a variable star, since the H&alpha; and R frames were a week apart. The prediction decides only whether the excess is emission:</p>
+<ul>
+  <li>a star with an XP spectrum whose measured ratio exceeds its predicted continuum by more than 3&times; the combined fit and photometric error carries line emission: it is subtracted at its prediction, and the excess stays in the result;</li>
+  <li>a star without an XP spectrum is judged against the continuum range real stars can have through your filters (every stellar template through the same fit). Above the reddest, it is treated as emission. In M33 this keeps compact HII regions that star detection picks up as stars.</li>
+</ul>
+<p>Saturated stars are left at <code>k</code>: their clipped cores cannot cancel at any ratio.</p>
+
+<h3>3.7 Galaxy continuum</h3>
+<p>The SWIRE galaxy templates from elliptical to Sdm (Polletta et al. 2007) are run through the same fit, and their median gives the galaxy <code>k</code>. For H&alpha; against R the galaxies need 1.00&ndash;1.06&times; the field stars' <code>k</code>, because the filters sit close together in wavelength. NGC&nbsp;4151 and NGC&nbsp;4145 measure 1.15&ndash;1.38&times;, with no position dependence in the stars, so that excess is diffuse H&alpha;+[NII] emission. Raising Q until such a galaxy &ldquo;looks clean&rdquo; deletes it. For OIII against B+G, galaxy light needs about 0.97&times;: a star-matched <code>k</code> slightly over-subtracts galaxies.</p>
+
+<h3>3.8 The line inside the broadband frame</h3>
+<p>The broadband filter passes the line too, so subtracting it removes part of the line. From the Gaia-calibrated gains <code>g</code> of each frame,</p>
+<div class="matheq">\varepsilon = k\,\frac{\sum_c w_c\,g_c\,T_c(\lambda_0)}{g_{\mathrm{NB}}\,T_{\mathrm{NB}}(\lambda_0)}</div>
+<p>about 6% for a 4.5&nbsp;nm H&alpha; filter against an R filter, and the result is divided by <code>1&nbsp;&minus;&nbsp;Q&epsilon;</code> to put it back (Spector, Finkelman &amp; Brosch 2012, Eq.&nbsp;12). The same gains give the surface-brightness scale in Diagnostics, assuming your filter width is set correctly.</p>
+
 <div class="credit">
 <b>Credits.</b> Modern narrowband continuum subtraction for amateur astroimaging was pioneered by <b>Vincent Peris</b>, <b>Edoardo Radice</b>, <b>Charles Hagen</b>, <b>Franklin Marek</b> (SetiAstro) and others &mdash; through tooling, workshops and published methods that established the star-based white-balance approach as the standard way to recover line-emission from narrowband frames contaminated by broadband sources. This tool is SASpro's take on that lineage.
 <ul>
@@ -229,6 +313,10 @@ gpu             = (checkbox)</div>
   <li><b>Composite HaO3 / S2O3 decomposition</b> with auto-averaged OIII &mdash; SASpro's implementation.</li>
   <li><b>Cosmic Clarity denoise</b> &mdash; third-party denoiser invoked here on the linear result.</li>
   <li><b>Shared stretch and curves cores</b> &mdash; SASpro's Statistical Stretch and Curves engines (Franklin Marek).</li>
+  <li><b>Spectrophotometric calibration</b> &mdash; Gaia-refereed per-star cancellation, the absorption-corrected and line-bridged XP prediction, the galaxy prediction and the frame matching are SASpro's implementation (Franklin Marek).</li>
+  <li><b>Gaia DR3 XP spectra</b> &mdash; ESA Gaia mission, Gaia Collaboration; XP resolution and narrow-band synthetic photometry from Montegriffo et al. 2023 (A&amp;A 674, A3 and A33).</li>
+  <li><b>Colour-dependent continuum scaling and the line-in-broadband correction</b> &mdash; Spector, Finkelman &amp; Brosch 2012 (MNRAS 419, 2156). Multi-band continuum interpolation &mdash; PHANGS-HST (Chandar et al. 2025, AJ 169, 150) and J-PLUS (Vilella-Rojo et al. 2015, A&amp;A 580, A47).</li>
+  <li><b>Templates</b> &mdash; Pickles 1998 stellar library; SWIRE galaxy templates (Polletta et al. 2007).</li>
 </ul>
 </div>
 

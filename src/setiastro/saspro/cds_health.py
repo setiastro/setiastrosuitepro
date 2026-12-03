@@ -436,7 +436,7 @@ def point_vizier(v, host: str) -> bool:
 
 # ── Low-level probe ──────────────────────────────────────────────────────
 
-def _fetch_with_hard_deadline(url: str, timeout: float):
+def _fetch_with_hard_deadline(url: str, timeout: float, max_bytes: int = 8192):
     """
     GET `url`, guaranteeing return within roughly `timeout` seconds.
 
@@ -445,6 +445,11 @@ def _fetch_with_hard_deadline(url: str, timeout: float):
     pass. Running the request on a daemon thread and joining with a
     deadline gives us a real upper bound; if the thread is still blocked we
     abandon it (it is a daemon, so it cannot keep the process alive).
+
+    `max_bytes` caps the body read: a probe needs only the head of the
+    answer. 0 reads all of it -- query_tap_direct does, since a result cut at
+    8 KB is no longer a VOTable and parsed as "no answer" (2026-12-02: every
+    SIMBAD query bigger than a handful of rows came back None that way).
 
     Returns (code, body, error) with code/body None on failure.
     """
@@ -456,7 +461,8 @@ def _fetch_with_hard_deadline(url: str, timeout: float):
                 url, method="GET", headers={"User-Agent": _UA})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 box["code"] = int(resp.getcode() or 0)
-                box["body"] = resp.read(8192).decode("utf-8", "replace")
+                raw = resp.read(max_bytes) if max_bytes else resp.read()
+                box["body"] = raw.decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             # The host answered — that is what we care about.
             box["code"] = int(getattr(e, "code", 0) or 0)
@@ -1189,7 +1195,8 @@ def query_tap_direct(adql: str, *, server: str = "",
     if maxrec and int(maxrec) > 0:
         params["maxrec"] = str(int(maxrec))
     code, body, err = _fetch_with_hard_deadline(
-        f"https://{host}{_TAP_PATH}?{urllib.parse.urlencode(params)}", timeout)
+        f"https://{host}{_TAP_PATH}?{urllib.parse.urlencode(params)}", timeout,
+        max_bytes=0)
     if err is not None or code is None or not body:
         return None
     low = body.lower()

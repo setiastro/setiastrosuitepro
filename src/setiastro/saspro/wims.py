@@ -103,6 +103,7 @@ _TELESCOPIUS_SLUGS = (
     (re.compile(r"^(?:ABELL|ACO)\s*0*(\d+)$"), "abell-"),
     (re.compile(r"^ARP\s*0*(\d+)[A-Z]?$"), "arp-"),      # 'Arp 1A': the system's page
     (re.compile(r"^(?:CALDWELL|C)\s*0*(\d+)$"), "c-"),
+    (re.compile(r"^VDB\s*0*(\d+)$"), "vdb-"),            # vdb-141, vdb-142 checked 2026-12-02
 )
 
 
@@ -1113,7 +1114,7 @@ class ObjectSearchDialog(QDialog):
         q_png   = _pk_to_png(q) if q_is_pk else q   # "pn-g 064.6+48.2"
 
         q_spaced = _re.sub(
-            r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?|pk|arp)\s*(\d)',
+            r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?|pk|arp|vdb)\s*(\d)',
             r'\1 \2', q
         )
         q_compact = _re.sub(r'\s+', '', q)
@@ -1125,7 +1126,7 @@ class ObjectSearchDialog(QDialog):
             # Normalize PK → PN-G in catalog data too
             s = _re.sub(r'^pk\s*', 'pn-g ', s)
             return _re.sub(
-                r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?)\s*(\d)',
+                r'^(ngc|ic|m|ugc|pgc|aco|lbn|ldn|sh2|png|pn-g|abell|sh2-?|vdb)\s*(\d)',
                 r'\1 \2', s
             )
 
@@ -1276,10 +1277,70 @@ def _migrate_user_objects_from_home_catalog():
         print(f"[WIMS] Migration failed: {e}")
 
 
+_CHART_ROWS = None
+
+
+def _spaced_id(key: str) -> str:
+    """'NGC281' -> 'NGC 281', 'IC59' -> 'IC 59' (the sky chart's canonical keys)."""
+    return re.sub(r"^([A-Za-z]+)(\d)", r"\1 \2", key)
+
+
+def _chart_catalog_rows() -> pd.DataFrame:
+    """Catalogs the sky chart ships that celestial_catalog.csv does not, as
+    catalog rows: van den Bergh's reflection nebulae (vdB, VizieR VII/21),
+    Cederblad's bright diffuse nebulae (VII/231), the RCW H-alpha regions with
+    their Gum numbers (VII/216), and Barnard's dark nebulae from the merged
+    dark-nebula catalog (Dutra & Bica 2002). Read from data/skychart through
+    the chart's own parser -- only its nebula tables, not its stars -- rather
+    than copied into the CSV. Info is the chart's size (for vdB the larger of
+    the radii on the blue and red prints, doubled). Magnitude stays empty:
+    vdB's Vmag is the illuminating star's, and the others give none."""
+    global _CHART_ROWS
+    if _CHART_ROWS is None:
+        rows = []
+        try:
+            from setiastro.saspro import skychart_engine as sce
+            chart = sce.ChartData.__new__(sce.ChartData)
+            chart.log = lambda _m: None
+            chart.extra = {}
+            chart._load_nebula_names(sce.data_dir())
+
+            def size(r):
+                return f"{r[5]:.1f}" if r[5] == r[5] else ""
+
+            for r in chart.extra.get("vdB") or []:
+                rows.append({"Name": r[1], "RA": r[2], "Dec": r[3], "Alt Name": "",
+                             "Type": "Reflection Nebula", "Magnitude": np.nan, "Info": size(r),
+                             "Catalog": "vdB"})
+            for r in chart.extra.get("Ced") or []:
+                alt = ", ".join(_spaced_id(a) for a in (r[10] or [])
+                                if not a.upper().startswith("CED"))
+                rows.append({"Name": r[1], "RA": r[2], "Dec": r[3], "Alt Name": alt or (r[9] or ""),
+                             "Type": "Reflection Nebula" if r[8] == sce.K_RFN else "Bright Nebula",
+                             "Magnitude": np.nan, "Info": size(r), "Catalog": "Cederblad"})
+            for r in chart.extra.get("RCW") or []:
+                rows.append({"Name": r[1], "RA": r[2], "Dec": r[3], "Alt Name": r[9] or "",
+                             "Type": "HII Region", "Magnitude": np.nan, "Info": size(r),
+                             "Catalog": "RCW"})
+            for r in chart.extra.get("DarkNeb") or []:
+                if not re.match(r"^B\s*\d", r[1]):
+                    continue                         # Barnard's own; LDN has its catalog
+                alt = ", ".join(_spaced_id(a) for a in (r[10] or [])
+                                if not re.fullmatch(r"B\d+[A-Za-z]?", a))
+                rows.append({"Name": r[1], "RA": r[2], "Dec": r[3], "Alt Name": alt,
+                             "Type": "Dark Nebula", "Magnitude": np.nan, "Info": size(r),
+                             "Catalog": "Barnard"})
+        except Exception as e:
+            print(f"[WIMS] sky chart catalogs not loaded: {e}")
+        _CHART_ROWS = pd.DataFrame(rows, columns=_USER_OBJECTS_COLS)
+    return _CHART_ROWS.copy()
+
+
 def _load_full_catalog(catalog_file: str) -> pd.DataFrame:
     """
     Load bundled catalog + user objects CSV, merged into one DataFrame.
     The bundled catalog is never written to. User objects live separately.
+    vdB, Cederblad, RCW and Barnard come from the sky chart's tables.
     """
     frames = []
 
@@ -1289,6 +1350,10 @@ def _load_full_catalog(catalog_file: str) -> pd.DataFrame:
                                       quotechar='"', quoting=0))
         except Exception as e:
             print(f"[WIMS] Could not load bundled catalog: {e}")
+
+    chart = _chart_catalog_rows()
+    if not chart.empty:
+        frames.append(chart)
 
     if os.path.exists(USER_OBJECTS_PATH):
         try:
@@ -3477,12 +3542,24 @@ class WhatsInMySkyDialog(QDialog):
             ("LDN",           "LDN"),
             (self.tr("PNG (inc. PK)"), "PNG"),
             ("Arp",           "Arp"),
+            ("vdB",           "vdB"),
+            ("Cederblad",     "Cederblad"),
+            ("RCW",           "RCW"),
+            ("Barnard",       "Barnard"),
             (self.tr("User"),          "User"),
         ]
         for i, (label, key) in enumerate(catalogs):
             cb = QCheckBox(label)
             cat_lay.addWidget(cb, i // 2, i % 2)
             self.catalog_vars[key] = cb
+        # the sky chart's / WIMI's own catalog descriptions, translated there
+        for key, ctx, text in (
+                ("vdB", "SkychartEngine", "Van den Bergh reflection nebulae (1966)"),
+                ("Cederblad", "SkychartEngine", "Cederblad bright diffuse nebulae (1946)"),
+                ("RCW", "WimiSources", "RCW southern H-alpha emission regions (1960), with Gum numbers"),
+                ("Barnard", "WimiSources", "Barnard's dark nebulae (from the merged dark nebula "
+                                           "catalog of Dutra & Bica 2002)")):
+            self.catalog_vars[key].setToolTip(QCoreApplication.translate(ctx, text))
         form.addWidget(cat_grid)
 
         # Framing: the equipment's field of view and a gate on frame fill

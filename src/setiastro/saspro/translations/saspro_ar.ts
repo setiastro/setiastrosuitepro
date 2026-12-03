@@ -20362,6 +20362,22 @@ and Display-Stretch turns itself off once the image is stretched.</source>
       <source>Later</source>
       <translation>لاحقًا</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>مساحة عمل تتوسع تلقائياً</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>عند التحديد، تتسع مساحة العمل إلى ما بعد النافذة عند دفع عرض أو اختصار سطح مكتب
+نحو حافة، ويمكن التنقل فيها بأشرطة التمرير أو العجلة أو السحب
+بزر الفأرة الأوسط.
+عند إلغاء التحديد، تكون مساحة العمل هي النافذة: لا تتسع ولا تتمرر أبداً،
+وتبقى العروض والاختصارات في المتناول داخلها.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

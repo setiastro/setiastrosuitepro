@@ -110,6 +110,25 @@ def classify_filter_name(name) -> str:
     return "UNKNOWN"
 
 
+#: Broadband filter words -> channel (whole words only).
+_BROADBAND_WORDS = {"r": "R", "red": "R", "g": "G", "green": "G", "b": "B", "blue": "B"}
+
+
+def broadband_channel(name) -> Optional[str]:
+    """'R', 'G' or 'B' when a filter name says it is that broadband filter,
+    else None (luminance, UV/IR, a narrowband line, or no telling).
+
+    Whole words only, so "Antlia V-Pro R" and "m33_B_crop" count while the
+    letters inside a word ("ngc", "orion") never do. Only for names that
+    carry no emission line: Continuum Subtract fills its R/G/B slots with it.
+    """
+    if classify_filter_name(name) != "UNKNOWN":
+        return None
+    words = [w for w in re.split(r"[^a-z0-9]+", str(name or "").lower()) if w]
+    hits = {_BROADBAND_WORDS[w] for w in words if w in _BROADBAND_WORDS}
+    return hits.pop() if len(hits) == 1 else None
+
+
 def filter_name_recognized(name) -> bool:
     """True if the name carries any line, vendor or dual token at all. When
     False, a Ha/OIII class came only from the Stacking Suite's fallback."""

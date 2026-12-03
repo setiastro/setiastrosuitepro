@@ -1328,16 +1328,32 @@ class SERViewer(QDialog):
             "RAW camera (*.cr2 *.cr3 *.nef *.arw *.dng *.raf *.orf *.rw2 *.pef)",
             "All Files (*)",
         ])
+        # macOS: the native panel has returned 200 of 250 selected frames even
+        # with the open-file limit raised. See widgets/file_dialogs.py.
+        from setiastro.saspro.widgets.file_dialogs import (
+            use_qt_dialog_on_macos, settled_selected_files, offer_whole_folder)
+        use_qt_dialog_on_macos(dlg)
 
         if not dlg.exec():
             return
 
-        files = dlg.selectedFiles()
+        files = settled_selected_files(dlg)
         if not files:
             return
-        # what the file dialog handed back: on macOS a large selection has come
-        # back as a random subset (see fd_limit.py), so the count is in the log
-        print(f"[SERViewer] open: the file dialog returned {len(files)} file(s)")
+        # what the file dialog handed back, plus the open-file limit, so a
+        # short count in a user's System Log can be told apart from a load failure
+        _lim = ""
+        try:
+            import resource
+            _lim = f" (open-file limit {resource.getrlimit(resource.RLIMIT_NOFILE)[0]})"
+        except Exception:
+            pass
+        print(f"[SERViewer] open: the file dialog returned {len(files)} file(s){_lim}")
+        from setiastro.saspro.file_utils import is_appledouble
+        files = [f for f in files if not is_appledouble(f)]   # macOS "._" sidecars
+        files = offer_whole_folder(self, files, title=self.tr("Open Planetary Frames"))
+        if not files:
+            return
 
         # Heuristic:
         # - If exactly one file and it's .ser/.avi/etc -> open as that

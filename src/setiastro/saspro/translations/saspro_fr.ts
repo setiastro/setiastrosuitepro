@@ -23109,6 +23109,22 @@ et l'Affichage-Étirement se désactive de lui-même une fois l'image étirée.<
       <source>Later</source>
       <translation>Plus tard</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>Espace de travail extensible automatiquement</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>Coché, l'espace de travail s'étend au-delà de la fenêtre quand une vue ou un raccourci
+du bureau est poussé vers un bord, et on s'y déplace avec les barres de défilement,
+la molette ou un glisser avec le bouton du milieu.
+Décoché, l'espace de travail est la fenêtre: il ne s'étend ni ne défile jamais, et
+les vues et les raccourcis restent à portée à l'intérieur.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

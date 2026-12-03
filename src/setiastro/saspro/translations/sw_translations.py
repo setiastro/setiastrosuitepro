@@ -19059,3 +19059,15 @@ _ADDITIONS_2026_12_02_MFD_STOPS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_02_MFD_STOPS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-02: Settings > Auto Expandable Workspace (opt out of the growing, pannable workspace).
+_ADDITIONS_2026_12_02_AUTO_EXPAND_WORKSPACE = {
+    'SettingsDialog': {
+        'Auto Expandable Workspace': 'Eneo la Kazi Linalopanuka Lenyewe',
+        'Checked, the workspace grows past the window when a view or a desktop\nshortcut is pushed toward an edge, and scrollbars, the wheel or a\nmiddle-button drag pan around it.\nUnchecked, the workspace is the window: it never grows or scrolls, and\nviews and shortcuts are kept within reach inside it.': 'Likiwekwa alama, eneo la kazi hupanuka kupita dirisha pale mwonekano au njia ya mkato ya\ndesktop inaposukumwa kuelekea ukingo, na unasogea ndani yake kwa vitelezi, gurudumu au\nkuvuta kwa kitufe cha kati.\nLikiondolewa alama, eneo la kazi ndilo dirisha: halipanuki wala halisogezwi, na\nmionekano na njia za mkato hubaki zikifikika ndani yake.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_02_AUTO_EXPAND_WORKSPACE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

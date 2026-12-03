@@ -685,6 +685,11 @@ class AstroSuiteProMainWindow(
         self.mdi.attach_canvas(self.canvas)
         self.canvas.set_layer_provider(
             lambda: getattr(getattr(self, "shortcuts", None), "canvas", None))
+        try:
+            self.canvas.set_auto_expand(
+                self.settings.value("ui/auto_expand_workspace", True, type=bool))
+        except Exception:
+            pass
 
         self._snap = MdiSnapController(self.mdi, threshold_px=8)
 
@@ -10149,16 +10154,10 @@ class AstroSuiteProMainWindow(
     def _desktop_shortcut_for(self, cid: str):
         """A desktop shortcut for a tool, under the mouse if it is over the
         workspace, else in the middle of it (as from a toolbar icon)."""
-        from PyQt6.QtGui import QCursor
         mgr = getattr(self, "shortcuts", None)
-        mdi = getattr(self, "mdi", None)
-        if mgr is None or mdi is None:
+        if mgr is None:
             return
-        vp = mdi.viewport()
-        pos = vp.mapFromGlobal(QCursor.pos())
-        if not vp.rect().contains(pos):
-            pos = vp.rect().center()
-        mgr.add_shortcut(cid, pos)
+        mgr.add_shortcut(cid, mgr.point_for_new_chip())
 
     def _trigger_first_visible_completion(self, edit=None, completer=None):
         """Run exact edit-text match, else highlighted popup row, else first filter hit.

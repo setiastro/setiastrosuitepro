@@ -20426,6 +20426,22 @@ and Display-Stretch turns itself off once the image is stretched.</source>
       <source>Later</source>
       <translation>बाद में</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>स्वतः फैलने वाला वर्कस्पेस</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>चेक होने पर, जब कोई दृश्य या डेस्कटॉप शॉर्टकट किनारे की ओर धकेला जाता है, तो वर्कस्पेस
+विंडो से आगे फैल जाता है, और स्क्रॉलबार, व्हील या बीच वाले बटन से खींचकर
+उसमें घूमा जा सकता है।
+अनचेक होने पर, वर्कस्पेस ही विंडो है: यह न कभी फैलता है न स्क्रॉल होता है, और
+दृश्य व शॉर्टकट उसके भीतर पहुँच में रखे जाते हैं।</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

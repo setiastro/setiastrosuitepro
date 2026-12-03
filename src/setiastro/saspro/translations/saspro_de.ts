@@ -20246,6 +20246,22 @@ und Display-Stretch schaltet sich ab, sobald das Bild gestreckt ist.</translatio
       <source>Later</source>
       <translation>Später</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>Automatisch erweiterbarer Arbeitsbereich</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>Aktiviert wächst der Arbeitsbereich über das Fenster hinaus, wenn eine Ansicht oder eine
+Desktop-Verknüpfung an einen Rand geschoben wird, und Bildlaufleisten, das Mausrad oder
+Ziehen mit der mittleren Maustaste verschieben ihn.
+Deaktiviert ist der Arbeitsbereich das Fenster: Er wächst und scrollt nie, und
+Ansichten und Verknüpfungen bleiben darin erreichbar.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>

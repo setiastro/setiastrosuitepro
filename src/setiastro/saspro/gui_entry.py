@@ -1719,6 +1719,14 @@ def main(argv: list[str] | None = None, *, _skip_handoff: bool = False) -> int:
         logging.info("Logging initialized -> %s", log_file_path)
         logging.info("Platform: %s", sys.platform)
         logging.info("PyInstaller bundle: %s", hasattr(sys, "_MEIPASS"))
+        # fd_limit printed its result at import, before this log existed, so
+        # it never reached saspro.log. Repeat it here (the call is cached).
+        try:
+            _fdl = raise_open_file_limit()
+            if _fdl:
+                logging.info("Open-file limit: %s at start, now %s", _fdl[0], _fdl[1])
+        except Exception:
+            pass
     except Exception as e:
         print(f"Warning: could not initialize file logging at {log_file_path}: {e}")
 

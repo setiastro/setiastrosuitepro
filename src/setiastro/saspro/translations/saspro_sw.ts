@@ -20406,6 +20406,22 @@ na Display-Stretch hujizima yenyewe mara picha inapofanyiwa stretch.</translatio
       <source>Later</source>
       <translation>Baadaye</translation>
     </message>
+    <message>
+      <source>Auto Expandable Workspace</source>
+      <translation>Eneo la Kazi Linalopanuka Lenyewe</translation>
+    </message>
+    <message>
+      <source>Checked, the workspace grows past the window when a view or a desktop
+shortcut is pushed toward an edge, and scrollbars, the wheel or a
+middle-button drag pan around it.
+Unchecked, the workspace is the window: it never grows or scrolls, and
+views and shortcuts are kept within reach inside it.</source>
+      <translation>Likiwekwa alama, eneo la kazi hupanuka kupita dirisha pale mwonekano au njia ya mkato ya
+desktop inaposukumwa kuelekea ukingo, na unasogea ndani yake kwa vitelezi, gurudumu au
+kuvuta kwa kitufe cha kati.
+Likiondolewa alama, eneo la kazi ndilo dirisha: halipanuki wala halisogezwi, na
+mionekano na njia za mkato hubaki zikifikika ndani yake.</translation>
+    </message>
   </context>
   <context>
     <name>ShortcutButton</name>
