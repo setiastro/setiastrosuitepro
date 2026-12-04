@@ -17027,6 +17027,70 @@ the wrench and measure again.</source>
       <source>TESScut</source>
       <translation>TESScut</translation>
     </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>المعاملات (بأسماء TG)، مع نطاق اللون للنجوم التي حددت كلًا منها:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>يبقى R على أنه TR: لا يملك أي من نجوم المقارنة قدر Cousins R (يوفر APASS وUCAC4 قدر Sloan r').</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>القياس الضوئي اللوني (R/G/B) متاح لمجموعة البيانات هذه. تطلب AAVSO أقدارًا متعددة المرشحات محوَّلة إلى النظام القياسي.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>غير محوَّل: لدى {0} من نجوم المقارنة قيم B وV كتالوجية، ويحتاج التحويل إلى 3 على الأقل.</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>غير محوَّل: لم تتمكن نجوم المقارنة الـ {0} التي لديها B وV كتالوجية من تحديد الحدود اللونية (يحتاج كل حد إلى 10 نجوم تمتد على 0.3 mag من اللون)، ولم يُحفظ أي منها لهذه الكاميرا بعد.</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>محوَّل إلى النظام القياسي (TRANS=YES): {0}.</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>محفوظة لهذه الكاميرا ({0}) وتُستخدم لأي حد لوني لا يحتوي حقل لاحق على نجوم كافية لملاءمته.</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>B وV وR محوَّلة</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>ملف واحد بصفوف B وV وR مع TRANS=YES. تُلاءم الحدود اللونية من نجوم المقارنة في هذا الحقل، كما يلائمها TG الخاص بـ AAVSO من حقل قياسي.</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>TB وTG وTR غير محوَّلة</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>ملف واحد للقنوات كما قيست (TRANS=NO).</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>نطاق واحد</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>رمز مرشح واحد، يُختار لاحقًا.</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>تُرك كما قيس (TRANS=NO): {0}.</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>يقع {0} للهدف ({1:.2f}) خارج نطاق نجوم المقارنة من {2:.2f} إلى {3:.2f}، لذا فإن تحويله استقراء.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>غير محوَّل: {0}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>

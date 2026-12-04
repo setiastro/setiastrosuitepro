@@ -16923,6 +16923,70 @@ the wrench and measure again.</source>
       <source>TESScut</source>
       <translation>TESScut</translation>
     </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>係数 (TG での名前) と、それぞれを決定した星の色範囲:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R は TR のままです: Cousins R を持つ比較星がありません (APASS と UCAC4 は Sloan r' を提供します)。</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>このデータセットではカラー (R/G/B) 測光が利用可能です。AAVSO は標準系に変換したマルチフィルター等級を求めています。</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>未変換: カタログの B と V を持つ比較星は {0} 個で、変換には少なくとも 3 個必要です。</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>未変換: カタログの B と V を持つ {0} 個の比較星では色の項を決定できず (各項に色で 0.3 mag にわたる 10 個の星が必要)、このカメラ用に保存されたものもまだありません。</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>標準系に変換済み (TRANS=YES): {0}。</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>このカメラ ({0}) 用に保存され、後の視野で星が少なすぎてフィットできない色の項に使用されます。</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>変換済み B, V, R</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>TRANS=YES の B、V、R 行からなる 1 つのファイル。色の項は、AAVSO の TG が標準星野からフィットするのと同様に、この視野の比較星からフィットされます。</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>未変換 TB, TG, TR</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>測定したままのチャネルからなる 1 つのファイル (TRANS=NO)。</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>シングルバンド</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>フィルターコード 1 つ (次に選択)。</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>測定値のまま (TRANS=NO): {0}。</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>ターゲットの {0} ({1:.2f}) は比較星の範囲 {2:.2f}～{3:.2f} の外にあるため、その変換は外挿になります。</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>未変換: {0}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>

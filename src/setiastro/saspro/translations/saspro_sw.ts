@@ -17071,6 +17071,70 @@ spana na upime tena.</translation>
       <source>TESScut</source>
       <translation>TESScut</translation>
     </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>Coefficients (majina ya TG), pamoja na masafa ya rangi ya nyota zilizoweka kila moja:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R inabaki TR: hakuna nyota ya ulinganisho iliyo na magnitude ya Cousins R (APASS na UCAC4 hutoa Sloan r').</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>Photometry ya rangi (R/G/B) inapatikana kwa data hii. AAVSO inaomba magnitude za vichujio vingi zilizobadilishwa hadi mfumo sanifu.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>Haijabadilishwa: nyota {0} za ulinganisho zina B na V za katalogi, na ubadilishaji unahitaji angalau 3.</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>Haijabadilishwa: nyota {0} za ulinganisho zenye B na V za katalogi hazikuweza kuweka vipengele vya rangi (kila kimoja kinahitaji nyota 10 zinazochukua 0.3 mag ya rangi), na hakuna kilichohifadhiwa kwa kamera hii bado.</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>Imebadilishwa hadi mfumo sanifu (TRANS=YES): {0}.</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>Imehifadhiwa kwa kamera hii ({0}) na hutumika kwa kipengele chochote cha rangi ambacho uwanja wa baadaye una nyota chache mno kukikokotoa.</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>B, V, R zilizobadilishwa</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>Faili moja ya mistari ya B, V na R yenye TRANS=YES. Vipengele vya rangi hukokotolewa kutoka nyota za ulinganisho za uwanja huu, kama TG ya AAVSO inavyovikokotoa kutoka uwanja sanifu.</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>TB, TG, TR bila kubadilishwa</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>Faili moja ya chaneli kama zilivyopimwa (TRANS=NO).</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>Bendi Moja</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>Msimbo mmoja wa kichujio, utachaguliwa baadaye.</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>Imeachwa kama ilivyopimwa (TRANS=NO): {0}.</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>{0} ya lengo ({1:.2f}) iko nje ya masafa ya nyota za ulinganisho ya {2:.2f} hadi {3:.2f}, kwa hivyo ubadilishaji wake ni ukisiaji wa nje.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>Haijabadilishwa: {0}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>

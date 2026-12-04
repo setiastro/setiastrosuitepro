@@ -24635,3 +24635,29 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': 'Coefficients (majina ya TG), pamoja na masafa ya rangi ya nyota zilizoweka kila moja:',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R inabaki TR: hakuna nyota ya ulinganisho iliyo na magnitude ya Cousins R (APASS na UCAC4 hutoa Sloan r').",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': 'Photometry ya rangi (R/G/B) inapatikana kwa data hii. AAVSO inaomba magnitude za vichujio vingi zilizobadilishwa hadi mfumo sanifu.',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'Haijabadilishwa: nyota {0} za ulinganisho zina B na V za katalogi, na ubadilishaji unahitaji angalau 3.',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": 'Haijabadilishwa: nyota {0} za ulinganisho zenye B na V za katalogi hazikuweza kuweka vipengele vya rangi (kila kimoja kinahitaji nyota 10 zinazochukua 0.3 mag ya rangi), na hakuna kilichohifadhiwa kwa kamera hii bado.',
+        'Transformed to the standard system (TRANS=YES): {0}.': 'Imebadilishwa hadi mfumo sanifu (TRANS=YES): {0}.',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': 'Imehifadhiwa kwa kamera hii ({0}) na hutumika kwa kipengele chochote cha rangi ambacho uwanja wa baadaye una nyota chache mno kukikokotoa.',
+        'Transformed B, V, R': 'B, V, R zilizobadilishwa',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": 'Faili moja ya mistari ya B, V na R yenye TRANS=YES. Vipengele vya rangi hukokotolewa kutoka nyota za ulinganisho za uwanja huu, kama TG ya AAVSO inavyovikokotoa kutoka uwanja sanifu.',
+        'Untransformed TB, TG, TR': 'TB, TG, TR bila kubadilishwa',
+        'One file of the channels as measured (TRANS=NO).': 'Faili moja ya chaneli kama zilivyopimwa (TRANS=NO).',
+        'Single Band': 'Bendi Moja',
+        'One filter code, chosen next.': 'Msimbo mmoja wa kichujio, utachaguliwa baadaye.',
+        'Left as measured (TRANS=NO): {0}.': 'Imeachwa kama ilivyopimwa (TRANS=NO): {0}.',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": '{0} ya lengo ({1:.2f}) iko nje ya masafa ya nyota za ulinganisho ya {2:.2f} hadi {3:.2f}, kwa hivyo ubadilishaji wake ni ukisiaji wa nje.',
+        'Not transformed: {0}': 'Haijabadilishwa: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

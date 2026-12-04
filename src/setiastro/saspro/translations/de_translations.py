@@ -24558,3 +24558,29 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': 'Koeffizienten (Namen wie in TG), jeweils mit dem Farbbereich der Sterne, die ihn bestimmt haben:',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R bleibt TR: Keiner der Vergleichssterne hat eine Helligkeit in Cousins R (APASS und UCAC4 liefern Sloan r').",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': 'Für diesen Datensatz ist Farbphotometrie (R/G/B) verfügbar. Die AAVSO verlangt Mehrfilter-Helligkeiten, die in das Standardsystem transformiert sind.',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'Nicht transformiert: {0} Vergleichssterne haben B und V aus dem Katalog, die Transformation benötigt aber mindestens 3.',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": 'Nicht transformiert: Die {0} Vergleichssterne mit B und V aus dem Katalog konnten die Farbterme nicht bestimmen (jeder benötigt 10 Sterne über einen Farbbereich von 0.3 mag), und für diese Kamera wurden noch keine gespeichert.',
+        'Transformed to the standard system (TRANS=YES): {0}.': 'In das Standardsystem transformiert (TRANS=YES): {0}.',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': 'Für diese Kamera ({0}) gespeichert und für jeden Farbterm verwendet, für dessen Bestimmung ein späteres Feld zu wenige Sterne hat.',
+        'Transformed B, V, R': 'Transformierte B, V, R',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": 'Eine Datei mit B-, V- und R-Zeilen mit TRANS=YES. Die Farbterme werden aus den Vergleichssternen dieses Feldes ermittelt, so wie TG der AAVSO sie aus einem Standardfeld ermittelt.',
+        'Untransformed TB, TG, TR': 'Untransformierte TB, TG, TR',
+        'One file of the channels as measured (TRANS=NO).': 'Eine Datei mit den Kanälen wie gemessen (TRANS=NO).',
+        'Single Band': 'Einzelband',
+        'One filter code, chosen next.': 'Ein Filtercode, als Nächstes zu wählen.',
+        'Left as measured (TRANS=NO): {0}.': 'Wie gemessen belassen (TRANS=NO): {0}.',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": '{0} des Ziels ({1:.2f}) liegt außerhalb des Bereichs der Vergleichssterne von {2:.2f} bis {3:.2f}, die Transformation ist daher eine Extrapolation.',
+        'Not transformed: {0}': 'Nicht transformiert: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -16927,6 +16927,70 @@ chave inglesa e meça de novo.</translation>
       <source>TESScut</source>
       <translation>TESScut</translation>
     </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>Coeficientes (nomes do TG), com a faixa de cor das estrelas que determinaram cada um:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R permanece TR: nenhuma das estrelas de comparação tem magnitude Cousins R (APASS e UCAC4 fornecem Sloan r').</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>Fotometria colorida (R/G/B) está disponível para este conjunto de dados. A AAVSO pede magnitudes multifiltro transformadas para o sistema padrão.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>Não transformado: {0} estrelas de comparação têm B e V de catálogo, e a transformação precisa de pelo menos 3.</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>Não transformado: as {0} estrelas de comparação com B e V de catálogo não conseguiram determinar os termos de cor (cada um precisa de 10 estrelas cobrindo 0.3 mag de cor), e nenhum foi salvo para esta câmera ainda.</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>Transformado para o sistema padrão (TRANS=YES): {0}.</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>Salvos para esta câmera ({0}) e usados para qualquer termo de cor que um campo posterior, com estrelas de menos, não consiga ajustar.</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>B, V, R transformados</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>Um arquivo de linhas B, V e R com TRANS=YES. Os termos de cor são ajustados a partir das estrelas de comparação deste campo, como o TG da AAVSO os ajusta a partir de um campo padrão.</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>TB, TG, TR não transformados</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>Um arquivo dos canais como medidos (TRANS=NO).</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>Banda única</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>Um código de filtro, escolhido em seguida.</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>Mantido como medido (TRANS=NO): {0}.</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>O {0} do alvo ({1:.2f}) está fora da faixa de {2:.2f} a {3:.2f} das estrelas de comparação, então sua transformação é uma extrapolação.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>Não transformado: {0}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>

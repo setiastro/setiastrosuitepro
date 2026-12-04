@@ -56,7 +56,7 @@
 <div class="pub">
 <b>AAVSO integration — the bridge, out of the box.</b> <b>Export → AAVSO</b> produces WebObs-compliant Extended Format files directly from your light curves. This is the signature feature of this tool: the mechanism by which amateur photometry contributes to professional databases of variable stars and exoplanet transits.
 <br><br>
-The implementation does the hard parts right: a <b>three-tier photometric calibration cascade</b> (ensemble zero point when ≥3 catalog comparisons are available, single-comparison fallback, check-star last resort), <b>MAD-clipped sigma rejection</b> to drop bad catalog magnitudes before they poison the zero point, <b>Gaia XP comparison magnitudes from the local library</b> (Johnson B/V and Cousins R synthesized from Gaia DR3 spectra and calibrated on Landolt standards to 0.01–0.015 mag, offline) ahead of <b>APASS DR9 and UCAC4</b> for stars Gaia XP doesn't cover (Sloan r' acting as R proxy there, with honest NOTES annotation when it does), <b>MAD-based SEM</b> for the ZP uncertainty, <b>systematic error floor</b> added in quadrature (0.10 mag default, configurable), <b>per-filter interleaved TB/TG/TR output</b> for OSC (DSLR / color CMOS) data, and automatic <b>MERR &gt; 1.0 → "na" handling</b> so a single out-of-range row doesn't bounce the whole file at upload. The full math and tier logic are in the Technical section (§18.15-18.17); the single-click workflow is in §15.
+The implementation does the hard parts right: a <b>three-tier photometric calibration cascade</b> (ensemble zero point when ≥3 catalog comparisons are available, single-comparison fallback, check-star last resort), <b>MAD-clipped sigma rejection</b> to drop bad catalog magnitudes before they poison the zero point, <b>Gaia XP comparison magnitudes from the local library</b> (Johnson B/V and Cousins R synthesized from Gaia DR3 spectra and calibrated on Landolt standards to 0.01–0.015 mag, offline) ahead of <b>APASS DR9 and UCAC4</b> for stars Gaia XP doesn't cover (Sloan r' acting as R proxy there, with honest NOTES annotation when it does), <b>MAD-based SEM</b> for the ZP uncertainty, <b>systematic error floor</b> added in quadrature (0.10 mag default, configurable), <b>per-filter interleaved TB/TG/TR output</b> for OSC (DSLR / color CMOS) data, or <b>transformed B/V/R</b> (<code>TRANS=YES</code>) with the color terms fitted from the field's own comparison stars, and automatic <b>MERR &gt; 1.0 → "na" handling</b> so a single out-of-range row doesn't bounce the whole file at upload. The full math and tier logic are in the Technical section (§18.15-18.17); the single-click workflow is in §15.
 </div>
 
 <div class="pub">
@@ -420,7 +420,27 @@ The status line notes when raw or registered frames are loaded.
 
 <p>Measurements the photometry rejected (saturated, edge, rejected frames, outliers) are excluded from the zero point and the reported rows.</p>
 
-<p>When OSC per-channel photometry is available, you're offered a one-click option to export all three channels interleaved in a single AAVSO Extended file: TB (Blue), TG (Green standardized to V), TR (Red). This is the biggest workflow win for DSLR / OSC observers: one upload, three bands, standardized against catalog B / V / R magnitudes.</p>
+<p>When OSC per-channel photometry is available, Export → AAVSO offers three choices:</p>
+
+<ul>
+  <li><b>Transformed B, V, R</b> (recommended) — one file of B, V and R rows with <code>TRANS=YES</code>: the channels transformed to the standard Johnson B, V and Cousins R system, which is what AAVSO asks multi-filter observers to submit.</li>
+  <li><b>Untransformed TB, TG, TR</b> — one file of the three channels as measured, interleaved: TB (Blue), TG (Green standardized to V), TR (Red), <code>TRANS=NO</code>.</li>
+  <li><b>Single Band</b> — the single-band flow above.</li>
+</ul>
+
+<p>Either multi-band file is one upload with three bands, standardized against catalog B / V / R magnitudes. The difference is color. A camera's channels are not Johnson-Cousins passbands, so without transformation a star redder or bluer than the comparison stars comes out a few hundredths to a few tenths of a magnitude off, in a different direction in each channel. On a real Dwarf mini stack (IC 63, 510 × 60 s, Astro filter), untransformed TB was off by 0.6 mag for every 1 mag of B−V. Bright held-out stars scattered 0.175 mag about their catalog B before transformation and 0.054 after.</p>
+
+<h3>Transformed B, V, R</h3>
+
+<p>AAVSO's usual route is TG (Transformation Generator), which fits transformation coefficients from images of a standard field such as M67 or NGC 7790, and TA (Transform Applier), which applies them. Here the coefficients come from the target field itself: the local Gaia XP library gives every comparison star down to G 15 Johnson B/V and Cousins R calibrated on Landolt standards, so every star field is a standard field. They are fitted over every frame of the export and applied frame by frame (§18.17b), and they keep TG's names (Tbv, Tb_bv, Tv_bv, Tvr, Tr_vr), so you can compare them with a TG set.</p>
+
+<ul>
+  <li><b>Coefficients</b> are listed in the export's summary with their errors, r² and the color range of the stars that set them, and written into NOTES the way TA writes them: <code>|Tbv=2.2550|TbvErr=0.0250|Tb_bv=…</code> at the end of the field.</li>
+  <li><b>Saved per camera.</b> Each field's fitted set is saved under the camera, telescope and filter from the FITS header. A later field with too few comparison stars to fit its own (each coefficient needs 10 stars spanning 0.3 mag of color) uses the saved set; NOTES then says "color terms saved &lt;date&gt;".</li>
+  <li><b>Bands it can't transform stay as measured.</b> For example, when the comparison stars' R comes only from APASS or UCAC4, which give Sloan r', not Cousins R, R stays TR with <code>TRANS=NO</code> and the summary says why. With no usable coefficients at all, the whole file is TB/TG/TR.</li>
+  <li><b>Very red or blue targets.</b> If the target's color lies outside the color range of the comparison stars, its transformation is an extrapolation, and the summary says so. Expect this for Miras near minimum.</li>
+  <li><b>Check star.</b> KMAG is the check star transformed through the same equations, so it can be compared with its catalog B, V or R.</li>
+</ul>
 
 <p>For each band, the calibration pipeline tries three tiers in order:</p>
 
@@ -741,6 +761,35 @@ The status line notes when raw or registered frames are loaded.
 <h3>18.17 AAVSO calibration — check-star fallback</h3>
 
 <p>Last resort when no comparison stars have catalog magnitudes in the target band. The check star doubles as the comparison. CNAME points at the check star, KMAG field is "na" because there's no independent check anymore. The NOTES field documents the tier used so a reviewer can see exactly what was done.</p>
+
+<h3>18.17b AAVSO transformation — color terms from the field</h3>
+
+<p>With b, g and r the instrumental magnitudes of the blue, green and red channels (g stands in for TG's v), the coefficients are those of AAVSO's TG, each fitted against the comparison stars' catalog colors:</p>
+
+<table>
+<tr><th>Coefficient</th><th>Fit</th></tr>
+<tr><td>Tbv</td><td>1 / slope of (b − g) against (B − V)</td></tr>
+<tr><td>Tb_bv</td><td>slope of (B − b) against (B − V)</td></tr>
+<tr><td>Tv_bv</td><td>slope of (V − g) against (B − V)</td></tr>
+<tr><td>Tvr</td><td>1 / slope of (g − r) against (V − R)</td></tr>
+<tr><td>Tv_vr</td><td>slope of (V − g) against (V − R)</td></tr>
+<tr><td>Tr_vr</td><td>slope of (R − r) against (V − R)</td></tr>
+</table>
+
+<p>Each fit uses every frame at once, with a free zero point per frame so that clouds and airmass changes can't leak into the slope:</p>
+
+<div class="matheq">q_{ij} = Z_j + T\,c_i</div>
+
+<p>Here q is the quantity on the left of the fit for star i in frame j, and c the star's catalog color. The fit alternates between the per-frame zero points (medians over the stars) and a weighted straight line through each star's level. A star's weight comes from its frame-to-frame scatter plus a 0.02 mag catalog color error. Stars beyond 3 robust σ of the line are clipped. Comparison stars are used only for −0.3 ≤ B−V ≤ 1.7 and −0.2 ≤ V−R ≤ 1.0, because a linear color term stops describing very red stars. A coefficient is used only if at least 10 stars set it, their colors span at least 0.3 mag (10th to 90th percentile), and its 1σ error is at most 0.05 (times |T| when that is above 1). The coefficient's error is the weighted-fit error, scaled up by √χ²<sub>red</sub> when the scatter exceeds the weights.</p>
+
+<p>They are applied as TA applies them, with the comparison ensemble's per-frame zero points in place of a single comparison star:</p>
+
+<div class="matheq">(B-V) = T_{bv}\,(b-g) + Z_{bv}\,,\qquad (V-R) = T_{vr}\,(g-r) + Z_{vr}</div>
+<div class="matheq">B = b + Z_b + T_{b\_bv}\,(B-V)\,,\qquad V = g + Z_v + T_{v\_bv}\,(B-V)\,,\qquad R = r + Z_r + T_{r\_vr}\,(V-R)</div>
+
+<p>Each Z is a per-frame ensemble zero point: for example, Z<sub>v</sub>(t) is the median over the comparison stars of V − g − T<sub>v_bv</sub>(B − V), with the same MAD clipping and SEM as §18.15. In frames where the target has no usable blue measurement, V comes from V − R through Tv_vr instead of being dropped. MERR carries the target's photon noise through every term, the zero points' SEMs, and each coefficient's error multiplied by the target's color offset from the comparison stars' median color. The comparison-noise and systematic-floor terms of §18.15 are added in quadrature on top.</p>
+
+<p>Every field whose coefficients pass the checks saves them (QSettings <code>AAVSO/transform_sets</code>, keyed by INSTRUME | TELESCOP | FILTER). A coefficient the next field can't fit is taken from that saved set, and NOTES records which ones were.</p>
 
 <h3>18.18 SIMBAD / VSX name resolution scoring</h3>
 

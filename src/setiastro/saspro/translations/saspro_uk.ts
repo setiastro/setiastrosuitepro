@@ -18130,6 +18130,70 @@ the wrench and measure again.</source>
       <source>TESScut</source>
       <translation>TESScut</translation>
     </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>Коефіцієнти (позначення TG) з колірним діапазоном зірок, що визначили кожен із них:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R залишається TR: жодна із зірок порівняння не має зоряної величини Cousins R (APASS і UCAC4 дають Sloan r').</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>Для цього набору даних доступна кольорова (R/G/B) фотометрія. AAVSO вимагає багатофільтрові зоряні величини, перетворені до стандартної системи.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>Не перетворено: каталожні B і V мають {0} зірок порівняння, а для перетворення потрібно щонайменше 3.</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>Не перетворено: {0} зірок порівняння з каталожними B і V не змогли визначити колірні складові (кожна потребує 10 зірок, що охоплюють 0.3 mag за кольором), і для цієї камери ще жодної не збережено.</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>Перетворено до стандартної системи (TRANS=YES): {0}.</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>Збережено для цієї камери ({0}) і використовується для будь-якої колірної складової, для апроксимації якої пізнішому полю бракує зірок.</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>Перетворені B, V, R</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>Один файл рядків B, V і R з TRANS=YES. Колірні складові апроксимуються за зірками порівняння цього поля, як TG від AAVSO апроксимує їх за стандартним полем.</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>Неперетворені TB, TG, TR</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>Один файл каналів у виміряному вигляді (TRANS=NO).</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>Одна смуга</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>Один код фільтра, вибирається далі.</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>Залишено як виміряно (TRANS=NO): {0}.</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>{0} цілі ({1:.2f}) поза діапазоном зірок порівняння від {2:.2f} до {3:.2f}, тож її перетворення — екстраполяція.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>Не перетворено: {0}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>

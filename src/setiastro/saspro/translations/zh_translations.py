@@ -24569,3 +24569,29 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': '系数（TG 中的名称），以及确定每个系数的恒星的颜色范围：',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R 保持为 TR：没有一颗比较星有 Cousins R 星等（APASS 和 UCAC4 提供的是 Sloan r'）。",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': '此数据集提供彩色 (R/G/B) 测光。AAVSO 要求提交转换到标准系统的多滤镜星等。',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': '未转换：{0} 颗比较星具有星表 B 和 V，而转换至少需要 3 颗。',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": '未转换：具有星表 B 和 V 的 {0} 颗比较星无法确定颜色项（每一项需要 10 颗颜色跨度达 0.3 mag 的恒星），且尚未为此相机保存任何颜色项。',
+        'Transformed to the standard system (TRANS=YES): {0}.': '已转换到标准系统 (TRANS=YES)：{0}。',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': '已为此相机 ({0}) 保存，之后的视场若恒星过少、无法拟合某个颜色项，将使用此值。',
+        'Transformed B, V, R': '已转换的 B、V、R',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": '一个包含 B、V 和 R 行且 TRANS=YES 的文件。颜色项由此视场的比较星拟合，就像 AAVSO 的 TG 从标准星场拟合它们一样。',
+        'Untransformed TB, TG, TR': '未转换的 TB、TG、TR',
+        'One file of the channels as measured (TRANS=NO).': '一个包含实测通道的文件 (TRANS=NO)。',
+        'Single Band': '单波段',
+        'One filter code, chosen next.': '一个滤镜代码，下一步选择。',
+        'Left as measured (TRANS=NO): {0}.': '保持实测值 (TRANS=NO)：{0}。',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": '目标的 {0} ({1:.2f}) 超出比较星的 {2:.2f} 至 {3:.2f} 范围，因此其转换属于外推。',
+        'Not transformed: {0}': '未转换：{0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

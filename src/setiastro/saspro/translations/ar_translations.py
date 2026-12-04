@@ -24809,3 +24809,29 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': 'المعاملات (بأسماء TG)، مع نطاق اللون للنجوم التي حددت كلًا منها:',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "يبقى R على أنه TR: لا يملك أي من نجوم المقارنة قدر Cousins R (يوفر APASS وUCAC4 قدر Sloan r').",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': 'القياس الضوئي اللوني (R/G/B) متاح لمجموعة البيانات هذه. تطلب AAVSO أقدارًا متعددة المرشحات محوَّلة إلى النظام القياسي.',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'غير محوَّل: لدى {0} من نجوم المقارنة قيم B وV كتالوجية، ويحتاج التحويل إلى 3 على الأقل.',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": 'غير محوَّل: لم تتمكن نجوم المقارنة الـ {0} التي لديها B وV كتالوجية من تحديد الحدود اللونية (يحتاج كل حد إلى 10 نجوم تمتد على 0.3 mag من اللون)، ولم يُحفظ أي منها لهذه الكاميرا بعد.',
+        'Transformed to the standard system (TRANS=YES): {0}.': 'محوَّل إلى النظام القياسي (TRANS=YES): {0}.',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': 'محفوظة لهذه الكاميرا ({0}) وتُستخدم لأي حد لوني لا يحتوي حقل لاحق على نجوم كافية لملاءمته.',
+        'Transformed B, V, R': 'B وV وR محوَّلة',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": 'ملف واحد بصفوف B وV وR مع TRANS=YES. تُلاءم الحدود اللونية من نجوم المقارنة في هذا الحقل، كما يلائمها TG الخاص بـ AAVSO من حقل قياسي.',
+        'Untransformed TB, TG, TR': 'TB وTG وTR غير محوَّلة',
+        'One file of the channels as measured (TRANS=NO).': 'ملف واحد للقنوات كما قيست (TRANS=NO).',
+        'Single Band': 'نطاق واحد',
+        'One filter code, chosen next.': 'رمز مرشح واحد، يُختار لاحقًا.',
+        'Left as measured (TRANS=NO): {0}.': 'تُرك كما قيس (TRANS=NO): {0}.',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": 'يقع {0} للهدف ({1:.2f}) خارج نطاق نجوم المقارنة من {2:.2f} إلى {3:.2f}، لذا فإن تحويله استقراء.',
+        'Not transformed: {0}': 'غير محوَّل: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_AR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

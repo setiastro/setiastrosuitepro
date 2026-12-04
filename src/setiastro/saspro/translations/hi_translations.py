@@ -24495,3 +24495,29 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': 'गुणांक (TG नाम), प्रत्येक को निर्धारित करने वाले तारों की रंग सीमा के साथ:',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R, TR ही रहता है: किसी भी तुलना तारे का Cousins R मैग्निट्यूड नहीं है (APASS और UCAC4 Sloan r' देते हैं)।",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': 'इस डेटासेट के लिए रंग (R/G/B) फोटोमेट्री उपलब्ध है। AAVSO मानक प्रणाली में रूपांतरित बहु-फ़िल्टर मैग्निट्यूड माँगता है।',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'रूपांतरित नहीं: {0} तुलना तारों के पास कैटलॉग B और V है, और रूपांतरण के लिए कम से कम 3 चाहिए।',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": 'रूपांतरित नहीं: कैटलॉग B और V वाले {0} तुलना तारे रंग पद निर्धारित नहीं कर सके (प्रत्येक को रंग में 0.3 mag तक फैले 10 तारे चाहिए), और इस कैमरे के लिए अभी तक कोई सहेजा नहीं गया है।',
+        'Transformed to the standard system (TRANS=YES): {0}.': 'मानक प्रणाली में रूपांतरित (TRANS=YES): {0}।',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': 'इस कैमरे ({0}) के लिए सहेजा गया और किसी भी ऐसे रंग पद के लिए उपयोग किया जाता है जिसे फ़िट करने के लिए बाद के किसी क्षेत्र में बहुत कम तारे हों।',
+        'Transformed B, V, R': 'रूपांतरित B, V, R',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": 'TRANS=YES के साथ B, V और R पंक्तियों की एक फ़ाइल। रंग पद इस क्षेत्र के तुलना तारों से फ़िट किए जाते हैं, जैसे AAVSO का TG उन्हें एक मानक क्षेत्र से फ़िट करता है।',
+        'Untransformed TB, TG, TR': 'अरूपांतरित TB, TG, TR',
+        'One file of the channels as measured (TRANS=NO).': 'मापे गए रूप में चैनलों की एक फ़ाइल (TRANS=NO)।',
+        'Single Band': 'एकल बैंड',
+        'One filter code, chosen next.': 'एक फ़िल्टर कोड, आगे चुना जाएगा।',
+        'Left as measured (TRANS=NO): {0}.': 'मापे गए रूप में छोड़ा गया (TRANS=NO): {0}।',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": 'लक्ष्य का {0} ({1:.2f}) तुलना तारों की {2:.2f} से {3:.2f} की सीमा से बाहर है, इसलिए इसका रूपांतरण एक बहिर्वेशन है।',
+        'Not transformed: {0}': 'रूपांतरित नहीं: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

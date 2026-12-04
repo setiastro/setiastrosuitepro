@@ -55,7 +55,7 @@ class AavsoRow:
     kname: str = "na"               # check-star designation
     kmag: Any = "na"                # check-star catalog mag
     amass: Optional[float] = None   # airmass; None → "na"
-    trans: str = "NO"               # transformed? NO until color terms exist
+    trans: str = "NO"               # TRANS: YES for magnitudes transformed to the standard system
     mtype: str = "STD"              # magnitude type
     group: str = "na"
     chart: str = "na"
@@ -170,6 +170,8 @@ def build_rgb_rows(
     knames: Optional[Dict[str, Any]] = None,   # per-channel KNAME override
     kmags: Optional[Dict[str, Any]] = None,    # {"R":.., "G":.., "B":..} per-channel
     notes: Optional[str] = None,
+    filts: Optional[Dict[str, str]] = None,    # per-channel FILT override
+    trans: Optional[Dict[str, str]] = None,    # per-channel TRANS ("YES"/"NO")
 ) -> List[AavsoRow]:
     """Turn one RGB measurement into up to three AAVSO rows (TR/TG/TB).
 
@@ -179,6 +181,9 @@ def build_rgb_rows(
     identity per band — e.g. an ENSEMBLE row in one filter and a single-
     comparison row in another. Defaults reproduce the previous behaviour
     (CNAME=ENSEMBLE, CMAG=na) when no overrides are given.
+
+    `filts` and `trans` carry a transformed band: {"G": "V"} with
+    {"G": "YES"} writes the green channel's row as V, TRANS=YES.
     """
     def _pick(per_ch_map, scalar, ch):
         if per_ch_map is not None and per_ch_map.get(ch) is not None:
@@ -190,7 +195,7 @@ def build_rgb_rows(
         m = mags.get(ch)
         if m is None or not np.isfinite(m):
             continue
-        filt, _band = RGB_FILTER_MAP[ch]
+        filt = _pick(filts, RGB_FILTER_MAP[ch][0], ch)
         c_name = _pick(cnames, cname, ch)
         c_mag  = _pick(cmags,  cmag,  ch)
         k_name = _pick(knames, kname, ch)
@@ -201,6 +206,7 @@ def build_rgb_rows(
             name=name, date_jd=date_jd, mag=float(m), filt=filt,
             merr=merrs.get(ch), amass=amass,
             cname=c_name, cmag=c_mag, kname=k_name, kmag=k_ch,
+            trans=str(_pick(trans, "NO", ch)),
         )
         if notes:
             row.notes = notes

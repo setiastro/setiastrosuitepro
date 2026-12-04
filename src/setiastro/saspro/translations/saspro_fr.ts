@@ -18236,6 +18236,70 @@ sous la clé et mesurez à nouveau.</translation>
       <source>TESScut</source>
       <translation>TESScut</translation>
     </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>Coefficients (noms de TG), avec la plage de couleur des étoiles qui ont fixé chacun d'eux:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R reste TR: aucune des étoiles de comparaison n'a de magnitude Cousins R (APASS et UCAC4 fournissent Sloan r').</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>La photométrie couleur (R/G/B) est disponible pour ce jeu de données. L'AAVSO demande des magnitudes multifiltres transformées dans le système standard.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>Non transformé: {0} étoiles de comparaison ont un B et un V de catalogue, et la transformation en nécessite au moins 3.</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>Non transformé: les {0} étoiles de comparaison ayant un B et un V de catalogue n'ont pas pu fixer les termes de couleur (chacun nécessite 10 étoiles couvrant 0.3 mag de couleur), et aucun n'a encore été enregistré pour cette caméra.</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>Transformé dans le système standard (TRANS=YES): {0}.</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>Enregistrés pour cette caméra ({0}) et utilisés pour tout terme de couleur qu'un champ ultérieur, trop clairsemé, ne peut pas ajuster.</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>B, V, R transformés</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>Un fichier de lignes B, V et R avec TRANS=YES. Les termes de couleur sont ajustés sur les étoiles de comparaison de ce champ, comme TG de l'AAVSO les ajuste sur un champ standard.</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>TB, TG, TR non transformés</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>Un fichier des canaux tels que mesurés (TRANS=NO).</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>Monobande</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>Un code de filtre, choisi ensuite.</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>Laissé tel que mesuré (TRANS=NO): {0}.</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>Le {0} de la cible ({1:.2f}) est hors de la plage {2:.2f} à {3:.2f} des étoiles de comparaison, donc sa transformation est une extrapolation.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>Non transformé: {0}</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>

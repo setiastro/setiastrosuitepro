@@ -24353,3 +24353,29 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': 'Коэффициенты (обозначения TG) с диапазоном цвета звезд, задавших каждый из них:',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R остается TR: ни у одной из звезд сравнения нет величины Cousins R (APASS и UCAC4 дают Sloan r').",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': 'Для этого набора данных доступна цветная (R/G/B) фотометрия. AAVSO требует многофильтровые величины, преобразованные в стандартную систему.',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'Не преобразовано: каталожные B и V есть у {0} звезд сравнения, а для преобразования нужно не менее 3.',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": 'Не преобразовано: {0} звезд сравнения с каталожными B и V не позволили определить цветовые члены (для каждого нужно 10 звезд, охватывающих 0.3 mag по цвету), а для этой камеры еще ничего не сохранено.',
+        'Transformed to the standard system (TRANS=YES): {0}.': 'Преобразовано в стандартную систему (TRANS=YES): {0}.',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': 'Сохранено для этой камеры ({0}) и используется для любого цветового члена, для подгонки которого в более позднем поле слишком мало звезд.',
+        'Transformed B, V, R': 'Преобразованные B, V, R',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": 'Один файл строк B, V и R с TRANS=YES. Цветовые члены подгоняются по звездам сравнения этого поля, как TG от AAVSO подгоняет их по стандартному полю.',
+        'Untransformed TB, TG, TR': 'Непреобразованные TB, TG, TR',
+        'One file of the channels as measured (TRANS=NO).': 'Один файл с каналами в измеренном виде (TRANS=NO).',
+        'Single Band': 'Одна полоса',
+        'One filter code, chosen next.': 'Один код фильтра, выбирается далее.',
+        'Left as measured (TRANS=NO): {0}.': 'Оставлено как измерено (TRANS=NO): {0}.',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": '{0} цели ({1:.2f}) вне диапазона звезд сравнения от {2:.2f} до {3:.2f}, поэтому ее преобразование — экстраполяция.',
+        'Not transformed: {0}': 'Не преобразовано: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
