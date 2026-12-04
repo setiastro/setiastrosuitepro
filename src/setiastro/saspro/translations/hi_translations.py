@@ -24521,3 +24521,249 @@ _ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Narrowband Normalization follows the active view: the Apply tooltip and the 'Apply writes to' target label.
+_ADDITIONS_2026_12_04_NBN_FOLLOW = {
+    'NarrowbandNormalization': {
+        'Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.': 'पूर्ण रिज़ॉल्यूशन पर चलाएँ और परिणाम नीचे बताए गए दृश्य में लिखें। मैप्ड दृश्य आयात करने के बाद यह आयात की गई छवि होती है, और किसी दूसरी रंगीन छवि पर क्लिक करने से उसी से फिर से आयात होता है। अन्यथा यह सक्रिय छवि होती है।',
+        'Apply writes to: no open image (opens a new view)': 'लागू करें यहाँ लिखेगा: कोई खुली छवि नहीं (नया दृश्य खुलेगा)',
+        'Apply writes to: {0}': 'लागू करें यहाँ लिखेगा: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NBN_FOLLOW.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SyQon Studio before 1.2 (Linux 1.1.9): the wait for the app's save reports Studio's exit, and Use Saved File... imports a save from any folder.
+_ADDITIONS_2026_12_04_SYQON_APP_WAIT = {
+    'SyQonStudio': {
+        'Use Saved File…': 'सहेजी गई फ़ाइल उपयोग करें…',
+        'Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).': 'SyQon Studio में सहेजी गई छवि आयात करें, जब वह उस फ़ोल्डर में न हो जिस पर SASpro नज़र रख रहा है: उसे किसी भी फ़ोल्डर से चुनें (FITS, TIFF या XISF)।',
+        'Choose the image you saved in SyQon Studio': 'SyQon Studio में सहेजी गई छवि चुनें',
+    },
+    '_SyQonStudioCLIThread': {
+        'SASpro could not read {0}. Choose another file, or click Cancel.': 'SASpro {0} को पढ़ नहीं सका। कोई दूसरी फ़ाइल चुनें, या रद्द करें पर क्लिक करें।',
+        'SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.': 'SyQon Studio तुरंत बंद हो गया। अगर छवि किसी SyQon Studio विंडो में खुली है, तो उसे वहीं प्रोसेस करके सहेजें। अगर नहीं खुली है, तो Studio उसे खोल नहीं सका: रद्द करें पर क्लिक करें।',
+        'SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.': 'SASpro जिस फ़ोल्डर पर नज़र रख रहा है, उसमें परिणाम सहेजे जाने से पहले ही SyQon Studio बंद कर दिया गया। अगर आपने उसे कहीं और सहेजा है, तो आयात करने के लिए सहेजी गई फ़ाइल उपयोग करें… पर क्लिक करें; नहीं तो रद्द करें पर क्लिक करें।',
+        'SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.': 'परिणाम सहेजे जाने से पहले SyQon Studio निकास कोड {0} के साथ बंद हो गया। मूल छवि बनी रही।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SYQON_APP_WAIT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Levels histogram drawn inside the curve; its lines and triangles both drag.
+_ADDITIONS_2026_12_04_LEVELS_HIST = {
+    'HistogramTransformDialogPro': {
+        'Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.': 'मूल (पतली, मंद रेखाएँ) और परिणाम (मोटी, चमकीली रेखाएँ) के हिस्टोग्राम पर लेवल्स वक्र, R, G, B और ल्यूमिनेंस के लिए। ब्लैक पॉइंट, मिडटोन और व्हाइट पॉइंट सेट करने के लिए नीली, हरी या नारंगी रेखा, या उसका त्रिकोण खींचें। ब्लैक या व्हाइट पॉइंट खिसकाने पर मिडटोन उसी सापेक्ष स्थान पर रहता है। छायांकित सिरे क्लिप हो जाते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_LEVELS_HIST.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Stacking Suite UX overhaul: Add bar + Add Directory intake, Pipeline cards and guide, collapsible sections and their summaries, the Interactive strip, and the pre-run check (StackingPreRun);
+# plus corrections of existing entries (image registration = the alignment word; broken names).
+_ADDITIONS_2026_12_04_STACKING_UX = {
+    'StackingPreRun': {
+        'Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.': 'अस्वीकृति को भारित विन्सोराइज़्ड सिग्मा क्लिपिंग पर सेट करता है (सहेजा जाता है)। यह हर स्टैक गहराई पर काम करता है।',
+        'The bias may come off twice': 'बायस दो बार घट सकता है',
+        'Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.': "'बायस सबट्रैक्शन लागू करें' चालू है, और इन लाइट्स पर मास्टर डार्क भी लागू होता है। रॉ डार्क से बने मास्टर डार्क में बायस पहले से होता है, इसलिए वह दो बार घटता है: पृष्ठभूमि बायस स्तर जितनी गिर जाती है और शून्य से नीचे धकेले गए पिक्सेल खो जाते हैं। इसे तभी चालू रखें जब आपके मास्टर डार्क से बायस निकाला जा चुका हो।",
+        'Turn Off Bias Subtraction': 'बायस सबट्रैक्शन बंद करें',
+        "ESD can't reject anything useful in '{0}' ({1} frames)": "ESD '{0}' में कुछ भी उपयोगी अस्वीकृत नहीं कर सकता ({1} फ़्रेम)",
+        "ESD is weak in '{0}' ({1} frames)": "'{0}' में ESD कमज़ोर है ({1} फ़्रेम)",
+        'ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.': 'ESD सबसे सतर्क अस्वीकृति है और लाभ देने के लिए इसे लगभग {0} फ़्रेम चाहिए। {1} फ़्रेम पर सैटेलाइट ट्रेल्स और हॉट पिक्सेल मास्टर में रह सकते हैं। Winsorized हर गहराई पर काम करता है।',
+        "Kappa-Sigma can't reject anything in '{0}' ({1} frames)": "कप्पा-सिग्मा '{0}' में कुछ भी अस्वीकृत नहीं कर सकता ({1} फ़्रेम)",
+        'On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.': '{0} फ़्रेम पर कोई भी फ़्रेम माध्यिका से {1:.2f} सिग्मा से अधिक दूर नहीं हो सकता, इसलिए कुछ भी {2:g} सिग्मा की सीमा पार नहीं करता: सैटेलाइट ट्रेल्स और हॉट पिक्सेल मास्टर में रह जाते हैं। इस सेटिंग पर कप्पा-सिग्मा को {3} से अधिक फ़्रेम चाहिए। Winsorized हर गहराई पर काम करता है।',
+        'Kappa {0:g} throws out good data': 'कप्पा {0:g} अच्छा डेटा भी हटा देता है',
+        "At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.": '{0:g} सिग्मा पर हर पिक्सेल के लगभग {1} साफ़ मान आउटलायर के साथ हटा दिए जाते हैं, और हर पुनरावृत्ति और अधिक क्लिप करती है। डिफ़ॉल्ट {2:g} है।',
+        'Set Kappa to {0:g}': 'कप्पा को {0:g} पर सेट करें',
+        'Sigma {0:g} / {1:g} throws out good data': 'सिग्मा {0:g} / {1:g} अच्छा डेटा भी हटा देता है',
+        "At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.": 'इन थ्रेशोल्ड पर हर पिक्सेल के लगभग {0} साफ़ मान आउटलायर के साथ हटा दिए जाते हैं। डिफ़ॉल्ट {1:g} / {1:g} है।',
+        'Set Sigma to {0:g} / {0:g}': 'सिग्मा को {0:g} / {0:g} पर सेट करें',
+        'No rejection': 'कोई अस्वीकृति नहीं',
+        'Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.': 'सैटेलाइट और विमान ट्रेल्स, कॉस्मिक किरणें और हॉट पिक्सेल सभी मास्टर में चले जाते हैं: कुछ भी हटाया नहीं जाता।',
+        'A median is noisier than an average': 'माध्यिका में औसत से अधिक शोर होता है',
+        'A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.': 'माध्यिका ट्रेल्स को बाहर रखती है, लेकिन उन्हीं फ़्रेमों के औसत की तुलना में इसमें 25% तक अधिक शोर होता है, मानो उनमें से लगभग एक तिहाई छोड़ दिए गए हों। Winsorized ट्रेल्स हटाता है और औसत बनाए रखता है।',
+        "Trimmed Mean throws out {0} of every pixel's values": 'छंटनी माध्य हर पिक्सेल के मानों का {0} हटा देता है',
+        "A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.": '{0:g} का ट्रिम हर पिक्सेल के मानों के प्रत्येक सिरे से उतना हिस्सा हटा देता है, चाहे वे अच्छे हों या बुरे। डिफ़ॉल्ट {1:g} है।',
+        'Set Trim to {0:g}': 'ट्रिम को {0:g} पर सेट करें',
+        'Max Value is for star trails': 'अधिकतम मान स्टार ट्रेल्स के लिए है',
+        "It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.": 'यह हर पिक्सेल पर सबसे चमकीला फ़्रेम रखता है, इसलिए हर सैटेलाइट ट्रेल, हॉट पिक्सेल और शोर का शिखर मास्टर में पहुँच जाता है। स्टार ट्रेल मोड इसे जानबूझकर उपयोग करता है; सामान्य स्टैक को ऐसा नहीं करना चाहिए।',
+        'SNR weighting can favour the worst frames': 'SNR वेटिंग सबसे खराब फ़्रेमों को तरजीह दे सकती है',
+        'It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.': 'यह केवल शोर को स्कोर करती है, सिग्नल के किसी पद के बिना, इसलिए जो कुछ भी फ़ोटॉन घटाता है उसे अच्छा स्कोर मिलता है: ओस, धुंध, या अंधेरी जगह पर बादल। बुरी तरह मंद पड़ा फ़्रेम किसी साफ़ फ़्रेम से अधिक भार पा सकता है।',
+        'Switch to Balanced': 'संतुलित पर स्विच करें',
+        'Star count × roundness × dark sky × sharpness (saved).': 'तारों की संख्या × गोलाई × अंधेरा आकाश × तीक्ष्णता (सहेजा जाता है)।',
+        'Turn Off CFA Drizzle': 'CFA ड्रिज़ल बंद करें',
+        'Unticks CFA Drizzle: drizzle then uses the normal debayered frames.': 'CFA ड्रिज़ल को अनटिक करता है: तब ड्रिज़ल सामान्य डीबेयर किए गए फ़्रेम उपयोग करता है।',
+        "CFA Drizzle on {0} frames in '{1}'": "'{1}' में {0} फ़्रेम पर CFA ड्रिज़ल",
+        'CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.': 'हर आउटपुट पिक्सेल को कवर करने के लिए CFA ड्रिज़ल को {1:g}× पर लगभग {0} फ़्रेम चाहिए; कम होने पर परिणाम में धब्बे दिखते हैं।',
+        '✓ Fixed': '✓ ठीक किया गया',
+        'Check Before Stacking': 'स्टैकिंग से पहले जाँच',
+        'Before You Run': 'चलाने से पहले',
+        'These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.': 'ये सेटिंग्स इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या यदि आपने इन्हें जानबूझकर चुना है तो इन्हें रहने दें।',
+        'These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.': 'ये सेटिंग्स इस स्टैक की गुणवत्ता घटा सकती हैं। इन्हें यहाँ ठीक करें, या यदि आपने इन्हें जानबूझकर चुना है तो फिर भी चलाएँ।',
+        'Check settings before each run': 'हर रन से पहले सेटिंग्स जाँचें',
+        'Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': "इस ठहराव के बिना चलाने के लिए अनटिक करें। पाइपलाइन पेज फिर भी इन सेटिंग्स को 'पूर्ण पाइपलाइन चलाएँ' के नीचे सूचीबद्ध करता है। इसे स्टैकिंग सेटिंग्स > सामान्य में फिर से चालू करें।",
+        'Run': 'चलाएँ',
+        'Run Anyway': 'फिर भी चलाएँ',
+        'Runs with the settings that are not fixed.': 'जो सेटिंग्स ठीक नहीं की गईं, उन्हीं के साथ चलाता है।',
+        'Switch to Winsorized': 'Winsorized पर स्विच करें',
+        'Drizzle the Debayered Frames': 'डीबेयर किए गए फ़्रेम ड्रिज़ल करें',
+        'For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.': 'केवल इस रन के लिए: रॉ CFA पिक्सेल के बजाय सामान्य डीबेयर किए गए फ़्रेम ड्रिज़ल करता है। CFA ड्रिज़ल बॉक्स टिक रहता है।',
+        'Close': 'बंद करें',
+        'Cancel': 'रद्द करें',
+    },
+    'StackingSuiteDialog': {
+        'Check settings before each run': 'हर रन से पहले सेटिंग्स जाँचें',
+        'Add Darks…': 'डार्क जोड़ें…',
+        'Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.': 'डार्क फ़्रेम (फ्लैट डार्क और बायस फ़्रेम भी) या मास्टर डार्क चुनें। मास्टर, मास्टर डार्क सूची में जाते हैं; जो फ़ाइल डार्क नहीं है उसे उसके अपने टैब में भेजने की पेशकश की जाती है।',
+        'Add Flats…': 'फ्लैट जोड़ें…',
+        'Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.': 'फ्लैट फ़्रेम या मास्टर फ्लैट चुनें। मास्टर, मास्टर फ्लैट सूची में जाते हैं; जो फ़ाइल फ्लैट नहीं है उसे उसके अपने टैब में भेजने की पेशकश की जाती है।',
+        'Add Lights…': 'लाइट्स जोड़ें…',
+        'Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.': 'लाइट फ़्रेम चुनें। उनके साथ चुने गए मास्टर डार्क या फ्लैट अपनी मास्टर सूचियों में जाते हैं; तैयार स्टैक (मास्टर लाइट्स) छोड़ दिए जाते हैं।',
+        'Add Directory…': 'निर्देशिका जोड़ें…',
+        'Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.': 'किसी फ़ोल्डर का हर फ़्रेम जोड़ें, हर एक को उसकी सही जगह: डार्क, फ्लैट और लाइट्स उनके IMAGETYP या फ़ोल्डर नाम (Darks, Flats, Lights) के अनुसार, मास्टर (IMAGETYP में Master, या फ़ाइल नाम में Master) मास्टर सूचियों में। तैयार स्टैक छोड़ दिए जाते हैं, और जिन फ़ाइलों से कुछ पता नहीं चलता उनके बारे में एक बार पूछा जाता है।',
+        'Subfolders': 'सबफ़ोल्डर',
+        "Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.": "निर्देशिका जोड़ें सबफ़ोल्डर भी स्कैन करता है, SASpro के अपने आउटपुट फ़ोल्डरों (Calibrated, Aligned_Images आदि) को छोड़ते हुए। डार्क, फ्लैट्स और लाइट्स टैब तथा नीचे के 'निर्देशिका जोड़ें' द्वारा साझा।",
+        'Add raw darks, flat darks and bias frames, or master darks you already have.': 'रॉ डार्क, फ्लैट डार्क और बायस फ़्रेम, या आपके पास पहले से मौजूद मास्टर डार्क जोड़ें।',
+        'Add Dark Folder…': 'डार्क फ़ोल्डर जोड़ें…',
+        'Add Dark Files…': 'डार्क फ़ाइलें जोड़ें…',
+        'Add Master Dark…': 'मास्टर डार्क जोड़ें…',
+        'Add raw flats, or master flats you already have.': 'रॉ फ्लैट, या आपके पास पहले से मौजूद मास्टर फ्लैट जोड़ें।',
+        'Add Flat Folder…': 'फ्लैट फ़ोल्डर जोड़ें…',
+        'Add Flat Files…': 'फ्लैट फ़ाइलें जोड़ें…',
+        'Add Master Flat…': 'मास्टर फ्लैट जोड़ें…',
+        'Add the light frames you want to calibrate and stack.': 'वे लाइट फ़्रेम जोड़ें जिन्हें आप कैलिब्रेट और स्टैक करना चाहते हैं।',
+        'Add Light Folder…': 'लाइट फ़ोल्डर जोड़ें…',
+        'Add Light Files…': 'लाइट फ़ाइलें जोड़ें…',
+        'Check Subs in Blink…': 'Blink में सब-फ़्रेम जाँचें…',
+        'Register && Integrate All': 'सभी पंजीकृत && एकीकृत करें',
+        'Integrate All (Already Aligned)': 'सभी एकीकृत करें (संरेखित)',
+        '👁 Interactive': '👁 इंटरैक्टिव',
+        'Steps that stop and show you a preview, so you decide before the run goes on.': 'वे चरण जो रुककर आपको पूर्वावलोकन दिखाते हैं, ताकि रन आगे बढ़ने से पहले आप निर्णय ले सकें।',
+        'While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).': 'कैलिब्रेशन के दौरान हर समूह पर रुकें और एक पूर्वावलोकन दिखाएँ जहाँ आप तय करते हैं कि उसका मास्टर फ्लैट कितनी तीव्रता से लागू हो (0 = बिल्कुल नहीं, 1 = सामान्य, 2 = दोगुना)।',
+        'Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.': 'अपनी लाइट्स पर कॉस्मेटिक सुधार का पूर्वावलोकन करें और तय करें कि यह हॉट और कोल्ड पिक्सेल को कितनी सख़्ती से हटाए; फिर कैलिब्रेशन उन्हीं मानों का उपयोग करता है।',
+        "After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.": 'मापने के बाद, हर सब-फ़्रेम के स्कोर का प्लॉट एक रेखा के साथ दिखाएँ जिसे आप खींच सकते हैं; उसके नीचे के सब-फ़्रेम स्टैक से बाहर रहते हैं। एक फ़िल्टर के कम से कम 10 सब-फ़्रेम चाहिए।',
+        'Opens the list, with a button that fixes each one.': 'सूची खोलता है, हर एक को ठीक करने वाले बटन के साथ।',
+        'Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.': "किसी फ़ोल्डर का हर डार्क जोड़ें (और 'सबफ़ोल्डर' चालू होने पर उसके सबफ़ोल्डरों का): रॉ डार्क, फ्लैट डार्क और बायस फ़्रेम डार्क टैब में, मास्टर डार्क उसकी मास्टर डार्क सूची में। वहाँ मिले फ्लैट और लाइट्स अपने-अपने टैब में जाते हैं।",
+        'Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.': 'डार्क फ़्रेम (फ्लैट डार्क और बायस फ़्रेम भी) चुनें। उनमें से मास्टर डार्क, मास्टर डार्क सूची में जाते हैं।',
+        "Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'आपके पास पहले से मौजूद मास्टर डार्क जोड़ें (FITS या XISF), उन्हें भी जिनके नाम या हेडर से यह पता नहीं चलता कि वे मास्टर हैं।',
+        'Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.': "लोड की गई रॉ डार्क को मास्टर डार्क में संयोजित करें, जैसा डार्क टैब पर 'उन डार्क फ़ाइलों को मास्टर डार्क में बदलें' करता है। 'पूर्ण पाइपलाइन चलाएँ' यह आपके लिए कर देता है।",
+        'Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.': "किसी फ़ोल्डर का हर फ्लैट जोड़ें (और 'सबफ़ोल्डर' चालू होने पर उसके सबफ़ोल्डरों का): रॉ फ्लैट फ्लैट्स टैब में, मास्टर फ्लैट उसकी मास्टर फ्लैट सूची में। वहाँ मिले डार्क और लाइट्स अपने-अपने टैब में जाते हैं।",
+        'Choose flat frames. Master flats among them go to the Master Flats list.': 'फ्लैट फ़्रेम चुनें। उनमें से मास्टर फ्लैट, मास्टर फ्लैट सूची में जाते हैं।',
+        "Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'आपके पास पहले से मौजूद मास्टर फ्लैट जोड़ें (FITS या XISF), उन्हें भी जिनके नाम या हेडर से यह पता नहीं चलता कि वे मास्टर हैं।',
+        'Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.': "लोड किए गए रॉ फ्लैट को, पहले डार्क घटाकर, मास्टर फ्लैट में संयोजित करें, जैसा फ्लैट्स टैब पर 'उन फ्लैट फ़ाइलों को मास्टर फ्लैट में बदलें' करता है। 'पूर्ण पाइपलाइन चलाएँ' यह आपके लिए कर देता है।",
+        'Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.': "किसी फ़ोल्डर की हर लाइट जोड़ें (और 'सबफ़ोल्डर' चालू होने पर उसके सबफ़ोल्डरों की)। वहाँ मिले डार्क, फ्लैट और मास्टर अपने-अपने टैब और सूचियों में जाते हैं।",
+        'Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.': "लोड की गई लाइट्स को Blink में खोलें। इसका 'गुणवत्ता पूर्व-फ़्लैग करें' बटन हर फ़्रेम को ग्रेड देता है और संदिग्ध फ़्रेमों (बादल, ट्रेलिंग, नरम फ़ोकस) को फ़्लैग करता है; फिर 'सभी फ़्लैग की गई छवियों को स्थानांतरित करें' (सूची पर राइट-क्लिक करें) उन्हें आपके चुने फ़ोल्डर में ले जाता है, और वे इस स्टैक से भी हट जाते हैं। जब तक आप न कहें, कुछ भी स्थानांतरित नहीं होता।",
+        'Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.': 'हर कैलिब्रेट की गई लाइट को एक संदर्भ फ़्रेम पर संरेखित करें और उन्हें मास्टर लाइट्स में स्टैक करें (हर फ़िल्टर और एक्सपोज़र समूह के लिए एक), जैसा छवि एकीकरण टैब पर Register and Integrate Images करता है।',
+        'Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.': "पहले से संरेखित हर फ़्रेम को दोबारा संरेखित किए बिना स्टैक करें, जैसा 'पंजीकरण छोड़ें और एकीकृत करें' करता है। केवल कुछ समूहों को स्टैक करने के लिए, पहले छवि एकीकरण टैब पर बाकी को हटा दें।",
+        'No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.': "कोई लाइट फ़्रेम लोड नहीं है। 'लाइट फ़ोल्डर जोड़ें…' (या 'लाइट फ़ाइलें जोड़ें…') पर क्लिक करें, फिर पाइपलाइन दोबारा चलाएँ।",
+        'Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.': "आगे: 'पूर्ण पाइपलाइन चलाएँ'। यह किसी भी रॉ डार्क और फ्लैट से मास्टर बनाता है, लाइट्स कैलिब्रेट करता है, फिर उन्हें पंजीकृत और एकीकृत करता है। या हर कार्ड के बटनों से एक-एक करके चरण पूरे करें।",
+        'Calibrated lights are waiting in the stacking folder. Next: Register & Integrate All, or add lights to calibrate first.': "कैलिब्रेट की गई लाइट्स स्टैकिंग फ़ोल्डर में प्रतीक्षा कर रही हैं। आगे: 'सभी पंजीकृत & एकीकृत करें', या पहले कैलिब्रेट करने के लिए लाइट्स जोड़ें।",
+        'Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.': "यहाँ से शुरू करें: अपने डार्क (फ्लैट डार्क और बायस फ़्रेम भी) जोड़ें, फिर अपने फ्लैट, फिर अपनी लाइट्स। डार्क या फ्लैट नहीं हैं? सीधे 'लाइट फ़ोल्डर जोड़ें…' पर जाएँ, या ऐसे फ़ोल्डर के लिए जिसमें ये सब हों, नीचे 'निर्देशिका जोड़ें…' का उपयोग करें।",
+        'Next: add your flats. No flats? Go straight to Add Light Folder…': "आगे: अपने फ्लैट जोड़ें। फ्लैट नहीं हैं? सीधे 'लाइट फ़ोल्डर जोड़ें…' पर जाएँ।",
+        'Next: add the light frames you want to stack.': 'आगे: वे लाइट फ़्रेम जोड़ें जिन्हें आप स्टैक करना चाहते हैं।',
+        '⚠ {0}. Review…': '⚠ {0}। समीक्षा करें…',
+        '⚠ {0} settings may cost this stack quality. Review…': '⚠ {0} सेटिंग्स इस स्टैक की गुणवत्ता घटा सकती हैं। समीक्षा करें…',
+        'Add your lights first: Blink opens the frames loaded here.': 'पहले अपनी लाइट्स जोड़ें: Blink यहाँ लोड किए गए फ़्रेम खोलता है।',
+        'Check Subs in Blink': 'Blink में सब-फ़्रेम जाँचें',
+        'Open the Stacking Suite from the main window to use Blink from here.': 'यहाँ से Blink का उपयोग करने के लिए मुख्य विंडो से Stacking Suite खोलें।',
+        "Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.": "संदिग्ध फ़्रेमों को फ़्लैग करने के लिए 'गुणवत्ता पूर्व-फ़्लैग करें' पर क्लिक करें, उन्हें जाँचें, फिर सूची पर राइट-क्लिक करें और उन्हें अपनी पसंद के फ़ोल्डर में ले जाने के लिए 'सभी फ़्लैग की गई छवियों को स्थानांतरित करें' का उपयोग करें। स्थानांतरित फ़्रेम Stacking Suite की सूची से भी हट जाते हैं।",
+        'Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, list the settings that would cost\nthis stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\nSNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\neach with a button that fixes it.\n\nOff: runs start straight away. The Pipeline page still lists them.': "'पूर्ण पाइपलाइन चलाएँ', 'लाइट्स कैलिब्रेट करें', 'Register and Integrate Images' या\n'पंजीकरण छोड़ें और एकीकृत करें' शुरू होने से पहले, वे सेटिंग्स सूचीबद्ध करें जो\nइस स्टैक की गुणवत्ता घटाएँगी (बहुत कम फ़्रेम पर ESD या कप्पा-सिग्मा, कोई अस्वीकृति नहीं,\nSNR वेटिंग, बहुत कम फ़्रेम पर CFA ड्रिज़ल, दो बार घटाया गया बायस…),\nहर एक के साथ उसे ठीक करने वाला बटन।\n\nबंद: रन तुरंत शुरू होते हैं। पाइपलाइन पेज फिर भी इन्हें सूचीबद्ध करता है।",
+        'Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.': "'डार्क निर्देशिका जोड़ें' फ़ोल्डर (और सक्षम होने पर उपफ़ोल्डर) स्कैन करता है और फ़्रेमों को IMAGETYP के अनुसार छाँटता है: डार्क यहीं रहते हैं, फ्लैट फ्लैट्स टैब में, लाइट लाइट्स टैब में, और मास्टर डार्क व फ्लैट मास्टर सूचियों में जाते हैं।",
+        'Loading & Sessions': 'लोडिंग और सत्र',
+        'Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.': 'खराब सब-फ़्रेम (बादल, ट्रेलिंग, फ़ोकस) फ़्लैग करने के लिए लोड की गई लाइट्स को Blink में खोलें। वहाँ से आप जिन फ़्रेमों को हटाते हैं, वे इस सूची से भी हट जाते हैं।',
+        'Cosmetic correction': 'कॉस्मेटिक सुधार',
+        'pedestal {0}': 'पेडस्टल {0}',
+        'satellite trails': 'सैटेलाइट ट्रेल्स',
+        'Darks and flats': 'डार्क और फ्लैट',
+        'No subfolders': 'सबफ़ोल्डर नहीं',
+        'sessions from the files': 'सत्र फ़ाइलों से',
+        'session “{0}”': 'सत्र “{0}”',
+        'Grouping & Debayer': 'समूहीकरण और डीबेयर',
+        'Registration Sets': 'पंजीकरण सेट',
+        'Special Modes': 'विशेष मोड',
+        'MFDeconv': 'MFDeconv',
+        'GPU Acceleration': 'GPU त्वरण',
+        "a plot of every sub's score; drag the line to leave subs out": 'हर सब-फ़्रेम के स्कोर का प्लॉट; सब-फ़्रेम बाहर करने के लिए रेखा खींचें',
+        'Exposure ±{0} s': 'एक्सपोज़र ±{0} s',
+        'Same exposure': 'समान एक्सपोज़र',
+        'any gain': 'कोई भी गेन',
+        'gain ±{0}': 'गेन ±{0}',
+        'same gain': 'समान गेन',
+        'Debayer {0}': 'डीबेयर {0}',
+        'Auto-crop {0}%': 'ऑटो-क्रॉप {0}%',
+        'No auto-crop': 'ऑटो-क्रॉप नहीं',
+        'plate solve': 'प्लेट सॉल्व',
+        'rejection layers': 'अस्वीकृति परतें',
+        'per-frame masks': 'प्रति-फ़्रेम मास्क',
+        'σ {0}': 'σ {0}',
+        'drop {0}': 'ड्रॉप {0}',
+        'CFA': 'CFA',
+        '{0} sets': '{0} सेट',
+        'One set (Default)': 'एक सेट (डिफ़ॉल्ट)',
+        'Comet stack': 'धूमकेतु स्टैक',
+        'Star-Trail Mode': 'स्टार-ट्रेल मोड',
+        'Dual-band split (matrix)': 'डुअल-बैंड विभाजन (मैट्रिक्स)',
+        'Dual-band split': 'डुअल-बैंड विभाजन',
+        'up to {0} iterations': 'अधिकतम {0} पुनरावृत्ति',
+        'super-res {0}×': 'सुपर-रेज़ {0}×',
+        'One of these files is a master flat, so it went to Master Flats.': "इनमें से एक फ़ाइल मास्टर फ्लैट है, इसलिए वह 'मास्टर फ्लैट' सूची में गई।",
+        'One of these files is a master dark, so it went to Master Darks.': "इनमें से एक फ़ाइल मास्टर डार्क है, इसलिए वह 'मास्टर डार्क' सूची में गई।",
+        '{0} of these files are master flats, so they went to Master Flats.': "इनमें से {0} फ़ाइलें मास्टर फ्लैट हैं, इसलिए वे 'मास्टर फ्लैट' सूची में गईं।",
+        '{0} of these files are master darks, so they went to Master Darks.': "इनमें से {0} फ़ाइलें मास्टर डार्क हैं, इसलिए वे 'मास्टर डार्क' सूची में गईं।",
+        "Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:\n  • Darks  → Darks tab\n  • Flats  → Flats tab\n  • Lights → Lights tab\n  • Master darks and flats → the Master Darks and Master Flats lists\nFinished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.": "चुने गए फ़ोल्डर (और 'उप-फ़ोल्डरों में भी खोजें' चालू होने पर सबफ़ोल्डरों) को स्कैन करता है और हर फ़्रेम को उसके IMAGETYP, या उसके फ़ोल्डर के नाम से छाँटता है:\n  • डार्क  → डार्क टैब\n  • फ्लैट  → फ्लैट्स टैब\n  • लाइट्स → लाइट्स टैब\n  • मास्टर डार्क और फ्लैट → मास्टर डार्क और मास्टर फ्लैट सूचियाँ\nतैयार स्टैक छोड़ दिए जाते हैं, और जिन फ़ाइलों से कुछ पता नहीं चलता वे इस टैब के फ़्रेम मानी जाती हैं, इसलिए यह बटन मिश्रित कैप्चर फ़ोल्डर ले सकता है। नीचे का 'निर्देशिका जोड़ें' इसके बजाय ऐसी फ़ाइलों के बारे में पूछता है।",
+        'dark frames: {0}': 'डार्क फ़्रेम: {0}',
+        'master darks: {0}': 'मास्टर डार्क: {0}',
+        'flat frames: {0}': 'फ्लैट फ़्रेम: {0}',
+        'master flats: {0}': 'मास्टर फ्लैट: {0}',
+        'light frames: {0}': 'लाइट फ़्रेम: {0}',
+        'Added {0}.': 'जोड़ा गया: {0}।',
+        'Nothing was added.': 'कुछ नहीं जोड़ा गया।',
+        ' and {0} more': ' और {0} अन्य',
+        'Left out, as finished stacks or maps rather than frames: {0}.': 'छोड़ी गईं, क्योंकि ये फ़्रेम नहीं बल्कि तैयार स्टैक या मैप हैं: {0}।',
+        "Left out 1 file that doesn't say whether it is a light, dark or flat.": '1 फ़ाइल छोड़ दी गई, जिससे पता नहीं चलता कि वह लाइट, डार्क या फ्लैट है।',
+        "Left out {0} files that don't say whether they are lights, darks or flats.": 'छोड़ी गई फ़ाइलें, जिनसे पता नहीं चलता कि वे लाइट, डार्क या फ्लैट हैं: {0}।',
+        '1 file could not be read.': '1 फ़ाइल पढ़ी नहीं जा सकी।',
+        '{0} files could not be read.': 'जिन फ़ाइलों को पढ़ा नहीं जा सका: {0}।',
+        '… and {0} more': '… और {0} अन्य',
+        'What Are These Files?': 'ये फ़ाइलें क्या हैं?',
+        "1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should it be added?": 'इस फ़ोल्डर की 1 फ़ाइल से पता नहीं चलता कि वह लाइट, डार्क या फ्लैट है: हेडर में कोई IMAGETYP नहीं है और फ़ोल्डर का नाम Lights, Darks या Flats नहीं है।\n\nइसे कैसे जोड़ा जाए?',
+        "{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should they be added?": 'इस फ़ोल्डर की फ़ाइलों ({0}) से पता नहीं चलता कि वे लाइट, डार्क या फ्लैट हैं: हेडर में कोई IMAGETYP नहीं है और फ़ोल्डर का नाम Lights, Darks या Flats नहीं है।\n\nइन्हें कैसे जोड़ा जाए?',
+        'Add as Lights': 'लाइट्स के रूप में जोड़ें',
+        'Most capture folders without IMAGETYP hold light frames.': 'IMAGETYP के बिना अधिकांश कैप्चर फ़ोल्डरों में लाइट फ़्रेम होते हैं।',
+        'Add as Darks': 'डार्क के रूप में जोड़ें',
+        'Dark frames, flat darks or bias frames.': 'डार्क फ़्रेम, फ्लैट डार्क या बायस फ़्रेम।',
+        'Add as Flats': 'फ्लैट के रूप में जोड़ें',
+        'Leave Them Out': 'इन्हें छोड़ दें',
+        'Select a Folder of Frames': 'फ़्रेमों वाला फ़ोल्डर चुनें',
+        'No FITS, XISF, TIFF or camera raw files were found in {0}.': '{0} में कोई FITS, XISF, TIFF या कैमरा रॉ फ़ाइल नहीं मिली।',
+        'Subfolders is off, so its subfolders were not searched.': "'सबफ़ोल्डर' बंद है, इसलिए इसके सबफ़ोल्डर नहीं खोजे गए।",
+        'Reading headers…': 'हेडर पढ़े जा रहे हैं…',
+        'Reading headers… {0} of {1}': 'हेडर पढ़े जा रहे हैं… {1} में से {0}',
+        'Adding Darks from Directory…': 'निर्देशिका से डार्क जोड़े जा रहे हैं…',
+        'Adding Flats from Directory…': 'निर्देशिका से फ्लैट जोड़े जा रहे हैं…',
+        'Adding Lights from Directory…': 'निर्देशिका से लाइट्स जोड़ी जा रही हैं…',
+        'Extreme Studentized Deviate (ESD)': 'एक्सट्रीम स्टूडेंटाइज़्ड डेविएट (ESD)',
+        'Generalized Extreme Studentized Deviate': 'सामान्यीकृत एक्सट्रीम स्टूडेंटाइज़्ड डेविएट',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_STACKING_UX.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SRGC computes Apply's full-resolution result in the background; the status line while Apply waits for the end of it.
+_ADDITIONS_2026_12_04_SRGC_APPLY = {
+    'SurveyGradientDialog': {
+        'Finishing the full-resolution correction…': 'पूर्ण रिज़ॉल्यूशन पर सुधार पूरा किया जा रहा है…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

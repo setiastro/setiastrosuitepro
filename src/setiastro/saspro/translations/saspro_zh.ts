@@ -26420,7 +26420,7 @@ macOS 提示 (Apple Silicon)：
     </message>
     <message>
       <source>  ◦ seeding first registered frame with _comet_ref_xy</source>
-      <translation>  ◦ 正在使用 _comet_ref_xy 为第一帧注册帧播种</translation>
+      <translation>  ◦ 正在使用 _comet_ref_xy 为第一帧配准帧播种</translation>
     </message>
     <message>
       <source>  ◦ user cancelled or no edits — using auto centroids</source>
@@ -26452,7 +26452,7 @@ macOS 提示 (Apple Silicon)：
     </message>
     <message>
       <source>  ⚠️ user seed: no affine for that registered file</source>
-      <translation>  ⚠️ 用户种子：该注册文件没有仿射变换</translation>
+      <translation>  ⚠️ 用户种子：该配准文件没有仿射变换</translation>
     </message>
     <message>
       <source>  ❌ {0}</source>
@@ -26882,7 +26882,7 @@ macOS 提示 (Apple Silicon)：
     </message>
     <message>
       <source>Auto-register &amp; integrate after calibration</source>
-      <translation>校准后自动注册并集成</translation>
+      <translation>校准后自动配准并集成</translation>
     </message>
     <message>
       <source>Average</source>
@@ -27770,7 +27770,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Enable Registration</source>
-      <translation>启用注册</translation>
+      <translation>启用配准</translation>
     </message>
     <message>
       <source>Enable Star Trails</source>
@@ -27930,7 +27930,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Failed to register frame</source>
-      <translation>注册帧失败</translation>
+      <translation>配准帧失败</translation>
     </message>
     <message>
       <source>Failed to save session</source>
@@ -28358,7 +28358,7 @@ Examples: κ=1.1 &amp; δ=-0.7 = gentle; κ=2 &amp; δ=-2 = more aggressive.</so
     </message>
     <message>
       <source>Integrate Previously Registered Images</source>
-      <translation>集成之前注册的图像</translation>
+      <translation>集成之前配准的图像</translation>
     </message>
     <message>
       <source>Integrating comet tile {0}…</source>
@@ -28950,7 +28950,7 @@ This will overwrite the current stacking configuration and restart the Stacking 
     </message>
     <message>
       <source>No comet center was selected. Registration has been cancelled so you can try again.</source>
-      <translation>未选择彗星中心。注册已取消，您可以重试。</translation>
+      <translation>未选择彗星中心。配准已取消，您可以重试。</translation>
     </message>
     <message>
       <source>No file chosen.</source>
@@ -29462,15 +29462,15 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Register &amp;&amp; Integrate</source>
-      <translation>注册 &amp;&amp; 集成</translation>
+      <translation>配准 &amp;&amp; 集成</translation>
     </message>
     <message>
       <source>Register Only</source>
-      <translation>仅注册</translation>
+      <translation>仅配准</translation>
     </message>
     <message>
       <source>Registering...</source>
-      <translation>正在注册...</translation>
+      <translation>正在配准...</translation>
     </message>
     <message>
       <source>Registration</source>
@@ -29490,11 +29490,11 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Registration failed for frame</source>
-      <translation>帧注册失败</translation>
+      <translation>帧配准失败</translation>
     </message>
     <message>
       <source>Registration in progress…</source>
-      <translation>正在注册…</translation>
+      <translation>正在配准…</translation>
     </message>
     <message>
       <source>Regularization (lambda):</source>
@@ -29718,7 +29718,7 @@ Requires: ‘Create comet stack’ AND ‘Remove stars on comet-aligned frames�
     </message>
     <message>
       <source>Save registered frames</source>
-      <translation>保存注册后的帧</translation>
+      <translation>保存配准后的帧</translation>
     </message>
     <message>
       <source>Save rejection maps</source>
@@ -29994,7 +29994,7 @@ Requires: ‘Create comet stack’ AND ‘Remove stars on comet-aligned frames�
     </message>
     <message>
       <source>Skip registration/alignment and use Maximum-Intensity projection for star trails</source>
-      <translation>跳过注册/对齐，并使用最大强度投影生成星轨</translation>
+      <translation>跳过配准/对齐，并使用最大强度投影生成星轨</translation>
     </message>
     <message>
       <source>Smoothness</source>
@@ -30506,7 +30506,7 @@ https://developer.nvidia.com/cuda-downloads</translation>
     </message>
     <message>
       <source>When checked, once calibration finishes the app will switch to Image Registration and run 'Register and Integrate Images' automatically.</source>
-      <translation>勾选后，校准完成后应用将切换到图像注册并自动运行“注册并集成图像”。</translation>
+      <translation>勾选后，校准完成后应用将切换到图像配准并自动运行“配准并集成图像”。</translation>
     </message>
     <message>
       <source>Width</source>
@@ -30724,7 +30724,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>ℹ️ Registration already in progress; auto-run skipped.</source>
-      <translation>ℹ️ 注册已在进行中；跳过自动运行。</translation>
+      <translation>ℹ️ 配准已在进行中；跳过自动运行。</translation>
     </message>
     <message>
       <source>ℹ️ Single group spread {0:.3f}% &gt; tol {1:.2f}% → will normalize.</source>
@@ -30780,7 +30780,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏳ Registering…</source>
-      <translation>⏳ 正在注册…</translation>
+      <translation>⏳ 正在配准…</translation>
     </message>
     <message>
       <source>⏸ Another job is running; ignoring extra click.</source>
@@ -30788,7 +30788,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏸ Registration already running; ignoring extra click.</source>
-      <translation>⏸ 注册已在运行；忽略额外点击。</translation>
+      <translation>⏸ 配准已在运行；忽略额外点击。</translation>
     </message>
     <message>
       <source>▶️ Starting tile processing for group '{0}' ({1}s, {2}, session '{3}')</source>
@@ -30804,7 +30804,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚙️ Auto: starting registration &amp; integration…</source>
-      <translation>⚙️ 自动: 开始注册 &amp; 集成…</translation>
+      <translation>⚙️ 自动: 开始配准 &amp; 集成…</translation>
     </message>
     <message>
       <source>⚙️ MFDeconv engine: {0}</source>
@@ -30832,7 +30832,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Auto register/integrate failed: {0}</source>
-      <translation>⚠️ 自动注册/集成失败: {0}</translation>
+      <translation>⚠️ 自动配准/集成失败: {0}</translation>
     </message>
     <message>
       <source>⚠️ CFA Drizzle: low-count fallback → using Edge-Aware Interpolation for this run.</source>
@@ -30944,7 +30944,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Image registration failed: {0}</source>
-      <translation>⚠️ 图像注册失败: {0}</translation>
+      <translation>⚠️ 图像配准失败: {0}</translation>
     </message>
     <message>
       <source>⚠️ MEF save failed ({0}); falling back to single-HDU save.</source>
@@ -30984,7 +30984,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No frames found in the registration tree!</source>
-      <translation>⚠️ 注册树中未找到任何帧！</translation>
+      <translation>⚠️ 配准树中未找到任何帧！</translation>
     </message>
     <message>
       <source>⚠️ No frames to stack; aborting.</source>
@@ -30996,7 +30996,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No light files to register!</source>
-      <translation>⚠️ 无亮场文件可注册！</translation>
+      <translation>⚠️ 无亮场文件可配准！</translation>
     </message>
     <message>
       <source>⚠️ No light frames available for stacking!</source>
@@ -31004,7 +31004,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No registered images found!</source>
-      <translation>⚠️ 未找到注册后的图像！</translation>
+      <translation>⚠️ 未找到配准后的图像！</translation>
     </message>
     <message>
       <source>⚠️ No usable transform for {0} – skipping</source>
@@ -31280,7 +31280,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ All frames registered successfully!</source>
-      <translation>✅ 所有帧已成功注册！</translation>
+      <translation>✅ 所有帧已成功配准！</translation>
     </message>
     <message>
       <source>✅ Auto-accept measured reference is enabled; using the measured best frame.</source>
@@ -31300,7 +31300,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ Comet seed set. Proceeding with registration…</source>
-      <translation>✅ 彗星种子已设置。正在进行注册…</translation>
+      <translation>✅ 彗星种子已设置。正在进行配准…</translation>
     </message>
     <message>
       <source>✅ DEBUG: Added Master {0} -&gt; {1} under {2} with metadata: {3}</source>
@@ -31480,7 +31480,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>❌ Registration cancelled (no comet seed).</source>
-      <translation>❌ 注册已取消（无彗星种子）。</translation>
+      <translation>❌ 配准已取消（无彗星种子）。</translation>
     </message>
     <message>
       <source>❌ {0}</source>
@@ -31552,7 +31552,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🌠 Star-Trail Mode enabled: skipping registration &amp; using max-value stack</source>
-      <translation>🌠 星轨模式已启用：跳过注册并使用最大值堆叠</translation>
+      <translation>🌠 星轨模式已启用：跳过配准并使用最大值堆叠</translation>
     </message>
     <message>
       <source>🎉 CUDA: torch.cuda.is_available() → True, GPU ready.</source>
@@ -31740,11 +31740,11 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔄 Image Registration Started...</source>
-      <translation>🔄 图像注册已开始...</translation>
+      <translation>🔄 图像配准已开始...</translation>
     </message>
     <message>
       <source>🔄 Integrating Previously Registered Images…</source>
-      <translation>🔄 正在集成之前注册的图像…</translation>
+      <translation>🔄 正在集成之前配准的图像…</translation>
     </message>
     <message>
       <source>🔄 Normalizing frame {0}/{1}</source>
@@ -31784,7 +31784,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔥🚀Register and Integrate Images🔥🚀</source>
-      <translation>🔥🚀注册并集成图像🔥🚀</translation>
+      <translation>🔥🚀配准并集成图像🔥🚀</translation>
     </message>
     <message>
       <source>🔧 Applying corrections…</source>
@@ -33858,7 +33858,7 @@ Calibrate only the {2} new frame(s) and reuse the existing calibrated frames for
     </message>
     <message>
       <source>Auto-register &amp;&amp; integrate after calibration</source>
-      <translation>校准后自动注册并集成</translation>
+      <translation>校准后自动配准并集成</translation>
     </message>
     <message>
       <source>Force clean slate — recalibrate &amp;&amp; re-register all frames</source>
@@ -35110,6 +35110,556 @@ Shallowest group: '{1}' with {2} frame(s). Winsorized Sigma Clipping works at ev
     <message>
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>剔除会非常少：卫星轨迹和热像素可能留在主图像中。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>每次运行前检查设置</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>添加暗场…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>选择暗场帧（也包括平场暗场和偏置场帧）或主暗场。主暗场会进入“主暗场”列表；不是暗场的文件会提示添加到它所属的选项卡。</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>添加平场…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>选择平场帧或主平场。主平场会进入“主平场”列表；不是平场的文件会提示添加到它所属的选项卡。</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>添加亮场…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>选择亮场帧。一同选中的主暗场或主平场会进入各自的主场列表；已完成的叠加结果（主亮场）会被排除。</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>添加目录…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>添加文件夹中的每一帧，并各归其位：暗场、平场和亮场按其 IMAGETYP 或文件夹名称（Darks、Flats、Lights）分类，主场（IMAGETYP 为 Master，或文件名中含 Master）进入主场列表。已完成的叠加结果会被排除，无法判断类型的文件只会询问一次。</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>子文件夹</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>“添加目录”也会扫描子文件夹，并跳过 SASpro 自己的输出文件夹（Calibrated、Aligned_Images 等）。“暗场”“平场”“亮场”选项卡以及底部的“添加目录”共用此设置。</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>添加原始暗场、平场暗场和偏置场帧，或您已有的主暗场。</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>添加暗场文件夹…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>添加暗场文件…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>添加主暗场…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>添加原始平场，或您已有的主平场。</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>添加平场文件夹…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>添加平场文件…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>添加主平场…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>添加您要校准和叠加的亮场帧。</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>添加亮场文件夹…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>添加亮场文件…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>在 Blink 中检查子帧…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>全部配准 &amp;&amp; 集成</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>全部集成（已配准）</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 交互式</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>这些步骤会暂停并显示预览，让您在运行继续之前做出决定。</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>校准时，在每个组处暂停并显示预览，您可以在其中设置该组主平场的应用强度（0 = 不应用，1 = 正常，2 = 双倍）。</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>在亮场上预览瑕疵修复，并设置其去除热像素和冷像素的力度；之后校准会使用这些值。</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>测量完成后，显示每个子帧评分的图表，并带有一条可拖动的线；低于该线的子帧不参与叠加。每个滤镜至少需要 10 个子帧。</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>打开列表，每一项都有一个修复按钮。</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>添加文件夹中的所有暗场（开启“子文件夹”时也包括其子文件夹）：原始暗场、平场暗场和偏置场帧添加到“暗场”选项卡，主暗场添加到该选项卡的“主暗场”列表。在其中找到的平场和亮场会进入各自的选项卡。</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>选择暗场帧（也包括平场暗场和偏置场帧）。其中的主暗场会进入“主暗场”列表。</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>添加您已有的主暗场（FITS 或 XISF），包括名称或文件头中未注明为主暗场的文件。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>将已加载的原始暗场合并为主暗场，与“暗场”选项卡上的“将这些暗场转换为主暗场”作用相同。“运行完整流程”会自动完成这一步。</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>添加文件夹中的所有平场（开启“子文件夹”时也包括其子文件夹）：原始平场添加到“平场”选项卡，主平场添加到该选项卡的“主平场”列表。在其中找到的暗场和亮场会进入各自的选项卡。</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>选择平场帧。其中的主平场会进入“主平场”列表。</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>添加您已有的主平场（FITS 或 XISF），包括名称或文件头中未注明为主平场的文件。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>将已加载的原始平场先减去暗场后合并为主平场，与“平场”选项卡上的“将这些平场转换为主平场”作用相同。“运行完整流程”会自动完成这一步。</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>添加文件夹中的所有亮场（开启“子文件夹”时也包括其子文件夹）。在其中找到的暗场、平场和主场会进入各自的选项卡和列表。</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>在 Blink 中打开已加载的亮场。其“预标记质量”按钮会为每一帧评分并标记可疑的帧（云、拖尾、失焦）；然后“移动所有标记的图像”（在列表上右键单击）会将它们移动到您选择的文件夹，它们也会从本次叠加中移除。除非您要求，否则不会移动任何文件。</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>将每张已校准的亮场配准到参考帧，并叠加为主亮场（每个滤镜和曝光组各一张），与“图像集成”选项卡上的“配准并集成图像”作用相同。</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>叠加所有已配准的帧而不再次配准，与“跳过配准并集成”作用相同。若只想叠加部分组，请先在“图像集成”选项卡上移除其他组。</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>未加载亮场帧。请单击“添加亮场文件夹…”（或“添加亮场文件…”），然后再次运行流程。</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>下一步：“运行完整流程”。它会用已加载的原始暗场和平场生成主场，校准亮场，然后对其进行配准和集成。也可以使用各卡片上的按钮逐步执行。</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>叠加文件夹中有已校准的亮场。下一步：“全部配准 &amp; 集成”，或先添加要校准的亮场。</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>从这里开始：先添加暗场（也包括平场暗场和偏置场帧），然后是平场，最后是亮场。没有暗场或平场？直接使用“添加亮场文件夹…”，或者对包含全部文件的文件夹使用底部的“添加目录…”。</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>下一步：添加平场。没有平场？直接使用“添加亮场文件夹…”。</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>下一步：添加您要叠加的亮场帧。</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}。查看…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ 有 {0} 项设置可能会降低本次叠加的质量。查看…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>请先添加亮场：Blink 会打开此处已加载的帧。</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>在 Blink 中检查子帧</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>请从主窗口打开 Stacking Suite，才能在此处使用 Blink。</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>单击“预标记质量”标记可疑的帧并检查它们，然后在列表上右键单击，使用“移动所有标记的图像”将它们移动到您选择的文件夹。被移动的帧也会从 Stacking Suite 的列表中移除。</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>在“运行完整流程”、“校准亮场”、“配准并集成图像”或
+“跳过配准并集成”开始之前，列出可能降低本次叠加
+质量的设置（帧数过少时的 ESD 或 Kappa-Sigma、无剔除、
+SNR 加权、帧数过少时的 CFA Drizzle、偏置场被减去两次…），
+每项都附带一个修复按钮。
+
+关闭：直接开始运行。“流程”页面仍会列出这些设置。</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>“添加暗场目录”会扫描该文件夹（若启用则包括子文件夹），并按 IMAGETYP 分拣帧：暗场留在此处，平场转到“平场”选项卡，亮场转到“亮场”选项卡，主暗场和主平场进入主场列表。</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>加载 &amp; 会话</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>在 Blink 中打开已加载的亮场，以标记质量差的子帧（云、拖尾、对焦）。在那里移走的帧也会从此列表中移除。</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>瑕疵修复</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>底数 {0}</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>卫星轨迹</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>暗场和平场</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>无子文件夹</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>会话取自文件</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>会话“{0}”</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>分组 &amp; 去马赛克</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>配准集合</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>特殊模式</translation>
+    </message>
+    <message>
+      <source>MFDeconv</source>
+      <translation>MFDeconv</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>GPU 加速</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>每个子帧评分的图表；拖动线条以排除子帧</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>曝光 ±{0} 秒</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>相同曝光</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>任意增益</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>增益 ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>相同增益</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>去马赛克 {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>自动裁剪 {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>不自动裁剪</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>天体测量解析</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>剔除图层</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>逐帧蒙版</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>Drop 收缩 {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>{0} 个集合</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>一个集合（默认）</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>彗星叠加</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>星轨模式</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>双窄带拆分（矩阵）</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>双窄带拆分</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>最多 {0} 次迭代</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>超分辨率 {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>其中一个文件是主平场，因此已放入“主平场”。</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>其中一个文件是主暗场，因此已放入“主暗场”。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>其中 {0} 个文件是主平场，因此已放入“主平场”。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>其中 {0} 个文件是主暗场，因此已放入“主暗场”。</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>扫描所选文件夹（开启“递归子文件夹”时也包括子文件夹），并按每帧的 IMAGETYP 或其所在文件夹的名称分拣：
+  • 暗场  → “暗场”选项卡
+  • 平场  → “平场”选项卡
+  • 亮场 → “亮场”选项卡
+  • 主暗场和主平场 → “主暗场”和“主平场”列表
+已完成的叠加结果会被排除，无法判断类型的文件会被视为当前选项卡的帧，因此此按钮可以处理混合的拍摄文件夹。底部的“添加目录”则会询问如何处理这类文件。</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>暗场帧：{0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>主暗场：{0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>平场帧：{0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>主平场：{0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>亮场帧：{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>已添加 {0}。</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>未添加任何内容。</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> 及其他 {0} 个</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>以下文件是已完成的叠加结果或图，而不是帧，已被排除：{0}。</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>已排除 1 个未注明是亮场、暗场还是平场的文件。</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>已排除 {0} 个未注明是亮场、暗场还是平场的文件。</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>1 个文件无法读取。</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>{0} 个文件无法读取。</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… 以及另外 {0} 个</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>这些是什么文件？</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>此文件夹中有 1 个文件未注明是亮场、暗场还是平场：文件头中没有 IMAGETYP，文件夹名称也不是 Lights、Darks 或 Flats。
+
+应如何添加它？</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>此文件夹中有 {0} 个文件未注明是亮场、暗场还是平场：文件头中没有 IMAGETYP，文件夹名称也不是 Lights、Darks 或 Flats。
+
+应如何添加它们？</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>作为亮场添加</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>大多数没有 IMAGETYP 的拍摄文件夹存放的都是亮场帧。</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>作为暗场添加</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>暗场帧、平场暗场或偏置场帧。</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>作为平场添加</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>排除它们</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>选择帧所在的文件夹</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>在 {0} 中未找到 FITS、XISF、TIFF 或相机 RAW 文件。</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>“子文件夹”已关闭，因此未搜索其子文件夹。</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>正在读取文件头…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>正在读取文件头… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>正在从目录添加暗场…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>正在从目录添加平场…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>正在从目录添加亮场…</translation>
     </message>
   </context>
   <context>
@@ -53863,6 +54413,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>结果预览。按住左键拖动可平移；滚动滚轮可缩放（按住 Ctrl，Mac 上为 Cmd，步幅更大），也可使用上方的缩放按钮。</translation>
     </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>色阶曲线叠加在原图（细、暗线）和结果（粗、亮线）的直方图上，包括 R、G、B 和亮度。拖动蓝、绿、橙色线条或其下方的三角形，可设置黑点、中间调和白点。移动黑点或白点时，中间调保持相同的相对位置。阴影部分的两端会被裁切。</translation>
+    </message>
   </context>
   <context>
     <name>HistoryExplorerDialog</name>
@@ -63154,6 +63708,18 @@ V1 为最初的 PixelMath 移植版本。
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>请先取消勾选“显示背景图”。它是诊断视图，不是可推送的结果。</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>以全分辨率运行，并将结果写入下方显示的视图。导入已映射的视图后，即为导入的图像，点击另一幅彩色图像会从该图像重新导入；否则为当前图像。</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>应用写入：没有打开的图像（将打开新视图）</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>应用写入：{0}</translation>
     </message>
   </context>
   <context>
@@ -84256,6 +84822,10 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>目前只获取了参考，因此此视图尚不存在。请单击 2. 建模 &amp; 校正，然后再推送。</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>正在完成全分辨率校正…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -84774,6 +85344,18 @@ Not available for AxiomV3 (that model normalizes each tile itself).</source>
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>SyQon CLI 已退出，退出代码 {0}。</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>使用已保存的文件…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>当您在 SyQon Studio 中保存的图像不在 SASpro 监视的文件夹中时，用它导入：可从任意文件夹选择（FITS、TIFF 或 XISF）。</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>选择您在 SyQon Studio 中保存的图像</translation>
     </message>
   </context>
   <context>
@@ -93530,6 +94112,22 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <translation>图像已在 SyQon Studio 中打开。请在其中处理，并将结果保存到此文件夹；SASpro 会从这里导入。取消则保留原始图像。
 {0}</translation>
     </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>SASpro 无法读取 {0}。请选择其他文件，或单击“取消”。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>SyQon Studio 立即关闭了。如果图像已在某个 SyQon Studio 窗口中打开，请在其中处理并保存。如果没有，说明 Studio 无法打开该图像：请单击“取消”。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>SyQon Studio 在结果保存到 SASpro 监视的文件夹之前就已关闭。如果您把结果保存到了其他位置，请单击“使用已保存的文件…”导入；否则请单击“取消”。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>SyQon Studio 在保存结果之前以退出代码 {0} 关闭。已保留原始图像。</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonStudioHubPage</name>
@@ -98852,6 +99450,197 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>已将拼贴图（{0} × {1} px）作为新图像打开。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>将剔除方法设为“加权 Winsorized Sigma 裁剪”（会保存）。无论叠加多少帧都适用。</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>偏置场可能被减去两次</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>“应用偏置场减法”已开启，而这些亮场还会使用主暗场。由原始暗场生成的主暗场本身已包含偏置，因此偏置会被减去两次：背景会降低一个偏置电平，被压到零以下的像素会丢失。只有当您的主暗场已去除偏置时，才保持开启。</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>关闭偏置场减法</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>ESD 在 '{0}'（{1} 帧）中无法剔除任何有用的内容</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>ESD 在 '{0}'（{1} 帧）中效果较弱</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD 是最保守的剔除方法，大约需要 {0} 帧才能发挥作用。只有 {1} 帧时，卫星轨迹和热像素可能留在主图像中。Winsorized 无论帧数多少都适用。</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>Kappa-Sigma 在 '{0}'（{1} 帧）中无法剔除任何内容</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>只有 {0} 帧时，任何帧偏离中值都不可能超过 {1:.2f} sigma，因此没有任何值能越过 {2:g} sigma 的门槛：卫星轨迹和热像素会留在主图像中。在此设置下，Kappa-Sigma 需要超过 {3} 帧。Winsorized 无论帧数多少都适用。</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>Kappa {0:g} 会丢弃有效数据</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>在 {0:g} sigma 下，每个像素约有 {1} 的正常值会与离群值一起被丢弃，而且每次迭代都会裁剪掉更多。默认值为 {2:g}。</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>将 Kappa 设为 {0:g}</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>Sigma {0:g} / {1:g} 会丢弃有效数据</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>在这些阈值下，每个像素约有 {0} 的正常值会与离群值一起被丢弃。默认值为 {1:g} / {1:g}。</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>将 Sigma 设为 {0:g} / {0:g}</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>无剔除</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>卫星和飞机轨迹、宇宙射线和热像素都会进入主图像：没有任何内容被丢弃。</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>中值比平均值噪声更大</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>中值可以排除轨迹，但其噪声比同样帧的平均值最多高 25%，相当于少用了大约三分之一的帧。Winsorized 既能去除轨迹，又保留了平均。</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>修剪均值会丢弃每个像素 {0} 的值</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>修剪比例 {0:g} 会从每个像素的值的两端各去掉这一比例，无论好坏。默认值为 {1:g}。</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>将修剪比例设为 {0:g}</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>最大值用于星轨</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>它在每个像素上保留最亮的帧，因此所有卫星轨迹、热像素和噪声峰值都会进入主图像。星轨模式是有意使用它的；普通叠加不应使用。</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>SNR 加权可能偏向最差的帧</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>它只对噪声评分，不含信号项，因此任何减少光子的因素都会得到高分：结露、雾霾，或暗夜地点的云。一张严重变暗的帧可能比晴朗的帧权重更高。</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>切换到“均衡”</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>星点数 × 圆度 × 暗背景 × 锐度（会保存）。</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>关闭 CFA Drizzle</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>取消勾选 CFA Drizzle：之后 Drizzle 将使用普通的去马赛克帧。</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>在 '{1}' 的 {0} 帧上使用 CFA Drizzle</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>在 {1:g}× 下，CFA Drizzle 大约需要 {0} 帧才能覆盖每个输出像素；帧数更少时，结果会出现斑块。</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ 已修复</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>叠加前检查</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>运行之前</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>这些设置可能会降低本次叠加的质量。请在此修复；如果是您有意选择的，也可以保留。</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>这些设置可能会降低本次叠加的质量。请在此修复；如果是您有意选择的，也可以仍然运行。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>每次运行前检查设置</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>取消勾选后，运行时将不再在此暂停。“流程”页面仍会在“运行完整流程”下方列出这些设置。可在“叠加设置 &gt; 常规”中重新开启。</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>运行</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>仍然运行</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>使用未修复的设置运行。</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>切换到 Winsorized</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>对去马赛克后的帧进行 Drizzle</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>仅限本次运行：对普通的去马赛克帧而不是原始 CFA 像素进行 Drizzle。CFA Drizzle 复选框保持勾选。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
     </message>
   </context>
 </TS>

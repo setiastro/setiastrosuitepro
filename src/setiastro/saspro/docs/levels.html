@@ -39,10 +39,13 @@ points, then bend the midtones with a PixInsight-style Midtones Transfer
 Function. Live curve, histogram overlay, per-channel, and mask-aware.</p>
 
 <h2>1. Using the tool</h2>
-<p>Drag the three handles on the curve (or use the sliders/spin-boxes), watch the
-preview and the original-vs-result histogram, then <b>Apply</b>. The curve's
-black and white handles carry the midtone proportionally, so narrowing the range
-doesn't jump the midpoint.</p>
+<p>The curve is drawn over the original-vs-result histogram, so you set the
+levels right where you see the data. Drag a blue (black point), green (midtones)
+or orange (white point) dashed line anywhere along its length, or its triangle
+under the curve (or use the sliders/spin-boxes), watch the preview, then
+<b>Apply</b>. The ends the black and white points clip are shaded. The black and
+white handles carry the midtone proportionally, so narrowing the range doesn't
+jump the midpoint.</p>
 <table>
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td>Channel</td><td><b>L</b> (luminance, chroma preserved), <b>K</b>
@@ -55,8 +58,9 @@ doesn't jump the midpoint.</p>
   <tr><td>White point</td><td>Input level mapped to 1. Everything at or above it
       is clipped to white.</td></tr>
   <tr><td>Live preview</td><td>Recompute the preview on every change (debounced).</td></tr>
-  <tr><td>Curve + histogram</td><td>Draggable B/M/W handles; the histogram shows
-      original (dim) vs result (bright) for R/G/B and luminance.</td></tr>
+  <tr><td>Curve + histogram</td><td>One control: the curve over the histogram
+      (original dim, result bright, for R/G/B and luminance), with B/M/W handles
+      that drag by their dashed lines or their triangles.</td></tr>
   <tr><td>Apply / Apply as New / Reset</td><td>Write to the document, open the
       result as a new view, or return the handles to 0 / 0.5 / 1.</td></tr>
   <tr><td>Grip (bottom-left)</td><td>Drag to the canvas to mint a Levels shortcut,
@@ -120,7 +124,9 @@ the preview, full-res on apply, so what you see matches what you get):</p>
   <li>The preview runs on a downsampled copy (longest side capped) for
       responsiveness; <b>Apply</b> recomputes on the full-resolution image.</li>
   <li>Histograms are 256-bin, sampled, and show original (dim) against result
-      (bright) for R/G/B and L.</li>
+      (bright) for R/G/B and L. Each is scaled to its tallest bin other than the
+      two end bins, where clipped pixels pile up, so heavy clipping doesn't
+      flatten the rest of the result.</li>
   <li>After a successful Apply the handles reset to 0 / 0.5 / 1 so the next
       adjustment starts clean on the already-transformed image.</li>
   <li>The headless/grip preset carries the <i>relative</i> midtone, so a dropped

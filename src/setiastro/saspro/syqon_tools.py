@@ -2688,7 +2688,7 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
     from PyQt6.QtCore import QSettings as _QSettings
     from setiastro.saspro.syqon_studio import (
         _SyQonStudioCLIThread, find_studio_cli, studio_family_for,
-        studio_input_headers,
+        studio_input_headers, use_saved_button, pick_app_result,
     )
     from setiastro.saspro.remove_stars import _push_as_new_doc
 
@@ -2836,6 +2836,20 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
         except Exception:
             pass
         dlg.close()
+
+    # Studio before 1.2 opens the image in the app: shown once it waits for
+    # the user's save, for a save outside the folder it watches.
+    btn_saved = use_saved_button(dlg)
+    dlg.layout().insertWidget(dlg.layout().indexOf(dlg.cancel_button), btn_saved)
+
+    def _use_saved():
+        if thr.isRunning():
+            path = pick_app_result(dlg)
+            if path and thr.isRunning():
+                thr.use_file(path)
+
+    btn_saved.clicked.connect(_use_saved)
+    thr.app_wait.connect(lambda _run_dir: btn_saved.setVisible(True))
 
     thr.progress.connect(_on_prog)
     thr.result.connect(_on_done)

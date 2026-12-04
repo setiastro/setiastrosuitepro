@@ -28070,7 +28070,7 @@ Ungependa kufanya nini?</translation>
     </message>
     <message>
       <source>Gain</source>
-      <translation>Faida</translation>
+      <translation>Gain</translation>
     </message>
     <message>
       <source>Gain Clip Max:</source>
@@ -29034,7 +29034,7 @@ Hii itapindua usanidi wa sasa wa stacking na kuanza upya Stacking Suite.</transl
     </message>
     <message>
       <source>ON, Scale {0}, Drop {1:.2f}</source>
-      <translation>WASHA, Scale {0}, Acha {1:.2f}</translation>
+      <translation>IMEWASHWA, Scale {0}, Drop {1:.2f}</translation>
     </message>
     <message>
       <source>Observer</source>
@@ -35143,6 +35143,556 @@ Kikundi chenye kina kidogo zaidi: '{1}' chenye fremu {2}. Winsorized Sigma Clipp
     <message>
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>Tarajia rejections chache sana: michirizi ya satelaiti na hot pixels zinaweza kubaki kwenye master.</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>Kagua mipangilio kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>Ongeza Darks…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>Chagua fremu za dark (flat darks na fremu za bias pia) au master darks. Masters huenda kwenye orodha ya Master Darks; faili ambayo si dark hutolewa kwa kichupo chake.</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>Ongeza Flats…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>Chagua fremu za flat au master flats. Masters huenda kwenye orodha ya Master Flats; faili ambayo si flat hutolewa kwa kichupo chake.</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>Ongeza Lights…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>Chagua fremu za light. Master darks au flats zilizochaguliwa pamoja nazo huenda kwenye orodha zake za master; stacks zilizokamilika (master lights) huachwa nje.</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>Ongeza Saraka…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>Ongeza kila fremu kwenye folda, kila moja mahali inapostahili: darks, flats na lights kwa IMAGETYP yao au jina la folda (Darks, Flats, Lights), masters (IMAGETYP inasema Master, au Master kwenye jina la faili) kwenye orodha za master. Stacks zilizokamilika huachwa nje, na faili zisizosema chochote huulizwa mara moja.</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>Folda ndogo</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>Ongeza Saraka pia huchunguza folda ndogo, ikiruka folda za matokeo za SASpro yenyewe (Calibrated, Aligned_Images na kadhalika). Inashirikiwa na vichupo vya Darks, Flats na Lights na Ongeza Saraka iliyo chini.</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>Ongeza darks ghafi, flat darks na fremu za bias, au master darks ulizo nazo tayari.</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>Ongeza Folda ya Dark…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>Ongeza Faili za Dark…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>Ongeza Master Dark…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>Ongeza flats ghafi, au master flats ulizo nazo tayari.</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>Ongeza Folda ya Flat…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>Ongeza Faili za Flat…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>Ongeza Master Flat…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>Ongeza fremu za light unazotaka kucalibrate na kustack.</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>Ongeza Folda ya Light…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>Ongeza Faili za Light…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>Kagua Subs kwenye Blink…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>Sajili &amp;&amp; Unganisha Zote</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>Unganisha Zote (Zimepangiliwa)</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 Maingiliano</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>Hatua zinazosimama na kukuonyesha muhtasari, ili uamue kabla uendeshaji haujaendelea.</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>Wakati wa calibration, simama kwenye kila kikundi na uonyeshe muhtasari ambapo unaweka nguvu ya kutumia master flat yake (0 = hakuna, 1 = kawaida, 2 = mara mbili).</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>Ona muhtasari wa cosmetic correction kwenye lights zako na uweke nguvu ya kuondoa hot na cold pixels; kisha calibration hutumia thamani hizo.</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>Baada ya kupima, onyesha grafu ya alama ya kila sub pamoja na mstari unaouburuta; subs zilizo chini yake huachwa nje ya stack. Inahitaji angalau subs 10 za kichujio kimoja.</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>Hufungua orodha, pamoja na kitufe kinachorekebisha kila kimoja.</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>Ongeza kila dark kwenye folda (na folda zake ndogo wakati Folda ndogo imewashwa): darks ghafi, flat darks na fremu za bias kwenye kichupo cha Darks, master darks kwenye orodha yake ya Master Darks. Flats na lights zinazopatikana hapo huenda kwenye vichupo vyake.</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>Chagua fremu za dark (flat darks na fremu za bias pia). Master darks zilizo miongoni mwazo huenda kwenye orodha ya Master Darks.</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>Ongeza master darks ulizo nazo tayari (FITS au XISF), zikiwemo zile ambazo jina au header yake haisemi master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>Unganisha darks ghafi zilizopakiwa kuwa master darks, kama Badilisha Dark hizo kuwa Master Darks kwenye kichupo cha Darks inavyofanya. Endesha Pipeline Kamili hukufanyia hivi.</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>Ongeza kila flat kwenye folda (na folda zake ndogo wakati Folda ndogo imewashwa): flats ghafi kwenye kichupo cha Flats, master flats kwenye orodha yake ya Master Flats. Darks na lights zinazopatikana hapo huenda kwenye vichupo vyake.</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>Chagua fremu za flat. Master flats zilizo miongoni mwazo huenda kwenye orodha ya Master Flats.</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>Ongeza master flats ulizo nazo tayari (FITS au XISF), zikiwemo zile ambazo jina au header yake haisemi master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>Unganisha flats ghafi zilizopakiwa kuwa master flats, zikiwa zimetolewa dark kwanza, kama Badilisha Flat hizo kuwa Master Flats kwenye kichupo cha Flats inavyofanya. Endesha Pipeline Kamili hukufanyia hivi.</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>Ongeza kila light kwenye folda (na folda zake ndogo wakati Folda ndogo imewashwa). Darks, flats na masters zinazopatikana hapo huenda kwenye vichupo na orodha zake.</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>Fungua lights zilizopakiwa kwenye Blink. Kitufe chake cha Weka alama ya ubora mapema hupima kila fremu na kuweka alama kwenye zile zinazotiliwa shaka (mawingu, michirizi ya nyota, focus hafifu); kisha Move All Flagged Images (bofya-kulia orodha) huzihamisha kwenye folda unayochagua, na huondoka kwenye stack hii pia. Hakuna kinachohamishwa usipoomba.</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>Pangilia kila light iliyofanyiwa calibration na fremu ya marejeo na uzifanyie stack kuwa master lights (moja kwa kila kikundi cha kichujio na exposure), kama Sajili na Unganisha Picha kwenye kichupo cha Image Integration inavyofanya.</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>Fanya stack ya kila fremu ambayo tayari imepangiliwa, bila kusajili tena, kama Ruka Registration na Unganisha inavyofanya. Ili kustack baadhi ya vikundi pekee, ondoa vingine kwenye kichupo cha Image Integration kwanza.</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>Hakuna fremu za light zilizopakiwa. Bofya Ongeza Folda ya Light… (au Ongeza Faili za Light…), kisha endesha pipeline tena.</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>Inayofuata: Endesha Pipeline Kamili. Huunda masters kutoka darks na flats zozote ghafi, hufanya calibration ya lights, kisha huzisajili na kuziunganisha. Au chukua hatua moja baada ya nyingine kwa vitufe vilivyo kwenye kila kadi.</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>Lights zilizofanyiwa calibration zinasubiri kwenye folda ya stacking. Inayofuata: Sajili &amp; Unganisha Zote, au ongeza lights za kucalibrate kwanza.</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>Anza hapa: ongeza darks zako (flat darks na fremu za bias pia), kisha flats zako, kisha lights zako. Huna darks wala flats? Nenda moja kwa moja kwenye Ongeza Folda ya Light…, au tumia Ongeza Saraka… iliyo chini kwa folda iliyo na zote.</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>Inayofuata: ongeza flats zako. Huna flats? Nenda moja kwa moja kwenye Ongeza Folda ya Light…</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>Inayofuata: ongeza fremu za light unazotaka kustack.</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}. Kagua…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ Mipangilio {0} inaweza kupunguza ubora wa stack hii. Kagua…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>Ongeza lights zako kwanza: Blink hufungua fremu zilizopakiwa hapa.</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>Kagua Subs kwenye Blink</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>Fungua Stacking Suite kutoka kwenye dirisha kuu ili kutumia Blink kutoka hapa.</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>Bofya Weka alama ya ubora mapema ili kuweka alama kwenye fremu zinazotiliwa shaka, zikague, kisha bofya-kulia orodha na utumie Move All Flagged Images kuzihamisha kwenye folda unayochagua. Fremu zilizohamishwa huondoka kwenye orodha ya Stacking Suite pia.</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Kabla ya Endesha Pipeline Kamili, Calibrate Lights,
+Sajili na Unganisha Picha au Ruka Registration na Unganisha kuanza, orodhesha
+mipangilio ambayo ingepunguza ubora wa stack hii (ESD au Kappa-Sigma kwenye
+fremu chache mno, hakuna rejection, uzito wa SNR, CFA drizzle kwenye fremu chache mno,
+bias kutolewa mara mbili…), kila moja ikiwa na kitufe cha kuirekebisha.
+
+Imezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huziorodhesha.</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>Ongeza Saraka ya Dark huchanganua folda (na folda ndogo ikiwa imewezeshwa) na kupanga fremu kwa IMAGETYP: darks hubaki hapa, flats huenda kwenye kichupo cha Flats, lights huenda kwenye kichupo cha Lights, na master darks na flats huenda kwenye orodha za master.</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>Upakiaji na Vipindi</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>Fungua lights zilizopakiwa kwenye Blink ili kuweka alama kwenye subs duni (mawingu, michirizi ya nyota, focus). Fremu unazohamisha huko huondoka kwenye orodha hii pia.</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>Cosmetic correction</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>pedestal {0}</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>michirizi ya satelaiti</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>Darks na flats</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>Bila folda ndogo</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>vipindi kutoka kwenye faili</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>kipindi “{0}”</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>Vikundi na Debayer</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>Seti za Registration</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>Hali Maalum</translation>
+    </message>
+    <message>
+      <source>MFDeconv</source>
+      <translation>MFDeconv</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>Mchapuo wa GPU</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>grafu ya alama ya kila sub; buruta mstari ili kuacha subs nje</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>Mfiduo ±{0} s</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>Mfiduo sawa</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>gain yoyote</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>gain ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>gain sawa</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>Debayer {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>Ukataji otomatiki {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>Bila ukataji otomatiki</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>plate solve</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>tabaka za rejection</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>maski za kila fremu</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>drop {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>Seti {0}</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>Seti moja (Default)</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>Stack ya comet</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>Hali ya Star-Trail</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>Mgawanyo wa bendi mbili (matrix)</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>Mgawanyo wa bendi mbili</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>hadi mizunguko {0}</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>azimio la juu {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>Faili moja kati ya hizi ni master flat, kwa hiyo imeenda kwenye Master Flats.</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>Faili moja kati ya hizi ni master dark, kwa hiyo imeenda kwenye Master Darks.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>Faili {0} kati ya hizi ni master flats, kwa hiyo zimeenda kwenye Master Flats.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>Faili {0} kati ya hizi ni master darks, kwa hiyo zimeenda kwenye Master Darks.</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>Huchunguza folda iliyochaguliwa (na folda ndogo wakati 'Tafuta kwenye folda ndogo' imewashwa) na kupanga kila fremu kwa IMAGETYP yake, au jina la folda yake:
+  • Darks  → kichupo cha Darks
+  • Flats  → kichupo cha Flats
+  • Lights → kichupo cha Lights
+  • Master darks na flats → orodha za Master Darks na Master Flats
+Stacks zilizokamilika huachwa nje, na faili zisizosema chochote huhesabiwa kama fremu za kichupo hiki, kwa hiyo kitufe hiki kinaweza kupokea folda ya upigaji picha iliyochanganyika. Ongeza Saraka iliyo chini badala yake huuliza faili kama hizo ni nini.</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>fremu za dark: {0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>master darks: {0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>fremu za flat: {0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>master flats: {0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>fremu za light: {0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>Imeongezwa: {0}.</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>Hakuna kilichoongezwa.</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> na {0} zaidi</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>Zimeachwa nje, kama stacks zilizokamilika au ramani badala ya fremu: {0}.</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>Faili 1 imeachwa nje kwa sababu haisemi kama ni light, dark au flat.</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>Faili zilizoachwa nje kwa sababu hazisemi kama ni lights, darks au flats: {0}.</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>Faili 1 haikuweza kusomwa.</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>Faili zisizoweza kusomwa: {0}.</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… na {0} zaidi</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>Faili Hizi ni Nini?</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>Faili 1 kwenye folda hii haisemi kama ni light, dark au flat: hakuna IMAGETYP kwenye header na hakuna jina la folda Lights, Darks au Flats.
+
+Iongezwe vipi?</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>Faili {0} kwenye folda hii hazisemi kama ni lights, darks au flats: hakuna IMAGETYP kwenye header na hakuna jina la folda Lights, Darks au Flats.
+
+Ziongezwe vipi?</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>Ongeza kama Lights</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>Folda nyingi za upigaji picha zisizo na IMAGETYP huwa na fremu za light.</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>Ongeza kama Darks</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>Fremu za dark, flat darks au fremu za bias.</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>Ongeza kama Flats</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Ziache Nje</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>Chagua Folda ya Fremu</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>Hakuna faili za FITS, XISF, TIFF au raw ya kamera zilizopatikana katika {0}.</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>Folda ndogo imezimwa, kwa hiyo folda zake ndogo hazikutafutwa.</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>Inasoma headers…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>Inasoma headers… {0} kati ya {1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>Inaongeza Darks kutoka Saraka…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>Inaongeza Flats kutoka Saraka…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>Inaongeza Lights kutoka Saraka…</translation>
     </message>
   </context>
   <context>
@@ -53966,6 +54516,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>Muhtasari wa matokeo. Vuta kwa kitufe cha kushoto kusogeza; zungusha gurudumu kukuza (shikilia Ctrl, Cmd kwenye Mac, kwa hatua kubwa zaidi) au tumia vitufe vya kukuza vilivyo hapo juu.</translation>
     </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>Mkunjo wa viwango juu ya histogram ya picha asili (mistari myembamba, hafifu) na ya matokeo (mistari minene, angavu) kwa R, G, B na luminance. Buruta mstari wa buluu, kijani au machungwa, au pembetatu yake, ili kuweka kiwango cha weusi, toni za kati na kiwango cha weupe. Ukisogeza kiwango cha weusi au cha weupe, toni za kati hubaki mahali palepale kwa uwiano. Ncha zilizotiwa kivuli hukatwa.</translation>
+    </message>
   </context>
   <context>
     <name>HistoryExplorerDialog</name>
@@ -60694,7 +61248,7 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
     </message>
     <message>
       <source>Gain</source>
-      <translation>Faida</translation>
+      <translation>Gain</translation>
     </message>
     <message>
       <source>Gain:</source>
@@ -63257,6 +63811,18 @@ vipi vilivyo hapa chini vinapatikana.</translation>
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>Ondoa alama kwenye Onyesha ramani ya mandharinyuma kwanza. Ni mwonekano wa uchunguzi, si matokeo ya kusukuma.</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>Endesha kwa resolution kamili na uandike matokeo kwenye mwonekano uliotajwa hapa chini. Baada ya kuingiza mwonekano uliopangwa, huo ni picha iliyoingizwa, na kubofya picha nyingine ya rangi huingiza upya kutoka kwake. Vinginevyo ni picha inayotumika.</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>Tumia huandika kwenye: hakuna picha iliyo wazi (hufungua mwonekano mpya)</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>Tumia huandika kwenye: {0}</translation>
     </message>
   </context>
   <context>
@@ -84477,6 +85043,10 @@ Iongeze kwenye uwanja unaotawaliwa na kitu kikubwa (M31, M42); ipunguze kwenye v
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>Ni marejeo pekee yaliyoletwa hadi sasa, kwa hiyo mwonekano huu bado haupo. Bofya 2. Modeli &amp; Sahihisha, kisha uutume.</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>Inakamilisha usahihishaji wa ubora kamili…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -84995,6 +85565,18 @@ Haipatikani kwa AxiomV3 (modeli hiyo husawazisha kila tile yenyewe).</translatio
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>SyQon CLI imetoka kwa msimbo {0}.</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>Tumia faili iliyohifadhiwa…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>Ingiza picha uliyohifadhi katika SyQon Studio wakati haiko kwenye folda ambayo SASpro inaifuatilia: ichague kutoka folda yoyote (FITS, TIFF au XISF).</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>Chagua picha uliyohifadhi katika SyQon Studio</translation>
     </message>
   </context>
   <context>
@@ -91758,7 +92340,7 @@ Mahali papya pamehifadhiwa — faili zilizokwisha hamishwa zinapatikana, na asil
     </message>
     <message>
       <source>Gain</source>
-      <translation>Faida</translation>
+      <translation>Gain</translation>
     </message>
     <message>
       <source>Global</source>
@@ -91806,7 +92388,7 @@ Mahali papya pamehifadhiwa — faili zilizokwisha hamishwa zinapatikana, na asil
     </message>
     <message>
       <source>Untick On to leave a layer out. Double-click a number to type it: Gain multiplies the layer's detail, Thr is a threshold in units of the layer's noise, Amount and Denoise run 0-1.</source>
-      <translation>Ondoa alama kwenye Washa kuacha tabaka nje. Bofya mara mbili namba kuiandika: Faida huzidisha maelezo ya tabaka, Kikomo ni kizingiti kwa vipimo vya kelele ya tabaka, Kiasi na Denoise ni 0-1.</translation>
+      <translation>Ondoa alama kwenye Washa kuacha tabaka nje. Bofya mara mbili namba kuiandika: Gain huzidisha maelezo ya tabaka, Kikomo ni kizingiti kwa vipimo vya kelele ya tabaka, Kiasi na Denoise ni 0-1.</translation>
     </message>
   </context>
   <context>
@@ -93837,6 +94419,22 @@ Ighairi na ufunge? (Inaweza kuchukua muda kidogo kumaliza kigae cha sasa.)</tran
 {0}</source>
       <translation>Picha imefunguliwa katika SyQon Studio. Ichakate hapo na uhifadhi matokeo kwenye folda hii; SASpro itayaingiza kutoka hapo. Ghairi huacha picha asili.
 {0}</translation>
+    </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>SASpro haikuweza kusoma {0}. Chagua faili nyingine, au bofya Ghairi.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>SyQon Studio ilifungwa mara moja. Ikiwa picha imefunguliwa kwenye dirisha la SyQon Studio, ichakate na uihifadhi hapo. Ikiwa haijafunguliwa, Studio haikuweza kuifungua: bofya Ghairi.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>SyQon Studio ilifungwa kabla matokeo hayajahifadhiwa kwenye folda ambayo SASpro inaifuatilia. Ikiwa uliyahifadhi mahali pengine, bofya Tumia faili iliyohifadhiwa… ili kuyaingiza; vinginevyo bofya Ghairi.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>SyQon Studio ilifungwa na msimbo wa kutoka {0} kabla matokeo hayajahifadhiwa. Picha asili imebaki.</translation>
     </message>
   </context>
   <context>
@@ -99248,6 +99846,197 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Kolaji ({0} × {1} px) imefunguliwa kama picha mpya.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>Hubadilisha mpangilio wa rejection kuwa Weighted Winsorized Sigma Clipping (huhifadhiwa). Hufanya kazi kwa kina chochote cha stack.</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>Bias inaweza kutolewa mara mbili</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>Tumia Bias Subtraction imewashwa, na lights hizi pia zinapata master dark. Master dark iliyoundwa kutoka darks ghafi tayari ina bias, kwa hiyo bias hutolewa mara mbili: background hushuka kwa kiwango cha bias na pixel zinazosukumwa chini ya sifuri hupotea. Iache imewashwa tu ikiwa bias iliondolewa kwenye master dark yako.</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>Zima Bias Subtraction</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>ESD haiwezi kuondoa chochote cha manufaa katika '{0}' (fremu {1})</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>ESD ni dhaifu katika '{0}' (fremu {1})</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD ndiyo rejection ya tahadhari zaidi na inahitaji takriban fremu {0} ili kuleta faida. Kwa fremu {1}, michirizi ya satelaiti na hot pixels zinaweza kubaki kwenye master. Winsorized hufanya kazi kwa kina chochote.</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>Kappa-Sigma haiwezi kuondoa chochote katika '{0}' (fremu {1})</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>Kwa fremu {0}, hakuna fremu inayoweza kuwa zaidi ya sigma {1:.2f} kutoka kwenye median, kwa hiyo hakuna kinachovuka kizingiti cha sigma {2:g}: michirizi ya satelaiti na hot pixels hubaki kwenye master. Kappa-Sigma inahitaji zaidi ya fremu {3} kwa mpangilio huu. Winsorized hufanya kazi kwa kina chochote.</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>Kappa {0:g} hutupa data nzuri</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>Kwa sigma {0:g}, takriban {1} ya thamani safi za kila pixel hutupwa pamoja na outliers, na kila mzunguko hukata zaidi. Chaguo-msingi ni {2:g}.</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>Weka Kappa kuwa {0:g}</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>Sigma {0:g} / {1:g} hutupa data nzuri</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>Kwa vizingiti hivi, takriban {0} ya thamani safi za kila pixel hutupwa pamoja na outliers. Chaguo-msingi ni {1:g} / {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>Weka Sigma kuwa {0:g} / {0:g}</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>Hakuna rejection</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>Michirizi ya satelaiti na ndege, miale ya anga (cosmic rays) na hot pixels zote huingia kwenye master: hakuna kinachotupwa.</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>Median ina kelele zaidi kuliko wastani</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>Median huzuia michirizi, lakini ina kelele hadi 25% zaidi kuliko wastani wa fremu zilezile, kana kwamba takriban theluthi moja yake iliachwa nje. Winsorized huondoa michirizi na huendelea kutumia wastani.</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>Trimmed Mean hutupa {0} ya thamani za kila pixel</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>Trim ya {0:g} huondoa sehemu hiyo kutoka kila mwisho wa thamani za kila pixel, nzuri au mbaya. Chaguo-msingi ni {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>Weka Trim kuwa {0:g}</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>Thamani ya Juu ni kwa ajili ya star trails</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>Huhifadhi fremu angavu zaidi kwenye kila pixel, kwa hiyo kila mchirizi wa satelaiti, hot pixel na kilele cha kelele huishia kwenye master. Hali ya Star Trail huitumia kwa makusudi; stack ya kawaida haipaswi kuitumia.</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>Uzito wa SNR unaweza kupendelea fremu mbaya zaidi</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>Hupima kelele pekee, bila sehemu ya signal, kwa hiyo chochote kinachoondoa photons hupata alama nzuri: umande, ukungu, au mawingu kwenye eneo lenye giza. Fremu iliyofifishwa vibaya inaweza kupata uzito zaidi kuliko fremu iliyo safi.</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>Badili kwenda Balanced</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>Idadi ya nyota × mduara × anga la giza × ukali (huhifadhiwa).</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>Zima CFA Drizzle</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>Huondoa alama kwenye CFA Drizzle: drizzle kisha hutumia fremu za kawaida zilizofanyiwa debayer.</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>CFA Drizzle kwenye fremu {0} katika '{1}'</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>CFA Drizzle inahitaji takriban fremu {0} kwa {1:g}× ili kufunika kila pixel ya matokeo; zikiwa chache, matokeo huonyesha mabaka.</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ Imerekebishwa</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>Kagua Kabla ya Kustack</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>Kabla ya Kuendesha</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>Mipangilio hii inaweza kupunguza ubora wa stack hii. Irekebishe hapa, au iache kama uliichagua kwa makusudi.</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>Mipangilio hii inaweza kupunguza ubora wa stack hii. Irekebishe hapa, au endesha hata hivyo kama uliichagua kwa makusudi.</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>Kagua mipangilio kabla ya kila uendeshaji</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Ondoa alama ili kuendesha bila kusimama huku. Ukurasa wa Pipeline bado huorodhesha mipangilio hii chini ya Endesha Pipeline Kamili. Iwashe tena katika Mipangilio ya Stacking &gt; Jumla.</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Endesha</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>Endesha Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>Huendesha na mipangilio ambayo haijarekebishwa.</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>Badili kwenda Winsorized</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>Drizzle Fremu za Debayer</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>Kwa uendeshaji huu pekee: hufanya drizzle ya fremu za kawaida zilizofanyiwa debayer badala ya pixel ghafi za CFA. Kisanduku cha CFA Drizzle hubaki kimewekwa alama.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
     </message>
   </context>
 </TS>

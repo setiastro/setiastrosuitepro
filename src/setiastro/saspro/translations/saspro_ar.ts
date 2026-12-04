@@ -26806,7 +26806,7 @@ macOS tip (Apple Silicon):
     </message>
     <message>
       <source>Auto-register &amp; integrate after calibration</source>
-      <translation>تسجيل وتكامل تلقائي بعد المعايرة</translation>
+      <translation>محاذاة وتكامل تلقائي بعد المعايرة</translation>
     </message>
     <message>
       <source>Average</source>
@@ -27694,7 +27694,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Enable Registration</source>
-      <translation>تمكين التسجيل</translation>
+      <translation>تمكين المحاذاة</translation>
     </message>
     <message>
       <source>Enable Star Trails</source>
@@ -27854,7 +27854,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Failed to register frame</source>
-      <translation>فشل في تسجيل الإطار</translation>
+      <translation>فشل في محاذاة الإطار</translation>
     </message>
     <message>
       <source>Failed to save session</source>
@@ -29246,7 +29246,7 @@ This will overwrite the current stacking configuration and restart the Stacking 
     </message>
     <message>
       <source>No comet center was selected. Registration has been cancelled so you can try again.</source>
-      <translation>لم يتم تحديد مركز مذنب. تم إلغاء التسجيل لذا يمكنك المحاولة مرة أخرى.</translation>
+      <translation>لم يتم تحديد مركز مذنب. تم إلغاء المحاذاة لذا يمكنك المحاولة مرة أخرى.</translation>
     </message>
     <message>
       <source>No file chosen.</source>
@@ -29676,7 +29676,7 @@ Step 2: install the correct build for your GPU</source>
     </message>
     <message>
       <source>Pass 1: Analysis &amp; Registration</source>
-      <translation>تمريرة 1: التحليل والتسجيل</translation>
+      <translation>تمريرة 1: التحليل والمحاذاة</translation>
     </message>
     <message>
       <source>Pass 2/3: Measuring noise levels…</source>
@@ -30174,27 +30174,27 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Register</source>
-      <translation>تسجيل</translation>
+      <translation>محاذاة</translation>
     </message>
     <message>
       <source>Register &amp; Integrate Images</source>
-      <translation>تسجيل وتكامل الصور</translation>
+      <translation>محاذاة وتكامل الصور</translation>
     </message>
     <message>
       <source>Register &amp;&amp; Integrate</source>
-      <translation>تسجيل وتكامل</translation>
+      <translation>محاذاة وتكامل</translation>
     </message>
     <message>
       <source>Register Images</source>
-      <translation>تسجيل الصور</translation>
+      <translation>محاذاة الصور</translation>
     </message>
     <message>
       <source>Register Only</source>
-      <translation>تسجيل فقط</translation>
+      <translation>محاذاة فقط</translation>
     </message>
     <message>
       <source>Register and Integrate Images</source>
-      <translation>تسجيل وتكامل الصور</translation>
+      <translation>محاذاة وتكامل الصور</translation>
     </message>
     <message>
       <source>Registered</source>
@@ -30202,43 +30202,43 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Registering...</source>
-      <translation>جاري التسجيل...</translation>
+      <translation>جاري المحاذاة...</translation>
     </message>
     <message>
       <source>Registration</source>
-      <translation>تسجيل</translation>
+      <translation>محاذاة</translation>
     </message>
     <message>
       <source>Registration Method</source>
-      <translation>طريقة التسجيل</translation>
+      <translation>طريقة المحاذاة</translation>
     </message>
     <message>
       <source>Registration Mode</source>
-      <translation>وضع التسجيل</translation>
+      <translation>وضع المحاذاة</translation>
     </message>
     <message>
       <source>Registration Settings</source>
-      <translation>إعدادات التسجيل</translation>
+      <translation>إعدادات المحاذاة</translation>
     </message>
     <message>
       <source>Registration complete</source>
-      <translation>اكتمل التسجيل</translation>
+      <translation>اكتملت المحاذاة</translation>
     </message>
     <message>
       <source>Registration failed</source>
-      <translation>فشل التسجيل</translation>
+      <translation>فشل المحاذاة</translation>
     </message>
     <message>
       <source>Registration failed for frame</source>
-      <translation>فشل التسجيل للإطار</translation>
+      <translation>فشل المحاذاة للإطار</translation>
     </message>
     <message>
       <source>Registration in progress…</source>
-      <translation>التسجيل قيد التقدم...</translation>
+      <translation>المحاذاة قيد التقدم...</translation>
     </message>
     <message>
       <source>Registration/Integration</source>
-      <translation>تسجيل/تكامل</translation>
+      <translation>محاذاة/تكامل</translation>
     </message>
     <message>
       <source>Regularization (lambda):</source>
@@ -30522,7 +30522,7 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Running Star Registration on {0} Light Frames…</source>
-      <translation>جاري تشغيل تسجيل النجوم على {0} إطارات Light...</translation>
+      <translation>جاري تشغيل محاذاة النجوم على {0} إطارات Light...</translation>
     </message>
     <message>
       <source>Running downsample solver (scale {0:.2f})</source>
@@ -30986,7 +30986,7 @@ Requires: ‘Create comet stack’ AND ‘Remove stars on comet-aligned frames�
     </message>
     <message>
       <source>Skip registration/alignment and use Maximum-Intensity projection for star trails</source>
-      <translation>تخطي التسجيل/المحاذاة واستخدام إسقاط الشدة القصوى لمسارات النجوم</translation>
+      <translation>تخطي المحاذاة واستخدام إسقاط الشدة القصوى لمسارات النجوم</translation>
     </message>
     <message>
       <source>Smoothness</source>
@@ -31498,7 +31498,7 @@ https://developer.nvidia.com/cuda-downloads</translation>
     </message>
     <message>
       <source>When checked, once calibration finishes the app will switch to Image Registration and run 'Register and Integrate Images' automatically.</source>
-      <translation>عند التحديد، بمجرد انتهاء المعايرة سيتحول التطبيق إلى تسجيل الصور ويشغل 'تسجيل وتكامل الصور' تلقائيا.</translation>
+      <translation>عند التحديد، بمجرد انتهاء المعايرة سيتحول التطبيق إلى محاذاة الصور ويشغل 'محاذاة وتكامل الصور' تلقائيا.</translation>
     </message>
     <message>
       <source>Width</source>
@@ -31716,7 +31716,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>ℹ️ Registration already in progress; auto-run skipped.</source>
-      <translation>ℹ️ التسجيل قيد التقدم بالفعل؛ تم تخطي التشغيل التلقائي.</translation>
+      <translation>ℹ️ المحاذاة قيد التقدم بالفعل؛ تم تخطي التشغيل التلقائي.</translation>
     </message>
     <message>
       <source>ℹ️ Single group spread {0:.3f}% &gt; tol {1:.2f}% → will normalize.</source>
@@ -31772,7 +31772,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏳ Registering…</source>
-      <translation>⏳ جاري التسجيل...</translation>
+      <translation>⏳ جاري المحاذاة...</translation>
     </message>
     <message>
       <source>⏸ Another job is running; ignoring extra click.</source>
@@ -31780,7 +31780,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏸ Registration already running; ignoring extra click.</source>
-      <translation>⏸ التسجيل قيد التشغيل بالفعل؛ تجاهل النقر الإضافي.</translation>
+      <translation>⏸ المحاذاة قيد التشغيل بالفعل؛ تجاهل النقر الإضافي.</translation>
     </message>
     <message>
       <source>▶️ Starting tile processing for group '{0}' ({1}s, {2}, session '{3}')</source>
@@ -31796,7 +31796,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚙️ Auto: starting registration &amp; integration…</source>
-      <translation>⚙️ تلقائي: بدء التسجيل والتكامل...</translation>
+      <translation>⚙️ تلقائي: بدء المحاذاة والتكامل...</translation>
     </message>
     <message>
       <source>⚙️ MFDeconv engine: {0}</source>
@@ -31824,7 +31824,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Auto register/integrate failed: {0}</source>
-      <translation>⚠️ فشل التسجيل/التكامل التلقائي: {0}</translation>
+      <translation>⚠️ فشل المحاذاة/التكامل التلقائي: {0}</translation>
     </message>
     <message>
       <source>⚠️ CFA Drizzle: low-count fallback → using Edge-Aware Interpolation for this run.</source>
@@ -31936,7 +31936,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Image registration failed: {0}</source>
-      <translation>⚠️ فشل تسجيل الصورة: {0}</translation>
+      <translation>⚠️ فشل محاذاة الصورة: {0}</translation>
     </message>
     <message>
       <source>⚠️ MEF save failed ({0}); falling back to single-HDU save.</source>
@@ -31976,7 +31976,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No frames found in the registration tree!</source>
-      <translation>⚠️ لم يتم العثور على إطارات في شجرة التسجيل!</translation>
+      <translation>⚠️ لم يتم العثور على إطارات في شجرة المحاذاة!</translation>
     </message>
     <message>
       <source>⚠️ No frames to stack; aborting.</source>
@@ -31988,7 +31988,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No light files to register!</source>
-      <translation>⚠️ لا توجد ملفات light للتسجيل!</translation>
+      <translation>⚠️ لا توجد ملفات light للمحاذاة!</translation>
     </message>
     <message>
       <source>⚠️ No light frames available for stacking!</source>
@@ -32272,7 +32272,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ All frames registered successfully!</source>
-      <translation>✅ تم تسجيل جميع الإطارات بنجاح!</translation>
+      <translation>✅ تمت محاذاة جميع الإطارات بنجاح!</translation>
     </message>
     <message>
       <source>✅ Auto-accept measured reference is enabled; using the measured best frame.</source>
@@ -32292,7 +32292,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ Comet seed set. Proceeding with registration…</source>
-      <translation>✅ تم تعيين بذرة المذنب. جاري متابعة التسجيل...</translation>
+      <translation>✅ تم تعيين بذرة المذنب. جاري متابعة المحاذاة...</translation>
     </message>
     <message>
       <source>✅ DEBUG: Added Master {0} -&gt; {1} under {2} with metadata: {3}</source>
@@ -32472,7 +32472,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>❌ Registration cancelled (no comet seed).</source>
-      <translation>❌ تم إلغاء التسجيل (لا توجد بذرة مذنب).</translation>
+      <translation>❌ تم إلغاء المحاذاة (لا توجد بذرة مذنب).</translation>
     </message>
     <message>
       <source>❌ {0}</source>
@@ -32544,7 +32544,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🌠 Star-Trail Mode enabled: skipping registration &amp; using max-value stack</source>
-      <translation>🌠 تم تمكين وضع مسار النجوم: تخطي التسجيل واستخدام تكديس القيمة القصوى</translation>
+      <translation>🌠 تم تمكين وضع مسار النجوم: تخطي المحاذاة واستخدام تكديس القيمة القصوى</translation>
     </message>
     <message>
       <source>🎉 CUDA: torch.cuda.is_available() → True, GPU ready.</source>
@@ -32736,7 +32736,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔄 Image Registration Started...</source>
-      <translation>🔄 بدء تسجيل الصورة...</translation>
+      <translation>🔄 بدء محاذاة الصورة...</translation>
     </message>
     <message>
       <source>🔄 Integrating Previously Registered Images…</source>
@@ -32780,7 +32780,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔥🚀Register and Integrate Images🔥🚀</source>
-      <translation>🔥🚀تسجيل وتكامل الصور🔥🚀</translation>
+      <translation>🔥🚀محاذاة وتكامل الصور🔥🚀</translation>
     </message>
     <message>
       <source>🔧 Applying corrections…</source>
@@ -33210,7 +33210,7 @@ Expect visible patches where coverage is sparse. Proceed with CFA drizzle anyway
     </message>
     <message>
       <source>Auto-register &amp;&amp; integrate after calibration</source>
-      <translation>تسجيل وتكامل تلقائي بعد المعايرة</translation>
+      <translation>محاذاة وتكامل تلقائي بعد المعايرة</translation>
     </message>
     <message>
       <source>Auto-show the Stacking Log</source>
@@ -36070,6 +36070,552 @@ Shallowest group: '{1}' with {2} frame(s). Winsorized Sigma Clipping works at ev
     <message>
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>توقّع رفضاً قليلاً جداً: قد تبقى مسارات الأقمار الصناعية والبكسلات الساخنة في ملف Master.</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>التحقق من الإعدادات قبل كل تشغيل</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>إضافة Darks…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>اختيار إطارات Dark (وكذلك Flat Darks وإطارات Bias) أو ملفات Master Dark. تذهب ملفات Master إلى قائمة Master Darks؛ والملف الذي ليس Dark يُعرض على تبويبه الخاص.</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>إضافة Flats…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>اختيار إطارات Flat أو ملفات Master Flat. تذهب ملفات Master إلى قائمة Master Flats؛ والملف الذي ليس Flat يُعرض على تبويبه الخاص.</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>إضافة Lights…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>اختيار إطارات Light. ملفات Master Dark أو Master Flat المختارة معها تذهب إلى قوائم Master الخاصة بها؛ وتُستبعد التكديسات النهائية (Master Lights).</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>إضافة دليل…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>إضافة كل إطار في مجلد، كلٌّ إلى مكانه: إطارات Dark وFlat وLight حسب IMAGETYP أو اسم المجلد (Darks، Flats، Lights)، وملفات Master (عندما يقول IMAGETYP إنها Master، أو عند وجود Master في اسم الملف) إلى قوائم Master. تُستبعد التكديسات النهائية، ويُسأل مرة واحدة عن الملفات التي لا تذكر نوعها.</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>المجلدات الفرعية</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>يفحص «إضافة دليل» المجلدات الفرعية أيضاً، متخطياً مجلدات مخرجات SASpro نفسه (Calibrated وAligned_Images وغيرها). مشترك بين تبويبات Darks وFlats وLights و«إضافة دليل» في الأسفل.</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>إضافة إطارات Dark خام وFlat Darks وإطارات Bias، أو ملفات Master Dark الموجودة لديك.</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>إضافة مجلد Dark…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>إضافة ملفات Dark…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>إضافة Master Dark…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>إضافة إطارات Flat خام، أو ملفات Master Flat الموجودة لديك.</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>إضافة مجلد Flat…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>إضافة ملفات Flat…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>إضافة Master Flat…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>إضافة إطارات Light التي تريد معايرتها وتكديسها.</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>إضافة مجلد Light…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>إضافة ملفات Light…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>فحص الإطارات الفرعية في Blink…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>محاذاة &amp;&amp; تكامل الكل</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>تكامل الكل (محاذاة مسبقًا)</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 تفاعلي</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>خطوات تتوقف وتعرض لك معاينة، لتقرر قبل أن يتابع التشغيل.</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>أثناء المعايرة، التوقف عند كل مجموعة وعرض معاينة تحدد فيها مدى قوة تطبيق Master Flat الخاص بها (0 = بلا، 1 = عادي، 2 = مضاعف).</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>معاينة التصحيح التجميلي على إطارات Light وضبط مدى شدة إزالته للبكسلات الساخنة والباردة؛ ثم تستخدم المعايرة هذه القيم.</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>بعد القياس، عرض رسم بياني لتقييم كل إطار فرعي مع خط تسحبه؛ وتُستبعد من التكديس الإطارات الفرعية التي تقع تحته. يلزم 10 إطارات فرعية على الأقل من المرشح نفسه.</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>يفتح القائمة، مع زر يصلح كل إعداد.</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>إضافة كل إطار Dark في مجلد (ومجلداته الفرعية عند تفعيل «المجلدات الفرعية»): إطارات Dark الخام وFlat Darks وإطارات Bias إلى تبويب Darks، وملفات Master Dark إلى قائمة Master Darks فيه. تذهب إطارات Flat وLight الموجودة هناك إلى تبويباتها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>اختيار إطارات Dark (وكذلك Flat Darks وإطارات Bias). تذهب ملفات Master Dark بينها إلى قائمة Master Darks.</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>إضافة ملفات Master Dark الموجودة لديك (FITS أو XISF)، بما فيها تلك التي لا يذكر اسمها أو ترويستها أنها Master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>دمج إطارات Dark الخام المحمّلة في ملفات Master Dark، كما يفعل «تحويل Darks تلك إلى Master Darks» في تبويب Darks. يقوم «تشغيل خط المعالجة الكامل» بذلك نيابةً عنك.</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>إضافة كل إطار Flat في مجلد (ومجلداته الفرعية عند تفعيل «المجلدات الفرعية»): إطارات Flat الخام إلى تبويب Flats، وملفات Master Flat إلى قائمة Master Flats فيه. تذهب إطارات Dark وLight الموجودة هناك إلى تبويباتها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>اختيار إطارات Flat. تذهب ملفات Master Flat بينها إلى قائمة Master Flats.</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>إضافة ملفات Master Flat الموجودة لديك (FITS أو XISF)، بما فيها تلك التي لا يذكر اسمها أو ترويستها أنها Master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>دمج إطارات Flat الخام المحمّلة في ملفات Master Flat، بعد طرح Dark أولاً، كما يفعل «تحويل Flats تلك إلى Master Flats» في تبويب Flats. يقوم «تشغيل خط المعالجة الكامل» بذلك نيابةً عنك.</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>إضافة كل إطار Light في مجلد (ومجلداته الفرعية عند تفعيل «المجلدات الفرعية»). تذهب إطارات Dark وFlat وملفات Master الموجودة هناك إلى تبويباتها وقوائمها الخاصة.</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>فتح إطارات Light المحمّلة في Blink. يقيّم زر «تعليم مسبق حسب الجودة» فيه كل إطار ويعلّم المشبوه منها (غيوم، استطالة النجوم، تركيز ضعيف)؛ ثم ينقلها «نقل جميع الصور المُعلَّمة» (انقر بزر الماوس الأيمن على القائمة) إلى مجلد تختاره، فتخرج من هذا التكديس أيضاً. لا يُنقل شيء ما لم تطلب ذلك.</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>محاذاة كل إطار Light معاير إلى إطار مرجعي وتكديسها في ملفات Master Light (واحد لكل مجموعة مرشح وتعرض)، كما يفعل «تسجيل وتكامل الصور» في تبويب تكامل الصور.</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>تكديس كل إطار محاذى مسبقاً، دون محاذاة جديدة، كما يفعل «تخطي المحاذاة والتكامل». لتكديس بعض المجموعات فقط، أزل الأخرى من تبويب تكامل الصور أولاً.</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>لم تُحمَّل أي إطارات Light. انقر «إضافة مجلد Light…» (أو «إضافة ملفات Light…»)، ثم شغّل خط المعالجة مجدداً.</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>التالي: «تشغيل خط المعالجة الكامل». يبني ملفات Master من أي إطارات Dark وFlat خام، ويعاير إطارات Light، ثم يحاذيها ويكاملها. أو نفّذ الخطوات واحدة تلو الأخرى بأزرار كل بطاقة.</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>إطارات Light المعايرة تنتظر في مجلد التكديس. التالي: «محاذاة &amp; تكامل الكل»، أو أضف إطارات Light لمعايرتها أولاً.</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>ابدأ من هنا: أضف إطارات Dark (وكذلك Flat Darks وإطارات Bias)، ثم إطارات Flat، ثم إطارات Light. لا توجد Darks أو Flats؟ انتقل مباشرة إلى «إضافة مجلد Light…»، أو استخدم «إضافة دليل…» في الأسفل لمجلد يحتويها جميعاً.</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>التالي: أضف إطارات Flat. لا توجد Flats؟ انتقل مباشرة إلى «إضافة مجلد Light…».</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>التالي: أضف إطارات Light التي تريد تكديسها.</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}. مراجعة…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ إعدادات قد تُنقص جودة هذا التكديس: {0}. مراجعة…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>أضف إطارات Light أولاً: يفتح Blink الإطارات المحمّلة هنا.</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>فحص الإطارات الفرعية في Blink</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>افتح Stacking Suite من النافذة الرئيسية لاستخدام Blink من هنا.</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>انقر «تعليم مسبق حسب الجودة» لتعليم الإطارات المشبوهة، وافحصها، ثم انقر بزر الماوس الأيمن على القائمة واستخدم «نقل جميع الصور المُعلَّمة» لنقلها إلى مجلد تختاره. تخرج الإطارات المنقولة من قائمة Stacking Suite أيضاً.</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>قبل بدء «تشغيل خط المعالجة الكامل» أو «معايرة Lights» أو «محاذاة وتكامل الصور» أو
+«تخطي المحاذاة والتكامل»، اعرض الإعدادات التي قد تُنقص جودة هذا التكديس
+(ESD أو كابا-سيجما على عدد قليل جداً من الإطارات، لا رفض، ترجيح SNR،
+CFA drizzle على عدد قليل جداً من الإطارات، طرح Bias مرتين…)،
+مع زر يصلح كلاً منها.
+
+متوقف: يبدأ التشغيل فوراً. تظل صفحة خط المعالجة تسردها.</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>يفحص «إضافة دليل Dark» المجلد (والمجلدات الفرعية إن كانت مفعّلة) ويفرز الإطارات حسب IMAGETYP: تبقى darks هنا، وتذهب flats إلى تبويب Flats، وتذهب lights إلى تبويب Lights، وتذهب ملفات Master Dark وMaster Flat إلى قوائم Master.</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>التحميل والجلسات</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>فتح إطارات Light المحمّلة في Blink لتعليم الإطارات الفرعية الضعيفة (غيوم، استطالة النجوم، تركيز). الإطارات التي تنقلها من هناك تخرج من هذه القائمة أيضاً.</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>تصحيح تجميلي</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>Pedestal {0}</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>مسارات الأقمار الصناعية</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>Darks وFlats</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>بلا مجلدات فرعية</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>الجلسات من الملفات</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>الجلسة «{0}»</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>التجميع وDebayer</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>مجموعات المحاذاة</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>أوضاع خاصة</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>تسريع GPU</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>رسم بياني لتقييم كل إطار فرعي؛ اسحب الخط لاستبعاد إطارات فرعية</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>التعرض ±{0} ث</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>نفس التعرض</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>أي كسب</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>الكسب ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>نفس الكسب</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>Debayer {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>قص تلقائي {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>بلا قص تلقائي</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>حل اللوحة</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>طبقات الرفض</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>أقنعة لكل إطار</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>إسقاط {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>المجموعات: {0}</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>مجموعة واحدة (افتراضية)</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>تكديس المذنب</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>وضع مسارات النجوم</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>فصل ثنائي النطاق (مصفوفة)</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>فصل ثنائي النطاق</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>تكرارات حتى {0}</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>دقة فائقة {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>أحد هذه الملفات هو Master Flat، لذا ذهب إلى Master Flats.</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>أحد هذه الملفات هو Master Dark، لذا ذهب إلى Master Darks.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>{0} من هذه الملفات هي Master Flat، لذا ذهبت إلى Master Flats.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>{0} من هذه الملفات هي Master Dark، لذا ذهبت إلى Master Darks.</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>يفحص المجلد المحدد (والمجلدات الفرعية عند تفعيل «تكرار المجلدات الفرعية») ويفرز كل إطار حسب IMAGETYP الخاص به، أو اسم مجلده:
+  • Darks  → تبويب Darks
+  • Flats  → تبويب Flats
+  • Lights → تبويب Lights
+  • Master Darks وMaster Flats → قائمتا Master Darks وMaster Flats
+تُستبعد التكديسات النهائية، والملفات التي لا تذكر نوعها تُعدّ من إطارات هذا التبويب، لذا يمكن لهذا الزر أن يأخذ مجلد التقاط مختلطاً. أما «إضافة دليل» في الأسفل فيسأل عن هذه الملفات بدلاً من ذلك.</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>إطارات Dark: {0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>ملفات Master Dark: {0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>إطارات Flat: {0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>ملفات Master Flat: {0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>إطارات Light: {0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>تمت الإضافة: {0}.</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>لم تتم إضافة شيء.</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> و{0} أخرى</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>استُبعدت، لكونها تكديسات نهائية أو خرائط وليست إطارات: {0}.</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>استُبعد ملف واحد لا يذكر إن كان إطار Light أو Dark أو Flat.</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>استُبعدت ملفات لا تذكر إن كانت إطارات Light أو Dark أو Flat (العدد: {0}).</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>تعذّرت قراءة ملف واحد.</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>ملفات تعذّرت قراءتها: {0}.</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… و{0} أخرى</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>ما هذه الملفات؟</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>ملف واحد في هذا المجلد لا يذكر إن كان إطار Light أو Dark أو Flat: لا يوجد IMAGETYP في الترويسة ولا اسم مجلد Lights أو Darks أو Flats.
+
+كيف يُضاف؟</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>ملفات في هذا المجلد (العدد: {0}) لا تذكر إن كانت إطارات Light أو Dark أو Flat: لا يوجد IMAGETYP في الترويسة ولا اسم مجلد Lights أو Darks أو Flats.
+
+كيف تُضاف؟</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>إضافة كـ Lights</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>معظم مجلدات الالتقاط التي تخلو من IMAGETYP تحتوي على إطارات Light.</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>إضافة كـ Darks</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>إطارات Dark أو Flat Darks أو إطارات Bias.</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>إضافة كـ Flats</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>استبعادها</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>حدد مجلد إطارات</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>لم يُعثر على ملفات FITS أو XISF أو TIFF أو RAW الكاميرا في {0}.</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>«المجلدات الفرعية» متوقف، لذا لم يُبحث في مجلداته الفرعية.</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>جاري قراءة الترويسات…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>جاري قراءة الترويسات… {0} من {1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>إضافة Darks من الدليل…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>إضافة Flats من الدليل…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>إضافة Lights من الدليل…</translation>
     </message>
   </context>
   <context>
@@ -54769,6 +55315,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>معاينة النتيجة. اسحب بالزر الأيسر للتحريك؛ ودوّر العجلة للتكبير (اضغط مع الاستمرار على Ctrl، أو Cmd على Mac، لخطوات أكبر) أو استخدم أزرار التكبير أعلاه.</translation>
     </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>منحنى المستويات فوق المدرج التكراري للأصل (خطوط رفيعة باهتة) وللنتيجة (خطوط سميكة ساطعة)، لـ R وG وB والنصوع. اسحب خطًا أزرق أو أخضر أو برتقاليًا، أو مثلثه، لضبط النقطة السوداء والدرجات المتوسطة والنقطة البيضاء. عند تحريك النقطة السوداء أو البيضاء تبقى الدرجات المتوسطة في الموضع النسبي نفسه. الطرفان المظللان يُقتطعان.</translation>
+    </message>
   </context>
   <context>
     <name>HistoryExplorerDialog</name>
@@ -64036,6 +64586,18 @@ V1 هو النقل الأصلي لـ PixelMath.
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>ألغِ تحديد «إظهار خريطة الخلفية» أولًا. إنها عرض تشخيصي، وليست نتيجة للإرسال.</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>التشغيل بالدقة الكاملة وكتابة النتيجة في العرض المذكور أدناه. بعد استيراد عرض معيّن تكون هي الصورة المستوردة، والنقر على صورة ملونة أخرى يعيد الاستيراد منها. وإلا فهي الصورة النشطة.</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>التطبيق يكتب في: لا توجد صورة مفتوحة (يفتح عرضًا جديدًا)</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>التطبيق يكتب في: {0}</translation>
     </message>
   </context>
   <context>
@@ -83518,7 +84080,7 @@ All filters: {7} / {8} subs rejected</source>
     </message>
     <message>
       <source>Registration</source>
-      <translation>تسجيل</translation>
+      <translation>محاذاة</translation>
     </message>
     <message>
       <source>SIFT feature fallback (soft texture)</source>
@@ -85108,6 +85670,10 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>تم جلب المرجع فقط حتى الآن، لذا لا يوجد هذا العرض بعد. انقر «2. النمذجة &amp; التصحيح»، ثم أرسله.</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>جارٍ إنهاء التصحيح بالدقة الكاملة…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -85626,6 +86192,18 @@ Not available for AxiomV3 (that model normalizes each tile itself).</source>
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>خرج SyQon CLI برمز {0}.</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>استخدام الملف المحفوظ…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>استيراد الصورة التي حفظتها في SyQon Studio عندما لا تكون في المجلد الذي يراقبه SASpro: اخترها من أي مجلد (FITS أو TIFF أو XISF).</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>اختر الصورة التي حفظتها في SyQon Studio</translation>
     </message>
   </context>
   <context>
@@ -94382,6 +94960,22 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <translation>الصورة مفتوحة في SyQon Studio. عالجها هناك واحفظ النتيجة في هذا المجلد، وسيستوردها SASpro من هناك. الإلغاء يُبقي الصورة الأصلية.
 {0}</translation>
     </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>تعذّر على SASpro قراءة {0}. اختر ملفًا آخر، أو انقر على إلغاء.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>أُغلق SyQon Studio فورًا. إذا كانت الصورة مفتوحة في نافذة SyQon Studio، فعالجها واحفظها هناك. وإن لم تكن مفتوحة، فقد تعذّر على Studio فتحها: انقر على إلغاء.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>أُغلق SyQon Studio قبل حفظ نتيجة في المجلد الذي يراقبه SASpro. إذا حفظتها في مكان آخر، فانقر على استخدام الملف المحفوظ… لاستيرادها؛ وإلا فانقر على إلغاء.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>أُغلق SyQon Studio برمز الخروج {0} قبل حفظ أي نتيجة. بقيت الصورة الأصلية كما هي.</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonStudioHubPage</name>
@@ -99704,6 +100298,197 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>تم فتح الكولاج ({0} × {1} px) كصورة جديدة.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>يضبط الرفض على قص سيجما مرجح Winsorized (ويُحفظ). يعمل عند أي عمق للتكديس.</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>قد يُطرح Bias مرتين</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>«تطبيق طرح Bias» مفعّل، وإطارات Light هذه تحصل أيضاً على Master Dark. إن Master Dark المبني من إطارات Dark خام يحتوي على Bias أصلاً، لذا يُطرح مرتين: تنخفض الخلفية بمقدار مستوى Bias وتضيع البكسلات التي دُفعت تحت الصفر. أبقِه مفعّلاً فقط إذا كان Bias قد أُزيل من Master Dark لديك.</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>إيقاف طرح Bias</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>لا يستطيع ESD رفض أي شيء مفيد في '{0}' (الإطارات: {1})</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>ESD ضعيف في '{0}' (الإطارات: {1})</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD هو أكثر طرق الرفض حذراً، ويحتاج إلى نحو {0} من الإطارات ليؤتي ثماره. عندما يكون عدد الإطارات {1} قد تبقى مسارات الأقمار الصناعية والبكسلات الساخنة في Master. يعمل Winsorized عند أي عمق.</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>لا يستطيع كابا-سيجما رفض أي شيء في '{0}' (الإطارات: {1})</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>عندما يكون عدد الإطارات {0} لا يمكن لأي إطار أن يبتعد عن الوسيط أكثر من {1:.2f} سيجما، فلا شيء يتجاوز حد {2:g} سيجما: تبقى مسارات الأقمار الصناعية والبكسلات الساخنة في Master. يحتاج كابا-سيجما عند هذا الإعداد إلى أكثر من {3} من الإطارات. يعمل Winsorized عند أي عمق.</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>كابا {0:g} يستبعد بيانات جيدة</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>عند {0:g} سيجما يُستبعد نحو {1} من القيم النظيفة لكل بكسل مع القيم المتطرفة، وكل تكرار يقص المزيد. القيمة الافتراضية {2:g}.</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>تعيين كابا إلى {0:g}</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>سيجما {0:g} / {1:g} يستبعد بيانات جيدة</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>عند هذه العتبات يُستبعد نحو {0} من القيم النظيفة لكل بكسل مع القيم المتطرفة. القيمة الافتراضية {1:g} / {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>تعيين سيجما إلى {0:g} / {0:g}</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>لا رفض</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>مسارات الأقمار الصناعية والطائرات والأشعة الكونية والبكسلات الساخنة كلها تدخل في Master: لا يُستبعد شيء.</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>الوسيط أكثر ضوضاء من المتوسط</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>يُبقي الوسيط المسارات خارجاً، لكن ضوضاءه أعلى بنسبة تصل إلى 25% من متوسط الإطارات نفسها، كأن نحو ثلثها قد استُبعد. يزيل Winsorized المسارات ويحافظ على التوسيط.</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>متوسط مقصوص يستبعد {0} من قيم كل بكسل</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>القص بمقدار {0:g} يُسقط هذه الحصة من كل طرف من قيم كل بكسل، جيدة كانت أو سيئة. القيمة الافتراضية {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>تعيين القص إلى {0:g}</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>أعلى قيمة مخصصة لمسارات النجوم</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>يحتفظ بالإطار الأسطع عند كل بكسل، فينتهي كل مسار قمر صناعي وكل بكسل ساخن وكل ذروة ضوضاء في Master. يستخدمه وضع مسارات النجوم عن قصد؛ أما التكديس العادي فلا ينبغي له ذلك.</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>ترجيح SNR قد يفضّل أسوأ الإطارات</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>يقيّم الضوضاء وحدها دون أي حد للإشارة، فكل ما يُنقص الفوتونات ينال تقييماً جيداً: الندى أو الضباب أو الغيوم في موقع مظلم. قد يفوق وزنُ إطار خافت بشدة وزنَ إطار صافٍ.</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>التبديل إلى متوازن</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>عدد النجوم × الاستدارة × السماء المظلمة × الحدة (ويُحفظ).</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>إيقاف CFA Drizzle</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>يلغي تحديد CFA Drizzle: عندها يستخدم Drizzle الإطارات العادية بعد Debayer.</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>CFA Drizzle في '{1}' (الإطارات: {0})</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>يحتاج CFA Drizzle إلى نحو {0} من الإطارات عند {1:g}× لتغطية كل بكسل إخراج؛ ومع عدد أقل تظهر رقع في النتيجة.</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ تم الإصلاح</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>التحقق قبل التكديس</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>قبل التشغيل</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>قد تُنقص هذه الإعدادات جودة هذا التكديس. أصلحها هنا، أو أبقِها إن كنت اخترتها عن قصد.</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>قد تُنقص هذه الإعدادات جودة هذا التكديس. أصلحها هنا، أو شغّل على أي حال إن كنت اخترتها عن قصد.</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>التحقق من الإعدادات قبل كل تشغيل</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>ألغِ التحديد للتشغيل دون هذا التوقف. تظل صفحة خط المعالجة تسرد هذه الإعدادات تحت «تشغيل خط المعالجة الكامل». أعد تفعيله من «إعدادات التكديس &gt; عام».</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>التشغيل على أي حال</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>يشغّل بالإعدادات التي لم تُصلَح.</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>التبديل إلى Winsorized</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>Drizzle على الإطارات بعد Debayer</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>لهذا التشغيل فقط: يطبّق Drizzle على الإطارات العادية بعد Debayer بدلاً من بكسلات CFA الخام. يبقى مربع CFA Drizzle محدداً.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>تشغيل</translation>
     </message>
   </context>
 </TS>

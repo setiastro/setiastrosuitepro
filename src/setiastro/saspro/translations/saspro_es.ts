@@ -36403,6 +36403,560 @@ Grupo menos profundo: '{1}' con {2} cuadro(s). Winsorized Sigma Clipping funcion
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>Espere muy pocos rechazos: las trazas de satélites y los píxeles calientes pueden quedarse en el master.</translation>
     </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>Comprobar ajustes antes de cada ejecución</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>Añadir darks…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>Elija darks (también darks de flat y bias) o master darks. Los masters van a la lista Master Darks; un archivo que no sea un dark se ofrece a su propia pestaña.</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>Añadir flats…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>Elija flats o master flats. Los masters van a la lista Master Flats; un archivo que no sea un flat se ofrece a su propia pestaña.</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>Añadir lights…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>Elija lights. Los master darks o flats elegidos junto con ellos van a sus listas de masters; los apilados terminados (master lights) se dejan fuera.</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>Añadir directorio…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>Añade todos los cuadros de una carpeta, cada uno a su sitio: darks, flats y lights según su IMAGETYP o el nombre de la carpeta (Darks, Flats, Lights), y los masters (IMAGETYP dice Master, o Master en el nombre del archivo) a las listas de masters. Los apilados terminados se dejan fuera, y sobre los archivos que no indican nada se pregunta una sola vez.</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>Subcarpetas</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>Añadir directorio explora también las subcarpetas, omitiendo las carpetas de salida propias de SASpro (Calibrated, Aligned_Images, etc.). Compartido por las pestañas Darks, Flats y Lights y por Añadir directorio en la parte inferior.</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>Añada darks sin procesar, darks de flat y bias, o master darks que ya tenga.</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>Añadir carpeta de darks…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>Añadir archivos de darks…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>Añadir master dark…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>Añada flats sin procesar, o master flats que ya tenga.</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>Añadir carpeta de flats…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>Añadir archivos de flats…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>Añadir master flat…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>Añada los lights que desea calibrar y apilar.</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>Añadir carpeta de lights…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>Añadir archivos de lights…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>Comprobar subs en Blink…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>Registrar &amp;&amp; integrar todo</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>Integrar todo (ya alineados)</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 Interactivo</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>Pasos que se detienen y le muestran una vista previa, para que usted decida antes de que la ejecución continúe.</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>Durante la calibración, se detiene en cada grupo y muestra una vista previa donde usted ajusta con qué intensidad se aplica su master flat (0 = nada, 1 = normal, 2 = doble).</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>Previsualice la corrección cosmética en sus lights y ajuste con qué fuerza elimina los píxeles calientes y fríos; la calibración usa después esos valores.</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>Tras la medición, muestra un gráfico con la puntuación de cada sub y una línea que usted arrastra; los subs por debajo de ella se dejan fuera del apilado. Necesita al menos 10 subs de un filtro.</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>Abre la lista, con un botón que corrige cada uno.</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>Añade todos los darks de una carpeta (y de sus subcarpetas cuando Subcarpetas está activado): darks sin procesar, darks de flat y bias a la pestaña Darks, y master darks a su lista Master Darks. Los flats y lights que se encuentren allí van a sus propias pestañas.</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>Elija darks (también darks de flat y bias). Los master darks que haya entre ellos van a la lista Master Darks.</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>Añade master darks que ya tenga (FITS o XISF), incluidos aquellos cuyo nombre o encabezado no indica que son master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>Combina los darks sin procesar cargados en master darks, como hace Convertir Esos Darks en Master Darks en la pestaña Darks. Ejecutar proceso completo lo hace por usted.</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>Añade todos los flats de una carpeta (y de sus subcarpetas cuando Subcarpetas está activado): flats sin procesar a la pestaña Flats, y master flats a su lista Master Flats. Los darks y lights que se encuentren allí van a sus propias pestañas.</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>Elija flats. Los master flats que haya entre ellos van a la lista Master Flats.</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>Añade master flats que ya tenga (FITS o XISF), incluidos aquellos cuyo nombre o encabezado no indica que son master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>Combina los flats sin procesar cargados en master flats, restando primero el dark, como hace Convertir Esos Flats en Master Flats en la pestaña Flats. Ejecutar proceso completo lo hace por usted.</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>Añade todos los lights de una carpeta (y de sus subcarpetas cuando Subcarpetas está activado). Los darks, flats y masters que se encuentren allí van a sus propias pestañas y listas.</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>Abre los lights cargados en Blink. Allí, el botón Premarcar por calidad evalúa cada cuadro y marca los sospechosos (nubes, estrellas alargadas, desenfoque); después, Mover Todas las Imágenes Marcadas (clic derecho en la lista) los mueve a la carpeta que usted elija, y también salen de este apilado. No se mueve nada a menos que usted lo pida.</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>Alinea cada light calibrado con un cuadro de referencia y los apila en master lights (uno por grupo de filtro y exposición), como hace Registrar e Integrar Imágenes en la pestaña Integración de Imagen.</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>Apila todos los cuadros que ya están alineados, sin volver a registrarlos, como hace Omitir registro e integrar. Para apilar solo algunos grupos, quite primero los demás en la pestaña Integración de Imagen.</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>No hay lights cargados. Haga clic en Añadir carpeta de lights… (o Añadir archivos de lights…) y luego vuelva a ejecutar el proceso.</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>Siguiente: Ejecutar proceso completo. Crea los masters a partir de los darks y flats sin procesar que haya, calibra los lights y luego los registra e integra. O siga los pasos de uno en uno con los botones de cada tarjeta.</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>Hay lights calibrados esperando en la carpeta de apilado. Siguiente: Registrar &amp; integrar todo, o añada primero lights para calibrar.</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>Empiece aquí: añada sus darks (también darks de flat y bias), luego sus flats y luego sus lights. ¿Sin darks ni flats? Vaya directamente a Añadir carpeta de lights…, o use Añadir directorio… en la parte inferior para una carpeta que los contenga todos.</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>Siguiente: añada sus flats. ¿Sin flats? Vaya directamente a Añadir carpeta de lights…</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>Siguiente: añada los lights que desea apilar.</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}. Revisar…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ {0} ajustes pueden restar calidad a este apilado. Revisar…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>Añada primero sus lights: Blink abre los cuadros cargados aquí.</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>Comprobar subs en Blink</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>Abra Stacking Suite desde la ventana principal para usar Blink desde aquí.</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>Haga clic en Premarcar por calidad para marcar los cuadros sospechosos, revíselos y luego haga clic derecho en la lista y use Mover Todas las Imágenes Marcadas para moverlos a la carpeta que elija. Los cuadros movidos también salen de la lista de Stacking Suite.</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Antes de que se inicie Ejecutar proceso completo, Calibrar lights,
+Registrar e Integrar Imágenes u Omitir registro e integrar, muestra los ajustes
+que restarían calidad a este apilado (ESD o Kappa-Sigma con muy pocos cuadros,
+sin rechazo, ponderación por SNR, drizzle CFA con muy pocos cuadros, bias restado
+dos veces…), cada uno con un botón que lo corrige.
+
+Desactivado: las ejecuciones empiezan de inmediato. La página Proceso los sigue mostrando.</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>Añadir Directorio Dark explora la carpeta (y subcarpetas si está habilitado) y ordena los cuadros por IMAGETYP: los darks se quedan aquí, los flats van a la pestaña Flats, los lights a la pestaña Lights, y los master darks y flats a las listas de masters.</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>Carga y sesiones</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>Abre los lights cargados en Blink para marcar los subs malos (nubes, estrellas alargadas, enfoque). Los cuadros que mueva allí a otra carpeta también salen de esta lista.</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>Corrección cosmética</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>pedestal {0}</translation>
+    </message>
+    <message>
+      <source>bias</source>
+      <translation>bias</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>trazas de satélites</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>Darks y flats</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>Sin subcarpetas</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>sesiones de los archivos</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>sesión “{0}”</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>Agrupación y debayer</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>Conjuntos de registro</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>Modos especiales</translation>
+    </message>
+    <message>
+      <source>MFDeconv</source>
+      <translation>MFDeconv</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>Aceleración GPU</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>un gráfico con la puntuación de cada sub; arrastre la línea para dejar subs fuera</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>Exposición ±{0} s</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>Misma exposición</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>cualquier ganancia</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>ganancia ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>misma ganancia</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>Debayer {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>Auto-recorte {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>Sin auto-recorte</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>astrometría</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>capas de rechazo</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>máscaras por cuadro</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>gota {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>{0} conjuntos</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>Un conjunto (Predeterminado)</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>Apilado de cometa</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>Modo Star-Trail</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>Separación dual-band (matriz)</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>Separación dual-band</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>hasta {0} iteraciones</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>superresolución {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>Uno de estos archivos es un master flat, así que ha ido a Master Flats.</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>Uno de estos archivos es un master dark, así que ha ido a Master Darks.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>{0} de estos archivos son master flats, así que han ido a Master Flats.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>{0} de estos archivos son master darks, así que han ido a Master Darks.</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>Explora la carpeta seleccionada (y las subcarpetas cuando 'Recursión subcarpetas' está activado) y ordena cada cuadro por su IMAGETYP o por el nombre de su carpeta:
+  • Darks  → pestaña Darks
+  • Flats  → pestaña Flats
+  • Lights → pestaña Lights
+  • Master darks y flats → las listas Master Darks y Master Flats
+Los apilados terminados se dejan fuera, y los archivos que no indican nada cuentan como cuadros de esta pestaña, así que este botón admite una carpeta de captura mixta. Añadir directorio, en la parte inferior, pregunta en cambio qué son esos archivos.</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>darks: {0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>master darks: {0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>flats: {0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>master flats: {0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>lights: {0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>Añadidos — {0}.</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>No se añadió nada.</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> y {0} más</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>Dejados fuera por ser apilados terminados o mapas, no cuadros: {0}.</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>Se dejó fuera 1 archivo que no indica si es un light, un dark o un flat.</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>Archivos dejados fuera porque no indican si son lights, darks o flats: {0}.</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>No se pudo leer 1 archivo.</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>Archivos que no se pudieron leer: {0}.</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… y {0} más</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>¿Qué son estos archivos?</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>1 archivo de esta carpeta no indica si es un light, un dark o un flat: no tiene IMAGETYP en el encabezado ni un nombre de carpeta Lights, Darks o Flats.
+
+¿Cómo debe añadirse?</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>{0} archivos de esta carpeta no indican si son lights, darks o flats: no tienen IMAGETYP en el encabezado ni un nombre de carpeta Lights, Darks o Flats.
+
+¿Cómo deben añadirse?</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>Añadir como lights</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>La mayoría de las carpetas de captura sin IMAGETYP contienen lights.</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>Añadir como darks</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>Darks, darks de flat o bias.</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>Añadir como flats</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Dejarlos fuera</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>Seleccionar una carpeta de cuadros</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>No se encontraron archivos FITS, XISF, TIFF ni RAW de cámara en {0}.</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>Subcarpetas está desactivado, así que no se buscó en sus subcarpetas.</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>Leyendo encabezados…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>Leyendo encabezados… {0} de {1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>Añadiendo darks desde el directorio…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>Añadiendo flats desde el directorio…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>Añadiendo lights desde el directorio…</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikesDialogPro</name>
@@ -54785,6 +55339,10 @@ Suéltelo directamente sobre una imagen para aplicarla sin interfaz.</translatio
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>Vista previa del resultado. Arrastre con el botón izquierdo para desplazar; gire la rueda para hacer zoom (mantenga Ctrl, Cmd en un Mac, para pasos mayores) o use los botones de zoom de arriba.</translation>
     </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>Curva de niveles sobre el histograma del original (líneas finas y tenues) y del resultado (líneas gruesas y brillantes) para R, G, B y la luminancia. Arrastre una línea azul, verde o naranja, o su triángulo, para ajustar el punto negro, los medios tonos y el punto blanco. Al mover el punto negro o el blanco, los medios tonos conservan su posición relativa. Los extremos sombreados se recortan.</translation>
+    </message>
   </context>
   <context>
     <name>HistoryExplorerDialog</name>
@@ -64076,6 +64634,18 @@ controles disponibles más abajo.</translation>
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>Desmarque primero Mostrar mapa de fondo. Es una vista de diagnóstico, no un resultado que enviar.</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>Se ejecuta a resolución completa y escribe el resultado en la vista indicada debajo. Tras importar una vista asignada, es la imagen importada, y al hacer clic en otra imagen en color se vuelve a importar desde ella. Si no, es la imagen activa.</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>Aplicar escribe en: ninguna imagen abierta (abre una vista nueva)</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>Aplicar escribe en: {0}</translation>
     </message>
   </context>
   <context>
@@ -85296,6 +85866,10 @@ Súbala en un campo dominado por un objeto grande (M31, M42); bájela en campos 
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>Hasta ahora solo se ha obtenido la referencia, así que esta vista aún no existe. Haga clic en 2. Modelar &amp; corregir y luego envíela.</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>Terminando la corrección a resolución completa…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -85814,6 +86388,18 @@ No disponible para AxiomV3 (ese modelo normaliza cada tesela por sí mismo).</tr
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>La CLI de SyQon terminó con el código {0}.</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>Usar archivo guardado…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>Importa la imagen que guardó en SyQon Studio cuando no está en la carpeta que SASpro vigila: elíjala en cualquier carpeta (FITS, TIFF o XISF).</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>Elija la imagen que guardó en SyQon Studio</translation>
     </message>
   </context>
   <context>
@@ -94657,6 +95243,22 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <translation>La imagen está abierta en SyQon Studio. Procésela allí y guarde el resultado en esta carpeta; SASpro lo importa desde ahí. Cancelar conserva la imagen original.
 {0}</translation>
     </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>SASpro no pudo leer {0}. Elija otro archivo o haga clic en Cancelar.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>SyQon Studio se cerró de inmediato. Si la imagen está abierta en una ventana de SyQon Studio, procésela y guárdela allí. Si no lo está, Studio no pudo abrirla: haga clic en Cancelar.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>SyQon Studio se cerró antes de que se guardara un resultado en la carpeta que SASpro vigila. Si lo guardó en otro lugar, haga clic en Usar archivo guardado… para importarlo; si no, haga clic en Cancelar.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>SyQon Studio se cerró con el código de salida {0} antes de que se guardara un resultado. Se conservó la imagen original.</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonStudioHubPage</name>
@@ -100067,6 +100669,197 @@ estrella pulsante, mínimo para una binaria eclipsante).</translation>
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Se abrió el collage ({0} × {1} px) como imagen nueva.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>Cambia el rechazo a Sigma Clipping Winsorizado Ponderado (se guarda). Funciona con cualquier profundidad de apilado.</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>El bias puede restarse dos veces</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>Aplicar Sustracción Bias está activado y estos lights también reciben un master dark. Un master dark creado a partir de darks sin procesar ya contiene el bias, así que se resta dos veces: el fondo desciende el equivalente al nivel del bias y los píxeles que quedan por debajo de cero se pierden. Déjelo activado solo si a su master dark se le quitó el bias.</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>Desactivar sustracción bias</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>ESD no puede rechazar nada útil en '{0}' ({1} cuadros)</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>ESD es débil en '{0}' ({1} cuadros)</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD es el rechazo más prudente y necesita unos {0} cuadros para dar resultado. Con {1} cuadros, las trazas de satélites y los píxeles calientes pueden quedarse en el master. Winsorized funciona con cualquier profundidad.</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>Kappa-Sigma no puede rechazar nada en '{0}' ({1} cuadros)</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>Con {0} cuadros, ningún cuadro puede alejarse más de {1:.2f} sigma de la mediana, así que nada supera el umbral de {2:g} sigma: las trazas de satélites y los píxeles calientes se quedan en el master. Kappa-Sigma necesita más de {3} cuadros con este ajuste. Winsorized funciona con cualquier profundidad.</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>Kappa {0:g} descarta datos buenos</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>A {0:g} sigma, cerca del {1} de los valores limpios de cada píxel se descartan junto con los valores atípicos, y cada iteración recorta más. El valor predeterminado es {2:g}.</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>Poner Kappa en {0:g}</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>Sigma {0:g} / {1:g} descarta datos buenos</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>Con estos umbrales, cerca del {0} de los valores limpios de cada píxel se descartan junto con los valores atípicos. El valor predeterminado es {1:g} / {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>Poner Sigma en {0:g} / {0:g}</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>Sin rechazo</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>Las trazas de satélites y aviones, los rayos cósmicos y los píxeles calientes acaban todos en el master: no se descarta nada.</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>Una mediana tiene más ruido que una media</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>Una mediana deja fuera las trazas, pero tiene hasta un 25% más de ruido que una media de los mismos cuadros, como si se hubiera dejado fuera cerca de un tercio de ellos. Winsorized elimina las trazas y conserva el promediado.</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>Media Recortada descarta el {0} de los valores de cada píxel</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>Un recorte de {0:g} quita esa proporción de cada extremo de los valores de cada píxel, buenos o malos. El valor predeterminado es {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>Poner recorte en {0:g}</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>Valor Máximo es para rastros de estrellas</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>Conserva el cuadro más brillante en cada píxel, así que cada traza de satélite, píxel caliente y pico de ruido acaba en el master. El modo Star-Trail lo usa a propósito; un apilado normal no debería.</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>La ponderación por SNR puede favorecer los peores cuadros</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>Puntúa solo el ruido, sin término de señal, así que todo lo que quita fotones puntúa bien: rocío, bruma o nubes en un sitio oscuro. Un cuadro muy atenuado puede pesar más que uno despejado.</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>Cambiar a Equilibrado</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>Número de estrellas × redondez × cielo oscuro × nitidez (se guarda).</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>Desactivar Drizzle CFA</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>Desmarca Drizzle CFA: el drizzle usa entonces los cuadros normales con debayer.</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>Drizzle CFA con {0} cuadros en '{1}'</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>Drizzle CFA necesita unos {0} cuadros a {1:g}× para cubrir todos los píxeles de salida; con menos, el resultado muestra parches.</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ Corregido</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>Comprobar antes de apilar</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>Antes de ejecutar</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>Estos ajustes pueden restar calidad a este apilado. Corríjalos aquí o consérvelos si los eligió a propósito.</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>Estos ajustes pueden restar calidad a este apilado. Corríjalos aquí o ejecute de todos modos si los eligió a propósito.</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>Comprobar ajustes antes de cada ejecución</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Desmárquelo para ejecutar sin esta pausa. La página Proceso sigue mostrando estos ajustes bajo Ejecutar proceso completo. Vuelva a activarlo en Configuración de apilamiento &gt; General.</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Ejecutar</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>Ejecutar de todos modos</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>Ejecuta con los ajustes que no se han corregido.</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>Cambiar a Winsorized</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>Drizzle con debayer</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>Solo para esta ejecución: aplica drizzle a los cuadros normales con debayer en lugar de a los píxeles CFA en bruto. La casilla CFA Drizzle sigue marcada.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
     </message>
   </context>
 </TS>

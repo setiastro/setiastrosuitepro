@@ -25443,3 +25443,249 @@ _ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
     TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Narrowband Normalization follows the active view: the Apply tooltip and the 'Apply writes to' target label.
+_ADDITIONS_2026_12_04_NBN_FOLLOW = {
+    'NarrowbandNormalization': {
+        'Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.': "Esegue a piena risoluzione e scrive il risultato nella vista indicata sotto. Dopo l'importazione di una vista mappata è l'immagine importata, e un clic su un'altra immagine a colori reimporta da quella. Altrimenti è l'immagine attiva.",
+        'Apply writes to: no open image (opens a new view)': 'Applica scrive in: nessuna immagine aperta (apre una nuova vista)',
+        'Apply writes to: {0}': 'Applica scrive in: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NBN_FOLLOW.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SyQon Studio before 1.2 (Linux 1.1.9): the wait for the app's save reports Studio's exit, and Use Saved File... imports a save from any folder.
+_ADDITIONS_2026_12_04_SYQON_APP_WAIT = {
+    'SyQonStudio': {
+        'Use Saved File…': 'Usa file salvato…',
+        'Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).': "Importa l'immagine salvata in SyQon Studio quando non si trova nella cartella che SASpro sta controllando: sceglila in qualsiasi cartella (FITS, TIFF o XISF).",
+        'Choose the image you saved in SyQon Studio': "Scegli l'immagine salvata in SyQon Studio",
+    },
+    '_SyQonStudioCLIThread': {
+        'SASpro could not read {0}. Choose another file, or click Cancel.': 'SASpro non è riuscito a leggere {0}. Scegli un altro file oppure fai clic su Annulla.',
+        'SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.': "SyQon Studio si è chiuso subito. Se l'immagine è aperta in una finestra di SyQon Studio, elaborala e salvala lì. Altrimenti Studio non è riuscito ad aprirla: fai clic su Annulla.",
+        'SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.': 'SyQon Studio è stato chiuso prima che un risultato fosse salvato nella cartella che SASpro sta controllando. Se lo hai salvato altrove, fai clic su Usa file salvato… per importarlo; altrimenti fai clic su Annulla.',
+        'SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.': "SyQon Studio si è chiuso con codice di uscita {0} prima che un risultato fosse salvato. L'immagine originale è stata mantenuta.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SYQON_APP_WAIT.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Levels histogram drawn inside the curve; its lines and triangles both drag.
+_ADDITIONS_2026_12_04_LEVELS_HIST = {
+    'HistogramTransformDialogPro': {
+        'Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.': "Curva dei livelli sopra l'istogramma dell'originale (linee sottili e tenui) e del risultato (linee spesse e brillanti) per R, G, B e luminanza. Trascina una linea blu, verde o arancione, o il suo triangolo, per impostare il punto del nero, i toni medi e il punto del bianco. Spostando il punto del nero o del bianco, i toni medi restano nella stessa posizione relativa. Le estremità ombreggiate vengono tagliate.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_LEVELS_HIST.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Stacking Suite UX overhaul: Add bar + Add Directory intake, Pipeline cards and guide, collapsible sections and their summaries, the Interactive strip, and the pre-run check (StackingPreRun);
+# plus corrections of existing entries (image registration = the alignment word; broken names).
+_ADDITIONS_2026_12_04_STACKING_UX = {
+    'StackingPreRun': {
+        'Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.': 'Imposta la reiezione su Sigma Clipping Ponderato Winsorizzato (salvato). Funziona con qualsiasi profondità di stack.',
+        'The bias may come off twice': 'Il bias potrebbe essere sottratto due volte',
+        'Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.': 'Applica Sottrazione Bias è attivo, e questi light ricevono anche un master dark. Un master dark creato da dark grezzi contiene già il bias, quindi viene sottratto due volte: lo sfondo cala del livello di bias e i pixel spinti sotto zero vanno persi. Lascialo attivo solo se dal tuo master dark è stato tolto il bias.',
+        'Turn Off Bias Subtraction': 'Disattiva sottrazione bias',
+        "ESD can't reject anything useful in '{0}' ({1} frames)": "ESD non può scartare nulla di utile in '{0}' ({1} frame)",
+        "ESD is weak in '{0}' ({1} frames)": "ESD è debole in '{0}' ({1} frame)",
+        'ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.': 'ESD è la reiezione più prudente e richiede circa {0} frame per dare risultati. Con {1} frame, scie di satelliti e pixel caldi possono restare nel master. Winsorized funziona con qualsiasi profondità.',
+        "Kappa-Sigma can't reject anything in '{0}' ({1} frames)": "Kappa-Sigma non può scartare nulla in '{0}' ({1} frame)",
+        'On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.': 'Su {0} frame nessun frame può scostarsi più di {1:.2f} sigma dalla mediana, quindi niente supera la soglia di {2:g} sigma: scie di satelliti e pixel caldi restano nel master. Con questa impostazione Kappa-Sigma richiede più di {3} frame. Winsorized funziona con qualsiasi profondità.',
+        'Kappa {0:g} throws out good data': 'Kappa {0:g} scarta dati buoni',
+        "At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.": 'A {0:g} sigma circa il {1} dei valori puliti di ogni pixel viene scartato insieme agli outlier, e ogni iterazione ne taglia di più. Il valore predefinito è {2:g}.',
+        'Set Kappa to {0:g}': 'Imposta Kappa a {0:g}',
+        'Sigma {0:g} / {1:g} throws out good data': 'Sigma {0:g} / {1:g} scarta dati buoni',
+        "At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.": 'Con queste soglie circa il {0} dei valori puliti di ogni pixel viene scartato insieme agli outlier. Il valore predefinito è {1:g} / {1:g}.',
+        'Set Sigma to {0:g} / {0:g}': 'Imposta Sigma a {0:g} / {0:g}',
+        'No rejection': 'Nessuna reiezione',
+        'Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.': 'Scie di satelliti e aerei, raggi cosmici e pixel caldi finiscono tutti nel master: non viene scartato nulla.',
+        'A median is noisier than an average': 'Una mediana è più rumorosa di una media',
+        'A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.': 'Una mediana tiene fuori le scie, ma ha fino al 25% di rumore in più rispetto a una media degli stessi frame, come se circa un terzo di essi fosse stato escluso. Winsorized rimuove le scie e mantiene la media.',
+        "Trimmed Mean throws out {0} of every pixel's values": 'Media Tagliata scarta il {0} dei valori di ogni pixel',
+        "A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.": 'Un taglio di {0:g} elimina questa quota da ciascun estremo dei valori di ogni pixel, buoni o cattivi. Il valore predefinito è {1:g}.',
+        'Set Trim to {0:g}': 'Imposta taglio a {0:g}',
+        'Max Value is for star trails': 'Valore Massimo serve per le scie stellari',
+        "It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.": 'Mantiene il frame più luminoso in ogni pixel, quindi ogni scia di satellite, pixel caldo e picco di rumore finisce nel master. La modalità Star-Trail lo usa di proposito; uno stack normale non dovrebbe.',
+        'SNR weighting can favour the worst frames': 'La ponderazione SNR può favorire i frame peggiori',
+        'It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.': 'Valuta solo il rumore, senza alcun termine di segnale, quindi tutto ciò che toglie fotoni ottiene un buon punteggio: rugiada, foschia o nuvole in un sito buio. Un frame molto attenuato può pesare più di uno limpido.',
+        'Switch to Balanced': 'Passa a Bilanciato',
+        'Star count × roundness × dark sky × sharpness (saved).': 'Numero di stelle × rotondità × cielo scuro × nitidezza (salvato).',
+        'Turn Off CFA Drizzle': 'Disattiva Drizzle CFA',
+        'Unticks CFA Drizzle: drizzle then uses the normal debayered frames.': 'Toglie la spunta a Drizzle CFA: il drizzle usa quindi i normali frame con debayer.',
+        "CFA Drizzle on {0} frames in '{1}'": "Drizzle CFA su {0} frame in '{1}'",
+        'CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.': 'Drizzle CFA richiede circa {0} frame a {1:g}× per coprire ogni pixel di output; con meno, il risultato mostra delle chiazze.',
+        '✓ Fixed': '✓ Corretto',
+        'Check Before Stacking': 'Controllo prima dello stacking',
+        'Before You Run': 'Prima di eseguire',
+        'These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.': 'Queste impostazioni possono costare qualità a questo stack. Correggile qui, oppure mantienile se le hai scelte di proposito.',
+        'These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.': 'Queste impostazioni possono costare qualità a questo stack. Correggile qui, oppure esegui comunque se le hai scelte di proposito.',
+        'Check settings before each run': 'Controlla le impostazioni prima di ogni esecuzione',
+        'Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': "Togli la spunta per eseguire senza questa pausa. La pagina Pipeline elenca comunque queste impostazioni sotto Esegui pipeline completa. Riattiva l'opzione in Impostazioni Stacking > Generale.",
+        'Run': 'Esegui',
+        'Run Anyway': 'Esegui comunque',
+        'Runs with the settings that are not fixed.': 'Esegue con le impostazioni non ancora corrette.',
+        'Switch to Winsorized': 'Passa a Winsorized',
+        'Drizzle the Debayered Frames': 'Drizzle dei frame con debayer',
+        'For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.': 'Solo per questa esecuzione: esegue il drizzle dei normali frame con debayer invece dei pixel CFA grezzi. La casella CFA Drizzle resta spuntata.',
+        'Close': 'Chiudi',
+        'Cancel': 'Annulla',
+    },
+    'StackingSuiteDialog': {
+        'Check settings before each run': 'Controlla le impostazioni prima di ogni esecuzione',
+        'Add Darks…': 'Aggiungi dark…',
+        'Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.': "Scegli frame dark (anche dark flat e frame bias) o master dark. I master vanno nell'elenco Master Dark; un file che non è un dark viene proposto alla sua scheda.",
+        'Add Flats…': 'Aggiungi flat…',
+        'Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.': "Scegli frame flat o master flat. I master vanno nell'elenco Master Flat; un file che non è un flat viene proposto alla sua scheda.",
+        'Add Lights…': 'Aggiungi light…',
+        'Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.': 'Scegli frame light. I master dark o flat selezionati insieme vanno nei rispettivi elenchi master; gli stack finiti (master light) vengono esclusi.',
+        'Add Directory…': 'Aggiungi cartella…',
+        'Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.': 'Aggiungi ogni frame di una cartella, ciascuno al suo posto: dark, flat e light in base al loro IMAGETYP o al nome della cartella (Darks, Flats, Lights), i master (IMAGETYP indica Master, o Master nel nome del file) negli elenchi master. Gli stack finiti vengono esclusi, e per i file che non indicano nulla viene chiesto una sola volta.',
+        'Subfolders': 'Sottocartelle',
+        "Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.": 'Aggiungi cartella analizza anche le sottocartelle, saltando le cartelle di output di SASpro (Calibrated, Aligned_Images e così via). Condiviso dalle schede Dark, Flat e Light e da Aggiungi cartella in basso.',
+        'Add raw darks, flat darks and bias frames, or master darks you already have.': 'Aggiungi dark grezzi, dark flat e frame bias, o master dark che hai già.',
+        'Add Dark Folder…': 'Aggiungi cartella dark…',
+        'Add Dark Files…': 'Aggiungi file dark…',
+        'Add Master Dark…': 'Aggiungi master dark…',
+        'Add raw flats, or master flats you already have.': 'Aggiungi flat grezzi, o master flat che hai già.',
+        'Add Flat Folder…': 'Aggiungi cartella flat…',
+        'Add Flat Files…': 'Aggiungi file flat…',
+        'Add Master Flat…': 'Aggiungi master flat…',
+        'Add the light frames you want to calibrate and stack.': 'Aggiungi i frame light che vuoi calibrare e impilare.',
+        'Add Light Folder…': 'Aggiungi cartella light…',
+        'Add Light Files…': 'Aggiungi file light…',
+        'Check Subs in Blink…': 'Controlla i sub in Blink…',
+        'Register && Integrate All': 'Registra && integra tutto',
+        'Integrate All (Already Aligned)': 'Integra tutto (già allineati)',
+        '👁 Interactive': '👁 Interattivo',
+        'Steps that stop and show you a preview, so you decide before the run goes on.': "Passaggi che si fermano e mostrano un'anteprima, così decidi prima che l'esecuzione prosegua.",
+        'While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).': "Durante la calibrazione, si ferma a ogni gruppo e mostra un'anteprima in cui imposti con quale intensità applicare il suo master flat (0 = nessuna, 1 = normale, 2 = doppia).",
+        'Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.': "Mostra un'anteprima della correzione cosmetica sui tuoi light e imposta con quanta forza rimuove i pixel caldi e freddi; la calibrazione usa poi quei valori.",
+        "After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.": 'Dopo la misurazione, mostra un grafico del punteggio di ogni sub con una linea da trascinare; i sub sotto la linea vengono esclusi dallo stack. Richiede almeno 10 sub per filtro.',
+        'Opens the list, with a button that fixes each one.': "Apre l'elenco, con un pulsante che corregge ciascuna.",
+        'Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.': 'Aggiungi ogni dark di una cartella (e delle sue sottocartelle quando Sottocartelle è attivo): dark grezzi, dark flat e frame bias alla scheda Dark, i master dark al suo elenco Master Dark. Flat e light trovati lì vanno nelle rispettive schede.',
+        'Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.': "Scegli frame dark (anche dark flat e frame bias). I master dark tra questi vanno nell'elenco Master Dark.",
+        "Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Aggiungi master dark che hai già (FITS o XISF), anche quelli il cui nome o header non indica master.',
+        'Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.': 'Combina i dark grezzi caricati in master dark, come fa Trasforma Quei Dark in Master Dark nella scheda Dark. Esegui pipeline completa lo fa per te.',
+        'Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.': 'Aggiungi ogni flat di una cartella (e delle sue sottocartelle quando Sottocartelle è attivo): flat grezzi alla scheda Flat, master flat al suo elenco Master Flat. Dark e light trovati lì vanno nelle rispettive schede.',
+        'Choose flat frames. Master flats among them go to the Master Flats list.': "Scegli frame flat. I master flat tra questi vanno nell'elenco Master Flat.",
+        "Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Aggiungi master flat che hai già (FITS o XISF), anche quelli il cui nome o header non indica master.',
+        'Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.': 'Combina i flat grezzi caricati in master flat, sottraendo prima il dark, come fa Trasforma Quei Flat in Master Flat nella scheda Flat. Esegui pipeline completa lo fa per te.',
+        'Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.': 'Aggiungi ogni light di una cartella (e delle sue sottocartelle quando Sottocartelle è attivo). Dark, flat e master trovati lì vanno nelle rispettive schede ed elenchi.',
+        'Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.': "Apri i light caricati in Blink. Il suo pulsante Pre-segnala per qualità valuta ogni frame e segnala quelli sospetti (nuvole, stelle mosse, fuoco impreciso); Sposta Tutte le Immagini Segnate (clic destro sull'elenco) li sposta poi in una cartella a tua scelta, ed escono anche da questo stack. Nulla viene spostato se non lo chiedi.",
+        'Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.': 'Allinea ogni light calibrato a un frame di riferimento e integrali in master light (uno per gruppo di filtro ed esposizione), come fa Registra e Integra Immagini nella scheda Integrazione Immagine.',
+        'Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.': 'Integra ogni frame già allineato, senza registrarlo di nuovo, come fa Salta registrazione e integra. Per integrare solo alcuni gruppi, rimuovi prima gli altri nella scheda Integrazione Immagine.',
+        'No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.': 'Nessun frame light caricato. Fai clic su Aggiungi cartella light… (o Aggiungi file light…), poi esegui di nuovo la pipeline.',
+        'Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.': 'Prossimo passo: Esegui pipeline completa. Crea i master da eventuali dark e flat grezzi, calibra i light, poi li registra e li integra. Oppure procedi un passo alla volta con i pulsanti di ogni scheda.',
+        'Calibrated lights are waiting in the stacking folder. Next: Register & Integrate All, or add lights to calibrate first.': 'Nella cartella di stacking ci sono light calibrati in attesa. Prossimo passo: Registra & integra tutto, oppure aggiungi prima dei light da calibrare.',
+        'Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.': 'Inizia da qui: aggiungi i tuoi dark (anche dark flat e frame bias), poi i flat, poi i light. Niente dark né flat? Vai direttamente ad Aggiungi cartella light…, oppure usa Aggiungi cartella… in basso per una cartella che li contiene tutti.',
+        'Next: add your flats. No flats? Go straight to Add Light Folder…': 'Prossimo passo: aggiungi i flat. Niente flat? Vai direttamente ad Aggiungi cartella light…',
+        'Next: add the light frames you want to stack.': 'Prossimo passo: aggiungi i frame light che vuoi impilare.',
+        '⚠ {0}. Review…': '⚠ {0}. Rivedi…',
+        '⚠ {0} settings may cost this stack quality. Review…': '⚠ {0} impostazioni possono costare qualità a questo stack. Rivedi…',
+        'Add your lights first: Blink opens the frames loaded here.': 'Aggiungi prima i light: Blink apre i frame caricati qui.',
+        'Check Subs in Blink': 'Controlla i sub in Blink',
+        'Open the Stacking Suite from the main window to use Blink from here.': 'Apri la Stacking Suite dalla finestra principale per usare Blink da qui.',
+        "Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.": "Fai clic su Pre-segnala per qualità per segnalare i frame sospetti, controllali, poi fai clic destro sull'elenco e usa Sposta Tutte le Immagini Segnate per spostarli in una cartella a tua scelta. I frame spostati escono anche dall'elenco della Stacking Suite.",
+        'Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, list the settings that would cost\nthis stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\nSNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\neach with a button that fixes it.\n\nOff: runs start straight away. The Pipeline page still lists them.': 'Prima che parta Esegui pipeline completa, Calibra light,\nRegistra e Integra Immagini o Salta registrazione e integra, elenca le impostazioni\nche costerebbero qualità a questo stack (ESD o Kappa-Sigma su troppo pochi frame,\nnessuna reiezione, ponderazione SNR, drizzle CFA su troppo pochi frame, bias\nsottratto due volte…), ciascuna con un pulsante che la corregge.\n\nDisattivato: le esecuzioni partono subito. La pagina Pipeline le elenca comunque.',
+        'Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.': 'Aggiungi Cartella Dark analizza la cartella (e le sottocartelle se abilitato) e ordina i frame per IMAGETYP: i dark restano qui, i flat vanno nella scheda Flat, i light nella scheda Light, e i master dark e flat negli elenchi master.',
+        'Loading & Sessions': 'Caricamento & Sessioni',
+        'Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.': 'Apri i light caricati in Blink per segnalare i sub scadenti (nuvole, stelle mosse, fuoco). I frame che sposti lì escono anche da questo elenco.',
+        'Cosmetic correction': 'Correzione cosmetica',
+        'pedestal {0}': 'piedistallo {0}',
+        'satellite trails': 'scie di satelliti',
+        'Darks and flats': 'Dark e flat',
+        'No subfolders': 'Nessuna sottocartella',
+        'sessions from the files': 'sessioni dai file',
+        'session “{0}”': 'sessione “{0}”',
+        'Grouping & Debayer': 'Gruppi & Debayer',
+        'Registration Sets': 'Set di registrazione',
+        'Special Modes': 'Modalità speciali',
+        'MFDeconv': 'MFDeconv',
+        'GPU Acceleration': 'Accelerazione GPU',
+        "a plot of every sub's score; drag the line to leave subs out": 'un grafico del punteggio di ogni sub; trascina la linea per escludere dei sub',
+        'Exposure ±{0} s': 'Esposizione ±{0} s',
+        'Same exposure': 'Stessa esposizione',
+        'any gain': 'qualsiasi guadagno',
+        'gain ±{0}': 'guadagno ±{0}',
+        'same gain': 'stesso guadagno',
+        'Debayer {0}': 'Debayer {0}',
+        'Auto-crop {0}%': 'Auto-ritaglio {0}%',
+        'No auto-crop': 'Nessun auto-ritaglio',
+        'plate solve': 'plate solving',
+        'rejection layers': 'livelli di reiezione',
+        'per-frame masks': 'maschere per frame',
+        'σ {0}': 'σ {0}',
+        'drop {0}': 'goccia {0}',
+        'CFA': 'CFA',
+        '{0} sets': '{0} set',
+        'One set (Default)': 'Un set (Default)',
+        'Comet stack': 'Stack cometa',
+        'Star-Trail Mode': 'Modalità Star-Trail',
+        'Dual-band split (matrix)': 'Separazione dual-band (matrice)',
+        'Dual-band split': 'Separazione dual-band',
+        'up to {0} iterations': 'fino a {0} iterazioni',
+        'super-res {0}×': 'super-ris. {0}×',
+        'One of these files is a master flat, so it went to Master Flats.': 'Uno di questi file è un master flat, quindi è andato in Master Flat.',
+        'One of these files is a master dark, so it went to Master Darks.': 'Uno di questi file è un master dark, quindi è andato in Master Dark.',
+        '{0} of these files are master flats, so they went to Master Flats.': '{0} di questi file sono master flat, quindi sono andati in Master Flat.',
+        '{0} of these files are master darks, so they went to Master Darks.': '{0} di questi file sono master dark, quindi sono andati in Master Dark.',
+        "Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:\n  • Darks  → Darks tab\n  • Flats  → Flats tab\n  • Lights → Lights tab\n  • Master darks and flats → the Master Darks and Master Flats lists\nFinished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.": "Analizza la cartella selezionata (e le sottocartelle quando 'Ricorsione sottocartelle' è attivo) e ordina ogni frame in base al suo IMAGETYP, o al nome della sua cartella:\n  • Dark  → scheda Dark\n  • Flat  → scheda Flat\n  • Light → scheda Light\n  • Master dark e flat → gli elenchi Master Dark e Master Flat\nGli stack finiti vengono esclusi, e i file che non indicano nulla contano come frame di questa scheda, così questo pulsante può accogliere una cartella di acquisizione mista. Aggiungi cartella in basso, invece, chiede cosa sono questi file.",
+        'dark frames: {0}': 'frame dark: {0}',
+        'master darks: {0}': 'master dark: {0}',
+        'flat frames: {0}': 'frame flat: {0}',
+        'master flats: {0}': 'master flat: {0}',
+        'light frames: {0}': 'frame light: {0}',
+        'Added {0}.': 'Aggiunti {0}.',
+        'Nothing was added.': 'Non è stato aggiunto nulla.',
+        ' and {0} more': ' e altri {0}',
+        'Left out, as finished stacks or maps rather than frames: {0}.': 'Esclusi, perché stack finiti o mappe anziché frame: {0}.',
+        "Left out 1 file that doesn't say whether it is a light, dark or flat.": '1 file escluso perché non indica se è un light, un dark o un flat.',
+        "Left out {0} files that don't say whether they are lights, darks or flats.": 'File esclusi perché non indicano se sono light, dark o flat: {0}.',
+        '1 file could not be read.': 'Impossibile leggere 1 file.',
+        '{0} files could not be read.': 'File non leggibili: {0}.',
+        '… and {0} more': '… e altri {0}',
+        'What Are These Files?': 'Che file sono questi?',
+        "1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should it be added?": "1 file in questa cartella non indica se è un light, un dark o un flat: nessun IMAGETYP nell'header e nessun nome di cartella Lights, Darks o Flats.\n\nCome vuoi aggiungerlo?",
+        "{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should they be added?": "File in questa cartella che non indicano se sono light, dark o flat: {0} (nessun IMAGETYP nell'header e nessun nome di cartella Lights, Darks o Flats).\n\nCome vuoi aggiungerli?",
+        'Add as Lights': 'Aggiungi come light',
+        'Most capture folders without IMAGETYP hold light frames.': 'La maggior parte delle cartelle di acquisizione senza IMAGETYP contiene frame light.',
+        'Add as Darks': 'Aggiungi come dark',
+        'Dark frames, flat darks or bias frames.': 'Frame dark, dark flat o frame bias.',
+        'Add as Flats': 'Aggiungi come flat',
+        'Leave Them Out': 'Escludili',
+        'Select a Folder of Frames': 'Seleziona una cartella di frame',
+        'No FITS, XISF, TIFF or camera raw files were found in {0}.': 'Nessun file FITS, XISF, TIFF o raw di fotocamera trovato in {0}.',
+        'Subfolders is off, so its subfolders were not searched.': 'Sottocartelle è disattivato, quindi le sue sottocartelle non sono state analizzate.',
+        'Reading headers…': 'Lettura header…',
+        'Reading headers… {0} of {1}': 'Lettura header… {0} di {1}',
+        'Adding Darks from Directory…': 'Aggiunta dark dalla cartella…',
+        'Adding Flats from Directory…': 'Aggiunta flat dalla cartella…',
+        'Adding Lights from Directory…': 'Aggiunta light dalla cartella…',
+        'Add Light Directory': 'Aggiungi Cartella Light',
+        'Add at least one light frame first: click Add Light Files or Add Light Directory, then click Tune Cosmetic Correction σ… again.': 'Aggiungi prima almeno un frame light: fai clic su Aggiungi File Light o Aggiungi Cartella Light, poi fai di nuovo clic su Regola σ della correzione cosmetica…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_STACKING_UX.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SRGC computes Apply's full-resolution result in the background; the status line while Apply waits for the end of it.
+_ADDITIONS_2026_12_04_SRGC_APPLY = {
+    'SurveyGradientDialog': {
+        'Finishing the full-resolution correction…': 'Completamento della correzione a piena risoluzione…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
+    TRANSLATIONS_IT.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

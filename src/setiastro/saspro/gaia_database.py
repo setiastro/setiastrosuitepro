@@ -201,7 +201,7 @@ from urllib.error import URLError, HTTPError
 import numpy as np
 
 from setiastro.saspro.gaia_release import (
-    describe_releases, release_of_connection,
+    describe_releases, fallback_epoch_of_connection, release_of_connection,
 )
 from setiastro.saspro.gaia_xp_codec import decode_flux
 
@@ -1249,12 +1249,15 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
 
     Each StarRecord carries its own row's ref_epoch, so a library holding DR3
     (J2016.0) and DR4 (J2017.5) tiers stays correct for anyone who propagates.
+    DR4 tiers store ref_epoch NULL on rows at the release epoch (the tier's
+    metadata `ref_epoch` holds it); the query fills it back in per file.
     """
 
     def __init__(self, library_dir: Optional[Path] = None):
         self._dir = library_dir or get_astro_library_dir()
         self._connections: Dict[str, sqlite3.Connection] = {}
         self._releases: Dict[str, str] = {}
+        self._epochs: Dict[str, float] = {}      # fallback for a NULL ref_epoch
         self._zone_height_deg = 1.0
         self._open_installed()
 
@@ -1274,6 +1277,7 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
                     conn.execute("PRAGMA query_only = ON;")
                     self._connections[fname] = conn
                     self._note_release(fname, conn)
+                    self._epochs[fname] = fallback_epoch_of_connection(conn)
                     try:
                         row = conn.execute(
                             "SELECT value FROM metadata WHERE key='zone_height_deg'"
@@ -1298,10 +1302,12 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
                 pass
         self._connections.clear()
         self._releases.clear()
+        self._epochs.clear()
 
     def close_file(self, filename: str):
         conn = self._connections.pop(filename, None)
         self._releases.pop(filename, None)
+        self._epochs.pop(filename, None)
         if conn:
             try:
                 conn.close()
@@ -1354,17 +1360,19 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
         # -- which is why this is slow while the CPU sits idle. Each zone is
         # one extra round trip, and even an all-sky dec span is only 180 of
         # them, so the loop costs nothing next to what it saves.
-        for conn in self._connections.values():
+        for fname, conn in self._connections.items():
+            epoch = self._epochs.get(fname, 2016.0)
             for r_lo, r_hi in ra_ranges:
                 for zone in range(zone_lo, zone_hi + 1):
                     try:
                         sql = (
                             "SELECT source_id, ra, dec, pmra, pmdec, parallax, "
-                            "ref_epoch, phot_g_mean_mag, ruwe, astrometric_params_solved "
+                            "COALESCE(ref_epoch, ?), phot_g_mean_mag, ruwe, "
+                            "astrometric_params_solved "
                             "FROM stars WHERE dec_zone = ? "
                             "AND ra BETWEEN ? AND ?" + mag_clause
                         )
-                        params = [zone, r_lo, r_hi]
+                        params = [epoch, zone, r_lo, r_hi]
                         if max_mag is not None:
                             params.append(max_mag)
                         # Iterate the cursor rather than fetchall(): the rows
@@ -1470,36 +1478,61 @@ def refresh_astro_library():
 #  Neighborhood data layer  (3D explorer)
 # ══════════════════════════════════════════════════════════════════════════════
 
+# ICRS -> galactic rotation (Hipparcos A_G'), v_gal = _ICRS_TO_GAL @ v_icrs.
+# The same matrix gaia_neighborhood_builder.py baked into the DR3 extract, so
+# both sources place a star identically. +X to the galactic centre, +Z to the
+# north galactic pole.
+_ICRS_TO_GAL = np.array([
+    [-0.0548755604162154, -0.8734370902348850, -0.4838350155487132],
+    [ 0.4941094278755837, -0.4448296299600112,  0.7469822444972189],
+    [-0.8676661490190047, -0.1980763734312015,  0.4559837761750669],
+])
+
+
+@dataclass
+class _NearTier:
+    """A DR4 tier file carrying the explorer's partial index."""
+    fname:  str
+    conn:   sqlite3.Connection
+    where:  str              # metadata near_index_where, repeated verbatim
+    max_pc: Optional[float]
+    rows:   int
+
+
 class GaiaNeighborhoodLibrary:
     """
-    Read-only access to gaia_neighborhood.sqlite — the precomputed extract of
-    every Gaia DR3 source with a usable parallax inside 300 pc, built by
-    gaia_neighborhood_builder.py.
+    The Stellar Neighborhood Explorer's stars, from one of two sources.
 
-    Galactic Cartesian XYZ (Sun at origin, +Z toward the north galactic pole,
-    disk in the XY plane) are baked in at build time, so the explorer can
-    stream them straight into a GL vertex buffer with no per-point math.
+    DR4 tier files (preferred). gaia_astro_split_tiers.py gives every tier a
+    covering partial index, idx_stars_near, on its reliable-parallax stars
+    (parallax > 5 * parallax_error, unreliable_astrometry = 0, within
+    near_index_max_pc). Its WHERE text is in the tier's metadata
+    (`near_index_where`) and every query repeats it verbatim: that is what
+    lets SQLite use the index. Galactic XYZ is computed in numpy at load.
+    Completeness follows the installed depth: a library to G 18 shows the
+    neighborhood to G 18 (wishlist #13; there is no separate extract in DR4).
 
-    Quality note: DR3's astrometric builder did not capture parallax_error, so
-    distance reliability rests on (a) parallax > 0 (enforced at build time),
-    (b) a RUWE cut applied here at query time, and (c) a conservative radius.
-    RUWE catches *bad astrometric fits* (binaries, blends); it does NOT catch a
-    clean fit whose parallax is simply too small to be meaningful. That second
-    failure mode is what the radius limit guards against — which is why the
-    extract stops at 300 pc. DR4 will add parallax_error and let this reach
-    farther honestly.
+    gaia_neighborhood.sqlite (DR3), used when no installed tier carries the
+    index: the precomputed extract of every DR3 source with a usable parallax
+    inside 300 pc, XYZ baked in. DR3 has no parallax_error, so reliability
+    there rests on parallax > 0, a RUWE cut at query time, and the
+    conservative 300 pc radius.
     """
 
     def __init__(self, library_dir: Optional[Path] = None):
         self._dir = library_dir or get_astro_library_dir()
         self._conn: Optional[sqlite3.Connection] = None
         self._release: Optional[str] = None
+        self._tiers: List[_NearTier] = []
         self._open()
 
     def _path(self) -> Path:
         return self._dir / NEIGHBORHOOD_FILENAME
 
     def _open(self):
+        self._open_tiers()
+        if self._tiers:
+            return
         p = self._path()
         if not p.exists():
             return
@@ -1512,11 +1545,49 @@ class GaiaNeighborhoodLibrary:
             self._conn = None
             self._release = None
 
+    def _open_tiers(self):
+        """Every installed tier whose metadata names an explorer index."""
+        releases: Dict[str, int] = {}
+        for p in sorted(self._dir.glob("gaia_astro_*.sqlite")):
+            if p.name == NEIGHBORHOOD_FILENAME:
+                continue
+            conn = None
+            try:
+                conn = sqlite3.connect(str(p), check_same_thread=False)
+                conn.execute("PRAGMA query_only = ON;")
+                meta = dict(conn.execute(
+                    "SELECT key, value FROM metadata WHERE key IN "
+                    "('near_index_where', 'near_index_max_pc', 'near_index_rows')"
+                ).fetchall())
+            except Exception:
+                meta = {}
+            where = meta.get("near_index_where")
+            if not where:
+                if conn is not None:
+                    conn.close()
+                continue
+            try:
+                max_pc = float(meta.get("near_index_max_pc") or "nan")
+            except ValueError:
+                max_pc = float("nan")
+            self._tiers.append(_NearTier(
+                fname=p.name, conn=conn, where=where,
+                max_pc=max_pc if math.isfinite(max_pc) else None,
+                rows=int(meta.get("near_index_rows") or 0)))
+            rel = release_of_connection(conn)
+            releases[rel] = releases.get(rel, 0) + 1
+        if releases:
+            self._release = max(releases, key=releases.get)
+
     def release(self) -> Optional[str]:
-        """Gaia release of the extract ('DR3', 'DR4'); None if not installed.
-        Its source_ids belong to this release: look them up in other library
-        files only with that release pinned."""
+        """Gaia release of the stars served ('DR3', 'DR4'); None if not
+        installed. Their source_ids belong to this release: look them up in
+        other library files only with that release pinned."""
         return self._release
+
+    def uses_tiers(self) -> bool:
+        """True when the stars come from DR4 tier files, not the DR3 extract."""
+        return bool(self._tiers)
 
     def refresh(self):
         self.close()
@@ -1530,13 +1601,23 @@ class GaiaNeighborhoodLibrary:
             except Exception:
                 pass
             self._conn = None
+        for t in self._tiers:
+            try:
+                t.conn.close()
+            except Exception:
+                pass
+        self._tiers = []
         self._release = None
 
     def is_installed(self) -> bool:
-        return self._conn is not None
+        return bool(self._tiers) or self._conn is not None
 
     def max_pc(self) -> float:
-        """Radius the extract was built with, read from its metadata table."""
+        """Farthest distance served: the tiers' index radius, or the radius
+        the DR3 extract was built with."""
+        if self._tiers:
+            radii = [t.max_pc for t in self._tiers if t.max_pc]
+            return min(radii) if radii else NEIGHBORHOOD_MAX_PC
         if self._conn is None:
             return NEIGHBORHOOD_MAX_PC
         try:
@@ -1547,12 +1628,198 @@ class GaiaNeighborhoodLibrary:
             return NEIGHBORHOOD_MAX_PC
 
     def total_stars(self) -> int:
+        if self._tiers:
+            return sum(t.rows for t in self._tiers)
         if self._conn is None:
             return 0
         try:
             return self._conn.execute("SELECT COUNT(*) FROM neighborhood").fetchone()[0]
         except Exception:
             return 0
+
+    @staticmethod
+    def _gal_xyz(ra_deg: np.ndarray, dec_deg: np.ndarray, dist_pc: np.ndarray) -> np.ndarray:
+        """Galactic Cartesian XYZ in pc, Sun at the origin; (N, 3) float64."""
+        ra = np.radians(ra_deg)
+        dec = np.radians(dec_deg)
+        cd = np.cos(dec)
+        v = np.stack([cd * np.cos(ra), cd * np.sin(ra), np.sin(dec)], axis=1)
+        return (v @ _ICRS_TO_GAL.T) * dist_pc[:, None]
+
+    @staticmethod
+    def _wedge_radec_box(wedge) -> Tuple[str, list]:
+        """A loose ICRS (ra, dec) box around a galactic wedge, as SQL.
+
+        Only a prefilter -- the exact wedge test still runs on XYZ -- so it may
+        be loose but must never cut into the wedge. Its point is that ra and
+        dec are in the explorer index, so rows far outside the wedge are
+        dropped at C speed instead of becoming Python tuples: a 10-degree wedge
+        to 1 kpc otherwise reads every star out to a few hundred pc.
+
+        On the sphere dec and ra have no extrema away from the celestial poles,
+        so over a wedge that holds no pole they peak on its boundary, which is
+        sampled densely here. Returns ("", []) when a box would not help: no
+        longitude limit, a pole inside, or the box near a pole.
+        """
+        l0, b0, half_l, half_b = (float(v) for v in wedge)
+        if half_l >= 90.0:
+            return "", []
+        b_lo = max(-90.0, b0 - half_b)
+        b_hi = min(90.0, b0 + half_b)
+
+        def _inside(l, b):
+            dl = (l - l0 + 180.0) % 360.0 - 180.0
+            return b_lo <= b <= b_hi and abs(dl) <= half_l
+
+        for z in (1.0, -1.0):                      # celestial poles, galactic l/b
+            g = _ICRS_TO_GAL @ np.array([0.0, 0.0, z])
+            if _inside(math.degrees(math.atan2(g[1], g[0])) % 360.0,
+                       math.degrees(math.asin(max(-1.0, min(1.0, g[2]))))):
+                return "", []
+
+        step = 0.1
+        ls = np.linspace(l0 - half_l, l0 + half_l, max(3, int(2 * half_l / step) + 1))
+        bs = np.linspace(b_lo, b_hi, max(3, int((b_hi - b_lo) / step) + 1))
+        L = np.radians(np.concatenate([ls, ls, np.full(bs.size, l0 - half_l),
+                                       np.full(bs.size, l0 + half_l)]))
+        B = np.radians(np.concatenate([np.full(ls.size, b_lo), np.full(ls.size, b_hi),
+                                       bs, bs]))
+        v = _ICRS_TO_GAL.T @ np.vstack([np.cos(B) * np.cos(L), np.cos(B) * np.sin(L),
+                                        np.sin(B)])
+        dec = np.degrees(np.arcsin(np.clip(v[2], -1.0, 1.0)))
+        pad = 0.25
+        dec_lo, dec_hi = float(dec.min()) - pad, float(dec.max()) + pad
+        sql, params = " AND dec BETWEEN ? AND ?", [dec_lo, dec_hi]
+        if max(abs(dec_lo), abs(dec_hi)) > 80.0:
+            return sql, params                     # ra changes too fast up there
+        ra = np.sort(np.degrees(np.arctan2(v[1], v[0])) % 360.0)
+        gaps = np.diff(np.concatenate([ra, [ra[0] + 360.0]]))
+        k = int(np.argmax(gaps))
+        if gaps[k] < 5.0:
+            return sql, params                     # wraps the whole sky
+        ra_pad = pad / math.cos(math.radians(max(abs(dec_lo), abs(dec_hi))))
+        ra_lo = (float(ra[(k + 1) % ra.size]) - ra_pad) % 360.0   # arc starts after the gap
+        ra_hi = (float(ra[k]) + ra_pad) % 360.0
+        if ra_lo <= ra_hi:
+            return sql + " AND ra BETWEEN ? AND ?", params + [ra_lo, ra_hi]
+        return sql + " AND (ra >= ? OR ra <= ?)", params + [ra_lo, ra_hi]
+
+    def _load_region_tiers(self, extent_pc, shape, max_ruwe, max_gmag, limit,
+                           min_pc, wedge, use_box: bool = True) -> Dict[str, np.ndarray]:
+        """load_region over the DR4 tiers' explorer index.
+
+        Every tier is read nearest-first (parallax descending, straight off its
+        covering index) and the streams are merged: the tier whose stream has
+        reached the shortest distance is read next, so every star nearer than
+        that frontier has been seen. Reading stops once `limit` passing stars
+        lie inside the frontier, which makes the result exactly the extract's
+        ORDER BY dist_pc LIMIT -- without reading each tier to `limit` on its
+        own (at 1 kpc that was ~50M rows for a 2M-point view).
+
+        Cube and wedge need XYZ and are tested here; a wedge also gets an ICRS
+        box in SQL (_wedge_radec_box). use_box=False exists for testing that
+        the box never changes the answer."""
+        e = float(extent_pc)
+        limit = int(limit)
+        reach = e * math.sqrt(3.0) if shape == "cube" else e
+        plx_lo = 1000.0 / reach if reach > 0 else 0.0
+        plx_hi = 1000.0 / float(min_pc) if (min_pc is not None and min_pc > 0.0) else None
+        extra, extra_params = "", []
+        if plx_hi is not None:
+            extra += " AND parallax <= ?"
+            extra_params.append(plx_hi)
+        if max_ruwe is not None:
+            # NULL ruwe passes, as in the extract: every row here has a
+            # parallax, so a NULL is rare and dropping it would be silent.
+            extra += " AND (ruwe IS NULL OR ruwe < ?)"
+            extra_params.append(float(max_ruwe))
+        if max_gmag is not None:
+            extra += " AND phot_g_mean_mag IS NOT NULL AND phot_g_mean_mag <= ?"
+            extra_params.append(float(max_gmag))
+        if wedge is not None:
+            l0, b0, half_l, half_b = wedge
+            sin_lo = math.sin(math.radians(max(-90.0, b0 - half_b)))
+            sin_hi = math.sin(math.radians(min(90.0, b0 + half_b)))
+            cl0, sl0 = math.cos(math.radians(l0)), math.sin(math.radians(l0))
+            cdl2 = math.cos(math.radians(half_l)) ** 2
+            if use_box:
+                box_sql, box_params = self._wedge_radec_box(wedge)
+                extra += box_sql
+                extra_params += box_params
+
+        streams = []
+        for t in self._tiers:
+            sql = ("SELECT source_id, parallax, ra, dec, phot_g_mean_mag, ruwe FROM stars "
+                   f"WHERE {t.where} AND parallax >= ?{extra} ORDER BY parallax DESC")
+            try:
+                cur = t.conn.execute(sql, [plx_lo] + extra_params)
+            except Exception as e2:
+                print(f"[GaiaNeighborhoodLibrary] {t.fname}: query failed: {e2}")
+                continue
+            streams.append({"cur": cur, "front": 0.0, "done": False, "chunk": 20_000,
+                            "parts": [], "pass_dist": []})
+
+        def _read(s):
+            rows = s["cur"].fetchmany(s["chunk"])
+            s["chunk"] = min(s["chunk"] * 2, 400_000)
+            if not rows:
+                s["done"] = True
+                return
+            cols = list(zip(*rows))
+            sid = np.array(cols[0], dtype=np.int64)
+            plx = np.array(cols[1], dtype=np.float64)
+            ra = np.array(cols[2], dtype=np.float64)
+            dec = np.array(cols[3], dtype=np.float64)
+            gmag = np.array(cols[4], dtype=np.float64)      # None -> nan
+            ruwe = np.array(cols[5], dtype=np.float64)
+            dist = 1000.0 / plx
+            s["front"] = float(dist[-1])
+            xyz = self._gal_xyz(ra, dec, dist)
+            keep = np.ones(len(rows), dtype=bool)
+            if shape == "cube":
+                keep &= (np.abs(xyz) <= e).all(axis=1)
+            if wedge is not None:
+                x, y, z = xyz[:, 0], xyz[:, 1], xyz[:, 2]
+                keep &= (z >= dist * sin_lo) & (z <= dist * sin_hi)
+                if half_l < 90.0:
+                    dot = x * cl0 + y * sl0
+                    keep &= (dot >= 0) & (dot * dot >= (x * x + y * y) * cdl2)
+            if keep.any():
+                s["parts"].append((sid[keep], xyz[keep], dist[keep], gmag[keep],
+                                   ruwe[keep], ra[keep], dec[keep]))
+                s["pass_dist"].append(dist[keep])
+
+        for s in streams:
+            _read(s)
+        while True:
+            live = [s for s in streams if not s["done"]]
+            if not live:
+                break
+            slowest = min(live, key=lambda s: s["front"])
+            frontier = slowest["front"]
+            # Each stream's passing distances ascend, chunk after chunk.
+            known = sum(int(np.searchsorted(d, frontier, side="right"))
+                        for s in streams for d in s["pass_dist"])
+            if known >= limit:
+                break
+            _read(slowest)
+        for s in streams:
+            s["cur"].close()
+
+        parts = [p for s in streams for p in s["parts"]]
+        if not parts:
+            return {k: np.empty(0, dtype=t) for k, t in (
+                ("source_id", np.int64), ("dist_pc", np.float32),
+                ("gmag", np.float32), ("ruwe", np.float32),
+                ("ra", np.float64), ("dec", np.float64),
+            )} | {"xyz": np.empty((0, 3), dtype=np.float32)}
+        sid, xyz, dist, gmag, ruwe, ra, dec = (np.concatenate(c) for c in zip(*parts))
+        order = np.argsort(dist, kind="stable")[:limit]
+        return {"source_id": sid[order], "xyz": xyz[order].astype(np.float32),
+                "dist_pc": dist[order].astype(np.float32),
+                "gmag": gmag[order].astype(np.float32),
+                "ruwe": ruwe[order].astype(np.float32),
+                "ra": ra[order], "dec": dec[order]}
 
     def load_region(
         self,
@@ -1579,6 +1846,9 @@ class GaiaNeighborhoodLibrary:
         `limit` is a hard cap so an accidental 300 pc + no-cuts query can't try
         to push ~14M points into a vertex buffer and wedge the UI.
         """
+        if self._tiers:
+            return self._load_region_tiers(extent_pc, shape, max_ruwe, max_gmag,
+                                           limit, min_pc, wedge)
         if self._conn is None:
             return None
 
@@ -1689,6 +1959,25 @@ class GaiaNeighborhoodLibrary:
         return self.load_region(max_pc, "sphere", max_ruwe, max_gmag, limit)
 
     def get_star(self, source_id: int) -> Optional[Dict]:
+        keys = ("source_id", "ra", "dec", "parallax", "dist_pc", "x_pc", "y_pc",
+                "z_pc", "pmra", "pmdec", "gmag", "ruwe")
+        if self._tiers:
+            for t in self._tiers:
+                try:
+                    row = t.conn.execute(
+                        "SELECT source_id, ra, dec, parallax, pmra, pmdec, "
+                        "phot_g_mean_mag, ruwe FROM stars WHERE source_id = ?",
+                        (int(source_id),)).fetchone()
+                except Exception:
+                    continue
+                if row is None or not row[3] or row[3] <= 0:
+                    continue
+                sid, ra, dec, plx, pmra, pmdec, g, ruwe = row
+                d = 1000.0 / plx
+                x, y, z = self._gal_xyz(np.array([ra]), np.array([dec]), np.array([d]))[0]
+                return dict(zip(keys, (sid, ra, dec, plx, d, float(x), float(y), float(z),
+                                       pmra, pmdec, g, ruwe)))
+            return None
         if self._conn is None:
             return None
         try:
@@ -1700,8 +1989,6 @@ class GaiaNeighborhoodLibrary:
             return None
         if not row:
             return None
-        keys = ("source_id", "ra", "dec", "parallax", "dist_pc", "x_pc", "y_pc",
-                "z_pc", "pmra", "pmdec", "gmag", "ruwe")
         return dict(zip(keys, row))
 
 
@@ -2116,7 +2403,7 @@ def _is_cert_failure(exc) -> bool:
     return False
 
 
-def _gaia_urlopen(url: str, timeout: float = 7200):
+def _gaia_urlopen(url: str, timeout: float = 7200, headers: Optional[dict] = None):
     """urlopen for a library file, retrying unverified on a cert failure.
 
     Per host and per session, so one warning is printed rather than one per
@@ -2125,7 +2412,8 @@ def _gaia_urlopen(url: str, timeout: float = 7200):
     """
     import urllib.parse
     host = urllib.parse.urlsplit(url).netloc.lower()
-    req = Request(url, headers={"User-Agent": "SASpro-GaiaLibrary/1.0"})
+    req = Request(url, headers={"User-Agent": "SASpro-GaiaLibrary/1.0",
+                                **(headers or {})})
 
     insecure = host in _SSL_INSECURE_HOSTS
     try:
@@ -2205,6 +2493,241 @@ def _verify_sqlite_download(tmp, done: int, total: int) -> None:
     except Exception:
         # A sandbox that forbids the URI form is not the download's fault.
         pass
+
+
+# ── Resumable library downloads ───────────────────────────────────────────────
+#
+# DR4 astrometric tiers run to ~18 GB each. Restarting one from byte zero
+# because a connection dropped at 90 % is the difference between an install
+# that finishes and one that never does on a flaky line, so a dropped
+# transfer leaves its .tmp in place and the next attempt -- in the same
+# Install, or a later one -- asks for the remaining bytes with a Range
+# request.
+#
+# Appending is only safe onto the SAME upload. Library files are replaced
+# under their own names (a DR3 tier by its DR4 namesake), and a DR3 head
+# spliced onto a DR4 tail is a database that opens and answers wrongly. So a
+# sidecar next to the .tmp records the server's identity for the file (B2's
+# x-bz-file-id names one upload exactly; ETag or Last-Modified elsewhere) and
+# a resume that comes back under any other identity starts over. When the
+# server publishes a SHA-1 (B2 does), the finished file is checked against it.
+
+_RESUME_ATTEMPTS = 6        # per file, within one Install
+_STALL_TIMEOUT_S = 120      # a read that waits this long is a dropped line
+
+
+def _resume_sidecar(dest: Path) -> Path:
+    return dest.with_name(dest.name + ".resume.json")
+
+
+def _discard_partial_download(dest: Path) -> None:
+    """Remove a file's .tmp and its resume sidecar, if any."""
+    for p in (dest.with_suffix(".tmp"), _resume_sidecar(dest)):
+        try:
+            p.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def _server_file_identity(headers) -> str:
+    for k in ("x-bz-file-id", "ETag", "Last-Modified"):
+        v = headers.get(k)
+        if v:
+            return f"{k}:{v}"
+    return ""
+
+
+def _server_sha1(headers) -> str:
+    for k in ("x-bz-content-sha1", "x-bz-info-large_file_sha1"):
+        v = (headers.get(k) or "").strip().lower()
+        if v.startswith("unverified:"):
+            v = v[len("unverified:"):]
+        if len(v) == 40 and all(c in "0123456789abcdef" for c in v):
+            return v
+    return ""
+
+
+def _http_retryable(exc) -> bool:
+    """Worth another attempt: a dropped or stalled line, or a busy server.
+    Not a 404 or 403 -- those answer the same way every time -- and not a
+    full disk, which no amount of waiting fixes."""
+    import errno
+    import http.client
+    if isinstance(exc, HTTPError):
+        return exc.code in (408, 425, 429) or exc.code >= 500
+    if getattr(exc, "errno", None) == errno.ENOSPC:
+        return False
+    return isinstance(exc, (OSError, http.client.HTTPException))
+
+
+class _RetryDownload(Exception):
+    """One attempt failed in a way the next attempt may not."""
+
+
+class _DownloadCancelled(Exception):
+    pass
+
+
+def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> bool:
+    """Download url to dest through dest.tmp, resuming a dropped transfer.
+
+    on_progress(done_bytes, total_bytes) is called per chunk; is_cancelled()
+    is polled per chunk and during back-off. Returns False when cancelled
+    (the partial file is deleted: the user stopped it). Raises IOError when
+    the file cannot be had; a partial file the next Install can resume is
+    kept in that case.
+    """
+    import hashlib
+    import json
+    import re
+
+    tmp   = dest.with_suffix(".tmp")
+    side  = _resume_sidecar(dest)
+    chunk = 1024 * 1024
+
+    def _saved():
+        try:
+            s = json.loads(side.read_text(encoding="utf-8"))
+            if s.get("url") == url and s.get("id") and tmp.exists():
+                return s
+        except Exception:
+            pass
+        return None
+
+    def _check_cancel():
+        if is_cancelled():
+            raise _DownloadCancelled()
+
+    def _hash_partial(have: int, total: int):
+        # The bytes already on disk go into the hash first, so the finished
+        # file is checked whole, not just its tail.
+        h = hashlib.sha1()
+        with open(tmp, "rb") as f:
+            pos = 0
+            while pos < have:
+                _check_cancel()
+                buf = f.read(min(chunk * 8, have - pos))
+                if not buf:
+                    break
+                h.update(buf)
+                pos += len(buf)
+                on_progress(pos, total)
+        return h
+
+    def _fetch():
+        """One attempt. Returns (done, total, sha1, hasher)."""
+        saved = _saved()
+        have  = tmp.stat().st_size if saved else 0
+        saved_total = int((saved or {}).get("total") or 0)
+        hasher = _hash_partial(have, saved_total) if have else hashlib.sha1()
+        if have and have == saved_total:
+            # Every byte arrived last time; only the check and rename did not.
+            return have, have, saved.get("sha1", ""), hasher
+
+        try:
+            resp = _gaia_urlopen(url, timeout=_STALL_TIMEOUT_S,
+                                 headers={"Range": f"bytes={have}-"} if have else None)
+        except HTTPError as e:
+            if e.code == 416 and have:
+                # "Range not satisfiable": the partial is no prefix of this file.
+                _discard_partial_download(dest)
+                raise _RetryDownload(e)
+            if _http_retryable(e):
+                raise _RetryDownload(e)
+            raise IOError(f"HTTP {e.code} {e.reason}") from e
+        except Exception as e:
+            if _http_retryable(e):
+                raise _RetryDownload(e)
+            raise
+
+        try:
+            with resp:
+                status = getattr(resp, "status", None) or resp.getcode()
+                ident  = _server_file_identity(resp.headers)
+                sha1   = _server_sha1(resp.headers)
+                if have and status == 206:
+                    m = re.match(r"bytes\s+(\d+)-\d+/(\d+)",
+                                 resp.headers.get("Content-Range", "") or "")
+                    if not m or int(m.group(1)) != have or ident != saved.get("id"):
+                        # A different upload now (or a reply we cannot line up
+                        # with the partial): start this file over.
+                        _discard_partial_download(dest)
+                        raise _RetryDownload("the file on the server changed")
+                    total = int(m.group(2))
+                    sha1  = sha1 or saved.get("sha1", "")
+                    mode  = "ab"
+                else:
+                    # The whole file: a fresh start, or a server that ignores Range.
+                    have   = 0
+                    hasher = hashlib.sha1()
+                    total  = int(resp.headers.get("Content-Length", 0) or 0)
+                    mode   = "wb"
+                if ident and total:
+                    side.write_text(json.dumps({"url": url, "id": ident,
+                                                "total": total, "sha1": sha1}),
+                                    encoding="utf-8")
+                else:
+                    side.unlink(missing_ok=True)    # nothing to resume against safely
+
+                done = have
+                with open(tmp, mode) as f:
+                    while True:
+                        _check_cancel()
+                        buf = resp.read(chunk)
+                        if not buf:
+                            break
+                        f.write(buf)
+                        hasher.update(buf)
+                        done += len(buf)
+                        on_progress(done, total)
+        except (_RetryDownload, _DownloadCancelled):
+            raise
+        except Exception as e:
+            if _http_retryable(e):
+                raise _RetryDownload(e)
+            raise
+
+        if total and done < total:
+            # The socket stopped yielding bytes early: a dropped line.
+            raise _RetryDownload(f"connection dropped at {done:,} of {total:,} bytes")
+        return done, total, sha1, hasher
+
+    if _saved() is None:
+        _discard_partial_download(dest)
+
+    last_err = None
+    try:
+        for attempt in range(_RESUME_ATTEMPTS):
+            if attempt:
+                end = time.monotonic() + min(60, 5 * 2 ** (attempt - 1))
+                while time.monotonic() < end:
+                    _check_cancel()
+                    time.sleep(0.1)
+            try:
+                done, total, sha1, hasher = _fetch()
+            except _RetryDownload as e:
+                last_err = e
+                continue
+
+            try:
+                _verify_sqlite_download(tmp, done, total)
+                if sha1 and hasher.hexdigest() != sha1:
+                    raise IOError("the downloaded file does not match the server's "
+                                  "SHA-1. Retry -- it downloads again from the start.")
+            except Exception:
+                _discard_partial_download(dest)
+                raise
+            os.replace(tmp, dest)
+            side.unlink(missing_ok=True)
+            return True
+    except _DownloadCancelled:
+        _discard_partial_download(dest)
+        return False
+
+    raise IOError(
+        f"{last_err} (gave up after {_RESUME_ATTEMPTS} attempts). "
+        + ("Retry -- the download resumes where it stopped."
+           if _saved() is not None else "Retry -- completed files are skipped."))
 
 
 class _FileDownloadWorker(QThread):
@@ -2290,43 +2813,29 @@ class _GroupDownloadWorker(QThread):
 
             url  = self._download_base + fname
             dest = self._dir / fname
-            tmp  = dest.with_suffix(".tmp")
+
+            def _progress(done, total, _n=done_files + 1, _f=fname):
+                pct      = int(done / total * 100) if total else 0
+                done_mb  = done  / (1024 * 1024)
+                total_mb = total / (1024 * 1024)
+                self.file_progress.emit(
+                    done_mb, total_mb,
+                    f"[{_n}/{total_files}]  {_f}\n"
+                    f"{done_mb:.0f} / {total_mb:.0f} MB  ({pct}%)"
+                )
 
             try:
-                with _gaia_urlopen(url, timeout=7200) as resp:
-                    total = int(resp.headers.get("Content-Length", 0))
-                    done  = 0
-                    chunk = 1024 * 1024
-
-                    with open(tmp, "wb") as f:
-                        while True:
-                            if self._cancel:
-                                f.close()
-                                tmp.unlink(missing_ok=True)
-                                self.cancelled.emit()
-                                return
-                            buf = resp.read(chunk)
-                            if not buf:
-                                break
-                            f.write(buf)
-                            done += len(buf)
-                            pct      = int(done / total * 100) if total else 0
-                            done_mb  = done  / (1024 * 1024)
-                            total_mb = total / (1024 * 1024)
-                            self.file_progress.emit(
-                                done_mb, total_mb,
-                                f"[{done_files+1}/{total_files}]  {fname}\n"
-                                f"{done_mb:.0f} / {total_mb:.0f} MB  ({pct}%)"
-                            )
-
-                _verify_sqlite_download(tmp, done, total)
-                tmp.rename(dest)
+                # Resumes a .tmp a dropped connection left behind; the partial
+                # file survives a failure here so Resume Download picks it up.
+                if not _download_library_file(url, dest, _progress,
+                                              lambda: self._cancel):
+                    self.cancelled.emit()
+                    return
                 done_files += 1
                 self.file_done.emit(fname, True)
                 self.group_progress.emit(done_files, total_files)
 
             except Exception as e:
-                tmp.unlink(missing_ok=True)
                 self.file_done.emit(fname, False)
                 self.group_finished.emit(
                     False,
@@ -3810,17 +4319,18 @@ class StellarNeighborhoodTab(QWidget):
         self._lbl_radius = QLabel(self.tr("Radius (pc):"))
         r_row.addWidget(self._lbl_radius)
         self._spin_radius = QDoubleSpinBox()
-        # The extract stops at NEIGHBORHOOD_MAX_PC, but the hardcoded bright
-        # stars run out to ~680 pc (Arneb). Allow the radius past the extract's
-        # limit; the status line says what you are and aren't seeing out there.
-        self._spin_radius.setRange(0.5, 750.0)
+        # The Gaia data stops at the library's max_pc (DR3 extract 300 pc, DR4
+        # tiers 1 kpc), but the hardcoded bright stars run out to ~680 pc
+        # (Arneb). Allow the radius past the DR3 limit; the status line says
+        # what you are and aren't seeing out there.
+        self._spin_radius.setRange(0.5, 1000.0)
         self._spin_radius.setDecimals(1)
         self._spin_radius.setSingleStep(1.0)
         self._spin_radius.setValue(self.DEFAULT_RADIUS_PC)
         self._spin_radius.setToolTip(self.tr(
             "How far from the Sun to show stars, in parsecs (1 pc is about 3.26 light years); half the box "
             "side in Cube mode. The Gaia data stops at {0:.0f} pc: beyond it only naked-eye stars are shown."
-        ).format(NEIGHBORHOOD_MAX_PC))
+        ).format(get_neighborhood_library().max_pc()))
         self._lbl_radius.setToolTip(self._spin_radius.toolTip())
         self._spin_radius.valueChanged.connect(self._schedule_reload)
         r_row.addWidget(self._spin_radius)
@@ -3829,7 +4339,7 @@ class StellarNeighborhoodTab(QWidget):
 
         preset_row = QHBoxLayout()
         preset_row.setSpacing(4)
-        for pc in (3, 10, 25, 50, 100, 300, 750):
+        for pc in (3, 10, 25, 50, 100, 300, 1000):
             b = QPushButton(str(pc))
             b.setFixedWidth(38)
             b.setStyleSheet("QPushButton{background:#1a1a2e;color:#9ab;border:1px solid "
@@ -3854,7 +4364,7 @@ class StellarNeighborhoodTab(QWidget):
         self._chk_min.toggled.connect(self._schedule_reload)
         mn_row.addWidget(self._chk_min)
         self._spin_min = QDoubleSpinBox()
-        self._spin_min.setRange(0.0, 750.0)
+        self._spin_min.setRange(0.0, 1000.0)
         self._spin_min.setDecimals(1)
         self._spin_min.setSingleStep(1.0)
         self._spin_min.setValue(0.0)
@@ -4327,16 +4837,17 @@ class StellarNeighborhoodTab(QWidget):
                             "naked-eye stars. Install it on the Astrometry tab.")
         elif n_bright:
             extra = self.tr("  ·  incl. {0} naked-eye stars (distances from Hipparcos)").format(n_bright)
-        if r > NEIGHBORHOOD_MAX_PC and not self._gaia_missing:
+        reach = get_neighborhood_library().max_pc()
+        if r > reach and not self._gaia_missing:
             extra += self.tr("  ·  ⚠ beyond {0:.0f} pc only the "
-                             "naked-eye stars are plotted").format(NEIGHBORHOOD_MAX_PC)
+                             "naked-eye stars are plotted").format(reach)
         self._status.setText(
             self.tr("{0:,} stars within {1}{2}{3}").format(n, region, cut_str, extra)
             + (self.tr("  ·  ⚠ truncated at render cap ({0:,}); "
                        "raise it in the controls to see more").format(self.MAX_POINTS)
                if truncated else
                (self.tr("  ·  entire local catalog")
-                if n > 1_000_000 and r >= NEIGHBORHOOD_MAX_PC else "")))
+                if n > 1_000_000 and r >= reach else "")))
 
         self._set_points(data)
         self._fill_table(data)
@@ -6179,6 +6690,9 @@ class GaiaDatabaseDialog(QDialog):
             except Exception as e:
                 QMessageBox.critical(self, self.tr("Error"), self.tr("Could not delete {0}:\n{1}").format(fname, e))
                 break
+        # Half-finished downloads a dropped connection left for Resume Download.
+        for fname in group_def.filenames:
+            _discard_partial_download(lib_dir / fname)
 
         self._refresh_library_obj(kind)
         self._refresh_groups(kind)

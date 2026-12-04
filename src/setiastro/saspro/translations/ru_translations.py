@@ -24379,3 +24379,249 @@ _ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
     TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Narrowband Normalization follows the active view: the Apply tooltip and the 'Apply writes to' target label.
+_ADDITIONS_2026_12_04_NBN_FOLLOW = {
+    'NarrowbandNormalization': {
+        'Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.': 'Выполнить в полном разрешении и записать результат в вид, указанный ниже. После импорта вида с назначенными RGB это импортированное изображение, а щелчок по другому цветному изображению заново импортирует из него. Иначе это активное изображение.',
+        'Apply writes to: no open image (opens a new view)': 'Применить запишет в: нет открытого изображения (откроется новый вид)',
+        'Apply writes to: {0}': 'Применить запишет в: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NBN_FOLLOW.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SyQon Studio before 1.2 (Linux 1.1.9): the wait for the app's save reports Studio's exit, and Use Saved File... imports a save from any folder.
+_ADDITIONS_2026_12_04_SYQON_APP_WAIT = {
+    'SyQonStudio': {
+        'Use Saved File…': 'Использовать сохранённый файл…',
+        'Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).': 'Импортирует изображение, сохранённое в SyQon Studio, если оно не в папке, за которой следит SASpro: выберите его в любой папке (FITS, TIFF или XISF).',
+        'Choose the image you saved in SyQon Studio': 'Выберите изображение, сохранённое в SyQon Studio',
+    },
+    '_SyQonStudioCLIThread': {
+        'SASpro could not read {0}. Choose another file, or click Cancel.': 'SASpro не удалось прочитать {0}. Выберите другой файл или нажмите «Отмена».',
+        'SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.': 'SyQon Studio сразу закрылся. Если изображение открыто в окне SyQon Studio, обработайте и сохраните его там. Если нет, Studio не смог его открыть: нажмите «Отмена».',
+        'SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.': 'SyQon Studio закрыли до того, как результат был сохранён в папку, за которой следит SASpro. Если вы сохранили его в другом месте, нажмите «Использовать сохранённый файл…», чтобы импортировать его; иначе нажмите «Отмена».',
+        'SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.': 'SyQon Studio закрылся с кодом выхода {0} до сохранения результата. Исходное изображение не изменено.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SYQON_APP_WAIT.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Levels histogram drawn inside the curve; its lines and triangles both drag.
+_ADDITIONS_2026_12_04_LEVELS_HIST = {
+    'HistogramTransformDialogPro': {
+        'Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.': 'Кривая уровней поверх гистограммы оригинала (тонкие тусклые линии) и результата (толстые яркие линии) для R, G, B и яркости. Перетащите синюю, зеленую или оранжевую линию либо ее треугольник, чтобы задать точку черного, полутона и точку белого. При сдвиге точки черного или белого полутона сохраняют свое относительное положение. Затененные края обрезаются.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_LEVELS_HIST.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Stacking Suite UX overhaul: Add bar + Add Directory intake, Pipeline cards and guide, collapsible sections and their summaries, the Interactive strip, and the pre-run check (StackingPreRun);
+# plus corrections of existing entries (image registration = the alignment word; broken names).
+_ADDITIONS_2026_12_04_STACKING_UX = {
+    'StackingPreRun': {
+        'Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.': 'Устанавливает реджекцию Weighted Winsorized Sigma Clipping (сохраняется). Работает при любой глубине стека.',
+        'The bias may come off twice': 'Биас может вычитаться дважды',
+        'Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.': 'Включено «Вычитание Биаса», и эти лайты также получают Master Dark. Master Dark, созданный из сырых дарков, уже содержит биас, поэтому он вычитается дважды: фон опускается на уровень биаса, а пиксели, ушедшие ниже нуля, теряются. Оставляйте вычитание включенным, только если из вашего Master Dark биас был удален.',
+        'Turn Off Bias Subtraction': 'Отключить вычитание биаса',
+        "ESD can't reject anything useful in '{0}' ({1} frames)": "ESD не может отбросить ничего полезного в '{0}' (кадров: {1})",
+        "ESD is weak in '{0}' ({1} frames)": "ESD слаб в '{0}' (кадров: {1})",
+        'ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.': 'ESD — самая осторожная реджекция и окупается лишь при числе кадров около {0}. При числе кадров {1} треки спутников и горячие пиксели могут остаться в мастере. Winsorized работает при любой глубине.',
+        "Kappa-Sigma can't reject anything in '{0}' ({1} frames)": "Kappa-Sigma ничего не может отбросить в '{0}' (кадров: {1})",
+        'On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.': 'При числе кадров {0} ни один кадр не может отстоять от медианы больше чем на {1:.2f} сигмы, поэтому ничто не проходит порог Kappa {2:g}: треки спутников и горячие пиксели остаются в мастере. При этой настройке Kappa-Sigma нужно, чтобы кадров было больше {3}. Winsorized работает при любой глубине.',
+        'Kappa {0:g} throws out good data': 'Kappa {0:g} отбрасывает хорошие данные',
+        "At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.": 'При Kappa {0:g} около {1} чистых значений каждого пикселя отбрасывается вместе с выбросами, и каждая итерация отсекает еще больше. По умолчанию — {2:g}.',
+        'Set Kappa to {0:g}': 'Задать Kappa {0:g}',
+        'Sigma {0:g} / {1:g} throws out good data': 'Сигма {0:g} / {1:g} отбрасывает хорошие данные',
+        "At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.": 'При этих порогах около {0} чистых значений каждого пикселя отбрасывается вместе с выбросами. По умолчанию — {1:g} / {1:g}.',
+        'Set Sigma to {0:g} / {0:g}': 'Задать сигму {0:g} / {0:g}',
+        'No rejection': 'Без реджекции',
+        'Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.': 'Треки спутников и самолетов, космические лучи и горячие пиксели — все попадает в мастер: ничего не отбрасывается.',
+        'A median is noisier than an average': 'Медиана шумнее среднего',
+        'A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.': 'Медиана убирает треки, но дает до 25% больше шума, чем среднее тех же кадров, — как будто около трети из них выбросили. Winsorized удаляет треки и сохраняет усреднение.',
+        "Trimmed Mean throws out {0} of every pixel's values": '«Усеченное среднее» отбрасывает {0} значений каждого пикселя',
+        "A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.": 'При доле отсечения {0:g} с каждого края значений каждого пикселя отбрасывается такая доля, хороших и плохих. По умолчанию — {1:g}.',
+        'Set Trim to {0:g}': 'Задать долю отсечения {0:g}',
+        'Max Value is for star trails': '«Максимум» — для звездных треков',
+        "It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.": 'Он сохраняет самый яркий кадр в каждом пикселе, поэтому каждый трек спутника, горячий пиксель и пик шума попадают в мастер. Режим звездных треков использует его намеренно; обычному стеку он не нужен.',
+        'SNR weighting can favour the worst frames': 'Взвешивание по SNR может предпочесть худшие кадры',
+        'It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.': 'Оно оценивает только шум, без учета сигнала, поэтому все, что убирает фотоны, получает высокую оценку: роса, дымка или облака на темной площадке. Сильно ослабленный кадр может перевесить чистый.',
+        'Switch to Balanced': 'Переключиться на «Сбалансированный»',
+        'Star count × roundness × dark sky × sharpness (saved).': 'Число звезд × округлость × темное небо × резкость (сохраняется).',
+        'Turn Off CFA Drizzle': 'Отключить CFA Drizzle',
+        'Unticks CFA Drizzle: drizzle then uses the normal debayered frames.': 'Снимает флажок CFA Drizzle: drizzle затем использует обычные дебайеризованные кадры.',
+        "CFA Drizzle on {0} frames in '{1}'": "CFA Drizzle в '{1}' (кадров: {0})",
+        'CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.': 'CFA Drizzle при {1:g}× нужно число кадров около {0}, чтобы покрыть каждый выходной пиксель; при меньшем числе в результате видны пятна.',
+        '✓ Fixed': '✓ Исправлено',
+        'Check Before Stacking': 'Проверка перед сложением',
+        'Before You Run': 'Перед запуском',
+        'These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.': 'Эти настройки могут ухудшить качество этого стека. Исправьте их здесь или оставьте, если выбрали их намеренно.',
+        'These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.': 'Эти настройки могут ухудшить качество этого стека. Исправьте их здесь или все равно запустите, если выбрали их намеренно.',
+        'Check settings before each run': 'Проверять настройки перед каждым запуском',
+        'Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Снимите флажок, чтобы запускать без этой паузы. Страница «Конвейер» по-прежнему показывает эти настройки под кнопкой «Запустить полный конвейер». Снова включить проверку можно в «Настройки сложения > Общие».',
+        'Run Anyway': 'Все равно запустить',
+        'Runs with the settings that are not fixed.': 'Запускает с настройками, которые не исправлены.',
+        'Switch to Winsorized': 'Переключиться на Winsorized',
+        'Drizzle the Debayered Frames': 'Drizzle дебайеризованных кадров',
+        'For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.': 'Только для этого запуска: drizzle по обычным дебайеризованным кадрам вместо сырых пикселей CFA. Флажок CFA Drizzle остается отмеченным.',
+        'Close': 'Закрыть',
+        'Cancel': 'Отмена',
+        'Run': 'Запуск',
+    },
+    'StackingSuiteDialog': {
+        'Check settings before each run': 'Проверять настройки перед каждым запуском',
+        'Add Darks…': 'Добавить дарки…',
+        'Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.': 'Выбрать дарки (а также флэт-дарки и биасы) или Master Dark. Мастеры попадают в список Master Darks; файл, который не является дарком, предлагается добавить на его собственную вкладку.',
+        'Add Flats…': 'Добавить флэты…',
+        'Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.': 'Выбрать флэты или Master Flat. Мастеры попадают в список Master Flats; файл, который не является флэтом, предлагается добавить на его собственную вкладку.',
+        'Add Lights…': 'Добавить лайты…',
+        'Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.': 'Выбрать лайты. Выбранные вместе с ними Master Dark или Master Flat попадают в свои списки мастеров; готовые стеки (мастер-лайты) не добавляются.',
+        'Add Directory…': 'Добавить папку…',
+        'Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.': 'Добавить все кадры из папки, каждый на свое место: дарки, флэты и лайты — по их IMAGETYP или имени папки (Darks, Flats, Lights), мастеры (IMAGETYP содержит Master или Master есть в имени файла) — в списки мастеров. Готовые стеки не добавляются, а о файлах без указания типа вас спросят один раз.',
+        'Subfolders': 'Подпапки',
+        "Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.": '«Добавить папку» также сканирует подпапки, пропуская собственные выходные папки SASpro (Calibrated, Aligned_Images и т. д.). Общая настройка для вкладок «Дарки», «Флэты» и «Лайты», а также для «Добавить папку» внизу.',
+        'Add raw darks, flat darks and bias frames, or master darks you already have.': 'Добавьте сырые дарки, флэт-дарки и биасы или уже имеющиеся Master Dark.',
+        'Add Dark Folder…': 'Добавить папку дарков…',
+        'Add Dark Files…': 'Добавить файлы дарков…',
+        'Add Master Dark…': 'Добавить Master Dark…',
+        'Add raw flats, or master flats you already have.': 'Добавьте сырые флэты или уже имеющиеся Master Flat.',
+        'Add Flat Folder…': 'Добавить папку флэтов…',
+        'Add Flat Files…': 'Добавить файлы флэтов…',
+        'Add Master Flat…': 'Добавить Master Flat…',
+        'Add the light frames you want to calibrate and stack.': 'Добавьте лайты, которые нужно откалибровать и сложить.',
+        'Add Light Folder…': 'Добавить папку лайтов…',
+        'Add Light Files…': 'Добавить файлы лайтов…',
+        'Check Subs in Blink…': 'Проверить кадры в Blink…',
+        'Register && Integrate All': 'Регистрация && сложение всех',
+        'Integrate All (Already Aligned)': 'Сложить все (уже выровнены)',
+        '👁 Interactive': '👁 Интерактивно',
+        'Steps that stop and show you a preview, so you decide before the run goes on.': 'Шаги, которые останавливаются и показывают превью, чтобы вы решили, прежде чем запуск продолжится.',
+        'While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).': 'При калибровке останавливаться на каждой группе и показывать превью, где вы задаете, насколько сильно применяется ее Master Flat (0 = нет, 1 = обычно, 2 = вдвое).',
+        'Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.': 'Просмотреть косметическую коррекцию на ваших лайтах и задать, насколько сильно она удаляет горячие и холодные пиксели; затем калибровка использует эти значения.',
+        "After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.": 'После измерения показать график оценок всех кадров с линией, которую вы перетаскиваете; кадры ниже нее исключаются из стека. Нужно не менее 10 кадров одного фильтра.',
+        'Opens the list, with a button that fixes each one.': 'Открывает список, где у каждой настройки есть кнопка исправления.',
+        'Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.': 'Добавить все дарки из папки (и ее подпапок, если включено «Подпапки»): сырые дарки, флэт-дарки и биасы — на вкладку «Дарки», Master Dark — в ее список Master Darks. Найденные там флэты и лайты попадают на свои вкладки.',
+        'Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.': 'Выбрать дарки (а также флэт-дарки и биасы). Master Dark среди них попадают в список Master Darks.',
+        "Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Добавить уже имеющиеся Master Dark (FITS или XISF), в том числе те, в имени или заголовке которых не указано, что это мастер.',
+        'Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.': 'Объединить загруженные сырые дарки в Master Dark, как это делает «Превратить эти дарки в Master Darks» на вкладке дарков. «Запустить полный конвейер» делает это за вас.',
+        'Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.': 'Добавить все флэты из папки (и ее подпапок, если включено «Подпапки»): сырые флэты — на вкладку «Флэты», Master Flat — в ее список Master Flats. Найденные там дарки и лайты попадают на свои вкладки.',
+        'Choose flat frames. Master flats among them go to the Master Flats list.': 'Выбрать флэты. Master Flat среди них попадают в список Master Flats.',
+        "Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Добавить уже имеющиеся Master Flat (FITS или XISF), в том числе те, в имени или заголовке которых не указано, что это мастер.',
+        'Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.': 'Объединить загруженные сырые флэты в Master Flat, предварительно вычтя дарки, как это делает «Превратить эти флэты в Master Flats» на вкладке флэтов. «Запустить полный конвейер» делает это за вас.',
+        'Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.': 'Добавить все лайты из папки (и ее подпапок, если включено «Подпапки»). Найденные там дарки, флэты и мастеры попадают на свои вкладки и в свои списки.',
+        'Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.': 'Открыть загруженные лайты в Blink. Его кнопка «Предварительная оценка качества» оценивает каждый кадр и отмечает подозрительные (облака, смаз звезд, нерезкий фокус); затем «Переместить все отмеченные изображения» (правый клик по списку) перемещает их в выбранную вами папку, и они также исключаются из этого стека. Ничего не перемещается без вашего запроса.',
+        'Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.': 'Выровнять все калиброванные лайты по референсному кадру и сложить их в мастер-лайты (по одному на группу фильтра и выдержки), как это делает «Регистрация и сложение изображений» на вкладке «Сложение изображений».',
+        'Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.': 'Сложить все уже выровненные кадры без повторной регистрации, как это делает «Пропустить регистрацию и сложить». Чтобы сложить только некоторые группы, сначала удалите остальные на вкладке «Сложение изображений».',
+        'No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.': 'Лайты не загружены. Нажмите «Добавить папку лайтов…» (или «Добавить файлы лайтов…»), затем снова запустите конвейер.',
+        'Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.': 'Далее: «Запустить полный конвейер». Он создает мастеры из имеющихся сырых дарков и флэтов, калибрует лайты, затем выполняет их регистрацию и сложение. Или выполняйте шаги по одному кнопками на каждой карточке.',
+        'Calibrated lights are waiting in the stacking folder. Next: Register & Integrate All, or add lights to calibrate first.': 'Калиброванные лайты ждут в папке сложения. Далее: «Регистрация & сложение всех» или сначала добавьте лайты для калибровки.',
+        'Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.': 'Начните здесь: добавьте дарки (а также флэт-дарки и биасы), затем флэты, затем лайты. Нет дарков или флэтов? Сразу переходите к «Добавить папку лайтов…» или используйте «Добавить папку…» внизу для папки, в которой есть все сразу.',
+        'Next: add your flats. No flats? Go straight to Add Light Folder…': 'Далее: добавьте флэты. Нет флэтов? Сразу переходите к «Добавить папку лайтов…».',
+        'Next: add the light frames you want to stack.': 'Далее: добавьте лайты, которые нужно сложить.',
+        '⚠ {0}. Review…': '⚠ {0}. Просмотреть…',
+        '⚠ {0} settings may cost this stack quality. Review…': '⚠ Настроек, которые могут ухудшить качество стека: {0}. Просмотреть…',
+        'Add your lights first: Blink opens the frames loaded here.': 'Сначала добавьте лайты: Blink открывает кадры, загруженные здесь.',
+        'Check Subs in Blink': 'Проверить кадры в Blink',
+        'Open the Stacking Suite from the main window to use Blink from here.': 'Откройте Stacking Suite из главного окна, чтобы использовать Blink отсюда.',
+        "Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.": 'Нажмите «Предварительная оценка качества», чтобы отметить подозрительные кадры, проверьте их, затем щелкните правой кнопкой по списку и выберите «Переместить все отмеченные изображения», чтобы переместить их в папку по вашему выбору. Перемещенные кадры также исчезают из списка Stacking Suite.',
+        'Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, list the settings that would cost\nthis stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\nSNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\neach with a button that fixes it.\n\nOff: runs start straight away. The Pipeline page still lists them.': 'При нажатии кнопок «Запустить полный конвейер», «Калибровка лайтов»,\n«Регистрация и сложение изображений» или «Пропустить регистрацию и сложить»\nперед запуском показывать настройки, которые ухудшат качество стека (ESD или Kappa-Sigma\nпри слишком малом числе кадров, без реджекции, взвешивание по SNR, CFA drizzle\nпри слишком малом числе кадров, двойное вычитание биаса…), каждую с кнопкой исправления.\n\nВыкл: запуск начинается сразу. Страница «Конвейер» по-прежнему их показывает.',
+        'Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.': '«Добавить папку дарков» сканирует папку (и вложенные, если включено) и сортирует кадры по IMAGETYP: дарки остаются здесь, флэты уходят на вкладку «Флэты», лайты — на вкладку «Лайты», а Master Dark и Master Flat — в списки мастеров.',
+        'Loading & Sessions': 'Загрузка и сессии',
+        'Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.': 'Открыть загруженные лайты в Blink, чтобы отметить плохие кадры (облака, смаз звезд, фокус). Кадры, которые вы там переместите, также исчезнут из этого списка.',
+        'Cosmetic correction': 'Косметика',
+        'pedestal {0}': 'пьедестал {0}',
+        'bias': 'биас',
+        'satellite trails': 'треки спутников',
+        'Darks and flats': 'Дарки и флэты',
+        'No subfolders': 'Без подпапок',
+        'sessions from the files': 'сессии из файлов',
+        'session “{0}”': 'сессия «{0}»',
+        'Grouping & Debayer': 'Группировка и дебайер',
+        'Registration Sets': 'Наборы регистрации',
+        'Special Modes': 'Особые режимы',
+        'MFDeconv': 'MFDeconv',
+        'GPU Acceleration': 'Ускорение GPU',
+        "a plot of every sub's score; drag the line to leave subs out": 'график оценок всех кадров; перетащите линию, чтобы исключить кадры',
+        'Exposure ±{0} s': 'Выдержка ±{0} с',
+        'Same exposure': 'Та же выдержка',
+        'any gain': 'любой gain',
+        'gain ±{0}': 'gain ±{0}',
+        'same gain': 'тот же gain',
+        'Debayer {0}': 'Дебайер {0}',
+        'Auto-crop {0}%': 'Авто-кроп {0}%',
+        'No auto-crop': 'Без авто-кропа',
+        'plate solve': 'plate solve',
+        'rejection layers': 'слои реджекции',
+        'per-frame masks': 'маски по кадрам',
+        'σ {0}': 'σ {0}',
+        'drop {0}': 'drop {0}',
+        'CFA': 'CFA',
+        '{0} sets': 'Наборов: {0}',
+        'One set (Default)': 'Один набор (Default)',
+        'Comet stack': 'Стек кометы',
+        'Star-Trail Mode': 'Режим звездных треков',
+        'Dual-band split (matrix)': 'Двухполосное разделение (матрица)',
+        'Dual-band split': 'Двухполосное разделение',
+        'up to {0} iterations': 'итераций: до {0}',
+        'super-res {0}×': 'сверхразрешение {0}×',
+        'One of these files is a master flat, so it went to Master Flats.': 'Один из этих файлов — Master Flat, поэтому он попал в Master Flats.',
+        'One of these files is a master dark, so it went to Master Darks.': 'Один из этих файлов — Master Dark, поэтому он попал в Master Darks.',
+        '{0} of these files are master flats, so they went to Master Flats.': 'Среди этих файлов Master Flat: {0}, поэтому они попали в Master Flats.',
+        '{0} of these files are master darks, so they went to Master Darks.': 'Среди этих файлов Master Dark: {0}, поэтому они попали в Master Darks.',
+        "Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:\n  • Darks  → Darks tab\n  • Flats  → Flats tab\n  • Lights → Lights tab\n  • Master darks and flats → the Master Darks and Master Flats lists\nFinished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.": 'Сканирует выбранную папку (и подпапки, если включено «Включая подпапки») и сортирует каждый кадр по его IMAGETYP или по имени его папки:\n  • Дарки  → вкладка «Дарки»\n  • Флэты  → вкладка «Флэты»\n  • Лайты → вкладка «Лайты»\n  • Master Dark и Master Flat → списки Master Darks и Master Flats\nГотовые стеки не добавляются, а файлы без указания типа считаются кадрами этой вкладки, поэтому эта кнопка примет папку, где кадры разных типов вперемешку. «Добавить папку» внизу вместо этого спрашивает о таких файлах.',
+        'dark frames: {0}': 'дарков: {0}',
+        'master darks: {0}': 'Master Dark: {0}',
+        'flat frames: {0}': 'флэтов: {0}',
+        'master flats: {0}': 'Master Flat: {0}',
+        'light frames: {0}': 'лайтов: {0}',
+        'Added {0}.': 'Добавлено {0}.',
+        'Nothing was added.': 'Ничего не добавлено.',
+        ' and {0} more': ' и еще {0}',
+        'Left out, as finished stacks or maps rather than frames: {0}.': 'Пропущены (готовые стеки или карты, а не кадры): {0}.',
+        "Left out 1 file that doesn't say whether it is a light, dark or flat.": 'Пропущен 1 файл без указания, лайт это, дарк или флэт.',
+        "Left out {0} files that don't say whether they are lights, darks or flats.": 'Пропущено файлов без указания, лайты это, дарки или флэты: {0}.',
+        '1 file could not be read.': 'Не удалось прочитать 1 файл.',
+        '{0} files could not be read.': 'Файлов не удалось прочитать: {0}.',
+        '… and {0} more': '… и еще {0}',
+        'What Are These Files?': 'Что это за файлы?',
+        "1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should it be added?": 'В этой папке 1 файл без указания, лайт это, дарк или флэт: в заголовке нет IMAGETYP, а папка не называется Lights, Darks или Flats.\n\nКак его добавить?',
+        "{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should they be added?": 'Файлов в этой папке без указания, лайты это, дарки или флэты: {0} — в заголовке нет IMAGETYP, а папка не называется Lights, Darks или Flats.\n\nКак их добавить?',
+        'Add as Lights': 'Добавить как лайты',
+        'Most capture folders without IMAGETYP hold light frames.': 'Большинство папок съемки без IMAGETYP содержат лайты.',
+        'Add as Darks': 'Добавить как дарки',
+        'Dark frames, flat darks or bias frames.': 'Дарки, флэт-дарки или биасы.',
+        'Add as Flats': 'Добавить как флэты',
+        'Leave Them Out': 'Не добавлять',
+        'Select a Folder of Frames': 'Выбор папки с кадрами',
+        'No FITS, XISF, TIFF or camera raw files were found in {0}.': 'В {0} не найдено файлов FITS, XISF, TIFF или RAW камеры.',
+        'Subfolders is off, so its subfolders were not searched.': 'Параметр «Подпапки» выключен, поэтому подпапки не просматривались.',
+        'Reading headers…': 'Чтение заголовков…',
+        'Reading headers… {0} of {1}': 'Чтение заголовков… {0} из {1}',
+        'Adding Darks from Directory…': 'Добавление дарков из папки…',
+        'Adding Flats from Directory…': 'Добавление флэтов из папки…',
+        'Adding Lights from Directory…': 'Добавление лайтов из папки…',
+        'Large Scale Rejection': 'Крупномасштабная реджекция',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_STACKING_UX.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SRGC computes Apply's full-resolution result in the background; the status line while Apply waits for the end of it.
+_ADDITIONS_2026_12_04_SRGC_APPLY = {
+    'SurveyGradientDialog': {
+        'Finishing the full-resolution correction…': 'Завершение коррекции в полном разрешении…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
+    TRANSLATIONS_RU.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

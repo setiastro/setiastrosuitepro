@@ -5370,6 +5370,7 @@ class AstroSuiteProMainWindow(
             lambda paths, target, d=dlg: self._on_blink_send_to_stacking(paths, target, d)
         )
         dlg.show()
+        return dlg   # the Stacking Suite's Check Subs in Blink loads its lights into it
 
     def _open_narrowband_normalization_tool(self):
         # Correct module import

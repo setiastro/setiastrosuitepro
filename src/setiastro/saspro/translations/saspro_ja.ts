@@ -26240,7 +26240,7 @@ macOS のヒント (Apple Silicon):
     </message>
     <message>
       <source>  ◦ seeding first registered frame with _comet_ref_xy</source>
-      <translation>  ◦ _comet_ref_xy で最初の登録フレームにシードを設定中</translation>
+      <translation>  ◦ _comet_ref_xy で最初の位置合わせフレームにシードを設定中</translation>
     </message>
     <message>
       <source>  ◦ user cancelled or no edits — using auto centroids</source>
@@ -26272,7 +26272,7 @@ macOS のヒント (Apple Silicon):
     </message>
     <message>
       <source>  ⚠️ user seed: no affine for that registered file</source>
-      <translation>  ⚠️ ユーザーシード: その登録されたファイルに対するアフィン変換がありません</translation>
+      <translation>  ⚠️ ユーザーシード: その位置合わせされたファイルに対するアフィン変換がありません</translation>
     </message>
     <message>
       <source>  ❌ {0}</source>
@@ -26710,7 +26710,7 @@ macOS のヒント (Apple Silicon):
     </message>
     <message>
       <source>Auto-register &amp; integrate after calibration</source>
-      <translation>キャリブレーション後に自動登録および統合</translation>
+      <translation>キャリブレーション後に自動位置合わせおよび統合</translation>
     </message>
     <message>
       <source>Average</source>
@@ -27598,7 +27598,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Enable Registration</source>
-      <translation>登録を有効にする</translation>
+      <translation>位置合わせを有効にする</translation>
     </message>
     <message>
       <source>Enable Star Trails</source>
@@ -27758,7 +27758,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Failed to register frame</source>
-      <translation>フレームの登録に失敗しました</translation>
+      <translation>フレームの位置合わせに失敗しました</translation>
     </message>
     <message>
       <source>Failed to save session</source>
@@ -28138,7 +28138,7 @@ Examples: κ=1.1 &amp; δ=-0.7 = gentle; κ=2 &amp; δ=-2 = more aggressive.</so
     </message>
     <message>
       <source>Integrate Previously Registered Images</source>
-      <translation>以前に登録された画像を統合する</translation>
+      <translation>以前に位置合わせされた画像を統合する</translation>
     </message>
     <message>
       <source>Integrating comet tile {0}…</source>
@@ -29242,39 +29242,39 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Register &amp;&amp; Integrate</source>
-      <translation>登録と統合</translation>
+      <translation>位置合わせと統合</translation>
     </message>
     <message>
       <source>Register Only</source>
-      <translation>登録のみ</translation>
+      <translation>位置合わせのみ</translation>
     </message>
     <message>
       <source>Registering...</source>
-      <translation>登録中...</translation>
+      <translation>位置合わせ中...</translation>
     </message>
     <message>
       <source>Registration</source>
-      <translation>登録</translation>
+      <translation>位置合わせ</translation>
     </message>
     <message>
       <source>Registration Method</source>
-      <translation>登録メソッド</translation>
+      <translation>位置合わせメソッド</translation>
     </message>
     <message>
       <source>Registration Settings</source>
-      <translation>登録設定</translation>
+      <translation>位置合わせ設定</translation>
     </message>
     <message>
       <source>Registration complete</source>
-      <translation>登録完了</translation>
+      <translation>位置合わせ完了</translation>
     </message>
     <message>
       <source>Registration failed for frame</source>
-      <translation>フレームの登録に失敗しました</translation>
+      <translation>フレームの位置合わせに失敗しました</translation>
     </message>
     <message>
       <source>Registration in progress…</source>
-      <translation>登録中…</translation>
+      <translation>位置合わせ中…</translation>
     </message>
     <message>
       <source>Regularization (lambda):</source>
@@ -29498,7 +29498,7 @@ Requires: ‘Create comet stack’ AND ‘Remove stars on comet-aligned frames�
     </message>
     <message>
       <source>Save registered frames</source>
-      <translation>登録済みフレームを保存</translation>
+      <translation>位置合わせ済みフレームを保存</translation>
     </message>
     <message>
       <source>Save rejection maps</source>
@@ -30504,7 +30504,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>ℹ️ Registration already in progress; auto-run skipped.</source>
-      <translation>ℹ️ 登録はすでに進行中です。自動実行はスキップされました。</translation>
+      <translation>ℹ️ 位置合わせはすでに進行中です。自動実行はスキップされました。</translation>
     </message>
     <message>
       <source>ℹ️ Single group spread {0:.3f}% &gt; tol {1:.2f}% → will normalize.</source>
@@ -30560,7 +30560,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏳ Registering…</source>
-      <translation>⏳ 登録中…</translation>
+      <translation>⏳ 位置合わせ中…</translation>
     </message>
     <message>
       <source>⏸ Another job is running; ignoring extra click.</source>
@@ -30568,7 +30568,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏸ Registration already running; ignoring extra click.</source>
-      <translation>⏸ 登録はすでに実行中です。余分なクリックを無視しています。</translation>
+      <translation>⏸ 位置合わせはすでに実行中です。余分なクリックを無視しています。</translation>
     </message>
     <message>
       <source>▶️ Starting tile processing for group '{0}' ({1}s, {2}, session '{3}')</source>
@@ -30584,7 +30584,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚙️ Auto: starting registration &amp; integration…</source>
-      <translation>⚙️ 自動: 登録と統合を開始しています…</translation>
+      <translation>⚙️ 自動: 位置合わせと統合を開始しています…</translation>
     </message>
     <message>
       <source>⚙️ MFDeconv engine: {0}</source>
@@ -30612,7 +30612,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Auto register/integrate failed: {0}</source>
-      <translation>⚠️ 自動登録/統合に失敗しました: {0}</translation>
+      <translation>⚠️ 自動位置合わせ/統合に失敗しました: {0}</translation>
     </message>
     <message>
       <source>⚠️ CFA Drizzle: low-count fallback → using Edge-Aware Interpolation for this run.</source>
@@ -30724,7 +30724,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Image registration failed: {0}</source>
-      <translation>⚠️ 画像登録に失敗しました: {0}</translation>
+      <translation>⚠️ 画像位置合わせに失敗しました: {0}</translation>
     </message>
     <message>
       <source>⚠️ MEF save failed ({0}); falling back to single-HDU save.</source>
@@ -30764,7 +30764,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No frames found in the registration tree!</source>
-      <translation>⚠️ 登録ツリー内にフレームが見つかりませんでした！</translation>
+      <translation>⚠️ 位置合わせツリー内にフレームが見つかりませんでした！</translation>
     </message>
     <message>
       <source>⚠️ No frames to stack; aborting.</source>
@@ -30776,7 +30776,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No light files to register!</source>
-      <translation>⚠️ 登録するライトファイルがありません！</translation>
+      <translation>⚠️ 位置合わせするライトファイルがありません！</translation>
     </message>
     <message>
       <source>⚠️ No light frames available for stacking!</source>
@@ -30784,7 +30784,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No registered images found!</source>
-      <translation>⚠️ 登録済みの画像が見つかりませんでした！</translation>
+      <translation>⚠️ 位置合わせ済みの画像が見つかりませんでした！</translation>
     </message>
     <message>
       <source>⚠️ No usable transform for {0} – skipping</source>
@@ -31060,7 +31060,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ All frames registered successfully!</source>
-      <translation>✅ すべてのフレームが正常に登録されました！</translation>
+      <translation>✅ すべてのフレームが正常に位置合わせされました！</translation>
     </message>
     <message>
       <source>✅ Auto-accept measured reference is enabled; using the measured best frame.</source>
@@ -31080,7 +31080,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ Comet seed set. Proceeding with registration…</source>
-      <translation>✅ 彗星シードが設定されました。登録を続行中…</translation>
+      <translation>✅ 彗星シードが設定されました。位置合わせを続行中…</translation>
     </message>
     <message>
       <source>✅ DEBUG: Added Master {0} -&gt; {1} under {2} with metadata: {3}</source>
@@ -31260,7 +31260,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>❌ Registration cancelled (no comet seed).</source>
-      <translation>❌ 登録がキャンセルされました (彗星のシードがありません)。</translation>
+      <translation>❌ 位置合わせがキャンセルされました (彗星のシードがありません)。</translation>
     </message>
     <message>
       <source>❌ {0}</source>
@@ -31332,7 +31332,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🌠 Star-Trail Mode enabled: skipping registration &amp; using max-value stack</source>
-      <translation>🌠 日周運動モードが有効です。登録をスキップし、最大値スタックを使用します。</translation>
+      <translation>🌠 日周運動モードが有効です。位置合わせをスキップし、最大値スタックを使用します。</translation>
     </message>
     <message>
       <source>🎉 CUDA: torch.cuda.is_available() → True, GPU ready.</source>
@@ -31520,11 +31520,11 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔄 Image Registration Started...</source>
-      <translation>🔄 画像登録を開始しました...</translation>
+      <translation>🔄 画像位置合わせを開始しました...</translation>
     </message>
     <message>
       <source>🔄 Integrating Previously Registered Images…</source>
-      <translation>🔄 以前に登録された画像を統合中…</translation>
+      <translation>🔄 以前に位置合わせされた画像を統合中…</translation>
     </message>
     <message>
       <source>🔄 Normalizing frame {0}/{1}</source>
@@ -33642,7 +33642,7 @@ Calibrate only the {2} new frame(s) and reuse the existing calibrated frames for
     </message>
     <message>
       <source>Auto-register &amp;&amp; integrate after calibration</source>
-      <translation>キャリブレーション後に自動登録および統合</translation>
+      <translation>キャリブレーション後に自動位置合わせおよび統合</translation>
     </message>
     <message>
       <source>Force clean slate — recalibrate &amp;&amp; re-register all frames</source>
@@ -34894,6 +34894,556 @@ Shallowest group: '{1}' with {2} frame(s). Winsorized Sigma Clipping works at ev
     <message>
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>除外はほとんど行われません: 人工衛星の軌跡やホットピクセルがマスターに残ることがあります。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>実行のたびに事前に設定をチェック</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>ダークを追加…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>ダークフレーム (フラットダークとバイアスフレームも) またはマスターダークを選択します。マスターは「マスターダーク」リストに入ります。ダークでないファイルは、それぞれのタブへの追加が提案されます。</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>フラットを追加…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>フラットフレームまたはマスターフラットを選択します。マスターは「マスターフラット」リストに入ります。フラットでないファイルは、それぞれのタブへの追加が提案されます。</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>ライトを追加…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>ライトフレームを選択します。一緒に選んだマスターダークやマスターフラットはそれぞれのマスターリストに入ります。完成したスタック (マスターライト) は除外されます。</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>ディレクトリを追加…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>フォルダー内のすべてのフレームを、それぞれ適切な場所に追加します: ダーク、フラット、ライトは IMAGETYP またはフォルダー名 (Darks、Flats、Lights) で振り分け、マスター (IMAGETYP が Master を示すか、ファイル名に Master を含むもの) はマスターリストへ追加します。完成したスタックは除外され、種類が分からないファイルについては一度だけ確認します。</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>サブフォルダー</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>「ディレクトリを追加」でサブフォルダーもスキャンします。SASpro 自身の出力フォルダー (Calibrated、Aligned_Images など) はスキップします。ダーク、フラット、ライトの各タブと、下部の「ディレクトリを追加」で共通の設定です。</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>RAW ダーク、フラットダーク、バイアスフレーム、または既に持っているマスターダークを追加します。</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>ダークフォルダーを追加…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>ダークファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>マスターダークを追加…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>RAW フラット、または既に持っているマスターフラットを追加します。</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>フラットフォルダーを追加…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>フラットファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>マスターフラットを追加…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>キャリブレーションとスタッキングを行うライトフレームを追加します。</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>ライトフォルダーを追加…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>ライトファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>Blink でサブフレームを確認…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>すべて位置合わせ &amp;&amp; 統合</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>すべて統合 (位置合わせ済み)</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 対話型</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>一時停止してプレビューを表示する手順です。実行を続ける前に判断できます。</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>キャリブレーション中、グループごとに一時停止してプレビューを表示し、そのマスターフラットを適用する強さを設定できます (0 = なし、1 = 通常、2 = 2 倍)。</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>ライトでコスメティック補正をプレビューし、ホットピクセルとコールドピクセルを除去する強さを設定します。キャリブレーションではその値が使用されます。</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>測定後、各サブフレームのスコアをプロットし、ドラッグできるラインを表示します。ラインより下のサブフレームはスタックから除外されます。1 つのフィルターにつき少なくとも 10 枚のサブフレームが必要です。</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>リストを開きます。各項目に修正ボタンがあります。</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>フォルダー内のすべてのダークを追加します (「サブフォルダー」がオンの場合はサブフォルダーも): RAW ダーク、フラットダーク、バイアスフレームは「ダーク」タブへ、マスターダークは同タブの「マスターダーク」リストへ追加します。そこで見つかったフラットとライトは、それぞれのタブに追加されます。</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>ダークフレーム (フラットダークとバイアスフレームも) を選択します。その中のマスターダークは「マスターダーク」リストに入ります。</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>既に持っているマスターダーク (FITS または XISF) を追加します。名前やヘッダーにマスターと示されていないものも含みます。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>「ダーク」タブの「ダークフレームをマスターダークに変換」と同様に、読み込んだ RAW ダークを結合してマスターダークを作成します。「フルパイプラインを実行」では自動的に行われます。</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>フォルダー内のすべてのフラットを追加します (「サブフォルダー」がオンの場合はサブフォルダーも): RAW フラットは「フラット」タブへ、マスターフラットは同タブの「マスターフラット」リストへ追加します。そこで見つかったダークとライトは、それぞれのタブに追加されます。</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>フラットフレームを選択します。その中のマスターフラットは「マスターフラット」リストに入ります。</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>既に持っているマスターフラット (FITS または XISF) を追加します。名前やヘッダーにマスターと示されていないものも含みます。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>「フラット」タブの「フラットフレームをマスターフラットに変換」と同様に、読み込んだ RAW フラットを先にダーク減算してから結合し、マスターフラットを作成します。「フルパイプラインを実行」では自動的に行われます。</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>フォルダー内のすべてのライトを追加します (「サブフォルダー」がオンの場合はサブフォルダーも)。そこで見つかったダーク、フラット、マスターは、それぞれのタブとリストに追加されます。</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>読み込んだライトを Blink で開きます。その「品質で事前フラグ付け」ボタンはすべてのフレームを評価し、疑わしいもの (雲、星の流れ、ピンぼけ) にフラグを付けます。続いて「すべてのフラグ付き画像を移動」(リストを右クリック) で選んだフォルダーに移動すると、それらはこのスタックからも外れます。指示しない限り何も移動されません。</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>「画像統合」タブの「画像の位置合わせと統合」と同様に、キャリブレーション済みのすべてのライトをリファレンスフレームに位置合わせし、マスターライト (フィルターと露出のグループごとに 1 枚) にスタックします。</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>「位置合わせをスキップして統合」と同様に、再度位置合わせを行わずに、位置合わせ済みのすべてのフレームをスタックします。一部のグループだけをスタックするには、先に「画像統合」タブで他のグループを削除してください。</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>ライトフレームが読み込まれていません。「ライトフォルダーを追加…」(または「ライトファイルを追加…」) をクリックしてから、もう一度パイプラインを実行してください。</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>次のステップ: 「フルパイプラインを実行」。読み込んだ RAW ダークとフラットからマスターを作成し、ライトをキャリブレーションしてから、位置合わせと統合を行います。各カードのボタンで 1 ステップずつ進めることもできます。</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>スタッキングフォルダーにキャリブレーション済みのライトがあります。次のステップ: 「すべて位置合わせ &amp; 統合」、または先にキャリブレーションするライトを追加してください。</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>ここから開始: まずダーク (フラットダークとバイアスフレームも)、次にフラット、最後にライトを追加します。ダークやフラットがない場合は、直接「ライトフォルダーを追加…」へ進むか、すべてが入ったフォルダーには下部の「ディレクトリを追加…」を使用してください。</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>次のステップ: フラットを追加します。フラットがない場合は、直接「ライトフォルダーを追加…」へ進んでください。</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>次のステップ: スタックするライトフレームを追加します。</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}。確認…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ {0} 件の設定がこのスタックの品質を下げる可能性があります。確認…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>先にライトを追加してください: Blink はここで読み込まれたフレームを開きます。</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>Blink でサブフレームを確認</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>ここから Blink を使用するには、メインウィンドウから Stacking Suite を開いてください。</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>「品質で事前フラグ付け」をクリックして疑わしいフレームにフラグを付け、確認してから、リストを右クリックして「すべてのフラグ付き画像を移動」で任意のフォルダーに移動します。移動したフレームは Stacking Suite のリストからも外れます。</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>「フルパイプラインを実行」、「ライトをキャリブレーション」、
+「画像の位置合わせと統合」または「位置合わせをスキップして統合」の開始前に、
+このスタックの品質を下げる設定 (フレームが少なすぎる場合の ESD やカッパシグマ、
+拒否なし、SNR 重み付け、フレームが少なすぎる場合の CFA ドリズル、バイアスの二重減算…) を、
+それぞれ修正ボタン付きで一覧表示します。
+
+オフ: すぐに実行を開始します。「パイプライン」ページには引き続き表示されます。</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>「ダークディレクトリを追加」はフォルダー (有効な場合はサブフォルダーも) をスキャンし、IMAGETYP でフレームを振り分けます: ダークはここに残り、フラットは「フラット」タブへ、ライトは「ライト」タブへ、マスターダークとマスターフラットはマスターリストへ移動します。</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>読み込み &amp; セッション</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>読み込んだライトを Blink で開き、質の悪いサブフレーム (雲、星の流れ、ピント) にフラグを付けます。そこで移動したフレームはこのリストからも外れます。</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>コスメティック補正</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>ペデスタル {0}</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>衛星の軌跡</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>ダークとフラット</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>サブフォルダーなし</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>セッションはファイルから</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>セッション「{0}」</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>グループ化 &amp; デベイヤー</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>位置合わせセット</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>特殊モード</translation>
+    </message>
+    <message>
+      <source>MFDeconv</source>
+      <translation>MFDeconv</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>GPU アクセラレーション</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>各サブフレームのスコアのプロット。ラインをドラッグしてサブフレームを除外</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>露出 ±{0} 秒</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>同じ露出</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>任意のゲイン</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>ゲイン ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>同じゲイン</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>デベイヤー {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>自動切り抜き {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>自動切り抜きなし</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>プレートソルブ</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>除去レイヤー</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>フレームごとのマスク</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>ドロップ {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>{0} セット</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>1 セット (デフォルト)</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>彗星スタック</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>日周運動モード</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>デュアルバンド分割 (マトリックス)</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>デュアルバンド分割</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>最大 {0} 回反復</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>超解像 {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>これらのファイルのうち 1 個はマスターフラットなので、「マスターフラット」に追加しました。</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>これらのファイルのうち 1 個はマスターダークなので、「マスターダーク」に追加しました。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>これらのうち {0} 個のファイルはマスターフラットなので、「マスターフラット」に追加しました。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>これらのうち {0} 個のファイルはマスターダークなので、「マスターダーク」に追加しました。</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>選択したフォルダー (「サブフォルダを再帰的に検索」がオンの場合はサブフォルダーも) をスキャンし、各フレームを IMAGETYP またはフォルダー名で振り分けます:
+  • ダーク  → 「ダーク」タブ
+  • フラット  → 「フラット」タブ
+  • ライト → 「ライト」タブ
+  • マスターダークとマスターフラット → 「マスターダーク」と「マスターフラット」のリスト
+完成したスタックは除外され、種類が分からないファイルはこのタブのフレームとして扱われます。そのため、このボタンで種類の混在した撮影フォルダーを扱えます。下部の「ディレクトリを追加」では、代わりにこうしたファイルについて確認します。</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>ダークフレーム: {0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>マスターダーク: {0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>フラットフレーム: {0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>マスターフラット: {0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>ライトフレーム: {0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>{0} を追加しました。</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>何も追加されませんでした。</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>フレームではなく完成したスタックまたはマップのため、除外しました: {0}。</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>ライト、ダーク、フラットのいずれであるかが示されていない 1 個のファイルを除外しました。</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>ライト、ダーク、フラットのいずれであるかが示されていない {0} 個のファイルを除外しました。</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>1 個のファイルを読み取れませんでした。</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>{0} 個のファイルを読み取れませんでした。</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>これらは何のファイルですか？</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>このフォルダー内の 1 個のファイルは、ライト、ダーク、フラットのいずれであるかが示されていません: ヘッダーに IMAGETYP がなく、フォルダー名も Lights、Darks、Flats ではありません。
+
+どのように追加しますか？</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>このフォルダー内の {0} 個のファイルは、ライト、ダーク、フラットのいずれであるかが示されていません: ヘッダーに IMAGETYP がなく、フォルダー名も Lights、Darks、Flats ではありません。
+
+どのように追加しますか？</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>ライトとして追加</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>IMAGETYP のない撮影フォルダーのほとんどには、ライトフレームが入っています。</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>ダークとして追加</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>ダークフレーム、フラットダーク、またはバイアスフレーム。</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>フラットとして追加</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>除外する</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>フレームのフォルダーを選択</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>{0} に FITS、XISF、TIFF、カメラ RAW ファイルが見つかりませんでした。</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>「サブフォルダー」がオフのため、サブフォルダーは検索されませんでした。</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>ヘッダーを読み取り中…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>ヘッダーを読み取り中… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>ディレクトリからダークを追加中…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>ディレクトリからフラットを追加中…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>ディレクトリからライトを追加中…</translation>
     </message>
   </context>
   <context>
@@ -53678,6 +54228,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>結果のプレビュー。左ボタンでドラッグしてパン、ホイールをスクロールしてズーム (Ctrl、Mac では Cmd を押すと大きなステップ)、または上のズームボタンを使用します。</translation>
     </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>R、G、B、輝度について、元画像 (細く暗い線) と結果 (太く明るい線) のヒストグラムに重ねたレベル曲線。青・緑・オレンジの線またはその三角形をドラッグして、ブラックポイント、中間調、ホワイトポイントを設定します。ブラックポイントやホワイトポイントを動かしても、中間調は同じ相対位置を保ちます。影付きの両端はクリップされます。</translation>
+    </message>
   </context>
   <context>
     <name>HistoryExplorerDialog</name>
@@ -62969,6 +63523,18 @@ V1 は元の PixelMath 移植版です。
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>先に「背景マップを表示」のチェックを外してください。これは診断用のビューで、送る結果ではありません。</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>フル解像度で実行し、下に表示されたビューに結果を書き込みます。マッピング済みビューをインポートした後はインポートした画像で、別のカラー画像をクリックするとその画像から再インポートします。それ以外はアクティブな画像です。</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>適用の書き込み先: 開いている画像なし (新しいビューを開きます)</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>適用の書き込み先: {0}</translation>
     </message>
   </context>
   <context>
@@ -82481,7 +83047,7 @@ All filters: {7} / {8} subs rejected</source>
     </message>
     <message>
       <source>Registration</source>
-      <translation>登録</translation>
+      <translation>位置合わせ</translation>
     </message>
     <message>
       <source>SIFT feature fallback (soft texture)</source>
@@ -84071,6 +84637,10 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>まだ参照のみ取得されているため、このビューはまだ存在しません。「2. モデル化 &amp; 補正」をクリックしてから、送ってください。</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>フル解像度の補正を仕上げています…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -84589,6 +85159,18 @@ AxiomV3 では使用できません (このモデルは各タイルを自身で�
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>SyQon CLI がコード {0} で終了しました。</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>保存したファイルを使用…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>SyQon Studio で保存した画像が、SASpro が監視しているフォルダーにない場合に取り込みます。任意のフォルダーから選択できます（FITS、TIFF、XISF）。</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>SyQon Studio で保存した画像を選択</translation>
     </message>
   </context>
   <context>
@@ -93345,6 +93927,22 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
       <translation>画像は SyQon Studio で開かれています。そこで処理し、結果をこのフォルダーに保存してください。SASpro がそこから取り込みます。キャンセルすると元の画像のままです。
 {0}</translation>
     </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>SASpro は {0} を読み込めませんでした。別のファイルを選択するか、「キャンセル」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>SyQon Studio はすぐに終了しました。画像が SyQon Studio のウィンドウで開いている場合は、そこで処理して保存してください。開いていない場合、Studio は画像を開けませんでした。「キャンセル」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>SASpro が監視しているフォルダーに結果が保存される前に、SyQon Studio が閉じられました。別の場所に保存した場合は「保存したファイルを使用…」をクリックして取り込んでください。そうでなければ「キャンセル」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>結果が保存される前に、SyQon Studio が終了コード {0} で終了しました。元の画像はそのままです。</translation>
+    </message>
   </context>
   <context>
     <name>_SyQonStudioHubPage</name>
@@ -98667,6 +99265,197 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>コラージュ ({0} × {1} px) を新しい画像として開きました。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>拒否方法を「加重ウィンゾライズドシグマクリッピング」に設定します (保存されます)。どのスタック枚数でも機能します。</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>バイアスが 2 回減算される可能性があります</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>「バイアス減算を適用」がオンで、これらのライトにはマスターダークも適用されます。RAW ダークから作成したマスターダークにはすでにバイアスが含まれているため、バイアスが 2 回減算されます: 背景がバイアスレベル分だけ下がり、ゼロ未満に押し下げられたピクセルは失われます。マスターダークからバイアスを除去済みの場合にのみ、オンのままにしてください。</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>バイアス減算をオフにする</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>'{0}' ({1} フレーム) では ESD は有用な除去を行えません</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>'{0}' ({1} フレーム) では ESD の効果は弱くなります</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD は最も慎重な拒否方法で、効果を発揮するには約 {0} フレームが必要です。{1} フレームでは、人工衛星の軌跡やホットピクセルがマスターに残ることがあります。ウィンゾライズドはどの枚数でも機能します。</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>'{0}' ({1} フレーム) ではカッパシグマは何も除去できません</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>{0} フレームでは、どのフレームも中央値から {1:.2f} シグマより離れることはできないため、{2:g} シグマの基準を超えるものはありません: 人工衛星の軌跡やホットピクセルはマスターに残ります。この設定では、カッパシグマには {3} フレームより多くのフレームが必要です。ウィンゾライズドはどの枚数でも機能します。</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>カッパ {0:g} では正常なデータが捨てられます</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>{0:g} シグマでは、各ピクセルの正常な値の約 {1} が外れ値と一緒に捨てられ、反復のたびにさらに多くがクリップされます。デフォルトは {2:g} です。</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>カッパを {0:g} に設定</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>シグマ {0:g} / {1:g} では正常なデータが捨てられます</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>これらのしきい値では、各ピクセルの正常な値の約 {0} が外れ値と一緒に捨てられます。デフォルトは {1:g} / {1:g} です。</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>シグマを {0:g} / {0:g} に設定</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>拒否なし</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>人工衛星や飛行機の軌跡、宇宙線、ホットピクセルがすべてマスターに入ります: 何も除外されません。</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>メディアンは平均よりノイズが多くなります</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>メディアンは軌跡を除外できますが、同じフレームの平均より最大 25% ノイズが多くなり、約 3 分の 1 のフレームを使わなかったのと同じになります。ウィンゾライズドは軌跡を除去しつつ平均化を維持します。</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>トリム平均では各ピクセルの値の {0} が捨てられます</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>トリム {0:g} では、各ピクセルの値の両端からその割合が、良し悪しに関係なく除外されます。デフォルトは {1:g} です。</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>トリミング率を {0:g} に設定</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>最大値は日周運動用です</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>各ピクセルで最も明るいフレームを残すため、人工衛星の軌跡、ホットピクセル、ノイズのピークがすべてマスターに入ります。日周運動モードは意図的にこれを使用しますが、通常のスタックでは使用すべきではありません。</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>SNR 重み付けは最も悪いフレームを優遇することがあります</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>ノイズのみを評価し、信号の項を含まないため、光子を減らすものはすべて高く評価されます: 夜露、もや、暗い観測地での雲など。ひどく暗くなったフレームが、晴れたフレームより重くなることがあります。</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>「バランス」に切り替え</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>星の数 × 真円度 × 暗い空 × シャープさ (保存されます)。</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>CFA ドリズルをオフにする</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>CFA ドリズルのチェックを外します: ドリズルは通常のデベイヤー済みフレームを使用します。</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>'{1}' の {0} フレームで CFA ドリズル</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>CFA ドリズルですべての出力ピクセルを埋めるには、{1:g}× で約 {0} フレームが必要です。それより少ないと、結果にパッチ状のむらが現れます。</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ 修正済み</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>スタッキング前のチェック</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>実行の前に</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>これらの設定は、このスタックの品質を下げる可能性があります。ここで修正するか、意図的に選んだ場合はそのままにしてください。</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>これらの設定は、このスタックの品質を下げる可能性があります。ここで修正するか、意図的に選んだ場合はそのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>実行のたびに事前に設定をチェック</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>チェックを外すと、この確認で止まらずに実行します。「パイプライン」ページには、引き続き「フルパイプラインを実行」の下にこれらの設定が表示されます。「スタッキング設定 &gt; 一般」で再びオンにできます。</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>実行</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>それでも実行</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>修正していない設定のまま実行します。</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>ウィンゾライズドに切り替え</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>デベイヤー済みフレームでドリズル</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>今回の実行のみ: RAW の CFA ピクセルではなく、通常のデベイヤー済みフレームでドリズルします。「CFA ドリズル」のチェックは入ったままです。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
     </message>
   </context>
 </TS>
