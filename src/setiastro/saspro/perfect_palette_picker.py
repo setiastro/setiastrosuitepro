@@ -1223,6 +1223,13 @@ class PerfectPalettePicker(QWidget):
         self.chk_balance_on_push.toggled.connect(self._on_balance_on_push_toggled)
         left.addWidget(self.chk_balance_on_push)
 
+        self.btn_collage = QPushButton(self.tr("Pop Art Collage…"))
+        self.btn_collage.setToolTip(self.tr(
+            "Put every palette side by side in one borderless grid, each labelled with its name, "
+            "sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image."))
+        self.btn_collage.clicked.connect(self._open_pop_art_collage)
+        left.addWidget(self.btn_collage)
+
         self.btn_gallery = QPushButton(self.tr("Show Palette Gallery"))
         self.btn_gallery.setCheckable(True)
         self.btn_gallery.setChecked(True)
@@ -1809,6 +1816,14 @@ class PerfectPalettePicker(QWidget):
         btn.setIconSize(self.thumb_size)  # <- ensures no clipping
 
     # ------------- thumbnails -------------
+    def _open_pop_art_collage(self):
+        """All the palettes in one labelled grid, sized for print (ppp_collage.py)."""
+        if _ppp_present_count(*self._picked_inputs()) < 2:
+            self._guide_to_next_step()
+            return
+        from setiastro.saspro.ppp_collage import open_pop_art_collage
+        open_pop_art_collage(self)
+
     def _create_palettes(self):
         """
         Build the palette thumbnails from the stretched inputs (off the GUI thread)

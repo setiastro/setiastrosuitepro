@@ -284,14 +284,18 @@ def starnet_starless_from_array(arr_rgb01: np.ndarray, settings, *, tmp_prefix="
     arr = np.asarray(arr_rgb01, dtype=np.float32)
     was_single = (arr.ndim == 2) or (arr.ndim == 3 and arr.shape[2] == 1)
 
-    # paths/starnet is the Settings key; starnet/exe_path is the old one (read as a fallback).
-    exe = _get_setting_any(settings, ("paths/starnet", "starnet/exe_path"), "")
-    if not exe or not os.path.exists(exe):
-        raise RuntimeError("StarNet executable not configured (settings 'paths/starnet').")
+    # paths/starnet is the Settings key; starnet/exe_path is the old one (read
+    # only when that one is empty). A wrapper script is fine (starnet_cli).
+    from setiastro.saspro import starnet_cli
+    exe, set_as = starnet_cli.configured_program(settings)
+    if not exe:
+        raise RuntimeError("StarNet executable not configured (settings 'paths/starnet')"
+                           + (f": {set_as} not found." if set_as else "."))
 
-    workdir = os.path.dirname(exe) or os.getcwd()
-    in_path  = os.path.join(workdir, f"{tmp_prefix}_in.tif")
-    out_path = os.path.join(workdir, f"{tmp_prefix}_out.tif")
+    # A temp folder, not the StarNet one (read-only on many installs).
+    tmp_dir  = tempfile.mkdtemp(prefix="SASpro_StarNet_")
+    in_path  = os.path.join(tmp_dir, f"{tmp_prefix}_in.tif")
+    out_path = os.path.join(tmp_dir, f"{tmp_prefix}_out.tif")
 
     x_in = np.asarray(arr, dtype=np.float32)
     if x_in.ndim == 3 and x_in.shape[2] == 1:
@@ -321,19 +325,19 @@ def starnet_starless_from_array(arr_rgb01: np.ndarray, settings, *, tmp_prefix="
         original_header=None, is_mono=False, image_meta=None, file_meta=None
     )
 
-    exe_name = os.path.basename(exe).lower()
-    if platform.system() in ("Windows", "Linux"):
-        cmd = [exe, in_path, out_path, "256"]
-    else:
-        cmd = [exe, "--input", in_path, "--output", out_path] if "starnet2" in exe_name else [exe, in_path, out_path]
+    # StarNet2 2.5+ and StarNet++ v2 take different command lines (this always
+    # sent v2's on Windows/Linux, so StarNet2 2.5+ failed here).
+    _ensure_exec_bit(exe)
+    cmd, workdir, note = starnet_cli.command(exe, in_path, out_path)
+    print(f"[StarNet] {note}")
 
     rc = subprocess.call(cmd, cwd=workdir)
     if rc != 0 or not os.path.exists(out_path):
-        _safe_rm(in_path); _safe_rm(out_path)
+        _safe_rm(in_path); _safe_rm(out_path); _safe_rmdir(tmp_dir)
         raise RuntimeError(f"StarNet failed rc={rc}")
 
     starless_s, _, _, _ = load_image(out_path)
-    _safe_rm(in_path); _safe_rm(out_path)
+    _safe_rm(in_path); _safe_rm(out_path); _safe_rmdir(tmp_dir)
 
     if starless_s.ndim == 2:
         starless_s = np.stack([starless_s] * 3, axis=-1)
@@ -2149,36 +2153,12 @@ class _SyQonStandaloneCLIThread(QThread):
 
 def _detect_starnet_version(exe: str) -> str:
     """
-    Returns 'v25' for StarNet2 2.5+ (new CLI), 'v2' for classic StarNet++ v2.
-    Detection is based on executable name first, then --version output as fallback.
+    Returns 'v25' for StarNet2 2.5+ (new CLI), 'v2' for classic StarNet++ v2:
+    by the file name of the StarNet program behind exe (through a wrapper
+    script or symlink), then --version output (starnet_cli).
     """
-    import subprocess
-    import os
-
-    exe_name = os.path.basename(exe).lower()
-
-    # New 2.5+ CLI uses 'starnet2' as the binary name
-    if "starnet2" in exe_name and "++" not in exe_name:
-        return "v25"
-
-    # Classic v2 uses 'starnet++' or 'starnetv2' etc.
-    if "++" in exe_name or "starnetv2" in exe_name:
-        return "v2"
-
-    # Ambiguous name — probe --version output
-    try:
-        r = subprocess.run(
-            [exe, "--version"],
-            capture_output=True, text=True, timeout=8
-        )
-        out = (r.stdout or "") + (r.stderr or "")
-        # New version reports "StarNet2 v2.5.x"
-        if "2.5" in out or "onnx" in out.lower() or "-i " in out or "--input" in out:
-            return "v25"
-    except Exception:
-        pass
-
-    return "v2"
+    from setiastro.saspro.starnet_cli import starnet_version
+    return starnet_version(exe)
 
 def _starnet_guess_linear(doc) -> bool:
     """Default answer for StarNet's "is the image linear?" question. Documents
@@ -2208,10 +2188,11 @@ def _run_starnet(main, doc, icon_path=None):
 
     # --- Resolve StarNet exe, persist in settings. paths/starnet is the key
     # Settings > Preferences edits, so it wins; starnet/exe_path is the old
-    # key, read as a fallback (both are written when a program is picked).
-    exe = _get_setting_any(getattr(main, "settings", None),
-                           ("paths/starnet", "starnet/exe_path"), "")
-    if not exe or not os.path.exists(exe):
+    # key, read only when that one is empty (both are written when a program
+    # is picked). A wrapper script, or a command on PATH, is fine (starnet_cli).
+    from setiastro.saspro import starnet_cli
+    exe, _set_as = starnet_cli.configured_program(getattr(main, "settings", None))
+    if not exe:
         exe_path, _ = QFileDialog.getOpenFileName(
             main, _tr("Select the StarNet program you installed (StarNet++ or StarNet2)"), "",
             "Executable Files (*)"
@@ -2219,10 +2200,7 @@ def _run_starnet(main, doc, icon_path=None):
         if not exe_path:
             return
         exe = exe_path
-        s = getattr(main, "settings", None)
-        if s:
-            s.setValue("starnet/exe_path", exe)
-            s.setValue("paths/starnet", exe)
+        starnet_cli.remember_program(getattr(main, "settings", None), exe)
 
     if platform.system() in ("Darwin", "Linux"):
         _ensure_exec_bit(exe)
@@ -2299,7 +2277,6 @@ def _run_starnet(main, doc, icon_path=None):
 
     # --- Build input/output paths in a real temp directory (not the StarNet folder,
     #     which may be read-only on some installs, especially StarNet2 2.5+)
-    starnet_dir = os.path.dirname(exe) or os.getcwd()
     _starnet_tmp_dir = tempfile.mkdtemp(prefix="SASpro_StarNet_")
     input_image_path = os.path.join(_starnet_tmp_dir, "imagetoremovestars.tif")
     output_image_path = os.path.join(_starnet_tmp_dir, "starless.tif")
@@ -2340,31 +2317,10 @@ def _run_starnet(main, doc, icon_path=None):
         QMessageBox.critical(main, "StarNet", _tr("Failed to write input TIFF:\n{0}").format(e))
         return
 
-    # --- Build command
-    exe_name = os.path.basename(exe).lower()
-    # --- Detect version and build command ---
-    starnet_version = _detect_starnet_version(exe)
-
-    if sysname == "Windows":
-        if starnet_version == "v25":
-            command = [exe, "-i", input_image_path, "-o", output_image_path, "-s", "256"]
-        else:
-            command = [exe, input_image_path, output_image_path, "256"]
-
-    elif sysname == "Linux":
-        if starnet_version == "v25":
-            command = [exe, "-i", input_image_path, "-o", output_image_path, "-s", "256"]
-        else:
-            command = [exe, input_image_path, output_image_path, "256"]
-
-    else:  # macOS
-        if starnet_version == "v25":
-            command = [exe, "-i", input_image_path, "-o", output_image_path, "-s", "256"]
-        elif "starnet2" in exe_name:
-            # old macOS starnet2 variant used --input/--output
-            command = [exe, "--input", input_image_path, "--output", output_image_path]
-        else:
-            command = [exe, input_image_path, output_image_path]
+    # --- Command: the CLI style of the StarNet behind exe (a wrapper's too),
+    # run in that program's folder (classic StarNet++ reads its weights there)
+    command, starnet_dir, run_note = starnet_cli.command(
+        exe, input_image_path, output_image_path)
 
     # --- Progress dialog + worker
     dlg = _ProcDialog(main, title=_tr("StarNet Progress"))
@@ -2372,6 +2328,7 @@ def _run_starnet(main, doc, icon_path=None):
     dlg.pbar.setRange(0, 100)
     dlg.pbar.setValue(0)
     dlg.pbar.setFormat("0%")
+    dlg.append_text(run_note + "\n")
     dlg.append_text("Launching StarNet...\n")
 
     thr = _ProcThread(command, cwd=starnet_dir)

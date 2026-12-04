@@ -1913,7 +1913,7 @@ class SFCCDialog(QDialog):
        - get_header()    [preferred for WCS; else we look in metadata]
     """
     # Named in the "plate solution looks wrong" prompt and its log lines.
-    _PLATE_CHECK_TOOL = "SFCC"   # shown to users in the plate-solution prompts
+    _PLATE_CHECK_TOOL = "SPCC"   # shown to users (the menu calls this tool SPCC)
     # fetch_stars types every star for SPCC: SIMBAD spectral types, Pickles
     # templates, synthetic B/V/R from Gaia XP. NBExtract calibrates on the
     # Gaia XP stars alone and turns this off; on a 99 Mpx IC 1805 master the
@@ -2356,7 +2356,7 @@ class SFCCDialog(QDialog):
         img = getattr(doc, "image", None) if doc is not None else None
         if img is not None and (img.ndim != 3 or img.shape[2] != 3):
             QMessageBox.critical(self, self.tr("Error"), self.tr(
-                "SFCC calibrates color images, and the active image is mono. Click the window of a "
+                "SPCC calibrates color images, and the active image is mono. Click the window of a "
                 "color (RGB) image so it is the active image, then Calibrate again."))
             return False
         return True
@@ -4097,7 +4097,7 @@ class SFCCDialog(QDialog):
         H, W = img.shape[:2]
         if img.ndim != 3 or img.shape[2] != 3:
             QMessageBox.critical(self, self.tr("Error"), self.tr(
-                "SFCC calibrates color images, and the active image is mono. Click the window of a "
+                "SPCC calibrates color images, and the active image is mono. Click the window of a "
                 "color (RGB) image so it is the active image, then Calibrate again."))
             return
 

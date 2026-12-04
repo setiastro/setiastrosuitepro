@@ -60429,6 +60429,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC калибрует цветные изображения, а активное изображение моно. Щелкните окно цветного (RGB) изображения, чтобы сделать его активным, затем снова нажмите «Калибровать».</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC — устаревшая технология, ее заменила SSSC (калибровка по спектрофотометрическим стандартным звездам), которая дает более точный цвет. SPCC оставлена для существующих рабочих процессов; для новых изображений используйте SSSC.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -63314,6 +63318,14 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>Щелкните по миниатюре палитры, чтобы построить ее в основном предпросмотре.</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>Коллаж в стиле поп-арт…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>Разместить все палитры рядом в одной сетке без рамок, каждую с подписью ее названия, в размере для печати (от 8 × 10 in до 20 × 30 in) или для экрана, и открыть результат как новое изображение.</translation>
     </message>
   </context>
   <context>
@@ -70463,6 +70475,10 @@ switch to another image or undo.</source>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC калибрует цветные изображения, а активное изображение моно. Щелкните окно цветного (RGB) изображения, чтобы сделать его активным, затем снова нажмите «Калибровать».</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC — устаревшая технология, ее заменила SSSC (калибровка по спектрофотометрическим стандартным звездам), которая дает более точный цвет. SPCC оставлена для существующих рабочих процессов; для новых изображений используйте SSSC.</translation>
     </message>
   </context>
   <context>
@@ -97594,6 +97610,285 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>Щелкните шаг, чтобы сделать его текущим; щелкните снова, дважды щелкните или нажмите «Открыть шаг», чтобы открыть его инструмент. «Отметить выполненным» отмечает его и переходит к следующему шагу.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>Коллаж в стиле поп-арт</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>Печать 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>Печать 8.5 × 11 in (Letter)</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>Печать A4 (8.27 × 11.69 in)</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>Печать 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>Печать 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>Печать 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>Печать 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>Печать 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>Печать 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>Экран 3840 × 2160 px (4K)</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>Экран 1920 × 1080 px (HD)</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>Пользовательский размер (px)</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>Палитры</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>Невозможно с загруженными сейчас каналами.</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Все</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>Отметить все палитры, которые можно построить.</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Ни одной</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>Снять отметки со всех палитр, чтобы выбрать несколько вручную.</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Размер</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>Итоговый размер. Размеры для печати используют DPI ниже (300 — качество фотопечати); 11 × 14 in помещается в рамку 14 in.</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>Альбомная</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>Книжная</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>Горизонтальная или вертикальная ориентация.</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>Пикселей на дюйм для размеров печати. 300 — фотокачество; 150-200 вполне достаточно для постера, который смотрят с расстояния метра-двух.</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>Ширина в пикселях (пользовательский размер).</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>Высота в пикселях (пользовательский размер).</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>Раскладка</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Авто</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>Плиток в ряду. «Авто» выбирает сетку, которая меньше всего обрезает изображения для этого размера.</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>Промежуток между плитками. 0 = без рамок.</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>Черный</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>Белый</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>Серый</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>Цвет промежутков и пустых ячеек.</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>Столбцы:</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>Промежуток:</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>Названия</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>Показывать названия палитр</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>Писать название каждой палитры на ее плитке.</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>Внизу слева</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>Внизу по центру</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>Внизу справа</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>Вверху слева</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>Вверху по центру</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>Где на каждой плитке стоит название.</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>Высота названий как доля высоты плитки.</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>Белый, темный контур</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>Черный, светлый контур</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>Цвет текста. Контур сохраняет его читаемым на любой палитре.</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Предпросмотр раскладки. Он показывает миниатюры галереи после запуска «Создать палитры»; сам коллаж строится из палитр в полном разрешении.</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>Создать коллаж</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>Построить каждую отмеченную палитру в полном разрешении, разместить их в выбранном размере и открыть коллаж как новое изображение.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Отмена</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>Остановить построение коллажа.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрыть</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>Палитр: {0} · сетка {1} × {2} · {3} × {4} px ({5:.1f} MP) · плитки {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{0:g} × {1:g} in при {2} DPI</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>Пустых ячеек в последнем ряду: {0}. Другая ориентация или другое число столбцов может заполнить сетку.</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>Большой размер: около {0:.1f} ГБ памяти при построении. Меньший DPI снизит нагрузку.</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>Отметьте хотя бы одну палитру.</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>Построение палитр в полном разрешении ({0})…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>Построение {0} ({1} из {2})…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Остановка…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>Остановлено. Ничего не создано.</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>Не удалось построить коллаж: {0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>Менеджер окон изображений не найден; коллаж не открыт.</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>Не удалось открыть коллаж: {0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>Коллаж ({0} × {1} px) открыт как новое изображение.</translation>
     </message>
   </context>
 </TS>

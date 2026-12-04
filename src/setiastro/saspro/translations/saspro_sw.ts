@@ -61879,6 +61879,10 @@ Katika kiwango hiki chaneli zilizotolewa zitatawaliwa na kelele iliyokuzwa badal
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC hufanya calibration ya picha za rangi, na picha inayotumika ni mono. Bofya dirisha la picha ya rangi (RGB) ili iwe picha inayotumika, kisha Calibrate tena.</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC ni teknolojia ya zamani na imechukuliwa nafasi na SSSC (Spectrophotometric Standard Star Calibration), ambayo hutoa rangi sahihi zaidi. SPCC inabaki kwa mitiririko ya kazi iliyopo; kwa picha mpya, tumia SSSC.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -64764,6 +64768,14 @@ Muhtasari wa skrini unabaki umefanyiwa stretch ili uone unachofanya.</translatio
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>Bofya picha ndogo ya paleti kuijenga kwenye muhtasari mkuu.</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>Kolaji ya Pop Art…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>Weka kila paleti kando kwa kando katika gridi moja isiyo na mipaka, kila moja ikiwa na jina lake, kwa ukubwa wa kuchapisha (8 × 10 in hadi 20 × 30 in) au wa skrini, na uifungue kama picha mpya.</translation>
     </message>
   </context>
   <context>
@@ -71758,6 +71770,10 @@ unapohamia picha nyingine au unapotendua.</translation>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC hufanya calibration ya picha za rangi, na picha inayotumika ni mono. Bofya dirisha la picha ya rangi (RGB) ili iwe picha inayotumika, kisha Calibrate tena.</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC ni teknolojia ya zamani na imechukuliwa nafasi na SSSC (Spectrophotometric Standard Star Calibration), ambayo hutoa rangi sahihi zaidi. SPCC inabaki kwa mitiririko ya kazi iliyopo; kwa picha mpya, tumia SSSC.</translation>
     </message>
   </context>
   <context>
@@ -98889,6 +98905,285 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>Bofya hatua ili kuifanya hatua ya sasa; ibofye tena, ibofye mara mbili, au bofya Fungua Hatua ili kufungua zana yake. Weka Alama Imekamilika huiwekea alama na huenda kwenye hatua inayofuata.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>Kolaji ya Pop Art</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>Uchapishaji 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>Uchapishaji 8.5 × 11 in (Letter)</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>Uchapishaji A4 (8.27 × 11.69 in)</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>Uchapishaji 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>Uchapishaji 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>Uchapishaji 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>Uchapishaji 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>Uchapishaji 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>Uchapishaji 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>Skrini 3840 × 2160 px (4K)</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>Skrini 1920 × 1080 px (HD)</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>Ukubwa maalum (px)</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>Paleti</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>Haiwezekani kwa chaneli zilizopakiwa sasa.</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Zote</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>Weka alama kwenye kila paleti inayoweza kujengwa.</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Hakuna</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>Ondoa alama kwenye paleti zote, ili uchague chache kwa mkono.</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Ukubwa</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>Ukubwa wa mwisho. Ukubwa wa kuchapisha hutumia DPI iliyo hapa chini (300 ni ubora wa kuchapisha picha); 11 × 14 in hutosha fremu ya 14 in.</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>Mlalo</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>Wima</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>Pana au ndefu.</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>Pixel kwa kila inchi kwa ukubwa wa kuchapisha. 300 ni ubora wa picha; 150-200 inatosha kabisa kwa bango linalotazamwa kutoka umbali wa mita moja au mbili.</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>Upana kwa pixel (Ukubwa maalum).</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>Urefu kwa pixel (Ukubwa maalum).</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>Mpangilio</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Otomatiki</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>Vigae kwa kila safu mlalo. Otomatiki huchagua gridi inayokata picha kidogo zaidi kwa ukubwa huu.</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>Nafasi kati ya vigae. 0 = bila mipaka.</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>Nyeusi</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>Nyeupe</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>Kijivu</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>Rangi ya nafasi, na ya visanduku vyovyote vitupu.</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>Safu wima:</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>Nafasi:</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>Majina</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>Onyesha majina ya paleti</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>Andika jina la kila paleti kwenye kigae chake.</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>Chini Kushoto</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>Chini Katikati</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>Chini Kulia</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>Juu Kushoto</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>Juu Katikati</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>Mahali jina linapowekwa kwenye kila kigae.</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>Urefu wa majina, kama sehemu ya urefu wa kigae.</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>Nyeupe, ukingo wa giza</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>Nyeusi, ukingo angavu</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>Rangi ya maandishi. Ukingo huyafanya yasomeke kwenye paleti yoyote.</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Muhtasari wa mpangilio. Huonyesha picha ndogo za matunzio baada ya Unda Palette kuendeshwa; kolaji yenyewe hujengwa kutoka kwa paleti za resolution kamili.</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>Unda Kolaji</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>Jenga kila paleti iliyowekwa alama kwa resolution kamili, zipange kwa ukubwa uliochaguliwa na ufungue kolaji kama picha mpya.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>Simamisha ujenzi wa kolaji.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>Paleti {0} · gridi {1} × {2} · {3} × {4} px ({5:.1f} MP) · vigae {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{0:g} × {1:g} in kwa {2} DPI</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>Visanduku {0} vitupu katika safu mlalo ya mwisho: mwelekeo mwingine au idadi nyingine ya safu wima inaweza kujaza gridi.</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>Kubwa: takriban GB {0:.1f} za kumbukumbu wakati wa kujenga. DPI ndogo zaidi hupunguza mzigo.</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>Weka alama angalau kwenye paleti moja.</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>Inajenga paleti {0} kwa resolution kamili…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>Inajenga {0} ({1} kati ya {2})…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Inasimamisha…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>Imesimamishwa. Hakuna kilichoundwa.</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>Haikuweza kujenga kolaji: {0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>Hakuna kidhibiti cha madirisha ya picha kilichopatikana; kolaji haikufunguliwa.</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>Haikuweza kufungua kolaji: {0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>Kolaji ({0} × {1} px) imefunguliwa kama picha mpya.</translation>
     </message>
   </context>
 </TS>

@@ -133,10 +133,13 @@ def starnet_starless_pair_from_array(
     This avoids linked-MTF chroma issues and keeps both branches consistent.
     """
 
-    # Settings' path first (the one Preferences edits), the picker's key second
-    exe = _get_setting_any(settings, ("paths/starnet", "starnet/exe_path"), "")
-    if not exe or not os.path.exists(exe):
-        raise RuntimeError("StarNet executable path is not configured.")
+    # Settings' path first (the one Preferences edits), the picker's key only
+    # when that one is empty. A wrapper script is fine (starnet_cli).
+    from setiastro.saspro import starnet_cli
+    exe, set_as = starnet_cli.configured_program(settings)
+    if not exe:
+        raise RuntimeError("StarNet executable path is not configured"
+                           + (f" ({set_as} not found)." if set_as else "."))
     _ensure_exec_bit(exe)
 
     # -------- normalize & shape: float32 [0..1], keep note if mono ----------
@@ -179,32 +182,27 @@ def starnet_starless_pair_from_array(
             pre_to_save = pre
 
     # -------- StarNet I/O (write float->16b TIFF; read back float) ----------
-    starnet_dir = os.path.dirname(exe) or os.getcwd()
-    in_path  = os.path.join(starnet_dir, "imagetoremovestars.tif")
-    out_path = os.path.join(starnet_dir, "starless.tif")
+    # A temp folder, not the StarNet one: it is read-only on many installs
+    # (/opt, Program Files), and a wrapper's folder is no place for images.
+    tmp_dir  = tempfile.mkdtemp(prefix="SASpro_StarNet_")
+    in_path  = os.path.join(tmp_dir, "imagetoremovestars.tif")
+    out_path = os.path.join(tmp_dir, "starless.tif")
 
     save_image(pre_to_save, in_path, original_format="tif", bit_depth="16-bit",
                    original_header=None, is_mono=False, image_meta=None, file_meta=None)
 
-    exe_name = os.path.basename(exe).lower()
-    if os.name == "nt" or sys.platform.startswith(("linux","linux2")):
-        cmd = [exe, in_path, out_path, "256"]
-    else:
-        cmd = [exe, "--input", in_path, "--output", out_path] if "starnet2" in exe_name else [exe, in_path, out_path]
+    # StarNet2 2.5+ and StarNet++ v2 take different command lines (this always
+    # sent v2's on Windows/Linux, so StarNet2 2.5+ failed in comet stacking).
+    cmd, starnet_dir, note = starnet_cli.command(exe, in_path, out_path)
+    print(f"[StarNet] {note}")
 
     rc = subprocess.call(cmd, cwd=starnet_dir)
     if rc != 0 or not os.path.exists(out_path):
-        try: os.remove(in_path)
-        except Exception as e:
-            import logging
-            logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
+        shutil.rmtree(tmp_dir, ignore_errors=True)
         raise RuntimeError(f"StarNet failed (rc={rc}).")
 
     starless_pre, _, _, _ = load_image(out_path)
-    try:
-        os.remove(in_path); os.remove(out_path)
-    except Exception:
-        pass
+    shutil.rmtree(tmp_dir, ignore_errors=True)
 
     # Don't expand starless_pre yet if we don't need to.
     starless_pre = starless_pre.astype(np.float32, copy=False)

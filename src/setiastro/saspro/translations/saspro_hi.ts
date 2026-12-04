@@ -61506,6 +61506,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC रंगीन छवियों को कैलिब्रेट करता है, और सक्रिय छवि मोनो है। किसी रंगीन (RGB) छवि की विंडो पर क्लिक करें ताकि वह सक्रिय छवि बने, फिर फिर से कैलिब्रेट करें।</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC पुरानी तकनीक है और इसकी जगह SSSC (Spectrophotometric Standard Star Calibration) ने ले ली है, जो अधिक सटीक रंग देता है। SPCC मौजूदा वर्कफ़्लो के लिए बना रहता है; नई छवियों के लिए SSSC का उपयोग करें।</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -64391,6 +64395,14 @@ Foraxx और Dynamic Inverse के लिए भी काम करता ह
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>मुख्य पूर्वावलोकन में बनाने के लिए किसी पैलेट थंबनेल पर क्लिक करें।</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>पॉप आर्ट कोलाज…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>हर पैलेट को एक बिना बॉर्डर वाले ग्रिड में साथ-साथ रखें, हर एक पर उसका नाम लिखा हो, प्रिंट (8 × 10 in से 20 × 30 in तक) या स्क्रीन के आकार में, और इसे नई छवि के रूप में खोलें।</translation>
     </message>
   </context>
   <context>
@@ -71343,6 +71355,10 @@ switch to another image or undo.</source>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC रंगीन छवियों को कैलिब्रेट करता है, और सक्रिय छवि मोनो है। किसी रंगीन (RGB) छवि की विंडो पर क्लिक करें ताकि वह सक्रिय छवि बने, फिर फिर से कैलिब्रेट करें।</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC पुरानी तकनीक है और इसकी जगह SSSC (Spectrophotometric Standard Star Calibration) ने ले ली है, जो अधिक सटीक रंग देता है। SPCC मौजूदा वर्कफ़्लो के लिए बना रहता है; नई छवियों के लिए SSSC का उपयोग करें।</translation>
     </message>
   </context>
   <context>
@@ -98223,6 +98239,285 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>किसी चरण को वर्तमान चरण बनाने के लिए उस पर क्लिक करें; उसका टूल खोलने के लिए उस पर फिर से क्लिक करें, डबल-क्लिक करें, या चरण खोलें पर क्लिक करें। पूर्ण चिह्नित करें उस पर टिक लगाकर अगले चरण पर ले जाता है।</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>पॉप आर्ट कोलाज</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>प्रिंट 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>प्रिंट 8.5 × 11 in (लेटर)</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>प्रिंट A4 (8.27 × 11.69 in)</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>प्रिंट 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>प्रिंट 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>प्रिंट 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>प्रिंट 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>प्रिंट 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>प्रिंट 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>स्क्रीन 3840 × 2160 px (4K)</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>स्क्रीन 1920 × 1080 px (HD)</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>कस्टम आकार (px)</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>पैलेट</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>अभी लोड किए गए चैनलों से यह संभव नहीं है।</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>सभी</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>हर वह पैलेट चेक करें जो बनाया जा सकता है।</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>कोई नहीं</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>हर पैलेट से चेक हटाएँ, ताकि आप कुछ को हाथ से चुन सकें।</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>आकार</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>तैयार आकार। प्रिंट आकार नीचे दिए गए DPI का उपयोग करते हैं (300 फ़ोटो-प्रिंट गुणवत्ता है); 11 × 14 in, 14 in के फ़्रेम में फ़िट होता है।</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>लैंडस्केप</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>पोर्ट्रेट</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>चौड़ा या लंबा।</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>प्रिंट आकारों के लिए प्रति इंच पिक्सेल। 300 फ़ोटो गुणवत्ता है; कुछ फ़ुट दूर से देखे जाने वाले पोस्टर के लिए 150-200 काफ़ी है।</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>चौड़ाई पिक्सेल में (कस्टम आकार)।</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>ऊँचाई पिक्सेल में (कस्टम आकार)।</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>लेआउट</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>स्वचालित</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>प्रति पंक्ति टाइलें। स्वचालित इस आकार के लिए वह ग्रिड चुनता है जो छवियों को सबसे कम क्रॉप करता है।</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>टाइलों के बीच की जगह। 0 = बिना बॉर्डर।</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>काला</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>सफ़ेद</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>ग्रे</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>अंतराल का रंग, और किसी भी खाली सेल का रंग।</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>कॉलम:</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>अंतराल:</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>नाम</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>पैलेट नाम दिखाएँ</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>हर पैलेट का नाम उसकी टाइल पर लिखें।</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>नीचे बाएँ</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>नीचे केंद्र</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>नीचे दाएँ</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>ऊपर बाएँ</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>ऊपर केंद्र</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>हर टाइल पर नाम कहाँ आएगा।</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>नामों की ऊँचाई, टाइल की ऊँचाई के अनुपात के रूप में।</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>सफ़ेद, गहरी आउटलाइन</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>काला, हल्की आउटलाइन</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>टेक्स्ट का रंग। आउटलाइन इसे किसी भी पैलेट पर पढ़ने योग्य रखती है।</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>लेआउट पूर्वावलोकन। "पैलेट बनाएं" चलाने के बाद यह गैलरी थंबनेल दिखाता है; कोलाज स्वयं पूर्ण रिज़ॉल्यूशन वाले पैलेट से बनता है।</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>कोलाज बनाएं</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>हर चेक किए गए पैलेट को पूर्ण रिज़ॉल्यूशन पर बनाएँ, उन्हें चुने गए आकार में व्यवस्थित करें और कोलाज को नई छवि के रूप में खोलें।</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>रद्द करें</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>कोलाज बनाना रोकें।</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>बंद करें</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>{0} पैलेट · {1} × {2} ग्रिड · {3} × {4} px ({5:.1f} MP) · टाइलें {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{2} DPI पर {0:g} × {1:g} in</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>अंतिम पंक्ति में {0} खाली सेल: लैंडस्केप/पोर्ट्रेट बदलने या कॉलम की संख्या बदलने से ग्रिड भर सकता है।</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>बड़ा: बनाते समय लगभग {0:.1f} GB मेमोरी लगेगी। कम DPI इसे हल्का बनाता है।</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>कम से कम एक पैलेट चेक करें।</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>{0} पैलेट पूर्ण रिज़ॉल्यूशन पर बनाए जा रहे हैं…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>{0} बनाया जा रहा है ({2} में से {1})…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>रोका जा रहा है…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>रोका गया। कुछ भी नहीं बनाया गया।</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>कोलाज नहीं बनाया जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>कोई छवि विंडो प्रबंधक नहीं मिला; कोलाज नहीं खोला गया।</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>कोलाज नहीं खोला जा सका: {0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>कोलाज ({0} × {1} px) नई छवि के रूप में खोला गया।</translation>
     </message>
   </context>
 </TS>

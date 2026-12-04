@@ -62608,6 +62608,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC калібрує кольорові зображення, а активне зображення монохромне. Клацніть вікно кольорового (RGB) зображення, щоб воно стало активним, потім знову натисніть «Калібрувати».</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC — старіша технологія, яку замінив SSSC (Spectrophotometric Standard Star Calibration), що дає точніший колір. SPCC залишено для наявних робочих процесів; для нових зображень використовуйте SSSC.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -65493,6 +65497,14 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>Клацніть мініатюру палітри, щоб побудувати її в основному перегляді.</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>Колаж у стилі поп-арт…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>Розмістити всі палітри поруч в одній сітці без рамок, кожну з підписом її назви, у розмірі для друку (від 8 × 10 in до 20 × 30 in) або для екрана, і відкрити результат як нове зображення.</translation>
     </message>
   </context>
   <context>
@@ -72487,6 +72499,10 @@ switch to another image or undo.</source>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC калібрує кольорові зображення, а активне зображення монохромне. Клацніть вікно кольорового (RGB) зображення, щоб воно стало активним, потім знову натисніть «Калібрувати».</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC — старіша технологія, яку замінив SSSC (Spectrophotometric Standard Star Calibration), що дає точніший колір. SPCC залишено для наявних робочих процесів; для нових зображень використовуйте SSSC.</translation>
     </message>
   </context>
   <context>
@@ -99653,6 +99669,285 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>Клацніть крок, щоб зробити його поточним; клацніть ще раз, двічі клацніть або натисніть «Відкрити крок», щоб відкрити його інструмент. «Позначити завершеним» відмічає його й переходить до наступного кроку.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>Колаж у стилі поп-арт</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>Друк 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>Друк 8.5 × 11 in (Letter)</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>Друк A4 (8.27 × 11.69 in)</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>Друк 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>Друк 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>Друк 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>Друк 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>Друк 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>Друк 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>Екран 3840 × 2160 px (4K)</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>Екран 1920 × 1080 px (HD)</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>Власний розмір (px)</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>Палітри</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>Неможливо із зараз завантаженими каналами.</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Усі</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>Позначити всі палітри, які можна побудувати.</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Жодної</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>Зняти позначки з усіх палітр, щоб вибрати кілька вручну.</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Розмір</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>Готовий розмір. Розміри для друку використовують DPI нижче (300 — якість фотодруку); 11 × 14 in вміщується в рамку 14 in.</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>Альбомна</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>Книжкова</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>Горизонтальна чи вертикальна орієнтація.</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>Пікселів на дюйм для розмірів друку. 300 — фотоякість; 150-200 цілком достатньо для постера, який розглядають з відстані метра-двох.</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>Ширина в пікселях (власний розмір).</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>Висота в пікселях (власний розмір).</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>Компонування</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Авто</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>Плиток у рядку. «Авто» вибирає сітку, яка найменше обрізає зображення для цього розміру.</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>Проміжок між плитками. 0 = без рамок.</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>Чорний</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>Білий</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>Сірий</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>Колір проміжків і порожніх клітинок.</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>Стовпці:</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>Проміжок:</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>Назви</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>Показувати назви палітр</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>Писати назву кожної палітри на її плитці.</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>Внизу ліворуч</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>Внизу по центру</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>Внизу праворуч</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>Вгорі ліворуч</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>Вгорі по центру</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>Де на кожній плитці розташована назва.</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>Висота назв як частка висоти плитки.</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>Білий, темний контур</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>Чорний, світлий контур</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>Колір тексту. Контур зберігає його читабельним на будь-якій палітрі.</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Попередній перегляд компонування. Він показує мініатюри галереї після запуску «Створити палітри»; сам колаж будується з палітр у повній роздільності.</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>Створити колаж</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>Побудувати кожну позначену палітру в повній роздільності, розмістити їх у вибраному розмірі й відкрити колаж як нове зображення.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>Зупинити побудову колажу.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>Палітр: {0} · сітка {1} × {2} · {3} × {4} px ({5:.1f} MP) · плитки {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{0:g} × {1:g} in при {2} DPI</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>Порожніх клітинок в останньому рядку: {0}. Інша орієнтація або інша кількість стовпців може заповнити сітку.</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>Великий розмір: близько {0:.1f} GB пам'яті під час побудови. Нижчий DPI зменшить потребу.</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>Позначте щонайменше одну палітру.</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>Побудова палітр у повній роздільності ({0})…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>Побудова {0} ({1} з {2})…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Зупинка…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>Зупинено. Нічого не створено.</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>Не вдалося побудувати колаж: {0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>Не знайдено менеджер вікон зображень; колаж не відкрито.</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>Не вдалося відкрити колаж: {0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>Колаж ({0} × {1} px) відкрито як нове зображення.</translation>
     </message>
   </context>
 </TS>

@@ -100,7 +100,7 @@ ACTION_SOURCES = (
     "Build Selected", "Solve", "Plate Solve This Image", "Start Registration", "Register selected",
     "Align", "Analyze", "Analyze Star", "Analyse Selected Object", "Detect Satellite Trails",
     "Fit Model", "Split Layers to Documents", "Push", "Push Final to New View", "Push LF", "Push HF",
-    "Start", "Apply to View Bundle", "Deconvolve", "Remove Stars", "Denoise",
+    "Start", "Apply to View Bundle", "Create Collage", "Deconvolve", "Remove Stars", "Denoise",
     "Sharpen", "Stack", "Stack Now", "Integrate", "Register",
 )
 SOFT_SOURCES = ("Preview", "Show Preview", "Update Preview", "Refresh Preview", "Preview Combine")

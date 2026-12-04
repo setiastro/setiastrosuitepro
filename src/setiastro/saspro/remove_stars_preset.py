@@ -104,22 +104,14 @@ def apply_remove_stars_to_doc(parent, target_doc, preset: dict | None):
 
 # ---------- StarNet headless ----------
 def _resolve_starnet_exe_headless(main, override: str | None) -> str | None:
-    if override and os.path.exists(override):
-        if platform.system() in ("Darwin", "Linux"): _ensure_exec_bit(override)
-        return override
-    s   = getattr(main, "settings", None)
-    exe = None
-    if s:
-        # paths/starnet is the Settings key; starnet/exe_path is the old one.
-        for key in ("paths/starnet", "starnet/exe_path"):
-            try:
-                val = s.value(key, "", type=str)
-            except Exception:
-                val = s.value(key, "")
-            if isinstance(val, str) and val.strip() and os.path.exists(val):
-                exe = val.strip(); break
+    from setiastro.saspro import starnet_cli
+    exe = starnet_cli.resolve_program(override) if override else ""
+    if not exe:
+        # paths/starnet is the Settings key; starnet/exe_path is the old one,
+        # read only when that one is empty. A wrapper script is fine.
+        exe, _set_as = starnet_cli.configured_program(getattr(main, "settings", None))
     if exe and platform.system() in ("Darwin", "Linux"): _ensure_exec_bit(exe)
-    return exe
+    return exe or None
 
 def _run_starnet_headless(main, doc, p):
     exe = _resolve_starnet_exe_headless(main, p.get("starnet_exe") or p.get("exe"))
@@ -165,7 +157,6 @@ def _run_starnet_headless(main, doc, p):
         except Exception:
             pass
 
-    starnet_dir = os.path.dirname(exe) or os.getcwd()
     tmp_dir     = tempfile.mkdtemp(prefix="SASpro_StarNet_")
     in_path     = os.path.join(tmp_dir, "imagetoremovestars.tif")
     out_path    = os.path.join(tmp_dir, "starless.tif")
@@ -179,24 +170,13 @@ def _run_starnet_headless(main, doc, p):
         _safe_rmdir(tmp_dir)
         return
 
-    exe_name        = os.path.basename(exe).lower()
-    sysname         = platform.system()
-    starnet_version = _detect_starnet_version(exe)
-
-    if sysname in ("Windows", "Linux"):
-        if starnet_version == "v25":
-            command = [exe, "-i", in_path, "-o", out_path, "-s", "256"]
-        else:
-            command = [exe, in_path, out_path, "256"]
-    else:
-        if starnet_version == "v25":
-            command = [exe, "-i", in_path, "-o", out_path, "-s", "256"]
-        elif "starnet2" in exe_name:
-            command = [exe, "--input", in_path, "--output", out_path]
-        else:
-            command = [exe, in_path, out_path]
+    # The CLI style of the StarNet behind exe (a wrapper's too), run in that
+    # program's folder (classic StarNet++ reads its weights there).
+    from setiastro.saspro import starnet_cli
+    command, starnet_dir, run_note = starnet_cli.command(exe, in_path, out_path)
 
     dlg = _ProcDialog(main, title=_tr("StarNet Progress"))
+    dlg.append_text(run_note + "\n")
     thr = _ProcThread(command, cwd=starnet_dir)
     thr.output_signal.connect(dlg.append_text)
     thr.finished_signal.connect(lambda rc: _finish_starnet(main, doc, rc, dlg, in_path, out_path, did_stretch))

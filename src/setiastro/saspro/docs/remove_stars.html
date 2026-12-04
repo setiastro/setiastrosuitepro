@@ -82,8 +82,12 @@ Use the <b>Get Starless Model Here…</b> button to obtain a model, then
 
 <h3>StarNet</h3>
 <div class="credit">StarNet is a separate external program (StarNet++ / StarNet2).
-SASpro runs the executable you point it at (asked for once, then remembered) and
-auto-detects the classic vs 2.5+ command style.</div>
+SASpro runs the executable you point it at (asked for once, then remembered;
+Settings &gt; Preferences &gt; StarNet executable changes it) and auto-detects the
+classic vs 2.5+ command style. It may be a wrapper script that sets up a GPU
+runtime and then runs StarNet: SASpro runs the wrapper, takes the command style
+from the StarNet program the wrapper names, and runs in that program's folder.
+The StarNet Progress window's first line says which program ran.</div>
 <p>StarNet asks whether the current image is <b>linear</b>, with the likely answer
 preselected (a background near black reads as linear). If yes, SASpro applies
 the temporary stretch (&sect;2.1) before handing the frame to StarNet and inverts

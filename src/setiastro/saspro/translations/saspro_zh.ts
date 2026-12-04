@@ -61776,6 +61776,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC 用于校准彩色图像，而活动图像是单色的。请单击一幅彩色 (RGB) 图像的窗口使其成为活动图像，然后再次单击 校准。</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC 是较旧的技术，已被 SSSC（分光光度标准星校准）取代，后者的颜色更准确。保留 SPCC 是为了兼容现有工作流程；对于新图像，请使用 SSSC。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -64661,6 +64665,14 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>单击调色板缩略图，即可在主预览中构建它。</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>波普艺术拼贴…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>将所有调色板并排放入一个无边框网格，每个都标注其名称，尺寸适合打印（8 × 10 in 至 20 × 30 in）或屏幕，并作为新图像打开。</translation>
     </message>
   </context>
   <context>
@@ -71613,6 +71625,10 @@ switch to another image or undo.</source>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC 用于校准彩色图像，而活动图像是单色的。请单击一幅彩色 (RGB) 图像的窗口使其成为活动图像，然后再次单击 校准。</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC 是较旧的技术，已被 SSSC（分光光度标准星校准）取代，后者的颜色更准确。保留 SPCC 是为了兼容现有工作流程；对于新图像，请使用 SSSC。</translation>
     </message>
   </context>
   <context>
@@ -98493,6 +98509,285 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>单击某个步骤使其成为当前步骤；再次单击、双击或单击 打开步骤 可打开其工具。标记为完成 会勾掉它并前进到下一个步骤。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>波普艺术拼贴</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>打印 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>打印 8.5 × 11 in（Letter）</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>打印 A4（8.27 × 11.69 in）</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>打印 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>打印 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>打印 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>打印 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>打印 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>打印 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>屏幕 3840 × 2160 px（4K）</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>屏幕 1920 × 1080 px（HD）</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>自定义尺寸（px）</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>调色板</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>当前加载的通道无法构建此调色板。</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>全部</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>勾选所有可以构建的调色板。</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>无</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>取消勾选所有调色板，以便手动挑选几个。</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>尺寸</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>成品尺寸。打印尺寸使用下方的 DPI（300 为照片冲印质量）；11 × 14 in 可放入 14 in 相框。</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>横向</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>纵向</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>横向（宽）或纵向（高）。</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>打印尺寸下每英寸的像素数。300 为照片质量；对于在几步之外观看的海报，150-200 就足够了。</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>宽度，以像素为单位（自定义尺寸）。</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>高度，以像素为单位（自定义尺寸）。</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>布局</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>每行的图块数。“自动”会为此尺寸选择对图像裁切最少的网格。</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>图块之间的间距。0 = 无边框。</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>黑色</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>白色</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>灰色</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>间距以及所有空单元格的颜色。</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>列：</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>间距：</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>名称</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>显示调色板名称</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>在每个图块上写出其调色板名称。</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>左下</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>底部居中</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>右下</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>左上</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>顶部居中</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>名称在每个图块上的位置。</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>名称的高度，按图块高度的比例计。</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>白色，深色描边</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>黑色，浅色描边</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>文字颜色。描边使文字在任何调色板上都清晰可读。</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>布局预览。运行“创建调色板”后会显示图库缩略图；拼贴图本身由全分辨率调色板构建。</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>创建拼贴图</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>以全分辨率构建每个勾选的调色板，按所选尺寸排布，并将拼贴图作为新图像打开。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>停止构建拼贴图。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>{0} 个调色板 · {1} × {2} 网格 · {3} × {4} px（{5:.1f} MP） · 图块 {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{0:g} × {1:g} in，{2} DPI</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>最后一行有 {0} 个空单元格：换一种方向或换一个列数，可能会填满网格。</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>较大：构建时约需 {0:.1f} GB 内存。降低 DPI 可减少占用。</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>请至少勾选一个调色板。</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>正在以全分辨率构建 {0} 个调色板…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>正在构建 {0}（第 {1}/{2} 个）…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>正在停止…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>已停止。未创建任何内容。</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>无法构建拼贴图：{0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>未找到图像窗口管理器；未打开拼贴图。</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>无法打开拼贴图：{0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>已将拼贴图（{0} × {1} px）作为新图像打开。</translation>
     </message>
   </context>
 </TS>

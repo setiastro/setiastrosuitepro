@@ -61591,6 +61591,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC はカラー画像をキャリブレーションしますが、アクティブな画像はモノクロです。カラー (RGB) 画像のウィンドウをクリックしてアクティブな画像にしてから、もう一度「キャリブレーション」をクリックしてください。</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC は古い技術で、より正確な色が得られる SSSC (分光測光標準星キャリブレーション) に置き換えられました。SPCC は既存のワークフロー用に残されています。新しい画像には SSSC を使用してください。</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -64476,6 +64480,14 @@ Foraxx と Dynamic Inverse にも対応します。
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>パレットのサムネイルをクリックすると、メインプレビューに作成します。</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>ポップアートコラージュ…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>すべてのパレットを枠なしの 1 つのグリッドに並べ、それぞれに名前を入れて、プリント (8 × 10 in ～ 20 × 30 in) または画面に合わせたサイズにし、新しい画像として開きます。</translation>
     </message>
   </context>
   <context>
@@ -71428,6 +71440,10 @@ switch to another image or undo.</source>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC はカラー画像をキャリブレーションしますが、アクティブな画像はモノクロです。カラー (RGB) 画像のウィンドウをクリックしてアクティブな画像にしてから、もう一度「キャリブレーション」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC は古い技術で、より正確な色が得られる SSSC (分光測光標準星キャリブレーション) に置き換えられました。SPCC は既存のワークフロー用に残されています。新しい画像には SSSC を使用してください。</translation>
     </message>
   </context>
   <context>
@@ -98308,6 +98324,285 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>ステップをクリックすると現在のステップになります。もう一度クリックするか、ダブルクリックするか、「ステップを開く」をクリックすると、そのツールを開きます。「完了にする」でチェックを付けて次のステップへ進みます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>ポップアートコラージュ</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>プリント 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>プリント 8.5 × 11 in (レター)</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>プリント A4 (8.27 × 11.69 in)</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>プリント 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>プリント 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>プリント 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>プリント 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>プリント 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>プリント 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>画面 3840 × 2160 px (4K)</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>画面 1920 × 1080 px (HD)</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>カスタムサイズ (px)</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>パレット</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>現在ロードしているチャネルでは作成できません。</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>すべて</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>作成できるすべてのパレットにチェックを入れます。</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>なし</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>すべてのパレットのチェックを外します。いくつかを手動で選ぶときに使います。</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>サイズ</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>仕上がりサイズ。プリントサイズでは下の DPI を使用します (300 は写真プリント品質)。11 × 14 in は 14 in のフレームに収まります。</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>横向き</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>縦向き</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>横長または縦長。</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>プリントサイズの 1 インチあたりのピクセル数。300 は写真品質です。数歩離れて見るポスターなら 150-200 で十分です。</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>幅 (ピクセル、カスタムサイズ)。</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>高さ (ピクセル、カスタムサイズ)。</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>レイアウト</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>1 行あたりのタイル数。「自動」では、このサイズで画像の切り取りが最も少なくなるグリッドを選びます。</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>タイル間の間隔。0 = 枠なし。</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>黒</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>白</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>グレー</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>間隔と空のセルの色。</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>列:</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>間隔:</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>名前</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>パレット名を表示</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>各パレットの名前をそのタイルに書き込みます。</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>左下</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>下中央</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>右下</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>左上</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>上中央</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>各タイル上で名前を置く位置。</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>名前の高さ (タイルの高さに対する割合)。</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>白、暗いアウトライン</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>黒、明るいアウトライン</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>文字の色。アウトラインにより、どのパレット上でも読みやすくなります。</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>レイアウトのプレビュー。「パレットを作成」を実行するとギャラリーのサムネイルが表示されます。コラージュ自体はフル解像度のパレットから作成されます。</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>コラージュを作成</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>チェックしたすべてのパレットをフル解像度で作成し、選んだサイズに並べて、コラージュを新しい画像として開きます。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>コラージュの作成を中止します。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>{0} 個のパレット · {1} × {2} グリッド · {3} × {4} px ({5:.1f} MP) · タイル {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{0:g} × {1:g} in、{2} DPI</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>最後の行に空のセルが {0} 個あります。向きか列数を変えると、グリッドが埋まる場合があります。</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>大きいサイズ: 作成中に約 {0:.1f} GB のメモリを使用します。DPI を下げると軽くなります。</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>少なくとも 1 つのパレットにチェックを入れてください。</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>{0} 個のパレットをフル解像度で作成中…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>{0} を作成中 ({1}/{2})…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>停止中…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>停止しました。何も作成されていません。</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>コラージュを作成できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>画像ウィンドウマネージャーが見つからないため、コラージュは開かれませんでした。</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>コラージュを開けませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>コラージュ ({0} × {1} px) を新しい画像として開きました。</translation>
     </message>
   </context>
 </TS>

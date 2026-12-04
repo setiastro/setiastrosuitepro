@@ -2509,7 +2509,15 @@ class SettingsDialog(QDialog):
             return le.text().strip().strip('"').strip()
         self.settings.setValue("paths/graxpert", _path_text(self.le_graxpert))
 
-        self.settings.setValue("paths/starnet", _path_text(self.le_starnet))
+        # StarNet also has an older key, starnet/exe_path (Remove Stars' picker
+        # wrote it, and SASpro before 2.1.4 read it first): keep the two the
+        # same, so an old pick can never run instead of what is set here.
+        starnet = _path_text(self.le_starnet)
+        self.settings.setValue("paths/starnet", starnet)
+        if starnet:
+            self.settings.setValue("starnet/exe_path", starnet)
+        else:
+            self.settings.remove("starnet/exe_path")
         self.settings.setValue("paths/astap", _path_text(self.le_astap))
         new_swap = self.le_swap_workdir.text().strip()
         if new_swap:

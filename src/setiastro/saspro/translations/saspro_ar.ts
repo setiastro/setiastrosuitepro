@@ -62658,6 +62658,10 @@ At this level the extracted channels will be dominated by amplified noise rather
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>يعاير SFCC الصور الملونة، والصورة النشطة أحادية. انقر نافذة صورة ملونة (RGB) لتصبح الصورة النشطة، ثم انقر «معايرة» مجدداً.</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC تقنية أقدم وحلّت محلها SSSC (معايرة النجوم القياسية الطيفية الضوئية)، التي تعطي ألواناً أدق. يبقى SPCC لمسارات العمل الحالية؛ أما للصور الجديدة فاستخدم SSSC.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -65539,6 +65543,14 @@ The on-screen preview stays stretched so you can see what you're doing.</source>
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>انقر صورة مصغرة للوحة ألوان لبنائها في المعاينة الرئيسية.</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>كولاج فن البوب…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>وضع كل لوحات الألوان جنبًا إلى جنب في شبكة واحدة دون حدود فاصلة، كلٌّ منها موسوم باسمه، بحجم مناسب للطباعة (من 8 × 10 in حتى 20 × 30 in) أو للشاشة، وفتحها كصورة جديدة.</translation>
     </message>
   </context>
   <context>
@@ -72483,6 +72495,10 @@ switch to another image or undo.</source>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>يعاير SFCC الصور الملونة، والصورة النشطة أحادية. انقر نافذة صورة ملونة (RGB) لتصبح الصورة النشطة، ثم انقر «معايرة» مجدداً.</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC تقنية أقدم وحلّت محلها SSSC (معايرة النجوم القياسية الطيفية الضوئية)، التي تعطي ألواناً أدق. يبقى SPCC لمسارات العمل الحالية؛ أما للصور الجديدة فاستخدم SSSC.</translation>
     </message>
   </context>
   <context>
@@ -99345,6 +99361,285 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>انقر خطوة لجعلها الخطوة الحالية؛ وانقرها مجدداً، أو انقر عليها نقراً مزدوجاً، أو انقر «فتح الخطوة» لفتح أداتها. يعلّمها «تعليم كمكتمل» كمنجزة وينتقل إلى الخطوة التالية.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>كولاج فن البوب</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>طباعة 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>طباعة 8.5 × 11 in (Letter)</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>طباعة A4 (8.27 × 11.69 in)</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>طباعة 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>طباعة 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>طباعة 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>طباعة 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>طباعة 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>طباعة 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>شاشة 3840 × 2160 px (4K)</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>شاشة 1920 × 1080 px (HD)</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>حجم مخصص (px)</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>لوحات الألوان</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>غير ممكن بالقنوات المحمّلة حاليًا.</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>الكل</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>تحديد كل لوحات الألوان التي يمكن بناؤها.</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>لا شيء</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>إلغاء تحديد كل لوحات الألوان، لاختيار بعضها يدويًا.</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>الحجم</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>الحجم النهائي. تستخدم أحجام الطباعة قيمة DPI أدناه (300 هي جودة طباعة الصور الفوتوغرافية)؛ ويناسب الحجم 11 × 14 in إطارًا بقياس 14 in.</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>أفقي</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>عمودي</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>عريض أو طويل.</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>عدد البكسلات في البوصة لأحجام الطباعة. 300 هي جودة الصور الفوتوغرافية؛ و150-200 كافية لملصق يُشاهد من على بُعد بضع خطوات.</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>العرض بالبكسل (حجم مخصص).</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>الارتفاع بالبكسل (حجم مخصص).</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>التخطيط</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>تلقائي</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>عدد البلاطات في كل صف. يختار «تلقائي» الشبكة التي تقص الصور أقل ما يمكن لهذا الحجم.</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>المسافة بين البلاطات. 0 = دون حدود فاصلة.</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>أسود</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>أبيض</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>رمادي</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>لون المسافات الفاصلة، ولون أي خلايا فارغة.</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>الأعمدة:</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>التباعد:</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>الأسماء</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>إظهار أسماء لوحات الألوان</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>كتابة اسم كل لوحة ألوان على بلاطتها.</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>أسفل اليسار</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>أسفل الوسط</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>أسفل اليمين</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>أعلى اليسار</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>أعلى الوسط</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>موضع الاسم على كل بلاطة.</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>ارتفاع الأسماء كنسبة من ارتفاع البلاطة.</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>أبيض، حد خارجي داكن</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>أسود، حد خارجي فاتح</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>لون النص. يُبقيه الحد الخارجي مقروءًا على أي لوحة ألوان.</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>معاينة التخطيط. تعرض الصور المصغرة للمعرض بعد تشغيل «إنشاء لوحات الألوان»؛ أما الكولاج نفسه فيُبنى من لوحات الألوان بالدقة الكاملة.</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>إنشاء الكولاج</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>بناء كل لوحة ألوان محددة بالدقة الكاملة، وترتيبها بالحجم المختار، وفتح الكولاج كصورة جديدة.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>إيقاف بناء الكولاج.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>{0} لوحة ألوان · شبكة {1} × {2} · {3} × {4} px ({5:.1f} MP) · البلاطات {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{0:g} × {1:g} in بدقة {2} DPI</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>{0} خلية فارغة في الصف الأخير: قد يملأ الاتجاه الآخر أو عدد أعمدة مختلف الشبكة.</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>كبير: نحو {0:.1f} GB من الذاكرة أثناء البناء. خفض DPI يجعله أخف.</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>حدد لوحة ألوان واحدة على الأقل.</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>جارٍ بناء {0} لوحة ألوان بالدقة الكاملة…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>جارٍ بناء {0} ({1} من {2})…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>جارٍ الإيقاف…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>توقف. لم يُنشأ شيء.</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>تعذر بناء الكولاج: {0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>لم يُعثر على مدير نوافذ الصور؛ لم يُفتح الكولاج.</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>تعذر فتح الكولاج: {0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>تم فتح الكولاج ({0} × {1} px) كصورة جديدة.</translation>
     </message>
   </context>
 </TS>

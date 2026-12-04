@@ -62698,6 +62698,10 @@ A este nivel, los canales extraídos estarán dominados por ruido amplificado en
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC calibra imágenes en color, y la imagen activa es mono. Haga clic en la ventana de una imagen en color (RGB) para que sea la imagen activa y luego vuelva a pulsar Calibrar.</translation>
     </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC es una tecnología más antigua y ha sido sustituida por SSSC (Spectrophotometric Standard Star Calibration), que da un color más preciso. SPCC se mantiene para los flujos de trabajo existentes; para imágenes nuevas, use SSSC.</translation>
+    </message>
   </context>
   <context>
     <name>NBtoRGBStars</name>
@@ -65583,6 +65587,14 @@ La vista previa en pantalla sigue estirada para que vea lo que hace.</translatio
     <message>
       <source>Click a palette thumbnail to build it in the main preview.</source>
       <translation>Haga clic en la miniatura de una paleta para construirla en la vista previa principal.</translation>
+    </message>
+    <message>
+      <source>Pop Art Collage…</source>
+      <translation>Collage Pop Art…</translation>
+    </message>
+    <message>
+      <source>Put every palette side by side in one borderless grid, each labelled with its name, sized for a print (8 × 10 in up to 20 × 30 in) or a screen, and open it as a new image.</source>
+      <translation>Coloca todas las paletas una junto a otra en una sola cuadrícula sin bordes, cada una rotulada con su nombre, con el tamaño de una impresión (de 8 × 10 in a 20 × 30 in) o de una pantalla, y la abre como imagen nueva.</translation>
     </message>
   </context>
   <context>
@@ -72577,6 +72589,10 @@ pase a otra imagen o deshaga.</translation>
     <message>
       <source>SFCC calibrates color images, and the active image is mono. Click the window of a color (RGB) image so it is the active image, then Calibrate again.</source>
       <translation>SFCC calibra imágenes en color, y la imagen activa es mono. Haga clic en la ventana de una imagen en color (RGB) para que sea la imagen activa y luego vuelva a pulsar Calibrar.</translation>
+    </message>
+    <message>
+      <source>SPCC is older technology and has been superseded by SSSC (Spectrophotometric Standard Star Calibration), which gives more accurate color. SPCC stays for existing workflows; for new images, use SSSC.</source>
+      <translation>SPCC es una tecnología más antigua y ha sido sustituida por SSSC (Spectrophotometric Standard Star Calibration), que da un color más preciso. SPCC se mantiene para los flujos de trabajo existentes; para imágenes nuevas, use SSSC.</translation>
     </message>
   </context>
   <context>
@@ -99708,6 +99724,285 @@ estrella pulsante, mínimo para una binaria eclipsante).</translation>
     <message>
       <source>Click a step to make it the current step; click it again, double-click it, or click Open Step to open its tool. Mark Complete ticks it off and moves on to the next step.</source>
       <translation>Haga clic en un paso para convertirlo en el paso actual; vuelva a hacer clic, haga doble clic o haga clic en Abrir paso para abrir su herramienta. Marcar como completado lo marca como hecho y pasa al paso siguiente.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PopArtCollageDialog</name>
+    <message>
+      <source>Pop Art Collage</source>
+      <translation>Collage Pop Art</translation>
+    </message>
+    <message>
+      <source>Print 8 × 10 in</source>
+      <translation>Impresión 8 × 10 in</translation>
+    </message>
+    <message>
+      <source>Print 8.5 × 11 in (Letter)</source>
+      <translation>Impresión 8.5 × 11 in (Carta)</translation>
+    </message>
+    <message>
+      <source>Print A4 (8.27 × 11.69 in)</source>
+      <translation>Impresión A4 (8.27 × 11.69 in)</translation>
+    </message>
+    <message>
+      <source>Print 10 × 12 in</source>
+      <translation>Impresión 10 × 12 in</translation>
+    </message>
+    <message>
+      <source>Print 11 × 14 in</source>
+      <translation>Impresión 11 × 14 in</translation>
+    </message>
+    <message>
+      <source>Print 12 × 16 in</source>
+      <translation>Impresión 12 × 16 in</translation>
+    </message>
+    <message>
+      <source>Print 16 × 20 in</source>
+      <translation>Impresión 16 × 20 in</translation>
+    </message>
+    <message>
+      <source>Print 18 × 24 in</source>
+      <translation>Impresión 18 × 24 in</translation>
+    </message>
+    <message>
+      <source>Print 20 × 30 in</source>
+      <translation>Impresión 20 × 30 in</translation>
+    </message>
+    <message>
+      <source>Screen 3840 × 2160 px (4K)</source>
+      <translation>Pantalla 3840 × 2160 px (4K)</translation>
+    </message>
+    <message>
+      <source>Screen 1920 × 1080 px (HD)</source>
+      <translation>Pantalla 1920 × 1080 px (HD)</translation>
+    </message>
+    <message>
+      <source>Custom size (px)</source>
+      <translation>Tamaño personalizado (px)</translation>
+    </message>
+    <message>
+      <source>Palettes</source>
+      <translation>Paletas</translation>
+    </message>
+    <message>
+      <source>Not possible with the channels loaded now.</source>
+      <translation>No es posible con los canales cargados ahora.</translation>
+    </message>
+    <message>
+      <source>All</source>
+      <translation>Todas</translation>
+    </message>
+    <message>
+      <source>Tick every palette that can be built.</source>
+      <translation>Marca todas las paletas que se pueden crear.</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Ninguna</translation>
+    </message>
+    <message>
+      <source>Untick every palette, to pick a few by hand.</source>
+      <translation>Desmarca todas las paletas, para elegir algunas a mano.</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Tamaño</translation>
+    </message>
+    <message>
+      <source>The finished size. Print sizes use the DPI below (300 is photo-print quality); 11 × 14 in fits a 14 in frame.</source>
+      <translation>El tamaño final. Los tamaños de impresión usan los DPI de abajo (300 es calidad de copia fotográfica); 11 × 14 in cabe en un marco de 14 in.</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>Horizontal</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>Vertical</translation>
+    </message>
+    <message>
+      <source>Wide or tall.</source>
+      <translation>Ancho o alto.</translation>
+    </message>
+    <message>
+      <source>Pixels per inch for the print sizes. 300 is photo quality; 150-200 is plenty for a poster seen from a few feet.</source>
+      <translation>Píxeles por pulgada para los tamaños de impresión. 300 es calidad fotográfica; 150-200 es más que suficiente para un póster visto a unos pasos.</translation>
+    </message>
+    <message>
+      <source>Width in pixels (Custom size).</source>
+      <translation>Ancho en píxeles (tamaño personalizado).</translation>
+    </message>
+    <message>
+      <source>Height in pixels (Custom size).</source>
+      <translation>Alto en píxeles (tamaño personalizado).</translation>
+    </message>
+    <message>
+      <source>Layout</source>
+      <translation>Diseño</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>Tiles per row. Auto picks the grid that crops the images least for this size.</source>
+      <translation>Recuadros por fila. Auto elige la cuadrícula que menos recorta las imágenes para este tamaño.</translation>
+    </message>
+    <message>
+      <source>Space between the tiles. 0 = borderless.</source>
+      <translation>Espacio entre los recuadros. 0 = sin bordes.</translation>
+    </message>
+    <message>
+      <source>Black</source>
+      <translation>Negro</translation>
+    </message>
+    <message>
+      <source>White</source>
+      <translation>Blanco</translation>
+    </message>
+    <message>
+      <source>Gray</source>
+      <translation>Gris</translation>
+    </message>
+    <message>
+      <source>Color of the spacing, and of any empty cells.</source>
+      <translation>Color del espaciado y de las celdas vacías, si las hay.</translation>
+    </message>
+    <message>
+      <source>Columns:</source>
+      <translation>Columnas:</translation>
+    </message>
+    <message>
+      <source>Spacing:</source>
+      <translation>Espaciado:</translation>
+    </message>
+    <message>
+      <source>Names</source>
+      <translation>Nombres</translation>
+    </message>
+    <message>
+      <source>Show palette names</source>
+      <translation>Mostrar los nombres de las paletas</translation>
+    </message>
+    <message>
+      <source>Write each palette's name on its tile.</source>
+      <translation>Escribe el nombre de cada paleta en su recuadro.</translation>
+    </message>
+    <message>
+      <source>Bottom left</source>
+      <translation>Inferior izquierda</translation>
+    </message>
+    <message>
+      <source>Bottom center</source>
+      <translation>Inferior central</translation>
+    </message>
+    <message>
+      <source>Bottom right</source>
+      <translation>Inferior derecha</translation>
+    </message>
+    <message>
+      <source>Top left</source>
+      <translation>Superior izquierda</translation>
+    </message>
+    <message>
+      <source>Top center</source>
+      <translation>Superior central</translation>
+    </message>
+    <message>
+      <source>Where on each tile the name goes.</source>
+      <translation>Dónde va el nombre en cada recuadro.</translation>
+    </message>
+    <message>
+      <source>Height of the names, as a share of a tile's height.</source>
+      <translation>Altura de los nombres, como proporción de la altura de un recuadro.</translation>
+    </message>
+    <message>
+      <source>White, dark outline</source>
+      <translation>Blanco, contorno oscuro</translation>
+    </message>
+    <message>
+      <source>Black, light outline</source>
+      <translation>Negro, contorno claro</translation>
+    </message>
+    <message>
+      <source>Text color. The outline keeps it readable on any palette.</source>
+      <translation>Color del texto. El contorno lo mantiene legible sobre cualquier paleta.</translation>
+    </message>
+    <message>
+      <source>Layout preview. It shows the gallery thumbnails once Create Palettes has been run; the collage itself is built from the full-resolution palettes.</source>
+      <translation>Vista previa del diseño. Muestra las miniaturas de la galería una vez ejecutado Crear paletas; el collage en sí se crea a partir de las paletas a resolución completa.</translation>
+    </message>
+    <message>
+      <source>Create Collage</source>
+      <translation>Crear collage</translation>
+    </message>
+    <message>
+      <source>Build every ticked palette at full resolution, lay them out at the chosen size and open the collage as a new image.</source>
+      <translation>Crea cada paleta marcada a resolución completa, las distribuye al tamaño elegido y abre el collage como imagen nueva.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Stop building the collage.</source>
+      <translation>Detiene la creación del collage.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>{0} palettes · {1} × {2} grid · {3} × {4} px ({5:.1f} MP) · tiles {6} × {7} px</source>
+      <translation>{0} paletas · cuadrícula {1} × {2} · {3} × {4} px ({5:.1f} MP) · recuadros {6} × {7} px</translation>
+    </message>
+    <message>
+      <source>{0:g} × {1:g} in at {2} DPI</source>
+      <translation>{0:g} × {1:g} in a {2} DPI</translation>
+    </message>
+    <message>
+      <source>{0} empty cell(s) in the last row: the other orientation or another column count may fill the grid.</source>
+      <translation>{0} celda(s) vacía(s) en la última fila: la otra orientación u otro número de columnas puede llenar la cuadrícula.</translation>
+    </message>
+    <message>
+      <source>Large: about {0:.1f} GB of memory while building. A lower DPI makes it lighter.</source>
+      <translation>Grande: unos {0:.1f} GB de memoria durante la creación. Un DPI más bajo lo aligera.</translation>
+    </message>
+    <message>
+      <source>Tick at least one palette.</source>
+      <translation>Marque al menos una paleta.</translation>
+    </message>
+    <message>
+      <source>Building {0} palettes at full resolution…</source>
+      <translation>Creando {0} paletas a resolución completa…</translation>
+    </message>
+    <message>
+      <source>Building {0} ({1} of {2})…</source>
+      <translation>Creando {0} ({1} de {2})…</translation>
+    </message>
+    <message>
+      <source>Stopping…</source>
+      <translation>Deteniendo…</translation>
+    </message>
+    <message>
+      <source>Stopped. Nothing was created.</source>
+      <translation>Detenido. No se creó nada.</translation>
+    </message>
+    <message>
+      <source>Could not build the collage: {0}</source>
+      <translation>No se pudo crear el collage: {0}</translation>
+    </message>
+    <message>
+      <source>No image window manager found; the collage was not opened.</source>
+      <translation>No se encontró el gestor de ventanas de imagen; el collage no se abrió.</translation>
+    </message>
+    <message>
+      <source>Could not open the collage: {0}</source>
+      <translation>No se pudo abrir el collage: {0}</translation>
+    </message>
+    <message>
+      <source>Opened the collage ({0} × {1} px) as a new image.</source>
+      <translation>Se abrió el collage ({0} × {1} px) como imagen nueva.</translation>
     </message>
   </context>
 </TS>
