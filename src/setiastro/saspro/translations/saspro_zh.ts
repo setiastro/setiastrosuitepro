@@ -5271,6 +5271,18 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>The current toolbars, panels, theme and background are not kept.</source>
       <translation>当前的工具栏、面板、主题和背景不会保留。</translation>
     </message>
+    <message>
+      <source>Manage the local Gaia XP spectral and astrometric libraries</source>
+      <translation>管理本地 Gaia XP 光谱库和天体测量库</translation>
+    </message>
+    <message>
+      <source>Saving project: image {0} of {1}</source>
+      <translation>正在保存项目：第 {0} 张图像，共 {1} 张</translation>
+    </message>
+    <message>
+      <source>Loading project: image {0} of {1}</source>
+      <translation>正在加载项目：第 {0} 张图像，共 {1} 张</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -22508,6 +22520,24 @@ length and pixel size and stays right even when the mount lied.</source>
     <message>
       <source>Opens View Bundles, to add views to this bundle. Or open its images, then click Apply to View Bundle… again.</source>
       <translation>打开视图捆绑包，以向此捆绑包添加视图。或者打开其图像，然后再次单击 应用到视图捆绑包…。</translation>
+    </message>
+    <message>
+      <source>Identify the field from the star pattern alone — no coordinates and no
+field of view needed. Build the index on the Gaia Local Library dialog,
+Blind Solve Index tab; it is built from the Gaia data you already have.
+
+Turn this off to fall back to ASTAP's blind solve instead.</source>
+      <translation>仅根据星点图案识别视场 — 无需坐标，也无需
+视场大小。请在 Gaia 本地库对话框的
+“盲解析索引”选项卡中构建索引；它由您已有的 Gaia 数据构建。
+
+关闭此选项则改为回退到 ASTAP 的盲解析。</translation>
+    </message>
+    <message>
+      <source>Open the Gaia Local Library: download catalogue bands, and build the
+blind-solve quad index from the data you already have.</source>
+      <translation>打开 Gaia 本地库：下载星表波段，并根据
+您已有的数据构建盲解析四边形索引。</translation>
     </message>
   </context>
   <context>
@@ -52534,6 +52564,38 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <source>~9.5 GB  (4 files)</source>
       <translation>~9.5 GB  （4 个文件）</translation>
     </message>
+    <message>
+      <source>{0:.1f} GB  ({1} files)</source>
+      <translation>{0:.1f} GB  （{1} 个文件）</translation>
+    </message>
+    <message>
+      <source>{0:.1f} GB  (1 file)</source>
+      <translation>{0:.1f} GB  （1 个文件）</translation>
+    </message>
+    <message>
+      <source>Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.</source>
+      <translation>明亮的天体测量锚点——足以满足大多数广角解析。还包含邻域浏览器所需的近邻恒星，完整覆盖至 300 pc。</translation>
+    </message>
+    <message>
+      <source>Large download — about {0:.0f} GB across {1} files.</source>
+      <translation>大型下载——共约 {0:.0f} GB，分为 {1} 个文件。</translation>
+    </message>
+    <message>
+      <source>Very large download — about {0:.0f} GB across {1} files.</source>
+      <translation>超大下载——共约 {0:.0f} GB，分为 {1} 个文件。</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G ≥ 20)</source>
+      <translation>最大深度  (G ≥ 20)</translation>
+    </message>
+    <message>
+      <source>Full Gaia depth — the practical faint limit of the catalog.</source>
+      <translation>完整 Gaia 深度——星表的实际暗端极限。</translation>
+    </message>
+    <message>
+      <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
+      <translation>Gaia DR3 邻域文件。邻域浏览器仅在安装 Gaia DR4 的“明亮”分组之前使用此文件，该分组本身即包含近邻恒星；安装后即可移除此文件。</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -53048,6 +53110,222 @@ Useful for keeping large files off your system drive.</source>
     <message>
       <source>Type the star's Gaia source_id here (a whole number), then press Enter.</source>
       <translation>在此输入恒星的 Gaia source_id（整数），然后按 Enter。</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Astrometric library&lt;/h4&gt;
+        &lt;p&gt;The Astrometry tab installs full-depth Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; astrometry
+        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —
+        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than
+        the XP spectral library, which only covers sources bright enough for usable
+        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.&lt;/p&gt;
+        &lt;p&gt;Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files
+        shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps each one
+        in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;天体测量库&lt;/h4&gt;
+        &lt;p&gt;“天体测量”选项卡会安装全深度的 Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; 天体测量数据
+        （RA、Dec、自行、视差），按星等拆分为 41 个文件——
+        共 2,000,033,276 个源，全深度为 240.6 GB。它是比
+        XP 光谱库密集得多的星表，后者只覆盖亮度足以获得可用
+        BP/RP 光谱的源。请从“明亮”层级开始；仅当您的视场需要时再增加深度。&lt;/p&gt;
+        &lt;p&gt;从 Gaia DR3 安装的层级仍可继续使用。仍包含 DR3 文件的层级
+        会显示&lt;b&gt;更新&lt;/b&gt;按钮，该按钮会下载 DR4 文件，并在每个文件
+        下载完成后立即将其换入。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Stellar Neighborhood Explorer&lt;/h4&gt;
+        &lt;p&gt;A 3D view of the stars around the Sun, Sun at the origin, galactic plane
+        in XY. Distances come from &lt;i&gt;d&lt;/i&gt; = 1000 / parallax(mas).&lt;/p&gt;
+        &lt;p&gt;The stars come from the installed Gaia DR4 astrometric tiers: every star whose
+        parallax is measured to better than 20% (parallax more than 5 times its error)
+        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier
+        adds its own magnitude range, and the Bright tier also carries the fainter stars
+        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Caveat: RUWE flags &lt;i&gt;bad astrometric fits&lt;/i&gt; (unresolved
+        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose
+        parallax is simply too small to measure. Gaia saturates below G≈3, so most of
+        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the
+        catalog; the explorer adds them from SASpro's own bright-star list.&lt;/p&gt;
+        &lt;p&gt;Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3
+        neighborhood file if it is installed: every DR3 source with a usable parallax
+        within 300 pc, guarded by a RUWE cut.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;恒星邻域浏览器&lt;/h4&gt;
+        &lt;p&gt;太阳周围恒星的 3D 视图，太阳位于原点，银道面位于
+        XY 平面。距离由 &lt;i&gt;d&lt;/i&gt; = 1000 / 视差(mas) 计算。&lt;/p&gt;
+        &lt;p&gt;恒星来自已安装的 Gaia DR4 天体测量层级：包括视差测量精度优于
+        20%（视差大于其误差的 5 倍）、
+        且 Gaia 未将其天体测量标记为不可靠的所有恒星，远至 1,000 pc。每个层级
+        各自加入其星等范围内的恒星，而“明亮”层级还包含 300 pc 内
+        较暗的恒星，因此仅凭“明亮”层级即可显示 300 pc 内的所有此类恒星。&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;注意：RUWE 标记的是&lt;i&gt;不良的天体测量拟合&lt;/i&gt;（未分辨的
+        双星、混合星像）；真正排除那些拟合良好但视差小到无法测量的源的，
+        是视差误差截断。Gaia 在 G≈3 以下会饱和，因此大多数
+        最亮的恒星（天狼星、半人马座 α、南河三）不在
+        星表中；浏览器会从 SASpro 自带的亮星列表中补充它们。&lt;/p&gt;
+        &lt;p&gt;在“明亮”层级为 Gaia DR4 版本之前，如果已安装 Gaia DR3
+        邻域文件，浏览器会使用该文件：其中包含 300 pc 内所有具有可用视差的
+        DR3 源，并通过 RUWE 截断保证质量。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>安装 Gaia DR4 天体测量库文件（RA/Dec/自行/视差），用于解析和恒星识别，按星等拆分——从最亮的层级开始，仅在需要时再添加较暗的层级，与“光谱库”选项卡的做法相同。“明亮”层级还为 3D 邻域浏览器选项卡提供支持。显示“更新”的层级包含 Gaia DR3 文件；“更新”会将其替换为对应的 DR4 版本。</translation>
+    </message>
+    <message>
+      <source>Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.</source>
+      <translation>单击“{0}”下载“明亮”分组（其中包含邻域浏览器的恒星），然后返回“邻域浏览器”选项卡。</translation>
+    </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.</source>
+      <translation>已安装了不同的 Gaia 数据版本：{0}。各工具仍可使用，但层级边界附近的恒星可能重复或缺失。请在每个显示“更新”的层级上单击“更新”。</translation>
+    </message>
+    <message>
+      <source>One updated file is still in use; it replaces the old one the next time SASpro starts.</source>
+      <translation>有一个已更新的文件仍在使用中；下次启动 SASpro 时，它将替换旧文件。</translation>
+    </message>
+    <message>
+      <source>{0} updated files are still in use; they replace the old ones the next time SASpro starts.</source>
+      <translation>{0} 个已更新的文件仍在使用中；下次启动 SASpro 时，它们将替换旧文件。</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.</source>
+      <translation>邻域浏览器已在读取已安装的 Gaia DR4 层级，因此那里不会有任何变化。</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.</source>
+      <translation>之后邻域浏览器将仅显示内置的肉眼可见恒星，直到安装“明亮”分组或将其更新到 Gaia DR4。</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Gaia 本地库</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)
+        from Gaia Data Release 3, stored in compact compressed SQLite databases.&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP spectra cover &lt;b&gt;G ≈ 2.2 to G ≲ 15.0&lt;/b&gt;. Stars brighter than G≈2.2 
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia's detectors and 
+        have no XP spectra. The brightest sources in this library are stars like Arneb 
+        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group 
+        represents the practical depth limit of the DR3 dataset at G≈15.&lt;/p&gt;
+        &lt;p&gt;Spectra were extracted from the &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; table
+        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP 光谱库&lt;/h3&gt;
+        &lt;p&gt;预校准的 Gaia BP/RP 光谱（336–1020 nm，343 个点，步长 2 nm），
+        来自 Gaia 第三次数据发布 (DR3)，存储在紧凑的压缩 SQLite 数据库中。&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP 光谱覆盖 &lt;b&gt;G ≈ 2.2 至 G ≲ 15.0&lt;/b&gt;。亮于 G≈2.2 的恒星
+        （织女星、天狼星、大角星、参宿七、参宿四等）会使 Gaia 的探测器饱和，
+        因此没有 XP 光谱。此库中最亮的源是诸如 Arneb
+        （天兔座 α，G=2.55）和 Muphrid（牧夫座 η，G=2.56）之类的恒星。“极暗”组
+        代表了 DR3 数据集在 G≈15 处的实际深度极限。&lt;/p&gt;
+        &lt;p&gt;光谱提取自 &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; 表，
+        该表属于 Gaia DR3 批量 CDN。无需 GaiaXPy——由 DPAC 校准。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Lookup priority in SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Local bulk library (these files) — instant, no network&lt;/li&gt;
+        &lt;li&gt;Live download cache (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Live Gaia archive — fallback when neither has the source&lt;/li&gt;
+        &lt;/ol&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;SASpro 中的查询优先级&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;本地批量库（这些文件）——即时，无需网络&lt;/li&gt;
+        &lt;li&gt;实时下载缓存 (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;在线 Gaia 存档——两者都没有该源时的备用方案&lt;/li&gt;
+        &lt;/ol&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Blind Solve Index&lt;/h4&gt;
+        &lt;p&gt;The Blind Solve Index tab builds a geometric hash of 4-star patterns
+        ("quads") from the catalogs above, so SASpro can plate-solve an image with
+        &lt;b&gt;no RA/Dec and no field of view&lt;/b&gt; — the star pattern alone identifies
+        the field. The layers are &lt;b&gt;built locally&lt;/b&gt;; nothing extra is downloaded.&lt;/p&gt;
+        &lt;p&gt;Each layer is tied to one angular scale and solves fields roughly 2.5&amp;times;
+        to 8&amp;times; its quad size, so the layers overlap. The Recommended set covers
+        about 20&amp;prime; to 25&amp;deg; fields and needs nothing fainter than G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        which lives entirely inside &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; from the
+        Bright (G&amp;nbsp;&amp;lt;&amp;nbsp;17) astrometric tier.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;A candidate match is accepted on a Bayesian log-odds
+        test against the catalog, not an RMS threshold: a whole-sky search throws up
+        thousands of coincidences that any RMS gate would wave through.
+        Method after Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;盲解析索引&lt;/h4&gt;
+        &lt;p&gt;“盲解析索引”选项卡会根据上述星表构建 4 星图案
+        （“四边形”）的几何哈希，使 SASpro 能够在
+        &lt;b&gt;没有 RA/Dec 也没有视场&lt;/b&gt;的情况下解析图像——仅凭星点图案即可识别
+        视场。各层均&lt;b&gt;在本地构建&lt;/b&gt;；不会额外下载任何内容。&lt;/p&gt;
+        &lt;p&gt;每一层对应一个角尺度，可解析大约为其四边形尺寸 2.5&amp;times;
+        至 8&amp;times; 的视场，因此各层相互重叠。推荐组合覆盖
+        约 20&amp;prime; 至 25&amp;deg; 的视场，所需恒星不暗于 G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6，
+        全部包含在 &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; 中，该文件属于
+        “明亮”(G&amp;nbsp;&amp;lt;&amp;nbsp;17) 天体测量层级。&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;候选匹配是否被接受取决于针对星表的贝叶斯对数几率
+        检验，而不是 RMS 阈值：全天搜索会产生
+        成千上万个巧合匹配，任何 RMS 门限都会放行它们。
+        方法参考 Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作者：Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>安装</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作者：Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
     </message>
   </context>
   <context>
@@ -54233,6 +54511,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Banding Blaster</source>
       <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Gaia 本地库</translation>
     </message>
   </context>
   <context>
@@ -78977,6 +79259,14 @@ Overwrite yours? (No keeps yours and skips those.)</source>
       <source>XP Spectrum — Gaia {0} {1}</source>
       <translation>XP 光谱 — Gaia {0} {1}</translation>
     </message>
+    <message>
+      <source>This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.</source>
+      <translation>此恒星的 ID 来自 Gaia {0}，但已安装的 XP 光谱来自 {1}。其光谱只能从 Gaia {0} XP 库获取。</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
+      <translation>Gaia {0} 中没有此恒星的 XP 光谱。XP 光谱大致覆盖 G ≈ 2.2–15；大多数邻域矮星更暗。</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -82759,6 +83049,38 @@ V {5:.2f}</translation>
     <message>
       <source>Raises the cap; drawing and panning may be slow on integrated graphics.</source>
       <translation>提高上限；在集成显卡上绘制和平移可能较慢。</translation>
+    </message>
+    <message>
+      <source>Install Gaia Stars…</source>
+      <translation>安装 Gaia 恒星…</translation>
+    </message>
+    <message>
+      <source>Takes you to the Bright (G &lt; 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.</source>
+      <translation>跳转到“天体测量”选项卡上的“明亮 (G &lt; 17)”行。该分组包含此视图显示的 Gaia 恒星：300 pc 内所有可靠的恒星，以及远至 1,000 pc 的较亮恒星。</translation>
+    </message>
+    <message>
+      <source>No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.</source>
+      <translation>{0} 内没有恒星。请在“天体测量”选项卡中安装“明亮”分组，以获取 Gaia 的近邻恒星。</translation>
+    </message>
+    <message>
+      <source>Gaia {11} {0}
+dist  {1:.4f} pc   ({2:.3f} ly)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+galactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</source>
+      <translation>Gaia {11} {0}
+距离  {1:.4f} pc   （{2:.3f} 光年）
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+银道 XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
+    </message>
+    <message>
+      <source>Cone-searching SIMBAD near Gaia {1} {0}…</source>
+      <translation>正在 Gaia {1} {0} 附近对 SIMBAD 进行锥形搜索…</translation>
+    </message>
+    <message>
+      <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
+      <translation>Gaia {1} {0} 的 60" 内没有 SIMBAD 天体。大多数暗弱的邻域矮星不在 SIMBAD 中。</translation>
     </message>
   </context>
   <context>
@@ -90884,6 +91206,14 @@ You can retry — already-downloaded files will be skipped.</source>
 
 失败前已完成 {2}/{3} 个文件。</translation>
     </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} files).</source>
+      <translation>{0} 已更新到 Gaia {1}（{2} 个文件）。</translation>
+    </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} file).</source>
+      <translation>{0} 已更新到 Gaia {1}（{2} 个文件）。</translation>
+    </message>
   </context>
   <context>
     <name>_GroupRowWidget</name>
@@ -90954,6 +91284,18 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Stop the download. Files that finished stay installed; the one in progress is discarded and starts over the next time you click Install or Resume.</source>
       <translation>停止下载。已完成的文件保持安装；正在下载的文件会被丢弃，下次单击“安装”或“恢复”时重新开始。</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>已安装 Gaia {0}  ·  磁盘上 {1:.1f} GB  ——  单击“更新”获取 Gaia {2}：{3}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
+      <translation>下载此层级的 Gaia {0} 版本：{1}。每个文件下载完成后即替换其 {2} 版本，因此该层级在此期间仍可正常使用。</translation>
     </message>
   </context>
   <context>
@@ -92237,6 +92579,18 @@ Requires RC-Astro CLI 0.9.8 or later.</source>
     <message>
       <source>How many denoise passes NXT makes. More = stronger, slower. Default 2.</source>
       <translation>NXT 执行的降噪遍数。越多 = 越强、越慢。默认 2。</translation>
+    </message>
+    <message>
+      <source>Separate intensity and color</source>
+      <translation>分离强度和颜色</translation>
+    </message>
+    <message>
+      <source>Off: High-freq and Low-freq set brightness and color noise together.
+On: set them separately with the four sliders below.
+RC-Astro takes one set or the other, not both.</source>
+      <translation>关闭：高频和低频同时调整亮度噪声和颜色噪声。
+开启：用下面的四个滑块分别调整。
+RC-Astro 只接受其中一组，不能两组同时使用。</translation>
     </message>
   </context>
   <context>

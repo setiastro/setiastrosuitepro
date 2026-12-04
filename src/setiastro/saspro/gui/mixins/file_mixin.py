@@ -1103,11 +1103,12 @@ class FileMixin:
 
             dlg.setAutoClose(False)
             dlg.setAutoReset(False)
+            dlg.setMinimumDuration(0)
             dlg.show()
 
             # Threaded save
             from setiastro.saspro.widgets.common_utilities import ProjectSaveWorker as _ProjectSaveWorker
-            
+
             self._proj_save_worker = _ProjectSaveWorker(
                 path,
                 docs,
@@ -1117,6 +1118,20 @@ class FileMixin:
                 getattr(self, "window_shelf", None),
                 parent=self,
             )
+
+            def _on_proj_save_progress(done, total, view, _step):
+                # one step per image: current images plus undo/redo states
+                try:
+                    if total > 0 and dlg.maximum() != total:
+                        dlg.setRange(0, total)
+                    dlg.setLabelText(
+                        self.tr("Saving project: image {0} of {1}").format(done, total)
+                        + (f"\n{view}" if view else ""))
+                    dlg.setValue(min(done, total))
+                except RuntimeError:
+                    pass        # the dialog is gone
+
+            self._proj_save_worker.progress.connect(_on_proj_save_progress)
 
             def _on_proj_save_ok():
                 dlg.close()
@@ -1132,13 +1147,25 @@ class FileMixin:
             self._proj_save_worker.error.connect(
                 lambda msg: (
                     dlg.close(),
+                    # the console flags a run that printed an error
+                    print(f"[Project] Save failed: {msg}", flush=True),
                     QMessageBox.critical(self, self.tr("Save Project"), self.tr("Failed to save:\n{msg}").replace("{msg}", msg)),
                 )
             )
             self._proj_save_worker.finished.connect(
                 lambda: setattr(self, "_proj_save_worker", None)
             )
-            self._proj_save_worker.start()
+            # The process console follows the save: started inside activity(),
+            # the worker thread keeps it open until it ends ("✓ finished").
+            try:
+                from setiastro.saspro.process_console import activity as _pc_activity
+            except Exception:
+                _pc_activity = None
+            if _pc_activity is not None:
+                with _pc_activity("Save Project", os.path.basename(path), parent=self, image=""):
+                    self._proj_save_worker.start()
+            else:
+                self._proj_save_worker.start()
 
         except Exception as e:
             QMessageBox.critical(self, self.tr("Save Project"), self.tr("Failed to save:\n{e}").replace("{e}", str(e)))

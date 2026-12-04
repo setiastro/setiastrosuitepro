@@ -2462,13 +2462,48 @@ class AstroSuiteProMainWindow(
             dlg.setCancelButtonText("")
         dlg.setAutoClose(False)
         dlg.setAutoReset(False)
+        dlg.setMinimumDuration(0)
         dlg.show()
 
+        # The reader decompresses each image on a helper thread and calls this
+        # meanwhile, so the window and the bar keep painting instead of the old
+        # blank box over a frozen window. Clicks wait: nothing may touch the
+        # desktop while it is being rebuilt.
+        from PyQt6.QtCore import QEventLoop as _QEL
+
+        def _pump():
+            QApplication.processEvents(_QEL.ProcessEventsFlag.ExcludeUserInputEvents)
+
+        def _progress(done, total, view, _step):
+            # one step per image: current images plus undo/redo states
+            try:
+                if total > 0 and dlg.maximum() != total:
+                    dlg.setRange(0, total)
+                dlg.setLabelText(
+                    self.tr("Loading project: image {0} of {1}").format(done, total)
+                    + (f"\n{view}" if view else ""))
+                dlg.setValue(min(done, total))
+            except RuntimeError:
+                pass
+            _pump()
+
+        for _ in range(2):          # paint the box before the first read
+            _pump()
+
         try:
-            ProjectReader(self).read(path)
+            try:
+                from setiastro.saspro.process_console import activity as _pc_activity, detail as _pc_detail
+            except Exception:
+                _pc_activity, _pc_detail = None, None
+            if _pc_activity is not None:
+                with _pc_activity("Load Project", os.path.basename(path), parent=self, image=""):
+                    ProjectReader(self).read(path, progress_cb=_progress, log_cb=_pc_detail, pump=_pump)
+            else:
+                ProjectReader(self).read(path, progress_cb=_progress, pump=_pump)
             self._log("Project loaded.")
             self._add_recent_project(path)   # âœ... track in MRU
         except Exception as e:
+            print(f"[Project] Load failed: {e}", flush=True)
             QMessageBox.critical(self, self.tr("Load Project"), self.tr("Failed to load:\n{0}").format(e))
         finally:
             dlg.close()

@@ -5259,6 +5259,18 @@ Von Ihnen hinzugefügte Werkzeuge werden entfernt, entfernte kommen zurück, und
       <source>The current toolbars, panels, theme and background are not kept.</source>
       <translation>Die aktuellen Werkzeugleisten, Bereiche, das Design und der Hintergrund werden nicht beibehalten.</translation>
     </message>
+    <message>
+      <source>Manage the local Gaia XP spectral and astrometric libraries</source>
+      <translation>Lokale Gaia-XP-Spektral- und astrometrische Bibliotheken verwalten</translation>
+    </message>
+    <message>
+      <source>Saving project: image {0} of {1}</source>
+      <translation>Projekt wird gespeichert: Bild {0} von {1}</translation>
+    </message>
+    <message>
+      <source>Loading project: image {0} of {1}</source>
+      <translation>Projekt wird geladen: Bild {0} von {1}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -22316,6 +22328,24 @@ weite und Pixelgröße und bleibt korrekt, auch wenn die Montierung gelogen hat.
     <message>
       <source>Opens View Bundles, to add views to this bundle. Or open its images, then click Apply to View Bundle… again.</source>
       <translation>Öffnet die Ansichts-Pakete, um diesem Paket Ansichten hinzuzufügen. Oder öffnen Sie seine Bilder und klicken Sie dann erneut auf „Auf Ansichts-Paket anwenden…“.</translation>
+    </message>
+    <message>
+      <source>Identify the field from the star pattern alone — no coordinates and no
+field of view needed. Build the index on the Gaia Local Library dialog,
+Blind Solve Index tab; it is built from the Gaia data you already have.
+
+Turn this off to fall back to ASTAP's blind solve instead.</source>
+      <translation>Das Feld allein anhand des Sternmusters identifizieren — keine Koordinaten und kein
+Bildfeld nötig. Erstellen Sie den Index im Dialog „Lokale Gaia-Bibliothek“,
+Registerkarte Blind Solve Index; er wird aus den bereits vorhandenen Gaia-Daten erstellt.
+
+Deaktivieren Sie dies, um stattdessen auf den Blind-Solve von ASTAP zurückzugreifen.</translation>
+    </message>
+    <message>
+      <source>Open the Gaia Local Library: download catalogue bands, and build the
+blind-solve quad index from the data you already have.</source>
+      <translation>Die lokale Gaia-Bibliothek öffnen: Katalogbänder herunterladen und den
+Quad-Index für Blind-Solve aus den bereits vorhandenen Daten erstellen.</translation>
     </message>
   </context>
   <context>
@@ -52456,6 +52486,38 @@ Ziehen zum Verschieben, Doppelklick öffnet die Funktions-Pakete, Rechtsklick od
       <source>~9.5 GB  (4 files)</source>
       <translation>~9,5 GB  (4 Dateien)</translation>
     </message>
+    <message>
+      <source>{0:.1f} GB  ({1} files)</source>
+      <translation>{0:.1f} GB  ({1} Dateien)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} GB  (1 file)</source>
+      <translation>{0:.1f} GB  (1 Datei)</translation>
+    </message>
+    <message>
+      <source>Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.</source>
+      <translation>Helle astrometrische Ankersterne — ausreichend für die meisten Weitfeld-Plate-Solves. Enthält außerdem die nahen Sterne für den Nachbarschafts-Explorer, vollständig bis 300 pc.</translation>
+    </message>
+    <message>
+      <source>Large download — about {0:.0f} GB across {1} files.</source>
+      <translation>Großer Download — etwa {0:.0f} GB in {1} Dateien.</translation>
+    </message>
+    <message>
+      <source>Very large download — about {0:.0f} GB across {1} files.</source>
+      <translation>Sehr großer Download — etwa {0:.0f} GB in {1} Dateien.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G ≥ 20)</source>
+      <translation>Maximale Tiefe  (G ≥ 20)</translation>
+    </message>
+    <message>
+      <source>Full Gaia depth — the practical faint limit of the catalog.</source>
+      <translation>Volle Gaia-Tiefe — die praktische Grenzhelligkeit des Katalogs.</translation>
+    </message>
+    <message>
+      <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
+      <translation>Die Gaia-DR3-Nachbarschaftsdatei. Der Nachbarschafts-Explorer verwendet sie nur, bis eine Gruppe Hell aus Gaia DR4 installiert ist, die die nahen Sterne selbst enthält; danach kann sie entfernt werden.</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -52970,6 +53032,222 @@ Nützlich, um große Dateien vom Systemlaufwerk fernzuhalten.</translation>
     <message>
       <source>Type the star's Gaia source_id here (a whole number), then press Enter.</source>
       <translation>Geben Sie hier die Gaia-source_id des Sterns ein (eine ganze Zahl) und drücken Sie dann Enter.</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Astrometric library&lt;/h4&gt;
+        &lt;p&gt;The Astrometry tab installs full-depth Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; astrometry
+        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —
+        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than
+        the XP spectral library, which only covers sources bright enough for usable
+        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.&lt;/p&gt;
+        &lt;p&gt;Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files
+        shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps each one
+        in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Astrometrische Bibliothek&lt;/h4&gt;
+        &lt;p&gt;Der Tab Astrometrie installiert die Gaia-DR4-&lt;b&gt;gaia_source&lt;/b&gt;-Astrometrie in voller Tiefe
+        (RA, Dec, Eigenbewegung, Parallaxe), nach Helligkeit auf 41 Dateien aufgeteilt —
+        2.000.033.276 Quellen, 240,6 GB bei voller Tiefe. Es ist ein weitaus dichterer Katalog als
+        die XP-Spektralbibliothek, die nur Quellen abdeckt, die hell genug für brauchbare
+        BP/RP-Spektren sind. Beginnen Sie mit der Stufe Hell; fügen Sie mehr Tiefe nur hinzu, wenn Ihre Felder sie benötigen.&lt;/p&gt;
+        &lt;p&gt;Aus Gaia DR3 installierte Stufen funktionieren weiterhin. Eine Stufe, die noch DR3-Dateien
+        enthält, zeigt eine Schaltfläche &lt;b&gt;Aktualisieren&lt;/b&gt;, die die DR4-Dateien herunterlädt und jede
+        einzeln austauscht, sobald sie fertig ist.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Stellar Neighborhood Explorer&lt;/h4&gt;
+        &lt;p&gt;A 3D view of the stars around the Sun, Sun at the origin, galactic plane
+        in XY. Distances come from &lt;i&gt;d&lt;/i&gt; = 1000 / parallax(mas).&lt;/p&gt;
+        &lt;p&gt;The stars come from the installed Gaia DR4 astrometric tiers: every star whose
+        parallax is measured to better than 20% (parallax more than 5 times its error)
+        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier
+        adds its own magnitude range, and the Bright tier also carries the fainter stars
+        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Caveat: RUWE flags &lt;i&gt;bad astrometric fits&lt;/i&gt; (unresolved
+        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose
+        parallax is simply too small to measure. Gaia saturates below G≈3, so most of
+        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the
+        catalog; the explorer adds them from SASpro's own bright-star list.&lt;/p&gt;
+        &lt;p&gt;Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3
+        neighborhood file if it is installed: every DR3 source with a usable parallax
+        within 300 pc, guarded by a RUWE cut.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Sternnachbarschafts-Explorer&lt;/h4&gt;
+        &lt;p&gt;Eine 3D-Ansicht der Sterne um die Sonne, Sonne im Ursprung, galaktische Ebene
+        in XY. Entfernungen ergeben sich aus &lt;i&gt;d&lt;/i&gt; = 1000 / Parallaxe(mas).&lt;/p&gt;
+        &lt;p&gt;Die Sterne stammen aus den installierten astrometrischen Gaia-DR4-Stufen: jeder Stern, dessen
+        Parallaxe genauer als 20 % gemessen ist (Parallaxe mehr als das 5-Fache ihres Fehlers)
+        und dessen Astrometrie Gaia nicht als unzuverlässig markiert, bis 1.000 pc. Jede Stufe
+        fügt ihren eigenen Helligkeitsbereich hinzu, und die Stufe Hell enthält außerdem die schwächeren Sterne
+        innerhalb von 300 pc, sodass die Stufe Hell allein jeden solchen Stern bis 300 pc zeigt.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Einschränkung: RUWE markiert &lt;i&gt;schlechte astrometrische Fits&lt;/i&gt; (unaufgelöste
+        Doppelsterne, Überlagerungen); erst der Parallaxenfehler-Schnitt schließt einen sauberen Fit aus, dessen
+        Parallaxe schlicht zu klein zum Messen ist. Gaia sättigt unterhalb G≈3, daher fehlen die meisten
+        der hellsten Sterne (Sirius, Alpha Centauri, Prokyon) im
+        Katalog; der Explorer ergänzt sie aus der eigenen Liste heller Sterne von SASpro.&lt;/p&gt;
+        &lt;p&gt;Solange die Stufe Hell nicht aus Gaia DR4 stammt, verwendet der Explorer die
+        Gaia-DR3-Nachbarschaftsdatei, sofern sie installiert ist: jede DR3-Quelle mit brauchbarer Parallaxe
+        innerhalb von 300 pc, abgesichert durch einen RUWE-Schnitt.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>Installieren Sie die Dateien der astrometrischen Gaia-DR4-Bibliothek (RA/Dec/Eigenbewegung/Parallaxe) für Plate-Solving und Sternidentifikation, nach Helligkeit aufgeteilt — beginnen Sie mit der hellsten Stufe und fügen Sie schwächere nur nach Bedarf hinzu, wie im Tab Spektralbibliothek. Die Stufe Hell speist zusätzlich den Tab 3D-Nachbarschafts-Explorer. Eine Stufe mit „Aktualisieren“ enthält Gaia-DR3-Dateien; „Aktualisieren“ ersetzt sie durch ihre DR4-Versionen.</translation>
+    </message>
+    <message>
+      <source>Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.</source>
+      <translation>Klicken Sie auf „{0}“, um die Gruppe „Hell“ herunterzuladen, die die Sterne des Nachbarschafts-Explorers enthält, und kehren Sie dann zur Registerkarte „Nachbarschafts-Explorer“ zurück.</translation>
+    </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.</source>
+      <translation>Gemischte Gaia-Releases installiert: {0}. Jedes Werkzeug funktioniert weiterhin, aber Sterne nahe den Stufengrenzen können doppelt vorkommen oder fehlen. Klicken Sie auf „Aktualisieren“ bei jeder Stufe, die diese Schaltfläche zeigt.</translation>
+    </message>
+    <message>
+      <source>One updated file is still in use; it replaces the old one the next time SASpro starts.</source>
+      <translation>Eine aktualisierte Datei ist noch in Verwendung; sie ersetzt die alte beim nächsten Start von SASpro.</translation>
+    </message>
+    <message>
+      <source>{0} updated files are still in use; they replace the old ones the next time SASpro starts.</source>
+      <translation>{0} aktualisierte Dateien sind noch in Verwendung; sie ersetzen die alten beim nächsten Start von SASpro.</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.</source>
+      <translation>Der Nachbarschafts-Explorer liest bereits die installierten Gaia-DR4-Stufen, daher ändert sich dort nichts.</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.</source>
+      <translation>Der Nachbarschafts-Explorer zeigt dann nur die eingebauten, mit bloßem Auge sichtbaren Sterne, bis die Gruppe Hell installiert oder auf Gaia DR4 aktualisiert ist.</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Lokale Gaia-Bibliothek</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)
+        from Gaia Data Release 3, stored in compact compressed SQLite databases.&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP spectra cover &lt;b&gt;G ≈ 2.2 to G ≲ 15.0&lt;/b&gt;. Stars brighter than G≈2.2 
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia's detectors and 
+        have no XP spectra. The brightest sources in this library are stars like Arneb 
+        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group 
+        represents the practical depth limit of the DR3 dataset at G≈15.&lt;/p&gt;
+        &lt;p&gt;Spectra were extracted from the &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; table
+        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia-DR3-XP-Spektralbibliothek&lt;/h3&gt;
+        &lt;p&gt;Vorkalibrierte Gaia-BP/RP-Spektren (336–1020 nm, 343 Punkte, 2-nm-Schritte)
+        aus Gaia Data Release 3, gespeichert in kompakten, komprimierten SQLite-Datenbanken.&lt;/p&gt;
+        &lt;p&gt;Gaia-DR3-XP-Spektren decken &lt;b&gt;G ≈ 2.2 bis G ≲ 15.0&lt;/b&gt; ab. Sterne heller als G≈2.2 
+        (Wega, Sirius, Arktur, Rigel, Beteigeuze usw.) sättigen die Gaia-Detektoren und 
+        haben keine XP-Spektren. Die hellsten Quellen dieser Bibliothek sind Sterne wie Arneb 
+        (Alpha Leporis, G=2.55) und Muphrid (Eta Bootis, G=2.56). Die Gruppe Sehr schwach 
+        stellt die praktische Tiefengrenze des DR3-Datensatzes bei G≈15 dar.&lt;/p&gt;
+        &lt;p&gt;Die Spektren wurden aus der Tabelle &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt;
+        des Gaia-DR3-Bulk-CDN extrahiert. Kein GaiaXPy erforderlich — kalibriert durch DPAC.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Lookup priority in SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Local bulk library (these files) — instant, no network&lt;/li&gt;
+        &lt;li&gt;Live download cache (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Live Gaia archive — fallback when neither has the source&lt;/li&gt;
+        &lt;/ol&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Abfragereihenfolge in SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Lokale Bulk-Bibliothek (diese Dateien) — sofort, ohne Netzwerk&lt;/li&gt;
+        &lt;li&gt;Live-Download-Cache (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Live-Gaia-Archiv — Ausweichlösung, wenn keines die Quelle enthält&lt;/li&gt;
+        &lt;/ol&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Blind Solve Index&lt;/h4&gt;
+        &lt;p&gt;The Blind Solve Index tab builds a geometric hash of 4-star patterns
+        ("quads") from the catalogs above, so SASpro can plate-solve an image with
+        &lt;b&gt;no RA/Dec and no field of view&lt;/b&gt; — the star pattern alone identifies
+        the field. The layers are &lt;b&gt;built locally&lt;/b&gt;; nothing extra is downloaded.&lt;/p&gt;
+        &lt;p&gt;Each layer is tied to one angular scale and solves fields roughly 2.5&amp;times;
+        to 8&amp;times; its quad size, so the layers overlap. The Recommended set covers
+        about 20&amp;prime; to 25&amp;deg; fields and needs nothing fainter than G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        which lives entirely inside &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; from the
+        Bright (G&amp;nbsp;&amp;lt;&amp;nbsp;17) astrometric tier.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;A candidate match is accepted on a Bayesian log-odds
+        test against the catalog, not an RMS threshold: a whole-sky search throws up
+        thousands of coincidences that any RMS gate would wave through.
+        Method after Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Blind-Solve-Index&lt;/h4&gt;
+        &lt;p&gt;Der Tab Blind-Solve-Index erstellt aus den obigen Katalogen einen geometrischen Hash von 4-Stern-Mustern
+        ("Quads"), sodass SASpro ein Bild
+        &lt;b&gt;ohne RA/Dec und ohne Gesichtsfeld&lt;/b&gt; astrometrisch lösen kann — das Sternmuster allein identifiziert
+        das Feld. Die Ebenen werden &lt;b&gt;lokal erstellt&lt;/b&gt;; es wird nichts zusätzlich heruntergeladen.&lt;/p&gt;
+        &lt;p&gt;Jede Ebene ist an eine Winkelskala gebunden und löst Felder von etwa dem 2.5&amp;times;
+        bis 8&amp;times; ihrer Quad-Größe, daher überlappen sich die Ebenen. Der empfohlene Satz deckt
+        Felder von etwa 20&amp;prime; bis 25&amp;deg; ab und benötigt nichts Schwächeres als G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        das vollständig in &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; aus der
+        astrometrischen Stufe Hell (G&amp;nbsp;&amp;lt;&amp;nbsp;17) enthalten ist.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Ein Kandidaten-Treffer wird über einen bayesschen Log-Odds-Test
+        gegen den Katalog akzeptiert, nicht über eine RMS-Schwelle: Eine Ganzhimmelssuche liefert
+        Tausende Zufallstreffer, die jede RMS-Schranke durchwinken würde.
+        Methode nach Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Zitierung&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Verfasst von Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Installieren</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Zitierung&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Verfasst von Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
     </message>
   </context>
   <context>
@@ -54155,6 +54433,10 @@ Direkt auf einem Bild ablegen, um sie ohne Dialog anzuwenden.</translation>
     <message>
       <source>Banding Blaster</source>
       <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Lokale Gaia-Bibliothek</translation>
     </message>
   </context>
   <context>
@@ -79005,6 +79287,14 @@ Ihre überschreiben? („Nein“ behält Ihre und überspringt diese.)</translat
       <source>XP Spectrum — Gaia {0} {1}</source>
       <translation>XP-Spektrum — Gaia {0} {1}</translation>
     </message>
+    <message>
+      <source>This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.</source>
+      <translation>Die ID dieses Sterns stammt aus Gaia {0}, die installierten XP-Spektren aber aus {1}. Sein Spektrum kann nur aus einer Gaia-{0}-XP-Bibliothek kommen.</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
+      <translation>Kein XP-Spektrum für diesen Stern in Gaia {0}. XP-Spektren decken etwa G ≈ 2.2–15 ab; die meisten Zwerge der Nachbarschaft sind schwächer.</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -82799,6 +83089,38 @@ V {5:.2f}</translation>
     <message>
       <source>Raises the cap; drawing and panning may be slow on integrated graphics.</source>
       <translation>Erhöht die Obergrenze; Zeichnen und Verschieben können bei integrierter Grafik langsam sein.</translation>
+    </message>
+    <message>
+      <source>Install Gaia Stars…</source>
+      <translation>Gaia-Sterne installieren…</translation>
+    </message>
+    <message>
+      <source>Takes you to the Bright (G &lt; 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.</source>
+      <translation>Führt Sie zur Zeile „Hell (G &lt; 17)“ in der Registerkarte „Astrometrie“. Diese Gruppe enthält die Gaia-Sterne, die diese Ansicht zeigt: jeden zuverlässigen Stern innerhalb von 300 pc und die helleren bis 1.000 pc.</translation>
+    </message>
+    <message>
+      <source>No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.</source>
+      <translation>Keine Sterne innerhalb {0}. Installieren Sie die Gruppe Hell im Tab Astrometrie für die nahen Gaia-Sterne.</translation>
+    </message>
+    <message>
+      <source>Gaia {11} {0}
+dist  {1:.4f} pc   ({2:.3f} ly)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+galactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</source>
+      <translation>Gaia {11} {0}
+Entf.  {1:.4f} pc   ({2:.3f} Lj)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+galaktisch XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
+    </message>
+    <message>
+      <source>Cone-searching SIMBAD near Gaia {1} {0}…</source>
+      <translation>Kegelsuche in SIMBAD nahe Gaia {1} {0}…</translation>
+    </message>
+    <message>
+      <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
+      <translation>Kein SIMBAD-Objekt innerhalb 60" von Gaia {1} {0}. Die meisten schwachen Zwerge der Nachbarschaft sind nicht in SIMBAD.</translation>
     </message>
   </context>
   <context>
@@ -91011,6 +91333,14 @@ Sie können es erneut versuchen — bereits heruntergeladene Dateien werden übe
 
 {2}/{3} Dateien wurden vor dem Fehler abgeschlossen.</translation>
     </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} files).</source>
+      <translation>{0} auf Gaia {1} aktualisiert ({2} Dateien).</translation>
+    </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} file).</source>
+      <translation>{0} auf Gaia {1} aktualisiert ({2} Datei).</translation>
+    </message>
   </context>
   <context>
     <name>_GroupRowWidget</name>
@@ -91081,6 +91411,18 @@ Sie können es erneut versuchen — bereits heruntergeladene Dateien werden übe
     <message>
       <source>Stop the download. Files that finished stay installed; the one in progress is discarded and starts over the next time you click Install or Resume.</source>
       <translation>Den Download anhalten. Fertige Dateien bleiben installiert; die laufende wird verworfen und beginnt beim nächsten Klick auf „Installieren“ oder „Fortsetzen“ von vorn.</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} installiert  ·  {1:.1f} GB auf dem Datenträger  —  klicken Sie auf „Aktualisieren“ für Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Aktualisieren</translation>
+    </message>
+    <message>
+      <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
+      <translation>Die Gaia-{0}-Version dieser Stufe herunterladen: {1}. Jede Datei ersetzt ihre {2}-Version, sobald sie fertig ist, sodass die Stufe währenddessen weiter funktioniert.</translation>
     </message>
   </context>
   <context>
@@ -92364,6 +92706,18 @@ Erfordert RC-Astro CLI 0.9.8 oder neuer.</translation>
     <message>
       <source>How many denoise passes NXT makes. More = stronger, slower. Default 2.</source>
       <translation>Wie viele Entrauschungsdurchgänge NXT macht. Mehr = stärker, langsamer. Standard 2.</translation>
+    </message>
+    <message>
+      <source>Separate intensity and color</source>
+      <translation>Intensität und Farbe getrennt</translation>
+    </message>
+    <message>
+      <source>Off: High-freq and Low-freq set brightness and color noise together.
+On: set them separately with the four sliders below.
+RC-Astro takes one set or the other, not both.</source>
+      <translation>Aus: Hochfrequenz und Niederfrequenz regeln Helligkeits- und Farbrauschen gemeinsam.
+Ein: beides getrennt mit den vier Reglern darunter einstellen.
+RC-Astro akzeptiert nur einen der beiden Sätze, nicht beide.</translation>
     </message>
   </context>
   <context>

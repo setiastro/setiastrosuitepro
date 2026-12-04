@@ -24767,3 +24767,106 @@ _ADDITIONS_2026_12_04_SRGC_APPLY = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Gaia library DR3 -> DR4: Update button and swap-in, DR4 group texts and sizes, the retired
+# Stellar Neighborhood group, Neighborhood Explorer on the Bright tier, About split into one entry per section.
+_ADDITIONS_2026_12_04_GAIA_DR4 = {
+    'GaiaDatabase': {
+        '{0:.1f} GB  ({1} files)': '{0:.1f} GB  ({1} फ़ाइलें)',
+        '{0:.1f} GB  (1 file)': '{0:.1f} GB  (1 फ़ाइल)',
+        'Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.': 'चमकीले एस्ट्रोमेट्रिक एंकर — अधिकांश वाइड-फ़ील्ड प्लेट सॉल्व के लिए पर्याप्त। इसमें पड़ोस एक्सप्लोरर के लिए निकटवर्ती तारे भी हैं, 300 pc तक संपूर्ण।',
+        'Large download — about {0:.0f} GB across {1} files.': 'बड़ा डाउनलोड — {1} फ़ाइलों में लगभग {0:.0f} GB।',
+        'Very large download — about {0:.0f} GB across {1} files.': 'बहुत बड़ा डाउनलोड — {1} फ़ाइलों में लगभग {0:.0f} GB।',
+        'Maximum Depth  (G ≥ 20)': 'अधिकतम गहराई  (G ≥ 20)',
+        'Full Gaia depth — the practical faint limit of the catalog.': 'पूर्ण Gaia गहराई — कैटलॉग की व्यावहारिक धुंधली सीमा।',
+        'The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.': 'Gaia DR3 पड़ोस फ़ाइल। पड़ोस एक्सप्लोरर इसका उपयोग केवल तब तक करता है जब तक Gaia DR4 चमकीला समूह इंस्टॉल न हो जाए, जिसमें निकटवर्ती तारे स्वयं शामिल हैं; उसके बाद इसे हटाया जा सकता है।',
+    },
+    '_GroupDownloadWorker': {
+        '{0} updated to Gaia {1} ({2} files).': '{0} Gaia {1} में अपडेट हुआ ({2} फ़ाइलें)।',
+        '{0} updated to Gaia {1} ({2} file).': '{0} Gaia {1} में अपडेट हुआ ({2} फ़ाइल)।',
+    },
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} इंस्टॉल  ·  डिस्क पर {1:.1f} GB  —  Gaia {2} के लिए "अपडेट करें" पर क्लिक करें: {3}',
+        'Update': 'अपडेट करें',
+        'Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.': 'इस टियर का Gaia {0} संस्करण डाउनलोड करें: {1}। हर फ़ाइल पूरी होते ही अपने {2} संस्करण की जगह ले लेती है, इसलिए इस बीच टियर काम करता रहता है।',
+    },
+    'StellarNeighborhoodTab': {
+        'Install Gaia Stars…': 'Gaia तारे इंस्टॉल करें…',
+        'Takes you to the Bright (G < 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.': 'आपको एस्ट्रोमेट्री टैब पर "चमकीला (G < 17)" पंक्ति पर ले जाता है। उस समूह में वे Gaia तारे हैं जिन्हें यह दृश्य दिखाता है: 300 pc के भीतर का हर विश्वसनीय तारा, और 1,000 pc तक के अधिक चमकीले तारे।',
+        "No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.": '{0} के भीतर कोई तारा नहीं। Gaia के निकटवर्ती तारों के लिए एस्ट्रोमेट्री टैब पर “चमकीला” समूह इंस्टॉल करें।',
+        'Gaia {11} {0}\ndist  {1:.4f} pc   ({2:.3f} ly)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\ngalactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc': 'Gaia {11} {0}\nदूरी  {1:.4f} pc   ({2:.3f} ly)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\nआकाशगंगीय XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc',
+        'Cone-searching SIMBAD near Gaia {1} {0}…': 'Gaia {1} {0} के पास SIMBAD में कोन-खोज की जा रही है…',
+        'No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.': 'Gaia {1} {0} के 60" के भीतर कोई SIMBAD ऑब्जेक्ट नहीं। अधिकांश धुंधले पड़ोसी बौने तारे SIMBAD में नहीं हैं।',
+    },
+    'SpectrumPopupDialog': {
+        "This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.": 'इस तारे की ID Gaia {0} की है, लेकिन इंस्टॉल किए गए XP स्पेक्ट्रा {1} हैं। इसका स्पेक्ट्रम केवल Gaia {0} XP लाइब्रेरी से ही आ सकता है।',
+        'No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.': 'Gaia {0} में इस तारे का कोई XP स्पेक्ट्रम नहीं। XP स्पेक्ट्रा लगभग G ≈ 2.2–15 कवर करते हैं; अधिकांश पड़ोसी बौने तारे इससे धुंधले हैं।',
+    },
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Astrometric library</h4>\n        <p>The Astrometry tab installs full-depth Gaia DR4 <b>gaia_source</b> astrometry\n        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —\n        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than\n        the XP spectral library, which only covers sources bright enough for usable\n        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.</p>\n        <p>Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files\n        shows an <b>Update</b> button, which downloads the DR4 files and swaps each one\n        in as it finishes.</p>': '\n        <h4 style="color:#8899ee;">एस्ट्रोमेट्रिक लाइब्रेरी</h4>\n        <p>एस्ट्रोमेट्री टैब पूर्ण-गहराई Gaia DR4 <b>gaia_source</b> एस्ट्रोमेट्री\n        (RA, Dec, उचित गति, लंबन) इंस्टॉल करता है, जो मैग्निट्यूड के अनुसार 41 फ़ाइलों में विभाजित है —\n        पूर्ण गहराई पर 2,000,033,276 स्रोत, 240.6 GB। यह XP स्पेक्ट्रल लाइब्रेरी से कहीं\n        अधिक सघन कैटलॉग है, जो केवल उपयोगी BP/RP स्पेक्ट्रा के लिए पर्याप्त\n        चमकीले स्रोतों को कवर करती है। चमकीला स्तर से शुरू करें; गहराई तभी जोड़ें जब आपके क्षेत्रों को चाहिए।</p>\n        <p>Gaia DR3 से इंस्टॉल किए गए स्तर काम करते रहते हैं। जिस स्तर में अभी भी DR3 फ़ाइलें हैं\n        वह <b>अपडेट करें</b> बटन दिखाता है, जो DR4 फ़ाइलें डाउनलोड करता है और हर फ़ाइल के\n        पूरी होते ही उसे पुरानी की जगह लगा देता है।</p>',
+        '\n        <h4 style="color:#8899ee;">Stellar Neighborhood Explorer</h4>\n        <p>A 3D view of the stars around the Sun, Sun at the origin, galactic plane\n        in XY. Distances come from <i>d</i> = 1000 / parallax(mas).</p>\n        <p>The stars come from the installed Gaia DR4 astrometric tiers: every star whose\n        parallax is measured to better than 20% (parallax more than 5 times its error)\n        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier\n        adds its own magnitude range, and the Bright tier also carries the fainter stars\n        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.</p>\n        <p style="color:#a98;">Caveat: RUWE flags <i>bad astrometric fits</i> (unresolved\n        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose\n        parallax is simply too small to measure. Gaia saturates below G≈3, so most of\n        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the\n        catalog; the explorer adds them from SASpro\'s own bright-star list.</p>\n        <p>Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3\n        neighborhood file if it is installed: every DR3 source with a usable parallax\n        within 300 pc, guarded by a RUWE cut.</p>': '\n        <h4 style="color:#8899ee;">तारकीय पड़ोस एक्सप्लोरर</h4>\n        <p>सूर्य के आसपास के तारों का 3D दृश्य, मूल बिंदु पर सूर्य, XY में आकाशगंगीय\n        तल। दूरियाँ <i>d</i> = 1000 / parallax(mas) से आती हैं।</p>\n        <p>तारे इंस्टॉल किए गए Gaia DR4 एस्ट्रोमेट्रिक स्तरों से आते हैं: हर वह तारा जिसका\n        लंबन 20% से बेहतर मापा गया है (लंबन अपनी त्रुटि के 5 गुना से अधिक)\n        और जिसकी एस्ट्रोमेट्री को Gaia अविश्वसनीय के रूप में फ़्लैग नहीं करता, 1,000 pc तक। हर स्तर\n        अपनी मैग्निट्यूड सीमा जोड़ता है, और चमकीला स्तर 300 pc के भीतर के अधिक धुंधले तारे भी\n        रखता है, इसलिए अकेला चमकीला स्तर 300 pc तक ऐसा हर तारा दिखाता है।</p>\n        <p style="color:#a98;">सावधानी: RUWE <i>खराब एस्ट्रोमेट्रिक फ़िट</i> (अविभेदित\n        द्वितारे, मिश्रण) फ़्लैग करता है; उस साफ़ फ़िट को, जिसका लंबन बस मापने के लिए बहुत छोटा है,\n        लंबन-त्रुटि कट ही बाहर रखता है। Gaia G≈3 से नीचे संतृप्त होता है, इसलिए सबसे चमकीले\n        तारों में से अधिकांश (Sirius, Alpha Centauri, Procyon) कैटलॉग में\n        नहीं हैं; एक्सप्लोरर उन्हें SASpro की अपनी चमकीले तारों की सूची से जोड़ता है।</p>\n        <p>जब तक चमकीला स्तर Gaia DR4 नहीं होता, एक्सप्लोरर Gaia DR3\n        पड़ोस फ़ाइल का उपयोग करता है, यदि वह इंस्टॉल हो: 300 pc के भीतर उपयोगी लंबन वाला\n        हर DR3 स्रोत, RUWE कट से सुरक्षित।</p>',
+        'Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'प्लेट सॉल्विंग और तारा पहचान के लिए Gaia DR4 एस्ट्रोमेट्रिक लाइब्रेरी फ़ाइलें (RA/Dec/उचित गति/लंबन) इंस्टॉल करें, मैग्निट्यूड के अनुसार विभाजित — सबसे चमकीले स्तर से शुरू करें और धुंधले स्तर केवल आवश्यकता होने पर जोड़ें, स्पेक्ट्रम लाइब्रेरी टैब जैसा ही तरीका। चमकीला स्तर 3D पड़ोस एक्सप्लोरर टैब को भी चलाता है। "अपडेट करें" दिखाने वाले स्तर में Gaia DR3 फ़ाइलें हैं; "अपडेट करें" उन्हें उनके DR4 संस्करणों से बदल देता है।',
+        "Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.": 'पड़ोस एक्सप्लोरर के तारों वाला चमकीला समूह डाउनलोड करने के लिए "{0}" पर क्लिक करें, फिर पड़ोस एक्सप्लोरर टैब पर वापस जाएँ।',
+        'Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.': 'मिश्रित Gaia रिलीज़ इंस्टॉल हैं: {0}। हर उपकरण फिर भी काम करता है, लेकिन स्तरों के किनारों के पास तारे दोहराए जा सकते हैं या छूट सकते हैं। जिस भी स्तर पर "अपडेट करें" दिखे, उस पर "अपडेट करें" पर क्लिक करें।',
+        'One updated file is still in use; it replaces the old one the next time SASpro starts.': 'एक अपडेट की गई फ़ाइल अभी भी उपयोग में है; अगली बार SASpro शुरू होने पर यह पुरानी फ़ाइल की जगह ले लेगी।',
+        '{0} updated files are still in use; they replace the old ones the next time SASpro starts.': '{0} अपडेट की गई फ़ाइलें अभी भी उपयोग में हैं; अगली बार SASpro शुरू होने पर वे पुरानी फ़ाइलों की जगह ले लेंगी।',
+        'The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.': 'पड़ोस एक्सप्लोरर पहले से ही इंस्टॉल किए गए Gaia DR4 स्तरों को पढ़ता है, इसलिए वहाँ कुछ नहीं बदलता।',
+        'The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.': 'तब पड़ोस एक्सप्लोरर केवल बिल्ट-इन नग्न-आँख तारे दिखाएगा, जब तक चमकीला समूह इंस्टॉल न हो या Gaia DR4 में अपडेट न हो।',
+        'Gaia Local Library': 'Gaia स्थानीय लाइब्रेरी',
+        '\n        <h3 style="color:#8899ee;">Gaia DR3 XP Spectral Library</h3>\n        <p>Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)\n        from Gaia Data Release 3, stored in compact compressed SQLite databases.</p>\n        <p>Gaia DR3 XP spectra cover <b>G ≈ 2.2 to G ≲ 15.0</b>. Stars brighter than G≈2.2 \n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia\'s detectors and \n        have no XP spectra. The brightest sources in this library are stars like Arneb \n        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group \n        represents the practical depth limit of the DR3 dataset at G≈15.</p>\n        <p>Spectra were extracted from the <b>xp_sampled_mean_spectrum</b> table\n        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.</p>': '\n        <h3 style="color:#8899ee;">Gaia DR3 XP स्पेक्ट्रल लाइब्रेरी</h3>\n        <p>पूर्व-कैलिब्रेटेड Gaia BP/RP स्पेक्ट्रा (336–1020 nm, 343 बिंदु, 2 nm चरण)\n        Gaia Data Release 3 से, संक्षिप्त संपीड़ित SQLite डेटाबेस में संग्रहीत।</p>\n        <p>Gaia DR3 XP स्पेक्ट्रा <b>G ≈ 2.2 से G ≲ 15.0</b> तक कवर करते हैं। G≈2.2 से अधिक चमकीले तारे\n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse आदि) Gaia के डिटेक्टरों को संतृप्त करते हैं और\n        उनके कोई XP स्पेक्ट्रा नहीं हैं। इस लाइब्रेरी के सबसे चमकीले स्रोत Arneb\n        (Alpha Leporis, G=2.55) और Muphrid (Eta Bootis, G=2.56) जैसे तारे हैं। बहुत धुंधला समूह\n        G≈15 पर DR3 डेटासेट की व्यावहारिक गहराई सीमा दर्शाता है।</p>\n        <p>स्पेक्ट्रा Gaia DR3 bulk CDN की <b>xp_sampled_mean_spectrum</b> तालिका\n        से निकाले गए। GaiaXPy आवश्यक नहीं — DPAC द्वारा कैलिब्रेटेड।</p>',
+        '\n        <h4 style="color:#8899ee;">Lookup priority in SASpro</h4>\n        <ol>\n        <li>Local bulk library (these files) — instant, no network</li>\n        <li>Live download cache (gaia_xp_cache.sqlite)</li>\n        <li>Live Gaia archive — fallback when neither has the source</li>\n        </ol>': '\n        <h4 style="color:#8899ee;">SASpro में लुकअप प्राथमिकता</h4>\n        <ol>\n        <li>स्थानीय bulk लाइब्रेरी (ये फ़ाइलें) — तत्काल, कोई नेटवर्क नहीं</li>\n        <li>लाइव डाउनलोड कैश (gaia_xp_cache.sqlite)</li>\n        <li>लाइव Gaia आर्काइव — जब दोनों में से किसी में स्रोत न हो तब विकल्प</li>\n        </ol>',
+        '\n        <h4 style="color:#8899ee;">Blind Solve Index</h4>\n        <p>The Blind Solve Index tab builds a geometric hash of 4-star patterns\n        ("quads") from the catalogs above, so SASpro can plate-solve an image with\n        <b>no RA/Dec and no field of view</b> — the star pattern alone identifies\n        the field. The layers are <b>built locally</b>; nothing extra is downloaded.</p>\n        <p>Each layer is tied to one angular scale and solves fields roughly 2.5&times;\n        to 8&times; its quad size, so the layers overlap. The Recommended set covers\n        about 20&prime; to 25&deg; fields and needs nothing fainter than G&nbsp;&asymp;&nbsp;13.6,\n        which lives entirely inside <code>gaia_astro_lt15.sqlite</code> from the\n        Bright (G&nbsp;&lt;&nbsp;17) astrometric tier.</p>\n        <p style="color:#a98;">A candidate match is accepted on a Bayesian log-odds\n        test against the catalog, not an RMS threshold: a whole-sky search throws up\n        thousands of coincidences that any RMS gate would wave through.\n        Method after Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>': '\n        <h4 style="color:#8899ee;">ब्लाइंड सॉल्व इंडेक्स</h4>\n        <p>ब्लाइंड सॉल्व इंडेक्स टैब ऊपर के कैटलॉग से 4-तारा पैटर्न ("quads")\n        का ज्यामितीय हैश बनाता है, ताकि SASpro किसी छवि को\n        <b>बिना RA/Dec और बिना दृश्य क्षेत्र</b> के प्लेट सॉल्व कर सके — केवल तारा पैटर्न ही\n        क्षेत्र की पहचान करता है। परतें <b>स्थानीय रूप से बनाई जाती हैं</b>; कुछ भी अतिरिक्त डाउनलोड नहीं होता।</p>\n        <p>हर परत एक कोणीय स्केल से जुड़ी होती है और अपने quad आकार के लगभग 2.5&times;\n        से 8&times; के क्षेत्र हल करती है, इसलिए परतें ओवरलैप करती हैं। अनुशंसित सेट\n        लगभग 20&prime; से 25&deg; के क्षेत्र कवर करता है और G&nbsp;&asymp;&nbsp;13.6 से धुंधले की आवश्यकता नहीं रखता,\n        जो पूरी तरह चमकीला (G&nbsp;&lt;&nbsp;17) एस्ट्रोमेट्रिक स्तर की\n        <code>gaia_astro_lt15.sqlite</code> के भीतर है।</p>\n        <p style="color:#a98;">उम्मीदवार मिलान को कैटलॉग के विरुद्ध Bayesian log-odds परीक्षण पर\n        स्वीकार किया जाता है, RMS थ्रेशोल्ड पर नहीं: पूरे आकाश की खोज\n        हज़ारों संयोग उत्पन्न करती है जिन्हें कोई भी RMS गेट पास कर देगा।\n        विधि Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782 के अनुसार।</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">उद्धरण</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        लेखक: Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install': 'इंस्टॉल करें',
+    },
+    'AstroSuiteProMainWindow': {
+        'Manage the local Gaia XP spectral and astrometric libraries': 'स्थानीय Gaia XP स्पेक्ट्रल और एस्ट्रोमेट्रिक लाइब्रेरी प्रबंधित करें',
+    },
+    'HelpSupport': {
+        'Gaia Local Library': 'Gaia स्थानीय लाइब्रेरी',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_DR4.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia citations (mission, DR3, DR4) in the library's About, and the plate solver's
+# tooltips name the dialog "Gaia Local Library". Derived from the existing translations.
+_ADDITIONS_2026_12_04_GAIA_CITE = {
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">उद्धरण</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        लेखक: Franklin Marek / www.setiastro.com</p>\n        ',
+    },
+    'PlateSolverDialog': {
+        "Identify the field from the star pattern alone — no coordinates and no\nfield of view needed. Build the index on the Gaia Local Library dialog,\nBlind Solve Index tab; it is built from the Gaia data you already have.\n\nTurn this off to fall back to ASTAP's blind solve instead.": 'केवल तारा पैटर्न से फ़ील्ड की पहचान करें — कोई निर्देशांक और कोई\nदृश्य क्षेत्र आवश्यक नहीं। इंडेक्स Gaia स्थानीय लाइब्रेरी डायलॉग के\nब्लाइंड सॉल्व इंडेक्स टैब पर बनाएं; यह आपके पास पहले से मौजूद Gaia डेटा से बनता है।\n\nइसके बजाय ASTAP के ब्लाइंड सॉल्व पर लौटने के लिए इसे बंद करें।',
+        'Open the Gaia Local Library: download catalogue bands, and build the\nblind-solve quad index from the data you already have.': 'Gaia स्थानीय लाइब्रेरी खोलें: कैटलॉग बैंड डाउनलोड करें, और आपके पास पहले से मौजूद डेटा से\nब्लाइंड-सॉल्व क्वाड इंडेक्स बनाएं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_CITE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: NoiseXTerminator Frequency mode sends High-freq/Low-freq OR the four per-band sliders (RC-Astro refuses overlapping denoise options).
+_ADDITIONS_2026_12_04_NXT_SPLIT = {
+    '_NXTPanel': {
+        'Separate intensity and color': 'तीव्रता और रंग अलग करें',
+        'Off: High-freq and Low-freq set brightness and color noise together.\nOn: set them separately with the four sliders below.\nRC-Astro takes one set or the other, not both.': 'बंद: हाई-फ़्रीक्वेंसी और लो-फ़्रीक्वेंसी चमक और रंग शोर को एक साथ सेट करते हैं।\nचालू: नीचे के चार स्लाइडरों से इन्हें अलग-अलग सेट करें।\nRC-Astro इनमें से केवल एक सेट स्वीकार करता है, दोनों नहीं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NXT_SPLIT.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Save Project / Load Project show how many images are done (current images plus undo/redo states).
+_ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
+    'AstroSuiteProMainWindow': {
+        'Saving project: image {0} of {1}': 'प्रोजेक्ट सहेजा जा रहा है: छवि {0} / {1}',
+        'Loading project: image {0} of {1}': 'प्रोजेक्ट लोड हो रहा है: छवि {0} / {1}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

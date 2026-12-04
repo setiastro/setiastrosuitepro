@@ -5271,6 +5271,18 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>The current toolbars, panels, theme and background are not kept.</source>
       <translation>Mipau ya zana, paneli, mandhari na mandharinyuma ya sasa hayatahifadhiwa.</translation>
     </message>
+    <message>
+      <source>Manage the local Gaia XP spectral and astrometric libraries</source>
+      <translation>Dhibiti maktaba za ndani za Gaia za spectral ya XP na astrometric</translation>
+    </message>
+    <message>
+      <source>Saving project: image {0} of {1}</source>
+      <translation>Inahifadhi mradi: picha {0} kati ya {1}</translation>
+    </message>
+    <message>
+      <source>Loading project: image {0} of {1}</source>
+      <translation>Inapakia mradi: picha {0} kati ya {1}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -22476,6 +22488,24 @@ na ukubwa wa pikseli na hubaki sahihi hata wakati mount ilidanganya.</translatio
     <message>
       <source>Opens View Bundles, to add views to this bundle. Or open its images, then click Apply to View Bundle… again.</source>
       <translation>Hufungua Vifurushi vya Mwonekano, ili kuongeza mionekano kwenye kifurushi hiki. Au fungua picha zake, kisha bofya Tumia kwa Kifurushi cha Mwonekano… tena.</translation>
+    </message>
+    <message>
+      <source>Identify the field from the star pattern alone — no coordinates and no
+field of view needed. Build the index on the Gaia Local Library dialog,
+Blind Solve Index tab; it is built from the Gaia data you already have.
+
+Turn this off to fall back to ASTAP's blind solve instead.</source>
+      <translation>Tambua uga kutoka kwa mpangilio wa nyota pekee — hakuna kuratibu wala
+uga wa mwonekano unaohitajika. Jenga index kwenye kidirisha cha Maktaba ya Ndani ya Gaia,
+kichupo cha Blind Solve Index; hujengwa kutoka kwa data ya Gaia uliyonayo tayari.
+
+Zima hili ili kurudi kwa blind solve ya ASTAP badala yake.</translation>
+    </message>
+    <message>
+      <source>Open the Gaia Local Library: download catalogue bands, and build the
+blind-solve quad index from the data you already have.</source>
+      <translation>Fungua Maktaba ya Ndani ya Gaia: pakua bendi za katalogi, na ujenge
+quad index ya blind-solve kutoka kwa data uliyonayo tayari.</translation>
     </message>
   </context>
   <context>
@@ -52637,6 +52667,38 @@ Vuta kuisogeza, bofya mara mbili kufungua Vifurushi vya Kazi, bofya-kulia au Del
       <source>~9.5 GB  (4 files)</source>
       <translation>~GB 9.5  (faili 4)</translation>
     </message>
+    <message>
+      <source>{0:.1f} GB  ({1} files)</source>
+      <translation>GB {0:.1f}  (faili {1})</translation>
+    </message>
+    <message>
+      <source>{0:.1f} GB  (1 file)</source>
+      <translation>GB {0:.1f}  (faili 1)</translation>
+    </message>
+    <message>
+      <source>Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.</source>
+      <translation>Nanga angavu za astrometric — zinatosha kwa plate solves nyingi za uwanja mpana. Pia huhifadhi nyota zilizo karibu kwa Neighborhood Explorer, kamili hadi pc 300.</translation>
+    </message>
+    <message>
+      <source>Large download — about {0:.0f} GB across {1} files.</source>
+      <translation>Upakuaji mkubwa — takriban GB {0:.0f} katika faili {1}.</translation>
+    </message>
+    <message>
+      <source>Very large download — about {0:.0f} GB across {1} files.</source>
+      <translation>Upakuaji mkubwa sana — takriban GB {0:.0f} katika faili {1}.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G ≥ 20)</source>
+      <translation>Kina cha Juu  (G ≥ 20)</translation>
+    </message>
+    <message>
+      <source>Full Gaia depth — the practical faint limit of the catalog.</source>
+      <translation>Kina kamili cha Gaia — kikomo cha vitendo cha uhafifu wa katalogi.</translation>
+    </message>
+    <message>
+      <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
+      <translation>Faili ya ujirani ya Gaia DR3. Neighborhood Explorer huitumia tu hadi kundi la Angavu la Gaia DR4 litakaposakinishwa, ambalo lenyewe hubeba nyota zilizo karibu; baada ya hapo inaweza kuondolewa.</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -53151,6 +53213,222 @@ Inafaa kuweka faili kubwa nje ya diski ya mfumo wako.</translation>
     <message>
       <source>Type the star's Gaia source_id here (a whole number), then press Enter.</source>
       <translation>Andika source_id ya Gaia ya nyota hapa (namba kamili), kisha bonyeza Enter.</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Astrometric library&lt;/h4&gt;
+        &lt;p&gt;The Astrometry tab installs full-depth Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; astrometry
+        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —
+        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than
+        the XP spectral library, which only covers sources bright enough for usable
+        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.&lt;/p&gt;
+        &lt;p&gt;Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files
+        shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps each one
+        in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Maktaba ya astrometric&lt;/h4&gt;
+        &lt;p&gt;Kichupo cha Astrometry husakinisha astrometry kamili ya Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt;
+        (RA, Dec, proper motion, parallax) iliyogawanywa kwa magnitude katika faili 41 —
+        vyanzo 2,000,033,276, GB 240.6 kwa kina kamili. Ni katalogi yenye msongamano mkubwa zaidi kuliko
+        maktaba ya spectral ya XP, ambayo hufunika tu vyanzo angavu vya kutosha kwa
+        spectra za BP/RP zinazotumika. Anza na daraja la Angavu; ongeza kina tu ikiwa maeneo yako yanahitaji.&lt;/p&gt;
+        &lt;p&gt;Madaraja yaliyosakinishwa kutoka Gaia DR3 yanaendelea kufanya kazi. Daraja ambalo bado lina faili za DR3
+        huonyesha kitufe cha &lt;b&gt;Sasisha&lt;/b&gt;, ambacho hupakua faili za DR4 na kuweka kila moja
+        badala ya faili ya zamani inapokamilika.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Stellar Neighborhood Explorer&lt;/h4&gt;
+        &lt;p&gt;A 3D view of the stars around the Sun, Sun at the origin, galactic plane
+        in XY. Distances come from &lt;i&gt;d&lt;/i&gt; = 1000 / parallax(mas).&lt;/p&gt;
+        &lt;p&gt;The stars come from the installed Gaia DR4 astrometric tiers: every star whose
+        parallax is measured to better than 20% (parallax more than 5 times its error)
+        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier
+        adds its own magnitude range, and the Bright tier also carries the fainter stars
+        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Caveat: RUWE flags &lt;i&gt;bad astrometric fits&lt;/i&gt; (unresolved
+        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose
+        parallax is simply too small to measure. Gaia saturates below G≈3, so most of
+        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the
+        catalog; the explorer adds them from SASpro's own bright-star list.&lt;/p&gt;
+        &lt;p&gt;Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3
+        neighborhood file if it is installed: every DR3 source with a usable parallax
+        within 300 pc, guarded by a RUWE cut.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Stellar Neighborhood Explorer&lt;/h4&gt;
+        &lt;p&gt;Mwonekano wa 3D wa nyota zinazolizunguka Jua, Jua likiwa kwenye asili, ndege ya galaksi
+        katika XY. Umbali hutoka &lt;i&gt;d&lt;/i&gt; = 1000 / parallax(mas).&lt;/p&gt;
+        &lt;p&gt;Nyota hutoka kwenye madaraja ya astrometric ya Gaia DR4 yaliyosakinishwa: kila nyota ambayo
+        parallax yake imepimwa kwa usahihi bora kuliko 20% (parallax zaidi ya mara 5 ya hitilafu yake)
+        na ambayo astrometry yake haijawekewa alama na Gaia kuwa isiyoaminika, hadi pc 1,000. Kila daraja
+        huongeza masafa yake ya magnitude, na daraja la Angavu pia hubeba nyota hafifu zaidi
+        zilizo ndani ya pc 300, kwa hivyo daraja la Angavu peke yake huonyesha kila nyota ya aina hiyo hadi pc 300.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Tahadhari: RUWE huweka alama &lt;i&gt;ufaaji mbaya wa astrometric&lt;/i&gt; (binaries
+        zisizotenganishwa, mchanganyiko); ni ukataji wa hitilafu ya parallax unaozuia ufaaji safi ambao
+        parallax yake ni ndogo mno kupimwa. Gaia hujaa chini ya G≈3, kwa hivyo nyota nyingi kati ya
+        zile angavu zaidi (Sirius, Alpha Centauri, Procyon) hazipo kwenye
+        katalogi; Explorer huziongeza kutoka orodha ya nyota angavu ya SASpro yenyewe.&lt;/p&gt;
+        &lt;p&gt;Hadi daraja la Angavu liwe Gaia DR4, Explorer hutumia faili ya ujirani ya Gaia DR3
+        ikiwa imesakinishwa: kila chanzo cha DR3 chenye parallax inayotumika
+        ndani ya pc 300, kikilindwa na ukataji wa RUWE.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>Sakinisha faili za maktaba ya astrometric ya Gaia DR4 (RA/Dec/proper motion/parallax) kwa plate solving na utambuzi wa nyota, zilizogawanywa kwa magnitude — anza na daraja angavu zaidi na uongeze hafifu zaidi tu inapohitajika, njia ileile kama kichupo cha Maktaba ya Spectrum. Daraja la Angavu pia huwezesha kichupo cha 3D Neighborhood Explorer. Daraja linaloonyesha Sasisha lina faili za Gaia DR3; Sasisha huzibadilisha na matoleo yao ya DR4.</translation>
+    </message>
+    <message>
+      <source>Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.</source>
+      <translation>Bofya {0} kupakua kundi la Angavu, ambalo lina nyota za Neighborhood Explorer, kisha rudi kwenye kichupo cha Neighborhood Explorer.</translation>
+    </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.</source>
+      <translation>Matoleo mchanganyiko ya Gaia yamesakinishwa: {0}. Kila zana bado inafanya kazi, lakini nyota zilizo karibu na kingo za madaraja zinaweza kujirudia au kukosekana. Bofya Sasisha kwenye kila daraja linaloonyesha kitufe hicho.</translation>
+    </message>
+    <message>
+      <source>One updated file is still in use; it replaces the old one the next time SASpro starts.</source>
+      <translation>Faili moja iliyosasishwa bado inatumika; itachukua nafasi ya ile ya zamani SASpro itakapoanza wakati ujao.</translation>
+    </message>
+    <message>
+      <source>{0} updated files are still in use; they replace the old ones the next time SASpro starts.</source>
+      <translation>Faili {0} zilizosasishwa bado zinatumika; zitachukua nafasi ya zile za zamani SASpro itakapoanza wakati ujao.</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.</source>
+      <translation>Neighborhood Explorer tayari husoma madaraja ya Gaia DR4 yaliyosakinishwa, kwa hivyo hakuna kinachobadilika huko.</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.</source>
+      <translation>Neighborhood Explorer kisha itaonyesha tu nyota zilizojengwa ndani zinazoonekana kwa macho hadi kundi la Angavu litakaposakinishwa au kusasishwa hadi Gaia DR4.</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Maktaba ya Ndani ya Gaia</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)
+        from Gaia Data Release 3, stored in compact compressed SQLite databases.&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP spectra cover &lt;b&gt;G ≈ 2.2 to G ≲ 15.0&lt;/b&gt;. Stars brighter than G≈2.2 
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia's detectors and 
+        have no XP spectra. The brightest sources in this library are stars like Arneb 
+        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group 
+        represents the practical depth limit of the DR3 dataset at G≈15.&lt;/p&gt;
+        &lt;p&gt;Spectra were extracted from the &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; table
+        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Maktaba ya Spectral ya Gaia DR3 XP&lt;/h3&gt;
+        &lt;p&gt;Spectra za Gaia BP/RP zilizocalibratiwa mapema (336–1020 nm, pointi 343, hatua ya 2 nm)
+        kutoka Gaia Data Release 3, zimehifadhiwa katika hifadhidata fupi za SQLite zilizobanwa.&lt;/p&gt;
+        &lt;p&gt;Spectra za Gaia DR3 XP hufunika &lt;b&gt;G ≈ 2.2 hadi G ≲ 15.0&lt;/b&gt;. Nyota angavu zaidi ya G≈2.2 
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, n.k.) hujaza vigunduzi vya Gaia na 
+        hazina spectra za XP. Vyanzo angavu zaidi katika maktaba hii ni nyota kama Arneb 
+        (Alpha Leporis, G=2.55) na Muphrid (Eta Bootis, G=2.56). Kundi la Hafifu Sana 
+        linawakilisha kikomo cha kina cha vitendo cha data ya DR3 kwa G≈15.&lt;/p&gt;
+        &lt;p&gt;Spectra zilitolewa kutoka jedwali la &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt;
+        la bulk CDN ya Gaia DR3. Hakuna GaiaXPy inayohitajika — zimecalibratiwa na DPAC.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Lookup priority in SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Local bulk library (these files) — instant, no network&lt;/li&gt;
+        &lt;li&gt;Live download cache (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Live Gaia archive — fallback when neither has the source&lt;/li&gt;
+        &lt;/ol&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Kipaumbele cha utafutaji katika SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Maktaba ya ndani ya bulk (faili hizi) — papo hapo, bila mtandao&lt;/li&gt;
+        &lt;li&gt;Cache ya upakuaji wa moja kwa moja (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Kumbukumbu ya Gaia ya moja kwa moja — mbadala wakati hakuna kati ya hizo iliyo na chanzo&lt;/li&gt;
+        &lt;/ol&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Blind Solve Index&lt;/h4&gt;
+        &lt;p&gt;The Blind Solve Index tab builds a geometric hash of 4-star patterns
+        ("quads") from the catalogs above, so SASpro can plate-solve an image with
+        &lt;b&gt;no RA/Dec and no field of view&lt;/b&gt; — the star pattern alone identifies
+        the field. The layers are &lt;b&gt;built locally&lt;/b&gt;; nothing extra is downloaded.&lt;/p&gt;
+        &lt;p&gt;Each layer is tied to one angular scale and solves fields roughly 2.5&amp;times;
+        to 8&amp;times; its quad size, so the layers overlap. The Recommended set covers
+        about 20&amp;prime; to 25&amp;deg; fields and needs nothing fainter than G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        which lives entirely inside &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; from the
+        Bright (G&amp;nbsp;&amp;lt;&amp;nbsp;17) astrometric tier.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;A candidate match is accepted on a Bayesian log-odds
+        test against the catalog, not an RMS threshold: a whole-sky search throws up
+        thousands of coincidences that any RMS gate would wave through.
+        Method after Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Blind Solve Index&lt;/h4&gt;
+        &lt;p&gt;Kichupo cha Blind Solve Index huunda hash ya kijiometri ya mitindo ya nyota 4
+        ("quads") kutoka katalogi zilizo hapo juu, ili SASpro iweze kufanya plate solve ya picha
+        &lt;b&gt;bila RA/Dec na bila uwanja wa mwonekano&lt;/b&gt; — mtindo wa nyota pekee hutambua
+        uwanja. Tabaka &lt;b&gt;hujengwa ndani&lt;/b&gt;; hakuna kinachopakuliwa zaidi.&lt;/p&gt;
+        &lt;p&gt;Kila tabaka limefungwa kwa scale moja ya pembe na hutatua maeneo takriban 2.5&amp;times;
+        hadi 8&amp;times; ukubwa wa quad yake, kwa hivyo tabaka huingiliana. Seti Inayopendekezwa hufunika
+        maeneo ya takriban 20&amp;prime; hadi 25&amp;deg; na haihitaji chochote hafifu zaidi ya G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        ambacho kiko kabisa ndani ya &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; kutoka
+        daraja la astrometric la Angavu (G&amp;nbsp;&amp;lt;&amp;nbsp;17).&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Ulinganisho mgombea hukubaliwa kwa jaribio la Bayesian log-odds
+        dhidi ya katalogi, si kikomo cha RMS: utafutaji wa anga nzima huibua
+        maelfu ya bahati nasibu ambazo lango lolote la RMS lingeziruhusu kupita.
+        Mbinu kufuatia Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Marejeo&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Imeandikwa na Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Sakinisha</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Marejeo&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Imeandikwa na Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
     </message>
   </context>
   <context>
@@ -54336,6 +54614,10 @@ Idondoshe moja kwa moja kwenye picha kuitumia bila dirisha.</translation>
     <message>
       <source>Banding Blaster</source>
       <translation>Banding Blaster</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Maktaba ya Ndani ya Gaia</translation>
     </message>
   </context>
   <context>
@@ -79186,6 +79468,14 @@ Andika juu ya zako? (Hapana huhifadhi zako na kuruka hizo.)</translation>
       <source>XP Spectrum — Gaia {0} {1}</source>
       <translation>Spektra ya XP — Gaia {0} {1}</translation>
     </message>
+    <message>
+      <source>This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.</source>
+      <translation>Kitambulisho cha nyota hii kinatoka Gaia {0}, lakini spectra za XP zilizosakinishwa ni {1}. Spectrum yake inaweza kutoka tu kwenye maktaba ya XP ya Gaia {0}.</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
+      <translation>Hakuna spectrum ya XP kwa nyota hii katika Gaia {0}. Spectra za XP hufunika takriban G ≈ 2.2–15; dwarfs nyingi za ujirani ni hafifu zaidi.</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -82980,6 +83270,38 @@ V {5:.2f}</translation>
     <message>
       <source>Raises the cap; drawing and panning may be slow on integrated graphics.</source>
       <translation>Huongeza kikomo; kuchora na kusogeza kunaweza kuwa polepole kwenye michoro iliyounganishwa.</translation>
+    </message>
+    <message>
+      <source>Install Gaia Stars…</source>
+      <translation>Sakinisha Nyota za Gaia…</translation>
+    </message>
+    <message>
+      <source>Takes you to the Bright (G &lt; 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.</source>
+      <translation>Hukupeleka kwenye safu ya Angavu (G &lt; 17) kwenye kichupo cha Astrometry. Kundi hilo lina nyota za Gaia ambazo mwonekano huu huonyesha: kila nyota inayoaminika ndani ya pc 300, na zile angavu zaidi hadi pc 1,000.</translation>
+    </message>
+    <message>
+      <source>No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.</source>
+      <translation>Hakuna nyota ndani ya {0}. Sakinisha kundi la Angavu kwenye kichupo cha Astrometry kwa nyota za Gaia zilizo karibu.</translation>
+    </message>
+    <message>
+      <source>Gaia {11} {0}
+dist  {1:.4f} pc   ({2:.3f} ly)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+galactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</source>
+      <translation>Gaia {11} {0}
+umbali  {1:.4f} pc   ({2:.3f} ly)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+XYZ ya galaksi  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
+    </message>
+    <message>
+      <source>Cone-searching SIMBAD near Gaia {1} {0}…</source>
+      <translation>Inatafuta kwa cone kwenye SIMBAD karibu na Gaia {1} {0}…</translation>
+    </message>
+    <message>
+      <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
+      <translation>Hakuna kitu cha SIMBAD ndani ya 60" ya Gaia {1} {0}. Dwarfs nyingi hafifu za ujirani hazimo kwenye SIMBAD.</translation>
     </message>
   </context>
   <context>
@@ -91192,6 +91514,14 @@ Unaweza kujaribu tena — faili zilizokwisha pakuliwa zitarukwa.</translation>
 
 Faili {2}/{3} zilikamilika kabla ya kushindwa.</translation>
     </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} files).</source>
+      <translation>{0} imesasishwa hadi Gaia {1} (faili {2}).</translation>
+    </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} file).</source>
+      <translation>{0} imesasishwa hadi Gaia {1} (faili {2}).</translation>
+    </message>
   </context>
   <context>
     <name>_GroupRowWidget</name>
@@ -91262,6 +91592,18 @@ Faili {2}/{3} zilikamilika kabla ya kushindwa.</translation>
     <message>
       <source>Stop the download. Files that finished stay installed; the one in progress is discarded and starts over the next time you click Install or Resume.</source>
       <translation>Simamisha upakuaji. Faili zilizokamilika hubaki zimesakinishwa; ile inayoendelea hutupwa na huanza upya wakati ujao utakapobofya Sakinisha au Endelea tena.</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} imesakinishwa  ·  {1:.1f} GB kwenye diski  —  bofya Sasisha kwa Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Sasisha</translation>
+    </message>
+    <message>
+      <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
+      <translation>Pakua toleo la Gaia {0} la daraja hili: {1}. Kila faili huchukua nafasi ya toleo lake la {2} inapokamilika, kwa hivyo daraja huendelea kufanya kazi wakati huo.</translation>
     </message>
   </context>
   <context>
@@ -92545,6 +92887,18 @@ Inahitaji RC-Astro CLI 0.9.8 au baadaye.</translation>
     <message>
       <source>How many denoise passes NXT makes. More = stronger, slower. Default 2.</source>
       <translation>Idadi ya mizunguko ya denoise ambayo NXT hufanya. Zaidi = nguvu zaidi, polepole zaidi. Chaguo-msingi 2.</translation>
+    </message>
+    <message>
+      <source>Separate intensity and color</source>
+      <translation>Tenganisha ukali na rangi</translation>
+    </message>
+    <message>
+      <source>Off: High-freq and Low-freq set brightness and color noise together.
+On: set them separately with the four sliders below.
+RC-Astro takes one set or the other, not both.</source>
+      <translation>Imezimwa: Masafa ya juu na Masafa ya chini huweka kelele ya mwangaza na ya rangi pamoja.
+Imewashwa: ziweke kando kwa vitelezi vinne vilivyo chini.
+RC-Astro hukubali seti moja au nyingine, si zote mbili.</translation>
     </message>
   </context>
   <context>

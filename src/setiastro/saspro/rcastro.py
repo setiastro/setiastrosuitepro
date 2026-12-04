@@ -432,6 +432,80 @@ def _legacy_zero(v, cli_default: float, legacy: bool) -> float:
 
 
 # ---------------------------------------------------------------------------
+# NXT denoises four bands: intensity and color, each high and low frequency.
+# Every --denoise* option sets some of them, and rc-astro (2.6.11 at least)
+# refuses two options that set the same band: "Conflicting denoise options".
+# So Frequency mode sends High-freq/Low-freq OR the four per-band sliders,
+# never both. 2.1.4 sent all six (a 0 no longer left its flag out), and every
+# Frequency run failed.
+# ---------------------------------------------------------------------------
+_NXT_BANDS = {
+    "--denoise":                     ("ih", "il", "ch", "cl"),
+    "--denoise-intensity":           ("ih", "il"),
+    "--denoise-color":               ("ch", "cl"),
+    "--denoise-high-freq":           ("ih", "ch"),
+    "--denoise-low-freq":            ("il", "cl"),
+    "--denoise-intensity-high-freq": ("ih",),
+    "--denoise-intensity-low-freq":  ("il",),
+    "--denoise-color-high-freq":     ("ch",),
+    "--denoise-color-low-freq":      ("cl",),
+}
+_NXT_BAND_FLAG = {"ih": "--denoise-intensity-high-freq",
+                  "il": "--denoise-intensity-low-freq",
+                  "ch": "--denoise-color-high-freq",
+                  "cl": "--denoise-color-low-freq"}
+
+
+def _nxt_split_guess(ihf, ilf, chf, clf) -> bool:
+    """
+    Settings and presets saved before the Separate checkbox: which set was
+    meant? The four per-band sliders if any of them is off the CLI default,
+    else High-freq/Low-freq. Before 2.1.4 a 0 left its flag out, so the four
+    were in use exactly when they were set, and the loaders have already
+    turned those zeros into the default.
+    """
+    d = int(round(_NXT_CLI_DENOISE * 100))
+    return any(int(round(float(v))) != d for v in (ihf, ilf, chf, clf))
+
+
+def _nxt_denoise_pairs(args: list) -> list:
+    return [(args[i], args[i + 1]) for i in range(len(args) - 1)
+            if args[i] in _NXT_BANDS]
+
+
+def _nxt_overlapping(args: list) -> bool:
+    """True when two --denoise* options in args set the same band."""
+    bands = [b for f, _ in _nxt_denoise_pairs(args) for b in _NXT_BANDS[f]]
+    return len(bands) != len(set(bands))
+
+
+def _nxt_disjoint_args(args: list) -> list:
+    """
+    args with overlapping --denoise* options resolved band by band, the most
+    specific option winning (a later one on a tie), and sent as per-band
+    flags. Only for frozen args with no readable params to rebuild from.
+    """
+    if not _nxt_overlapping(args):
+        return list(args)
+    pairs = _nxt_denoise_pairs(args)
+    out, i = [], 0
+    while i < len(args):
+        if args[i] in _NXT_BANDS and i + 1 < len(args):
+            i += 2
+            continue
+        out.append(args[i])
+        i += 1
+    band = {}
+    for f, v in sorted(pairs, key=lambda fv: -len(_NXT_BANDS[fv[0]])):
+        for b in _NXT_BANDS[f]:
+            band[b] = v
+    for b in ("ih", "il", "ch", "cl"):
+        if b in band:
+            out += [_NXT_BAND_FLAG[b], band[b]]
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Slider helper
 # ---------------------------------------------------------------------------
 
@@ -879,6 +953,15 @@ class _NXTPanel(QWidget):
         self.sld_lf  = _form_slider(freq_form, self.tr("Low-freq (0–1):"),               0, 1, _dd,
                                     tip=self.tr("Noise reduction for coarse, blotchy noise, "
                                                 "larger than the Frequency Scale."))
+        # High-freq/Low-freq and the four sliders below set the same noise,
+        # and RC-Astro refuses both at once (see _NXT_BANDS).
+        self.chk_split = QCheckBox(self.tr("Separate intensity and color"))
+        self.chk_split.setToolTip(self.tr(
+            "Off: High-freq and Low-freq set brightness and color noise together.\n"
+            "On: set them separately with the four sliders below.\n"
+            "RC-Astro takes one set or the other, not both."))
+        freq_form.addRow(self.chk_split)
+        self._freq_form = freq_form
         self.sld_ihf = _form_slider(freq_form, self.tr("Intensity High-freq (0–1):"),    0, 1, _dd,
                                     tip=self.tr("Fine-grained noise reduction for brightness "
                                                 "noise only."))
@@ -931,6 +1014,7 @@ class _NXTPanel(QWidget):
         self.rb_simple.toggled.connect(self._update_mode)
         self.rb_ic.toggled.connect(self._update_mode)
         self.rb_freq.toggled.connect(self._update_mode)
+        self.chk_split.toggled.connect(self._update_mode)
         self._update_mode()
 
     def _on_model_changed(self, idx: int):
@@ -999,6 +1083,16 @@ class _NXTPanel(QWidget):
         self._simple_box.setEnabled(simple)
         self._ic_box.setEnabled(ic)
         self._freq_box.setEnabled(freq)
+        # Grey out the set that will not be sent, label and value included.
+        split = self.chk_split.isChecked()
+        for sld, on in ((self.sld_hf, not split), (self.sld_lf, not split),
+                        (self.sld_ihf, split), (self.sld_ilf, split),
+                        (self.sld_chf, split), (self.sld_clf, split)):
+            row = sld.parentWidget()
+            row.setEnabled(on)
+            lbl = self._freq_form.labelForField(row)
+            if lbl is not None:
+                lbl.setEnabled(on)
 
     def _active_mode(self) -> str:
         if self.rb_ic.isChecked():
@@ -1026,12 +1120,16 @@ class _NXTPanel(QWidget):
             _a("--denoise-color",     self.sld_dc.value() / 100.0)
 
         elif mode == "freq":
-            _a("--denoise-high-freq",           self.sld_hf.value()  / 100.0)
-            _a("--denoise-low-freq",            self.sld_lf.value()  / 100.0)
-            _a("--denoise-intensity-high-freq", self.sld_ihf.value() / 100.0)
-            _a("--denoise-intensity-low-freq",  self.sld_ilf.value() / 100.0)
-            _a("--denoise-color-high-freq",     self.sld_chf.value() / 100.0)
-            _a("--denoise-color-low-freq",      self.sld_clf.value() / 100.0)
+            # One set or the other: RC-Astro refuses options that set the
+            # same band (_NXT_BANDS).
+            if self.chk_split.isChecked():
+                _a("--denoise-intensity-high-freq", self.sld_ihf.value() / 100.0)
+                _a("--denoise-intensity-low-freq",  self.sld_ilf.value() / 100.0)
+                _a("--denoise-color-high-freq",     self.sld_chf.value() / 100.0)
+                _a("--denoise-color-low-freq",      self.sld_clf.value() / 100.0)
+            else:
+                _a("--denoise-high-freq",           self.sld_hf.value()  / 100.0)
+                _a("--denoise-low-freq",            self.sld_lf.value()  / 100.0)
             fs = self.sld_fs.value() / 10.0
             if abs(fs - 5.0) > 0.05:
                 args += ["--frequency-scale", f"{fs:.1f}"]
@@ -1059,6 +1157,7 @@ class _NXTPanel(QWidget):
             ("sld_clf", "rcastro/nxt_clf"), ("sld_fs",  "rcastro/nxt_fs"),
         ]:
             s.setValue(key, getattr(self, attr).value())
+        s.setValue("rcastro/nxt_freq_split", self.chk_split.isChecked())
         s.setValue("rcastro/nxt_iter", self.sp_iter.value())
         # # === SASpro rcastro v5/lp v1 ===
         s.setValue("rcastro/nxt_ml_version", self.cmb_model.currentIndex())  # legacy
@@ -1089,6 +1188,12 @@ class _NXTPanel(QWidget):
             if attr != "sld_fs":
                 v = _legacy_zero(v, _d, legacy)
             getattr(self, attr).setValue(int(v))
+        if s.contains("rcastro/nxt_freq_split"):
+            split = bool(s.value("rcastro/nxt_freq_split", False, type=bool))
+        else:
+            split = _nxt_split_guess(self.sld_ihf.value(), self.sld_ilf.value(),
+                                     self.sld_chf.value(), self.sld_clf.value())
+        self.chk_split.setChecked(split)
         self.sp_iter.setValue(float(s.value("rcastro/nxt_iter", 2.0)))
         # # === SASpro rcastro v5/lp v1 ===
         _saved_ver = str(s.value("rcastro/nxt_ml_version_num", "") or "")
@@ -1772,6 +1877,7 @@ class RCAstroDialog(QDialog):
                 "freq_ilf":      n.sld_ilf.value() / 100.0,
                 "freq_chf":      n.sld_chf.value() / 100.0,
                 "freq_clf":      n.sld_clf.value() / 100.0,
+                "freq_split":    n.chk_split.isChecked(),
                 "freq_scale":    n.sld_fs.value()  / 10.0,
                 "iterations":    float(n.sp_iter.value()),
                 "ml_version": n._selected_ml_version(),
@@ -2347,6 +2453,7 @@ class RCAstroPresetDialog(QDialog):
             out["freq_ilf"]      = self._nxt.sld_ilf.value() / 100.0
             out["freq_chf"]      = self._nxt.sld_chf.value() / 100.0
             out["freq_clf"]      = self._nxt.sld_clf.value() / 100.0
+            out["freq_split"]    = self._nxt.chk_split.isChecked()
             out["freq_scale"]    = self._nxt.sld_fs.value()  / 10.0
             out["iterations"]    = float(self._nxt.sp_iter.value())
             # Same as BXT — dynamic string, backward-compatible with int
@@ -2435,6 +2542,13 @@ def _apply_nxt_preset(panel: _NXTPanel, p: dict):
         panel.sld_chf.setValue(_dn("freq_chf"))
     if "freq_clf" in p:
         panel.sld_clf.setValue(_dn("freq_clf"))
+    if "freq_split" in p:
+        panel.chk_split.setChecked(bool(p["freq_split"]))
+    elif any(k in p for k in ("freq_ihf", "freq_ilf", "freq_chf", "freq_clf")):
+        # Saved before the Separate checkbox (see _nxt_split_guess).
+        panel.chk_split.setChecked(_nxt_split_guess(
+            panel.sld_ihf.value(), panel.sld_ilf.value(),
+            panel.sld_chf.value(), panel.sld_clf.value()))
     if "freq_scale" in p:
         panel.sld_fs.setValue(int(float(p["freq_scale"]) * 10))
     if "iterations" in p:
@@ -2524,6 +2638,12 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
         make_stars = bool(p.get("stars", "--stars" in args))
         unscreen   = bool(p.get("unscreen", "--unscreen" in args))
     args = [a for a in args if a not in ("--stars", "--unscreen")]
+
+    # Presets saved by 2.1.4 froze all six Frequency flags, which RC-Astro
+    # refuses (_NXT_BANDS). Rebuild those from the readable params, where
+    # the Separate guess picks the set that was meant.
+    if product == "nxt" and _nxt_overlapping(args):
+        args = [] if "nxt_mode" in p else _nxt_disjoint_args(args)
 
     # Re-build args from stored human-readable params if args list is empty
     if not args:

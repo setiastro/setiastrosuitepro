@@ -8,6 +8,7 @@ import time
 import zipfile
 import uuid
 import pickle
+import threading
 from typing import Any, Dict, List, Tuple
 import numpy as np
 from PyQt6.QtWidgets import QMdiSubWindow
@@ -111,9 +112,43 @@ def _np_write_array_to_zip(z: zipfile.ZipFile, arcname: str, arr, *, compress: b
         del payload
 
 
-def _write_history_entries(z, sm, entries, base: str, prefix: str, hist_ext: str, compress: bool) -> list:
+def _call_pumped(pump, fn):
+    """fn() on a helper thread while pump() keeps the GUI painting; a plain
+    call when pump is None. Opening a project decompresses every image and
+    undo state, seconds each on a big frame, and on the GUI thread the window
+    froze behind a blank progress box until the last one. zlib releases the
+    GIL, so the GUI really does run meanwhile. Exceptions propagate."""
+    if pump is None:
+        return fn()
+    box = {}
+
+    def _run():
+        try:
+            box["v"] = fn()
+        except BaseException as e:      # handed back to the caller below
+            box["e"] = e
+
+    t = threading.Thread(target=_run, name="sas-project-read", daemon=True)
+    t.start()
+    while t.is_alive():
+        try:
+            pump()
+        except Exception:
+            pass
+        t.join(0.03)
+    if "e" in box:
+        raise box["e"]
+    return box.get("v")
+
+
+def _write_history_entries(z, sm, entries, base: str, prefix: str, hist_ext: str, compress: bool,
+                           tick=None) -> list:
+    """tick(step) after each state is written, step like "undo 3/12"."""
     out = []
-    for i, entry in enumerate(entries or []):
+    entries = list(entries or [])
+    for i, entry in enumerate(entries):
+        if tick is not None:
+            tick(f"{prefix} {i + 1}/{len(entries)}")
         try:
             sid, m, name = entry
         except Exception:
@@ -139,7 +174,7 @@ def _write_history_entries(z, sm, entries, base: str, prefix: str, hist_ext: str
 
         out.append({
             "name": name or "Edit",
-            "meta": _json_sanitize(m or {}),
+            "meta": _json_sanitize(_encode_meta_objects(m or {})),
             "file": fname,
         })
     return out
@@ -186,13 +221,26 @@ def _deserialize_header_any(payload):
         for k, v, c in rows:
             try:
                 key = str(k).strip().upper()
-                if not key or key in ("END", "COMMENT", "HISTORY"):
+                if not key or key == "END":
+                    continue
+                if key in ("COMMENT", "HISTORY"):
+                    # one card per row (the writer serialises per card), so
+                    # these come back as the lines they were, not dropped
+                    if v is None or isinstance(v, str):
+                        if key == "HISTORY":
+                            hdr.add_history(str(v or ""))
+                        else:
+                            hdr.add_comment(str(v or ""))
                     continue
                 if not (v is None or isinstance(v, (str, bool, int, float))):
                     continue
                 hdr[key] = (v, str(c or ""))
             except Exception:
                 continue
+        if not len(hdr) and fmt == "dict" and isinstance(src, dict) and src:
+            # an XISF-style property dict (FITSKeywords etc.) is a header
+            # form documents really carry; it has no flat cards to rebuild
+            return dict(src)
         return hdr if len(hdr) else None
 
     if fmt in ("repr", "unknown"):
@@ -244,6 +292,136 @@ def _serialize_header_any(hdr) -> dict:
         return {"format": "repr", "text": repr(hdr)}
     except Exception:
         return {"format": "unknown", "text": str(type(hdr))}
+
+
+# --- headers and WCS objects inside metadata ---------------------------------
+# meta.json is JSON, and _json_sanitize turns anything it does not know into
+# repr(). For a fits.Header or an astropy WCS that meant a reloaded project
+# handed every tool a STRING under wcs_header / fits_header / wcs. Most tools
+# read meta.get("wcs_header") or meta.get("original_header"), so the non-empty
+# string won and a solved image looked unsolved (reported 2026-12-04). They
+# are tagged on save and rebuilt on load; projects saved before the tags are
+# repaired on load (repr(Header) is tostring(sep="\n"), so it parses back).
+_HDR_TAG = "__saspro_fits_header__"
+_WCS_TAG = "__saspro_wcs__"
+# keys that held a fits.Header and came back from older projects as strings
+_LEGACY_HEADER_KEYS = ("original_header", "fits_header", "wcs_header",
+                       "pre_solve_header", "roi_wcs_header", "header")
+
+
+def _encode_meta_objects(meta: dict) -> dict:
+    """Copy of meta with Header / WCS values as tagged JSON-safe payloads."""
+    if not isinstance(meta, dict):
+        return meta
+    try:
+        from astropy.io.fits import Header
+    except Exception:
+        return dict(meta)
+    try:
+        from astropy.wcs import WCS
+    except Exception:
+        WCS = None
+    out = {}
+    for k, v in meta.items():
+        if isinstance(v, Header):
+            out[k] = {_HDR_TAG: True, **_serialize_header_any(v)}
+        elif WCS is not None and isinstance(v, WCS):
+            payload = {_WCS_TAG: True}
+            try:
+                payload.update(_serialize_header_any(v.to_header(relax=True)))
+                if v.pixel_shape is not None:
+                    payload["pixel_shape"] = [int(n) for n in v.pixel_shape]
+            except Exception:
+                pass        # no cards: the loader rebuilds it from the headers
+            out[k] = payload
+        else:
+            out[k] = v
+    return out
+
+
+def _header_from_repr(text: str):
+    """A Header from an older project's repr() string, or None."""
+    try:
+        from astropy.io.fits import Header
+        hdr = Header.fromstring(text, sep="\n")
+        return hdr if len(hdr) else None
+    except Exception:
+        return None
+
+
+def _wcs_from_header(hdr, image_shape=None):
+    """A celestial astropy WCS from a header, or None."""
+    try:
+        import warnings
+        from astropy.wcs import WCS
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            w = WCS(hdr, naxis=2)
+        if not getattr(w, "has_celestial", False):
+            return None
+        if w.pixel_shape is None and image_shape is not None and len(image_shape) >= 2:
+            w.pixel_shape = (int(image_shape[1]), int(image_shape[0]))
+        return w
+    except Exception:
+        return None
+
+
+def _decode_meta_objects(meta: dict, image_shape=None) -> dict:
+    """Inverse of _encode_meta_objects, in place; also repairs older projects."""
+    if not isinstance(meta, dict):
+        return meta
+    try:
+        from astropy.io.fits import Header
+    except Exception:
+        return meta
+
+    want_wcs = False
+    for k, v in list(meta.items()):
+        if isinstance(v, dict) and v.get(_HDR_TAG):
+            h = _deserialize_header_any(v)
+            if isinstance(h, Header):
+                meta[k] = h
+            else:
+                meta.pop(k, None)
+        elif isinstance(v, dict) and v.get(_WCS_TAG):
+            meta.pop(k, None)
+            w = None
+            if v.get("cards"):
+                w = _wcs_from_header(_deserialize_header_any(v))
+                if w is not None and v.get("pixel_shape"):
+                    try:
+                        w.pixel_shape = tuple(int(n) for n in v["pixel_shape"])
+                    except Exception:
+                        pass
+            if w is not None:
+                meta[k] = w
+            elif k == "wcs":
+                want_wcs = True
+
+    # Saved before the tags: these keys only ever held a Header, so a string
+    # is a repr() to parse back. One that will not parse is dropped, because
+    # left in place it still wins every `wcs_header or original_header`.
+    for k in _LEGACY_HEADER_KEYS:
+        v = meta.get(k)
+        if isinstance(v, str):
+            h = _header_from_repr(v)
+            if h is not None:
+                meta[k] = h
+            else:
+                meta.pop(k, None)
+    if isinstance(meta.get("wcs"), str):
+        meta.pop("wcs", None)
+        want_wcs = True
+
+    if want_wcs and "wcs" not in meta:
+        for k in ("wcs_header", "original_header", "fits_header"):
+            h = meta.get(k)
+            if isinstance(h, Header) and "CTYPE1" in h:
+                w = _wcs_from_header(h, image_shape)
+                if w is not None:
+                    meta["wcs"] = w
+                    break
+    return meta
 
 
 def _np_load_from_bytes(data: bytes) -> np.ndarray:
@@ -306,7 +484,8 @@ class ProjectWriter:
     VERSION = 1
 
     @staticmethod
-    def write(path: str, *, docs: list, shortcuts=None, mdi=None, compress: bool = True, shelf=None):
+    def write(path: str, *, docs: list, shortcuts=None, mdi=None, compress: bool = True, shelf=None,
+              progress_cb=None, log_cb=None):
         """
         Write a .sas project.
         compress=False → much faster saves (bigger file).
@@ -316,6 +495,10 @@ class ProjectWriter:
           • original header (if available) → views/<doc_id>/original_header.json
           • source file copy (if available) → views/<doc_id>/source/<basename>
             and records a pointer in meta so ProjectReader can extract + repoint.
+        progress_cb(done, total, view, step): before each image is written
+          (images = current images + undo/redo states; step like "undo 3/12").
+        log_cb(line): one English line per view and a summary, for the
+          process console. Both may be called from a worker thread.
         """
         import zipfile
         from PyQt6.QtCore import QRect, Qt
@@ -446,6 +629,15 @@ class ProjectWriter:
             hist_ext = cur_ext
 
             n_docs = len(docs)
+
+            def _n_images(d):
+                n = 1 if getattr(d, "image", None) is not None else 0
+                return n + len(getattr(d, "_undo", []) or []) + len(getattr(d, "_redo", []) or [])
+
+            total = sum(_n_images(d) for d in docs)
+            done = 0
+            t0 = time.monotonic()
+
             for i, doc in enumerate(docs, start=1):
                 doc_id = id_map[doc]
                 base = f"views/{doc_id}"
@@ -453,16 +645,36 @@ class ProjectWriter:
                 # ---- gather + sanitize metadata (we'll augment it before writing) ----
                 meta = dict(getattr(doc, "metadata", {}) or {})
                 meta.setdefault("display_name", doc.display_name())
+                view_name = str(meta.get("display_name") or "Untitled")
 
-                # pull possible header + file path BEFORE we sanitize
-                hdr_obj = getattr(doc, "original_header", None)
-                if hdr_obj is None:
-                    # if someone stuffed the raw header object into metadata, remove it to avoid
-                    # dumping an unreadable repr into meta.json
+                def _tick(step, _v=view_name):
+                    nonlocal done
+                    done += 1
+                    if progress_cb is not None:
+                        try:
+                            progress_cb(done, total, _v, step)
+                        except Exception:
+                            pass
+
+                if log_cb is not None:
+                    n_hist = _n_images(doc) - (1 if getattr(doc, "image", None) is not None else 0)
                     try:
-                        hdr_obj = meta.pop("original_header", None)
+                        log_cb(f"{i}/{n_docs}  {view_name}"
+                               + (f"  (+{n_hist} undo/redo state{'s' if n_hist != 1 else ''})"
+                                  if n_hist else ""))
                     except Exception:
-                        hdr_obj = None
+                        pass
+
+                # pull possible header + file path BEFORE we sanitize. The
+                # metadata's original_header first: it is the CURRENT header
+                # (what save_document writes); it goes to its own file, so it
+                # is taken out of meta.json either way.
+                try:
+                    hdr_obj = meta.pop("original_header", None)
+                except Exception:
+                    hdr_obj = None
+                if hdr_obj is None:
+                    hdr_obj = getattr(doc, "original_header", None)
 
                 src_path = (
                     getattr(doc, "file_path", None)
@@ -489,8 +701,9 @@ class ProjectWriter:
                     except Exception:
                         pass  # non-fatal
 
-                # only now create the JSON-safe version and write meta.json
-                safe_meta = _json_sanitize(meta)
+                # only now create the JSON-safe version and write meta.json;
+                # headers and the WCS object as tagged payloads, not repr()
+                safe_meta = _json_sanitize(_encode_meta_objects(meta))
                 z.writestr(f"{base}/meta.json", json.dumps(safe_meta, indent=2))
                 
                 # --- table payload (rows/headers for TableDocument) -----------------
@@ -515,6 +728,7 @@ class ProjectWriter:
 
                 # --- current image ---------------------------------------------------
                 if getattr(doc, "image", None) is not None:
+                    _tick("image")
                     _np_write_array_to_zip(
                         z, f"{base}/current.{cur_ext}", doc.image, compress=compress
                     )
@@ -529,11 +743,11 @@ class ProjectWriter:
 
                 undo_list = _write_history_entries(
                     z, sm, getattr(doc, "_undo", []) or [],
-                    base, "undo", hist_ext, compress,
+                    base, "undo", hist_ext, compress, tick=_tick,
                 )
                 redo_list = _write_history_entries(
                     z, sm, getattr(doc, "_redo", []) or [],
-                    base, "redo", hist_ext, compress,
+                    base, "redo", hist_ext, compress, tick=_tick,
                 )
 
                 z.writestr(
@@ -543,6 +757,15 @@ class ProjectWriter:
 
                 if _should_gc_after_doc(i, n_docs):
                     gc.collect()
+
+        if log_cb is not None:
+            try:
+                size = os.path.getsize(path)
+                log_cb(f"Saved {n_docs} view{'s' if n_docs != 1 else ''}, {total} "
+                       f"image{'s' if total != 1 else ''}, {size / 2**20:,.1f} MB in "
+                       f"{time.monotonic() - t0:.1f} s -> {path}")
+            except Exception:
+                pass
 
 
 
@@ -555,7 +778,18 @@ class ProjectReader:
         self.dm = getattr(main_window, "doc_manager", None) or getattr(main_window, "dm", None)
         self.sc = getattr(main_window, "shortcuts", None)
 
-    def read(self, path: str):
+    def read(self, path: str, *, progress_cb=None, log_cb=None, pump=None):
+        """Open a .sas project.
+
+        progress_cb(done, total, view, step): before each image is read
+          (images = current images + undo/redo states; step like "undo 3/12").
+        log_cb(line): one English line per view and a summary, for the
+          process console.
+        pump(): called while each image decompresses on a helper thread, so
+          the GUI keeps painting. Without it everything runs on the calling
+          thread, as before. The documents are always created on the calling
+          thread.
+        """
         if self.dm is None:
             raise RuntimeError("No DocManager available")
 
@@ -563,6 +797,7 @@ class ProjectReader:
             LegacyProjectReader(self.mw).read(path)
             return
 
+        t0 = time.monotonic()
         with zipfile.ZipFile(path, "r") as z:
             # Ensure we have a ShortcutManager and restore shortcuts ONCE
             if not getattr(self.mw, "shortcuts", None):
@@ -575,12 +810,43 @@ class ProjectReader:
             except Exception:
                 pass
 
+            # The views and their history first: the image count is the
+            # progress total. stack.json is small.
+            names = z.namelist()
+            name_set = set(names)
+            bases = [os.path.dirname(n) for n in names
+                     if n.startswith("views/") and n.endswith("/meta.json")]
+            stacks = {}
+            total = 0
+            for b in bases:
+                try:
+                    st = json.loads(z.read(f"{b}/history/stack.json").decode("utf-8"))
+                    if not isinstance(st, dict):
+                        raise ValueError("stack.json is not an object")
+                except Exception:
+                    st = {"undo": [], "redo": []}
+                stacks[b] = st
+                if f"{b}/current.npz" in name_set or f"{b}/current.npy" in name_set:
+                    total += 1
+                total += sum(1 for e in list(st.get("undo") or []) + list(st.get("redo") or [])
+                             if isinstance(e, dict) and e.get("file"))
+            done = 0
+
+            def _tick(view, step):
+                nonlocal done
+                done += 1
+                if progress_cb is not None:
+                    try:
+                        progress_cb(done, total, view, step)
+                    except Exception:
+                        pass
+
+            def _load(arc):
+                return _call_pumped(pump, lambda: _np_load_from_bytes(z.read(arc)))
+
             doc_id_map = {}
             # now iterate docs only
-            for name in z.namelist():
-                if not name.startswith("views/") or not name.endswith("/meta.json"):
-                    continue
-                base = os.path.dirname(name)
+            for vi, base in enumerate(bases, start=1):
                 doc_id = base.split("/")[1]
 
                 # meta
@@ -589,17 +855,54 @@ class ProjectReader:
                 except Exception:
                     meta = {}
 
+                disp = meta.get("display_name") or "Untitled"
+                stack = stacks.get(base) or {"undo": [], "redo": []}
+                if log_cb is not None:
+                    n_hist = sum(1 for e in list(stack.get("undo") or []) + list(stack.get("redo") or [])
+                                 if isinstance(e, dict) and e.get("file"))
+                    try:
+                        log_cb(f"{vi}/{len(bases)}  {disp}"
+                               + (f"  (+{n_hist} undo/redo state{'s' if n_hist != 1 else ''})"
+                                  if n_hist else ""))
+                    except Exception:
+                        pass
+
                 # current (try npz then npy)
                 img = None
-                try:
-                    img = _np_load_from_bytes(z.read(f"{base}/current.npz"))
-                except Exception:
+                for ext in ("npz", "npy"):
+                    arc = f"{base}/current.{ext}"
+                    if arc not in name_set:
+                        continue
+                    _tick(disp, "image")
                     try:
-                        img = _np_load_from_bytes(z.read(f"{base}/current.npy"))
+                        img = _load(arc)
                     except Exception:
                         img = None
+                    break
 
-                disp = meta.get("display_name") or "Untitled"
+                # --- headers + WCS, rebuilt BEFORE the document exists ----------
+                # so open_array's header snapshot comes from the real header and
+                # no tool ever sees the JSON stand-ins
+                hdr_obj = None
+                try:
+                    # Prefer explicit file; if not flagged, still try the default path
+                    hdr_path = meta.get("_embedded_header", "original_header.json")
+                    if f"{base}/{hdr_path}".replace("//", "/") in z.namelist():
+                        hdr_json = json.loads(z.read(f"{base}/{hdr_path}").decode("utf-8"))
+                        hdr_obj = _deserialize_header_any(hdr_json)
+                except Exception:
+                    hdr_obj = None
+                try:
+                    if hdr_obj is not None:
+                        meta["original_header"] = hdr_obj
+                    _decode_meta_objects(meta, getattr(img, "shape", None))
+                    if any(isinstance(meta.get(k), dict) or hasattr(meta.get(k), "cards")
+                           for k in ("original_header", "fits_header")):
+                        # a cache of the header as it was when first taken (before
+                        # a plate solve, say); rebuilt from the real one instead
+                        meta.pop("__header_snapshot__", None)
+                except Exception:
+                    pass
 
                 is_table_doc = str(meta.get("doc_type", "")).lower() == "table"
                 if is_table_doc:
@@ -624,20 +927,13 @@ class ProjectReader:
                 doc.saved_to_file = True   # the project file holds it
                 doc_id_map[doc_id] = doc
 
-                # --- restore embedded header, if present --------------------------
-                try:
-                    # Prefer explicit file; if not flagged, still try the default path
-                    hdr_path = meta.get("_embedded_header", "original_header.json")
-                    if f"{base}/{hdr_path}".replace("//", "/") in z.namelist():
-                        hdr_json = json.loads(z.read(f"{base}/{hdr_path}").decode("utf-8"))
-                        hdr_obj = _deserialize_header_any(hdr_json)
+                # --- embedded header on the document too (it is in metadata
+                # already); the attribute is for older readers of doc.original_header
+                if hdr_obj is not None:
+                    try:
                         setattr(doc, "original_header", hdr_obj)
-                        try:
-                            doc.metadata["original_header"] = hdr_obj
-                        except Exception:
-                            pass
-                except Exception:
-                    pass
+                    except Exception:
+                        pass
 
                 # --- extract embedded source + repoint file_path -------------------
                 try:
@@ -650,9 +946,10 @@ class ProjectReader:
                             if n.startswith(prefix) and not n.endswith("/"):
                                 arc = n
                                 break
-                    if arc and arc in z.namelist():
+                    if arc and arc in name_set:
                         cache_root = self._ensure_project_cache(os.path.abspath(path))
-                        extract_path = z.extract(arc, path=cache_root)
+                        extract_path = _call_pumped(
+                            pump, lambda: z.extract(arc, path=cache_root))
                         setattr(doc, "file_path", extract_path)
                         try:
                             doc.metadata["file_path"] = extract_path
@@ -672,13 +969,7 @@ class ProjectReader:
                 except Exception:
                     pass
 
-                # --- history -------------------------------------------------------
-                # --- history -------------------------------------------------------
-                try:
-                    stack = json.loads(z.read(f"{base}/history/stack.json").decode("utf-8"))
-                except Exception:
-                    stack = {"undo": [], "redo": []}
-
+                # --- history (stack read in the pre-scan above) --------------------
                 try:
                     sm = get_swap_manager()
                 except Exception:
@@ -686,14 +977,17 @@ class ProjectReader:
 
                 doc._undo = []
                 doc._redo = []
+                undo_entries = [e for e in (stack.get("undo") or [])
+                                if isinstance(e, dict) and e.get("file")]
+                redo_entries = [e for e in (stack.get("redo") or [])
+                                if isinstance(e, dict) and e.get("file")]
 
                 # Recreate undo stack
-                for entry in stack.get("undo", []):
+                for k, entry in enumerate(undo_entries, start=1):
                     fname = entry.get("file")
-                    if not fname:
-                        continue
+                    _tick(disp, f"undo {k}/{len(undo_entries)}")
                     try:
-                        arr = _np_load_from_bytes(z.read(f"{base}/{fname}"))
+                        arr = _load(f"{base}/{fname}")
                     except Exception:
                         continue
 
@@ -705,17 +999,17 @@ class ProjectReader:
                         sid = sm.save_state(arr)
                         if sid:
                             sm.pin_state(sid)
-                            doc._undo.append((sid, entry.get("meta") or {}, entry.get("name") or "Edit"))
+                            doc._undo.append((sid, _decode_meta_objects(entry.get("meta") or {}),
+                                              entry.get("name") or "Edit"))
                     except Exception:
                         continue
 
                 # Recreate redo stack
-                for entry in stack.get("redo", []):
+                for k, entry in enumerate(redo_entries, start=1):
                     fname = entry.get("file")
-                    if not fname:
-                        continue
+                    _tick(disp, f"redo {k}/{len(redo_entries)}")
                     try:
-                        arr = _np_load_from_bytes(z.read(f"{base}/{fname}"))
+                        arr = _load(f"{base}/{fname}")
                     except Exception:
                         continue
 
@@ -727,7 +1021,8 @@ class ProjectReader:
                         if sid:
                             # you currently don't pin redo states (fine). If you want, you can pin here too.
                             # sm.pin_state(sid)
-                            doc._redo.append((sid, entry.get("meta") or {}, entry.get("name") or "Edit"))
+                            doc._redo.append((sid, _decode_meta_objects(entry.get("meta") or {}),
+                                              entry.get("name") or "Edit"))
                     except Exception:
                         continue
 
@@ -738,6 +1033,14 @@ class ProjectReader:
                 except Exception:
                     pass
 
+            if log_cb is not None:
+                try:
+                    n = len(doc_id_map)
+                    log_cb(f"Loaded {n} view{'s' if n != 1 else ''}, {total} "
+                           f"image{'s' if total != 1 else ''} in {time.monotonic() - t0:.1f} s "
+                           f"<- {path}")
+                except Exception:
+                    pass
 
             # restore UI geometry/minimized
             try:

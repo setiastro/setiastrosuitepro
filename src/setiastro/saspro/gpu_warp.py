@@ -182,6 +182,24 @@ def available() -> bool:
         return False
 
 
+def unsupported_reason():
+    """Why the resolved GPU can never run this warp, or None.
+
+    Apple's Metal backend (MPS) has no float64, and the coordinates here are
+    float64 by design (see the module docstring), so every frame would fail
+    on the first float64 tensor. Said up front instead, so the optimizer can
+    tell the user why rather than report a bare "declined".
+    """
+    torch, dev = _resolve()
+    try:
+        if dev is not None and str(dev.type) == "mps":
+            return ("Apple's Metal GPU has no 64-bit floats, and the GPU warp "
+                    "needs them for exact pixel coordinates")
+    except Exception:
+        pass
+    return None
+
+
 def backend_note() -> str:
     torch, dev = _resolve()
     if torch is None:
@@ -714,6 +732,10 @@ def _warp_antiring_once(img, M, out_wh, *,
         return None
     if str(dev.type) == "cpu" and not (
             allow_cpu or os.environ.get("SASPRO_GPU_WARP_ALLOW_CPU") == "1"):
+        return None
+    why_not = unsupported_reason()
+    if why_not:
+        log(f"⚠️ GPU warp: {why_not}; using CPU.")
         return None
 
     try:

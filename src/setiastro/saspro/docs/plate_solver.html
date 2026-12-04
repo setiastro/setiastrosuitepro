@@ -110,7 +110,7 @@ Open an image &mdash; pick <b>Active View</b> (solve current window), <b>File</b
 
 <h2 id="s1">1. Dialog layout</h2>
 <p>The dialog has four blocks top-to-bottom: the <b>Mode</b> selector (Active View / File / Batch), a shared <b>Seeding &amp; Constraints</b> group that applies to every mode, the mode-specific controls page (file picker, batch I/O, etc.), and a status strip plus the <b>Apply to View Bundle&hellip;</b> / <b>Start</b> / <b>Close</b> buttons. A draggable preset handle in the bottom-left turns your current settings into a reusable shortcut (&sect;12).</p>
-<p>The Seeding &amp; Constraints group also carries the two blind-solve checkboxes (&sect;3) and a <b>quad index status line</b> reporting how many index layers are built, how many quads they hold, the range of field widths they cover, and how many Gaia catalogue bands are installed &mdash; next to an <b>Open Gaia Database&hellip;</b> button that opens the Gaia DR3 Library where both are managed. The status line reports <i>coverage</i> rather than just a count, because each layer answers a band of field widths roughly 4&times; wide: three layers built tells you nothing useful on its own, but &ldquo;solves fields 20&prime; to 34&deg; wide&rdquo; does. The button is disabled while a solve is running, since rebuilding the index closes the memory maps the running solve is reading from.</p>
+<p>The Seeding &amp; Constraints group also carries the two blind-solve checkboxes (&sect;3) and a <b>quad index status line</b> reporting how many index layers are built, how many quads they hold, the range of field widths they cover, and how many Gaia catalogue bands are installed &mdash; next to an <b>Open Gaia Database&hellip;</b> button that opens the Gaia Local Library where both are managed. The status line reports <i>coverage</i> rather than just a count, because each layer answers a band of field widths roughly 4&times; wide: three layers built tells you nothing useful on its own, but &ldquo;solves fields 20&prime; to 34&deg; wide&rdquo; does. The button is disabled while a solve is running, since rebuilding the index closes the memory maps the running solve is reading from.</p>
 
 <h2 id="s2">2. Operating modes</h2>
 
@@ -281,7 +281,7 @@ CD2_1 = -s sin(&theta;)        CD2_2 = -s cos(&theta;)</div>
   <li><b>Astrometric tiers</b> &mdash; dense, high-completeness; sourced from Gaia's astrometric catalogue. <i>Preferred</i> for plate solving. The solver checks for installed astrometric bands first.</li>
   <li><b>XP spectral library</b> &mdash; sparser but carries low-resolution spectra, used for Spectrophotometric Standard Star Calibration (SSSC). Falls back to this if no astrometric tiers are installed.</li>
 </ul>
-<p>Install either (or both) via <b>Settings &rarr; Gaia DR3 Library</b>. If neither is installed, the Gaia solver refuses with a clear error message pointing to the installer.</p>
+<p>Install either (or both) via <b>Settings &rarr; Gaia Local Library</b>. If neither is installed, the Gaia solver refuses with a clear error message pointing to the installer.</p>
 
 <h3 id="s14_5">14.5 Star detection (SEP)</h3>
 <p>The in-house Gaia solver detects stars in the input image via <b>SEP</b> (Barbary 2016), the Python port of Source Extractor. SEP is called through SASpro's shared <code>_detect_stars_uniform</code> helper, which does grid-balanced extraction so no cell of the image dominates the star list:</p>
@@ -511,7 +511,7 @@ mirrored          CD1_1 = -s cos&theta;   CD1_2 = -s sin&theta;      det = -s&su
   <tr><td>Layer 1</td><td>4&prime;</td><td>G &le; 15.4</td><td>10&prime; &ndash; 32&prime;</td><td>34,900,003</td><td>832 MB</td><td>about 6 minutes</td></tr>
   <tr><td>Layer 0</td><td>2&prime;</td><td>G &le; 17.4</td><td>5&prime; &ndash; 16&prime;</td><td>127,719,163</td><td>2.97 GB</td><td>roughly 30&ndash;45 min</td></tr>
 </table>
-<p>Layers 7&ndash;2 are marked Recommended and together cover roughly 20&prime; to 34&deg; &mdash; everything most imaging rigs produce &mdash; for under 320&nbsp;MB and a few minutes of building. Layers 1 and 0 are for long-focal-length narrow fields and are the only expensive ones. Build them from the Gaia DR3 Library's <b>Blind Solve Index</b> tab, reachable from the <b>Open Gaia Database&hellip;</b> button in this dialog.</p>
+<p>Layers 7&ndash;2 are marked Recommended and together cover roughly 20&prime; to 34&deg; &mdash; everything most imaging rigs produce &mdash; for under 320&nbsp;MB and a few minutes of building. Layers 1 and 0 are for long-focal-length narrow fields and are the only expensive ones. Build them from the Gaia Local Library's <b>Blind Solve Index</b> tab, reachable from the <b>Open Gaia Database&hellip;</b> button in this dialog.</p>
 <p>Each layer is a single <code>.saq</code> file: a 128-byte header followed by four contiguous memory-mapped arrays (index stars, sorted hash keys, quantised codes, quad references). Nothing is loaded into RAM up front; lookups page in from the map.</p>
 
 <h3 id="s15_4">15.4 Matching and verification</h3>

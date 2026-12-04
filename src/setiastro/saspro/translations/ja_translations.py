@@ -24799,3 +24799,106 @@ _ADDITIONS_2026_12_04_SRGC_APPLY = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Gaia library DR3 -> DR4: Update button and swap-in, DR4 group texts and sizes, the retired
+# Stellar Neighborhood group, Neighborhood Explorer on the Bright tier, About split into one entry per section.
+_ADDITIONS_2026_12_04_GAIA_DR4 = {
+    'GaiaDatabase': {
+        '{0:.1f} GB  ({1} files)': '{0:.1f} GB  ({1} ファイル)',
+        '{0:.1f} GB  (1 file)': '{0:.1f} GB  (1 ファイル)',
+        'Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.': '明るいアストロメトリの基準星 — ほとんどの広視野プレートソルブに十分です。近傍エクスプローラー用の近傍の星も含み、300 pc まで完全に網羅しています。',
+        'Large download — about {0:.0f} GB across {1} files.': '大きなダウンロード — {1} ファイルで合計約 {0:.0f} GB。',
+        'Very large download — about {0:.0f} GB across {1} files.': '非常に大きなダウンロード — {1} ファイルで合計約 {0:.0f} GB。',
+        'Maximum Depth  (G ≥ 20)': '最大深度  (G ≥ 20)',
+        'Full Gaia depth — the practical faint limit of the catalog.': 'Gaia のフル深度 — カタログの実質的な暗い側の限界。',
+        'The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.': 'Gaia DR3 の近傍ファイルです。近傍エクスプローラーがこのファイルを使うのは、近傍の星を含む Gaia DR4 の「明るい」グループがインストールされるまでです。その後は削除できます。',
+    },
+    '_GroupDownloadWorker': {
+        '{0} updated to Gaia {1} ({2} files).': '{0} を Gaia {1} に更新しました ({2} ファイル)。',
+        '{0} updated to Gaia {1} ({2} file).': '{0} を Gaia {1} に更新しました ({2} ファイル)。',
+    },
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} インストール済み  ·  ディスク上 {1:.1f} GB  —  「更新」をクリックして Gaia {2} を取得: {3}',
+        'Update': '更新',
+        'Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.': 'この層の Gaia {0} 版をダウンロードします: {1}。各ファイルは完了した時点で {2} 版と置き換わるため、その間も層は引き続き使用できます。',
+    },
+    'StellarNeighborhoodTab': {
+        'Install Gaia Stars…': 'Gaia の星をインストール…',
+        'Takes you to the Bright (G < 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.': '「アストロメトリ」タブの「明るい  (G < 17)」の行に移動します。このグループには、このビューで表示する Gaia の星が含まれます: 300 pc 以内の信頼できるすべての星と、1,000 pc までのより明るい星です。',
+        "No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.": '{0} 以内に星はありません。Gaia の近傍の星を表示するには、「アストロメトリ」タブで「明るい」グループをインストールしてください。',
+        'Gaia {11} {0}\ndist  {1:.4f} pc   ({2:.3f} ly)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\ngalactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc': 'Gaia {11} {0}\n距離  {1:.4f} pc   ({2:.3f} 光年)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\n銀河 XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc',
+        'Cone-searching SIMBAD near Gaia {1} {0}…': 'Gaia {1} {0} の近くで SIMBAD をコーン検索中…',
+        'No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.': 'Gaia {1} {0} から 60" 以内に SIMBAD 天体はありません。近傍の暗い矮星のほとんどは SIMBAD に登録されていません。',
+    },
+    'SpectrumPopupDialog': {
+        "This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.": 'この星の ID は Gaia {0} のものですが、インストール済みの XP スペクトルは {1} です。この星のスペクトルは Gaia {0} の XP ライブラリからのみ取得できます。',
+        'No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.': 'Gaia {0} にはこの星の XP スペクトルがありません。XP スペクトルの範囲はおおよそ G ≈ 2.2–15 で、近傍の矮星のほとんどはそれより暗いです。',
+    },
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Astrometric library</h4>\n        <p>The Astrometry tab installs full-depth Gaia DR4 <b>gaia_source</b> astrometry\n        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —\n        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than\n        the XP spectral library, which only covers sources bright enough for usable\n        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.</p>\n        <p>Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files\n        shows an <b>Update</b> button, which downloads the DR4 files and swaps each one\n        in as it finishes.</p>': '\n        <h4 style="color:#8899ee;">アストロメトリ ライブラリ</h4>\n        <p>「アストロメトリ」タブでは、フル深度の Gaia DR4 <b>gaia_source</b> アストロメトリ\n        (RA、Dec、固有運動、年周視差) を等級ごとに 41 ファイルに分けてインストールします —\n        2,000,033,276 ソース、フル深度で 240.6 GB。XP スペクトルライブラリよりはるかに高密度のカタログで、\n        XP スペクトルライブラリは使用可能な BP/RP スペクトルが得られる明るさのソースのみを\n        カバーしています。「明るい」層から始め、視野に必要な場合にのみ深さを追加してください。</p>\n        <p>Gaia DR3 からインストールした層は引き続き動作します。まだ DR3 ファイルを含む層には\n        <b>更新</b> ボタンが表示されます。このボタンは DR4 ファイルをダウンロードし、各ファイルを\n        完了した時点で置き換えます。</p>',
+        '\n        <h4 style="color:#8899ee;">Stellar Neighborhood Explorer</h4>\n        <p>A 3D view of the stars around the Sun, Sun at the origin, galactic plane\n        in XY. Distances come from <i>d</i> = 1000 / parallax(mas).</p>\n        <p>The stars come from the installed Gaia DR4 astrometric tiers: every star whose\n        parallax is measured to better than 20% (parallax more than 5 times its error)\n        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier\n        adds its own magnitude range, and the Bright tier also carries the fainter stars\n        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.</p>\n        <p style="color:#a98;">Caveat: RUWE flags <i>bad astrometric fits</i> (unresolved\n        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose\n        parallax is simply too small to measure. Gaia saturates below G≈3, so most of\n        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the\n        catalog; the explorer adds them from SASpro\'s own bright-star list.</p>\n        <p>Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3\n        neighborhood file if it is installed: every DR3 source with a usable parallax\n        within 300 pc, guarded by a RUWE cut.</p>': '\n        <h4 style="color:#8899ee;">恒星近傍エクスプローラー</h4>\n        <p>太陽の周りの星の 3D ビュー。太陽を原点とし、銀河面を\n        XY に置きます。距離は <i>d</i> = 1000 / 年周視差(mas) から求めます。</p>\n        <p>星はインストール済みの Gaia DR4 アストロメトリ層から取得します: 年周視差が\n        20% より良い精度で測定され (年周視差が誤差の 5 倍超)、\n        Gaia がアストロメトリを信頼できないとフラグ付けしていない、1,000 pc までのすべての星です。各層は\n        それぞれの等級範囲の星を加え、「明るい」層は 300 pc 以内のより暗い星も\n        含むため、「明るい」層だけで 300 pc までのそのような星がすべて表示されます。</p>\n        <p style="color:#a98;">注意: RUWE は<i>不良なアストロメトリフィット</i> (分離されていない\n        連星、ブレンド) を検出します。年周視差が小さすぎて測定できないだけのきれいなフィットを\n        除外するのは、年周視差誤差によるカットです。Gaia は G≈3 より明るいと飽和するため、\n        最も明るい星の多く (シリウス、ケンタウルス座α星、プロキオン) は\n        カタログに含まれていません。エクスプローラーは SASpro 独自の輝星リストからそれらを追加します。</p>\n        <p>「明るい」層が Gaia DR4 になるまでは、Gaia DR3 の近傍ファイルがインストールされていれば\n        エクスプローラーはそれを使用します: 300 pc 以内で使用可能な年周視差を持つ\n        すべての DR3 ソースで、RUWE によるカットで品質を担保しています。</p>',
+        'Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'プレートソルブと星の識別用に Gaia DR4 アストロメトリ ライブラリのファイル (RA/Dec/固有運動/年周視差) を等級別にインストールします — 「スペクトルライブラリ」タブと同様に、最も明るい層から始めて、必要に応じてより暗い層を追加してください。「明るい」層は、3D の「近傍エクスプローラー」タブにも使用されます。「更新」が表示されている層には Gaia DR3 ファイルが含まれており、「更新」でそれらを DR4 版に置き換えます。',
+        "Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.": '「{0}」をクリックして、近傍エクスプローラーの星を含む「明るい」グループをダウンロードしてから、近傍エクスプローラー タブに戻ってください。',
+        'Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.': '異なる Gaia リリースが混在してインストールされています: {0}。各ツールは引き続き動作しますが、層の境界付近の星が重複したり欠けたりすることがあります。「更新」が表示されている層ごとに「更新」をクリックしてください。',
+        'One updated file is still in use; it replaces the old one the next time SASpro starts.': '更新済みのファイル 1 個がまだ使用中です。次回 SASpro を起動したときに古いファイルと置き換わります。',
+        '{0} updated files are still in use; they replace the old ones the next time SASpro starts.': '更新済みのファイル {0} 個がまだ使用中です。次回 SASpro を起動したときに古いファイルと置き換わります。',
+        'The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.': '近傍エクスプローラーは既にインストール済みの Gaia DR4 層を読み込んでいるため、そちらへの影響はありません。',
+        'The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.': '「明るい」グループをインストールするか Gaia DR4 に更新するまで、近傍エクスプローラーでは、組み込みの肉眼星だけが表示されるようになります。',
+        'Gaia Local Library': 'Gaia ローカルライブラリ',
+        '\n        <h3 style="color:#8899ee;">Gaia DR3 XP Spectral Library</h3>\n        <p>Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)\n        from Gaia Data Release 3, stored in compact compressed SQLite databases.</p>\n        <p>Gaia DR3 XP spectra cover <b>G ≈ 2.2 to G ≲ 15.0</b>. Stars brighter than G≈2.2 \n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia\'s detectors and \n        have no XP spectra. The brightest sources in this library are stars like Arneb \n        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group \n        represents the practical depth limit of the DR3 dataset at G≈15.</p>\n        <p>Spectra were extracted from the <b>xp_sampled_mean_spectrum</b> table\n        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.</p>': '\n        <h3 style="color:#8899ee;">Gaia DR3 XP スペクトルライブラリ</h3>\n        <p>Gaia Data Release 3 の事前キャリブレーション済み Gaia BP/RP スペクトル (336–1020 nm、343 点、2 nm 間隔)\n        を、コンパクトに圧縮した SQLite データベースに格納しています。</p>\n        <p>Gaia DR3 XP スペクトルの範囲は <b>G ≈ 2.2 から G ≲ 15.0</b> です。G≈2.2 より明るい星 \n        (ベガ、シリウス、アークトゥルス、リゲル、ベテルギウスなど) は Gaia の検出器で飽和するため、\n        XP スペクトルがありません。このライブラリで最も明るいソースは、アルネブ \n        (うさぎ座α星、G=2.55) やムフリッド (うしかい座η星、G=2.56) などの星です。「非常に暗い」グループは \n        G≈15 での DR3 データセットの実質的な深さの限界を表します。</p>\n        <p>スペクトルは Gaia DR3 バルク CDN の <b>xp_sampled_mean_spectrum</b> テーブル\n        から抽出しました。GaiaXPy は不要です — DPAC によりキャリブレーション済みです。</p>',
+        '\n        <h4 style="color:#8899ee;">Lookup priority in SASpro</h4>\n        <ol>\n        <li>Local bulk library (these files) — instant, no network</li>\n        <li>Live download cache (gaia_xp_cache.sqlite)</li>\n        <li>Live Gaia archive — fallback when neither has the source</li>\n        </ol>': '\n        <h4 style="color:#8899ee;">SASpro での検索の優先順位</h4>\n        <ol>\n        <li>ローカルのバルクライブラリ (これらのファイル) — 即時、ネットワーク不要</li>\n        <li>ライブダウンロードのキャッシュ (gaia_xp_cache.sqlite)</li>\n        <li>ライブの Gaia アーカイブ — どちらにもソースがない場合のフォールバック</li>\n        </ol>',
+        '\n        <h4 style="color:#8899ee;">Blind Solve Index</h4>\n        <p>The Blind Solve Index tab builds a geometric hash of 4-star patterns\n        ("quads") from the catalogs above, so SASpro can plate-solve an image with\n        <b>no RA/Dec and no field of view</b> — the star pattern alone identifies\n        the field. The layers are <b>built locally</b>; nothing extra is downloaded.</p>\n        <p>Each layer is tied to one angular scale and solves fields roughly 2.5&times;\n        to 8&times; its quad size, so the layers overlap. The Recommended set covers\n        about 20&prime; to 25&deg; fields and needs nothing fainter than G&nbsp;&asymp;&nbsp;13.6,\n        which lives entirely inside <code>gaia_astro_lt15.sqlite</code> from the\n        Bright (G&nbsp;&lt;&nbsp;17) astrometric tier.</p>\n        <p style="color:#a98;">A candidate match is accepted on a Bayesian log-odds\n        test against the catalog, not an RMS threshold: a whole-sky search throws up\n        thousands of coincidences that any RMS gate would wave through.\n        Method after Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>': '\n        <h4 style="color:#8899ee;">ブラインドソルブ インデックス</h4>\n        <p>「ブラインドソルブ インデックス」タブでは、上記のカタログから 4 つの星のパターン\n        ("クワッド") の幾何ハッシュを作成するため、SASpro は\n        <b>RA/Dec も視野もなしで</b>画像をプレートソルブできます — 星のパターンだけで\n        視野を特定します。レイヤーは<b>ローカルで作成</b>され、追加のダウンロードはありません。</p>\n        <p>各レイヤーは 1 つの角度スケールに対応し、クワッドサイズのおよそ 2.5&times;\n        から 8&times; の視野を解くため、レイヤー同士は重なります。推奨セットは\n        約 20&prime; から 25&deg; の視野をカバーし、G&nbsp;&asymp;&nbsp;13.6 より暗い星は不要です。\n        これらは「明るい」(G&nbsp;&lt;&nbsp;17) アストロメトリ層の <code>gaia_astro_lt15.sqlite</code>\n        の中にすべて含まれています。</p>\n        <p style="color:#a98;">候補の一致は、RMS しきい値ではなく、カタログに対する\n        ベイズ対数オッズ検定で採択されます: 全天探索では、どんな RMS の判定も\n        通してしまう何千もの偶然の一致が生じるためです。\n        手法は Lang et&nbsp;al. (2010)、<i>AJ</i> 139, 1782 に基づきます。</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">引用</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        作成: Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install': 'インストール',
+    },
+    'AstroSuiteProMainWindow': {
+        'Manage the local Gaia XP spectral and astrometric libraries': 'ローカルの Gaia XP スペクトルとアストロメトリのライブラリを管理',
+    },
+    'HelpSupport': {
+        'Gaia Local Library': 'Gaia ローカルライブラリ',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_DR4.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia citations (mission, DR3, DR4) in the library's About, and the plate solver's
+# tooltips name the dialog "Gaia Local Library". Derived from the existing translations.
+_ADDITIONS_2026_12_04_GAIA_CITE = {
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">引用</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        作成: Franklin Marek / www.setiastro.com</p>\n        ',
+    },
+    'PlateSolverDialog': {
+        "Identify the field from the star pattern alone — no coordinates and no\nfield of view needed. Build the index on the Gaia Local Library dialog,\nBlind Solve Index tab; it is built from the Gaia data you already have.\n\nTurn this off to fall back to ASTAP's blind solve instead.": '星のパターンだけから視野を特定します — 座標も視野角も\n不要です。インデックスは Gaia ローカルライブラリダイアログの\n「ブラインドソルブ インデックス」タブで構築します。既に持っている Gaia データから構築されます。\n\nオフにすると、代わりに ASTAP のブラインドソルブにフォールバックします。',
+        'Open the Gaia Local Library: download catalogue bands, and build the\nblind-solve quad index from the data you already have.': 'Gaia ローカルライブラリを開きます: カタログバンドをダウンロードし、\n既に持っているデータからブラインドソルブ用のクアッドインデックスを構築します。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_CITE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: NoiseXTerminator Frequency mode sends High-freq/Low-freq OR the four per-band sliders (RC-Astro refuses overlapping denoise options).
+_ADDITIONS_2026_12_04_NXT_SPLIT = {
+    '_NXTPanel': {
+        'Separate intensity and color': '輝度とカラーを分ける',
+        'Off: High-freq and Low-freq set brightness and color noise together.\nOn: set them separately with the four sliders below.\nRC-Astro takes one set or the other, not both.': 'オフ: 高周波と低周波で明るさのノイズとカラーノイズをまとめて調整します。\nオン: 下の4つのスライダーで別々に調整します。\nRC-Astro はどちらか一方のセットしか受け付けません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NXT_SPLIT.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Save Project / Load Project show how many images are done (current images plus undo/redo states).
+_ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
+    'AstroSuiteProMainWindow': {
+        'Saving project: image {0} of {1}': 'プロジェクトを保存中: 画像 {0} / {1}',
+        'Loading project: image {0} of {1}': 'プロジェクトを読み込み中: 画像 {0} / {1}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -385,7 +385,7 @@ def _in_own_log_window(parent) -> bool:
 
 
 @contextmanager
-def activity(name: str, label: str = "", *, parent=None):
+def activity(name: str, label: str = "", *, parent=None, image: str | None = None):
     """Open the console around a long process, whatever started it: a menu,
     an action prompt ("Plate Solve and Retry"), another tool.
 
@@ -393,9 +393,11 @@ def activity(name: str, label: str = "", *, parent=None):
             ...
 
     Inside a button action it joins that action (no second ▶ line); on its
-    own it writes ▶ / "✓ <name> finished in N s". A no-op off the GUI thread,
-    without the GUI, and when `parent` sits in a window with its own log
-    (Stacking Suite). Never raises."""
+    own it writes ▶ / "✓ <name> finished in N s". The ▶ line names the active
+    image ("on M31"); `image` overrides that, and "" leaves it out (a project
+    save is about every image, not the active one). A no-op off the GUI
+    thread, without the GUI, and when `parent` sits in a window with its own
+    log (Stacking Suite). Never raises."""
     fol = _follower
     began = False
     try:
@@ -406,7 +408,7 @@ def activity(name: str, label: str = "", *, parent=None):
                 win = parent.window() if parent is not None and hasattr(parent, "window") else None
             except Exception:
                 win = None
-            fol.action_begin(name, label, kind="task", window=win)
+            fol.action_begin(name, label, kind="task", window=win, image=image)
             began = True
     except Exception:
         began = False
@@ -807,7 +809,7 @@ class ProcessConsoleFollower(QObject):
 
     @_safe
     def action_begin(self, name: str, label: str = "", *, kind: str = "action", button=None,
-                     window=None):
+                     window=None, image: str | None = None):
         """kind: "action" (a button), "soft" (a preview button), "drop" or
         "task" (activity() or a step button: always gets its ✓ line). window:
         the tool window the console should stay clear of (default: the
@@ -835,7 +837,8 @@ class ProcessConsoleFollower(QObject):
             self._errors_at_start = getattr(self._dock, "error_count", 0)
         a = {"name": name or "Process", "label": label, "kind": kind, "t0": time.monotonic(),
              "t_end": None, "edits0": self.edits, "jobs": set(), "had_jobs": False, "depth": 1,
-             "written": False, "button": weakref.ref(button) if button is not None else None}
+             "written": False, "button": weakref.ref(button) if button is not None else None,
+             "image": image}
         self.action = a
         self._open.append(a)
         self._hide_timer.stop()
@@ -851,7 +854,9 @@ class ProcessConsoleFollower(QObject):
             return
         a["written"] = True
         what = f"{a['name']}: {a['label']}" if a["label"] and a["label"] != a["name"] else a["name"]
-        image = self._image_name()
+        image = a.get("image")
+        if image is None:
+            image = self._image_name()
         self._write(f"▶ {what}" + (f" on {image}" if image else ""), "start")
         p = self._popup
         if p is not None and p.isVisible():
