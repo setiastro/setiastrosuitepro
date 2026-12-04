@@ -4,6 +4,7 @@
 show lunar coordinates under the cursor, and store the solution on the image."""
 from __future__ import annotations
 
+import copy
 import datetime as _dt
 import math
 import traceback
@@ -14,12 +15,16 @@ from PyQt6.QtCore import (
     QCoreApplication, QDate, QDateTime, QPointF, QUrl, QRectF, QSettings, Qt, QThread, QTime, QTimeZone, QTimer,
     pyqtSignal,
 )
-from PyQt6.QtGui import QBrush, QColor, QDesktopServices, QFont, QGuiApplication, QImage, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import (
+    QBrush, QColor, QDesktopServices, QFont, QFontMetricsF, QGuiApplication, QImage, QLinearGradient, QPainter,
+    QPainterPath, QPen, QTransform,
+)
 from PyQt6.QtWidgets import (
-    QCheckBox, QDateTimeEdit, QDialog, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QMenu,
-    QProgressBar, QPushButton, QSizePolicy, QSpinBox, QTextBrowser, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QDateTimeEdit, QDialog, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
+    QMenu, QProgressBar, QPushButton, QSizePolicy, QSlider, QSpinBox, QTextBrowser, QVBoxLayout, QWidget,
 )
 
+from setiastro.saspro import lunar_elevation as LE
 from setiastro.saspro import lunar_solver as LS
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button, restore_controls, snapshot_controls
@@ -170,13 +175,27 @@ class _OverlayView(QWidget):
         # ("new", press pos, image point) / ("end", i, 0 or 1) / ("move", i, image point, coords)
         self._ruler_drag = None
         self._ctx_ruler = None              # the ruler under the last right-click
+        self._elev = None                   # _ElevationDraw: height colours, contours, legend
+        self._profile = None                # the current ruler's height profile panel (see _paint_profile)
 
     def set_image(self, qimg: QImage | None, full_w: int = 0, full_h: int = 0, full: QImage | None = None):
         self._img = qimg
         self._full = full
         self._iw, self._ih = int(full_w), int(full_h)
+        self._elev = None                   # heights belong to the old pixels too
+        self._profile = None
         self.clear_rulers()                 # a new or edited image: old pixels mean nothing
         self.fit()
+
+    def set_elevation(self, draw):
+        """The elevation overlay to draw (an _ElevationDraw), or None."""
+        self._elev = draw
+        self.update()
+
+    def set_profile(self, spec):
+        """The current ruler's height-profile panel (a _paint_profile spec), or None."""
+        self._profile = spec
+        self.update()
 
     # ---- ruler ----
     def set_measure_mode(self, on):
@@ -359,15 +378,30 @@ class _OverlayView(QWidget):
         p.drawImage(vis, src_img, src)
         p.setClipRect(vis)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        _paint_items(p, self._items, s, ox, oy, font_px=11, min_disp_px=_PREVIEW_MIN_PX, bounds=vis)
+        el = self._elev
+        if el is not None:
+            el.paint_under(p, s, ox, oy, bounds=vis)
+        taken = []
+        _paint_items(p, self._items, s, ox, oy, font_px=11, min_disp_px=_PREVIEW_MIN_PX, bounds=vis, taken=taken)
+        if el is not None:
+            el.paint_labels(p, s, ox, oy, k=1.0, bounds=vis, taken=taken)
         if self._rulers:
             p.setClipping(False)            # a label may stand past the image edge
             labels = self._ruler_labels + [""] * (len(self._rulers) - len(self._ruler_labels))
             order = [i for i in range(len(self._rulers)) if i != self._current]
             if self._current is not None and self._current < len(self._rulers):
                 order.append(self._current)         # the current ruler on top
+            prof = self._profile
             for i in order:
-                _paint_ruler(p, s, ox, oy, self._rulers[i], labels[i], i == self._current)
+                ends = prof.get("ends") if prof is not None and i == self._current else None
+                _paint_ruler(p, s, ox, oy, self._rulers[i], labels[i], i == self._current, ends=ends)
+        leg = None
+        if el is not None:
+            p.setClipping(False)
+            leg = el.paint_legend(p, QRectF(self.rect()), k=1.0)
+        if self._profile is not None and self._rulers:
+            p.setClipping(False)
+            _paint_profile(p, _profile_rect(QRectF(self.rect()), leg), self._profile)
 
     # ---- mouse ----
     def wheelEvent(self, ev):
@@ -508,12 +542,13 @@ def _maps_height_km(lat, lon):
         return None
 
 
-def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds=None):
+def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds=None, taken=None):
     """Shared by the preview and the annotated export. s/ox/oy map image px to
     the paint device. Items are drawn largest first; a label that would
     overlap one already drawn is skipped with its outline, so the big
     features stay readable. Craters smaller than min_disp_px on the device
-    are left out."""
+    are left out. taken (a list) collects the boxes drawn, for contour
+    labels to keep clear of."""
     rim = QPen(QColor(255, 196, 40, 230), max(1.0, font_px / 9.0))
     area_pen = QColor(120, 220, 255)
     name_pen = QColor(110, 255, 140)
@@ -522,7 +557,8 @@ def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds
     p.setFont(font)
     fm = p.fontMetrics()
     halo = QPen(QColor(0, 0, 0, 200), max(2.0, font_px / 4.0))
-    taken = []
+    if taken is None:
+        taken = []
     site_pen = QColor(255, 110, 220)
     for it in [d for d in items if d.get("site")]:
         u, v = it["anchor"]
@@ -601,16 +637,19 @@ def _paint_items(p: QPainter, items, s, ox, oy, font_px, min_disp_px=0.0, bounds
         p.fillPath(path, QBrush(col))
 
 
-def _paint_ruler(p: QPainter, s, ox, oy, ruler, label, current, k=1.0, bounds=None):
+def _paint_ruler(p: QPainter, s, ox, oy, ruler, label, current, k=1.0, bounds=None, ends=None):
     """One ruler: the line, a tick at each end and its length beside it, on
     the side facing up. Shared by the preview (k=1, screen px) and the
     annotated export (k scales every size up with the image). With bounds,
-    the label is kept inside them."""
+    the label is kept inside them. ends = (letter at the start, letter at the
+    end) names them for a height profile."""
     x0, y0, x1, y1 = ruler
     a = QPointF(ox + x0 * s, oy + y0 * s)
     b = QPointF(ox + x1 * s, oy + y1 * s)
     dx, dy = b.x() - a.x(), b.y() - a.y()
     L = math.hypot(dx, dy) or 1.0
+    if ends:
+        _paint_ruler_ends(p, a, b, dx / L, dy / L, ends, k, bounds)
     nx, ny = -dy / L, dx / L            # unit normal
     if ny > 0 or (ny == 0 and nx > 0):
         nx, ny = -nx, -ny               # the side that faces up, for the label
@@ -647,6 +686,532 @@ def _paint_ruler(p: QPainter, s, ox, oy, ruler, label, current, k=1.0, bounds=No
     p.fillPath(tpath, QBrush(col))
 
 
+def _paint_ruler_ends(p: QPainter, a, b, ux, uy, ends, k=1.0, bounds=None):
+    """The profile's letters just past each end of a ruler (device px)."""
+    font = QFont()
+    font.setPixelSize(max(1, int(round(12 * k))))
+    font.setBold(True)
+    fm = QFontMetricsF(font)
+    for q, sign, letter in ((a, -1.0, ends[0]), (b, 1.0, ends[1])):
+        tw = fm.horizontalAdvance(letter)
+        off = 9.0 * k + max(tw, fm.ascent()) / 2.0
+        cx, cy = q.x() + sign * ux * off, q.y() + sign * uy * off
+        if bounds is not None:
+            cx = min(max(cx, bounds.left() + tw / 2.0 + 2 * k), bounds.right() - tw / 2.0 - 2 * k)
+            cy = min(max(cy, bounds.top() + fm.ascent() / 2.0 + 2 * k), bounds.bottom() - fm.ascent() / 2.0 - 2 * k)
+        path = QPainterPath()
+        path.addText(QPointF(cx - tw / 2.0, cy + fm.ascent() / 2.0 - 1.0 * k), font, letter)
+        p.strokePath(path, QPen(QColor(0, 0, 0, 220), 3.5 * k))
+        p.fillPath(path, QBrush(QColor(255, 230, 120)))
+
+
+def _profile_box_size(k=1.0):
+    """(width, height) of a height-profile panel."""
+    return 310.0 * k, 178.0 * k
+
+
+def _profile_rect(area: QRectF, avoid=None, k=1.0, index=0) -> QRectF:
+    """Where profile panel number index goes: bottom-right of area, stacked
+    upward, lifted over the legend box (avoid) when they would overlap."""
+    w, h = _profile_box_size(k)
+    m = 8.0 * k
+    box = QRectF(area.right() - m - w, area.bottom() - m - h - index * (h + m), w, h)
+    if avoid is not None and box.intersects(avoid):
+        box.moveBottom(avoid.top() - m - index * (h + m))
+    return box
+
+
+def _paint_profile(p: QPainter, box: QRectF, spec, k=1.0):
+    """A ruler's height profile in box (device px). spec: prof (from
+    lunar_elevation.ruler_profile), ends (two letters), length (text), lo/hi
+    (the image's colour range, so the fill matches the overlay), or msg (a
+    line shown instead while there are no heights)."""
+    p.save()
+    p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QColor(0, 0, 0, 215))
+    p.drawRoundedRect(box, 5 * k, 5 * k)
+    f_title, f_small = QFont(), QFont()
+    f_title.setPixelSize(max(1, int(round(11 * k))))
+    f_title.setBold(True)
+    f_small.setPixelSize(max(1, int(round(10 * k))))
+    fmt, fms = QFontMetricsF(f_title), QFontMetricsF(f_small)
+    pad = 7.0 * k
+    ends = spec.get("ends") or ("A", "B")
+    x0, y = box.left() + pad, box.top() + pad
+    p.setPen(QColor(235, 235, 235))
+    p.setFont(f_title)
+    p.drawText(QPointF(x0, y + fmt.ascent()), _tr("Height profile {0}–{1}").format(*ends))
+    if spec.get("length"):
+        lw = fmt.horizontalAdvance(spec["length"])
+        p.drawText(QPointF(box.right() - pad - lw, y + fmt.ascent()), spec["length"])
+    y += fmt.height() + 4 * k
+    prof = spec.get("prof")
+    h = None if prof is None else np.asarray(prof["h"], np.float64)
+    if h is None or not np.isfinite(h).any():
+        p.setFont(f_small)
+        p.setPen(QColor(200, 200, 200))
+        msg = spec.get("msg") or _tr("No heights along this ruler (it lies off the Moon).")
+        p.drawText(QRectF(x0, y, box.width() - 2 * pad, box.bottom() - pad - y),
+                   int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap), msg)
+        p.restore()
+        return
+    d = np.asarray(prof["d"], np.float64)
+    L = max(float(d[-1]), 1e-6)
+    ok = np.isfinite(h)
+    hmin, hmax = float(np.min(h[ok])), float(np.max(h[ok]))
+    span = max(hmax - hmin, 0.04)
+    ylo, yhi = hmin - 0.1 * span, hmax + 0.12 * span
+    yticks, ystep = LE.legend_ticks(ylo, yhi, n=3)
+    ylab = [LE.fmt_km(v, ystep) for v in yticks]
+    left = x0 + max([fms.horizontalAdvance(t) for t in ylab] + [0.0]) + 4 * k
+    foot_h = fms.height() + 2 * k
+    plot = QRectF(left, y + 2 * k, box.right() - pad - left, box.bottom() - pad - foot_h - fms.height() - 4 * k - y)
+    if plot.width() < 20 or plot.height() < 20:
+        p.restore()
+        return
+
+    def px(dv):
+        return plot.left() + dv / L * plot.width()
+
+    def py(hv):
+        return plot.bottom() - (hv - ylo) / (yhi - ylo) * plot.height()
+
+    # grid and y labels
+    p.setFont(f_small)
+    for v, t in zip(yticks, ylab):
+        yy = py(v)
+        p.setPen(QPen(QColor(255, 255, 255, 40), max(1.0, 0.8 * k)))
+        p.drawLine(QPointF(plot.left(), yy), QPointF(plot.right(), yy))
+        p.setPen(QColor(190, 190, 190))
+        p.drawText(QPointF(left - 3 * k - fms.horizontalAdvance(t), yy + fms.ascent() / 2.0 - 1), t)
+    # x labels: the end letters at 0 and L, km in between
+    xticks, xstep = LE.legend_ticks(0.0, L, n=4)
+    xd = LE.decimals_for(xstep)
+    ty = plot.bottom() + 2 * k + fms.ascent()
+    taken = []
+    for v, t in [(0.0, ends[0]), (L, ends[1])] + [(v, "%.*f" % (xd, v)) for v in xticks if 0.08 * L < v < 0.92 * L]:
+        tw = fms.horizontalAdvance(t)
+        tx = min(max(px(v) - tw / 2.0, plot.left() - 2 * k), plot.right() + 2 * k - tw)
+        if any(tx < r and tx + tw > l_ for l_, r in taken):
+            continue
+        taken.append((tx - 3 * k, tx + tw + 3 * k))
+        p.setPen(QColor(255, 230, 120) if t in ends else QColor(190, 190, 190))
+        p.drawText(QPointF(tx, ty), t)
+    # filled area in the overlay's colours, then the line, run by run (gaps off the Moon)
+    lo, hi = spec.get("lo"), spec.get("hi")
+    lo, hi = (hmin, hmax) if lo is None or hi is None else (float(lo), float(hi))
+    grad = QLinearGradient(QPointF(0, plot.bottom()), QPointF(0, plot.top()))
+    ramp = LE.lut()
+    for i in range(9):
+        f = i / 8.0
+        hv = ylo + f * (yhi - ylo)
+        j = int(round(min(max((hv - lo) / max(hi - lo, 1e-6), 0.0), 1.0) * 255))
+        r, g, b = (int(c) for c in ramp[j])
+        grad.setColorAt(f, QColor(r, g, b, 200))
+    line_pen = QPen(QColor(255, 255, 255), 1.4 * k)
+    line_pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    idx = np.flatnonzero(ok)
+    runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
+    for run in runs:
+        if len(run) < 2:
+            continue
+        pts = [QPointF(px(d[i]), py(h[i])) for i in run]
+        area = QPainterPath()
+        area.moveTo(QPointF(pts[0].x(), plot.bottom()))
+        for q in pts:
+            area.lineTo(q)
+        area.lineTo(QPointF(pts[-1].x(), plot.bottom()))
+        area.closeSubpath()
+        p.fillPath(area, QBrush(grad))
+        line = QPainterPath()
+        line.moveTo(pts[0])
+        for q in pts[1:]:
+            line.lineTo(q)
+        p.strokePath(line, line_pen)
+    # lowest and highest points
+    i_lo, i_hi = int(idx[np.argmin(h[idx])]), int(idx[np.argmax(h[idx])])
+    for i, above in ((i_hi, True), (i_lo, False)):
+        q = QPointF(px(d[i]), py(h[i]))
+        p.setPen(QPen(QColor(0, 0, 0, 200), 1.0 * k))
+        p.setBrush(QColor(255, 255, 255))
+        p.drawEllipse(q, 2.6 * k, 2.6 * k)
+        t = LE.fmt_km(h[i], 0.01)
+        tw = fms.horizontalAdvance(t)
+        tx = min(max(q.x() - tw / 2.0, plot.left()), plot.right() - tw)
+        tyv = q.y() - 5 * k if above else q.y() + 5 * k + fms.ascent()
+        tyv = min(max(tyv, plot.top() + fms.ascent()), plot.bottom() - 2 * k)
+        path = QPainterPath()
+        path.addText(QPointF(tx, tyv), f_small, t)
+        p.strokePath(path, QPen(QColor(0, 0, 0, 200), 2.5 * k))
+        p.fillPath(path, QBrush(QColor(255, 255, 255)))
+    # vertical exaggeration, top right of the plot
+    ve = (plot.height() / (yhi - ylo)) / (plot.width() / L)
+    if ve >= 1.5:
+        t = _tr("vertical exaggeration ×{0}").format("%.0f" % ve if ve < 100 else "%.0f" % round(ve, -1))
+        p.setPen(QColor(170, 170, 170))
+        p.drawText(QPointF(plot.right() - fms.horizontalAdvance(t) - 2 * k, plot.top() + fms.ascent()), t)
+    # footer: the numbers the panel is for
+    p.setPen(QColor(220, 220, 220))
+    foot = _tr("Lowest {0} km, highest {1} km, difference {2} km").format(
+        LE.fmt_km(hmin, 0.01), LE.fmt_km(hmax, 0.01), "%.2f" % (hmax - hmin))
+    p.drawText(QPointF(x0, box.bottom() - pad - fms.descent()), foot)
+    p.restore()
+
+
+# ---------------------------------------------------------------------------
+# elevation overlay
+# ---------------------------------------------------------------------------
+# Contour intervals offered (km); 0 = automatic (about 12 lines over the colour range)
+_ELEV_INTERVALS = (0.0, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0)
+_MAX_EXPORT_PROFILES = 4            # height-profile panels an annotated image gets (one per ruler)
+_LIVE_ELEV: set = set()             # running height workers, kept alive past a closed window
+
+
+def _fmt_interval(km) -> str:
+    km = float(km)
+    if km < 1.0:
+        return _tr("{0} m").format("%g" % round(km * 1000.0, 3))
+    return _tr("{0} km").format("%g" % km)
+
+
+class _ElevWorker(QThread):
+    """LOLA height of the surface point every sampled pixel sees (the 3D view's
+    ray cast), plus the first contours. Downloads the area's detailed terrain
+    the first time it is needed."""
+    progressed = pyqtSignal(str)
+    done = pyqtSignal(object, str)          # dict or None, error ("" = cancelled)
+
+    def __init__(self, sol, shape, data_dir, interval):
+        super().__init__(None)              # parent None: Qt lifetime rule
+        self.sol = sol
+        self.shape = tuple(int(v) for v in shape[:2])
+        self._dir = data_dir
+        self._interval = float(interval)
+        self._cancel = False
+
+    def cancel(self):
+        self._cancel = True
+
+    def run(self):
+        try:
+            sol, shape = self.sol, self.shape
+            cam = sol.camera
+            step = LE.grid_step(cam, shape)
+
+            def _dl(got, total):
+                self.progressed.emit(_tr("Downloading the LOLA terrain for this area ({0} of {1} MB)…").format(
+                    got >> 20, max(1, total >> 20)))
+            dem, note = LE.dem_for(cam, shape, sol.km_per_px * step, data_dir=self._dir, progress=_dl,
+                                   cancel=lambda: self._cancel)
+            if note:                         # the offline fallback, in plain words
+                note = _tr("The detailed LOLA terrain for this area could not be downloaded, so the 1.9 km "
+                           "global terrain is shown.")
+            self.progressed.emit(_tr("Working out the heights…"))
+            grid = LE.height_grid(cam, shape, dem, step, note=note, cancel=lambda: self._cancel)
+            rng = LE.auto_range(grid.h)
+            if rng is None:
+                raise ValueError(_tr("No lunar surface in this image."))
+            auto = LE.auto_interval(grid, rng[0], rng[1], km_per_px=sol.km_per_px)
+            iv = self._interval or auto
+            lines = LE.contour_lines(grid, LE.contour_levels(float(np.nanmin(grid.h)), float(np.nanmax(grid.h)), iv),
+                                     km_per_px=sol.km_per_px)
+            self.done.emit(dict(sol=sol, grid=grid, lo=rng[0], hi=rng[1], auto_iv=auto, lines={iv: lines}), "")
+        except Exception as ex:
+            if self._cancel or "cancel" in str(ex).lower():
+                self.done.emit(None, "")
+                return
+            from setiastro.saspro import lunar_relief as LR
+            if LR.is_network_error(ex):
+                self.done.emit(None, _tr("Could not download the LOLA terrain for this area: {0}. Check the "
+                                         "internet connection; each area is downloaded once and kept.").format(
+                    LR.network_reason(ex)))
+                return
+            traceback.print_exc()           # worker owns its errors: log, report in the dialog
+            self.done.emit(None, _tr("Could not work out the heights: {0}").format(ex))
+        finally:
+            self.sol = None
+
+
+def _release_elev_worker(w):
+    """Drop a finished height worker (connected to its finished signal, so it
+    runs even after the window is gone). finished comes just before the thread
+    ends: wait for that, or deleting it would abort the app."""
+    w.wait()
+    _LIVE_ELEV.discard(w)
+
+
+class _ElevationDraw:
+    """The elevation overlay, built once per heights and options: a colour
+    layer at the height grid's resolution, contour paths in image px and the
+    legend. Painted by the preview (k=1, screen px) and the annotated export
+    (k scales every size with the image; its colours are blended into the
+    pixels at full resolution instead of the layer)."""
+
+    def __init__(self, grid, lo, hi, strength, interval, lines, shade=None):
+        self.grid, self.lo, self.hi = grid, float(lo), float(hi)
+        self.strength = float(strength)
+        self.interval = float(interval) if lines is not None else 0.0
+        self.layer = None
+        if self.strength > 0:
+            col = LE.colourise(grid.h, lo, hi).astype(np.float32)
+            if shade is not None:
+                col *= (LE.SHADE_FLOOR + (1.0 - LE.SHADE_FLOOR) * shade)[..., None]
+            ok = np.isfinite(grid.h)
+            rgba = np.empty(grid.h.shape + (4,), np.uint8)
+            rgba[..., :3] = np.clip(col + 0.5, 0, 255).astype(np.uint8)
+            rgba[..., 3] = np.where(ok, int(round(255 * min(1.0, self.strength))), 0).astype(np.uint8)
+            gh, gw = grid.h.shape
+            self.layer = QImage(rgba.data, gw, gh, 4 * gw, QImage.Format.Format_RGBA8888).copy()
+        # image coords: the grid sample at pixel (x, y) is drawn on that pixel's centre (x + 0.5)
+        st = grid.step
+        self.layer_rect = QRectF(0.5 - st / 2.0, 0.5 - st / 2.0, grid.h.shape[1] * st, grid.h.shape[0] * st)
+        self._lines = []                    # (line (N, 2) image px, index?, size px)
+        self.index_lines = []               # (level, line, arc lengths, bbox) of the labelled lines
+        tiles = {}                          # lines grouped by the tile their middle falls in
+        n_lab = LE.label_every(self.interval, self.lo, self.hi) if self.interval > 0 else 1
+        self.label_step = self.interval * n_lab if self.interval > 0 else 1.0
+        self.bold_note = n_lab > 1          # the labelled lines are the bold ones
+        if lines:
+            for lv, segs in lines.items():
+                idx = LE.is_index_level(lv, self.interval)
+                labelled = int(round(lv / self.interval)) % n_lab == 0
+                for seg in segs:
+                    q = seg + 0.5
+                    mn, mx = q.min(axis=0), q.max(axis=0)
+                    i = len(self._lines)
+                    self._lines.append((q, idx, float(max(mx - mn))))
+                    key = (int((mn[0] + mx[0]) / 2.0 // self.TILE), int((mn[1] + mx[1]) / 2.0 // self.TILE))
+                    t = tiles.setdefault(key, [np.inf, np.inf, -np.inf, -np.inf, []])
+                    t[0], t[1] = min(t[0], mn[0]), min(t[1], mn[1])
+                    t[2], t[3] = max(t[2], mx[0]), max(t[3], mx[1])
+                    t[4].append(i)
+                    if labelled:
+                        self.index_lines.append((lv, q, LE.arc_lengths(q), (*mn, *mx)))
+        self._tiles = list(tiles.values())  # [x0, y0, x1, y1, line indices]
+        self._lod = {}                      # (zoom octave, tile) -> (minor path, index path)
+        self._ramp = QImage(np.ascontiguousarray(LE.lut()[None]).data, 256, 1, 768,
+                            QImage.Format.Format_RGB888).copy()
+
+    TILE = 512.0                            # image px: contour lines are drawn (and built) per tile in view
+    MINOR_RGBA = (255, 255, 255, 115)
+    INDEX_RGBA = (255, 255, 255, 230)
+
+    def has_lines(self):
+        return bool(self._lines)
+
+    def _tile_paths(self, ti, octave):
+        """A tile's lines for one zoom octave: simplified to half a device px,
+        loops too small to see at that zoom left out."""
+        key = (octave, ti)
+        got = self._lod.get(key)
+        if got is None:
+            sl = 2.0 ** octave              # the smallest scale of this octave
+            eps = 0.5 / sl
+            minor, index = [], []
+            for i in self._tiles[ti][4]:
+                q, idx, size = self._lines[i]
+                if size * sl < 1.5:
+                    continue
+                (index if idx else minor).append(q)
+            got = self._lod[key] = (self._qpath(minor, eps), self._qpath(index, eps))
+        return got
+
+    def burn_lines(self, u8, k):
+        """The contour lines drawn into a full-resolution uint8 RGB image,
+        sized with it. Thin anti-aliased cv2 lines widened by a dilation and
+        blended by alpha: a full disc's ~5000 lines take 0.1 s that way, ~2 s
+        as thick cv2 lines and ~20 s stroked by Qt."""
+        import cv2
+        H, W = u8.shape[:2]
+        out = np.ascontiguousarray(u8, np.uint8)
+        for want_idx, rgba, w in ((False, self.MINOR_RGBA, 1.0), (True, self.INDEX_RGBA, 1.7)):
+            pts = []
+            for q, idx, _s in self._lines:
+                if idx != want_idx or len(q) < 2:
+                    continue
+                q = cv2.approxPolyDP((q - 0.5).astype(np.float32).reshape(-1, 1, 2), 0.25, False)
+                pts.append(np.round(q * 8.0).astype(np.int32))     # 1/8 px (shift=3); cv2 centres pixels on integers
+            if not pts:
+                continue
+            mask = np.zeros((H, W), np.uint8)
+            cv2.polylines(mask, pts, False, 255, 1, cv2.LINE_AA, shift=3)
+            wpx = max(1, int(round(w * k)))
+            if wpx > 1:
+                mask = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (wpx, wpx)))
+                mask = cv2.convertScaleAbs(mask, alpha=1.8)        # a thin AA line seldom reaches full cover
+            a8 = cv2.convertScaleAbs(mask, alpha=rgba[3] / 255.0)
+            inv = cv2.subtract(np.full_like(a8, 255), a8)
+            ink = np.empty_like(out)
+            ink[:] = np.array(rgba[:3], np.uint8)
+            out = cv2.add(cv2.multiply(out, cv2.merge([inv, inv, inv]), scale=1.0 / 255.0),
+                          cv2.multiply(ink, cv2.merge([a8, a8, a8]), scale=1.0 / 255.0))
+        return out
+
+    @staticmethod
+    def _qpath(lines, eps):
+        """One QPainterPath of many polylines, built from its binary stream
+        form (a point at a time takes ~0.5 s for a close-up's contours).
+        eps > 0 simplifies each line to that many image px first."""
+        import struct
+        import cv2
+        from PyQt6.QtCore import QByteArray, QDataStream
+        if eps > 0:
+            lines = [cv2.approxPolyDP(q.astype(np.float32).reshape(-1, 1, 2), eps, False).reshape(-1, 2)
+                     for q in lines]
+        lines = [q for q in lines if len(q) >= 2]
+        path = QPainterPath()
+        if not lines:
+            return path
+        xy = np.concatenate(lines).astype(np.float64)
+        n = len(xy)
+        el = np.empty(n, dtype=[("c", ">i4"), ("x", ">f8"), ("y", ">f8")])
+        el["x"], el["y"] = xy[:, 0], xy[:, 1]
+        el["c"] = 1                         # line to
+        el["c"][np.cumsum([0] + [len(q) for q in lines[:-1]])] = 0      # move to: each line's start
+        ds = QDataStream(QByteArray(struct.pack(">i", n) + el.tobytes() + struct.pack(">ii", 0, 0)))
+        ds >> path
+        return path
+
+    def paint_under(self, p: QPainter, s, ox, oy, bounds=None):
+        """Preview: the colour layer and the contour lines (under the labels).
+        Lines are 1 px cosmetic strokes (Qt's fast path: wider ones take
+        seconds), only the tiles in view, at the detail this zoom can show."""
+        if self.layer is not None:
+            r = self.layer_rect
+            p.save()
+            p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+            p.drawImage(QRectF(ox + r.x() * s, oy + r.y() * s, r.width() * s, r.height() * s), self.layer)
+            p.restore()
+        if not self._lines:
+            return
+        octave = int(math.floor(math.log2(max(s, 1e-6))))
+        vis = None
+        if bounds is not None:              # the view in image px
+            vis = ((bounds.left() - ox) / s, (bounds.top() - oy) / s, (bounds.right() - ox) / s,
+                   (bounds.bottom() - oy) / s)
+        tiles = [ti for ti, t in enumerate(self._tiles)
+                 if vis is None or not (t[2] < vis[0] or t[0] > vis[2] or t[3] < vis[1] or t[1] > vis[3])]
+        p.save()
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.translate(ox, oy)
+        p.scale(s, s)
+        for which, rgba in ((0, self.MINOR_RGBA), (1, self.INDEX_RGBA)):
+            pen = QPen(QColor(*rgba), 1.0)
+            pen.setCosmetic(True)           # 1 device px at any zoom
+            p.setPen(pen)
+            for ti in tiles:
+                path = self._tile_paths(ti, octave)[which]
+                if not path.isEmpty():
+                    p.drawPath(path)
+        p.restore()
+
+    def paint_labels(self, p: QPainter, s, ox, oy, k=1.0, bounds=None, taken=None):
+        """Heights along the bold (index) contours, upright, clear of the
+        feature names and of each other."""
+        if not self.index_lines:
+            return
+        taken = [] if taken is None else taken
+        font = QFont()
+        font.setPixelSize(max(1, int(round(11 * k))))
+        font.setBold(True)
+        fm = QFontMetricsF(font)
+        # a dark pill under each label breaks its line there: written along
+        # the line, a minus sign would otherwise vanish into it
+        pill = QBrush(QColor(0, 0, 0, 170))
+        fill = QBrush(QColor(255, 255, 255))
+        for lv, q, cum, (bx0, by0, bx1, by1) in self.index_lines:
+            if bounds is not None and (ox + bx1 * s < bounds.left() or ox + bx0 * s > bounds.right()
+                                       or oy + by1 * s < bounds.top() or oy + by0 * s > bounds.bottom()):
+                continue
+            txt = LE.fmt_km(lv, self.label_step)
+            tw = fm.horizontalAdvance(txt)
+            for ix, iy, ang in LE.label_spots(q, cum, s, every_px=280.0 * k, min_len_px=max(100.0 * k, 3.0 * tw)):
+                x, y = ox + ix * s, oy + iy * s
+                if bounds is not None and not bounds.contains(QPointF(x, y)):
+                    continue
+                tr = QTransform()
+                tr.translate(x, y)
+                tr.rotate(math.degrees(ang))
+                local = QRectF(-tw / 2.0 - 3 * k, -fm.ascent() / 2.0 - 2 * k, tw + 6 * k, fm.ascent() + 4 * k)
+                box = tr.mapRect(local)
+                if any(box.intersects(b) for b in taken):
+                    continue
+                taken.append(box)
+                path = QPainterPath()
+                path.addText(QPointF(-tw / 2.0, fm.ascent() / 2.0 - 0.5 * k), font, txt)
+                p.save()
+                p.setTransform(tr, True)
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(pill)
+                p.drawRoundedRect(local, local.height() / 2.0, local.height() / 2.0)
+                p.fillPath(path, fill)
+                p.restore()
+
+    def paint_legend(self, p: QPainter, area: QRectF, k=1.0):
+        """Colour bar with heights and the contour interval, bottom-left of
+        area. Returns the box it drew."""
+        f_title, f_small = QFont(), QFont()
+        f_title.setPixelSize(max(1, int(round(11 * k))))
+        f_title.setBold(True)
+        f_small.setPixelSize(max(1, int(round(10 * k))))
+        fmt, fms = QFontMetricsF(f_title), QFontMetricsF(f_small)
+        title = _tr("Height (km)")
+        src = _tr("NASA LOLA, above the 1737.4 km sphere")
+        lines = [src]
+        if self.interval > 0 and self.bold_note:
+            lines.append(_tr("Contours every {0}, bold every {1}").format(
+                _fmt_interval(self.interval), _fmt_interval(self.label_step)))
+        elif self.interval > 0:
+            lines.append(_tr("Contours every {0}").format(_fmt_interval(self.interval)))
+        if self.grid.note:
+            lines.append(_tr("Coarse 1.9 km terrain (detailed map not downloaded)"))
+        ticks, tstep = LE.legend_ticks(self.lo, self.hi)
+        pad, bar_w, bar_h = 7.0 * k, 180.0 * k, 9.0 * k
+        text_w = max([fmt.horizontalAdvance(title)] + [fms.horizontalAdvance(t) for t in lines])
+        w = max(bar_w, text_w) + 2 * pad
+        h = pad + fmt.height() + 3 * k + bar_h + 3 * k + fms.height() + 2 * k + len(lines) * fms.height() + pad
+        m = 8.0 * k
+        box = QRectF(area.left() + m, area.bottom() - m - h, w, h)
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(0, 0, 0, 165))
+        p.drawRoundedRect(box, 5 * k, 5 * k)
+        x0, y = box.left() + pad, box.top() + pad
+        p.setPen(QColor(235, 235, 235))
+        p.setFont(f_title)
+        p.drawText(QPointF(x0, y + fmt.ascent()), title)
+        y += fmt.height() + 3 * k
+        bar = QRectF(x0, y, bar_w, bar_h)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+        p.drawImage(bar, self._ramp)
+        p.setPen(QPen(QColor(235, 235, 235, 200), max(1.0, 0.8 * k)))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRect(bar)
+        y += bar_h
+        p.setFont(f_small)
+        span = max(self.hi - self.lo, 1e-9)
+        last_r = -1e9
+        for v in ticks:
+            tx = x0 + (v - self.lo) / span * bar_w
+            p.drawLine(QPointF(tx, y), QPointF(tx, y + 3 * k))
+            t = LE.fmt_km(v, tstep)
+            tw = fms.horizontalAdvance(t)
+            lx = min(max(tx - tw / 2.0, x0 - pad / 2.0), x0 + bar_w + pad / 2.0 - tw)
+            if lx < last_r + 3 * k:
+                continue                    # crowded: skip this label
+            p.drawText(QPointF(lx, y + 3 * k + fms.ascent()), t)
+            last_r = lx + tw
+        y += 3 * k + fms.height() + 2 * k
+        p.setPen(QColor(200, 200, 200))
+        for t in lines:
+            p.drawText(QPointF(x0, y + fms.ascent()), t)
+            y += fms.height()
+        p.restore()
+        return box
+
+
 class LunarSolverDialog(QDialog):
     """Standalone Lunar Solver. Follows the active view."""
 
@@ -677,6 +1242,15 @@ class LunarSolverDialog(QDialog):
         self.lbl_target = QLabel()
         self.lbl_target.setWordWrap(True)
         left.addWidget(self.lbl_target)
+        # shown only while no image is open: File > Open, then this window follows it
+        self.btn_open_image = QPushButton(self.tr("Open Image…"))
+        self.btn_open_image.setToolTip(self.tr("Open a lunar image (File > Open). This window then "
+                                               "shows it."))
+        from setiastro.saspro.widgets.action_prompt import style_action_button
+        style_action_button(self.btn_open_image, "recommended")
+        self.btn_open_image.clicked.connect(self._open_image)
+        self.btn_open_image.setVisible(False)
+        left.addWidget(self.btn_open_image, 0, Qt.AlignmentFlag.AlignLeft)
 
         gb_time = QGroupBox(self.tr("Capture time (UTC)"))
         tl = QVBoxLayout(gb_time)
@@ -687,11 +1261,16 @@ class LunarSolverDialog(QDialog):
         except AttributeError:
             self.dt_edit.setTimeSpec(Qt.TimeSpec.UTC)
         self.dt_edit.setCalendarPopup(True)
+        self.dt_edit.setToolTip(self.tr(
+            "When the image was taken, in UTC: it sets the libration and the Sun angle. An hour or two "
+            "off barely matters; if you know only the date, enter it with any time."))
         tl.addWidget(self.dt_edit)
         self.chk_unknown = QCheckBox(self.tr("Date unknown (slower blind search)"))
         self.chk_unknown.setToolTip(self.tr(
             "Solve without a capture time: the Sun angle and libration are searched for.\n"
-            "Takes two or three times as long as a dated solve."))
+            "Takes two or three times as long as a dated solve.\n"
+            "A crescent (under a third lit) can't be solved this way: enter its capture date. "
+            "Any time on that date will do."))
         tl.addWidget(self.chk_unknown)
         self.lbl_time_src = QLabel()
         self.lbl_time_src.setWordWrap(True)
@@ -712,6 +1291,8 @@ class LunarSolverDialog(QDialog):
         self.spin_lat.setRange(-90.0, 90.0)
         self.spin_lat.setDecimals(4)
         self.spin_lat.setSuffix(" °")
+        self.spin_lat.setToolTip(self.tr("North positive (south latitudes are negative). Taken from "
+                                         "What's In My Sky the first time."))
         self.spin_lon = QDoubleSpinBox()
         self.spin_lon.setRange(-180.0, 180.0)
         self.spin_lon.setDecimals(4)
@@ -719,6 +1300,10 @@ class LunarSolverDialog(QDialog):
         self.spin_lon.setToolTip(self.tr("East positive (west longitudes are negative)"))
         sf.addRow(self.tr("Latitude:"), self.spin_lat)
         sf.addRow(self.tr("Longitude (E+):"), self.spin_lon)
+        for w in (self.spin_lat, self.spin_lon):
+            lbl = sf.labelForField(w)
+            if lbl is not None:
+                lbl.setToolTip(w.toolTip())
         left.addWidget(self.gb_site)
 
         self.gb_scale = QGroupBox(self.tr("Image scale (helps small fields)"))
@@ -735,6 +1320,9 @@ class LunarSolverDialog(QDialog):
         self.spin_scale.setSingleStep(0.01)
         self.spin_scale.setSuffix(" ″/px")
         self.spin_scale.setValue(0.5)
+        self.spin_scale.setToolTip(self.tr("This image's arcseconds per pixel. It is used only when the "
+                                           "ordinary search fails, so a wrong value costs time, never a "
+                                           "wrong answer."))
         scl.addWidget(self.spin_scale)
         self.lbl_scale_src = QLabel()
         self.lbl_scale_src.setWordWrap(True)
@@ -751,6 +1339,9 @@ class LunarSolverDialog(QDialog):
         self.lbl_maps.setWordWrap(True)
         mpl.addWidget(self.lbl_maps)
         self.btn_maps = QPushButton(self.tr("Download for Offline Use"))
+        self.btn_maps.setToolTip(self.tr(
+            "Download the detailed maps of the whole near side ({0} MB) so small fields solve without "
+            "an internet connection. Cancel at any time: what has downloaded is kept.").format(LS.DETAILED_MAPS_MB))
         mpl.addWidget(self.btn_maps, 0, Qt.AlignmentFlag.AlignLeft)
 
         gb_lab = QGroupBox(self.tr("Labels"))
@@ -761,22 +1352,31 @@ class LunarSolverDialog(QDialog):
         self.chk_areas.setChecked(True)
         self.chk_linear = QCheckBox(self.tr("Rilles, ridges and crater chains"))
         self.chk_linear.setChecked(False)
+        self.chk_linear.setToolTip(self.tr("Off by default: their listed size is their length, so they crowd "
+                                           "a full-disc view."))
         self.chk_lettered = QCheckBox(self.tr("Lettered craters (Copernicus A, ...)"))
         self.chk_lettered.setChecked(False)
+        self.chk_lettered.setToolTip(self.tr("Smaller craters named after a nearby crater plus a letter, "
+                                             "7,064 of them. Off by default: they crowd a full disc."))
         self.chk_sites = QCheckBox(self.tr("Spacecraft landing sites"))
         self.chk_sites.setChecked(True)
+        self.chk_sites.setToolTip(self.tr(
+            "Mark the Apollo, Luna, Chang'e and other landers with a pink target and the mission's name "
+            "and year. Hover over one to read its country and kind in the line under the image."))
         self.chk_night = QCheckBox(self.tr("Label the unlit side too"))
         self.chk_night.setChecked(False)
         for w in (self.chk_craters, self.chk_areas, self.chk_linear, self.chk_lettered, self.chk_sites,
                   self.chk_night):
             ll.addWidget(w)
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Smallest feature:")))
+        lbl_min_px = QLabel(self.tr("Smallest feature:"))
+        row.addWidget(lbl_min_px)
         self.spin_min_px = QSpinBox()
         self.spin_min_px.setRange(4, 2000)
         self.spin_min_px.setValue(40)
         self.spin_min_px.setSuffix(" px")
         self.spin_min_px.setToolTip(self.tr("Label only features at least this wide in the image"))
+        lbl_min_px.setToolTip(self.spin_min_px.toolTip())
         row.addWidget(self.spin_min_px)
         row.addStretch(1)
         ll.addLayout(row)
@@ -785,6 +1385,9 @@ class LunarSolverDialog(QDialog):
         btns = QHBoxLayout()
         self.btn_solve = QPushButton(self.tr("Solve"))
         self.btn_solve.setDefault(True)
+        self.btn_solve.setToolTip(self.tr("Find which part of the Moon the image shows, with its scale, rotation "
+                                          "and mirroring, then label its features. The solution is stored with "
+                                          "the image."))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_cancel.setVisible(False)
         self.btn_reset = make_reset_button(self)
@@ -805,6 +1408,13 @@ class LunarSolverDialog(QDialog):
         gb_res = QGroupBox(self.tr("Solution"))
         self.res_form = QFormLayout(gb_res)
         self._res = {}
+        res_tips = {
+            "fit": self.tr("Number of surface matches and their RMS residual in pixels. Under about 1 px is typical."),
+            "mirror": self.tr("Yes when the image is a mirror image of the sky, for example from a star diagonal."),
+            "libration": self.tr("The point on the Moon directly facing you (the sub-Earth point)."),
+            "time": self.tr("The capture time used. When the lighting did not match the time entered, this is "
+                            "the time the lighting shows, to about an hour."),
+        }
         for key, label in (("fit", self.tr("Fit:")), ("confidence", self.tr("Confidence:")),
                            ("scale", self.tr("Scale:")), ("north", self.tr("Lunar north:")),
                            ("mirror", self.tr("Mirrored:")), ("libration", self.tr("Libration:")),
@@ -815,10 +1425,62 @@ class LunarSolverDialog(QDialog):
             v.setWordWrap(True)
             self._res[key] = v
             self.res_form.addRow(label, v)
+            if key in res_tips:
+                v.setToolTip(res_tips[key])
+                lbl = self.res_form.labelForField(v)
+                if lbl is not None:
+                    lbl.setToolTip(res_tips[key])
 
         self.btn_annotate = QPushButton(self.tr("Create Annotated Image"))
         self.btn_annotate.setToolTip(self.tr("Open a copy of the image with the labels and rulers drawn in, as a new view"))
         self.btn_annotate.setEnabled(False)
+
+        # elevation: colours and contour lines from LOLA, read off under the cursor
+        self.gb_elev = QGroupBox(self.tr("Elevation"))
+        self.gb_elev.setCheckable(True)
+        self.gb_elev.setChecked(False)
+        self.gb_elev.setToolTip(self.tr(
+            "Colour the Moon by height and draw contour lines, from NASA's LOLA terrain: heights in km above the\n"
+            "1737.4 km reference sphere. Hover over the image to read the height under the cursor.\n"
+            "Create Annotated Image draws the colours and contour lines in, with the colour scale.\n"
+            "Close-ups use the detailed terrain of their area, downloaded the first time and kept."))
+        el = QVBoxLayout(self.gb_elev)
+        srow = QHBoxLayout()
+        lbl_strength = QLabel(self.tr("Colour strength:"))
+        srow.addWidget(lbl_strength)
+        self.sld_elev = QSlider(Qt.Orientation.Horizontal)
+        self.sld_elev.setRange(0, 100)
+        self.sld_elev.setValue(60)
+        self.sld_elev.setToolTip(self.tr("How strongly the height colours cover the image. 0 shows the contour "
+                                         "lines alone."))
+        lbl_strength.setToolTip(self.sld_elev.toolTip())
+        srow.addWidget(self.sld_elev, 1)
+        self.lbl_elev_pct = QLabel("60 %")
+        self.lbl_elev_pct.setMinimumWidth(self.lbl_elev_pct.fontMetrics().horizontalAdvance("100 %") + 4)
+        srow.addWidget(self.lbl_elev_pct)
+        el.addLayout(srow)
+        crow = QHBoxLayout()
+        self.chk_contours = QCheckBox(self.tr("Contour lines every"))
+        self.chk_contours.setChecked(True)
+        self.chk_contours.setToolTip(self.tr("Lines of equal height. Every fourth or fifth line is bold and "
+                                             "labelled with its height in km."))
+        crow.addWidget(self.chk_contours)
+        self.cmb_interval = QComboBox()
+        for iv in _ELEV_INTERVALS:
+            self.cmb_interval.addItem(self.tr("Auto") if iv == 0 else _fmt_interval(iv), iv)
+        self.cmb_interval.setToolTip(self.tr("Height between contour lines. Auto picks about a dozen lines over "
+                                             "the image's range of heights, fewer when steep slopes would crowd "
+                                             "them together."))
+        crow.addWidget(self.cmb_interval)
+        crow.addStretch(1)
+        el.addLayout(crow)
+        self.lbl_elev = QLabel(" ")
+        self.lbl_elev.setWordWrap(True)
+        soft_text(self.lbl_elev, "font-size: 11px;")
+        el.addWidget(self.lbl_elev)
+        self._elev_cache = None             # {sol, grid, lo, hi, auto_iv, lines {interval: ...}}
+        self._elev_worker = None
+        self._elev_error = ""               # why the last height worker failed, for the profile panel
         left.addStretch(1)
 
         # grip + help: own bottom row of the left column. No addStretch() in
@@ -851,9 +1513,15 @@ class LunarSolverDialog(QDialog):
             "for example across a crater. Shift+drag measures without this button.\n"
             "Every drag adds a ruler. Drag an end to adjust it or the line to move it;\n"
             "right-click a ruler to delete it."))
+        self.btn_profile = QPushButton(self.tr("Profile"))
+        self.btn_profile.setCheckable(True)
+        self.btn_profile.setToolTip(self.tr(
+            "Show the height profile along the ruler under the mouse (or the one you touched last),\n"
+            "from NASA's LOLA terrain: its ends are lettered on the image. Create Annotated Image\n"
+            "draws a profile for each ruler. Right-click a ruler to copy its profile as CSV."))
         self.lbl_zoom = QLabel("")
         self.lbl_zoom.setMinimumWidth(48)
-        for b in (self.btn_fit, self.btn_one, self.btn_measure):
+        for b in (self.btn_fit, self.btn_one, self.btn_measure, self.btn_profile):
             # compact, but as wide as the translated text needs ("Einpassen")
             b.setFixedWidth(max(48, b.fontMetrics().horizontalAdvance(b.text()) + 20))
             zrow.addWidget(b)
@@ -878,6 +1546,7 @@ class LunarSolverDialog(QDialog):
         results = QVBoxLayout()
         results.addWidget(gb_res)
         results.addWidget(self.btn_annotate)
+        results.addWidget(self.gb_elev)
         results.addStretch(1)
         results.addWidget(self.gb_maps)       # reference data: bottom of the right column, out of the way
         results_w = QWidget()
@@ -902,6 +1571,10 @@ class LunarSolverDialog(QDialog):
                   self.chk_night):
             w.toggled.connect(self._on_label_options)
         self.spin_min_px.valueChanged.connect(self._on_label_options)
+        self.gb_elev.toggled.connect(self._on_elev_options)
+        self.sld_elev.valueChanged.connect(self._on_elev_options)
+        self.chk_contours.toggled.connect(self._on_elev_options)
+        self.cmb_interval.currentIndexChanged.connect(self._on_elev_options)
         self.gb_site.toggled.connect(self._save_site)
         self.spin_lat.valueChanged.connect(self._save_site)
         self.spin_lon.valueChanged.connect(self._save_site)
@@ -912,6 +1585,7 @@ class LunarSolverDialog(QDialog):
         self.btn_one.clicked.connect(lambda _=False: self.view.set_scale(1.0))
         self.btn_measure.toggled.connect(self.view.set_measure_mode)
         self.btn_measure.toggled.connect(lambda _on: self._on_rulers())     # the hint names the next step
+        self.btn_profile.toggled.connect(self._on_profile_toggled)
         self.view.rulers_changed.connect(self._on_rulers)
 
         # factory defaults: label options only. The site is the observer's own
@@ -940,6 +1614,18 @@ class LunarSolverDialog(QDialog):
         except Exception:
             doc = None
         return doc
+
+    def _open_image(self):
+        """File > Open; the opened image becomes the active view, which this
+        window follows. Picked up here as well in case that signal is not sent."""
+        act = getattr(self._main, "act_open", None)
+        if act is None:
+            return
+        act.trigger()
+        if self.doc is None:
+            doc = self._active_doc()
+            if doc is not None and getattr(doc, "image", None) is not None:
+                self._set_doc(doc)
 
     def _on_active_doc_changed(self, doc):
         if self._worker is not None:
@@ -1008,6 +1694,8 @@ class LunarSolverDialog(QDialog):
             self._show_result(None)
             self.btn_annotate.setEnabled(False)
             self.view.set_items([])
+            self._on_rulers()               # the hint: no features to right-click now
+            self._update_elevation()
 
     def _show_doc_image(self, img):
         h, w = img.shape[:2]
@@ -1040,12 +1728,15 @@ class LunarSolverDialog(QDialog):
         self.lbl_status.setText("")
         self._show_result(None)
         img = getattr(doc, "image", None) if doc is not None else None
+        self.btn_open_image.setVisible(img is None and getattr(self._main, "act_open", None) is not None)
         if img is None:
-            self.lbl_target.setText(self.tr("No image open."))
+            self.lbl_target.setText(self.tr("No image open. Open a lunar image first (File > Open, or drag a "
+                                            "file onto SASpro), then click its window so it is the active image."))
             self._shown_img = None
             self.view.set_image(None)
             self._on_rulers()
             self.btn_solve.setEnabled(False)
+            self._update_elevation()
             return
         self.btn_solve.setEnabled(True)
         self.lbl_target.setText(self.tr("Image: {0}").format(self._doc_title(doc)))
@@ -1056,6 +1747,8 @@ class LunarSolverDialog(QDialog):
         if sol is not None:
             self._apply_solution(sol, store=False)
             self.lbl_status.setText(self.tr("This image already has a lunar solution. Solve again to replace it."))
+        else:
+            self._update_elevation()
 
     def _read_scale_from_doc(self):
         """Image scale hint: the FITS header first (WCS, a pixel-scale card, or
@@ -1146,6 +1839,22 @@ class LunarSolverDialog(QDialog):
         self.chk_night.setChecked(s.value("lunar_solver/labels_night", False, type=bool))
         self.chk_sites.setChecked(s.value("lunar_solver/labels_sites", True, type=bool))
         self.spin_min_px.setValue(int(s.value("lunar_solver/min_px", 40)))
+        elev_w = (self.gb_elev, self.sld_elev, self.chk_contours, self.cmb_interval, self.btn_profile)
+        for w in elev_w:
+            w.blockSignals(True)
+        self.btn_profile.setChecked(s.value("lunar_solver/ruler_profile", False, type=bool))
+        self.gb_elev.setChecked(s.value("lunar_solver/elev_on", False, type=bool))
+        self.sld_elev.setValue(int(s.value("lunar_solver/elev_strength", 60)))
+        self.chk_contours.setChecked(s.value("lunar_solver/elev_contours", True, type=bool))
+        try:
+            i = self.cmb_interval.findData(float(s.value("lunar_solver/elev_interval", 0.0)))
+        except (TypeError, ValueError):
+            i = -1
+        self.cmb_interval.setCurrentIndex(max(0, i))
+        for w in elev_w:
+            w.blockSignals(False)
+        self.lbl_elev_pct.setText("%d %%" % self.sld_elev.value())
+        self.cmb_interval.setEnabled(self.chk_contours.isChecked())
 
     def _save_site(self, *_):
         s = self._settings
@@ -1320,6 +2029,7 @@ class LunarSolverDialog(QDialog):
         self._refresh_items()
         self.btn_annotate.setEnabled(True)
         self._on_rulers()                       # rulers drawn before the solve now read in km
+        self._update_elevation()
 
     def _store_on_doc(self, doc, sol):
         meta = getattr(doc, "metadata", None)
@@ -1545,10 +2255,207 @@ class LunarSolverDialog(QDialog):
         ew = "E" if lon >= 0 else "W"
         txt = self.tr("x {0:.0f}  y {1:.0f}   {2:.3f}° {3}  {4:.3f}° {5}").format(
             x, y, abs(lat), ns, abs(lon), ew)
+        c = self._elev_ready()
+        if c is not None:
+            h = float(c["grid"].at(x, y))
+            if math.isfinite(h):
+                txt += "   " + self.tr("height {0} km").format(("%+.2f" % h).replace("-", LE.MINUS))
         name = self._feature_at(lat, lon)
         if name:
             txt += "   " + name
         self.lbl_hover.setText(txt)
+
+    # ---------------- elevation ----------------
+    def _on_elev_options(self, *_):
+        s = self._settings
+        s.setValue("lunar_solver/elev_on", bool(self.gb_elev.isChecked()))
+        s.setValue("lunar_solver/elev_strength", int(self.sld_elev.value()))
+        s.setValue("lunar_solver/elev_contours", bool(self.chk_contours.isChecked()))
+        s.setValue("lunar_solver/elev_interval", float(self.cmb_interval.currentData() or 0.0))
+        self.lbl_elev_pct.setText("%d %%" % self.sld_elev.value())
+        self.cmb_interval.setEnabled(self.chk_contours.isChecked())
+        self._update_elevation()
+
+    def _elev_ready(self):
+        """The heights for the shown solution, or None. They depend only on the
+        placement and the image size, so a tonal edit keeps them."""
+        c, sol = self._elev_cache, self._solution
+        if c is None or sol is None or c["sol"] is not sol:
+            return None
+        return c
+
+    def _elev_interval(self, c):
+        """Contour interval in use (km), 0 when the lines are off."""
+        if not self.chk_contours.isChecked():
+            return 0.0
+        return float(self.cmb_interval.currentData() or 0.0) or c["auto_iv"]
+
+    def _elev_lines(self, c, iv):
+        """Contour lines at interval iv, worked out once per interval."""
+        if iv <= 0:
+            return None
+        lines = c["lines"].get(iv)
+        if lines is None:
+            g = c["grid"]
+            QGuiApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                lines = LE.contour_lines(g, LE.contour_levels(float(np.nanmin(g.h)), float(np.nanmax(g.h)), iv),
+                                         km_per_px=c["sol"].km_per_px)
+            finally:
+                QGuiApplication.restoreOverrideCursor()
+            c["lines"][iv] = lines
+        return lines
+
+    def _elev_shade(self, grid):
+        """The preview's brightness (0..1) on the height grid, for the colours."""
+        img = self.view._img
+        if img is None:
+            return None
+        try:
+            import cv2
+            q = img.convertToFormat(QImage.Format.Format_RGB888)
+            w, h = q.width(), q.height()
+            ptr = q.constBits()
+            ptr.setsize(q.sizeInBytes())
+            a = np.frombuffer(ptr, np.uint8).reshape(h, q.bytesPerLine())[:, :3 * w].reshape(h, w, 3)
+            lum = (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]).astype(np.float32) / 255.0
+            gh, gw = grid.h.shape
+            return cv2.resize(lum, (gw, gh), interpolation=cv2.INTER_AREA)
+        except Exception:
+            traceback.print_exc()
+            return None
+
+    @staticmethod
+    def _tint_full(u8, c, strength):
+        """The height colours blended into a full-resolution display image, in
+        row strips (a large disc would need several GB at once)."""
+        g = c["grid"]
+        H, W = u8.shape[:2]
+        out = np.empty_like(u8)
+        rows = max(1, 2_000_000 // max(W, 1))
+        for y0 in range(0, H, rows):
+            y1 = min(H, y0 + rows)
+            hh = g.full_res((H, W), y0, y1)
+            ok = np.isfinite(hh)
+            out[y0:y1] = LE.tint(u8[y0:y1], LE.colourise(hh, c["lo"], c["hi"]), ok, strength)
+        return out
+
+    def _elev_draw(self, c, shade=True):
+        iv = self._elev_interval(c)
+        return _ElevationDraw(c["grid"], c["lo"], c["hi"], self.sld_elev.value() / 100.0, iv,
+                              self._elev_lines(c, iv), self._elev_shade(c["grid"]) if shade else None)
+
+    def _update_elevation(self):
+        """Show the overlay for the current solution, working the heights out
+        in the background first when needed."""
+        sol = self._solution
+        img = getattr(self.doc, "image", None) if self.doc is not None else None
+        off_text = self.tr("Off. Check to colour the Moon by height.")
+        if not (self.gb_elev.isChecked() or self.btn_profile.isChecked()):     # heights not needed
+            self.view.set_elevation(None)
+            self.lbl_elev.setText(off_text)
+            return
+        if sol is None or img is None:
+            self._stop_elev_worker()
+            self.view.set_elevation(None)
+            self.lbl_elev.setText(self.tr("Solve the image first: the heights come from its place on the Moon."))
+            return
+        c = self._elev_ready()
+        if c is not None and not self.gb_elev.isChecked():                   # heights for the profile only
+            self.view.set_elevation(None)
+            self.lbl_elev.setText(off_text)
+            return
+        if c is not None:
+            self.view.set_elevation(self._elev_draw(c))
+            g = c["grid"]
+            txt = self.tr("LOLA terrain, {0:g} px/° ({1:.2f} km). Colours from {2} to {3} km.").format(
+                g.ppd, LE.LOLA16_KM * 16.0 / g.ppd, LE.fmt_km(c["lo"], 0.01), LE.fmt_km(c["hi"], 0.01))
+            if g.note:
+                txt += " " + g.note
+            self.lbl_elev.setText(txt)
+            return
+        w = self._elev_worker
+        if w is not None:
+            if w.sol is sol:
+                return                      # already working on this one
+            self._stop_elev_worker()
+        self.view.set_elevation(None)
+        self.lbl_elev.setText(self.tr("Working out the heights…"))
+        from setiastro.saspro import lunar_relief as LR
+        iv = float(self.cmb_interval.currentData() or 0.0) if self.chk_contours.isChecked() else 0.0
+        w = _ElevWorker(sol, img.shape[:2], LR.LolaDEM.default_dir(), iv)
+        # bound methods: queued onto the GUI thread; sender() tells runs apart
+        w.progressed.connect(self._on_elev_progress)
+        w.done.connect(self._on_elev_done)
+        w.finished.connect(self._on_elev_finished)
+        w.finished.connect(lambda w=w: _release_elev_worker(w))
+        _LIVE_ELEV.add(w)
+        self._elev_worker = w
+        w.start()
+
+    def _stop_elev_worker(self):
+        """Cancel the running height worker and stop listening to it; it is
+        released when it ends (_LIVE_ELEV)."""
+        w, self._elev_worker = self._elev_worker, None
+        if w is None:
+            return
+        w.cancel()
+        for sig, slot in ((w.progressed, self._on_elev_progress), (w.done, self._on_elev_done),
+                          (w.finished, self._on_elev_finished)):
+            try:
+                sig.disconnect(slot)
+            except Exception:
+                pass
+
+    def _on_elev_progress(self, msg):
+        if self.sender() is self._elev_worker:
+            self.lbl_elev.setText(msg)
+            if self.btn_profile.isChecked():
+                self._on_rulers()           # the profile panel says what it waits for
+
+    def _on_elev_done(self, res, err):
+        if self.sender() is not self._elev_worker:
+            return
+        if res is None:
+            self._elev_error = err or ""
+            if err:
+                self.lbl_elev.setText(err)
+            self._on_rulers()
+            return
+        self._elev_error = ""
+        if res["sol"] is self._solution:
+            self._elev_cache = res
+        else:
+            self._stop_elev_worker()        # placed differently meanwhile: start again
+        self._update_elevation()
+        self._on_rulers()                   # rulers' heights and profile
+
+    def _on_profile_toggled(self, on):
+        self._settings.setValue("lunar_solver/ruler_profile", bool(on))
+        self._update_elevation()            # the profile needs the heights
+        self._on_rulers()
+
+    def _profile_spec(self, ruler, ends=("A", "B")):
+        """A _paint_profile spec for one ruler: its profile, or a line saying
+        why there is none yet."""
+        sol = self._solution
+        if sol is None:
+            return dict(ends=ends, msg=self.tr("Solve the image to see the height profile."))
+        c = self._elev_ready()
+        if c is None:
+            if self._elev_worker is not None:
+                msg = self.tr("Working out the heights…")
+            else:
+                msg = getattr(self, "_elev_error", "") or self.tr("No heights yet.")
+            return dict(ends=ends, msg=msg)
+        prof = LE.ruler_profile(c["grid"], sol, ruler)
+        if prof is None:
+            return None
+        return dict(prof=prof, ends=ends, length=self._fmt_km(prof["length_km"]), lo=c["lo"], hi=c["hi"])
+
+    def _on_elev_finished(self):
+        if self.sender() is self._elev_worker:
+            self._elev_worker = None
 
     # ---------------- ruler ----------------
     def _fmt_km(self, km):
@@ -1565,9 +2472,14 @@ class LunarSolverDialog(QDialog):
         n = len(rulers)
         if n == 0:
             return []
+        c = None
         if sol is not None:
             ends = np.array([r[:2] for r in rulers] + [r[2:] for r in rulers], np.float64)
             lat, lon = sol.pixel_to_latlon(ends)
+            c = self._elev_ready()
+
+        def fh(v):
+            return LE.fmt_km(v, 0.01) if math.isfinite(v) else "—"
         out = []
         for i, (x0, y0, x1, y1) in enumerate(rulers):
             px = math.hypot(x1 - x0, y1 - y0)
@@ -1579,20 +2491,36 @@ class LunarSolverDialog(QDialog):
                 out.append(("%.0f px" % px, self.tr("Ruler: {0:.0f} px (an end is off the Moon)").format(px)))
                 continue
             dist = self._fmt_km(_surface_km(la0, lo0, la1, lo1))
-            out.append((dist, self.tr("Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}").format(
-                dist, px, self._fmt_latlon(la0, lo0), self._fmt_latlon(la1, lo1))))
+            text = self.tr("Ruler: {0} along the surface, {1:.0f} px, from {2} to {3}").format(
+                dist, px, self._fmt_latlon(la0, lo0), self._fmt_latlon(la1, lo1))
+            prof = LE.ruler_profile(c["grid"], sol, rulers[i]) if c is not None else None
+            if prof is not None and np.isfinite(prof["h"]).any():
+                hh = prof["h"]
+                text += self.tr("; height {0} km at the start, {1} km at the end, lowest {2} km, "
+                                "highest {3} km").format(fh(float(hh[0])), fh(float(hh[-1])),
+                                                         fh(float(np.nanmin(hh))), fh(float(np.nanmax(hh))))
+            out.append((dist, text))
         return out
 
     def _on_rulers(self):
-        texts = self._ruler_texts(self.view.rulers())
+        rulers = self.view.rulers()
+        texts = self._ruler_texts(rulers)
         self._ruler_readouts = [t for _, t in texts]
         self.view.set_ruler_labels([lab for lab, _ in texts])
         cur = self.view.current_ruler()
+        spec = None
+        if self.btn_profile.isChecked() and rulers and cur is not None and cur < len(rulers):
+            spec = self._profile_spec(rulers[cur])
+        self.view.set_profile(spec)
         text = self._ruler_readouts[cur] if cur is not None and cur < len(texts) else ""
         hint = not text
         if hint and self.view.has_image():
             if self.btn_measure.isChecked():
-                text = self.tr("Drag across the image to measure a distance. Every drag adds a ruler.")
+                text = self.tr("Drag across the image to measure a distance; every drag adds a ruler. Drag a "
+                               "ruler's end to adjust it, or right-click it to delete it.")
+            elif self._solution is not None:
+                text = self.tr("Measure distances: press Measure and drag across the image, or Shift+drag at "
+                               "any time. Right-click a feature for its details.")
             else:
                 text = self.tr("Measure distances: press Measure and drag across the image, or Shift+drag at any time.")
         if hint != self._ruler_hint_shown:   # only on a change: the readout updates on every mouse move
@@ -1613,6 +2541,13 @@ class LunarSolverDialog(QDialog):
             return
         menu.addAction(self.tr("Copy the measurement"),
                        lambda _=False, t=self._ruler_readouts[i]: QGuiApplication.clipboard().setText(t))
+        c = self._elev_ready()
+        rulers = self.view.rulers()
+        if c is not None and self._solution is not None and i < len(rulers):
+            prof = LE.ruler_profile(c["grid"], self._solution, rulers[i])
+            if prof is not None and np.isfinite(prof["h"]).any():
+                menu.addAction(self.tr("Copy the height profile (CSV)"),
+                               lambda _=False, t=LE.profile_csv(prof): QGuiApplication.clipboard().setText(t))
         menu.addAction(self.tr("Delete this ruler"), lambda _=False, k=i: self.view.delete_ruler(k))
         menu.addSeparator()
 
@@ -1826,26 +2761,75 @@ class LunarSolverDialog(QDialog):
         sol, doc = self._solution, self.doc
         if sol is None or doc is None or getattr(doc, "image", None) is None:
             return
+        rulers = self.view.rulers()
+        with_prof = self.btn_profile.isChecked() and bool(rulers)
+        c = self._elev_ready()
+        if (self.gb_elev.isChecked() or with_prof) and c is None:
+            self.lbl_status.setText(self.tr("The heights are still being worked out. Wait for them, or turn off "
+                                            "Elevation and Profile."))
+            return
         u8 = _display_rgb8(doc.image)
         h, w = u8.shape[:2]
-        qimg = _qimage_rgb(u8).convertToFormat(QImage.Format.Format_RGB888)
+        el = None
+        if self.gb_elev.isChecked():
+            el = self._elev_draw(c, shade=False)
+            if el.strength > 0:             # colours at full resolution, shaded by each pixel
+                u8 = self._tint_full(u8, c, el.strength)
         font_px = max(12, int(round(max(w, h) / 110.0)))
+        k = font_px / 11.0
+        if el is not None and el.has_lines():
+            u8 = el.burn_lines(np.ascontiguousarray(u8), k)
+        qimg = _qimage_rgb(u8).convertToFormat(QImage.Format.Format_RGB888)
         bounds = QRectF(0, 0, w, h)
         p = QPainter(qimg)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        taken = []
         _paint_items(p, self._feature_items(sol, self.spin_min_px.value()), 1.0, 0.0, 0.0,
-                     font_px=font_px, bounds=bounds)
+                     font_px=font_px, bounds=bounds, taken=taken)
+        if el is not None:
+            el.paint_labels(p, 1.0, 0.0, 0.0, k=k, bounds=bounds, taken=taken)
         # the rulers are part of the annotation: drawn on top, all alike, sized
-        # with the labels (the preview draws 11 px names and 13 px lengths)
-        rulers = self.view.rulers()
-        for ruler, (label, _) in zip(rulers, self._ruler_texts(rulers)):
-            _paint_ruler(p, 1.0, 0.0, 0.0, ruler, label, True, k=font_px / 11.0, bounds=bounds)
+        # with the labels (the preview draws 11 px names and 13 px lengths).
+        # With Profile on, the first few are lettered A-B, C-D ... and each
+        # gets its height profile, stacked bottom right.
+        n_prof = min(len(rulers), _MAX_EXPORT_PROFILES) if with_prof else 0
+        letters = [(chr(65 + 2 * i), chr(66 + 2 * i)) for i in range(n_prof)]
+        for i, (ruler, (label, _)) in enumerate(zip(rulers, self._ruler_texts(rulers))):
+            _paint_ruler(p, 1.0, 0.0, 0.0, ruler, label, True, k=k, bounds=bounds,
+                         ends=letters[i] if i < n_prof else None)
+        leg = el.paint_legend(p, bounds, k=k) if el is not None else None
+        for i in range(n_prof):
+            spec = self._profile_spec(rulers[i], ends=letters[i])
+            if spec is not None:
+                _paint_profile(p, _profile_rect(bounds, leg, k=k, index=i), spec, k=k)
         p.end()
+        if with_prof and len(rulers) > n_prof:
+            self.lbl_status.setText(self.tr("Only the first {0} rulers got a height profile.").format(n_prof))
         ptr = qimg.constBits()
         ptr.setsize(qimg.sizeInBytes())
         arr = np.frombuffer(ptr, np.uint8).reshape(h, qimg.bytesPerLine())[:, :3 * w].reshape(h, w, 3)
         out = arr.astype(np.float32) / np.float32(255.0)
         title = self.tr("{0} (lunar labels)").format(self._doc_title(doc))
+        # The copy is the image pixel for pixel, so the placement holds for it:
+        # it carries the source's header (capture time, site, camera, history;
+        # a save rebuilds the structural cards) and the solution (the live
+        # object, plus LUN* cards in the header a save writes) for this window,
+        # 3D Projection and a reopen.
+        meta = {"is_mono": False}
+        src_meta = getattr(doc, "metadata", None) or {}
+        for key in ("original_header", "fits_header", "header"):
+            hd = src_meta.get(key)
+            if hd is None:
+                continue
+            try:
+                meta[key] = copy.deepcopy(hd) if isinstance(hd, dict) else hd.copy()
+            except Exception:
+                traceback.print_exc()
+        try:
+            LS.store_solution_in_metadata(meta, sol)
+        except Exception:
+            traceback.print_exc()
+            meta["lunar_solution"] = sol
         dm = self._dm
         new = None
         # the new view becomes the active one: this window stays on the image
@@ -1854,9 +2838,9 @@ class LunarSolverDialog(QDialog):
         self._making_copy = True
         try:
             if hasattr(dm, "open_array"):
-                new = dm.open_array(out, metadata={"is_mono": False}, title=title)
+                new = dm.open_array(out, metadata=meta, title=title)
             elif hasattr(dm, "create_document"):
-                new = dm.create_document(image=out, metadata={"is_mono": False}, name=title)
+                new = dm.create_document(image=out, metadata=meta, name=title)
         except Exception as ex:
             self.lbl_status.setText(self.tr("Could not open the annotated image: {0}").format(ex))
         finally:
@@ -1884,5 +2868,6 @@ class LunarSolverDialog(QDialog):
             pass
         self._follow_conn = None
         self._edit_timer.stop()
+        self._stop_elev_worker()            # cancelled; released when it ends, never reports here
         self._watch_doc(None)
         super().closeEvent(ev)

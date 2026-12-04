@@ -13,8 +13,11 @@ all little-endian, n = 343 (336-1020 nm, 2 nm). DR4 files also carry
 metadata flux_encoding = "xph1".
 
 XPH1 halves the blob (617 vs 1,261 bytes on real spectra) at a relative
-error of ~2e-4 typical and 5e-4 worst for samples above 1% of the peak --
-two orders of magnitude below XP's own noise. The scale is needed because
+error of ~2e-4 typical and 5e-4 worst for samples above 1% of the peak.
+Against Gaia's own per-sample flux_error that is ~0.01 sigma typical and
+<= 0.2 sigma for the 0.1% worst samples (the peaks of the brightest, highest
+SNR stars), measured on DR4 region 000; far below XP's ~1% calibration
+systematics, and a passband integral averages it down further. The scale is needed because
 raw float16 can't hold the fluxes (1e-19..1e-11 W m^-2 nm^-1; its smallest
 normal number is 6e-5). The magic can't be mistaken for a DR3 blob: as a
 float32 it reads ~2.9e-9 W m^-2 nm^-1 at 336 nm, about 300x the brightest

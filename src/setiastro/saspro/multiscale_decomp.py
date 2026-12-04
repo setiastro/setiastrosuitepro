@@ -1222,6 +1222,8 @@ class MultiscaleDecompDialog(QDialog):
 
         self.view = _ZoomPanView(self.scene, on_view_changed=self._schedule_roi_preview)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.view.setToolTip(self.tr("Wheel to zoom, drag to pan. With Fast ROI preview on, only the "
+                                     "part you can see is recomputed."))
 
         # Base full-image item (keeps zoom/pan working)
         self.pix_base = QGraphicsPixmapItem()
@@ -1287,7 +1289,7 @@ class MultiscaleDecompDialog(QDialog):
 
         self.one_to_one_btn = QToolButton()
         self.one_to_one_btn.setIcon(QIcon.fromTheme("zoom-original"))
-        self.one_to_one_btn.setToolTip("1:1")
+        self.one_to_one_btn.setToolTip(self.tr("Zoom to 1:1 (one image pixel per screen pixel)"))
 
         self.zoom_out_btn.clicked.connect(lambda: (self.view.scale(0.8, 0.8), self._schedule_roi_preview()))
         self.zoom_in_btn.clicked.connect(lambda: (self.view.scale(1.25, 1.25), self._schedule_roi_preview()))
@@ -1357,6 +1359,21 @@ class MultiscaleDecompDialog(QDialog):
         form.addRow(self.cb_fast_roi_preview)
         form.addRow(self.tr("Mode:"), self.combo_mode)
         form.addRow(self.tr("Layer preview:"), self.combo_preview)
+        for _w, _t in ((self.spin_layers, self.tr(
+                           "How many detail layers the image is split into. Each holds detail about twice "
+                           "the size of the one before; anything larger stays in "
+                           "the residual R.")),
+                       (self.spin_sigma, self.tr(
+                           "Blur radius in pixels (Gaussian sigma) that splits off layer 1; each next layer "
+                           "doubles it. At 1.0 the layers split at about 1, 2, 4, 8... px.")),
+                       (self.combo_mode, self.combo_mode.toolTip()),
+                       (self.combo_preview, self.tr(
+                           "Show the final result, the residual, or one detail layer on its own "
+                           "(detail is shown around mid-gray, exaggerated 4×)."))):
+            _w.setToolTip(_t)
+            _lab = form.labelForField(_w)
+            if _lab is not None:
+                _lab.setToolTip(_t)
 
         right.addWidget(gb_global)
 
@@ -1370,6 +1387,10 @@ class MultiscaleDecompDialog(QDialog):
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(self.table.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(self.table.SelectionMode.SingleSelection)
+        self.table.setToolTip(self.tr(
+            "Click a row to edit that layer below. Untick On to leave a layer out; untick R to see the "
+            "detail only. Double-click a number to type it. Scale = the blur sigma in pixels that splits "
+            "off the layer."))
         v.addWidget(self.table)
         right.addWidget(gb_layers, stretch=1)
 
@@ -1377,6 +1398,8 @@ class MultiscaleDecompDialog(QDialog):
         gb_edit = QGroupBox(self.tr("Selected Layer"))
         ef = QFormLayout(gb_edit)
         self.lbl_sel = QLabel(self.tr("Layer: —"))
+        self.lbl_sel.setToolTip(self.tr("Click a row in the Layers table to choose which layer these "
+                                        "controls change."))
 
         # --- Spin boxes ---
         self.spin_gain = QDoubleSpinBox()
@@ -1453,6 +1476,11 @@ class MultiscaleDecompDialog(QDialog):
         dn_row.addWidget(self.slider_denoise)
         dn_row.addWidget(self.spin_denoise)
         ef.addRow(self.tr("Denoise:"), dn_row)
+        for _r, _w in ((gain_row, self.spin_gain), (thr_row, self.spin_thr),
+                       (amt_row, self.spin_amt), (dn_row, self.spin_denoise)):
+            _lab = ef.labelForField(_r)
+            if _lab is not None:
+                _lab.setToolTip(_w.toolTip())
 
         right.addWidget(gb_edit)
 
@@ -1461,6 +1489,12 @@ class MultiscaleDecompDialog(QDialog):
         self.btn_apply = QPushButton(self.tr("Apply to Document"))
         self.btn_detail_new = QPushButton(self.tr("Send to New Document"))
         self.btn_split_layers = QPushButton(self.tr("Split Layers to Documents"))
+        self.btn_apply.setToolTip(self.tr(
+            "Apply the result to the full image as one undoable step, then close."))
+        self.btn_detail_new.setToolTip(self.tr(
+            "Put the result in a new image window and leave this image unchanged."))
+        self.btn_split_layers.setToolTip(self.tr(
+            "Open each detail layer (around mid-gray, exaggerated 4×) and the residual as new images."))
         self.btn_reset = QPushButton(self.tr("Reset"))
         self.btn_reset.setToolTip(
             self.tr("Restore layer count, base sigma, mode, Linked RGB and every layer's\n"
@@ -2651,6 +2685,65 @@ class MultiscaleDecompDialog(QDialog):
                 return
             self._finish_commit(_action_compute(self._action_snapshot("apply")))
 
+    def _msd_detail(self, kind: str) -> None:
+        """Process console (Apply / Split Layers): the pyramid, the per-layer
+        ops with their thresholds in σ and in value, the reconstruction.
+        Reads only what the dialog already holds (cfgs, layer noise, keys)."""
+        try:
+            from setiastro.saspro.process_console import detail
+            key = self._cached_key or (self.layers, self.base_sigma)
+            n, s0 = int(key[0]), float(key[1])
+            noise = list(self._layer_noise or [])
+            mode = self.combo_mode.currentText()
+            linear = mode.strip().lower().startswith("linear")
+            by_index = (kind == "apply")       # Split never passed layer_index
+            lines = [f"c₀ = x,  c_k = G(c_k−1, σ₀·2^(k−1)),  w_k = c_k−1 − c_k   "
+                     f"{n} layers + residual c_{n}, σ₀ = {s0:.2f}, kernel 2·round(3σ)+1"]
+            if linear:
+                lines.append(f"{mode}: w'_k = gain·w_k")
+            else:
+                lines.append(f"{mode}: u = (1−d)·w + d·S(w, 3d·{'√2^(k−1)' if by_index else '1'}·σ_k),  "
+                             f"w' = gain·[(1−a)·u + a·S(u, T·σ_k)],  S = soft threshold")
+                ch = "" if self._orig_mono else " (on R)"
+                lines.append(f"σ_k = 1.4826·MAD(w_k){ch}, d = denoise, T = threshold, a = amount")
+            for i in range(n):
+                c = self.cfgs[i] if i < len(self.cfgs) else LayerCfg()
+                sk = s0 * (2 ** i)
+                ks = int(max(3, 2 * round(3 * sk) + 1)) | 1
+                head = f"L{i + 1}  σ {sk:.4g} ({ks}×{ks})"
+                if not c.enabled:
+                    lines.append(f"{head}   off (zeroed)")
+                    continue
+                parts = [head]
+                sig = float(noise[i]) if i < len(noise) else None
+                if not linear and sig is not None:
+                    parts.append(f"σ_k {sig:.5f}")
+                parts.append(f"gain {c.bias_gain:.3f}")
+                if not linear and sig is not None:
+                    if c.denoise > 0.0:
+                        sc = (2.0 ** i) ** 0.5 if by_index else 1.0
+                        parts.append(f"d {c.denoise:.2f} → t {c.denoise * 3.0 * sc * sig:.5f}")
+                    if c.thr > 0.0:
+                        parts.append(f"T {c.thr:.2f}σ = {c.thr * sig:.5f}, a {c.amount:.2f}")
+                lines.append("   ".join(parts))
+            if kind == "split":
+                lines.append(f"→ {n} documents clip(0.5 + 4·w'_k, 0, 1) and the residual clip(c_{n}, 0, 1)")
+            elif self.residual_enabled:
+                lines.append(f"out = clip(c_{n} + Σ w'_k, 0, 1)")
+            else:
+                lines.append("out = clip(0.5 + 4·Σ w'_k / n, 0, 1)   residual off: "
+                             "n = layers that are not all zero")
+            mid = self._active_mask_id()
+            if mid:
+                layer = (getattr(self._doc, "masks", {}) or {}).get(mid)
+                nm = getattr(layer, "name", None) or mid
+                lines.append(f"masked by '{nm}': out = x·(1 − m) + out·m"
+                             + ("   (outside it: 0.5 for layers, x for the residual)"
+                                if kind == "split" else ""))
+            detail(*lines)
+        except Exception:
+            pass
+
     def _finish_commit(self, out_final: np.ndarray):
         mid = self._active_mask_id()
         meta = {
@@ -2672,6 +2765,7 @@ class MultiscaleDecompDialog(QDialog):
         except Exception as e:
             QMessageBox.critical(self, self.tr("Multiscale Decomposition"), self.tr("Failed to write to document:\n{0}").format(e))
             return
+        self._msd_detail("apply")
 
         if hasattr(self.parent(), "_refresh_active_view"):
             try:
@@ -2855,6 +2949,7 @@ class MultiscaleDecompDialog(QDialog):
         try:
             r_meta = self._build_new_doc_metadata(r_title, res_final)
             dm.create_document(res_final, metadata=r_meta, name=r_title)
+            self._msd_detail("split")
         except Exception as e:
             QMessageBox.critical(
                 self,
@@ -3040,6 +3135,7 @@ class _MultiScaleDecompPresetDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Multiscale Decomposition — Preset"))
         init = dict(initial or {})
+        self._initial = init   # result_dict keeps keys this editor doesn't show (mode, residual)
 
         v = QVBoxLayout(self)
 
@@ -3063,6 +3159,18 @@ class _MultiScaleDecompPresetDialog(QDialog):
         form.addRow(self.tr("Layers:"), self.sp_layers)
         form.addRow(self.tr("Base sigma:"), self.sp_sigma)
         form.addRow("", self.cb_linked)
+        # Same wording as the Multiscale Decomposition dialog's tooltips.
+        for _w, _t in ((self.sp_layers, self.tr(
+                           "How many detail layers the image is split into. Each holds detail about twice "
+                           "the size of the one before; anything larger stays in "
+                           "the residual R.")),
+                       (self.sp_sigma, self.tr(
+                           "Blur radius in pixels (Gaussian sigma) that splits off layer 1; each next layer "
+                           "doubles it. At 1.0 the layers split at about 1, 2, 4, 8... px."))):
+            _w.setToolTip(_t)
+            _lab = form.labelForField(_w)
+            if _lab is not None:
+                _lab.setToolTip(_t)
 
         v.addWidget(gb)
 
@@ -3074,6 +3182,9 @@ class _MultiScaleDecompPresetDialog(QDialog):
         self.table.setHorizontalHeaderLabels(
             [self.tr("On"), self.tr("Layer"), self.tr("Gain"), self.tr("Thr (σ)"), self.tr("Amount"), self.tr("Denoise")]
         )
+        self.table.setToolTip(self.tr(
+            "Untick On to leave a layer out. Double-click a number to type it: Gain multiplies the "
+            "layer's detail, Thr is a threshold in units of the layer's noise, Amount and Denoise run 0-1."))
 
         self.table.verticalHeader().setVisible(False)
         lv.addWidget(self.table)
@@ -3093,6 +3204,9 @@ class _MultiScaleDecompPresetDialog(QDialog):
         cancel.clicked.connect(self.reject)
 
         self._populate_table(init)
+        # Rows follow Layers, like the main dialog's _on_layers_changed:
+        # existing rows keep their values, new rows get LayerCfg() defaults.
+        self.sp_layers.valueChanged.connect(self._on_layers_changed)
 
     def _populate_table(self, init: dict):
         layers = int(self.sp_layers.value())
@@ -3102,21 +3216,32 @@ class _MultiScaleDecompPresetDialog(QDialog):
 
         for i in range(layers):
             cfg = cfgs[i] if i < len(cfgs) else {}
+            self._fill_row(i, cfg)
 
-            # Enabled
-            chk = QTableWidgetItem("")
-            chk.setFlags(chk.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            chk.setCheckState(
-                Qt.CheckState.Checked if cfg.get("enabled", True)
-                else Qt.CheckState.Unchecked
-            )
-            self.table.setItem(i, 0, chk)
+    def _fill_row(self, i: int, cfg: dict):
+        # Enabled
+        chk = QTableWidgetItem("")
+        chk.setFlags(chk.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+        chk.setCheckState(
+            Qt.CheckState.Checked if cfg.get("enabled", True)
+            else Qt.CheckState.Unchecked
+        )
+        self.table.setItem(i, 0, chk)
 
-            self.table.setItem(i, 1, QTableWidgetItem(str(i + 1)))
-            self.table.setItem(i, 2, QTableWidgetItem(f"{float(cfg.get('gain',   1.0)):.2f}"))
-            self.table.setItem(i, 3, QTableWidgetItem(f"{float(cfg.get('thr',    0.0)):.2f}"))  # N·σ
-            self.table.setItem(i, 4, QTableWidgetItem(f"{float(cfg.get('amount', 0.0)):.2f}"))
-            self.table.setItem(i, 5, QTableWidgetItem(f"{float(cfg.get('denoise',0.0)):.2f}"))
+        self.table.setItem(i, 1, QTableWidgetItem(str(i + 1)))
+        self.table.setItem(i, 2, QTableWidgetItem(f"{float(cfg.get('gain',   1.0)):.2f}"))
+        self.table.setItem(i, 3, QTableWidgetItem(f"{float(cfg.get('thr',    0.0)):.2f}"))  # N·σ
+        self.table.setItem(i, 4, QTableWidgetItem(f"{float(cfg.get('amount', 0.0)):.2f}"))
+        self.table.setItem(i, 5, QTableWidgetItem(f"{float(cfg.get('denoise',0.0)):.2f}"))
+
+    def _on_layers_changed(self, n: int):
+        old = self.table.rowCount()
+        n = int(n)
+        self.table.setRowCount(n)          # dropping rows forgets them, as the main dialog does
+        d = LayerCfg()
+        for i in range(old, n):
+            self._fill_row(i, {"enabled": d.enabled, "gain": d.bias_gain, "thr": d.thr,
+                               "amount": d.amount, "denoise": d.denoise})
 
 
 
@@ -3143,28 +3268,14 @@ class _MultiScaleDecompPresetDialog(QDialog):
             })
 
 
-        return {
+        out = dict(self._initial)   # keep "mode" / "residual" from the tool's grip
+        out.update({
             "layers": layers,
             "base_sigma": float(self.sp_sigma.value()),
             "linked_rgb": bool(self.cb_linked.isChecked()),
             "layers_cfg": out_layers,
-        }
-def closeEvent(self, ev):
-    self._closing = True
-    try:
-        if hasattr(self, "_preview_timer"):
-            self._preview_timer.stop()
-        if hasattr(self, "_busy_show_timer"):
-            self._busy_show_timer.stop()
-        # Optional: disconnect scrollbars to stop ROI scheduling
-        try:
-            self.view.horizontalScrollBar().valueChanged.disconnect(self._schedule_roi_preview)
-            self.view.verticalScrollBar().valueChanged.disconnect(self._schedule_roi_preview)
-        except Exception:
-            pass
-    except Exception:
-        pass
-    super().closeEvent(ev)
+        })
+        return out
 
 
 # ──────────────────────────────────────────────────────────────────────────────

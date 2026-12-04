@@ -1588,6 +1588,11 @@ def _esd_run_peel(torch, dev, vals_c, state, crit, F, max_out, use_graph):
         with _ESD_GRAPH_LOCK:
             entry = _ESD_GRAPH_CACHE.get(key)
             if entry is None:
+                # Evict BEFORE capturing. Each entry holds a stack-sized buffer
+                # and ~256 KB of driver memory per frame (838 MB at 3351
+                # frames); clearing after the capture briefly held three.
+                if len(_ESD_GRAPH_CACHE) >= _ESD_GRAPH_CACHE_MAX:
+                    _ESD_GRAPH_CACHE.clear()
                 vals_buf = vals_c.clone()
                 crit_buf = crit.clone()
                 st_in = tuple(v.clone() for v in state)
@@ -1606,8 +1611,6 @@ def _esd_run_peel(torch, dev, vals_c, state, crit, F, max_out, use_graph):
                     for _ in range(max_out):
                         out = _esd_peel_step(torch, vals_buf, *out, crit_buf, F)
                     st_out = out
-                if len(_ESD_GRAPH_CACHE) >= _ESD_GRAPH_CACHE_MAX:
-                    _ESD_GRAPH_CACHE.clear()
                 entry = (g, st_in, st_out, vals_buf, crit_buf)
                 _ESD_GRAPH_CACHE[key] = entry
 
@@ -1685,6 +1688,74 @@ def _finalize(torch, out, rej, reduce_rej_maps, *, return_device=False,
     if isinstance(maps, tuple):
         return out.cpu().numpy(), tuple(m.cpu().numpy() for m in maps)
     return out.cpu().numpy(), maps.cpu().numpy()
+
+
+# Peak VRAM of one reducer call as a multiple of the band's float32 stack bytes
+# (frames x rows x width x channels x 4), upload included. Measured 2026-12-02
+# on a 3070 Ti, torch 2.10, at 512 and 3351 frames colour and 24 frames mono:
+#   Winsorized 5.5-6.0x   Kappa-Sigma, Mod-Z 6.8-7.3x   ESD 7.5-9.8x
+#   Trimmed Mean 9.0-9.6x   Biweight 7.9-10.3x   medians, average, max 3.4-6.6x
+# The high end of each range is the shallow mono stack, where the per-pixel
+# outputs weigh more against the frame count. On top of that, TileSession's
+# second upload slot is one more stack, and ESD's graph cache holds a second
+# stack-sized buffer (the image's last, shorter band). One factor of 12 covers
+# every algorithm.
+_BAND_VRAM_FACTOR = 12.0
+# Share of the free VRAM a band may plan on; the rest is slack for the caching
+# allocator's rounding and for whatever else is on the card.
+_BAND_VRAM_SHARE = 0.80
+# A captured ESD graph also takes driver memory outside torch's allocator,
+# set by its peel-step count (half the frames), not by the band: measured
+# 28 MB at 64 frames, 258 MB at 1000, 838 MB at 3351 (3070 Ti, Windows).
+_ESD_GRAPH_FIXED_BYTES = 16 * 2**20
+_ESD_GRAPH_BYTES_PER_FRAME = 256 * 2**10
+
+
+def band_rows_vram_cap(n_frames, width, channels, algo=None):
+    """Most full-width rows one GPU band can hold without outgrowing free VRAM.
+
+    Returns (rows, free_bytes), or (None, None) when there is nothing to
+    measure: torch not loaded yet, CPU, DirectML, MPS. `algo` adds ESD's
+    graph memory, which does not shrink with the band.
+
+    Windows does not run out of VRAM. WDDM pages the overflow into shared
+    system memory over PCIe and the reducer slows ~40x instead of failing, so
+    a band has to be sized to fit before it is built; there is no error to
+    catch afterwards. A user's 3351-frame colour stack (1080 px wide) at 64
+    rows wanted ~15 GB on a 12 GB card and integrated at 9 Mpx/s, against
+    400 Mpx/s at 24 rows.
+    """
+    try:
+        torch = _TORCH
+        dev = _device()
+        if torch is None or dev is None:
+            return None, None
+        if dev.type == "cuda":
+            # Hand back what the caching allocator holds from the last group
+            # first. Counting it as free was wrong: its blocks are cut for the
+            # last band's shapes, and on WDDM the allocator never sees the OOM
+            # that would make it release them, so a deeper group's band went
+            # to fresh memory beside them (3015 frames after 3351: 0.46 GB left).
+            try:
+                torch.cuda.empty_cache()
+            except Exception:
+                pass
+            free_b, _total = torch.cuda.mem_get_info(dev)
+        elif dev.type == "xpu" and hasattr(getattr(torch, "xpu", None), "mem_get_info"):
+            free_b, _total = torch.xpu.mem_get_info(dev)
+        else:
+            return None, None
+        usable = float(free_b)
+        if (algo == "Extreme Studentized Deviate (ESD)" and dev.type == "cuda"
+                and int(n_frames) >= _ESD_GRAPH_MIN_FRAMES):
+            usable -= _ESD_GRAPH_CACHE_MAX * (
+                _ESD_GRAPH_FIXED_BYTES + _ESD_GRAPH_BYTES_PER_FRAME * float(n_frames))
+        per_row = (float(max(1, n_frames)) * float(max(1, width))
+                   * float(max(1, channels)) * 4.0 * _BAND_VRAM_FACTOR)
+        rows = int(max(0.0, usable) * _BAND_VRAM_SHARE // per_row)
+        return max(1, rows), int(free_b)
+    except Exception:
+        return None, None
 
 
 DEBUG_INTEGRATION_ONLY = False   # <-- set True: reducer returns a ZEROED rejection map (out left untouched)

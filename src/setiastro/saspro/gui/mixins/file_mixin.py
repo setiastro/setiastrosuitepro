@@ -270,6 +270,35 @@ class FileMixin:
             return "." + fmt
         return ""
 
+    def _confirm_adjusted_filename(self, before: str, path: str) -> bool:
+        """The name typed in the save dialog was changed to a safe form, so the
+        dialog's own overwrite question was about a different file. Confirm the
+        name that will be written; overwriting is red. True = save."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        final = os.path.basename(path)
+        text = self.tr("The filename was changed to a safe form:\n\n  {typed}\n-> {final}") \
+            .replace("{typed}", os.path.basename(before)).replace("{final}", final)
+        if os.path.exists(path):
+            text += "\n\n" + self.tr('"{name}" already exists in that folder.').replace("{name}", final)
+            act = Action("save", self.tr("Overwrite"), "risky",
+                         self.tr('Replaces the existing "{name}".').replace("{name}", final))
+        else:
+            act = Action("save", self.tr("Save"), "recommended",
+                         self.tr('Saves it as "{name}".').replace("{name}", final))
+        return ask_action(self, self.tr("Filename adjusted"), text, [act]) == "save"
+
+    def _pick_moved_file(self, old_path: str, title: str, filters: str) -> str:
+        """File picker for a file that is no longer where a list remembers it,
+        opened in the nearest folder that still exists. '' = cancelled."""
+        start = os.path.dirname(old_path)
+        while start and not os.path.isdir(start):
+            parent = os.path.dirname(start)
+            start = "" if parent == start else parent
+        name = os.path.basename(old_path)
+        path, _ = QFileDialog.getOpenFileName(
+            self, title, os.path.join(start, name) if start else name, filters)
+        return path or ""
+
     def _load_recent_lists(self):
         """Load recent files and projects from settings."""
         if not hasattr(self, "settings"):
@@ -555,20 +584,7 @@ class FileMixin:
         path, ext_norm = _normalize_save_path_chosen_filter(path, selected_filter)
 
         if os.path.basename(before) != os.path.basename(path):
-            note = ""
-            if os.path.exists(path):
-                note = self.tr('\n\n"{name}" already exists and will be OVERWRITTEN.') \
-                    .replace("{name}", os.path.basename(path))
-            resp = QMessageBox.warning(
-                self, self.tr("Filename adjusted"),
-                self.tr("The filename was changed to a safe form:\n\n  {typed}\n-> {final}{note}\n\nSave with this name?")
-                    .replace("{typed}", os.path.basename(before))
-                    .replace("{final}", os.path.basename(path))
-                    .replace("{note}", note),
-                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Cancel,
-            )
-            if resp != QMessageBox.StandardButton.Save:
+            if not self._confirm_adjusted_filename(before, path):
                 return
             self._log(f"Adjusted filename for safety:\n  {before}\n-> {path}")
 
@@ -886,20 +902,7 @@ class FileMixin:
         #sasprompt fired on the name the user TYPED — which may differ from what we're
         # about to write. Warn here so we don't silently clobber a different file.
         if os.path.basename(before) != os.path.basename(path):
-            note = ""
-            if os.path.exists(path):
-                note = self.tr('\n\n"{name}" already exists and will be OVERWRITTEN.') \
-                    .replace("{name}", os.path.basename(path))
-            resp = QMessageBox.warning(
-                self, self.tr("Filename adjusted"),
-                self.tr("The filename was changed to a safe form:\n\n  {typed}\n-> {final}{note}\n\nSave with this name?")
-                    .replace("{typed}", os.path.basename(before))
-                    .replace("{final}", os.path.basename(path))
-                    .replace("{note}", note),
-                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Cancel,
-            )
-            if resp != QMessageBox.StandardButton.Save:
+            if not self._confirm_adjusted_filename(before, path):
                 return
             self._log(f"Adjusted filename for safety:\n  {before}\n-> {path}")
 
@@ -986,15 +989,26 @@ class FileMixin:
         if not path:
             return
         if not os.path.exists(path):
-            if QMessageBox.question(
-                self,
-                self.tr("File not found"),
-                self.tr("The file does not exist:\n{path}\n\nRemove it from the recent images list?").replace("{path}", path),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            ) == QMessageBox.StandardButton.Yes:
-                self._recent_image_paths = [p for p in self._recent_image_paths if p != path]
-                self._save_recent_lists()
-                self._rebuild_recent_menus()
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(
+                self, self.tr("File not found"),
+                self.tr("This file is no longer there (moved, renamed or deleted):\n{path}").replace("{path}", path),
+                [Action("remove", self.tr("Remove from List"), "recommended",
+                        self.tr("Takes it off the recent images list.")),
+                 Action("locate", self.tr("Locate…"), "neutral",
+                        self.tr("Pick the file where it is now. It opens and takes this "
+                                "entry's place in the list."))])
+            if choice == "locate":
+                new_path = self._pick_moved_file(path, self.tr("Locate Image"), "All Files (*)")
+                if not new_path:
+                    return
+            elif choice != "remove":
+                return
+            self._recent_image_paths = [p for p in self._recent_image_paths if p != path]
+            self._save_recent_lists()
+            self._rebuild_recent_menus()
+            if choice == "locate":
+                self._open_recent_image(new_path)
             return
 
         try:
@@ -1009,15 +1023,27 @@ class FileMixin:
         if not path:
             return
         if not os.path.exists(path):
-            if QMessageBox.question(
-                self,
-                self.tr("Project not found"),
-                self.tr("The project file does not exist:\n{path}\n\nRemove it from the recent projects list?").replace("{path}", path),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            ) == QMessageBox.StandardButton.Yes:
-                self._recent_project_paths = [p for p in self._recent_project_paths if p != path]
-                self._save_recent_lists()
-                self._rebuild_recent_menus()
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(
+                self, self.tr("Project not found"),
+                self.tr("This project file is no longer there (moved, renamed or deleted):\n{path}").replace("{path}", path),
+                [Action("remove", self.tr("Remove from List"), "recommended",
+                        self.tr("Takes it off the recent projects list.")),
+                 Action("locate", self.tr("Locate…"), "neutral",
+                        self.tr("Pick the project where it is now. It loads and takes this "
+                                "entry's place in the list."))])
+            if choice == "locate":
+                new_path = self._pick_moved_file(path, self.tr("Locate Project"),
+                                                 "SetiAstro Project (*.sas)")
+                if not new_path:
+                    return
+            elif choice != "remove":
+                return
+            self._recent_project_paths = [p for p in self._recent_project_paths if p != path]
+            self._save_recent_lists()
+            self._rebuild_recent_menus()
+            if choice == "locate":
+                self._open_recent_project(new_path)
             return
 
         if not self._prepare_for_project_load(self.tr("Load Project")):
@@ -1132,7 +1158,8 @@ class FileMixin:
 
     def _new_project(self):
         if not self._confirm_discard(title=self.tr("New Project"),
-                                    msg=self.tr("Start a new project? This closes all views and clears desktop shortcuts.")):
+                                    msg=self.tr("Start a new project? This closes all views and clears desktop shortcuts."),
+                                    action_label=self.tr("Start New Project")):
             return
 
         # Close views + docs + shelf
@@ -1289,20 +1316,7 @@ class FileMixin:
                 path = os.path.splitext(path)[0] + _typed_ext
 
         if os.path.basename(before) != os.path.basename(path):
-            note = ""
-            if os.path.exists(path):
-                note = self.tr('\n\n"{name}" already exists and will be OVERWRITTEN.') \
-                    .replace("{name}", os.path.basename(path))
-            resp = QMessageBox.warning(
-                self, self.tr("Filename adjusted"),
-                self.tr("The filename was changed to a safe form:\n\n  {typed}\n-> {final}{note}\n\nSave with this name?")
-                    .replace("{typed}", os.path.basename(before))
-                    .replace("{final}", os.path.basename(path))
-                    .replace("{note}", note),
-                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Cancel,
-            )
-            if resp != QMessageBox.StandardButton.Save:
+            if not self._confirm_adjusted_filename(before, path):
                 return
             self._log(f"Adjusted filename for safety:\n  {before}\n-> {path}")
 

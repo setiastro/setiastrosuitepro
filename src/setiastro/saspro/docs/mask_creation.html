@@ -58,7 +58,7 @@
 <div class="hero">
 <p>The core idea: <b>shapes define where, detectors define what</b>. The final mask is the pixel-wise product of a binary shape mask and a content-driven floating-point mask:</p>
 <div class="matheq-hero">M_{\mathrm{final}}(x,y) = M_{\mathrm{shape}}(x,y) \cdot M_{\mathrm{content}}(x,y)</div>
-<p>If no shapes are drawn, the shape mask is zero everywhere and the final mask is zero &mdash; use <b>Select Entire Image</b> to put a shape over the whole frame when you want a content-only mask. Edge Blur is applied once, after the product, as a final Gaussian smoothing stage.</p>
+<p>If no shapes are drawn, the whole frame is used: the shape mask is one everywhere, so a content-driven mask (Range, Star, Colour, etc.) covers the whole image without drawing anything. <b>Select Entire Image</b> does the same thing with a visible full-frame shape. Edge Blur is applied once, after the product, as a final Gaussian smoothing stage.</p>
 </div>
 
 <div class="toc">
@@ -90,7 +90,8 @@
 <code>+</code> / <code>=</code> &mdash; Zoom in on the live-preview panel (when it has focus).<br>
 <code>-</code> &mdash; Zoom out on the live-preview panel.<br>
 <code>F</code> &mdash; Fit live-preview to window.<br>
-<code>Ctrl+Wheel</code> &mdash; Zoom the drawing canvas (slower, finer step).<br>
+<code>Wheel</code> &mdash; Zoom the drawing canvas at the cursor (<code>Ctrl+Wheel</code> zooms in bigger steps).<br>
+<code>Middle-drag</code> or <code>Space</code>+drag &mdash; Pan the drawing canvas. While <code>Space</code> is held, the left button pans instead of drawing or moving shapes.<br>
 <code>Middle/Right-drag</code> &mdash; Pan the live-preview panel.
 </div>
 <p><b>Undo Shape</b> and <b>Clear Shapes</b> both exist as explicit buttons. Undo removes just the last shape and refreshes the live preview; Clear removes every shape and refreshes.</p>
@@ -100,7 +101,7 @@
 <p>Linear astronomical data is almost black on screen &mdash; nebula structure sits in the bottom few percent of the range, and drawing a shape around an invisible target is unpleasant. The <b>Toggle Display Stretch</b> button swaps the canvas background to a stretched copy of the image so you can see what you're drawing on.</p>
 <div class="tip"><b>Display stretch does not change mask math.</b> The stretched image is only used for the on-screen pixmap. The mask generators (Range Selection, Diffuse Structure, Star Mask, Lightness, Chrominance, Colour masks) all run against the <i>original</i> floating-point data. A mask built against the stretched view is identical bit-for-bit to one built against the linear view with the same control settings.</div>
 <p>The display stretch uses SASpro's <code>stretch_color_image</code> with a target median of 0.25 and unlinked channels when the input is RGB; for mono input, it uses a simple scale-to-target-median followed by a square-root curve. The stretch is applied once when the toggle flips on, and the view transform (zoom / centre) is preserved so toggling doesn't make the view jump.</p>
-<p>Canvas zoom works three ways: the <b>Zoom In</b>, <b>Zoom Out</b>, and <b>Fit to Preview</b> buttons at the top of the dialog; <code>Ctrl+Wheel</code> over the canvas; and the <code>+</code>&nbsp;/&nbsp;<code>&minus;</code>&nbsp;/&nbsp;<code>F</code> shortcuts in the live-preview panel. The canvas uses a cosmetic pen for shape outlines, so lines stay 2&nbsp;px wide on screen at every zoom level &mdash; you don't get hair-thin lines at 800% zoom.</p>
+<p>Canvas zoom works three ways: the <b>Zoom In</b>, <b>Zoom Out</b>, and <b>Fit to Preview</b> buttons at the top of the dialog; the mouse wheel over the canvas; and the <code>+</code>&nbsp;/&nbsp;<code>&minus;</code>&nbsp;/&nbsp;<code>F</code> shortcuts in the live-preview panel. To pan the zoomed canvas, drag with the middle mouse button, or hold <code>Space</code> and drag with the left button (nothing is drawn while <code>Space</code> is held). The canvas uses a cosmetic pen for shape outlines, so lines stay 2&nbsp;px wide on screen at every zoom level &mdash; you don't get hair-thin lines at 800% zoom.</p>
 
 <h2 id="s3">3. Live preview overlay</h2>
 <p>With <b>Show mask on image</b> ticked (next to the display-stretch button; on by default, remembered), the drawing canvas itself is tinted red where the current mask selects the image, and the tint updates as you change settings or shapes. Untick it to get the floating <b>Live Mask Preview</b> window instead, which shows the same red overlay on a copy of the image.</p>
@@ -113,7 +114,7 @@
 <p>Edge Blur and the Range Selection sliders have value boxes beside them: type a value, or use the arrows, and the slider follows.</p>
 
 <h2 id="s4">4. Binary mask</h2>
-<p>The simplest mode. The final mask is just the rasterised shape mask &mdash; 1.0 inside any drawn polygon or ellipse, 0.0 outside. Edge Blur is still applied if non-zero, giving a feathered binary selection.</p>
+<p>The simplest mode. The final mask is just the rasterised shape mask &mdash; 1.0 inside any drawn polygon or ellipse, 0.0 outside (with no shapes drawn, 1.0 over the whole frame). Edge Blur is still applied if non-zero, giving a feathered binary selection.</p>
 <p>Use Binary when you want a clean geometric region (e.g. a rectangle around a galaxy for star removal, a ring around a comet nucleus) with no content-dependent fine-tuning.</p>
 
 <h2 id="s5">5. Range selection</h2>

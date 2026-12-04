@@ -228,6 +228,13 @@ def apply_ghs_via_preset(main_window, doc, preset: Dict):
         "mask_blend": "m*out + (1-m)*src",
     }
     doc.apply_edit(out01.astype(np.float32, copy=False), metadata=meta, step_name=step)
+    try:   # process console: the same lines as the dialog's Apply
+        from setiastro.saspro.ghs_dialog_pro import describe_hyperbolic_stretch
+        describe_hyperbolic_stretch(params, lut01,
+                                    out01.ndim == 2 or (out01.ndim == 3 and out01.shape[2] == 1),
+                                    mname if mask is not None else None)
+    except Exception:
+        pass
 
 
 # ---------- open dialog seeded from preset ----------

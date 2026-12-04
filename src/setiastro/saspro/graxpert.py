@@ -51,6 +51,11 @@ class GraXpertOperationDialog(QDialog):
         self.rb_bg  = QRadioButton(self.tr("Remove gradient"))
         self.rb_dn  = QRadioButton(self.tr("Denoise"))
         self.rb_bg.setChecked(True)
+        self.rb_bg.setToolTip(self.tr(
+            "Runs GraXpert's AI background extraction to remove sky gradients such as light "
+            "pollution. GraXpert must be installed separately (graxpert.com)."))
+        self.rb_dn.setToolTip(self.tr(
+            "Runs GraXpert's AI denoiser. GraXpert must be installed separately (graxpert.com)."))
 
         # param widgets
         self.spin = QDoubleSpinBox()
@@ -69,11 +74,18 @@ class GraXpertOperationDialog(QDialog):
         self.model_combo.addItem(self.tr("Latest (auto)"), "")     # omit -ai_version
         for v in ["3.0.2", "3.0.1", "3.0.0", "2.0.0", "1.1.0", "1.0.0"]:
             self.model_combo.addItem(v, v)
+        tip = self.tr("GraXpert AI model version used for Denoise. Latest (auto) lets GraXpert "
+                      "choose; pick a version to get the same result every time.")
+        self.model_label.setToolTip(tip)
+        self.model_combo.setToolTip(tip)
 
         # GPU toggle (persists via QSettings if available; the saved value is
         # loaded at the end of __init__, after the factory snapshot)
         self.cb_gpu = QCheckBox(self.tr("Use GPU acceleration"))
         self.cb_gpu.setChecked(True)
+        self.cb_gpu.setToolTip(self.tr(
+            "Lets GraXpert run on your GPU. Turn off if GraXpert fails with GPU errors; the CPU "
+            "is slower. Remembered between sessions."))
 
 
         # layout
@@ -88,6 +100,10 @@ class GraXpertOperationDialog(QDialog):
         # switch label/defaults and enable/disable model picker
         def _to_bg():
             self.param_label.setText(self.tr("Smoothing (0–1):"))
+            tip = self.tr("How smooth GraXpert's background model is. Higher = follows only broad "
+                          "gradients; lower = also follows smaller variations. 0.10 is the default.")
+            self.param_label.setToolTip(tip)
+            self.spin.setToolTip(tip)
             # If param was the denoise default, flip back to smoothing default
             self.spin.setValue(0.10 if abs(self.spin.value() - 0.50) < 1e-6 else self.spin.value())
             self.model_label.setEnabled(False)
@@ -95,6 +111,10 @@ class GraXpertOperationDialog(QDialog):
 
         def _to_dn():
             self.param_label.setText(self.tr("Strength (0–1):"))
+            tip = self.tr("How strongly GraXpert suppresses noise. Higher = smoother, with less "
+                          "fine detail. 0.50 is the default.")
+            self.param_label.setToolTip(tip)
+            self.spin.setToolTip(tip)
             # If param was the smoothing default, flip to denoise default
             self.spin.setValue(0.50 if abs(self.spin.value() - 0.10) < 1e-6 else self.spin.value())
             self.model_label.setEnabled(True)
@@ -277,12 +297,20 @@ def remove_gradient_with_graxpert(main_window, target_doc=None, seed_preset=None
             pass
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(
-            main_window,
-            _tr("No Image"),
-            _tr("Please load an image before removing the gradient.")
-        )
-        return
+        # Offer File > Open (the main window's prompt); once an image is open,
+        # carry on with it.
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if callable(prompt):
+            if not prompt("GraXpert"):
+                return
+            doc = getattr(main_window, "_active_doc", None)
+            if callable(doc):
+                doc = doc()
+        if doc is None or getattr(doc, "image", None) is None:
+            if not callable(prompt):
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(main_window, _tr("No Image"))
+            return
 
     # 2) smoothing/denoise prompt — NON-MODAL. The dialog runs itself on OK
     #    (see _graxpert_run_from_dialog wired below); we retain a reference on
@@ -316,8 +344,16 @@ def _graxpert_run_from_dialog(main_window, doc, op_dlg):
     except Exception:
         pass
 
-    # 3) resolve GraXpert executable
-    exe = _resolve_graxpert_exec(main_window)
+    # 3) resolve GraXpert executable; not there -> offer to locate or get it
+    exe = _resolve_graxpert_exec(main_window, interactive=True)
+    if not exe:
+        exe = _offer_graxpert_setup(main_window, _tr(
+            "GraXpert was not run: no GraXpert program was selected. GraXpert is a "
+            "separate program from graxpert.com."))
+    elif not _graxpert_exe_found(exe):
+        exe = _offer_graxpert_setup(main_window, _tr(
+            "SASpro can't find the GraXpert program ({0}). GraXpert is a separate "
+            "program from graxpert.com.").format(exe))
     if not exe:
         return
 
@@ -328,25 +364,26 @@ def _graxpert_run_from_dialog(main_window, doc, op_dlg):
     except Exception:
         pass
 
-    # 🔁 NEW: record this as a replayable headless-style command
+    # 🔁 NEW: record this as a replayable headless-style command. The same
+    # preset rides along with the run (replay_preset below), so a Retry on CPU
+    # can re-record what actually ran and the edit's metadata carries it.
+    preset = {
+        "op": operation,           # "background" or "denoise"
+        "gpu": bool(use_gpu),
+    }
+    if operation == "background":
+        preset["smoothing"] = float(param)
+    else:
+        preset["strength"] = float(param)
+        if ai_version:
+            preset["ai_version"] = ai_version
     try:
         remember = getattr(main_window, "remember_last_headless_command", None)
         if remember is None:
             remember = getattr(main_window, "_remember_last_headless_command", None)
 
         if callable(remember):
-            preset = {
-                "op": operation,           # "background" or "denoise"
-                "gpu": bool(use_gpu),
-            }
-            if operation == "background":
-                preset["smoothing"] = float(param)
-                desc = "GraXpert Gradient Removal"
-            else:
-                preset["strength"] = float(param)
-                if ai_version:
-                    preset["ai_version"] = ai_version
-                desc = "GraXpert Denoise"
+            desc = "GraXpert Gradient Removal" if operation == "background" else "GraXpert Denoise"
 
             remember("graxpert", preset, description=desc)
 
@@ -405,6 +442,7 @@ def _graxpert_run_from_dialog(main_window, doc, op_dlg):
         target_doc=doc,
         op_label=op_label,
         meta_extras=meta_extras,
+        replay_preset=dict(preset),
     )
 
 
@@ -430,19 +468,114 @@ def _resolve_macos_app_bundle(path: str) -> str:
                 return candidate
     return path  # give up and return as-is
 
-def _resolve_graxpert_exec(main_window) -> str | None:
-    path = None
+
+def _clean_tool_path(path) -> str:
+    """A path as typed or pasted into Preferences: no quotes round it
+    (Explorer's Copy as path), %VARS% and ~ expanded."""
+    p = str(path or "").strip().strip('"').strip("'").strip()
+    if not p:
+        return ""
+    return os.path.normpath(os.path.expandvars(os.path.expanduser(p)))
+
+
+# The program's names: GraXpert.exe from the installer (3.x, .msi), and
+# GraXpert-win64.exe, the 2.x download and the name the GraXpert README uses.
+_GRAXPERT_WIN_NAMES = ("GraXpert.exe", "GraXpert-win64.exe")
+
+
+def _graxpert_in_folder(folder: str) -> str | None:
+    """The GraXpert program in a folder someone pointed at (a GraXpert
+    install folder), or None."""
+    sysname = platform.system()
+    try:
+        if sysname == "Windows":
+            for name in _GRAXPERT_WIN_NAMES:
+                p = os.path.join(folder, name)
+                if os.path.isfile(p):
+                    return p
+            hits = sorted(glob.glob(os.path.join(folder, "GraXpert*.exe")))
+            return hits[0] if hits else None
+        if sysname == "Darwin":
+            app = os.path.join(folder, "GraXpert.app")
+            if os.path.isdir(app):
+                p = _resolve_macos_app_bundle(app)
+                return p if os.path.isfile(p) else None
+        for p in sorted(glob.glob(os.path.join(folder, "GraXpert*"))):
+            if os.path.isfile(p) and os.access(p, os.X_OK):
+                return p
+    except Exception:
+        pass
+    return None
+
+
+def _find_graxpert_windows(near: str | None = None) -> str | None:
+    """GraXpert on Windows, best guess first: beside a Preferences path that
+    isn't there (its folder, a GraXpert folder in it: "C:\\Program Files\\
+    GraXpert-win64.exe" finds C:\\Program Files\\GraXpert\\GraXpert.exe), on
+    PATH, then where the GraXpert installer puts it (per user, per machine)."""
+    if near:
+        base = near if os.path.isdir(near) else os.path.dirname(near)
+        if base and os.path.isdir(base):
+            hit = _graxpert_in_folders(
+                [base] + sorted(glob.glob(os.path.join(base, "GraXpert*"))))
+            if hit:
+                return hit
+    for name in _GRAXPERT_WIN_NAMES:
+        try:
+            hit = shutil.which(name)
+        except Exception:
+            hit = None
+        if hit:
+            return hit
+    local = os.environ.get("LOCALAPPDATA", "")
+    folders = []
+    for root in (os.path.join(local, "Programs") if local else "",
+                 os.environ.get("ProgramFiles", ""),
+                 os.environ.get("ProgramW6432", ""),
+                 os.environ.get("ProgramFiles(x86)", "")):
+        if root and os.path.isdir(root):
+            folders += sorted(glob.glob(os.path.join(root, "GraXpert*")))
+    return _graxpert_in_folders(folders)
+
+
+def _graxpert_in_folders(folders) -> str | None:
+    seen = set()
+    for f in folders:
+        key = os.path.normcase(os.path.abspath(f))
+        if key in seen or not os.path.isdir(f):
+            continue
+        seen.add(key)
+        hit = _graxpert_in_folder(f)
+        if hit:
+            return hit
+    return None
+
+
+def _resolve_graxpert_exec(main_window, interactive: bool = False,
+                           headless: bool = False) -> str | None:
+    """interactive: the GraXpert dialog's run, which offers its own fixes
+    (_offer_graxpert_setup) when no program is picked here.
+    headless: a preset / bundle / script run, which must not stop on a file
+    picker; None when no program is known (the caller logs why)."""
+    saved = None
     if hasattr(main_window, "settings"):
         try:
-            path = main_window.settings.value("paths/graxpert", type=str)
+            saved = main_window.settings.value("paths/graxpert", type=str)
         except Exception:
-            path = None
+            saved = None
 
+    # Preferences > GraXpert executable: the program, or the folder it is in.
+    path = _clean_tool_path(saved)
     if path:
         # macOS: auto-resolve .app bundles to the actual binary
         if platform.system() == "Darwin":
             path = _resolve_macos_app_bundle(path)
-        if os.path.exists(path):
+        if os.path.isdir(path):
+            found = _graxpert_in_folder(path)
+            if found:
+                _ensure_exec_bit(found)
+                return found
+        elif os.path.isfile(path):
             _ensure_exec_bit(path)
             return path
 
@@ -450,6 +583,22 @@ def _resolve_graxpert_exec(main_window) -> str | None:
     default = Config.get_graxpert_default_path()
 
     if sysname == "Windows":
+        # Not there (a mistyped path, an old program name, GraXpert installed
+        # somewhere else): look beside what was typed, on PATH, and where the
+        # GraXpert installer puts it. Found: run it, and Preferences shows it.
+        found = _find_graxpert_windows(near=path)
+        if found:
+            if path and hasattr(main_window, "settings"):
+                try:
+                    main_window.settings.setValue("paths/graxpert", found)
+                    msg = f"[GraXpert] Preferences path {path} not found; using {found}"
+                    log = getattr(main_window, "_log", None)
+                    log(msg) if callable(log) else print(msg)
+                except Exception:
+                    pass
+            return found
+        if path:
+            return path          # the caller says it isn't there, and offers Locate
         return default if default else "GraXpert.exe"
 
     if sysname == "Darwin":
@@ -460,18 +609,28 @@ def _resolve_graxpert_exec(main_window) -> str | None:
                 if hasattr(main_window, "settings"):
                     main_window.settings.setValue("paths/graxpert", resolved)
                 return resolved
-        return _pick_graxpert_path_and_store(main_window)
+        if headless:
+            return None
+        return _pick_graxpert_path_and_store(main_window, interactive)
 
     if sysname == "Linux":
-        return _pick_graxpert_path_and_store(main_window)
+        if headless:
+            return None
+        return _pick_graxpert_path_and_store(main_window, interactive)
 
     QMessageBox.critical(main_window, "GraXpert", _tr("Unsupported operating system: {0}").format(sysname))
     return None
 
-def _pick_graxpert_path_and_store(main_window) -> str | None:
-    path, _ = QFileDialog.getOpenFileName(main_window, _tr("Select GraXpert Executable"))
+def _pick_graxpert_path_and_store(main_window, interactive: bool = False) -> str | None:
+    path, _ = QFileDialog.getOpenFileName(
+        main_window, _tr("Select the GraXpert program you installed (get it from graxpert.com)"))
     if not path:
-        QMessageBox.warning(main_window, _tr("Cancelled"), _tr("GraXpert path selection was cancelled."))
+        if interactive:
+            return None      # the caller offers Locate / Download
+        QMessageBox.warning(main_window, _tr("Cancelled"), _tr(
+            "GraXpert was not run because no GraXpert program was selected. Install GraXpert "
+            "from graxpert.com, then set its location in Settings > Preferences "
+            "(GraXpert executable)."))
         return None
     try:
         _ensure_exec_bit(path)
@@ -481,6 +640,45 @@ def _pick_graxpert_path_and_store(main_window) -> str | None:
     if hasattr(main_window, "settings"):
         main_window.settings.setValue("paths/graxpert", path)
     return path
+
+
+GRAXPERT_URL = "https://www.graxpert.com/"
+
+
+def _graxpert_exe_found(exe: str) -> bool:
+    """The program exists as a path, or (a bare name like GraXpert.exe) on PATH.
+    On Windows a folder is not one (Preferences may name the install folder;
+    _resolve_graxpert_exec looks inside it)."""
+    try:
+        if not exe:
+            return False
+        if platform.system() == "Windows":
+            return os.path.isfile(exe) or shutil.which(exe) is not None
+        return os.path.exists(exe) or shutil.which(exe) is not None
+    except Exception:
+        return True          # can't tell: let the launch decide
+
+
+def _offer_graxpert_setup(main_window, text: str) -> str | None:
+    """GraXpert isn't there: offer to locate it (stored as paths/graxpert, the
+    key _resolve_graxpert_exec reads) or to download it. Returns the program
+    to run now, or None."""
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+    choice = ask_action(main_window, _tr("GraXpert Not Found"), text, [
+        Action("locate", _tr("Locate GraXpert…"), "recommended",
+               _tr("Pick the GraXpert program you installed. SASpro remembers it and "
+                   "runs GraXpert.")),
+        Action("get", _tr("Download GraXpert"), "neutral",
+               _tr("Opens graxpert.com in your browser. Install GraXpert, then run it "
+                   "again from SASpro.")),
+    ])
+    if choice == "locate":
+        return _pick_graxpert_path_and_store(main_window, interactive=True)
+    if choice == "get":
+        from PyQt6.QtCore import QUrl
+        from PyQt6.QtGui import QDesktopServices
+        QDesktopServices.openUrl(QUrl(GRAXPERT_URL))
+    return None
 
 
 def _ensure_exec_bit(path: str) -> None:
@@ -535,8 +733,8 @@ def _write_tiff_float32(image, path: str, *, clip01: bool = True):
             imagej=False,
         )
         return
-    except Exception as e1:
-        pass
+    except Exception as e:
+        e1 = e               # Python drops the except name at the block's end
 
     # Fallback: imageio (uses tifffile under the hood in many installs)
     try:
@@ -620,6 +818,7 @@ def _run_graxpert_command(parent, command: list[str], output_basename: str,
             op_label,
             meta_extras,
             replay_preset,
+            command=command,
         )
     )
     btn_cancel.clicked.connect(thr.terminate)
@@ -659,14 +858,26 @@ def _on_graxpert_finished(parent,
                           dlg,
                           op_label: str | None = None,
                           meta_extras: dict | None = None,
-                          replay_preset: dict | None = None):
+                          replay_preset: dict | None = None,
+                          command: list[str] | None = None):
     try:
         dlg.close()
     except Exception:
         pass
 
+    if return_code != 0 and command and not getattr(parent, "_graxpert_headless_running", False):
+        # The dialog's run: offer the fixes SASpro can make, then run again.
+        if _offer_graxpert_retry(parent, return_code, command, output_basename, working_dir,
+                                 target_doc, dlg, op_label, meta_extras, replay_preset):
+            return
+        shutil.rmtree(working_dir, ignore_errors=True)
+        return
+
     if return_code != 0:
-        QMessageBox.critical(parent, "GraXpert", _tr("GraXpert process failed."))
+        QMessageBox.critical(parent, "GraXpert", _tr(
+            "GraXpert did not finish (exit code {0}). If GraXpert is not installed yet, get it "
+            "from graxpert.com and point Settings > Preferences > GraXpert executable at it."
+        ).format(return_code))
         shutil.rmtree(working_dir, ignore_errors=True)
         return
 
@@ -795,6 +1006,108 @@ def _on_graxpert_finished(parent,
         QMessageBox.critical(parent, "GraXpert", _tr("Failed to apply result:\n{0}").format(e))
     finally:
         shutil.rmtree(working_dir, ignore_errors=True)
+
+
+def _offer_graxpert_retry(parent, return_code, command, output_basename, working_dir,
+                          target_doc, dlg, op_label, meta_extras, replay_preset) -> bool:
+    """GraXpert failed on the dialog's run: offer to run it again on the CPU
+    (Use GPU off, remembered as graxpert/use_gpu) or with another GraXpert
+    program (paths/graxpert). True when a new run was started; it owns
+    working_dir from then on."""
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+    cmd = list(command)
+    exe = cmd[0] if cmd else ""
+    found = _graxpert_exe_found(exe)
+    try:
+        gi = cmd.index("-gpu")
+        gpu_on = gi + 1 < len(cmd) and str(cmd[gi + 1]).lower() == "true"
+    except ValueError:
+        gi, gpu_on = -1, False
+
+    actions = []
+    if not found:
+        text = _tr("GraXpert could not be started: SASpro can't find the GraXpert "
+                   "program ({0}).").format(exe)
+        actions.append(Action("locate", _tr("Locate GraXpert…"), "recommended",
+                              _tr("Pick the GraXpert program you installed. SASpro remembers "
+                                  "it and runs GraXpert again.")))
+        actions.append(Action("get", _tr("Download GraXpert"), "neutral",
+                              _tr("Opens graxpert.com in your browser.")))
+    else:
+        text = _tr("GraXpert stopped with an error (exit code {0}). Its log is under "
+                   "Show details.").format(return_code)
+        if gpu_on:
+            actions.append(Action("cpu", _tr("Retry on CPU"), "recommended",
+                                  _tr("Runs GraXpert again with Use GPU off, and keeps it off. "
+                                      "Slower, but avoids GPU and driver errors.")))
+        actions.append(Action("locate", _tr("Locate GraXpert…"),
+                              "advanced" if actions else "recommended",
+                              _tr("Pick a different GraXpert program (for example a newer "
+                                  "install). SASpro remembers it and runs GraXpert again.")))
+
+    details = ""
+    try:
+        box = dlg.findChild(QTextEdit)
+        if box is not None:
+            details = "\n".join(box.toPlainText().splitlines()[-40:])
+    except Exception:
+        details = ""
+
+    choice = ask_action(parent, _tr("GraXpert Failed"), text, actions,
+                        details=details, icon="error", cancel_label=_tr("Close"))
+    if choice == "cpu":
+        cmd[gi + 1] = "false"
+        if "-batch_size" in cmd:
+            bi = cmd.index("-batch_size")
+            if bi + 1 < len(cmd):
+                cmd[bi + 1] = "1"
+        try:
+            parent.settings.setValue("graxpert/use_gpu", False)
+        except Exception:
+            pass
+        meta_extras = dict(meta_extras or {})
+        meta_extras["graxpert_gpu"] = False
+        if replay_preset:
+            failed_preset = dict(replay_preset)
+            replay_preset = dict(replay_preset)
+            replay_preset["gpu"] = False
+            if "batch_size" in replay_preset:
+                replay_preset["batch_size"] = 1
+            _remember_graxpert_rerun(parent, failed_preset, replay_preset, op_label)
+    elif choice == "locate":
+        new_exe = _pick_graxpert_path_and_store(parent, interactive=True)
+        if not new_exe:
+            return False
+        cmd[0] = new_exe
+    else:
+        if choice == "get":
+            from PyQt6.QtCore import QUrl
+            from PyQt6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl(GRAXPERT_URL))
+        return False
+
+    _run_graxpert_command(parent, cmd, output_basename, working_dir, target_doc,
+                          op_label=op_label, meta_extras=meta_extras,
+                          replay_preset=replay_preset)
+    return True
+
+
+def _remember_graxpert_rerun(main_window, failed_preset: dict, preset: dict,
+                             op_label: str | None) -> None:
+    """Replay Last repeats the run that happened: after Retry on CPU, swap the
+    entry the failed GPU run recorded for the CPU one (or just record it)."""
+    try:
+        hist = getattr(main_window, "_headless_history", None)
+        if (isinstance(hist, list) and hist and isinstance(hist[-1], dict)
+                and hist[-1].get("command_id") == "graxpert"
+                and hist[-1].get("preset") == failed_preset):
+            hist.pop()
+        remember = (getattr(main_window, "remember_last_headless_command", None)
+                    or getattr(main_window, "_remember_last_headless_command", None))
+        if callable(remember):
+            remember("graxpert", dict(preset), description=op_label or "GraXpert")
+    except Exception:
+        pass
 
 
 def _pick_exact_output(folder: str, base: str) -> str | None:

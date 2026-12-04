@@ -98,7 +98,7 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 
 <h2>5. Lens effects</h2>
 
-<p>Each layer has an identical "Lens Effects" box with four optional effects, plus a master "Ramp effects with zoom" checkbox that controls when they kick in.</p>
+<p>Each layer has an identical "Lens Effects" box with four optional effects, plus a master "Ramp effects with zoom speed" checkbox that controls when they kick in.</p>
 
 <table>
 <tr><th>Effect</th><th>What it does</th><th>Good for</th></tr>
@@ -109,7 +109,7 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 </table>
 
 <div class="tip">
-<b>Ramp effects with zoom.</b> With this checkbox on (default), the effects scale with the <i>velocity</i> of the camera's zoom, not the elapsed time. So an effect at full strength only hits when the camera is at its fastest point — meaning Ease In-Out gives you a lovely accelerate-then-decelerate warp arc, while Linear keeps the effect pinned at the strength you dialed in. Turn this off if you want the effect at constant strength throughout.
+<b>Ramp effects with zoom speed.</b> With this checkbox on (default), the effects scale with the <i>velocity</i> of the camera's zoom, not the elapsed time. So an effect at full strength only hits when the camera is at its fastest point — meaning Ease In-Out gives you a lovely accelerate-then-decelerate warp arc (full at the middle), Ease In builds to full at the end, and Linear holds the effect at one third of the strength you dialed in. Turn this off if you want the effect at full strength throughout.
 </div>
 
 <h2>6. Blend modes</h2>
@@ -139,7 +139,7 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 </div>
 
 <div class="workflow">
-<b>Warp-speed hyperdrive.</b> Starless zoom 1 → 30 (yes, really), Stars zoom 1 → 20, both centered on the same point. Easing: Ease In (slow start, violent acceleration). Enable Zoom blur on both at ~0.6 strength and Chromatic aberration at ~0.3. Enable "Ramp effects with zoom" so the streaks only appear once the camera starts moving fast. Duration 5-8 s. The Star Wars jump to hyperspace, built from your Orion image.
+<b>Warp-speed hyperdrive.</b> Starless zoom 1 → 30 (yes, really), Stars zoom 1 → 20, both centered on the same point. Easing: Ease In (slow start, violent acceleration). Enable Zoom blur on both at ~0.6 strength and Chromatic aberration at ~0.3. Enable "Ramp effects with zoom speed" so the streaks only appear once the camera starts moving fast. Duration 5-8 s. The Star Wars jump to hyperspace, built from your Orion image.
 </div>
 
 <div class="workflow">
@@ -167,7 +167,7 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 <p>The <b>Working res</b> dropdown (in the Output panel) controls the resolution used for the live preview — SD, HD, 2K, 4K, or Full. Smaller working resolutions make the preview more responsive and depth-map calculations faster, especially for very large source images.</p>
 
 <div class="warn">
-<b>Export always uses full source resolution.</b> The working resolution only affects the on-screen preview. When you hit Export, the renderer reaches back to the original full-size images and crops from them, so a 32 megapixel source produces 32-megapixel-fidelity crops regardless of your working-res pick. This means a flythrough at 1920×1080 output stays sharp even at 10× zoom — the pixels are drawn from the original data, not from a downsampled copy.
+<b>Export always uses full source resolution.</b> The working resolution only affects the on-screen preview. When you hit Export, the renderer reaches back to the original full-size images and crops from them, so a 32 megapixel source produces 32-megapixel-fidelity crops regardless of your working-res pick. This means a flythrough at 1920×1080 output stays sharp even at 10× zoom — the pixels are drawn from the original data, not from a downsampled copy. Depth blur and depth warp are measured in full-size pixels; the preview scales them to the working resolution so it shows the same depth effect the export will.
 </div>
 
 <h2>9. GPU vs. CPU rendering</h2>
@@ -300,7 +300,7 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 
 <h3>10.9 Motion-coupled effect ramp</h3>
 
-<p>With "Ramp effects with zoom" enabled, each effect's strength is modulated by the current <i>zoom velocity</i>, not by elapsed time. For eased time function f(t), the velocity at time t is approximated by a small central difference:</p>
+<p>With "Ramp effects with zoom speed" enabled, each effect's strength is modulated by the current <i>zoom velocity</i>, not by elapsed time. For eased time function f(t), the velocity at time t is approximated by a small central difference:</p>
 
 <div class="matheq">v(t) = \frac{f(t + \varepsilon) - f(t - \varepsilon)}{2\varepsilon}</div>
 
@@ -308,7 +308,7 @@ final  = blend( base, stars, stars_blend, stars_opacity )</div>
 
 <div class="matheq">\mathrm{ramp}(t) = \mathrm{clip}\!\left(\frac{v(t)}{3}, 0, 1\right)</div>
 
-<p>with ε = 0.005. The effect strength the user set in the slider is then multiplied by ramp(t) before being applied. For an Ease In curve, v(0) ≈ 0 and v(1) is maximum — so chromatic aberration and zoom blur both ease in with the camera's acceleration. For Linear, v is constant and the effects stay pinned at their slider values. The divisor 3 is empirical: it means Ease In-Out and Linear end up at roughly the same peak effect strength despite having very different velocity curves.</p>
+<p>with ε = 0.005. The effect strength the user set in the slider is then multiplied by ramp(t) before being applied. For an Ease In curve, v(0) ≈ 0 and v(1) is maximum — so chromatic aberration and zoom blur both ease in with the camera's acceleration. For Linear, v = 1 throughout, so the effects stay at one third of their slider values. The divisor 3 is the peak velocity of the Ease In, Ease Out and Ease In-Out curves, so each of those reaches its full slider strength at its fastest point.</p>
 
 <h3>10.10 Compositing order</h3>
 

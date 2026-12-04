@@ -54,7 +54,7 @@
 </div>
 
 <div class="hero">
-<p>The signature behaviour of this tool is <b>mixed on-disk + in-memory targeting</b>. A single bundle can carry both open views (identified by their document pointer) and disk files (identified by path), and when a shortcut lands on the bundle, SASpro handles each kind correctly: views get the shortcut dispatched to their MDI subwindow and process in place; files are loaded headlessly into a transient <code>ImageDocument</code>, processed through the same dispatcher via a fake-subwindow shim, and saved back to disk &mdash; without ever appearing in the MDI or the DocManager. The file path is the critical bit: it lets you batch 100 raw frames through a pipeline overnight without opening 100 tabs.</p>
+<p>The signature behaviour of this tool is <b>mixed on-disk + in-memory targeting</b>. A single bundle can carry both open views (identified by their document pointer) and disk files (identified by path), and when a shortcut lands on the bundle, SASpro handles each kind correctly: views get the shortcut dispatched to their MDI subwindow and process in place; files are loaded headlessly into a transient <code>ImageDocument</code>, processed through the same dispatcher via a fake-subwindow shim, and saved to disk (as copies in a folder you pick, or over the originals; SASpro asks first, see &sect;10) &mdash; without ever appearing in the MDI or the DocManager. The file path is the critical bit: it lets you batch 100 raw frames through a pipeline overnight without opening 100 tabs.</p>
 </div>
 
 <div class="toc">
@@ -171,7 +171,7 @@
 4. sw    = _FakeSubWindow(view)           # has .widget() returning the view
 5. for step in steps:
        mw._handle_command_drop(step, target_sw=sw)
-6. save_image(doc.image, path, &hellip;)      # legacy I/O writes back to disk</div>
+6. save_image(doc.image, target, &hellip;)    # the original, or a copy in the chosen folder (&sect;10)</div>
 <p>The two shim classes are small by design:</p>
 <ul>
 <li><code>_HeadlessView</code> &mdash; wraps the transient <code>ImageDocument</code>. Exposes <code>.document</code> (so command handlers that read <code>sw.widget().document</code> work) and a best-effort <code>.apply_command(cid, preset)</code> fallback that calls the main-window's <code>apply_command_to_view</code> hook if the normal dispatch path isn't taken for some reason.</li>
@@ -191,7 +191,12 @@
     image_meta      = doc.metadata.get("image_meta"),
     file_meta       = doc.metadata.get("file_meta"),
 )</div>
-<p>The default target path is the source path (overwrite). An alternate <code>out_dir</code> can be passed through the UI-based save path (<code>_apply_payload_to_single_file_via_ui</code>) if a non-destructive copy is wanted; the headless path currently always overwrites.</p>
+<p>When the bundle holds files, SASpro asks where the results go before anything runs:</p>
+<ul>
+<li><b>Save Copies to a Folder&hellip;</b> (recommended) &mdash; pick a folder; each result is saved there under its own file name and the originals stay as they are. A name that is already taken in that folder (or used by another file of the same run) gets <code>_1</code>, <code>_2</code>, &hellip; added. The summary says which folder the copies are in.</li>
+<li><b>Overwrite the Originals</b> &mdash; each result is saved over its file. There is no undo.</li>
+</ul>
+<p>Cancel (or cancelling the folder picker) stops before any view or file is processed.</p>
 <p>Format is inferred from the target path's extension. JPEG is normalised to <code>jpg</code>. Original header, bit depth, and mono flag flow through from the loaded document's metadata so round-tripping preserves what matters.</p>
 
 <h3>11. Doc resolution for views</h3>

@@ -134,7 +134,14 @@ def filter_key(header):
         return 'B'
     if fn in ('L', 'LUM', 'LUMI', 'LUMINANCE'):
         return 'L'
-    return None
+    # Written another way ("Ha 7nm", "Antlia 3nm Ha Pro", "S2 3nm"): the same
+    # reduction live_stacking uses for filter flats, so lights and flats agree.
+    try:
+        from setiastro.saspro.quick_stack_worker import filter_key as _qs_key
+        return {"ha": 'H', "oiii": 'O', "sii": 'S', "l": 'L',
+                "r": 'R', "g": 'G', "b": 'B'}.get(_qs_key(fn))
+    except Exception:
+        return None
 
 
 # ─────────────────────────────────────────────────────────────────────────────

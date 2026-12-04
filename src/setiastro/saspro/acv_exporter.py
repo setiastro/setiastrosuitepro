@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 
 # If you have a canonical place for "global save_as", wire it here.
 # Example placeholders (change to your actual import):
@@ -72,6 +73,10 @@ class AstroCatalogueViewerExporterDialog(QDialog):
         g.addWidget(QLabel(_tr("Master Image Folder")), 0, 0)
         g.addWidget(self.ed_master, 0, 1)
         g.addWidget(self.btn_master, 0, 2)
+        tip = _tr("Folder for exports whose name has no catalog prefix, and for any catalog "
+                  "below that is left blank. It is created if it does not exist.")
+        self.ed_master.setToolTip(tip)
+        g.itemAtPosition(0, 0).widget().setToolTip(tip)
 
         gb2 = QGroupBox(_tr("Image folder per catalog"), self)
         gg = QGridLayout(gb2)
@@ -93,6 +98,18 @@ class AstroCatalogueViewerExporterDialog(QDialog):
         gg.addWidget(QLabel(_tr("NGC")),     1, 0); gg.addWidget(self.ed_ngc, 1, 1); gg.addWidget(bn, 1, 2)
         gg.addWidget(QLabel(_tr("IC")),      2, 0); gg.addWidget(self.ed_ic,  2, 1); gg.addWidget(bi, 2, 2)
         gg.addWidget(QLabel(_tr("Caldwell")),3, 0); gg.addWidget(self.ed_c,   3, 1); gg.addWidget(bc, 3, 2)
+        for r, (ed, tip) in enumerate((
+            (self.ed_m, _tr("Exports named M plus a number (M31, M 42) go here. "
+                            "Leave blank to use the Master Image Folder.")),
+            (self.ed_ngc, _tr("Exports named NGC plus a number (NGC5060, NGC 7000) go here. "
+                              "Leave blank to use the Master Image Folder.")),
+            (self.ed_ic, _tr("Exports named IC plus a number (IC434) go here. "
+                             "Leave blank to use the Master Image Folder.")),
+            (self.ed_c, _tr("Exports named C plus a number (C14) go here. "
+                            "Leave blank to use the Master Image Folder.")),
+        )):
+            ed.setToolTip(tip)
+            gg.itemAtPosition(r, 0).widget().setToolTip(tip)
 
         root.addWidget(gb)
         root.addWidget(gb2)
@@ -116,9 +133,22 @@ class AstroCatalogueViewerExporterDialog(QDialog):
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
 
-        row.addWidget(QLabel(_tr("Image Name")), 0)
+        name_tip = _tr("File name for the export, without extension. Its start picks the folder: "
+                       "M31 to Messier, NGC5060 to NGC, IC434 to IC, C14 to Caldwell, "
+                       "anything else to the Master Image Folder.")
+        self.ed_name.setToolTip(name_tip)
+        fmt_tip = _tr("File type of the exported image. PNG and JPG are 8-bit; "
+                      "TIF can keep more tonal precision but makes larger files.")
+        self.cmb_fmt.setToolTip(fmt_tip)
+        self.btn_export.setToolTip(_tr("Save the image that was active when you opened this "
+                                       "window into the folder its name points to."))
+        lbl_name = QLabel(_tr("Image Name"))
+        lbl_name.setToolTip(name_tip)
+        lbl_type = QLabel(_tr("Type"))
+        lbl_type.setToolTip(fmt_tip)
+        row.addWidget(lbl_name, 0)
         row.addWidget(self.ed_name, 2)
-        row.addWidget(QLabel(_tr("Type")), 0)
+        row.addWidget(lbl_type, 0)
         row.addWidget(self.cmb_fmt, 0)
         row.addWidget(self.btn_export, 0)
         row.addWidget(self.btn_reset, 0)
@@ -256,10 +286,9 @@ class AstroCatalogueViewerExporterDialog(QDialog):
         # -------------------------
         raw_name = self.ed_name.text().strip()
         if not raw_name:
-            QMessageBox.information(
-                self, _tr("Export"),
-                _tr("Please enter an Image Name (e.g. M31, NGC5060…).")
-            )
+            point_at(self.ed_name,
+                     _tr("Type the object name here first, for example M31 or NGC5060. "
+                         "It names the file and picks the catalog folder."))
             return
 
         route_name = self._normalize_for_routing(raw_name)
@@ -269,7 +298,8 @@ class AstroCatalogueViewerExporterDialog(QDialog):
         # -------------------------
         doc = self.doc
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, _tr("Export"), _tr("No active image. Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, _tr("Export"))
             return
 
         # -------------------------
@@ -277,7 +307,9 @@ class AstroCatalogueViewerExporterDialog(QDialog):
         # -------------------------
         master_dir = self.ed_master.text().strip()
         if not master_dir:
-            QMessageBox.information(self, _tr("Export"), _tr("Please set a Master Image Folder."))
+            point_at(self.btn_master,
+                     _tr("Click Browse… and choose the Master Image Folder first. "
+                         "Exports go there unless a catalog folder below is set."))
             return
 
         messier_dir  = self.ed_m.text().strip()   or master_dir

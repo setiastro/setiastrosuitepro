@@ -48,6 +48,8 @@ from setiastro.saspro.widgets.image_utils import (
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 try:
     from setiastro.saspro.imageops.stretch import (
         stretch_color_image, stretch_mono_image,
@@ -250,6 +252,119 @@ def _bayer_from_doc(doc) -> str | None:
     return None
 
 
+def _cc_pct(n: int, total: int) -> str:
+    if total <= 0:
+        return "0 %"
+    p = 100.0 * float(n) / float(total)
+    if 0.0 < p < 0.01:
+        return "< 0.01 %"
+    return f"{p:.2f} %"
+
+
+def _describe_cosmetic(src_f, d, hot_m, cold_m, *, hot_sigma, cold_sigma,
+                       protect_sigma, star_ratio, correct_hot, correct_cold,
+                       bp, masked, hot_n=None, cold_n=None):
+    """Process-console lines for one Apply (commit path only).
+
+    Thresholds are re-derived from the same strided samples the kernel in
+    torch_rejection uses (exact for the per-CFA-phase stats; the mono/RGB
+    mean deviation is measured by the kernel on the full plane, so it is
+    shown as a sample estimate). Counts come from `d` = source − result and
+    the per-pixel hot/cold maps the caller already built; the per-channel
+    split only touches the changed pixels."""
+    try:
+        from setiastro.saspro.process_console import detail
+        src_f = np.asarray(src_f, np.float32)
+        H, W = int(src_f.shape[0]), int(src_f.shape[1])
+        npx = H * W
+        cfa = bool(bp) and (src_f.ndim == 2 or src_f.shape[2] == 1)
+        ks = f"{hot_sigma:.2f}" if correct_hot else "off"
+        kc = f"{cold_sigma:.2f}" if correct_cold else "off"
+
+        def _thr(delta):
+            th = f"hot > m5 + {max(delta * hot_sigma, delta):.5f}" if correct_hot else "hot off"
+            tc = f"cold < m5 − {delta * cold_sigma:.5f}" if correct_cold else "cold off"
+            return th, tc
+
+        lines = []
+        if cfa:
+            plane = src_f if src_f.ndim == 2 else src_f[..., 0]
+            lines.append("hot: x > m5 + max(k_hot·δ, δ) unless star support min(z_NS, z_WE) > r·z_x"
+                         "   cold: x < m5 − k_cold·δ")
+            lines.append("per CFA phase: m5 = same-colour cross median (stride 2), δ = mean|x − med|,"
+                         " z = (x − med)/(1.4826·MAD) of each phase; flagged → median of unflagged"
+                         " same-colour 8 neighbours")
+            lines.append(f"k_hot {ks} · k_cold {kc} · star protection {1.0 - float(star_ratio):.2f}"
+                         f" (r = {float(star_ratio):.2f}) · Bayer {bp}"
+                         + (" · mask blended" if masked else ""))
+            pat = str(bp).upper()
+            names, gi = [], 0
+            for ch in pat:
+                if ch == "G":
+                    gi += 1
+                    names.append(f"G{gi}")
+                else:
+                    names.append(ch + " ")
+            # changed pixels only -> phase index (y&1)*2 + (x&1)
+            fh = np.flatnonzero(hot_m)
+            fc = np.flatnonzero(cold_m)
+            ph_h = np.bincount(((fh // W) & 1) * 2 + ((fh % W) & 1), minlength=4)
+            ph_c = np.bincount(((fc // W) & 1) * 2 + ((fc % W) & 1), minlength=4)
+            for a in (0, 1):
+                for b in (0, 1):
+                    sub = plane[a::2, b::2]
+                    sh, sw = int(sub.shape[0]), int(sub.shape[1])
+                    k = max(1, min(sh, sw) // 100)
+                    smp = sub[::k, ::k].reshape(-1)
+                    med = float(np.median(smp)) if smp.size else 0.0
+                    delta = max(float(np.abs(smp - med).mean()), 1e-8) if smp.size else 1e-8
+                    th, tc = _thr(delta)
+                    i = 2 * a + b
+                    nph = sh * sw
+                    lines.append(f"{names[i]}: med {med:.5f}  δ {delta:.5f} → {th}   {tc}"
+                                 f" · {int(ph_h[i]):,} hot ({_cc_pct(int(ph_h[i]), nph)}),"
+                                 f" {int(ph_c[i]):,} cold ({_cc_pct(int(ph_c[i]), nph)})")
+        else:
+            C = 1 if src_f.ndim == 2 else int(src_f.shape[2])
+            nc = min(C, 3)
+            lines.append("hot: x > m5 + max(k_hot·δ, δ) and m5 ≤ med + k_prot·σ"
+                         "   cold: x < m5 − k_cold·δ")
+            lines.append("m5 = median of x and its N/S/W/E neighbours, δ = mean|x − med|,"
+                         " σ = 1.4826·MAD; flagged → median of its unflagged 8 neighbours")
+            lines.append(f"k_hot {ks} · k_cold {kc} · k_prot {protect_sigma:.1f} · stride 1"
+                         f" (not a CFA mosaic) · med/δ/σ ≈ from a strided sample"
+                         + (" · mask blended" if masked else ""))
+            names = ["L"] if C == 1 else ["R", "G", "B"]
+            g = max(1, min(H, W) // 100)    # the kernel's own sample for σ
+            g2 = max(1, min(H, W) // 200)   # denser estimate of its full-plane med/δ
+            for c in range(nc):
+                plane = src_f if src_f.ndim == 2 else src_f[..., c]
+                smp = np.ascontiguousarray(plane[::g2, ::g2]).reshape(-1)
+                med = float(np.median(smp))
+                delta = float(np.abs(smp - med).mean())
+                sig = max(1.4826 * float(np.median(np.abs(plane[::g, ::g] - med))), 1e-8)
+                th, tc = _thr(delta)
+                tg = f"   gate m5 > {med + float(protect_sigma) * sig:.5f}" if correct_hot else ""
+                lines.append(f"{names[c]}: δ ≈ {delta:.5f} → {th}   {tc}{tg}")
+            if d.ndim == 2:
+                ch_h = [int(hot_n) if hot_n is not None else int(np.count_nonzero(hot_m))]
+                ch_c = [int(cold_n) if cold_n is not None else int(np.count_nonzero(cold_m))]
+            else:
+                d2 = d.reshape(-1, d.shape[2])
+                ch_h = np.count_nonzero(d2[np.flatnonzero(hot_m)] > 0, axis=0)
+                ch_c = np.count_nonzero(d2[np.flatnonzero(cold_m)] < 0, axis=0)
+            for c in range(nc):
+                lines.append(f"{names[c]}: {int(ch_h[c]):,} hot ({_cc_pct(int(ch_h[c]), npx)})"
+                             f"   {int(ch_c[c]):,} cold ({_cc_pct(int(ch_c[c]), npx)})")
+        nh = int(hot_n) if hot_n is not None else int(np.count_nonzero(hot_m))
+        ncd = int(cold_n) if cold_n is not None else int(np.count_nonzero(cold_m))
+        lines.append(f"Replaced: {nh:,} hot ({_cc_pct(nh, npx)}), {ncd:,} cold ({_cc_pct(ncd, npx)})"
+                     f" of {npx:,} pixels")
+        detail(*lines)
+    except Exception:
+        pass
+
+
 # =====================================================================
 # Headless entry point
 # =====================================================================
@@ -324,11 +439,13 @@ def cosmetic_correction_headless(
     # report it. Unchanged pixels are bit-identical, so the compare is exact.
     _d = np.asarray(src_f, np.float32) - out
     if _d.ndim == 3:
-        _hot_n  = int(np.any(_d > 0, axis=2).sum())
-        _cold_n = int(np.any(_d < 0, axis=2).sum())
+        _hot_m  = np.any(_d > 0, axis=2)
+        _cold_m = np.any(_d < 0, axis=2)
     else:
-        _hot_n  = int((_d > 0).sum())
-        _cold_n = int((_d < 0).sum())
+        _hot_m  = _d > 0
+        _cold_m = _d < 0
+    _hot_n  = int(_hot_m.sum())
+    _cold_n = int(_cold_m.sum())
 
     step_label = "Cosmetic Correction"
     passes = []
@@ -365,6 +482,12 @@ def cosmetic_correction_headless(
         "is_mono": (out.ndim == 2),
     }
     doc.apply_edit(out, metadata=meta, step_name=step_label)
+    _describe_cosmetic(
+        src_f, _d, _hot_m, _cold_m,
+        hot_sigma=float(hot_sigma), cold_sigma=float(cold_sigma),
+        protect_sigma=float(protect_sigma), star_ratio=float(star_ratio),
+        correct_hot=bool(correct_hot), correct_cold=bool(correct_cold),
+        bp=bp, masked=(m is not None), hot_n=_hot_n, cold_n=_cold_n)
     return {"hot": _hot_n, "cold": _cold_n}
 
 
@@ -599,6 +722,9 @@ class _PreviewPane(QGraphicsView):
 
         if first_time:
             self._item = self._scene.addPixmap(pm)
+            # the view shows item tooltips only, so the hint sits on the image
+            self._item.setToolTip(self.tr(
+                "Mouse wheel zooms, drag pans. Before and After move together."))
             self._scene.setSceneRect(0, 0, w, h)
             # Defer the initial fit until we have a real viewport size —
             # see resizeEvent / showEvent below.
@@ -959,6 +1085,12 @@ class CosmeticCorrectionDialog(QDialog):
         self.cb_hot.setChecked(True)
         self.cb_cold = QCheckBox(self.tr("Correct cold pixels"))
         self.cb_cold.setChecked(True)
+        self.cb_hot.setToolTip(self.tr(
+            "Replace isolated pixels much brighter than their neighbors (hot pixels) "
+            "with the neighbors' median."))
+        self.cb_cold.setToolTip(self.tr(
+            "Replace isolated pixels much darker than their neighbors (cold or dead "
+            "pixels) with the neighbors' median."))
         pass_row = QHBoxLayout()
         pass_row.addWidget(self.cb_hot)
         pass_row.addWidget(self.cb_cold)
@@ -974,10 +1106,12 @@ class CosmeticCorrectionDialog(QDialog):
         if self._auto_bayer:
             self.cmb_bayer.setItemText(0, self.tr("Auto-detect  ({0})").format(self._auto_bayer))
         self.cmb_bayer.setToolTip(self.tr(
-            "How to treat the image for neighbour comparison.\n"
-            "• Auto-detect: read BAYERPAT from FITS header if the image is a 2-D mosaic.\n"
-            "• None: standard stride-1 neighbours (use for mono or already-debayered RGB).\n"
-            "• RGGB/BGGR/GRBG/GBRG: force stride-2 same-colour neighbours."
+            "Which neighbors each pixel is compared with.\n"
+            "Auto-detect: reads BAYERPAT from the FITS header when the image is a raw "
+            "color mosaic (not yet debayered).\n"
+            "None: mono, or color that is already debayered.\n"
+            "RGGB / BGGR / GRBG / GBRG: force that pattern, so each pixel is compared "
+            "with neighbors of its own color."
         ))
         form.addRow(self.tr("Bayer pattern:"), self.cmb_bayer)
 
@@ -995,6 +1129,15 @@ class CosmeticCorrectionDialog(QDialog):
         push_row.addWidget(self.btn_push_stacking)
         push_row.addStretch(1)
         form.addRow("", push_row)
+        # each row label shows its control's tooltip
+        for _f in (self.sp_hot, self.sp_protect, self.sp_star, self.sp_cold, self.cmb_bayer):
+            _lbl = form.labelForField(_f)
+            if _lbl is not None:
+                _lbl.setToolTip(_f.toolTip())
+        _lbl = form.labelForField(pass_row)
+        if _lbl is not None:
+            _lbl.setToolTip(self.tr(
+                "Which corrections run. Turn one off to leave those pixels as they are."))
 
         root.addWidget(gb)
 
@@ -1009,7 +1152,12 @@ class CosmeticCorrectionDialog(QDialog):
         # centre of the frame to preview.  A bright centred DSO can hide
         # the hot/cold pixel activity, so being able to shift to a corner
         # is essential for tuning sigmas that don't clip star cores.
-        prev_bar.addWidget(QLabel(self.tr("Region:")))
+        _lbl_region = QLabel(self.tr("Region:"))
+        _lbl_region.setToolTip(self.tr(
+            "Which part of the image the preview tile shows: click one of the nine "
+            "squares. Pick a corner when a bright object in the middle hides the hot "
+            "pixels."))
+        prev_bar.addWidget(_lbl_region)
         region_grid = QGridLayout()
         region_grid.setSpacing(1)
         region_grid.setContentsMargins(0, 0, 0, 0)
@@ -1042,6 +1190,9 @@ class CosmeticCorrectionDialog(QDialog):
         self._sync_region_buttons()
 
         self.btn_refresh = QPushButton(self.tr("Refresh preview"))
+        self.btn_refresh.setToolTip(self.tr(
+            "Run the After preview again. It also updates by itself when you change "
+            "a setting."))
         self.btn_refresh.clicked.connect(self._request_preview_refresh)
         prev_bar.addWidget(self.btn_refresh)
         root.addLayout(prev_bar)
@@ -1116,6 +1267,9 @@ class CosmeticCorrectionDialog(QDialog):
             ))
         else:
             self.btn_apply = QPushButton(self.tr("Apply"))
+            self.btn_apply.setToolTip(self.tr(
+                "Correct the whole image with these settings, as one undoable step. "
+                "An active mask limits the change to the masked area."))
         self.btn_apply.clicked.connect(self._apply)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
@@ -1509,15 +1663,16 @@ class CosmeticCorrectionDialog(QDialog):
         """Correct the current image (current settings) and open a red/blue
         hot/cold detection map as a new view. Source is left untouched."""
         if self.doc is None or getattr(self.doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("Cosmetic Correction"),
-                                self.tr("No image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Cosmetic Correction"))
             return
 
         ch = bool(self.cb_hot.isChecked())
         cc = bool(self.cb_cold.isChecked())
         if not (ch or cc):
-            QMessageBox.information(self, self.tr("Cosmetic Correction"),
-                self.tr("Nothing to map — enable at least one of Hot / Cold."))
+            point_at(self.cb_hot, self.tr(
+                "Tick Correct hot pixels, Correct cold pixels or both. With both "
+                "off there is nothing to correct."))
             return
 
         # Same threshold semantics as Apply: a disabled pass is pushed out
@@ -1724,8 +1879,8 @@ class CosmeticCorrectionDialog(QDialog):
     # ------------------------------------------------------------------
     def _apply(self):
         if self.doc is None or getattr(self.doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("Cosmetic Correction"),
-                                self.tr("No image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Cosmetic Correction"))
             return
 
         hs = float(self.sp_hot.value())
@@ -1735,8 +1890,9 @@ class CosmeticCorrectionDialog(QDialog):
         ch = bool(self.cb_hot.isChecked())
         cc = bool(self.cb_cold.isChecked())
         if not (ch or cc):
-            QMessageBox.information(self, self.tr("Cosmetic Correction"),
-                self.tr("Nothing to do — enable at least one of Hot / Cold."))
+            point_at(self.cb_hot, self.tr(
+                "Tick Correct hot pixels, Correct cold pixels or both. With both "
+                "off there is nothing to correct."))
             return
 
         # Tuning mode (Stacking Suite): save σ settings and close — do NOT
@@ -2134,8 +2290,12 @@ class CosmeticCorrectionBatchDialog(QDialog):
 
         files_btn_row = QHBoxLayout()
         self.btn_add = QPushButton(self.tr("Add files…"))
+        self.btn_add.setToolTip(self.tr(
+            "Choose image files to add. You can also drag files or folders onto the list."))
         self.btn_add.clicked.connect(self._on_add_files)
         self.btn_add_dir = QPushButton(self.tr("Add folder…"))
+        self.btn_add_dir.setToolTip(self.tr(
+            "Add every supported image in a folder and its subfolders."))
         self.btn_add_dir.clicked.connect(self._on_add_folder)
         self.btn_remove = QPushButton(self.tr("Remove selected"))
         self.btn_remove.clicked.connect(self._on_remove_selected)
@@ -2157,12 +2317,18 @@ class CosmeticCorrectionBatchDialog(QDialog):
         self.sp_hot.setRange(0.5, 10.0); self.sp_hot.setSingleStep(0.1)
         self.sp_hot.setDecimals(2)
         self.sp_hot.setValue(float(preset.get("hot_sigma", 3.0)))
+        self.sp_hot.setToolTip(self.tr(
+            "How far above its neighbors, in noise units (sigma), a pixel must be to "
+            "count as hot and be replaced. Lower = more pixels corrected. Default 3."))
         det_form.addRow(self.tr("Hot pixels σ:"), self.sp_hot)
 
         self.sp_cold = QDoubleSpinBox()
         self.sp_cold.setRange(0.5, 10.0); self.sp_cold.setSingleStep(0.1)
         self.sp_cold.setDecimals(2)
         self.sp_cold.setValue(float(preset.get("cold_sigma", 3.0)))
+        self.sp_cold.setToolTip(self.tr(
+            "How far below its neighbors, in noise units (sigma), a pixel must be to "
+            "count as cold and be replaced. Lower = more pixels corrected. Default 3."))
         det_form.addRow(self.tr("Cold pixels σ:"), self.sp_cold)
 
         self.sp_protect = QDoubleSpinBox()
@@ -2208,6 +2374,12 @@ class CosmeticCorrectionBatchDialog(QDialog):
         self.cb_hot.setChecked(bool(preset.get("correct_hot", True)))
         self.cb_cold = QCheckBox(self.tr("Correct cold pixels"))
         self.cb_cold.setChecked(bool(preset.get("correct_cold", True)))
+        self.cb_hot.setToolTip(self.tr(
+            "Replace isolated pixels much brighter than their neighbors (hot pixels) "
+            "with the neighbors' median."))
+        self.cb_cold.setToolTip(self.tr(
+            "Replace isolated pixels much darker than their neighbors (cold or dead "
+            "pixels) with the neighbors' median."))
         pass_row = QHBoxLayout()
         pass_row.addWidget(self.cb_hot); pass_row.addWidget(self.cb_cold)
         pass_row.addStretch(1)
@@ -2227,6 +2399,14 @@ class CosmeticCorrectionBatchDialog(QDialog):
         else:
             idx = 0
         self.cmb_bayer.setCurrentIndex(idx)
+        self.cmb_bayer.setToolTip(self.tr(
+            "Which neighbors each pixel is compared with.\n"
+            "Auto-detect: reads BAYERPAT from the FITS header when the image is a raw "
+            "color mosaic (not yet debayered).\n"
+            "None: mono, or color that is already debayered.\n"
+            "RGGB / BGGR / GRBG / GBRG: force that pattern, so each pixel is compared "
+            "with neighbors of its own color."
+        ))
         det_form.addRow(self.tr("Bayer pattern:"), self.cmb_bayer)
 
         self.btn_push_stacking = QPushButton(self.tr("Push σ to Stacking Suite"))
@@ -2239,6 +2419,15 @@ class CosmeticCorrectionBatchDialog(QDialog):
         push_row.addWidget(self.btn_push_stacking)
         push_row.addStretch(1)
         det_form.addRow("", push_row)
+        # each row label shows its control's tooltip
+        for _f in (self.sp_hot, self.sp_cold, self.sp_protect, self.sp_star, self.cmb_bayer):
+            _lbl = det_form.labelForField(_f)
+            if _lbl is not None:
+                _lbl.setToolTip(_f.toolTip())
+        _lbl = det_form.labelForField(pass_row)
+        if _lbl is not None:
+            _lbl.setToolTip(self.tr(
+                "Which corrections run. Turn one off to leave those pixels as they are."))
 
         root.addWidget(gb_det)
 
@@ -2250,23 +2439,39 @@ class CosmeticCorrectionBatchDialog(QDialog):
         self.rb_suffix    = QRadioButton(self.tr("Save alongside source with suffix"))
         self.rb_dir       = QRadioButton(self.tr("Save to directory"))
         self.rb_suffix.setChecked(True)
+        self.rb_overwrite.setToolTip(self.tr(
+            "Replace each source file with its corrected version. This cannot be undone."))
+        self.rb_suffix.setToolTip(self.tr(
+            "Save each corrected file next to its source, with the suffix added to "
+            "the name (for example light_001_cc.fits)."))
+        self.rb_dir.setToolTip(self.tr(
+            "Save the corrected files, under their own names, into the folder below."))
         for rb in (self.rb_overwrite, self.rb_suffix, self.rb_dir):
             self._out_group.addButton(rb)
             out_v.addWidget(rb)
 
         suf_row = QHBoxLayout()
         suf_row.addSpacing(20)
-        suf_row.addWidget(QLabel(self.tr("Suffix:")))
+        _lbl_suffix = QLabel(self.tr("Suffix:"))
+        suf_row.addWidget(_lbl_suffix)
         self.ed_suffix = QLineEdit("_cc")
         self.ed_suffix.setMaximumWidth(120)
+        self.ed_suffix.setToolTip(self.tr(
+            "Text added to each file name, before the extension. In Save to directory "
+            "mode it is used only when that folder is the source folder."))
+        _lbl_suffix.setToolTip(self.ed_suffix.toolTip())
         suf_row.addWidget(self.ed_suffix)
         suf_row.addStretch(1)
         out_v.addLayout(suf_row)
 
         dir_row = QHBoxLayout()
         dir_row.addSpacing(20)
-        dir_row.addWidget(QLabel(self.tr("Directory:")))
+        _lbl_dir = QLabel(self.tr("Directory:"))
+        _lbl_dir.setToolTip(self.tr(
+            "Folder for the corrected files. Click Browse… to pick it, or type the path."))
+        dir_row.addWidget(_lbl_dir)
         self.ed_dir = QLineEdit("")
+        self.ed_dir.setToolTip(_lbl_dir.toolTip())
         self.btn_pick_dir = QPushButton(self.tr("Browse…"))
         self.btn_pick_dir.clicked.connect(self._on_pick_dir)
         dir_row.addWidget(self.ed_dir, 1)
@@ -2301,6 +2506,9 @@ class CosmeticCorrectionBatchDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch(1)
         self.btn_run = QPushButton(self.tr("Run"))
+        self.btn_run.setToolTip(self.tr(
+            "Correct every file in the list with these settings and save each one as "
+            "chosen under Output."))
         self.btn_run.clicked.connect(self._on_run)
         self.btn_stop = QPushButton(self.tr("Cancel"))
         self.btn_stop.clicked.connect(self._on_cancel)
@@ -2459,8 +2667,9 @@ class CosmeticCorrectionBatchDialog(QDialog):
     def _on_run(self):
         paths = self._current_paths()
         if not paths:
-            QMessageBox.information(self, self.tr("Cosmetic Correction — Batch"),
-                                    self.tr("Add some files first."))
+            point_at(self.list, self.tr(
+                "Add files first: drag image files or folders onto this list, or click "
+                "Add files… or Add folder… below it."))
             return
 
         out_mode = self._selected_out_mode()
@@ -2468,30 +2677,40 @@ class CosmeticCorrectionBatchDialog(QDialog):
         suffix = self.ed_suffix.text().strip()
 
         if out_mode == "dir" and not out_dir:
-            QMessageBox.warning(self, self.tr("Cosmetic Correction — Batch"),
-                                self.tr("Pick an output directory."))
+            point_at(self.btn_pick_dir, self.tr(
+                "Click Browse… to choose the folder for the corrected files, or type "
+                "its path in the box."))
             return
         if out_mode == "suffix" and not suffix:
-            QMessageBox.warning(self, self.tr("Cosmetic Correction — Batch"),
-                                self.tr("Provide a filename suffix (e.g. \"_cc\")."))
+            point_at(self.ed_suffix, self.tr(
+                "Type the text to add to each file name, for example _cc."))
             return
 
         ch = bool(self.cb_hot.isChecked())
         cc = bool(self.cb_cold.isChecked())
         if not (ch or cc):
-            QMessageBox.information(self, self.tr("Cosmetic Correction — Batch"),
-                self.tr("Nothing to do — enable at least one of Hot / Cold."))
+            point_at(self.cb_hot, self.tr(
+                "Tick Correct hot pixels, Correct cold pixels or both. With both "
+                "off there is nothing to correct."))
             return
 
         if out_mode == "overwrite":
-            ret = QMessageBox.question(
-                self, self.tr("Overwrite source files?"),
-                self.tr("This will overwrite {0} source file(s) in place. "
-                        "This cannot be undone.  Continue?").format(len(paths)),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if ret != QMessageBox.StandardButton.Yes:
+            copy_suffix = suffix or "_cc"
+            choice = ask_action(
+                self, self.tr("Overwrite Source Files?"),
+                self.tr("The corrected images would replace {0} source file(s) in place. "
+                        "This cannot be undone.").format(len(paths)),
+                [Action("copies", self.tr("Save Copies Instead"), "recommended",
+                        self.tr("Writes each corrected file next to its source with {0} "
+                                "added to the name; the originals stay as they are."
+                                ).format(copy_suffix)),
+                 Action("overwrite", self.tr("Overwrite {0} File(s)").format(len(paths)), "risky",
+                        self.tr("Replaces the source files with the corrected ones."))])
+            if choice == "copies":
+                self.ed_suffix.setText(copy_suffix)
+                self.rb_suffix.setChecked(True)
+                out_mode, suffix = "suffix", copy_suffix
+            elif choice != "overwrite":
                 return
 
         # Kick off the worker
@@ -2833,10 +3052,15 @@ def open_cosmetic_correction_tune(main, sample_light_path: str,
     # currently active in the calibration pipeline.
     if not preset:
         try:
+            # same fallbacks the calibration pipeline uses (recommended 10 / 5)
+            try:
+                from setiastro.saspro.stacking_suite import _COSM_DEF_HOT, _COSM_DEF_COLD
+            except Exception:
+                _COSM_DEF_HOT, _COSM_DEF_COLD = 10.0, 5.0
             s = QSettings()
             preset = {
-                "hot_sigma": float(s.value("stacking/cosmetic/hot_sigma", 3.0, type=float)),
-                "cold_sigma": float(s.value("stacking/cosmetic/cold_sigma", 3.0, type=float)),
+                "hot_sigma": float(s.value("stacking/cosmetic/hot_sigma", _COSM_DEF_HOT, type=float)),
+                "cold_sigma": float(s.value("stacking/cosmetic/cold_sigma", _COSM_DEF_COLD, type=float)),
                 "protect_sigma": float(s.value("stacking/cosmetic/protect_sigma", 5.0, type=float)),
                 "star_ratio": float(s.value("stacking/cosmetic/star_ratio",
                                             CFA_STAR_PROTECT_RATIO, type=float)),

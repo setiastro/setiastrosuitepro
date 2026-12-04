@@ -22,6 +22,7 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 # ---- Optional accelerators from setiastro.saspro.legacy.numba_utils -------------------------
 try:
     from setiastro.saspro.legacy.numba_utils import fast_mad as _fast_mad
@@ -265,6 +266,71 @@ def _blend_masked(base: np.ndarray, out: np.ndarray, m: np.ndarray) -> np.ndarra
     return np.clip(base * (1.0 - m) + out * m, 0.0, 1.0)
 
 
+def _range_per_channel(a: np.ndarray):
+    """(mins, maxs) per channel of a 2-D or (H, W, C) float32 array: one
+    contiguous cv2.reduce pass per bound (row-wise, ~15 ms on 24 MP RGB), then
+    the short per-column vector. None when the array doesn't allow it."""
+    try:
+        import cv2
+        a = np.asarray(a)
+        if a.dtype != np.float32 or not a.flags.c_contiguous or a.ndim not in (2, 3):
+            return None
+        C = 1 if a.ndim == 2 else a.shape[2]
+        flat = a.reshape(a.shape[0], -1)
+        lo = cv2.reduce(flat, 0, cv2.REDUCE_MIN).reshape(-1, C).min(axis=0)
+        hi = cv2.reduce(flat, 0, cv2.REDUCE_MAX).reshape(-1, C).max(axis=0)
+        return lo, hi
+    except Exception:
+        return None
+
+
+def _describe_pixel_math(ev, mode: str, expr: str, er: str, eg: str, eb: str,
+                         out: np.ndarray, doc=None) -> None:
+    """Write the committed Pixel Math to the process console: the
+    expression(s) as evaluated (open-view titles rewritten to their variable
+    names) and the output range before the final [0,1] clip. `out` is the
+    evaluated result before that clip. Never raises."""
+    try:
+        from setiastro.saspro.process_console import detail
+        rw = getattr(ev, "_rewrite_names", lambda s: s)
+
+        def one(e):
+            e = rw(e or "")
+            parts = [ln.strip() for ln in e.splitlines() if ln.strip()]
+            return " ; ".join(parts) if parts else "(empty)"
+
+        lines = []
+        if mode == "single":
+            lines.append(f"x' = {one(expr)}")
+        else:
+            lines.append(f"R' = {one(er)}")
+            lines.append(f"G' = {one(eg)}")
+            lines.append(f"B' = {one(eb)}")
+        a = np.asarray(out)
+        mid = getattr(doc, "active_mask_id", None) if doc is not None else None
+        if mid and (getattr(doc, "masks", None) or {}).get(mid) is not None:
+            lines.append("then x' → x'·m + x·(1 − m) with the active mask")
+        rng = _range_per_channel(a)
+        if rng is not None:
+            lo, hi = rng
+            names = ["L"] if a.ndim == 2 else list("RGB")[:a.shape[2]]
+            s = "   ".join(f"{nm} {float(lo[i]):.5f} … {float(hi[i]):.5f}"
+                           for i, nm in enumerate(names))
+            out_of = (not np.all(np.isfinite(lo)) or not np.all(np.isfinite(hi))
+                      or float(np.min(lo)) < 0.0 or float(np.max(hi)) > 1.0)
+            tail = "  → clipped to [0,1]" if out_of else ""
+            if (not out_of and mode == "single" and not getattr(ev, "_src_is_mono", False)
+                    and (float(np.min(lo)) <= 0.0 or float(np.max(hi)) >= 1.0)):
+                # eval_single clips an RGB result to [0,1] before we see it
+                tail = "  (an RGB result is clipped to [0,1] as it is evaluated)"
+            lines.append(f"output range: {s}{tail}")
+        if _pixel_math_warnings:
+            lines.extend(str(w) for w in _pixel_math_warnings)
+        detail(*lines)
+    except Exception:
+        pass
+
+
 # =============================================================================
 # Headless apply
 # =============================================================================
@@ -273,6 +339,7 @@ def apply_pixel_math_to_doc(parent, doc, preset: dict | None):
         raise RuntimeError("Document has no image.")
     expr = (preset or {}).get("expr", "").strip()
     ev = _Evaluator(parent, doc)
+    r = g = b = ""
     if expr:
         out = ev.eval_single(expr)
     else:
@@ -283,11 +350,13 @@ def apply_pixel_math_to_doc(parent, doc, preset: dict | None):
             raise RuntimeError("Pixel Math preset empty.")
         out = ev.eval_rgb(r, g, b, default_channels=(0, 1, 2))
 
+    out_eval = out
     out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
     if hasattr(doc, "set_image"):
         doc.set_image(out, step_name="Pixel Math")
     else:
         doc.image = out
+    _describe_pixel_math(ev, "single" if expr else "rgb", expr, r, g, b, out_eval, doc)
 
 # =============================================================================
 # Evaluator
@@ -364,8 +433,18 @@ class _Evaluator:
         self.ns["X"] = X
         self.ns["Y"] = Y
 
-        # map: raw title → ident (existing)
         self.title_map = []
+        self._map_open_views()
+
+    def refresh_open_views(self):
+        """Images were opened or closed: rebuild the one-variable-per-view entries."""
+        for _raw, ident in self.title_map:
+            self.ns.pop(ident, None)
+        self.title_map = []
+        self._map_open_views()
+
+    def _map_open_views(self):
+        # map: raw title → ident (existing)
         open_docs = []
         if hasattr(self.parent, "_subwindow_docs"):
             open_docs = list(self.parent._subwindow_docs())
@@ -1131,18 +1210,20 @@ class PixelMathDialogPro(QDialog):
         self.vars_list.addItem(active_item)
 
         # Other open views
-        for raw, ident in self.ev.title_map:
-            disp, full = _shorten_title(raw, ident)
-            it = QListWidgetItem(disp)
-            it.setData(Qt.ItemDataRole.UserRole, ident)   # ← stash the ident
-            it.setToolTip(full)
-            self.vars_list.addItem(it)
+        self._shorten_title = _shorten_title
+        self._add_view_var_items()
 
         # Comfortable height; scroll appears as needed
         self.vars_list.setMinimumHeight(120)
         self.vars_list.setMaximumHeight(180)
+        self.vars_list.setToolTip(self.tr(
+            "Open images you can use in an expression. img is the image that was active when Pixel Math "
+            "opened; another image is the name after the arrow. Double-click a row to insert it."))
 
-        hint = QLabel(self.tr("Tip: double-click to insert the identifier at the cursor"))
+        hint = QLabel(self.tr(
+            "In an expression, type img for the active image, or the name after → for another open "
+            "image. Double-click a row to insert it at the cursor."))
+        hint.setWordWrap(True)
         hint.setStyleSheet("color: gray; font-size: 11px;")
 
         vars_layout.addWidget(self.vars_list)
@@ -1163,6 +1244,24 @@ class PixelMathDialogPro(QDialog):
             # Already connected; ignore
             pass
 
+        # Images opened or closed while this window is up join or leave the
+        # list (on the next tick, once the main window has its subwindow).
+        # Disconnected in _drop_doc_hooks when the dialog ends.
+        self._vars_timer = QTimer(self)
+        self._vars_timer.setSingleShot(True)
+        self._vars_timer.setInterval(0)
+        self._vars_timer.timeout.connect(self._refresh_view_vars)
+        self._doc_hooks = None
+        dm = getattr(parent, "docman", None) or getattr(parent, "doc_manager", None)
+        if dm is not None and hasattr(dm, "documentAdded") and hasattr(dm, "documentRemoved"):
+            try:
+                dm.documentAdded.connect(self._schedule_vars_refresh)
+                dm.documentRemoved.connect(self._schedule_vars_refresh)
+                self._doc_hooks = dm
+                self.finished.connect(self._drop_doc_hooks)
+            except Exception:
+                self._doc_hooks = None
+
         left_col.addWidget(vars_grp)
 
         # ──────────────────────────────────────────────────────────────────────────
@@ -1172,6 +1271,10 @@ class PixelMathDialogPro(QDialog):
         out_row = QHBoxLayout(out_grp)
         self.rb_out_overwrite = QRadioButton(self.tr("Overwrite active")); self.rb_out_overwrite.setChecked(True)
         self.rb_out_new       = QRadioButton(self.tr("Create new view"))
+        self.rb_out_overwrite.setToolTip(self.tr(
+            "Write the result into img, the image that was active when Pixel Math opened."))
+        self.rb_out_new.setToolTip(self.tr(
+            "Open the result as a new image window; img is left unchanged."))
         out_row.addWidget(self.rb_out_overwrite)
         out_row.addWidget(self.rb_out_new)
         out_row.addStretch(1)
@@ -1183,6 +1286,9 @@ class PixelMathDialogPro(QDialog):
         mode_row = QHBoxLayout()
         self.rb_single = QRadioButton(self.tr("Single Expression")); self.rb_single.setChecked(True)
         self.rb_sep    = QRadioButton(self.tr("Separate (R / G / B)"))
+        self.rb_single.setToolTip(self.tr("One expression for the whole image, all channels at once."))
+        self.rb_sep.setToolTip(self.tr(
+            "A separate expression for each of the red, green and blue channels, in the tabs below."))
         mode_row.addWidget(self.rb_single)
         mode_row.addWidget(self.rb_sep)
         mode_row.addStretch(1)
@@ -1196,17 +1302,24 @@ class PixelMathDialogPro(QDialog):
         # Editors
         self.ed_single = QPlainTextEdit()
         self.ed_single.setPlaceholderText(self.tr("e.g. (img + otherView) / 2"))
+        expr_tip = self.tr(
+            "Type an expression: img and the names in Variables, numbers, + - * / ^ and the functions in "
+            "Glossary. Over several lines, assign variables (A = med(img)); the last line is the result.")
+        self.ed_single.setToolTip(expr_tip)
         left_col.addWidget(self.ed_single)
 
         self.tabs = QTabWidget(); self.tabs.setVisible(False)
         self.ed_r, self.ed_g, self.ed_b = QPlainTextEdit(), QPlainTextEdit(), QPlainTextEdit()
         for ed, name in ((self.ed_r, self.tr("Red")), (self.ed_g, self.tr("Green")), (self.ed_b, self.tr("Blue"))):
+            ed.setToolTip(expr_tip)
             w = QWidget(); lay = QVBoxLayout(w); lay.addWidget(ed); self.tabs.addTab(w, name)
         left_col.addWidget(self.tabs)
 
         self.rb_single.toggled.connect(lambda on: self._mode(on))
 
         glossary_btn = QPushButton(self.tr("Glossary…"))
+        glossary_btn.setToolTip(self.tr(
+            "List the functions with a short description. Double-click one to insert it at the cursor."))
         glossary_btn.clicked.connect(self._open_glossary)
         left_col.addWidget(glossary_btn)
 
@@ -1227,6 +1340,9 @@ class PixelMathDialogPro(QDialog):
         self.btn_autostretch.setCheckable(True)
         self.btn_autostretch.setChecked(self._as_enabled)
         self.btn_autostretch.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        self.btn_autostretch.setToolTip(self.tr(
+            "Stretch the preview only, so a linear result is visible; OK still writes the unstretched "
+            "result. Click the arrow for target median and black-point options."))
 
         as_menu = QMenu(self)
         act_toggle = as_menu.addAction(self.tr("Enable Auto-stretch"))
@@ -1317,7 +1433,7 @@ class PixelMathDialogPro(QDialog):
         # existing zoom buttons
         self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
         self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_1_1 = themed_toolbtn("zoom-original", self.tr("1:1"))
+        self.btn_zoom_1_1 = themed_toolbtn("zoom-original", self.tr("Actual size (1:1)"))
         self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
 
         tb.addWidget(self.btn_preview)
@@ -1331,6 +1447,7 @@ class PixelMathDialogPro(QDialog):
         # Graphics view
         self.preview_view = _PreviewView()  # <-- was QGraphicsView()
         self.preview_view.setRenderHints(self.preview_view.renderHints())
+        self.preview_view.setToolTip(self.tr("Left-drag to pan; Ctrl + mouse wheel zooms."))
         self.preview_scene = QGraphicsScene(self.preview_view)
         self.preview_view.setScene(self.preview_scene)
         self._preview_item: QGraphicsPixmapItem | None = None
@@ -1350,8 +1467,12 @@ class PixelMathDialogPro(QDialog):
         # Examples (insertable templates)
         # ──────────────────────────────────────────────────────────────────────────
         ex_row = QHBoxLayout()
-        ex_row.addWidget(QLabel(self.tr("Examples:")))
+        ex_tip = self.tr("Pick an example to load it into the expression box. It replaces what is there.")
+        lbl_examples = QLabel(self.tr("Examples:"))
+        lbl_examples.setToolTip(ex_tip)
+        ex_row.addWidget(lbl_examples)
         self.cb_examples = QComboBox()
+        self.cb_examples.setToolTip(ex_tip)
         self.cb_examples.addItem(self.tr("Insert example…"))
         for title, kind, payload in self._examples_list():
             self.cb_examples.addItem(title, (kind, payload))
@@ -1369,6 +1490,10 @@ class PixelMathDialogPro(QDialog):
 
         b_save = QPushButton(self.tr("Save as Favorite"))
         b_del  = QPushButton(self.tr("Delete Favorite"))
+        self.cb_fav.setToolTip(self.tr(
+            "Your saved expressions. Pick one to load it into the editor; right-click to delete it."))
+        b_save.setToolTip(self.tr("Add the current expression to the favorites list."))
+        b_del.setToolTip(self.tr("Remove the favorite selected at left from the list."))
 
         b_save.clicked.connect(self._save_favorite)
         b_del.clicked.connect(self._delete_favorite)
@@ -1400,6 +1525,7 @@ class PixelMathDialogPro(QDialog):
         btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)   # OK | Reset | Cancel
         self.btn_reset.clicked.connect(self._reset_to_factory)
         b_help = btns.addButton(self.tr("Help"), QDialogButtonBox.ButtonRole.HelpRole)
+        b_help.setToolTip(self.tr("Quick reference: operators, variables and functions."))
         b_help.clicked.connect(self._help)
         
         btn_row = QHBoxLayout()
@@ -1439,6 +1565,38 @@ class PixelMathDialogPro(QDialog):
     def _reset_to_factory(self):
         restore_controls(self._factory)
 
+    # ─────────────── View variables follow open images ───────────────
+    def _add_view_var_items(self):
+        """One row per other open view, after the img (active) row."""
+        for raw, ident in self.ev.title_map:
+            disp, full = self._shorten_title(raw, ident)
+            it = QListWidgetItem(disp)
+            it.setData(Qt.ItemDataRole.UserRole, ident)   # ← stash the ident
+            it.setToolTip(full)
+            self.vars_list.addItem(it)
+
+    def _schedule_vars_refresh(self, *_):
+        self._vars_timer.start()
+
+    def _refresh_view_vars(self):
+        if getattr(self.doc, "image", None) is None:
+            return          # img itself was closed: Pixel Math has nothing to run on
+        self.ev.refresh_open_views()
+        while self.vars_list.count() > 1:          # row 0 is img (active)
+            self.vars_list.takeItem(1)
+        self._add_view_var_items()
+
+    def _drop_doc_hooks(self, *_):
+        dm, self._doc_hooks = self._doc_hooks, None
+        if dm is None:
+            return
+        self._vars_timer.stop()
+        for sig in (dm.documentAdded, dm.documentRemoved):
+            try:
+                sig.disconnect(self._schedule_vars_refresh)
+            except Exception:
+                pass
+
     # ─────────────── Auto-stretch prefs ───────────────
     def _as_settings(self):
         p = self.parent()
@@ -1474,7 +1632,26 @@ class PixelMathDialogPro(QDialog):
 
 
     # ---------- Preview helpers ------------------------------------------------
+    def _expression_missing(self) -> bool:
+        """No expression typed yet: point at the editor and return True. (An
+        empty expression evaluates to 0, a black image.)"""
+        if self.rb_single.isChecked():
+            if self.ed_single.toPlainText().strip():
+                return False
+            ed = self.ed_single
+        else:
+            eds = (self.ed_r, self.ed_g, self.ed_b)
+            if any(e.toPlainText().strip() for e in eds):
+                return False
+            ed = self.ed_r
+        point_at(ed, self.tr(
+            "Type an expression here first, for example img * 1.2. Use img for the active image, or "
+            "double-click a row in Variables to insert another open image."))
+        return True
+
     def _do_preview(self):
+        if self._expression_missing():
+            return
         QApplication.setOverrideCursor(QCursor(Qt.CursorShape.WaitCursor))
         try:
             if self.rb_single.isChecked():
@@ -1875,6 +2052,8 @@ class PixelMathDialogPro(QDialog):
     # ---------- Apply ----------------------------------------------------------
     # ---------- Apply ----------------------------------------------------------
     def _apply(self):
+        if self._expression_missing():
+            return
         try:
             # Capture expressions first so we can store them for replay
             if self.rb_single.isChecked():
@@ -1897,6 +2076,7 @@ class PixelMathDialogPro(QDialog):
                     default_channels=(0, 1, 2)
                 )
 
+            out_eval = out
             out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
             if _pixel_math_warnings:
@@ -1913,6 +2093,7 @@ class PixelMathDialogPro(QDialog):
                     self.doc.set_image(out, step_name="Pixel Math")
                 else:
                     self.doc.image = out
+            _describe_pixel_math(self.ev, mode, expr, expr_r, expr_g, expr_b, out_eval, self.doc)
 
             # ── Register as last_headless_command for replay ──────────
             try:

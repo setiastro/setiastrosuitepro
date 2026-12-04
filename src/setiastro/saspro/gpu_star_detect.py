@@ -382,6 +382,7 @@ def detect_stars_full(
         return None
 
     half = int(stamp) // 2
+    stamp_w = 2 * half + 1                  # the centroid stamp is stamp_w x stamp_w
     sep_r = max(1, int(min_separation))
     halo = max(sep_r, half, 2) + 1
 
@@ -483,16 +484,20 @@ def detect_stars_full(
                     del band, bvalid
                     continue
 
+                # Lookups by index are index_select, never t[index]: the same
+                # values, but tensor indexing is a slow path on DirectML and
+                # Metal (on a 2 MP frame through DirectML, these lookups and the
+                # masked copies below were ~25 of the 49 ms a detection took).
                 b2 = band[0, 0]
-                vals = b2.reshape(-1)[flat]
+                vals = torch.index_select(b2.reshape(-1), 0, flat)
 
                 cap = int(max_peaks)
                 if max_stars:
                     cap = min(cap, max(4 * int(max_stars), 2000))
                 if flat.numel() > cap:
                     keep = torch.topk(vals, cap).indices
-                    flat = flat[keep]
-                    vals = vals[keep]
+                    flat = torch.index_select(flat, 0, keep)
+                    vals = torch.index_select(vals, 0, keep)
                     del keep
 
                 iy = torch.div(flat, bw, rounding_mode="floor")
@@ -505,6 +510,7 @@ def detect_stars_full(
                 )[0, 0]
                 YY = iy.reshape(-1, 1, 1) + half + dy_off.reshape(1, -1, 1)
                 XX = ix.reshape(-1, 1, 1) + half + dx_off.reshape(1, 1, -1)
+                lin = (YY * bp.shape[1] + XX).reshape(-1)          # bp[YY, XX], as one lookup
                 # Weight the moments by flux ABOVE THE DETECTION THRESHOLD, not
                 # by every non-negative pixel in the stamp. SEP takes moments
                 # over the detected segment; an 11x11 box around a star in a
@@ -513,8 +519,10 @@ def detect_stars_full(
                 # a pixel — which is the whole budget when drizzle wants
                 # < 0.2 px. Subtracting the threshold reproduces
                 # "moments over the above-threshold footprint" cheaply.
-                st = (bp[YY, XX] - thr).clamp_min(0.0)
-                del bp, YY, XX
+                st = (torch.index_select(bp.reshape(-1), 0, lin).view(lin.numel() // (stamp_w * stamp_w),
+                                                                      stamp_w, stamp_w)
+                      - thr).clamp_min(0.0)
+                del bp, YY, XX, lin
 
                 s0 = st.sum(dim=(1, 2))
                 s0c = s0.clamp_min(1e-12)
@@ -543,22 +551,25 @@ def detect_stars_full(
                 if float(max_ellipticity) < 1.0:
                     keep = keep & (ecc <= float(max_ellipticity))
 
-                if not bool(keep.any()):
-                    del band, bvalid, b2, flat, vals, iy, ix
-                    continue
+                cx = ix.to(torch.float32) + xbar
+                cy = iy.to(torch.float32) + ybar + float(ry0)
 
-                cx = (ix.to(torch.float32) + xbar)[keep]
-                cy = (iy.to(torch.float32) + ybar + float(ry0))[keep]
+                # One copy to the CPU and the keep test there: a masked copy
+                # per column was six waits on the card (and six slow-path
+                # lookups on DirectML and Metal), for the same numbers.
+                pack = torch.stack([cx, cy, vals, s0, fwhm, ecc, keep.to(torch.float32)], 1)
+                pack = pack.to("cpu").numpy()
+                sel = pack[:, 6] > 0
+                if sel.any():
+                    cx_l.append(pack[sel, 0])
+                    cy_l.append(pack[sel, 1])
+                    pk_l.append(pack[sel, 2])
+                    fl_l.append(pack[sel, 3])
+                    fw_l.append(pack[sel, 4])
+                    ec_l.append(pack[sel, 5])
+                    n_found += int(sel.sum())
 
-                cx_l.append(cx.to("cpu").numpy())
-                cy_l.append(cy.to("cpu").numpy())
-                pk_l.append(vals[keep].to("cpu").numpy())
-                fl_l.append(s0[keep].to("cpu").numpy())
-                fw_l.append(fwhm[keep].to("cpu").numpy())
-                ec_l.append(ecc[keep].to("cpu").numpy())
-                n_found += int(cx.numel())
-
-                del band, bvalid, b2, flat, vals, iy, ix, s0, xbar, ybar
+                del band, bvalid, b2, flat, vals, iy, ix, s0, xbar, ybar, pack
                 del sxx, syy, sxy, tr, rad, a2, b2e, ecc, fwhm, keep, cx, cy
 
             del xt, valid

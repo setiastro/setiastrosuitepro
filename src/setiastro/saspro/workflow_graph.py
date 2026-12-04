@@ -581,6 +581,13 @@ def _node_tooltip(node: GraphNode, catalog, editable: bool) -> str:
     if node.pinned:
         parts.append(_tr("<i>Placed by hand.</i> Right-click › Auto Position to undo.") if editable
                      else _tr("<i>Placed by hand.</i>"))
+    if s.kind == "action":
+        parts.append(_tr("<i>Double-click to open this tool, or click it and press Enter.</i>") if editable
+                     else _tr("<i>Click it once it is the current step, or double-click it, to open this tool.</i>"))
+    elif s.kind == "choice":
+        parts.append(_tr("<i>Double-click one of its tools to open it, or the title to pick one from a menu.</i>"))
+    else:
+        parts.append(_tr("<i>A note or marker: there is no tool to open.</i>"))
     return "<br>".join(p for p in parts if p)
 
 
@@ -636,7 +643,8 @@ class _NodeItem(QGraphicsItem):
             w = _clamp(fm.horizontalAdvance(self.label) + 66, NODE_MIN_W, NODE_MAX_W)
             h = ACTION_H
         self.w, self.h = float(w), float(h)
-        self.setToolTip(_node_tooltip(node, catalog, view.editable))
+        self._tip = _node_tooltip(node, catalog, view.editable)
+        self.setToolTip(self._tip)
 
     # ---- geometry -----------------------------------------------------
 
@@ -687,6 +695,9 @@ class _NodeItem(QGraphicsItem):
 
     def set_state(self, done: bool, current: bool, row: str):
         if (done, current, row) != (self.done, self.current, self.current_row):
+            if current != self.current and not self.node.is_slot:
+                head = _tr("<b>Selected step</b>") if self.view.editable else _tr("<b>Current step</b>")
+                self.setToolTip(f"{head}<br>{self._tip}" if current else self._tip)
             self.done, self.current, self.current_row = done, current, row
             self.update()
 
@@ -744,6 +755,10 @@ class _NodeItem(QGraphicsItem):
             border = QPen(th.border, 1.0)
         if self.done:
             fill = _mix(fill, th.done, 0.24)
+        if self.current:
+            # The current step is tinted as well as outlined, so it is the
+            # first thing the eye finds in a busy graph.
+            fill = _mix(fill, th.hl, 0.30 if th.dark else 0.20)
 
         p.setPen(border)
         p.setBrush(QBrush(fill))
@@ -1111,7 +1126,7 @@ class WorkflowGraphView(QGraphicsView):
         self._temp_link: Optional[QGraphicsPathItem] = None
         self._selected_link: Optional[_EdgeItem] = None
 
-        self._mode = ""            # "", press, move, link, pan
+        self._mode = ""            # "", press, move, link, pan, clickopen (runner)
         self._press_pos = QPointF()
         self._press_item: Optional[_NodeItem] = None
         self._move_offset = QPointF()
@@ -1889,12 +1904,19 @@ class WorkflowGraphView(QGraphicsView):
             self._select_link(None)
             if not item.node.is_slot:
                 sel = row or item.node.key
+                # runner: a click on the step that is already current opens it
+                was_current = (not self.editable and hasattr(self.host, "graph_click_open")
+                               and sel == self.host.graph_current_id())
                 self._last_current = sel      # selecting from here: do not scroll
                 self.host.graph_select(sel)
                 if self.editable:
                     self._mode = "press"
                     self._press_pos = pos
                     self._press_item = item
+                elif was_current:
+                    self._mode = "clickopen"
+                    self._press_pos = pos
+                    self._click_sel = sel
             return
         if kind == "link":
             self._select_link(item)
@@ -1939,6 +1961,11 @@ class WorkflowGraphView(QGraphicsView):
             self._finish_move(pos)
         elif mode == "link":
             self._finish_link(pos)
+        elif mode == "clickopen":
+            self._mode = ""
+            if (pos - self._press_pos).manhattanLength() < QApplication.startDragDistance():
+                sel = self._click_sel
+                QTimer.singleShot(0, lambda: self.host.graph_click_open(sel))
         else:
             self._mode = ""
             self._press_item = None
@@ -2062,11 +2089,13 @@ class WorkflowGraphPanel(QWidget):
 
         bar = QHBoxLayout()
         if editable:
-            tip = (self.tr("Drag a step to reorder it or change lane · drag its ● onto another lane "
-                   "to branch, or onto a step to join · right-click for more · Ctrl+wheel zooms"))
+            tip = (self.tr("Double-click or Enter opens a step · drag a step to move it · drag its ● to another "
+                   "lane to branch, or onto a step to join · right-click for more · Ctrl+wheel zooms"))
         else:
-            tip = self.tr("Click to select · double-click to open · right-click for options · Ctrl+wheel zooms")
+            tip = self.tr("Click a step to make it current (outlined) · click it again, double-click it or "
+                          "press Enter to open its tool · right-click for options · Ctrl+wheel zooms")
         how = QLabel(tip, self)
+        how.setToolTip(tip)     # the line is cut short in a narrow window
         how.setForegroundRole(QPalette.ColorRole.PlaceholderText)
         how.setMinimumWidth(40)
         bar.addWidget(how, 1)
@@ -2077,6 +2106,9 @@ class WorkflowGraphPanel(QWidget):
         self.btn_out.setAutoRaise(True)
         self.lbl_zoom = QLabel("100%", self)
         self.lbl_zoom.setMinimumWidth(40)
+        self.lbl_zoom.setToolTip(self.tr(
+            "Zoom level. Ctrl+wheel over the graph zooms, Ctrl+0 goes back to 100%. "
+            "Drag the empty background to move around."))
         self.lbl_zoom.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.btn_in = QToolButton(self)
         self.btn_in.setText("+")

@@ -27,7 +27,7 @@ from PyQt6.QtWidgets import (
     QTabWidget, QSplitter, QGridLayout, QGraphicsView
 )
 from PyQt6.QtGui import (
-    QPixmap, QImage, QCursor, QWheelEvent, QTransform
+    QPixmap, QImage, QCursor, QWheelEvent, QTransform, QFont, QFontMetrics
 )
 
 # register QImage for cross-thread signals
@@ -45,6 +45,7 @@ from setiastro.saspro.imageops.starbasedwhitebalance import (
     _robust_slope_fit as wb_robust_slope_fit,
 )
 from setiastro.saspro.legacy.numba_utils import apply_curves_numba
+from setiastro.saspro.imageops import continuum_calibration as _ccal
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.graphics_views import ZoomableGraphicsView
@@ -77,6 +78,25 @@ DEFAULT_Q = 1.00
 # Every user-facing option in this tool is written here on change and read
 # back on open, so the dialog comes up the way it was left.
 _SKEY = "continuum_subtract/"
+
+# How the continuum scale is found.
+#   photometric: aperture photometry of every star in both frames (PSF
+#     matched, aligned to a fraction of a pixel), refereed by Gaia XP spectra
+#     when the frame is plate-solved -- see imageops/continuum_calibration.
+#   classic: the star-based white balance this tool used before. On the
+#     NGC 4151 Ha/R test pair it landed 14% above the stars' real ratio, so
+#     Q = 1 dug every star.
+CALIB_PHOTOMETRIC = "photometric"
+CALIB_CLASSIC = "classic"
+# What the diffuse continuum is matched to at Q = 1.
+CONT_STARS = "stars"
+CONT_GALAXY = "galaxy"
+# Narrowband filter FWHM (nm) per line until the user sets their own. Only
+# the line-in-broadband correction and the surface-brightness scale use it;
+# the continuum scale itself does not depend on it.
+NB_FWHM_DEFAULT = 7.0
+# The rig's filter curves live under SFCC's keys (SFCC/RFilter ...), so both
+# tools stay in step. No sensor curve is used.
 
 
 def apply_curves_adjustment(image, target_median, curves_boost):
@@ -309,6 +329,8 @@ class QPreviewDialog(QDialog):
         for name in self._entries:
             self._filter_combo.addItem(name)
         self._filter_combo.currentTextChanged.connect(self._on_filter_changed)
+        self._filter_combo.setToolTip(self.tr("The filter you are tuning. Each filter keeps its own Q."))
+        filter_title.setToolTip(self._filter_combo.toolTip())
         filter_header.addWidget(self._filter_combo)
 
         filter_header.addStretch(1)
@@ -323,7 +345,8 @@ class QPreviewDialog(QDialog):
         # ── Q slider + autostretch toolbar row ────────────────────────────────
         toolbar = QHBoxLayout()
 
-        toolbar.addWidget(QLabel("Q:"))
+        q_title = QLabel("Q:")
+        toolbar.addWidget(q_title)
 
         self._q_slider = QSlider(Qt.Orientation.Horizontal)
         self._q_slider.setMinimum(10)
@@ -332,15 +355,23 @@ class QPreviewDialog(QDialog):
         self._q_slider.setTickInterval(10)
         self._q_slider.setFixedWidth(260)
         self._q_slider.valueChanged.connect(self._on_slider_changed)
+        _qtip = self.tr(
+            "How much of the Continuum image is subtracted from the NB image; Q = 1 is the calibrated "
+            "continuum. Stars should vanish: dark pinholes mean Q is too high, bright stars too low.")
+        self._q_slider.setToolTip(_qtip)
+        q_title.setToolTip(_qtip)
         toolbar.addWidget(self._q_slider)
 
         self._q_label = QLabel(f"{DEFAULT_Q:.2f}")
         self._q_label.setFixedWidth(36)
+        self._q_label.setToolTip(_qtip)
         toolbar.addWidget(self._q_label)
 
         toolbar.addSpacing(20)
         self._stretch_check = QCheckBox(self.tr("Autostretch"))
         self._stretch_check.setChecked(True)
+        self._stretch_check.setToolTip(self.tr("Stretch the preview so faint residuals show. Display only: "
+                                               "the result is not changed."))
         self._stretch_check.toggled.connect(self._on_stretch_toggled)
         toolbar.addWidget(self._stretch_check)
 
@@ -368,6 +399,8 @@ class QPreviewDialog(QDialog):
         self._view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._pix_item = QGraphicsPixmapItem()
+        # on the item: a QGraphicsView's own tooltip never shows
+        self._pix_item.setToolTip(self.tr("Ctrl+wheel (Cmd+wheel on a Mac): zoom. Drag: pan."))
         self._scene.addItem(self._pix_item)
         # Full-resolution redraw of the visible area, laid over the preview.
         self._detail_item = QGraphicsPixmapItem()
@@ -392,6 +425,8 @@ class QPreviewDialog(QDialog):
         btn_row.addStretch(1)
         self._btn_accept = QPushButton(self.tr("Accept — Run Final"))
         self._btn_accept.setDefault(True)
+        self._btn_accept.setToolTip(self.tr("Run the subtraction at full resolution for every filter, each "
+                                            "with its own Q, and open the results as new images."))
         self._btn_accept.clicked.connect(self._on_accept)
         btn_row.addWidget(self._btn_accept)
 
@@ -619,6 +654,14 @@ class QPreviewDialog(QDialog):
         full, prev = entry.get("balanced"), entry.get("preview")
         full_res = self._detail_item.isVisible() or (
             full is not None and prev is not None and full.shape[1] <= prev.shape[1])
+        note = entry.get("status_note")
+        if note:
+            # Photometric calibration: say what Q = 1 means instead of a WB count.
+            where = (self.tr("shown at full resolution") if full_res else
+                     self.tr("downsampled preview; zoom in for full resolution"))
+            self._status.setText(self.tr("Filter: {0}   Q: {1:.2f}   {2}   ({3})").format(
+                self._current, q, note, where))
+            return
         if full_res:
             text = self.tr("Filter: {0}   Q: {1:.2f}   Stars used for WB: {2}   "
                            "(shown at full resolution)")
@@ -1040,6 +1083,8 @@ class _WBDiagnosticsDialog(QDialog):
         if name in self._shown:
             return
         self._shown.append(name)
+        if entry.get("kind") == "photometric":
+            self.setWindowTitle(self.tr("Calibration Diagnostics"))
         self._tabs.addTab(self._build_page(entry), name)
 
     # -- geometry ---------------------------------------------------------
@@ -1088,7 +1133,79 @@ class _WBDiagnosticsDialog(QDialog):
                           Qt.AspectRatioMode.KeepAspectRatio,
                           Qt.TransformationMode.SmoothTransformation)
 
+    def _build_photometric_page(self, entry):
+        """A spectrophotometric calibration: the star plot on the left, the
+        measured quantities on the right. The rows arrive translated from the
+        tab, as (text,) for a section or (name, value, tooltip)."""
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setSpacing(6)
+        sub = QLabel(str(entry.get("subtitle", "")))
+        sub.setWordWrap(True)
+        sub.setStyleSheet("font-size:11px; color: palette(placeholderText);")
+        lay.addWidget(sub)
+
+        split = QSplitter(Qt.Orientation.Horizontal)
+        split.setChildrenCollapsible(False)
+        full = entry.get("scatter_pix")
+        col = QWidget()
+        col_l = QVBoxLayout(col)
+        col_l.setContentsMargins(0, 0, 0, 0)
+        col_l.setSpacing(4)
+        head = QLabel(str(entry.get("plot_title", "")))
+        head.setStyleSheet("font-size:11px; font-weight:500;")
+        col_l.addWidget(head)
+        img = _FitPixmapLabel(self._display_copy(full), col)
+        if full is not None and not full.isNull():
+            img.clicked.connect(lambda _=False, p=full: self._enlarge(p))
+        col_l.addWidget(img, 1)
+        cap = QLabel(str(entry.get("plot_caption", "")))
+        cap.setWordWrap(True)
+        cap.setStyleSheet("font-size:10px; color: palette(placeholderText);")
+        col_l.addWidget(cap)
+        split.addWidget(col)
+
+        panel = QWidget()
+        outer = QVBoxLayout(panel)
+        outer.setContentsMargins(4, 0, 0, 0)
+        outer.setSpacing(6)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(3)
+        grid.setColumnStretch(1, 1)
+        r = 0
+        for row in entry.get("rows", []):
+            if len(row) == 1:
+                lbl = QLabel(str(row[0]))
+                lbl.setStyleSheet("font-size:10px; font-weight:600; color: "
+                                  "palette(placeholderText); padding-top:6px;")
+                grid.addWidget(lbl, r, 0, 1, 2)
+            else:
+                k = QLabel(str(row[0]))
+                k.setStyleSheet("font-size:11px;")
+                v = QLabel(str(row[1]))
+                v.setStyleSheet("font-size:11px; font-weight:600;")
+                v.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+                if len(row) > 2 and row[2]:
+                    k.setToolTip(str(row[2]))
+                    v.setToolTip(str(row[2]))
+                grid.addWidget(k, r, 0)
+                grid.addWidget(v, r, 1, Qt.AlignmentFlag.AlignRight)
+            r += 1
+        outer.addLayout(grid)
+        outer.addStretch(1)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(panel)
+        split.addWidget(scroll)
+        split.setSizes([1100, 700])
+        lay.addWidget(split, 1)
+        return page
+
     def _build_page(self, entry):
+        if entry.get("kind") == "photometric":
+            return self._build_photometric_page(entry)
         page = QWidget()
         lay = QVBoxLayout(page)
         lay.setContentsMargins(6, 6, 6, 6)
@@ -1320,6 +1437,27 @@ class _WBDiagnosticsDialog(QDialog):
             pass
 
 
+class _StatusLabel(QLabel):
+    """The bottom-row status line. It wraps in the room the row has and never
+    sets the window's width: an unwrapped label's minimum width is its whole
+    text, and a long message once stretched the window past the screen. It
+    stops at three lines (a failure's exception text can run long); the whole
+    message is in the tooltip."""
+
+    _MAX_LINES = 3
+
+    def __init__(self, text: str = "", parent=None):
+        super().__init__(text, parent)
+        self.setWordWrap(True)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setMaximumHeight(self.fontMetrics().lineSpacing() * self._MAX_LINES + 4)
+
+    def setText(self, text):
+        super().setText(text)
+        self.setToolTip(text or "")
+
+
 class ContinuumSubtractTab(QWidget):
     def __init__(self, doc_manager, document=None, parent=None):
         super().__init__(parent)
@@ -1338,7 +1476,17 @@ class ContinuumSubtractTab(QWidget):
         self.oiii_image  = None
         self.red_image   = None
         self.green_image = None
+        self.blue_image  = None
         self.osc_image   = None
+        # Each slot's header, so the plate solution comes from the frames
+        # actually being subtracted rather than whichever loaded last.
+        self._headers = {}
+        # Where each slot was loaded from (channel -> the open document, or
+        # the file path), so Execute can plate-solve that image for Gaia XP.
+        self._sources = {}
+        # Gaia XP gaps the user chose to run without ("no_library",
+        # "no_wcs"): asked once per window, not on every Execute.
+        self._gaia_waived = set()
         # NEW: composite HaO3 / S2O3 "source" images (optional)
         self.hao3_image          = None
         self.s2o3_image          = None
@@ -1367,6 +1515,17 @@ class ContinuumSubtractTab(QWidget):
         self._final_threads = []
         self._expected_results = 0
         self._wb_diag_dlg = None
+        # Pre-fill the slots from what is already open (quietly: a status
+        # line only when something was loaded).
+        QTimer.singleShot(0, self._autofill_on_open)
+
+    def _autofill_on_open(self):
+        try:
+            self.autofill_from_open_docs(announce=False)
+        except RuntimeError:
+            pass                        # closed before the timer fired
+        except Exception as e:
+            print(f"[ContSub] fill from open images failed: {e}")
 
     def initUI(self):
         self.spinnerLabel = QLabel("")
@@ -1380,16 +1539,48 @@ class ContinuumSubtractTab(QWidget):
         self.oiii_starless_image  = None
         self.red_starless_image   = None
         self.green_starless_image = None
+        self.blue_starless_image  = None
         self.osc_starless_image   = None
 
-        self.statusLabel = QLabel("")
-        self.statusLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.statusLabel = _StatusLabel("")
 
         from PyQt6.QtWidgets import QGridLayout, QSizePolicy
 
         main_layout = QVBoxLayout()
         top_cols = QHBoxLayout()
         top_cols.setSpacing(8)
+
+        # Widths from the 10 px text the rows use: translated "+starless",
+        # "View" and "File" outgrow the English 56 / 36 px (pt
+        # "Visualização", sw "+isiyo na nyota").
+        _f10 = QFont(self.font())
+        _f10.setPixelSize(10)
+        _fm10 = QFontMetrics(_f10)
+        _tag_w = max(56, _fm10.horizontalAdvance(self.tr("+starless")) + 4)
+        _btn_w = {t: max(36, _fm10.horizontalAdvance(t) + 14)
+                  for t in (self.tr("View"), self.tr("File"))}
+
+        # what each row takes, on its name label (keys are the untranslated tags)
+        _row_tips = {
+            "Ha": self.tr("Hα NB image (mono). Its Continuum image is Red, or the R channel of OSC."),
+            "SII": self.tr("SII NB image (mono). Its Continuum image is Red, or the R channel of OSC."),
+            "OIII": self.tr("OIII NB image (mono). Its Continuum image is Green (with Blue blended in by "
+                            "the Spectrophotometric method), or OSC."),
+            "HaO3": self.tr("Dual-band color image (R = Hα, G = OIII): split into the Ha and OIII NB images."),
+            "S2O3": self.tr("Dual-band color image (R = SII, G = OIII): split into the SII and OIII NB images."),
+            "Red": self.tr("Red broadband Continuum image (mono), for Ha and SII."),
+            "Green": self.tr("Green broadband Continuum image (mono), for OIII."),
+            "Blue": self.tr("Optional blue broadband Continuum image (mono). The Spectrophotometric method "
+                            "blends it with Green for OIII."),
+            "OSC": self.tr("One-shot color Continuum image: R for Ha and SII, G (and B) for OIII. A mono "
+                           "Red, Green or Blue image takes precedence."),
+        }
+        _starless_tip = self.tr(
+            "Optional: a starless version of the image above, made with a star-removal tool. With the "
+            "starry image loaded too, it gets the same calibration and a starless result is made as well.")
+        _view_tip = self.tr("Use an image that is already open in SASpro (you pick which one when "
+                            "several are open).")
+        _file_tip = self.tr("Load the image from a file on disk (FITS, XISF, TIFF or PNG).")
 
         # ── helper: build one filter block (starry + starless rows) ──────────
         def _filter_block(tag, attr, parent_layout, is_composite=False):
@@ -1406,11 +1597,12 @@ class ContinuumSubtractTab(QWidget):
                 row.setContentsMargins(0, 0, 0, 0)
 
                 tag_lbl = QLabel(self.tr("+starless") if starless else tag)
-                tag_lbl.setFixedWidth(56)
+                tag_lbl.setFixedWidth(_tag_w)
                 tag_lbl.setStyleSheet(
                     "font-size:10px; color: palette(placeholderText);" if starless
                     else "font-size:11px; font-weight:500;"
                 )
+                tag_lbl.setToolTip(_starless_tip if starless else _row_tips.get(tag, ""))
                 row.addWidget(tag_lbl)
 
                 fname_lbl = QLabel(self.tr("no file"))
@@ -1427,8 +1619,10 @@ class ContinuumSubtractTab(QWidget):
                 btn_view = QPushButton(self.tr("View"))
                 btn_file = QPushButton(self.tr("File"))
                 for b in (btn_view, btn_file):
-                    b.setFixedWidth(36)
+                    b.setFixedWidth(_btn_w[b.text()])
                     b.setStyleSheet("font-size:10px; padding: 1px 4px;")
+                btn_view.setToolTip(_view_tip)
+                btn_file.setToolTip(_file_tip)
                 btn_view.clicked.connect(lambda _, c=channel: self._load_from_view(c))
                 btn_file.clicked.connect(lambda _, c=channel: self._load_from_file(c))
                 row.addWidget(btn_view)
@@ -1466,7 +1660,7 @@ class ContinuumSubtractTab(QWidget):
         cont_l.setSpacing(3)
         cont_l.setContentsMargins(8, 8, 8, 8)
 
-        for tag, attr in [("Red","red"),("Green","green"),("OSC","osc")]:
+        for tag, attr in [("Red","red"),("Green","green"),("Blue","blue"),("OSC","osc")]:
             _filter_block(tag, attr, cont_l)
             sep = QWidget(); sep.setFixedHeight(1)
             sep.setStyleSheet("background: palette(mid);")
@@ -1476,6 +1670,81 @@ class ContinuumSubtractTab(QWidget):
         cont_group.setLayout(cont_l)
         mid_col.addWidget(cont_group)
 
+        # ── Calibration ───────────────────────────────────────────────────────
+        cal_group = QGroupBox(self.tr("Calibration"))
+        cal_l = QVBoxLayout()
+        cal_l.setSpacing(3)
+        cal_l.setContentsMargins(8, 8, 8, 8)
+
+        def _row(label_text, widget):
+            row = QHBoxLayout()
+            row.setSpacing(6)
+            row.setContentsMargins(0, 0, 0, 0)
+            lbl = QLabel(label_text)
+            lbl.setStyleSheet("font-size:11px;")
+            row.addWidget(lbl)
+            row.addWidget(widget, 1)
+            cal_l.addLayout(row)
+            return lbl
+
+        self.calib_method_combo = QComboBox()
+        self.calib_method_combo.addItem(self.tr("Spectrophotometric (Gaia XP)"), CALIB_PHOTOMETRIC)
+        self.calib_method_combo.addItem(self.tr("Star white balance (classic)"), CALIB_CLASSIC)
+        _mtip = self.tr(
+            "Spectrophotometric: every star is measured in both frames with "
+            "aperture photometry, after the frames are aligned to a fraction of "
+            "a pixel and matched in sharpness. When the image is plate-solved and "
+            "the Gaia XP library is installed, each star's Gaia spectrum predicts "
+            "its own narrowband/broadband ratio, which tells continuum from line "
+            "emission. Q = 1 is the measured continuum.\n\n"
+            "Classic: the star-based white balance this tool used before.")
+        self.calib_method_combo.setToolTip(_mtip)
+        _row(self.tr("Method"), self.calib_method_combo).setToolTip(_mtip)
+
+        self.continuum_type_combo = QComboBox()
+        self.continuum_type_combo.addItem(self.tr("Field stars"), CONT_STARS)
+        self.continuum_type_combo.addItem(self.tr("Galaxy"), CONT_GALAXY)
+        _ctip = self.tr(
+            "What Q = 1 removes from the diffuse light.\n\n"
+            "Field stars: the continuum of an average star in this field.\n"
+            "Galaxy: the continuum of galaxy light, from galaxy spectra run "
+            "through the same Gaia-calibrated fit (needs Gaia XP). Galaxy light "
+            "is redder than most field stars, so for Ha this is a few percent "
+            "higher.\n\n"
+            "Whatever is still bright after this is line emission, not continuum.")
+        self.continuum_type_combo.setToolTip(_ctip)
+        _row(self.tr("Q = 1 matches"), self.continuum_type_combo).setToolTip(_ctip)
+
+        self.per_star_checkbox = QCheckBox(self.tr("Cancel each star at its own colour"))
+        self.per_star_checkbox.setChecked(True)
+        self.per_star_checkbox.setToolTip(self.tr(
+            "Red and blue stars differ by up to 40% in narrowband/broadband "
+            "ratio, so no single Q removes them all. With this on, every "
+            "measurable star is removed at its own measured ratio -- unless that "
+            "ratio is higher than its continuum allows (from its Gaia spectrum, or "
+            "beyond the reddest real star), in which case the excess is line "
+            "emission and is kept."))
+        cal_l.addWidget(self.per_star_checkbox)
+
+        f_row = QHBoxLayout()
+        f_row.setSpacing(6)
+        f_row.setContentsMargins(0, 0, 0, 0)
+        self.filters_btn = QPushButton(self.tr("Filters…"))
+        self.filters_btn.setStyleSheet("font-size:11px; padding:1px 6px;")
+        self.filters_btn.setToolTip(self.tr(
+            "Your broadband filter curves (shared with SFCC) and narrowband filter widths, for the Gaia XP "
+            "prediction. No sensor curve is used: the fit measures your system's own response."))
+        self.filters_btn.clicked.connect(self._edit_filters)
+        f_row.addWidget(self.filters_btn)
+        self.filters_summary = QLabel("")
+        self.filters_summary.setWordWrap(True)
+        self.filters_summary.setStyleSheet("font-size:10px; color: palette(placeholderText);")
+        f_row.addWidget(self.filters_summary, 1)
+        cal_l.addLayout(f_row)
+
+        cal_group.setLayout(cal_l)
+        mid_col.addWidget(cal_group)
+
         # ── Processing Options ────────────────────────────────────────────────
         opts_group = QGroupBox(self.tr("Processing Options"))
         opts_l = QVBoxLayout()
@@ -1483,6 +1752,9 @@ class ContinuumSubtractTab(QWidget):
         opts_l.setContentsMargins(8, 8, 8, 8)
 
         self.linear_output_checkbox = QCheckBox(self.tr("Output linear only"))
+        self.linear_output_checkbox.setToolTip(self.tr(
+            "Skip the stretch: the result is the subtracted linear data, clipped to 0–1. Use it when you "
+            "will stretch the result yourself."))
         opts_l.addWidget(self.linear_output_checkbox)
 
         self.denoise_checkbox = QCheckBox(self.tr("Denoise with Cosmic Clarity"))
@@ -1503,6 +1775,10 @@ class ContinuumSubtractTab(QWidget):
         self.denoise_strength_btn.setFixedWidth(46)
         self.denoise_strength_btn.setStyleSheet("font-size:11px; padding:1px 4px;")
         self.denoise_strength_btn.clicked.connect(self._change_denoise_strength)
+        _dtip = self.tr("Cosmic Clarity denoise strength, 0 to 1 (default 0.90); click to change it. "
+                        "Higher = smoother. Sets the luminance and color strength together.")
+        self.denoise_strength_btn.setToolTip(_dtip)
+        self.denoise_strength_label.setToolTip(_dtip)
         self.denoise_strength = 0.90
         str_row.addWidget(self.denoise_strength_label)
         str_row.addWidget(self.denoise_strength_btn)
@@ -1550,8 +1826,8 @@ class ContinuumSubtractTab(QWidget):
         self.median_sub_checkbox = QCheckBox(self.tr("Median background subtract"))
         self.median_sub_checkbox.setChecked(True)
         self.median_sub_checkbox.setToolTip(self.tr(
-            "Subtracts 0.7× median after stretch. "
-            "Uncheck to keep a cleaner background."
+            "Subtracts 0.7× the median after the stretch, for a darker, cleaner background. "
+            "Uncheck to keep more faint signal."
         ))
         sub_l.addWidget(self.median_sub_checkbox)
 
@@ -1630,22 +1906,42 @@ class ContinuumSubtractTab(QWidget):
         # ── Bottom row ────────────────────────────────────────────────────────
         bottom_row = QHBoxLayout()
         self.execute_button = QPushButton(self.tr("Execute"))
-        self.execute_button.clicked.connect(self.startContinuumSubtraction)
+        self.execute_button.setToolTip(self.tr(
+            "Calibrate each loaded NB image against its Continuum image, then open the Q Preview, where "
+            "you tune the subtraction and accept it. Needs an NB image plus its matching Continuum image."))
+        # Only a click asks about Gaia XP; programmatic runs never prompt.
+        self.execute_button.clicked.connect(lambda _=False: self.startContinuumSubtraction(ask_gaia=True))
         self.clear_button = QPushButton(self.tr("Clear Images"))
+        self.clear_button.setToolTip(self.tr("Empty every slot. The open images themselves are not changed."))
         self.clear_button.clicked.connect(self.clear_loaded_images)
 
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
 
+        self.fill_button = QPushButton(self.tr("Fill from Open Images"))
+        self.fill_button.setToolTip(self.tr(
+            "Load open images into the empty slots their metadata points at: "
+            "the filter keyword says Ha, SII, OIII, R, G or B (a colour image "
+            "goes to OSC, a dual-band one to HaO3/S2O3); the file name is read "
+            "only when there is no filter keyword. Images whose stars were "
+            "removed in SASpro (StarNet, Dark Star, SyQon, StarXTerminator) "
+            "go into the starless rows. Only one image per slot and one image "
+            "size; anything ambiguous is left for you."))
+        self.fill_button.clicked.connect(lambda: self.autofill_from_open_docs(announce=True))
+
         bottom_row.addWidget(self.execute_button)
         bottom_row.addWidget(self.btn_reset)
         bottom_row.addWidget(self.clear_button)
+        bottom_row.addWidget(self.fill_button)
         bottom_row.addWidget(self.spinnerLabel)
         bottom_row.addWidget(self.statusLabel, 1)
         # In bottom_row, after clear_button:
         self.wb_diag_button = QPushButton(self.tr("WB Diagnostics…"))
         self.wb_diag_button.clicked.connect(self._show_wb_diagnostics)
         self.wb_diag_button.setEnabled(False)  # enabled after first result
+        self.wb_diag_button.setToolTip(self.tr(
+            "Show the calibration plots and fit numbers for each filter. They open by themselves beside "
+            "the Q Preview; this brings them back once a calibration has run."))
         bottom_row.addWidget(self.wb_diag_button)
         main_layout.addLayout(top_cols)
         main_layout.addLayout(bottom_row)
@@ -1665,8 +1961,174 @@ class ContinuumSubtractTab(QWidget):
         for _cb in (self.linear_output_checkbox, self.denoise_checkbox,
                     self.denoise_gpu_checkbox, self.stretch_checkbox,
                     self.median_sub_checkbox, self.curves_checkbox,
-                    self.no_black_clip_checkbox):
+                    self.no_black_clip_checkbox, self.per_star_checkbox):
             _cb.toggled.connect(lambda _=False: self._save_settings())
+        for _cmb in (self.calib_method_combo, self.continuum_type_combo):
+            _cmb.currentIndexChanged.connect(self._on_calib_changed)
+        self._sync_calib_controls()
+        self._refresh_filters_summary()
+
+    # ── calibration controls ─────────────────────────────────────────────
+    def _calib_method(self) -> str:
+        return self.calib_method_combo.currentData() or CALIB_PHOTOMETRIC
+
+    def _sync_calib_controls(self):
+        """The classic white balance has its own star target; the
+        photometric controls mean nothing to it, and vice versa."""
+        photometric = self._calib_method() == CALIB_PHOTOMETRIC
+        for w in (self.continuum_type_combo, self.per_star_checkbox,
+                  self.filters_btn, self.filters_summary):
+            w.setEnabled(photometric)
+        for w in (self.threshold_label, self.threshold_btn):
+            w.setEnabled(not photometric)
+        self.wb_diag_button.setText(self.tr("Diagnostics…") if photometric
+                                    else self.tr("WB Diagnostics…"))
+
+    def _on_calib_changed(self, *_):
+        self._sync_calib_controls()
+        self._save_settings()
+
+    @staticmethod
+    def _nb_fwhm(line: str) -> float:
+        try:
+            v = float(QSettings().value(_SKEY + f"nb_fwhm_{line}", NB_FWHM_DEFAULT, type=float))
+            return v if 0.5 <= v <= 50.0 else NB_FWHM_DEFAULT
+        except Exception:
+            return NB_FWHM_DEFAULT
+
+    @staticmethod
+    def _curve_names() -> dict:
+        """The rig's filter curves from SFCC's keys: {"R", "G", "B", "lp": [...]}.
+        No sensor curve: manufacturer QE curves are not trustworthy, and
+        across one filter's passband the fit's colour term measures the
+        system's own response instead (see continuum_calibration.load_curves)."""
+        s = QSettings()
+        def v(k):
+            x = s.value(k, "(None)")
+            return str(x) if x else "(None)"
+        return {"R": v("SFCC/RFilter"), "G": v("SFCC/GFilter"), "B": v("SFCC/BFilter"),
+                "lp": [v("SFCC/LPFilter"), v("SFCC/LPFilter2")]}
+
+    @staticmethod
+    def _curve_paths() -> list:
+        """User curves first, then the shipped library -- SFCC's order."""
+        paths = []
+        try:
+            from PyQt6.QtCore import QStandardPaths
+            app_data = QStandardPaths.writableLocation(
+                QStandardPaths.StandardLocation.AppDataLocation)
+            p = os.path.join(app_data, "usercustomcurves.fits")
+            if os.path.exists(p):
+                paths.append(p)
+        except Exception:
+            pass
+        try:
+            from setiastro.saspro.resources import get_resources
+            p = get_resources().SASP_DATA
+            if p and os.path.exists(p):
+                paths.append(p)
+        except Exception:
+            pass
+        return paths
+
+    def _header_for(self, line: str):
+        """The header to take a plate solution from for one NB line: its own
+        frame first, then the composite it came from, then its continuum.
+        The frames are registered, so any solved one describes them all."""
+        order = {"Ha":   ("Ha", "HaO3", "Red", "OSC"),
+                 "SII":  ("SII", "S2O3", "Red", "OSC"),
+                 "OIII": ("OIII", "HaO3", "S2O3", "Green", "Blue", "OSC")}.get(line, (line,))
+        hs = getattr(self, "_headers", {}) or {}
+        for key in order:
+            if _ccal.wcs_from_header(hs.get(key)) is not None:
+                return hs[key]
+        for h in hs.values():
+            if _ccal.wcs_from_header(h) is not None:
+                return h
+        return self.original_header
+
+    def _refresh_filters_summary(self):
+        c = self._curve_names()
+        def short(n):
+            return "—" if not n or n == "(None)" else n.replace("_", " ")
+        nb = " · ".join(f"{ln} {self._nb_fwhm(ln):g} nm" for ln in ("Ha", "SII", "OIII"))
+        self.filters_summary.setText(
+            f"R {short(c['R'])} · G {short(c['G'])} · B {short(c['B'])}\n{nb}")
+
+    def _edit_filters(self):
+        """Broadband filter curves (SFCC's keys, so both tools agree) and the
+        narrowband filter widths. No sensor curve: see _curve_names."""
+        from PyQt6.QtWidgets import QDoubleSpinBox, QFormLayout, QDialogButtonBox
+        filters = []
+        try:
+            from setiastro.saspro.sfcc import _sasp_tables
+            for p in self._curve_paths():
+                for key, t in _sasp_tables(p).items():
+                    name = str(t.get("extname") or key)
+                    if t.get("ctype") == "FILTER" and name not in filters:
+                        filters.append(name)
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Filters"),
+                                self.tr("Could not read the curve library:\n{0}").format(e))
+            return
+        cur = self._curve_names()
+        dlg = QDialog(self)
+        dlg.setWindowTitle(self.tr("Filters for Gaia XP calibration"))
+        form = QFormLayout(dlg)
+        note = QLabel(self.tr(
+            "Filter curves are shared with SFCC. No sensor curve is used: the "
+            "Gaia fit measures your system's own response across each filter. "
+            "Only the Gaia XP prediction uses the filter curves; one that does "
+            "not match your filter shows up as a large colour term in "
+            "Diagnostics. Without a curve, a typical passband is assumed."))
+        note.setWordWrap(True)
+        note.setStyleSheet("font-size:10px; color: palette(placeholderText);")
+        form.addRow(note)
+
+        def combo(items, current):
+            cb = QComboBox()
+            cb.addItem("(None)")
+            cb.addItems(sorted(items, key=str.upper))
+            i = cb.findText(current)
+            cb.setCurrentIndex(i if i >= 0 else 0)
+            return cb
+        r_cb, g_cb, b_cb = (combo(filters, cur[k]) for k in ("R", "G", "B"))
+        lp_cb = combo(filters, cur["lp"][0])
+        form.addRow(self.tr("Red filter"), r_cb)
+        form.addRow(self.tr("Green filter"), g_cb)
+        form.addRow(self.tr("Blue filter"), b_cb)
+        form.addRow(self.tr("LP / UV-IR filter"), lp_cb)
+        lp_cb.setToolTip(self.tr("A light-pollution or UV/IR-cut filter used with the broadband filters, if any."))
+        spins = {}
+        for ln in ("Ha", "SII", "OIII"):
+            sp = QDoubleSpinBox()
+            sp.setRange(0.5, 50.0)
+            sp.setDecimals(1)
+            sp.setSingleStep(0.5)
+            sp.setSuffix(" nm")
+            sp.setValue(self._nb_fwhm(ln))
+            sp.setToolTip(self.tr(
+                "Bandwidth (FWHM) of your {0} filter in nm, from its spec sheet, for the Gaia XP "
+                "prediction.").format(ln))
+            spins[ln] = sp
+            form.addRow(self.tr("{0} filter width (FWHM)").format(ln), sp)
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
+                              | QDialogButtonBox.StandardButton.Cancel)
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        form.addRow(bb)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            dlg.deleteLater()
+            return
+        s = QSettings()
+        s.setValue("SFCC/RFilter", r_cb.currentText())
+        s.setValue("SFCC/GFilter", g_cb.currentText())
+        s.setValue("SFCC/BFilter", b_cb.currentText())
+        s.setValue("SFCC/LPFilter", lp_cb.currentText())
+        for ln, sp in spins.items():
+            s.setValue(_SKEY + f"nb_fwhm_{ln}", float(sp.value()))
+        dlg.deleteLater()
+        self._refresh_filters_summary()
 
     # ── settings persistence ─────────────────────────────────────────────
     #
@@ -1683,6 +2145,11 @@ class ContinuumSubtractTab(QWidget):
         ("median_sub",    "median_sub_checkbox"),
         ("curves",        "curves_checkbox"),
         ("no_black_clip", "no_black_clip_checkbox"),
+        ("per_star",      "per_star_checkbox"),
+    )
+    _OPT_COMBOS = (
+        ("calib_method",   "calib_method_combo"),
+        ("continuum_type", "continuum_type_combo"),
     )
 
     def _load_settings(self):
@@ -1697,6 +2164,14 @@ class ContinuumSubtractTab(QWidget):
                 # sync for the denoise and stretch sub-options.
                 cb.setChecked(bool(s.value(_SKEY + key, cb.isChecked(),
                                            type=bool)))
+            for key, attr in self._OPT_COMBOS:
+                cmb = getattr(self, attr, None)
+                if cmb is None:
+                    continue
+                i = cmb.findData(s.value(_SKEY + key, cmb.currentData()))
+                if i >= 0:
+                    cmb.setCurrentIndex(i)
+            self._sync_calib_controls()
 
             self.denoise_strength = float(
                 s.value(_SKEY + "denoise_strength", self.denoise_strength,
@@ -1740,13 +2215,19 @@ class ContinuumSubtractTab(QWidget):
                 cb = getattr(self, attr, None)
                 if cb is not None:
                     s.setValue(_SKEY + key, bool(cb.isChecked()))
+            for key, attr in self._OPT_COMBOS:
+                cmb = getattr(self, attr, None)
+                if cmb is not None and cmb.currentData() is not None:
+                    s.setValue(_SKEY + key, str(cmb.currentData()))
             s.setValue(_SKEY + "denoise_strength", float(self.denoise_strength))
             s.setValue(_SKEY + "target_stars", int(self.target_stars))
         except Exception:
             pass
 
-    def _apply_loaded_image(self, channel: str, image, header, bit_depth, is_mono, name_or_path):
-        """Common handler after loading from either View or File."""
+    def _apply_loaded_image(self, channel: str, image, header, bit_depth, is_mono, name_or_path,
+                            source=None):
+        """Common handler after loading from either View or File. `source` is
+        the open document or the file path the image came from."""
         label_text = str(name_or_path) if name_or_path else self.tr("From View")
         try:
             if isinstance(name_or_path, str) and os.path.isabs(name_or_path):
@@ -1797,6 +2278,14 @@ class ContinuumSubtractTab(QWidget):
                 self.green_image = image
                 self.greenLabel.setText(label_text)
 
+        elif base == "Blue":
+            if is_starless:
+                self.blue_starless_image = image
+                self.blueStarlessLabel.setText(label_text)
+            else:
+                self.blue_image = image
+                self.blueLabel.setText(label_text)
+
         elif base == "OSC":
             if is_starless:
                 self.osc_starless_image = image
@@ -1806,18 +2295,16 @@ class ContinuumSubtractTab(QWidget):
                 self.oscLabel.setText(label_text)
 
         elif base == "HaO3":
+            if not (isinstance(image, np.ndarray) and image.ndim == 3 and image.shape[2] >= 2):
+                self._offer_mono_for_composite(channel, "Ha", image, header, bit_depth,
+                                               is_mono, name_or_path, source)
+                return
             if is_starless:
                 self.hao3_starless_image = image
                 self.hao3StarlessLabel.setText(label_text)
             else:
                 self.hao3_image = image
                 self.hao3Label.setText(label_text)
-
-            if not (isinstance(image, np.ndarray) and image.ndim == 3 and image.shape[2] >= 2):
-                QMessageBox.warning(self, self.tr("HaO3 Load"),
-                    self.tr("HaO3 expects a 3-channel color image (R=Ha, G=OIII). "
-                            "Loaded image is not 3-channel; cannot extract Ha/OIII."))
-                return
 
             img32 = image.astype(np.float32, copy=False)
             ha_from_r = img32[..., 0]
@@ -1835,18 +2322,16 @@ class ContinuumSubtractTab(QWidget):
                 self._update_oiii_from_composites(starless=False)
 
         elif base == "S2O3":
+            if not (isinstance(image, np.ndarray) and image.ndim == 3 and image.shape[2] >= 2):
+                self._offer_mono_for_composite(channel, "SII", image, header, bit_depth,
+                                               is_mono, name_or_path, source)
+                return
             if is_starless:
                 self.s2o3_starless_image = image
                 self.s2o3StarlessLabel.setText(label_text)
             else:
                 self.s2o3_image = image
                 self.s2o3Label.setText(label_text)
-
-            if not (isinstance(image, np.ndarray) and image.ndim == 3 and image.shape[2] >= 2):
-                QMessageBox.warning(self, self.tr("S2O3 Load"),
-                    self.tr("S2O3 expects a 3-channel color image (R=SII, G=OIII). "
-                            "Loaded image is not 3-channel; cannot extract SII/OIII."))
-                return
 
             img32 = image.astype(np.float32, copy=False)
             s2_from_r = img32[..., 0]
@@ -1869,16 +2354,45 @@ class ContinuumSubtractTab(QWidget):
 
         self.original_header = header
         self.is_mono         = is_mono
+        if not is_starless and header is not None:
+            self._headers[base] = header
+        self._sources[channel] = source
+        self._gaia_waived.discard("no_wcs")     # a new image: ask about it again
 
     def _load_from_view(self, channel: str):
+        self._picked_doc = None
         result = self.loadImageFromView(channel)
         if result:
-            self._apply_loaded_image(channel, *result)
+            # the open image picked; a File load chosen from the no-images
+            # prompt gives its path instead
+            src = self._picked_doc
+            if src is None and isinstance(result[4], str) and os.path.isfile(result[4]):
+                src = result[4]
+            self._apply_loaded_image(channel, *result, source=src)
 
     def _load_from_file(self, channel: str):
         result = self.loadImageFromFile(channel)
         if result:
-            self._apply_loaded_image(channel, *result)
+            self._apply_loaded_image(channel, *result, source=result[4])
+
+    def _offer_mono_for_composite(self, channel, line, image, header, bit_depth, is_mono,
+                                  name_or_path, source=None):
+        """A one-channel image went into a two-line slot (HaO3 / S2O3, whose
+        lines are its red and green channels): offer to load it as either line."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        comp = "HaO3" if line == "Ha" else "S2O3"
+        choice = ask_action(
+            self, self.tr("{0} Load").format(comp),
+            self.tr("{0} takes a color image with {1} in red and OIII in green. This image has "
+                    "one channel, so the two lines can't be split from it.").format(comp, line),
+            [Action(line, self.tr("Load as {0}").format(line), "neutral",
+                    self.tr("Puts this image in the {0} slot instead.").format(line)),
+             Action("OIII", self.tr("Load as {0}").format("OIII"), "neutral",
+                    self.tr("Puts this image in the {0} slot instead.").format("OIII"))])
+        if choice in (line, "OIII"):
+            starless = " (Starless)" if "(Starless)" in channel else ""
+            self._apply_loaded_image(choice + starless, image, header, bit_depth, is_mono,
+                                     name_or_path, source)
 
     def _change_denoise_strength(self):
         val, ok = QInputDialog.getDouble(
@@ -1938,16 +2452,213 @@ class ContinuumSubtractTab(QWidget):
         return out
 
 
+    # ── filling the slots from open images ───────────────────────────────
+    # Everything comes from the document's metadata, the way DocManager keeps
+    # it: the filter keyword through nb_filter_names (FILTER, FILTER1, INDI,
+    # ESO; original_header, fits_header or an XISF dict), and the star-removal
+    # mark apply_edit leaves. The file name / view title is read only when
+    # the metadata has no filter keyword at all -- a keyword naming something
+    # else (L, UV/IR) is an answer too, as in the Stacking Suite and NBExtract.
+    _CLASS_SLOT = {"MONO_HA": "Ha", "MONO_SII": "SII", "MONO_OIII": "OIII",
+                   "DUAL_HA_OIII": "HaO3", "DUAL_SII_OIII": "S2O3"}
+    _BB_SLOT = {"R": "Red", "G": "Green", "B": "Blue"}
+
+    @staticmethod
+    def _header_value(h, key):
+        """A card's value from a fits.Header, a dict, or an XISF property
+        dict ({'FITSKeywords': {key: [{'value': ...}]}})."""
+        if h is None:
+            return None
+        try:
+            if key in h:
+                v = h[key]
+                if isinstance(v, (list, tuple)):
+                    v = v[0] if v else None
+                if isinstance(v, dict):
+                    v = v.get("value")
+                return v
+        except Exception:
+            pass
+        try:
+            fk = h.get("FITSKeywords") if isinstance(h, dict) else None
+            if fk and key in fk:
+                e = fk[key]
+                e = e[0] if isinstance(e, (list, tuple)) and e else e
+                return e.get("value") if isinstance(e, dict) else e
+        except Exception:
+            pass
+        return None
+
+    @staticmethod
+    def _doc_file_name(doc, title: str) -> str:
+        """The fallback text: the file name, else the view title."""
+        md = getattr(doc, "metadata", None) or {}
+        name = os.path.basename(str(md.get("file_path") or "").split("::")[0])
+        return name or str(title or "")
+
+    def _doc_is_starless(self, doc, title: str) -> bool:
+        """Starless when a star-removal tool marked the edit (StarNet, Dark
+        Star, SyQon, StarXTerminator: DocManager.apply_edit records it), when
+        a saved file carries the STARLESS card it wrote, and -- only as a
+        fallback -- when the file name or title says 'starless'."""
+        md = getattr(doc, "metadata", None) or {}
+        if md.get("stars_removed"):
+            return True
+        for key in ("original_header", "fits_header", "header"):
+            v = self._header_value(md.get(key), "STARLESS")
+            if isinstance(v, str):
+                v = v.strip().upper() in ("T", "TRUE", "1", "YES")
+            if v:
+                return True
+        try:
+            from setiastro.saspro.doc_manager import _descriptors_from_title
+            for text in (self._doc_file_name(doc, title), title):
+                if "starless" in _descriptors_from_title(str(text)):
+                    return True
+        except Exception:
+            pass
+        return False
+
+    def _classify_doc(self, doc, title: str):
+        """(slot, starless, nb_width_nm or None, source) for one open image,
+        or None when its metadata (or, without a filter keyword, its name)
+        does not say which slot it belongs in."""
+        import re
+        from setiastro.saspro.nb_filter_names import (
+            filter_name_from_metadata, classify_filter_name, broadband_channel)
+        img = getattr(doc, "image", None)
+        if not isinstance(img, np.ndarray) or img.ndim not in (2, 3):
+            return None
+        mono = img.ndim == 2 or img.shape[2] == 1
+        md = getattr(doc, "metadata", None) or {}
+        name = filter_name_from_metadata(md)
+        if not name:                                # identity keys a tool set directly
+            for key in ("FILTER", "FILTNAM", "FILTNAME"):
+                v = md.get(key)
+                if v is not None and str(v).strip():
+                    name = str(v).strip()
+                    break
+        source = "keyword"
+        if not name:
+            name, source = self._doc_file_name(doc, title), "name"
+        cls = classify_filter_name(name)
+        slot = self._CLASS_SLOT.get(cls)
+        if slot is None and cls == "UNKNOWN":
+            slot = self._BB_SLOT.get(broadband_channel(name))
+        width = None
+        if slot in ("Ha", "SII", "OIII"):
+            m = re.search(r"(\d+(?:[.,]\d+)?)\s*nm(?![a-z])", name, flags=re.I)
+            if m:
+                try:
+                    w = float(m.group(1).replace(",", "."))
+                    width = w if 0.5 <= w <= 30.0 else None
+                except ValueError:
+                    pass
+        starless = self._doc_is_starless(doc, title)
+        if mono:
+            if slot in (None, "HaO3", "S2O3"):
+                return None
+            return slot, starless, width, source
+        # colour image: a dual-band composite, else a broadband OSC (a
+        # keyword like UV/IR or L, or none at all, says broadband)
+        if slot in ("HaO3", "S2O3"):
+            return slot, starless, None, source
+        if slot in (None, "Red", "Green", "Blue"):
+            # without a keyword it is OSC for being a colour image, not by name
+            return "OSC", starless, None, ("keyword" if source == "keyword" else "colour")
+        return None
+
+    _SLOT_ATTR = {"Ha": "ha_image", "SII": "sii_image", "OIII": "oiii_image",
+                  "Red": "red_image", "Green": "green_image", "Blue": "blue_image",
+                  "OSC": "osc_image", "HaO3": "hao3_image", "S2O3": "s2o3_image"}
+
+    def _slot_empty(self, slot: str, starless: bool) -> bool:
+        attr = self._SLOT_ATTR[slot]
+        if starless:
+            attr = attr.replace("_image", "_starless_image")
+        return getattr(self, attr, None) is None
+
+    def autofill_from_open_docs(self, announce: bool = True) -> int:
+        """Load open images into the empty slots their metadata points at:
+        the filter keyword (the file name only when there is none) and the
+        star-removal mark, which sends a starless image to a starless row.
+        Only unambiguous matches, and only images of one size (the frames
+        must be registered). Returns how many slots were filled."""
+        seen = set()
+        cands = {}
+        for doc, title in self._iter_open_docs():
+            base = getattr(doc, "_base_doc", None) or doc
+            if getattr(base, "_roi_info", None) or getattr(doc, "_parent_doc", None) is not None:
+                continue                              # a preview region, not an image
+            if id(base) in seen:
+                continue                              # the same image in a second view
+            seen.add(id(base))
+            try:
+                c = self._classify_doc(base, title)
+            except Exception:
+                c = None
+            if c is None:
+                continue
+            slot, starless, width, source = c
+            cands.setdefault((slot, starless), []).append((base, title, width, source))
+        # one candidate per slot, empty slots only
+        picks = {k: v[0] for k, v in cands.items() if len(v) == 1 and self._slot_empty(*k)}
+        ambiguous = sorted(f"{s}{' (starless)' if sl else ''}" for (s, sl), v in cands.items()
+                           if len(v) > 1 and self._slot_empty(s, sl))
+        # registered frames share one size: keep the largest same-size group
+        sizes = {}
+        for k, (doc, _t, _w, _s) in picks.items():
+            sizes.setdefault(tuple(np.asarray(doc.image).shape[:2]), []).append(k)
+        if len(sizes) > 1:
+            keep = max(sizes.values(), key=len)
+            picks = {k: v for k, v in picks.items() if k in keep}
+        filled, by_name = [], []
+        s = QSettings()
+        for (slot, starless), (doc, title, width, source) in sorted(picks.items()):
+            res = self._image_from_doc(doc)
+            if not res:
+                continue
+            img, header, bd, mono, _path = res
+            channel = f"{slot} (Starless)" if starless else slot
+            self._apply_loaded_image(channel, img, header, bd, mono, title, source=doc)
+            filled.append(f"{slot}{' (starless)' if starless else ''}")
+            if source == "name":
+                by_name.append(filled[-1])
+            if width and slot in ("Ha", "SII", "OIII") and not s.contains(_SKEY + f"nb_fwhm_{slot}"):
+                s.setValue(_SKEY + f"nb_fwhm_{slot}", float(width))
+        if filled:
+            self._refresh_filters_summary()
+        if announce or filled:
+            # Short: each slot already shows the image it was filled with.
+            if filled:
+                msg = self.tr("Filled {0} slot(s) from open images.").format(len(filled))
+                if by_name:
+                    msg += "  " + self.tr("By file name (no filter keyword): {0}.").format(
+                        ", ".join(by_name))
+            elif ambiguous:
+                msg = ""
+            elif cands:
+                msg = self.tr("The slots the open images belong in are already filled.")
+            else:
+                msg = self.tr("No open image's filter keyword (or name) matched an empty slot.")
+            if ambiguous:
+                msg += "  " + self.tr("More than one image for: {0}.").format(", ".join(ambiguous))
+            self.statusLabel.setText(msg.strip())
+        return len(filled)
+
     def clear_loaded_images(self):
         for attr in (
             "ha_image","sii_image","oiii_image","red_image","green_image","osc_image",
             "ha_starless_image","sii_starless_image","oiii_starless_image",
             "red_starless_image","green_starless_image","osc_starless_image",
+            "blue_image","blue_starless_image",
             # NEW composite attrs
             "hao3_image","s2o3_image",
             "hao3_starless_image","s2o3_starless_image"
         ):
             setattr(self, attr, None)
+        self._headers = {}
+        self._sources = {}
 
         # Reset NB labels
         self.haLabel.setText(self.tr("No Ha"))
@@ -1963,6 +2674,7 @@ class ContinuumSubtractTab(QWidget):
         # Reset continuum labels
         self.redLabel.setText(self.tr("No Red"))
         self.greenLabel.setText(self.tr("No Green"))
+        self.blueLabel.setText(self.tr("No Blue"))
         self.oscLabel.setText(self.tr("No OSC"))
 
         self.haStarlessLabel.setText(self.tr("No Ha (starless)"))
@@ -1970,6 +2682,7 @@ class ContinuumSubtractTab(QWidget):
         self.oiiiStarlessLabel.setText(self.tr("No OIII (starless)"))
         self.redStarlessLabel.setText(self.tr("No Red (starless)"))
         self.greenStarlessLabel.setText(self.tr("No Green (starless)"))
+        self.blueStarlessLabel.setText(self.tr("No Blue (starless)"))
         self.oscStarlessLabel.setText(self.tr("No OSC (starless)"))
 
         # NEW: clear OIII-from-composite caches
@@ -2032,7 +2745,9 @@ class ContinuumSubtractTab(QWidget):
     def _select_document_via_dropdown(self, title: str):
         items = self._iter_open_docs()
         if not items:
-            QMessageBox.information(self, self.tr("Select View — {0}").format(title), self.tr("No open views/documents found."))
+            QMessageBox.information(self, self.tr("Select View — {0}").format(title),
+                                    self.tr("No images are open. Open one first (File > Open, or drag a file "
+                                            "onto SASpro), or click File on this row to load it from disk."))
             return None
 
         # default to active view if present
@@ -2042,6 +2757,9 @@ class ContinuumSubtractTab(QWidget):
             active_doc = getattr(mw.mdi.activeSubWindow().widget(), "document", None)
 
         if len(items) == 1:
+            # nothing to choose between: say which image it took
+            self.statusLabel.setText(self.tr("{0}: took {1}, the only open image.").format(
+                title, items[0][1]))
             return items[0][0]
 
         names = [t for _, t in items]
@@ -2071,10 +2789,38 @@ class ContinuumSubtractTab(QWidget):
             pass
         return arr, header, bit_depth, is_mono, meta.get("file_path")
 
+    def _ask_no_open_images(self, channel: str):
+        """View was clicked with no image open: offer this row's File load, or
+        File > Open. Returns the chosen key, or None."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("Select View — {0}").format(channel),
+            self.tr("No images are open in SASpro, so there is no view to pick."),
+            [Action("file", self.tr("Load from File…"), "recommended",
+                    self.tr("Loads the {0} image from disk into this row, as its File button "
+                            "does.").format(channel)),
+             Action("open", self.tr("Open in SASpro…"), "neutral",
+                    self.tr("Opens the image in SASpro (File > Open), then picks it "
+                            "here."))],
+            icon="info")
+        if choice == "open":
+            act = getattr(self._main_window(), "act_open", None)
+            if act is None:
+                return None
+            act.trigger()
+        return choice
+
     def loadImageFromView(self, channel: str):
+        if not self._iter_open_docs():
+            choice = self._ask_no_open_images(channel)
+            if choice == "file":
+                return self.loadImageFromFile(channel)
+            if choice != "open" or not self._iter_open_docs():
+                return None
         doc = self._select_document_via_dropdown(channel)
         if not doc:
             return None
+        self._picked_doc = doc
         res = self._image_from_doc(doc)
         if not res:
             return None
@@ -2106,11 +2852,178 @@ class ContinuumSubtractTab(QWidget):
             return None
         return image, header, bit_depth, is_mono, path
 
-    def startContinuumSubtraction(self):
+    # ── Gaia XP check before Execute ─────────────────────────────────────
+    def _slot_image(self, key: str):
+        """The array in slot `key` ("Ha", "OSC (Starless)", ...)."""
+        attr = self._SLOT_ATTR.get(key.replace(" (Starless)", ""))
+        if attr is None:
+            return None
+        if "(Starless)" in key:
+            attr = attr.replace("_image", "_starless_image")
+        return getattr(self, attr, None)
+
+    def _solve_candidate(self, lines):
+        """(slot, open document or file path) to plate-solve for Gaia XP on
+        these NB lines: the NB image first, then its composite, the Continuum
+        image and OSC, then the starless ones. The frames are registered, so
+        one solution serves them all (_header_for). (None, None) when no
+        loaded image is still open at its loaded size, or on disk."""
+        comp = {"Ha": ("HaO3",), "SII": ("S2O3",), "OIII": ("HaO3", "S2O3")}
+        keys = []
+        for ln in lines:
+            keys += [ln, *comp.get(ln, ())]
+        for ln in lines:
+            keys += ["Green", "Blue"] if ln == "OIII" else ["Red"]
+        keys.append("OSC")
+        keys += [k + " (Starless)" for k in list(keys)] + list(self._sources)
+        open_docs = [(d, getattr(d, "_base_doc", None) or d) for d, _t in self._iter_open_docs()]
+        seen = set()
+        for key in keys:
+            if key in seen:
+                continue
+            seen.add(key)
+            src, img = self._sources.get(key), self._slot_image(key)
+            if src is None or img is None:
+                continue
+            if isinstance(src, str):
+                if os.path.isfile(src):
+                    return key, src
+                continue
+            if not any(src is d or src is b for d, b in open_docs):
+                continue                                  # closed since it was loaded
+            dimg = getattr(src, "image", None)
+            if dimg is not None and np.asarray(dimg).shape[:2] == np.asarray(img).shape[:2]:
+                return key, src
+        return None, None
+
+    def _doc_for_path(self, path: str):
+        """The open document of a file, opening it in SASpro when it isn't."""
+        want = os.path.normcase(os.path.abspath(path))
+        for d, _t in self._iter_open_docs():
+            b = getattr(d, "_base_doc", None) or d
+            fp = str((getattr(b, "metadata", None) or {}).get("file_path") or "").split("::")[0]
+            if fp and os.path.normcase(os.path.abspath(fp)) == want:
+                return b
+        dm = self.doc_manager
+        if dm is None or not hasattr(dm, "open_path"):
+            return None
+        try:
+            return dm.open_path(path)
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Open Failed"),
+                                self.tr("Could not open {0}:\n\n{1}").format(os.path.basename(path), e))
+            return None
+
+    def _plate_solve_slot(self, key: str, src) -> bool:
+        """Plate-solve the image slot `key` was loaded from and use its new
+        header for the run. True when solved."""
+        doc = self._doc_for_path(src) if isinstance(src, str) else src
+        img, dimg = self._slot_image(key), getattr(doc, "image", None)
+        if doc is None or img is None or dimg is None:
+            return False
+        if np.asarray(dimg).shape[:2] != np.asarray(img).shape[:2]:
+            self.statusLabel.setText(self.tr("The opened {0} image is not the size of the loaded one, "
+                                             "so its plate solution can't be used.").format(key))
+            return False
+        from setiastro.saspro.plate_solver import solve_doc_with_fixes
+        try:
+            ok = bool(solve_doc_with_fixes(self, doc, QSettings(),
+                                           solve_parent=self._main_window() or self))
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Plate Solve Failed"),
+                                self.tr("The Plate Solver could not solve this image:\n\n{0}").format(e))
+            return False
+        meta = getattr(doc, "metadata", None) or {}
+        header = meta.get("original_header") or meta.get("fits_header") or meta.get("header")
+        if not ok or _ccal.wcs_from_header(header) is None:
+            return False
+        self._headers[key] = header
+        self._sources[key] = doc
+        print(f"[ContSub] Plate-solved the {key} image for Gaia XP.")
+        return True
+
+    def _gaia_ready_or_ask(self, lines) -> bool:
+        """Execute with the Spectrophotometric (Gaia XP) method: when Gaia
+        would be skipped (no XP library, or no plate-solved image), say so
+        and offer the fix. True = run (ready, solved now, or the user chose
+        to go on without Gaia); False = don't run."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        without = self.tr("Uses the stars' measured photometry alone (the same fit, without Gaia): "
+                          "no spectra to tell line-emitting stars from continuum, and no galaxy "
+                          "prediction.")
+        if (self.continuum_type_combo.currentData() or CONT_STARS) == CONT_GALAXY:
+            without += " " + self.tr("Q = 1 then matches the field stars, not galaxy light.")
+        go_on = Action("continue", self.tr("Continue Without Gaia"), "advanced", without)
+        try:
+            from setiastro.saspro.gaia_database import get_library
+            have_lib = bool(get_library().installed_bands())
+        except Exception as e:
+            print(f"[ContSub] Gaia XP library check skipped: {e}")
+            have_lib = True                            # unknown: the run reports it
+        if not have_lib:
+            if "no_library" in self._gaia_waived:
+                return True
+            choice = ask_action(
+                self, self.tr("Gaia XP Library Not Installed"),
+                self.tr("The Spectrophotometric (Gaia XP) method checks each star against its Gaia "
+                        "XP spectrum, but no Gaia XP library is installed, so Gaia would be skipped."),
+                [Action("library", self.tr("Open the Gaia Library"), "recommended",
+                        self.tr("Opens the Gaia Library, where XP spectra are installed on the "
+                                "Spectrum Library tab. Click Execute again once one is in.")),
+                 go_on], icon="info")
+            if choice == "library":
+                act = getattr(self._main_window(), "act_gaia_database", None)
+                if act is not None:
+                    act.trigger()
+                return False
+            if choice != "continue":
+                return False
+            self._gaia_waived.add("no_library")
+            print("[ContSub] No Gaia XP library: running without Gaia (user's choice).")
+            return True
+        if all(_ccal.wcs_from_header(self._header_for(ln)) is not None for ln in lines):
+            return True
+        if "no_wcs" in self._gaia_waived:
+            return True
+        key, src = self._solve_candidate(lines)
+        text = self.tr("The Spectrophotometric (Gaia XP) method finds each star's Gaia XP spectrum "
+                       "by its sky position, but neither the NB image nor the Continuum image is "
+                       "plate-solved, so Gaia would be skipped.")
+        actions = []
+        if key is not None:
+            detail = self.tr("Solves the {0} image with the Plate Solver, then runs.").format(key)
+            if isinstance(src, str):
+                detail += " " + self.tr("It opens in SASpro to be solved.")
+            actions.append(Action("solve", self.tr("Plate Solve and Retry"), "recommended", detail))
+        else:
+            text += "\n\n" + self.tr("To use Gaia, plate-solve the NB image in SASpro, then load "
+                                     "it again with View.")
+        actions.append(go_on)
+        choice = ask_action(self, self.tr("Image Not Plate-Solved"), text, actions, icon="info")
+        if choice == "continue":
+            self._gaia_waived.add("no_wcs")
+            print("[ContSub] No plate solution: running without Gaia XP (user's choice).")
+            return True
+        if choice != "solve":
+            return False
+        return self._plate_solve_slot(key, src)
+
+    def startContinuumSubtraction(self, ask_gaia: bool = False):
+        """ask_gaia: the Execute button. Before a Spectrophotometric (Gaia XP)
+        run that would skip Gaia, offer the fix; other callers never prompt."""
         cont_red_starry     = self.red_image   if self.red_image   is not None else (self.osc_image[..., 0]         if self.osc_image         is not None else None)
         cont_green_starry   = self.green_image if self.green_image is not None else (self.osc_image[..., 1]         if self.osc_image         is not None else None)
         cont_red_starless   = self.red_starless_image   if self.red_starless_image   is not None else (self.osc_starless_image[..., 0] if self.osc_starless_image is not None else None)
         cont_green_starless = self.green_starless_image if self.green_starless_image is not None else (self.osc_starless_image[..., 1] if self.osc_starless_image is not None else None)
+
+        def _osc_blue(osc):
+            a = osc
+            if isinstance(a, np.ndarray) and a.ndim == 3 and a.shape[2] >= 3:
+                return a[..., 2]
+            return None
+        cont_blue_starry   = self.blue_image if self.blue_image is not None else _osc_blue(self.osc_image)
+        cont_blue_starless = (self.blue_starless_image if self.blue_starless_image is not None
+                              else _osc_blue(self.osc_starless_image))
 
         pairs = []
         def add_pair(name, nb_starry, cont_starry, nb_starless, cont_starless):
@@ -2129,7 +3042,39 @@ class ContinuumSubtractTab(QWidget):
         add_pair("OIII", self.oiii_image, cont_green_starry, self.oiii_starless_image, cont_green_starless)
 
         if not pairs:
-            self.statusLabel.setText(self.tr("Load at least one NB + matching continuum channel (or OSC)."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            # images opened after this tool was: fill the empty slots from them
+            # (loading only; nothing runs until Execute is clicked again)
+            if self.autofill_from_open_docs(announce=False):
+                point_at(self.execute_button,
+                         self.tr("Slots filled from the open images. Check them, then click Execute again."))
+                return
+            nb = next(((line, starry is not None) for line, starry, starless in (
+                ("Ha", self.ha_image, self.ha_starless_image),
+                ("SII", self.sii_image, self.sii_starless_image),
+                ("OIII", self.oiii_image, self.oiii_starless_image))
+                if starry is not None or starless is not None), None)
+            if nb is None:
+                target = self.haLabel
+                msg = self.tr("Load an NB image first: click View on the Ha, SII or OIII row to pick an open "
+                              "image, or File to load one from disk.")
+            else:
+                line, starry = nb
+                cont = "Green" if line == "OIII" else "Red"
+                if starry:
+                    target = self.greenLabel if line == "OIII" else self.redLabel
+                    msg = self.tr("Load the Continuum image for {0}: click View or File on the {1} row, "
+                                  "or on the OSC row for a color image.").format(line, cont)
+                else:
+                    target = self.greenStarlessLabel if line == "OIII" else self.redStarlessLabel
+                    msg = self.tr("Your {0} NB image is starless, so it needs a starless Continuum image: "
+                                  "click View or File on the +starless row under {1} (or under OSC).").format(line, cont)
+            self.statusLabel.setText(msg)
+            point_at(target, msg)
+            return
+
+        if (ask_gaia and self._calib_method() == CALIB_PHOTOMETRIC
+                and not self._gaia_ready_or_ask([p["name"] for p in pairs])):
             return
 
         self.showSpinner()
@@ -2158,8 +3103,32 @@ class ContinuumSubtractTab(QWidget):
         do_curves        = self.curves_checkbox.isChecked()
         no_black_clip    = self.no_black_clip_checkbox.isChecked()
 
+        method     = self._calib_method()
+        per_star   = self.per_star_checkbox.isChecked()
+        cont_type  = self.continuum_type_combo.currentData() or CONT_STARS
+        curves     = self._curve_names()
+        curve_path = self._curve_paths()
+
+        def _same_shape(a, b):
+            return (a is not None and b is not None
+                    and np.asarray(a).shape[:2] == np.asarray(b).shape[:2])
+
         for p in pairs:
             name = p["name"]
+            # [OIII] 500.7 nm sits on the boundary between B and G filters:
+            # with a blue frame loaded its continuum is a fitted blend of the
+            # two. Only when the starless pair (if any) has its blue as well,
+            # so both passes subtract the same model.
+            extra, extra_sl = [], []
+            bands = ["G"] if name == "OIII" else ["R"]
+            if (name == "OIII" and method == CALIB_PHOTOMETRIC
+                    and _same_shape(p["cont"], cont_blue_starry)
+                    and (p["cont_sl"] is None or _same_shape(p["cont_sl"], cont_blue_starless))):
+                extra = [cont_blue_starry]
+                extra_sl = [cont_blue_starless] if p["cont_sl"] is not None else []
+                bands = ["G", "B"]
+            bb_names = [curves[b] for b in bands]
+            fallback = [_ccal.GENERIC_BANDS_NM[b] for b in bands]
             t = ContinuumProcessingThread(
                 p["nb"], p["cont"], self.linear_output_checkbox.isChecked(),
                 starless_nb=p["nb_sl"], starless_cont=p["cont_sl"],
@@ -2172,6 +3141,12 @@ class ContinuumSubtractTab(QWidget):
                 do_median_sub=do_median_sub,
                 do_curves=do_curves,
                 no_black_clip=no_black_clip,
+                method=method, line=name, header=self._header_for(name),
+                cont_extra=extra, starless_cont_extra=extra_sl,
+                curve_names={"sensor": "(None)", "bb": bb_names, "lp": curves["lp"],
+                             "fallback": fallback},
+                curve_paths=curve_path, nb_fwhm=self._nb_fwhm(name),
+                per_star=per_star, continuum_type=cont_type,
             )
 
             t.calibration_ready.connect(self._onCalibrationReady)
@@ -2294,8 +3269,11 @@ class ContinuumSubtractTab(QWidget):
         # Cards now, not after the final subtract -- they are what the Q
         # decision should be made against.
         _rec = entry.get("recipe") or {}
-        self._build_diag_card(name, int(entry.get("star_count", 0) or 0),
-                              _rec.get("fit_raw"), _rec.get("fit_after"))
+        if _rec.get("method") == CALIB_PHOTOMETRIC:
+            self._build_photometric_card(name, entry)
+        else:
+            self._build_diag_card(name, int(entry.get("star_count", 0) or 0),
+                                  _rec.get("fit_raw"), _rec.get("fit_after"))
 
         self._calib_pending -= 1
         self.update_status_label(self.tr("Calibration done for {0}.").format(name))
@@ -2318,6 +3296,262 @@ class ContinuumSubtractTab(QWidget):
             self._pushed_results = True
             self.hideSpinner()
             self._pushResultsToDocs(self._results)
+
+    @staticmethod
+    def _photometric_plot(info: dict, gal_rel: float):
+        """Each star's NB/continuum ratio over the calibrated k: against its
+        Gaia colour when XP was used (with each star's own XP prediction),
+        else against its brightness. QPixmap, or None without cv2."""
+        if cv2 is None:
+            return None
+        g = info.get("gaia") or {}
+        if g.get("used"):
+            pl = g["plot"]
+            x = np.asarray(pl["col"], float)
+            y = np.asarray(pl["ratio"], float)
+            pred = np.asarray(pl["pred"], float)
+            fit = np.asarray(pl["fit"], bool)
+            emis = np.asarray(pl["emission"], bool)
+            xlab = "Gaia XP colour, 450 / 750 nm (mag)"
+        else:
+            rp = info.get("ratio_plot") or {}
+            f = np.asarray(rp.get("flux", []), float)
+            y = np.asarray(rp.get("ratio", []), float)
+            ok = f > 0
+            x, y = np.log10(f[ok]), y[ok]
+            pred = np.full(x.size, np.nan)
+            fit = np.ones(x.size, bool)
+            emis = np.zeros(x.size, bool)
+            xlab = "Continuum flux (log10)"
+        good = np.isfinite(x) & np.isfinite(y)
+        if good.sum() < 3:
+            return None
+        W, H = 760, 560
+        L, R, T, B = 72, 18, 18, 58
+        img = np.full((H, W, 3), 255, np.uint8)
+        x0, x1 = np.percentile(x[good], [0.5, 99.5])
+        pad = 0.06 * max(x1 - x0, 1e-3)
+        x0, x1 = x0 - pad, x1 + pad
+        # The axis follows the stars in the fit (and their predictions);
+        # clipped outliers are drawn pinned to its edges, not allowed to
+        # squash the population into a sliver.
+        core = good & fit
+        ys = np.concatenate([y[core if core.sum() >= 3 else good],
+                             pred[np.isfinite(pred) & good]])
+        y0 = min(0.9, float(np.percentile(ys, 1)) - 0.04)
+        y1 = max(1.1, float(np.percentile(ys, 99)) + 0.04)
+        if np.isfinite(gal_rel):
+            y0, y1 = min(y0, gal_rel - 0.03), max(y1, gal_rel + 0.03)
+        y0, y1 = max(0.3, y0), min(2.5, y1)
+
+        def px(xv):
+            return int(round(L + (xv - x0) / (x1 - x0) * (W - L - R)))
+
+        def py(yv):
+            return int(round(T + (y1 - yv) / (y1 - y0) * (H - T - B)))
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        # NOTE: drawn into an RGB buffer (Format_RGB888 below), not BGR.
+        grid = (226, 226, 226)
+        for v in np.arange(np.ceil(y0 * 10) / 10, y1 + 1e-9, 0.1):
+            cv2.line(img, (L, py(v)), (W - R, py(v)), grid, 1)
+            cv2.putText(img, f"{v:.1f}", (8, py(v) + 5), font, 0.5, (90, 90, 90), 1, cv2.LINE_AA)
+        step = 0.5 if (x1 - x0) > 1.6 else 0.25
+        for v in np.arange(np.ceil(x0 / step) * step, x1 + 1e-9, step):
+            cv2.line(img, (px(v), T), (px(v), H - B), grid, 1)
+            cv2.putText(img, f"{v:.2f}".rstrip("0").rstrip("."), (px(v) - 14, H - B + 20),
+                        font, 0.5, (90, 90, 90), 1, cv2.LINE_AA)
+        cv2.line(img, (L, py(1.0)), (W - R, py(1.0)), (40, 40, 40), 2, cv2.LINE_AA)
+        # k label under its line, galaxy label above its own: they sit a
+        # few percent apart and would print over each other on one side.
+        cv2.putText(img, "k (Q = 1)", (W - R - 92, py(1.0) + 18), font, 0.5, (40, 40, 40), 1, cv2.LINE_AA)
+        if np.isfinite(gal_rel) and abs(gal_rel - 1.0) > 1e-3:
+            yy = py(gal_rel)
+            for xs in range(L, W - R, 14):
+                cv2.line(img, (xs, yy), (min(xs + 7, W - R), yy), (30, 140, 60), 2)
+            cv2.putText(img, "galaxy", (W - R - 62, yy - 6 if gal_rel >= 1.0 else yy + 18),
+                        font, 0.5, (30, 140, 60), 1, cv2.LINE_AA)
+        for i in np.where(good)[0]:
+            if np.isfinite(pred[i]):
+                cx, cy = px(x[i]), py(np.clip(pred[i], y0, y1))
+                cv2.line(img, (cx - 4, cy), (cx + 4, cy), (230, 140, 20), 1)
+                cv2.line(img, (cx, cy - 4), (cx, cy + 4), (230, 140, 20), 1)
+        for i in np.where(good)[0]:
+            cx, cy = px(x[i]), py(np.clip(y[i], y0, y1))
+            if emis[i]:
+                cv2.circle(img, (cx, cy), 6, (210, 40, 40), -1, cv2.LINE_AA)
+            elif fit[i]:
+                cv2.circle(img, (cx, cy), 4, (40, 80, 200), -1, cv2.LINE_AA)
+            else:
+                cv2.circle(img, (cx, cy), 4, (150, 150, 150), 1, cv2.LINE_AA)
+        cv2.rectangle(img, (L, T), (W - R, H - B), (0, 0, 0), 1)
+        (tw, _th), _ = cv2.getTextSize(xlab, font, 0.55, 1)
+        cv2.putText(img, xlab, ((W - tw) // 2, H - 12), font, 0.55, (0, 0, 0), 1, cv2.LINE_AA)
+        cv2.putText(img, "NB / continuum, over k", (L + 6, T + 16), font, 0.5,
+                    (0, 0, 0), 1, cv2.LINE_AA)
+        q = QImage(img.data, W, H, 3 * W, QImage.Format.Format_RGB888).copy()
+        return QPixmap.fromImage(q)
+
+    def _build_photometric_card(self, filt: str, entry: dict):
+        """Diagnostics for a spectrophotometric calibration: what k is, what
+        it was measured from, what Gaia said, and what was matched."""
+        try:
+            _ = self.wb_diag_button
+        except RuntimeError:
+            return
+        if any(e.get("filter") == filt for e in self._wb_diag_entries):
+            return
+        rec = entry.get("recipe") or {}
+        cal = rec.get("cal")
+        if cal is None:
+            return
+        info = cal.info
+        g = info.get("gaia") or {}
+        k_used = float(rec.get("k_used", cal.k))
+        k_field = float(cal.k)
+        gal_rel = (cal.k_galaxy / k_field) if np.isfinite(cal.k_galaxy) else float("nan")
+        pct = lambda v, d=1: "—" if not np.isfinite(v) else f"{v * 100:.{d}f}%"
+
+        rows = [(self.tr("SCALE (Q = 1)"),)]
+        rows.append(("k", f"{k_used:.5f}", self.tr(
+            "Narrowband signal per unit of continuum. Q = 1 subtracts exactly "
+            "this much continuum; Q scales it.")))
+        matched = (self.tr("Galaxy") if rec.get("continuum_type") == CONT_GALAXY
+                   and np.isfinite(cal.k_galaxy) else self.tr("Field stars"))
+        rows.append((self.tr("Matched to"), matched, self.tr(
+            "Field stars: the ratio measured on this field's stars. Galaxy: the "
+            "ratio Gaia-calibrated galaxy spectra predict.")))
+        rows.append((self.tr("Stars in the fit"),
+                     self.tr("{0} of {1} measured").format(info.get("n_fit", 0), info.get("n_usable", 0)),
+                     self.tr("Isolated, unsaturated stars measured in both frames with "
+                             "a local background annulus, after outlier clipping.")))
+        rows.append((self.tr("Star-to-star scatter"), pct(info.get("scatter_measured", float("nan"))),
+                     self.tr("Robust spread of the stars' ratios. Stars of different "
+                             "colour genuinely differ; per-star cancellation removes "
+                             "each at its own ratio.")))
+        share = info.get("blend_share")
+        if share:
+            rows.append((self.tr("Continuum blend"),
+                         f"G {share[0] * 100:.0f}% · B {share[1] * 100:.0f}%",
+                         self.tr("[OIII] 500.7 nm sits between the B and G filters, so its "
+                                 "continuum is a non-negative blend of both, fitted on the "
+                                 "stars. On M33 that cut the star-to-star scatter from 4.1% "
+                                 "to 1.6%.")))
+        rows.append((self.tr("GAIA XP"),))
+        if g.get("used"):
+            rows.append((self.tr("XP stars in the fit"), f"{g['n_fit']} / {g['n_xp']}",
+                         self.tr("Detected stars with a Gaia XP spectrum, and how many "
+                                 "survived the fit.")))
+            rows.append((self.tr("Prediction residual"), pct(g["residual"]),
+                         self.tr("How well each star's own spectrum, through your sensor "
+                                 "and filter curves, predicts its measured ratio.")))
+            rows.append((self.tr("Colour term"), f"{g['colour_term'] * 100:+.1f}%/mag",
+                         self.tr("A trend left after the prediction. Near zero means the "
+                                 "curves describe your system; a large value usually means "
+                                 "a filter curve that does not match your filter. The fit "
+                                 "absorbs it either way.")))
+            rows.append((self.tr("Stars with line emission"), f"{g['n_emission']}",
+                         self.tr("Brighter in the narrowband than their own continuum allows. "
+                                 "Their excess is kept in the result.")))
+            if np.isfinite(gal_rel):
+                rows.append((self.tr("Galaxy continuum"), self.tr("Q = {0:.3f}").format(gal_rel),
+                             self.tr("Where galaxy light cancels, relative to the field's stars. "
+                                     "Anything a galaxy still shows past this Q is line emission.")))
+            if cal.eps > 0:
+                rows.append((self.tr("Line inside the continuum frame"), pct(cal.eps),
+                             self.tr("The broadband frame carries some of the line too, so "
+                                     "subtracting it removes that much of the line. The result "
+                                     "is scaled up to put it back.")))
+            rpu = g.get("rayleigh_per_unit")
+            if rpu and np.isfinite(rpu):
+                rows.append((self.tr("Surface brightness"),
+                             self.tr("0.001 = {0:.1f} R").format(rpu * 0.001),
+                             self.tr("Linear line signal of 0.001 above the background is "
+                                     "this many Rayleigh ({0:.2e} erg s⁻¹ cm⁻² arcsec⁻²), "
+                                     "assuming your filter width is right.").format(
+                                         g.get("sb_per_unit_cgs", float("nan")) * 0.001)))
+            cn = g.get("curves") or {}
+            rows.append((self.tr("Filter curves"),
+                         " · ".join(str(n) if n else self.tr("typical passband")
+                                    for n in cn.get("bb") or []),
+                         self.tr("From Filters… (shared with SFCC). No sensor curve is "
+                                 "used: the fit's colour term measures your system's "
+                                 "response across each filter.")))
+        else:
+            code = g.get("code")
+            why = {"no_wcs": self.tr("the image is not plate-solved"),
+                   "no_library": self.tr("no Gaia XP library is installed"),
+                   "no_curves": self.tr("the curve library could not be read"),
+                   "few_xp": self.tr("only {0} Gaia XP stars in the field").format(g.get("n", 0)),
+                   "few_fit": self.tr("only {0} Gaia XP stars survived the fit").format(g.get("n", 0)),
+                   "error": self.tr("an error: {0}").format(g.get("detail", "")),
+                   }.get(code, self.tr("turned off"))
+            rows.append((self.tr("Not used"), why,
+                         self.tr("Without Gaia the scale still comes from the stars' "
+                                 "photometry; there is no galaxy prediction and no "
+                                 "emission referee from spectra.")))
+        rows.append((self.tr("STARS"),))
+        rows.append((self.tr("Detected"), f"{info.get('n_detected', 0)}", ""))
+        rows.append((self.tr("Saturated"), f"{info.get('n_saturated', 0)}",
+                     self.tr("Clipped in either frame: no ratio can be measured, and "
+                             "their cores cannot cancel.")))
+        ps = info.get("per_star")
+        if ps:
+            rows.append((self.tr("Cancelled at their own ratio"), f"{ps['n_cancelled']}", ""))
+            rows.append((self.tr("Kept as line emission"), f"{ps['n_emission_kept']}",
+                         self.tr("Above their Gaia continuum, or above x{0:.2f} of k "
+                                 "(the reddest real stellar continuum) without Gaia.").format(ps["hi"])))
+        rows.append((self.tr("MATCHING"),))
+        rbb = info.get("r50_bb") or []
+        rows.append((self.tr("PSF half-light radius"),
+                     self.tr("NB {0:.2f} px · continuum {1}").format(
+                         info.get("r50_nb", float("nan")),
+                         ", ".join(f"{r:.2f}" for r in rbb) + " px"),
+                     self.tr("The sharper frame is blurred to the other's PSF before "
+                             "anything is measured or subtracted.")))
+        bl = [info.get("blur_nb", 0.0)] + list(info.get("blur_bb") or [])
+        rows.append((self.tr("Blur applied (σ)"),
+                     " · ".join("—" if not v else f"{v:.2f} px" for v in bl), ""))
+        al = info.get("align") or []
+        txt = []
+        for a, M in zip(al, cal.affines):
+            if M is None:
+                txt.append(self.tr("within 0.03 px") if a.get("n", 0) >= 12
+                           else self.tr("not measured"))
+            else:
+                txt.append(self.tr("{0:.2f} px corrected").format(a["shift_px"]))
+        rows.append((self.tr("Alignment"), " · ".join(txt), self.tr(
+            "The continuum frame is warped onto the narrowband frame from the "
+            "two frames' star centroids. Residual misalignment leaves dark/bright "
+            "dipoles on every star.")))
+
+        sub = self.tr("{0} stars measured · k = {1:.4f} · {2}").format(
+            info.get("n_fit", 0), k_used,
+            self.tr("Gaia XP: {0} stars").format(g["n_fit"]) if g.get("used")
+            else self.tr("no Gaia XP"))
+        cap = (self.tr(
+            "One point per star: its narrowband/continuum ratio over k. Blue: in "
+            "the fit; grey rings: clipped; red: line emission. Orange crosses are "
+            "each star's own continuum ratio predicted from its Gaia spectrum. The "
+            "dark line is Q = 1; the green dashed line is where galaxy light cancels.")
+               if g.get("used") else self.tr(
+            "One point per star: its narrowband/continuum ratio over k, against "
+            "its brightness. The dark line is Q = 1."))
+        card = {
+            "filter": filt, "kind": "photometric", "subtitle": sub,
+            "scatter_pix": self._photometric_plot(info, gal_rel),
+            "plot_title": self.tr("Star ratios"), "plot_caption": cap, "rows": rows,
+        }
+        self._wb_diag_entries.append(card)
+        try:
+            self.wb_diag_button.setEnabled(True)
+        except RuntimeError:
+            return
+        _dlg = getattr(self, "_wb_diag_dlg", None)
+        if _dlg is not None:
+            try:
+                _dlg.add_entry(card)
+            except RuntimeError:
+                self._wb_diag_dlg = None
 
     def _build_diag_card(self, filt, star_count, raw_pixels,
                          after_pixels):
@@ -2510,12 +3744,10 @@ class ContinuumSubtractTab(QWidget):
 
     def _show_wb_diagnostics(self):
         if not self._wb_diag_entries:
-            QMessageBox.information(
-                self, self.tr("WB Diagnostics"),
-                self.tr("Nothing to show yet — run a subtraction on a starry frame "
-                        "first. Starless-only runs never fit stars, so they have no "
-                        "white balance to diagnose.")
-            )
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.execute_button,
+                     self.tr("Nothing to show yet: load a starry NB image and its Continuum image, then "
+                             "click Execute. Starless-only runs fit no stars, so they have no diagnostics."))
             return
         dlg = getattr(self, "_wb_diag_dlg", None)
         if dlg is not None:
@@ -2662,6 +3894,7 @@ class ContinuumSubtractTab(QWidget):
         view.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         pix_item = QGraphicsPixmapItem()
+        pix_item.setToolTip(self.tr("Ctrl+wheel (Cmd+wheel on a Mac): zoom. Drag: pan."))
         scene.addItem(pix_item)
         outer.addWidget(view, stretch=1)
 
@@ -2683,7 +3916,12 @@ class ContinuumSubtractTab(QWidget):
 
         btn_zoom_out.clicked.connect(view.zoom_out)
         btn_zoom_in.clicked.connect(view.zoom_in)
-        btn_zoom_1to1.clicked.connect(view.one_to_one if hasattr(view, "one_to_one") else (lambda: None))
+        def _zoom_1to1():
+            # one image pixel per screen pixel, keeping the centre in place
+            centre = view.mapToScene(view.viewport().rect().center())
+            view.reset_zoom()
+            view.centerOn(centre)
+        btn_zoom_1to1.clicked.connect(_zoom_1to1)
         btn_zoom_fit.clicked.connect(lambda: view.fit_to_item(pix_item))
 
         row.addWidget(btn_zoom_out)
@@ -2694,9 +3932,12 @@ class ContinuumSubtractTab(QWidget):
         row.addStretch(1)
 
         btn_autostretch = QPushButton(self.tr("Autostretch"))
+        btn_autostretch.setToolTip(self.tr("Stretch what is shown so faint parts are visible. Each click "
+                                           "stretches it again."))
         row.addWidget(btn_autostretch)
 
         btn_push = QPushButton(self.tr("Push to New Document"))
+        btn_push.setToolTip(self.tr("Open what is shown here as a new image window."))
         row.addWidget(btn_push)
 
         btn_close = QPushButton(self.tr("Close"))
@@ -2870,6 +4111,7 @@ class ContinuumSubtractTab(QWidget):
             "ha_image", "sii_image", "oiii_image", "red_image", "green_image", "osc_image",
             "ha_starless_image", "sii_starless_image", "oiii_starless_image",
             "red_starless_image", "green_starless_image", "osc_starless_image",
+            "blue_image", "blue_starless_image",
             "hao3_image", "s2o3_image",
             "hao3_starless_image", "s2o3_starless_image",
             "_o3_from_hao3", "_o3_from_s2o3",
@@ -2923,10 +4165,27 @@ class ContinuumProcessingThread(QThread):
                  denoise_linear: bool = False, denoise_strength: float = 0.90,
                  denoise_gpu: bool = True,
                  do_stretch: bool = True, do_median_sub: bool = True,
-                 do_curves: bool = True, no_black_clip: bool = False):
+                 do_curves: bool = True, no_black_clip: bool = False,
+                 method: str = CALIB_CLASSIC, line: str = "Ha", header=None,
+                 cont_extra=None, starless_cont_extra=None,
+                 curve_names: dict | None = None, curve_paths=None,
+                 nb_fwhm: float = NB_FWHM_DEFAULT, per_star: bool = True,
+                 continuum_type: str = CONT_STARS):
         super().__init__(parent=None)
         self.nb_image        = nb_image
         self.continuum_image = continuum_image
+        # Spectrophotometric calibration (CALIB_PHOTOMETRIC). cont_extra is a
+        # second continuum frame to blend with (blue, for OIII).
+        self.method          = method
+        self.line            = line
+        self.header          = header
+        self.cont_extra      = list(cont_extra or [])
+        self.starless_cont_extra = list(starless_cont_extra or [])
+        self.curve_names     = curve_names
+        self.curve_paths     = list(curve_paths or [])
+        self.nb_fwhm         = float(nb_fwhm)
+        self.per_star        = bool(per_star)
+        self.continuum_type  = continuum_type
         self.output_linear   = output_linear
         self.starless_nb     = starless_nb
         self.starless_cont   = starless_cont
@@ -3153,6 +4412,120 @@ class ContinuumProcessingThread(QThread):
         sy = max(1, h // nh); sx = max(1, w // nw)
         return arr[::sy, ::sx][: nh, :nw]
 
+    # ── spectrophotometric calibration (runs in thread) ──────────────────────
+
+    @staticmethod
+    def _mono_float(img) -> np.ndarray:
+        a = np.asarray(img)
+        if a.ndim == 3:
+            a = a[..., 0]
+        if a.dtype.kind in "ui":
+            a = a.astype(np.float32) / (255.0 if a.dtype == np.uint8 else 65535.0)
+        return np.asarray(a, dtype=np.float32)
+
+    def _load_curves(self):
+        if not self.curve_names or not self.curve_paths:
+            return None
+        try:
+            return _ccal.load_curves(self.curve_paths, self.curve_names.get("sensor", "(None)"),
+                                     self.curve_names.get("bb", []), self.curve_names.get("lp", []),
+                                     self.line, self.nb_fwhm,
+                                     bb_fallback=self.curve_names.get("fallback"))
+        except Exception as e:
+            print(f"[ContSub/{self.line}] curve library not read: {e}")
+            return None
+
+    def _photometric_rgb(self, nb, bbs, recipe, *, with_stars: bool) -> np.ndarray:
+        """(NB matched, k*continuum, k*continuum) on the NB frame's grid: the
+        same 'balanced' layout the Q Preview and final subtract use."""
+        cal = recipe["cal"]
+        k_used = float(recipe["k_used"])
+        cont = _ccal.continuum_model(cal, bbs, with_stars=with_stars, k_used=k_used)
+        cont *= np.float32(k_used)
+        nbm = _ccal.matched_nb(cal, nb)
+        shift = float(recipe.get("r_shift", 0.0) or 0.0)
+        if shift:
+            nbm = nbm - np.float32(shift)
+        return np.stack([nbm, cont, cont], axis=-1)
+
+    @staticmethod
+    def _floor_shift(rgb, gmed, sigma) -> tuple[float, float]:
+        """(shift, floor) putting the line image's floor -- its 2nd
+        percentile on a binned copy, i.e. the emptiest sky, measured after
+        the subtraction -- 5 sigma above zero. The NB pedestal would
+        otherwise ride along and flatten every stretch; 5 sigma keeps all
+        but ~3e-7 of the noise above the clip."""
+        small = ContinuumProcessingThread._downsample(rgb, 1024)
+        line = small[..., 0] - (small[..., 1] - np.float32(gmed))
+        floor = float(np.percentile(line[np.isfinite(line)], 2.0))
+        ped = float(np.clip(5.0 * float(sigma), 1e-4, 0.05))
+        return floor - ped, ped
+
+    @staticmethod
+    def _photometric_line(rgb, q, gmed, recipe) -> np.ndarray:
+        """NB - Q*k*continuum with the line the continuum frame itself
+        carried put back (1 / (1 - Q*eps)) about the image's floor."""
+        r = rgb[..., 0]
+        lin = r - np.float32(q) * (rgb[..., 1] - np.float32(gmed))
+        eps = float(recipe.get("eps", 0.0) or 0.0) * float(q)
+        if 0.0 < eps < 0.5:
+            bg = np.float32(recipe.get("out_bg", 0.0))
+            lin = bg + (lin - bg) / np.float32(1.0 - eps)
+        return np.clip(lin, 0.0, 1.0).astype(np.float32, copy=False)
+
+    def _calibrate_photometric(self, nb, cont, name: str) -> dict | None:
+        try:
+            nb2 = self._mono_float(nb)
+            bbs = [self._mono_float(cont)] + [self._mono_float(e) for e in self.cont_extra]
+            if any(b.shape != nb2.shape for b in bbs):
+                raise ValueError("the narrowband and continuum frames differ in size")
+            self.status_update.emit(self.tr("[{0}] Measuring stars in both frames…").format(name))
+            curves = self._load_curves()
+            cal = _ccal.calibrate_pair(nb2, bbs, line=self.line, header=self.header,
+                                       curves=curves, use_gaia=True,
+                                       per_star=self.per_star, log=print)
+            k_used = cal.k
+            if self.continuum_type == CONT_GALAXY and np.isfinite(cal.k_galaxy):
+                k_used = float(cal.k_galaxy)
+            recipe = {
+                "method": CALIB_PHOTOMETRIC, "cal": cal, "k_used": k_used,
+                "continuum_type": self.continuum_type, "eps": cal.eps, "nb_bg": cal.nb_bg,
+                "green_median": k_used * cal.cont_bg,
+                "fit_star_count": int(cal.info.get("n_fit", 0)),
+                "fit_raw": np.empty((0, 2), float), "fit_after": np.empty((0, 2), float),
+                "fit_xy": None, "fit_shape": tuple(nb2.shape[:2]), "fit_sigma": None,
+                "fit_floor": (FIT_CLIP_LO, FIT_CLIP_LO),
+                "fit_floor_after": (FIT_CLIP_LO, FIT_CLIP_LO),
+            }
+            self.status_update.emit(self.tr("[{0}] Building the continuum model…").format(name))
+            balanced = self._photometric_rgb(nb2, bbs, recipe, with_stars=self.per_star)
+            shift, ped = self._floor_shift(balanced, recipe["green_median"],
+                                           cal.info.get("nb_sigma", 0.0))
+            balanced[..., 0] -= np.float32(shift)
+            recipe["r_shift"] = shift          # the starless pass shifts the same
+            recipe["out_bg"] = ped
+            g = cal.info.get("gaia") or {}
+            note = self.tr("Q = 1 = k {0:.4f} from {1} stars").format(k_used, cal.info.get("n_fit", 0))
+            if g.get("used"):
+                note += self.tr(" · Gaia XP {0}").format(g["n_fit"])
+                if np.isfinite(cal.k_galaxy) and self.continuum_type != CONT_GALAXY:
+                    note += self.tr(" · galaxy continuum at Q {0:.2f}").format(cal.k_galaxy / cal.k)
+            return {
+                "name": name,
+                "balanced": balanced,
+                "green_med": recipe["green_median"],
+                "recipe": recipe,
+                "preview": self._downsample(balanced, self.PREVIEW_MAX),
+                "star_count": int(cal.info.get("n_fit", 0)),
+                "used_sigma": None,
+                "status_note": note,
+            }
+        except Exception as e:
+            print(f"[ContSub/{name}] spectrophotometric calibration failed: {e}")
+            self.status_update.emit(
+                self.tr("[{0}] Star photometry failed ({1}); using the star white balance.").format(name, e))
+            return None
+
     # ── calibration pass (runs in thread) ─────────────────────────────────────
 
     def _calibrate(self, nb, cont, name: str) -> dict | None:
@@ -3161,6 +4534,10 @@ class ContinuumProcessingThread(QThread):
         Returns a dict that can be handed to QPreviewDialog and later
         to _final_subtract().
         """
+        if self.method == CALIB_PHOTOMETRIC:
+            entry = self._calibrate_photometric(nb, cont, name)
+            if entry is not None:
+                return entry
         try:
             rgb = self._as_rgb(nb, cont)
 
@@ -3308,7 +4685,11 @@ class ContinuumProcessingThread(QThread):
             is_sl     = recipe.get("starless_only", False)
 
             self.status_update.emit(self.tr("[{0}] Applying Q={1:.2f} subtraction…").format(name, q))
-            linear = self._linear_subtract(balanced, q, green_med)
+            photometric = recipe.get("method") == CALIB_PHOTOMETRIC
+            if photometric:
+                linear = self._photometric_line(balanced, q, green_med, recipe)
+            else:
+                linear = self._linear_subtract(balanced, q, green_med)
 
             if self.denoise_linear:
                 self.status_update.emit(self.tr("[{0}] Denoising…").format(name))
@@ -3324,6 +4705,7 @@ class ContinuumProcessingThread(QThread):
                 self.status_update.emit(self.tr("[{0}] Stretching…").format(name))
                 result = self._nonlinear_finalize_with_opts(linear)
 
+            self._describe_final(name, recipe, q, green_med)
             sig = self.processing_complete_starless if is_sl else self.processing_complete
             sig.emit(result, star_count,
                      np.array(raw_pix), np.array(after_pix))
@@ -3333,18 +4715,33 @@ class ContinuumProcessingThread(QThread):
                     self.starless_nb is not None and
                     self.starless_cont is not None):
                 self.status_update.emit(self.tr("[{0}] Applying recipe to starless…").format(name))
-                rgb_sl = self._as_rgb(self.starless_nb, self.starless_cont)
-                rgb_sl = self._apply_pedestal(rgb_sl, recipe["pedestal"])
-                rgb_sl[..., 0] = np.clip(
-                    rgb_sl[..., 0] * recipe["rnorm_gain"] + recipe["rnorm_offs"],
-                    0.0, 1.0
-                )
-                for c in range(3):
-                    rgb_sl[..., c] = np.clip(
-                        rgb_sl[..., c] * recipe["wb_a"][c] + recipe["wb_b"][c],
+                bbs_sl = None
+                if photometric:
+                    bbs_sl = ([self._mono_float(self.starless_cont)]
+                              + [self._mono_float(e) for e in self.starless_cont_extra])
+                    if len(bbs_sl) < len(recipe["cal"].weights):
+                        bbs_sl = None           # no blue for the starless blend
+                if photometric and bbs_sl is not None:
+                    # Same alignment, blur, blend and k as the starry frame;
+                    # no per-star terms, there are no stars.
+                    rgb_sl = self._photometric_rgb(self._mono_float(self.starless_nb), bbs_sl,
+                                                   recipe, with_stars=False)
+                    lin_sl = self._photometric_line(rgb_sl, q, green_med, recipe)
+                elif photometric:
+                    raise ValueError("starless continuum is missing the blue frame")
+                else:
+                    rgb_sl = self._as_rgb(self.starless_nb, self.starless_cont)
+                    rgb_sl = self._apply_pedestal(rgb_sl, recipe["pedestal"])
+                    rgb_sl[..., 0] = np.clip(
+                        rgb_sl[..., 0] * recipe["rnorm_gain"] + recipe["rnorm_offs"],
                         0.0, 1.0
                     )
-                lin_sl = self._linear_subtract(rgb_sl, q, green_med)
+                    for c in range(3):
+                        rgb_sl[..., c] = np.clip(
+                            rgb_sl[..., c] * recipe["wb_a"][c] + recipe["wb_b"][c],
+                            0.0, 1.0
+                        )
+                    lin_sl = self._linear_subtract(rgb_sl, q, green_med)
                 if self.denoise_linear:
                     lin_sl = self._denoise_linear_image(lin_sl)
                 if self.output_linear:
@@ -3356,9 +4753,109 @@ class ContinuumProcessingThread(QThread):
                     np.array(raw_pix, copy=True),
                     np.array(after_pix, copy=True)
                 )
+                try:
+                    from setiastro.saspro.process_console import detail
+                    detail(f"{name}: starless pair subtracted with the same calibration and "
+                           f"Q = {float(q):.2f}")
+                except Exception:
+                    pass
 
         except Exception as e:
             self.status_update.emit(self.tr("[{0}] Final subtract failed: {1}").format(name, e))
+
+    def _describe_final(self, name: str, recipe: dict, q: float, green_med: float) -> None:
+        """Write the committed subtraction for one filter to the process
+        console: the formula as run, and the calibration it used (all values
+        the calibration pass stored in the recipe). Never raises."""
+        try:
+            from setiastro.saspro.process_console import detail
+            q = float(q)
+            lines = []
+            if recipe.get("method") == CALIB_PHOTOMETRIC:
+                cal = recipe["cal"]
+                info = cal.info or {}
+                k = float(cal.k)
+                k_used = float(recipe.get("k_used", k))
+                shift = float(recipe.get("r_shift", 0.0) or 0.0)
+                eps = float(recipe.get("eps", 0.0) or 0.0) * q
+                lines.append(f"{name}: line = clip(NB_m − s − Q·k·(M − bg_M))   (spectrophotometric)")
+                w = [float(v) for v in np.asarray(cal.weights).reshape(-1)]
+                blur = "blur σ NB image {0:.2f} px, Continuum image {1} px".format(
+                    float(cal.blur_nb), ", ".join(f"{float(s):.2f}" for s in (cal.blur_bb or [])) or "0")
+                if len(w) > 1:
+                    share = info.get("blend_share") or w
+                    lines.append("NB_m, M: NB image and Continuum image blend (weights "
+                                 + " + ".join(f"{v:.3f}" for v in w)
+                                 + ", flux share " + " / ".join(f"{100 * float(v):.0f} %" for v in share)
+                                 + f") on one grid and PSF; {blur}")
+                else:
+                    lines.append(f"NB_m, M: NB image and Continuum image on one grid and PSF; {blur}")
+                lines.append(f"Q = {q:.2f} · k = {k_used:.5f}"
+                             + ("" if abs(k_used - k) < 1e-12 else f" (galaxy continuum; stars {k:.5f})")
+                             + f" · bg_M = {float(cal.cont_bg):.5f} · s = {shift:+.5f} puts the "
+                             f"emptiest sky at {float(recipe.get('out_bg', 0.0) or 0.0):.5f}")
+                n_fit, n_use = int(info.get("n_fit", 0)), int(info.get("n_usable", 0))
+                sc = info.get("scatter_measured")
+                lines.append(f"k fitted as the median NB/continuum star flux ratio (log, 2.5σ clip): "
+                             f"{n_fit:,} of {n_use:,} usable stars"
+                             + (f", scatter {100 * float(sc):.1f} %" if sc is not None else "")
+                             + f" ({int(info.get('n_saturated', 0)):,} saturated left out)")
+                g = info.get("gaia") or {}
+                if g.get("used"):
+                    lines.append(f"Gaia XP: {int(g.get('n_fit', 0)):,}/{int(g.get('n_xp', 0)):,} stars, "
+                                 f"residual {100 * float(g.get('residual', 0.0)):.1f} %, colour term "
+                                 f"{100 * float(g.get('colour_term', 0.0)):+.1f} %/mag, "
+                                 f"{int(g.get('n_emission', 0)):,} with line emission")
+                elif g.get("why"):
+                    lines.append(f"Gaia XP not used: {g.get('why')}")
+                if 0.0 < eps < 0.5:
+                    lines.append(f"line the continuum carried put back: "
+                                 f"line' = b + (line − b)/(1 − Q·ε),  Q·ε = {eps:.4f}")
+                ps = info.get("per_star")
+                if self.per_star and ps:
+                    lines.append(f"per-star: {int(ps.get('n_cancelled', 0)):,} stars cancelled at their "
+                                 f"own ratio, {int(ps.get('n_emission_kept', 0)):,} kept as line emission")
+            else:
+                ped = np.asarray(recipe.get("pedestal", np.zeros(3)), dtype=np.float64).reshape(-1)
+                wa = np.asarray(recipe.get("wb_a", np.ones(3)), dtype=np.float64).reshape(-1)
+                wb = np.asarray(recipe.get("wb_b", np.zeros(3)), dtype=np.float64).reshape(-1)
+                gg = float(recipe.get("rnorm_gain", 1.0))
+                go = float(recipe.get("rnorm_offs", 0.0))
+                lines.append(f"{name}: line = clip(NB' − Q·(C' − med C'))   "
+                             "(NB' and C' = NB image and Continuum image after the steps below)")
+                if recipe.get("starless_only"):
+                    lines.append("NB' = NB image normalized to the Continuum image (pedestal, "
+                                 "mean-|dev| gain, median match); C' = Continuum image; no star "
+                                 "white balance (starless pair only)")
+                else:
+                    lines.append(f"pedestal added: NB image {float(ped[0]):+.5f}, "
+                                 f"Continuum image {float(ped[1]):+.5f}")
+                    lines.append(f"NB image normalized to the Continuum image: ×{gg:.4f} {go:+.5f}"
+                                 "  (gain = mean |C − mean C| / mean |NB − mean NB|, medians matched)")
+                    sig = recipe.get("fit_sigma")
+                    lines.append(f"star white balance on {int(recipe.get('fit_star_count', 0)):,} stars"
+                                 + (f" (σ {float(sig):g})" if sig is not None else "")
+                                 + "; as a least-squares line per channel (≤ 100,000 random "
+                                 "pixels, 0.005–0.95 in both): "
+                                 f"NB image ×{wa[0]:.4f} {wb[0]:+.5f},  "
+                                 f"Continuum image ×{wa[1]:.4f} {wb[1]:+.5f}")
+                lines.append(f"Q = {q:.2f} · med C' = {float(green_med):.5f}")
+            tail = []
+            if self.denoise_linear:
+                tail.append(f"Cosmic Clarity denoise {self.denoise_strength:.2f}")
+            if self.output_linear:
+                tail.append("linear output")
+            else:
+                st = "stretched to median 0.25" if self.do_stretch else "clipped to [0,1]"
+                if self.do_stretch and self.do_median_sub:
+                    st += ", − 0.7·median"
+                if self.do_stretch and self.do_curves:
+                    st += ", curves 0.5"
+                tail.append(st)
+            lines.append(" · ".join(tail))
+            detail(*lines)
+        except Exception:
+            pass
 
     def run(self):
         # This run() is only used for the calibration phase now.

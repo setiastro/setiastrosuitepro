@@ -14,6 +14,8 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 # deps
 try:
     import sep
@@ -177,12 +179,19 @@ class StarSpikesDialogPro(QDialog):
 
         self.flux_min = dspin(0.0, 999999.0, 10.0, 30.0, decimals=1)
         self.detect_thresh = dspin(0.5, 50.0, 0.5, float(self.advanced.get("detect_thresh", 5.0)), decimals=2)
-        self.detect_thresh.setToolTip(self.tr("σ threshold for SEP detection (higher = fewer stars)."))
+        self.detect_thresh.setToolTip(self.tr(
+            "How far above the background noise (in sigma) a star must rise to be found. "
+            "Higher = fewer stars, faster. Default 5; raise for noisy or dense fields."))
         # keep self.advanced in sync if user edits
         self.detect_thresh.valueChanged.connect(lambda v: self.advanced.__setitem__("detect_thresh", float(v)))
+        self.flux_min.setToolTip(self.tr(
+            "Stars fainter than this total brightness (SEP flux) get no spikes. Higher = only the "
+            "brightest stars. Default 30; try 200 for a dense cluster, 1000 for a few stars."))
 
         f_detect.addRow(self.tr("Flux Min:"), self.flux_min)
         f_detect.addRow(self.tr("Detection Threshold (σ):"), self.detect_thresh)
+        for w in (self.flux_min, self.detect_thresh):
+            f_detect.labelForField(w).setToolTip(w.toolTip())
 
         # --- Group: Aperture (Geometry) ---
         grp_ap = QGroupBox(self.tr("Aperture"))
@@ -194,7 +203,9 @@ class StarSpikesDialogPro(QDialog):
         self.pupil_jwst.setCheckable(True)
         self.pupil_jwst.setChecked(False)
         self.pupil_jwst.toggled.connect(lambda on: self._toggle_pupil(on))
-        self.pupil_jwst.setToolTip(self.tr("Toggle between circular aperture and JWST pupil image."))
+        self.pupil_jwst.setToolTip(self.tr(
+            "Click to switch between a circular aperture with vanes and the JWST pupil "
+            "(six-point burst). In JWST mode only Rotation applies."))
         self.pupil_jwst.setStyleSheet("""
             QPushButton { min-width: 72px; max-width: 72px; min-height: 28px; max-height: 28px;
                           border-radius: 14px; background:#ccc; border:1px solid #999;}
@@ -213,6 +224,24 @@ class StarSpikesDialogPro(QDialog):
         f_ap.addRow(self.tr("Number of Vanes:"), self.num_vanes)
         f_ap.addRow(self.tr("Vane Width:"), self.vane_width)
         f_ap.addRow(self.tr("Rotation (deg):"), self.rotation)
+        for w, tip in (
+            (self.pupil_jwst, self.pupil_jwst.toolTip()),
+            (self.radius, self.tr(
+                "Aperture radius in the 1024 px simulated pupil. Larger = a finer, sharper "
+                "diffraction pattern. Default 128.")),
+            (self.obstruction, self.tr(
+                "Central obstruction as a fraction of the aperture radius: 0 = refractor, about "
+                "0.3 = SCT. It shapes the rings around stars, not the spikes.")),
+            (self.num_vanes, self.tr(
+                "Each vane is a strut across the aperture and makes 2 spikes: 2 vanes = 4 spikes, "
+                "3 = 6, 4 = 8.")),
+            (self.vane_width, self.tr(
+                "How thick each vane is. Thicker = brighter, more compact spikes; "
+                "0 = no spikes. Default 4.")),
+            (self.rotation, self.tr("Turns the spike pattern, in degrees. Also turns the JWST pupil.")),
+        ):
+            w.setToolTip(tip)
+            f_ap.labelForField(w).setToolTip(tip)
 
         # --- Group: PSF & Synthesis ---
         grp_psf = QGroupBox(self.tr("PSF && Synthesis"))
@@ -225,16 +254,32 @@ class StarSpikesDialogPro(QDialog):
 
         f_psf.addRow(self.tr("Spike Boost:"), self.color_boost)
         f_psf.addRow(self.tr("PSF Blur Sigma:"), self.blur_sigma)
+        for w, tip in (
+            (self.color_boost, self.tr(
+                "Overall spike brightness. 1.0 is subtle, 1.5 the default, 3 and up dramatic.")),
+            (self.blur_sigma, self.tr(
+                "Softens the spikes (Gaussian blur of the simulated star image, in its pixels). "
+                "Lower = crisp spikes, higher = a softer glow. Default 2.0.")),
+        ):
+            w.setToolTip(tip)
+            f_psf.labelForField(w).setToolTip(tip)
 
         # --- Actions ---
         row_actions = QHBoxLayout()
         row_actions.setSpacing(8)
         self.btn_run = QPushButton(self.tr("Generate Spikes"))
+        self.btn_run.setToolTip(self.tr(
+            "Find stars in the active image and draw spikes into the preview (only inside an "
+            "active mask). The image itself changes only when you click Apply."))
         self.btn_run.clicked.connect(self._run)
         self.btn_apply = QPushButton(self.tr("Apply to Active Document"))
+        self.btn_apply.setToolTip(self.tr(
+            "Write the previewed result into the image it was generated from, as an undoable "
+            "step. The dialog stays open."))
         self.btn_apply.clicked.connect(self._apply_to_doc)
         self.btn_apply.setEnabled(False)
         self.btn_help = QPushButton(self.tr("Aperture Help"))
+        self.btn_help.setToolTip(self.tr("Show a diagram of how the aperture settings shape the spikes."))
         self.btn_help.clicked.connect(self._show_help)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
@@ -292,6 +337,8 @@ class StarSpikesDialogPro(QDialog):
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.view.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.view.setMinimumSize(600, 450)
+        self.view.setToolTip(self.tr(
+            "Result of Generate Spikes. Drag to pan; zoom with the buttons above."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         right_v.addWidget(self.view, 1)
@@ -316,9 +363,15 @@ class StarSpikesDialogPro(QDialog):
 
     def _toggle_pupil(self, jwst: bool):
         self.pupil_jwst.setText("JWST" if jwst else self.tr("Circular"))
-        # hide circular-only params when JWST pupil is used
+        # hide circular-only params (and their form labels) when JWST pupil is used
         for w in (self.num_vanes, self.vane_width, self.obstruction, self.radius):
             w.setVisible(not jwst)
+            try:
+                lbl = w.parentWidget().layout().labelForField(w)
+                if lbl is not None:
+                    lbl.setVisible(not jwst)
+            except Exception:
+                pass
 
     # ---------- active document resolution ----------
     def _resolve_active_doc(self):
@@ -463,7 +516,9 @@ class StarSpikesDialogPro(QDialog):
         if not self.doc or getattr(self.doc, "image", None) is None:
             self._img_src = None
             self._img_src_doc = None
-            self.status.setText(self.tr("No active image."))
+            self.status.setText(self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
             return
         arr = np.asarray(self.doc.image)
         if arr.dtype != np.float32:
@@ -541,7 +596,8 @@ class StarSpikesDialogPro(QDialog):
         if self._img_src is None or self._img_src_doc is not self.doc:
             self._load_active_image()
         if self._img_src is None:
-            QMessageBox.information(self, self.tr("Diffraction Spikes"), self.tr("No active image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Diffraction Spikes"))
             return False
 
         # deps check
@@ -627,12 +683,44 @@ class StarSpikesDialogPro(QDialog):
             return
         ctx = self._run_ctx
         ctx.update(lin=res["lin"], base=res["base"], prep=res["prep"], sigma=float(res["sigma"]))
+
+        def _redetect(new_thresh):
+            ctx["thresh"] = new_thresh
+            ctx["tries"] += 1
+            self.detect_thresh.setValue(new_thresh)  # reflect in UI
+            self.status.setText(self.tr("Re-detecting stars at σ={0:.2f}…").format(new_thresh))
+            self._launch(self._detect_job, self._on_detected, img=ctx["img"],
+                         thresh=new_thresh, flux_min=ctx["flux_min"],
+                         lin=ctx["lin"], base=ctx["base"], prep=ctx["prep"])
+
         err = res.get("detect_error")
         if err:
+            ref = max(ctx["thresh"], ctx["sigma"])
+            raised = min(50.0, ref * 2.0)
+            if ("internal pixel buffer full" in err and raised > ref
+                    and ctx["tries"] < self.MAX_AUTO_RETRIES):
+                choice = ask_action(
+                    self, self.tr("Star Detection Failed"),
+                    self.tr("Too much of the image is above the detection threshold "
+                            "(σ={0:.2f}) for star detection to finish.").format(ref),
+                    [Action("raise", self.tr("Raise to σ={0:.2f} and Retry").format(raised),
+                            "recommended",
+                            self.tr("Detects stars again at the higher threshold; only the "
+                                    "brighter stars get spikes."))])
+                if self._pending_close:          # closed while the question was up
+                    self._finish_run()
+                    return
+                if choice == "raise":
+                    _redetect(raised)
+                else:
+                    self.status.setText(self.tr("Cancelled."))
+                    self._finish_run()
+                return
             if "internal pixel buffer full" in err:
                 QMessageBox.warning(None, self.tr("Star Detection Failed"),
                                     self.tr("Star detection failed: internal pixel buffer full.\n"
-                                    "Increase detection threshold or minimum flux."))
+                                    "Raise Detection Threshold (σ) or Flux Min, then click "
+                                    "Generate Spikes again."))
             else:
                 QMessageBox.critical(None, self.tr("Star Detection Failed"), err)
         stars = res["stars"]
@@ -645,40 +733,36 @@ class StarSpikesDialogPro(QDialog):
             ref = max(thresh, ctx["sigma"])
             suggested = min(50.0, max(ref + 1.0,
                                       ref * (len(stars) / float(self.WARN_LIMIT))**0.5))
-            msg = QMessageBox(self)
-            msg.setWindowTitle(self.tr("Too Many Stars Detected"))
-            msg.setIcon(QMessageBox.Icon.Warning)
-            msg.setText(self.tr("{0} stars detected (limit {1}).\n"
-                                "Increase the detection threshold to reduce clutter?").format(len(stars), self.WARN_LIMIT))
-            raise_btn = msg.addButton(self.tr("Raise to σ={0:.2f}").format(suggested), QMessageBox.ButtonRole.AcceptRole)
-            cont_btn  = msg.addButton(self.tr("Continue Anyway"), QMessageBox.ButtonRole.DestructiveRole)
-            cancel_btn= msg.addButton(self.tr("Cancel"), QMessageBox.ButtonRole.RejectRole)
-            msg.setDefaultButton(raise_btn)
-            msg.exec()
+            choice = ask_action(
+                self, self.tr("Too Many Stars Detected"),
+                self.tr("{0} stars were detected (the limit is {1}). Spikes on all of them "
+                        "would clutter the image.").format(len(stars), self.WARN_LIMIT),
+                [Action("raise", self.tr("Raise to σ={0:.2f} and Retry").format(suggested),
+                        "recommended",
+                        self.tr("Detects stars again at the higher threshold; only the "
+                                "brighter stars get spikes.")),
+                 Action("continue", self.tr("Continue Anyway"), "risky",
+                        self.tr("Draws spikes on all {0} stars; slow, and the image gets "
+                                "crowded.").format(len(stars)))])
             if self._pending_close:          # closed while the question was up
                 self._finish_run()
                 return
 
-            clicked = msg.clickedButton()
-            if clicked is raise_btn:
-                ctx["thresh"] = thresh = suggested
-                ctx["tries"] += 1
-                self.detect_thresh.setValue(thresh)  # reflect in UI
-                self.status.setText(self.tr("Re-detecting stars at σ={0:.2f}…").format(thresh))
-                self._launch(self._detect_job, self._on_detected, img=ctx["img"],
-                             thresh=thresh, flux_min=ctx["flux_min"],
-                             lin=ctx["lin"], base=ctx["base"], prep=ctx["prep"])
+            if choice == "raise":
+                _redetect(suggested)
                 return
-            elif clicked is cont_btn:
+            elif choice == "continue":
                 pass
-            else:  # cancel (cancel_btn, or the box was closed)
+            else:  # cancel (Cancel, Esc, or the box was closed)
                 self.status.setText(self.tr("Cancelled."))
                 self._finish_run()
                 return
 
         if len(stars) == 0:
             self.status.setText(self.tr("No stars found."))
-            QMessageBox.information(self, self.tr("Diffraction Spikes"), self.tr("No stars found above flux_min."))
+            point_at(self.flux_min, self.tr(
+                "No stars were found. Lower Flux Min (or Detection Threshold), then click "
+                "Generate Spikes again."))
             self._finish_run()
             return
         self._start_render(stars)
@@ -878,15 +962,17 @@ class StarSpikesDialogPro(QDialog):
 
     def _apply_to_doc(self):
         if self.final_image is None:
-            QMessageBox.information(self, self.tr("Diffraction Spikes"), self.tr("Nothing to apply yet."))
+            point_at(self.btn_run, self.tr(
+                "Click Generate Spikes first; Apply works once the preview shows the result."))
             return
 
         # Target the document the spikes were computed from. apply_edit_to_active()
         # would land them on whatever view the user clicked into since Generate.
         doc = self._result_doc or self.doc
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("Diffraction Spikes"),
-                                self.tr("The target document is no longer available."))
+            point_at(self.btn_run, self.tr(
+                "The image these spikes were made for has been closed. Click the image you want, "
+                "then click Generate Spikes again."))
             return
 
         out = np.asarray(self.final_image, dtype=np.float32)

@@ -38,6 +38,7 @@ from PyQt6.QtWidgets import (
 
 from setiastro.saspro import quick_stack_worker as engine
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.guide_hint import point_at
 
 _SETTINGS = "quick_stack"
 _ROLE_PATH = int(Qt.ItemDataRole.UserRole)
@@ -246,6 +247,17 @@ class QuickStackDialog(QDialog):
                       (self.btn_remove, self._remove_selected), (self.btn_clear, self._clear)):
             b.clicked.connect(fn)
             row.addWidget(b)
+        self.btn_files.setToolTip(self.tr(
+            "Add light frames (FITS, XISF, TIFF or camera RAW). Darks and flats can be added with them: "
+            "they are sorted by their header or file name. You can also drop files on this window."))
+        self.btn_folder.setToolTip(self.tr(
+            "Add every frame in a folder and its subfolders. Stacking Suite output folders (Calibrated, "
+            "Aligned_Images and so on) are skipped. You can also drop a folder on this window."))
+        self.btn_remove.setToolTip(self.tr(
+            "Leave the selected frames out of the stack. Selecting a group's row removes all its frames. "
+            "Ctrl+click or Shift+click in the list to select several."))
+        self.btn_clear.setToolTip(self.tr(
+            "Empty the frame list and the reference. Loaded masters stay: use Clear Masters for those."))
         row.addStretch(1)
         self.lbl_count = QLabel("")
         row.addWidget(self.lbl_count)
@@ -257,6 +269,10 @@ class QuickStackDialog(QDialog):
         self.tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.tree.setColumnWidth(0, 420)
         self.tree.setUniformRowHeights(False)       # a group's Dark / Flat rows hold a list
+        self.tree.setToolTip(self.tr(
+            "Frames are grouped by filter, exposure, size and binning; each group becomes one image. "
+            "Under each group, check the Dark and Flat it will use. Ctrl+click or Shift+click to select "
+            "several rows."))
         root.addWidget(self.tree, 2)
 
         rrow = QHBoxLayout()
@@ -274,6 +290,16 @@ class QuickStackDialog(QDialog):
         self.btn_ref_clear.clicked.connect(lambda: self.ed_ref.clear())
         for b in (self.btn_ref, self.btn_ref_sel, self.btn_ref_clear):
             rrow.addWidget(b)
+        ref_tip = self.tr(
+            "The frame the others are aligned to. Empty = the first frame of each group with enough stars. "
+            "A reference you choose lines every group up on it, for example an LRGB or narrowband set.")
+        for w in (self._row_labels[0], self.ed_ref):
+            w.setToolTip(ref_tip)
+        self.btn_ref.setToolTip(self.tr("Pick the reference frame from a file on disk."))
+        self.btn_ref_sel.setToolTip(self.tr(
+            "Click a frame in the list above, then press this to make it the reference."))
+        self.btn_ref_clear.setToolTip(self.tr(
+            "Go back to the automatic reference: the first frame of each group with enough stars."))
         root.addLayout(rrow)
 
         mrow = QHBoxLayout()
@@ -297,6 +323,8 @@ class QuickStackDialog(QDialog):
             "themselves.")
         for w in (lab, self.btn_masters):
             w.setToolTip(self._masters_tip)
+        self.btn_masters_clear.setToolTip(self.tr(
+            "Unload every master dark and flat, including the ones made in memory from single frames."))
         mrow.addWidget(self.btn_masters)
         mrow.addWidget(self.btn_masters_clear)
         root.insertLayout(root.indexOf(self.tree) + 1, mrow)       # right under the list
@@ -323,7 +351,9 @@ class QuickStackDialog(QDialog):
         self.lbl_results.setFont(f)
         hrow.addWidget(self.lbl_results, 1)
         self.btn_show = QPushButton(self.tr("Show in SASpro"))
-        self.btn_show.setToolTip(self.tr("Bring the selected stack forward in the main window."))
+        self.btn_show.setToolTip(self.tr(
+            "Bring the selected stack forward in the main window. Double-clicking a preview below does "
+            "the same."))
         self.btn_show.clicked.connect(lambda: self._show_result())
         hrow.addWidget(self.btn_show, 0, Qt.AlignmentFlag.AlignBottom)
         rl.addLayout(hrow)
@@ -352,6 +382,9 @@ class QuickStackDialog(QDialog):
         f = self.btn_run.font()
         f.setBold(True)
         self.btn_run.setFont(f)
+        self.btn_run.setToolTip(self.tr(
+            "Calibrate, align and combine each group into its own new image in SASpro. A group needs at "
+            "least two frames. Nothing is saved to disk until you save the result."))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_run.clicked.connect(self._run)
@@ -549,6 +582,10 @@ class QuickStackDialog(QDialog):
 
     def _remove_selected(self):
         drop = {os.path.normcase(p) for p in self._selected_paths()}
+        if not drop and self._infos:
+            point_at(self.tree, self.tr(
+                "Click the frames to leave out in this list (Ctrl+click or Shift+click for several, "
+                "or a group's row for all of it), then press Remove Selected."))
         if drop:
             self._infos = [i for i in self._infos if os.path.normcase(i.path) not in drop]
             if os.path.normcase(self.ed_ref.text()) in drop:
@@ -630,6 +667,7 @@ class QuickStackDialog(QDialog):
             "Auto picks by size, then filter: as written, written another way (O3 for OIII, H-alpha for "
             "Ha), or named in the file name of a flat with no filter card. Pick another master, or None, "
             "for this group only."))
+        lab.setToolTip(combo.toolTip())
         badge = QLabel()
         badge.setTextFormat(Qt.TextFormat.RichText)
         lay.addWidget(lab)
@@ -905,6 +943,8 @@ class QuickStackDialog(QDialog):
         sel = [p for p in self._selected_paths()]
         if sel:
             self.ed_ref.setText(os.path.normpath(sel[0]))
+        elif self._infos:
+            point_at(self.tree, self.tr("Click a frame in this list first, then press Use Selected."))
 
     # -- running -----------------------------------------------------------
     def _busy(self) -> bool:
@@ -927,8 +967,9 @@ class QuickStackDialog(QDialog):
         too_small = [g for g in groups if len(g.frames) < 2]
         groups = [g for g in groups if len(g.frames) >= 2]
         if not groups:
-            QMessageBox.information(self, self.tr("Quick Stack"),
-                                    self.tr("Add at least two matching frames (same filter, exposure and size)."))
+            point_at(self.btn_files, self.tr(
+                "Each group needs at least two matching frames (same filter, exposure and size). "
+                "Click Add Files… or Add Folder…, or drop more frames on this window."))
             return
         self.log.clear()
         self.list_results.clear()

@@ -783,7 +783,11 @@ def _band_stack(n_frames, rows, width, channels, seed=11):
     """A synthetic (N, rows, width, C) band stack with outliers to reject."""
     rng = np.random.default_rng(seed)
     shape = (n_frames, rows, width, channels)
-    ts = rng.normal(1000.0, 12.0, size=shape).astype(np.float32)
+    # float32 straight from the generator: rng.normal makes float64 first,
+    # twice the memory and several seconds per rung at thousands of frames
+    ts = rng.standard_normal(size=shape, dtype=np.float32)
+    ts *= np.float32(12.0)
+    ts += np.float32(1000.0)
     # ~0.5% hot pixels so the rejection branches actually execute
     k = max(1, int(ts.size * 0.005))
     idx = rng.integers(0, ts.size, k)
@@ -863,6 +867,34 @@ def tune_band_height(frame_shape=(3000, 4000),
     if ram_cap_rows:
         ladder = [r for r in ladder if r <= int(ram_cap_rows)]
         log(f"    host-RAM ceiling caps the sweep at {ram_cap_rows} rows.")
+
+    # A rung too big for the card does not fail on Windows, it pages into
+    # shared memory and crawls; integration applies the same ceiling to each
+    # group (stacking_suite._fit_band_to_vram), so never time one here.
+    cap_rows = None
+    try:
+        from setiastro.saspro.torch_rejection import _get_torch, band_rows_vram_cap
+        _get_torch(prefer_cuda=True)
+        cap_rows, free_b = band_rows_vram_cap(n_frames, w, channels, algo)
+        if cap_rows is not None and any(r > cap_rows for r in ladder):
+            log(f"    VRAM ceiling at {n_frames} frames: {cap_rows} rows "
+                f"({free_b / 2**30:.1f} GB free).")
+    except Exception:
+        cap_rows = None
+    # The synthetic stack is built in host RAM; keep it to a quarter of it.
+    try:
+        import psutil
+        ram_rows = int(psutil.virtual_memory().available * 0.25
+                       // max(1, n_frames * w * channels * 4))
+        if cap_rows is None or ram_rows < cap_rows:
+            cap_rows = max(1, ram_rows)
+    except Exception:
+        pass
+    if cap_rows is not None:
+        over = [r for r in ladder if r > cap_rows]
+        ladder = [r for r in ladder if r <= cap_rows]
+        if not ladder and over:
+            ladder = [max(1, int(cap_rows))]
     if not ladder:
         ladder = [min(16, h)]
 

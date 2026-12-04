@@ -181,11 +181,21 @@ class ExportOptionsPanel(QWidget):
         self.combo_depth = QComboBox(self)
         self._fill_depths(current_bit_depth)
         core_form.addRow(self.tr("Bit depth"), self.combo_depth)
+        depth_tip = self.tr(
+            "How pixel values are stored in the file. 32-bit floating point keeps the full "
+            "precision SASpro works in; use it for anything you will process further. "
+            "8- and 16-bit round the values.")
+        if self._keep_depth:
+            depth_tip += " " + self.tr("Same as document writes the depth recorded for each image.")
+        self._tip_row(core_form, self.combo_depth, depth_tip)
 
         # Embed profile
         self.chk_embed_icc = QCheckBox(self.tr("Embed ICC profile (if available)"))
         self.chk_embed_icc.setChecked(True)
         core_form.addRow(self.tr("Color"), self.chk_embed_icc)
+        self._tip_row(core_form, self.chk_embed_icc, self.tr(
+            "Write the color profile below into the file so color-managed viewers show the "
+            "colors as intended. If that profile is not installed, sRGB is embedded instead."))
 
         # Colour space to tag on export. Default to the working display space,
         # while still allowing per-format overrides below.
@@ -194,11 +204,11 @@ class ExportOptionsPanel(QWidget):
             self.combo_color_space.addItem(self._color_space_label(info.key), info.icc_key)
             idx = self.combo_color_space.count() - 1
             self.combo_color_space.setItemData(idx, self._color_space_description(info.key), Qt.ItemDataRole.ToolTipRole)
-        self.combo_color_space.setToolTip(self.tr(
-            "Select the ICC profile used to tag exported images. The default "
-            "matches the working color space selected in Preferences."))
         self.chk_embed_icc.toggled.connect(self.combo_color_space.setEnabled)
         core_form.addRow(self.tr("Colour space"), self.combo_color_space)
+        self._tip_row(core_form, self.combo_color_space, self.tr(
+            "Color profile for the file; the default is your working color space (Preferences). "
+            "For 8-bit files a different choice also converts the colors; deeper files are only tagged."))
 
         self.combo_rendering_intent = QComboBox(self)
         self.combo_rendering_intent.addItem(self.tr("Relative Colorimetric"), RENDERING_INTENT_RELATIVE)
@@ -209,10 +219,17 @@ class ExportOptionsPanel(QWidget):
         if intent_idx >= 0:
             self.combo_rendering_intent.setCurrentIndex(intent_idx)
         core_form.addRow(self.tr("Rendering intent"), self.combo_rendering_intent)
+        self._tip_row(core_form, self.combo_rendering_intent, self.tr(
+            "Used only when an 8-bit file is converted to another color space. Relative "
+            "colorimetric keeps in-range colors exact and clips the rest; perceptual squeezes "
+            "all colors to fit."))
 
         self.chk_black_point_compensation = QCheckBox(self.tr("Black-point compensation"))
         self.chk_black_point_compensation.setChecked(get_softproof_black_point_compensation_from_settings(self._settings))
         core_form.addRow("", self.chk_black_point_compensation)
+        self.chk_black_point_compensation.setToolTip(self.tr(
+            "In the same color conversion, map black to the target's black so shadow detail "
+            "is not crushed or grayed."))
 
         default_key = get_working_color_space_from_settings(self._settings)
         default_icc = get_icc_key_from_color_space_key(default_key)
@@ -243,6 +260,14 @@ class ExportOptionsPanel(QWidget):
     # ------------------------------------------------------------------
     # UI builders
     # ------------------------------------------------------------------
+    @staticmethod
+    def _tip_row(form: QFormLayout, field: QWidget, tip: str):
+        """Set `tip` on a form field and on its row label, if it has one."""
+        field.setToolTip(tip)
+        lab = form.labelForField(field)
+        if lab is not None:
+            lab.setToolTip(tip)
+
     def _fill_depths(self, prefer: str | None):
         allowed = list(_BIT_DEPTHS.get(self._ext, ["32-bit floating point"]))
         # "Same as document" only means something when the format has a
@@ -267,6 +292,9 @@ class ExportOptionsPanel(QWidget):
         default_q = int(current_jpeg_quality) if current_jpeg_quality is not None else 95
         self.jpeg_quality_spin.setValue(max(1, min(100, default_q)))
         form.addRow(self.tr("Quality (1–100)"), self.jpeg_quality_spin)
+        self._tip_row(form, self.jpeg_quality_spin, self.tr(
+            "Higher keeps more detail and makes a larger file. 90 to 95 is typical for "
+            "sharing finished images."))
 
         # future: subsampling toggle etc.
         return box
@@ -279,11 +307,17 @@ class ExportOptionsPanel(QWidget):
         self.tiff_dpi_spin.setRange(1, 2400)
         self.tiff_dpi_spin.setValue(300)
         form.addRow(self.tr("DPI"), self.tiff_dpi_spin)
+        self._tip_row(form, self.tiff_dpi_spin, self.tr(
+            "Print resolution stored in the file. It does not change the pixels, only the "
+            "printed size in programs that use it. 300 is the usual print value."))
 
         self.tiff_comp_combo = QComboBox(self)
         self.tiff_comp_combo.addItems(_TIFF_COMP)
         self.tiff_comp_combo.setCurrentText("LZW")
         form.addRow(self.tr("Compression"), self.tiff_comp_combo)
+        self._tip_row(form, self.tiff_comp_combo, self.tr(
+            "LZW and ZIP (Deflate) make smaller files and lose nothing. None gives the "
+            "largest, most widely readable file."))
 
         return box
 
@@ -338,11 +372,24 @@ class ExportOptionsPanel(QWidget):
         self.resize_group.idClicked.connect(self._update_resize_enable)
         self._update_resize_enable()
 
+        self.rb_resize_percent.setToolTip(self.tr(
+            "Scale the saved file by the percent at right. The open image is not changed, and "
+            "a plate solution is scaled to match."))
+        pct_tip = self.tr("100 = original size, 50 = half the width and height.")
+        self.resize_percent_spin.setToolTip(pct_tip)
+        self.rb_resize_long_edge.setToolTip(self.tr(
+            "Scale the saved file so its longer side is this many pixels, keeping the aspect "
+            "ratio. Handy for web uploads with a size limit."))
+        edge_tip = self.tr("Length of the longer side in pixels, e.g. 2048 or 4096 for sharing online.")
+        self.resize_long_edge_spin.setToolTip(edge_tip)
+
         form.addRow(self.rb_resize_none)
         rowp = QHBoxLayout()
         rowp.addWidget(self.rb_resize_percent)
         rowp.addStretch(1)
-        rowp.addWidget(QLabel(self.tr("Percent:")))
+        lbl_pct = QLabel(self.tr("Percent:"))
+        lbl_pct.setToolTip(pct_tip)
+        rowp.addWidget(lbl_pct)
         rowp.addWidget(self.resize_percent_spin)
         w = QWidget()
         w.setLayout(rowp)
@@ -351,7 +398,9 @@ class ExportOptionsPanel(QWidget):
         rowe = QHBoxLayout()
         rowe.addWidget(self.rb_resize_long_edge)
         rowe.addStretch(1)
-        rowe.addWidget(QLabel(self.tr("Long edge:")))
+        lbl_edge = QLabel(self.tr("Long edge:"))
+        lbl_edge.setToolTip(edge_tip)
+        rowe.addWidget(lbl_edge)
         rowe.addWidget(self.resize_long_edge_spin)
         w2 = QWidget()
         w2.setLayout(rowe)

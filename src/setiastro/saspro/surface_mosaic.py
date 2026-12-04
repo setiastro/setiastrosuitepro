@@ -1548,8 +1548,10 @@ def equalize_gradients(tiles: List[Tile], pairs: List[PairMatch],
     prior toward flat. Multiplicative, so the sky can't be lifted; and samples are
     limb-masked (r < 0.98R) + bright-in-both so no sky/limb pixel ever enters the
     fit. Writes tile.grad. Translation overlaps only (gated on rotation off).
+    Part of brightness equalisation: off with cfg.photometric (with the gains left
+    at 1 its constant term would otherwise do the gain matching anyway).
     """
-    if not cfg.gradient_fit or cfg.solve_rotation or not pairs:
+    if not cfg.photometric or not cfg.gradient_fit or cfg.solve_rotation or not pairs:
         return
     exclude = set(exclude or set())
     n = len(tiles)
@@ -2066,6 +2068,11 @@ def compose_mosaic(tiles: List[Tile], cfg: SurfaceMosaicConfig,
 # ===========================================================================
 # Orchestrator
 # ===========================================================================
+class NoOverlapError(RuntimeError):
+    """No two tiles share a reliable overlap: nothing could be placed. The
+    dialog offers the matching options that can change that."""
+
+
 def run_surface_mosaic(tiles: List[Tile], cfg: Optional[SurfaceMosaicConfig] = None,
                        progress_cb: Optional[Callable] = None) -> MosaicResult:
     if cv2 is None:
@@ -2088,7 +2095,7 @@ def run_surface_mosaic(tiles: List[Tile], cfg: Optional[SurfaceMosaicConfig] = N
 
     if len(placed) < 2:
         # nothing merged — a non-solution is not an output
-        raise RuntimeError(
+        raise NoOverlapError(
             "Could not find a reliable overlap between the selected tiles, so no "
             "mosaic was produced. This usually means too little overlap or too "
             "little structure (poor seeing). Try more overlap or sharper panels.")
@@ -2127,6 +2134,8 @@ try:
     )
     from setiastro.saspro.widgets.factory_reset import (
         make_reset_button, snapshot_controls, restore_controls)
+    from setiastro.saspro.widgets.guide_hint import point_at
+    from setiastro.saspro.widgets.action_prompt import Action, ask_action
     _HAVE_QT = True
 except Exception:  # pragma: no cover
     _HAVE_QT = False
@@ -2333,6 +2342,8 @@ if _HAVE_QT:
                 res.unreadable = unreadable
                 self.finished_ok.emit(res)
             except Exception as e:  # surface the error to the GUI thread
+                # the dialog offers the matching options for this one
+                self.fail_kind = "no_overlap" if isinstance(e, NoOverlapError) else None
                 self.failed.emit(str(e))
 
 
@@ -2387,10 +2398,17 @@ if _HAVE_QT:
 
             self.view_list = QListWidget()
             self.view_list.setSelectionMode(QListWidget.SelectionMode.NoSelection)
+            self.view_list.setToolTip(self.tr(
+                "Tick the box beside each panel to include. The first ticked row is the "
+                "anchor the others are placed against. Drop files or a folder anywhere on "
+                "this window to add them."))
             left.addWidget(self.view_list, 1)
 
             btn_row = QHBoxLayout()
             self.btn_refresh = QPushButton(self.tr("Refresh views"))
+            self.btn_refresh.setToolTip(self.tr(
+                "Rescan the open image windows, for example after opening or closing panels. "
+                "Ticks and added files are kept."))
             self.btn_refresh.clicked.connect(self.refresh_views)
             btn_row.addWidget(self.btn_refresh)
             self.btn_selectall = QPushButton(self.tr("Select all"))
@@ -2413,7 +2431,8 @@ if _HAVE_QT:
             self.view_list.itemChanged.connect(self._update_selectall_label)
 
             crop_row = QHBoxLayout()
-            crop_row.addWidget(QLabel(self.tr("Trim tile edges:")))
+            lbl_crop = QLabel(self.tr("Trim tile edges:"))
+            crop_row.addWidget(lbl_crop)
             self.spin_crop = QDoubleSpinBox()
             self.spin_crop.setRange(0.0, MAX_CROP_PCT)
             self.spin_crop.setDecimals(1)
@@ -2426,6 +2445,7 @@ if _HAVE_QT:
                 "before matching, to remove stacking edge artefacts. 5 % takes 5 % of the "
                 "width from the left and from the right, and 5 % of the height from the top "
                 "and from the bottom. The open images themselves are not changed."))
+            lbl_crop.setToolTip(self.spin_crop.toolTip())
             crop_row.addWidget(self.spin_crop)
             crop_row.addStretch(1)
             left.addLayout(crop_row)
@@ -2437,15 +2457,32 @@ if _HAVE_QT:
             self.chk_photo.setChecked(True)
             self.chk_localwarp = QCheckBox(self.tr("Local seam warp"))
             self.chk_localwarp.setChecked(True)
+            self.chk_rotation.setToolTip(self.tr(
+                "Also solve each panel's rotation, not only its position. Turn on for panels "
+                "from different nights or camera angles. While on, the disk-edge placement and "
+                "the disk brightness and gradient fits are not used."))
+            self.chk_photo.setToolTip(self.tr(
+                "Match the panels' brightness by scaling each one (multiply only, so black sky "
+                "stays black). On a solar or lunar disk it follows the limb darkening when Solve "
+                "rotation is off. Leave on."))
+            self.chk_localwarp.setToolTip(self.tr(
+                "Fix small leftover misalignment along each seam with a gentle warp, limited "
+                "to a band around the seam; panel interiors are not warped. Leave on."))
             opt_row.addWidget(self.chk_rotation)
             opt_row.addWidget(self.chk_photo)
             opt_row.addWidget(self.chk_localwarp)
             opt_row.addStretch(1)
-            opt_row.addWidget(QLabel(self.tr("Blend Type:")))
+            lbl_blend = QLabel(self.tr("Blend Type:"))
+            opt_row.addWidget(lbl_blend)
             self.cmb_blend = QComboBox()
             # display label -> internal cfg.blend key
             self.cmb_blend.addItem(self.tr("Feather"), "feather")
             self.cmb_blend.addItem("MultiBandBlender", "multiband")
+            self.cmb_blend.setToolTip(self.tr(
+                "How overlaps are joined. Feather: a smooth cross-fade (fast). MultiBandBlender: "
+                "fine detail switches at a sharp seam while broad brightness blends over a wide "
+                "zone, which hides brightness steps better."))
+            lbl_blend.setToolTip(self.cmb_blend.toolTip())
             opt_row.addWidget(self.cmb_blend)
             left.addLayout(opt_row)
 
@@ -2458,10 +2495,16 @@ if _HAVE_QT:
 
             run_row = QHBoxLayout()
             self.btn_advanced = QPushButton(self.tr("Advanced…"))
+            self.btn_advanced.setToolTip(self.tr(
+                "Matching, seam and blending parameters. The defaults suit most mosaics; change "
+                "them only if panels fail to match or seams show."))
             self.btn_advanced.clicked.connect(self._open_advanced)
             run_row.addWidget(self.btn_advanced)
             run_row.addStretch(1)
             self.btn_run = QPushButton(self.tr("Build Mosaic"))
+            self.btn_run.setToolTip(self.tr(
+                "Align, equalize and blend the ticked panels in the background. The mosaic "
+                "opens as a new image window."))
             self.btn_run.clicked.connect(self._on_run)
             run_row.addWidget(self.btn_run)
             self.btn_reset = make_reset_button(self)
@@ -2482,6 +2525,9 @@ if _HAVE_QT:
             right.addWidget(QLabel(self.tr("Tile layout:")))
             self.layout_view = TileLayoutView()
             self.layout_view.setMinimumWidth(320)
+            self.layout_view.setToolTip(self.tr(
+                "Where each panel landed in the last build. Lines join panels that matched "
+                "(thicker = more confident); ★ marks the anchor panel."))
             right.addWidget(self.layout_view, 1)
 
             cols.addLayout(left, 3)
@@ -2690,16 +2736,26 @@ if _HAVE_QT:
             fm = QFormLayout(gb_match)
             chk_enh = QCheckBox(self.tr("Enable structure boost for matching"))
             chk_enh.setChecked(bool(self._adv["enhance_matching"]))
+            chk_enh.setToolTip(self.tr(
+                "Match on a copy of each panel with its mid-size detail boosted, so soft stacks "
+                "still register. The mosaic itself is always built from the original pixels."))
             fm.addRow(chk_enh)
             sp_layers = QSpinBox(); sp_layers.setRange(2, _MAXL)
             sp_layers.setValue(int(self._adv["match_msd_layers"]))
+            sp_layers.setToolTip(self.tr(
+                "Number of detail layers in the boost (default 4). Each layer holds detail "
+                "twice the size of the one before: 1, 2, 4, 8 pixels and so on."))
             fm.addRow(self.tr("Decomposition layers:"), sp_layers)
 
             gains0 = list(self._adv["match_msd_gains"])
             gain_spins = []
+            gain_tip = self.tr(
+                "Boost for this detail layer when matching (1 = unchanged). If soft panels "
+                "won't register, raise layer 2 or 3 first. Defaults: 1, 6, 6, 1.")
             for i in range(_MAXL):
                 sp = QDoubleSpinBox(); sp.setRange(0.0, 30.0); sp.setSingleStep(0.5)
                 sp.setValue(float(gains0[i]) if i < len(gains0) else 1.0)
+                sp.setToolTip(gain_tip)
                 fm.addRow(self.tr("Layer {0} gain ({1}px):").format(i + 1, 2 ** i), sp)
                 gain_spins.append(sp)
 
@@ -2721,33 +2777,64 @@ if _HAVE_QT:
             fr = QFormLayout(gb_reg)
             sp_orb = QSpinBox(); sp_orb.setRange(500, 20000); sp_orb.setSingleStep(500)
             sp_orb.setValue(int(self._adv["orb_features"]))
+            sp_orb.setToolTip(self.tr(
+                "Most ORB feature points found per panel (default 4000). More can help on "
+                "busy surfaces but is slower."))
             fr.addRow(self.tr("ORB features:"), sp_orb)
             sp_fmax = QSpinBox(); sp_fmax.setRange(400, 8000); sp_fmax.setSingleStep(100)
             sp_fmax.setValue(int(self._adv["feature_max_dim"]))
+            sp_fmax.setToolTip(self.tr(
+                "Features are found on a copy scaled so its long side is at most this many "
+                "pixels (default 1600). Larger sees finer detail but is slower."))
             fr.addRow(self.tr("Feature detect max dim (px):"), sp_fmax)
             sp_lowe = QDoubleSpinBox(); sp_lowe.setRange(0.5, 0.95); sp_lowe.setSingleStep(0.05)
             sp_lowe.setValue(float(self._adv["lowe_ratio"]))
+            sp_lowe.setToolTip(self.tr(
+                "A feature match is kept only if it is clearly better than the next best "
+                "(default 0.75). Raise it to accept more matches on sparse texture."))
             fr.addRow(self.tr("Lowe ratio (higher = looser):"), sp_lowe)
             sp_inl = QSpinBox(); sp_inl.setRange(4, 200)
             sp_inl.setValue(int(self._adv["min_inliers"]))
+            sp_inl.setToolTip(self.tr(
+                "Fewest agreeing feature matches needed to accept two panels as overlapping "
+                "(default 12). Lower accepts weaker overlaps but risks false ones."))
             fr.addRow(self.tr("Min inliers:"), sp_inl)
             sp_ran = QDoubleSpinBox(); sp_ran.setRange(0.5, 10.0); sp_ran.setSingleStep(0.5)
             sp_ran.setValue(float(self._adv["ransac_thresh"]))
+            sp_ran.setToolTip(self.tr(
+                "How far, in pixels on the scaled copy, a feature match may miss and still "
+                "count as agreeing (default 3). Higher is more forgiving."))
             fr.addRow(self.tr("RANSAC threshold (px):"), sp_ran)
             sp_ovl = QSpinBox(); sp_ovl.setRange(8, 512); sp_ovl.setSingleStep(8)
             sp_ovl.setValue(int(self._adv["min_overlap_px"]))
+            sp_ovl.setToolTip(self.tr(
+                "Smallest overlap side, in pixels, for which the fine position refinement is "
+                "trusted (default 48)."))
             fr.addRow(self.tr("Min overlap for refine (px):"), sp_ovl)
             sp_ncc = QDoubleSpinBox(); sp_ncc.setRange(0.0, 0.9); sp_ncc.setSingleStep(0.05)
             sp_ncc.setValue(float(self._adv["min_overlap_ncc"]))
+            sp_ncc.setToolTip(self.tr(
+                "Every proposed placement must show at least this correlation (0–0.9) in the "
+                "overlap (default 0.15). Raise it if panels land in the wrong place; lower it "
+                "if real overlaps are rejected."))
             fr.addRow(self.tr("Min overlap NCC (reject ghosts):"), sp_ncc)
             chk_sift = QCheckBox(self.tr("SIFT feature fallback (soft texture)"))
             chk_sift.setChecked(bool(self._adv["sift_fallback"]))
+            chk_sift.setToolTip(self.tr(
+                "If ORB finds no match for a pair, retry with SIFT, which copes better with soft "
+                "lunar mottling and granulation. Slower."))
             fr.addRow(chk_sift)
             chk_pc = QCheckBox(self.tr("Correlation-search fallback (no features)"))
             chk_pc.setChecked(bool(self._adv["phasecorr_fallback"]))
+            chk_pc.setToolTip(self.tr(
+                "If neither feature method works, search for the overlap by sliding patches of "
+                "one panel over the other."))
             fr.addRow(chk_pc)
             chk_limb = QCheckBox(self.tr("Limb fallback (align disk edge; rotation off only)"))
             chk_limb.setChecked(bool(self._adv["limb_fallback"]))
+            chk_limb.setToolTip(self.tr(
+                "Place solar or lunar panels that show the disk edge by fitting one shared disk, "
+                "even when they don't overlap each other. Only with Solve rotation off."))
             fr.addRow(chk_limb)
             v.addWidget(gb_reg)
 
@@ -2756,6 +2843,9 @@ if _HAVE_QT:
             fs = QFormLayout(gb_seam)
             sp_lwms = QDoubleSpinBox(); sp_lwms.setRange(0.0, 5.0); sp_lwms.setSingleStep(0.1)
             sp_lwms.setValue(float(self._adv["local_warp_min_shift"]))
+            sp_lwms.setToolTip(self.tr(
+                "Skip the seam warp for a panel when the typical measured shift is below this, "
+                "in pixels (default 0.5): smaller shifts are noise, not misalignment."))
             fs.addRow(self.tr("Local-warp min shift (px):"), sp_lwms)
             v.addWidget(gb_seam)
 
@@ -2764,12 +2854,23 @@ if _HAVE_QT:
             fb = QFormLayout(gb_bl)
             sp_bands = QSpinBox(); sp_bands.setRange(1, 10)
             sp_bands.setValue(int(self._adv["multiband_bands"]))
+            sp_bands.setToolTip(self.tr(
+                "Number of pyramid levels used by MultiBandBlender (default 5). Only used when "
+                "Blend Type is MultiBandBlender."))
             fb.addRow(self.tr("Multiband bands:"), sp_bands)
             chk_radial = QCheckBox(self.tr("Radial disk brightness model (auto when limb found)"))
             chk_radial.setChecked(bool(self._adv["radial_model"]))
+            chk_radial.setToolTip(self.tr(
+                "When a solar or lunar disk edge is found, match brightness to one shared limb-"
+                "darkening profile, so panels that don't overlap still agree. Only with Solve "
+                "rotation off."))
             fb.addRow(chk_radial)
             chk_grad = QCheckBox(self.tr("Per-tile gradient surface fit (match panel gradients)"))
             chk_grad.setChecked(bool(self._adv["gradient_fit"]))
+            chk_grad.setToolTip(self.tr(
+                "Fit a smooth brightness surface to each panel so gradients (vignetting, an "
+                "etalon sweet spot) match across seams. Only with Equalise brightness on and "
+                "Solve rotation off."))
             fb.addRow(chk_grad)
             v.addWidget(gb_bl)
 
@@ -2778,11 +2879,26 @@ if _HAVE_QT:
             fd = QFormLayout(gb_danger)
             sp_ap = QSpinBox(); sp_ap.setRange(16, 256); sp_ap.setSingleStep(8)
             sp_ap.setValue(int(self._adv["ap_size"]))
+            sp_ap.setToolTip(self.tr(
+                "Box size, in pixels, for measuring the seam warp (default 64). Larger is "
+                "steadier; smaller follows local distortion but is noisier."))
             fd.addRow(self.tr("Seam-warp patch size (px):"), sp_ap)
             chk_qseam = QCheckBox(self.tr("Quality-weighted seam (sharper tile wins)"))
             chk_qseam.setChecked(bool(self._adv["quality_weighted_seam"]))
+            chk_qseam.setToolTip(self.tr(
+                "In overlaps, give the sharper panel more weight. On (the default) is almost "
+                "always right."))
             fd.addRow(chk_qseam)
             v.addWidget(gb_danger)
+
+            # a form row's label shows its control's tooltip too
+            for lay, w in ([(fm, sp_layers)] + [(fm, sp) for sp in gain_spins]
+                           + [(fr, sp_orb), (fr, sp_fmax), (fr, sp_lowe), (fr, sp_inl),
+                              (fr, sp_ran), (fr, sp_ovl), (fr, sp_ncc), (fs, sp_lwms),
+                              (fb, sp_bands), (fd, sp_ap)]):
+                lab = lay.labelForField(w)
+                if lab is not None:
+                    lab.setToolTip(w.toolTip())
 
             bb = QDialogButtonBox(
                 QDialogButtonBox.StandardButton.Ok
@@ -2849,8 +2965,14 @@ if _HAVE_QT:
                 return
             sel = self._selected_sources()
             if len(sel) < 2:
-                QMessageBox.warning(self, self.tr("Pick tiles"),
-                                    self.tr("Tick at least two tiles (open views or files)."))
+                if self.view_list.count() < 2:
+                    point_at(self.btn_add_files, self.tr(
+                        "A mosaic needs at least two panels. Click Add Files… to pick them from "
+                        "disk, drop the files or their folder on this window, or open them in "
+                        "SASpro and click Refresh views."))
+                else:
+                    point_at(self.view_list, self.tr(
+                        "Tick the box beside at least two panels in this list."))
                 return
             crop = float(self.spin_crop.value())
             # views are copied here on the GUI thread (the document may change once
@@ -2864,7 +2986,9 @@ if _HAVE_QT:
                     if t is not None:
                         sources.append(t)
             if len(sources) < 2:
-                QMessageBox.warning(self, self.tr("No images"), self.tr("Selected views had no images."))
+                point_at(self.btn_refresh, self.tr(
+                    "Fewer than two ticked panels still have an image (a window may have been "
+                    "closed). Click Refresh views, then tick at least two panels."))
                 return
 
             self.btn_run.setEnabled(False)
@@ -2903,24 +3027,71 @@ if _HAVE_QT:
                         self, self.tr("Some files could not be read"),
                         self.tr("These files could not be loaded and were left out of the "
                                 "mosaic:\n\n{0}").format(names))
-                if unplaced:
-                    names = "\n".join(f"  • {n}" for n in unplaced)
-                    QMessageBox.warning(
-                        self, self.tr("Some tiles could not be matched"),
-                        self.tr("These tiles didn't share a reliable overlap with the rest and were "
-                                "left out of the mosaic:\n\n{0}"
-                                "\n\nThis usually means too little overlap or too little structure "
-                                "(poor seeing). Try more overlap, sharper panels, or the fallback / "
-                                "matching-boost options in Advanced.").format(names))
                 if not (unplaced or unreadable):
                     self.status.setText(self.tr("Mosaic opened in a new view."))
             except Exception as e:
                 QMessageBox.critical(self, self.tr("Open failed"), str(e))
                 self.status.setText(self.tr("Mosaic built, but couldn't open a view."))
+                return
+            if unplaced:
+                names = "\n".join(f"  • {n}" for n in unplaced)
+                self._offer_matching_retry(
+                    self.tr("Some tiles could not be matched"),
+                    self.tr("These tiles didn't share a reliable overlap with the rest and were "
+                            "left out of the mosaic:\n\n{0}"
+                            "\n\nThis usually means too little overlap or too little structure "
+                            "(poor seeing). More overlap or sharper panels match best.").format(names),
+                    old=self._worker, partial=True)
 
         def _on_fail(self, msg: str):
             self.btn_run.setEnabled(True)
             self.btn_clear_files.setEnabled(True)
             self.status.setText(self.tr("Failed."))
+            old, self._worker = self._worker, None
+            if getattr(old, "fail_kind", None) == "no_overlap":
+                self._offer_matching_retry(
+                    self.tr("Mosaic failed"),
+                    self.tr("No reliable overlap was found between the selected tiles, so no "
+                            "mosaic was produced. This usually means too little overlap or too "
+                            "little structure (poor seeing). More overlap or sharper panels "
+                            "match best."),
+                    old=old, partial=False)
+                return
             QMessageBox.critical(self, self.tr("Mosaic failed"), msg)
-            self._worker = None
+
+        def _offer_matching_retry(self, title: str, text: str, *, old=None,
+                                  partial: bool = False):
+            """Tiles found no reliable overlap. Offer the matching options SASpro
+            can change itself; each one builds the mosaic again."""
+            off = [k for k in ("enhance_matching", "sift_fallback", "phasecorr_fallback",
+                               "limb_fallback") if not self._adv.get(k)]
+            actions = []
+            if off:
+                actions.append(Action(
+                    "fallbacks", self.tr("Turn On the Fallbacks and Rebuild"), "recommended",
+                    self.tr("Turns on the matching boost and every matching fallback in "
+                            "Advanced, then builds the mosaic again in a new view.") if partial
+                    else self.tr("Turns on the matching boost and every matching fallback in "
+                                 "Advanced, then builds the mosaic again.")))
+            actions.append(Action(
+                "advanced", self.tr("Adjust Matching and Rebuild…"), "advanced",
+                self.tr("Opens Advanced; press OK there with your changes to build the mosaic "
+                        "again in a new view.") if partial
+                else self.tr("Opens Advanced; press OK there with your changes to build the "
+                             "mosaic again.")))
+            choice = ask_action(self, title, text, actions,
+                                cancel_label=self.tr("Keep This Mosaic") if partial else None)
+            if choice == "fallbacks":
+                for k in off:
+                    self._adv[k] = True
+            elif choice == "advanced":
+                before = dict(self._adv)
+                self._open_advanced()
+                if self._adv == before:
+                    return
+            else:
+                return
+            # the finished worker is about to be replaced: let its run() return first
+            if old is not None and old.isRunning():
+                old.wait(5000)
+            self._on_run()

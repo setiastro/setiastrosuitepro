@@ -348,10 +348,38 @@ except Exception:
 
 
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("StarAlignment", text)
+
+
+def _trigger_main_action(widget, name: str) -> bool:
+    """Trigger the main window's QAction `name` (e.g. "act_plate_solve")
+    from any child widget. False when there is no main window to ask."""
+    from setiastro.saspro.plate_solution_check import _main_window_of
+    act = getattr(_main_window_of(widget), name, None)
+    if act is None:
+        return False
+    act.trigger()
+    return True
+
+
+def _prompt_open_images(widget, title: str):
+    """No open image to pick from: offer File > Open (the main window's own
+    prompt). True when an image is open afterwards, so the caller can show
+    its picker again; False when not; None when there is no main window to
+    offer it (the caller then just says so)."""
+    from setiastro.saspro.plate_solution_check import _main_window_of
+    prompt = getattr(_main_window_of(widget), "_prompt_open_image", None)
+    if not callable(prompt):
+        return None
+    try:
+        return bool(prompt(title))
+    except Exception:
+        return False
 
 # ---------------------------------------------------------------------
 # Small helpers to work with the *active view/document* (no slots)
@@ -1551,6 +1579,10 @@ class StellarAlignmentDialog(QDialog):
         self.target_wcs = None
         self.source_file_path = None
         self.target_file_path = None
+        # What Select File loaded, per side (True = source): (image, header,
+        # was_mono). Kept apart from stellar_source/target, which a From View
+        # run overwrites, so ticking From File again gets the file back.
+        self._file_side = {}
         self._align_progress_in_slot = False
 
         self.initUI()
@@ -1569,6 +1601,10 @@ class StellarAlignmentDialog(QDialog):
         self.source_from_file_radio = QRadioButton(self.tr("From File"))
         self.source_from_view_radio = QRadioButton(self.tr("From View"))
         self.source_from_view_radio.setChecked(True)
+        self.source_from_file_radio.setToolTip(self.tr(
+            "Use an image file from disk as the reference. Choose it with Select File below."))
+        self.source_from_view_radio.setToolTip(self.tr(
+            "Use an image that is open in SASpro as the reference. Pick it in the list below."))
         src_radios.addWidget(self.source_from_file_radio)
         src_radios.addWidget(self.source_from_view_radio)
         src_l.addLayout(src_radios)
@@ -1576,6 +1612,9 @@ class StellarAlignmentDialog(QDialog):
         src_file_row = QHBoxLayout()
         self.btn_source_file = QPushButton(self.tr("Select File"))
         self.lbl_source_file = QLabel(self.tr("No file selected"))
+        self.btn_source_file.setToolTip(self.tr(
+            "Choose the reference image file. The aligned result gets this image's size and "
+            "pixel grid. Tick From File above to use it."))
         self.btn_source_file.clicked.connect(self.select_source_file)
         src_file_row.addWidget(self.btn_source_file)
         src_file_row.addWidget(self.lbl_source_file)
@@ -1583,9 +1622,15 @@ class StellarAlignmentDialog(QDialog):
 
         # view picker (any view – not only active)
         self.source_view_combo = QComboBox()
+        self.source_view_combo.setToolTip(self.tr(
+            "Open image to use as the reference; the aligned result gets its size and pixel "
+            "grid. Click Refresh if you opened it after this window."))
         src_view_row = QHBoxLayout()
         src_view_row.addWidget(self.source_view_combo, 1)
         btn_src_refresh = QPushButton(self.tr("Refresh"))
+        _refresh_tip = self.tr(
+            "Reload both lists of open images (Source and Target) after opening or closing images.")
+        btn_src_refresh.setToolTip(_refresh_tip)
         btn_src_refresh.clicked.connect(self._populate_view_combos)
         src_view_row.addWidget(btn_src_refresh)
         src_l.addLayout(src_view_row)
@@ -1600,6 +1645,10 @@ class StellarAlignmentDialog(QDialog):
         self.target_from_file_radio = QRadioButton(self.tr("From File"))
         self.target_from_view_radio = QRadioButton(self.tr("From View"))
         self.target_from_view_radio.setChecked(True)
+        self.target_from_file_radio.setToolTip(self.tr(
+            "Align an image file from disk. Choose it with Select File below."))
+        self.target_from_view_radio.setToolTip(self.tr(
+            "Align an image that is open in SASpro. Pick it in the list below."))
         tgt_radios.addWidget(self.target_from_file_radio)
         tgt_radios.addWidget(self.target_from_view_radio)
         tgt_l.addLayout(tgt_radios)
@@ -1607,15 +1656,20 @@ class StellarAlignmentDialog(QDialog):
         tgt_file_row = QHBoxLayout()
         self.btn_target_file = QPushButton(self.tr("Select File"))
         self.lbl_target_file = QLabel(self.tr("No file selected"))
+        self.btn_target_file.setToolTip(self.tr(
+            "Choose the image file to align onto the source. Tick From File above to use it."))
         self.btn_target_file.clicked.connect(self.select_target_file)
         tgt_file_row.addWidget(self.btn_target_file)
         tgt_file_row.addWidget(self.lbl_target_file)
         tgt_l.addLayout(tgt_file_row)
 
         self.target_view_combo = QComboBox()
+        self.target_view_combo.setToolTip(self.tr(
+            "Open image to align onto the source. Click Refresh if you opened it after this window."))
         tgt_view_row = QHBoxLayout()
         tgt_view_row.addWidget(self.target_view_combo, 1)
         btn_tgt_refresh = QPushButton(self.tr("Refresh"))
+        btn_tgt_refresh.setToolTip(_refresh_tip)
         btn_tgt_refresh.clicked.connect(self._populate_view_combos)
         tgt_view_row.addWidget(btn_tgt_refresh)
         tgt_l.addLayout(tgt_view_row)
@@ -1670,17 +1724,44 @@ class StellarAlignmentDialog(QDialog):
         _model = prefs["model"]
         idx = 0 if _model=="affine" else 1 if _model=="homography" else 2 if _model=="poly3" else 3
         self.xf_model.setCurrentIndex(idx)
+        _model_tip = self.tr(
+            "Shape of the fitted transform. Affine (shift, rotation, scale, shear) suits almost "
+            "every pair from one setup. Homography adds perspective (tilt). Polynomial 3/4 adds "
+            "a curved fit for wide-field edge distortion.")
+        self.xf_model.setToolTip(_model_tip)
         xf.addRow(self.tr("Model:"), self.xf_model)
 
         self.xf_maxcp = QSpinBox(); self.xf_maxcp.setRange(20, 2000); self.xf_maxcp.setValue(prefs["max_cp"])
+        self.xf_maxcp.setToolTip(self.tr(
+            "Most star matches used to fit the transform. Default 250; 500-1000 helps wide "
+            "fields with many stars and the Polynomial models, 100 is enough for Affine."))
         xf.addRow(self.tr("Max control points:"), self.xf_maxcp)
 
         self.xf_downsample = QSpinBox(); self.xf_downsample.setRange(1, 8); self.xf_downsample.setValue(prefs["downsample"])
+        self.xf_downsample.setToolTip(self.tr(
+            "Shrink factor for star matching in Stacking Suite, Star Registration and drag-grip "
+            "shortcuts. Higher = faster, less precise; default 3. This window itself matches "
+            "at full size."))
         xf.addRow(self.tr("Solve downsample:"), self.xf_downsample)
+        # This window always matches at full size (the downsample is used by
+        # Stacking Suite and Star Registration), so the row is hidden rather
+        # than shown doing nothing here. The widget stays: drag-grip presets
+        # still carry the saved value. Neither Run nor Reset writes it.
+        try:
+            xf.setRowVisible(self.xf_downsample, False)
+        except AttributeError:          # Qt < 6.4
+            self.xf_downsample.hide()
+            _ds_lab = xf.labelForField(self.xf_downsample)
+            if _ds_lab is not None:
+                _ds_lab.hide()
 
         self.xf_h_reproj = QDoubleSpinBox(); self.xf_h_reproj.setRange(0.1, 10.0); self.xf_h_reproj.setDecimals(2)
         self.xf_h_reproj.setValue(prefs["h_reproj"])
-        xf.addRow(self.tr("Homog. RANSAC reproj (px):"), self.xf_h_reproj)
+        _hreproj_tip = self.tr(
+            "Match tolerance in pixels: a star farther than this from the fitted position is "
+            "ignored as a bad match. Used by every model. Default 3; raise for large, soft stars.")
+        self.xf_h_reproj.setToolTip(_hreproj_tip)
+        xf.addRow(self.tr("RANSAC reproj (px):"), self.xf_h_reproj)
         self.xf_det_sigma = QDoubleSpinBox()
         self.xf_det_sigma.setRange(1.0, 200.0)
         self.xf_det_sigma.setDecimals(1)
@@ -1713,17 +1794,6 @@ class StellarAlignmentDialog(QDialog):
         sync_note.setStyleSheet("color:#888;font-size:10px;font-style:italic;")
         xf.addRow("", sync_note)
 
-        def _toggle_rows():
-            is_h = (self.xf_model.currentIndex() == 1)  # 1 = Homography
-            # Enable/disable only the control…
-            self.xf_h_reproj.setEnabled(is_h)
-            # …and its label in the form layout (if present)
-            lab = xf.labelForField(self.xf_h_reproj)
-            if lab is not None:
-                lab.setEnabled(is_h)
-        _toggle_rows()
-        self.xf_model.currentIndexChanged.connect(lambda _ : _toggle_rows())
-
         def _method_key():
             return ("stellar", "wcs", "wcs_stellar")[self.xf_method.currentIndex()]
 
@@ -1731,25 +1801,34 @@ class StellarAlignmentDialog(QDialog):
             m = _method_key()
             uses_stars = (m != "wcs")           # star controls used by stellar + refinement
             uses_wcs   = (m != "stellar")       # WCS status relevant unless pure stellar
+            # The RANSAC tolerance is used by every model (affine and the
+            # polynomial base fit too), so it follows the star controls.
             for wdg in (self.xf_model, self.xf_maxcp, self.xf_downsample,
-                        self.xf_det_sigma, self.btn_trial_detect):
+                        self.xf_h_reproj, self.xf_det_sigma, self.btn_trial_detect):
                 wdg.setEnabled(uses_stars)
-            self.xf_h_reproj.setEnabled(uses_stars and self.xf_model.currentIndex() == 1)
             lab = xf.labelForField(self.xf_h_reproj)
             if lab is not None:
-                lab.setEnabled(uses_stars and self.xf_model.currentIndex() == 1)
+                lab.setEnabled(uses_stars)
             self.btn_check_wcs.setEnabled(uses_wcs)
-            if uses_stars:
-                _toggle_rows()
         self._method_key = _method_key
         self.xf_method.currentIndexChanged.connect(_toggle_method)
         _toggle_method()
+
+        # Each row label carries its control's tooltip too.
+        for _w in (self.xf_method, self.xf_model, self.xf_maxcp, self.xf_downsample,
+                   self.xf_h_reproj, self.xf_det_sigma):
+            _lab = xf.labelForField(_w)
+            if _lab is not None:
+                _lab.setToolTip(_w.toolTip())
 
         controls.addWidget(xform_box)
 
         # run + status
         run_row = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("Run Alignment"))
+        self.btn_run.setToolTip(self.tr(
+            "Align the target onto the source with these settings. The result appears in the "
+            "preview on the right."))
         self.btn_run.clicked.connect(self.run_alignment)
         run_row.addWidget(self.btn_run, 1)
         self.btn_reset = make_reset_button(self)
@@ -1825,6 +1904,9 @@ class StellarAlignmentDialog(QDialog):
         rg.addWidget(self.result_preview_label)
 
         self.btn_autostretch = QPushButton(self.tr("AutoStretch: OFF"))
+        self.btn_autostretch.setToolTip(self.tr(
+            "Stretch the preview so faint detail is visible. Changes only the preview, not the "
+            "aligned image."))
         self.btn_autostretch.clicked.connect(self.toggle_autostretch)
         rg.addWidget(self.btn_autostretch)
 
@@ -1832,6 +1914,12 @@ class StellarAlignmentDialog(QDialog):
         actions_row = QHBoxLayout()
         self.btn_apply_active = QPushButton(self.tr("Apply to Active View"))
         self.btn_create_view = QPushButton(self.tr("Create New View"))
+        self.btn_apply_active.setToolTip(self.tr(
+            "Replace the pixels of the active image (the image window you last clicked) with "
+            "the aligned result, then close this window."))
+        self.btn_create_view.setToolTip(self.tr(
+            "Open the aligned result as a new image named after the target and source, then "
+            "close this window."))
         self.btn_apply_active.clicked.connect(self.apply_to_active_view)
         self.btn_create_view.clicked.connect(self.create_new_view)
         actions_row.addWidget(self.btn_apply_active)
@@ -1974,20 +2062,21 @@ class StellarAlignmentDialog(QDialog):
             if self.source_from_view_radio.isChecked():
                 doc = self.source_view_combo.currentData()
                 src_img = _doc_image(doc)
-            elif self.stellar_source is not None:
-                src_img = self.stellar_source
+            elif self._file_side.get(True) is not None:
+                src_img = self._file_side[True][0]
 
             if self.target_from_view_radio.isChecked():
                 doc = self.target_view_combo.currentData()
                 tgt_img = _doc_image(doc)
-            elif self.stellar_target is not None:
-                tgt_img = self.stellar_target
+            elif self._file_side.get(False) is not None:
+                tgt_img = self._file_side[False][0]
         except Exception as e:
             self._lbl_trial_result.setText(self.tr("⚠  Could not load images: {0}").format(e))
             return
 
         if src_img is None and tgt_img is None:
-            self._lbl_trial_result.setText(self.tr("⚠  Select source and/or target first."))
+            self._lbl_trial_result.setText("")
+            self._point_at_picker(source=True)
             return
 
         self.btn_trial_detect.setEnabled(False)
@@ -2045,7 +2134,7 @@ class StellarAlignmentDialog(QDialog):
         s = self.settings
         s.setValue("stacking/align/model", model)
         s.setValue("stacking/align/max_cp", int(self.xf_maxcp.value()))
-        s.setValue("stacking/align/downsample", int(self.xf_downsample.value()))
+        # downsample: not editable here (row hidden), so not written
         s.setValue("stacking/align/h_reproj", float(self.xf_h_reproj.value()))
         s.setValue("stacking/align/det_sigma", float(self.xf_det_sigma.value()))
         s.setValue("stacking/align/method",
@@ -2063,7 +2152,7 @@ class StellarAlignmentDialog(QDialog):
         self.xf_model.setCurrentIndex(
             {"affine": 0, "homography": 1, "poly3": 2, "poly4": 3}.get(p["model"], 0))
         self.xf_maxcp.setValue(int(p["max_cp"]))
-        self.xf_downsample.setValue(int(p["downsample"]))
+        # downsample: hidden here and never written, so left as saved
         self.xf_h_reproj.setValue(float(p["h_reproj"]))
         self.xf_det_sigma.setValue(float(p["det_sigma"]))
 
@@ -2093,11 +2182,26 @@ class StellarAlignmentDialog(QDialog):
         fill(self.target_view_combo)
 
 
+    def _point_at_picker(self, source: bool) -> None:
+        """Take the user to the Source (or Target) picker, saying what to do there."""
+        from_file = (self.source_from_file_radio if source else self.target_from_file_radio).isChecked()
+        if from_file:
+            widget = self.btn_source_file if source else self.btn_target_file
+            text = (self.tr("Click Select File and choose the reference image.") if source
+                    else self.tr("Click Select File and choose the image to align."))
+        else:
+            widget = self.source_view_combo if source else self.target_view_combo
+            text = (self.tr("Pick the reference image in this list. If it is empty, open the "
+                            "image (File > Open), then click Refresh.") if source
+                    else self.tr("Pick the image to align in this list. If it is empty, open the "
+                                 "image (File > Open), then click Refresh."))
+        point_at(widget, text)
+
     def load_source_from_view(self):
         doc = self.source_view_combo.currentData()
         img = _doc_image(doc)
         if img is None:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Selected source view has no image."))
+            self._point_at_picker(source=True)
             return
         self.source_was_mono = (img.ndim == 2)
         if self.source_was_mono:
@@ -2111,7 +2215,7 @@ class StellarAlignmentDialog(QDialog):
         doc = self.target_view_combo.currentData()
         img = _doc_image(doc)
         if img is None:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Selected target view has no image."))
+            self._point_at_picker(source=False)
             return
         self.target_was_mono = (img.ndim == 2)
         if self.target_was_mono:
@@ -2139,6 +2243,8 @@ class StellarAlignmentDialog(QDialog):
         self.source_wcs = _wcs_from_header(header)        
         self.lbl_source_file.setText(os.path.basename(path))
         self.source_file_path = path
+        self._file_side[True] = (image, header, self.source_was_mono)
+        self.source_from_file_radio.setChecked(True)   # choosing a file means use it
 
     def select_target_file(self):
         default_dir = self.settings.value("working_directory", "")
@@ -2158,6 +2264,41 @@ class StellarAlignmentDialog(QDialog):
         self.target_wcs = _wcs_from_header(header)        
         self.lbl_target_file.setText(os.path.basename(path))
         self.target_file_path = path
+        self._file_side[False] = (image, header, self.target_was_mono)
+        self.target_from_file_radio.setChecked(True)   # choosing a file means use it
+
+    def _ensure_side_loaded(self, source: bool) -> bool:
+        """Load the source (or target) from what its radio says now. From View
+        re-reads the picked view every time, so a later pick in the list
+        counts; From File restores what Select File loaded. False when there
+        is nothing to load (the user has been pointed at the picker)."""
+        if (self.source_from_view_radio if source else self.target_from_view_radio).isChecked():
+            if source:
+                self.stellar_source = None
+                self.load_source_from_view()          # points at the list itself on failure
+                return self.stellar_source is not None
+            self.stellar_target = None
+            self.load_target_from_view()
+            return self.stellar_target is not None
+        got = self._file_side.get(source)
+        if got is None:
+            if source:
+                self.stellar_source = None
+            else:
+                self.stellar_target = None
+            self._point_at_picker(source=source)
+            return False
+        image, header, was_mono = got
+        path = self.source_file_path if source else self.target_file_path
+        if source:
+            self.stellar_source, self.source_header, self.source_was_mono = image, header, was_mono
+            self.source_wcs = _wcs_from_header(header)
+            self.lbl_source_file.setText(os.path.basename(path or ""))
+        else:
+            self.stellar_target, self.target_header, self.target_was_mono = image, header, was_mono
+            self.target_wcs = _wcs_from_header(header)
+            self.lbl_target_file.setText(os.path.basename(path or ""))
+        return True
 
     def _refresh_wcs_status(self):
         """Report source/target plate-solve availability without popping warnings."""
@@ -2200,21 +2341,115 @@ class StellarAlignmentDialog(QDialog):
             self.target_wcs = _wcs_from_header(self.target_header)
         return (self.source_wcs is not None) and (self.target_wcs is not None)
 
+    def _plate_solve_side(self, source: bool) -> tuple[bool, str]:
+        """Plate-solve the source (or target) where it comes from. An open
+        view is solved in place and keeps the solution, as with the Plate
+        Solver; a file is solved in memory for this alignment and the file
+        itself is left alone. Returns (ok, error text)."""
+        from setiastro.saspro.plate_solver import (
+            plate_solve_doc_inplace, plate_solve_numpy_headless)
+        from_view = (self.source_from_view_radio if source
+                     else self.target_from_view_radio).isChecked()
+        try:
+            if from_view:
+                doc = (self.source_view_combo if source else self.target_view_combo).currentData()
+                if _doc_image(doc) is None:
+                    return False, self.tr("The image is no longer open.")
+                ok, res = plate_solve_doc_inplace(self, doc, self.settings)
+                return (True, "") if ok else (False, str(res))
+            img = self.stellar_source if source else self.stellar_target
+            hdr = self.source_header if source else self.target_header
+            if img is None:
+                return False, self.tr("The image could not be loaded.")
+            ok, res = plate_solve_numpy_headless(
+                self, self.settings, img, hdr if isinstance(hdr, Header) else None)
+            if not ok:
+                return False, str(res)
+            if source:
+                self.source_header, self.source_wcs = res, _wcs_from_header(res)
+            else:
+                self.target_header, self.target_wcs = res, _wcs_from_header(res)
+            got = self._file_side.get(source)
+            if got is not None and got[0] is img:      # keep the solve for later runs
+                self._file_side[source] = (got[0], res, got[2])
+            return True, ""
+        except Exception as e:
+            return False, str(e)
+
+    def _offer_wcs_plate_solve(self) -> str:
+        """The source and/or target has no plate solution. Offer the fixes.
+        Returns "solved" (both usable now), "stellar" (align by stars
+        instead) or "cancel"."""
+        missing = [s for s, w in ((True, self.source_wcs), (False, self.target_wcs)) if w is None]
+        names = self.tr(" and ").join(self.tr("source") if s else self.tr("target") for s in missing)
+        choice = ask_action(
+            self, self.tr("WCS Alignment"),
+            self.tr("The {0} image has no plate solution, so the WCS stage can't place it "
+                    "on the sky.").format(names),
+            [Action("solve", self.tr("Plate Solve and Retry"), "recommended",
+                    self.tr("Solves the {0} image with the Plate Solver, then runs the "
+                            "alignment again.").format(names)),
+             Action("stellar", self.tr("Align by Stars Instead"), "neutral",
+                    self.tr("Matches stars between the two images; needs no plate solution.")),
+             Action("open", self.tr("Open the Plate Solver"), "advanced",
+                    self.tr("Opens the Plate Solver window, to pick the solver and its "
+                            "settings yourself."))],
+            icon="info")
+        if choice == "open":
+            _trigger_main_action(self, "act_plate_solve")
+            return "cancel"
+        if choice == "stellar":
+            return "stellar"
+        if choice != "solve":
+            return "cancel"
+        for source in missing:
+            self.status_label.setText(self.tr("Plate solving the {0} image…").format(
+                self.tr("source") if source else self.tr("target")))
+            QApplication.processEvents()
+            ok, err = self._plate_solve_side(source)
+            if not ok:
+                self.status_label.setText(self.tr("Status: Ready"))
+                QMessageBox.warning(
+                    self, self.tr("Plate Solve Failed"),
+                    self.tr("The Plate Solver could not solve the {0} image:\n\n{1}").format(
+                        self.tr("source") if source else self.tr("target"), err))
+                return "cancel"
+        return "solved" if self._resolve_both_wcs() else "cancel"
+
+    def _offer_wcs_after_star_failure(self, err) -> bool:
+        """Star matching failed in Stellar mode. Offer to align by plate
+        solution instead; True = Method switched, run the alignment again."""
+        have_wcs = self.source_wcs is not None and self.target_wcs is not None
+        choice = ask_action(
+            self, self.tr("Alignment Error"),
+            self.tr("Star matching could not line up the two images ({0}).\n\n"
+                    "This happens when they share too few stars, or differ a lot in scale or "
+                    "field (different telescopes or cameras).").format(err),
+            [Action("wcs", self.tr("Align by Plate Solution"),
+                    "recommended" if have_wcs else "advanced",
+                    self.tr("Puts the target on the source's grid using both plate solutions, "
+                            "then refines on stars.") if have_wcs else
+                    self.tr("Needs both images plate-solved (offered next). Then puts the target "
+                            "on the source's grid and refines on stars."))])
+        if choice != "wcs":
+            return False
+        self.xf_method.setCurrentIndex(2)        # WCS → Stellar refinement
+        return True
+
     def _wcs_prealign_target(self):
         """Reproject the target onto the source grid via WCS/SIP and return the
         buffer (source-sized, target's channel layout). None on failure."""
         # Load images + WCS from the current selections FIRST. "Check WCS" only
         # populates the WCS objects, not the pixel buffers, so the buffers can
         # still be None here even when both plate solves are good.
+        # _wcs_skip tells the callers why None came back: "cancel" (the user
+        # stopped), "stellar" (the user chose star matching), None (failed).
+        self._wcs_skip = None
         if not self._resolve_both_wcs():
-            missing = [n for n, w in ((self.tr("source"), self.source_wcs),
-                                      (self.tr("target"), self.target_wcs)) if w is None]
-            QMessageBox.warning(
-                self, self.tr("WCS Alignment"),
-                self.tr("No usable plate solve for the "
-                        "{0} image — skipping the WCS stage.").format(
-                    self.tr(" and ").join(missing)))
-            return None
+            choice = self._offer_wcs_plate_solve()
+            if choice != "solved":
+                self._wcs_skip = choice
+                return None
 
         if self.stellar_source is None or self.stellar_target is None:
             QMessageBox.warning(
@@ -2303,12 +2538,19 @@ class StellarAlignmentDialog(QDialog):
     def run_alignment_wcs(self):
         aligned = self._wcs_prealign_target()
         if aligned is None:
-            # hard fail for WCS-only mode → offer stellar
-            if QMessageBox.question(
+            # hard fail for WCS-only mode → offer stellar (unless the user
+            # already chose in the missing-plate-solution prompt)
+            skip = getattr(self, "_wcs_skip", None)
+            if skip == "cancel":
+                self.status_label.setText(self.tr("Status: Ready"))
+                return
+            if skip == "stellar" or ask_action(
                 self, self.tr("WCS Alignment"),
-                self.tr("WCS alignment unavailable. Run stellar alignment instead?"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-            ) == QMessageBox.StandardButton.Yes:
+                self.tr("The WCS stage could not align these images."),
+                [Action("stellar", self.tr("Align by Stars Instead"), "recommended",
+                        self.tr("Switches Method to Stellar and matches stars between the two "
+                                "images; needs no plate solution."))],
+            ) == "stellar":
                 self.xf_method.setCurrentIndex(0)
                 return self.run_alignment()
             return
@@ -2328,7 +2570,8 @@ class StellarAlignmentDialog(QDialog):
     # ------------------------
     def toggle_autostretch(self):
         if self.aligned_image is None:
-            QMessageBox.warning(self, self.tr("Stellar Alignment"), self.tr("No aligned image available."))
+            point_at(self.btn_run, self.tr(
+                "Click Run Alignment first. AutoStretch then brightens the preview of the result."))
             return
         self.autostretch_enabled = not self.autostretch_enabled
         self.btn_autostretch.setText(self.tr("AutoStretch: ON") if self.autostretch_enabled else self.tr("AutoStretch: OFF"))
@@ -2550,6 +2793,13 @@ class StellarAlignmentDialog(QDialog):
         except Exception:
             pass
 
+        # Both images chosen? Load each from what its radio says now (a view
+        # picked after an earlier run counts). If one is missing, the user has
+        # been taken to its picker instead of running the WCS stage on nothing.
+        if not self._ensure_side_loaded(True) or not self._ensure_side_loaded(False):
+            self.status_label.setText(self.tr("Status: Ready"))
+            return
+
         if method == "wcs":
             return self.run_alignment_wcs()
 
@@ -2558,6 +2808,9 @@ class StellarAlignmentDialog(QDialog):
         wcs_prealigned = None
         if method == "wcs_stellar":
             wcs_prealigned = self._wcs_prealign_target()
+            if wcs_prealigned is None and getattr(self, "_wcs_skip", None) == "cancel":
+                self.status_label.setText(self.tr("Status: Ready"))
+                return
             if wcs_prealigned is None:
                 # couldn't WCS-prealign; _wcs_prealign_target already messaged.
                 # fall through to plain stellar on the original target.
@@ -2571,10 +2824,10 @@ class StellarAlignmentDialog(QDialog):
             self.load_target_from_view()
 
         if self.stellar_source is None:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Please choose a Source (file or view)."))
+            self._point_at_picker(source=True)
             return
         if self.stellar_target is None:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Please choose a Target (file or view)."))
+            self._point_at_picker(source=False)
             return
 
         # Local helpers (self-contained)
@@ -2761,6 +3014,11 @@ class StellarAlignmentDialog(QDialog):
             except Exception as e:
                 if wcs_prealigned is not None:
                     return self._accept_wcs_fallback(wcs_prealigned, f"astroalign: {e}")
+                if method == "stellar":
+                    if self._offer_wcs_after_star_failure(e):
+                        return self.run_alignment()
+                    self.status_label.setText(self.tr("Star matching failed."))
+                    return
                 QMessageBox.warning(self, self.tr("Alignment Error"), self.tr("Astroalign failed: {0}").format(e))
                 return
             src_xy = np.asarray(src_pts_s, dtype=np.float32)
@@ -2962,7 +3220,9 @@ class StellarAlignmentDialog(QDialog):
 
     def _output_image(self) -> np.ndarray | None:
         if self.aligned_image is None:
-            QMessageBox.warning(self, self.tr("Stellar Alignment"), self.tr("No aligned image. Run alignment first."))
+            point_at(self.btn_run, self.tr(
+                "Click Run Alignment first, then send the result with Apply to Active View or "
+                "Create New View."))
             return None
         img = self.aligned_image
         # if original target was mono and we produced a 3-channel array, collapse back
@@ -7285,6 +7545,8 @@ class WCSRegistrationThread(QThread):
         self.drizzle_xforms = {}
         self._done = 0
         self._total = len(self.original_files)
+        # Why a run failed, for the dialog to offer a fix ("ref_no_wcs").
+        self.failure_kind = None
 
     def _is_cancelled(self) -> bool:
         try:
@@ -7389,6 +7651,7 @@ class WCSRegistrationThread(QThread):
                 return
             ref_wcs = _wcs_from_header(ref_hdr)
             if ref_wcs is None:
+                self.failure_kind = "ref_no_wcs"
                 self.registration_complete.emit(
                     False, "WCS registration: reference image has no usable "
                            "plate solve. Plate-solve it first.")
@@ -7588,14 +7851,14 @@ class StarRegistrationWindow(QWidget):
 
         self.select_ref_view_button = QPushButton(self.tr("From View…"))
         self.select_ref_view_button.setToolTip(self.tr(
-            "Pick any open view as the reference image. Replaced the former\n"
-            "'From Active View' shortcut so you can choose a specific view "
-            "without having to activate it first — matches the target-side\n"
-            "'From Views…' chooser."
+            "Pick an open image as the reference; every target is aligned onto its pixel grid. "
+            "The active image is preselected in the list."
         ))
         self.select_ref_view_button.clicked.connect(self.select_reference_from_view)
 
         self.select_ref_file_button = QPushButton(self.tr("From File"))
+        self.select_ref_file_button.setToolTip(self.tr(
+            "Load the reference image from disk; every target is aligned onto its pixel grid."))
         self.select_ref_file_button.clicked.connect(self.select_reference_from_file)
 
         ref_layout.addWidget(self.ref_label)
@@ -7611,17 +7874,19 @@ class StarRegistrationWindow(QWidget):
         # file-path target.
         file_selection_layout = QHBoxLayout()
         self.add_files_button = QPushButton(self.tr("Select Files"))
+        self.add_files_button.setToolTip(self.tr(
+            "Add image files to align (FITS, XISF, TIFF, PNG, JPG). The aligned copies are "
+            "saved in the output folder."))
         self.add_files_button.clicked.connect(self.select_files_to_align)
         self.add_directory_button = QPushButton(self.tr("Select Directory"))
+        self.add_directory_button.setToolTip(self.tr(
+            "Add every image file in one folder. Subfolders are not searched."))
         self.add_directory_button.clicked.connect(self.select_directory_to_align)
         self.add_views_button = QPushButton(self.tr("From Views…"))
         self.add_views_button.setToolTip(self.tr(
-            "Add one or more open views as alignment targets.\n"
-            "The view's current pixels are used (not whatever is on disk).\n"
-            "Each selected view is spilled to a temp FITS at run time and "
-            "aligned like any other target. The aligned result is routed "
-            "back into SASpro (overwrite the source view OR open as a new "
-            "view, see 'View output' below) — nothing is left behind on disk."
+            "Add open images as targets. Their current pixels are aligned (not the file on "
+            "disk), and the result comes back into SASpro as set under View output. No files "
+            "are left on disk."
         ))
         self.add_views_button.clicked.connect(self.select_views_to_align)
         file_selection_layout.addWidget(self.add_files_button)
@@ -7635,6 +7900,9 @@ class StarRegistrationWindow(QWidget):
         self.tree_widget.setColumnCount(2)
         self.tree_widget.setHeaderLabels([self.tr("Targets to Align"), self.tr("Source")])
         self.tree_widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.tree_widget.setToolTip(self.tr(
+            "Images to align. Click, Ctrl-click or Shift-click rows to select them for Remove "
+            "Selected. Hover a file to see its full path."))
         try:
             self.tree_widget.setColumnWidth(1, 60)
         except Exception:
@@ -7642,8 +7910,12 @@ class StarRegistrationWindow(QWidget):
 
         tree_buttons_layout = QHBoxLayout()
         self.remove_selected_button = QPushButton(self.tr("Remove Selected"))
+        self.remove_selected_button.setToolTip(self.tr(
+            "Remove the selected rows from the list. Files on disk are not touched."))
         self.remove_selected_button.clicked.connect(self.remove_selected_files)
         self.clear_tree_button = QPushButton(self.tr("Clear All"))
+        self.clear_tree_button.setToolTip(self.tr(
+            "Empty the target list. Files on disk are not touched."))
         self.clear_tree_button.clicked.connect(self.clear_tree)
         tree_buttons_layout.addWidget(self.remove_selected_button)
         tree_buttons_layout.addWidget(self.clear_tree_button)
@@ -7657,6 +7929,9 @@ class StarRegistrationWindow(QWidget):
         self.output_path_label = QLabel(self.tr("No directory selected"))
         self.output_path_label.setWordWrap(True)
         self.select_output_button = QPushButton(self.tr("Select Output Folder"))
+        self.select_output_button.setToolTip(self.tr(
+            "Folder for the aligned files. Needed only when the list has file targets; open "
+            "images come back into SASpro instead."))
         self.select_output_button.clicked.connect(self.select_output_directory)
         output_layout.addWidget(self.output_label)
         output_layout.addWidget(self.output_path_label)
@@ -7677,6 +7952,9 @@ class StarRegistrationWindow(QWidget):
         self.advanced_group = QGroupBox(self.tr("Advanced — Alignment Settings"))
         self.advanced_group.setCheckable(True)
         self.advanced_group.setChecked(False)   # collapsed by default
+        self.advanced_group.setToolTip(self.tr(
+            "Tick to show and edit the alignment settings. The values are used whether or not "
+            "this is ticked."))
         _adv = QFormLayout(self.advanced_group)
         _adv.setContentsMargins(10, 6, 10, 6)
         _adv.setVerticalSpacing(4)
@@ -7724,10 +8002,9 @@ class StarRegistrationWindow(QWidget):
         _MODEL_TO_IDX = {"affine": 0, "homography": 1, "poly3": 2, "poly4": 3}
         self.cmb_adv_model.setCurrentIndex(_MODEL_TO_IDX.get(_prefs["model"], 0))
         self.cmb_adv_model.setToolTip(self.tr(
-            "Transform model used for final warp.\n"
-            " • Affine: fast; good for well-matched optics.\n"
-            " • Homography: handles perspective shear (e.g. meridian flips)\n"
-            " • Polynomial 3/4: fits radial / mild field distortion."
+            "Shape of the fitted transform. Affine (shift, rotation, scale, shear) suits almost "
+            "every pair from one setup. Homography adds perspective (tilt). Polynomial 3/4 adds "
+            "a curved fit for wide-field edge distortion."
         ))
         _adv.addRow(self.tr("Model:"), self.cmb_adv_model)
 
@@ -7800,9 +8077,10 @@ class StarRegistrationWindow(QWidget):
         self.sp_adv_hreproj.setSingleStep(0.1)
         self.sp_adv_hreproj.setValue(float(_prefs["h_reproj"]))
         self.sp_adv_hreproj.setToolTip(self.tr(
-            "RANSAC inlier threshold (px) used ONLY when Model = Homography."
+            "Match tolerance in pixels: a star farther than this from the fitted position is "
+            "ignored as a bad match. Used by every model. Default 3; raise for large, soft stars."
         ))
-        _adv.addRow(self.tr("Homog. RANSAC reproj (px):"), self.sp_adv_hreproj)
+        _adv.addRow(self.tr("RANSAC reproj (px):"), self.sp_adv_hreproj)
 
         self.sp_adv_timeout = QSpinBox()
         self.sp_adv_timeout.setRange(30, 3600)
@@ -7816,7 +8094,7 @@ class StarRegistrationWindow(QWidget):
             "a slow frame is fine as long as others keep completing. Raise\n"
             "for very large frames (6000+ px wide) or crowded fields."
         ))
-        _adv.addRow(self.tr("Per-frame timeout:"), self.sp_adv_timeout)
+        _adv.addRow(self.tr("Stall timeout:"), self.sp_adv_timeout)
 
         # Warp interpolation kernel — the final full-res resample pass.
         # Shared QSettings key `stacking/align/kernel` is read/written by
@@ -7918,19 +8196,18 @@ class StarRegistrationWindow(QWidget):
         _adv_note.setWordWrap(True)
         _adv.addRow("", _adv_note)
 
-        # Enable/disable H.-RANSAC-reproj by Model = Homography. Matches
-        # Stellar Alignment's behaviour so the UI feels the same.
-        def _adv_toggle_hreproj():
-            is_h = (self.cmb_adv_model.currentIndex() == 1)
-            self.sp_adv_hreproj.setEnabled(is_h)
-            try:
-                lab = _adv.labelForField(self.sp_adv_hreproj)
-                if lab is not None:
-                    lab.setEnabled(is_h)
-            except Exception:
-                pass
-        _adv_toggle_hreproj()
-        self.cmb_adv_model.currentIndexChanged.connect(lambda _ : _adv_toggle_hreproj())
+        # Each row label carries its control's tooltip too.
+        for _w in (self.cmb_adv_method, self.cmb_adv_model, self.sp_adv_downsample,
+                   self.sp_adv_detsigma, self.sp_adv_limitstars, self.sp_adv_minarea,
+                   self.sp_adv_minfwhm, self.sp_adv_maxellip, self.sp_adv_hreproj,
+                   self.sp_adv_timeout, self.cmb_adv_kernel):
+            _lab = _adv.labelForField(_w)
+            if _lab is not None:
+                _lab.setToolTip(_w.toolTip())
+
+        # The RANSAC tolerance is used by every model (the solve's homography
+        # and similarity fits and the refine's affine fits alike), so it is
+        # enabled with the other Stellar knobs below, as in Stellar Alignment.
 
         # Enable/disable the stellar-only knobs based on Method. For a pure
         # WCS run none of the astroalign tuning applies, so grey those out
@@ -7967,10 +8244,6 @@ class StarRegistrationWindow(QWidget):
                         lab.setEnabled(enabled)
                 except Exception:
                     pass
-            # Re-apply the H-RANSAC rule within the Stellar case so the
-            # Homography-only field stays disabled unless both conditions hold.
-            if uses_stellar_tuning:
-                _adv_toggle_hreproj()
         _adv_toggle_method()
         self.cmb_adv_method.currentIndexChanged.connect(lambda _ : _adv_toggle_method())
 
@@ -8029,6 +8302,9 @@ class StarRegistrationWindow(QWidget):
 
         self.start_button = QPushButton(self.tr("Start Registration"))
         self.start_button.setStyleSheet("font-weight: bold; font-size: 14px;")
+        self.start_button.setToolTip(self.tr(
+            "Align every target to the reference. Aligned files go to the output folder; "
+            "aligned open images come back into SASpro."))
         self.start_button.clicked.connect(self.start_registration)
 
         # Add to layout
@@ -8091,18 +8367,23 @@ class StarRegistrationWindow(QWidget):
         docs = self._enumerate_open_docs()
         docs = [(t, d) for (t, d) in docs if _doc_image(d) is not None]
         if not docs:
-            QMessageBox.information(
-                self, self.tr("No Views"),
-                self.tr("No open views have image data available to use as a reference.\n\n"
-                        "Open one or more images first, then try again.")
-            )
+            # Offer File > Open; with an image open, show this picker again.
+            opened = _prompt_open_images(self, self.tr("Star Registration"))
+            if opened:
+                return self.select_reference_from_view()
+            if opened is None:
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(self, self.tr("No Views"))
             return
 
         dlg = QDialog(self)
         dlg.setWindowTitle(self.tr("Pick Reference View"))
         dlg.setMinimumWidth(360)
         lay = QVBoxLayout(dlg)
-        lay.addWidget(QLabel(self.tr("Select the reference view (every target is aligned to this one):")))
+        _hint = QLabel(self.tr("Select the reference view (every target is aligned to this one). "
+                               "Double-click a view to pick it at once."))
+        _hint.setWordWrap(True)
+        lay.addWidget(_hint)
         lst = QListWidget(dlg)
         lst.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         # Pre-select the currently-active view when possible so a quick OK
@@ -8399,10 +8680,12 @@ class StarRegistrationWindow(QWidget):
             return
 
         if ref_img is None and tgt_img is None:
-            self._lbl_trial_result.setText(self.tr(
-                "⚠ Select a reference and at least one target first."
-            ))
+            self._lbl_trial_result.setText("")
             self.btn_trial_detect.setEnabled(True)
+            if not self.reference_image_path:
+                self._point_at_reference_buttons()
+            else:
+                self._point_at_target_buttons()
             return
 
         def _count_stars(img):
@@ -8490,11 +8773,17 @@ class StarRegistrationWindow(QWidget):
         # the chooser just invites confusion.
         docs = [(t, d) for (t, d) in docs if _doc_image(d) is not None]
         if not docs:
-            QMessageBox.information(
-                self, self.tr("No Views"),
-                self.tr("No open views have image data available to align.\n\n"
-                        "Open one or more images first, then use 'From Views…' again.")
-            )
+            # Offer File > Open; with images open, show this picker again.
+            opened = _prompt_open_images(self, self.tr("Star Registration"))
+            if opened:
+                return self.select_views_to_align()
+            if opened is None:
+                QMessageBox.information(
+                    self, self.tr("No Views"),
+                    self.tr("No open image has pixel data to align.\n\n"
+                            "Open the images first (File > Open, or drag files onto SASpro), "
+                            "then click From Views… again.")
+                )
             return
 
         # Dedup against views already on the list — matching by doc identity,
@@ -8509,7 +8798,10 @@ class StarRegistrationWindow(QWidget):
         dlg.setWindowTitle(self.tr("Add Views as Alignment Targets"))
         dlg.setMinimumWidth(360)
         lay = QVBoxLayout(dlg)
-        lay.addWidget(QLabel(self.tr("Select one or more open views to add as targets:")))
+        _hint = QLabel(self.tr("Select the open views to add as targets. "
+                               "Ctrl-click or Shift-click to select several."))
+        _hint.setWordWrap(True)
+        lay.addWidget(_hint)
         lst = QListWidget(dlg)
         lst.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         for title, doc in docs:
@@ -8600,13 +8892,23 @@ class StarRegistrationWindow(QWidget):
             self.output_directory = directory
             self.output_path_label.setText(directory)
 
+    def _point_at_reference_buttons(self):
+        point_at(self.select_ref_view_button, self.tr(
+            "Choose the reference image first: click From View… to pick an open image, or "
+            "From File to load one from disk."))
+
+    def _point_at_target_buttons(self):
+        point_at(self.add_files_button, self.tr(
+            "Add the images to align: click Select Files or Select Directory, or From Views… "
+            "for images open in SASpro."))
+
     # Start/finish
     def start_registration(self):
         if not self.reference_image_path:
-            QMessageBox.warning(self, self.tr("Missing Reference"), self.tr("Please select a reference image (file or active view)."))
+            self._point_at_reference_buttons()
             return
         if not self.files_to_align:
-            QMessageBox.warning(self, self.tr("No Targets"), self.tr("Please add files or views to align before starting."))
+            self._point_at_target_buttons()
             return
 
         # Output directory is only REQUIRED when there are file targets —
@@ -8614,8 +8916,8 @@ class StarRegistrationWindow(QWidget):
         # run routes everything back into SASpro documents, so the user
         # shouldn't have to pick a folder just to see nothing land in it.
         if self._has_file_targets() and not self.output_directory:
-            QMessageBox.warning(self, self.tr("No Output Directory"),
-                                self.tr("Please select an output directory for the file targets."))
+            point_at(self.select_output_button, self.tr(
+                "Click Select Output Folder and choose where the aligned files are saved."))
             return
 
         # Resolve mixed file + view targets into a flat list of file paths
@@ -8648,12 +8950,10 @@ class StarRegistrationWindow(QWidget):
         effective_reference = self.reference_image_path
         if effective_reference == "__VIEW__":
             if self._reference_doc is None:
-                QMessageBox.warning(
-                    self, self.tr("Missing Reference"),
-                    self.tr("Please pick a reference view again — the previous "
-                            "selection is no longer available.")
-                )
                 self._cleanup_view_spill()
+                point_at(self.select_ref_view_button, self.tr(
+                    "The reference view is no longer available. Click From View… and pick "
+                    "the reference again."))
                 return
             try:
                 effective_reference = self._spill_reference_view()
@@ -8766,8 +9066,78 @@ class StarRegistrationWindow(QWidget):
         self.progress_label.setStyleSheet(f"color: {color}; font-weight: bold;")
         if success:
             QMessageBox.information(self, self.tr("Registration Complete"), full_msg)
+        elif getattr(self.thread, "failure_kind", None) == "ref_no_wcs":
+            self._offer_reference_plate_solve()
         else:
             QMessageBox.warning(self, self.tr("Registration Error"), full_msg)
+
+    def _offer_reference_plate_solve(self):
+        """A WCS method ran against a reference with no plate solution. Offer
+        the fixes; each one that can starts the registration again."""
+        is_view = self.reference_image_path == "__VIEW__" and self._reference_doc is not None
+        choice = ask_action(
+            self, self.tr("Reference Not Plate-Solved"),
+            self.tr("The WCS methods place every image by its plate solution, and the "
+                    "reference image has none."),
+            [Action("solve", self.tr("Plate Solve and Retry"), "recommended",
+                    self.tr("Solves the reference view with the Plate Solver, then starts the "
+                            "registration again.") if is_view else
+                    self.tr("Opens the reference file in SASpro, solves it there with the Plate "
+                            "Solver and starts the registration again against it. The file on "
+                            "disk is not changed.")),
+             Action("stellar", self.tr("Register by Stars Instead"), "neutral",
+                    self.tr("Switches Method to Stellar (star matching, no plate solution "
+                            "needed) and starts the registration again.")),
+             Action("open", self.tr("Open the Plate Solver"), "advanced",
+                    self.tr("Opens the Plate Solver window, to pick the solver and its "
+                            "settings yourself."))],
+            icon="info")
+        if choice == "open":
+            _trigger_main_action(self, "act_plate_solve")
+            return
+        if choice not in ("solve", "stellar"):
+            return
+        # The failed run's thread is about to be replaced: let it finish first
+        # (a QThread dropped while still running takes the app down).
+        old = getattr(self, "thread", None)
+        if isinstance(old, QThread) and old.isRunning():
+            old.wait(10000)
+        if choice == "stellar":
+            self.cmb_adv_method.setCurrentIndex(0)
+            self.start_registration()
+            return
+
+        from setiastro.saspro.plate_solution_check import _main_window_of
+        from setiastro.saspro.plate_solver import plate_solve_doc_inplace
+        main = _main_window_of(self)
+        doc = self._reference_doc if is_view else None
+        if doc is None:
+            dm = getattr(main, "docman", None) or getattr(main, "doc_manager", None)
+            try:
+                if dm is None:
+                    raise IOError(self.tr("No document manager is available."))
+                doc = dm.open_path(self.reference_image_path)
+            except Exception as e:
+                QMessageBox.warning(self, self.tr("Plate Solve Failed"),
+                                    self.tr("Could not open the reference file:\n\n{0}").format(e))
+                return
+        self.progress_label.setText(self.tr("Status: Plate solving the reference…"))
+        QApplication.processEvents()
+        try:
+            ok, res = plate_solve_doc_inplace(main or self, doc, QSettings())
+        except Exception as e:
+            ok, res = False, str(e)
+        if not ok:
+            self.progress_label.setText(self.tr("Status: Plate solve failed."))
+            QMessageBox.warning(self, self.tr("Plate Solve Failed"),
+                                self.tr("The Plate Solver could not solve the reference "
+                                        "image:\n\n{0}").format(res))
+            return
+        if not is_view:
+            self.reference_image_path = "__VIEW__"
+            self._reference_doc = doc
+            self.ref_path_label.setText(self.tr("View: {0}").format(_fmt_doc_title(doc)))
+        self.start_registration()
 
     # ------------------------------------------------------------------
     # View-target spill helpers

@@ -36,6 +36,9 @@ from PyQt6.QtWidgets import (
     QLabel, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout,
 )
 
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
+
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("FileAssociations", text)
@@ -446,6 +449,15 @@ class FileAssociationsDialog(QDialog):
         self._btn_manual.clicked.connect(self._show_manual_steps)
         self._btn_close.clicked.connect(self.accept)
 
+        self._btn_register.setToolTip(self.tr(
+            "Make SASpro open the ticked file types when you double-click them in your file "
+            "manager. Only your user account is changed; no admin rights are needed."))
+        self._btn_unregister.setToolTip(self.tr(
+            "Undo what Register selected did, for every type listed here, ticked or not. "
+            "Associations made by the installer are left alone."))
+        self._btn_manual.setToolTip(self.tr(
+            "Step-by-step instructions to set the association yourself in your operating system."))
+
         # Disable auto-registration where we can't do it cleanly.
         if not self._info.can_register:
             self._btn_register.setEnabled(False)
@@ -499,28 +511,37 @@ class FileAssociationsDialog(QDialog):
     def _do_register(self):
         exts = self._selected_extensions()
         if not exts:
-            QMessageBox.information(
-                self, self.tr("Register"),
-                self.tr("Tick at least one extension first."),
-            )
+            point_at(self._primary_checkboxes[0] if self._primary_checkboxes else self._btn_register,
+                     self.tr("Tick at least one file type in the lists above first."))
             return
 
         secondary_chosen = [cb.property("ext")
                             for cb in self._secondary_checkboxes
                             if cb.isChecked()]
         if secondary_chosen:
-            ret = QMessageBox.question(
+            primary_only = [e for e in exts if e not in secondary_chosen]
+            actions = []
+            if primary_only:
+                actions.append(Action(
+                    "primary", self.tr("Register Astronomy Types Only"), "recommended",
+                    self.tr("Makes SASpro the default for the astronomy types you ticked; "
+                            "{types} keep their current apps.").format(
+                        types=", ".join(secondary_chosen))))
+            actions.append(Action(
+                "all", self.tr("Override Other Apps"), "risky",
+                self.tr("Makes SASpro the default for every type you ticked, "
+                        "{types} included.").format(types=", ".join(secondary_chosen))))
+            ret = ask_action(
                 self, self.tr("Override other apps?"),
                 self.tr(
                     "You've selected some file types that are usually opened "
                     "by other apps (Photoshop, RAW editors, etc.):\n\n{types}\n\n"
-                    "Setting SASpro as the default will override those. "
-                    "Continue?"
+                    "Setting SASpro as the default will override those."
                 ).format(types=", ".join(secondary_chosen)),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if ret != QMessageBox.StandardButton.Yes:
+                actions)
+            if ret == "primary":
+                exts = primary_only
+            elif ret != "all":
                 return
 
         if sys.platform.startswith("win"):

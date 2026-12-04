@@ -605,6 +605,20 @@ def apply_curves_adjustment(image: np.ndarray,
 
 # ---- Public API used by Pro ----
 @_numba_serialized
+def _note_kernel(info, name, bp, denom, med_rescaled) -> None:
+    """Record what an MTF kernel is called with, for a caller that passed
+    info={} (Statistical Stretch's process-console lines at Apply):
+    info["calls"] += (kernel name, bp, denom, rescaled median) as float64
+    arrays. Never changes the stretch."""
+    if info is None:
+        return
+    try:
+        info.setdefault("calls", []).append(
+            (name,) + tuple(np.array(v, dtype=np.float64).ravel() for v in (bp, denom, med_rescaled)))
+    except Exception:
+        pass
+
+
 def stretch_mono_image(image: np.ndarray,
                        target_median: float,
                        normalize: bool = False,
@@ -620,7 +634,9 @@ def stretch_mono_image(image: np.ndarray,
                        highrange_soft_ceil_pct: float = 99.0,
                        highrange_hard_ceil_pct: float = 99.99,
                        highrange_softclip_threshold: float = 0.98,
-                       highrange_softclip_rolloff: float = 2.0) -> np.ndarray:
+                       highrange_softclip_rolloff: float = 2.0,
+                       info: dict | None = None) -> np.ndarray:
+    """info: optional dict; receives info["calls"], see _note_kernel."""
     img = image.astype(np.float32, copy=False)
 
     sig = float(blackpoint_sigma)
@@ -635,6 +651,7 @@ def stretch_mono_image(image: np.ndarray,
     med_rescaled = (med_img - bp) / denom
 
     # NO rescaled array needed anymore
+    _note_kernel(info, "numba_mono_from_img", bp, denom, med_rescaled)
     out = numba_mono_from_img(img, bp, denom, float(med_rescaled), float(target_median))
 
     if apply_curves:
@@ -733,7 +750,9 @@ def stretch_color_image(image: np.ndarray,
                         highrange_soft_ceil_pct: float = 99.0,
                         highrange_hard_ceil_pct: float = 99.99,
                         highrange_softclip_threshold: float = 0.98,
-                        highrange_softclip_rolloff: float = 2.0) -> np.ndarray:
+                        highrange_softclip_rolloff: float = 2.0,
+                        info: dict | None = None) -> np.ndarray:
+    """info: optional dict; receives info["calls"], see _note_kernel."""
     img = image.astype(np.float32, copy=False)
 
     # Mono/single-channel
@@ -755,6 +774,7 @@ def stretch_color_image(image: np.ndarray,
             highrange_hard_ceil_pct=highrange_hard_ceil_pct,
             highrange_softclip_threshold=highrange_softclip_threshold,
             highrange_softclip_rolloff=highrange_softclip_rolloff,
+            info=info,
         )
         return np.stack([mono_out] * 3, axis=-1)
 
@@ -776,6 +796,7 @@ def stretch_color_image(image: np.ndarray,
         denom = max(1.0 - bp, 1e-12)
         med_rescaled = (med_img - bp) / denom
 
+        _note_kernel(info, "numba_color_linked_from_img", bp, denom, med_rescaled)
         linked_out = numba_color_linked_from_img(img, bp, denom, float(med_rescaled), float(target_median))
 
         if apply_curves:
@@ -836,6 +857,7 @@ def stretch_color_image(image: np.ndarray,
             hdr_amount=0.0,
             hdr_knee=hdr_knee,
             high_range=False,
+            info=info,
         )
 
         if hdr_compress and hdr_amount > 0.0:
@@ -887,6 +909,7 @@ def stretch_color_image(image: np.ndarray,
         denom = max(1.0 - bp, 1e-12)
         med_rescaled = (med_img - bp) / denom
 
+        _note_kernel(info, "numba_color_linked_from_img", bp, denom, med_rescaled)
         out = numba_color_linked_from_img(img, bp, denom, float(med_rescaled), float(target_median))
     else:
         if no_black_clip:
@@ -902,6 +925,7 @@ def stretch_color_image(image: np.ndarray,
         denom3 = np.maximum(1.0 - bp3, 1e-12).astype(np.float32)
         meds_rescaled3 = (med_img3 - bp3) / denom3
 
+        _note_kernel(info, "numba_color_unlinked_from_img", bp3, denom3, meds_rescaled3)
         out = numba_color_unlinked_from_img(img, bp3, denom3, meds_rescaled3, float(target_median))
 
 

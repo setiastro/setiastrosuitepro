@@ -316,12 +316,83 @@ class AtlasDialog(QDialog):
 
         self.setWindowTitle(self.tr("Share to Seti Astro Community Atlas"))
         self.setMinimumWidth(500)
-        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        # WA_DeleteOnClose is set by the caller (main window), not here.
+        self._doc = None
         self._build_ui()
         # Refresh share state if the document changes (e.g. after plate solve or copy astrometry)
-        if self._doc is not None and hasattr(self._doc, "changed"):
-            self._doc.changed.connect(self._update_share_state)
-            
+        self._set_doc(doc)
+        # Follow the active view: the image shared is the one active now.
+        main = self.parent()
+        self._follow_conn = None
+        if main is not None and hasattr(main, "currentDocumentChanged"):
+            try:
+                main.currentDocumentChanged.connect(self._on_active_doc_changed)
+                self._follow_conn = main
+            except Exception:
+                self._follow_conn = None
+
+    def _set_doc(self, doc):
+        """Point the dialog at `doc`, moving the changed-signal hookup over."""
+        old = self._doc
+        if old is not None and hasattr(old, "changed"):
+            try:
+                old.changed.disconnect(self._update_share_state)
+            except (TypeError, RuntimeError):
+                pass
+        self._doc = doc
+        if doc is not None and hasattr(doc, "changed"):
+            doc.changed.connect(self._update_share_state)
+        title = self.tr("Share to Seti Astro Community Atlas")
+        try:
+            name = doc.display_name() if doc is not None else ""
+        except Exception:
+            name = ""
+        self.setWindowTitle(f"{title} — {name}" if name else title)
+        self._update_share_state()
+
+    def _on_active_doc_changed(self, doc):
+        if doc is None or getattr(doc, "image", None) is None or doc is self._doc:
+            return
+        if self._worker is not None and self._worker.isRunning():
+            return                      # an upload of the current image is under way
+        self._set_doc(doc)
+
+    def _teardown(self):
+        main, self._follow_conn = self._follow_conn, None
+        if main is not None:
+            try:
+                main.currentDocumentChanged.disconnect(self._on_active_doc_changed)
+            except (TypeError, RuntimeError):
+                pass
+        doc = self._doc
+        if doc is not None and hasattr(doc, "changed"):
+            try:
+                doc.changed.disconnect(self._update_share_state)
+            except (TypeError, RuntimeError):
+                pass
+
+    def _uploading(self) -> bool:
+        w = self._worker
+        try:
+            return w is not None and w.isRunning()
+        except RuntimeError:
+            return False
+
+    def closeEvent(self, ev):
+        if self._uploading():
+            # The upload thread must finish first (dropping a running QThread
+            # is fatal); Cancel is disabled for the same reason.
+            ev.ignore()
+            return
+        self._teardown()
+        super().closeEvent(ev)
+
+    def reject(self):
+        if self._uploading():
+            return
+        self._teardown()
+        super().reject()
+
     def _build_ui(self):
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
@@ -343,10 +414,15 @@ class AtlasDialog(QDialog):
 
         # Filter + object row
         filter_row = QHBoxLayout()
-        filter_row.addWidget(QLabel(self.tr("Filter:")))
+        filter_label = QLabel(self.tr("Filter:"))
+        filter_row.addWidget(filter_label)
         self._filter_combo = QComboBox()
         self._filter_combo.addItems(FILTER_OPTIONS)
         self._filter_combo.setFixedWidth(160)
+        tip = self.tr("The filters or palette this image was made with. "
+                      "It is uploaded with the thumbnail.")
+        filter_label.setToolTip(tip)
+        self._filter_combo.setToolTip(tip)
         filter_row.addWidget(self._filter_combo)
         filter_row.addSpacing(16)
         filter_row.addWidget(QLabel(self.tr("Object:")))
@@ -383,6 +459,10 @@ class AtlasDialog(QDialog):
         self._link_edit.setPlaceholderText(
             self.tr("Optional — Astrobin, website, YouTube, etc. (https://...)")
         )
+        tip = self.tr("Optional web page uploaded with your image, such as its "
+                      "AstroBin page. https:// is added if you leave it off.")
+        link_label.setToolTip(tip)
+        self._link_edit.setToolTip(tip)
         link_row.addWidget(self._link_edit, 1)
         layout.addLayout(link_row)
 
@@ -405,6 +485,8 @@ class AtlasDialog(QDialog):
         self._info_toggle.setStyleSheet("color: #8bc88b; font-size: 11px;")
         self._info_toggle.setCheckable(True)
         self._info_toggle.setChecked(False)
+        self._info_toggle.setToolTip(self.tr(
+            "Show or hide exactly what is uploaded and the sharing terms."))
         self._info_toggle.toggled.connect(self._toggle_info)
         info_header.addWidget(self._info_toggle)
         info_layout.addLayout(info_header)
@@ -445,6 +527,16 @@ class AtlasDialog(QDialog):
         self._no_wcs_label.setWordWrap(True)
         self._no_wcs_label.setVisible(False)
         layout.addWidget(self._no_wcs_label)
+        # Shown only when the image has no plate solution: solves it here.
+        self._solve_btn = QPushButton(self.tr("Plate Solve This Image"))
+        self._solve_btn.setToolTip(self.tr(
+            "Solves this image with the Plate Solver. Share Image turns on as "
+            "soon as it is solved."))
+        from setiastro.saspro.widgets.action_prompt import style_action_button
+        style_action_button(self._solve_btn, "recommended")
+        self._solve_btn.clicked.connect(self._solve_image)
+        self._solve_btn.setVisible(False)
+        layout.addWidget(self._solve_btn, 0, Qt.AlignmentFlag.AlignLeft)
         # Buttons
         btn_row = QHBoxLayout()
         self._atlas_btn = QPushButton(self.tr("View Atlas"))
@@ -453,6 +545,8 @@ class AtlasDialog(QDialog):
             "border-radius: 4px; border: 1px solid #3355aa; }"
             "QPushButton:hover { background: #223366; border-color: #5577cc; }"
         )
+        self._atlas_btn.setToolTip(self.tr(
+            "Open the community sky atlas in your web browser."))
         self._atlas_btn.clicked.connect(self._open_atlas_page)
         btn_row.addWidget(self._atlas_btn)
         self._gallery_btn = QPushButton(self.tr("View Gallery"))
@@ -461,6 +555,8 @@ class AtlasDialog(QDialog):
             "border-radius: 4px; border: 1px solid #3355aa; }"
             "QPushButton:hover { background: #223366; border-color: #5577cc; }"
         )
+        self._gallery_btn.setToolTip(self.tr(
+            "Open the gallery of shared images in your web browser."))
         self._gallery_btn.clicked.connect(self._open_gallery_page)
         btn_row.addWidget(self._gallery_btn)
         btn_row.addStretch()
@@ -474,6 +570,9 @@ class AtlasDialog(QDialog):
             "QPushButton:hover { background: #388e3c; }"
             "QPushButton:disabled { background: #444; color: #888; }"
         )
+        self._share_btn.setToolTip(self.tr(
+            "Upload a thumbnail (1024 px at most) and the image's sky position "
+            "to the community atlas. Needs a plate-solved image."))
         self._share_btn.clicked.connect(self._on_share)
         btn_row.addWidget(self._share_btn)
         layout.addLayout(btn_row)
@@ -503,14 +602,32 @@ class AtlasDialog(QDialog):
 
         if image_data is None or not has_wcs:
             self._share_btn.setEnabled(False)
-            reason = (self.tr("Open an image in SASpro to submit to the atlas.")
-                    if (self._doc is None or image_data is None)
-                    else self.tr("Plate solve this image first to enable submission."))
+            no_image = self._doc is None or image_data is None
+            reason = (self.tr("Open an image first (File > Open, or drag a file onto "
+                              "SASpro), then click its window so it is the active "
+                              "image; this window follows the active image.")
+                    if no_image
+                    else self.tr("This image has no plate solution yet, and the atlas "
+                                 "places images by their sky position."))
             self._no_wcs_label.setText(reason)
             self._no_wcs_label.setVisible(True)
+            self._solve_btn.setVisible(not no_image)
         else:
             self._share_btn.setEnabled(True)
             self._no_wcs_label.setVisible(False)
+            self._solve_btn.setVisible(False)
+
+    def _solve_image(self):
+        """Plate solve the image in place; doc.changed then turns Share on."""
+        if self._doc is None or getattr(self._doc, "image", None) is None:
+            return
+        from setiastro.saspro.plate_solver import solve_doc_with_fixes
+        self._solve_btn.setEnabled(False)
+        try:
+            solve_doc_with_fixes(self, self._doc, self._settings)
+        finally:
+            self._solve_btn.setEnabled(True)
+        self._update_share_state()
 
     def _on_desc_changed(self):
         text = self._desc_edit.toPlainText()
@@ -534,11 +651,10 @@ class AtlasDialog(QDialog):
 
     def _on_share(self):
         if not self._consent_check.isChecked():
-            QMessageBox.information(
-                self,
-                self.tr("Consent Required"),
-                self.tr("Please check the agreement box before sharing.")
-            )
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self._consent_check,
+                     self.tr("Tick this box to agree to the sharing terms, "
+                             "then click Share Image again."))
             return
 
         image_data = getattr(self._doc, "image", None)
@@ -573,6 +689,10 @@ class AtlasDialog(QDialog):
         self._status_label.setText(msg)
 
     def _on_finished(self, thumbnail_url: str):
+        # Emitted from inside run(): let the thread end, so close() below
+        # isn't refused as "still uploading".
+        if self._worker is not None:
+            self._worker.wait(5000)
         self._progress_bar.setVisible(False)
         self._status_label.setVisible(False)
         self._share_btn.setEnabled(True)
@@ -601,8 +721,16 @@ class AtlasDialog(QDialog):
         self._status_label.setVisible(False)
         self._share_btn.setEnabled(True)
         self._cancel_btn.setEnabled(True)
-        QMessageBox.critical(
-            self,
-            self.tr("Upload Failed"),
-            self.tr("Could not share image:\n\n{0}").format(msg)
-        )
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
+                self, self.tr("Upload Failed"),
+                self.tr("Could not share image:\n\n{0}").format(msg),
+                [Action("retry", self.tr("Try Again"), "recommended",
+                        self.tr("Uploads the image again with the same details."))],
+                icon="error") != "retry":
+            return
+        # The failed upload's thread must be done before a new one replaces it.
+        w = self._worker
+        if w is not None and not w.wait(5000):
+            return
+        self._on_share()

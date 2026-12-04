@@ -32,10 +32,18 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QFont
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("RCAstro", text)
+
+
+def _set_tip(text: str, *widgets) -> None:
+    """One tooltip on a control and the labels that name it (None is skipped)."""
+    for w in widgets:
+        if w is not None:
+            w.setToolTip(text)
 
 
 # ── SetiAstro copyright header ────────────────────────────────────────────────
@@ -371,13 +379,14 @@ class _ProgressDialog(QDialog):
         outer.addWidget(self.btn_cancel)
 
         self._cancel_fn = None   # set by caller to cancel the worker
+        self._done = False       # set by mark_done(): the button now closes
 
     def set_cancel_fn(self, fn):
         """Register the function to call when Cancel is clicked during processing."""
         self._cancel_fn = fn
 
     def _on_cancel_clicked(self):
-        if self.btn_cancel.text() == "Close":
+        if self._done:
             self.accept()
         else:
             if self._cancel_fn:
@@ -385,7 +394,8 @@ class _ProgressDialog(QDialog):
 
     def mark_done(self):
         """Switch Cancel -> Close and wire it to close the dialog."""
-        self.btn_cancel.setText("Close")
+        self._done = True
+        self.btn_cancel.setText(self.tr("Close"))
 
     def append(self, text: str):
         self.log.append(text)
@@ -402,12 +412,32 @@ class _ProgressDialog(QDialog):
 
 
 # ---------------------------------------------------------------------------
+# rc-astro's own defaults for the amounts the sliders set (`rc-astro bxt --help`,
+# `rc-astro nxt --help`, CLI 2.6.11): --sharpen-stars 0.50,
+# --sharpen-nonstellar 0.50, every NXT --denoise* 0.90. Each of those flags
+# takes 0 ("off") and is now always passed, and the sliders start at these
+# values, so an untouched run is what it always was. Until 2026-12-03 a slider
+# at 0 left its flag out, which ran the CLI default instead: settings and
+# presets saved before then (no "zero_is_off" marker) still read 0 that way.
+# ---------------------------------------------------------------------------
+_BXT_CLI_SHARPEN = 0.50
+_NXT_CLI_DENOISE = 0.90
+_ZERO_IS_OFF_KEY = "rcastro/zero_is_off"
+
+
+def _legacy_zero(v, cli_default: float, legacy: bool) -> float:
+    """A 0 saved before zero_is_off meant 'CLI default' (the flag was left out)."""
+    v = float(v)
+    return cli_default if (legacy and v == 0.0) else v
+
+
+# ---------------------------------------------------------------------------
 # Slider helper
 # ---------------------------------------------------------------------------
 
 def _form_slider(form: QFormLayout, label: str,
                  lo: float, hi: float, default: float,
-                 decimals: int = 2, scale: int = 100) -> QSlider:
+                 decimals: int = 2, scale: int = 100, tip: str = "") -> QSlider:
     row = QWidget()
     h   = QHBoxLayout(row)
     h.setContentsMargins(0, 0, 0, 0); h.setSpacing(6)
@@ -421,6 +451,8 @@ def _form_slider(form: QFormLayout, label: str,
     sld.valueChanged.connect(
         lambda v, l=val_lbl, d=decimals, s=scale: l.setText(f"{v/s:.{d}f}"))
     form.addRow(label, row)
+    if tip:
+        _set_tip(tip, sld, val_lbl, form.labelForField(row))
     return sld
 
 
@@ -440,9 +472,8 @@ class _BXTPanel(QWidget):
         )
         self.chk_correct_only.setChecked(False)
         self.chk_correct_only.setToolTip(self.tr(
-            "Passes --correct-only to BXT.\n"
-            "Corrects PSF aberrations without applying any star sharpening.\n"
-            "Equivalent to leaving Sharpen Stars at 0."
+            "Only corrects star shapes distorted by the optics (aberrations), without "
+            "sharpening: Sharpen Stars, Adjust Star Halos and Sharpen Nonstellar are all set to 0."
         ))
         form.addRow("", self.chk_correct_only)
 
@@ -450,12 +481,11 @@ class _BXTPanel(QWidget):
         # # === SASpro rcastro v5/lp v1 ===: starts with legacy 2-item list; rebuilt by
         # set_ml_versions() once the --json probe has run.
         self.cmb_model.addItems([self.tr("Latest"), self.tr("AI2 (legacy)")])
-        self.cmb_model.setToolTip(self.tr(
-            "BXT ML model version.\n"
-            "Latest — current default model (recommended).\n"
-            "Other entries pass --ml-version <N>.\n"
-            "Requires RC-Astro CLI 0.9.8 or later."))
         form.addRow(self.tr("Model:"), self.cmb_model)
+        _set_tip(self.tr(
+            "Which version of the BlurXTerminator AI model to use. Latest is recommended; pick "
+            "an older one only to match earlier results. Needs RC-Astro CLI 0.9.8 or later."),
+            self.cmb_model, form.labelForField(self.cmb_model))
         self._model_form   = form
         self._ml_supported = False
         self._ml_versions: list[str] = []   # populated by set_ml_versions
@@ -467,10 +497,9 @@ class _BXTPanel(QWidget):
         self.chk_lunar_planetary = QCheckBox(self.tr("Lunar / planetary mode"))
         self.chk_lunar_planetary.setChecked(False)
         self.chk_lunar_planetary.setToolTip(self.tr(
-            "Passes --lp to BXT for lunar and planetary imagery.\n"
-            "Uses a different processing path tuned for high-contrast\n"
-            "surface detail rather than deep-sky stars + faint structure.\n"
-            "Requires RC-Astro CLI 2.6.6 or later."))
+            "For Moon and planet images: sharpens surface detail instead of stars. The star "
+            "controls are turned off and Manual Nonstellar PSF is used (2.0 px if left at 0). "
+            "Needs RC-Astro CLI 2.6.6 or later."))
         form.addRow("", self.chk_lunar_planetary)
         self._lp_supported = False
         self.chk_lunar_planetary.setVisible(False)
@@ -480,22 +509,35 @@ class _BXTPanel(QWidget):
         self.chk_lunar_planetary.toggled.connect(self._on_lp_toggled)
 
         self.sld_ss  = _form_slider(form, self.tr("Sharpen Stars (0 – 0.7):"),
-                                    0.0, 0.7, 0.0, decimals=2, scale=100)
+                                    0.0, 0.7, _BXT_CLI_SHARPEN, decimals=2, scale=100,
+                                    tip=self.tr("How much BXT shrinks and tightens stars. "
+                                                "Higher = smaller, sharper stars."))
         self.sld_ash = _form_slider(form, self.tr("Adjust Star Halos (−0.5 – 0.5):"),
-                                    -0.5, 0.5, 0.0, decimals=2, scale=100)
+                                    -0.5, 0.5, 0.0, decimals=2, scale=100,
+                                    tip=self.tr("Changes the faint halos around stars: below 0 "
+                                                "dims them, above 0 brightens them."))
 
         self.chk_auto_nsr = QCheckBox(self.tr("Auto-detect nonstellar PSF (recommended)"))
         self.chk_auto_nsr.setChecked(True)
+        self.chk_auto_nsr.setToolTip(self.tr(
+            "BXT measures the image's blur (PSF) from its stars. Turn off to set the blur "
+            "size yourself with Manual Nonstellar PSF."))
         form.addRow("", self.chk_auto_nsr)
 
         self.sld_nsr = _form_slider(form, self.tr("Manual Nonstellar PSF (0 – 8 px):"),
-                                    0.0, 8.0, 0.0, decimals=1, scale=10)
+                                    0.0, 8.0, 0.0, decimals=1, scale=10,
+                                    tip=self.tr("Blur size (PSF) in pixels that BXT corrects in "
+                                                "nebula and galaxy detail when auto-detect is "
+                                                "off. Larger = assumes more blur."))
         self.sld_nsr.setEnabled(False)
         self.chk_auto_nsr.toggled.connect(
             lambda on: self.sld_nsr.setEnabled(not on))
 
         self.sld_sn  = _form_slider(form, self.tr("Sharpen Nonstellar (0 – 1):"),
-                                    0.0, 1.0, 0.0, decimals=2, scale=100)
+                                    0.0, 1.0, _BXT_CLI_SHARPEN, decimals=2, scale=100,
+                                    tip=self.tr("How strongly BXT sharpens nebula and galaxy "
+                                                "detail (everything that is not a star). "
+                                                "Higher = sharper."))
 
         note = QLabel(self.tr(
             "BXT handles linear / non-linear detection automatically.\n"
@@ -558,9 +600,10 @@ class _BXTPanel(QWidget):
             # all three; the nonstellar sharpening still applies to surface
             # detail and is the whole point of LP mode.
             if not lp_on:
+                # Always passed: left out, the CLI would sharpen at its 0.50
+                # default when the slider says 0 (off).
                 ss = self.sld_ss.value() / 100.0
-                if ss > 0:
-                    args += ["--sharpen-stars", f"{ss:.2f}"]
+                args += ["--sharpen-stars", f"{ss:.2f}"]
 
                 ash = self.sld_ash.value() / 100.0
                 if abs(ash) > 0:
@@ -580,8 +623,7 @@ class _BXTPanel(QWidget):
                          nsr_value_flag, f"{nsr:.1f}"]
 
             sn = self.sld_sn.value() / 100.0
-            if sn > 0:
-                args += ["--sharpen-nonstellar", f"{sn:.2f}"]
+            args += ["--sharpen-nonstellar", f"{sn:.2f}"]   # always: 0 = off (CLI default 0.50)
 
         # # === SASpro rcastro v5/lp v1 ===: dynamic ml-version + --lp
         if self._ml_supported:
@@ -661,15 +703,19 @@ class _BXTPanel(QWidget):
         _v = self._selected_ml_version()
         s.setValue("rcastro/bxt_ml_version_num", "" if _v is None else _v)
         s.setValue("rcastro/bxt_lunar_planetary", self.chk_lunar_planetary.isChecked())
+        s.setValue(_ZERO_IS_OFF_KEY, True)
 
     def load_settings(self, s: QSettings):
+        # Before zero_is_off, a saved 0 ran the CLI default (see _BXT_CLI_SHARPEN).
+        legacy = not bool(s.value(_ZERO_IS_OFF_KEY, False, type=bool))
+        _d = int(round(_BXT_CLI_SHARPEN * 100))
         self.chk_correct_only.setChecked(
             bool(s.value("rcastro/bxt_correct_only", False, type=bool)))
-        self.sld_ss.setValue(          int( s.value("rcastro/bxt_ss",   0)))
+        self.sld_ss.setValue(int(_legacy_zero(s.value("rcastro/bxt_ss", _d), _d, legacy)))
         self.sld_ash.setValue(         int( s.value("rcastro/bxt_ash",  0)))
         self.chk_auto_nsr.setChecked( bool( s.value("rcastro/bxt_auto", True, type=bool)))
         self.sld_nsr.setValue(         int( s.value("rcastro/bxt_nsr",  0)))
-        self.sld_sn.setValue(          int( s.value("rcastro/bxt_sn",   0)))
+        self.sld_sn.setValue(int(_legacy_zero(s.value("rcastro/bxt_sn", _d), _d, legacy)))
         # # === SASpro rcastro v5/lp v1 ===
         # Prefer new versioned key; fall back to old index-based key for
         # existing installs.
@@ -700,6 +746,9 @@ class _SXTPanel(QWidget):
         self.chk_stars = QCheckBox(
             self.tr("Also write stars-only image  (original − starless)"))
         self.chk_stars.setChecked(True)
+        self.chk_stars.setToolTip(self.tr(
+            "After star removal, also opens the removed stars as a new image (original minus "
+            "starless), named after the image with _stars."))
         form.addRow("", self.chk_stars)
 
         self.chk_unscreen = QCheckBox(self.tr(
@@ -707,19 +756,20 @@ class _SXTPanel(QWidget):
             "(requires stars-only output above)"))
         self.chk_unscreen.setChecked(False)
         self.chk_unscreen.setEnabled(False)
+        self.chk_unscreen.setToolTip(self.tr(
+            "Builds the stars-only image by unscreen instead of subtraction, so stars over "
+            "bright nebula keep their full brightness. Use it if you add stars back with Screen "
+            "blending."))
         self.chk_stars.toggled.connect(self.chk_unscreen.setEnabled)
         self.chk_unscreen.setEnabled(self.chk_stars.isChecked())
         form.addRow("", self.chk_unscreen)
 
         self.sld_overlap = _form_slider(
             form, self.tr("Tile Overlap (0 – 0.5):"),
-            0.0, 0.5, 0.2, decimals=2, scale=100
+            0.0, 0.5, 0.2, decimals=2, scale=100,
+            tip=self.tr("How much neighboring tiles overlap, as a fraction of the tile "
+                        "(0.20 = 20%). Higher = fewer seams, slower. Default 0.20.")
         )
-        self.sld_overlap.setToolTip(self.tr(
-            "Tile overlap fraction passed to --overlap.\n"
-            "Default 0.20 (20%). Higher values reduce seam artifacts\n"
-            "but increase processing time."
-        ))
 
         note = QLabel(self.tr(
             "SASpro will load the starless result into the current document\n"
@@ -767,6 +817,12 @@ class _NXTPanel(QWidget):
         self.rb_ic     = QRadioButton(self.tr("Intensity && Color"))
         self.rb_freq   = QRadioButton(self.tr("Frequency"))
         self.rb_simple.setChecked(True)
+        self.rb_simple.setToolTip(self.tr("One Denoise amount for all noise."))
+        self.rb_ic.setToolTip(self.tr(
+            "Separate amounts for brightness (intensity) noise and color noise."))
+        self.rb_freq.setToolTip(self.tr(
+            "Separate amounts for fine and coarse noise, split at the Frequency Scale, for "
+            "brightness and color."))
         for rb in (self.rb_simple, self.rb_ic, self.rb_freq):
             mode_h.addWidget(rb)
         mode_h.addStretch(1)
@@ -780,11 +836,10 @@ class _NXTPanel(QWidget):
         # # === SASpro rcastro v5/lp v1 ===: starts with legacy 2-item list; rebuilt by
         # set_ml_versions() once the --json probe has run.
         self.cmb_model.addItems([self.tr("Latest"), self.tr("AI2 (legacy)")])
-        self.cmb_model.setToolTip(self.tr(
-            "NXT ML model version.\n"
-            "Latest — current default model (recommended).\n"
-            "Other entries pass --ml-version <N>.\n"
-            "Requires RC-Astro CLI 0.9.8 or later."))
+        _set_tip(self.tr(
+            "Which version of the NoiseXTerminator AI model to use. Latest is recommended; pick "
+            "an older one only to match earlier results. Needs RC-Astro CLI 0.9.8 or later."),
+            self.cmb_model, self.lbl_model)
         self._ml_versions: list[str] = []
         model_h.addWidget(self.lbl_model)
         model_h.addWidget(self.cmb_model)
@@ -795,27 +850,44 @@ class _NXTPanel(QWidget):
         self.cmb_model.currentIndexChanged.connect(self._on_model_changed)
         self.set_ml_version_supported(False)
         # ── Simple ────────────────────────────────────────────────────────────
+        # The denoise sliders start at the CLI's 0.90 default; 0 is off.
+        _dd = _NXT_CLI_DENOISE
         self._simple_box = QGroupBox(self.tr("Simple"))
         simple_form = QFormLayout(self._simple_box)
-        self.sld_dn = _form_slider(simple_form, self.tr("Denoise (0–1):"), 0, 1, 0.0)
+        self.sld_dn = _form_slider(simple_form, self.tr("Denoise (0–1):"), 0, 1, _dd,
+                                   tip=self.tr("How much noise NXT removes. Higher = smoother, "
+                                               "with more risk of losing fine detail."))
         outer.addWidget(self._simple_box)
 
         # ── Intensity & Color ─────────────────────────────────────────────────
         self._ic_box = QGroupBox(self.tr("Intensity && Color"))
         ic_form = QFormLayout(self._ic_box)
-        self.sld_di = _form_slider(ic_form, self.tr("Denoise Intensity (0–1):"), 0, 1, 0.0)
-        self.sld_dc = _form_slider(ic_form, self.tr("Denoise Color (0–1):"),     0, 1, 0.0)
+        self.sld_di = _form_slider(ic_form, self.tr("Denoise Intensity (0–1):"), 0, 1, _dd,
+                                   tip=self.tr("Noise reduction for brightness (luminance) "
+                                               "noise. Higher = smoother."))
+        self.sld_dc = _form_slider(ic_form, self.tr("Denoise Color (0–1):"),     0, 1, _dd,
+                                   tip=self.tr("Noise reduction for color noise (colored "
+                                               "speckles). Higher = smoother color."))
         outer.addWidget(self._ic_box)
 
         # ── Frequency ─────────────────────────────────────────────────────────
         self._freq_box = QGroupBox(self.tr("Frequency"))
         freq_form = QFormLayout(self._freq_box)
-        self.sld_hf  = _form_slider(freq_form, self.tr("High-freq (0–1):"),              0, 1, 0.0)
-        self.sld_lf  = _form_slider(freq_form, self.tr("Low-freq (0–1):"),               0, 1, 0.0)
-        self.sld_ihf = _form_slider(freq_form, self.tr("Intensity High-freq (0–1):"),    0, 1, 0.0)
-        self.sld_ilf = _form_slider(freq_form, self.tr("Intensity Low-freq (0–1):"),     0, 1, 0.0)
-        self.sld_chf = _form_slider(freq_form, self.tr("Color High-freq (0–1):"),        0, 1, 0.0)
-        self.sld_clf = _form_slider(freq_form, self.tr("Color Low-freq (0–1):"),         0, 1, 0.0)
+        self.sld_hf  = _form_slider(freq_form, self.tr("High-freq (0–1):"),              0, 1, _dd,
+                                    tip=self.tr("Noise reduction for fine-grained noise, "
+                                                "smaller than the Frequency Scale."))
+        self.sld_lf  = _form_slider(freq_form, self.tr("Low-freq (0–1):"),               0, 1, _dd,
+                                    tip=self.tr("Noise reduction for coarse, blotchy noise, "
+                                                "larger than the Frequency Scale."))
+        self.sld_ihf = _form_slider(freq_form, self.tr("Intensity High-freq (0–1):"),    0, 1, _dd,
+                                    tip=self.tr("Fine-grained noise reduction for brightness "
+                                                "noise only."))
+        self.sld_ilf = _form_slider(freq_form, self.tr("Intensity Low-freq (0–1):"),     0, 1, _dd,
+                                    tip=self.tr("Coarse noise reduction for brightness noise only."))
+        self.sld_chf = _form_slider(freq_form, self.tr("Color High-freq (0–1):"),        0, 1, _dd,
+                                    tip=self.tr("Fine-grained noise reduction for color noise only."))
+        self.sld_clf = _form_slider(freq_form, self.tr("Color Low-freq (0–1):"),         0, 1, _dd,
+                                    tip=self.tr("Coarse noise reduction for color noise only."))
 
         fs_row = QWidget()
         fs_h   = QHBoxLayout(fs_row)
@@ -831,6 +903,10 @@ class _NXTPanel(QWidget):
         fs_h.addWidget(self.sld_fs, 1)
         fs_h.addWidget(self.lbl_fs)
         freq_form.addRow(self.tr("Frequency Scale (1–100 px):"), fs_row)
+        _set_tip(self.tr(
+            "Size in pixels that separates fine noise from coarse noise for the sliders "
+            "above. Default 5 px."),
+            self.sld_fs, self.lbl_fs, freq_form.labelForField(fs_row))
         outer.addWidget(self._freq_box)
 
         # ── Iterations (common to all modes) ──────────────────────────────────
@@ -846,6 +922,8 @@ class _NXTPanel(QWidget):
         iter_h.addStretch(1)
         iter_form = QFormLayout()
         iter_form.addRow(self.tr("Iterations (1–5):"), iter_row)
+        _set_tip(self.tr("How many denoise passes NXT makes. More = stronger, slower. Default 2."),
+                 self.sp_iter, iter_form.labelForField(iter_row))
         outer.addLayout(iter_form)
         outer.addStretch(1)
 
@@ -856,7 +934,15 @@ class _NXTPanel(QWidget):
         self._update_mode()
 
     def _on_model_changed(self, idx: int):
-        is_legacy = (idx == 1)
+        # Key on the model the item stands for, not its row: only the fallback
+        # list has "AI2 (legacy)" at row 1; in the probed list row 1 is the
+        # newest model. Models before ML3 have no Intensity/Color or
+        # Frequency modes.
+        ver = self._selected_ml_version()
+        try:
+            is_legacy = ver is not None and float(ver) < 3.0
+        except ValueError:
+            is_legacy = False
         self.rb_ic.setEnabled(not is_legacy)
         self.rb_freq.setEnabled(not is_legacy)
         if is_legacy:
@@ -903,6 +989,8 @@ class _NXTPanel(QWidget):
             self.cmb_model.addItems([self.tr("Latest"), self.tr("AI2 (legacy)")])
             self.cmb_model.setCurrentIndex(1 if prev == "2" else 0)
         self.cmb_model.blockSignals(False)
+        # The rebuild was silent, and the same row can now be another model.
+        self._on_model_changed(self.cmb_model.currentIndex())
 
     def _update_mode(self):
         simple = self.rb_simple.isChecked()
@@ -923,9 +1011,10 @@ class _NXTPanel(QWidget):
         args: list[str] = []
 
         def _a(flag, val):
-            if val > 0:
-                args.append(flag)
-                args.append(f"{val:.2f}")
+            # Always passed: left out, the CLI would denoise at its 0.90
+            # default when the slider says 0 (off).
+            args.append(flag)
+            args.append(f"{val:.2f}")
 
         mode = self._active_mode()
 
@@ -975,8 +1064,12 @@ class _NXTPanel(QWidget):
         s.setValue("rcastro/nxt_ml_version", self.cmb_model.currentIndex())  # legacy
         _v = self._selected_ml_version()
         s.setValue("rcastro/nxt_ml_version_num", "" if _v is None else _v)
+        s.setValue(_ZERO_IS_OFF_KEY, True)
 
     def load_settings(self, s: QSettings):
+        # Before zero_is_off, a saved 0 ran the CLI default (see _NXT_CLI_DENOISE).
+        legacy = not bool(s.value(_ZERO_IS_OFF_KEY, False, type=bool))
+        _d = int(round(_NXT_CLI_DENOISE * 100))
         mode = str(s.value("rcastro/nxt_mode", "simple"))
         if mode == "ic":
             self.rb_ic.setChecked(True)
@@ -986,13 +1079,16 @@ class _NXTPanel(QWidget):
             self.rb_simple.setChecked(True)
 
         for attr, key, default in [
-            ("sld_dn",  "rcastro/nxt_dn",  0), ("sld_di",  "rcastro/nxt_di",  0),
-            ("sld_dc",  "rcastro/nxt_dc",  0), ("sld_hf",  "rcastro/nxt_hf",  0),
-            ("sld_lf",  "rcastro/nxt_lf",  0), ("sld_ihf", "rcastro/nxt_ihf", 0),
-            ("sld_ilf", "rcastro/nxt_ilf", 0), ("sld_chf", "rcastro/nxt_chf", 0),
-            ("sld_clf", "rcastro/nxt_clf", 0), ("sld_fs",  "rcastro/nxt_fs",  50),
+            ("sld_dn",  "rcastro/nxt_dn",  _d), ("sld_di",  "rcastro/nxt_di",  _d),
+            ("sld_dc",  "rcastro/nxt_dc",  _d), ("sld_hf",  "rcastro/nxt_hf",  _d),
+            ("sld_lf",  "rcastro/nxt_lf",  _d), ("sld_ihf", "rcastro/nxt_ihf", _d),
+            ("sld_ilf", "rcastro/nxt_ilf", _d), ("sld_chf", "rcastro/nxt_chf", _d),
+            ("sld_clf", "rcastro/nxt_clf", _d), ("sld_fs",  "rcastro/nxt_fs",  50),
         ]:
-            getattr(self, attr).setValue(int(s.value(key, default)))
+            v = s.value(key, default)
+            if attr != "sld_fs":
+                v = _legacy_zero(v, _d, legacy)
+            getattr(self, attr).setValue(int(v))
         self.sp_iter.setValue(float(s.value("rcastro/nxt_iter", 2.0)))
         # # === SASpro rcastro v5/lp v1 ===
         _saved_ver = str(s.value("rcastro/nxt_ml_version_num", "") or "")
@@ -1024,6 +1120,8 @@ class _LicensePanel(QWidget):
         self.edit_email = QLineEdit()
         self.edit_email.setPlaceholderText("license@example.com")
         form.addRow(self.tr("Email:"), self.edit_email)
+        _set_tip(self.tr("The email address your RC-Astro license was issued to."),
+                 self.edit_email, form.labelForField(self.edit_email))
 
         key_row = QHBoxLayout()
         self.edit_key = QLineEdit()
@@ -1036,10 +1134,18 @@ class _LicensePanel(QWidget):
         key_row.addWidget(self.edit_key, 1)
         key_row.addWidget(self.btn_show)
         form.addRow(self.tr("License Key:"), key_row)
+        _set_tip(self.tr("Your license key for {0}. Each RC-Astro product has its own key.").format(label),
+                 self.edit_key, form.labelForField(key_row))
 
         btn_row = QHBoxLayout()
         self.btn_activate = QPushButton(self.tr("Activate {0}").format(label))
         self.btn_check    = QPushButton(self.tr("Check Status"))
+        self.btn_activate.setToolTip(self.tr(
+            "Activates {0} on this computer through rc-astro, using the email and key above. "
+            "SASpro also remembers them.").format(label))
+        self.btn_check.setToolTip(self.tr(
+            "Asks rc-astro whether {0} is activated on this computer. The answer appears "
+            "under Status.").format(label))
         self.btn_activate.clicked.connect(self._activate)
         self.btn_check.clicked.connect(self._check_status)
         btn_row.addWidget(self.btn_activate)
@@ -1072,8 +1178,13 @@ class _LicensePanel(QWidget):
     def _run_cli(self, extra_args: list[str], stage: str):
         exe = self._get_exe()
         if not exe or not os.path.exists(exe):
-            QMessageBox.warning(self, "RC-Astro",
-                self.tr("RC-Astro executable not set. Browse for it in the main tab."))
+            msg = self.tr("Set the rc-astro program first: click Browse… at the top of this "
+                          "window and select rc-astro (rc-astro.exe on Windows).")
+            btn = getattr(self.window(), "btn_browse", None)
+            if btn is not None:
+                point_at(btn, msg)
+            else:
+                QMessageBox.warning(self, "RC-Astro", msg)
             return
         import subprocess
         self.lbl_status.setText(stage)
@@ -1093,8 +1204,9 @@ class _LicensePanel(QWidget):
         email = self.edit_email.text().strip()
         key   = self.edit_key.text().strip()
         if not email or not key:
-            QMessageBox.warning(self, self.tr("Activate"),
-                self.tr("Enter your email and license key first."))
+            point_at(self.edit_key if email else self.edit_email, self.tr(
+                "Type the email address your license was issued to and your {0} license key, "
+                "then click Activate again.").format(PRODUCT_LABELS[self._product]))
             return
         self._save()
         self._run_cli(["--activate", email, key],
@@ -1133,6 +1245,17 @@ class RCAstroDialog(QDialog):
         self._doc  = doc
         self._main = parent
         self._worker: _RCAstroWorker | None = None
+
+        # Follow the active view: Run processes the image active when it is
+        # pressed, not the one active when this dialog was first opened.
+        # Reopening from the menu only raises this dialog.
+        self._follow_conn = None
+        if hasattr(self._main, "currentDocumentChanged"):
+            try:
+                self._main.currentDocumentChanged.connect(self._on_active_doc_changed)
+                self._follow_conn = True
+            except Exception:
+                self._follow_conn = None
 
         try:
             self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
@@ -1178,6 +1301,13 @@ class RCAstroDialog(QDialog):
         exe_row.addWidget(self.edit_exe, 1)
         exe_row.addWidget(self.btn_browse)
         exe_form.addRow(self.tr("Executable:"), exe_row)
+        _set_tip(self.tr(
+            "Where the rc-astro program is (rc-astro.exe on Windows). It comes with RC-Astro's "
+            "command-line tools, installed separately from SASpro. Click Browse… to set it."),
+            self.edit_exe, exe_form.labelForField(exe_row))
+        self.btn_browse.setToolTip(self.tr(
+            "Choose the rc-astro program (rc-astro.exe on Windows). SASpro reads its version and "
+            "the models and devices it offers, and remembers the path."))
 
         self.lbl_version = QLabel("")
         self.lbl_version.setStyleSheet("color:#888; font-size:11px;")
@@ -1240,18 +1370,19 @@ class RCAstroDialog(QDialog):
         self.cmb_engine = QComboBox()
         self.cmb_engine.addItems(["auto", "gpu", "cpu"])
         self.cmb_engine.setEditable(True)
-        self.cmb_engine.setToolTip(self.tr(
-            "auto  — let rc-astro pick the best available device\n"
-            "gpu   — use GPU (0.9.7+) / was 'dml' on older CLI\n"
-            "cpu   — force CPU (slow but always works)\n"
-            "gpu0, gpu1 etc. — select a specific GPU (0.9.7+ only)"))
         eng_row.addWidget(self.cmb_engine)
         self.btn_list_devices = QPushButton(self.tr("List Devices"))
-        self.btn_list_devices.setToolTip(self.tr("Run rc-astro --device to show available compute devices."))
+        self.btn_list_devices.setToolTip(self.tr(
+            "Asks rc-astro which GPUs and CPU it can use on this computer and lists them below."))
         self.btn_list_devices.clicked.connect(self._list_devices)
         eng_row.addWidget(self.btn_list_devices)
         eng_row.addStretch(1)
         common_form.addRow(self.tr("Compute Device:"), eng_row)
+        _set_tip(self.tr(
+            "Where rc-astro runs: auto picks the best device, gpu uses the graphics card, cpu the "
+            "processor (slow but always works). With several GPUs pick gpu0, gpu1 and so on; "
+            "List Devices shows them."),
+            self.cmb_engine, common_form.labelForField(eng_row))
 
         self.lbl_devices = QLabel("")
         self.lbl_devices.setWordWrap(True)
@@ -1260,6 +1391,9 @@ class RCAstroDialog(QDialog):
 
         self.chk_overwrite = QCheckBox(self.tr("Overwrite existing output files"))
         self.chk_overwrite.setChecked(True)
+        self.chk_overwrite.setToolTip(self.tr(
+            "Lets rc-astro replace an existing output file of the same name. Each run writes "
+            "to a new temporary folder, so leave this on."))
         common_form.addRow("", self.chk_overwrite)
         self.chk_high_perf_gpu = QCheckBox(self.tr("Prefer high-performance GPU (NVIDIA)"))
         self.chk_high_perf_gpu.setChecked(True)
@@ -1277,6 +1411,10 @@ class RCAstroDialog(QDialog):
         # ── Run / Close ───────────────────────────────────────────────────────
         btn_row = QHBoxLayout()
         self.btn_run = QPushButton(self.tr("▶  Run"))
+        self.btn_run.setToolTip(self.tr(
+            "Runs the product whose tab is open (BlurXTerminator, StarXTerminator or "
+            "NoiseXTerminator) on the active image (the image window you clicked last). "
+            "The result replaces it; Ctrl+Z undoes it."))
         self.btn_run.setStyleSheet("font-weight:bold; padding:6px 22px;")
         self.btn_run.clicked.connect(self._run)
         btn_close = QPushButton(self.tr("Close"))
@@ -1322,7 +1460,7 @@ class RCAstroDialog(QDialog):
     def _list_devices(self):
         exe = self._get_exe()
         if not exe or not os.path.exists(exe):
-            self.lbl_devices.setText(self.tr("Set the rc-astro executable path first."))
+            self._point_at_browse()
             return
         s = QSettings()
         if not bool(s.value("rcastro/uses_device_flag", True, type=bool)):
@@ -1351,6 +1489,31 @@ class RCAstroDialog(QDialog):
         except Exception as e:
             self.lbl_devices.setText(self.tr("Error: {0}").format(e))
 
+    def _show_license_status(self, product: str):
+        """A run failed: open the product's Licenses / Activation tab and ask
+        rc-astro for its license status (that tab's Check Status)."""
+        panel = getattr(self, f"_lic_{product}", None)
+        if panel is None:
+            return
+        for tw in self.findChildren(QTabWidget):
+            w = panel
+            while w is not None and w is not self:
+                i = tw.indexOf(w)
+                if i >= 0:
+                    tw.setCurrentIndex(i)
+                    break
+                w = w.parentWidget()
+        self.raise_()
+        self.activateWindow()
+        from PyQt6.QtCore import QTimer
+        QTimer.singleShot(0, panel._check_status)
+
+    def _point_at_browse(self):
+        """rc-astro is not set: take the user to Browse…."""
+        point_at(self.btn_browse, self.tr(
+            "Set the rc-astro program first: click Browse… and select rc-astro "
+            "(rc-astro.exe on Windows) from your RC-Astro command-line tools."))
+
     def _device_flag(self) -> str:
         """Returns '--device' for 0.9.7+ or '--engine' for older CLI."""
         s = QSettings()
@@ -1363,8 +1526,7 @@ class RCAstroDialog(QDialog):
     def _upgrade_cli(self):
         exe = self._get_exe()
         if not exe or not os.path.exists(exe):
-            QMessageBox.warning(self, "RC-Astro",
-                self.tr("Set the rc-astro executable path first."))
+            self._point_at_browse()
             return
         dlg = _ProgressDialog(self, self.tr("Upgrade RC-Astro CLI"))
         dlg.set_stage(self.tr("Connecting…"))
@@ -1492,8 +1654,7 @@ class RCAstroDialog(QDialog):
     def _download_models(self):
         exe = self._get_exe()
         if not exe or not os.path.exists(exe):
-            QMessageBox.warning(self, "RC-Astro",
-                self.tr("Set the rc-astro executable path first."))
+            self._point_at_browse()
             return
         dlg = _ProgressDialog(self, self.tr("Download Models"))
         dlg.set_stage(self.tr("Connecting…"))
@@ -1519,6 +1680,13 @@ class RCAstroDialog(QDialog):
         else:
             self.bxt_panel.set_ml_version_supported(False)
             self.nxt_panel.set_ml_version_supported(False)
+            if exe:
+                self.lbl_version.setText(self.tr(
+                    "rc-astro is no longer at the saved location. Click Browse… and select it again."))
+            else:
+                self.lbl_version.setText(self.tr(
+                    "To get started, click Browse… and select rc-astro (rc-astro.exe on Windows), "
+                    "then activate each product on the Licenses / Activation tab."))
         # Migrate old engine values from pre-0.9.7 (--engine → --device)
         raw_engine = str(s.value("rcastro/engine", "auto"))
         # Migrate old provider names from pre-0.9.7
@@ -1579,7 +1747,10 @@ class RCAstroDialog(QDialog):
                 "auto_nsr":           b.chk_auto_nsr.isChecked(),
                 "nonstellar_radius":  b.sld_nsr.value() / 10.0,
                 "sharpen_nonstellar": b.sld_sn.value()  / 100.0,
-                "ml_version": 2 if b.cmb_model.currentIndex() == 1 else None,
+                # The version the picked item stands for ("5", "2", ... or None
+                # for Latest), not "row 1 = AI2": the probed list differs.
+                "ml_version": b._selected_ml_version(),
+                "zero_is_off": True,   # a 0 here means off (see _BXT_CLI_SHARPEN)
             })
         elif product == "sxt":
             x = self.sxt_panel
@@ -1603,7 +1774,8 @@ class RCAstroDialog(QDialog):
                 "freq_clf":      n.sld_clf.value() / 100.0,
                 "freq_scale":    n.sld_fs.value()  / 10.0,
                 "iterations":    float(n.sp_iter.value()),
-                "ml_version": 2 if n.cmb_model.currentIndex() == 1 else None,
+                "ml_version": n._selected_ml_version(),
+                "zero_is_off": True,   # a 0 here means off (see _NXT_CLI_DENOISE)
             })
         return p
 
@@ -1639,21 +1811,41 @@ class RCAstroDialog(QDialog):
     def _run(self):
         exe = self._get_exe()
         if not exe or not os.path.exists(exe):
-            QMessageBox.warning(self, "RC-Astro",
-                self.tr("Set the rc-astro executable path first."))
+            self._point_at_browse()
             return
 
+        # The image active right now (kept current by _on_active_doc_changed).
+        # A closed image has had its pixels released, so it fails this check.
         doc = self._doc
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, "RC-Astro", self.tr("No image available."))
-            return
+            # Offer File > Open (the main window's prompt); once an image is
+            # open, run on it.
+            prompt = getattr(self._main, "_prompt_open_image", None)
+            if callable(prompt):
+                if not prompt("RC-Astro Tools"):
+                    return
+                doc = self._doc
+                if doc is None or getattr(doc, "image", None) is None:
+                    try:
+                        ad = getattr(self._main, "_active_doc", None)
+                        doc = ad() if callable(ad) else ad
+                    except Exception:
+                        doc = None
+                    if doc is not None and getattr(doc, "image", None) is not None:
+                        self._doc = doc
+            if doc is None or getattr(doc, "image", None) is None:
+                if not callable(prompt):
+                    from setiastro.saspro.widgets.action_prompt import offer_open_image
+                    offer_open_image(self, "RC-Astro")
+                return
 
         tab = self.tabs.currentIndex()
         product_map = {0: "bxt", 1: "sxt", 2: "nxt"}
         product = product_map.get(tab)
         if product is None:
-            QMessageBox.information(self, "RC-Astro",
-                self.tr("Select a product tab (BXT / SXT / NXT) to run."))
+            point_at(self.tabs.tabBar(), self.tr(
+                "Click the BlurXTerminator, StarXTerminator or NoiseXTerminator tab, then click "
+                "Run. The Licenses / Activation tab has nothing to run."))
             return
 
         self._save_settings()
@@ -1785,8 +1977,35 @@ class RCAstroDialog(QDialog):
         worker.start()
         dlg.exec()
 
+    # ── Active-view follow ────────────────────────────────────────────────────
+    def _on_active_doc_changed(self, doc):
+        # None arrives when the main window loses focus (e.g. to this dialog)
+        # or the last image closes: keep the current target then.
+        if doc is None or getattr(doc, "image", None) is None:
+            return
+        # A running job is not retargeted: _run_product captured its own doc
+        # and applies the result to that one. Only the next Run uses this.
+        self._doc = doc
+
+    def _stop_following(self):
+        """Disconnect the active-view hook (once); see the __init__ connect."""
+        if not self._follow_conn:
+            return
+        self._follow_conn = None
+        try:
+            if hasattr(self._main, "currentDocumentChanged"):
+                self._main.currentDocumentChanged.disconnect(self._on_active_doc_changed)
+        except Exception:
+            pass
+
+    def done(self, r):
+        # Esc reaches here without closeEvent; stop following on that path too.
+        self._stop_following()
+        super().done(r)
+
     def closeEvent(self, ev):
         self._save_settings()
+        self._stop_following()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         super().closeEvent(ev)
 
@@ -1832,10 +2051,27 @@ def _on_finished(main_dlg, doc, return_code, dlg,
     dlg.append(f"\nProcess finished with return code {return_code}.\n")
 
     if return_code != 0:
+        if isinstance(main_dlg, RCAstroDialog):
+            # RC-Astro Tools' own run: offer the license check it would suggest.
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(main_dlg, label, _tr(
+                "{0} failed (return code {1}). The log in the progress window shows what "
+                "rc-astro reported.").format(label, return_code), [
+                Action("license", _tr("Check License Status"), "recommended",
+                       _tr("Opens the Licenses / Activation tab and asks rc-astro whether "
+                           "{0} is activated on this computer.").format(label)),
+            ], icon="error", cancel_label=_tr("Close"))
+            _cleanup()
+            dlg.mark_done()
+            if choice == "license":
+                dlg.accept()        # the progress window; the license tab takes over
+                main_dlg._show_license_status(product)
+            return
         QMessageBox.critical(main_dlg, label,
             _tr("{0} failed (return code {1}).\n"
-            "Check the log for details.\n\n"
-            "Tip: run --license to verify activation.").format(label, return_code))
+            "The log in the progress window shows what rc-astro reported.\n\n"
+            "Tip: if it is a license problem, open the Licenses / Activation tab in "
+            "RC-Astro Tools and click Check Status.").format(label, return_code))
         _cleanup()
         dlg.mark_done()
         return
@@ -1975,12 +2211,20 @@ class RCAstroPresetDialog(QDialog):
         self.cmb_product.setCurrentText(str(p.get("product", "bxt")))
         self.cmb_product.currentTextChanged.connect(self._product_changed)
         prod_form.addRow(self.tr("Product:"), self.cmb_product)
+        _set_tip(self.tr(
+            "Which RC-Astro tool the shortcut runs: bxt = BlurXTerminator, sxt = StarXTerminator, "
+            "nxt = NoiseXTerminator."),
+            self.cmb_product, prod_form.labelForField(self.cmb_product))
 
         self.cmb_engine = QComboBox()
         self.cmb_engine.setEditable(True)
         # this host's device ids (gpu0/gpu1/... with several GPUs), cached by RC-Astro Tools
         _fill_device_combo(self.cmb_engine, _cached_devices(), str(p.get("engine", "auto")))
         prod_form.addRow(self.tr("Engine:"), self.cmb_engine)
+        _set_tip(self.tr(
+            "Where rc-astro runs: auto picks the best device, gpu the graphics card, cpu the "
+            "processor. The list shows this computer's devices as last read by RC-Astro Tools."),
+            self.cmb_engine, prod_form.labelForField(self.cmb_engine))
         outer.addLayout(prod_form)
 
         # Stacked param area — one widget per product
@@ -2087,6 +2331,7 @@ class RCAstroPresetDialog(QDialog):
             # on _lp_supported anyway, so a stored True on an old CLI
             # is a harmless no-op.
             out["lunar_planetary"]     = self._bxt.chk_lunar_planetary.isChecked()
+            out["zero_is_off"]         = True
         elif product == "sxt":
             out["stars"]    = self._sxt.chk_stars.isChecked()
             out["unscreen"] = self._sxt.chk_unscreen.isChecked()
@@ -2106,14 +2351,18 @@ class RCAstroPresetDialog(QDialog):
             out["iterations"]    = float(self._nxt.sp_iter.value())
             # Same as BXT — dynamic string, backward-compatible with int
             out["ml_version"]          = self._nxt._selected_ml_version()
+            out["zero_is_off"]         = True
         return out
 
 
 def _apply_bxt_preset(panel: _BXTPanel, p: dict):
+    # A preset without the marker was saved when a 0 ran the CLI default.
+    legacy = not bool(p.get("zero_is_off", False))
     if "correct_only" in p:
         panel.chk_correct_only.setChecked(bool(p["correct_only"]))
     if "sharpen_stars" in p:
-        panel.sld_ss.setValue(int(float(p["sharpen_stars"]) * 100))
+        panel.sld_ss.setValue(int(
+            _legacy_zero(p["sharpen_stars"], _BXT_CLI_SHARPEN, legacy) * 100))
     if "adjust_star_halos" in p:
         panel.sld_ash.setValue(int(float(p["adjust_star_halos"]) * 100))
     if "auto_nsr" in p:
@@ -2121,7 +2370,8 @@ def _apply_bxt_preset(panel: _BXTPanel, p: dict):
     if "nonstellar_radius" in p:
         panel.sld_nsr.setValue(int(float(p["nonstellar_radius"]) * 10))
     if "sharpen_nonstellar" in p:
-        panel.sld_sn.setValue(int(float(p["sharpen_nonstellar"]) * 100))
+        panel.sld_sn.setValue(int(
+            _legacy_zero(p["sharpen_nonstellar"], _BXT_CLI_SHARPEN, legacy) * 100))
     # Lunar/planetary mode (only meaningful if CLI supports --lp)
     if "lunar_planetary" in p:
         panel.chk_lunar_planetary.setChecked(bool(p["lunar_planetary"]))
@@ -2160,25 +2410,31 @@ def _apply_nxt_preset(panel: _NXTPanel, p: dict):
         panel.rb_freq.setChecked(True)
     elif mode == "simple":
         panel.rb_simple.setChecked(True)
+    # A preset without the marker was saved when a 0 ran the CLI default.
+    legacy = not bool(p.get("zero_is_off", False))
+
+    def _dn(key):
+        return int(_legacy_zero(p[key], _NXT_CLI_DENOISE, legacy) * 100)
+
     if "denoise" in p:
-        panel.sld_dn.setValue(int(float(p["denoise"]) * 100))
+        panel.sld_dn.setValue(_dn("denoise"))
     if "denoise_int" in p:
-        panel.sld_di.setValue(int(float(p["denoise_int"]) * 100))
+        panel.sld_di.setValue(_dn("denoise_int"))
     if "denoise_color" in p:
-        panel.sld_dc.setValue(int(float(p["denoise_color"]) * 100))
+        panel.sld_dc.setValue(_dn("denoise_color"))
     # Frequency-mode sliders
     if "freq_hf" in p:
-        panel.sld_hf.setValue(int(float(p["freq_hf"]) * 100))
+        panel.sld_hf.setValue(_dn("freq_hf"))
     if "freq_lf" in p:
-        panel.sld_lf.setValue(int(float(p["freq_lf"]) * 100))
+        panel.sld_lf.setValue(_dn("freq_lf"))
     if "freq_ihf" in p:
-        panel.sld_ihf.setValue(int(float(p["freq_ihf"]) * 100))
+        panel.sld_ihf.setValue(_dn("freq_ihf"))
     if "freq_ilf" in p:
-        panel.sld_ilf.setValue(int(float(p["freq_ilf"]) * 100))
+        panel.sld_ilf.setValue(_dn("freq_ilf"))
     if "freq_chf" in p:
-        panel.sld_chf.setValue(int(float(p["freq_chf"]) * 100))
+        panel.sld_chf.setValue(_dn("freq_chf"))
     if "freq_clf" in p:
-        panel.sld_clf.setValue(int(float(p["freq_clf"]) * 100))
+        panel.sld_clf.setValue(_dn("freq_clf"))
     if "freq_scale" in p:
         panel.sld_fs.setValue(int(float(p["freq_scale"]) * 10))
     if "iterations" in p:
@@ -2243,7 +2499,8 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
         if callable(doc):
             doc = doc()
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, "RC-Astro", _tr("No active image."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, "RC-Astro")
         return
 
     # Resolve exe
@@ -2251,8 +2508,8 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
     exe = str(s.value("rcastro/exe_path", ""))
     if not exe or not os.path.exists(exe):
         QMessageBox.warning(main, "RC-Astro",
-            _tr("RC-Astro executable not set.\n"
-            "Open RC-Astro Tools and browse for the executable first."))
+            _tr("The rc-astro program has not been set. Open Smart Tools > RC-Astro Tools, "
+                "click Browse… and select rc-astro (rc-astro.exe on Windows)."))
         return
 
     product = str(p.get("product", "bxt"))
@@ -2271,15 +2528,29 @@ def run_rcastro_via_preset(main, preset: dict | None = None, *, doc=None):
     # Re-build args from stored human-readable params if args list is empty
     if not args:
         tmp_s = QSettings()
+
+        def _probed_versions(key):
+            # The version list RC-Astro Tools cached, so a preset's ml_version
+            # ("4", "3.1", ...) maps to its item, as in RCAstroPresetDialog.
+            try:
+                import json as _json
+                return list(_json.loads(str(tmp_s.value(f"rcastro/{key}_ml_versions", "[]") or "[]")))
+            except Exception:
+                return []
+
         if product == "bxt":
-            panel = _BXTPanel(); _apply_bxt_preset(panel, p)
+            panel = _BXTPanel()
+            panel.set_ml_versions(_probed_versions("bxt"))
+            _apply_bxt_preset(panel, p)
             panel.set_ml_version_supported(True)
             args = panel.build_args()
         elif product == "sxt":
             panel = _SXTPanel(); _apply_sxt_preset(panel, p)
             args = panel.build_args()
         elif product == "nxt":
-            panel = _NXTPanel(); _apply_nxt_preset(panel, p)
+            panel = _NXTPanel()
+            panel.set_ml_versions(_probed_versions("nxt"))
+            _apply_nxt_preset(panel, p)
             panel.set_ml_version_supported(True)
             args = panel.build_args()
 

@@ -45,7 +45,9 @@ from setiastro.saspro.resources import (
 )
 
 # Import shortcuts module
-from setiastro.saspro.shortcuts import DraggableToolBar, EssentialsToolBar, ShortcutManager
+from setiastro.saspro.shortcuts import (DraggableToolBar, EssentialsToolBar, ShortcutManager,
+                                        ToolbarItemGrip, TOOLBAR_TOKEN_PROP, DIVIDER_SLOT,
+                                        toolbar_slot)
 
 
 class ToolbarMixin:
@@ -422,6 +424,8 @@ class ToolbarMixin:
         # saved Bundles order without them puts them at the end.
         tb_bundle.addAction(self.act_workflows)
         tb_bundle.addAction(self.act_mini_workflows)
+        # Start Panel too, which Essentials has at its end.
+        tb_bundle.addAction(self._ensure_start_panel_tool())
 
         self._restore_toolbar_order(tb_bundle, "Toolbar/Bundles")
         try:
@@ -560,6 +564,7 @@ class ToolbarMixin:
 
     def _build_essentials_toolbars(self):
         placed = set()
+        bars = []
         for name, key, title, items in self._ESSENTIALS:
             tb = EssentialsToolBar(QCoreApplication.translate("Essentials", title), self)
             tb.setObjectName(name)
@@ -568,9 +573,30 @@ class ToolbarMixin:
             for act in self._essentials_content(key, items, placed):
                 tb.addAction(act)
             self._restore_toolbar_order(tb, key)
-            if name == "EssentialsFinish":
-                self._add_essentials_search(tb)
-                tb.addAction(self._ensure_start_panel_button())
+            bars.append((name, key, tb))
+        # The search box and Start Panel end Non-Linear, unless one was dragged
+        # to the other bar: then that bar's saved order names its token (the
+        # second order pass, after memberships, puts it in place).
+        finish = next((tb for name, _k, tb in bars if name == "EssentialsFinish"), None)
+
+        def _home(token):
+            for _name, key, tb in bars:
+                order = self.settings.value(key, None)
+                if isinstance(order, str):
+                    order = [order]
+                try:
+                    if token in [str(x) for x in (order or [])]:
+                        return tb
+                except TypeError:
+                    pass
+            return finish
+
+        tb = _home("@search")
+        if tb is not None:
+            self._add_essentials_search(tb)
+        tb = _home("@start_panel")
+        if tb is not None:
+            tb.addAction(self._ensure_start_panel_button())
         self._apply_essentials_labels()
 
     # ── Essentials, made your own ────────────────────────────────────────────
@@ -603,14 +629,70 @@ class ToolbarMixin:
         """The tool for a command id, when it can go on Essentials: anything
         with a desktop-shortcut id but the View toolbar's buttons, which show
         in both modes."""
-        reg = getattr(getattr(self, "shortcuts", None), "registry", None) or {}
-        act = reg.get(str(cid)) if cid else None
-        if act is None:
-            return None
+        act = self._toolbar_candidate(cid)
+        if act is None or act is getattr(self, "act_start_panel_tool", None):
+            return None                          # Essentials has its own Start Panel
         view = self._toolbar_by_settings_key("Toolbar/View")
         if view is not None and act in view.actions():
             return None
         return act
+
+    def _toolbar_candidate(self, cid):
+        """The tool for a command id dropped on a full toolbar (a desktop
+        shortcut, a pinned script, a tool window's grip): any registered one."""
+        reg = getattr(getattr(self, "shortcuts", None), "registry", None) or {}
+        return reg.get(str(cid)) if cid else None
+
+    def _add_to_toolbar(self, act, tb, before=None):
+        """A tool dropped on full toolbar tb, before `before` (else at the end):
+        moved there from the full toolbar it was on (Hidden included), or added
+        (a script). Kept like a drag between toolbars: Toolbar/Assignments."""
+        hidden = self._hidden_toolbar()
+        came_from = [t for t in self._full_toolbars() if act in t.actions()]
+        for t in came_from:
+            t.removeAction(act)
+        if before is None or before not in tb.actions():
+            tb.addAction(act)
+        else:
+            tb.insertAction(before, act)
+        act.setVisible(True)
+        cid = self._action_cid(act)
+        if hidden is not None and hidden in came_from and cid:
+            try:
+                raw = self.settings.value("Toolbar/HiddenPrev", "", type=str) or ""
+                prev = json.loads(raw) if raw else {}
+            except Exception:
+                prev = {}
+            if isinstance(prev, dict) and prev.pop(cid, None) is not None:
+                self.settings.setValue("Toolbar/HiddenPrev", json.dumps(prev))
+        tb._update_assignment_for_action(act)
+        tb._persist_order()
+        for t in came_from:
+            t._persist_order()
+        self._after_toolbar_edit()
+
+    def _after_toolbar_edit(self):
+        """Moving a tool rebuilds its button, and with it the dropdown menu
+        that Save, Checkpoint, Display-Stretch, Fit and Extract Luminance
+        carry: put back any that went (startup does it after restoring)."""
+        acts = [getattr(self, n, None) for n in (
+            "act_save", "act_checkpoint_now", "act_autostretch", "act_zoom_fit")]
+        lost = False
+        for a in acts:
+            tb = self._toolbar_containing_action(a) if a is not None else None
+            btn = tb.widgetForAction(a) if tb is not None else None
+            if isinstance(btn, QToolButton) and btn.menu() is None:
+                lost = True
+        try:
+            if lost:
+                self._rebind_view_dropdowns()
+            luma = getattr(self, "act_extract_luma", None)
+            tb = self._toolbar_containing_action(luma) if luma is not None else None
+            btn = tb.widgetForAction(luma) if tb is not None else None
+            if isinstance(btn, QToolButton) and btn.menu() is None:
+                self._rebind_extract_luma_dropdown()
+        except Exception as e:
+            print(f"[toolbar] rebinding dropdown menus: {e!r}")
 
     @staticmethod
     def _essentials_label(act):
@@ -659,9 +741,16 @@ class ToolbarMixin:
 
     @staticmethod
     def _essentials_tail(tb):
-        """The search box and Start Panel at the end of a bar: no command id."""
-        return next((a for a in tb.actions()
-                     if not (a.property("command_id") or a.objectName())), None)
+        """Where a tool added to an Essentials bar goes: ahead of the items
+        that end the bar and are no tools (no command id) -- the search box,
+        Start Panel, a divider before them. Both can be moved now (their
+        tokens keep the place), so it is the run at the end, not the first
+        such item. None when the bar ends with a tool."""
+        acts = tb.actions()
+        i = len(acts)
+        while i > 0 and not (acts[i - 1].property("command_id") or acts[i - 1].objectName()):
+            i -= 1
+        return acts[i] if i < len(acts) else None
 
     def _add_to_essentials(self, act, tb, before=None):
         """Put a tool on Essentials bar tb, before `before` (else at the end,
@@ -712,21 +801,38 @@ class ToolbarMixin:
     def _reset_essentials(self):
         """Reset Essentials... (Essentials right-click): the default tools in
         the default order. Nothing else about the toolbars changes."""
-        from PyQt6.QtWidgets import QMessageBox
-        ok = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
             self, self.tr("Reset Essentials"),
             self.tr("Put the default tools back on Essentials?\n\n"
                     "Tools you added are taken off, the ones you removed come back, "
                     "and the order is the default one."),
-            QMessageBox.StandardButton.Reset | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel)
-        if ok != QMessageBox.StandardButton.Reset:
+            [Action("reset", self.tr("Reset Essentials"), "risky",
+                    self.tr("Your changes to Essentials are not kept."))],
+            icon="question")
+        if choice != "reset":
             return
         placed = set()
-        for tb, key, items in self._essentials_bars():
+        token_rank = {"@search": 0, "@start_panel": 1}
+        bars = self._essentials_bars()
+        finish = self._toolbar_by_settings_key("Toolbar/EssentialsFinish")
+        tokens = []
+        for tb, key, items in bars:
             self.settings.remove(key)            # the order, Added and Removed
-            for a in [a for a in tb.actions() if self._action_cid(a)]:
+            for a in [a for a in tb.actions() if self._action_cid(a) or a.isSeparator()]:
                 tb.removeAction(a)
+                if a.isSeparator():              # a divider of the user's
+                    a.deleteLater()
+            for a in tb.actions():
+                if a.property(TOOLBAR_TOKEN_PROP):
+                    tokens.append((tb, a))
+        # The search box and Start Panel back at the end of Non-Linear (either
+        # may have been dragged to the other bar), in that order.
+        for tb, a in sorted(tokens, key=lambda t: token_rank.get(
+                str(t[1].property(TOOLBAR_TOKEN_PROP) or ""), 2)):
+            tb.removeAction(a)
+            (finish or tb).addAction(a)
+        for tb, key, items in bars:
             tail = self._essentials_tail(tb)
             for act in self._essentials_content(key, items, placed, defaults_only=True):
                 if tail is None:
@@ -739,8 +845,9 @@ class ToolbarMixin:
         over open images too (as View > Start Panel does). Not that menu's
         action: it is a tick that stays on while the panel stands aside for
         images, and on a toolbar it would look pressed with no panel up.
-        No command id (no desktop shortcut, kept last by a restored order),
-        and out of Command Search, where View > Start Panel already is."""
+        No command id (no desktop shortcut; the "@start_panel" token keeps its
+        place in a saved order), and out of Command Search, where View > Start
+        Panel already is."""
         a = getattr(self, "act_start_panel_button", None)
         if a is not None:
             return a
@@ -748,22 +855,55 @@ class ToolbarMixin:
         a.setToolTip(self.tr("Start Panel: open images, process step by step, stacking and more"))
         a.setStatusTip(a.toolTip())
         a.setProperty("cmdp_exclude", True)
+        a.setProperty(TOOLBAR_TOKEN_PROP, "@start_panel")   # its place in a saved order
         a.triggered.connect(lambda _=False: self._start_panel_menu(True))
         self.act_start_panel_button = a
+        return a
+
+    def _ensure_start_panel_tool(self):
+        """Start Panel on All Tools (Bundles, with the workflow tools). A tool
+        like the rest there: a command id, so it can be moved, hidden and made
+        a desktop shortcut. Not Essentials' button, which has no command id;
+        Essentials doesn't take this one (_essentials_candidate). Out of
+        Command Search, where View > Start Panel already is."""
+        a = getattr(self, "act_start_panel_tool", None)
+        if a is not None:
+            return a
+        a = QAction(QIcon(icon_path), self.tr("Start Panel"), self)
+        a.setToolTip(self.tr("Start Panel: open images, process step by step, stacking and more"))
+        a.setStatusTip(a.toolTip())
+        a.setProperty("cmdp_exclude", True)
+        a.triggered.connect(lambda _=False: self._start_panel_menu(True))
+        self.shortcuts.register_action("start_panel", a)
+        self.act_start_panel_tool = a
         return a
 
     def _add_essentials_search(self, tb):
         """Search Commands at the end of Essentials: Non-Linear, after Add
         Stars: every tool that isn't on Essentials is a search away. It
         searches the same commands as the Command Search panel. Its action
-        has no command id, so a restored order keeps it last."""
-        from PyQt6.QtWidgets import QLineEdit
-        edit = QLineEdit(tb)
+        has no command id; the "@search" token keeps where the user dragged it
+        (last until then)."""
+        from PyQt6.QtWidgets import QLineEdit, QWidget, QHBoxLayout, QSizePolicy
+        # A grip at its left moves it along the bar (the box's own presses are
+        # for typing); its token keeps the place in the saved order.
+        box = QWidget(tb)
+        # Its own size, fixed: a QLineEdit is Expanding, which made the box take
+        # a full-width row's spare room and spread grip and box across it.
+        box.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        lay = QHBoxLayout(box)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(2)
+        grip = ToolbarItemGrip(box)
+        grip.setToolTip(self.tr("Drag to move the search box"))
+        lay.addWidget(grip)
+        edit = QLineEdit(box)
         edit.setObjectName("EssentialsSearch")
         edit.setPlaceholderText(self.tr("Search commands...  (Ctrl+Shift+P)"))
         edit.setClearButtonEnabled(True)
         edit.setFixedWidth(260)
-        tb.addWidget(edit)
+        lay.addWidget(edit)
+        tb.addWidget(box).setProperty(TOOLBAR_TOKEN_PROP, "@search")
         self._essentials_search = edit
         # First start: the command list is made after the toolbars, and
         # _install_command_search wires this box then. A rebuild wires it here.
@@ -2329,6 +2469,9 @@ class ToolbarMixin:
         reg("abe",          self.act_abe)
         reg("srgc",         self.act_srgc)
         reg("create_mask",  self.act_create_mask)
+        # Unregistered until 2026-12: with no command id, Apply Mask was the
+        # one Masks button that could not be moved, hidden or put on Essentials.
+        reg("apply_mask",   self.act_apply_mask)
         reg("invert_mask",  self.act_invert_mask)
         reg("remove_mask",  self.act_remove_mask)
         reg("show_mask",    self.act_show_mask)
@@ -2387,6 +2530,9 @@ class ToolbarMixin:
         reg("lunar_solver", self.act_lunar_solver)
         reg("magnitude_tool", self.act_magnitude)
         reg("snr_tool", self.act_snr)
+        # Its object name was its id already; registered, Essentials and
+        # desktop shortcuts take it too.
+        reg("gaia_database", self.act_gaia_database)
         reg("star_align", self.act_star_align)
         reg("star_register", self.act_star_register)
         reg("slap", self.act_slap_toolkit)
@@ -2433,8 +2579,8 @@ class ToolbarMixin:
         """
         if not hasattr(self, "settings"):
             return
-        from PyQt6.QtWidgets import QMessageBox
-        ok = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
             self, self.tr("Reset to Factory Layout"),
             self.tr("Reset the workspace to how a new install starts?\n\n"
                     "\u2022 Toolbars: default icons and icon size, order and positions, nothing hidden.\n"
@@ -2443,9 +2589,10 @@ class ToolbarMixin:
                     "\u2022 Gray theme, with the built-in SetiAstro background at 20% "
                     "opacity. A custom background image is cleared.\n\n"
                     "Open images, tool settings, presets and shortcuts are not changed."),
-            QMessageBox.StandardButton.Reset | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel)
-        if ok != QMessageBox.StandardButton.Reset:
+            [Action("reset", self.tr("Reset Layout"), "risky",
+                    self.tr("The current toolbars, panels, theme and background are not kept."))],
+            icon="question")
+        if choice != "reset":
             return
         self._apply_factory_layout()
 
@@ -2577,24 +2724,59 @@ class ToolbarMixin:
             return
 
         actions = list(tb.actions())
+        order_list = [str(x) for x in order_list]
 
-        def _cid(act):
-            return act.property("command_id") or act.objectName() or ""
+        if DIVIDER_SLOT not in order_list:
+            # Saved before dividers could be kept (or with none): as before,
+            # by rank, and separators (View's) with the unknown items at the end.
+            rank = {cid: i for i, cid in enumerate(order_list)}
+            big = len(rank) + len(actions) + 10
 
-        rank = {str(cid): i for i, cid in enumerate(order_list)}
-        big = len(rank) + len(actions) + 10
-
-        indexed = list(enumerate(actions))
-        indexed.sort(
-            key=lambda pair: (
-                rank.get(str(_cid(pair[1])), big),
-                pair[0],
+            indexed = list(enumerate(actions))
+            indexed.sort(
+                key=lambda pair: (
+                    rank.get(toolbar_slot(pair[1]) if not pair[1].isSeparator() else "", big),
+                    pair[0],
+                )
             )
-        )
+
+            tb.clear()
+            for _, act in indexed:
+                tb.addAction(act)
+            return
+
+        # The saved order exactly, dividers ("|") included: separators on the
+        # bar are reused for them and made when short; items it doesn't name
+        # (new in this version, or a script added since) follow at the end.
+        seps = [a for a in actions if a.isSeparator()]
+        by_slot = {}
+        for a in actions:
+            slot = "" if a.isSeparator() else toolbar_slot(a)
+            if slot:
+                by_slot.setdefault(slot, a)
+        placed, used = [], set()
+        for slot in order_list:
+            if slot == DIVIDER_SLOT:
+                if not placed or placed[-1] is not None:   # no two in a row (an item went)
+                    placed.append(None)
+                continue
+            a = by_slot.get(slot)
+            if a is not None and id(a) not in used:
+                placed.append(a)
+                used.add(id(a))
+        rest = [a for a in actions if not a.isSeparator() and id(a) not in used]
 
         tb.clear()
-        for _, act in indexed:
-            tb.addAction(act)
+        for item in placed + rest:
+            if item is None:
+                if seps:
+                    tb.addAction(seps.pop(0))
+                else:
+                    tb.addSeparator()
+            else:
+                tb.addAction(item)
+        for s in seps:                           # no longer wanted
+            s.deleteLater()
 
     def _restore_toolbar_memberships(self):
         """

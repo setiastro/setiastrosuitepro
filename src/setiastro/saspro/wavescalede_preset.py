@@ -38,13 +38,49 @@ class WaveScaleDSEPresetDialog(QDialog):
         self.amount.setRange(0, 100)
         self.amount.setSuffix(" %")
         self.amount.setValue(int(round(clamp_amount(p.get("amount", 1.0)) * 100)))
-        self.amount.setToolTip(self.tr("Blend with the original image: 100% is the full effect, 0% leaves it unchanged."))
 
         f.addRow(self.tr("Number of Scales:"), self.n_scales)
         f.addRow(self.tr("Boost Factor:"), self.boost)
         f.addRow(self.tr("Mask Gamma:"), self.gamma)
         f.addRow(self.tr("Iterations:"), self.iters)
         f.addRow(self.tr("Amount:"), self.amount)
+
+        # Same wording as the WaveScale Dark Enhancer dialog's tooltips.
+        tips = (
+            (self.n_scales, self.tr(
+                "Number of Scales (2-10)\n\n"
+                "How many wavelet detail layers the luminance is split into. Each layer holds "
+                "detail about twice the size of the one before (1, 2, 4, 8 px...). The finest "
+                "layer (about 1 px, mostly noise) is never boosted, so 6 scales work on dark "
+                "structure from about 2 to 32 px.\n\n"
+                "Higher -> larger dark structures enhanced. Default: 6.")),
+            (self.boost, self.tr(
+                "Boost Factor (0.10-10.00)\n\n"
+                "Strength of the shadow contrast boost: dark detail is pushed darker where "
+                "the Dark Mask is white.\n\n"
+                "1.0 = no change; below 1.0 softens shadow contrast; 3-5 is the usual range; "
+                "above ~7 can look cut out. Default: 5.00.")),
+            (self.gamma, self.tr(
+                "Mask Gamma (0.10-10.00)\n\n"
+                "Shapes the Dark Mask shown in its own window.\n\n"
+                "Higher -> only the strongest dark features, such as prominent dust lanes. "
+                "Lower -> spreads into subtler shadow texture. Default: 1.00.")),
+            (self.iters, self.tr(
+                "Iterations (1-10)\n\n"
+                "How many times the whole enhancement runs. The mask is rebuilt from the result "
+                "each time, so later passes reach detail the first one revealed.\n\n"
+                "Higher -> deeper and slower; above 5 rarely helps. Default: 2.")),
+            (self.amount, self.tr(
+                "Amount (0-100%)\n\n"
+                "Blends the finished result with the original image. 100% is the "
+                "full effect, 0% leaves the image unchanged.\n\n"
+                "Default: 100%.")),
+        )
+        for w, tip in tips:
+            w.setToolTip(tip)
+            lab = f.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(tip)
 
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
@@ -120,7 +156,10 @@ def run_wavescalede_via_preset(main, preset: dict | None = None, target_doc=None
     main, doc, _dm = normalize_headless_main(main, target_doc)
     if doc is None or getattr(doc, "image", None) is None:
         from PyQt6.QtCore import QCoreApplication
-        QMessageBox.warning(main or None, QCoreApplication.translate("WaveScaleDSEPresetDialog", "WaveScale Dark Enhancer"), QCoreApplication.translate("WaveScaleDSEPresetDialog", "Load an image first."))
+        QMessageBox.warning(main or None, QCoreApplication.translate("WaveScaleDSEPresetDialog", "WaveScale Dark Enhancer"), QCoreApplication.translate(
+            "WaveScaleDSEPresetDialog",
+            "Open an image first (File > Open, or drag a file onto SASpro), "
+            "then click its window so it is the active image."))
         return
 
     # pull & normalize image like the dialog
@@ -195,6 +234,15 @@ def run_wavescalede_via_preset(main, preset: dict | None = None, target_doc=None
         from PyQt6.QtCore import QCoreApplication
         QMessageBox.critical(main, QCoreApplication.translate("WaveScaleDSEPresetDialog", "WaveScale Dark Enhancer"), QCoreApplication.translate("WaveScaleDSEPresetDialog", "Failed to write to document:\n{0}").format(e))
         return
+    # process console: the same lines as the dialog's Apply (shortcut drops, bundles)
+    try:
+        from .wavescalede import _describe_dse
+        _describe_dse({"n_scales": n_scales, "boost": boost, "mask_gamma": mgamma,
+                       "iterations": iters, "masked": doc_mask is not None,
+                       "mask_mean": float(np.mean(_mask_used[::4, ::4], dtype=np.float64))},
+                      amount, was_mono)
+    except Exception:
+        pass
     if mask_out is not None:
         mask_out.append(np.asarray(_mask_used, dtype=np.float32))
 

@@ -16,6 +16,7 @@ from setiastro.saspro.resources import starnet_path
 
 from setiastro.saspro.syqon_paths import syqon_prism_model_path
 from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.denoise_engines.syqon_prism_engine import (
     prism_denoise_rgb01,
     clear_prism_models_cache,
@@ -36,6 +37,13 @@ from setiastro.saspro.resources import starnet_path, get_icons
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("SyQonTools", text)
+
+
+def _set_tip(text: str, *widgets) -> None:
+    """One tooltip on a control and the labels that name it (None is skipped)."""
+    for w in widgets:
+        if w is not None:
+            w.setToolTip(text)
 
 
 class _WorkerCloseGuardMixin:
@@ -63,15 +71,19 @@ class _WorkerCloseGuardMixin:
         thr = getattr(self, "proc_thr", None)
         if thr is None or not thr.isRunning():
             return True
-        reply = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        reply = ask_action(
             self,
             self.tr("{0} Running").format(self._WORKER_LABEL),
-            self.tr("{0} is still processing.\n\n"
-            "Cancel it and close? (May take a moment to finish the current tile.)").format(self._WORKER_LABEL),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            self.tr("{0} is still processing.").format(self._WORKER_LABEL),
+            [Action("keep", self.tr("Keep Processing"), "recommended",
+                    self.tr("Leaves this window open until the run finishes.")),
+             Action("stop", self.tr("Stop and Close"), "risky",
+                    self.tr("Cancels the run (it may take a moment to finish the current "
+                            "tile) and closes. This run's result is lost."))],
+            icon="question",
         )
-        if reply != QMessageBox.StandardButton.Yes:
+        if reply != "stop":
             return False
         self._stop_worker_blocking()
         return True
@@ -155,7 +167,8 @@ class SyQonToolsDialog(QDialog):
         lay = QVBoxLayout(self)
 
         top = QHBoxLayout()
-        top.addWidget(QLabel(self.tr("Tool family:")))
+        lbl_family = QLabel(self.tr("Tool family:"))
+        top.addWidget(lbl_family)
         self.cmb_family = QComboBox(self)
         # Studio is the consolidated path (single SyQon neural CLI). The legacy
         # per-tool families below it are retained for backward compatibility.
@@ -163,6 +176,10 @@ class SyQonToolsDialog(QDialog):
         self.cmb_family.addItem(self.tr("Starless (legacy)"), userData="starless")
         self.cmb_family.addItem(self.tr("Denoise (legacy)"), userData="denoise")
         self.cmb_family.addItem(self.tr("Sharpening (legacy)"), userData="sharpening")
+        _set_tip(self.tr(
+            "Studio runs every SyQon model through the SyQon Studio app, which must be "
+            "installed. The legacy entries run SyQon model files you install into SASpro yourself."),
+            self.cmb_family, lbl_family)
         top.addWidget(self.cmb_family, 1)
         lay.addLayout(top)
 
@@ -185,6 +202,9 @@ class SyQonToolsDialog(QDialog):
 
         btns = QHBoxLayout()
         self.btn_launch = QPushButton(self.tr("Open Tool"), self)
+        self.btn_launch.setToolTip(self.tr(
+            "Runs the selected tool on the active image. The result replaces the image; "
+            "Ctrl+Z undoes it."))
         self.btn_close = QPushButton(self.tr("Close"), self)
         self.btn_launch.clicked.connect(self._launch_selected_tool)
         self.btn_close.clicked.connect(self.reject)
@@ -281,8 +301,18 @@ class SyQonToolsDialog(QDialog):
     def _launch_selected_tool(self):
         doc = self.get_active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("SyQon Tools"), self.tr("No active image."))
-            return
+            # Offer File > Open (the main window's prompt); once an image is
+            # open, process it.
+            prompt = getattr(self.parent(), "_prompt_open_image", None)
+            if callable(prompt):
+                if not prompt("SyQon Tools"):
+                    return
+                doc = self.get_active_doc()
+            if doc is None or getattr(doc, "image", None) is None:
+                if not callable(prompt):
+                    from setiastro.saspro.widgets.action_prompt import offer_open_image
+                    offer_open_image(self, self.tr("SyQon Tools"))
+                return
 
         key = self.cmb_family.currentData()
 
@@ -319,7 +349,9 @@ class SyQonToolsDialog(QDialog):
         # of the same view doesn't wipe in-progress settings).
         if current is self.page_starless:
             emb = getattr(self.page_starless, "_embedded_dlg", None)
-            if emb is not None and getattr(emb, "doc", None) is not doc:
+            # emb is None: the page opened with no image and is still empty;
+            # this is the first image to build it for.
+            if emb is None or getattr(emb, "doc", None) is not doc:
                 # Defer the rebuild. currentDocumentChanged can be emitted
                 # synchronously from INSIDE the embedded dialog's own finished
                 # handler (the Starless CLI import pushes its result as a new
@@ -382,6 +414,13 @@ class _SyQonStarlessHubPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         self._lay = lay
+        # Shown until an image is active; the Starless controls then replace it.
+        self._lbl_no_image = QLabel(self.tr(
+            "Open an image (File > Open), or click an image window, to use SyQon Starless "
+            "here."), self)
+        self._lbl_no_image.setWordWrap(True)
+        self._lbl_no_image.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lay.addWidget(self._lbl_no_image)
 
     def ensure_embedded(self, main, doc):
         """
@@ -410,6 +449,7 @@ class _SyQonStarlessHubPage(QWidget):
             pass
 
         self._embedded_dlg = dlg
+        self._lbl_no_image.hide()
         self._lay.addWidget(dlg)
         dlg.show()
 
@@ -432,6 +472,11 @@ class _SyQonStarlessHubPage(QWidget):
         main, doc = pending
         emb = self._embedded_dlg
         if emb is None:
+            # Nothing embedded yet (no image when the page was shown): build it.
+            try:
+                self.ensure_embedded(main, doc)
+            except Exception:
+                pass
             return
         # Don't rip the dialog out from under a running worker (also a qFatal).
         thr = getattr(emb, "proc_thr", None)
@@ -497,6 +542,10 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         self.cmb_model.addItem(self.tr("Prism Deep (paid)"), userData="prism_deep")
         self.cmb_model.currentIndexChanged.connect(self._on_model_changed)
         form.addRow(self.tr("Model:"), self.cmb_model)
+        _set_tip(self.tr(
+            "Which Prism denoise model to run. Mini is free; Deep is bought from SyQon. "
+            "Install each one once with the buttons below."),
+            self.cmb_model, form.labelForField(self.cmb_model))
 
         self.lbl_model_path = QLabel("", self)
         self.lbl_model_path.setWordWrap(True)
@@ -507,6 +556,18 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         self.btn_install = QPushButton(self.tr("Install Downloaded Model..."), self)
         self.btn_remove = QPushButton(self.tr("Remove Model"), self)
         self.btn_clear_cache = QPushButton(self.tr("Clear AI Cache"), self)
+        self.btn_buy.setToolTip(self.tr(
+            "Opens the selected model's download page in your web browser (Prism Deep is "
+            "bought from SyQon). Then click Install Downloaded Model... and pick the file."))
+        self.btn_install.setToolTip(self.tr(
+            "Pick the model file you downloaded; SASpro copies it into its own model folder. "
+            "Prism Deep must be the file named prism_sas395.pt."))
+        self.btn_remove.setToolTip(self.tr(
+            "Deletes SASpro's installed copy of the selected model. The file you downloaded "
+            "is not touched."))
+        self.btn_clear_cache.setToolTip(self.tr(
+            "Frees the Prism and Axiom models SASpro keeps loaded in memory. The next run "
+            "loads them again, so it starts slower."))
 
         self.btn_buy.clicked.connect(self._open_buy_page)
         self.btn_install.clicked.connect(self._install_model)
@@ -519,6 +580,9 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         btn_row.addWidget(self.btn_clear_cache)
         self.chk_live_preview = QCheckBox(self.tr("Live tile preview (slower)"), self)
         self.chk_live_preview.setChecked(False)
+        self.chk_live_preview.setToolTip(self.tr(
+            "Opens a window that shows each tile as Prism finishes it, so you can watch "
+            "the run. Makes processing slower."))
         lay.addWidget(self.chk_live_preview)
 
         self.preview_win = None
@@ -548,6 +612,18 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         default_pad = max(int(self.settings.value("syqon/prism_overlap", 64)), 32)
         self.spin_pad.setValue(int(self.settings.value("syqon/prism_pad", default_pad)))
         form.addRow(self.tr("Edge pad (px):"), self.spin_pad)
+        _set_tip(self.tr(
+            "The image is processed in square tiles of this size, in pixels. Larger tiles "
+            "need more GPU memory; lower it if a run fails for lack of memory. Typical 512."),
+            self.spin_tile, form.labelForField(self.spin_tile))
+        _set_tip(self.tr(
+            "Pixels each tile shares with its neighbors, blended to hide seams. "
+            "Higher = smoother seams, slower. Typical 64."),
+            self.spin_overlap, form.labelForField(self.spin_overlap))
+        _set_tip(self.tr(
+            "Mirrors this many pixels around the image border before tiling so edge tiles "
+            "have context; they are cropped off afterward. 0 = no padding. Typical: same as Overlap."),
+            self.spin_pad, form.labelForField(self.spin_pad))
 
         pad_help = QLabel(self.tr(
             "Pads edges before tiling (reflect) to prevent border artifacts.\n"
@@ -567,6 +643,13 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_mtf_median.setDecimals(3)
         self.spin_mtf_median.setValue(float(self.settings.value("syqon/prism_mtf_target_median", 0.10)))
         form.addRow(self.tr("Temp stretch target median:"), self.spin_mtf_median)
+        self.chk_mtf.setToolTip(self.tr(
+            "Stretches a linear image before Prism sees it and undoes the stretch on the "
+            "result, so the image stays linear. Turn off only if the image is already stretched."))
+        _set_tip(self.tr(
+            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
+            "Higher = brighter image fed to the model. Typical 0.10."),
+            self.spin_mtf_median, form.labelForField(self.spin_mtf_median))
         saved_strength = float(self.settings.value("syqon/prism_strength", 0.85))
 
         self.sld_strength = QSlider(Qt.Orientation.Horizontal, self)
@@ -608,11 +691,18 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         strength_lay.addWidget(self.spin_strength)
 
         form.addRow(self.tr("Strength:"), strength_row)
+        _set_tip(self.tr(
+            "Blend of the denoised result with the original: 1.00 = fully denoised, "
+            "0 = unchanged. Lower keeps more of the original grain. Typical 0.85."),
+            self.sld_strength, self.spin_strength, form.labelForField(strength_row))
 
         self.chk_mtf.toggled.connect(lambda on: self.spin_mtf_median.setEnabled(bool(on)))
         self.spin_mtf_median.setEnabled(self.chk_mtf.isChecked())
         self.chk_amp = QCheckBox(self.tr("Use AMP (mixed precision)"), self)
         self.chk_amp.setChecked(bool(self.settings.value("syqon/prism_use_amp", False, type=bool)))
+        self.chk_amp.setToolTip(self.tr(
+            "Runs the model at 16-bit precision on NVIDIA and Apple Silicon GPUs: faster "
+            "and uses less GPU memory. Has no effect on other devices."))
         form.addRow("", self.chk_amp)
 
         lay.addWidget(box)
@@ -798,6 +888,12 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
         except Exception:
             return False
 
+    def _point_at_install(self):
+        """The selected model is missing: take the user to the install button."""
+        point_at(self.btn_install, self.tr(
+            "The selected Prism model is not installed. Click Get Model Here... to download "
+            "it, then click Install Downloaded Model... and pick the downloaded file."))
+
 
     def _on_model_changed(self, *_):
         self.settings.setValue("syqon/prism_model_kind", self.model_kind())
@@ -901,13 +997,17 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
 
         # Prism Deep: only accept the exact required filename
         if required_name is not None and src.name != required_name:
-            QMessageBox.warning(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(
                 self,
                 "SyQon Prism",
                 self.tr("Invalid Prism Deep model selected.\n\n"
                 "Expected filename:\n{0}\n\n"
-                "Selected filename:\n{1}").format(required_name, src.name)
-            )
+                "Selected filename:\n{1}").format(required_name, src.name),
+                [Action("pick", self.tr("Choose Another File…"), "recommended",
+                        self.tr("Pick {0} and install it.").format(required_name))],
+            ) == "pick":
+                self._install_model()
             return
 
         base_dir = self._model_base_dir()
@@ -938,14 +1038,19 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
             return
 
 
-        reply = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        reply = ask_action(
             self,
             self.tr("Remove Model"),
             self.tr("Remove the installed Prism model from disk?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
+            [Action("keep", self.tr("Keep Model"), "recommended",
+                    self.tr("Leaves the model installed.")),
+             Action("remove", self.tr("Remove Model"), "risky",
+                    self.tr("Deletes the installed model file. To use it again, install "
+                            "it again from the file you downloaded."))],
+            icon="question",
         )
-        if reply != QMessageBox.StandardButton.Yes:
+        if reply != "remove":
             return
 
         try:
@@ -1115,11 +1220,12 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
 
     def process_document(self, doc, main):
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, "SyQon Prism", self.tr("No active image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, "SyQon Prism")
             return
 
         if not self._have_model():
-            QMessageBox.warning(self, "SyQon Prism", self.tr("Model is not installed. Install it first."))
+            self._point_at_install()
             return
 
         self.doc = doc
@@ -1161,9 +1267,9 @@ class _SyQonDenoiseHubPage(_WorkerCloseGuardMixin, QWidget):
 
         installed = self._installed_model_path()
         if installed is None:
-            QMessageBox.warning(self, "SyQon Prism", self.tr("Model is not installed. Install it first."))
             self._set_busy(False)
             self._refresh_state()
+            self._point_at_install()
             return
 
         ckpt_path = str(installed)
@@ -1295,6 +1401,10 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
             lambda *_: self.settings.setValue("syqon/parallax_mode", self.mode())
         )
         form.addRow(self.tr("Mode:"), self.cmb_mode)
+        _set_tip(self.tr(
+            "Which Parallax model set to run. Natural and Defined are separate sets with "
+            "different looks; each needs its own model files, installed in its column below."),
+            self.cmb_mode, form.labelForField(self.cmb_mode))
 
         # Six install rows in a 2-column grid: Classic left, Aesthetics right
         from PyQt6.QtWidgets import QGridLayout
@@ -1309,6 +1419,8 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
             l = QLabel(text, self)
             l.setStyleSheet("color:#8e8e93; font-size:10px; font-weight:bold;")
             return l
+
+        self._install_btns = {}   # setting key -> its Install… button (for point_at)
 
         def _build_row(attr_lbl, row_label, setting_key, canonical_name):
             saved = str(self.settings.value(setting_key, "", type=str) or "")
@@ -1325,6 +1437,11 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
             btn_r = QPushButton(self.tr("Remove"), self)
             btn_i.setFixedWidth(72)
             btn_r.setFixedWidth(62)
+            btn_i.setToolTip(self.tr(
+                "Pick the downloaded {0} model file (.pth or .pt) for this model set. "
+                "SASpro copies it into its own model folder.").format(row_label))
+            btn_r.setToolTip(self.tr("Deletes SASpro's installed copy of this model."))
+            self._install_btns[setting_key] = btn_i
             btn_i.clicked.connect(self._make_install_fn(setting_key, status_lbl, canonical_name))
             btn_r.clicked.connect(self._make_remove_fn(setting_key, status_lbl, row_label))
 
@@ -1365,6 +1482,12 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         self.btn_buy.clicked.connect(self._open_buy_page)
         self.btn_clear_cache = QPushButton(self.tr("Clear AI Cache"), self)
         self.btn_clear_cache.clicked.connect(self._clear_ai_cache)
+        self.btn_buy.setToolTip(self.tr(
+            "Opens SyQon's Parallax page in your web browser, where the model files are "
+            "available. Then click Install… on each row to add them."))
+        self.btn_clear_cache.setToolTip(self.tr(
+            "Frees the Parallax models SASpro keeps loaded in memory. The next run loads "
+            "them again, so it starts slower."))
         ar.addWidget(self.btn_buy)
         ar.addWidget(self.btn_clear_cache)
         ar.addStretch(1)
@@ -1384,6 +1507,9 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
  
         self.chk_correction = QCheckBox(self.tr("Aberration correction"), self)
         self.chk_correction.setChecked(bool(self.settings.value("syqon/parallax_correct", True, type=bool)))
+        self.chk_correction.setToolTip(self.tr(
+            "Runs the Correction model first, which fixes star shapes distorted by the "
+            "optics (aberrations). Needs the Correction model for the selected mode."))
         stages_lay.addWidget(self.chk_correction)
 
         star_lbl = QLabel(self.tr("Star reduction (0=off, 1–10):"), self)
@@ -1391,13 +1517,10 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_star.setRange(0, 10)
         self.spin_star.setValue(int(self.settings.value("syqon/parallax_star_level", 3)))
         self.spin_star.setFixedWidth(60)
-        self.spin_star.setToolTip(self.tr(
-            "0 = disabled\n"
-            "1–6 = direct model strength\n"
-            "7–10 = hybrid neural-morphological star reduction (model run at "
-            "safe level 5, plus escalating morphological erosion of flagged "
-            "star cores; 10 = stars nearly removed)"
-        ))
+        _set_tip(self.tr(
+            "How much to shrink stars. 0 = off; 1–6 set the model's strength; 7–10 run the "
+            "model at 5 and then erode the star cores (10 = stars nearly removed). Typical 3."),
+            self.spin_star, star_lbl)
         stages_lay.addWidget(star_lbl)
         stages_lay.addWidget(self.spin_star)
         stages_lay.addStretch(1)
@@ -1416,13 +1539,6 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_sharpen.setSingleStep(0.01)
         self.spin_sharpen.setDecimals(2)
         self.spin_sharpen.setValue(saved_sharpen)
-        self.spin_sharpen.setToolTip(self.tr(
-            "0% = off, 100% = full model-strength sharpen, 200% = double "
-            "strength.\n"
-            "Above 100% extrapolates beyond the model's output (more "
-            "aggressive; higher risk of clipping/halos in highlights and "
-            "shadows — result is still clamped to [0,1])."
-        ))
         self.spin_sharpen.setFixedWidth(62)
  
         self._syncing_sharpen = False
@@ -1450,6 +1566,11 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         sharpen_lay.addWidget(self.spin_sharpen)
  
         form.addRow(self.tr("Sharpen strength:"), sharpen_row)
+        _set_tip(self.tr(
+            "How strongly the Sharpen model is applied: 0 = off, 1.00 = the model's full "
+            "result, 2.00 = double. Above 1.00 can clip highlights and shadows or add halos. "
+            "Typical 0.70."),
+            self.sld_sharpen, self.spin_sharpen, form.labelForField(sharpen_row))
 
         # Tiling
         self.spin_tile = QSpinBox(self)
@@ -1466,6 +1587,18 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_pad.setRange(0, 2048)
         self.spin_pad.setValue(int(self.settings.value("syqon/parallax_pad", 96)))
         form.addRow(self.tr("Edge pad (px):"), self.spin_pad)
+        _set_tip(self.tr(
+            "The image is processed in square tiles of this size, in pixels. Larger tiles "
+            "need more GPU memory; lower it if a run fails for lack of memory. Typical 512."),
+            self.spin_tile, form.labelForField(self.spin_tile))
+        _set_tip(self.tr(
+            "Pixels each tile shares with its neighbors, blended to hide seams. "
+            "Higher = smoother seams, slower. Typical 64."),
+            self.spin_overlap, form.labelForField(self.spin_overlap))
+        _set_tip(self.tr(
+            "Mirrors this many pixels around the image border before tiling so edge tiles "
+            "have context; they are cropped off afterward. 0 = no padding. Typical: same as Overlap."),
+            self.spin_pad, form.labelForField(self.spin_pad))
 
         self.cmb_batch = QComboBox(self)
         for label in ("Auto", "1", "2", "4", "8"):
@@ -1474,14 +1607,12 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         bidx = self.cmb_batch.findData(saved_batch)
         if bidx >= 0:
             self.cmb_batch.setCurrentIndex(bidx)
-        self.cmb_batch.setToolTip(self.tr(
-            "Number of tiles fed to the model per forward pass.\n"
-            "Auto — chosen from tile size + GPU VRAM (recommended).\n"
-            "Higher = faster on native GPUs (CUDA/MPS/XPU) with enough VRAM,\n"
-            "but can OOM if tile size and image are large.\n"
-            "CPU always runs at 1; DirectML is capped at 2."
-        ))
         form.addRow(self.tr("Batch size:"), self.cmb_batch)
+        _set_tip(self.tr(
+            "How many tiles the GPU processes at once. Auto picks from the tile size and GPU "
+            "memory. Higher can be faster on a GPU with plenty of memory but may run out of "
+            "it. CPU always uses 1; DirectML at most 2."),
+            self.cmb_batch, form.labelForField(self.cmb_batch))
 
         pad_help = QLabel(self.tr("Pads edges before tiling (reflect) to prevent border artifacts.\nTypical: overlap or overlap+32. 0 disables padding."))
         pad_help.setWordWrap(True)
@@ -1499,6 +1630,13 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_mtf.setDecimals(3)
         self.spin_mtf.setValue(float(self.settings.value("syqon/parallax_mtf_target", 0.15)))
         form.addRow(self.tr("Temp stretch target median:"), self.spin_mtf)
+        self.chk_mtf.setToolTip(self.tr(
+            "Stretches a linear image before Parallax sees it and undoes the stretch on the "
+            "result, so the image stays linear. Turn off only if the image is already stretched."))
+        _set_tip(self.tr(
+            "Background brightness the temporary stretch aims for, on a 0-1 scale. "
+            "Higher = brighter image fed to the model. Typical 0.15."),
+            self.spin_mtf, form.labelForField(self.spin_mtf))
 
         self.chk_mtf_linked = QCheckBox(self.tr("Linked stretch (preserves star colors — use if already color calibrated)"), self)
         self.chk_mtf_linked.setChecked(bool(self.settings.value("syqon/parallax_mtf_linked", False, type=bool)))
@@ -1705,12 +1843,17 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
             p = str(self.settings.value(setting_key, "", type=str) or "")
             if not p:
                 return
-            reply = QMessageBox.question(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            reply = ask_action(
                 self, self.tr("Remove Model"), self.tr("Remove the installed {0} from disk?").format(display),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
+                [Action("keep", self.tr("Keep Model"), "recommended",
+                        self.tr("Leaves the model installed.")),
+                 Action("remove", self.tr("Remove Model"), "risky",
+                        self.tr("Deletes the installed model file. To use it again, install "
+                                "it again from the file you downloaded."))],
+                icon="question",
             )
-            if reply != QMessageBox.StandardButton.Yes:
+            if reply != "remove":
                 return
             try:
                 Path(p).unlink(missing_ok=True)
@@ -1739,6 +1882,11 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         p = str(self.settings.value(key, "", type=str) or "")
         return p if (p and Path(p).exists()) else None
  
+    def _point_at_install(self, variant: str, text: str):
+        """A stage's model is missing: take the user to its Install… button."""
+        btn = self._install_btns.get(self._key_for(variant)) or self.btn_buy
+        point_at(btn, text)
+
     def correction_model_path(self)  -> str | None: return self._model_path(self._key_for("correction"))
     def star_reduce_model_path(self) -> str | None: return self._model_path(self._key_for("star_reduce"))
     def sharpen_model_path(self)     -> str | None: return self._model_path(self._key_for("sharpen"))
@@ -1873,7 +2021,8 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
 
     def process_document(self, doc, main):
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, "SyQon Parallax", self.tr("No active image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, "SyQon Parallax")
             return
 
         do_correct    = bool(self.chk_correction.isChecked())
@@ -1881,16 +2030,27 @@ class _SyQonSharpenHubPage(_WorkerCloseGuardMixin, QWidget):
         sharpen_alpha = float(self.spin_sharpen.value())
 
         if not do_correct and star_level == 0 and sharpen_alpha <= 0.0:
-            QMessageBox.warning(self, "SyQon Parallax", self.tr("Enable at least one processing stage."))
+            point_at(self.chk_correction, self.tr(
+                "Turn on at least one stage: tick Aberration correction, set Star reduction "
+                "above 0, or raise Sharpen strength above 0."))
             return
         if do_correct and self.correction_model_path() is None:
-            QMessageBox.warning(self, "SyQon Parallax", self.tr("Correction model not installed."))
+            self._point_at_install("correction", self.tr(
+                "The Correction model for {0} mode is not installed. Click Get Models Here… to "
+                "obtain it, then click Install… on its row, or untick Aberration correction."
+            ).format(self.cmb_mode.currentText()))
             return
         if star_level > 0 and self.star_reduce_model_path() is None:
-            QMessageBox.warning(self, "SyQon Parallax", self.tr("Star reduction model not installed."))
+            self._point_at_install("star_reduce", self.tr(
+                "The Star reduction model for {0} mode is not installed. Click Get Models Here… "
+                "to obtain it, then click Install… on its row, or set Star reduction to 0."
+            ).format(self.cmb_mode.currentText()))
             return
         if sharpen_alpha > 0.0 and self.sharpen_model_path() is None:
-            QMessageBox.warning(self, "SyQon Parallax", self.tr("Sharpen model not installed."))
+            self._point_at_install("sharpen", self.tr(
+                "The Sharpen model for {0} mode is not installed. Click Get Models Here… to "
+                "obtain it, then click Install… on its row, or set Sharpen strength to 0."
+            ).format(self.cmb_mode.currentText()))
             return
  
         self.doc  = doc
@@ -2268,7 +2428,8 @@ def run_syqon_tools_via_preset(main, doc, preset: dict | None = None):
     family = str(preset.get("family", "denoise") or "denoise").strip().lower()
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.information(main, _tr("SyQon Tools"), _tr("No active image."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("SyQon Tools"))
         return
 
     if family == "studio":
@@ -2342,23 +2503,32 @@ def _run_syqon_parallax_headless(main, doc, preset: dict | None = None):
     def _installed(variant):
         p = str(settings.value(_keys[variant], "", type=str) or "")
         return p if (p and Path(p).exists()) else None
-    # Validate model paths
+    # Validate model paths. The page calls the classic set "Natural" and the
+    # aesthetics set "Defined".
+    mode_name = _tr("Defined") if mode == "aesthetics" else _tr("Natural")
     if do_correct and _installed("correction") is None:
         QMessageBox.warning(main, "SyQon Parallax",
-                            _tr("Correction model ({0}) not installed. Install it from the SyQon Tools hub.").format(mode))
+                            _tr("The Parallax Correction model for {0} mode is not installed. "
+                                "Open Smart Tools > SyQon Tools, choose Sharpening (legacy) as "
+                                "the tool family, and click Install… on its row.").format(mode_name))
         return
     if star_level > 0 and _installed("star_reduce") is None:
         QMessageBox.warning(main, "SyQon Parallax",
-                            _tr("Star reduction model ({0}) not installed. Install it from the SyQon Tools hub.").format(mode))
+                            _tr("The Parallax Star reduction model for {0} mode is not installed. "
+                                "Open Smart Tools > SyQon Tools, choose Sharpening (legacy) as "
+                                "the tool family, and click Install… on its row.").format(mode_name))
         return
     if sharpen_alpha > 0.0 and _installed("sharpen") is None:
         QMessageBox.warning(main, "SyQon Parallax",
-                            _tr("Sharpen model ({0}) not installed. Install it from the SyQon Tools hub.").format(mode))
+                            _tr("The Parallax Sharpen model for {0} mode is not installed. "
+                                "Open Smart Tools > SyQon Tools, choose Sharpening (legacy) as "
+                                "the tool family, and click Install… on its row.").format(mode_name))
         return
 
     if not do_correct and star_level == 0 and sharpen_alpha <= 0.0:
         QMessageBox.warning(main, "SyQon Parallax",
-                            _tr("No stages enabled in preset. Enable at least one."))
+                            _tr("This preset has every Parallax stage turned off. Turn on at "
+                                "least one stage in SyQon Tools and drag a new shortcut from there."))
         return
  
     # Prepare image
@@ -2532,8 +2702,10 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
         exe = find_studio_cli(settings) or ""
     if not exe or not os.path.isfile(exe):
         QMessageBox.warning(main, "SyQon Studio",
-                            _tr("SyQon Studio CLI not found. Open SyQon Tools → Studio and "
-                            "click Locate… to select syqon-cli first."))
+                            _tr("SyQon Studio was not found. Install SyQon Studio and sign in, "
+                                "then open Smart Tools > SyQon Tools, choose Studio (all models) "
+                                "as the tool family, and click Locate… to select syqon-cli "
+                                "(syqon-cli.exe on Windows)."))
         return
 
     # Parallax needs at least one stage.
@@ -2543,7 +2715,8 @@ def _run_syqon_studio_headless(main, doc, preset: dict | None = None):
         bool(preset.get("studio_px_deblur", True)),
     )):
         QMessageBox.warning(main, "SyQon Studio",
-                            _tr("Parallax needs at least one stage enabled."))
+                            _tr("This preset has every Parallax stage turned off. Turn on at "
+                                "least one stage in SyQon Tools and drag a new shortcut from there."))
         return
 
     # The image exactly as the document holds it, as the Studio page sends it:
@@ -2706,7 +2879,10 @@ def _run_syqon_prism_headless(main, doc, preset: dict | None = None):
             model_path = _canon
     if model_path is None:
         QMessageBox.warning(main, "SyQon Prism",
-            _tr("Model ({0}) is not installed. Install it first from the SyQon Tools hub.").format(model_kind))
+            _tr("The {0} model is not installed. Open Smart Tools > SyQon Tools, choose "
+                "Denoise (legacy) as the tool family, then use the Get Model Here... and "
+                "Install Downloaded Model... buttons.").format(
+                    "Prism Deep" if model_kind == "prism_deep" else "Prism Mini"))
         return
 
     src = np.asarray(doc.image).astype(np.float32, copy=False)

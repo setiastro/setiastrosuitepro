@@ -95,10 +95,18 @@ from setiastro.saspro.syqon_tools import (
 
 # Stars-only / gradient side-products are pushed into a new view.
 from setiastro.saspro.remove_stars import _push_as_new_doc, _extract_stars_only
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("SyQonStudio", text)
+
+
+def _set_tip(text: str, *widgets) -> None:
+    """One tooltip on a control and the labels that name it (None is skipped)."""
+    for w in widgets:
+        if w is not None:
+            w.setToolTip(text)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -439,17 +447,22 @@ def build_studio_argv(
 # Failure-contract exit codes → human text (developer docs §"Failure contract").
 # 20 is the GUI-editor cancel code; we treat it as a user cancel (not an error)
 # before this map is ever consulted, but it's listed here for completeness.
+# Display text: marked here, translated where it is looked up ("SyQonStudio").
 _EXIT_MESSAGES = {
-    1: "SyQon CLI reported a general error. The original image was kept.",
-    2: ("Invalid option or incompatible domain. Try declaring the input domain "
-        "explicitly (Linear / Non-linear) — some models require linear input."),
-    3: "Input/output path error (existence, permissions, or overwrite policy).",
-    4: ("Authentication or entitlement denied. Sign in through SyQon Studio and "
-        "confirm this model is included with your account."),
-    5: "Inference failed — no output was produced.",
-    6: "Output encoding failed. Try a different precision or destination.",
-    7: "The Studio editor failed to launch, crashed, or could not hand the image back. Check the Studio installation.",
-    20: "Cancelled from the SyQon Studio editor.",
+    1: QT_TRANSLATE_NOOP("SyQonStudio", "SyQon CLI reported a general error. The original image was kept."),
+    2: QT_TRANSLATE_NOOP("SyQonStudio",
+        "The model could not take this input: an option or the input domain does not suit it. "
+        "Set Input domain to Linear or Non-linear in SyQon Tools and run again; some models "
+        "need linear input."),
+    3: QT_TRANSLATE_NOOP("SyQonStudio", "Input/output path error (existence, permissions, or overwrite policy)."),
+    4: QT_TRANSLATE_NOOP("SyQonStudio",
+        "SyQon Studio did not allow this model: you are not signed in, or your account does "
+        "not include it. Open SyQon Studio, sign in, and check that this model is part of "
+        "your license."),
+    5: QT_TRANSLATE_NOOP("SyQonStudio", "Inference failed — no output was produced."),
+    6: QT_TRANSLATE_NOOP("SyQonStudio", "Output encoding failed. Try a different precision or destination."),
+    7: QT_TRANSLATE_NOOP("SyQonStudio", "The Studio editor failed to launch, crashed, or could not hand the image back. Check the Studio installation."),
+    20: QT_TRANSLATE_NOOP("SyQonStudio", "Cancelled from the SyQon Studio editor."),
 }
 
 
@@ -942,7 +955,8 @@ class _SyQonStudioCLIThread(QThread):
                     raise RuntimeError("__cancelled__")
 
                 if rc != 0:
-                    msg = _EXIT_MESSAGES.get(rc, f"SyQon CLI exited with code {rc}.")
+                    msg = (_tr(_EXIT_MESSAGES[rc]) if rc in _EXIT_MESSAGES
+                           else _tr("SyQon CLI exited with code {0}.").format(rc))
                     tail = "\n".join(stderr_lines[-6:]).strip()
                     if tail:
                         msg = f"{msg}\n\n{tail}"
@@ -1073,6 +1087,17 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         cli_row.addWidget(self.btn_validate)
         cli_wrap = QWidget(self); cli_wrap.setLayout(cli_row)
         cli_form.addRow(self.tr("Executable:"), cli_wrap)
+        _set_tip(self.tr(
+            "Where SyQon Studio's command-line tool, syqon-cli, is. It is found automatically "
+            "for a standard SyQon Studio install; if this stays empty, click Locate… to set it."),
+            self.edt_cli, cli_form.labelForField(cli_wrap))
+        self.btn_locate.setToolTip(self.tr(
+            "Choose syqon-cli in the SyQon Studio folder (on Windows usually "
+            "%LOCALAPPDATA%\\Programs\\SyQon Studio\\syqon-cli.exe; on macOS pick SyQon Studio.app). "
+            "SASpro checks it and remembers it."))
+        self.btn_validate.setToolTip(self.tr(
+            "Runs the selected file once to check that it works. With Studio 1.2 or later it "
+            "also lists the models it reports."))
 
         self.lbl_cli_status = QLabel("", self)
         self.lbl_cli_status.setWordWrap(True)
@@ -1080,6 +1105,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         cli_form.addRow("", self.lbl_cli_status)
 
         self.btn_get_studio = QPushButton(self.tr("Get SyQon Studio…"), self)
+        self.btn_get_studio.setToolTip(self.tr(
+            "Opens the SyQon Studio page on syqon.eu in your web browser. Install Studio and "
+            "sign in to your SyQon account; SASpro finds it the next time SyQon Tools opens, "
+            "or click Locate… to set it."))
         self.btn_get_studio.clicked.connect(
             lambda: QDesktopServices.openUrl(QUrl(_STUDIO_BUY_URL))
         )
@@ -1107,6 +1136,11 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             self.cmb_model.addItem(item_text, userData=mid)
         self.cmb_model.currentIndexChanged.connect(self._on_model_changed)
         form.addRow(self.tr("Model:"), self.cmb_model)
+        _set_tip(self.tr(
+            "Which SyQon model to run. Free models need a signed-in Studio account; Licensed "
+            "ones must be included in your SyQon license. Studio Editor opens Studio's own "
+            "window instead."),
+            self.cmb_model, form.labelForField(self.cmb_model))
 
         self.lbl_contract = QLabel("", self)
         self.lbl_contract.setWordWrap(True)
@@ -1120,6 +1154,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.cmb_domain.addItem(self.tr("Non-linear"), userData="nonlinear")
         self.lbl_domain = QLabel(self.tr("Input domain:"), self)
         form.addRow(self.lbl_domain, self.cmb_domain)
+        _set_tip(self.tr(
+            "Whether the image is linear (not yet stretched) or non-linear (stretched). Auto "
+            "reads it from the image's metadata. Set it by hand if SyQon reports a domain error."),
+            self.cmb_domain, self.lbl_domain)
 
         self.spin_tile = QSpinBox(self)
         self.spin_tile.setRange(256, 2048)
@@ -1133,6 +1171,14 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_overlap.setValue(int(self.settings.value("syqon/studio/overlap", 64)))
         self.lbl_overlap = QLabel(self.tr("Overlap:"), self)
         form.addRow(self.lbl_overlap, self.spin_overlap)
+        _set_tip(self.tr(
+            "Prism and Parallax process the image in square tiles of this size, in pixels. "
+            "Larger tiles need more GPU memory. Typical 512."),
+            self.spin_tile, self.lbl_tile)
+        _set_tip(self.tr(
+            "Pixels each tile shares with its neighbors, to hide seams (Prism and Parallax "
+            "only). Higher = smoother seams, slower. Typical 64."),
+            self.spin_overlap, self.lbl_overlap)
 
         # Application (blend) — Prism only
         saved_app = float(self.settings.value("syqon/studio/application", 1.0))
@@ -1163,6 +1209,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         app_lay.addWidget(self.sld_app, 1); app_lay.addWidget(self.spin_app)
         self.lbl_app = QLabel(self.tr("Application (blend):"), self)
         form.addRow(self.lbl_app, app_row)
+        _set_tip(self.tr(
+            "How much of the denoised result to keep: 1.00 = all of it, 0.50 = half original, "
+            "half denoised. Lower keeps more of the original grain."),
+            self.sld_app, self.spin_app, self.lbl_app)
         self._app_row_widget = app_row
 
         lay.addWidget(box)
@@ -1255,9 +1305,16 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         if f >= 0:
             self.cmb_px_family.setCurrentIndex(f)
         form.addRow(self.tr("Family:"), self.cmb_px_family)
+        _set_tip(self.tr(
+            "Which Parallax model set to use: Classic (natural look) or Aesthetics (more "
+            "defined). Parallax Nano has a single set, so this is off for it."),
+            self.cmb_px_family, form.labelForField(self.cmb_px_family))
 
         self.chk_px_correct = QCheckBox(self.tr("Stellar correction / defect repair"), self)
         self.chk_px_correct.setChecked(bool(self.settings.value("syqon/studio/px_correct", True, type=bool)))
+        self.chk_px_correct.setToolTip(self.tr(
+            "Repairs star shapes distorted by the optics (aberrations) and other image "
+            "defects. Runs before star reduction and deblur."))
         form.addRow("", self.chk_px_correct)
 
         red_row = QWidget(self); red_lay = QHBoxLayout(red_row); red_lay.setContentsMargins(0, 0, 0, 0)
@@ -1266,7 +1323,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_px_reduce = QSpinBox(self); self.spin_px_reduce.setRange(0, 10)
         self.spin_px_reduce.setValue(int(self.settings.value("syqon/studio/px_reduce_level", 5)))
         self.spin_px_reduce.setFixedWidth(60)
-        red_lay.addWidget(self.chk_px_reduce); red_lay.addWidget(QLabel(self.tr("level:"), self))
+        lbl_reduce = QLabel(self.tr("level:"), self)
+        _set_tip(self.tr("Shrinks stars. Level 0-10: higher = smaller stars. Typical 5."),
+                 self.chk_px_reduce, self.spin_px_reduce, lbl_reduce)
+        red_lay.addWidget(self.chk_px_reduce); red_lay.addWidget(lbl_reduce)
         red_lay.addWidget(self.spin_px_reduce); red_lay.addStretch(1)
         form.addRow("", red_row)
 
@@ -1277,7 +1337,12 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_px_deblur.setSingleStep(0.05); self.spin_px_deblur.setDecimals(2)
         self.spin_px_deblur.setValue(float(self.settings.value("syqon/studio/px_deblur_strength", 0.5)))
         self.spin_px_deblur.setFixedWidth(70)
-        deb_lay.addWidget(self.chk_px_deblur); deb_lay.addWidget(QLabel(self.tr("strength:"), self))
+        lbl_deblur = QLabel(self.tr("strength:"), self)
+        _set_tip(self.tr(
+            "Sharpens detail by reversing blur (deconvolution). Strength 0-1: higher = sharper, "
+            "with more risk of artifacts. Typical 0.5."),
+            self.chk_px_deblur, self.spin_px_deblur, lbl_deblur)
+        deb_lay.addWidget(self.chk_px_deblur); deb_lay.addWidget(lbl_deblur)
         deb_lay.addWidget(self.spin_px_deblur); deb_lay.addStretch(1)
         form.addRow("", deb_row)
 
@@ -1303,6 +1368,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         if s >= 0:
             self.cmb_ax_stretch.setCurrentIndex(s)
         form.addRow(self.tr("Axiom stretch:"), self.cmb_ax_stretch)
+        _set_tip(self.tr(
+            "How Axiom stretches the image for star removal. Auto: Axiom picks a stretch (for "
+            "linear images). Identity: the image is already stretched. Custom: use the points below."),
+            self.cmb_ax_stretch, form.labelForField(self.cmb_ax_stretch))
 
         cust_row = QWidget(self); cust_lay = QHBoxLayout(cust_row); cust_lay.setContentsMargins(0, 0, 0, 0)
         self.spin_ax_black = QDoubleSpinBox(self); self.spin_ax_black.setRange(0.0, 1.0)
@@ -1314,14 +1383,23 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.spin_ax_white = QDoubleSpinBox(self); self.spin_ax_white.setRange(0.0, 1.0)
         self.spin_ax_white.setDecimals(4); self.spin_ax_white.setSingleStep(0.001)
         self.spin_ax_white.setValue(float(self.settings.value("syqon/studio/ax_white", 1.0)))
+        tip_points = self.tr(
+            "Black point, midtone and white point of the Custom stretch, on a 0-1 scale. "
+            "Used only when Axiom stretch is Custom.")
         for cap, sp in ((self.tr("black"), self.spin_ax_black), (self.tr("mid"), self.spin_ax_mid), (self.tr("white"), self.spin_ax_white)):
-            cust_lay.addWidget(QLabel(cap, self)); cust_lay.addWidget(sp)
+            cap_lbl = QLabel(cap, self)
+            _set_tip(tip_points, cap_lbl, sp)
+            cust_lay.addWidget(cap_lbl); cust_lay.addWidget(sp)
         cust_lay.addStretch(1)
         self._ax_custom_row = cust_row
         form.addRow(self.tr("Custom points:"), cust_row)
+        _set_tip(tip_points, form.labelForField(cust_row))
 
         self.chk_ax_stars = QCheckBox(self.tr("Also create a Stars-Only document"), self)
         self.chk_ax_stars.setChecked(bool(self.settings.value("syqon/studio/ax_make_stars", True, type=bool)))
+        self.chk_ax_stars.setToolTip(self.tr(
+            "Also opens the removed stars as a new image, so you can add them back after "
+            "processing the starless image."))
         form.addRow("", self.chk_ax_stars)
 
         def _toggle_custom(*_):
@@ -1340,6 +1418,8 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         form = QFormLayout(w)
         self.chk_dg_gradient = QCheckBox(self.tr("Also create the extracted-gradient document"), self)
         self.chk_dg_gradient.setChecked(bool(self.settings.value("syqon/studio/dg_make_gradient", False, type=bool)))
+        self.chk_dg_gradient.setToolTip(self.tr(
+            "Also opens the removed gradient as a new image, so you can check what was taken out."))
         form.addRow("", self.chk_dg_gradient)
         note = QLabel(self.tr("Fixed internal contract (tile/overlap managed by the CLI) · linear input."), self)
         note.setWordWrap(True); note.setStyleSheet("color:#8e8e93; font-size:11px;")
@@ -1356,13 +1436,14 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         v = QVBoxLayout(w)
         v.setContentsMargins(0, 0, 0, 0)
         lbl = QLabel(
-            self.tr("Opens the SyQon Studio editor on this image. Pick the model, draw "
-            "an ROI, toggle autostretch (display-only — not baked into the "
-            "result) and dial in processing intensity interactively.\n\n"
+            self.tr("Click <b>Process</b> to open the SyQon Studio editor on the active "
+            "image. In the editor, pick the model, choose a region of interest (ROI), "
+            "toggle autostretch (display only — not baked into the result) and set the "
+            "processing intensity.<br><br>"
             "Click <b>Done</b> in the editor to save and return. "
             "<b>Cancel</b> there (or Cancel here) returns to SASpro with the "
-            "original image unchanged.\n\n"
-            "SASpro is blocked while the editor is open."),
+            "original image unchanged.<br><br>"
+            "SyQon Tools waits until you close the editor."),
             self,
         )
         lbl.setTextFormat(Qt.TextFormat.RichText)
@@ -1372,6 +1453,9 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         # Same setting (and preset key) as the Axiom page's checkbox, so the
         # two always agree.
         self.chk_gui_stars = QCheckBox(self.tr("If the editor removes stars, also create a Stars-Only document"), self)
+        self.chk_gui_stars.setToolTip(self.tr(
+            "When the editor run removes stars, also opens the removed stars as a new image. "
+            "Same setting as on the Axiom models."))
         self.chk_gui_stars.setChecked(self.chk_ax_stars.isChecked())
         self.chk_gui_stars.toggled.connect(self.chk_ax_stars.setChecked)
         self.chk_ax_stars.toggled.connect(self.chk_gui_stars.setChecked)
@@ -1399,7 +1483,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
     def _validate_cli(self):
         path = self._cli_path()
         if not path:
-            self.lbl_cli_status.setText(self.tr("No executable selected."))
+            msg = self.tr("No file selected. Click Locate… and choose syqon-cli in the "
+                          "SyQon Studio folder.")
+            self.lbl_cli_status.setText(msg)
+            point_at(self.btn_locate, msg)
             return
         ok, text = validate_studio_cli(path)
         if ok and not probe_studio(path)["cli"]:        # cached: not run again
@@ -1422,8 +1509,8 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         if not path:
             self.lbl_cli_status.setStyleSheet("color:#ff6b6b;")
             self.lbl_cli_status.setText(self.tr(
-                "SyQon Studio CLI not found. Install SyQon Studio and sign in, then "
-                "click Locate… if it isn't detected automatically."
+                "SyQon Studio was not found. Click Get SyQon Studio… to download it, install "
+                "it and sign in, then reopen SyQon Tools (or click Locate… and select syqon-cli)."
             ))
             return
         if initial:
@@ -1602,13 +1689,15 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
 
     def process_document(self, doc, main):
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, "SyQon Studio", self.tr("No active image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, "SyQon Studio")
             return
 
         exe = self._cli_path()
         if not exe or not os.path.isfile(exe):
-            QMessageBox.warning(self, "SyQon Studio",
-                                self.tr("SyQon Studio CLI not found. Click Locate… to select syqon-cli."))
+            point_at(self.btn_locate, self.tr(
+                "SyQon Studio was not found. Click Locate… and select syqon-cli in the SyQon "
+                "Studio folder, or click Get SyQon Studio… to install it first."))
             return
 
         mid = self.current_model()
@@ -1625,9 +1714,8 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
             self.chk_px_reduce.isChecked(),
             self.chk_px_deblur.isChecked(),
         )):
-            QMessageBox.warning(self, "SyQon Studio",
-                                self.tr("Parallax needs at least one stage enabled "
-                                "(correction, reduction, or deblur)."))
+            point_at(self.chk_px_correct, self.tr(
+                "Turn on at least one Parallax stage: Stellar correction, Star reduction or Deblur."))
             return
 
         self.doc = doc

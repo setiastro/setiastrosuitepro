@@ -9,7 +9,7 @@ import threading as _threading
 from PyQt6.QtCore import QCoreApplication, Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QDialogButtonBox,
-    QGroupBox, QMessageBox, QProgressBar
+    QGroupBox, QMessageBox, QProgressBar, QFileDialog
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
@@ -57,6 +57,8 @@ from setiastro.saspro.bayer_utils import (
     roworder_is_bottom_up as _roworder_is_bottom_up,
 )
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 _RAW_EXTS = (".raf", ".raw", ".rw2", ".arw", ".nef", ".cr2", ".cr3", ".dng", ".orf", ".pef")
 
@@ -485,6 +487,10 @@ class DebayerDialog(QDialog):
         self.dm = doc_manager
         self.doc = active_doc
         self.worker: Optional[_DebayerWorker] = None
+        # True when __init__ already told the user this image can't be
+        # debayered. The opener still calls show() on us, so setVisible()
+        # refuses to appear; callers may also check it before show().
+        self.unusable = False
 
         img = getattr(active_doc, "image", None)
         if img is None:
@@ -493,14 +499,14 @@ class DebayerDialog(QDialog):
 
         # Reject non-mosaic early
         if arr.ndim == 3 and arr.shape[2] >= 3:
-            QMessageBox.information(self, self.tr("Debayer"), self.tr("Image already has 3 channels."))
-            self.setEnabled(False)
-            self.close()
+            QMessageBox.information(self, self.tr("Debayer"), self.tr(
+                "This image already has color (3 channels), so there is nothing to debayer. Debayer "
+                "works on a single-channel raw frame from a one-shot color camera."))
+            self.unusable = True
             return
         if arr.ndim != 2:
             QMessageBox.warning(self, self.tr("Debayer"), self.tr("Only single-channel mosaics can be debayered."))
-            self.setEnabled(False)
-            self.close()
+            self.unusable = True
             return
 
         # ✅ normalize for numba kernels
@@ -541,6 +547,9 @@ class DebayerDialog(QDialog):
                                              xoff, yoff, roworder or 'n/a'))
         h.addWidget(self.combo_pattern, 1)
         h.addWidget(self.lbl_detect)
+        self.combo_pattern.setToolTip(self.tr(
+            "The color order of the sensor's 2x2 filter tile, from the top-left pixel. Auto reads it "
+            "from the header, or works it out from the image. Wrong colors or a checkerboard: pick another."))
         v.addWidget(gb)
 
         if self._cfa_family == 'XTRANS':
@@ -567,6 +576,14 @@ class DebayerDialog(QDialog):
             f"model={getattr(active_doc, 'metadata', {}).get('MODEL')}")
 
         self.combo_method.setCurrentIndex(0)
+        if self._cfa_family == 'XTRANS':
+            self.combo_method.setToolTip(self.tr(
+                "X-Trans frames are demosaiced by rawpy from the original RAW file. AHD is the usual "
+                "choice; DHT can be cleaner on fine repeating detail."))
+        else:
+            self.combo_method.setToolTip(self.tr(
+                "How the two missing colors at each pixel are filled in. RCD suits most deep-sky data, "
+                "AHD keeps fine detail (planets, Moon), Bilinear is fastest. Strict CFA leaves them black."))
         hm.addWidget(self.combo_method)
         hm.addStretch(1)
         v.addWidget(self.method_group)
@@ -644,6 +661,14 @@ class DebayerDialog(QDialog):
         # that rather than storing it.
         self._factory = snapshot_controls(self, exclude=(self.combo_backend,))
 
+    def setVisible(self, visible: bool):
+        # The image was rejected in __init__ (message already shown): don't
+        # appear as an empty dialog when the opener calls show(); go away.
+        if visible and getattr(self, "unusable", False):
+            self.deleteLater()
+            return
+        super().setVisible(visible)
+
     def _reset_to_factory(self):
         if self.worker is not None and self.worker.isRunning():
             return
@@ -711,6 +736,26 @@ class DebayerDialog(QDialog):
             return norm or _autodetect_bayer_by_scoring(self._src)
         return txt
 
+    def _locate_raw(self) -> str:
+        """X-Trans needs the camera's RAW file (rawpy demosaics it) and none
+        was found with this image. Offer to pick it; "" when not picked."""
+        if ask_action(
+            self, self.tr("Debayer"),
+            self.tr("This is an X-Trans image. X-Trans is demosaiced from the camera's "
+                    "original RAW file (.RAF), and none was found next to this image."),
+            [Action("locate", self.tr("Locate the RAW File…"), "recommended",
+                    self.tr("Pick this image's RAW file, then the debayer runs on it."))],
+            icon="info",
+        ) != "locate":
+            return ""
+        start = (getattr(self.doc, "file_path", None)
+                 or (getattr(self.doc, "metadata", {}) or {}).get("file_path") or "")
+        exts = " ".join("*" + e for e in _RAW_EXTS)
+        path, _ = QFileDialog.getOpenFileName(
+            self, self.tr("Locate the RAW File"), os.path.dirname(str(start)),
+            self.tr("Camera RAW ({0});;All Files (*)").format(exts))
+        return path or ""
+
     def _go(self):
         # A second OK/Enter while debayering started a second run, and both
         # applied their result to the document.
@@ -729,10 +774,9 @@ class DebayerDialog(QDialog):
                 if sib:
                     src_path = sib
                 else:
-                    QMessageBox.warning(self, self.tr("Debayer"),
-                        self.tr("X-Trans detected, but original RAW path was not found.\n"
-                                "Open the RAF directly, or embed RAW_PATH in the header, or place the RAW next to the file."))
-                    return
+                    src_path = self._locate_raw()
+                    if not src_path:
+                        return
             # map label → rawpy alg token
             alg = next((tok for (label, tok) in _XTRANS_METHODS if label == method_label), "AHD")
             try:
@@ -752,7 +796,9 @@ class DebayerDialog(QDialog):
 
         # Bayer path (Numba) with method
         if pat not in _VALID:
-            QMessageBox.warning(self, self.tr("Debayer"), self.tr("Unknown pattern (auto-detect failed). Choose a pattern explicitly."))
+            point_at(self.combo_pattern, self.tr(
+                "Auto could not tell the Bayer pattern. Pick RGGB, BGGR, GRBG or GBRG here, then press OK; "
+                "if the colors come out wrong, undo and try another."))
             return
 
         bayer_method = next((tok for (label, tok) in _BAYER_METHODS if label == method_label), "vng")
@@ -982,7 +1028,8 @@ def run_debayer_via_preset(main, preset: dict | None = None, *, doc=None):
         doc = d() if callable(d) else d
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, _tr("Debayer"), _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("Debayer"))
         return
 
     try:

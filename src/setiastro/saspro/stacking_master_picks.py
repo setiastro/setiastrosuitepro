@@ -83,6 +83,7 @@ class MasterPickRow(QWidget):
         self.combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         if tooltip:
             self.combo.setToolTip(tooltip)
+            self.label.setToolTip(tooltip)
         self.badge = QLabel()
         self.badge.setTextFormat(Qt.TextFormat.RichText)
         lay.addWidget(self.combo)

@@ -65,7 +65,8 @@ saturated stars once they're recombined.</div>
       copy for speed. Keep it &ge; 4; factor 1 with RBF on can exhaust
       memory.</td></tr>
   <tr><td>Patch size (px)</td><td>The window whose <i>median</i> is taken at each
-      sample point &mdash; larger is more robust to noise and faint stars.</td></tr>
+      sample point, in pixels of the shrunk copy &mdash; larger is more robust to
+      noise and faint stars.</td></tr>
   <tr><td>Sample mode</td><td><b>Auto</b> (ADBE chooses points) or <b>Manual</b>
       (you place them on the preview).</td></tr>
   <tr><td>Random seed</td><td>Makes the auto sampling reproducible; <b>-1</b> =
@@ -89,12 +90,11 @@ saturated stars once they're recombined.</div>
       <b>exclusion areas</b> on the preview (see below) so it stays off bright
       signal. The <b># sample points</b> value controls how many it places.</li>
   <li><b>Manual mode</b> &mdash; <i>you</i> place every sample point by hand on the
-      preview. Exclusion areas aren't used here (there's no auto-sampler to keep
-      out), and <b># sample points</b> is ignored.</li>
-  <li><b>Switching modes clears the other's guidance</b> &mdash; going Auto&rarr;Manual
-      drops any exclusion areas, and Manual&rarr;Auto drops your hand-placed points
-      (Auto will generate its own). So decide the mode first, then do the
-      guidance work.</li>
+      preview, and <b># sample points</b> is ignored. Exclusion areas drawn in Auto
+      still count: a point placed inside one is skipped.</li>
+  <li><b>Switching modes</b> &mdash; going Auto&rarr;Manual keeps your exclusion
+      areas; going Manual&rarr;Auto drops your hand-placed points (Auto will
+      generate its own). So decide the mode before placing points.</li>
 </ul>
 
 <h3>Auto mode &mdash; drawing exclusion areas</h3>
@@ -123,6 +123,10 @@ measured:</p>
   <li><b>Left-click</b> on background to add a sample point (drawn as a yellow
       square).</li>
   <li><b>Right-click</b> to remove the nearest point.</li>
+  <li>Each square is drawn at the area actually measured: patch size &times;
+      downsample factor, in image pixels.</li>
+  <li><b>Preview</b> or <b>Apply</b> with no points placed asks whether to
+      switch to Auto and run, or to place points first.</li>
 </ul>
 <p>Three helpers seed a starting set and switch you to Manual so you can refine
 by hand:</p>
@@ -191,7 +195,7 @@ any bright objects, set the band to 6&ndash;8, and Preview. Adjust the band and
 
 <h3>Navigating the preview</h3>
 <ul>
-  <li><b>Zoom</b> &mdash; mouse wheel (anchored at the cursor; hold Ctrl for finer
+  <li><b>Zoom</b> &mdash; mouse wheel (anchored at the cursor; hold Ctrl for bigger
       steps), or the Zoom In / Zoom Out / Fit buttons. Wheel-zoom works even with
       the cursor over the scrollbars.</li>
   <li><b>Pan</b> &mdash; middle-drag, or Ctrl + left-drag (works in either mode

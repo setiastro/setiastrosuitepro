@@ -13,7 +13,7 @@ from PyQt6.QtCore import Qt, QCoreApplication
 from .convo import (
     ConvoDeconvoDialog, FloatSliderWithEdit,
     make_elliptical_gaussian_psf, van_cittert_deconv, larson_sekanina,
-    preset_psf_kernel,
+    preset_psf_kernel, _row_tip,
 )
 
 
@@ -39,10 +39,15 @@ class ConvoPresetDialog(QDialog):
         if op == "tv":
             op = "denoise"
         op_row = QHBoxLayout()
-        op_row.addWidget(QLabel(self.tr("Operation:")))
+        _op_lbl = QLabel(self.tr("Operation:"))
+        op_row.addWidget(_op_lbl)
         self.op_combo = QComboBox()
         self.op_combo.addItems(["convolution", "deconvolution", "denoise"])
         self.op_combo.setCurrentText(op if op in ("convolution", "deconvolution", "denoise") else "convolution")
+        _op_tip = self.tr("Which tab this preset runs: convolution (blur), deconvolution (sharpen) "
+                          "or denoise (Classical Denoise).")
+        _op_lbl.setToolTip(_op_tip)
+        self.op_combo.setToolTip(_op_tip)
         op_row.addWidget(self.op_combo); op_row.addStretch()
         root.addLayout(op_row)
 
@@ -58,6 +63,12 @@ class ConvoPresetDialog(QDialog):
         self.form_conv.addRow(self.tr("Aspect Ratio:"), self.conv_aspect)
         self.form_conv.addRow(self.tr("Rotation:"), self.conv_rotation)
         self.form_conv.addRow(self.tr("Strength:"), self.conv_strength)
+        _row_tip(self.form_conv, self.conv_radius, self.tr(
+            "Size of the blur kernel in pixels, along its main axis. Larger = stronger blur."))
+        _row_tip(self.form_conv, self.conv_kurtosis, self._tip_kurtosis())
+        _row_tip(self.form_conv, self.conv_aspect, self._tip_aspect())
+        _row_tip(self.form_conv, self.conv_rotation, self._tip_rotation())
+        _row_tip(self.form_conv, self.conv_strength, self._tip_strength())
 
         self.form_deconv = QFormLayout()
         self.deconv_algo = QComboBox()
@@ -121,13 +132,63 @@ class ConvoPresetDialog(QDialog):
 
         # Van Cittert
         self.vc_iter      = FloatSliderWithEdit(minimum=1, maximum=1000, step=1, initial=float(p.get("vc_iter", 10)))
-        self.vc_relax     = FloatSliderWithEdit(minimum=0.0, maximum=1.0, step=0.01, initial=float(p.get("vc_relax", 0.0)))
+        self.vc_relax     = FloatSliderWithEdit(minimum=0.0, maximum=1.0, step=0.01, initial=float(p.get("vc_relax", 0.2)))
         self.form_deconv.addRow(self.tr("VC Iterations:"), self.vc_iter)
         self.form_deconv.addRow(self.tr("VC Relaxation:"), self.vc_relax)
 
         # Strength (applies to all ops)
         self.deconv_strength = FloatSliderWithEdit(minimum=0.0, maximum=1.0, step=0.01, initial=float(p.get("strength", 1.0)))
         self.form_deconv.addRow(self.tr("Strength:"), self.deconv_strength)
+        fd = self.form_deconv
+        _row_tip(fd, self.deconv_algo, self.tr(
+            "Richardson-Lucy: iterative, the usual choice for stars and fine detail. "
+            "Wiener: one fast pass. Larson-Sekanina: comet jet enhancer, needs a center. "
+            "Van Cittert: simple, mild sharpening."))
+        _row_tip(fd, self.psf_radius, self.tr(
+            "Size of the star blur (PSF) to undo, in pixels along its main axis. "
+            "With Kurtosis 1-2 it is about 0.6 × the stars' FWHM."))
+        _row_tip(fd, self.psf_kurtosis, self._tip_kurtosis())
+        _row_tip(fd, self.psf_aspect, self._tip_aspect())
+        _row_tip(fd, self.psf_rot, self._tip_rotation())
+        self.chk_stellar_psf.setToolTip(self.tr(
+            "Richardson-Lucy and Wiener deconvolve with the PSF measured from the stars when this preset "
+            "was saved. Uncheck to use the PSF sliders above."))
+        _row_tip(fd, self.rl_iter, self.tr(
+            "More iterations sharpen more, but also raise noise and can ring around bright stars. "
+            "20-40 is typical."))
+        _row_tip(fd, self.rl_reg, self.tr(
+            "Extra smoothing in each iteration to hold noise down. None: plain R-L, fastest. "
+            "Tikhonov: smooths fine noise. Total Variation: keeps edges, good for stars on dark sky."))
+        self.rl_clip.setToolTip(self._tip_dering())
+        self.rl_l_only.setToolTip(self.tr(
+            "Color images: sharpen only the lightness (L*) and leave the color alone, which avoids "
+            "color noise. Uncheck to process R, G and B separately."))
+        _row_tip(fd, self.wiener_nsr, self.tr(
+            "Noise-to-signal constant. Higher = gentler sharpening with less noise; near 0 amplifies "
+            "noise heavily. 0.005-0.05 covers most images."))
+        _row_tip(fd, self.wiener_reg, self.tr(
+            "Classical uses λ as set. Tikhonov uses λ², which sharpens harder at the same value, "
+            "so raise λ when you switch to it."))
+        self.wiener_dering.setToolTip(self._tip_dering())
+        _row_tip(fd, self.ls_rstep, self.tr(
+            "How far outward, in pixels, the comparison copy is shifted. 0 = rotation only; "
+            "2-5 px brings out jets once you see which way they point."))
+        _row_tip(fd, self.ls_astep, self.tr(
+            "Rotation of the comparison copy around the center, in degrees. 0.5-3° shows fine "
+            "jets near the nucleus; larger angles show broader features."))
+        _row_tip(fd, self.ls_operator, self.tr(
+            "Divide keeps faint features. Subtract keeps only the positive difference: sharper "
+            "but noisier."))
+        _row_tip(fd, self.ls_blend, self.tr(
+            "How the result goes back onto the image. SoftLight adds contrast and keeps the "
+            "range; Screen brightens where the result is bright."))
+        _row_tip(fd, self.vc_iter, self.tr(
+            "Number of sharpening passes, with a fixed Gaussian PSF (σ = 3 px). More = stronger, "
+            "but too many run away into noise and rings. Default 10."))
+        _row_tip(fd, self.vc_relax, self.tr(
+            "Step size of each pass. 0 = no change; 0.1-0.3 is a safe start. Higher sharpens "
+            "faster but can overshoot and ring."))
+        _row_tip(fd, self.deconv_strength, self._tip_strength())
 
         # Classical Denoise (op="denoise") — method selector + per-method rows
         self.form_tv = QFormLayout()
@@ -188,6 +249,48 @@ class ConvoPresetDialog(QDialog):
         # Strength (all methods)
         self.tv_strength = FloatSliderWithEdit(minimum=0.0, maximum=1.0, step=0.01, initial=float(p.get("strength", 1.0)))
         self.form_tv.addRow(self.tr("Strength:"), self.tv_strength)
+        ft = self.form_tv
+        _row_tip(ft, self.dn_algo, self.tr(
+            "TV Chambolle: keeps edges, flattens noise. Non-Local Means: good on smooth gradients "
+            "and faint nebula. Median: removes speckles and hot pixels. Gaussian: a plain blur."))
+        self.dn_lum_only.setToolTip(self.tr(
+            "When checked, the denoiser runs only on the L* (luminance) channel "
+            "of a Lab-converted image and chroma is left untouched.\n"
+            "Uncheck to run on all channels independently."))
+        _row_tip(ft, self.tv_weight, self.tr(
+            "Denoising strength. Higher = smoother, but fine detail flattens. 0.05-0.20 is typical."))
+        _row_tip(ft, self.tv_iter, self.tr(
+            "Cap on the solver's steps. Higher lets it converge further but takes longer. Default 10."))
+        _row_tip(ft, self.nlm_h, self.tr(
+            "Denoising strength (h). Higher = smoother, but fine detail starts to vanish. "
+            "0.01-0.05 suits stretched images."))
+        _row_tip(ft, self.nlm_patch, self.tr(
+            "Patch size (pixels). Larger = more context per comparison, slower."))
+        _row_tip(ft, self.nlm_dist, self.tr(
+            "How far, in pixels, to search for similar patches. Larger = better quality, slower."))
+        _row_tip(ft, self.bil_d, self.tr(
+            "Width of the neighborhood each pixel is smoothed over, in pixels. Larger = stronger "
+            "smoothing, slower. Default 9."))
+        _row_tip(ft, self.bil_sc, self.tr(
+            "How different two brightness levels can be and still be mixed, on a 0-255 scale "
+            "(this filter works on 8-bit data). Higher = smoother, but edges blur."))
+        _row_tip(ft, self.bil_ss, self.tr(
+            "Distance falloff in pixels: higher lets pixels farther apart within the Diameter "
+            "count more, so smoothing is stronger."))
+        _row_tip(ft, self.gau_sigma, self.tr(
+            "Gaussian sigma. 1.0 = gentle, 3.0+ = heavy blurring."))
+        _row_tip(ft, self.med_size, self.tr(
+            "Kernel size (odd). 3 = minimal, 5 = moderate.\n"
+            "Good for cosmic ray speckles."))
+        _row_tip(ft, self.wav_sigma, self.tr(
+            "Noise level to remove, on the 0-1 image scale. 0 = estimate it from the image; "
+            "higher = stronger smoothing."))
+        _row_tip(ft, self.wav_wavelet, self.tr(
+            "Wavelet family. db2–4 = good general purpose.\n"
+            "sym4/sym8 = near-symmetric, good for nebulosity."))
+        _row_tip(ft, self.wav_mode, self.tr(
+            "soft = smoother.  hard = sharper edges, may ring."))
+        _row_tip(ft, self.tv_strength, self._tip_strength())
 
         # Per-method row visibility. Map each method to the widgets it owns.
         self._dn_row_map = {
@@ -233,6 +336,25 @@ class ConvoPresetDialog(QDialog):
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
         root.addWidget(btns)
+
+    # Tooltips: the same wording as the Convolution / Deconvolution dialog's.
+    def _tip_kurtosis(self) -> str:
+        return self.tr("Shape of the profile (an exponent, not a sigma). 1 = Gaussian; higher = flatter top "
+                       "and sharper edge; below 1 = sharper core with wider wings. Default 2.0.")
+
+    def _tip_aspect(self) -> str:
+        return self.tr("Length of the main axis divided by the width across it. 1.0 = round; "
+                       "2.0 = half as wide across. Use with Rotation for elongated stars.")
+
+    def _tip_rotation(self) -> str:
+        return self.tr("Angle of the main axis, in degrees. Only matters when the aspect ratio is not 1.0.")
+
+    def _tip_dering(self) -> str:
+        return self.tr("One bilateral smoothing pass after the deconvolution, to soften rings around bright stars.")
+
+    def _tip_strength(self) -> str:
+        return self.tr("Blend of the result with the original: 1.00 = full effect, 0.50 = halfway, "
+                       "0 = no change.")
 
     def result_dict(self) -> dict:
         op = self.op_combo.currentText()
@@ -433,7 +555,7 @@ def apply_convo_via_preset(main_window, doc, preset: dict):
 
         elif algo == "Van Cittert":
             iters = int(round(float(p.get("vc_iter", 10))))
-            relax = float(p.get("vc_relax", 0.0))
+            relax = float(p.get("vc_relax", 0.2))   # the dialog's default (0 = no change)
             if img.ndim == 3 and img.shape[2] == 3:
                 out = np.stack([van_cittert_deconv(img[...,c], iters, relax) for c in range(3)], axis=2).astype(np.float32)
             else:
@@ -540,7 +662,8 @@ def run_convo_via_preset(main, doc_or_preset=None, preset: dict | None = None, *
         doc = d() if callable(d) else d
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, _tr("Convolution / Deconvolution"), _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("Convolution / Deconvolution"))
         return
 
     # ---- Record for Replay ----

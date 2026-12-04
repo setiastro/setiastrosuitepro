@@ -35,6 +35,7 @@ from PyQt6.QtGui import QImage, QPixmap
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 try:
     import cv2
     HAS_CV2 = True
@@ -830,7 +831,9 @@ def render_frame(
         mid_rgb = _apply_layer_effects(_ensure_rgb(mid_frame), t, m_cx, m_cy, fx_m_post)
 
         # Composite: mid blended over starless
-        base_rgb = _blend_mid_cpu(sl_rgb, mid_rgb, mid_blend_mode, mid_opacity)
+        base_rgb = _blend_mid_cpu(sl_rgb, mid_rgb, mid_blend_mode, mid_opacity,
+                                  threshold=fx_m.get("threshold", 0.2),
+                                  feather=fx_m.get("feather", 0.1))
     else:
         base_rgb = sl_rgb
 
@@ -969,7 +972,9 @@ def render_frame_gpu(
         if abs(ca) > 1e-4:
             mid_frame = _chroma_gpu(mid_frame, ca, m_cx, m_cy)
 
-        base_frame = _blend_mid_gpu(sl_frame, mid_frame, mid_blend_mode, mid_opacity)
+        base_frame = _blend_mid_gpu(sl_frame, mid_frame, mid_blend_mode, mid_opacity,
+                                    threshold=float(fx_m.get("threshold", 0.2)),
+                                    feather=float(fx_m.get("feather", 0.1)))
     else:
         base_frame = sl_frame
 
@@ -1319,6 +1324,10 @@ class _LayerPanel(QGroupBox):
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.cmb_source.setMinimumContentsLength(22)
         self._src_label = QLabel(self.tr("Source image:"))
+        src_tip = self.tr("The image this layer animates, from the images open in SASpro. The list "
+                          "updates when you come back to this window.")
+        self.cmb_source.setToolTip(src_tip)
+        self._src_label.setToolTip(src_tip)
         if has_source:
             form.addRow(self._src_label, self.cmb_source)
         else:
@@ -1332,6 +1341,11 @@ class _LayerPanel(QGroupBox):
         self.sp_zoom_end = QDoubleSpinBox()
         self.sp_zoom_end.setRange(1.0, 50.0); self.sp_zoom_end.setSingleStep(0.5)
         self.sp_zoom_end.setValue(6.0);        self.sp_zoom_end.setDecimals(2)
+        self.sp_zoom_start.setToolTip(self.tr(
+            "Zoom at the first frame: 1 shows the whole image, 2 shows half its width. Range 1 to 50."))
+        self.sp_zoom_end.setToolTip(self.tr(
+            "Zoom at the last frame. Give the stars layer less zoom than the starless layer "
+            "(for example 3.5 against 6) and the stars appear to drift behind the nebula."))
         zoom_row = QHBoxLayout()
         zoom_row.addWidget(QLabel(self.tr("Start:"))); zoom_row.addWidget(self.sp_zoom_start)
         zoom_row.addSpacing(12)
@@ -1345,12 +1359,18 @@ class _LayerPanel(QGroupBox):
 
         cx_s = QHBoxLayout()
         self.sp_cx_start = _dsb(); self.sp_cy_start = _dsb()
+        start_tip = self.tr("Zoom center at the first frame, as fractions of the image: X 0 = left edge, "
+                            "1 = right; Y 0 = top, 1 = bottom. Pick Start center sets both by clicking the image.")
+        self.sp_cx_start.setToolTip(start_tip); self.sp_cy_start.setToolTip(start_tip)
         cx_s.addWidget(QLabel("X:")); cx_s.addWidget(self.sp_cx_start)
         cx_s.addWidget(QLabel("Y:")); cx_s.addWidget(self.sp_cy_start)
         form.addRow(self.tr("center start:"), cx_s)
 
         cx_e = QHBoxLayout()
         self.sp_cx_end = _dsb(); self.sp_cy_end = _dsb()
+        end_tip = self.tr("Zoom center at the last frame. If it differs from the start center the camera "
+                          "pans as it zooms. Pick End center sets both by clicking the image.")
+        self.sp_cx_end.setToolTip(end_tip); self.sp_cy_end.setToolTip(end_tip)
         cx_e.addWidget(QLabel("X:")); cx_e.addWidget(self.sp_cx_end)
         cx_e.addWidget(QLabel("Y:")); cx_e.addWidget(self.sp_cy_end)
         form.addRow(self.tr("center end:"), cx_e)
@@ -1358,11 +1378,20 @@ class _LayerPanel(QGroupBox):
         self.cmb_ease = QComboBox()
         self.cmb_ease.addItems(list(EASE_FUNCTIONS.keys()))
         self.cmb_ease.setCurrentText("Ease In-Out")
+        self.cmb_ease.setToolTip(self.tr(
+            "How the move speeds up and slows down. Linear: constant speed. Ease In: starts slow. "
+            "Ease Out: ends slow. Ease In-Out: slow at both ends, the most cinematic."))
         form.addRow(self.tr("Easing:"), self.cmb_ease)
 
         pick_row = QHBoxLayout()
         self.btn_pick_start = QPushButton(self.tr("Pick Start center"))
         self.btn_pick_end   = QPushButton(self.tr("Pick End center"))
+        self.btn_pick_start.setToolTip(self.tr(
+            "Click this, then left-click the image below where the zoom should be centered at the "
+            "first frame. Right-click the image to cancel."))
+        self.btn_pick_end.setToolTip(self.tr(
+            "Click this, then left-click the image below where the zoom should be centered at the "
+            "last frame. Right-click the image to cancel."))
         self.btn_pick_start.setCheckable(True); self.btn_pick_end.setCheckable(True)
         pick_row.addWidget(self.btn_pick_start); pick_row.addWidget(self.btn_pick_end)
         form.addRow("", pick_row)
@@ -1386,16 +1415,24 @@ class _LayerPanel(QGroupBox):
         """)
         fx_v = QVBoxLayout(fx_box); fx_v.setSpacing(4)
 
-        self.chk_animate_fx = QCheckBox(self.tr("Ramp effects with zoom (0 -> full at end)"))
+        self.chk_animate_fx = QCheckBox(self.tr("Ramp effects with zoom speed (full when fastest)"))
         self.chk_animate_fx.setChecked(True)
+        self.chk_animate_fx.setToolTip(self.tr(
+            "Scales radial stretch, zoom blur and chromatic aberration by this layer's speed along its "
+            "easing curve: full where it is fastest, none where it is still (Linear gives one third). "
+            "Untick for full strength in every frame."))
         fx_v.addWidget(self.chk_animate_fx)
 
         self.chk_depth_warp = QCheckBox(self.tr("Nebula depth warp  (bright = closer)"))
         self.chk_depth_warp.setToolTip(self.tr(
-            "Treats luminance as a height field and moves the camera toward it."))
+            "Treats brightness as height, so bright structures come toward you as the camera zooms in. "
+            "It needs zoom to show: nothing happens at 1×."))
         fx_v.addWidget(self.chk_depth_warp)
         dw_row, self.sld_depth_warp, self.lbl_depth_warp = _slider_row(
             self.tr("  Strength:"), 0.0, 2.0, 0.3, decimals=2, scale=100)
+        dw_row.setToolTip(self.tr(
+            "How far bright areas move toward you. Higher = stronger 3D effect; it also grows with "
+            "the zoom. Try 0.2 to 0.5."))
         dw_row.setEnabled(False)
         self.chk_depth_warp.toggled.connect(dw_row.setEnabled)
         fx_v.addWidget(dw_row)
@@ -1403,6 +1440,10 @@ class _LayerPanel(QGroupBox):
 
         dblur_row, self.sld_depth_blur, self.lbl_depth_blur = _slider_row(
             self.tr("  Depth blur:"), 1.0, 40.0, 8.0, decimals=1, scale=10)
+        dblur_row.setToolTip(self.tr(
+            "Smooths the brightness map that sets the depth (blur radius in pixels of the full-size "
+            "image). Higher = broad, smooth shapes; lower follows fine detail but can look noisy. "
+            "Default 8."))
         dblur_row.setEnabled(False)
         self.chk_depth_warp.toggled.connect(dblur_row.setEnabled)
         fx_v.addWidget(dblur_row)
@@ -1414,9 +1455,13 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(self.chk_depth_invert)
 
         self.chk_barrel = QCheckBox(self.tr("Radial edge stretch"))
+        self.chk_barrel.setToolTip(self.tr(
+            "Bends the frame like a wide-angle lens around the zoom center, for a tunnel feel."))
         fx_v.addWidget(self.chk_barrel)
         barrel_row, self.sld_barrel, self.lbl_barrel = _slider_row(
             self.tr("  Strength:"), -0.5, 0.5, 0.25, decimals=3, scale=1000)
+        barrel_row.setToolTip(self.tr(
+            "Positive stretches the edges outward, negative pulls them in. Further from 0 = stronger."))
         barrel_row.setEnabled(False)
         self.chk_barrel.toggled.connect(barrel_row.setEnabled)
         fx_v.addWidget(barrel_row)
@@ -1426,15 +1471,23 @@ class _LayerPanel(QGroupBox):
         fx_v.addWidget(self.chk_zoom_blur)
         zb_row, self.sld_zoom_blur, self.lbl_zoom_blur = _slider_row(
             self.tr("  Strength:"), 0.0, 1.0, 0.4, decimals=2, scale=100)
+        zb_row.setToolTip(self.tr(
+            "Length and strength of the streaks pointing away from the zoom center. Higher = longer "
+            "streaks; around 0.6 gives a warp-speed look."))
         zb_row.setEnabled(False)
         self.chk_zoom_blur.toggled.connect(zb_row.setEnabled)
         fx_v.addWidget(zb_row)
         self._zb_row = zb_row
 
         self.chk_chroma = QCheckBox(self.tr("Chromatic aberration"))
+        self.chk_chroma.setToolTip(self.tr(
+            "Splits red and blue apart around the zoom center, like color fringing in a simple lens."))
         fx_v.addWidget(self.chk_chroma)
         ca_row, self.sld_chroma, self.lbl_chroma = _slider_row(
             self.tr("  Strength:"), 0.0, 1.0, 0.5, decimals=2, scale=100)
+        ca_row.setToolTip(self.tr(
+            "How far the colors split. Subtle values, 0.1 to 0.3, look like a real lens; higher looks "
+            "stylized."))
         ca_row.setEnabled(False)
         self.chk_chroma.toggled.connect(ca_row.setEnabled)
         fx_v.addWidget(ca_row)
@@ -1451,6 +1504,9 @@ class _LayerPanel(QGroupBox):
         self.cmb_blend = QComboBox()
         self.cmb_blend.addItems(LAYER_BLEND_MODES)
         self.cmb_blend.setCurrentText("Screen")
+        self.cmb_blend.setToolTip(self.tr(
+            "How this layer combines with the layers below it. Screen suits stars; Overlay or Soft "
+            "Light suit a mid layer. Opacity below fades the result back toward the layers underneath."))
 
         self.sld_opacity = QSlider(Qt.Orientation.Horizontal)
         self.sld_opacity.setRange(0, 100); self.sld_opacity.setValue(100)
@@ -1817,6 +1873,21 @@ class FlythroughDialog(QDialog):
         # Expose top-level source combos for _populate_combos / _on_source_changed
         self.cmb_starless = self.panel_sl.cmb_source
         self.cmb_stars    = self.panel_st.cmb_source
+        # Threshold / Feather reach the Threshold Mask blend of the stars and mid layers
+        thr_tip = self.tr("Threshold Mask: stars brighter than this sit on top; dimmer pixels are "
+                          "transparent. Lower = more of the layer shows. Try 0.15 to 0.2.")
+        fth_tip = self.tr("Threshold Mask: how gradually pixels fade in above the threshold. "
+                          "Higher = softer edges.")
+        for w in (self.panel_st.lbl_threshold, self.panel_st.sld_threshold):
+            w.setToolTip(thr_tip)
+        for w in (self.panel_st.lbl_feather, self.panel_st.sld_feather):
+            w.setToolTip(fth_tip)
+        mid_thr_tip = self.tr("Threshold Mask: parts of this layer brighter than this sit on top; "
+                              "dimmer pixels are transparent. Lower = more of the layer shows.")
+        for w in (self.panel_mid._layer.lbl_threshold, self.panel_mid._layer.sld_threshold):
+            w.setToolTip(mid_thr_tip)
+        for w in (self.panel_mid._layer.lbl_feather, self.panel_mid._layer.sld_feather):
+            w.setToolTip(fth_tip)
         layers_row.addWidget(self.panel_sl,  1)
         layers_row.addWidget(self.panel_mid, 1)
         layers_row.addWidget(self.panel_st,  1)
@@ -1830,6 +1901,14 @@ class FlythroughDialog(QDialog):
             for p in all_panels:
                 if p is not active_panel:
                     p.deactivate_picking()
+            if self._starless_arr is None:
+                # the image to click on is the starless one: nothing to click yet
+                if self.cmb_starless.count() <= 1:      # only "-- select --"
+                    self._offer_open_sources()
+                    return
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.cmb_starless, self.tr(
+                    "Choose your starless image here first. It appears below, ready to click."))
 
         for panel in all_panels:
             panel._on_pick_activated = _on_any_pick_activated
@@ -1839,8 +1918,18 @@ class FlythroughDialog(QDialog):
         picker_v   = QVBoxLayout(picker_box)
         self.picker = _centerPickerLabel()
         self.picker.setMinimumHeight(180)
+        self.picker.setToolTip(self.tr(
+            "Left-click to place the start or end center of the layer whose Pick button is on. "
+            "Right-click cancels picking. S and E mark each layer's centers."))
         self.picker.pointPicked.connect(self._on_point_picked)
         picker_v.addWidget(self.picker)
+        from setiastro.saspro.widgets.theme_colors import soft_text
+        pick_hint = QLabel(self.tr(
+            "Click Pick Start center or Pick End center in a layer above, then left-click this image "
+            "where the zoom should be centered. Right-click the image to cancel."))
+        pick_hint.setWordWrap(True)
+        soft_text(pick_hint)
+        picker_v.addWidget(pick_hint)
         left.addWidget(picker_box, 1)
         body.addLayout(left, 3)
 
@@ -1859,6 +1948,8 @@ class FlythroughDialog(QDialog):
         scrub_row.addWidget(QLabel("t:"))
         self.sld_scrub = QSlider(Qt.Orientation.Horizontal)
         self.sld_scrub.setRange(0, 100); self.sld_scrub.setValue(0)
+        self.sld_scrub.setToolTip(self.tr(
+            "Moves the preview through the video: far left is the first frame, far right the last."))
         self.sld_scrub.valueChanged.connect(self._schedule_preview)
         scrub_row.addWidget(self.sld_scrub, 1)
         self.lbl_scrub_t = QLabel("0.00")
@@ -1868,6 +1959,9 @@ class FlythroughDialog(QDialog):
 
         self.btn_play = QPushButton(self.tr("▶  Play Preview"))
         self.btn_play.setCheckable(True)
+        self.btn_play.setToolTip(self.tr(
+            "Steps the preview through the whole move at preview resolution (not real time). "
+            "Click again to pause."))
         self.btn_play.clicked.connect(self._toggle_play)
         prev_v.addWidget(self.btn_play)
         right.addWidget(prev_box, 1)
@@ -1880,6 +1974,9 @@ class FlythroughDialog(QDialog):
         self.cmb_working_res = QComboBox()
         self.cmb_working_res.addItems(list(WORKING_RES_PRESETS.keys()))
         self.cmb_working_res.setCurrentText("HD  (1920x1080)")
+        self.cmb_working_res.setToolTip(self.tr(
+            "Image size used for the live preview only. Smaller = faster preview. Export always "
+            "renders from the full-size images."))
         self.cmb_working_res.currentIndexChanged.connect(self._on_source_changed)
         out_form.addRow(self.tr("Working res:"), self.cmb_working_res)
         out_form.addRow("", self.lbl_working_size)
@@ -1889,13 +1986,19 @@ class FlythroughDialog(QDialog):
         self.sp_out_w.setValue(1920); self.sp_out_w.setSuffix(" px")
         self.sp_out_h = QSpinBox(); self.sp_out_h.setRange(64, 4320)
         self.sp_out_h.setValue(1080); self.sp_out_h.setSuffix(" px")
+        out_tip = self.tr("Width and height of the exported video. Picking a starless image fills in its "
+                          "size at the working resolution; 1920 × 1080 is standard HD.")
+        self.sp_out_w.setToolTip(out_tip); self.sp_out_h.setToolTip(out_tip)
         res_out.addWidget(self.sp_out_w); res_out.addWidget(QLabel("x")); res_out.addWidget(self.sp_out_h)
         out_form.addRow(self.tr("Export res:"), res_out)
 
         fps_row = QHBoxLayout()
         self.sp_fps = QSpinBox(); self.sp_fps.setRange(1, 120); self.sp_fps.setValue(30); self.sp_fps.setSuffix(" fps")
+        self.sp_fps.setToolTip(self.tr(
+            "Frames per second. 30 is standard; 60 is smoother but takes twice as long to render."))
         self.sp_duration = QDoubleSpinBox(); self.sp_duration.setRange(0.5, 300.0)
         self.sp_duration.setValue(10.0); self.sp_duration.setSuffix(" s"); self.sp_duration.setSingleStep(0.5)
+        self.sp_duration.setToolTip(self.tr("Length of the video in seconds. Frames = FPS × duration."))
         fps_row.addWidget(self.sp_fps); fps_row.addWidget(QLabel(self.tr("Dur:"))); fps_row.addWidget(self.sp_duration)
         out_form.addRow("FPS:", fps_row)
 
@@ -1917,6 +2020,9 @@ class FlythroughDialog(QDialog):
 
         self.btn_export = QPushButton(self.tr("Export Video..."))
         self.btn_export.setStyleSheet("font-weight:bold; padding:6px 18px;")
+        self.btn_export.setToolTip(self.tr(
+            "Renders every frame from the full-size images and saves an MP4 video. "
+            "Needs a starless image."))
         self.btn_export.clicked.connect(self._export)
         right.addWidget(self.btn_export)
 
@@ -2063,6 +2169,71 @@ class FlythroughDialog(QDialog):
             self.panel_mid.cmb_source.addItem(title, doc)
         self.panel_mid.cmb_source.blockSignals(False)
 
+    def _refresh_source_lists(self):
+        """Refill the source lists with the images open now (images opened or
+        closed since this window opened), keeping each list's choice; a chosen
+        image stays listed even if its window was closed."""
+        if getattr(self, "panel_mid", None) is None:
+            return                              # still building the UI
+        try:
+            docs = list(self._list_open_docs())
+        except Exception:
+            return
+        for cmb, none_txt in ((self.cmb_starless, self.tr("-- select --")),
+                              (self.cmb_stars, self.tr("-- select --")),
+                              (self.panel_mid.cmb_source, self.tr("-- none --"))):
+            cur = cmb.currentData()
+            items = list(docs)
+            if cur is not None and not any(d is cur for _, d in items):
+                items.append((cmb.currentText(), cur))
+            old = [(cmb.itemText(i), cmb.itemData(i)) for i in range(1, cmb.count())]
+            if len(old) == len(items) and all(
+                    ot == t and od is d for (ot, od), (t, d) in zip(old, items)):
+                continue                        # unchanged: leave it alone
+            cmb.blockSignals(True)
+            cmb.clear()
+            cmb.addItem(none_txt, None)
+            sel = 0
+            for i, (title, doc) in enumerate(items, start=1):
+                cmb.addItem(title, doc)
+                if cur is not None and doc is cur:
+                    sel = i
+            cmb.setCurrentIndex(sel)            # same image: no reload
+            cmb.blockSignals(False)
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        self._refresh_source_lists()
+
+    def event(self, ev):
+        if ev.type() == ev.Type.WindowActivate:
+            self._refresh_source_lists()
+        return super().event(ev)
+
+    def _offer_open_sources(self):
+        """No image was open when this window opened: offer File > Open, then
+        refill the source lists and point at the starless one."""
+        choice = ask_action(self, self.tr("Flythrough"), self.tr(
+            "No images were open when Nebula Flythrough opened, so the source lists are empty."), [
+            Action("open", self.tr("Open Images…"), "recommended", self.tr(
+                "Opens File > Open (pick your starless and stars images), then fills the source lists."))],
+            icon="info")
+        if choice != "open":
+            return
+        act = getattr(self.parent(), "act_open", None)
+        if act is None:
+            return
+        act.trigger()
+        for cmb in (self.cmb_starless, self.cmb_stars):
+            try:
+                cmb.currentIndexChanged.disconnect(self._on_source_changed)
+            except TypeError:
+                pass                    # _populate_combos connects it again
+        self._populate_combos()
+        if self.cmb_starless.count() > 1:
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.cmb_starless, self.tr("Choose your starless image in this list."))
+
     def _on_source_changed(self):
         doc_sl = self.cmb_starless.currentData()
         doc_st = self.cmb_stars.currentData()
@@ -2117,13 +2288,36 @@ class FlythroughDialog(QDialog):
                 self._update_markers()
                 self._schedule_preview()
                 return
+        # A click with no Pick button on: show where picking starts
+        from setiastro.saspro.widgets.guide_hint import point_at
+        point_at(self.panel_sl.btn_pick_start, self.tr(
+            "Click Pick Start center or Pick End center in the layer you want to move first, "
+            "then click the image."))
 
     def _schedule_preview(self):
         self._preview_timer.start()
 
+    @staticmethod
+    def _preview_depth_fx(fx: dict, work, full) -> dict:
+        """Depth blur and depth warp are in source pixels and Export renders from
+        the full-size image: scale them down for the working-res preview so it
+        shows what the export will."""
+        if work is None or full is None or "depth_warp" not in fx:
+            return fx
+        fw = float(full.shape[1])
+        k = float(work.shape[1]) / fw if fw > 0 else 1.0
+        if abs(k - 1.0) < 1e-6:
+            return fx
+        fx = dict(fx)
+        fx["depth_warp"] = float(fx["depth_warp"]) * k
+        if "depth_blur_sigma" in fx:
+            fx["depth_blur_sigma"] = float(fx["depth_blur_sigma"]) * k
+        return fx
+
     def _refresh_preview(self):
         if self._starless_arr is None:
-            self.preview_lbl.setText(self.tr("Select a starless image to preview."))
+            self.preview_lbl.setText(self.tr(
+                "Choose a starless image in the Starless Layer's Source image list to see a preview."))
             return
 
         t_raw = self.sld_scrub.value() / 100.0
@@ -2132,9 +2326,9 @@ class FlythroughDialog(QDialog):
         sl_p  = self.panel_sl.get_params()
         st_p  = self.panel_st.get_params()
         mid_p = self.panel_mid.get_params()
-        sl_fx  = self.panel_sl.get_fx()
-        st_fx  = self.panel_st.get_fx()
-        mid_fx = self.panel_mid.get_fx()
+        sl_fx  = self._preview_depth_fx(self.panel_sl.get_fx(), self._starless_arr, self._starless_full)
+        st_fx  = self._preview_depth_fx(self.panel_st.get_fx(), self._stars_arr, self._stars_full)
+        mid_fx = self._preview_depth_fx(self.panel_mid.get_fx(), self._mid_arr, self._mid_full)
 
         # Build depth maps at working res
         sl_dm = None
@@ -2230,7 +2424,12 @@ class FlythroughDialog(QDialog):
 
     def _export(self):
         if self._starless_full is None:
-            QMessageBox.warning(self, self.tr("Flythrough"), self.tr("Please select a starless image first."))
+            if self.cmb_starless.count() <= 1:      # only "-- select --": no image was open
+                self._offer_open_sources()
+                return
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.cmb_starless, self.tr(
+                "Choose your starless image in this list first, then click Export Video... again."))
             return
         if not HAS_CV2:
             QMessageBox.critical(self, self.tr("Flythrough"), self.tr("OpenCV (cv2) is required for video export."))

@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
-from PyQt6.QtCore import Qt, QTimer, QCoreApplication
+from PyQt6.QtCore import Qt, QTimer, QCoreApplication, QSettings
 from PyQt6.QtGui import (
     QColor, QFont, QTextCharFormat, QTextCursor, QGuiApplication
 )
@@ -141,6 +141,28 @@ class SystemLogDock(QDockWidget):
 
         tb.addStretch(1)
 
+        # PixInsight-style process console: see process_console.py. Guarded:
+        # the System Log must build even if the console module can't load.
+        try:
+            from setiastro.saspro.process_console import OPEN_KEY, open_while_processing
+        except Exception:
+            OPEN_KEY = "system_log/open_while_processing"
+
+            def open_while_processing():
+                try:
+                    return QSettings().value(OPEN_KEY, True, type=bool)
+                except Exception:
+                    return True
+        self._chk_follow = QCheckBox(self.tr("Open while processing"), root)
+        self._chk_follow.setToolTip(self.tr(
+            "While a tool runs, show a small console at the lower right of the window "
+            "with what it is doing and the values it calculated, and hide it when the "
+            "tool finishes. While this panel is open, the lines appear here instead. "
+            "After an error the console stays open until you close it."))
+        self._chk_follow.setChecked(open_while_processing())
+        self._chk_follow.toggled.connect(lambda on: QSettings().setValue(OPEN_KEY, bool(on)))
+        tb.addWidget(self._chk_follow)
+
         # buttons
         self._btn_copy  = QPushButton(self.tr("Copy All"), root)
         self._btn_clear = QPushButton(self.tr("Clear"),    root)
@@ -171,6 +193,9 @@ class SystemLogDock(QDockWidget):
         # ── internal state ────────────────────────────────────────────────
         # Each entry: {"raw": str, "level": "info"|"warn"|"error", "ts": str}
         self._entries: list[dict] = []
+        # error lines ever appended (never trimmed or cleared): the process
+        # console keeps the panel open after a run that printed one
+        self.error_count = 0
 
         # debounce search/filter rebuilds
         self._rebuild_timer = QTimer(self)
@@ -198,6 +223,8 @@ class SystemLogDock(QDockWidget):
             text = parts[-1]
 
         level = self._classify(text)
+        if level == "error":
+            self.error_count += 1
 
         self._entries.append({"raw": text, "level": level, "ts": ts})
 

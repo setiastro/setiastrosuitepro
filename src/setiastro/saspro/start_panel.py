@@ -792,6 +792,7 @@ class _CustomizeDialog(QDialog):
         self.all.itemDoubleClicked.connect(lambda _it: self._add())
         left.addWidget(self.all, 1)
         self.add_btn = QPushButton(_t("Add"))
+        self.add_btn.setToolTip(_t("Put the tool selected above on the Start Panel. Double-clicking a tool does the same."))
         self.add_btn.clicked.connect(self._add)
         row = QHBoxLayout()
         row.addStretch(1)
@@ -821,6 +822,7 @@ class _CustomizeDialog(QDialog):
         self.down_btn = QPushButton(_t("Move Down"))
         self.down_btn.clicked.connect(lambda: self._move(1))
         self.remove_btn = QPushButton(_t("Remove"))
+        self.remove_btn.setToolTip(_t("Take the selected tool off the Start Panel. Double-clicking it does the same."))
         self.remove_btn.clicked.connect(self._remove)
         for b in (self.up_btn, self.down_btn):
             row.addWidget(b)
@@ -1041,11 +1043,15 @@ class StartPanel(QFrame):
         foot.setSpacing(16)
         # With all eight places taken there is no dashed tile: Customize… is here.
         self._customize_link = _link(_t("Customize…"), self._customize)
+        self._customize_link.setToolTip(_t("Choose which tools have tiles here, and in what order."))
         foot.addWidget(self._customize_link)
         self._project_link = _link(_t("Open a project…"), self._open_project)
+        self._project_link.setToolTip(_t("Open a saved SASpro project. Your recent projects are listed first."))
         foot.addWidget(self._project_link)
-        foot.addWidget(_link(_t("What's new"), self._runs(
-            lambda: QDesktopServices.openUrl(QUrl(RELEASES_URL)))))
+        whats_new = _link(_t("What's new"), self._runs(
+            lambda: QDesktopServices.openUrl(QUrl(RELEASES_URL))))
+        whats_new.setToolTip(_t("Open the notes for the latest release on GitHub, in your web browser."))
+        foot.addWidget(whats_new)
         root.addLayout(foot)
         self._build_tiles()
         self._fill_more()

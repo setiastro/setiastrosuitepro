@@ -29,6 +29,9 @@ from setiastro.saspro.resources import get_icon_path
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 _ROTATION_CURSOR = None
 
@@ -1178,10 +1181,16 @@ class OverlapPanel(QWidget):
 
         # ── blend mode ──────────────────────────────────────────────────────
         blend_row = QHBoxLayout()
-        blend_row.addWidget(QLabel(self.tr("Blend:")))
+        _lbl_blend = QLabel(self.tr("Blend:"))
+        blend_row.addWidget(_lbl_blend)
         self.cmb_blend = QComboBox()
         self.cmb_blend.addItems(_BLEND_MODES)
         self.cmb_blend.setCurrentText("Screen")
+        self.cmb_blend.setToolTip(self.tr(
+            "How the ticked images are combined in the preview. Min shows only the "
+            "area every image covers; Screen and Max show all of them; Difference "
+            "highlights where they disagree."))
+        _lbl_blend.setToolTip(self.cmb_blend.toolTip())
         blend_row.addWidget(self.cmb_blend, 1)
         root.addLayout(blend_row)
 
@@ -1216,6 +1225,10 @@ class OverlapPanel(QWidget):
             "The crop rectangle and Apply/Batch buttons still work normally.")
         )
         self.btn_clear   = QPushButton(self.tr("Back to Single Image"))
+        self.btn_refresh.setToolTip(self.tr(
+            "Reload the list after opening or closing images."))
+        self.btn_clear.setToolTip(self.tr(
+            "Leave the composite and show only the image being cropped again."))
         self.btn_clear.setEnabled(False)
 
         root.addWidget(self.btn_refresh)
@@ -1468,6 +1481,9 @@ class OverlapPanel(QWidget):
                     title = os.path.basename(title)
             cb = QCheckBox(str(title))
             cb.setChecked(True)
+            cb.setToolTip(self.tr(
+                "Include this image in the composite preview, and in Batch Crop "
+                "while the composite is shown."))
             cb.stateChanged.connect(self._on_check_changed)
             self._list_layout.insertWidget(self._list_layout.count() - 1, cb)
             self._checks.append(cb)
@@ -1718,19 +1734,24 @@ class CropDialogPro(QDialog):
 
         # ── info label ───────────────────────────────────────────────────
         info = QLabel(self.tr(
-            "• Click–drag to draw a crop\n"
-            "• Drag corner handles to resize\n"
-            "• Shift + drag on box to rotate"
-        )); info.setStyleSheet("color: gray; font-style: italic;")
+            "• Drag on the image below to draw the crop box (or type Margins)\n"
+            "• Drag inside the box to move it; drag a corner or edge to resize it\n"
+            "• Shift+drag on the box to rotate it, then click Apply\n"
+            "• Mouse wheel zooms; drag outside the box to pan"
+        )); soft_text(info, "font-style: italic;")
+        info.setWordWrap(True)
         main.addWidget(info)
 
         # aspect row
         row = QHBoxLayout()
         row.addStretch(1)
-        row.addWidget(QLabel(self.tr("Aspect Ratio:")))
+        _lbl_ar = QLabel(self.tr("Aspect Ratio:"))
+        row.addWidget(_lbl_ar)
         self.cmb_ar = QComboBox()
-        self.cmb_ar.addItems([
-            self.tr("Free"), self.tr("Original"),
+        # item data is the key ("free" / "original" / "w:h"); the text is display only
+        self.cmb_ar.addItem(self.tr("Free"), "free")
+        self.cmb_ar.addItem(self.tr("Original"), "original")
+        for _ratio in (
             "1:1",
             "3:2", "2:3",
             "4:3", "3:4",
@@ -1739,12 +1760,18 @@ class CropDialogPro(QDialog):
             "21:9", "9:21",
             "2:1", "1:2",
             "3:5", "5:3",
-        ])
+        ):
+            self.cmb_ar.addItem(_ratio, _ratio)
+        self.cmb_ar.setToolTip(self.tr(
+            "Lock the crop box to this width:height shape. Free = any shape; "
+            "Original = the image's own shape."))
+        _lbl_ar.setToolTip(self.cmb_ar.toolTip())
         row.addWidget(self.cmb_ar)
 
         # composition guides inside the crop box, and pixel rulers
         row.addSpacing(16)
-        row.addWidget(QLabel(self.tr("Guides:")))
+        _lbl_guides = QLabel(self.tr("Guides:"))
+        row.addWidget(_lbl_guides)
         self.cmb_guides = QComboBox()
         for key, label in (
             ("none",     self.tr("None")),
@@ -1761,6 +1788,7 @@ class CropDialogPro(QDialog):
             "Grid uses square cells with lines through the centre, for centring\n"
             "a planet or the Moon.\n"
             "O cycles the guides, Shift+O their orientation."))
+        _lbl_guides.setToolTip(self.cmb_guides.toolTip())
         row.addWidget(self.cmb_guides)
         self.btn_guide_flip = QToolButton()
         self.btn_guide_flip.setText(self.tr("Flip"))
@@ -1778,22 +1806,34 @@ class CropDialogPro(QDialog):
         # typed margins
         margins_row = QHBoxLayout()
         margins_row.addStretch(1)
-        margins_row.addWidget(QLabel(self.tr("Margins (px):")))
+        _tip_margin = self.tr(
+            "Pixels to trim from this edge of the image. Typing a margin redraws the "
+            "crop box square to the image (no rotation).")
+        _lbls_margin = [QLabel(self.tr("Margins (px):"))]
+        margins_row.addWidget(_lbls_margin[0])
         self.sb_top    = QSpinBox(); self.sb_top.setSuffix(" px")
         self.sb_right  = QSpinBox(); self.sb_right.setSuffix(" px")
         self.sb_bottom = QSpinBox(); self.sb_bottom.setSuffix(" px")
         self.sb_left   = QSpinBox(); self.sb_left.setSuffix(" px")
         for sb in (self.sb_top, self.sb_bottom, self.sb_left, self.sb_right):
             sb.setRange(0, 1_000_000)
-        margins_row.addWidget(QLabel(self.tr("Top")));    margins_row.addWidget(self.sb_top)
+            sb.setToolTip(_tip_margin)
+        _lbls_margin.append(QLabel(self.tr("Top")))
+        margins_row.addWidget(_lbls_margin[-1]); margins_row.addWidget(self.sb_top)
         margins_row.addSpacing(8)
-        margins_row.addWidget(QLabel(self.tr("Right")));  margins_row.addWidget(self.sb_right)
+        _lbls_margin.append(QLabel(self.tr("Right")))
+        margins_row.addWidget(_lbls_margin[-1]); margins_row.addWidget(self.sb_right)
         margins_row.addSpacing(8)
-        margins_row.addWidget(QLabel(self.tr("Bottom"))); margins_row.addWidget(self.sb_bottom)
+        _lbls_margin.append(QLabel(self.tr("Bottom")))
+        margins_row.addWidget(_lbls_margin[-1]); margins_row.addWidget(self.sb_bottom)
         margins_row.addSpacing(8)
-        margins_row.addWidget(QLabel(self.tr("Left")));   margins_row.addWidget(self.sb_left)
+        _lbls_margin.append(QLabel(self.tr("Left")))
+        margins_row.addWidget(_lbls_margin[-1]); margins_row.addWidget(self.sb_left)
+        for _lbl in _lbls_margin:
+            _lbl.setToolTip(_tip_margin)
         margins_row.addSpacing(8)
-        margins_row.addWidget(QLabel(self.tr("Angle")))
+        _lbl_angle = QLabel(self.tr("Angle"))
+        margins_row.addWidget(_lbl_angle)
         self.sb_angle = QDoubleSpinBox()
         self.sb_angle.setRange(-180.0, 180.0)
         self.sb_angle.setDecimals(1)
@@ -1803,6 +1843,7 @@ class CropDialogPro(QDialog):
         self.sb_angle.setToolTip(self.tr(
             "Rotation of the crop box (degrees).\n"
             "Tip: you can also Shift + drag the box to rotate it."))
+        _lbl_angle.setToolTip(self.sb_angle.toolTip())
         margins_row.addWidget(self.sb_angle)
         margins_row.addStretch(1)
         main.addLayout(margins_row)
@@ -1866,10 +1907,26 @@ class CropDialogPro(QDialog):
         btn_row = QHBoxLayout()
         self.btn_autostretch = QPushButton(self.tr("Toggle Autostretch"))
         self.btn_prev        = QPushButton(self.tr("Load Previous Crop"))
+        self.btn_clear_box   = QPushButton(self.tr("Clear Box"))
         self.btn_apply       = QPushButton(self.tr("Apply"))
         self.btn_reset       = make_reset_button(self)
         self.btn_batch       = QPushButton(self.tr("Batch Crop (all open)"))
         self.btn_overlap     = QPushButton(self.tr("⊞ Multi-Image Overlap"))
+        self.btn_autostretch.setToolTip(self.tr(
+            "Switch the preview between stretched (brighter, for linear data) and "
+            "unstretched. Display only: it does not change the crop."))
+        self.btn_prev.setToolTip(self.tr(
+            "Bring back the last crop box you drew or applied in this session, for "
+            "example to crop another image the same way."))
+        self.btn_clear_box.setToolTip(self.tr(
+            "Remove the crop box so you can drag out a new one."))
+        self.btn_apply.setToolTip(self.tr(
+            "Crop the image to the box as one undoable step, then close. A plate "
+            "solution (WCS) is updated to match."))
+        self.btn_batch.setToolTip(self.tr(
+            "Apply the same crop, scaled to each image's size, to every open image "
+            "(or to the images ticked in Multi-Image Overlap while its composite is "
+            "shown). Asks first."))
         self.btn_overlap.setCheckable(True)
         self.btn_overlap.setToolTip(
             self.tr("Open the multi-image overlap panel.\n"
@@ -1895,7 +1952,7 @@ class CropDialogPro(QDialog):
             btn_row.addSpacing(10)
         except Exception:
             self.preset_drag_handle = None
-        for b in (self.btn_autostretch, self.btn_prev, self.btn_apply, self.btn_reset,
+        for b in (self.btn_autostretch, self.btn_prev, self.btn_clear_box, self.btn_apply, self.btn_reset,
                   self.btn_batch, self.btn_overlap, self.btn_close):
             btn_row.addWidget(b)
         # small in-app documentation button at the far right (across the dialog
@@ -1915,9 +1972,10 @@ class CropDialogPro(QDialog):
         main.addWidget(self._lbl_composite_status)
 
         # wire
-        self.cmb_ar.currentTextChanged.connect(self._on_ar_changed)
+        self.cmb_ar.currentIndexChanged.connect(self._on_ar_changed)
         self.btn_autostretch.clicked.connect(self._toggle_autostretch)
         self.btn_prev.clicked.connect(self._load_previous)
+        self.btn_clear_box.clicked.connect(self._clear_crop_box)
         self.btn_apply.clicked.connect(self._apply_one)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_batch.clicked.connect(self._apply_batch)
@@ -2386,14 +2444,9 @@ class CropDialogPro(QDialog):
     # Aspect ratio
     # =========================================================================
 
-    def _on_ar_changed(self, txt: str):
+    def _on_ar_changed(self, _=None):
         if not self._rect_item: return
-        if txt in (self.tr("Free"), "Free"):
-            ar = None
-        elif txt in (self.tr("Original"), "Original"):
-            ar = self._orig_w / self._orig_h
-        else:
-            a, b = map(float, txt.split(":")); ar = a / b
+        ar = self._current_ar_value()
         self._rect_item.setFixedAspectRatio(ar)
         if ar is not None:
             r = self._rect_item.rect()
@@ -2574,10 +2627,10 @@ class CropDialogPro(QDialog):
         self._update_dim_label_from_rect_item()
 
     def _current_ar_value(self) -> Optional[float]:
-        txt = self.cmb_ar.currentText()
-        if txt == self.tr("Free"): return None
-        if txt == self.tr("Original"): return self._orig_w / self._orig_h
-        a, b = map(float, txt.split(":")); return a / b
+        key = str(self.cmb_ar.currentData() or "free")
+        if key == "free": return None
+        if key == "original": return self._orig_w / self._orig_h
+        a, b = map(float, key.split(":")); return a / b
 
     def _apply_ar_to_rect(self, r: QRectF, live: bool, scene_pt: QPointF) -> QRectF:
         ar = self._current_ar_value()
@@ -2685,7 +2738,9 @@ class CropDialogPro(QDialog):
 
     def _load_previous(self):
         if CropDialogPro._prev_rect is None:
-            QMessageBox.information(self, self.tr("No Previous"), self.tr("No previous crop stored."))
+            point_at(self.view, self.tr(
+                "No crop box to bring back yet. Drag on the image to draw one; the "
+                "last box you draw or apply is kept for Load Previous Crop."))
             return
         if self._rect_item:
             self.scene.removeItem(self._rect_item)
@@ -2698,8 +2753,20 @@ class CropDialogPro(QDialog):
         self._rect_item.setPos(CropDialogPro._prev_pos)
         self._rect_item.setTransformOriginPoint(r.center())
         self.scene.addItem(self._rect_item)
-        self._attach_rect(self._rect_item)  
+        self._attach_rect(self._rect_item)
         self._update_dim_label_from_rect_item()
+
+    def _clear_crop_box(self):
+        """Remove the crop box; the next drag on the image draws a new one."""
+        self._drawing = False
+        self._clear_live_rect()
+        if self._rect_item is not None:
+            try:
+                self.scene.removeItem(self._rect_item)
+            except Exception:
+                pass
+            self._rect_item = None
+        self._set_dim_label_none()
 
     # =========================================================================
     # Apply
@@ -2798,7 +2865,9 @@ class CropDialogPro(QDialog):
         except Exception:
             pass
         if not self._rect_item:
-            QMessageBox.warning(self, self.tr("No Selection"), self.tr("Draw & finalize a crop first."))
+            point_at(self.view, self.tr(
+                "Drag on the image to draw a box round the area to keep (or type the "
+                "Margins above), then click Apply."))
             return
 
         corners = self._corners_scene()
@@ -2887,7 +2956,9 @@ class CropDialogPro(QDialog):
         except Exception:
             pass
         if not self._rect_item:
-            QMessageBox.warning(self, self.tr("No Selection"), self.tr("Draw & finalize a crop first."))
+            point_at(self.view, self.tr(
+                "Drag on the image to draw a box round the area to keep (or type the "
+                "Margins above), then click Batch Crop again."))
             return
 
         # ── decide which docs to crop ─────────────────────────────────────
@@ -2896,10 +2967,11 @@ class CropDialogPro(QDialog):
         if self._overlap_panel.is_composite_active():
             docs = self._overlap_panel.checked_docs()
             if not docs:
-                QMessageBox.information(
-                    self, self.tr("No Images Selected"),
-                    self.tr("No images are checked in the overlap panel.")
-                )
+                if not self._overlap_panel.isVisible():     # show the list kept as it is
+                    self.btn_overlap.setChecked(True)
+                    self._overlap_panel.setVisible(True)
+                point_at(self._overlap_panel.scroll, self.tr(
+                    "Tick the images to crop in this list, then click Batch Crop again."))
                 return
             source_label = self.tr(
                 "Apply this crop to {0} checked image(s) from the overlap panel?"
@@ -2935,12 +3007,12 @@ class CropDialogPro(QDialog):
             if primary_axis else None
         )
 
-        ok = QMessageBox.question(
+        ok = ask_action(
             self, self.tr("Confirm Batch"), source_label,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if ok != QMessageBox.StandardButton.Yes:
+            [Action("crop", self.tr("Crop {0} Image(s)").format(len(docs)), "recommended",
+                    self.tr("Crops each image to this box. Undo on an image restores it."))],
+            icon="question")
+        if ok != "crop":
             return
 
         last_cropped = None

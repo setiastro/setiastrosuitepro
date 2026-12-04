@@ -51,6 +51,12 @@ def apply_levels_via_preset(ctx, doc, preset: dict):
         "preset": {"black": black, "mid": mid, "white": white, "channel": channel},
     }
     doc.apply_edit(out, metadata=_meta, step_name=step_name)
+    try:   # process console: the same lines as the dialog's Apply
+        from setiastro.saspro.histogram_transform_pro import describe_levels
+        describe_levels(black, mid, white, channel,
+                        out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1))
+    except Exception:
+        pass
 
     # ✅ Track replay payload (matches your system)
     try:

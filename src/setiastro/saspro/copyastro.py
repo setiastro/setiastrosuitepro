@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (
 )
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.plate_solution_check import offer_plate_solve
 
 class CopyAstrometryDialog(QDialog):
     """
@@ -45,18 +46,31 @@ class CopyAstrometryDialog(QDialog):
         lay = QVBoxLayout(self)
 
         tgt_name = getattr(self._tgt, "display_name", lambda: None)() or self.tr("Active View")
-        lay.addWidget(QLabel(self.tr("Target: <b>{0}</b>").format(tgt_name)))
+        lbl_target = QLabel(self.tr("Target: <b>{0}</b>").format(tgt_name))
+        lbl_target.setToolTip(self.tr(
+            "The image that was active when you opened this window; it receives the solution. "
+            "For another image, close this, click that image's window and open it again."))
+        lay.addWidget(lbl_target)
 
         lay.addWidget(QLabel(self.tr("Choose a source image that already has a WCS/SIP solution:")))
         self.combo = QComboBox(self)
+        self.combo.setToolTip(self.tr(
+            "Open image whose plate solution is copied. An image marked (not plate-solved) "
+            "has none yet: Copy offers to solve it first."))
         lay.addWidget(self.combo)
 
         self.chk_ignore_sip = QCheckBox(self.tr("Ignore SIP terms (copy TAN only)"))
         self.chk_ignore_sip.setChecked(False)
+        self.chk_ignore_sip.setToolTip(self.tr(
+            "Copy only the basic TAN projection and leave out the SIP terms that model optical "
+            "distortion toward the edges. Leave unticked to copy the full solution."))
         lay.addWidget(self.chk_ignore_sip)
 
         row = QHBoxLayout(); row.addStretch(1)
         self.btn_copy = QPushButton(self.tr("Copy"))
+        self.btn_copy.setToolTip(self.tr(
+            "Replace the target's plate solution with the source's. Pixels are not changed. "
+            "Shortcut: hold Ctrl and drag the source window's ⧉ tab onto the target image."))
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_reset = make_reset_button(self)
         row.addWidget(self.btn_copy); row.addWidget(self.btn_reset); row.addWidget(self.btn_close)
@@ -180,7 +194,7 @@ class CopyAstrometryDialog(QDialog):
         self._candidates.clear()
 
         if not self._dm or not self._tgt:
-            self.combo.addItem(self.tr("No target image."))
+            self.combo.addItem(self.tr("No target image: click an image window, then open this tool again"))
             self.btn_copy.setEnabled(False)
             return
 
@@ -190,13 +204,16 @@ class CopyAstrometryDialog(QDialog):
             docs = []
 
         found_any = False
+        unsolved = []
         for d in docs:
             if d is self._tgt:
                 continue
             w = self._extract_wcs_dict_for(d)
-            if not w:
-                continue
             name = getattr(d, "display_name", lambda: None)() or (getattr(d, "metadata", {}).get("file_path") or self.tr("Untitled"))
+            if not w:
+                if getattr(d, "image", None) is not None:
+                    unsolved.append((d, name))
+                continue
             # hint text (RA/Dec)
             ra, dec = w.get("CRVAL1"), w.get("CRVAL2")
             hint = f"  (RA={ra:.5f}, Dec={dec:.5f})" if isinstance(ra, (int, float)) and isinstance(dec, (int, float)) else ""
@@ -204,21 +221,42 @@ class CopyAstrometryDialog(QDialog):
             self._candidates.append((d, name, w))
             found_any = True
 
-        if not found_any:
-            self.combo.addItem(self.tr("No other images with WCS found"))
-            self.btn_copy.setEnabled(False)
+        # Open images without a solution come last: Copy offers to solve one.
+        for d, name in unsolved:
+            self.combo.addItem(self.tr("{0}  (not plate-solved)").format(name))
+            self._candidates.append((d, name, {}))
+
+        if not found_any and not unsolved:
+            self.combo.addItem(self.tr("No other open image has a plate solution; open or plate solve one first"))
+        self.btn_copy.setEnabled(bool(self._candidates))
 
     # --- action ---------------------------------------------------------
     def _do_copy(self):
         if self._tgt is None:
-            QMessageBox.information(self, self.tr("Copy Astrometry"), self.tr("No target image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Copy Astrometry"))
             return
 
         idx = self.combo.currentIndex()
         if idx < 0 or idx >= len(self._candidates):
             return
 
-        _, src_name, wcs = self._candidates[idx]
+        src_doc, src_name, wcs = self._candidates[idx]
+        if not wcs:
+            # the source has no solution yet: offer to solve it, then copy
+            if not offer_plate_solve(self, src_doc, tool=self.tr("Copy Astrometry"), text=self.tr(
+                    "“{0}” has no plate solution to copy yet.").format(src_name)):
+                return
+            wcs = self._extract_wcs_dict_for(src_doc)
+            self._load_sources()
+            for i, (d, _n, _w) in enumerate(self._candidates):
+                if d is src_doc:
+                    self.combo.setCurrentIndex(i)
+                    break
+            if not wcs:
+                QMessageBox.warning(self, self.tr("Copy Astrometry"), self.tr(
+                    "“{0}” was solved, but its solution could not be read.").format(src_name))
+                return
 
         # Optionally strip SIP → TAN only
         if self.chk_ignore_sip.isChecked():

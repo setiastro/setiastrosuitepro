@@ -7,7 +7,7 @@ from typing import Optional, List
 
 import numpy as np
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer, QSettings
+from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer, QSettings, QCoreApplication
 from PyQt6.QtGui import QColor, QBrush, QImage, QPixmap, QPainter, QPen
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
 
 from setiastro.saspro.ser_stack_config import SERStackConfig
 from setiastro.saspro.ser_stacker import analyze_ser, stack_ser, AnalyzeResult, auto_crop_log_line
-from setiastro.saspro.ser_stacker_dialog import _push_as_new_doc
+from setiastro.saspro.ser_stacker_dialog import _push_as_new_doc, ZOOM_GESTURE
 from setiastro.saspro.imageops.serloader import open_planetary_source
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
@@ -65,11 +65,12 @@ class _AnchorPickerDialog(QDialog):
         outer.setContentsMargins(8, 8, 8, 8)
         outer.setSpacing(6)
 
-        hint = QLabel(
-            self.tr("Shift+drag a patch on the reference frame to define the surface anchor.\n"
-                    "Choose a high-contrast area (crater rim, sunspot, etc.) present in all batch files."),
-            self
-        )
+        zoom_g = QCoreApplication.translate("SerStackerDialog", ZOOM_GESTURE)
+        anchor_hint = self.tr(
+            "Shift+drag a box (at least 16 × 16 pixels) on the frame below to set the surface "
+            "anchor. Pick a distinctive, high-contrast feature (a crater rim or sunspot) that is "
+            "in view in every batch file. {0} zooms.").format(zoom_g)
+        hint = QLabel(anchor_hint, self)
         hint.setWordWrap(True)
         hint.setStyleSheet("color:#aaa; font-size:11px;")
         outer.addWidget(hint, 0)
@@ -84,6 +85,7 @@ class _AnchorPickerDialog(QDialog):
         self._pix_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._pix_lbl.setStyleSheet("background:#111;")
         self._scroll.setWidget(self._pix_lbl)
+        self._scroll.viewport().setToolTip(anchor_hint)
         outer.addWidget(self._scroll, 1)
 
         zoom_row = QHBoxLayout()
@@ -91,6 +93,10 @@ class _AnchorPickerDialog(QDialog):
         self.btn_zi  = QPushButton("+", self)
         self.btn_fit = QPushButton(self.tr("Fit"), self)
         self.btn_100 = QPushButton("1:1", self)
+        self.btn_zo.setToolTip(self.tr("Zoom out ({0} also zooms)").format(zoom_g))
+        self.btn_zi.setToolTip(self.tr("Zoom in ({0} also zooms)").format(zoom_g))
+        self.btn_fit.setToolTip(self.tr("Fit the whole frame in the window"))
+        self.btn_100.setToolTip(self.tr("Show the frame at 100 % (one screen pixel per image pixel)"))
         for b in (self.btn_zo, self.btn_zi, self.btn_fit, self.btn_100):
             b.setFixedWidth(44)
             zoom_row.addWidget(b)
@@ -308,8 +314,8 @@ class _BatchWorker(QThread):
                     progress_cb=_cb,
                 )
 
-                if self._cancel:
-                    break
+                # Cancel is checked only between files: the file in progress is
+                # stacked and saved, as the dialog promises ("finishing current file").
 
                 # ── Stack ─────────────────────────────────────────────────
                 out, diag = stack_ser(
@@ -329,9 +335,6 @@ class _BatchWorker(QThread):
                     drizzle_sigma=float(cfg.drizzle_sigma),
                     auto_crop=bool(getattr(cfg, "auto_crop", False)),
                 )
-
-                if self._cancel:
-                    break
 
                 # ── Save (file I/O only — no Qt here) ─────────────────────
                 # WinJUPOS-stamped name + capture header (planetary_metadata);
@@ -423,10 +426,16 @@ class SERBatchDialog(QDialog):
         self.lst = QListWidget(self)
         self.lst.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.lst.setMinimumHeight(200)
+        self.lst.setToolTip(self.tr(
+            "Video files to stack, processed from top to bottom. Click, Ctrl+click or "
+            "Shift+click rows to select them for Remove Selected."))
         vF.addWidget(self.lst, 1)
 
         file_btns = QHBoxLayout()
         self.btn_add    = QPushButton(self.tr("Add Files…"), self)
+        self.btn_add.setToolTip(self.tr(
+            "Add SER, AVI, MP4, MOV or MKV files. Other files (images) are skipped and named "
+            "in the log."))
         self.btn_remove = QPushButton(self.tr("Remove Selected"), self)
         self.btn_clear  = QPushButton(self.tr("Clear All"), self)
         file_btns.addWidget(self.btn_add)
@@ -438,6 +447,9 @@ class SERBatchDialog(QDialog):
 
         # ── Settings summary + drizzle override ───────────────────────────
         gbS = QGroupBox(self.tr("Stacking Settings  (inherited from viewer)"), self)
+        gbS.setToolTip(self.tr(
+            "These come from the Planetary Stacker Viewer and apply to every file. To change "
+            "them, close this window, change them in the viewer, then click Batch Stack… again."))
         fS  = QFormLayout(gbS)
 
         fS.addRow(self.tr("Track mode:"), QLabel(self._track_mode.capitalize(), self))
@@ -461,21 +473,22 @@ class SERBatchDialog(QDialog):
         self.cmb_drizzle = QComboBox(self)
         self.cmb_drizzle.addItems(["Off (1×)", "1.5×", "2×"])
         self.cmb_drizzle.setToolTip(self.tr(
-            "Drizzle scale for stacking.\n"
-            "1.5× ≈ 2.25× compute cost, 2× ≈ 4× compute cost."
+            "Output scale for every stack in the batch. Drizzle can recover detail when the "
+            "camera undersamples; 1.5× takes about 2.25 times as long, 2× about 4 times."
         ))
         fS.addRow(self.tr("Drizzle:"), self.cmb_drizzle)
 
         self.chk_auto_crop = QCheckBox(self.tr("Auto-crop edges"), self)
         self.chk_auto_crop.setChecked(False)
         self.chk_auto_crop.setToolTip(self.tr(
-            "Crop each stack to the area every kept frame covers.\n"
-            "Drift, field rotation and the local warp leave a border where\n"
-            "some frames have no data of their own; this removes it. The crop\n"
-            "differs from clip to clip, so leave it off when stacks must\n"
-            "match in size (for example R, G and B stacked separately)."
+            "Crop each stack to the area every kept frame covers, removing the border that "
+            "drift and the local warp leave. The crop differs from clip to clip, so leave it "
+            "off when stacks must match in size (for example R, G and B stacked separately)."
         ))
         fS.addRow("", self.chk_auto_crop)
+        lab = fS.labelForField(self.cmb_drizzle)
+        if lab is not None:
+            lab.setToolTip(self.cmb_drizzle.toolTip())
 
         outer.addWidget(gbS, 0)
 
@@ -485,6 +498,9 @@ class SERBatchDialog(QDialog):
         self.lbl_out = QLabel(self.tr("(not set)"), self)
         self.lbl_out.setStyleSheet("color:#888;")
         self.btn_out = QPushButton(self.tr("Choose Folder…"), self)
+        self.btn_out.setToolTip(self.tr(
+            "Folder for the stacked 32-bit TIFF files, one per input file. A file with the "
+            "same name is overwritten without asking."))
         hO.addWidget(self.lbl_out, 1)
         hO.addWidget(self.btn_out, 0)
         outer.addWidget(gbO, 0)
@@ -522,6 +538,12 @@ class SERBatchDialog(QDialog):
         self.btn_close  = QPushButton(self.tr("Close"), self)
         self.btn_run.setEnabled(False)
         self.btn_cancel.setEnabled(False)
+        self.btn_run.setToolTip(self.tr(
+            "Analyze and stack each file in turn; each result is saved in the output folder "
+            "and opened in SASpro. Needs at least one file and an output folder."))
+        self.btn_cancel.setToolTip(self.tr(
+            "Stop the batch after the file in progress: that file is still stacked and saved, "
+            "the files after it are skipped."))
         self.btn_reset  = make_reset_button(self)
         act.addWidget(self.btn_run)
         act.addWidget(self.btn_cancel)
@@ -806,11 +828,19 @@ class SERBatchDialog(QDialog):
             1 for r in range(self.lst.count())
             if self.lst.item(r) and self.lst.item(r).text().startswith("✅")
         )
-        fail_count = len(self._files) - done_count
-        self.lbl_overall.setText(
-            self.tr("Batch complete: {0} succeeded, {1} failed").format(done_count, fail_count)
+        fail_count = sum(
+            1 for r in range(self.lst.count())
+            if self.lst.item(r) and self.lst.item(r).text().startswith("❌")
         )
-        self._log(f"Batch complete. {done_count}/{len(self._files)} succeeded → {self._out_dir}")
+        # files never started (Cancel) are skipped, not failed
+        skip_count = max(0, len(self._files) - done_count - fail_count)
+        summary = self.tr("Batch complete: {0} succeeded, {1} failed").format(done_count, fail_count)
+        if skip_count:
+            summary += self.tr(", {0} skipped").format(skip_count)
+        self.lbl_overall.setText(summary)
+        self._log(f"Batch complete. {done_count}/{len(self._files)} succeeded"
+                  + (f", {skip_count} skipped (cancelled)" if skip_count else "")
+                  + f" → {self._out_dir}")
 
         if done_count > 0:
             QMessageBox.information(

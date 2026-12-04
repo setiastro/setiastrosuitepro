@@ -31,6 +31,8 @@ from PyQt6.QtWidgets import (
     QGroupBox, QHBoxLayout, QLabel, QMessageBox, QProgressDialog, QPushButton, QSpinBox,
     QWidget)
 
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
+
 _SETTINGS = "planet_projection/moon_"
 _LIVE_WORKERS: set = set()      # keep running workers alive if the dialog goes away
 _LOLA16_KM = 2 * math.pi * 1737.4 / 360.0 / 16.0     # ~1.9 km per LDEM_16 cell
@@ -166,6 +168,8 @@ def build_moon_box(dlg) -> tuple:
     form.addRow(_tr("Captured:"), t_row)
 
     dlg.moon_chk_unknown = QCheckBox(_tr("Date unknown - solve it from the image (slower)"))
+    dlg.moon_chk_unknown.setToolTip(_tr("Use when the image has no capture time: the placement and the "
+                                        "Sun angle are solved from the image alone. Takes longer."))
     form.addRow("", dlg.moon_chk_unknown)
     dlg.moon_lbl_time_src = QLabel("")
     dlg.moon_lbl_time_src.setWordWrap(True)
@@ -188,7 +192,10 @@ def build_moon_box(dlg) -> tuple:
     dlg.moon_elev = QSpinBox()
     dlg.moon_elev.setRange(-500, 6000)
     dlg.moon_elev.setSuffix(" m")
+    site_tip = _tr("Your site's latitude (north positive), longitude (east positive, west negative) and "
+                   "elevation in meters. Tick Site to use them; Generate remembers them for next time.")
     for w in (dlg.moon_lat, dlg.moon_lon, dlg.moon_elev):
+        w.setToolTip(site_tip)
         s_lay.addWidget(w)
     form.addRow("", s_row)
 
@@ -221,7 +228,9 @@ def build_moon_box(dlg) -> tuple:
     ex_lay = QHBoxLayout(ex_row)
     ex_lay.setContentsMargins(0, 0, 0, 0)
     ex_lay.addWidget(dlg.moon_spin_exag)
-    ex_lay.addWidget(QLabel(_tr("Terrain vertices:")))
+    lbl_vertices = QLabel(_tr("Terrain vertices:"))
+    lbl_vertices.setToolTip(dlg.moon_spin_vertices.toolTip())
+    ex_lay.addWidget(lbl_vertices)
     ex_lay.addWidget(dlg.moon_spin_vertices)
     form.addRow(_tr("Exaggeration (x):"), ex_row)
 
@@ -288,6 +297,7 @@ class _MoonWorker(QThread):
         super().__init__(None)            # parent=None: never owned by the dialog
         self._job = job
         self._cancel = False
+        self.network_error = False        # failed on a download: offer Try Again
 
     def cancel(self):
         self._cancel = True
@@ -304,6 +314,11 @@ class _MoonWorker(QThread):
         except Exception as ex:
             if self._cancel or "cancel" in str(ex).lower():
                 return
+            try:
+                from setiastro.saspro import lunar_relief as LR
+                self.network_error = bool(LR.is_network_error(ex))
+            except Exception:
+                pass
             self.failed.emit(_error_text(ex))
         finally:
             self._job = None
@@ -312,8 +327,8 @@ class _MoonWorker(QThread):
 def _error_text(ex) -> str:
     from setiastro.saspro import lunar_relief as LR
     if LR.is_network_error(ex):
-        return _tr("Could not download the lunar terrain data: {0}.\n\nCheck the internet connection and "
-                   "Generate again. Each download is cached, so it is needed only once per area."
+        return _tr("Could not download the lunar terrain data: {0}.\n\nCheck the internet connection. "
+                   "Each download is cached, so it is needed only once per area."
                    ).format(LR.network_reason(ex))
     return str(ex) or ex.__class__.__name__
 
@@ -346,6 +361,7 @@ class MoonRelief(QObject):
         self.dlg = dlg
         self._worker = None
         self._progress = None
+        self._retry_pending = False  # Try Again chosen before the failed worker ended
         self._last = None           # the last finished result (for the Save buttons)
         self._cache = {}            # (image key, when, site) -> LunarSolution
         self._derived = {}          # same key -> (DerivedSurface, score)
@@ -469,9 +485,9 @@ class MoonRelief(QObject):
             self._time_note = _tr("No capture time found in the image, so the date will be solved from "
                                   "the image (slower). Untick 'Date unknown' to enter it in UTC.")
         else:
-            QMessageBox.information(dlg, _tr("Lunar Relief"),
-                                    _tr("No capture time found in this image. Enter it in UTC, "
-                                        "or tick 'Date unknown' to solve it from the image."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(dlg.moon_dt, _tr("No capture time found in this image. Type it here in UTC, "
+                                      "or tick 'Date unknown' below to solve it from the image."))
             self._time_note = _tr("No capture time found in the image - enter it (UTC) "
                                   "or tick 'Date unknown'.")
         self._show_time_note()
@@ -485,7 +501,8 @@ class MoonRelief(QObject):
         if self.busy():
             return
         if dlg.image is None:
-            QMessageBox.information(dlg, _tr("Lunar Relief"), _tr("No image loaded."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(dlg, _tr("Lunar Relief"))
             return
         import importlib.util
         if importlib.util.find_spec("setiastro.saspro.lunar_solver") is None:
@@ -557,14 +574,18 @@ class MoonRelief(QObject):
         if s.value(_SETTINGS + "download_ok", False, type=bool):
             return True
         from setiastro.saspro.lunar_relief import LolaDEM
-        r = QMessageBox.question(
+        choice = ask_action(
             self.dlg, _tr("Lunar Relief - terrain data"),
             _tr("Lunar Relief uses NASA LRO terrain and albedo data, downloaded once and cached in\n"
                 "{0}\n\n"
                 "About 35 MB up front, then ~12 MB for each 4° band of latitude that your close-ups\n"
-                "cover (whole-disc work uses the 35 MB set only).\n\nDownload when needed?")
-            .format(str(LolaDEM.default_dir())))
-        if r != QMessageBox.StandardButton.Yes:
+                "cover (whole-disc work uses the 35 MB set only).")
+            .format(str(LolaDEM.default_dir())), [
+                Action("download", _tr("Download and Continue"), "recommended", _tr(
+                    "Downloads the data when it is needed, now and later, and places the image "
+                    "on the globe. Not asked again."))],
+            icon="question")
+        if choice != "download":
             return False
         s.setValue(_SETTINGS + "download_ok", True)
         return True
@@ -576,9 +597,21 @@ class MoonRelief(QObject):
                 self._progress.setLabelText(msg)
 
     def _on_failed(self, msg):
-        if self.sender() is not self._worker:
+        w = self.sender()
+        if w is not self._worker:
             return
-        QMessageBox.warning(self.dlg, _tr("Lunar Relief"), msg)
+        if not getattr(w, "network_error", False):
+            QMessageBox.warning(self.dlg, _tr("Lunar Relief"), msg)
+            return
+        choice = ask_action(self.dlg, _tr("Lunar Relief"), msg, [
+            Action("retry", _tr("Try Again"), "recommended", _tr(
+                "Generates again. What already downloaded stays cached."))])
+        if choice != "retry":
+            return
+        if self.busy():
+            self._retry_pending = True      # _on_finished starts it once this worker ends
+        else:
+            self.generate()
 
     def _on_finished(self):
         w = self.sender()
@@ -594,7 +627,10 @@ class MoonRelief(QObject):
             for b in (self.dlg.moon_btn_save_view, self.dlg.moon_btn_save_mesh):
                 b.setEnabled(self._last is not None)
         except RuntimeError:
-            pass
+            return
+        if self._retry_pending:
+            self._retry_pending = False
+            self.generate()
 
     def shutdown(self):
         """Dialog closing: stop quietly; the worker stays referenced until it ends."""
@@ -626,13 +662,30 @@ class MoonRelief(QObject):
         try:
             path = _write_temp_viewer(res["html"], res["title"])
         except OSError as ex:
-            QMessageBox.warning(dlg, _tr("Lunar Relief"),
-                                _tr("Could not write the 3D viewer:\n{0}\n\nUse Save 3D Viewer to put it "
-                                    "somewhere else.").format(ex))
+            choice = ask_action(dlg, _tr("Lunar Relief"),
+                                _tr("Could not write the 3D viewer to the temporary folder:\n{0}").format(ex), [
+                                    Action("save", _tr("Save 3D Viewer…"), "recommended", _tr(
+                                        "Saves the viewer somewhere you choose; open that file in your "
+                                        "web browser."))])
+            if choice == "save":
+                self._save_viewer()
             return
         if not webbrowser.open(Path(path).as_uri()):
-            QMessageBox.information(dlg, _tr("Lunar Relief"),
-                                    _tr("Open this file in your web browser:\n{0}").format(path))
+            choice = ask_action(dlg, _tr("Lunar Relief"),
+                                _tr("No web browser could be started. Open this file in your web "
+                                    "browser:\n{0}").format(path), [
+                                    Action("copy", _tr("Copy Path"), "recommended", _tr(
+                                        "Copies the file's path, to paste into a browser's address bar.")),
+                                    Action("folder", _tr("Show in Folder"), "neutral", _tr(
+                                        "Opens the folder that holds the file."))],
+                                icon="info", cancel_label=_tr("Close"))
+            if choice == "copy":
+                from PyQt6.QtWidgets import QApplication
+                QApplication.clipboard().setText(path)
+            elif choice == "folder":
+                from PyQt6.QtCore import QUrl
+                from PyQt6.QtGui import QDesktopServices
+                QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(path)))
 
     def _save_viewer(self):
         res, dlg = self._last, self.dlg

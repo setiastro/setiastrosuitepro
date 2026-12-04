@@ -415,7 +415,9 @@ def _normalize_hoo(ha: np.ndarray, oiii: np.ndarray, params: NBNParams, progress
         E3 = _inv01(_inv01(_mtf(E1, E2)) * _inv01(min_t1_m1))
         E3 = _clip01(E3)
 
-        # Blend E4
+        # Blend E4: green = hablend * blend + (1 - hablend) * base, the
+        # NarrowbandNormalization module's Mode 1 (Ha over normalized OIII),
+        # Mode 2 (normalized over original OIII), Mode 3 (Ha over original OIII).
         if params.blendmode == 0:
             E4 = (t0 * hb) + (E3 * inv_hb)
         elif params.blendmode == 1:

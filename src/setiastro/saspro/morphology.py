@@ -25,37 +25,55 @@ from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 def _tr(text: str) -> str:
     return QCoreApplication.translate("Morphology", text)
 
-# ---------------- Core (unchanged) ----------------
-# The operation runs on 8-bit data, so it splits into: the 8-bit input (fixed
-# for an image), the cv2 op on it, and /255 back to float. The dialog keeps the
-# first and shows the second directly; that is the same picture the float
-# result gave, since u8 -> /255 -> *255 -> u8 is the identity for all 256 levels.
-def _morph_base_u8(img: np.ndarray) -> np.ndarray:
-    """8-bit input of apply_morphology for an image already clipped to [0..1]
-    float32: (H,W) for mono / (H,W,1), (H,W,3) for RGB."""
+
+# Tooltips shared by the dialog and the preset editor.
+def _tip_operation() -> str:
+    return _tr("Erosion shrinks bright features such as stars; Dilation grows them. Opening (erode, then "
+               "dilate) removes bright specks smaller than the kernel; Closing fills small dark gaps.")
+
+
+def _tip_kernel() -> str:
+    return _tr("Diameter of the round neighborhood, in pixels (odd). Larger affects bigger features: "
+               "3 removes single-pixel specks, 5-9 suits most star-mask cleanup.")
+
+
+def _tip_iterations() -> str:
+    return _tr("How many times the erosion or dilation is repeated. More passes act like a larger kernel: "
+               "two passes at 3 px reach about as far as one at 5 px.")
+
+# ---------------- Core ----------------
+# The operation runs on the float32 data itself (cv2 erode/dilate/morphologyEx
+# take CV_32F directly), so the result keeps full 32-bit precision. It used to
+# run on 8-bit data and come back in 1/255 steps. Erosion and dilation are a
+# min / max over the kernel, so every result value is an input value (inside
+# [0, 1]). Only the preview is 8-bit; it is the same picture the 8-bit
+# pipeline showed, since truncating to 8 bits commutes with min and max.
+def _morph_base(img: np.ndarray) -> np.ndarray:
+    """float32 input of apply_morphology for an image already clipped to [0..1]
+    float32: (H,W) for mono / (H,W,1), (H,W,3) for RGB. No copy when contiguous."""
     if img.ndim == 2 or (img.ndim == 3 and img.shape[2] == 1):
-        return (img.squeeze() * 255.0).astype(np.uint8)
+        return np.ascontiguousarray(img.squeeze(), dtype=np.float32)
     if img.ndim == 3 and img.shape[2] == 3:
-        return (img * 255.0).astype(np.uint8)
+        return np.ascontiguousarray(img, dtype=np.float32)
     raise ValueError("Input image must be mono (H,W)/(H,W,1) or RGB (H,W,3).")
 
-def _morph_u8(u8: np.ndarray, operation: str, kernel_size: int, iterations: int) -> np.ndarray:
+def _morph_op(base: np.ndarray, operation: str, kernel_size: int, iterations: int) -> np.ndarray:
     if kernel_size % 2 == 0: kernel_size += 1
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel_size, kernel_size))
     # OpenCV morphology functions handle multi-channel images natively (independent channels)
-    if operation == "erosion":  return cv2.erode(u8, kernel, iterations=iterations)
-    if operation == "dilation": return cv2.dilate(u8, kernel, iterations=iterations)
-    if operation == "opening":  return cv2.morphologyEx(u8, cv2.MORPH_OPEN, kernel, iterations=iterations)
-    if operation == "closing":  return cv2.morphologyEx(u8, cv2.MORPH_CLOSE, kernel, iterations=iterations)
+    if operation == "erosion":  return cv2.erode(base, kernel, iterations=iterations)
+    if operation == "dilation": return cv2.dilate(base, kernel, iterations=iterations)
+    if operation == "opening":  return cv2.morphologyEx(base, cv2.MORPH_OPEN, kernel, iterations=iterations)
+    if operation == "closing":  return cv2.morphologyEx(base, cv2.MORPH_CLOSE, kernel, iterations=iterations)
     raise ValueError(f"Unsupported morphological operation: {operation}")
 
-# k -> float32(k) / 255.0, exactly what .astype(np.float32) / 255.0 gives
-_U8_TO_F01 = np.arange(256, dtype=np.float32) / 255.0
-
-def _morph_out_f01(out_u8: np.ndarray, was_hw1: bool) -> np.ndarray:
-    """out_u8.astype(np.float32) / 255.0 (already inside [0, 1]) as one lookup."""
-    out = cv2.LUT(np.ascontiguousarray(out_u8), _U8_TO_F01)
+def _morph_out_f01(out: np.ndarray, was_hw1: bool) -> np.ndarray:
+    """The float32 result back in the input's shape ((H,W,1) stays (H,W,1))."""
     return out[..., None] if was_hw1 else out
+
+def _to_u8(f01: np.ndarray) -> np.ndarray:
+    """8-bit preview of a [0, 1] float32 image (display only)."""
+    return (f01 * 255.0).astype(np.uint8)
 
 def _qimage_from_u8(u8: np.ndarray) -> QImage:
     """8-bit (H,W) or (H,W,3) -> QImage owning its pixels, already in the 32-bit
@@ -72,8 +90,42 @@ def apply_morphology(image: np.ndarray, *, operation: str = "erosion",
         raise ValueError("image is None")
     img = np.clip(np.asarray(image, dtype=np.float32), 0.0, 1.0)
     was_hw1 = (img.ndim == 3 and img.shape[2] == 1)
-    out_u8 = _morph_u8(_morph_base_u8(img), operation, kernel_size, iterations)
-    return _morph_out_f01(out_u8, was_hw1)
+    out = _morph_op(_morph_base(img), operation, kernel_size, iterations)
+    return _morph_out_f01(out, was_hw1)
+
+def _describe_morphology(operation: str, kernel_size: int, iterations: int,
+                         shape, masked: bool) -> None:
+    """Process-console lines for a committed Morphology (never the preview).
+    Transcribes _morph_op: cv2 erode/dilate/morphologyEx on float32 with an
+    elliptical structuring element; even kernels are bumped to odd."""
+    try:
+        from setiastro.saspro.process_console import detail
+        k = int(kernel_size)
+        if k % 2 == 0:
+            k += 1
+        n = int(iterations)
+        npx = int(cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)).sum())
+        op = str(operation).lower()
+        formula = {
+            "erosion":  "x' = x ⊖ B, n times:  x'(p) = min of x over B centred on p",
+            "dilation": "x' = x ⊕ B, n times:  x'(p) = max of x over B centred on p",
+            "opening":  "x' = (x ⊖ B ×n) ⊕ B ×n:  n erosions (min over B), then n dilations (max over B)",
+            "closing":  "x' = (x ⊕ B ×n) ⊖ B ×n:  n dilations (max over B), then n erosions (min over B)",
+        }.get(op, f"x' = {op}(x, B), n times")
+        mono = len(shape) == 2 or (len(shape) == 3 and shape[2] == 1)
+        chans = "mono" if mono else "per channel R, G, B"
+        r = (k - 1) // 2
+        lines = [
+            formula,
+            f"B = {k}×{k} ellipse ({npx} px)   n = {n}   {chans}   x clipped to [0, 1], 32-bit float, "
+            f"edges ignored",
+            f"reach per side: n·(k − 1)/2 = {n * r} px (≈ one pass of a {n * (k - 1) + 1} px ellipse)",
+        ]
+        if masked:
+            lines.append("active mask m:  out = x·(1 − m) + x'·m")
+        detail(*lines)
+    except Exception:
+        pass
 
 def apply_morphology_to_doc(doc, preset: dict | None):
     if doc is None or getattr(doc, "image", None) is None:
@@ -103,6 +155,7 @@ def apply_morphology_to_doc(doc, preset: dict | None):
              "preset": {"operation": str(op), "kernel": int(ker), "iterations": int(it)}}
     if hasattr(doc, "set_image"): doc.set_image(out, metadata=_meta, step_name="Morphology")
     else: doc.image = out
+    _describe_morphology(str(op), ker, it, out.shape, m is not None)
 
 # Note: _get_active_mask_resized and _blend_with_mask imported from setiastro.saspro.widgets.image_utils
 
@@ -113,28 +166,27 @@ class _MorphPreviewWorker(QThread):
     GIL). A QImage, unlike a QPixmap, may be built here."""
     ready = pyqtSignal(object)    # dict, see run()
 
-    def __init__(self, orig, base_u8, op: str, k: int, it: int, mask):
+    def __init__(self, orig, op: str, k: int, it: int, mask):
         super().__init__()        # no parent: thread_keeper owns it
         self.orig = orig
-        self.base_u8 = base_u8    # cached _morph_base_u8(orig), or None
         self.key = (op, int(k), int(it))
         self.mask = mask
 
     def run(self):
         res = {"orig": self.orig, "key": self.key}
         try:
-            base = self.base_u8 if self.base_u8 is not None else _morph_base_u8(self.orig)
-            out_u8 = _morph_u8(base, *self.key)
-            disp = out_u8
+            out = _morph_op(_morph_base(self.orig), *self.key)
             if self.mask is not None:
-                # same blend the float preview did, then its 8-bit display
-                src = self.orig.squeeze() if out_u8.ndim == 2 else self.orig
-                b = _blend_with_mask(src, _morph_out_f01(out_u8, False), self.mask)
+                # same blend Apply does, then its 8-bit display
+                src = self.orig.squeeze() if out.ndim == 2 else self.orig
+                b = _blend_with_mask(src, out, self.mask)
                 disp = (np.clip(b, 0, 1) * 255).astype(np.uint8)
-            res.update(base_u8=base, out_u8=out_u8, qimg=_qimage_from_u8(disp))
+            else:
+                disp = _to_u8(out)
+            res.update(out=out, qimg=_qimage_from_u8(disp))
         except Exception as e:
             res["error"] = str(e)
-        self.orig = self.base_u8 = self.mask = None
+        self.orig = self.mask = None
         self.ready.emit(res)
 
 
@@ -164,13 +216,11 @@ class MorphologyDialogPro(QDialog):
         self.doc  = doc
         self.orig = np.clip(np.asarray(doc.image, dtype=np.float32), 0.0, 1.0)
 
-        # Preview worker state. The 8-bit input never changes for an image, and
-        # the preview's 8-bit result is what Apply needs (it is the result * 255).
+        # Preview worker state. The preview's float32 result is what Apply needs.
         self._pv_thread = None
         self._pv_pending = False
         self._pv_fit = True       # fit the view to the first preview
-        self._base_u8 = None      # (orig, _morph_base_u8(orig))
-        self._pv_result = None    # (orig, (op, k, it), out_u8) of the preview on screen
+        self._pv_result = None    # (orig, (op, k, it), out) of the preview on screen
 
         v = QVBoxLayout(self)
 
@@ -191,15 +241,22 @@ class MorphologyDialogPro(QDialog):
         self.sp_kernel.valueChanged.connect(self._debounce)
         self.sp_iter.valueChanged.connect(self._debounce)
 
-        grid.addWidget(QLabel(self.tr("Operation:")), 0, 0); grid.addWidget(self.cb_op, 0, 1, 1, 2)
-        grid.addWidget(QLabel(self.tr("Kernel size:")), 1, 0); grid.addWidget(self.sp_kernel, 1, 1)
-        grid.addWidget(QLabel(self.tr("Iterations:")), 2, 0); grid.addWidget(self.sp_iter, 2, 1)
+        lbl_op, lbl_k, lbl_it = (QLabel(self.tr("Operation:")), QLabel(self.tr("Kernel size:")),
+                                 QLabel(self.tr("Iterations:")))
+        grid.addWidget(lbl_op, 0, 0); grid.addWidget(self.cb_op, 0, 1, 1, 2)
+        grid.addWidget(lbl_k, 1, 0); grid.addWidget(self.sp_kernel, 1, 1)
+        grid.addWidget(lbl_it, 2, 0); grid.addWidget(self.sp_iter, 2, 1)
+        for w, tip in ((self.cb_op, _tip_operation()), (lbl_op, _tip_operation()),
+                       (self.sp_kernel, _tip_kernel()), (lbl_k, _tip_kernel()),
+                       (self.sp_iter, _tip_iterations()), (lbl_it, _tip_iterations())):
+            w.setToolTip(tip)
         v.addWidget(grp)
 
         # ---- Preview with zoom/pan ----
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.view.setToolTip(self.tr("Live preview. Drag to pan; Ctrl+wheel to zoom at the cursor."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         v.addWidget(self.view, 1)
@@ -225,6 +282,9 @@ class MorphologyDialogPro(QDialog):
         # ---- Buttons (unchanged) ----
         row = QHBoxLayout()
         btn_apply = QPushButton(self.tr("Apply"));  btn_apply.clicked.connect(self._apply)
+        btn_apply.setToolTip(self.tr(
+            "Apply to the image as one undoable step. The dialog stays open and then follows the "
+            "active image, so you can apply the same settings to another one."))
         btn_reset = QPushButton(self.tr("Reset"));  btn_reset.clicked.connect(self._reset)
         btn_cancel= QPushButton(self.tr("Cancel")); btn_cancel.clicked.connect(self.reject)
         row.addStretch(1); row.addWidget(btn_apply); row.addWidget(btn_reset); row.addWidget(btn_cancel)
@@ -337,9 +397,7 @@ class MorphologyDialogPro(QDialog):
         except Exception as e:
             QMessageBox.warning(self, self.tr("Morphology"), self.tr("Preview failed:\n{0}").format(e))
             return
-        b = self._base_u8
-        base_u8 = b[1] if (b is not None and b[0] is self.orig) else None
-        thr = _MorphPreviewWorker(self.orig, base_u8, op, k, it, m)
+        thr = _MorphPreviewWorker(self.orig, op, k, it, m)
         thr.ready.connect(self._on_preview_ready)
         thr.finished.connect(self._on_preview_finished)
         self._pv_thread = thr
@@ -351,8 +409,7 @@ class MorphologyDialogPro(QDialog):
         if "error" in res:
             QMessageBox.warning(self, self.tr("Morphology"), self.tr("Preview failed:\n{0}").format(res['error']))
             return
-        self._base_u8 = (res["orig"], res["base_u8"])
-        self._pv_result = (res["orig"], res["key"], res["out_u8"])
+        self._pv_result = (res["orig"], res["key"], res["out"])
         self.pix.setPixmap(QPixmap.fromImage(res["qimg"]))
         self.scene.setSceneRect(self.pix.boundingRect())
         if self._pv_fit:
@@ -374,9 +431,6 @@ class MorphologyDialogPro(QDialog):
         r = self._pv_result
         if r is not None and r[0] is self.orig and r[1] == (op, int(k), int(it)):
             return _morph_out_f01(r[2], was_hw1)
-        b = self._base_u8
-        if b is not None and b[0] is self.orig:
-            return _morph_out_f01(_morph_u8(b[1], op, k, it), was_hw1)
         return apply_morphology(self.orig, operation=op, kernel_size=k, iterations=it)
 
     def _apply(self):
@@ -404,6 +458,7 @@ class MorphologyDialogPro(QDialog):
                 self.doc.set_image(out, metadata=_meta, step_name="Morphology")
             else:
                 self.doc.image = out
+            _describe_morphology(op, k, it, out.shape, m is not None)
 
             # ── Register as last_headless_command for replay ───────────
             try:
@@ -453,7 +508,6 @@ class MorphologyDialogPro(QDialog):
                     self.doc = new_doc
                     # Refresh preview for new document
                     self.orig = np.clip(np.asarray(new_doc.image, dtype=np.float32), 0.0, 1.0)
-                    self._base_u8 = None
                     self._pv_result = None
                     self._update_preview()
         except Exception:
@@ -465,12 +519,8 @@ class MorphologyDialogPro(QDialog):
         self.cb_op.setCurrentText("Erosion")
         self.sp_kernel.setValue(3)
         self.sp_iter.setValue(1)
-        # show the unprocessed image (its 8-bit form is what the old float
-        # display gave) until the debounced preview lands
-        b = self._base_u8
-        if b is None or b[0] is not self.orig:
-            b = self._base_u8 = (self.orig, _morph_base_u8(self.orig))
-        self._show_u8(b[1])
+        # show the unprocessed image until the debounced preview lands
+        self._show_u8(_to_u8(_morph_base(self.orig)))
         self.view.fit_to_item(self.pix)
         self._debounce()    # preview the defaults even when no control changed
 
@@ -505,7 +555,6 @@ class MorphologyDialogPro(QDialog):
             pass
 
         self.orig = None
-        self._base_u8 = None
         self._pv_result = None
         self.doc = None
         try:
@@ -564,6 +613,12 @@ class _MorphologyPresetDialog(QDialog):
         f.addRow(self.tr("Operation:"), self.cb_op)
         f.addRow(self.tr("Kernel size:"), self.sp_kernel)
         f.addRow(self.tr("Iterations:"), self.sp_iter)
+        for w, tip in ((self.cb_op, _tip_operation()), (self.sp_kernel, _tip_kernel()),
+                       (self.sp_iter, _tip_iterations())):
+            w.setToolTip(tip)
+            lab = f.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(tip)
 
         btns = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
@@ -621,7 +676,8 @@ def run_morphology_via_preset(main, preset: dict | None = None, *, target_doc=No
         doc = d() if callable(d) else d
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, _tr("Morphology"), _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("Morphology"))
         return
 
     try:

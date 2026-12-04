@@ -735,6 +735,8 @@ class AAVSOLightCurvesDialog(QDialog):
             "more adds to what is loaded."))
         self.open_btn.clicked.connect(self.open_files)
         self.clear_btn = QPushButton(self.tr("Clear"))
+        self.clear_btn.setToolTip(self.tr(
+            "Remove everything loaded in this window. Files on disk are not touched."))
         self.clear_btn.clicked.connect(self.clear_data)
         r.addWidget(self.open_btn, 1)
         r.addWidget(self.clear_btn)
@@ -746,6 +748,11 @@ class AAVSOLightCurvesDialog(QDialog):
         self.ident_edit.setPlaceholderText(self.tr("e.g. V336 Aps, SS Cyg, 000-BQM-244"))
         self.ident_edit.returnPressed.connect(self.download)
         form.addRow(self.tr("Star:"), self.ident_edit)
+        tip = self.tr("The star to download, by its name or AAVSO identifier "
+                      "(AUID). Press Enter to download it.")
+        self.ident_edit.setToolTip(tip)
+        if form.labelForField(self.ident_edit) is not None:
+            form.labelForField(self.ident_edit).setToolTip(tip)
         dr = QHBoxLayout()
         today = QDate.currentDate()
         self.from_date = QDateEdit(today.addDays(-90))
@@ -764,6 +771,11 @@ class AAVSOLightCurvesDialog(QDialog):
         dr.addWidget(self.to_date, 1)
         dr.addWidget(self.all_dates_chk)
         form.addRow(self.tr("Dates:"), dr)
+        tip = self.tr("Date range to download, both days included. "
+                      "Ignored when All is ticked.")
+        for w in (self.from_date, self.to_date, form.labelForField(dr)):
+            if w is not None:
+                w.setToolTip(tip)
         D.addLayout(form)
         self.download_btn = QPushButton(self.tr("Download from AAVSO"))
         self.download_btn.setToolTip(self.tr(
@@ -809,6 +821,8 @@ class AAVSOLightCurvesDialog(QDialog):
             "nights).  The Phase Fold tab always bins 50 points per cycle."))
         self.bin_combo.currentIndexChanged.connect(self._on_option_changed)
         P.addRow(self.tr("Bins:"), self.bin_combo)
+        if P.labelForField(self.bin_combo) is not None:
+            P.labelForField(self.bin_combo).setToolTip(self.bin_combo.toolTip())
         self.align_chk = QCheckBox(self.tr("Align series"))
         self.align_chk.setToolTip(self.tr(
             "Shift every series onto the first one's median, removing the zero-\n"
@@ -832,12 +846,21 @@ class AAVSOLightCurvesDialog(QDialog):
         self.pmax_spin.setRange(0.01, 100000.0)
         self.pmax_spin.setValue(30.0)
         self.pmax_spin.setSuffix(day_suffix)
-        self.pmax_spin.setToolTip(self.tr("Held to the span of the data: a longer period isn't covered even once."))
+        self.pmax_spin.setToolTip(self.tr(
+            "Longest period searched, in days. It is held to the span of the "
+            "data: a longer period isn't covered even once."))
+        self.pmin_spin.setToolTip(self.tr(
+            "Shortest period searched, in days. Lower finds faster variables "
+            "but makes the search slower; 0.02 d is about 29 minutes."))
         for sp in (self.pmin_spin, self.pmax_spin):
             sp.valueChanged.connect(self._save_settings)
-        r.addWidget(QLabel(self.tr("From")))
+        from_lbl = QLabel(self.tr("From"))
+        from_lbl.setToolTip(self.pmin_spin.toolTip())
+        r.addWidget(from_lbl)
         r.addWidget(self.pmin_spin, 1)
-        r.addWidget(QLabel(self.tr("to")))
+        to_lbl = QLabel(self.tr("to"))
+        to_lbl.setToolTip(self.pmax_spin.toolTip())
+        r.addWidget(to_lbl)
         r.addWidget(self.pmax_spin, 1)
         Q.addLayout(r)
         self.night_offsets_chk = QCheckBox(self.tr("Remove nightly offsets"))
@@ -858,21 +881,32 @@ class AAVSOLightCurvesDialog(QDialog):
         Q.addWidget(self.search_btn)
         self.peaks_list = QListWidget()
         self.peaks_list.setMaximumHeight(118)
-        self.peaks_list.setToolTip(self.tr("The strongest peaks.  Click one to fold the data at it."))
+        self.peaks_list.setToolTip(self.tr(
+            "The strongest peaks. Click one to fold the data at it; clicking a "
+            "peak on the Periodogram tab does the same."))
         self.peaks_list.itemClicked.connect(self._on_peak_clicked)
         Q.addWidget(self.peaks_list)
         r = QHBoxLayout()
-        r.addWidget(QLabel(self.tr("Period:")))
+        period_lbl = QLabel(self.tr("Period:"))
+        r.addWidget(period_lbl)
         self.period_spin = QDoubleSpinBox()
         self.period_spin.setDecimals(7)
         self.period_spin.setRange(0.0, 100000.0)
         self.period_spin.setSingleStep(0.00001)
         self.period_spin.setSuffix(day_suffix)
         self.period_spin.setSpecialValueText(self.tr("none"))
+        tip = self.tr("The period the Phase Fold tab folds at, in days. Find "
+                      "Periods or a clicked peak sets it; type to fine-tune.")
+        period_lbl.setToolTip(tip)
+        self.period_spin.setToolTip(tip)
         self.period_spin.valueChanged.connect(lambda _v: self._fold_timer.start())
         r.addWidget(self.period_spin, 1)
         self.x2_btn = QPushButton("×2")
         self.half_btn = QPushButton("÷2")
+        self.x2_btn.setToolTip(self.tr(
+            "Double the period. An eclipsing binary's strongest peak is "
+            "usually half its true period."))
+        self.half_btn.setToolTip(self.tr("Halve the period."))
         for b, f in ((self.x2_btn, 2.0), (self.half_btn, 0.5)):
             b.setFixedWidth(36)
             b.clicked.connect(lambda _c=False, f=f: self.period_spin.setValue(self.period_spin.value() * f))
@@ -881,11 +915,15 @@ class AAVSOLightCurvesDialog(QDialog):
         r = QHBoxLayout()
         self.vsx_period_btn = QPushButton(self.tr("VSX Period"))
         self.vsx_period_btn.setEnabled(False)
+        self.vsx_period_btn.setToolTip(self.tr(
+            "Fold at the period in the star's VSX record. Available when the "
+            "checked series are all one star and VSX lists a period."))
         self.vsx_period_btn.clicked.connect(self._use_vsx_period)
         r.addWidget(self.vsx_period_btn, 1)
         Q.addLayout(r)
         r = QHBoxLayout()
-        r.addWidget(QLabel(self.tr("Phase 0:")))
+        phase0_lbl = QLabel(self.tr("Phase 0:"))
+        r.addWidget(phase0_lbl)
         self.phase0_combo = QComboBox()
         self.phase0_combo.addItem(self.tr("Minimum light"), "min")
         self.phase0_combo.addItem(self.tr("Maximum light"), "max")
@@ -894,6 +932,7 @@ class AAVSOLightCurvesDialog(QDialog):
             "Where phase 0 sits: the faintest or brightest part of the folded\n"
             "curve, or the epoch in the star's VSX record (maximum light for a\n"
             "pulsator, minimum for an eclipsing binary)."))
+        phase0_lbl.setToolTip(self.phase0_combo.toolTip())
         self.phase0_combo.currentIndexChanged.connect(self._on_option_changed)
         r.addWidget(self.phase0_combo, 1)
         Q.addLayout(r)
@@ -1030,8 +1069,10 @@ class AAVSOLightCurvesDialog(QDialog):
     def download(self):
         ident = " ".join(self.ident_edit.text().split())
         if not ident:
-            QMessageBox.information(self, self.tr("Download from AAVSO"),
-                                    self.tr("Type the star's name first (e.g. V336 Aps)."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.ident_edit, self.tr(
+                "Type the star's name here (for example V336 Aps), then press "
+                "Enter or click Download from AAVSO."))
             return
         fromjd = tojd = None
         if not self.all_dates_chk.isChecked():
@@ -1280,6 +1321,17 @@ class AAVSOLightCurvesDialog(QDialog):
                 s["y"] = s["y"] - float(np.nanmedian(s["y"])) + ref
         return out
 
+    def _point_at_series(self):
+        """Nothing checked: show where to load data, or where to check a series."""
+        from setiastro.saspro.widgets.guide_hint import point_at
+        if self.series_tree.topLevelItemCount() == 0:
+            point_at(self.open_btn, self.tr(
+                "Load observations first: click Open AAVSO Files…, or type a "
+                "star's name below and click Download from AAVSO."))
+        else:
+            point_at(self.series_tree, self.tr(
+                "Tick the box next to at least one series in this list."))
+
     # ───────────────────────── star info ─────────────────────────
 
     def _single_star(self, series=None):
@@ -1485,13 +1537,15 @@ class AAVSOLightCurvesDialog(QDialog):
     def find_periods(self):
         series = self._checked_series()
         if not series:
-            QMessageBox.information(self, self.tr("Find Periods"), self.tr("Check at least one series first."))
+            self._point_at_series()
             return
         series = self._analysis_series(series)
         t = np.concatenate([s["t"] for s in series])
         y = np.concatenate([s["y"] for s in series])
         e = np.concatenate([s["err"] for s in series])
         g = np.concatenate([np.full(s["t"].size, i) for i, s in enumerate(series)])
+        if not self._period_range_fits(t):
+            return
         job = _PeriodJob((t, y, e, g, self.pmin_spin.value(), self.pmax_spin.value()), {})
         self._jobs.append(job)
         _LIVE_JOBS.add(job)
@@ -1502,6 +1556,44 @@ class AAVSOLightCurvesDialog(QDialog):
         self._set_busy(True, self.tr("Computing the periodogram of {0} points…").format(t.size))
         self.cancel_btn.setVisible(False)
         job.start()
+
+    def _period_range_fits(self, t) -> bool:
+        """The search needs min < max, with max held to the data's span. When
+        the boxes don't fit this data, offer a range that does (sets the boxes;
+        True = search now). True as well when the search itself will report
+        the data problem (too few points, one time)."""
+        tt = np.asarray(t, dtype=np.float64)
+        tt = tt[np.isfinite(tt)]
+        if tt.size < 10:
+            return True
+        span = float(tt.max() - tt.min())
+        if span <= 0:
+            return True
+        pmin, pmax = float(self.pmin_spin.value()), float(self.pmax_spin.value())
+        if 0 < pmin < min(pmax, span):
+            return True
+        lo, hi = (pmax, pmin) if pmin > pmax else (pmin, pmax)
+        hi = min(hi, span)
+        if not (0 < lo < hi):
+            lo = 0.02 if 0.02 < hi else hi / 10.0
+        lo = max(lo, self.pmin_spin.minimum())
+        if not lo < hi:
+            return True
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
+                self, self.tr("Find Periods"),
+                self.tr("The period range ({0:g} to {1:g} d) doesn't fit this data: "
+                        "the search needs the minimum below the maximum, and the "
+                        "maximum is held to the {2:.3g}-day span of the "
+                        "observations.").format(pmin, pmax, span),
+                [Action("fix", self.tr("Search {0:g} to {1:g} d").format(lo, hi),
+                        "recommended",
+                        self.tr("Sets the period range to fit this data and searches."))]
+                ) != "fix":
+            return False
+        self.pmin_spin.setValue(lo)
+        self.pmax_spin.setValue(hi)
+        return True
 
     def _on_periods(self, r: PeriodResult):
         if self._closed:
@@ -1522,6 +1614,9 @@ class AAVSOLightCurvesDialog(QDialog):
             self.period_spin.blockSignals(False)
         msg = self.tr("Periodogram: best period {0:.7g} d of {1} points.").format(
             r.peaks[0][0], r.n_points) if r.peaks else self.tr("Periodogram: no peak found.")
+        if r.peaks:
+            msg += " " + self.tr("Click a peak in the list, or on the plot, "
+                                 "to fold the data at it.")
         if r.coarse:
             msg += " " + self.tr("The grid was capped at 3 million periods (coarser than "
                                  "10× oversampling): narrow the period range for full resolution.")
@@ -1583,7 +1678,7 @@ class AAVSOLightCurvesDialog(QDialog):
     def save_data(self):
         keys = set(self._checked_keys())
         if not keys:
-            QMessageBox.information(self, self.tr("Save Data"), self.tr("Check at least one series first."))
+            self._point_at_series()
             return
         s = self._settings()
         start = os.path.join(s.value("AAVSOLightCurves/last_dir", os.path.expanduser("~"), type=str),

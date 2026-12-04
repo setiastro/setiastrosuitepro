@@ -606,6 +606,21 @@ class SpectralCalibrationPresetDialog(QDialog):
         self.white.setToolTip(self.tr("The star that should come out white. G2V (the Sun) is the usual choice."))
         form.addRow(self.tr("White Reference:"), self.white)
 
+        rgb_tip = self.tr(
+            "This channel's curve. Mono + filters: your filter (e.g. ANTLIA_V_PRO_SERIES_R). "
+            "OSC: the camera's color curve (e.g. SONY_COLOR_SENSOR_R-UVIRCUT behind a UV/IR cut); "
+            "DSLRs are listed by model.")
+        lp_tip = self.tr(
+            "Light-pollution or UV/IR-cut filters in the light path, or (None). Leave out a cut "
+            "filter the R, G and B curves already include (the -UVIRCUT ones).")
+        tips = {
+            "sensor": self.tr(
+                "The sensor's QE curve, applied to every channel. Mono camera: its chip (e.g. IMX571). "
+                "OSC or DSLR using its own color curves for R, G and B: 100%_QE_CURVE, since those "
+                "curves already include the sensor."),
+            "r_filter": rgb_tip, "g_filter": rgb_tip, "b_filter": rgb_tip,
+            "lp_filter": lp_tip, "lp_filter2": lp_tip,
+        }
         self.combos = {}
         rows = [("r_filter", self.tr("R Filter:")), ("g_filter", self.tr("G Filter:")),
                 ("b_filter", self.tr("B Filter:")), ("lp_filter", self.tr("LP/Cut Filter1:")),
@@ -619,6 +634,7 @@ class SpectralCalibrationPresetDialog(QDialog):
             cb.setMinimumContentsLength(18)
             cb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             self._select(cb, str(cur.get(key) or NONE))
+            cb.setToolTip(tips[key])
             self.combos[key] = cb
             form.addRow(label, cb)
         if sssc:
@@ -628,6 +644,10 @@ class SpectralCalibrationPresetDialog(QDialog):
             self.camera.setToolTip(self.tr(
                 "Camera / Rig: with the filters, it names the session the run is saved under."))
             form.addRow(self.tr("Camera / Rig:"), self.camera)
+        for w in [self.white, *self.combos.values()] + ([self.camera] if sssc else []):
+            lbl = form.labelForField(w)
+            if lbl is not None:
+                lbl.setToolTip(w.toolTip())
         v.addWidget(chain)
 
         opts = QGroupBox(self.tr("Options"))
@@ -640,6 +660,9 @@ class SpectralCalibrationPresetDialog(QDialog):
         self.sigma = QSpinBox()
         self.sigma.setRange(2, 100)
         self.sigma.setValue(int(cur.get("sep_sigma", 15 if sssc else 5)))
+        self.sigma.setToolTip(self.tr(
+            "Star detection threshold, in multiples of the background noise, used when Auto is "
+            "off. Higher finds fewer, brighter stars; lower finds fainter ones."))
         self.auto_sigma = QCheckBox(self.tr("Auto"))
         self.auto_sigma.setChecked(bool(cur.get("auto_sigma", True)))
         self.auto_sigma.setToolTip(self.tr(
@@ -651,17 +674,31 @@ class SpectralCalibrationPresetDialog(QDialog):
         sig_row.addWidget(self.auto_sigma)
         sig_row.addStretch(1)
         of.addRow(self.tr("Star detect σ:"), sig_row)
+        sig_lbl = of.labelForField(sig_row)
+        if sig_lbl is not None:
+            sig_lbl.setToolTip(self.sigma.toolTip())
         if sssc:
             self.nctrl = QSpinBox()
             self.nctrl.setRange(4, 24)
             self.nctrl.setSingleStep(2)
             self.nctrl.setValue(int(cur.get("n_ctrl", 8)))
+            self.nctrl.setToolTip(self.tr(
+                "How finely Stage 3 solves each channel's response curve, in control points. "
+                "8 (default) suits 200–600 stars, 12 about 600+, 16 about 1000+. More points on too "
+                "few stars fit noise."))
             of.addRow(self.tr("R(λ) ctrl pts:"), self.nctrl)
             self.max_stars = QSpinBox()
             self.max_stars.setRange(100, 2000)
             self.max_stars.setSingleStep(100)
             self.max_stars.setValue(int(cur.get("max_stars", 500)))
+            self.max_stars.setToolTip(self.tr(
+                "Most stars measured, brightest first with Gaia XP stars preferred. 500 is "
+                "recommended: dim stars add noise, not accuracy."))
             of.addRow(self.tr("Max stars:"), self.max_stars)
+            for w in (self.nctrl, self.max_stars):
+                lbl = of.labelForField(w)
+                if lbl is not None:
+                    lbl.setToolTip(w.toolTip())
         v.addWidget(opts)
 
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok

@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QGroupBox, QLabel, QPushButton, QSlider,
     QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QGraphicsEllipseItem, QMessageBox,
     QScrollArea, QCheckBox, QDoubleSpinBox, QGraphicsLineItem, QWidget, QFrame, QSizePolicy,
-    QRadioButton, QButtonGroup
+    QRadioButton, QButtonGroup, QApplication, QAbstractSpinBox, QLineEdit
 )
 
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
@@ -19,6 +19,8 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 
 def _reset_eraser_fill(picker) -> None:
@@ -248,6 +250,9 @@ class CloneStampDialogPro(QDialog):
         self.rb_eraser.setToolTip(self.tr(
             "Paint black, the image median or a chosen color with the brush, "
             "e.g. to remove nebula left in a stars-only image."))
+        self.rb_clone.setToolTip(self.tr(
+            "Copy pixels from a source point onto the area you paint. Ctrl+click "
+            "(Cmd+click on a Mac) on the preview sets the source."))
         self._tool_group = QButtonGroup(self)
         self._tool_group.addButton(self.rb_clone, 0)
         self._tool_group.addButton(self.rb_eraser, 1)
@@ -281,18 +286,44 @@ class CloneStampDialogPro(QDialog):
         form.addRow(self.tr("Radius:"), self.s_radius)
         form.addRow(self.tr("Feather:"), self.s_feather)
         form.addRow(self.tr("Opacity:"), self.s_opacity)
+        # one tooltip per row: the slider and its row label
+        for _sl, _tip in (
+            (self.s_radius, self.tr(
+                "Brush size in image pixels, shown as the green circle on the preview. "
+                "Keys [ and ] change it by 2 px.")),
+            (self.s_feather, self.tr(
+                "Soft edge of the brush, as a share of its radius. 0% = hard edge, "
+                "100% = fades all the way from the center. 50-70% for smooth "
+                "backgrounds, 20-30% for crisp edges.")),
+            (self.s_opacity, self.tr(
+                "Strength of each dab. 100% replaces fully; lower values build up "
+                "gradually, so you can go over an area again to soften a transition.")),
+        ):
+            _sl.setToolTip(_tip)
+            _lbl = form.labelForField(_sl)
+            if _lbl is not None:
+                _lbl.setToolTip(_tip)
 
         self.brush_preview = QLabel(self)
         self.brush_preview.setFixedSize(90, 90)
         self.brush_preview.setStyleSheet("background:#000; border:1px solid #333;")
+        self.brush_preview.setToolTip(self.tr(
+            "The brush's falloff from Feather and Opacity: white = full strength, "
+            "black = untouched."))
         form.addRow(self.tr("Brush preview:"), self.brush_preview)
+        _lbl = form.labelForField(self.brush_preview)
+        if _lbl is not None:
+            _lbl.setToolTip(self.brush_preview.toolTip())
 
         self.lbl_help = QLabel(self._help_text())
-        self.lbl_help.setStyleSheet("color:#888;")
+        soft_text(self.lbl_help)
         self.lbl_help.setWordWrap(True)
         form.addRow(self.lbl_help)
 
         self.btn_clear_src = QPushButton(self.tr("Clear Source"))
+        self.btn_clear_src.setToolTip(self.tr(
+            "Remove the source point (green X). Ctrl+click (Cmd+click on a Mac) on "
+            "the preview sets a new one at any time."))
         self.btn_clear_src.clicked.connect(self._clear_source)
         form.addRow(self.btn_clear_src)
 
@@ -310,6 +341,18 @@ class CloneStampDialogPro(QDialog):
         self.cb_linked = QCheckBox(self.tr("Linked color channels"))
         self.cb_linked.setChecked(True)
         form.addRow(self.cb_linked)
+        self.cb_autostretch.setToolTip(self.tr(
+            "Brighten the preview so faint detail shows on linear data. "
+            "Display only: the image itself is not changed."))
+        _tip = self.tr("How bright the stretched preview is. Higher = brighter; "
+                       "default 0.25. Display only.")
+        self.s_target_median.setToolTip(_tip)
+        _lbl = form.labelForField(self.s_target_median)
+        if _lbl is not None:
+            _lbl.setToolTip(_tip)
+        self.cb_linked.setToolTip(self.tr(
+            "Stretch R, G and B together, keeping the color balance. Uncheck to see "
+            "through a strong color cast. Display only."))
 
         self.cb_autostretch.toggled.connect(self._update_display_autostretch)
         self.s_target_median.valueChanged.connect(self._update_display_autostretch)
@@ -327,6 +370,12 @@ class CloneStampDialogPro(QDialog):
         self.btn_apply = QPushButton(self.tr("Apply to Document"))
         self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"))
+        self.btn_undo.setToolTip(self.tr(
+            "Undo the last stroke in this window (Ctrl+Z). Up to 20 steps."))
+        self.btn_redo.setToolTip(self.tr("Redo the last undone step (Ctrl+Y)."))
+        self.btn_apply.setToolTip(self.tr(
+            "Write the edited image back to its image window as one undoable step, "
+            "then close. Close without applying discards the edits."))
 
         self.btn_undo.setEnabled(False)
         self.btn_redo.setEnabled(False)
@@ -395,6 +444,17 @@ class CloneStampDialogPro(QDialog):
 
         self.view.setMouseTracking(True)
         self.view.viewport().installEventFilter(self)
+
+        # ── Spacebar pan (as in Blemish Blaster) ──────────────────
+        # Filtered at the application level because a focused QPushButton
+        # (Undo/Apply/...) consumes Space as an activation key, so the dialog's
+        # own keyPressEvent never sees it.
+        self._space_pan = False
+        self._space_prev_drag = None
+        try:
+            QApplication.instance().installEventFilter(self)
+        except Exception:
+            pass
 
         self.btn_zoom_out.clicked.connect(lambda: self._set_zoom(self._zoom / 1.25))
         self.btn_zoom_in.clicked.connect(lambda: self._set_zoom(self._zoom * 1.25))
@@ -509,13 +569,14 @@ class CloneStampDialogPro(QDialog):
     def _help_text(self) -> str:
         if self._eraser:
             return self.tr(
-                "Left-drag to paint with the fill.\n"
-                "Use [ and ] to decrease/increase brush size."
+                "On the preview: press and drag to paint with the fill. "
+                "Brush size: [ and ]. Wheel zooms; hold Space and drag to pan."
             )
         return self.tr(
-            "Ctrl+Click to set source. Then Left-drag to paint.\n"
-            "Source follows the cursor (classic clone stamp).\n"
-            "Use [ and ] to decrease/increase brush size."
+            "On the preview: hold Ctrl (Cmd on a Mac) and click a clean area to set "
+            "the source (green X). Then press and drag over the defect to paint; the "
+            "source follows the brush. Brush size: [ and ]. Wheel zooms; hold Space "
+            "and drag to pan."
         )
 
     def _on_tool_changed(self, *_):
@@ -624,7 +685,24 @@ class CloneStampDialogPro(QDialog):
             pass
 
     def eventFilter(self, src, ev):
+        et = ev.type()
+        # ── Spacebar pan (app-wide events land here too) ─────────
+        if et == QEvent.Type.KeyPress or et == QEvent.Type.KeyRelease:
+            if self._handle_space_key(ev):
+                return True
+        elif et == QEvent.Type.WindowDeactivate or et == QEvent.Type.ApplicationDeactivate:
+            # Alt-tabbing away swallows the KeyRelease; don't get stuck panning.
+            self._end_space_pan()
+
         if src is self.view.viewport():
+            # While Space is held, let QGraphicsView's ScrollHandDrag own the
+            # mouse so a drag pans instead of painting / setting the source.
+            if self._space_pan and et in (QEvent.Type.MouseButtonPress,
+                                          QEvent.Type.MouseButtonRelease,
+                                          QEvent.Type.MouseButtonDblClick,
+                                          QEvent.Type.MouseMove):
+                return False
+
             if ev.type() == QEvent.Type.MouseMove:
                 pos = self.view.mapToScene(ev.position().toPoint())
                 self._on_mouse_move(pos, ev)
@@ -650,6 +728,53 @@ class CloneStampDialogPro(QDialog):
                 return True
 
         return super().eventFilter(src, ev)
+
+    # ── Spacebar pan ──────────────────────────────────────────────
+    def _handle_space_key(self, ev) -> bool:
+        """Begin/end space-pan. Returns True if the key was consumed."""
+        try:
+            if ev.key() != Qt.Key.Key_Space or ev.isAutoRepeat():
+                return False
+            if not self.isActiveWindow():
+                return False
+            # Never steal Space from a field the user is typing into.
+            fw = QApplication.focusWidget()
+            if isinstance(fw, (QAbstractSpinBox, QLineEdit)):
+                return False
+            if ev.type() == QEvent.Type.KeyPress:
+                self._begin_space_pan()
+            else:
+                self._end_space_pan()
+            return True
+        except Exception:
+            return False
+
+    def _begin_space_pan(self):
+        if getattr(self, "_space_pan", False):
+            return
+        if getattr(self, "_painting", False):
+            self._end_paint()
+        self._space_pan = True
+        try:
+            self._space_prev_drag = self.view.dragMode()
+            self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
+            self.view.viewport().setCursor(Qt.CursorShape.OpenHandCursor)
+            self.circle.setVisible(False)
+        except Exception:
+            pass
+
+    def _end_space_pan(self):
+        if not getattr(self, "_space_pan", False):
+            return
+        self._space_pan = False
+        try:
+            prev = self._space_prev_drag
+            self.view.setDragMode(prev if prev is not None
+                                  else QGraphicsView.DragMode.NoDrag)
+            self.view.viewport().unsetCursor()
+        except Exception:
+            pass
+        self._space_prev_drag = None
 
     def _on_mouse_move(self, scene_pos: QPointF, ev):
         x, y = float(scene_pos.x()), float(scene_pos.y())
@@ -679,7 +804,9 @@ class CloneStampDialogPro(QDialog):
 
     def _start_paint_at(self, scene_pos: QPointF) -> None:
         if not self._has_source and not self._eraser:
-            QMessageBox.information(self, self.tr("Clone Stamp"), self.tr("Ctrl+Click to set a source point first."))
+            point_at(self.view, self.tr(
+                "Set a source first: hold Ctrl (Cmd on a Mac) and click a clean area "
+                "of the image. Then press and drag over the defect to paint."))
             return
         tx, ty = int(round(scene_pos.x())), int(round(scene_pos.y()))
         if not (0 <= tx < self._image.shape[1] and 0 <= ty < self._image.shape[0]):
@@ -997,6 +1124,11 @@ class CloneStampDialogPro(QDialog):
         QTimer.singleShot(0, self._fit_view)
 
     def closeEvent(self, ev) -> None:
+        try:
+            self._end_space_pan()
+            QApplication.instance().removeEventFilter(self)
+        except Exception:
+            pass
         try:
             self._save_window_geometry()
         except Exception:

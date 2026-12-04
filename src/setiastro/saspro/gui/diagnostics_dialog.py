@@ -32,10 +32,12 @@ class DiagnosticsReportDialog(QDialog):
 
         actions = QHBoxLayout()
         btn_copy = QPushButton(self.tr("Copy"), self)
+        btn_copy.setToolTip(self.tr("Copy the whole report to the clipboard, ready to paste into a bug report or forum post."))
         btn_copy.clicked.connect(self._copy_report)
         actions.addWidget(btn_copy)
 
         btn_save = QPushButton(self.tr("Save..."), self)
+        btn_save.setToolTip(self.tr("Save the report as a Markdown or text file, to attach to a bug report."))
         btn_save.clicked.connect(self._save_report)
         actions.addWidget(btn_save)
 

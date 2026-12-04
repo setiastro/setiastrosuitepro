@@ -685,6 +685,11 @@ class AstroSuiteProMainWindow(
         self.mdi.attach_canvas(self.canvas)
         self.canvas.set_layer_provider(
             lambda: getattr(getattr(self, "shortcuts", None), "canvas", None))
+        try:
+            self.canvas.set_auto_expand(
+                self.settings.value("ui/auto_expand_workspace", True, type=bool))
+        except Exception:
+            pass
 
         self._snap = MdiSnapController(self.mdi, threshold_px=8)
 
@@ -1074,14 +1079,16 @@ class AstroSuiteProMainWindow(
 
     def _restore_old_layout_clicked(self):
         """View > Layout > Restore Layout From Before 2.0..."""
-        ok = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
             self, self.tr("Restore Layout From Before 2.0"),
             self.tr("Put back the toolbars, panels, theme and background you had "
                     "before SASpro 2.0?\n\nThey replace the current ones. Open "
                     "images, tool settings, presets and shortcuts are not changed."),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Yes)
-        if ok == QMessageBox.StandardButton.Yes:
+            [Action("restore", self.tr("Restore Old Layout"), "risky",
+                    self.tr("The current layout is not kept."))],
+            icon="question")
+        if choice == "restore":
             self._use_saved_layout()
 
     def _schedule_undo_redo_label_refresh(self):
@@ -2132,7 +2139,7 @@ class AstroSuiteProMainWindow(
                 logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
 
     def _import_shortcuts_dialog(self):
-        from PyQt6.QtWidgets import QFileDialog, QMessageBox
+        from PyQt6.QtWidgets import QFileDialog
         fn, _ = QFileDialog.getOpenFileName(
             self, self.tr("Import Shortcuts"),
             "", "SAS Shortcuts (*.sass *.json);;All Files (*)"
@@ -2141,13 +2148,19 @@ class AstroSuiteProMainWindow(
             return
 
         # Ask merge vs replace
-        btn = QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
             self, self.tr("Import Shortcuts"),
-            self.tr("Replace existing shortcuts? (Choose No to merge.)"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
-        replace = (btn == QMessageBox.StandardButton.Yes)
+            self.tr("Add the imported shortcuts to your desktop shortcuts, or replace "
+                    "yours with them?"),
+            [Action("merge", self.tr("Merge"), "recommended",
+                    self.tr("Adds the imported shortcuts; yours stay.")),
+             Action("replace", self.tr("Replace All"), "risky",
+                    self.tr("Removes your current desktop shortcuts first."))],
+            icon="question")
+        if choice is None:
+            return
+        replace = (choice == "replace")
 
         ok, msg = self.shortcuts.import_from_file(fn, replace_existing=replace)
         if not ok:
@@ -2318,20 +2331,25 @@ class AstroSuiteProMainWindow(
         except Exception:
             pass
 
-    def _confirm_discard(self, title=None, msg=None):
+    def _confirm_discard(self, title=None, msg=None, action_label=None):
+        """Closing every view loses unsaved edits: the button that does it is
+        red (widgets/action_prompt.py). True = go ahead."""
         if title is None:
             title = self.tr("New Project")
         if msg is None:
             msg = self.tr("This will close all views and clear desktop shortcuts. Continue?")
-        btn = QMessageBox.question(self, title, msg,
-                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                QMessageBox.StandardButton.No)
-        return btn == QMessageBox.StandardButton.Yes
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(self, title, msg, [
+            Action("discard", action_label or self.tr("Close All"), "risky",
+                   self.tr("Edits that aren't saved are lost."))],
+            icon="question")
+        return choice == "discard"
 
     def _clear_views_keep_shortcuts(self):
         if not self._confirm_discard(
             title=self.tr("Clear All Views"),
-            msg=self.tr("Close all views and documents? Desktop shortcuts will be preserved.")
+            msg=self.tr("Close all views and documents? Desktop shortcuts will be preserved."),
+            action_label=self.tr("Close All Views"),
         ):
             return
 
@@ -2392,6 +2410,7 @@ class AstroSuiteProMainWindow(
                     "Loading a project will close current views and replace desktop shortcuts.\n"
                     "Continue?"
                 ),
+                action_label=self.tr("Close All and Load"),
             ):
                 return False
             self._close_all_subwindows()
@@ -2485,7 +2504,7 @@ class AstroSuiteProMainWindow(
     def _open_softproof(self):
         doc = self._active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Soft Proof"), self.tr("No active image."))
+            self._prompt_open_image(self.tr("Soft Proof"))
             return
         try:
             from setiastro.saspro.softproof_dialog_pro import SoftProofDialog
@@ -2873,6 +2892,32 @@ class AstroSuiteProMainWindow(
         return None
 
     # ---------- actions ----------
+    def _prompt_open_image(self, title: str = "", retrigger: bool = True) -> bool:
+        """A tool was started with no image to work on. Say how to get one and
+        offer File > Open; once an image is open, the tool's action runs again,
+        so the user lands in the tool they asked for. Returns True when an
+        image is active afterwards (callers that aren't a QAction, like a
+        shortcut running a preset, carry on themselves)."""
+        sender = self.sender() if retrigger else None
+        act = sender if isinstance(sender, QAction) and sender is not getattr(self, "act_open", None) else None
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, title or self.tr("No image"),
+            self.tr("Open an image first (File > Open, or drag a file onto SASpro), "
+                    "then click its window so it is the active image."),
+            [Action("open", self.tr("Open Image…"), "recommended",
+                    self.tr("Opens File > Open; the tool starts on the image you pick."))],
+            icon="info")
+        if choice != "open":
+            return False
+        self.open_files()
+        if self.mdi.activeSubWindow() is None:
+            return False
+        if act is not None:
+            QTimer.singleShot(0, act.trigger)
+            return False        # the action runs again; the caller stops here
+        return True
+
     def _current_document(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
@@ -2976,7 +3021,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.mask_creation import create_mask_and_attach
         doc = self._current_document()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         created = create_mask_and_attach(self, doc)
         # Optional toast/log
@@ -3104,7 +3149,7 @@ class AstroSuiteProMainWindow(
         """
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Display-Stretch"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Display-Stretch"))
             return
 
         view = sw.widget()
@@ -3114,11 +3159,24 @@ class AstroSuiteProMainWindow(
             return
 
         if not getattr(view, "autostretch_enabled", False):
-            QMessageBox.information(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(
                 self, self.tr("Display-Stretch"),
-                self.tr("Display-Stretch isn't on for this view.\nTurn it on first, then bake it in.")
-            )
-            return
+                self.tr("Display-Stretch isn't on for this view, so there is no stretch "
+                        "to make permanent."),
+                [Action("bake", self.tr("Turn On and Make Permanent"), "recommended",
+                        self.tr("Turns Display-Stretch on and writes it into the image. "
+                                "Undo takes it back out.")),
+                 Action("on", self.tr("Only Turn It On"), "neutral",
+                        self.tr("Shows the stretch first, to check or adjust it; then make "
+                                "it permanent."))],
+                icon="info")
+            if choice not in ("bake", "on") or not hasattr(view, "set_autostretch"):
+                return
+            view.set_autostretch(True)
+            self._sync_autostretch_action(True)
+            if choice != "bake" or not getattr(view, "autostretch_enabled", False):
+                return
 
         a = np.asarray(doc.image)
         if a.size == 0:
@@ -3128,10 +3186,16 @@ class AstroSuiteProMainWindow(
         stretched01 = None
         if hasattr(view, "apply_current_display_stretch"):
             stretched01 = view.apply_current_display_stretch()
+            if stretched01 is None and hasattr(view, "set_autostretch"):
+                # A stale stretch: turning it off and on rebuilds it.
+                view.set_autostretch(False)
+                view.set_autostretch(True)
+                stretched01 = view.apply_current_display_stretch()
         if stretched01 is None:
             QMessageBox.warning(
                 self, self.tr("Display-Stretch"),
-                self.tr("Couldn't read the active display-stretch. Toggle it off and on, then retry.")
+                self.tr("SASpro couldn't read the stretch this view is showing, so the "
+                        "image was not changed.")
             )
             return
 
@@ -3178,7 +3242,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.histogram import HistogramDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Histogram"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Histogram"))
             return
 
         doc = sw.widget().document
@@ -3215,7 +3279,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.crop_dialog_pro import CropDialogPro
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Crop"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Crop"))
             return
         doc = sw.widget().document
         if doc is None or getattr(doc, "image", None) is None:
@@ -3234,7 +3298,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.stat_stretch import StatisticalStretchDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         view = sw.widget()
         # ROI-aware: always resolve via DocManager for THIS view
@@ -3253,7 +3317,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.star_stretch import StarStretchDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
         dlg = StarStretchDialog(self, doc)
@@ -3270,7 +3334,7 @@ class AstroSuiteProMainWindow(
 
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
 
         doc = sw.widget().document
@@ -3287,7 +3351,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.curve_editor_pro import CurvesDialogPro
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
 
@@ -3303,7 +3367,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.ghs_dialog_pro import GhsDialogPro
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
         dlg = GhsDialogPro(self, doc)  # class below
@@ -3317,7 +3381,7 @@ class AstroSuiteProMainWindow(
     def _open_satchroma_tool(self):
         doc = self._active_doc()
         if not doc:
-            QMessageBox.information(self, "SatChroma", self.tr("No active image."))
+            self._prompt_open_image("SatChroma")
             return
         from setiastro.saspro.satchroma_tool import SatChromaTool
         w = SatChromaTool(doc_manager=self.docman, document=doc, parent=self)
@@ -3334,7 +3398,7 @@ class AstroSuiteProMainWindow(
         if doc is None:
             sw = self.mdi.activeSubWindow()
             if not sw:
-                QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+                self._prompt_open_image(self.tr("No image"))
                 return
             doc = sw.widget().document
 
@@ -3350,7 +3414,7 @@ class AstroSuiteProMainWindow(
         if doc is None:
             sw = self.mdi.activeSubWindow()
             if not sw:
-                QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+                self._prompt_open_image(self.tr("No image"))
                 return
 
         add_stars(self)
@@ -3383,7 +3447,7 @@ class AstroSuiteProMainWindow(
         """Open GraXpert for the active document (same style as Star Stretch)."""
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, "GraXpert", self.tr("Open an image first."))
+            self._prompt_open_image("GraXpert")
             return
 
         view = sw.widget()
@@ -3404,7 +3468,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.abe import ABEDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
         dlg = ABEDialog(self, doc)
@@ -3447,7 +3511,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.backgroundneutral import BackgroundNeutralizationDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
         try:
@@ -3466,7 +3530,7 @@ class AstroSuiteProMainWindow(
     def _open_white_balance(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
         try:
@@ -3517,7 +3581,7 @@ class AstroSuiteProMainWindow(
 
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
 
@@ -3527,6 +3591,18 @@ class AstroSuiteProMainWindow(
         except Exception as e:
             QMessageBox.warning(self, self.tr("Remove Green"), self.tr("Failed to open dialog:\n{0}").format(e))
 
+
+    def _sasp_data_missing(self, tool: str) -> bool:
+        """True (after saying so) when SASP_data.fits, packaged with SASpro,
+        is missing. Nothing SASpro can fix from here: the install is broken."""
+        if os.path.exists(sasp_data_path):
+            return False
+        QMessageBox.critical(
+            self, self.tr("Missing Resource"),
+            self.tr("{0} needs SASP_data.fits, the star and filter spectra file that "
+                    "comes with SASpro, and it is missing from this install. "
+                    "Reinstalling SASpro puts it back.\n\n{1}").format(tool, sasp_data_path))
+        return True
 
     def SFCC_show(self):
         from setiastro.saspro.sfcc import SFCCDialog
@@ -3540,8 +3616,7 @@ class AstroSuiteProMainWindow(
         if not hasattr(self, "doc_manager") or self.doc_manager is None:
             self.doc_manager = DocManager(image_manager=getattr(self, "image_manager", None), parent=self)
 
-        if not os.path.exists(sasp_data_path):
-            QMessageBox.critical(self, self.tr("Missing Resource"), self.tr("SASP Data file not found:\n{0}").format(sasp_data_path))
+        if self._sasp_data_missing("SPCC"):
             return
 
         self.SFCC_window = SFCCDialog(
@@ -3562,8 +3637,7 @@ class AstroSuiteProMainWindow(
 
     def _open_curve_manager(self):
         from setiastro.saspro.spectral_curves import open_curve_manager
-        if not os.path.exists(sasp_data_path):
-            QMessageBox.critical(self, self.tr("Missing Resource"), self.tr("SASP Data file not found:\n{0}").format(sasp_data_path))
+        if self._sasp_data_missing("Curve Manager"):
             return
         open_curve_manager(parent=self, sasp_data_path=sasp_data_path)
 
@@ -3585,9 +3659,7 @@ class AstroSuiteProMainWindow(
             self.doc_manager = DocManager(
                 image_manager=getattr(self, "image_manager", None), parent=self)
 
-        if not os.path.exists(sasp_data_path):
-            QMessageBox.critical(self, self.tr("Missing Resource"),
-                self.tr("SASP Data file not found:\n{0}").format(sasp_data_path))
+        if self._sasp_data_missing("SSSC"):
             return
 
         splash = SSSCSplash(parent=self, sssc_path=sssc_path)
@@ -3650,11 +3722,7 @@ class AstroSuiteProMainWindow(
                 parent=self,
             )
 
-        if not os.path.exists(sasp_data_path):
-            QMessageBox.critical(
-                self, self.tr("Missing Resource"),
-                self.tr("SASP data file not found:\n{0}").format(sasp_data_path)
-            )
+        if self._sasp_data_missing("NBExtract"):
             return
 
         self._nbextract_window = NBExtractDialog(
@@ -3766,7 +3834,7 @@ class AstroSuiteProMainWindow(
         # Reuse existing dialog if it's already open
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         doc = sw.widget().document
 
@@ -3972,9 +4040,11 @@ class AstroSuiteProMainWindow(
 
         cb = QApplication.clipboard()
         md = cb.mimeData()
+        if md is None:          # an empty clipboard can come back as None
+            return
 
         # 1) If clipboard contains an image, paste as new document
-        if cb.mimeData().hasImage():
+        if md.hasImage():
             try:
                 qimg = cb.image()
                 arr = qimage_to_float01_rgb(qimg)
@@ -4032,7 +4102,7 @@ class AstroSuiteProMainWindow(
         if doc is None:
             sw = self.mdi.activeSubWindow()
             if not sw:
-                QMessageBox.information(self, self.tr("Extract Luminance"), self.tr("No active image window."))
+                self._prompt_open_image(self.tr("Extract Luminance"))
                 return
             vw = sw.widget()
             doc = getattr(vw, "document", None)
@@ -4043,7 +4113,9 @@ class AstroSuiteProMainWindow(
 
         img = np.asarray(doc.image)
         if img.ndim != 3 or img.shape[2] != 3:
-            QMessageBox.information(self, self.tr("Extract Luminance"), self.tr("Luminance extraction requires an RGB image."))
+            QMessageBox.information(self, self.tr("Extract Luminance"),
+                                    self.tr("This image is mono, so it already is a luminance image. "
+                                            "Extract Luminance works on color (RGB) images."))
             return
 
         p = dict(preset or {})
@@ -4147,7 +4219,7 @@ class AstroSuiteProMainWindow(
         if target_doc is None:
             sw = self.mdi.activeSubWindow()
             if not sw:
-                QMessageBox.information(self, self.tr("Recombine Luminance"), self.tr("No active image window."))
+                self._prompt_open_image(self.tr("Recombine Luminance"))
                 return
             target_doc = getattr(sw.widget(), "document", None)
             if target_doc is None or getattr(target_doc, "image", None) is None:
@@ -4156,7 +4228,10 @@ class AstroSuiteProMainWindow(
 
         tgt_img = np.asarray(target_doc.image)
         if tgt_img.ndim != 3 or tgt_img.shape[2] != 3:
-            QMessageBox.warning(self, self.tr("Recombine Luminance"), self.tr("Target image must be RGB."))
+            QMessageBox.warning(self, self.tr("Recombine Luminance"),
+                                self.tr("Recombine Luminance puts a luminance image into a color "
+                                        "image, and this image is mono. Click a color (RGB) image, "
+                                        "then run it again."))
             return
 
         # ── Gather candidates ─────────────────────────────────────────────────
@@ -4171,10 +4246,23 @@ class AstroSuiteProMainWindow(
                 candidates.append((title, d))
 
         if not candidates:
-            QMessageBox.information(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(
                 self, self.tr("Recombine Luminance"),
-                self.tr("Open a luminance (mono) view or any image to use as L.")
-            )
+                self.tr("Recombine Luminance needs a second open image to use as the "
+                        "luminance (L), usually a mono one, and none is open."),
+                [Action("open", self.tr("Open Luminance Image…"), "recommended",
+                        self.tr("Opens the L image, then comes back here to recombine it."))],
+                icon="info")
+            if choice != "open":
+                return
+            n_before = len(self.mdi.subWindowList())
+            self.open_files()
+
+            def _retry(d=target_doc, n=n_before):
+                if len(self.mdi.subWindowList()) > n:     # something opened
+                    self._recombine_luminance_ui(target_doc=d)
+            QTimer.singleShot(0, _retry)
             return
 
         # ── Dialog ────────────────────────────────────────────────────────────
@@ -4486,7 +4574,7 @@ class AstroSuiteProMainWindow(
     def _rgb_extract_active(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("RGB Extract"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("RGB Extract"))
             return
         view = sw.widget()
         doc = getattr(view, "document", None)
@@ -4501,7 +4589,9 @@ class AstroSuiteProMainWindow(
             QMessageBox.information(self, self.tr("RGB Extract"), self.tr("No image to extract."))
             return
         if img.ndim != 3 or img.shape[2] != 3:
-            QMessageBox.information(self, self.tr("RGB Extract"), self.tr("Image is not a 3-channel RGB image."))
+            QMessageBox.information(self, self.tr("RGB Extract"),
+                                    self.tr("This image is mono, so it has no color channels to "
+                                            "split. RGB Extract works on color (RGB) images."))
             return
 
         try:
@@ -4625,7 +4715,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.blemish_blaster import BlemishBlasterDialogPro
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Blemish Blaster"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Blemish Blaster"))
             return
         view = sw.widget()
         doc  = getattr(view, "document", None)
@@ -4649,7 +4739,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.clone_stamp import CloneStampDialogPro
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Clone Stamp"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Clone Stamp"))
             return
         view = sw.widget()
         doc  = getattr(view, "document", None)
@@ -4670,7 +4760,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.wavescale_hdr import WaveScaleHDRDialogPro
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("WaveScale HDR"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("WaveScale HDR"))
             return
         view = sw.widget()
         doc = getattr(view, "document", None)
@@ -4702,7 +4792,7 @@ class AstroSuiteProMainWindow(
     def _open_wavescale_dark_enhance(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("WaveScale Dark Enhancer"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("WaveScale Dark Enhancer"))
             return
         view = sw.widget()
         doc  = getattr(view, "document", None)
@@ -4742,7 +4832,7 @@ class AstroSuiteProMainWindow(
         if doc is None and getattr(self, "docman", None) and self.docman._docs:
             doc = self.docman._docs[-1]
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         from setiastro.saspro.fx_module import FXDialog
         w = FXDialog(self, doc, parent=self)
@@ -4756,7 +4846,7 @@ class AstroSuiteProMainWindow(
     def _open_clahe(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, "CLAHE", self.tr("Open an image first."))
+            self._prompt_open_image("CLAHE")
             return
         view = sw.widget()
         doc = getattr(view, "document", None)
@@ -4826,7 +4916,7 @@ class AstroSuiteProMainWindow(
     def _open_morphology(self, preset: dict | None = None):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Morphology"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Morphology"))
             return
         doc = getattr(sw.widget(), "document", None)
         if doc is None or getattr(doc, "image", None) is None:
@@ -4868,7 +4958,7 @@ class AstroSuiteProMainWindow(
     def _open_pixel_math(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Pixel Math"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Pixel Math"))
             return
         doc = getattr(sw.widget(), "document", None)
         if doc is None or getattr(doc, "image", None) is None:
@@ -4882,7 +4972,7 @@ class AstroSuiteProMainWindow(
     def _open_signature_insert(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Signature / Insert"), self.tr("No active image window.")); return
+            self._prompt_open_image(self.tr("Signature / Insert")); return
         doc = getattr(sw.widget(), "document", None)
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.information(self, self.tr("Signature / Insert"), self.tr("Active document has no image.")); return
@@ -4893,7 +4983,7 @@ class AstroSuiteProMainWindow(
     def _open_halo_b_gon(self):
         sw = self.mdi.activeSubWindow()
         if not sw: 
-            QMessageBox.information(self, "Halo-B-Gon", self.tr("No active image view.")); return
+            self._prompt_open_image("Halo-B-Gon"); return
         doc = getattr(sw.widget(), "document", None)
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.information(self, "Halo-B-Gon", self.tr("Active view has no image.")); return
@@ -4929,7 +5019,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.aberration_ai import AberrationAIDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Aberration Correction"), self.tr("No active image view."))
+            self._prompt_open_image(self.tr("Aberration Correction"))
             return
 
         w = sw.widget() if hasattr(sw, "widget") else None
@@ -5018,7 +5108,7 @@ class AstroSuiteProMainWindow(
 
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("SyQon Tools"), self.tr("No active image view."))
+            self._prompt_open_image(self.tr("SyQon Tools"))
             return
 
         w = sw.widget() if hasattr(sw, "widget") else None
@@ -5088,7 +5178,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.rcastro import open_rcastro_dialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("RC-Astro Tools"), self.tr("No active image view."))
+            self._prompt_open_image(self.tr("RC-Astro Tools"))
             return
         w   = sw.widget() if hasattr(sw, "widget") else None
         doc = getattr(w, "document", None)
@@ -5135,7 +5225,7 @@ class AstroSuiteProMainWindow(
 
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, "Cosmic Clarity", self.tr("No active image view."))
+            self._prompt_open_image("Cosmic Clarity")
             return
 
         w = sw.widget() if hasattr(sw, "widget") else None
@@ -5252,7 +5342,7 @@ class AstroSuiteProMainWindow(
         sw = self.mdi.activeSubWindow()
         doc = sw.widget().document if sw else None
         if not doc:
-            QMessageBox.information(self, self.tr("History"), self.tr("No active document."))
+            self._prompt_open_image(self.tr("History"))
             return
 
         dlg = HistoryExplorerDialog(doc, parent=self)
@@ -5325,7 +5415,7 @@ class AstroSuiteProMainWindow(
         if doc is None and getattr(self, "docman", None) and self.docman._docs:
             doc = self.docman._docs[-1]
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first.")); return
+            self._prompt_open_image(self.tr("No image")); return
 
         from setiastro.saspro.selective_color import SelectiveColorCorrection
         w = SelectiveColorCorrection(doc_manager=self.docman, document=doc, parent=self,
@@ -5342,7 +5432,7 @@ class AstroSuiteProMainWindow(
         if doc is None and getattr(self, "docman", None) and self.docman._docs:
             doc = self.docman._docs[-1]
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         from setiastro.saspro.selective_luma import SelectiveLuminanceCorrection
         w = SelectiveLuminanceCorrection(
@@ -5384,14 +5474,14 @@ class AstroSuiteProMainWindow(
     def _open_multiscale_decomp(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Multiscale Decomposition"), self.tr("No active image."))
+            self._prompt_open_image(self.tr("Multiscale Decomposition"))
             return
         view = sw.widget()
         # ROI-aware: always resolve via DocManager for THIS view
         # (so active_mask_id / masks are attached to the doc we pass in).
         doc = self.doc_manager.get_document_for_view(view)
         if not doc or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Multiscale Decomposition"), self.tr("No active image."))
+            self._prompt_open_image(self.tr("Multiscale Decomposition"))
             return
         from setiastro.saspro.multiscale_decomp import MultiscaleDecompDialog
         dlg = MultiscaleDecompDialog(self, doc)
@@ -5549,7 +5639,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.psf_viewer import PSFViewer
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Pixel Math"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Pixel Math"))
             return
 
         dlg = PSFViewer(self.mdi.activeSubWindow().widget(), parent=self)
@@ -5584,7 +5674,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.image_peeker_pro import ImagePeekerDialogPro
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Image Peeker"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Image Peeker"))
             return
 
         dlg = ImagePeekerDialogPro(parent=self, document=sw, settings=self.settings)
@@ -5663,9 +5753,13 @@ class AstroSuiteProMainWindow(
 
     def _open_finder_chart(self):
         doc = self._active_doc()
-        if not self._doc_has_wcs(doc):
-            QMessageBox.information(self, self.tr("Finder Chart"), self.tr("Active image has no astrometric solution (WCS). Plate solve first."))
+        if doc is None or getattr(doc, "image", None) is None:
+            self._prompt_open_image(self.tr("Finder Chart"))
             return
+        if not self._doc_has_wcs(doc):
+            from setiastro.saspro.plate_solution_check import offer_plate_solve
+            if not offer_plate_solve(self, doc, tool="Finder Chart"):
+                return
 
         from setiastro.saspro.finder_chart import FinderChartDialog
         dlg = FinderChartDialog(doc=doc, settings=self.settings, parent=self)
@@ -5812,7 +5906,7 @@ class AstroSuiteProMainWindow(
     def _open_rgb_align(self):
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("RGB Align"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("RGB Align"))
             return
 
         view = sw.widget()
@@ -5890,7 +5984,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.planetprojection import PlanetProjectionDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
 
         view = sw.widget()
@@ -6411,7 +6505,7 @@ class AstroSuiteProMainWindow(
         # Mirror PSF opener: use MDI active subwindow -> widget -> document -> image
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, "GLIMR", self.tr("No active image window."))
+            self._prompt_open_image("GLIMR")
             return
 
         view = sw.widget()
@@ -6463,6 +6557,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.atlas_dialog import AtlasDialog
         dlg = AtlasDialog(doc=doc, settings=self.settings, parent=self)
         dlg.setWindowFlag(Qt.WindowType.Window, True)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)   # at the call site (CLAUDE.md)
         dlg.setWindowIcon(QIcon(atlas_path))
         dlg.show()
 
@@ -6529,7 +6624,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.fitsmodifier import FITSModifier
         doc = self.doc_manager.get_active_document()
         if not doc:
-            QMessageBox.information(self, self.tr("FITS Header Editor"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("FITS Header Editor"))
             return
 
         file_path = doc.metadata.get("file_path")
@@ -6590,7 +6685,7 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.copyastro import CopyAstrometryDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Copy Astrometric Solution"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Copy Astrometric Solution"))
             return
 
         dlg = CopyAstrometryDialog(parent=self, target=sw)
@@ -6607,7 +6702,7 @@ class AstroSuiteProMainWindow(
 
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Astro Catalogue Viewer Exporter"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("Astro Catalogue Viewer Exporter"))
             return
 
         view = sw.widget()
@@ -6628,7 +6723,7 @@ class AstroSuiteProMainWindow(
                 active_doc = None
 
         if active_doc is None or getattr(active_doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Astro Catalogue Viewer Exporter"), self.tr("No active image."))
+            self._prompt_open_image(self.tr("Astro Catalogue Viewer Exporter"))
             return
 
         dlg = AstroCatalogueViewerExporterDialog(self, dm, active_doc)
@@ -6648,7 +6743,7 @@ class AstroSuiteProMainWindow(
 
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
 
         view = sw.widget()
@@ -6669,7 +6764,7 @@ class AstroSuiteProMainWindow(
                 active_doc = None
 
         if active_doc is None or getattr(active_doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Linear Fit"), self.tr("No active image."))
+            self._prompt_open_image(self.tr("Linear Fit"))
             return
 
         dlg = LinearFitDialog(self, dm, active_doc)  # <-- pass ROI-aware doc + DM
@@ -6685,18 +6780,20 @@ class AstroSuiteProMainWindow(
         from setiastro.saspro.debayer import DebayerDialog
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
         try:
             doc = sw.widget().document
         except Exception:
-            QMessageBox.information(self, self.tr("Debayer"), self.tr("No active image."))
+            self._prompt_open_image(self.tr("Debayer"))
             return
         dm = getattr(self, "doc_manager", None) or getattr(self, "docman", None)
         if dm is None:
             QMessageBox.information(self, self.tr("Debayer"), self.tr("No document manager available."))
             return
         dlg = DebayerDialog(self, dm, doc)
+        if getattr(dlg, "unusable", False):     # already colour: it said so and closed
+            return
         try:
             dlg.setWindowIcon(QIcon(self._icon_path("debayer")))
         except Exception:
@@ -7837,7 +7934,61 @@ class AstroSuiteProMainWindow(
             raise RuntimeError(f"{title}: {text}")
         QMessageBox.warning(self, title, text)
 
+    def _ask_locate_astap(self) -> bool:
+        """A plate solve set to ASTAP only, and ASTAP isn't set up. Offer to
+        locate it: saved to paths/astap, the key Settings and the Plate Solver
+        read. True = it is set now; carry on with the solve."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
+            self, self.tr("Plate Solver"),
+            self.tr("This plate solve is set to use ASTAP only, and SASpro doesn't know "
+                    "where ASTAP is installed."),
+            [Action("locate", self.tr("Locate ASTAP…"), "recommended",
+                    self.tr("Pick the ASTAP program. SASpro remembers it (Settings > ASTAP "
+                            "executable) and solves the image."))],
+            icon="info")
+        if choice != "locate":
+            return False
+        path, _ = QFileDialog.getOpenFileName(self, self.tr("Select Executable"), "", "Executables (*)")
+        if not path:
+            return False
+        self.settings.setValue("paths/astap", path)
+        self.settings.sync()
+        self._log(f"ASTAP executable set: {path}")
+        return True
+
     def _handle_command_drop(self, payload: dict, target_sw):
+        """Run a dropped shortcut / bundle step as one process-console action
+        (process_console.py): the System Log opens while it runs, named after
+        the command's tool, and hides when it's done."""
+        fol = getattr(self, "_process_console", None)
+        began = False
+        if fol is not None:
+            try:
+                cid = str((payload or {}).get("command_id") or "")
+                act = None
+                mgr = getattr(self, "shortcuts", None)
+                if mgr is not None and cid:
+                    try:
+                        act = mgr.get_action(cid)
+                    except Exception:
+                        act = None
+                label = act.text().replace("&&", "\0").replace("&", "").replace("\0", "&").strip() if act else cid
+                label = label.rstrip("…").rstrip(".").strip()
+                fol.action_begin(label or cid, "", kind="drop")
+                began = True
+            except Exception:
+                began = False
+        try:
+            return self._handle_command_drop_impl(payload, target_sw)
+        finally:
+            if began:
+                try:
+                    fol.action_end()
+                except Exception:
+                    pass
+
+    def _handle_command_drop_impl(self, payload: dict, target_sw):
         # --- Debug: track raw calls ---
         cid_raw = (payload or {}).get("command_id")
         ts = time.monotonic()
@@ -8175,7 +8326,7 @@ class AstroSuiteProMainWindow(
                 self._open_star_stretch_with_preset(preset); return
             if cid == "remove_green":
                 from setiastro.saspro.remove_green import open_remove_green_dialog
-                open_remove_green_dialog(self, preset); return
+                open_remove_green_dialog(self, preset=preset); return
             if cid == "banding_blaster":
                 from setiastro.saspro.banding_blaster import open_banding_blaster_with_preset
                 open_banding_blaster_with_preset(self, preset); return
@@ -8505,7 +8656,8 @@ class AstroSuiteProMainWindow(
             op = str(p.get("op", "background")).lower()  # "background" or "denoise"
 
             # Run headless on this specific document (ROI or full frame)
-            run_graxpert_via_preset(self, p, target_doc=doc)
+            if not run_graxpert_via_preset(self, p, target_doc=doc):
+                return      # nothing ran; the runner logged why
 
             # Logging
             gpu_val = bool(p.get("gpu", True))
@@ -8590,7 +8742,8 @@ class AstroSuiteProMainWindow(
             except Exception:
                 doc = None
 
-            run_cosmicclarity_via_preset(self, preset or {}, doc=doc)  # <-- pass doc
+            if run_cosmicclarity_via_preset(self, preset or {}, doc=doc) is False:  # <-- pass doc
+                return      # nothing ran (no image, models missing, cancelled)
 
             try:
                 m = (preset or {}).get("mode", "sharpen")
@@ -9148,7 +9301,7 @@ class AstroSuiteProMainWindow(
                     doc = _resolve_doc(sw)
 
                 if doc is None or getattr(doc, "image", None) is None:
-                    QMessageBox.information(self, self.tr("Debayer"), self.tr("No active image."))
+                    self._prompt_open_image(self.tr("Debayer"))
                     return
 
                 dm = getattr(self, "doc_manager", None) or getattr(self, "docman", None)
@@ -9223,7 +9376,7 @@ class AstroSuiteProMainWindow(
                 except Exception:
                     doc = None
             if not doc or getattr(doc, "image", None) is None:
-                QMessageBox.information(self, self.tr("Plate Solver"), self.tr("No active image view."))
+                self._prompt_open_image(self.tr("Plate Solver"))
                 return
 
             solver = str((preset or {}).get("solver") or (preset or {}).get("solver_pref") or "").lower()
@@ -9233,11 +9386,12 @@ class AstroSuiteProMainWindow(
             if pref == "astap_only":
                 astap_path = self.settings.value("paths/astap", "", type=str)
                 if not astap_path or not os.path.exists(astap_path):
-                    QMessageBox.information(
-                        self, self.tr("Plate Solver"),
-                        self.tr("ASTAP executable not set. Go to Preferences -> ASTAP executable.")
-                    )
-                    return
+                    if getattr(self, "_headless_cmd_depth", 0) > 0:     # a bundle: no prompt
+                        self._drop_failed("Plate Solver",
+                                          "ASTAP executable not set (Preferences > ASTAP executable).")
+                        return
+                    if not self._ask_locate_astap():
+                        return
 
             try:
                 hdr = self._apply_plate_solve_to_doc(doc, preset or {})
@@ -9727,8 +9881,19 @@ class AstroSuiteProMainWindow(
             wcs = {}
 
         if not wcs:
-            QMessageBox.information(self, self.tr("Copy Astrometry"), self.tr("Source has no WCS/SIP solution."))
-            return
+            from setiastro.saspro.plate_solution_check import offer_plate_solve
+            sname = getattr(src_doc, "display_name", lambda: None)() or self.tr("Source")
+            if not offer_plate_solve(
+                    self, src_doc, tool="Copy Astrometry",
+                    text=self.tr("'{0}' isn't plate-solved, so it has no solution to copy.").format(sname)):
+                return
+            try:
+                wcs = self._extract_wcs_dict(src_doc) if hasattr(self, "_extract_wcs_dict") else {}
+            except Exception:
+                wcs = {}
+            if not wcs:
+                QMessageBox.information(self, self.tr("Copy Astrometry"), self.tr("Source has no WCS/SIP solution."))
+                return
 
         # 4) Apply to target
         ok = False
@@ -9772,7 +9937,7 @@ class AstroSuiteProMainWindow(
         sw = self.mdi.activeSubWindow()
         if not sw:
             
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            self._prompt_open_image(self.tr("No image"))
             return
 
         doc = sw.widget().document
@@ -9826,7 +9991,7 @@ class AstroSuiteProMainWindow(
         """Background drop -> open Star Stretch dialog with controls preloaded."""
         sw = self.mdi.activeSubWindow()
         if not sw:
-            QMessageBox.information(self, self.tr("Star Stretch"), self.tr("No active image window."))
+            self._prompt_open_image(self.tr("Star Stretch"))
             return
         doc = sw.widget().document
         if doc is None or getattr(doc, "image", None) is None:
@@ -10149,16 +10314,10 @@ class AstroSuiteProMainWindow(
     def _desktop_shortcut_for(self, cid: str):
         """A desktop shortcut for a tool, under the mouse if it is over the
         workspace, else in the middle of it (as from a toolbar icon)."""
-        from PyQt6.QtGui import QCursor
         mgr = getattr(self, "shortcuts", None)
-        mdi = getattr(self, "mdi", None)
-        if mgr is None or mdi is None:
+        if mgr is None:
             return
-        vp = mdi.viewport()
-        pos = vp.mapFromGlobal(QCursor.pos())
-        if not vp.rect().contains(pos):
-            pos = vp.rect().center()
-        mgr.add_shortcut(cid, pos)
+        mgr.add_shortcut(cid, mgr.point_for_new_chip())
 
     def _trigger_first_visible_completion(self, edit=None, completer=None):
         """Run exact edit-text match, else highlighted popup row, else first filter hit.
@@ -11773,6 +11932,24 @@ class AstroSuiteProMainWindow(
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
             )
             mbox.setDefaultButton(QMessageBox.StandardButton.No)
+            # Clear verbs and the same coloured look either way
+            # (widgets/action_prompt.py roles); green is the recommended
+            # button and the default. Something would be lost: Exit red,
+            # Keep Working green. Nothing to lose: Exit green.
+            try:
+                from setiastro.saspro.widgets.action_prompt import style_action_button
+                b_go = mbox.button(QMessageBox.StandardButton.Yes)
+                b_stay = mbox.button(QMessageBox.StandardButton.No)
+                b_go.setText(self.tr("Restart") if restarting else self.tr("Exit"))
+                b_stay.setText(self.tr("Keep Working"))
+                if edited or never_saved or installing:
+                    style_action_button(b_go, "risky")
+                    style_action_button(b_stay, "recommended")
+                else:
+                    style_action_button(b_go, "recommended")
+                    mbox.setDefaultButton(QMessageBox.StandardButton.Yes)
+            except Exception:
+                pass
             mbox.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
             dont_ask = None
             if always_ask:

@@ -31,12 +31,48 @@ class WaveScaleHDRPresetDialog(QDialog):
         self.amount.setRange(0, 100)
         self.amount.setSuffix(" %")
         self.amount.setValue(int(round(clamp_amount(p.get("amount", 1.0)) * 100)))
-        self.amount.setToolTip(self.tr("Blend with the original image: 100% is the full effect, 0% leaves it unchanged."))
 
         f.addRow(self.tr("Number of Scales:"), self.n_scales)
         f.addRow(self.tr("Coarse Compression:"), self.comp)
         f.addRow(self.tr("Mask Gamma:"), self.gamma)
         f.addRow(self.tr("Amount:"), self.amount)
+
+        # Same wording as the WaveScale HDR dialog's tooltips.
+        tips = (
+            (self.n_scales, self.tr(
+                "Number of Scales (2-10)\n\n"
+                "How many wavelet detail layers the luminance is split into. Each layer holds "
+                "detail about twice the size of the one before (1, 2, 4, 8, 16 px...), so 5 "
+                "scales reach features about 32 px across and 10 reach about 1000 px. More scales "
+                "reach larger structures (broad spiral arms, big nebula gradients) and also apply "
+                "a stronger dimming curve at the end.\n\n"
+                "Higher -> larger-scale structure enhanced. Default: 5.")),
+            (self.comp, self.tr(
+                "Coarse Compression (0.10-5.00)\n\n"
+                "Strength of the local-contrast boost. It amplifies detail in the "
+                "bright regions relative to the broad background, compressing the "
+                "overall dynamic range so a bright core reveals structure instead "
+                "of clipping to white.\n\n"
+                "1.0 = gentle uniform lift; below 1.0 suppresses detail in bright "
+                "areas; above ~2.0 can produce halos and a crunchy look. Default: 1.50.")),
+            (self.gamma, self.tr(
+                "Mask Gamma (0.10-10.00)\n\n"
+                "Shapes the luminance mask that steers WHERE the effect is applied "
+                "(mask = brightness ^ gamma).\n\n"
+                "Higher -> effect concentrated on only the brightest regions, e.g. a "
+                "galaxy core. Lower -> effect spreads into fainter areas too, which "
+                "also lifts background noise. Default: 5.00.")),
+            (self.amount, self.tr(
+                "Amount (0-100%)\n\n"
+                "Blends the finished result with the original image. 100% is the "
+                "full effect, 0% leaves the image unchanged.\n\n"
+                "Default: 100%.")),
+        )
+        for w, tip in tips:
+            w.setToolTip(tip)
+            lab = f.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(tip)
 
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
@@ -89,7 +125,10 @@ def run_wavescale_hdr_via_preset(main, preset: dict | None = None, target_doc=No
         if ctx is not None:
             raise RuntimeError("WaveScale HDR: no image to process.")
         from PyQt6.QtCore import QCoreApplication
-        QMessageBox.warning(main or None, "...", QCoreApplication.translate("WaveScaleHDRPresetDialog", "Load an image first."))
+        QMessageBox.warning(main or None, "WaveScale HDR", QCoreApplication.translate(
+            "WaveScaleHDRPresetDialog",
+            "Open an image first (File > Open, or drag a file onto SASpro), "
+            "then click its window so it is the active image."))
         return False
 
     # Build headless dialog and apply preset

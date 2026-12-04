@@ -39,6 +39,7 @@ from PyQt6.QtWidgets import (
 )
 
 from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
@@ -242,13 +243,21 @@ class StackingTuneDialog(QDialog):
         self.w_spin = QSpinBox(); self.w_spin.setRange(64, 65536)
         self.h_spin.setValue(int(h0))
         self.w_spin.setValue(int(w0))
+        size_tip = self.tr(
+            "Your camera's frame height (H) and width (W) in pixels, as saved after binning. The best "
+            "settings change with frame size, so use your real sensor.")
+        lbl_h, lbl_w = QLabel(self.tr("H")), QLabel(self.tr("W"))
+        for wdg in (self.h_spin, self.w_spin, lbl_h, lbl_w):
+            wdg.setToolTip(size_tip)
         size_row = QHBoxLayout()
-        size_row.addWidget(QLabel(self.tr("H"))); size_row.addWidget(self.h_spin)
-        size_row.addWidget(QLabel(self.tr("W"))); size_row.addWidget(self.w_spin)
+        size_row.addWidget(lbl_h); size_row.addWidget(self.h_spin)
+        size_row.addWidget(lbl_w); size_row.addWidget(self.w_spin)
         size_row.addStretch(1)
         from PyQt6.QtWidgets import QWidget
         size_w = QWidget(); size_w.setLayout(size_row)
         form.addRow(self.tr("Frame size:"), size_w)
+        if form.labelForField(size_w) is not None:
+            form.labelForField(size_w).setToolTip(size_tip)
 
         # If the caller can see real lights and they disagree with what is in
         # the boxes, say so rather than overriding — a remembered value was a
@@ -266,16 +275,25 @@ class StackingTuneDialog(QDialog):
         except Exception:
             pass
 
-        self.n_spin = QSpinBox(); self.n_spin.setRange(4, 256)
+        # Smart telescopes stack thousands of short frames; a 256 cap tuned
+        # them at a tenth of their real depth.
+        self.n_spin = QSpinBox(); self.n_spin.setRange(4, 100000)
         self.n_spin.setValue(int(n0))
         self.n_spin.setToolTip(self.tr(
             "Stack depth for the integration test. Use something close to a "
             "typical session; deeper stacks shift the band-height answer."
         ))
         form.addRow(self.tr("Frames in stack:"), self.n_spin)
+        if form.labelForField(self.n_spin) is not None:
+            form.labelForField(self.n_spin).setToolTip(self.n_spin.toolTip())
 
         self.cb_detect = QCheckBox(self.tr("Star detection (registration workers)"))
         self.cb_band = QCheckBox(self.tr("Integration band height (rows per pass)"))
+        self.cb_detect.setToolTip(self.tr(
+            "Time star detection on the GPU and on the CPU with different numbers of workers, and keep "
+            "the fastest that does not overload the card."))
+        self.cb_band.setToolTip(self.tr(
+            "Find how many image rows per integration pass run fastest in the memory this computer has."))
         self.cb_warp = QCheckBox(self.tr("Anti-ring warp: GPU or CPU"))
         self.cb_warp.setToolTip(self.tr(
             "Finalize warps each frame in a pool of worker processes. One of "
@@ -326,6 +344,9 @@ class StackingTuneDialog(QDialog):
         self.btn_apply = QPushButton(self.tr("Save && Close"))
         self.btn_close = QPushButton(self.tr("Close"))
         self.btn_apply.setDefault(True)
+        self.btn_run.setToolTip(self.tr(
+            "Run the ticked measurements. Takes a few minutes and keeps the GPU busy. The results fill "
+            "in the settings below and are saved."))
         self.btn_apply.setToolTip(self.tr(
             "Write the settings above. A Run already saves what it measured, "
             "so this is for keeping your own edits on top of it."
@@ -400,8 +421,8 @@ class StackingTuneDialog(QDialog):
         self.spin_rows = QSpinBox()
         self.spin_rows.setRange(1, 8192)
         self.spin_rows.setToolTip(self.tr(
-            "Full-width rows handed to one rejection call during "
-            "integration.\nWrites stacking/chunk_height."
+            "How many full-width image rows integration handles in one pass. Higher = fewer passes, "
+            "but more memory per pass.\nWrites stacking/chunk_height."
         ))
         form.addRow(self.tr("Rows per pass:"), self.spin_rows)
 
@@ -454,6 +475,13 @@ class StackingTuneDialog(QDialog):
             "Writes stacking/debayer_gpu."
         ).format(_gpu_meths))
         form.addRow(self.tr("Bayer demosaic:"), self.cmb_debayer)
+
+        for field, tipped in ((self.cmb_detect, self.cmb_detect), (ww, self.spin_workers),
+                              (self.spin_rows, self.spin_rows), (self.cmb_warp, self.cmb_warp),
+                              (sw, self.spin_slots), (self.cmb_debayer, self.cmb_debayer)):
+            lab = form.labelForField(field)
+            if lab is not None:
+                lab.setToolTip(tipped.toolTip())
 
         self.cmb_warp.currentIndexChanged.connect(self._warp_changed)
         self.cmb_detect.currentIndexChanged.connect(self._detect_changed)
@@ -599,6 +627,7 @@ class StackingTuneDialog(QDialog):
         if not (self.cb_detect.isChecked() or self.cb_band.isChecked()
                 or self.cb_warp.isChecked() or self.cb_debayer.isChecked()):
             self._append("Nothing selected to measure.")
+            point_at(self.cb_detect, self.tr("Tick at least one measurement here, then press Run."))
             return
 
         self._remember()

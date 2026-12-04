@@ -280,6 +280,31 @@ class HDRCompositionPresetDialog(QDialog):
         self.ed_titles.setPlaceholderText(self.tr("Longest first: Long 300s, Short 30s"))
         form.addRow(self.tr("View titles:"), self.ed_titles)
 
+        # Same help as the HDR Composition window; a row's label shares its control's tip.
+        tips = (
+            (self.sp_threshold, self.tr(
+                "Pixels at or above this value in the long exposure are treated as saturated "
+                "and replaced. Lower it when cores clip below 0.8.")),
+            (self.sp_growth, self.tr(
+                "Dilate the saturated mask by this many pixels so blooming just outside "
+                "the clip is replaced too.")),
+            (self.sp_smooth, self.tr(
+                "Width, in pixels, of the blend between the long exposure and the "
+                "scaled short exposure. The core of the mask stays fully replaced.")),
+            (self.ed_titles, self.tr(
+                "Comma-separated titles of the open views to combine. Leave empty to use the view you "
+                "drop the shortcut on plus the other open views. The longest exposure is measured, "
+                "so the order only breaks ties.")),
+        )
+        for widget, tip in tips:
+            widget.setToolTip(tip)
+            lab = form.labelForField(widget)
+            if lab is not None:
+                lab.setToolTip(tip)
+        self.chk_mask.setToolTip(self.tr(
+            "Also open a mono view that is white where the short exposures were used, to check that "
+            "the threshold caught the cores you care about."))
+
         root = QVBoxLayout(self)
         root.addLayout(form)
         buttons = QDialogButtonBox(

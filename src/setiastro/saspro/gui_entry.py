@@ -306,6 +306,14 @@ def _init_splash():
 
     # Keep these exactly (QSettings/defaults depend on org/app names)
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
+    # macOS: Qt's native file dialog drops files from large selections, so on a
+    # Mac every dialog is Qt's own (widgets/file_dialogs.py). Windows and Linux
+    # keep their native dialogs.
+    try:
+        from setiastro.saspro.widgets.file_dialogs import use_qt_file_dialogs_on_macos
+        use_qt_file_dialogs_on_macos()
+    except Exception:
+        pass
     QCoreApplication.setOrganizationName("SetiAstro")
     QCoreApplication.setOrganizationDomain("setiastrosuite.pro")
     QCoreApplication.setApplicationName("Seti Astro Suite Pro")
@@ -1719,6 +1727,30 @@ def main(argv: list[str] | None = None, *, _skip_handoff: bool = False) -> int:
         logging.info("Logging initialized -> %s", log_file_path)
         logging.info("Platform: %s", sys.platform)
         logging.info("PyInstaller bundle: %s", hasattr(sys, "_MEIPASS"))
+        # fd_limit printed its result at import, before this log existed, so
+        # it never reached saspro.log. Repeat it here (the call is cached).
+        try:
+            _fdl = raise_open_file_limit()
+            if _fdl:
+                logging.info("Open-file limit: %s at start, now %s", _fdl[0], _fdl[1])
+        except Exception:
+            pass
+        try:
+            from setiastro.saspro.widgets import file_dialogs as _fdlg
+            _fdlg.finish_macos_file_dialog_setup()   # sidebar; the app exists now
+            logging.info("File dialogs: %s", _fdlg.describe())
+        except Exception:
+            pass
+        try:
+            from setiastro.saspro.widgets import tooltip_wrap as _ttw
+            _ttw.install()   # long tooltips wrap instead of running off screen
+        except Exception:
+            pass
+        try:
+            from setiastro.saspro.widgets import dialog_wrap as _dw
+            _dw.install()    # long input-dialog prompts wrap too
+        except Exception:
+            pass
     except Exception as e:
         print(f"Warning: could not initialize file logging at {log_file_path}: {e}")
 

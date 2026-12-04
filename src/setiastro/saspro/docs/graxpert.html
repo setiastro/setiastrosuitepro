@@ -65,10 +65,11 @@ executable and remembers it afterward.</p>
       with the operation, parameter, model and GPU setting, or drop on an image to
       run it headlessly.</td></tr>
 </table>
-<div class="tip">GraXpert must be installed separately. Point SASpro at the
-executable once (Preferences, or the file picker that appears on first run) and
-it's remembered; on macOS you can select the <code>.app</code> bundle and SASpro
-resolves the binary inside it.</div>
+<div class="tip">GraXpert must be installed separately. On Windows SASpro finds
+GraXpert where its installer puts it. Anywhere else, point SASpro at the program,
+or the folder it is in, once (Preferences, or the file picker that appears on
+first run) and it's remembered; on macOS you can select the <code>.app</code>
+bundle and SASpro resolves the binary inside it.</div>
 
 <h2>2. Technical details</h2>
 <p class="tech-lead">SASpro acts as a front-end to the GraXpert CLI: it exports
@@ -94,12 +95,20 @@ stripped) so GraXpert launches against its own runtime.</p>
 
 <h3>2.3 Executable resolution</h3>
 <ul>
-  <li>Uses the stored path (<code>paths/graxpert</code>) if it exists; on macOS a
-      <code>.app</code> bundle is resolved to its inner binary and the execute bit
-      is ensured.</li>
-  <li>Otherwise falls back to a configured default, and on macOS/Linux prompts you
-      to locate it (then stores your choice). On Windows it defaults to the
-      configured path or <code>GraXpert.exe</code> on PATH.</li>
+  <li>Uses the stored path (<code>paths/graxpert</code>) if it exists: the program
+      itself, or the folder it is installed in. Quotes round a pasted path and
+      <code>%VARIABLES%</code> are fine. On macOS a <code>.app</code> bundle is
+      resolved to its inner binary and the execute bit is ensured.</li>
+  <li>On Windows, when that path isn't there (mistyped, the old
+      <code>GraXpert-win64.exe</code> name, GraXpert installed somewhere else),
+      SASpro looks beside it, then on PATH, then where the GraXpert installer puts
+      it (<code>%LOCALAPPDATA%\Programs\GraXpert</code>,
+      <code>Program Files\GraXpert</code>). What it finds is run and stored, so
+      Preferences shows it; found nowhere, SASpro says so and offers to locate or
+      download GraXpert.</li>
+  <li>On macOS/Linux with no usable stored path it falls back to the default
+      (<code>/Applications/GraXpert.app</code> on macOS) or asks you to locate it,
+      then stores your choice.</li>
 </ul>
 
 <h3>2.4 Applying the result</h3>

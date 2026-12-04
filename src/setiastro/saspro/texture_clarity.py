@@ -138,7 +138,7 @@ def _haze_floor(lum: np.ndarray) -> float:
     return float(np.percentile(s, 10)) if s.size else 0.0
 
 
-def _dehaze_luminance(lum: np.ndarray, amount: float) -> np.ndarray:
+def _dehaze_luminance(lum: np.ndarray, amount: float, info: dict | None = None) -> np.ndarray:
     """The dehaze tone curve on a luminance (or mono) plane.
 
     Haze is an additive veil, so the curve subtracts a pedestal
@@ -147,16 +147,22 @@ def _dehaze_luminance(lum: np.ndarray, amount: float) -> np.ndarray:
     h it has a softplus toe a quarter of h wide, so pixels at or below the
     pedestal are compressed toward 0, never cut to it. 0 stays 0 and 1
     stays 1. Returns ``lum`` itself when there is nothing to do.
+    info: optional dict; receives the haze floor and pedestal (Apply reports them).
     """
     amount = float(amount)
     if amount < 0.001:
         return lum
-    h = min(1.0, amount) * _haze_floor(lum)
+    floor = _haze_floor(lum)
+    h = min(1.0, amount) * floor
+    if info is not None:
+        info["haze_floor"], info["pedestal"] = floor, h
     if not h > 1e-6:
         return lum
     w = 0.25 * h
     s0 = w * float(np.logaddexp(0.0, -h / w))           # curve value at 0
     s1 = w * float(np.logaddexp(0.0, (1.0 - h) / w))    # and at 1
+    if info is not None:
+        info["toe"] = (w, s0, s1)
     gain = np.float32(w / (s1 - s0))
     offset = np.float32(s0 / (s1 - s0))
     inv_w = np.float32(1.0 / w)
@@ -216,8 +222,9 @@ def _compute(image: np.ndarray, t_amt: float, t_rad: float,
     return out
 
 
-def _process(src_float: np.ndarray, params: dict) -> np.ndarray:
-    """Apply texture+clarity, handling mono and RGB correctly."""
+def _process(src_float: np.ndarray, params: dict, info: dict | None = None) -> np.ndarray:
+    """Apply texture+clarity, handling mono and RGB correctly.
+    info: optional dict for the dehaze numbers (see _dehaze_luminance)."""
     t_amt        = float(params.get("t_amt", 0.0))
     t_rad        = float(params.get("t_rad", 1.0))
     u_amt        = float(params.get("u_amt", 0.0))
@@ -236,7 +243,7 @@ def _process(src_float: np.ndarray, params: dict) -> np.ndarray:
         # Dehaze last, on the whole image. Carried to RGB by the same
         # luminance ratio as everything else here, so hue is kept and no
         # weak channel is crushed into the toe on its own.
-        L_out = _dehaze_luminance(L_new, dh_amt)
+        L_out = _dehaze_luminance(L_new, dh_amt, info)
         if L_out is L_new:
             ratio = L_new / (L + 1e-7)
             out = np.clip(src_float[..., :3] * ratio[..., None], 0.0, 1.0)
@@ -246,7 +253,7 @@ def _process(src_float: np.ndarray, params: dict) -> np.ndarray:
         s = src_float.squeeze() if src_float.ndim == 3 else src_float
         out = _compute(s, t_amt, t_rad, u_amt, u_rad, u_thr,
                        c_amt, c_rad, mask_str)
-        out = _dehaze_luminance(out, dh_amt)
+        out = _dehaze_luminance(out, dh_amt, info)
         if src_float.ndim == 3:
             out = out[..., None]
 
@@ -277,6 +284,59 @@ def _blend_mask(out: np.ndarray, src: np.ndarray,
     return np.clip(src_f * (1.0 - m) + out * m, 0.0, 1.0).astype(np.float32)
 
 
+def _describe_texture_clarity(params: dict, is_rgb: bool, info: dict | None,
+                              mask_name: str | None = None) -> None:
+    """Process-console lines for one Apply (never called from a preview)."""
+    try:
+        from setiastro.saspro.process_console import detail
+        p = {k: float(v) for k, v in params.items()}
+        lines = [("on L = 0.2126 R + 0.7152 G + 0.0722 B, back to colour as RGB' = RGB × L'/L"
+                  if is_rgb else "on the mono plane") + ";  stages in this order:"]
+        if abs(p["t_amt"]) >= 0.001:
+            r = p["t_rad"]
+            k1 = int(2 * round(3 * r) + 1) | 1
+            k2 = int(2 * round(3 * 2 * r) + 1) | 1
+            lines.append(f"texture (DoG): x' = x + 2·{p['t_amt']:.2f}·(G_σ1(x) − G_σ2(x)),"
+                         f"   σ1 = {r:.1f}, σ2 = {2 * r:.1f} px (kernels {k1}, {k2})")
+        if abs(p["u_amt"]) >= 0.001:
+            s = (f"unsharp: x' = x + {p['u_amt']:.2f}·w·(x − G_σ(x)),   σ = {p['u_rad']:.1f} px")
+            if p["u_thr"] > 0.0:
+                s += f",   w = clamp((|x − G_σ(x)| − {p['u_thr']:.3f}) / {p['u_thr']:.3f}, 0, 1)"
+            else:
+                s += ",   w = 1"
+            lines.append(s)
+        if abs(p["c_amt"]) >= 0.001:
+            ss = p["c_rad"] * 10.0
+            run = ""
+            if ss > 10.0:
+                sc = max(0.1, min(5.0 / ss, 1.0))
+                run = f"; computed at {sc:.3f}× size"
+            ms = p["mask_str"]
+            lines.append(f"clarity: x' = x + {p['c_amt']:.2f}·(x − B(x))·M(x),   B = bilateral "
+                         f"(d 9, σ_color 0.1, σ_space {ss:.1f} px{run})")
+            lines.append(f"   M(x) = {ms:.2f}·clamp(1 − 4(x − 0.5)², 0, 1) + {1.0 - ms:.2f}   (midtone weight)")
+        dh = p["dh_amt"]
+        if dh >= 0.001:
+            inf = info or {}
+            floor, ped = inf.get("haze_floor"), inf.get("pedestal")
+            if floor is not None and ped is not None and ped > 1e-6:
+                w = inf.get("toe", (0.25 * ped,))[0]
+                lines.append(f"dehaze: h = {min(1.0, dh):.2f} × P10(x > 0) = {min(1.0, dh):.2f} × {floor:.5f}"
+                             f" = {ped:.5f};   x' = (w·softplus((x − h)/w) − s0) / (s1 − s0),  w = h/4 = {w:.5f}")
+                if is_rgb:
+                    k = 0.30 * min(1.0, dh)
+                    lines.append(f"   colour: RGB' = {1.0 + k:.2f}·RGB·L'/L − {k:.2f}·L'   (+{100 * k:.0f} % chroma)")
+            elif floor is not None:
+                lines.append(f"dehaze: haze floor P10(x > 0) = {floor:.5f} → pedestal {ped:.2e}: nothing to remove")
+        if len(lines) == 1:
+            lines.append("all amounts are 0: the image is unchanged")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·out + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
+
 # ─── headless entry point ─────────────────────────────────────────────────────
 
 def texture_clarity_headless(doc, texture_amount=0.0, texture_radius=1.0,
@@ -294,14 +354,24 @@ def texture_clarity_headless(doc, texture_amount=0.0, texture_radius=1.0,
                   u_thr=unsharp_threshold,
                   c_amt=clarity_amount, c_rad=clarity_radius,
                   mask_str=mask_strength, dh_amt=dehaze_amount)
-    out = _process(src, params)
-    out = _blend_mask(out, src, _active_mask_array_from_doc(doc))
+    info: dict = {}
+    out = _process(src, params, info)
+    mask01 = _active_mask_array_from_doc(doc)
+    out = _blend_mask(out, src, mask01)
     doc.apply_edit(out, metadata={
         "step_name": "Texture and Clarity",
         "command_id": "texture_clarity",
         "preset": params,
         "texture_clarity": params,
     }, step_name="Texture and Clarity")
+    try:
+        mname = None
+        if mask01 is not None:
+            layer = (getattr(doc, "masks", {}) or {}).get(getattr(doc, "active_mask_id", None))
+            mname = getattr(layer, "name", None) or "mask"
+        _describe_texture_clarity(params, src.ndim == 3 and src.shape[2] >= 3, info, mname)
+    except Exception:
+        pass
 
 
 # ─── worker ───────────────────────────────────────────────────────────────────
@@ -430,7 +500,12 @@ class TextureClarityDialog(QDialog):
         self.sl_t_rad  = QSlider(Qt.Orientation.Horizontal)
         # extended range: 0.1 → 10.0 (slider 1–100)
         self.sl_t_rad.setRange(1, 100); self.sl_t_rad.setValue(10)
-        self.sl_t_rad.setToolTip(self.tr("0.1 – 10.0 px  (fine detail → coarse texture)"))
+        self.sl_t_amt.setToolTip(self.tr(
+            "Boosts fine texture (right) or softens it (left): detail from about Radius to twice Radius "
+            "in size. 0 = off; 0.3-0.6 is the usual range for enhancing."))
+        self.sl_t_rad.setToolTip(self.tr(
+            "Size of the texture Amount works on, in pixels (0.1-10). Small = single-pixel grain and "
+            "fine filaments; large = broader features."))
         for w in (self.lbl_t_amt, self.sl_t_amt,
                   self.lbl_t_rad, self.sl_t_rad):
             tg.addWidget(w)
@@ -442,18 +517,22 @@ class TextureClarityDialog(QDialog):
         self.lbl_u_amt = QLabel(self.tr("Amount: {0:.2f}").format(0.0))
         self.sl_u_amt  = QSlider(Qt.Orientation.Horizontal)
         self.sl_u_amt.setRange(0, 200); self.sl_u_amt.setValue(0)
-        self.sl_u_amt.setToolTip(self.tr("0.00 – 2.00  (strength of the sharpening)"))
+        self.sl_u_amt.setToolTip(self.tr(
+            "Sharpening strength (0-2). 0 = off; 0.5-1.0 is safe; above 1.5 rings around stars "
+            "and bright edges."))
         self.lbl_u_rad = QLabel(self.tr("Radius: {0:.1f}").format(2.0))
         self.sl_u_rad  = QSlider(Qt.Orientation.Horizontal)
         self.sl_u_rad.setRange(1, 100); self.sl_u_rad.setValue(20)
-        self.sl_u_rad.setToolTip(self.tr("0.1 – 10.0 px  (Gaussian sigma)"))
+        self.sl_u_rad.setToolTip(self.tr(
+            "Blur radius of the mask (Gaussian sigma, 0.1-10 px). Small sharpens pixel-scale detail "
+            "and noise; 2-4 px suits dust and filaments."))
         self.lbl_u_thr = QLabel(self.tr("Threshold: {0:.3f}").format(0.0))
         self.sl_u_thr  = QSlider(Qt.Orientation.Horizontal)
         self.sl_u_thr.setRange(0, 100); self.sl_u_thr.setValue(0)
-        self.sl_u_thr.setToolTip(
-            self.tr("0.000 – 0.100  — differences below this are not sharpened\n"
-            "(protects background noise)")
-        )
+        self.sl_u_thr.setToolTip(self.tr(
+            "Differences smaller than this (on the 0-1 scale) are not sharpened, which protects "
+            "background noise; sharpening fades in up to twice the value. Set it just above the "
+            "noise, often 0.003-0.010."))
         for w in (self.lbl_u_amt, self.sl_u_amt,
                   self.lbl_u_rad, self.sl_u_rad,
                   self.lbl_u_thr, self.sl_u_thr):
@@ -469,6 +548,12 @@ class TextureClarityDialog(QDialog):
         self.lbl_c_rad = QLabel(self.tr("Radius: {0:.1f}").format(3.0))
         self.sl_c_rad  = QSlider(Qt.Orientation.Horizontal)
         self.sl_c_rad.setRange(1, 100); self.sl_c_rad.setValue(30)
+        self.sl_c_amt.setToolTip(self.tr(
+            "Local contrast in the midtones. Right adds contrast and definition; left softens it. "
+            "0 = off; 0.3-0.5 is a good start."))
+        self.sl_c_rad.setToolTip(self.tr(
+            "Size of the areas whose contrast changes: it reaches about 10 × Radius pixels. "
+            "Larger works on whole nebula regions; 2-4 is a usual start."))
         for w in (self.lbl_c_amt, self.sl_c_amt,
                   self.lbl_c_rad, self.sl_c_rad):
             cg.addWidget(w)
@@ -481,10 +566,9 @@ class TextureClarityDialog(QDialog):
         self.lbl_mask.setWordWrap(True)
         self.sl_mask  = QSlider(Qt.Orientation.Horizontal)
         self.sl_mask.setRange(0, 100); self.sl_mask.setValue(100)
-        self.sl_mask.setToolTip(
-            self.tr("1.0 = affect midtones only (standard clarity behaviour)\n"
-            "0.0 = apply clarity uniformly across shadows and highlights too")
-        )
+        self.sl_mask.setToolTip(self.tr(
+            "Where Clarity acts. 1.0 = midtones only (standard clarity); 0 = evenly across "
+            "shadows and highlights too."))
         mg.addWidget(self.lbl_mask)
         mg.addWidget(self.sl_mask)
         left.addWidget(mask_grp)
@@ -504,6 +588,14 @@ class TextureClarityDialog(QDialog):
         dg.addWidget(self.sl_dh_amt)
         left.addWidget(dh_grp)
 
+        # each value label names the slider under it: give it the slider's tooltip
+        for _lbl, _sld in ((self.lbl_t_amt, self.sl_t_amt), (self.lbl_t_rad, self.sl_t_rad),
+                           (self.lbl_u_amt, self.sl_u_amt), (self.lbl_u_rad, self.sl_u_rad),
+                           (self.lbl_u_thr, self.sl_u_thr), (self.lbl_c_amt, self.sl_c_amt),
+                           (self.lbl_c_rad, self.sl_c_rad), (self.lbl_mask, self.sl_mask),
+                           (self.lbl_dh_amt, self.sl_dh_amt)):
+            _lbl.setToolTip(_sld.toolTip())
+
         left.addSpacing(4)
 
         # ── before/after toggle ───────────────────────────────────────────────
@@ -521,6 +613,8 @@ class TextureClarityDialog(QDialog):
         # action buttons
         btn_row = QHBoxLayout()
         self.btn_apply  = QPushButton(self.tr("Apply"))
+        self.btn_apply.setToolTip(self.tr(
+            "Apply these settings to the full image as one undoable step, then close."))
         self.btn_reset  = QPushButton(self.tr("Reset"))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_apply.clicked.connect(self._apply)
@@ -564,10 +658,13 @@ class TextureClarityDialog(QDialog):
         right = QVBoxLayout()
 
         zoom_row = QHBoxLayout()
-        for label, slot in (("–", self._zoom_out), ("+", self._zoom_in),
-                             ("Fit", self._fit)):
+        for label, slot, tip in (
+                ("–", self._zoom_out, self.tr("Zoom out (or Ctrl+wheel over the preview)")),
+                ("+", self._zoom_in, self.tr("Zoom in (or Ctrl+wheel over the preview)")),
+                ("Fit", self._fit, self.tr("Fit the whole image in the preview"))):
             b = QPushButton(label)
             b.setFixedWidth(44)
+            b.setToolTip(tip)
             b.clicked.connect(slot)
             zoom_row.addWidget(b)
         zoom_row.addStretch(1)
@@ -577,7 +674,10 @@ class TextureClarityDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
+        _pv_tip = self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor.")
+        self.scroll.viewport().setToolTip(_pv_tip)
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        self.preview_lbl.setToolTip(_pv_tip)
         self.scroll.setWidget(self.preview_lbl)
         right.addWidget(self.scroll, 1)
 
@@ -990,7 +1090,8 @@ def open_texture_clarity_dialog(main, doc=None, preset: dict | None = None):
         if callable(doc):
             doc = doc()
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.information(main, _tr("Texture & Clarity"), _tr("Open an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("Texture & Clarity"))
         return
     dlg = TextureClarityDialog(main, doc, parent=main, preset=preset)
     dlg.show()

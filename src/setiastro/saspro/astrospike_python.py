@@ -32,6 +32,16 @@ class Star:
     brightness: float
     radius: float
     color: Color
+    manual: bool = False        # added by hand: Quantity Limit never drops it
+
+
+def _quantity_limited(stars: List[Star], star_amount: float) -> List[Star]:
+    """Quantity Limit: keep the first star_amount % of the detected stars
+    (brightest first). Stars added by hand are always kept; appended last,
+    they used to be the first ones cut."""
+    detected = [s for s in stars if not s.manual]
+    keep = {id(s) for s in detected[:int(len(detected) * (star_amount / 100.0))]}
+    return [s for s in stars if s.manual or id(s) in keep]
 
 class ToolMode(Enum):
     NONE = 'none'
@@ -606,9 +616,8 @@ def render_spikes(output: np.ndarray, stars: List[Star], config: SpikeConfig, ct
     # Coerce quantity → safe integer (at least 1)
     qty = max(1, int(round(config.quantity)))
 
-    # Apply quantity limit
-    limit = int(len(stars) * (config.star_amount / 100.0))
-    active_stars = stars[:limit]
+    # Apply quantity limit (hand-added stars are always kept)
+    active_stars = _quantity_limited(stars, config.star_amount)
 
     # Apply min size filtering
     if config.min_star_size > 0:
@@ -856,8 +865,7 @@ class Renderer:
         if not stars:
             return
 
-        limit = int(len(stars) * (config.star_amount / 100.0))
-        active_stars = stars[:limit]
+        active_stars = _quantity_limited(stars, config.star_amount)
         
         if config.min_star_size > 0:
             internal_min_size = config.min_star_size * 0.02
@@ -1158,12 +1166,14 @@ class AstroSpikeWindow(QDialog):
         
         # Apply to Document button
         btn_apply = QPushButton(self.tr("✓ Apply to Document"))
-        btn_apply.setToolTip(self.tr("Apply effect and close"))
+        btn_apply.setToolTip(self.tr(
+            "Blend the spikes into the image (screen blend, undoable) and close this window."))
         btn_apply.clicked.connect(self.apply_to_document)
         btn_apply.setStyleSheet("background: #007acc; color: white; font-weight: bold; padding: 8px 16px;")
         
         btn_save = QPushButton(self.tr("💾 Save Image"))
-        btn_save.setToolTip(self.tr("Save Image to File"))
+        btn_save.setToolTip(self.tr(
+            "Save an 8-bit copy with the spikes as PNG, JPEG or TIFF. The open image is not changed."))
         btn_save.clicked.connect(self.save_image)
         
         top_layout.addWidget(btn_apply)
@@ -1177,10 +1187,14 @@ class AstroSpikeWindow(QDialog):
         
         # Undo/Redo
         self.btn_undo = QPushButton(self.tr("↩️ Undo"))
+        self.btn_undo.setToolTip(self.tr(
+            "Undo the last star you added or erased. Changing Threshold re-detects the stars "
+            "and clears this history."))
         self.btn_undo.clicked.connect(self.undo)
         self.btn_undo.setEnabled(False)
         
         self.btn_redo = QPushButton(self.tr("↪️ Redo"))
+        self.btn_redo.setToolTip(self.tr("Redo the last star edit you undid."))
         self.btn_redo.clicked.connect(self.redo)
         self.btn_redo.setEnabled(False)
         
@@ -1199,15 +1213,21 @@ class AstroSpikeWindow(QDialog):
         top_layout.addWidget(lbl_tools)
         
         self.btn_pan = QPushButton(self.tr("✋ Pan"))
+        self.btn_pan.setToolTip(self.tr(
+            "Drag the image to move around. The mouse wheel zooms at the cursor in every tool."))
         self.btn_pan.setCheckable(True)
         self.btn_pan.setChecked(True)
         self.btn_pan.clicked.connect(lambda: self.set_tool_mode(ToolMode.NONE))
         
         self.btn_brush_add = QPushButton(self.tr("⭐ Add Star"))
+        self.btn_brush_add.setToolTip(self.tr(
+            "Click on the image to add a star that gets spikes, sized by Star Size."))
         self.btn_brush_add.setCheckable(True)
         self.btn_brush_add.clicked.connect(lambda: self.set_tool_mode(ToolMode.ADD))
         
         self.btn_eraser = QPushButton(self.tr("🧹 Eraser"))
+        self.btn_eraser.setToolTip(self.tr(
+            "Click or drag over stars on the image to remove their spikes, within the Eraser size."))
         self.btn_eraser.setCheckable(True)
         self.btn_eraser.clicked.connect(lambda: self.set_tool_mode(ToolMode.ERASE))
         
@@ -1230,6 +1250,9 @@ class AstroSpikeWindow(QDialog):
         self.slider_star_size.setValue(int(self.star_input_radius))
         self.slider_star_size.setFixedWidth(80)
         self.slider_star_size.valueChanged.connect(self.on_star_size_changed)
+        tip = self.tr("Radius in image pixels of stars you add with Add Star. Bigger stars get "
+                      "longer spikes.")
+        lbl_star_size.setToolTip(tip); self.slider_star_size.setToolTip(tip)
         top_layout.addWidget(self.slider_star_size)
         
         self.lbl_star_size_val = QLabel(f"{self.star_input_radius:.0f}")
@@ -1245,6 +1268,8 @@ class AstroSpikeWindow(QDialog):
         self.slider_eraser_size.setValue(int(self.eraser_input_size))
         self.slider_eraser_size.setFixedWidth(80)
         self.slider_eraser_size.valueChanged.connect(self.on_eraser_size_changed)
+        tip = self.tr("Eraser radius in image pixels: stars whose centers fall inside it lose their spikes.")
+        lbl_eraser_size.setToolTip(tip); self.slider_eraser_size.setToolTip(tip)
         top_layout.addWidget(self.slider_eraser_size)
         
         self.lbl_eraser_size_val = QLabel(f"{self.eraser_input_size:.0f}")
@@ -1275,6 +1300,15 @@ class AstroSpikeWindow(QDialog):
         
         root_layout.addWidget(top_bar)
         
+        # How to work on the image (fixed colors: this window keeps its own dark theme)
+        lbl_how = QLabel(self.tr(
+            "On the image: with Pan, drag to move around; with Add Star, click to add a star; "
+            "with Eraser, drag over stars to remove their spikes. The mouse wheel zooms."))
+        lbl_how.setWordWrap(True)
+        lbl_how.setContentsMargins(10, 4, 10, 4)
+        lbl_how.setStyleSheet("color: #aaa;")
+        root_layout.addWidget(lbl_how)
+
         # Content Area
         content_area = QWidget()
         content_layout = QHBoxLayout(content_area)
@@ -1286,6 +1320,9 @@ class AstroSpikeWindow(QDialog):
         self.canvas.set_image(self.qimage)
         self.canvas.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.canvas.setMinimumSize(100, 100) 
+        self.canvas.setToolTip(self.tr(
+            "Mouse wheel: zoom at the cursor. Left button: pan, add a star or erase, depending "
+            "on the tool picked above."))
         content_layout.addWidget(self.canvas, stretch=1)
         
         # Connect Zoom
@@ -1584,11 +1621,62 @@ class ControlPanel(QWidget):
         self.scroll.setWidget(self.content)
         main_layout.addWidget(self.scroll)
 
+    def _slider_tips(self) -> dict:
+        """Tooltip for each slider, by its SpikeConfig key."""
+        return {
+            "threshold": self.tr(
+                "How bright a star must be to be detected (1 to 100). Higher = fewer, brighter "
+                "stars. Changing it re-detects the stars, which undoes stars you added or erased."),
+            "star_amount": self.tr(
+                "Percentage of the detected stars that get spikes, most prominent first. Lower = "
+                "only the biggest, brightest stars."),
+            "min_star_size": self.tr("Skips the smallest stars. Higher = small stars get no spikes."),
+            "max_star_size": self.tr(
+                "Below 100, the very largest stars get no spikes (at 0, the largest 4%)."),
+            "global_scale": self.tr("Scales spike length and thickness together. 1 = as set."),
+            "quantity": self.tr("Number of main spikes per star, evenly spaced. 4 = a cross."),
+            "length": self.tr(
+                "Main spike length. Bigger stars always get longer spikes; this scales them all."),
+            "angle": self.tr(
+                "Rotation of the spike pattern, in degrees. 45 turns a 4-point cross into an X "
+                "(default)."),
+            "spike_width": self.tr("Spike thickness. It also grows with each star's size."),
+            "intensity": self.tr("Brightness of the main spikes. 0 hides them."),
+            "color_saturation": self.tr(
+                "Spike color strength: 0 = white, 1 = each star's own color (boosted), up to 2 = "
+                "fully saturated."),
+            "hue_shift": self.tr(
+                "Turns the spike colors around the color wheel, in degrees. 0 keeps each star's "
+                "own hue."),
+            "secondary_intensity": self.tr(
+                "Brightness of a second, thinner set of spikes, turned by Offset Angle. 0 hides them."),
+            "secondary_length": self.tr(
+                "Length of the secondary spikes, on the same scale as the main Length."),
+            "secondary_offset": self.tr(
+                "Angle between the main and secondary spikes, in degrees. 45 puts them halfway "
+                "between the arms of a 4-point star."),
+            "soft_flare_intensity": self.tr(
+                "Strength of a soft round glow around each star. 0 turns it off."),
+            "soft_flare_size": self.tr("Size of the soft glow, relative to each star's size."),
+            "halo_intensity": self.tr("Brightness of the ring. Needs Enable Halo."),
+            "halo_scale": self.tr("Ring radius, in multiples of each star's radius."),
+            "halo_width": self.tr("Ring thickness, relative to its radius."),
+            "halo_blur": self.tr("Softens the ring edges. 0 = a sharp ring."),
+            "halo_saturation": self.tr("Ring color strength: 0 = white, higher = more colorful."),
+            "rainbow_spike_intensity": self.tr(
+                "Strength of the rainbow colors on the main spikes. Needs Enable Rainbow FX."),
+            "rainbow_spike_frequency": self.tr(
+                "How many times the colors repeat along a spike. 1 = one full rainbow."),
+            "rainbow_spike_length": self.tr(
+                "How far along each spike the rainbow reaches: 1 = the whole length."),
+        }
+
     def _build_controls(self):
         while self.layout.count():
             child = self.layout.takeAt(0)
             if child.widget():
                 child.widget().deleteLater()
+        self._tips = self._slider_tips()
         
         self._add_group(self.tr("Detection"), [
             (self.tr("Threshold"), 1, 100, 1, self.config.threshold, "threshold", ""),
@@ -1616,6 +1704,7 @@ class ControlPanel(QWidget):
         halo_layout = QVBoxLayout()
         
         self.halo_check = QCheckBox(self.tr("Enable Halo"))
+        self.halo_check.setToolTip(self.tr("Draw a colored ring around the larger, brighter stars."))
         self.halo_check.setChecked(self.config.enable_halo)
         self.halo_check.toggled.connect(lambda c: self._update_config("enable_halo", c))
         halo_layout.addWidget(self.halo_check)
@@ -1645,6 +1734,8 @@ class ControlPanel(QWidget):
         spectral_layout = QVBoxLayout()
         
         self.rainbow_check = QCheckBox(self.tr("Enable Rainbow FX"))
+        self.rainbow_check.setToolTip(self.tr(
+            "Lay rainbow colors along the main spikes; the plain spike is dimmed underneath."))
         self.rainbow_check.setChecked(self.config.enable_rainbow)
         self.rainbow_check.toggled.connect(lambda c: self._update_config("enable_rainbow", c))
         spectral_layout.addWidget(self.rainbow_check)
@@ -1668,6 +1759,9 @@ class ControlPanel(QWidget):
 
     def _add_slider(self, layout, label, min_v, max_v, step, init, key, unit):
         slider = SliderControl(label, min_v, max_v, step, init, unit)
+        tip = getattr(self, "_tips", {}).get(key)
+        if tip:
+            slider.setToolTip(tip)
         slider.value_changed.connect(lambda v, k=key: self._update_config(k, v))
         layout.addWidget(slider)
 
@@ -1885,7 +1979,8 @@ class CanvasPreview(QWidget):
             y=img_pos.y(),
             brightness=1.0,
             radius=self.star_input_radius,
-            color=Color(255, 255, 255)
+            color=Color(255, 255, 255),
+            manual=True,
         )
         
         new_stars = list(self.stars) + [new_star]

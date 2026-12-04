@@ -32,6 +32,8 @@ from setiastro.saspro.widgets.image_utils import extract_mask_from_document as _
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # Real SCNR core (green / colour channel suppression)
 from setiastro.saspro.remove_green import _apply_scnr_rgb
@@ -264,6 +266,7 @@ class NarrowbandNormalization(QWidget):
         self.preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview.setMinimumSize(240, 240)
         self.scroll.setWidget(self.preview)
+        self.scroll.setToolTip(self.tr("Mouse wheel zooms at the cursor; left-drag pans."))
 
         self.preview.setMouseTracking(True)
         self.preview.installEventFilter(self)
@@ -331,6 +334,18 @@ class NarrowbandNormalization(QWidget):
         for b in (self.btn_imp_sho, self.btn_imp_hso, self.btn_imp_hos, self.btn_imp_hoo):
             b.setMinimumHeight(28)
             impv.addWidget(b)
+        self.btn_imp_sho.setToolTip(self.tr(
+            "Pick an open SHO color image (for example from Perfect Palette Picker) and split it "
+            "back into channels: red = SII, green = Ha, blue = OIII."))
+        self.btn_imp_hso.setToolTip(self.tr(
+            "Pick an open HSO color image and split it back into channels: "
+            "red = Ha, green = SII, blue = OIII."))
+        self.btn_imp_hos.setToolTip(self.tr(
+            "Pick an open HOS color image and split it back into channels: "
+            "red = Ha, green = OIII, blue = SII."))
+        self.btn_imp_hoo.setToolTip(self.tr(
+            "Pick an open HOO color image and split it back into channels: "
+            "red = Ha, the average of green and blue = OIII."))
 
         # -------- Channel load buttons + labels --------
         self.btn_ha = QPushButton(self.tr("Load Ha…"), self)
@@ -338,6 +353,21 @@ class NarrowbandNormalization(QWidget):
         self.btn_sii = QPushButton(self.tr("Load SII…"), self)
         self.btn_osc1 = QPushButton(self.tr("Load OSC1 (Ha/OIII)…"), self)
         self.btn_osc2 = QPushButton(self.tr("Load OSC2 (SII/OIII)…"), self)
+        self.btn_ha.setToolTip(self.tr(
+            "Load the mono Ha (hydrogen-alpha) image, from an open view or a file. "
+            "A color image gives its first channel."))
+        self.btn_oiii.setToolTip(self.tr(
+            "Load the mono OIII (oxygen) image, from an open view or a file. "
+            "A color image gives its first channel."))
+        self.btn_sii.setToolTip(self.tr(
+            "Load the mono SII (sulfur) image, from an open view or a file. "
+            "Not needed for the HOO scenario."))
+        self.btn_osc1.setToolTip(self.tr(
+            "Load a color (OSC) image shot through a Ha/OIII dual-band filter. Red is used as Ha, "
+            "the green-blue average as OIII. A mono Ha or OIII loaded above takes priority."))
+        self.btn_osc2.setToolTip(self.tr(
+            "Load a color (OSC) image shot through an SII/OIII dual-band filter. Red is used as SII, "
+            "the green-blue average as OIII. A mono SII or OIII loaded above takes priority."))
 
         self.lbl_ha = QLabel(self.tr("No {0} loaded.").format("Ha"), self)
         self.lbl_oiii = QLabel(self.tr("No {0} loaded.").format("OIII"), self)
@@ -351,10 +381,21 @@ class NarrowbandNormalization(QWidget):
         self.btn_apply = QPushButton(self.tr("Apply to Current View"), self)
         self.btn_push = QPushButton(self.tr("Push as New View"), self)
         self.btn_reset = make_reset_button(self)
+        self.btn_clear.setToolTip(self.tr("Unload all channels and clear the preview. Settings stay."))
+        self.btn_preview.setToolTip(self.tr(
+            "Recompute the preview now. It also updates by itself whenever you change a setting."))
+        self.btn_apply.setToolTip(self.tr(
+            "Run at full resolution and write the result into the view the channels were loaded "
+            "from (the first one, if several), or into the active image if they all came from files."))
+        self.btn_push.setToolTip(self.tr(
+            "Run at full resolution and open the result as a new image window."))
 
         # -------- Preview options --------
         self.chk_preview_autostretch = QCheckBox(self.tr("Autostretch preview"), self)
         self.chk_preview_autostretch.setChecked(False)
+        self.chk_preview_autostretch.setToolTip(self.tr(
+            "Stretch the preview only, so linear data is visible. "
+            "Apply and Push still write the unstretched result."))
 
         # -------- Normalization controls (built in helper) --------
         self.grp_norm, self._norm_form = self._build_norm_group()
@@ -408,10 +449,8 @@ class NarrowbandNormalization(QWidget):
             self.tr("V1 — legacy PixelMath"),
         ])
         self.cmb_engine.setToolTip(self.tr(
-            "V2 is NarrowbandNormalizationV2 (v2.23).\n"
-            "V1 is the original PixelMath port.\n\n"
-            "Each engine has its own parameters; switching changes which\n"
-            "controls below are available."
+            "V2 (the default) is Bill Blanshan's NarrowbandNormalization v2.23; V1 is the original "
+            "PixelMath version. Each has its own settings, so switching changes which controls appear below."
         ))
 
         # Scenario / mode / lightness
@@ -459,9 +498,12 @@ class NarrowbandNormalization(QWidget):
             lo=0.5, hi=2.0, step=0.01, val=1.0, decimals=3
         )
 
-        # Blend Mode (V1, HOO only)
+        # Blend Mode (V1, HOO only). The index is NBNParams.blendmode. These are
+        # the published NarrowbandNormalization modes, all a linear mix of two
+        # signals; the old Screen/Add/Linear Dodge/Normal names did not match
+        # the maths, and Linear Dodge and Normal both ran Mode 3.
         self.cmb_blendmode = QComboBox(self)
-        self.cmb_blendmode.addItems([self.tr("Screen"), self.tr("Add"), self.tr("Linear Dodge"), self.tr("Normal")])
+        self.cmb_blendmode.addItems([self.tr("Mode 1"), self.tr("Mode 2"), self.tr("Mode 3")])
 
         # ==================== V2 controls ====================
         # Background equalization — maps to NBNParams.bgn. This is the
@@ -526,22 +568,30 @@ class NarrowbandNormalization(QWidget):
         # ==================== shared post-steps ====================
         self.chk_scnr = QCheckBox(self.tr("SCNR (reduce green cast)"), self)
         self.chk_scnr.setChecked(True)
+        self.chk_scnr.setToolTip(self.tr(
+            "Pull green down toward the average of red and blue where green is stronger, removing "
+            "the green cast SHO-type palettes often get. Not offered for HOO."))
 
         self.row_scnr_amount, self.spin_scnr_amount, self.sld_scnr_amount = self._slider_spin_row(
             lo=0.0, hi=1.0, step=0.01, val=0.80, decimals=2
         )
         self.chk_scnr_preserve = QCheckBox(self.tr("Preserve luminance"), self)
         self.chk_scnr_preserve.setChecked(True)
+        self.chk_scnr_preserve.setToolTip(self.tr(
+            "Restore the overall brightness after green is reduced, so the image doesn't darken."))
 
         self.chk_linear_fit = QCheckBox(self.tr("Linear Fit (highest signal)"), self)
         self.chk_linear_fit.setChecked(False)
+        self.chk_linear_fit.setToolTip(self.tr(
+            "Before normalizing, scale each channel so its median matches the channel with the "
+            "highest median. Helps when one filter's data is much weaker than the others."))
 
         self.chk_bg_neutral = QCheckBox(self.tr("Background Neutralization (∇-descent)"), self)
         self.chk_bg_neutral.setChecked(True)
         self.chk_bg_neutral.setToolTip(self.tr(
-            "Post-process step applied to the finished RGB result.\n"
-            "With the V2 engine this runs IN ADDITION to the engine's own\n"
-            "background equalization — you usually want one or the other."
+            "Make the background of the finished color result neutral gray, measured on a "
+            "50×50 px sky patch found automatically. With V2 this runs in addition to the engine's "
+            "own background equalization; you usually want one or the other."
         ))
 
         # ---------------- Layout ----------------
@@ -583,8 +633,8 @@ class NarrowbandNormalization(QWidget):
         # V2 labels + rows
         self._lbl_v2_bgnoise  = QLabel(self.tr("Background Noise:"), self)
         self._lbl_v2_bgnoise.setToolTip(self.tr(
-            "Sky pedestal height, in MAD units above the measured background.\n"
-            "Raise it if the background still shows colour mottling."
+            "Sky cutoff, in MAD (noise) units above the measured sky level. Raise it if the "
+            "background still shows color mottling; check it with Show background map. Default 1.0."
         ))
         self._lbl_v2_red      = QLabel(self.tr("Red Boost:"), self)
         self._lbl_v2_green    = QLabel(self.tr("Green Boost:"), self)
@@ -612,6 +662,66 @@ class NarrowbandNormalization(QWidget):
         form.addRow("", self.chk_linear_fit)
         form.addRow("", self.chk_bg_neutral)
         form.addRow("", self.chk_preview_autostretch)
+
+        # Tooltips: a row's label and its control (slider + number) share one text.
+        def _tip(text, *widgets):
+            for w in widgets:
+                if w is not None:
+                    w.setToolTip(text)
+
+        _tip(self.cmb_engine.toolTip(), form.labelForField(self.cmb_engine))
+        _tip(self.tr("Palette to build. SHO: SII red, Ha green, OIII blue. HSO and HOS change the "
+                     "order. HOO: Ha red, OIII green and blue (no SII needed)."),
+             self.cmb_scenario, form.labelForField(self.cmb_scenario))
+        _tip(self.tr("Choose Linear if the channels are still unstretched (straight from stacking), "
+                     "Non-linear if they are already stretched."),
+             self.cmb_mode, form.labelForField(self.cmb_mode))
+        _tip(self.tr("Which signal sets the final brightness. Off: the palette math's own. Original: "
+                     "the input channels'. Ha, SII or OIII: that channel's detail."),
+             self.cmb_lightness, form.labelForField(self.cmb_lightness))
+        _tip(self._lbl_blackpoint.toolTip(), self.row_blackpoint)
+        _tip(self.tr("Scale the result by 1/value so near-clipped highlights come back below white. "
+                     "Above 1 = darker, below 1 = brighter. Default 1.0."),
+             self._lbl_hlrecover, self.row_hlrecover)
+        _tip(self.tr("Compress the brightest areas. Above 1 = stronger compression, below 1 brightens "
+                     "them. Default 1.0."),
+             self._lbl_hlreduct, self.row_hlreduct)
+        _tip(self.tr("Midtone brightness of the result. Higher = brighter. Default 1.0."),
+             self._lbl_brightness, self.row_brightness)
+        _tip(self.tr("Which two signals are mixed, linearly, into the green channel (Ha Blend sets the "
+                     "proportion). Mode 1: Ha and normalized OIII. Mode 2: normalized and original OIII. "
+                     "Mode 3: Ha and original OIII."),
+             self._lbl_blendmode, self.cmb_blendmode)
+        _tip(self.tr("Weight of the first signal in the green-channel mix (Ha, except in Mode 2). "
+                     "Higher = warmer, more Ha in green; lower = more cyan. Default 0.6."),
+             self._lbl_hablend, self.row_hablend)
+        oiii_boost_tip = self.tr("Brighten (above 1) or dim (below 1) the normalized OIII. "
+                                 "1.0 = no change.")
+        _tip(oiii_boost_tip, self._lbl_oiiiboost, self.row_oiiiboost)
+        _tip(oiii_boost_tip, self._lbl_oiiiboost2, self.row_oiii_sho)
+        _tip(self.tr("Brighten (above 1) or dim (below 1) the normalized SII. Lift it when the SII "
+                     "data is weak. 1.0 = no change."),
+             self._lbl_siiboost, self.row_siiboost)
+
+        _tip(self._lbl_v2_bgnoise.toolTip(), self.row_v2_bgnoise)
+        _tip(self.tr("Midtone boost for the red output channel (which line that is depends on the "
+                     "Scenario). 0.5 = no change; higher = brighter, lower = dimmer."),
+             self._lbl_v2_red, self.row_v2_red)
+        _tip(self.tr("Midtone boost for the green output channel (which line that is depends on the "
+                     "Scenario). 0.5 = no change; higher = brighter, lower = dimmer."),
+             self._lbl_v2_green, self.row_v2_green)
+        _tip(self.tr("Midtone boost for the blue output channel (which line that is depends on the "
+                     "Scenario). 0.5 = no change; higher = brighter, lower = dimmer."),
+             self._lbl_v2_blue, self.row_v2_blue)
+        _tip(self.cmb_v2_lumhold.toolTip(), self._lbl_v2_lumhold)
+        _tip(self.tr("Which two signals make the synthetic green. Mode 1: normalized Ha and normalized "
+                     "OIII. Mode 2: normalized Ha and original OIII. Mode 3: normalized and original OIII."),
+             self._lbl_v2_blendmode, self.cmb_v2_blendmode)
+        _tip(self.tr("Weight of the first signal named in OSC Blend Mode: 1 = all first, 0 = all "
+                     "second. Default 0.5."),
+             self._lbl_v2_blendamt, self.row_v2_blendamt)
+        _tip(self.tr("How strongly green is pulled down. 0 = none, 1 = full. Default 0.80."),
+             self._lbl_scnr_amount, self.row_scnr_amount)
 
         grp.setLayout(form)
         return grp, form
@@ -801,7 +911,8 @@ class NarrowbandNormalization(QWidget):
         try:
             ha, oo, si = self._prepared_channels()
             if ha is None and oo is None and si is None:
-                self.status.setText(self.tr("Load channels to preview."))
+                self.status.setText(self.tr(
+                    "Load channels to preview: use the Load buttons on the left."))
                 return
         except Exception as e:
             print(f"[NBN] _prepared_channels failed:\n{traceback.format_exc()}")
@@ -1131,13 +1242,16 @@ class NarrowbandNormalization(QWidget):
 
 
     def _load_channel(self, which: str):
+        sources = [self.tr("From View"), self.tr("From File")]
         src, ok = QInputDialog.getItem(
-            self, self.tr("Load {0}").format(which), self.tr("Source:"), ["From View", "From File"], 0, False
+            self, self.tr("Load {0}").format(which), self.tr("Source:"), sources, 0, False
         )
         if not ok:
             return
 
-        out = self._load_from_view(which) if src == "From View" else self._load_from_file(which)
+        # getItem returns the item's text: match it by position in the list.
+        from_file = (src == sources[1])
+        out = self._load_from_file(which) if from_file else self._load_from_view(which)
         if out is None:
             return
 
@@ -1173,7 +1287,13 @@ class NarrowbandNormalization(QWidget):
 
         views = self._list_open_views()
         if not views:
-            QMessageBox.warning(self, self.tr("No Views"), self.tr("No open image views were found."))
+            choice = ask_action(self, self.tr("No Views"), self.tr(
+                "No images are open, so there is no mapped color image to import."), [
+                Action("open", self.tr("Open Image…"), "recommended", self.tr(
+                    "Opens File > Open. Pick the mapped color image, then choose it from the list."))],
+                icon="info")
+            if choice == "open" and self._open_image_via_main():
+                self._import_mapped_view(scenario)
             return
 
         labels = [lab for lab, _ in views]
@@ -1290,7 +1410,18 @@ class NarrowbandNormalization(QWidget):
     def _load_from_view(self, which):
         views = self._list_open_views()
         if not views:
-            QMessageBox.warning(self, self.tr("No Views"), self.tr("No open image views were found."))
+            choice = ask_action(self, self.tr("No Views"), self.tr(
+                "No images are open, so there is no view to load {0} from.").format(which), [
+                Action("open", self.tr("Open Image…"), "recommended", self.tr(
+                    "Opens File > Open, then lists the open images so you can pick the {0} one."
+                ).format(which)),
+                Action("file", self.tr("Load From File…"), "neutral", self.tr(
+                    "Loads {0} straight from a file instead.").format(which))],
+                icon="info")
+            if choice == "file":
+                return self._load_from_file(which)
+            if choice == "open" and self._open_image_via_main():
+                return self._load_from_view(which)
             return None
 
         labels = [lab for lab, _ in views]
@@ -1388,27 +1519,19 @@ class NarrowbandNormalization(QWidget):
             ref_h, ref_w = ref.shape[:2]
 
             if not self._dim_mismatch_accepted:
+                def _size(a):
+                    return self.tr("not loaded") if a is None else f"{a.shape[1]} × {a.shape[0]}"
                 msg = self.tr(
-                    "The loaded channels have different image dimensions.\n\n"
+                    "The loaded channels are different sizes:\n\n"
                     "• Ha:   {0}\n"
                     "• OIII: {1}\n"
-                    "• SII:  {2}\n\n"
-                    "SASpro can resize (warp) the channels to match the reference frame:\n"
-                    "• Reference: {3}\n"
-                    "• Target size: ({4} × {5})\n\n"
-                    "Proceed and resize mismatched channels?"
-                ).format(None if ha is None else ha.shape,
-                         None if oo is None else oo.shape,
-                         None if si is None else si.shape,
-                         ref_name, ref_w, ref_h)
-                ret = QMessageBox.question(
-                    self,
-                    self.tr("Channel Size Mismatch"),
-                    msg,
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.Yes
-                )
-                if ret != QMessageBox.StandardButton.Yes:
+                    "• SII:  {2}"
+                ).format(_size(ha), _size(oo), _size(si))
+                choice = ask_action(self, self.tr("Channel Size Mismatch"), msg, [
+                    Action("resize", self.tr("Resize to Match"), "recommended", self.tr(
+                        "Resizes (warps) the other channels to the {0} image's size, {1} × {2}, "
+                        "and carries on.").format(ref_name, ref_w, ref_h))])
+                if choice != "resize":
                     return None, None, None
                 self._dim_mismatch_accepted = True
 
@@ -1893,13 +2016,36 @@ class NarrowbandNormalization(QWidget):
             doc = doc()
         return doc
 
+    def _missing_channel_button(self):
+        """The Load button of the first channel the current scenario still
+        lacks (OSC inputs count as their lines), or None when all are there."""
+        have_ha = self.ha is not None or self.osc1 is not None
+        have_oiii = self.oiii is not None or self.osc1 is not None or self.osc2 is not None
+        have_sii = self.sii is not None or self.osc2 is not None
+        if not have_ha:
+            return self.btn_ha
+        if not have_oiii:
+            return self.btn_oiii
+        if self._scenario() != "HOO" and not have_sii:
+            return self.btn_sii
+        return None
+
+    def _point_at_missing_channel(self) -> bool:
+        """Point at the Load button the scenario still needs. True if it did."""
+        btn = self._missing_channel_button()
+        if btn is None:
+            return False
+        point_at(btn, self.tr(
+            "Load this channel first: click the button, then choose From View or From File. "
+            "SHO, HSO and HOS need Ha, OIII and SII; HOO needs Ha and OIII."))
+        return True
+
     def _apply_to_current_view(self):
         if self._use_v2() and self.chk_v2_showbg.isChecked():
-            QMessageBox.information(
-                self, self.tr("Background Map"),
-                self.tr("The background map is a diagnostic view.\n"
-                        "Turn off 'Show background map' before applying.")
-            )
+            point_at(self.chk_v2_showbg, self.tr(
+                "Untick Show background map first. It is a diagnostic view, not a result to apply."))
+            return
+        if self._point_at_missing_channel():
             return
 
         doc = self._resolve_target_doc()
@@ -1948,6 +2094,12 @@ class NarrowbandNormalization(QWidget):
         return getattr(mw, "docman", None) or getattr(mw, "doc_manager", None)
 
     def _push_result(self):
+        if self._use_v2() and self.chk_v2_showbg.isChecked():
+            point_at(self.chk_v2_showbg, self.tr(
+                "Untick Show background map first. It is a diagnostic view, not a result to push."))
+            return
+        if self._point_at_missing_channel():
+            return
         dm = self._get_doc_manager()
         if dm is None:
             QMessageBox.warning(self, self.tr("DocManager Missing"), self.tr("DocManager not found; can't push to a new view."))
@@ -2011,6 +2163,14 @@ class NarrowbandNormalization(QWidget):
             if isinstance(tlw, QMainWindow):
                 return tlw
         return None
+
+    def _open_image_via_main(self) -> bool:
+        """File > Open in the main window. True once an image view is open."""
+        act = getattr(self._find_main_window(), "act_open", None)
+        if act is None:
+            return False
+        act.trigger()
+        return bool(self._list_open_views())
 
     def _list_open_views(self):
         mw = self._find_main_window()

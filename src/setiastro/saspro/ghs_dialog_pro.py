@@ -35,6 +35,7 @@ from .curve_editor_pro import (
 )
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 # ---------------------------------------------------------------------------
 # Stretch function implementations
@@ -46,8 +47,10 @@ def _build_uhs_lut(a, b, g, lp, hp, sym_u, N=65536):
     indexed 0..N-1 → output 0..1.
 
     Distinct from Cranfield/Payne GHS below: here alpha is the slope exponent
-    acting directly at the symmetry point and beta biases the two halves
-    against each other, so the user has a direct handle on local slope AT SP.
+    acting directly at the symmetry point (with b = 1 the slope at SP is a),
+    and beta pushes both halves away from the diagonal (b > 1: below SP
+    darker, above SP brighter, slope at SP up: 1.33 at a=1, b=2), a broad
+    contrast term, so the user has a direct handle on local slope AT SP.
     GHS instead sets a global stretch amount D plus a concentration parameter
     b and renormalises through the protection points. Neither is a
     reparameterisation of the other.
@@ -296,8 +299,10 @@ def _build_log_lut(strength, g, lp, hp, sym_u, N=65536):
 def _build_exp_lut(strength, g, lp, hp, sym_u, N=65536):
     """
     Pivot-aware Exponential stretch, two-half normalisation:
-      right half [SP..1]: raw = expm1(s*(x-SP))          — lifts upward
-      left  half [0..SP]: raw = -expm1(s*(SP-x))         — mirror across diagonal
+      right half [SP..1]: raw = expm1(s*(x-SP))          — convex: below the diagonal
+      left  half [0..SP]: raw = -expm1(s*(SP-x))         — mirror: above the diagonal
+    Net effect: the slope at SP drops below 1 (0.6 at s=2), the opposite of
+    ArcSinh; tones below SP get brighter, tones above SP darker.
     Guarantees f(0)=0, f(SP)=SP, f(1)=1.
     LP/HP and gamma applied afterward.
     """
@@ -368,6 +373,91 @@ def _build_pip_lut(strength, g, lp, hp, sym_u, N=65536):
     vp = np.clip(vp, 0.0, 1.0)
     vp = np.maximum.accumulate(vp)
     return vp.astype(np.float32)
+
+def describe_hyperbolic_stretch(params: dict, lut01, is_mono: bool,
+                                mask_name: str | None = None) -> None:
+    """Process-console lines for one Apply (never called from a preview).
+    `params` is the _ghs_params() / ghs_preset schema, `lut01` the LUT that was
+    applied. Public so the headless runner (ghs_preset.py) can report the same."""
+    try:
+        from setiastro.saspro.process_console import detail
+        p = dict(params or {})
+        fn = GhsDialogPro.canonical_function(str(p.get("function", "")))
+        g = float(p.get("gamma", 1.0))
+        lp, hp = float(p.get("lp", 0.0)), float(p.get("hp", 0.0))
+        SP = float(p.get("pivot", 0.5))
+        lines = []
+        if fn == GhsDialogPro.MODE_GHS:
+            Dd, b = float(p.get("ghs_D", 0.0)), float(p.get("ghs_b", 0.0))
+            D = float(np.expm1(max(0.0, Dd)))
+            LP = float(np.clip(float(p.get("ghs_LP", 0.0)), 0.0, SP))
+            HP = float(np.clip(float(p.get("ghs_HP", 1.0)), SP, 1.0))
+            BP = float(np.clip(float(p.get("ghs_BP", 0.0)), 0.0, 0.999999))
+            if b > 1e-9:
+                gt = "g(t) = 1 − (1 + D·b·t)^(−1/b)   (b > 0, hyperbolic)"
+            elif b > -1e-9:
+                gt = "g(t) = 1 − e^(−D·t)   (b = 0, exponential)"
+            elif abs(b + 1.0) < 1e-9:
+                gt = "g(t) = ln(1 + D·t)   (b = −1, logarithmic)"
+            else:
+                gt = f"g(t) = ((1 + D·B·t)^((B − 1)/B) − 1)/(B − 1),  B = −b = {-b:.3f}"
+            lines.append(f"GHS (Cranfield/Payne): t = |x − SP|,  {gt}")
+            lines.append("G(x) = sign(x − SP)·g(t), its tangent line below LP and above HP;  "
+                         "f(x) = (G(x) − G(0)) / (G(1) − G(0))")
+            lines.append(f"D = e^{Dd:.3f} − 1 = {D:.5g}   b = {b:.3f}   SP = {SP:.5f}   "
+                         f"LP = {LP:.5f}   HP = {HP:.5f}" + (f"   BP = {BP:.5f}" if BP > 0 else ""))
+            if BP > 0:
+                lines.append("black point first: x ← max(0, (x − BP)/(1 − BP))")
+        else:
+            if fn == GhsDialogPro.MODE_UHS:
+                a, be = float(p.get("alpha", 1.0)), float(p.get("beta", 1.0))
+                lines.append("UHS (SASpro): x ≤ SP: u = x/(2·SP),  f = SP·(1 + β)·u^α / (u^α + β·(1 − u)^α)")
+                lines.append("             x > SP: u = ½ + (x − SP)/(2·(1 − SP)),  "
+                             "f = SP + (1 − SP)·((1 + β)·u^α / (u^α + (1 − u)^α/β) − β)")
+                lines.append(f"α = {a:.3f}   β = {be:.3f}   SP = {SP:.5f}")
+            else:
+                s = float(p.get("strength", 1.0))
+                if fn == GhsDialogPro.MODE_PIP:
+                    lines.append("Power of Inverted Pixels: f = x^(1 − s·x)")
+                else:
+                    core = {GhsDialogPro.MODE_ARCSINH: "asinh(s·d) / asinh(s·span)",
+                            GhsDialogPro.MODE_LOG: "sign(d)·ln(1 + s·|d|) / ln(1 + s·span)",
+                            GhsDialogPro.MODE_EXP: "sign(d)·(e^(s·|d|) − 1) / (e^(s·span) − 1)"}.get(fn, "?")
+                    lines.append(f"{GhsDialogPro.short_label(fn)}: f = SP + span·{core},  d = x − SP,"
+                                 "  span = SP below SP, 1 − SP above")
+                show_sp = fn != GhsDialogPro.MODE_PIP or lp > 0 or hp > 0
+                lines.append(f"s = {s:.3f}" + (f"   SP = {SP:.5f}" if show_sp else ""))
+            prot = []
+            if lp > 0:
+                prot.append(f"f ← (1 − {lp:.2f})·f + {lp:.2f}·x for x ≤ SP")
+            if hp > 0:
+                prot.append(f"f ← (1 − {hp:.2f})·f + {hp:.2f}·x for x ≥ SP")
+            if prot:
+                lines.append("protection: " + ",  ".join(prot))
+        if abs(g - 1.0) > 1e-6:
+            lines.append(f"then f ← f^(1/γ),  γ = {g:.3f}")
+        ch = str(p.get("channel", "K (Brightness)"))
+        where = ("the mono plane" if is_mono else
+                 "R, G and B" if ch.upper().startswith("K") else f"{ch} only")
+        if lut01 is not None:
+            lut = np.asarray(lut01, dtype=np.float32)
+            n = lut.size - 1
+            i = int(round(float(np.clip(SP, 0.0, 1.0)) * n))
+            i0, i1 = max(i - 1, 0), min(i + 1, n)
+            slope = float(lut[i1] - lut[i0]) * n / max(i1 - i0, 1)
+            j = int(np.searchsorted(lut, 0.5))
+            half = f"x = {j / n:.5f} → 0.5" if 0 < j <= n else ""
+            if fn == GhsDialogPro.MODE_PIP and not (lp > 0 or hp > 0):   # no pivot
+                at_sp = ""
+            else:
+                at_sp = f"f(SP) = {float(lut[i]):.5f},  slope at SP {slope:.4g}×" + (",   " if half else "")
+            lines.append(f"{lut.size:,}-entry LUT on {where}:  {at_sp}{half}")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·f(x) + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
 
 # ---------------------------------------------------------------------------
 # Dialog
@@ -462,36 +552,67 @@ class GhsDialogPro(QDialog):
         self.editor = StretchCurveView(self)
         left.addWidget(self.editor, 1)
 
-        hint = QLabel(self.tr("Double-click the image or histogram to set the pivot. "
-                              "Wheel over the histogram zooms."))
+        hint = QLabel(self.tr("Set the pivot (SP): double-click, or Ctrl+click, a spot on the "
+                              "preview image or on the histogram above. Drag the preview to pan "
+                              "and scroll to zoom it; scrolling over the histogram zooms its "
+                              "horizontal axis."))
         hint.setWordWrap(True)          # without this the label alone sets the panel width
-        hint.setStyleSheet("color: #888; font-size: 11px;")
+        soft_text(hint, "font-size: 11px;")
         left.addWidget(hint)
 
         # ── Stretch function selector ────────────────────────────────────
         fn_row = QHBoxLayout()
-        fn_row.addWidget(QLabel(self.tr("Function:")))
+        fn_tip = self.tr(
+            "Shape of the stretch. Universal Hyperbolic Stretch is SASpro's own; "
+            "hover each entry in the list for what it does. Only the sliders the chosen function uses are shown."
+        )
+        lbl_fn = QLabel(self.tr("Function:"))
+        lbl_fn.setToolTip(fn_tip)
+        fn_row.addWidget(lbl_fn)
         self.cmb_fn = QComboBox(self)
+        self.cmb_fn.setToolTip(fn_tip)
         self.cmb_fn.addItems([self.MODE_UHS, self.MODE_GHS, self.MODE_ARCSINH,
                               self.MODE_LOG, self.MODE_EXP, self.MODE_PIP])
         self.cmb_fn.setItemData(
             0, self.tr("SASpro's own hyperbolic stretch — alpha sets the slope "
-                       "directly at the symmetry point, beta biases shadows "
-                       "against highlights."),
+                       "directly at the symmetry point, beta adds a broader, "
+                       "gentler contrast around it."),
             Qt.ItemDataRole.ToolTipRole)
         self.cmb_fn.setItemData(
             1, self.tr("Generalised Hyperbolic Stretch — mathematics by Mike "
                        "Cranfield and David Payne. D is the overall stretch "
                        "factor, b controls how tightly it concentrates around SP."),
             Qt.ItemDataRole.ToolTipRole)
+        self.cmb_fn.setItemData(
+            2, self.tr("Gentle lift around SP that keeps highlights from blowing out."),
+            Qt.ItemDataRole.ToolTipRole)
+        self.cmb_fn.setItemData(
+            3, self.tr("Like ArcSinh but compresses the highlights harder."),
+            Qt.ItemDataRole.ToolTipRole)
+        self.cmb_fn.setItemData(
+            4, self.tr("The opposite bend to ArcSinh: lowers contrast around SP (tones below SP "
+                       "get brighter, tones above it darker) and steepens the curve toward black "
+                       "and white."),
+            Qt.ItemDataRole.ToolTipRole)
+        self.cmb_fn.setItemData(
+            5, self.tr("Fixed-shape curve x^(1 − strength·x) that brightens the midtones most. "
+                       "It has no pivot, so SP is disabled."),
+            Qt.ItemDataRole.ToolTipRole)
         fn_row.addWidget(self.cmb_fn)
         left.addLayout(fn_row)
 
         # ── Channel selector ─────────────────────────────────────────────
         ch_row = QHBoxLayout()
-        ch_row.addWidget(QLabel(self.tr("Channel:")))
+        ch_tip = self.tr(
+            "Which channel to stretch. K (Brightness) applies the same curve to R, G and B; "
+            "R, G or B stretches only that channel."
+        )
+        lbl_ch = QLabel(self.tr("Channel:"))
+        lbl_ch.setToolTip(ch_tip)
+        ch_row.addWidget(lbl_ch)
         self.cmb_ch = QComboBox(self)
         self.cmb_ch.addItems(["K (Brightness)", "R", "G", "B"])
+        self.cmb_ch.setToolTip(ch_tip)
         ch_row.addWidget(self.cmb_ch)
         left.addLayout(ch_row)
 
@@ -555,6 +676,42 @@ class GhsDialogPro(QDialog):
         for _lab in (self.labA, self.labB, self.labD, self.labBb, self.labG):
             _lab.setFixedWidth(50)
 
+        def _tip_row(row, tip):
+            # name label, slider and value readout; the fine toggle keeps its own tip
+            for i in range(row.count()):
+                w = row.itemAt(i).widget()
+                if w is not None and not w.toolTip():
+                    w.setToolTip(tip)
+
+        _tip_row(self._row_A, self.tr(
+            "Contrast concentrated right at the pivot (SP): with β at 1.00, α is the curve's slope "
+            "at SP. 1.00 = no change; higher = steeper through SP, pushing the shadows down hard "
+            "and the highlights up; lower = flatter."))
+        _tip_row(self._row_B, self.tr(
+            "Broad contrast around the pivot (SP). 1.00 = no change; higher darkens every tone "
+            "below SP and brightens every tone above it, a gentler, wider effect than α "
+            "(β 2.00 alone raises the slope at SP to about 1.33); lower flattens instead."))
+        _tip_row(self._row_D, self.tr(
+            "Stretch amount, shown as ln(D+1). 0 = no change; higher = stronger stretch."))
+        _tip_row(self._row_Bb, self.tr(
+            "How tightly the stretch concentrates around SP. Higher = more contrast right at SP; "
+            "0 = exponential, −1 = logarithmic, lower spreads it wider."))
+        _tip_row(self._row_gLP, self.tr(
+            "Shadow protection point (0–1, at most SP). Below it the curve turns into a straight line, "
+            "so noise in the darkest tones is not boosted. 0 = off."))
+        _tip_row(self._row_gHP, self.tr(
+            "Highlight protection point (0–1, at least SP). Above it the curve turns into a straight line, "
+            "so star cores are not blown out. 1 = off."))
+        _tip_row(self._row_BP, self.tr(
+            "Black point (0–1). Input at or below this level turns black before the stretch. 0 = off."))
+        _tip_row(self._row_S, self.tr(
+            "Strength of the curve around SP (0.1–100). Higher = stronger effect."))
+        _tip_row(self._row_P, self.tr(
+            "Strength (0–2). 0 = no change; higher brightens more, mostly in the midtones."))
+        _tip_row(self._row_G, self.tr(
+            "Gamma applied after the stretch. 1.00 = no change; higher brightens the midtones, "
+            "lower darkens them."))
+
         for row in (self._row_A, self._row_B,
                     self._row_D, self._row_Bb,
                     self._row_gLP, self._row_gHP, self._row_BP,
@@ -577,6 +734,12 @@ class GhsDialogPro(QDialog):
         rowHP.addWidget(self.sHP)
         self.labHP = QLabel("0.00"); rowHP.addWidget(self.labHP)
 
+        _tip_row(rowLP, self.tr(
+            "Shadow protection (0–1): blends tones below SP back toward their original values. "
+            "0 = full stretch, 1 = shadows untouched."))
+        _tip_row(rowHP, self.tr(
+            "Highlight protection (0–1): blends tones above SP back toward their original values. "
+            "0 = full stretch, 1 = highlights untouched."))
         left.addLayout(rowLP)
         left.addLayout(rowHP)
         # kept so _update_slider_visibility can hide the whole row, name label
@@ -597,6 +760,9 @@ class GhsDialogPro(QDialog):
         self.spSP.setValue(0.5)
         self.spSP.setFixedWidth(68)
         rowSP.addWidget(self.spSP)
+        _tip_row(rowSP, self.tr(
+            "Symmetry point (pivot, 0–1): the brightness the stretch is centered on. That level stays put "
+            "while tones below and above it move. Double-click the preview or histogram to use a pixel's level."))
         left.addLayout(rowSP)
         self._sp_syncing = False          # guard against feedback loops
 
@@ -607,6 +773,8 @@ class GhsDialogPro(QDialog):
         self.btn_toggle_preview.setCheckable(True)
         self.btn_toggle_preview.setChecked(True)
         self.btn_toggle_preview.setFixedWidth(140)
+        self.btn_toggle_preview.setToolTip(self.tr(
+            "Switches the preview between the stretched result (ON) and the original image (OFF) for comparison."))
         toggle_row.addWidget(self.btn_toggle_preview)
 
         self.chk_display_stretch = QCheckBox(self.tr("Auto-stretch (display only)"))
@@ -627,6 +795,9 @@ class GhsDialogPro(QDialog):
         self.btn_hist  = QToolButton(); self.btn_hist.setText(self.tr("Histogram"))
         self.btn_hist.setToolTip(self.tr("Open a Histogram for this image.\n"
                                          "Ctrl+Click on the histogram to set the pivot."))
+        self.btn_apply.setToolTip(self.tr(
+            "Applies the stretch to the image (only the masked area if it has an active mask). "
+            "The window stays open with the sliders reset, ready for another pass."))
         rowb.addWidget(self.btn_apply)
         rowb.addWidget(self.btn_reset)
         rowb.addWidget(self.btn_hist)
@@ -651,9 +822,9 @@ class GhsDialogPro(QDialog):
             self._ghs_params,
             icon=_ghs_icon,
             tooltip=self.tr(
-                "Drag to the canvas to create a Hyperbolic Stretch shortcut\n"
-                "with these exact settings (function, channel, all sliders).\n"
-                "Drop directly on an image to apply them headlessly."
+                "Drag to the canvas to create a Hyperbolic Stretch shortcut with these settings "
+                "(function, channel, all sliders). Drop it on an image instead to apply them there "
+                "without opening this window."
             ),
             parent=self,
         )
@@ -691,6 +862,12 @@ class GhsDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
+        self.label.setToolTip(self.tr(
+            "Double-click or Ctrl+click a pixel to set the pivot (SP) to its brightness. "
+            "Drag to pan; scroll to zoom (hold Ctrl for bigger steps). Hovering marks the pixel's level on the histogram."))
+        self.editor.canvas.setToolTip(self.tr(
+            "Histogram before (faint) and after (bright) the stretch, with the curve drawn over it. "
+            "Double-click or Ctrl+click to set the pivot (SP) there; scroll to zoom the horizontal axis."))
 
         self.scroll.setWidget(self.label)
         self.scroll.viewport().installEventFilter(self)
@@ -1036,7 +1213,7 @@ class GhsDialogPro(QDialog):
         tgl.setArrowType(Qt.ArrowType.DownArrow)
         tgl.setAutoRaise(True)
         tgl.setFixedSize(QSize(18, 18))
-        tgl.setToolTip(self.tr("Fine adjustment"))
+        tgl.setToolTip(self.tr("Show a fine slider under this row for small, precise changes."))
         coarse_row.addWidget(tgl)
 
         fine_container = QWidget(self)
@@ -1046,7 +1223,9 @@ class GhsDialogPro(QDialog):
         fine = QSlider(Qt.Orientation.Horizontal, self)
         fine.setRange(0, 1000)
         fine.setValue(500)
-        fine.setToolTip(self.tr("Fine adjustment (relative to current value)"))
+        fine.setToolTip(self.tr(
+            "Fine adjustment: its full travel covers a small range around the current value, "
+            "and it re-centers each time you grab it."))
         fine_row.addWidget(fine)
 
         fine._coarse = coarse_slider
@@ -1240,6 +1419,10 @@ class GhsDialogPro(QDialog):
             return
 
         luts = self._build_all_active_luts()
+        try:     # what this Apply runs, for the process console
+            self._apply_desc = (self._ghs_params(), luts)
+        except Exception:
+            self._apply_desc = None
         self.btn_apply.setEnabled(False)
         self._thr = _CurvesWorker(self._full_img, luts, self)
         self._thr.done.connect(self._on_apply_ready)
@@ -1351,6 +1534,14 @@ class GhsDialogPro(QDialog):
             self.doc.apply_edit(out_masked.copy(),
                                 metadata=meta,
                                 step_name=step)
+            try:
+                _p, _luts = getattr(self, "_apply_desc", None) or (ghs_params, {})
+                describe_hyperbolic_stretch(
+                    _p, next(iter((_luts or {}).values()), None),
+                    out_masked.ndim == 2 or (out_masked.ndim == 3 and out_masked.shape[2] == 1),
+                    mname if mid else None)
+            except Exception:
+                pass
 
             self._load_from_doc()
 
@@ -1375,7 +1566,8 @@ class GhsDialogPro(QDialog):
     def _load_from_doc(self):
         img = self.doc.image
         if img is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             return
         arr = np.asarray(img).astype(np.float32)
         if arr.dtype.kind in "ui":

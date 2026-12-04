@@ -208,6 +208,9 @@ from setiastro.saspro.sfcc import (
     _seed_sep_rng,
     _RunButtonState,
     _message_box_for,
+    _ask_sigma_retry,
+    _ask_solve_retry,
+    _gaia_library_action,
 )
 
 import warnings
@@ -1742,8 +1745,14 @@ class SSSCHistoryDialog(QDialog):
         lay = QVBoxLayout(self)
 
         top = QHBoxLayout()
-        top.addWidget(QLabel(self.tr("Session:")))
+        sess_lbl = QLabel(self.tr("Session:"))
+        top.addWidget(sess_lbl)
         self.session_combo = QComboBox()
+        sess_tip = self.tr(
+            "Which session to show. A session is one filter set plus a camera / rig name; "
+            "\"(current settings)\" marks the one the SSSC window has selected now.")
+        self.session_combo.setToolTip(sess_tip)
+        sess_lbl.setToolTip(sess_tip)
         top.addWidget(self.session_combo, 1)
         lay.addLayout(top)
         self.info = QLabel("")
@@ -1773,7 +1782,9 @@ class SSSCHistoryDialog(QDialog):
 
         btns = QHBoxLayout()
         self.delete_btn = QPushButton(self.tr("Delete Run"))
-        self.delete_btn.setToolTip(self.tr("Remove the selected run(s) from this session's history"))
+        self.delete_btn.setToolTip(self.tr(
+            "Remove the selected runs from this session's history. Click a run in the table first; "
+            "Ctrl-click or Shift-click selects several."))
         self.delete_btn.clicked.connect(self._delete_selected)
         btns.addWidget(self.delete_btn)
         btns.addStretch(1)
@@ -1942,16 +1953,19 @@ class SSSCHistoryDialog(QDialog):
         rows = sorted({i.row() for i in self.table.selectedIndexes()})
         ids = [self._runs[r][0] for r in rows if 0 <= r < len(self._runs)]
         if not ids:
-            QMessageBox.information(self, self.tr("Delete Run"),
-                                    self.tr("Select a run in the table first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.table, self.tr(
+                "Click the run to delete in this table (Ctrl-click or Shift-click for several), "
+                "then click Delete Run."))
             return
-        reply = QMessageBox.question(
-            self, self.tr("Delete Run"),
-            self.tr("Delete {0} run(s) from this session's history? "
-                    "This cannot be undone.").format(len(ids)),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel)
-        if reply != QMessageBox.StandardButton.Yes:
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
+                self, self.tr("Delete Run"),
+                self.tr("Delete {0} run(s) from this session's history? "
+                        "This cannot be undone.").format(len(ids)),
+                [Action("delete", self.tr("Delete"), "risky",
+                        self.tr("Removes the selected runs from the history for good."))],
+                icon="question") != "delete":
             return
         try:
             for rid in ids:
@@ -2162,8 +2176,16 @@ class SSSCDialog(QDialog):
         self.b_filter_combo   = _combo()
         self.lp_filter_combo  = _combo()
         self.lp_filter_combo2 = _combo()
+        rgb_tip = self.tr(
+            "This channel's curve. Mono + filters: your filter (e.g. ANTLIA_V_PRO_SERIES_R). "
+            "OSC: the camera's color curve (e.g. SONY_COLOR_SENSOR_R-UVIRCUT behind a UV/IR cut); "
+            "DSLRs are listed by model.")
+        for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo):
+            cb.setToolTip(rgb_tip)
         for cb in (self.lp_filter_combo, self.lp_filter_combo2):
-            cb.setToolTip(self.tr("Light-pollution or UV/IR-cut filters in the light path, if any."))
+            cb.setToolTip(self.tr(
+                "Light-pollution or UV/IR-cut filters in the light path, or (None). Leave out a cut "
+                "filter the R, G and B curves already include (the -UVIRCUT ones)."))
 
         form.addRow(self.tr("White Reference:"), self.star_combo)
         form.addRow(self.tr("R Filter:"), self.r_filter_combo)
@@ -2171,6 +2193,11 @@ class SSSCDialog(QDialog):
         form.addRow(self.tr("B Filter:"), self.b_filter_combo)
         form.addRow(self.tr("LP/Cut 1:"), self.lp_filter_combo)
         form.addRow(self.tr("LP/Cut 2:"), self.lp_filter_combo2)
+        for cb in (self.star_combo, self.r_filter_combo, self.g_filter_combo,
+                   self.b_filter_combo, self.lp_filter_combo, self.lp_filter_combo2):
+            lbl = form.labelForField(cb)
+            if lbl is not None:
+                lbl.setToolTip(cb.toolTip())
         note = QLabel(self.tr("No sensor curve: SSSC solves the sensor's response from the stars."))
         note.setWordWrap(True)
         note.setEnabled(False)            # the theme's quieter text colour
@@ -2183,7 +2210,7 @@ class SSSCDialog(QDialog):
         self.curve_mgr_btn.clicked.connect(self.open_curve_manager)
         self.sasp_btn = QPushButton(self.tr("SASP Viewer"))
         self.sasp_btn.setToolTip(
-            self.tr("Open the SASP curve viewer (Pickles SEDs + filter/sensor responses)"))
+            self.tr("Plot the filter curves against any star's spectrum."))
         self.sasp_btn.clicked.connect(self.open_sasp_viewer)
         tools.addWidget(self.curve_mgr_btn)
         tools.addWidget(self.sasp_btn)
@@ -2208,8 +2235,15 @@ class SSSCDialog(QDialog):
             "will combine."))
         hl = QVBoxLayout(hist)
         cam_row = QHBoxLayout()
-        cam_row.addWidget(QLabel(self.tr("Camera / Rig:")))
+        cam_lbl = QLabel(self.tr("Camera / Rig:"))
+        cam_row.addWidget(cam_lbl)
         self.camera_label_edit = QLineEdit()
+        cam_tip = self.tr(
+            "A name for this camera and telescope. With the filters it picks the session runs are "
+            "saved under, so two rigs with the same filters keep separate histories. Leave blank "
+            "with one setup.")
+        self.camera_label_edit.setToolTip(cam_tip)
+        cam_lbl.setToolTip(cam_tip)
         self.camera_label_edit.setPlaceholderText(
             self.tr("e.g. IMX492 · EdgeHD f/7  (separates session history per sensor)"))
         self.camera_label_edit.setMaxLength(80)
@@ -2243,11 +2277,14 @@ class SSSCDialog(QDialog):
         self.neutralize_chk = QCheckBox(self.tr("Background Neutralization"))
         self.neutralize_chk.setChecked(False)
         self.neutralize_chk.setToolTip(self.tr(
-            "Also make the sky background neutral grey after calibrating."))
+            "Also make the sky background neutral gray: on the copy the stars are measured on, "
+            "and again on the calibrated result."))
         ol.addWidget(self.neutralize_chk)
 
         self.adv_toggle = QToolButton()
         self.adv_toggle.setText(self.tr("Advanced"))
+        self.adv_toggle.setToolTip(self.tr(
+            "Show or hide the star detection threshold, the R(λ) control points and the star limit."))
         self.adv_toggle.setCheckable(True)
         self.adv_toggle.setChecked(False)
         self.adv_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
@@ -2262,7 +2299,9 @@ class SSSCDialog(QDialog):
         self.sep_thr_spin = QSpinBox()
         self.sep_thr_spin.setRange(2, 100)
         self.sep_thr_spin.setValue(15)
-        self.sep_thr_spin.setToolTip(self.tr("Star detection threshold (SEP σ)"))
+        self.sep_thr_spin.setToolTip(self.tr(
+            "Star detection threshold, in multiples of the background noise, used when Auto is "
+            "off. Higher finds fewer, brighter stars; lower finds fainter ones. Default 15."))
         self.sep_thr_spin.valueChanged.connect(
             lambda v: QSettings().setValue(_SK_SEP_THR, int(v)))
         sig_row.addWidget(self.sep_thr_spin)
@@ -2280,19 +2319,24 @@ class SSSCDialog(QDialog):
         sig_row.addStretch(1)
         self.sep_thr_spin.setEnabled(not self.auto_sigma_chk.isChecked())
         adv.addRow(self.tr("Star σ:"), sig_row)
+        sig_lbl = adv.labelForField(sig_row)
+        if sig_lbl is not None:
+            sig_lbl.setToolTip(self.sep_thr_spin.toolTip())
 
         self.nctrl_spin = QSpinBox()
         self.nctrl_spin.setRange(4, 24)
         self.nctrl_spin.setValue(8)
         self.nctrl_spin.setSingleStep(2)
         self.nctrl_spin.setToolTip(
-            self.tr("Control points per channel for Stage 3 R(λ) solver.\n"
-            "8 = default (200–600 stars)\n"
-            "12 = finer (~600+ stars)\n"
-            "16 = high resolution (~1000+ stars)"))
+            self.tr("How finely Stage 3 solves each channel's response curve, in control points. "
+            "8 (default) suits 200–600 stars, 12 about 600+, 16 about 1000+. More points on too "
+            "few stars fit noise."))
         self.nctrl_spin.valueChanged.connect(
             lambda v: QSettings().setValue(_SK_N_CTRL, int(v)))
         adv.addRow(self.tr("R(λ) ctrl pts:"), self.nctrl_spin)
+        nctrl_lbl = adv.labelForField(self.nctrl_spin)
+        if nctrl_lbl is not None:
+            nctrl_lbl.setToolTip(self.nctrl_spin.toolTip())
 
         self.max_stars_spin = QSpinBox()
         self.max_stars_spin.setRange(100, 2000)
@@ -2305,6 +2349,9 @@ class SSSCDialog(QDialog):
         self.max_stars_spin.valueChanged.connect(
             lambda v: QSettings().setValue("SSSC/MaxStars", int(v)))
         adv.addRow(self.tr("Max stars:"), self.max_stars_spin)
+        max_lbl = adv.labelForField(self.max_stars_spin)
+        if max_lbl is not None:
+            max_lbl.setToolTip(self.max_stars_spin.toolTip())
         self.adv_panel.setVisible(False)
         ol.addWidget(self.adv_panel)
 
@@ -2317,8 +2364,8 @@ class SSSCDialog(QDialog):
 
         # ── Status, run, close ────────────────────────────────────────────────
         self.count_label = QLabel(self.tr(
-            "Calibrates the colour of the active view from Gaia XP star spectra, "
-            "solving the sensor's response instead of assuming it. "
+            "Calibrates the color of the active image (the image window you clicked last) "
+            "from Gaia XP star spectra, solving the sensor's response instead of assuming it. "
             "It needs a plate solution and offers to make one."))
         self.count_label.setWordWrap(True)
         self.count_label.setMinimumWidth(320)
@@ -2433,8 +2480,8 @@ class SSSCDialog(QDialog):
         """The active view has a celestial WCS, or the user had it solved now."""
         doc = self.doc_manager.get_active_document()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("No Image"),
-                self.tr("Open an image and make it the active view first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No Image"))
             return False
         _img, hdr, _meta = self._get_active_image_and_header()
         try:
@@ -2445,33 +2492,34 @@ class SSSCDialog(QDialog):
                     return True
         except Exception:
             pass
-        resp = QMessageBox.question(
-            self, self.tr("No Plate Solution"),
-            self.tr("This image isn't plate-solved yet. Run the plate solver now?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        if resp != QMessageBox.StandardButton.Yes:
-            return False
-        _sfcc_status(self, "Plate solving…")
-        return self.run_plate_solver(announce=False)
+        # Plate Solve and Retry / Open the Plate Solver, as buttons; True =
+        # solved, and Calibrate carries on (fetch_stars re-reads the header).
+        from setiastro.saspro.plate_solution_check import offer_plate_solve
+        return offer_plate_solve(self, doc, tool="SSSC")
 
     def calibrate(self):
         """Calibrate: find and look up the stars, measure them, solve the
         response, correct the colour and show every chart. Was Steps 0-2."""
         if getattr(self, "_running", False):
             return
+        from setiastro.saspro.widgets.guide_hint import point_at
         if all(cb.currentText() == "(None)"
                for cb in (self.r_filter_combo, self.g_filter_combo, self.b_filter_combo)):
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Select at least one R/G/B filter."))
+            point_at(self.r_filter_combo, self.tr(
+                "Pick the R, G and B curves here: your filters for a mono camera, or the camera's "
+                "own color curves for an OSC or DSLR."))
             return
         if not self.star_combo.currentData():
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Select a white reference SED."))
+            point_at(self.star_combo, self.tr(
+                "Pick the star that should come out white from this list. G2V (the Sun) is the "
+                "usual choice."))
             return
         doc = self.doc_manager.get_active_document()
         img = getattr(doc, "image", None) if doc is not None else None
         if img is not None and (img.ndim != 3 or img.shape[2] != 3):
-            QMessageBox.critical(self, self.tr("Error"), self.tr("Active document must be RGB."))
+            QMessageBox.critical(self, self.tr("Error"), self.tr(
+                "SSSC calibrates color images, and the active image is mono. Click the window of a "
+                "color (RGB) image so it is the active image, then Calibrate again."))
             return
         if not self._ensure_plate_solution():
             return
@@ -2802,8 +2850,8 @@ class SSSCDialog(QDialog):
 
         doc = self.doc_manager.get_active_document()
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.warning(self, self.tr("No Image"),
-                self.tr("Open an image and make it the active view first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No Image"))
             return False
 
         try:
@@ -2824,7 +2872,7 @@ class SSSCDialog(QDialog):
 
         if announce:
             QMessageBox.information(self, self.tr("Plate Solve"),
-                self.tr("Solved. You can now run Step 1: Fetch Stars & Spectra."))
+                self.tr("Solved. Press Calibrate to calibrate the image."))
         return True
 
 
@@ -2840,36 +2888,29 @@ class SSSCDialog(QDialog):
         self.current_header = hdr
 
         if self.current_image is None:
-            QMessageBox.warning(self, self.tr("No Image"),
-                self.tr("Open an image and make it the active view first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No Image"))
             return
 
         if self.current_header is None:
-            resp = QMessageBox.question(
-                self, self.tr("No Plate Solution"),
-                self.tr("This image isn't plate-solved yet. Run the plate solver now?"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes,
-            )
-            if resp != QMessageBox.StandardButton.Yes:
-                return
-            if not self.run_plate_solver(announce=False):
-                return
-            # current_image / current_header refreshed inside run_plate_solver
+            if _ask_solve_retry(self, QMessageBox, self.tr("No Plate Solution"),
+                                self.tr("This image isn't plate-solved yet: its header doesn't "
+                                        "record where in the sky it points."), "SSSC"):
+                return self.fetch_stars()                    # solved: start over
+            return
 
         try:
             self.initialize_wcs_from_header(self.current_header)
+            why = None if getattr(self, "wcs", None) else (
+                getattr(self, "_wcs_fail_reason", None)
+                or self.tr("The header did not yield a usable 2D celestial WCS."))
         except Exception as e:
-            QMessageBox.critical(self, self.tr("WCS Error"),
-                self.tr("Could not build a 2D WCS from header.\n\n{0}").format(
-                    getattr(self, '_wcs_fail_reason', None) or e))
-            return
-
-        if not getattr(self, "wcs", None):
-            QMessageBox.critical(self, self.tr("WCS Error"),
-                self.tr("Could not build a 2D WCS from header.\n\n{0}").format(
-                    getattr(self, "_wcs_fail_reason", None)
-                    or self.tr("The header did not yield a usable 2D celestial WCS.")))
+            why = getattr(self, '_wcs_fail_reason', None) or e
+        if why is not None:
+            if _ask_solve_retry(self, QMessageBox, self.tr("WCS Error"),
+                                self.tr("This image's plate solution could not be read from its "
+                                        "header:\n\n{0}").format(why), "SSSC"):
+                return self.fetch_stars()                    # solved: start over
             return
 
         wcs2 = self.wcs.celestial if hasattr(self.wcs, "celestial") else self.wcs
@@ -2897,7 +2938,11 @@ class SSSCDialog(QDialog):
         del base, data_sub
 
         if sources is None or sources.size == 0:
-            QMessageBox.critical(self, self.tr("SEP Error"), self.tr("SEP found no sources."))
+            del gray
+            if _ask_sigma_retry(self, QMessageBox, self.tr("No Stars Found"),
+                                self.tr("No stars were detected in this image at σ = {0:g}.")
+                                .format(sep_sigma), sep_sigma):
+                return self.fetch_stars()                    # σ changed: detect again
             return
 
         r_fluxrad, _ = sep.flux_radius(
@@ -2920,7 +2965,10 @@ class SSSCDialog(QDialog):
         try:
             sky_corners = wcs2.all_pix2world(pix_corners, 0)
         except Exception as e:
-            QMessageBox.critical(self, self.tr("WCS Error"), str(e))
+            if _ask_solve_retry(self, QMessageBox, self.tr("WCS Error"),
+                                self.tr("This image's plate solution could not turn pixel "
+                                        "positions into sky positions:\n\n{0}").format(e), "SSSC"):
+                return self.fetch_stars()                    # solved: start over
             return
         center_sky  = SkyCoord(ra=float(sky_corners[0,0])*u.deg,
                                dec=float(sky_corners[0,1])*u.deg, frame="icrs")
@@ -2939,7 +2987,10 @@ class SSSCDialog(QDialog):
         try:
             sky_coords = wcs2.all_pix2world(np.column_stack([xs, ys]), 0)
         except Exception as e:
-            QMessageBox.critical(self, self.tr("WCS Error"), str(e))
+            if _ask_solve_retry(self, QMessageBox, self.tr("WCS Error"),
+                                self.tr("This image's plate solution could not turn pixel "
+                                        "positions into sky positions:\n\n{0}").format(e), "SSSC"):
+                return self.fetch_stars()                    # solved: start over
             return
 
         valid_mask = (
@@ -2950,8 +3001,10 @@ class SSSCDialog(QDialog):
         sky_coords = sky_coords[valid_mask]
 
         if sources.size == 0:
-            QMessageBox.critical(self, self.tr("WCS Error"),
-                self.tr("No valid sky coordinates after WCS conversion."))
+            if _ask_solve_retry(self, QMessageBox, self.tr("WCS Error"),
+                                self.tr("The plate solution put none of the detected stars at "
+                                        "a valid sky position."), "SSSC"):
+                return self.fetch_stars()                    # solved: start over
             return
 
         self.star_list      = []
@@ -3395,17 +3448,18 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
                 self.tr("No saved solutions found for this filter+camera combination."))
             return
 
-        reply = QMessageBox.question(
-            self,
-            self.tr("Clear Session History"),
-            self.tr("Delete all {0} saved R(λ) solution(s) for session {1}?\n\n"
-            "This will remove the accumulated calibration history for this\n"
-            "filter+camera combination. The next run will start fresh.\n\n"
-            "This cannot be undone.").format(n, sid),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
+                self,
+                self.tr("Clear Session History"),
+                self.tr("Delete all {0} saved R(λ) solution(s) for session {1}?\n\n"
+                "This will remove the accumulated calibration history for this\n"
+                "filter+camera combination. The next run will start fresh.\n\n"
+                "This cannot be undone.").format(n, sid),
+                [Action("clear", self.tr("Delete All"), "risky",
+                        self.tr("Removes every saved solution for this filter and camera "
+                                "combination for good."))],
+                icon="question") != "clear":
             return
 
         try:
@@ -3571,17 +3625,20 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
 
         doc = self.doc_manager.get_active_document()
         if doc is None or doc.image is None:
-            QMessageBox.critical(self, self.tr("Error"), self.tr("No active document."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No Image"))
             return
 
         img = doc.image
         if img.ndim != 3 or img.shape[2] != 3:
-            QMessageBox.critical(self, self.tr("Error"), self.tr("Active document must be RGB."))
+            QMessageBox.critical(self, self.tr("Error"), self.tr(
+                "SSSC calibrates color images, and the active image is mono. Click the window of a "
+                "color (RGB) image so it is the active image, then Calibrate again."))
             return
 
         if not getattr(self, "star_list", None):
-            QMessageBox.warning(self, self.tr("Error"),
-                self.tr("Run Step 1: Fetch Stars before calibration."))
+            QMessageBox.warning(self, self.tr("Error"), self.tr(
+                "No stars have been found in this image yet. Press Calibrate, which finds them first."))
             return
 
         img_float = (img.astype(np.float32) / 255.0
@@ -3612,7 +3669,10 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
                 data_sub, err, status_prefix="Re-detecting stars"
             )
             if sources is None or sources.size == 0:
-                QMessageBox.critical(self, self.tr("SEP Error"), self.tr("No sources detected."))
+                if _ask_sigma_retry(self, QMessageBox, self.tr("No Stars Found"),
+                                    self.tr("No stars were detected in this image at σ = {0:g}.")
+                                    .format(sep_sigma), sep_sigma):
+                    return self.run_sssc()                   # σ changed: measure again
                 return
 
             r_fluxrad, _ = sep.flux_radius(
@@ -3653,7 +3713,7 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
 
         if not raw_matches:
             QMessageBox.warning(self, self.tr("No Matches"),
-                self.tr("No catalog stars matched to SEP detections."))
+                self.tr("None of the stars detected in this image matched a catalog star."))
             return
 
         MAX_PHOT_STARS = int(self.max_stars_spin.value()) if hasattr(self, "max_stars_spin") else 500
@@ -3799,8 +3859,13 @@ SSSC is part of SetiAstro Suite Pro &mdash; www.setiastro.com
         QApplication.processEvents()
 
         if n_with_spectrum == 0:
-            QMessageBox.warning(self, self.tr("No Spectra"),
-                self.tr("No stars with Gaia XP spectrum or Pickles template found."))
+            text = self.tr("No stars with Gaia XP spectrum or Pickles template found.")
+            act = None if getattr(self, "_headless", False) else _gaia_library_action(self)
+            if act is None:
+                QMessageBox.warning(self, self.tr("No Spectra"), text)
+            else:
+                from setiastro.saspro.widgets.action_prompt import ask_action
+                ask_action(self, self.tr("No Spectra"), text, [act])
             return
 
         _sfcc_status(self, f"Pre-loading XP spectra for {n_with_spectrum} stars…")

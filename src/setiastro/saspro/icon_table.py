@@ -4,7 +4,7 @@ Icon Table — PixInsight-style categorised shortcut panel.
 
 A floating window that lets the user organise process icons into named,
 collapsible categories.  Every icon in the table:
-  - Runs its command (with any attached preset) on double-click.
+  - Opens its tool (with any attached preset) on a single click.
   - Can be dragged to a view / canvas / anywhere the existing MIME_CMD
     consumers accept.  Dropping on the MDI creates a canvas shortcut;
     dropping directly on an image applies headlessly — same as the
@@ -52,6 +52,7 @@ from PyQt6.QtWidgets import (
     QMenu, QMessageBox, QInputDialog, QPushButton, QScrollArea, QFrame,
     QSizePolicy, QLayout, QStyle, QLineEdit, QGridLayout,
 )
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # Reuse the same MIME vocabulary the toolbar / canvas already speak.
 try:
@@ -180,7 +181,8 @@ class _TableIcon(QToolButton):
     Left-drag  → moves the item within/between categories or drops on the
                  canvas / a view (using MIME_CMD so it works with the
                  existing ShortcutCanvas handler).
-    Double-click → runs the command (with preset if any).
+    Click        → opens the tool (with its preset if any); a double-click
+                   still opens it only once.
     Right-click  → context menu (Run / Edit Preset / Move / etc).
     """
     _CELL_W = 74            # visual width of the whole icon cell
@@ -206,10 +208,10 @@ class _TableIcon(QToolButton):
         # Full label goes in the tooltip; visible text is elided to fit.
         self.setToolTip(
             self.tr("{0}\n"
-            "• Double-click: run\n"
-            "• Drag onto a view: apply headlessly\n"
-            "• Drag onto the canvas: create desktop shortcut\n"
-            "• Right-click: options").format(label)
+            "• Click: open the tool, with its preset if it has one\n"
+            "• Drag onto an image: apply it straight away, without opening the tool\n"
+            "• Drag onto the empty workspace: make a desktop shortcut\n"
+            "• Right-click: rename, edit the preset, move or remove").format(label)
         )
         self._apply_label_text()
         self._press_pos: QPoint | None = None
@@ -257,10 +259,10 @@ class _TableIcon(QToolButton):
         # Keep the full name available in the tooltip
         self.setToolTip(
             self.tr("{0}\n"
-            "• Double-click: run\n"
-            "• Drag onto a view: apply headlessly\n"
-            "• Drag onto the canvas: create desktop shortcut\n"
-            "• Right-click: options").format(label)
+            "• Click: open the tool, with its preset if it has one\n"
+            "• Drag onto an image: apply it straight away, without opening the tool\n"
+            "• Drag onto the empty workspace: make a desktop shortcut\n"
+            "• Right-click: rename, edit the preset, move or remove").format(label)
         )
         self._panel.save()
 
@@ -392,19 +394,19 @@ class _TableIcon(QToolButton):
         if mgr is None:
             return
         try:
-            # place near the top-left of the MDI viewport so the user sees it
-            pos = QPoint(40, 40)
-            mgr.add_shortcut(self.command_id, pos, label=self._label)
+            # near the top-left of what is on screen, so the user sees it
+            sid = mgr.add_shortcut(self.command_id, mgr.to_canvas(QPoint(40, 40)), label=self._label)
             if self._preset:
                 # Attach preset to the newly created canvas shortcut, using the
-                # same mechanism the drag-and-drop payload path uses.
-                for sid, w in mgr.widgets.items():
-                    if getattr(w, "command_id", None) == self.command_id and w.pos() == pos:
-                        try:
-                            w._save_preset(self._preset)
-                        except Exception:
-                            pass
-                        break
+                # same mechanism the drag-and-drop payload path uses. By the
+                # sid add_shortcut returns: it nudges a chip off an occupied
+                # spot, so matching on the requested position missed it.
+                w = mgr.widgets.get(sid) if sid else None
+                if w is not None:
+                    try:
+                        w._save_preset(self._preset)
+                    except Exception:
+                        pass
                 mgr.save_shortcuts()
         except Exception as e:
             QMessageBox.warning(self, self.tr("Copy to Canvas"), self.tr("Failed:\n{0}").format(e))
@@ -447,6 +449,9 @@ class _CategoryHeader(QLabel):
         )
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setAcceptDrops(True)
+        self.setToolTip(self.tr(
+            "Click to fold or unfold this category. Right-click to rename, move or delete it. "
+            "Drop a toolbar button here to add it, or an icon from the table to move it here."))
         self.refresh_text()
 
     def refresh_text(self):
@@ -486,15 +491,18 @@ class _CategoryHeader(QLabel):
             self.refresh_text()
 
     def _delete(self):
-        if len(self._cat._icons) > 0:
-            ret = QMessageBox.question(
+        n = len(self._cat._icons)
+        if n > 0:
+            ret = ask_action(
                 self, self.tr("Delete Category"),
-                self.tr("Delete “{0}” and its "
-                        "{1} icon(s)?").format(self._cat.name(), len(self._cat._icons)),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
+                (self.tr("Delete “{0}” and its icon?") if n == 1 else
+                 self.tr("Delete “{0}” and its {1} icons?")).format(self._cat.name(), n), [
+                    Action("delete", self.tr("Delete Category"), "risky",
+                           self.tr("Removes the category and its icons and presets. "
+                                   "There is no undo.")),
+                ], icon="question", cancel_label=self.tr("Keep It"),
             )
-            if ret != QMessageBox.StandardButton.Yes:
+            if ret != "delete":
                 return
         self._panel.delete_category(self._cat)
 
@@ -624,6 +632,9 @@ class _Category:
         # Per-category "add" button — appears at the end of the body
         self._add_btn = QToolButton(self._container)
         self._add_btn.setText(QCoreApplication.translate("IconTablePanel", "+ Add item"))
+        self._add_btn.setToolTip(QCoreApplication.translate(
+            "IconTablePanel",
+            "Pick a tool from a list to add to this category. You can also drag a toolbar button onto it."))
         self._add_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         self._add_btn.setStyleSheet("QToolButton { color: #8fb8ff; padding: 2px 6px; }")
         self._add_btn.clicked.connect(lambda: self._panel._prompt_add_item(self))
@@ -823,6 +834,7 @@ class IconTablePanel(QDialog):
         # Bottom row: [+ Add Category] [Load ▾] [Save…] [Clear]   [Close]
         btn_row = QHBoxLayout()
         self.btn_add_cat = QPushButton(self.tr("+ Add Category"))
+        self.btn_add_cat.setToolTip(self.tr("Add a new, empty category at the bottom of the table."))
         self.btn_add_cat.clicked.connect(self._on_add_category)
         btn_row.addWidget(self.btn_add_cat)
 
@@ -1007,13 +1019,20 @@ class IconTablePanel(QDialog):
 
         # Confirm overwrite
         if name in existing:
-            ret = QMessageBox.question(
+            ret = ask_action(
                 self, self.tr("Overwrite Table"),
-                self.tr("“{0}” already exists.  Overwrite it?").format(name),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
+                self.tr("“{0}” already exists.  Overwrite it?").format(name), [
+                    Action("rename", self.tr("Save Under Another Name"), "recommended",
+                           self.tr("Asks for a name again; “{0}” stays as it is.").format(name)),
+                    Action("overwrite", self.tr("Overwrite"), "risky",
+                           self.tr("Replaces the saved “{0}” with this layout. There is "
+                                   "no undo.").format(name)),
+                ], icon="question",
             )
-            if ret != QMessageBox.StandardButton.Yes:
+            if ret == "rename":
+                self._on_save_table()
+                return
+            if ret != "overwrite":
                 return
 
         # Write blob + update index
@@ -1075,6 +1094,20 @@ class IconTablePanel(QDialog):
                                 self.tr("Load failed:\n{0}").format(e))
             return
 
+        # Loading replaces the current layout, which lives nowhere else unless
+        # it was saved: ask first when it has icons to lose.
+        if any(c._icons for c in self._categories):
+            if ask_action(
+                self, self.tr("Load Table"),
+                self.tr("Load “{0}”? It replaces the current table. To keep the current "
+                        "one, cancel and save it first with Save….").format(name), [
+                    Action("replace", self.tr("Replace Current Table"), "risky",
+                           self.tr("Shows “{0}” instead of the current categories and icons. "
+                                   "Saved tables are not affected.").format(name)),
+                ], icon="question",
+            ) != "replace":
+                return
+
         # Wipe current state (widgets + uid map) — but don't touch saved
         # blobs.  This mirrors _load_from_settings but works from the
         # already-parsed dict.
@@ -1107,13 +1140,14 @@ class IconTablePanel(QDialog):
             pass
 
     def _delete_saved_table(self, name: str):
-        ret = QMessageBox.question(
+        ret = ask_action(
             self, self.tr("Delete Saved Table"),
-            self.tr("Delete the saved table “{0}”?  This cannot be undone.").format(name),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            self.tr("Delete the saved table “{0}”?  This cannot be undone.").format(name), [
+                Action("delete", self.tr("Delete Table"), "risky",
+                       self.tr("Removes the saved table. This can't be undone.")),
+            ], icon="question", cancel_label=self.tr("Keep It"),
         )
-        if ret != QMessageBox.StandardButton.Yes:
+        if ret != "delete":
             return
         try:
             s = QSettings()
@@ -1138,17 +1172,23 @@ class IconTablePanel(QDialog):
         total_icons = sum(len(c._icons) for c in self._categories)
         if total_icons == 0:
             return
-        ret = QMessageBox.question(
+        ret = ask_action(
             self, self.tr("Clear Table"),
-            self.tr(
-                "Remove all {0} icon(s) from the current table?\n\n"
+            (self.tr(
+                "Remove the icon from the current table?\n\n"
                 "Categories will be kept.  Saved tables are not affected — "
                 "you can restore them from Load ▾."
-            ).format(total_icons),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            ) if total_icons == 1 else self.tr(
+                "Remove all {0} icons from the current table?\n\n"
+                "Categories will be kept.  Saved tables are not affected — "
+                "you can restore them from Load ▾."
+            )).format(total_icons), [
+                Action("clear", self.tr("Remove All Icons"), "risky",
+                       self.tr("Empties every category. Unsaved icons and their presets "
+                               "can't be brought back.")),
+            ], icon="question", cancel_label=self.tr("Keep Them"),
         )
-        if ret != QMessageBox.StandardButton.Yes:
+        if ret != "clear":
             return
 
         # Detach every icon widget but leave the categories in place.

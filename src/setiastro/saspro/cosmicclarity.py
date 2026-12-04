@@ -703,7 +703,15 @@ class CosmicClarityDialogPro(QDialog):
  
         ok, detail = _cc_models_installed("core")
         if not ok:
-            _warn_models_missing_and_close(self, detail)
+            if headless:
+                # A preset / bundle / script run must not stop on a setup
+                # prompt: run_cosmicclarity_via_preset reports this instead
+                # (a log line, or a RuntimeError for scripts).
+                self._headless_error = (
+                    "Cosmic Clarity AI models are not installed. Install them in "
+                    "Preferences > AI Models > Download/Update Models.")
+            else:
+                _warn_models_missing_and_close(self, detail)
             try:
                 self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
             except Exception:
@@ -800,21 +808,35 @@ class CosmicClarityDialogPro(QDialog):
         gen.setHorizontalSpacing(8)
         gen.setVerticalSpacing(6)
  
-        gen.addWidget(QLabel(self.tr("Mode:")), 0, 0)
+        lbl_mode = QLabel(self.tr("Mode:"))
+        gen.addWidget(lbl_mode, 0, 0)
         self.cmb_mode = QComboBox()
         self.cmb_mode.addItems([self.tr("Sharpen"), self.tr("Denoise"), self.tr("Both"), self.tr("Super Resolution")])
         gen.addWidget(self.cmb_mode, 0, 1)
- 
+        tip = self.tr("Sharpen, Denoise, Both (sharpen, then denoise), or Super Resolution "
+                      "(upscale 2x to 4x). Only the settings for the chosen mode are shown.")
+        lbl_mode.setToolTip(tip)
+        self.cmb_mode.setToolTip(tip)
+
         self.lbl_gpu = QLabel(self.tr("Use GPU:"))
         gen.addWidget(self.lbl_gpu, 0, 2)
         self.cmb_gpu = QComboBox()
         self.cmb_gpu.addItems([self.tr("Yes"), self.tr("No")])
         gen.addWidget(self.cmb_gpu, 0, 3)
- 
-        gen.addWidget(QLabel(self.tr("Apply to:")), 1, 0)
+        tip = self.tr("Yes uses your GPU when one is available and falls back to the CPU "
+                      "if the GPU fails. No runs on the CPU only, which is slower.")
+        self.lbl_gpu.setToolTip(tip)
+        self.cmb_gpu.setToolTip(tip)
+
+        lbl_target = QLabel(self.tr("Apply to:"))
+        gen.addWidget(lbl_target, 1, 0)
         self.cmb_target = QComboBox()
         self.cmb_target.addItems([self.tr("Overwrite active view"), self.tr("Create new view")])
         gen.addWidget(self.cmb_target, 1, 1, 1, 3)
+        tip = self.tr("Overwrite active view replaces the image (Undo brings it back). "
+                      "Create new view opens the result in a new window and leaves the original as it is.")
+        lbl_target.setToolTip(tip)
+        self.cmb_target.setToolTip(tip)
  
         gen.setColumnStretch(1, 1)
         gen.setColumnStretch(3, 1)
@@ -876,6 +898,11 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_sh_mode.addItems(["Both", "Stellar Only", "Non-Stellar Only"])
         sh.addWidget(self.lbl_sh_mode, 2, 0)
         sh.addWidget(self.cmb_sh_mode, 2, 1)
+        tip = self.tr("Both sharpens stars and extended detail (nebulae, galaxies). "
+                      "Stellar Only sharpens stars and leaves the rest alone. "
+                      "Non-Stellar Only sharpens extended detail and leaves stars alone.")
+        self.lbl_sh_mode.setToolTip(tip)
+        self.cmb_sh_mode.setToolTip(tip)
  
         self.chk_sh_sep = QCheckBox(self.tr("Sharpen RGB channels separately"))
         self.chk_sh_sep.setToolTip(self.tr(
@@ -886,6 +913,9 @@ class CosmicClarityDialogPro(QDialog):
 
         self.chk_auto_psf = QCheckBox(self.tr("Auto Detect PSF"))
         self.chk_auto_psf.setChecked(True)
+        self.chk_auto_psf.setToolTip(self.tr(
+            "Measures the star size in each tile and uses it for non-stellar sharpening. "
+            "Turn off to set Non-Stellar PSF yourself."))
         sh.addWidget(self.chk_auto_psf, 4, 0, 1, 2)
 
         self.lbl_psf = QLabel(self.tr("Non-Stellar PSF (1.0–8.0): {0:.1f}").format(3.0))
@@ -893,23 +923,36 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_psf.setRange(10, 80)
         self.sld_psf.setValue(30)
         _add_inline_slider(sh, 5, self.lbl_psf, self.sld_psf)
- 
+        tip = self.tr("Star blur radius in pixels (half the star FWHM) that non-stellar sharpening "
+                      "corrects for. Higher = treats the image as blurrier. "
+                      "Ignored while Auto Detect PSF is on.")
+        self.lbl_psf.setToolTip(tip)
+        self.sld_psf.setToolTip(tip)
+
         self.lbl_st_amt = QLabel(self.tr("Stellar Amount (0–1): {0:.2f}").format(0.5))
         self.sld_st_amt = QSlider(Qt.Orientation.Horizontal)
         self.sld_st_amt.setRange(0, 100)
         self.sld_st_amt.setValue(50)
         _add_inline_slider(sh, 6, self.lbl_st_amt, self.sld_st_amt)
- 
+        tip = self.tr("Blend between the original (0) and the full stellar sharpening result (1). "
+                      "Higher = tighter stars. 0.5 is a good start.")
+        self.lbl_st_amt.setToolTip(tip)
+        self.sld_st_amt.setToolTip(tip)
+
         self.lbl_nst_amt = QLabel(self.tr("Non-Stellar Amount (0–1): {0:.2f}").format(0.5))
         self.sld_nst_amt = QSlider(Qt.Orientation.Horizontal)
         self.sld_nst_amt.setRange(0, 100)
         self.sld_nst_amt.setValue(50)
         _add_inline_slider(sh, 7, self.lbl_nst_amt, self.sld_nst_amt)
+        tip = self.tr("Blend between the original (0) and the full non-stellar sharpening result (1). "
+                      "Higher = more detail in nebulae and galaxies. 0.3 to 0.5 is typical.")
+        self.lbl_nst_amt.setToolTip(tip)
+        self.sld_nst_amt.setToolTip(tip)
 
         self.chk_correct_conservative = QCheckBox(self.tr("Conservative White Compression (reduces tiling on high-contrast images)"))
         self.chk_correct_conservative.setToolTip(self.tr(
-            "When enabled, uses stronger white point compression during aberration correction.\n"
-            "Reduces tiling artifacts on images with extreme bright/dark contrast within a single tile.\n"
+            "Compresses highlights more (white point 0.75 instead of 0.95) during aberration correction. "
+            "Use it if correction leaves tile seams where very bright cores sit next to dark sky."
         ))
         sh.addWidget(self.chk_correct_conservative, 8, 0, 1, 2)
 
@@ -928,31 +971,53 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_dn_lum.setRange(0, 100)
         self.sld_dn_lum.setValue(50)
         _add_inline_slider(dn, 0, self.lbl_dn_lum, self.sld_dn_lum)
- 
+        tip = self.tr("Strength of brightness (luminance) noise reduction: 0 = none, 1 = the full "
+                      "model result. 0.4 to 0.5 suits most images. With RGB channels denoised "
+                      "separately, this sets the strength for each channel.")
+        self.lbl_dn_lum.setToolTip(tip)
+        self.sld_dn_lum.setToolTip(tip)
+
         self.lbl_dn_col = QLabel(self.tr("Color Denoise (0–1): {0:.2f}").format(0.5))
         self.sld_dn_col = QSlider(Qt.Orientation.Horizontal)
         self.sld_dn_col.setRange(0, 100)
         self.sld_dn_col.setValue(50)
         _add_inline_slider(dn, 1, self.lbl_dn_col, self.sld_dn_col)
- 
+        # Normal tooltips for Color Denoise and Denoise Mode; swapped for a
+        # "disabled because" note while RGB channels are denoised separately.
+        self._tip_dn_col = self.tr("Strength of color noise (blotchy color speckle) reduction: "
+                                   "0 = none, 1 = the full model result. "
+                                   "Used only when Denoise Mode is full.")
+        self.lbl_dn_col.setToolTip(self._tip_dn_col)
+        self.sld_dn_col.setToolTip(self._tip_dn_col)
+
         self.lbl_dn_mode = QLabel(self.tr("Denoise Mode:"))
         self.cmb_dn_mode = QComboBox()
         self.cmb_dn_mode.addItems(["full", "luminance"])
         dn.addWidget(self.lbl_dn_mode, 2, 0)
         dn.addWidget(self.cmb_dn_mode, 2, 1)
+        self._tip_dn_mode = self.tr("full reduces both brightness and color noise. luminance reduces "
+                                    "brightness noise only and leaves color as it is "
+                                    "(Color Denoise is not used).")
+        self.lbl_dn_mode.setToolTip(self._tip_dn_mode)
+        self.cmb_dn_mode.setToolTip(self._tip_dn_mode)
 
         self.chk_dn_sep = QCheckBox(self.tr("Denoise RGB channels separately"))
+        self.chk_dn_sep.setToolTip(self.tr(
+            "Runs the mono denoise model on R, G and B one at a time, at the Luminance Denoise "
+            "strength. Slower; Color Denoise and Denoise Mode are not used."))
         dn.addWidget(self.chk_dn_sep, 3, 0, 1, 2)
 
         self.lbl_dn_model = QLabel(self.tr("Denoise Model:"))
         self.cmb_dn_model = QComboBox()
         self.cmb_dn_model.addItems(["Standard", "Walking Noise", "Lite (faster)"])
-        self.cmb_dn_model.setToolTip(self.tr(
-            "Standard: general-purpose AI4 denoise model.\n"
-            "Walking Noise: specialist model for fixed-pattern drift streaks\n"
-            "  (polar misalignment, no guiding). Also handles normal noise.\n"
-            "Lite: smaller faster model, slightly less detail."
-        ))
+        tip = self.tr(
+            "Standard: general-purpose denoise model.\n"
+            "Walking Noise: for diagonal streaks left by drift between frames (polar "
+            "misalignment, no guiding); also handles normal noise. Needs its own model download.\n"
+            "Lite: smaller and faster, slightly less detail."
+        )
+        self.lbl_dn_model.setToolTip(tip)
+        self.cmb_dn_model.setToolTip(tip)
         dn.addWidget(self.lbl_dn_model, 4, 0)
         dn.addWidget(self.cmb_dn_model, 4, 1)
 
@@ -978,6 +1043,10 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_scale.addItems(["2x", "3x", "4x"])
         sr.addWidget(self.lbl_scale, 0, 0)
         sr.addWidget(self.cmb_scale, 0, 1)
+        tip = self.tr("How many times larger the result is in width and height. "
+                      "2x is typical; 3x and 4x take longer and invent more detail.")
+        self.lbl_scale.setToolTip(tip)
+        self.cmb_scale.setToolTip(tip)
         sr.setColumnStretch(1, 1)
         right_col.addWidget(grp_sr)
  
@@ -991,8 +1060,9 @@ class CosmicClarityDialogPro(QDialog):
         self.chk_temp_stretch = QCheckBox(self.tr("Temporary Stretch for AI (linear assist)"))
         self.chk_temp_stretch.setChecked(True)
         self.chk_temp_stretch.setToolTip(self.tr(
-            "Optionally applies a temporary stretch before AI inference (then reverses it).\n"
-            "Useful for very linear / low-signal data. If off, engines use automatic behavior."
+            "Stretches the image before the AI runs and reverses the stretch afterwards, so linear "
+            "data looks like what the models were trained on. When off, a stretch is still applied "
+            "automatically to very dark (linear) images."
         ))
         adv.addWidget(self.chk_temp_stretch, 0, 0, 1, 2)
 
@@ -1001,6 +1071,11 @@ class CosmicClarityDialogPro(QDialog):
         self.sld_target_median.setRange(1, 50)
         self.sld_target_median.setValue(25)
         _add_inline_slider(adv, 1, self.lbl_target_median, self.sld_target_median)
+        tip = self.tr("Background level the temporary stretch aims for. Raise it (about 0.30) for "
+                      "very dim linear data; lower it (about 0.15) for data that is already bright. "
+                      "0.25 suits most images.")
+        self.lbl_target_median.setToolTip(tip)
+        self.sld_target_median.setToolTip(tip)
  
         self.chk_aberration_first = QCheckBox(self.tr("Run Aberration Remover first"))
         self.chk_aberration_first.setChecked(False)   # permanently disabled
@@ -1013,17 +1088,21 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_chunk.setCurrentText("256")
         adv.addWidget(self.lbl_chunk, 3, 0)
         adv.addWidget(self.cmb_chunk, 3, 1)
- 
+        tip = self.tr("Size in pixels of the tiles the AI processes at a time. Larger = fewer seams "
+                      "but more memory; try 128 or 192 on 4 GB GPUs. 256 suits most systems.")
+        self.lbl_chunk.setToolTip(tip)
+        self.cmb_chunk.setToolTip(tip)
+
         self.lbl_ov = QLabel(self.tr("Overlap (% of tile):"))
         self.cmb_ov = QComboBox()
         self.cmb_ov.addItems([f"{c}%" for c in OVERLAP_PCT_CHOICES])
         self.cmb_ov.setCurrentText(f"{int(DEFAULT_OVERLAP_PCT)}%")
-        self.cmb_ov.setToolTip(self.tr(
-            "Tile overlap as a percentage of the chunk size.\n"
-            "Higher overlap reduces edge seams but is slower — runtime climbs\n"
-            "steeply as overlap grows, so it is capped at 50% of the tile.\n"
-            "25% is a good default."
-        ))
+        tip = self.tr(
+            "Tile overlap as a percentage of Chunk Size. Higher = fewer visible seams but slower; "
+            "runtime climbs steeply, so it is capped at 50%. 25% is a good default."
+        )
+        self.lbl_ov.setToolTip(tip)
+        self.cmb_ov.setToolTip(tip)
         adv.addWidget(self.lbl_ov, 4, 0)
         adv.addWidget(self.cmb_ov, 4, 1)
  
@@ -1045,6 +1124,10 @@ class CosmicClarityDialogPro(QDialog):
         ))
         self.btn_clear_cache.clicked.connect(self._clear_ai_cache_clicked)
         b_run = QPushButton(self.tr("Execute"))
+        b_run.setToolTip(self.tr(
+            "Run the chosen mode on the active image (this window follows the image window "
+            "you click). An active mask limits the change to its white areas (not for Super "
+            "Resolution). Esc in the progress window cancels."))
         b_run.clicked.connect(self._run_main)
         self.btn_run = b_run
         b_close = QPushButton(self.tr("Close"))
@@ -1163,6 +1246,21 @@ class CosmicClarityDialogPro(QDialog):
                 import logging
                 logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
  
+        # Follow the active view (stat_stretch idiom). A headless run stays on
+        # the document it was made for. Disconnected on every close path:
+        # finished (accept / reject) and _release_memory (closeEvent).
+        self._follow_conn = None
+        self._pending_follow_doc = None
+        if not self._headless:
+            _main = self.parent_ref
+            if _main is not None and hasattr(_main, "currentDocumentChanged"):
+                try:
+                    _main.currentDocumentChanged.connect(self._on_active_doc_changed)
+                    self._follow_conn = True
+                except Exception:
+                    self._follow_conn = None
+            self.finished.connect(self._disconnect_follow)
+
         self._wait = None
  
         # ------------------------------------------------------------------
@@ -1472,18 +1570,18 @@ class CosmicClarityDialogPro(QDialog):
         self.cmb_dn_mode.setEnabled(not sep)
 
         # Optional: tooltip explanation when disabled
-        tip = self.tr("Disabled because 'Process RGB channels separately' uses the mono model on R/G/B "
-            "and does not use the color model.")
+        tip = self.tr("Not used while 'Denoise RGB channels separately' is checked: that runs the "
+            "mono model on R, G and B and does not use the color model. Uncheck it to use this.")
         if sep:
             self.lbl_dn_col.setToolTip(tip)
             self.sld_dn_col.setToolTip(tip)
             self.lbl_dn_mode.setToolTip(tip)
             self.cmb_dn_mode.setToolTip(tip)
         else:
-            self.lbl_dn_col.setToolTip("")
-            self.sld_dn_col.setToolTip("")
-            self.lbl_dn_mode.setToolTip("")
-            self.cmb_dn_mode.setToolTip("")
+            self.lbl_dn_col.setToolTip(self._tip_dn_col)
+            self.sld_dn_col.setToolTip(self._tip_dn_col)
+            self.lbl_dn_mode.setToolTip(self._tip_dn_mode)
+            self.cmb_dn_mode.setToolTip(self._tip_dn_mode)
 
 
     def _set_overlap_pct(self, pct):
@@ -1608,6 +1706,10 @@ class CosmicClarityDialogPro(QDialog):
         for w in (self.lbl_scale, self.cmb_scale):
             w.setVisible(show_sr)
  
+        # Super resolution has no tiling settings (superres_rgb01 takes none).
+        for w in (self.lbl_chunk, self.cmb_chunk, self.lbl_ov, self.cmb_ov):
+            w.setVisible(not show_sr)
+
         self.lbl_gpu.setVisible(show_gpu)
         self.cmb_gpu.setVisible(show_gpu)
  
@@ -1645,13 +1747,17 @@ class CosmicClarityDialogPro(QDialog):
                 self._wait.activateWindow()
             return
         # --- Basic safety: make sure we have an image ---
+        # (np.asarray(None) is a 1-element object array, so test for None first.)
+        no_image_msg = self.tr(
+            "Open an image first (File > Open, or drag a file onto SASpro), then click its window "
+            "so it is the active image, and open Cosmic Clarity again.")
         try:
-            img = np.asarray(getattr(self.doc, "image", None))
-            if img is None or img.size == 0:
-                QMessageBox.warning(self, "Cosmic Clarity", self.tr("No image loaded in the active view."))
+            raw = getattr(self.doc, "image", None)
+            if raw is None or np.asarray(raw).size == 0:
+                QMessageBox.warning(self, "Cosmic Clarity", no_image_msg)
                 return
         except Exception:
-            QMessageBox.warning(self, "Cosmic Clarity", self.tr("No image loaded in the active view."))
+            QMessageBox.warning(self, "Cosmic Clarity", no_image_msg)
             return
 
         # --- Register this run as "last action" for replay (same as you had) ---
@@ -1690,6 +1796,14 @@ class CosmicClarityDialogPro(QDialog):
                                        "deep_denoise_color_AI4_1w.pth")
                            if optional_model_path(f) is None]
                 if missing:
+                    if self._headless:
+                        # No setup prompt in a preset / script run; the runner
+                        # reports this (see the models check in __init__).
+                        self._headless_error = (
+                            "Cosmic Clarity: the Walking Noise denoise model is not installed ("
+                            + ", ".join(missing) + "). Install it in Preferences > AI Models > "
+                            "Download/Update Models.")
+                        return
                     from setiastro.saspro.setup_center import offer_setup
                     offer_setup(self, "models", self.tr("Walking Noise Model Not Installed"),
                                 self.tr("The Walking Noise denoise model is not installed yet."),
@@ -2081,6 +2195,10 @@ class CosmicClarityDialogPro(QDialog):
                 "denoise_batch_size_override": 1 if compat else 0,
                 "temp_stretch": self.chk_temp_stretch.isChecked(),
                 "target_median": self.sld_target_median.value() / 100.0,
+                # Denoise tiles too: without these a Denoise-only run used 256/64
+                # whatever the Chunk Size / Overlap controls said.
+                "chunk_size": int(self.cmb_chunk.currentText()),
+                "overlap_pct": parse_overlap_pct(self.cmb_ov.currentText()),
             })
         # Super-res
         if mode == "superres":
@@ -2156,8 +2274,39 @@ class CosmicClarityDialogPro(QDialog):
             pass
         super().closeEvent(e)
 
+    def _on_active_doc_changed(self, doc):
+        """Re-point at the newly active view. Never retargets a job: a view
+        chosen while one runs is picked up when it ends (the result goes to
+        the image the run started on)."""
+        if getattr(self, "_headless", False) or getattr(self, "_memory_released", False):
+            return
+        if doc is None or getattr(doc, "image", None) is None:
+            return
+        if getattr(self, "_engine_thread", None) is not None:
+            self._pending_follow_doc = doc
+            return
+        self._pending_follow_doc = None
+        if doc is self.doc:
+            return
+        self.doc = doc
+        try:
+            self._warm_timer.start()    # a different image can need other tiles
+        except Exception:
+            pass
+
+    def _disconnect_follow(self, *_):
+        if getattr(self, "_follow_conn", None):
+            try:
+                _main = getattr(self, "parent_ref", None)
+                if _main is not None and hasattr(_main, "currentDocumentChanged"):
+                    _main.currentDocumentChanged.disconnect(self._on_active_doc_changed)
+            except Exception:
+                pass
+            self._follow_conn = None
+
     def _release_memory(self):
         """Drop full-frame orig buffer on close."""
+        self._disconnect_follow()
         if getattr(self, "_memory_released", False):
             return
         self._memory_released = True
@@ -2192,6 +2341,12 @@ class CosmicClarityDialogPro(QDialog):
         self._close_wait()      # never leave a progress window behind
         self._set_run_controls_enabled(True)
 
+        # A view clicked during the run: follow it now the run is over.
+        pending = getattr(self, "_pending_follow_doc", None)
+        if pending is not None and not self._closing_after_cancel:
+            self._pending_follow_doc = None
+            self._on_active_doc_changed(pending)
+
         if self._closing_after_cancel:
             self._closing_after_cancel = False
             try:
@@ -2224,8 +2379,22 @@ def open_cosmic_clarity_with_preset(main_window, preset: dict | None = None):
         except Exception:
             doc = None
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.information(main_window, "Cosmic Clarity", _tr("No active image view."))
-        return None
+        # Offer File > Open (the main window's prompt); once an image is open,
+        # carry on with it.
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if callable(prompt):
+            if not prompt("Cosmic Clarity"):
+                return None
+            try:
+                ad = getattr(main_window, "_active_doc", None)
+                doc = ad() if callable(ad) else ad
+            except Exception:
+                doc = None
+        if doc is None or getattr(doc, "image", None) is None:
+            if not callable(prompt):
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(main_window, "Cosmic Clarity")
+            return None
 
     _icon = QIcon()
     try:
@@ -2348,31 +2517,61 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         row_io = QHBoxLayout()
         self.btn_in  = QPushButton(self.tr("Select Input Folder"));  self.btn_in.clicked.connect(self._choose_input)
         self.btn_out = QPushButton(self.tr("Select Output Folder")); self.btn_out.clicked.connect(self._choose_output)
+        self.btn_in.setToolTip(self.tr(
+            "Folder of subs to clean. Batch and Live Monitor read every supported image here "
+            "(FITS, XISF, TIFF, PNG, JPEG, camera raw)."))
+        self.btn_out.setToolTip(self.tr(
+            "Folder where Batch and Live Monitor save the cleaned files, named with a _satellited "
+            "suffix. Process Single Image saves next to the source file instead."))
         row_io.addWidget(self.btn_in)
         row_io.addWidget(self.btn_out)
         left.addLayout(row_io)
 
-        left.addWidget(QLabel(self.tr("Use GPU Acceleration:")))
+        lbl_gpu = QLabel(self.tr("Use GPU Acceleration:"))
+        left.addWidget(lbl_gpu)
         self.cmb_gpu = QComboBox()
         self.cmb_gpu.addItems(["Yes", "No"])
         left.addWidget(self.cmb_gpu)
+        tip = self.tr("Yes uses your GPU when one is available. No runs on the CPU only: slower, "
+                      "but leaves the GPU free for other work.")
+        lbl_gpu.setToolTip(tip)
+        self.cmb_gpu.setToolTip(tip)
 
         self.chk_gpu_compat = QCheckBox(self.tr("GPU Compatibility Mode (slower, safer for low-VRAM GPUs)"))
         self.chk_gpu_compat.setChecked(False)
+        self.chk_gpu_compat.setToolTip(self.tr(
+            "Processes fewer tiles at a time. Slower, but uses less GPU memory; turn it on if a run "
+            "fails with a GPU or out-of-memory error."))
         left.addWidget(self.chk_gpu_compat)
 
-        left.addWidget(QLabel(self.tr("Satellite Removal Mode:")))
+        lbl_sat_mode = QLabel(self.tr("Satellite Removal Mode:"))
+        left.addWidget(lbl_sat_mode)
         self.cmb_mode = QComboBox()
         self.cmb_mode.addItems(["Full", "Luminance"])
         left.addWidget(self.cmb_mode)
+        tip = self.tr("Full removes trails in all three color channels. Luminance works on brightness "
+                      "only and keeps the original color; try it if Full leaves a color cast where "
+                      "the trail was.")
+        lbl_sat_mode.setToolTip(tip)
+        self.cmb_mode.setToolTip(tip)
 
         self.chk_clip = QCheckBox(self.tr("Clip Satellite Trail to 0.000"))
         self.chk_clip.setChecked(True)
+        self.chk_clip.setToolTip(self.tr(
+            "On: trail pixels are set to 0 (no data), so stacking rejects them. Off: the trail is "
+            "replaced by the AI's estimate of the sky behind it, which looks smoother but is harder "
+            "for a stacker to reject."))
         left.addWidget(self.chk_clip)
 
         row_sens = QHBoxLayout()
-        row_sens.addWidget(QLabel(self.tr("Clipping Sensitivity (Lower = more aggressive):")))
+        lbl_sens = QLabel(self.tr("Clipping Sensitivity (Lower = more aggressive):"))
+        row_sens.addWidget(lbl_sens)
         self.sld_sens = QSlider(Qt.Orientation.Horizontal)
+        tip = self.tr("Threshold for which pixels count as trail when clipping. Lower = also clips "
+                      "fainter trail edges, but may nick bright stars. 0.10 is typical. "
+                      "Used only when Clip Satellite Trail is on.")
+        lbl_sens.setToolTip(tip)
+        self.sld_sens.setToolTip(tip)
         self.sld_sens.setRange(1, 50)
         self.sld_sens.setValue(int(self.sensitivity * 100))
         self.sld_sens.setTickInterval(1)
@@ -2385,16 +2584,29 @@ class CosmicClaritySatelliteDialogPro(QDialog):
 
         self.chk_skip = QCheckBox(self.tr("Skip Save if No Satellite Trail Detected"))
         self.chk_skip.setChecked(False)
+        self.chk_skip.setToolTip(self.tr(
+            "Frames where no trail is found are not saved, so the output folder holds only the "
+            "frames that were cleaned."))
         left.addWidget(self.chk_skip)
 
         self.chk_delete_original = QCheckBox(self.tr("Delete Original Image After Saving"))
         self.chk_delete_original.setChecked(False)
+        self.chk_delete_original.setToolTip(self.tr(
+            "After each output file is saved, its original is permanently deleted. This cannot be "
+            "undone; you are asked to confirm before every run."))
         left.addWidget(self.chk_delete_original)
 
         row_proc = QHBoxLayout()
         self.btn_single = QPushButton(self.tr("Process Single Image"))
+        self.btn_single.setToolTip(self.tr(
+            "Clean one image: an open image window (changed in place, can be undone) or a file on "
+            "disk (saved next to it with a _satellited suffix). Good for testing the sensitivity "
+            "before a batch."))
         self.btn_single.clicked.connect(self._process_single_image)
         self.btn_batch = QPushButton(self.tr("Batch Process Input Folder"))
+        self.btn_batch.setToolTip(self.tr(
+            "Clean every supported image in the input folder and save the results to the output "
+            "folder. Files whose result already exists are skipped, so it is safe to run again."))
         self.btn_batch.clicked.connect(self._batch_process)
         btn_reset = make_reset_button(self)
         btn_reset.clicked.connect(self._reset_to_factory)
@@ -2404,6 +2616,9 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         left.addLayout(row_proc)
 
         self.btn_monitor = QPushButton(self.tr("Live Monitor Input Folder"))
+        self.btn_monitor.setToolTip(self.tr(
+            "Keep watching the input folder and clean each new file as it arrives, for example "
+            "while you are imaging. Click Cancel in the progress window to stop."))
         self.btn_monitor.clicked.connect(self._live_monitor)
         left.addWidget(self.btn_monitor)
 
@@ -2425,6 +2640,8 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         self.tree_in.itemDoubleClicked.connect(lambda *_: self._preview_from_tree(self.tree_in, is_input=True))
         self.tree_in.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tree_in.customContextMenuRequested.connect(lambda pos: self._context_menu(self.tree_in, pos, is_input=True))
+        tip = self.tr("Double-click a file to preview it. Right-click a file to delete or rename it.")
+        self.tree_in.setToolTip(tip)
         right.addWidget(self.tree_in)
 
         right.addWidget(QLabel(self.tr("Output Folder Files:")))
@@ -2433,6 +2650,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         self.tree_out.itemDoubleClicked.connect(lambda *_: self._preview_from_tree(self.tree_out, is_input=False))
         self.tree_out.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tree_out.customContextMenuRequested.connect(lambda pos: self._context_menu(self.tree_out, pos, is_input=False))
+        self.tree_out.setToolTip(tip)
         right.addWidget(self.tree_out)
 
         content.addLayout(left, 2)
@@ -2491,19 +2709,25 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         Returns True to proceed, False to abort."""
         if not self.chk_delete_original.isChecked():
             return True
-        resp = QMessageBox.warning(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        choice = ask_action(
             self,
             self.tr("Delete Originals Enabled"),
-            self.tr("The 'Delete Original Image After Saving' option is checked.\n\n"
-            "After each image is successfully processed and saved, the ORIGINAL "
-            "file will be permanently deleted. This cannot be undone.\n\n"
-            "If satellite removal produces an unexpected result, the original "
-            "sub will be gone.\n\n"
-            "Do you want to proceed?"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            self.tr("'Delete Original Image After Saving' is checked: after each image "
+                    "is processed and saved, its ORIGINAL file is permanently deleted. "
+                    "If satellite removal gives an unexpected result, the original sub "
+                    "will be gone."),
+            [Action("keep", self.tr("Run and Keep Originals"), "recommended",
+                    self.tr("Unchecks Delete Original Image After Saving, then runs. "
+                            "The originals stay on disk.")),
+             Action("delete", self.tr("Run and Delete Originals"), "risky",
+                    self.tr("Deletes each original after its result is saved. "
+                            "This can't be undone."))],
         )
-        return resp == QMessageBox.StandardButton.Yes
+        if choice == "keep":
+            self.chk_delete_original.setChecked(False)
+            return True
+        return choice == "delete"
 
     # ---------- IO folders ----------
     def _choose_input(self):
@@ -2572,9 +2796,13 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         folder = self._folder_of(is_input)
         fp = os.path.join(folder, item.text(0))
         if not os.path.exists(fp): return
-        if QMessageBox.question(self, self.tr("Confirm Delete"), self.tr("Delete {0}?").format(item.text(0)),
-                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(self, self.tr("Confirm Delete"), self.tr("Delete {0}?").format(item.text(0)),
+                      [Action("keep", self.tr("Keep File"), "recommended",
+                              self.tr("Leaves the file where it is.")),
+                       Action("delete", self.tr("Delete File"), "risky",
+                              self.tr("Removes the file from disk. This can't be undone."))],
+                      icon="question") == "delete":
             os.remove(fp)
             self._refresh_tree(tree, folder)
 
@@ -2851,9 +3079,22 @@ class CosmicClaritySatelliteDialogPro(QDialog):
         return "image"
 
 
+    def _point_at_missing_folder(self) -> bool:
+        """If the input or output folder is not chosen yet, point at its button
+        and return True."""
+        from setiastro.saspro.widgets.guide_hint import point_at
+        if not self.input_folder:
+            point_at(self.btn_in, self.tr(
+                "Click Select Input Folder and choose the folder with the subs to clean."))
+            return True
+        if not self.output_folder:
+            point_at(self.btn_out, self.tr(
+                "Click Select Output Folder and choose where the cleaned files should be saved."))
+            return True
+        return False
+
     def _batch_process(self):
-        if not self.input_folder or not self.output_folder:
-            QMessageBox.warning(self, self.tr("Warning"), self.tr("Please select both input and output folders."))
+        if self._point_at_missing_folder():
             return
         if not self._confirm_delete_originals():
             return
@@ -2861,8 +3102,7 @@ class CosmicClaritySatelliteDialogPro(QDialog):
 
 
     def _live_monitor(self):
-        if not self.input_folder or not self.output_folder:
-            QMessageBox.warning(self, self.tr("Warning"), self.tr("Please select both input and output folders."))
+        if self._point_at_missing_folder():
             return
         if not self._confirm_delete_originals():
             return

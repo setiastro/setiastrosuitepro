@@ -633,11 +633,11 @@ class HistoryExplorerDialog(QDialog):
         )        
         layout.addWidget(self.history_list)
         self.history_instructions = QLabel(
-            self.tr("Double-click any row to view the image at that step  •  "
-            "Drag a step/steps onto the canvas to create a function shortcut(s)  •  "
-            "Select multiple (or all) steps and use Create Function Bundle to "
-            "bundle them into a replayable function  •  "
-            "Drag a step/steps onto the Workflow Assistant to create a Workflow  •  ")
+            self.tr("Double-click a row to see the image as it was after that step.  •  "
+            "Rows marked ⟲ can be replayed: drag one (or a Ctrl/Shift-click selection) onto "
+            "an image to run them on it, onto the canvas to make a shortcut, or onto the "
+            "Workflow Assistant to make a workflow.  •  "
+            "Create Function Bundle saves the selected ⟲ steps (or all of them) as a reusable bundle.")
         )
         self.history_instructions.setWordWrap(True)
         layout.addWidget(self.history_instructions)
@@ -752,7 +752,8 @@ class HistoryExplorerDialog(QDialog):
             if is_replayable:
                 item.setData(Qt.ItemDataRole.UserRole, payload)
                 item.setData(ROLE_IS_OP, True)                
-                item.setToolTip(self.tr("Replayable step. Alt+Drag to drop onto a view or desktop."))
+                item.setToolTip(self.tr("Replayable step. Drag it onto an image to run it there with the same settings, "
+                                        "or onto the canvas to make a shortcut."))
             self.history_list.addItem(item)
 
             self.items.append((src, meta, op_name))
@@ -783,7 +784,8 @@ class HistoryExplorerDialog(QDialog):
         cur_item = QListWidgetItem(label)
         if cur_replay:
             cur_item.setData(Qt.ItemDataRole.UserRole, cur_payload)
-            cur_item.setToolTip(self.tr("Replayable step. Alt+Drag to drop onto a view or desktop."))
+            cur_item.setToolTip(self.tr("Replayable step. Drag it onto an image to run it there with the same settings, "
+                                        "or onto the canvas to make a shortcut."))
         self.history_list.addItem(cur_item)
         self.items.append((cur_img, cur_meta, "Current Image"))
 
@@ -795,11 +797,13 @@ class HistoryExplorerDialog(QDialog):
         self.btn_make_bundle.setToolTip(
             self.tr("Turn the selected replayable steps (or all of them) into a Function "
             "Bundle you can drop on any other image.\n"
-            "Tip: Alt+Drag a multi-selection straight onto a view to run the recipe there.")
+            "Tip: drag a multi-selection straight onto an image to run the recipe there.")
         )
         self.btn_make_bundle.clicked.connect(self._create_bundle_from_selection)
 
         self.btn_open_bundles = QPushButton(self.tr("Open Function Bundles…"))
+        self.btn_open_bundles.setToolTip(
+            self.tr("Open the Function Bundles window to see, edit or run your saved bundles."))
         self.btn_open_bundles.clicked.connect(self._open_function_bundles)
 
         btn_close = QPushButton(self.tr("Close"))
@@ -835,7 +839,9 @@ class HistoryExplorerDialog(QDialog):
         if not steps:
             QMessageBox.information(
                 self, self.tr("Function Bundle"),
-                self.tr("No replayable steps were found in this history.")
+                self.tr("No step in this history can be replayed, so there is nothing to bundle. "
+                        "Only rows marked ⟲ can go into a bundle; they come from tools that "
+                        "record their settings.")
             )
             return
 
@@ -865,12 +871,15 @@ class HistoryExplorerDialog(QDialog):
         if mw and hasattr(mw, "_log"):
             mw._log(f"History: created Function Bundle '{final}' with {len(steps)} step(s).")
 
-        if QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
             self, self.tr("Function Bundle"),
-            self.tr("Created '{0}' with {1} step(s).\n\nOpen Function Bundles now?").format(final, len(steps)),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        ) == QMessageBox.StandardButton.Yes:
+            self.tr("Created '{0}' with {1} step(s).").format(final, len(steps)), [
+                Action("open", self.tr("Open Function Bundles"), "recommended",
+                       self.tr("Shows the new bundle, to run it, edit its steps or drag it "
+                               "onto an image.")),
+            ], icon="info", cancel_label=self.tr("Not Now"),
+        ) == "open":
             self._open_function_bundles(focus_name=final)
 
     def _open_function_bundles(self, focus_name: str | None = None):
@@ -953,6 +962,20 @@ class HistoryImagePreview(QWidget):
         self.slider.setValue(100)
         self.slider.valueChanged.connect(lambda v: self._set_zoom(v/100.0))
 
+        self.btn_stretch.setToolTip(self.tr(
+            "Brighten the display of a dark (linear) image. Display only: "
+            "Restore This Version uses the real pixels."))
+        self.btn_fit.setToolTip(self.tr("Zoom so the whole image fits the window."))
+        self.btn_1to1.setToolTip(self.tr("Show at 100%: one image pixel per screen pixel."))
+        self.slider.setToolTip(self.tr(
+            "Zoom, 10% to 800%. Ctrl+wheel over the image also zooms; drag the image to pan."))
+        self.btn_compare.setToolTip(self.tr(
+            "Open a before/after view of this version against the current image, "
+            "with a divider you drag."))
+        self.btn_restore.setToolTip(self.tr(
+            "Replace the current image with this version. It is added as a new step, "
+            "so Undo brings the current image back."))
+
         ctrl = QHBoxLayout()
         ctrl.addWidget(self.btn_stretch)
         ctrl.addStretch(1)
@@ -1034,7 +1057,8 @@ class HistoryImagePreview(QWidget):
         v = QVBoxLayout(win)
 
         help_lbl = QLabel(
-            self.tr("Left-click + drag: move before/after divider  •  "
+            self.tr("Left of the red line: this history version. Right: the current image.  •  "
+            "Left-click + drag: move the line  •  "
             "Middle-click + drag, or hold Space + left-click + drag: pan image  •  "
             "Ctrl+wheel: zoom")
         )
@@ -1048,6 +1072,7 @@ class HistoryImagePreview(QWidget):
         b_out = QPushButton(self.tr("Zoom Out")); b_in = QPushButton(self.tr("Zoom In"))
         b_fit = QPushButton(self.tr("Fit")); b_1  = QPushButton("1:1")
         b_st  = QPushButton(self.tr("Toggle AutoStretch"))
+        b_st.setToolTip(self.tr("Brighten the display of both images. Display only; no pixels change."))
         b_out.clicked.connect(self.slider_widget.zoom_out)
         b_in.clicked.connect(self.slider_widget.zoom_in)
         b_fit.clicked.connect(self.slider_widget.fit_to_view)

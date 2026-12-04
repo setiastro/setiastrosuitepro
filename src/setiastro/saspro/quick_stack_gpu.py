@@ -159,6 +159,148 @@ extern "C" __global__ void qs_fin(const float* __restrict__ sumv, const unsigned
 }
 '''
 KERNEL_NAMES = ("qs_cal", "qs_deb", "qs_bin", "qs_acc", "qs_fin")
+
+# The same five kernels in Metal Shading Language, for Apple GPUs (torch.mps.compile_shader,
+# PyTorch 2.6+). Metal has no float64, so: the warp's coordinates come split on the CPU into
+# whole pixels and fractions, per column and per row (_split, as _Portable does), and the
+# sums are float32. A non-finite value is found by its bits, which no fast-math setting can
+# fold away. One thread per output pixel (per sample in qs_fin); indices fit 32 bits.
+METAL_KERNELS = r'''
+#include <metal_stdlib>
+using namespace metal;
+
+inline bool qs_bad(float v) {           /* inf or NaN, or past +-1e30 */
+  return (as_type<uint>(v) & 0x7f800000u) == 0x7f800000u || fabs(v) >= 1e30f;
+}
+
+kernel void qs_cal(device const short* raw, device const float* dark, device const float* flat,
+                   device float* out, device const int* D, uint i [[thread_position_in_grid]]) {
+  if (i >= uint(D[0]) * uint(D[1])) return;
+  const int u = int(raw[i]) + 32768;
+  if (u == 0) { out[i] = 0.0f; return; }
+  float v = float(u) / 65535.0f;
+  if (D[2] != 0) v = v - dark[i];
+  if (D[3] != 0) v = v / flat[i];
+  if (v == 0.0f) v = 1e-9f;
+  out[i] = v;
+}
+
+kernel void qs_deb(device const float* m, device float* out, device const int* D,
+                   uint i [[thread_position_in_grid]]) {
+  const int H = D[0], W = D[1];
+  if (i >= uint(H) * uint(W)) return;
+  const uint o = i * 3u;
+  const float v = m[i];
+  if (v == 0.0f) { out[o] = 0.0f; out[o + 1u] = 0.0f; out[o + 2u] = 0.0f; return; }
+  const int y = int(i / uint(W)), x = int(i - uint(y) * uint(W));
+  const int own = D[3 + (((y & 1) << 1) | (x & 1))];
+  for (int c = 0; c < 3; ++c) {
+    if (c == own) { out[o + uint(c)] = v; continue; }
+    float s = 0.0f; int n = 0;
+    for (int dy = -1; dy <= 1; ++dy) {
+      const int yy = y + dy;
+      if (yy < 0 || yy >= H) continue;
+      for (int dx = -1; dx <= 1; ++dx) {
+        const int xx = x + dx;
+        if (xx < 0 || xx >= W) continue;
+        if (D[3 + (((yy & 1) << 1) | (xx & 1))] != c) continue;
+        const float q = m[uint(yy) * uint(W) + uint(xx)];
+        if (q != 0.0f) { s += q; n += 1; }
+      }
+    }
+    out[o + uint(c)] = n != 0 ? s / float(n) : 0.0f;
+  }
+}
+
+kernel void qs_bin(device const float* src, device float* out, device const int* D,
+                   uint i [[thread_position_in_grid]]) {
+  const int W = D[1], C = D[2], ds = D[3], h = D[4], w = D[5];
+  if (i >= uint(h) * uint(w)) return;
+  const int y = int(i / uint(w)), x = int(i - uint(y) * uint(w));
+  float s = 0.0f;
+  for (int dy = 0; dy < ds; ++dy) {
+    for (int dx = 0; dx < ds; ++dx) {
+      const uint p = (uint(y * ds + dy) * uint(W) + uint(x * ds + dx)) * uint(C);
+      float g = 0.0f;
+      for (int c = 0; c < C; ++c) g += src[p + uint(c)];
+      s += g / float(C);
+    }
+  }
+  out[i] = s / float(ds * ds);
+}
+
+/* CI / CF: whole pixels / fractions of the source x for each output column (W), its y for each
+   column (W), then x for each row (H) and y for each row (H). D: H, W, C, sH, sW, weighted, code. */
+kernel void qs_acc(device const float* src, device const int* CI, device const float* CF,
+                   device const float* off, device const int* D, device const float* wtab,
+                   device float* sumv, device ushort* cnt, device float* wsum,
+                   device float* hi0, device float* hi1, device float* lo0, device float* lo1,
+                   device uchar* qh0, device uchar* qh1, device uchar* ql0, device uchar* ql1,
+                   uint i [[thread_position_in_grid]]) {
+  const int H = D[0], W = D[1], C = D[2], sH = D[3], sW = D[4], wt = D[5];
+  if (i >= uint(H) * uint(W)) return;
+  const int y = int(i / uint(W)), x = int(i - uint(y) * uint(W));
+  int ix = CI[2 * W + y] + CI[x];
+  float fx = CF[2 * W + y] + CF[x];
+  if (fx >= 1.0f) { ix += 1; fx -= 1.0f; }
+  int iy = CI[2 * W + H + y] + CI[W + x];
+  float fy = CF[2 * W + H + y] + CF[W + x];
+  if (fy >= 1.0f) { iy += 1; fy -= 1.0f; }
+  if (ix < 0 || iy < 0 || ix >= sW - 1 || iy >= sH - 1) return;
+  const uint b0 = (uint(iy) * uint(sW) + uint(ix)) * uint(C), b1 = b0 + uint(sW) * uint(C);
+  const uchar q = uchar(D[6]);
+  const float w = wt != 0 ? wtab[q] : 1.0f;
+  for (int c = 0; c < C; ++c) {
+    const uint uc = uint(c), uC = uint(C);
+    const float a = src[b0 + uc], b = src[b0 + uC + uc], d = src[b1 + uc], e = src[b1 + uC + uc];
+    if (a == 0.0f || b == 0.0f || d == 0.0f || e == 0.0f) continue;
+    const float t = a + (b - a) * fx, u = d + (e - d) * fx, v = t + (u - t) * fy;
+    if (qs_bad(v)) continue;
+    const float r = v - off[c];
+    const uint k = i * uC + uc;
+    sumv[k] += w * r;
+    cnt[k] = ushort(cnt[k] + 1);
+    if (wt != 0) {
+      wsum[k] += w;
+      if (r > hi0[k]) { hi1[k] = hi0[k]; qh1[k] = qh0[k]; hi0[k] = r; qh0[k] = q; }
+      else if (r > hi1[k]) { hi1[k] = r; qh1[k] = q; }
+      if (r < lo0[k]) { lo1[k] = lo0[k]; ql1[k] = ql0[k]; lo0[k] = r; ql0[k] = q; }
+      else if (r < lo1[k]) { lo1[k] = r; ql1[k] = q; }
+    } else {
+      if (r > hi0[k]) { hi1[k] = hi0[k]; hi0[k] = r; } else if (r > hi1[k]) { hi1[k] = r; }
+      if (r < lo0[k]) { lo1[k] = lo0[k]; lo0[k] = r; } else if (r < lo1[k]) { lo1[k] = r; }
+    }
+  }
+}
+
+/* D: H, W, C, the frames for the first trim, the frames for the full trim, weighted */
+kernel void qs_fin(device const float* sumv, device const ushort* cnt, device const float* wsum,
+                   device const float* hi0, device const float* hi1, device const float* lo0, device const float* lo1,
+                   device const uchar* qh0, device const uchar* qh1, device const uchar* ql0, device const uchar* ql1,
+                   device const float* wtab, device float* out, device const int* D,
+                   uint k [[thread_position_in_grid]]) {
+  if (k >= uint(D[0]) * uint(D[1]) * uint(D[2])) return;
+  const int n = int(cnt[k]);
+  if (n == 0) { out[k] = 0.0f; return; }
+  float s = sumv[k];
+  if (D[5] != 0) {
+    float ws = wsum[k];
+    if (n >= D[3]) {
+      float w = wtab[qh0[k]]; s -= w * hi0[k]; ws -= w;
+      w = wtab[ql0[k]]; s -= w * lo0[k]; ws -= w;
+      if (n >= D[4]) {
+        w = wtab[qh1[k]]; s -= w * hi1[k]; ws -= w;
+        w = wtab[ql1[k]]; s -= w * lo1[k]; ws -= w;
+      }
+    }
+    out[k] = ws > 0.0f ? s / ws : 0.0f;
+    return;
+  }
+  int dr = 0;
+  if (n >= D[3]) { s -= hi0[k]; s -= lo0[k]; dr = 2; if (n >= D[4]) { s -= hi1[k]; s -= lo1[k]; dr = 4; } }
+  out[k] = s / float(n - dr);
+}
+'''
 _CFA = {"RGGB": (0, 1, 1, 2), "BGGR": (2, 1, 1, 0), "GRBG": (1, 0, 2, 1), "GBRG": (1, 2, 0, 1)}
 VRAM_RESERVE = 0.8e9          # star detection work space and whatever else is on the card
 MAX_HELD = 12                 # frames on the card waiting for their match
@@ -397,6 +539,22 @@ def _memory(torch, dev) -> tuple:
             base = used if _DML_BASE is None else min(used, _DML_BASE)
             return max(0, budget - base), budget
     raise GpuUnavailable("the free video memory on this card is not known")
+
+
+def _sync(torch, dev) -> None:
+    """Wait until the card has run everything queued so far."""
+    kind = _kind(torch, dev)
+    try:
+        if kind in ("cuda", "rocm"):
+            torch.cuda.synchronize()
+        elif kind == "mps":
+            torch.mps.synchronize()
+        elif kind == "xpu":
+            torch.xpu.synchronize()
+        else:                                            # DirectML: a read back waits for the queue
+            torch.zeros((1,), dtype=torch.uint8, device=dev).cpu()
+    except Exception:
+        pass
 
 
 def _f64_ok(torch, dev) -> bool:
@@ -755,6 +913,65 @@ class _Portable:
             out[sl].copy_(res.masked_fill(~ok, 0.0).to(torch.float32))
 
 
+class _Metal(_Portable):
+    """The compiled kernels on an Apple GPU (METAL_KERNELS through
+    torch.mps.compile_shader, PyTorch 2.6+): one dispatch per step instead of
+    the hundreds of torch operations _Portable queues for a frame. Metal has no
+    float64, so this is held to _Portable's float32 self-test, not _Fused's
+    exact one. Upload, download and the sky level are _Portable's."""
+
+    exact = False
+    scratch_bytes = 0                   # no work space beyond the frame itself
+    label = "compiled Metal kernels"
+
+    def __init__(self, torch, dev):
+        super().__init__(torch, dev)
+        compile_shader = getattr(getattr(torch, "mps", None), "compile_shader", None)
+        if compile_shader is None:
+            raise GpuUnavailable(f"this PyTorch ({torch.__version__}) cannot compile Metal kernels")
+        self.L = compile_shader(METAL_KERNELS)
+        self._D: dict = {}
+
+    def _ints(self, *v):
+        t = self._D.get(v)
+        if t is None:
+            t = self._D[v] = self.torch.tensor(v, dtype=self.torch.int32, device=self.dev)
+        return t
+
+    def cal(self, raw, dark, flat, out, use_dark, use_flat):
+        H, W = out.shape
+        self.L.qs_cal(raw, dark, flat, out, self._ints(H, W, int(use_dark), int(use_flat)), threads=H * W)
+
+    def deb(self, m, out, bayer):
+        H, W = m.shape
+        self.L.qs_deb(m, out, self._ints(H, W, 3, *_CFA[bayer]), threads=H * W)
+
+    def bin(self, src, out, ds):
+        H, W, C = src.shape
+        h, w = out.shape
+        self.L.qs_bin(src, out, self._ints(H, W, C, ds, h, w), threads=h * w)
+
+    def acc(self, src, inv, off, q, weighted, A, wtab):
+        torch, dev = self.torch, self.dev
+        H, W, C = A["sumv"].shape
+        inv = np.asarray(inv, np.float64)
+        cols = np.arange(W, dtype=np.float64)
+        rows = np.arange(H, dtype=np.float64)
+        parts = (_split(inv[0, 0] * cols), _split(inv[1, 0] * cols),
+                 _split(inv[0, 1] * rows + inv[0, 2]), _split(inv[1, 1] * rows + inv[1, 2]))
+        CI = torch.from_numpy(np.concatenate([p[0] for p in parts])).to(dev)
+        CF = torch.from_numpy(np.concatenate([p[1] for p in parts])).to(dev)
+        o = torch.from_numpy(np.ascontiguousarray(np.asarray(off, np.float32).reshape(C))).to(dev)
+        D = self._ints(H, W, C, int(src.shape[0]), int(src.shape[1]), int(weighted), int(q))
+        self.L.qs_acc(src, CI, CF, o, D, wtab, *(A[n] for n in ACC_NAMES), threads=H * W)
+
+    def fin(self, A, weighted, out, wtab):
+        H, W, C = out.shape
+        self.L.qs_fin(*(A[n] for n in ACC_NAMES), wtab, out,
+                      self._ints(H, W, C, engine.MIN_TRIM_FRAMES, engine.FULL_TRIM_FRAMES, int(weighted)),
+                      threads=H * W * C)
+
+
 class _Run:
     """One stack on the card."""
 
@@ -796,6 +1013,9 @@ class _Run:
         self.slots = engine.SharedBlock.attach(p["slots"])
         self.out = engine.SharedBlock.attach(p["out"])
         self.cap = p["cap"]
+        self.steps: dict = {}                # step -> [seconds, times], on the timed frames
+        self.n_frames = self.n_acc = 0
+        self.timing = False
         # Page-lock the slots: uploads become direct DMA (about twice as fast).
         self.registered = None
         if ops.pinned_uploads:
@@ -844,19 +1064,50 @@ class _Run:
             x, np.asarray(r["y"], np.float32),
             self.h, self.w, (4, 4), 25, cfg["limit_stars"]), int(x.size)
 
+    TIME_EVERY = 16                      # one frame in 16 is timed step by step
+
+    def _step(self, name, fn, *a):
+        """fn(*a). On a timed frame the card is finished before and after, so
+        the time is this step's own: otherwise the card runs behind the Python
+        that queues its work, and a step's time lands on the next one that waits."""
+        if not self.timing:
+            return fn(*a)
+        _sync(self.torch, self.dev)
+        t = time.perf_counter()
+        r = fn(*a)
+        _sync(self.torch, self.dev)
+        s = self.steps.setdefault(name, [0.0, 0])
+        s[0] += time.perf_counter() - t
+        s[1] += 1
+        return r
+
+    def timing_report(self, idle) -> dict:
+        """ms per call of each step on the timed frames, and the seconds the
+        process waited for work (idle) over the frames it took."""
+        return {"steps": {n: (1000.0 * s[0] / s[1], s[1]) for n, s in self.steps.items() if s[1]},
+                "idle_ms": 1000.0 * float(idle) / max(1, self.n_frames), "frames": self.n_frames}
+
     def frame(self, conn, idx, slot, meta, is_ref):
+        self.n_frames += 1
+        self.timing = not is_ref and self.n_frames % self.TIME_EVERY == 2     # the reference warms up
+        try:
+            self._frame(conn, idx, slot, meta, is_ref)
+        finally:
+            self.timing = False
+
+    def _frame(self, conn, idx, slot, meta, is_ref):
         torch = self.torch
         base = slot * self.cap
         if meta["kind"] == "u16":
             view = self.slots.view((self.H, self.W), np.int16, base)
         else:
             view = self.slots.view((self.H, self.W, self.C), np.float32, base)
-        t = self.ops.upload(view)
+        t = self._step("upload", self.ops.upload, view)
         conn.send(("free", self.token, slot))
-        x = self._to_hwc(meta, t)
+        x = self._step("calibrate", self._to_hwc, meta, t)
         gray = torch.empty((self.h, self.w), dtype=torch.float32, device=self.dev)
-        self.ops.bin(x, gray, self.ds)
-        sky = self.ops.sky(x)
+        self._step("bin", self.ops.bin, x, gray, self.ds)
+        sky = self._step("sky", self.ops.sky, x)
         if is_ref:
             found = [self._points(gray, k) for k in range(len(self.ladder))]
             self.ref_stars = found[0][1]
@@ -869,7 +1120,7 @@ class _Run:
             conn.send(("acc_done", self.token, idx, 0.0, self.ref_stars,
                        float(engine.WEIGHT_TABLE[code])))
             return
-        pts, stars = self._points(gray, 0)
+        pts, stars = self._step("stars", self._points, gray, 0)
         self.held[idx] = (meta, t, sky, gray, stars)
         conn.send(("pts", self.token, idx, 0, pts))
 
@@ -879,17 +1130,23 @@ class _Run:
     def _accumulate(self, meta, t, sky, T, code):
         inv = np.linalg.inv(np.vstack([T, [0, 0, 1]]))[:2]
         off = (sky - self.ref_sky).astype(np.float32)
-        self.ops.acc(self._to_hwc(meta, t), inv, off, int(code), self.weighted, self.A, self.wtab)
+        x = self._step("calibrate", self._to_hwc, meta, t)
+        self._step("accumulate", self.ops.acc, x, inv, off, int(code), self.weighted, self.A, self.wtab)
         return off
 
     def accumulate(self, conn, idx, T):
         meta, t, sky, _gray, stars = self.held.pop(idx)
         code = engine.frame_code(stars, self.weigh)
-        self._accumulate(meta, t, sky, T, code)
+        self.n_acc += 1
+        self.timing = self.n_acc % self.TIME_EVERY == 2
+        try:
+            self._accumulate(meta, t, sky, T, code)
+        finally:
+            self.timing = False
         conn.send(("acc_done", self.token, idx, float((sky - self.ref_sky).mean()), stars,
                    float(engine.WEIGHT_TABLE[code])))
 
-    def finish(self, conn):
+    def finish(self, conn, idle=0.0):
         torch = self.torch
         self.held.clear()
         self.scratch = self.mosaic = None
@@ -900,7 +1157,7 @@ class _Run:
         cov = int(self.A["cnt"].max())
         dst = torch.from_numpy(self.out.view((self.H, self.W, self.C), np.float32))
         self.ops.download(out, dst)
-        conn.send(("result", self.token, cov))
+        conn.send(("result", self.token, cov, self.timing_report(idle)))
 
     def close(self):
         if self.registered is not None:
@@ -1070,6 +1327,13 @@ def _boot():
         except Exception as e:
             note = str(e) if isinstance(e, GpuUnavailable) else f"{type(e).__name__}: {e}"
             ops = None
+    elif dev.type == "mps":
+        try:
+            ops = _Metal(torch, dev)
+            _self_test(torch, dev, ops)
+        except Exception as e:
+            note = str(e) if isinstance(e, GpuUnavailable) else f"{type(e).__name__}: {e}"
+            ops = None
     if ops is None:
         ops = _Portable(torch, dev)
         _self_test(torch, dev, ops)
@@ -1101,10 +1365,14 @@ def _server_main(conn) -> None:
     conn.send(("ready", info))
     run = None
     todo: deque = deque()
+    idle = 0.0                          # seconds this stack has waited for work
     while True:
         try:
             while not todo or conn.poll(0):
+                t_wait = time.perf_counter() if not todo else None
                 todo.append(conn.recv())
+                if t_wait is not None:
+                    idle += time.perf_counter() - t_wait
         except (EOFError, OSError):
             break
         k = next((i for i, m in enumerate(todo) if m[0] in _FIRST), 0)
@@ -1118,6 +1386,7 @@ def _server_main(conn) -> None:
                     run.close()
                 run = None
                 run = _Run(torch, dev, ops, gd, sa, m[1], m[2])
+                idle = 0.0
                 conn.send(("begun", run.token, run.max_held, run.weighted))
             elif run is None or m[1] != run.token:
                 if m[0] == "cancel":
@@ -1131,7 +1400,7 @@ def _server_main(conn) -> None:
             elif m[0] == "drop":
                 run.held.pop(m[2], None)
             elif m[0] == "finish":
-                run.finish(conn)
+                run.finish(conn, idle)
             elif m[0] == "cancel":
                 tok = run.token
                 run.close()
@@ -1500,7 +1769,10 @@ def _stack(paths, session, ref_path, say, step, stopped, t0, masters, mdesc):
             "slots": slots.descriptor(), "out": out.descriptor()})
         result = _loop(paths, as_u16, ref_i, ref_only, (H, W), nch, ds, cfg, cap, n_slots, mdesc, session,
                        token, slots, out, futures, step, stopped, say)
-        image, cov, oks, skipped, ref_stars, room = result
+        image, cov, oks, skipped, ref_stars, room, timing = result
+        line = timing_line(timing, session.info.get("engine", ""))
+        if line:
+            say(line)
     finally:
         for f in futures:
             f.cancel()
@@ -1523,6 +1795,27 @@ def _stack(paths, session, ref_path, say, step, stopped, t0, masters, mdesc):
     return engine.make_result(image, ref_hdr, nch, oks, skipped, frames, cov, t0, say, "GPU",
                               masters, ref_path, room and engine.run_weighting(ref_stars),
                               ref_stars if room else None)
+
+
+_STEP_NAMES = (("upload", "upload"), ("calibrate", "calibrate/debayer"), ("bin", "bin"), ("sky", "sky level"),
+               ("stars", "find stars"), ("accumulate", "accumulate"))
+
+
+def timing_line(timing, engine_label="") -> str:
+    """One log line: where the GPU process spends a frame (for support: a slow
+    card shows which step, or that the card sits waiting for the CPU)."""
+    if not timing or not timing.get("steps"):
+        return ""
+    steps = timing["steps"]
+    parts = []
+    for key, name in _STEP_NAMES:
+        if key in steps:
+            ms, n = steps[key]
+            parts.append(f"{name} {ms:.1f}" + (" x2" if key == "calibrate" else ""))
+    n_timed = steps.get("upload", (0.0, 0))[1] or max((v[1] for v in steps.values()), default=0)
+    eng = f" ({engine_label})" if engine_label else ""
+    return (f"GPU steps{eng}, ms each, timed on {n_timed} frames: " + ", ".join(parts)
+            + f"; the GPU waited {timing.get('idle_ms', 0.0):.1f} ms per frame for frames or matches")
 
 
 def _reference(session, paths, ref_path, cfg, stopped, mdesc):
@@ -1725,5 +2018,6 @@ def _loop(paths, as_u16, ref_i, ref_only, hw, nch, ds, cfg, cap, n_slots, mdesc,
             finish_frame()
         elif kind == "result":
             return (np.array(out.view((H, W, nch), np.float32))[..., 0] if nch == 1 else
-                    np.array(out.view((H, W, nch), np.float32)), m[2], oks, skipped, ref_stars, room)
+                    np.array(out.view((H, W, nch), np.float32)), m[2], oks, skipped, ref_stars, room,
+                    m[3] if len(m) > 3 else None)
         pump()

@@ -28,6 +28,8 @@ from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button
 from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action, style_action_button
 
 # Memory management utilities
 from setiastro.saspro.memory_utils import (
@@ -246,6 +248,8 @@ from setiastro.saspro.torch_rejection import (
     torch_reduce_tile as _torch_reduce_tile,
     release_flat_group_ctx as _release_flat_group_ctx,
     release_esd_graphs as _release_esd_graphs,
+    band_rows_vram_cap as _band_rows_vram_cap,
+    _BAND_VRAM_FACTOR,
     _get_torch,
     _safe_inference_ctx as _safe_inference_ctx_impl,
     # Single-sourced so the numpy reducers below reject identically to the GPU
@@ -2929,6 +2933,8 @@ class ReferenceFrameReviewDialog(QDialog):
         self.scrollArea.setMinimumSize(QSize(600, 400))
         self.previewLabel = QLabel(self.tr("Reference Preview"), self)
         self.previewLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.previewLabel.setToolTip(self.tr(
+            "Scroll the mouse wheel to zoom; drag with the left mouse button to pan."))
         self.scrollArea.setWidget(self.previewLabel)
         main_layout.addWidget(self.scrollArea)
         self.scrollArea.viewport().installEventFilter(self)
@@ -2959,6 +2965,8 @@ class ReferenceFrameReviewDialog(QDialog):
         # Buttons layout for reference selection and autostretch toggle
         button_layout = QHBoxLayout()
         self.toggleAutoStretchButton = QPushButton(self.tr("Enable Autostretch"), self)
+        self.toggleAutoStretchButton.setToolTip(self.tr(
+            "Brighten the preview so faint stars and background show. Display only; the frame is not changed."))
         self.toggleAutoStretchButton.clicked.connect(self.toggleAutostretch)
         button_layout.addWidget(self.toggleAutoStretchButton)
         
@@ -3293,18 +3301,36 @@ class ReferenceFrameReviewDialog(QDialog):
         super().resizeEvent(event)
     
     def selectNewReferenceFrame(self):
-        """Open a file dialog to select a new reference frame, update preview accordingly."""
+        """Open a file dialog to select a new reference frame, update preview accordingly.
+        Use This Reference Frame then registers this run on it (the caller
+        reads ref_frame_path)."""
         new_file, _ = QFileDialog.getOpenFileName(
             self,
             self.tr("Select New Reference Frame"),
-            "",
+            os.path.dirname(self.ref_frame_path or ""),
             self.tr("FITS Files (*.fits *.fit);;All Files (*)")
         )
         if new_file:
+            prev_path, prev_img = self.ref_frame_path, self.original_image
             self.ref_frame_path = new_file
-            self.loadImageArray()          # Reload the new image
-            self.updatePreview(self.original_image)  # Update the preview
-            # Optionally, you could also update stats if needed.
+            self.original_image = None
+            try:
+                self.loadImageArray()      # Reload the new image
+            except Exception:
+                self.original_image = None
+                QMessageBox.critical(self, self.tr("Error"), self.tr("Failed to load the reference image."))
+            if self.original_image is None:
+                # Unreadable: keep the frame that was showing.
+                self.ref_frame_path, self.original_image = prev_path, prev_img
+                return
+            shown = (self._robust_preview_stretch(self.original_image)
+                     if self.autostretch_enabled else self.original_image)
+            self.updatePreview(shown, fit=True)  # Update the preview
+            # The stats were measured on the automatic pick only.
+            self.statsLabel.setText(self.tr(
+                "Selected reference: {0}\n"
+                "(Star count, eccentricity and mean were measured on the automatic pick.)"
+            ).format(os.path.basename(new_file)))
     
     def useReference(self):
         self.user_choice = "use"
@@ -3391,7 +3417,7 @@ _RECOMMENDED_STACKING = {
 
     # Calibration
     "cosmetic_enabled": True,
-    "cosmetic/custom_enable": True,
+    "cosmetic/custom_enable": True,  # legacy: its checkbox is gone, nothing reads it
     "cosmetic/hot_sigma": 10.0,
     "cosmetic/cold_sigma": 5.0,
     "cosmetic/protect_sigma": 5.0,
@@ -3533,6 +3559,10 @@ _SM_DEF_MAXOBJS = _RECOMMENDED_STACKING["mfdeconv/star_mask/max_objs"]
 _SM_DEF_KEEPF = _RECOMMENDED_STACKING["mfdeconv/star_mask/keep_floor"]
 _SM_DEF_ES = _RECOMMENDED_STACKING["mfdeconv/star_mask/ellipse_scale"]
 _VM_DEF_STRIDE = _RECOMMENDED_STACKING["mfdeconv/varmap/sample_stride"]
+# Cosmetic Hot σ / Cold σ fallbacks come from the same table: with the keys
+# missing, the settings dialog showed 5.0 / 5.0 while calibration ran 3.0 / 3.0.
+_COSM_DEF_HOT = _RECOMMENDED_STACKING["cosmetic/hot_sigma"]
+_COSM_DEF_COLD = _RECOMMENDED_STACKING["cosmetic/cold_sigma"]
 
 
 def _fmt_mf_tol(v) -> str:
@@ -3664,6 +3694,24 @@ def compute_safe_chunk(height, width, N, channels, dtype, pref_h, pref_w):
 
     rows = min(int(pref_h), ram_rows)
     return _band_shape(rows, height, width)
+
+def _fit_band_to_vram(chunk_h, N, width, channels, log=None, algo=None):
+    """chunk_h, lowered when one GPU band of N frames would not fit in free VRAM.
+
+    For GPU integration only: compute_safe_chunk sizes the band for host RAM,
+    this for the card. "Rows per pass" is one number for every group, so a
+    value right for a 30-frame group can be 100x too big for a 3000-frame one;
+    the depth is only known here. See torch_rejection.band_rows_vram_cap.
+    """
+    cap, free_b = _band_rows_vram_cap(N, width, channels, algo)
+    if cap is None or cap >= int(chunk_h):
+        return int(chunk_h)
+    if log is not None:
+        need = float(N) * float(chunk_h) * float(width) * float(channels) * 4.0 * _BAND_VRAM_FACTOR
+        log(f"🔧 GPU band lowered from {int(chunk_h)} to {cap} rows: {N} frames × "
+            f"{width}px × {channels}ch would need ~{need / 2**30:.1f} GB of VRAM "
+            f"per band, {free_b / 2**30:.1f} GB free")
+    return cap
 
 def compute_safe_chunk_low_ram(height, width, N, channels, dtype, pref_h, pref_w):
     """ROW-BAND MODE, low-RAM seek reader.
@@ -4083,6 +4131,14 @@ class _SimplePickDialog(QDialog):
         self.view.viewport().setCursor(QCursor(CursorShape.ArrowCursor))
         v.addWidget(self.view)
 
+        hint = QLabel(self.tr(
+            "Left-click the center of the comet's nucleus on the image; a green circle "
+            "marks the spot (click again to move it), then click OK. Ctrl+wheel (Cmd+wheel "
+            "on a Mac) zooms at the cursor; the wheel alone scrolls."))
+        hint.setWordWrap(True)
+        soft_text(hint)
+        v.addWidget(hint)
+
         # pixmap item that holds the image
         self.pix_item = QGraphicsPixmapItem()
         self.scene.addItem(self.pix_item)
@@ -4122,6 +4178,8 @@ class _SimplePickDialog(QDialog):
 
         self.btn_st = QPushButton(self.tr("Enable Autostretch"))
         self.btn_st.setCheckable(True)
+        self.btn_st.setToolTip(self.tr(
+            "Brighten the display so a faint comet shows. Display only; the frame is not changed."))
         self.btn_st.toggled.connect(self._toggle_autostretch)
         row.addWidget(self.btn_st)
 
@@ -4217,6 +4275,14 @@ class _SimplePickDialog(QDialog):
     def _place_marker_at(self, x, y):
         self.marker.setPos(QPointF(x, y))
         self.marker.setVisible(True)
+
+    def accept(self):
+        # OK with no click would seed the comet at the image corner (0, 0).
+        if self._marker_xy is None:
+            point_at(self.view, self.tr(
+                "Click the comet's nucleus on the image first; a green circle marks the spot."))
+            return
+        super().accept()
 
     def point(self):
         """Return (x, y) in native image coordinates (float), or (0.0, 0.0) if none."""
@@ -8015,7 +8081,8 @@ class SubRejectionDialog(QDialog):
 
         # Filter dropdown
         filter_row = QHBoxLayout()
-        filter_row.addWidget(QLabel(self.tr("Filter:")))
+        filter_lbl = QLabel(self.tr("Filter:"))
+        filter_row.addWidget(filter_lbl)
         self._filter_combo = QComboBox()
         for fname in self._filter_names:
             n = len(self._per_filter[fname]["fps"])
@@ -8024,6 +8091,11 @@ class SubRejectionDialog(QDialog):
             )
         self._filter_combo.currentIndexChanged.connect(self._on_filter_changed)
         self._filter_combo.setMinimumWidth(240)
+        _filter_tip = self.tr(
+            "Which filter's subs the plot shows. Each filter has its own threshold, "
+            "kept while you switch; Apply uses every filter's.")
+        filter_lbl.setToolTip(_filter_tip)
+        self._filter_combo.setToolTip(_filter_tip)
         filter_row.addWidget(self._filter_combo)
         filter_row.addStretch(1)
         v.addLayout(filter_row)
@@ -8065,6 +8137,9 @@ class SubRejectionDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
         bb.button(QDialogButtonBox.StandardButton.Ok).setText(self.tr("Apply"))
+        bb.button(QDialogButtonBox.StandardButton.Ok).setToolTip(self.tr(
+            "Leave the red subs of every filter out of this stack (weight 0; the files "
+            "stay on disk) and carry on. Cancel stacks every sub."))
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         btn_row.addWidget(bb)
@@ -8076,13 +8151,14 @@ class SubRejectionDialog(QDialog):
         """Refresh the instructions + button labels for the current mode."""
         if self._mode == "simple":
             self._instr_label.setText(self.tr(
-                "Each dot is one sub in the selected filter (x-axis = rank, "
-                "lowest-scored on the left). Drag the solid red line to set a "
-                "rejection threshold — subs below the line are excluded from "
-                "the integration (weight = 0, file untouched on disk). The "
-                "dashed guides are the median and ±1σ / ±2σ / ±3σ (robust MAD). "
-                "Thresholds are remembered per filter; switch filters in the "
-                "dropdown above. Click a dot to see which sub it is."
+                "Each dot is one sub of this filter, sorted from lowest score "
+                "(left) to highest. Drag the solid red line up or down with the "
+                "left mouse button, or type a value in the Reject below box: "
+                "subs below the line turn red and are left out of the stack "
+                "(weight 0; the files stay on disk). The dashed lines are the "
+                "median and ±1σ / ±2σ / ±3σ (robust MAD). Each filter keeps its "
+                "own line: switch filters in the dropdown above. Click a dot to "
+                "see which sub it is."
             ))
             self._reset_btn.setText(self.tr("Reset to Default"))
             self._reset_btn.setToolTip(self.tr(
@@ -8103,12 +8179,14 @@ class SubRejectionDialog(QDialog):
                 ))
         else:
             self._instr_label.setText(self.tr(
-                "Six scatter plots per filter: FWHM, Eccentricity, Background, "
-                "Star Count, Noise, and Weighted Score. Each panel's dots are "
-                "sorted by THAT panel's metric and get their own draggable red "
-                "threshold line. A sub is rejected if it crosses the threshold "
-                "on ANY panel (OR). Rejected subs show red on every panel so "
-                "you can trace WHY. Click a dot for its full metric read-out."
+                "Six plots per filter: FWHM, Eccentricity, Background, Star "
+                "Count, Noise and Weighted Score, each with its dots sorted by "
+                "its own value. Drag each solid red line up or down with the "
+                "left mouse button, or type a value in the box under its plot. "
+                "On FWHM, Eccentricity, Background and Noise the subs above the "
+                "line are rejected; on Star Count and Weighted Score, the subs "
+                "below it. A sub rejected on any plot turns red on every plot, "
+                "so you can see why. Click a dot for its full read-out."
             ))
             self._reset_btn.setText(self.tr("Reset All (this filter)"))
             self._reset_btn.setToolTip(self.tr(
@@ -8311,6 +8389,10 @@ class SubRejectionDialog(QDialog):
             pen=pg.mkPen((235, 60, 60, 230), width=2),
             bounds=[_plo, _phi],
         )
+        thresh_line.setToolTip(
+            self.tr("Drag up or down to set the threshold: subs above the line are rejected.")
+            if higher_worse else
+            self.tr("Drag up or down to set the threshold: subs below the line are rejected."))
         thresh_line.sigPositionChanged.connect(self._refresh_colors)
         plot.addItem(thresh_line)
 
@@ -8333,9 +8415,10 @@ class SubRejectionDialog(QDialog):
         spin.setRange(-1e9 if _plo is None else float(_plo),
                       1e9 if _phi is None else float(_phi))
         spin.set_precision_for(values, thresh_line.value())
-        spin.setToolTip(self.tr(
-            "Type an exact threshold; it applies on Enter or when you leave the box."
-        ))
+        _spin_tip = self.tr(
+            "Type an exact threshold; the red line moves to it. It applies on Enter "
+            "or when you leave the box.")
+        spin.setToolTip(_spin_tip)
         spin.valueChanged.connect(lambda v, _ln=thresh_line: _ln.setPos(float(v)))
         thresh_line.sigPositionChanged.connect(
             lambda ln, _sp=spin: _sp.show_value(ln.value()))
@@ -8346,8 +8429,10 @@ class SubRejectionDialog(QDialog):
         pv.setSpacing(2)
         pv.addWidget(plot, 1)
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Reject above:") if higher_worse
-                             else self.tr("Reject below:")))
+        spin_lbl = QLabel(self.tr("Reject above:") if higher_worse
+                          else self.tr("Reject below:"))
+        spin_lbl.setToolTip(_spin_tip)
+        row.addWidget(spin_lbl)
         row.addWidget(spin)
         row.addStretch(1)
         pv.addLayout(row)
@@ -8669,7 +8754,8 @@ class FlatStrengthPreviewDialog(QDialog):
 
         # ── strength row ──────────────────────────────────────────────
         top = QHBoxLayout()
-        top.addWidget(QLabel(self.tr("Flat strength:")))
+        strength_lbl = QLabel(self.tr("Flat strength:"))
+        top.addWidget(strength_lbl)
 
         self.sld_strength = QSlider(Qt.Orientation.Horizontal)
         self.sld_strength.setRange(0, 200)
@@ -8677,6 +8763,12 @@ class FlatStrengthPreviewDialog(QDialog):
         self.sld_strength.setTickInterval(25)
         self.sld_strength.setTickPosition(QSlider.TickPosition.TicksBelow)
         self.sld_strength.setMinimumWidth(260)
+        _strength_tip = self.tr(
+            "How strongly the master flat corrects this group: 1.00 = normal, 0 = no flat, "
+            "2.00 = double. Lower it if corners come out brighter than the center, raise it "
+            "if vignetting remains.")
+        strength_lbl.setToolTip(_strength_tip)
+        self.sld_strength.setToolTip(_strength_tip)
         top.addWidget(self.sld_strength, 1)
 
         self.lbl_strength = QLabel("1.00")
@@ -8705,13 +8797,12 @@ class FlatStrengthPreviewDialog(QDialog):
 
         # ── hint ──────────────────────────────────────────────────────
         hint = QLabel(self.tr(
-            "Drag the yellow line to compare.  "
-            "Scroll to zoom.  Drag to pan.  "
-            "Strength 1.0 = normal flat.  "
-            "0.0 = no correction.  "
-            "2.0 = doubled correction."
+            "Left of the yellow line: no flat. Right of it: the flat at the strength "
+            "above. Drag the yellow line with the left mouse button to compare; drag "
+            "anywhere else to pan; scroll the mouse wheel to zoom. "
+            "Strength 1.0 = normal flat, 0.0 = no correction, 2.0 = doubled correction."
         ))
-        hint.setStyleSheet("color: #888; font-size: 11px;")
+        soft_text(hint, "font-size: 11px;")
         hint.setWordWrap(True)
         root.addWidget(hint)
 
@@ -8720,6 +8811,10 @@ class FlatStrengthPreviewDialog(QDialog):
         btn_reset       = QPushButton(self.tr("Reset to 1.0"))
         self.btn_ok     = QPushButton(self.tr("Apply to group"))
         self.btn_cancel = QPushButton(self.tr("Skip flat for group"))
+        self.btn_ok.setToolTip(self.tr(
+            "Calibrate this group's lights with the flat at the strength shown."))
+        self.btn_cancel.setToolTip(self.tr(
+            "Calibrate this group's lights without any flat (dark subtraction still applies)."))
         self.btn_ok.setDefault(True)
         btn_reset.clicked.connect(lambda: self.sld_strength.setValue(100))
         self.btn_ok.clicked.connect(self.accept)
@@ -8975,6 +9070,7 @@ class StackingSuiteDialog(QDialog):
 
         self._cfa_for_this_run = None  # None = follow checkbox; True/False = override for this run
         self._debayer_method_for_this_run = None  # None = follow the Debayer dropdown / saved setting; else force this token
+        self._pixfrac_for_this_run = None  # None = the saved drop shrink; else this run's raised value
         self._platesolve_signal.connect(self._platesolve_slot, Qt.ConnectionType.BlockingQueuedConnection)
         # Debounced progress (alignment)
         self._align_prog_timer = QTimer(self)
@@ -9187,7 +9283,9 @@ class StackingSuiteDialog(QDialog):
         # Header row
         self.wrench_button = QPushButton()
         self.wrench_button.setIcon(QIcon(self._wrench_path))
-        self.wrench_button.setToolTip(self.tr("Set Stacking Directory & Sigma Clipping"))
+        self.wrench_button.setToolTip(self.tr(
+            "Stacking Settings: stacking folder, profiles, alignment, normalization, "
+            "drizzle, rejection, cosmetic correction and performance."))
         self.wrench_button.clicked.connect(lambda: self.open_stacking_settings(origin="stacking"))
         self.wrench_button.setStyleSheet("""
             QPushButton {
@@ -9219,7 +9317,9 @@ class StackingSuiteDialog(QDialog):
 
         self.change_dir_btn = QToolButton(self)
         self.change_dir_btn.setText(self.tr("Change…"))
-        self.change_dir_btn.setToolTip(self.tr("Choose a different stacking directory"))
+        self.change_dir_btn.setToolTip(self.tr(
+            "Choose the stacking folder, where calibrated frames, masters and every stage "
+            "of the stack are saved. Changing it restarts the Stacking Suite."))
         self.change_dir_btn.clicked.connect(self.select_stacking_directory)
         header_row.addWidget(self.change_dir_btn)
 
@@ -9688,6 +9788,64 @@ class StackingSuiteDialog(QDialog):
         self.create_master_flat()
         self._refresh_quick_stack_summary_later()
 
+    # -- Guidance: tooltips shared by two buttons, and "do this first" hints --
+    def _cleanup_tooltip(self) -> str:
+        return self.tr(
+            "Delete temporary files from the stacking folder (the Normalized_Images folder "
+            "and loose .dat, .npy and .tmp files) to free disk space. A list is shown to "
+            "confirm first; calibrated, aligned and master frames are kept.")
+
+    def _register_btn_tip(self) -> str:
+        return self.tr(
+            "Measure every frame in the list above, pick a reference, then normalize, align "
+            "and stack them into one master light per group, saved in Master_Light.")
+
+    def _recurse_tooltip(self) -> str:
+        return self.tr(
+            "Add Directory also scans subfolders, skipping SASpro's own output folders "
+            "(Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs.")
+
+    def _auto_session_tooltip(self) -> str:
+        return self.tr(
+            "On: each frame's session is the night it was shot (from DATE-OBS, local time), "
+            "or failing that its folder name, so lights get flats from their own night. "
+            "Off: Manual Session names it. Shared by the Darks, Flats and Lights tabs.")
+
+    def _manual_session_tooltip(self) -> str:
+        return self.tr(
+            "Used when Auto-detect session is off: a frame's session is the nearest folder "
+            "in its path that contains this word (NIGHT finds NIGHT1, NIGHT2), or the word "
+            "itself when none does. Shared by the Flats and Lights tabs.")
+
+    def _remove_selected_tooltip(self) -> str:
+        return self.tr(
+            "Remove the selected rows from this list (a group row removes everything in it). "
+            "Files on disk are not touched. Ctrl+click (Cmd+click on a Mac) or Shift+click "
+            "selects several rows.")
+
+    def _on_pipeline_tab(self) -> bool:
+        try:
+            return self.tabs.currentWidget() is self.quick_stack_tab
+        except Exception:
+            return False
+
+    def _select_rows_hint(self) -> str:
+        return self.tr(
+            "Click a row to select it; Ctrl+click (Cmd+click on a Mac) adds rows and "
+            "Shift+click selects a range.")
+
+    def _point_at_empty_reg_list(self):
+        """Register / Integrate found no frames: show where they come from."""
+        if self._on_pipeline_tab():
+            point_at(self.qs_cal_card.primary_btn, self.tr(
+                "There are no calibrated lights to stack yet. Load your lights in step 3, "
+                "then click Calibrate Lights."))
+        else:
+            point_at(self.add_reg_files_btn, self.tr(
+                "The Calibrated Light Frames list is empty. Calibrate your lights on the "
+                "Lights tab first, or click Add Light Files to add frames that are already "
+                "calibrated."))
+
     def create_quick_stack_tab(self):
         tab = QWidget()
         root = QVBoxLayout(tab)
@@ -9783,6 +9941,7 @@ class StackingSuiteDialog(QDialog):
         root.addLayout(bottom_row)
 
         cleanup_btn = QPushButton(self.tr("🗑️ Clean Up Intermediate Files"))
+        cleanup_btn.setToolTip(self._cleanup_tooltip())
         cleanup_btn.setStyleSheet("""
             QPushButton {
                 background-color: #3a3a3a;
@@ -9828,6 +9987,10 @@ class StackingSuiteDialog(QDialog):
 
         # ── Full Pipeline button ─────────────────────────────────────────────
         pipeline_btn = QPushButton(self.tr("🚀 Run Full Pipeline (Darks → Flats → Calibrate → Register → Integrate)"))
+        pipeline_btn.setToolTip(self.tr(
+            "In one run: build master darks and flats from any raw darks and flats "
+            "loaded, calibrate the lights, then register and integrate them. Load "
+            "your lights first."))
         pipeline_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF4500;
@@ -9869,6 +10032,38 @@ class StackingSuiteDialog(QDialog):
         self.qs_reg_card.secondaryRequested.connect(self.integrate_registered_images)
         self.qs_reg_card.advancedRequested.connect(lambda: self.tabs.setCurrentWidget(self.image_integration_tab))
 
+        # Tooltips: what each card button does, in the terms of the full tabs.
+        self.qs_darks_card.primary_btn.setToolTip(self.tr(
+            "Add raw dark frames (flat darks and bias frames too) to the Darks tab."))
+        self.qs_darks_card.secondary_btn.setToolTip(self.tr(
+            "Add master darks you already have (FITS or XISF)."))
+        self.qs_darks_card.tertiary_btn.setToolTip(self.tr(
+            "Combine the loaded raw darks into master darks, as Turn Those Darks Into "
+            "Master Darks on the Darks tab does."))
+        self.qs_flats_card.primary_btn.setToolTip(self.tr(
+            "Add raw flat frames to the Flats tab."))
+        self.qs_flats_card.secondary_btn.setToolTip(self.tr(
+            "Add master flats you already have (FITS or XISF)."))
+        self.qs_flats_card.tertiary_btn.setToolTip(self.tr(
+            "Combine the loaded raw flats into master flats, dark-subtracted first, as Turn "
+            "Those Flats Into Master Flats on the Flats tab does."))
+        self.qs_lights_card.primary_btn.setToolTip(self.tr(
+            "Choose light frames to add to the Lights tab."))
+        self.qs_lights_card.secondary_btn.setToolTip(self.tr(
+            "Add every frame in a folder (and its subfolders when Recurse subfolders is on). "
+            "Darks and flats found there are offered to their own tabs."))
+        self.qs_cal_card.primary_btn.setToolTip(self.tr(
+            "Subtract each group's master dark and divide by its master flat (plus "
+            "cosmetic correction when it is on), saving the results in the Calibrated folder."))
+        self.qs_cal_card.secondary_btn.setToolTip(self.tr(
+            "Recount the frames and masters shown on these cards."))
+        self.qs_reg_card.primary_btn.setToolTip(self.tr(
+            "Align the calibrated lights to a reference frame and stack them into a master "
+            "light, as Register and Integrate Images on the Image Integration tab does."))
+        self.qs_reg_card.secondary_btn.setToolTip(self.tr(
+            "Stack frames that are already aligned, without registering again, as Skip "
+            "Registration and Integrate does."))
+
         return tab
 
     def _run_full_pipeline(self):
@@ -9878,11 +10073,9 @@ class StackingSuiteDialog(QDialog):
             or (hasattr(self, "light_tree") and self.light_tree.topLevelItemCount() > 0)
         )
         if not has_lights:
-            QMessageBox.warning(
-                self,
-                self.tr("Full Pipeline"),
-                self.tr("No light frames are loaded.\n\nPlease load your light frames first.")
-            )
+            point_at(self.qs_lights_card.primary_btn, self.tr(
+                "No light frames are loaded. Click Load Lights (or Load Light Folder), "
+                "then run the pipeline again."))
             return
 
         # Enable auto-register so calibration hands off automatically
@@ -9966,6 +10159,7 @@ class StackingSuiteDialog(QDialog):
 
         self.update_status(("🚀 Full Pipeline: calibrating lights "
             "→ will auto-register & integrate on completion…"))
+        self._pipeline_quiet_unmatched = True   # unmatched masters: log only
         self.calibrate_lights()
 
     def _cleanup_temp_files(self):
@@ -9973,8 +10167,9 @@ class StackingSuiteDialog(QDialog):
 
         stacking_dir = getattr(self, "stacking_directory", None)
         if not stacking_dir or not os.path.isdir(stacking_dir):
-            QMessageBox.warning(self, self.tr("Clean Up"),
-                self.tr("No stacking directory is set. Please run a stack first."))
+            point_at(self.change_dir_btn, self.tr(
+                "No stacking folder is set (or it no longer exists), so there is nothing to "
+                "clean up. Click Change… to choose the folder your stack was saved in."))
             return
 
         # Inventory what will be deleted before asking
@@ -10070,6 +10265,10 @@ class StackingSuiteDialog(QDialog):
         )
         btns.accepted.connect(confirm_dlg.accept)
         btns.rejected.connect(confirm_dlg.reject)
+        _del_btn = btns.button(QDialogButtonBox.StandardButton.Yes)
+        _del_btn.setText(self.tr("Delete"))
+        style_action_button(_del_btn, "risky")
+        btns.button(QDialogButtonBox.StandardButton.No).setText(self.tr("Keep Files"))
         btns.button(QDialogButtonBox.StandardButton.No).setDefault(True)
         dlg_lay.addWidget(btns)
 
@@ -10157,6 +10356,7 @@ class StackingSuiteDialog(QDialog):
 
             self.update_status(("🚀 Full Pipeline: calibrating lights "
                 "→ will auto-register & integrate on completion…"))
+            self._pipeline_quiet_unmatched = True   # unmatched masters: log only
             self.calibrate_lights()
             # calibrate_lights → auto_register_after_calibration_cb handles the rest
 
@@ -10873,9 +11073,12 @@ class StackingSuiteDialog(QDialog):
             "restart the Stacking Suite.\n\n"
             "(Your local stacking directory is left unchanged.)"
         )
-        if QMessageBox.question(dialog, self.tr("Import settings"), msg,
-                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-                                ) != QMessageBox.StandardButton.Yes:
+        if ask_action(dialog, self.tr("Import settings"), msg, [
+                Action("import", self.tr("Import and Restart"), "risky",
+                       self.tr("Replaces your current stacking settings with the file's "
+                               "and restarts the Stacking Suite."))],
+                icon="question",
+                cancel_label=self.tr("Keep Current Settings")) != "import":
             return
 
         applied = 0
@@ -11034,7 +11237,7 @@ class StackingSuiteDialog(QDialog):
             QMessageBox.information(parent, self.tr("Reset"), self.tr(
                 "A stacking run is in progress. Reset is available once it has finished."))
             return False
-        return QMessageBox.question(
+        return ask_action(
             parent, self.tr("Reset Stacking Settings"), self.tr(
                 "Reset every stacking setting to its factory default?\n\n"
                 "This covers this window and the options on the Stacking Suite's "
@@ -11044,8 +11247,11 @@ class StackingSuiteDialog(QDialog):
                 "reference frames, your saved profiles, and what Optimize… "
                 "measured. A grouping tolerance is kept while frames are "
                 "grouped by it."),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes
+            [Action("reset", self.tr("Reset to Factory Defaults"), "risky",
+                    self.tr("Your current stacking settings are replaced; this can't "
+                            "be undone unless they are saved in a profile."))],
+            icon="question",
+            cancel_label=self.tr("Keep Current Settings")) == "reset"
 
     def _reset_stacking_to_factory(self) -> None:
         """Factory Reset (see above). The caller checks for a running job."""
@@ -11187,6 +11393,22 @@ class StackingSuiteDialog(QDialog):
         btn_delete = QPushButton(self.tr("Delete"))
         btn_export = QPushButton(self.tr("Export…"))
         btn_import = QPushButton(self.tr("Import…"))
+        _prof_tip = self.tr(
+            "Saved sets of every stacking setting. Pick one here, then click Load to use it.")
+        prof_label.setToolTip(_prof_tip)
+        self.profile_combo.setToolTip(_prof_tip)
+        btn_new.setToolTip(self.tr(
+            "Save the settings in use now (as of the last OK) as a new profile."))
+        btn_save.setToolTip(self.tr(
+            "Overwrite the selected profile with the settings in use now (as of the last OK)."))
+        btn_load.setToolTip(self.tr(
+            "Replace every stacking setting with the selected profile and restart the "
+            "Stacking Suite."))
+        btn_export.setToolTip(self.tr(
+            "Save the stacking settings in use now to a .json file, to back up or share."))
+        btn_import.setToolTip(self.tr(
+            "Load stacking settings from a .json file made with Export, then restart the "
+            "Stacking Suite. Your stacking folder is kept."))
         prof_layout.addWidget(prof_label)
         prof_layout.addWidget(self.profile_combo, 1)
         prof_layout.addWidget(btn_new)
@@ -11246,17 +11468,20 @@ class StackingSuiteDialog(QDialog):
         def _on_load_profile():
             name = self.profile_combo.currentText().strip()
             if not name:
-                QMessageBox.warning(dialog, self.tr("No profile selected"),
-                                    self.tr("Please choose a profile to load."))
+                point_at(self.profile_combo, self.tr(
+                    "Pick a profile in this list first, then click Load."))
                 return
 
             # Confirm, since this will overwrite current stacking settings.
             msg = (self.tr("Load profile '{0}'?\n\n"
                 "This will overwrite the current stacking configuration "
                 "and restart the Stacking Suite.").format(name))
-            if QMessageBox.question(dialog, self.tr("Load profile"), msg,
-                                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-                                    ) != QMessageBox.StandardButton.Yes:
+            if ask_action(dialog, self.tr("Load profile"), msg, [
+                    Action("load", self.tr("Load and Restart"), "risky",
+                           self.tr("Replaces your current stacking settings with the "
+                                   "profile's and restarts the Stacking Suite."))],
+                    icon="question",
+                    cancel_label=self.tr("Keep Current Settings")) != "load":
                 return
 
             # Copy profile → stacking/* and restart
@@ -11269,12 +11494,14 @@ class StackingSuiteDialog(QDialog):
             name = self.profile_combo.currentText().strip()
             if not name:
                 return
-            if QMessageBox.question(
+            if ask_action(
                 dialog,
                 self.tr("Delete profile"),
                 self.tr("Delete stacking profile '{0}'?").format(name),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-            ) != QMessageBox.StandardButton.Yes:
+                [Action("delete", self.tr("Delete Profile"), "risky",
+                        self.tr("Removes the saved profile. This can't be undone."))],
+                icon="question",
+                cancel_label=self.tr("Keep Profile")) != "delete":
                 return
             self._delete_stacking_profile(name)
             _refresh_profile_combo()
@@ -11295,6 +11522,13 @@ class StackingSuiteDialog(QDialog):
         cols.addSpacing(12)
         cols.addLayout(right_col, 1)
 
+        def _tip(form, field, text):
+            """Tooltip on a form field and on the row label naming it."""
+            field.setToolTip(text)
+            lab = form.labelForField(field)
+            if lab is not None:
+                lab.setToolTip(text)
+
         # ========== LEFT COLUMN ==========
         # --- General ---
         gb_general = QGroupBox(self.tr("General"))
@@ -11308,6 +11542,11 @@ class StackingSuiteDialog(QDialog):
         btn_browse.clicked.connect(lambda: self._choose_dir_into(dir_edit))
         dir_row.addWidget(dir_edit, 1)
         dir_row.addWidget(btn_browse)
+        _dir_tip = self.tr(
+            "Folder where calibrated frames, masters and every stage of the stack are saved. "
+            "Changing it restarts the Stacking Suite when you click OK.")
+        dir_edit.setToolTip(_dir_tip)
+        btn_browse.setToolTip(_dir_tip)
         fl_general.addRow(QLabel(self.tr("Stacking Directory:")), QWidget())
         fl_general.addRow(dir_row)
 
@@ -11502,12 +11741,11 @@ class StackingSuiteDialog(QDialog):
         self.temp_group_step_spin.setValue(
             self.settings.value("stacking/temp_group_step", 1.0, type=float)
         )
-        self.temp_group_step_spin.setToolTip(
-            self.tr("Temperature grouping tolerance in °C.\n"
-                    "Frames within ±step are grouped together.\n"
-                    "Set 0 to disable temperature-based grouping.")
-        )
         fl_general.addRow(self.tr("Temp grouping step (°C):"), self.temp_group_step_spin)
+        _tip(fl_general, self.temp_group_step_spin, self.tr(
+            "Darks are grouped by sensor temperature rounded to the nearest multiple of "
+            "this step: at 1.0, darks at -9.6 and -10.4 °C make one master. 0 = ignore "
+            "temperature."))
 
         # --- Distortion / Transform model ---
         # --- Distortion / Transform model ---
@@ -11537,6 +11775,12 @@ class StackingSuiteDialog(QDialog):
         }
         self.align_model_combo.setCurrentIndex(_model_to_idx.get(_saved_model, 0))
         disto_form.addRow(self.tr("Model:"), self.align_model_combo)
+        _tip(disto_form, self.align_model_combo, self.tr(
+            "Shape of the transform fitted to each frame. Affine (shift, rotation, scale, "
+            "shear) suits frames from one setup. No Distortion allows only shift, rotation "
+            "and scale. Homography "
+            "adds perspective (tilt). Polynomial 3/4 adds a curved fit for wide-field edge "
+            "distortion."))
 
         # Shared
         self.align_max_cp = QSpinBox()
@@ -11563,6 +11807,10 @@ class StackingSuiteDialog(QDialog):
         self.h_ransac_reproj.setValue(self.settings.value("stacking/align/h_reproj", 3.0, type=float))
         self._h_label = QLabel(self.tr("RANSAC reproj (px):"))
         disto_form.addRow(self._h_label, self.h_ransac_reproj)
+        _tip(disto_form, self.h_ransac_reproj, self.tr(
+            "Match tolerance in pixels: a star farther than this from its fitted position "
+            "is ignored as a bad match. Default 3; raise it for large, soft stars. Used by "
+            "Homography and No Distortion."))
 
         def _toggle_disto_rows():
             m = self.align_model_combo.currentIndex()
@@ -11623,7 +11871,10 @@ class StackingSuiteDialog(QDialog):
         self.accept_shift_spin.setRange(0.0, 50.0)
         self.accept_shift_spin.setDecimals(2)
         self.accept_shift_spin.setSingleStep(0.1)
-        self.accept_shift_spin.setToolTip(self.tr("Reject a frame if its residual shift exceeds this many pixels after alignment."))
+        self.accept_shift_spin.setToolTip(self.tr(
+            "Accurate mode only: a frame whose last refinement pass still moved it by more "
+            "than this many pixels is dropped as not aligned. Ignored in Fast mode and for "
+            "comet stacks."))
         self.accept_shift_spin.setValue(
             self.settings.value("stacking/accept_shift_px", 2.0, type=float)
         )
@@ -11701,9 +11952,10 @@ class StackingSuiteDialog(QDialog):
         self.align_limit_stars_spin.setValue(
             self.settings.value("stacking/align/limit_stars", 100, type=int)
         )
-        self.align_limit_stars_spin.setToolTip(
-            self.tr("Caps Astroalign max_control_points (typical 500–1500). Lower = faster, higher = more robust.")
-        )
+        self.align_limit_stars_spin.setToolTip(self.tr(
+            "Most stars used to match each frame to the reference, and the star count Auto "
+            "threshold aims for. Lower = faster; higher = more robust in sparse or "
+            "distorted fields."))
         fl_align.addRow(self.tr("Max stars:"), self.align_limit_stars_spin)
 
         # Warp interpolation kernel — the final full-resolution resample.
@@ -11782,6 +12034,10 @@ class StackingSuiteDialog(QDialog):
         self.mf_eng_normal_rb = QRadioButton(self.tr("Normal"))
         self.mf_eng_cudnn_rb  = QRadioButton(self.tr("Normal (cuDNN-free)"))
         self.mf_eng_sport_rb  = QRadioButton(self.tr("High-Octane (Let ’er rip)"))
+        self.mf_eng_cudnn_rb.setToolTip(self.tr(
+            "Fallback for older CUDA setups where the Normal engine fails: runs without cuDNN."))
+        self.mf_eng_sport_rb.setToolTip(self.tr(
+            "The fastest MFDeconv engine, for maximum throughput."))
 
         # restore from settings (default: the recommended engine)
         _saved_eng = (self.settings.value("stacking/mfdeconv/engine", _RECOMMENDED_STACKING["mfdeconv/engine"], type=str) or "normal").lower()
@@ -11822,6 +12078,9 @@ class StackingSuiteDialog(QDialog):
         # master enable
         self.chk_poly2 = QCheckBox(self.tr("Remove background gradient (ABE Poly²)"))
         self.chk_poly2.setChecked(self.settings.value("stacking/grad_poly2/enabled", False, type=bool))
+        self.chk_poly2.setToolTip(self.tr(
+            "Fit a smooth 2nd-order background to each frame and remove it before "
+            "integration, so frames with different sky gradients stack cleanly."))
         fl_ng.addRow(self.chk_poly2)
 
         # mode (subtract vs divide)
@@ -11830,23 +12089,35 @@ class StackingSuiteDialog(QDialog):
         _saved_mode = self.settings.value("stacking/grad_poly2/mode", "subtract")
         self.grad_mode_combo.setCurrentIndex(0 if _saved_mode.lower() != "divide" else 1)
         fl_ng.addRow(self.tr("Mode:"), self.grad_mode_combo)
+        _tip(fl_ng, self.grad_mode_combo, self.tr(
+            "Subtract: for added glow such as light pollution or moonlight. Divide: for "
+            "dimming such as vignetting the flats missed."))
 
         # ABE-style controls
         self.grad_samples_spin = QSpinBox()
         self.grad_samples_spin.setRange(20, 600)
         self.grad_samples_spin.setValue(self.settings.value("stacking/grad_poly2/samples", 120, type=int))
         fl_ng.addRow(self.tr("Sample points:"), self.grad_samples_spin)
+        _tip(fl_ng, self.grad_samples_spin, self.tr(
+            "Number of background patches sampled in each frame for the fit. More = steadier "
+            "fit, slower."))
 
         self.grad_downsample_spin = QSpinBox()
         self.grad_downsample_spin.setRange(1, 16)
         self.grad_downsample_spin.setValue(self.settings.value("stacking/grad_poly2/downsample", 6, type=int))
         fl_ng.addRow(self.tr("Downsample (AREA):"), self.grad_downsample_spin)
+        _tip(fl_ng, self.grad_downsample_spin, self.tr(
+            "Each frame is shrunk by this factor (area average) before the fit. Higher = "
+            "faster; the fitted background is smooth either way."))
 
         self.grad_patch_spin = QSpinBox()
         self.grad_patch_spin.setRange(5, 51)
         self.grad_patch_spin.setSingleStep(2)
         self.grad_patch_spin.setValue(self.settings.value("stacking/grad_poly2/patch_size", 15, type=int))
         fl_ng.addRow(self.tr("Patch size (small):"), self.grad_patch_spin)
+        _tip(fl_ng, self.grad_patch_spin, self.tr(
+            "Size of each sample patch, in pixels of the shrunk frame. Larger patches average "
+            "out more noise."))
 
         self.grad_min_strength = QDoubleSpinBox()
         self.grad_min_strength.setRange(0.0, 0.20)
@@ -11854,6 +12125,9 @@ class StackingSuiteDialog(QDialog):
         self.grad_min_strength.setSingleStep(0.005)
         self.grad_min_strength.setValue(self.settings.value("stacking/grad_poly2/min_strength", 0.01, type=float))
         fl_ng.addRow(self.tr("Skip if strength <"), self.grad_min_strength)
+        _tip(fl_ng, self.grad_min_strength, self.tr(
+            "A frame is left unchanged when its fitted gradient spans less than this "
+            "fraction of its background level (0.010 = 1%)."))
 
         # division-only gain clip
         self.grad_gain_lo = QDoubleSpinBox()
@@ -11863,6 +12137,11 @@ class StackingSuiteDialog(QDialog):
         self.grad_gain_hi.setRange(1.0, 25.0); self.grad_gain_hi.setDecimals(1); self.grad_gain_hi.setSingleStep(0.5)
         self.grad_gain_hi.setValue(self.settings.value("stacking/grad_poly2/gain_hi", 5.0, type=float))
 
+        _gain_tip = self.tr(
+            "Divide mode only: the correction at any point is held within this range of the "
+            "background level, so a poor fit can't blow up a corner.")
+        self.grad_gain_lo.setToolTip(_gain_tip)
+        self.grad_gain_hi.setToolTip(_gain_tip)
         row_gain = QWidget()
         row_gain_h = QHBoxLayout(row_gain); row_gain_h.setContentsMargins(0,0,0,0)
         row_gain_h.addWidget(QLabel(self.tr("Clip (lo/hi):")))
@@ -11937,6 +12216,10 @@ class StackingSuiteDialog(QDialog):
         elif _saved_k.startswith("circ"): self.drizzle_kernel_combo.setCurrentIndex(1)
         else: self.drizzle_kernel_combo.setCurrentIndex(0)
         fl_dz.addRow(self.tr("Kernel:"), self.drizzle_kernel_combo)
+        _tip(fl_dz, self.drizzle_kernel_combo, self.tr(
+            "Shape of the drop each input pixel leaves on the drizzle output: a square, a "
+            "disk, or a soft Gaussian. Its size is set by Kernel width below (or by a "
+            "pinned Gaussian σ)."))
 
         self.drop_shrink_spin = QDoubleSpinBox()
         self.drop_shrink_spin.setRange(0.0, 1.0)  # make this the same concept: pixfrac
@@ -12054,30 +12337,45 @@ class StackingSuiteDialog(QDialog):
         self.sm_thresh.setValue(
             self.settings.value("stacking/mfdeconv/star_mask/thresh_sigma", _SM_DEF_THRESH, type=float)
         )
+        self.sm_thresh.setToolTip(self.tr(
+            "Detection threshold for the stars in MFDeconv's star masks, in σ above the "
+            "background; raised automatically in very dense fields. Lower = fainter stars "
+            "are masked too."))
         fl_mf.addRow(*_row(self.tr("Star detect σ:"), self.sm_thresh))
 
         self.sm_grow = QSpinBox(); self.sm_grow.setRange(0, 128)
         self.sm_grow.setValue(
             self.settings.value("stacking/mfdeconv/star_mask/grow_px", _SM_DEF_GROW, type=int)
         )
+        self.sm_grow.setToolTip(self.tr(
+            "Pixels added to the radius of each masked star. Raise it if dark rings appear "
+            "around stars."))
         fl_mf.addRow(*_row(self.tr("Dilate (+px):"), self.sm_grow))
 
         self.sm_soft = QDoubleSpinBox(); self.sm_soft.setRange(0.0, 10.0); self.sm_soft.setDecimals(2)
         self.sm_soft.setValue(
             self.settings.value("stacking/mfdeconv/star_mask/soft_sigma", _SM_DEF_SOFT, type=float)
         )
+        self.sm_soft.setToolTip(self.tr(
+            "Blur, in pixels, on the mask edges so masking fades out instead of stopping "
+            "hard. 0 = hard edges."))
         fl_mf.addRow(*_row(self.tr("Feather σ (px):"), self.sm_soft))
 
         self.sm_rmax = QSpinBox(); self.sm_rmax.setRange(2, 256)
         self.sm_rmax.setValue(
             self.settings.value("stacking/mfdeconv/star_mask/max_radius_px", _SM_DEF_RMAX, type=int)
         )
+        self.sm_rmax.setToolTip(self.tr(
+            "Upper limit on a masked star's radius, Dilate included (the brightest stars "
+            "can still reach as far as their own light does)."))
         fl_mf.addRow(*_row(self.tr("Max star radius (px):"), self.sm_rmax))
 
         self.sm_maxobjs = QSpinBox(); self.sm_maxobjs.setRange(10, 50000)
         self.sm_maxobjs.setValue(
             self.settings.value("stacking/mfdeconv/star_mask/max_objs", _SM_DEF_MAXOBJS, type=int)
         )
+        self.sm_maxobjs.setToolTip(self.tr(
+            "Only the brightest this many stars are masked."))
         fl_mf.addRow(*_row(self.tr("Max stars kept:"), self.sm_maxobjs))
 
         self.sm_keepfloor = QDoubleSpinBox(); self.sm_keepfloor.setRange(0.0, 0.95); self.sm_keepfloor.setDecimals(3)
@@ -12092,6 +12390,9 @@ class StackingSuiteDialog(QDialog):
         self.sm_es.setValue(
             self.settings.value("stacking/mfdeconv/star_mask/ellipse_scale", _SM_DEF_ES, type=float)
         )
+        self.sm_es.setToolTip(self.tr(
+            "Each masked star's radius is this many times its measured size, before Dilate "
+            "is added."))
         fl_mf.addRow(*_row(self.tr("Ellipse scale:"), self.sm_es))
 
         # --- Variance map tuning ---
@@ -12103,6 +12404,8 @@ class StackingSuiteDialog(QDialog):
 
         self.vm_sigma = QDoubleSpinBox(); self.vm_sigma.setRange(0.0, 5.0); self.vm_sigma.setDecimals(2)
         self.vm_sigma.setValue(self.settings.value("stacking/mfdeconv/varmap/smooth_sigma", 1.0, type=float))
+        self.vm_sigma.setToolTip(self.tr(
+            "Blur, in pixels, applied to each frame's noise (variance) map. 0 = none."))
         fl_mf.addRow(*_row(self.tr("VarMap smooth σ:"), self.vm_sigma))
 
         self.vm_floor_log = QDoubleSpinBox()
@@ -12208,6 +12511,13 @@ class StackingSuiteDialog(QDialog):
         idx = self.rejection_algo_combo.findData(saved_algo)
         if idx >= 0:
             self.rejection_algo_combo.setCurrentIndex(idx)
+        _algo_tip = self.tr(
+            "How each pixel is combined across the frames, and which values (satellite and "
+            "plane trails, cosmic rays) are thrown out first, per pixel and per color channel. "
+            "Winsorized works at any stack depth; ESD is the most cautious and needs about 16 "
+            "or more frames; Kappa-Sigma rejects nothing below 7 frames.")
+        algo_label.setToolTip(_algo_tip)
+        self.rejection_algo_combo.setToolTip(_algo_tip)
         algo_row.addWidget(algo_label); algo_row.addWidget(self.rejection_algo_combo, 1)
         rej_layout.addLayout(algo_row)
 
@@ -12331,17 +12641,16 @@ class StackingSuiteDialog(QDialog):
         reject_row = QHBoxLayout()
         self.reject_outliers_cb = QCheckBox(self.tr("Reject score outliers below median − k·σ"))
         self.reject_outliers_cb.setToolTip(self.tr(
-            "After measurement, compute median and robust MAD-σ of all frames'\n"
+            "After measurement, compute the median and robust MAD-σ of each filter's\n"
             "weighted scores. Any sub whose score falls below median − k·σ is\n"
             "soft-rejected: its weight is set to 0 so integration treats it as\n"
             "absent, but the file itself is untouched.\n"
             "\n"
-            "Skipped automatically when there are fewer than 10 subs (MAD\n"
-            "is too noisy) or when the score distribution is tight (σ < 0.02,\n"
-            "nothing genuinely stands out).\n"
+            "Skipped for a filter with fewer than 10 subs (MAD is too noisy)\n"
+            "or a tight score distribution (σ < 0.02, nothing genuinely stands out).\n"
             "\n"
             "Use the 'Review subs interactively' checkbox on the Image\n"
-            "Registration tab to confirm/adjust the threshold per run."
+            "Integration tab to confirm/adjust the threshold per run."
         ))
         self.reject_outliers_cb.setChecked(
             self.settings.value("stacking/reject_outliers_enabled", True, type=bool)
@@ -12368,7 +12677,7 @@ class StackingSuiteDialog(QDialog):
         reject_row.addSpacing(16)
         self.reject_outliers_interactive_cb = QCheckBox(self.tr("Default to interactive review"))
         self.reject_outliers_interactive_cb.setToolTip(self.tr(
-            "When on, newly opened sessions initialize the Image Registration\n"
+            "When on, newly opened sessions initialize the Image Integration\n"
             "tab's 'Review subs interactively before stacking' checkbox to on.\n"
             "The per-run checkbox on that tab always wins for the current run."
         ))
@@ -12421,6 +12730,14 @@ class StackingSuiteDialog(QDialog):
             getattr(self, "sigma_low", self.settings.value("stacking/sigma_low", 2.0, type=float))
         )
 
+        self.sigma_high_spinbox.setToolTip(self.tr(
+            "Winsorized Sigma Clipping: at each pixel, a frame's value more than this many σ "
+            "above the frames' robust center is rejected (trails, planes). Lower = rejects "
+            "more. Typical 3. Kappa-Sigma uses Kappa instead."))
+        self.sigma_low_spinbox.setToolTip(self.tr(
+            "Winsorized Sigma Clipping: at each pixel, a frame's value more than this many σ "
+            "below the frames' robust center is rejected (dark defects). Lower = rejects "
+            "more. Typical 3. Kappa-Sigma uses Kappa instead."))
         _sigma_pair = QWidget()
         _sigma_h = QHBoxLayout(_sigma_pair); _sigma_h.setContentsMargins(0,0,0,0)
         _sigma_h.addWidget(QLabel(self.tr("High:"))); _sigma_h.addWidget(self.sigma_high_spinbox)
@@ -12434,31 +12751,54 @@ class StackingSuiteDialog(QDialog):
         self.kappa_spinbox.setRange(0.1, 10.0); self.kappa_spinbox.setDecimals(2)
         self.kappa_spinbox.setValue(self.settings.value("stacking/kappa", 2.5, type=float))
         row_kappa = _mini_row(self.tr("Kappa:"), self.kappa_spinbox, self.tr("Std-devs from median; higher = more lenient."))
+        row_kappa.setToolTip(self.tr(
+            "Kappa-Sigma: at each pixel, a frame's value more than Kappa standard deviations "
+            "from the frames' median, above or below, is rejected. Lower = rejects more. "
+            "Typical 3."))
 
         self.iterations_spinbox = QSpinBox()
         self.iterations_spinbox.setRange(1, 10)
         self.iterations_spinbox.setValue(self.settings.value("stacking/iterations", 3, type=int))
-        row_iters = _mini_row(self.tr("Iterations:"), self.iterations_spinbox, self.tr("Number of kappa-sigma iterations."))
+        row_iters = _mini_row(self.tr("Iterations:"), self.iterations_spinbox, self.tr(
+            "Kappa-Sigma: number of clipping passes. Winsorized: number of passes that "
+            "refine the robust center and spread before the one rejection pass."))
+        row_iters.setToolTip(self.tr(
+            "Kappa-Sigma: how many times it recomputes the median and spread and clips again; "
+            "more passes can reject more. Winsorized Sigma Clipping: how many times it refines "
+            "the robust center and spread before rejecting once. Typical 3."))
 
         self.esd_spinbox = QDoubleSpinBox()
         self.esd_spinbox.setRange(0.1, 10.0); self.esd_spinbox.setDecimals(2)
         self.esd_spinbox.setValue(self.settings.value("stacking/esd_threshold", _ESD_DEFAULT_THRESHOLD, type=float))
         row_esd = _mini_row(self.tr("ESD threshold:"), self.esd_spinbox, self.tr("Lower = more aggressive outlier rejection."))
+        row_esd.setToolTip(self.tr(
+            "How sure the ESD outlier test must be before it rejects a value. Lower = rejects "
+            "more, including some good pixels; higher = only clear outliers. Default 2.5."))
 
         self.biweight_spinbox = QDoubleSpinBox()
         self.biweight_spinbox.setRange(1.0, 10.0); self.biweight_spinbox.setDecimals(2)
         self.biweight_spinbox.setValue(self.settings.value("stacking/biweight_constant", 6.0, type=float))
         row_bi = _mini_row(self.tr("Biweight constant:"), self.biweight_spinbox, self.tr("Controls down-weighting strength."))
+        row_bi.setToolTip(self.tr(
+            "Biweight: values count less the farther they are from the median, and nothing "
+            "beyond this many median absolute deviations. Lower = rejects more. Typical 6."))
 
         self.trim_spinbox = QDoubleSpinBox()
         self.trim_spinbox.setRange(0.0, 0.5); self.trim_spinbox.setDecimals(2)
         self.trim_spinbox.setValue(self.settings.value("stacking/trim_fraction", 0.1, type=float))
         row_trim = _mini_row(self.tr("Trim fraction:"), self.trim_spinbox, self.tr("Fraction trimmed on each end before averaging."))
+        row_trim.setToolTip(self.tr(
+            "Share of the lowest and of the highest values dropped at each pixel before "
+            "averaging (at least one frame each end). 0.10 = 10% each end."))
 
         self.modz_spinbox = QDoubleSpinBox()
         self.modz_spinbox.setRange(0.1, 10.0); self.modz_spinbox.setDecimals(2)
         self.modz_spinbox.setValue(self.settings.value("stacking/modz_threshold", 3.5, type=float))
         row_modz = _mini_row(self.tr("Modified Z threshold:"), self.modz_spinbox, self.tr("Lower = more aggressive (MAD-based)."))
+        row_modz.setToolTip(self.tr(
+            "Modified Z-Score: a value whose robust distance from the median (based on the "
+            "median absolute deviation) exceeds this is rejected. Lower = rejects more. "
+            "Typical 3.5."))
 
         # Add all; visibility managed below
         for w in (row_sigma, row_kappa, row_iters, row_esd, row_bi, row_trim, row_modz):
@@ -12479,13 +12819,16 @@ class StackingSuiteDialog(QDialog):
             for w in rows.values():
                 w.hide()
 
-            # Sigma-based algos
+            # Sigma-based algos: exactly what the reducers read (both the
+            # numpy and torch paths). Kappa-Sigma: kappa + iterations.
+            # Winsorized: sigma low/high + iterations (of its Huber
+            # center/scale estimate).
             if "Kappa-Sigma" in algo:
-                row_sigma.show()
                 row_kappa.show()
                 row_iters.show()
             elif "Winsorized" in algo:  # Weighted Winsorized Sigma Clipping
                 row_sigma.show()
+                row_iters.show()
 
             # Others
             elif "ESD" in algo:
@@ -12508,11 +12851,20 @@ class StackingSuiteDialog(QDialog):
         gb_cosm = QGroupBox(self.tr("Cosmetic Correction (Advanced)"))
         fl_cosm = QFormLayout(gb_cosm)
 
-        self.cosm_enable_cb = QCheckBox(self.tr("Enable advanced cosmetic tuning"))
-        self.cosm_enable_cb.setChecked(
-            self.settings.value("stacking/cosmetic/custom_enable", False, type=bool)
-        )
-        fl_cosm.addRow(self.cosm_enable_cb)
+        # The old "unlock" checkbox only locked Hot σ / Cold σ (calibration never
+        # read it); the Lights tab's interactive tuner is the better guard now.
+        # Its stacking/cosmetic/custom_enable key is left as it is.
+        _cosm_note = QLabel(self.tr(
+            "To pick Hot σ and Cold σ against a live preview of your own lights, use "
+            "Tune Cosmetic Correction σ… on the Lights tab."
+        ))
+        _cosm_note.setWordWrap(True)
+        try:
+            _f = _cosm_note.font(); _f.setPointSizeF(max(7.0, _f.pointSizeF() - 1.0)); _cosm_note.setFont(_f)
+            soft_text(_cosm_note)
+        except Exception:
+            pass
+        fl_cosm.addRow(_cosm_note)
 
         def _mk_fspin(minv, maxv, step, decimals, key, default):
             sb = QDoubleSpinBox()
@@ -12523,9 +12875,15 @@ class StackingSuiteDialog(QDialog):
             return sb
 
         self.cosm_hot_sigma = _mk_fspin(0.1, 20.0, 0.1, 2,
-            "stacking/cosmetic/hot_sigma", 5.0)
+            "stacking/cosmetic/hot_sigma", _COSM_DEF_HOT)
         self.cosm_cold_sigma = _mk_fspin(0.1, 20.0, 0.1, 2,
-            "stacking/cosmetic/cold_sigma", 5.0)
+            "stacking/cosmetic/cold_sigma", _COSM_DEF_COLD)
+        self.cosm_hot_sigma.setToolTip(self.tr(
+            "A pixel this many σ brighter than its surroundings is treated as hot and "
+            "replaced. Lower = fixes more pixels; higher = fixes fewer."))
+        self.cosm_cold_sigma.setToolTip(self.tr(
+            "A pixel this many σ darker than its surroundings is treated as cold (dead) and "
+            "replaced. Lower = fixes more pixels; higher = fixes fewer."))
 
         row_sig = QWidget(); row_sig_h = QHBoxLayout(row_sig); row_sig_h.setContentsMargins(0,0,0,0)
         row_sig_h.addWidget(QLabel(self.tr("Hot σ:"))); row_sig_h.addWidget(self.cosm_hot_sigma)
@@ -12533,8 +12891,8 @@ class StackingSuiteDialog(QDialog):
         row_sig_h.addWidget(QLabel(self.tr("Cold σ:"))); row_sig_h.addWidget(self.cosm_cold_sigma)
         fl_cosm.addRow(self.tr("Sigma thresholds:"), row_sig)
 
-        # Structure-protection threshold — applies to the GPU cosmetic pass
-        # regardless of the advanced toggle (it's the star/nebula-core guard).
+        # Structure-protection threshold for the GPU cosmetic pass (it's the
+        # star/nebula-core guard).
         self.cosm_protect_sigma = _mk_fspin(2.0, 50.0, 0.5, 1,
             "stacking/cosmetic/protect_sigma", 5.0)
         self.cosm_protect_sigma.setToolTip(self.tr(
@@ -12610,20 +12968,22 @@ class StackingSuiteDialog(QDialog):
         self.cosm_sat_quantile    = _mk_fspin(0.90, 0.9999, 0.0005, 4,
             "stacking/cosmetic/sat_quantile", 0.9995)
 
-        def _toggle_cosm_enabled(on: bool):
-            row_sig.setEnabled(on)
-
+        # The same values the recommended profile / Factory Reset apply.
+        _rec_hot = float(_RECOMMENDED_STACKING["cosmetic/hot_sigma"])
+        _rec_cold = float(_RECOMMENDED_STACKING["cosmetic/cold_sigma"])
+        _rec_prot = float(_RECOMMENDED_STACKING["cosmetic/protect_sigma"])
+        _rec_star = float(_sp_r2p(_RECOMMENDED_STACKING["cosmetic/star_ratio"]))
         btn_defaults = QPushButton(self.tr("Restore Recommended"))
+        btn_defaults.setToolTip(self.tr(
+            "Set Hot σ to {0:g}, Cold σ to {1:g}, Protect σ to {2:g} and Star protection to "
+            "{3:.2f}. Saved when you click OK.").format(_rec_hot, _rec_cold, _rec_prot, _rec_star))
         def _restore_defaults():
-            self.cosm_hot_sigma.setValue(5.0)
-            self.cosm_cold_sigma.setValue(5.0)
-            self.cosm_protect_sigma.setValue(5.0)
-            self.cosm_star_protect.setValue(0.95)
+            self.cosm_hot_sigma.setValue(_rec_hot)
+            self.cosm_cold_sigma.setValue(_rec_cold)
+            self.cosm_protect_sigma.setValue(_rec_prot)
+            self.cosm_star_protect.setValue(_rec_star)
         btn_defaults.clicked.connect(_restore_defaults)
         fl_cosm.addRow(btn_defaults)
-
-        self.cosm_enable_cb.toggled.connect(_toggle_cosm_enabled)
-        _toggle_cosm_enabled(self.cosm_enable_cb.isChecked())
 
         right_col.addWidget(gb_cosm)
 
@@ -12646,6 +13006,13 @@ class StackingSuiteDialog(QDialog):
         self.comet_hclip_p.setDecimals(1)
         self.comet_hclip_p.setSingleStep(1.0)
         self.comet_hclip_p.setValue(_getf("stacking/comet_hclip_p", 25.0))
+        self.comet_hclip_k.setToolTip(self.tr(
+            "Comet stack (High-Clip Percentile): at each pixel, values more than k robust σ "
+            "above the median, such as star trails, are cut down to that level. Lower = "
+            "removes trails more strongly."))
+        self.comet_hclip_p.setToolTip(self.tr(
+            "Comet stack (High-Clip Percentile): the p-th percentile of the clipped values is "
+            "kept. Lower = fewer trail remnants but a darker result; 50 = median."))
 
         row_hclip = QWidget()
         row_hclip_h = QHBoxLayout(row_hclip); row_hclip_h.setContentsMargins(0,0,0,0)
@@ -12663,6 +13030,9 @@ class StackingSuiteDialog(QDialog):
 
         self.csr_enable = QCheckBox(self.tr("Remove stars on comet-aligned frames"))
         self.csr_enable.setChecked(self.settings.value("stacking/comet_starrem/enabled", False, type=bool))
+        self.csr_enable.setToolTip(self.tr(
+            "Comet stacks: remove the stars from every comet-aligned frame with the tool "
+            "below before they are combined, so star trails don't streak across the comet."))
         fl_csr.addRow(self.csr_enable)
 
         self.csr_tool = QComboBox()
@@ -12700,14 +13070,21 @@ class StackingSuiteDialog(QDialog):
         self.csr_tool.setCurrentIndex(idx)
 
         fl_csr.addRow(self.tr("Tool:"), self.csr_tool)
+        _tip(fl_csr, self.csr_tool, self.tr(
+            "Star-removal tool run on each comet-aligned frame."))
 
         self.csr_core_r = QDoubleSpinBox(); self.csr_core_r.setRange(2.0, 200.0); self.csr_core_r.setDecimals(1)
         self.csr_core_r.setValue(self.settings.value("stacking/comet_starrem/core_r", 22.0, type=float))
         fl_csr.addRow(self.tr("Protect core radius (px):"), self.csr_core_r)
+        _tip(fl_csr, self.csr_core_r, self.tr(
+            "Radius around the comet's nucleus, in pixels, protected from star removal so "
+            "the bright core is kept as it is."))
 
         self.csr_core_soft = QDoubleSpinBox(); self.csr_core_soft.setRange(0.0, 100.0); self.csr_core_soft.setDecimals(1)
         self.csr_core_soft.setValue(self.settings.value("stacking/comet_starrem/core_soft", 6.0, type=float))
         fl_csr.addRow(self.tr("Core mask feather (px):"), self.csr_core_soft)
+        _tip(fl_csr, self.csr_core_soft, self.tr(
+            "Width, in pixels, of the soft edge of that protected core."))
 
         def _toggle_csr(on: bool):
             for w in (self.csr_tool, self.csr_core_r, self.csr_core_soft):
@@ -12923,7 +13300,6 @@ class StackingSuiteDialog(QDialog):
         self.settings.setValue("stacking/afn/enabled",  bool(self.afn_enable_cb.isChecked()))
         self.settings.setValue("stacking/afn/additive", bool(self.afn_additive_cb.isChecked()))
 
-        self.settings.setValue("stacking/cosmetic/custom_enable",  self.cosm_enable_cb.isChecked())
         self.settings.setValue("stacking/cosmetic/hot_sigma",      float(self.cosm_hot_sigma.value()))
         self.settings.setValue("stacking/cosmetic/cold_sigma",     float(self.cosm_cold_sigma.value()))
         self.settings.setValue("stacking/cosmetic/protect_sigma",  float(self.cosm_protect_sigma.value()))
@@ -13155,6 +13531,14 @@ class StackingSuiteDialog(QDialog):
                 break
         # clamp to [0, 1]
         return float(max(0.0, min(1.0, v)))
+
+    def _drizzle_pixfrac_for_run(self) -> float:
+        """Drop shrink the drizzle deposit uses: this run's raise from the
+        Low Coverage prompt when there is one, else the saved setting."""
+        v = getattr(self, "_pixfrac_for_this_run", None)
+        if v is not None:
+            return float(max(0.0, min(1.0, float(v))))
+        return self._get_drizzle_pixfrac()
 
     def _set_drizzle_pixfrac(self, v: float) -> None:
         v = float(max(0.0, min(1.0, v)))
@@ -13652,6 +14036,9 @@ class StackingSuiteDialog(QDialog):
         # Buttons to Add Dark Files & Directories
         btn_layout = QHBoxLayout()
         self.add_dark_files_btn = QPushButton(self.tr("Add Dark Files"))
+        self.add_dark_files_btn.setToolTip(self.tr(
+            "Choose dark frames to add (FITS, XISF, TIFF or camera raw). Flat darks and bias "
+            "frames go here too."))
         self.add_dark_files_btn.clicked.connect(self.add_dark_files)
         self.add_dark_dir_btn = QPushButton(self.tr("Add Dark Directory"))
         self.add_dark_dir_btn.setToolTip(self._add_directory_tooltip())
@@ -13664,6 +14051,7 @@ class StackingSuiteDialog(QDialog):
         dark_opts_row = QHBoxLayout()
         self.dark_recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
         self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.dark_recurse_cb, default=True)
+        self.dark_recurse_cb.setToolTip(self._recurse_tooltip())
         self.dark_auto_session_cb = QCheckBox(self.tr("Auto-detect session"))
         self._bind_shared_setting_checkbox("stacking/auto_session", self.dark_auto_session_cb, default=True)
         self.dark_auto_session_cb.setToolTip(self.tr(
@@ -13687,6 +14075,7 @@ class StackingSuiteDialog(QDialog):
         dark_frames_layout.addWidget(dark_dir_hint)
 
         self.clear_dark_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_dark_selection_btn.setToolTip(self._remove_selected_tooltip())
         self.clear_dark_selection_btn.clicked.connect(lambda: self.clear_tree_selection_dark(self.dark_tree, self.dark_files))
         self.clear_all_darks_btn = QPushButton(self.tr("Clear All"))
         self.clear_all_darks_btn.setToolTip(self.tr("Remove every dark frame from this list. Files on disk are not touched."))
@@ -13708,6 +14097,11 @@ class StackingSuiteDialog(QDialog):
         self.exposure_tolerance_spinbox = QSpinBox()
         self.exposure_tolerance_spinbox.setRange(0, 30)  # Acceptable range
         self.exposure_tolerance_spinbox.setValue(5)  # Default: ±5 sec
+        _dark_tol_tip = self.tr(
+            "Darks whose exposure times differ by up to this many seconds are combined into "
+            "one master. 0 = exact match only.")
+        exposure_tolerance_label.setToolTip(_dark_tol_tip)
+        self.exposure_tolerance_spinbox.setToolTip(_dark_tol_tip)
         exposure_tolerance_layout.addWidget(exposure_tolerance_label)
         exposure_tolerance_layout.addWidget(self.exposure_tolerance_spinbox)
         right_controls_layout.addLayout(exposure_tolerance_layout)
@@ -13736,6 +14130,10 @@ class StackingSuiteDialog(QDialog):
 
         # --- "Turn Those Darks Into Master Darks" Button ---
         self.create_master_dark_btn = QPushButton(self.tr("Turn Those Darks Into Master Darks"))
+        self.create_master_dark_btn.setToolTip(self.tr(
+            "Combine each group of darks (same exposure, size, temperature, gain and offset; "
+            "at least 2 frames) into a master dark, saved in Master_Calibration_Files in the "
+            "stacking folder."))
         self.create_master_dark_btn.clicked.connect(self.create_master_dark)
 
         # Apply a bold font, padding, and a highlighted effect
@@ -13774,11 +14172,15 @@ class StackingSuiteDialog(QDialog):
 
         # Master Dark Selection Button
         self.master_dark_btn = QPushButton(self.tr("Load Master Dark"))
+        self.master_dark_btn.setToolTip(self.tr(
+            "Add master darks you already have (FITS or XISF). Lights and flats then pick the "
+            "closest one automatically."))
         self.master_dark_btn.clicked.connect(self.load_master_dark)
         main_layout.addWidget(self.master_dark_btn)
 
         # "Remove Selected" / "Clear All Masters" for Master Darks
         self.clear_master_dark_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_master_dark_selection_btn.setToolTip(self._remove_selected_tooltip())
         self.clear_master_dark_selection_btn.clicked.connect(
             lambda: self._remove_selected_masters(self.master_dark_tree)
         )
@@ -13790,8 +14192,9 @@ class StackingSuiteDialog(QDialog):
         master_dark_clear_row.addWidget(self.clear_all_master_darks_btn)
         main_layout.addLayout(master_dark_clear_row)
 
-        self.dark_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.dark_tree.customContextMenuRequested.connect(self.dark_tree_context_menu)
+        # No right-click menu on raw darks: its only entry was Set Session
+        # Tag, and darks don't use sessions (create_master_dark groups them by
+        # exposure, size, temperature, gain/offset and capture-date gaps).
 
         return tab
     
@@ -14073,6 +14476,8 @@ class StackingSuiteDialog(QDialog):
 
         btn_layout = QHBoxLayout()
         self.add_flat_files_btn = QPushButton(self.tr("Add Flat Files"))
+        self.add_flat_files_btn.setToolTip(self.tr(
+            "Choose flat frames to add (FITS, XISF, TIFF or camera raw)."))
         self.add_flat_files_btn.clicked.connect(self.add_flat_files)
         self.add_flat_dir_btn = QPushButton(self.tr("Add Flat Directory"))
         self.add_flat_dir_btn.setToolTip(self._add_directory_tooltip())
@@ -14084,15 +14489,20 @@ class StackingSuiteDialog(QDialog):
         opts_row = QHBoxLayout()
         self.flat_recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
         self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.flat_recurse_cb, default=True)
+        self.flat_recurse_cb.setToolTip(self._recurse_tooltip())
         self.flat_auto_session_cb = QCheckBox(self.tr("Auto-detect session"))
         self._bind_shared_setting_checkbox("stacking/auto_session", self.flat_auto_session_cb, default=True)
+        self.flat_auto_session_cb.setToolTip(self._auto_session_tooltip())
         opts_row.addWidget(self.flat_recurse_cb)
         opts_row.addWidget(self.flat_auto_session_cb)
         flat_frames_layout.addLayout(opts_row)
 
         sess_row = QHBoxLayout()
-        sess_row.addWidget(QLabel(self.tr("Manual Session:")))
+        flat_sess_lbl = QLabel(self.tr("Manual Session:"))
+        flat_sess_lbl.setToolTip(self._manual_session_tooltip())
+        sess_row.addWidget(flat_sess_lbl)
         self.flat_session_keyword_edit = QLineEdit()
+        self.flat_session_keyword_edit.setToolTip(self._manual_session_tooltip())
         self.flat_session_keyword_edit.setPlaceholderText(self.tr("e.g. Night1 / 2025-12-13 / SessionA"))
         self.flat_session_keyword_edit.setText(
             self.settings.value("stacking/session_keyword", "Default", type=str)
@@ -14109,11 +14519,16 @@ class StackingSuiteDialog(QDialog):
         _sync_flat_session_keyword_enabled()
 
         session_hint_label = QLabel(self.tr(
-            "Each group shows the master dark it will use: change it there. Right-click to set a session tag."))
+            "Each group shows the master dark it will use: pick another in its Dark row. "
+            "Click a group's ▸ frames row to list or hide its frames. Right-click frames "
+            "or groups to set a session tag (Ctrl+click, Cmd+click on a Mac, or Shift+click "
+            "selects several)."))
+        session_hint_label.setWordWrap(True)
         session_hint_label.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
         flat_frames_layout.addWidget(session_hint_label)
 
         self.clear_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_flat_selection_btn.setToolTip(self._remove_selected_tooltip())
         self.clear_flat_selection_btn.clicked.connect(
             lambda: self.clear_tree_selection_flat(self.flat_tree, self.flat_files)
         )
@@ -14138,6 +14553,11 @@ class StackingSuiteDialog(QDialog):
         self.flat_exposure_tolerance_spinbox.setValue(
             self.settings.value("stacking/flat_exposure_tolerance", 0.5, type=float)
         )
+        _flat_tol_tip = self.tr(
+            "Flats of the same filter, size and night whose exposure times differ by up to "
+            "this many seconds make one master flat. 0 = exact match only.")
+        exposure_tolerance_label.setToolTip(_flat_tol_tip)
+        self.flat_exposure_tolerance_spinbox.setToolTip(_flat_tol_tip)
         exposure_tolerance_layout.addWidget(exposure_tolerance_label)
         exposure_tolerance_layout.addWidget(self.flat_exposure_tolerance_spinbox)
         right_controls_layout.addLayout(exposure_tolerance_layout)
@@ -14148,6 +14568,9 @@ class StackingSuiteDialog(QDialog):
 
         self.auto_select_dark_checkbox = QCheckBox(self.tr("Auto-Select Closest Master Dark"))
         self.auto_select_dark_checkbox.setChecked(True)
+        self.auto_select_dark_checkbox.setToolTip(self.tr(
+            "On: each flat group uses the closest loaded master dark. Off: a group uses no "
+            "dark unless you pick one in its Dark row."))
         self.auto_select_dark_checkbox.toggled.connect(self._fill_flat_dark_rows)
         right_controls_layout.addWidget(self.auto_select_dark_checkbox)
 
@@ -14162,6 +14585,10 @@ class StackingSuiteDialog(QDialog):
         right_controls_layout.addStretch(1)
 
         self.create_master_flat_btn = QPushButton(self.tr("Turn Those Flats Into Master Flats"))
+        self.create_master_flat_btn.setToolTip(self.tr(
+            "Subtract each group's master dark from its flats, then combine them into a master "
+            "flat (one per filter, size, night and exposure; at least 2 frames), saved in "
+            "Master_Calibration_Files."))
         self.create_master_flat_btn.clicked.connect(self.create_master_flat)
         self.create_master_flat_btn.setStyleSheet("""
             QPushButton {
@@ -14187,10 +14614,14 @@ class StackingSuiteDialog(QDialog):
         main_layout.addWidget(self.master_flat_tree)
 
         self.master_flat_btn = QPushButton(self.tr("Load Master Flat"))
+        self.master_flat_btn.setToolTip(self.tr(
+            "Add master flats you already have (FITS or XISF). Each light group then picks "
+            "the closest match by filter, size and night."))
         self.master_flat_btn.clicked.connect(self.load_master_flat)
         main_layout.addWidget(self.master_flat_btn)
 
         self.clear_master_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_master_flat_selection_btn.setToolTip(self._remove_selected_tooltip())
         self.clear_master_flat_selection_btn.clicked.connect(
             lambda: self._remove_selected_masters(self.master_flat_tree)
         )
@@ -14208,25 +14639,6 @@ class StackingSuiteDialog(QDialog):
 
         self.rebuild_flat_tree()
         return tab
-
-    def dark_tree_context_menu(self, pos):
-        item = self.dark_tree.itemAt(pos)
-        if not item:
-            return
-
-        # ✅ same selection behavior
-        if not item.isSelected():
-            if not (QApplication.keyboardModifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)):
-                self.dark_tree.clearSelection()
-            item.setSelected(True)
-
-        menu = QMenu(self.dark_tree)
-        set_session_action = menu.addAction(self.tr("Set Session Tag..."))
-
-        action = menu.exec(self.dark_tree.viewport().mapToGlobal(pos))
-        if action == set_session_action:
-            self.prompt_set_session(item, "DARK")
-
 
     def flat_tree_context_menu(self, pos):
         item = self.flat_tree.itemAt(pos)
@@ -14665,6 +15077,8 @@ class StackingSuiteDialog(QDialog):
 
         selected = list(tree.selectedItems())
         if not selected:
+            point_at(tree, self.tr("Select the masters to remove in this list first.")
+                     + " " + self._select_rows_hint())
             return
         dead = set()
         for it in selected:
@@ -14713,17 +15127,12 @@ class StackingSuiteDialog(QDialog):
     # are not selectable out of that, so Clear All empties each tab's own file
     # list directly and rebuilds the tree. Nothing on disk is touched.
     def _confirm_clear_all(self, question: str, note: str | None = None) -> bool:
-        box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Question)
-        box.setWindowTitle(self.tr("Clear All"))
-        box.setText(question)
-        box.setInformativeText(note if note is not None
-                               else self.tr("The files on disk are not touched."))
-        ok_btn = box.addButton(self.tr("Clear All"), QMessageBox.ButtonRole.AcceptRole)
-        cancel_btn = box.addButton(QMessageBox.StandardButton.Cancel)
-        box.setDefaultButton(cancel_btn)
-        box.exec()
-        return box.clickedButton() is ok_btn
+        note = note if note is not None else self.tr("The files on disk are not touched.")
+        return ask_action(
+            self, self.tr("Clear All"), question + "\n\n" + note,
+            [Action("clear", self.tr("Clear All"), "risky",
+                    self.tr("Empties this list. There is no undo."))],
+            icon="question") == "clear"
 
     @staticmethod
     def _tree_frame_paths(tree) -> list:
@@ -15207,6 +15616,13 @@ class StackingSuiteDialog(QDialog):
         sel = [it for it in self.light_tree.selectedItems() if not is_control_item(it)]
         if not sel:
             self.update_status("Select frames or groups in the Lights tab first.")     # the log: English
+            if kind == "dark":
+                then = self.tr("Select the frames or groups in this list first, then click "
+                               "Override Dark Frame again.")
+            else:
+                then = self.tr("Select the frames or groups in this list first, then click "
+                               "Override Flat Frame again.")
+            point_at(self.light_tree, then + " " + self._select_rows_hint())
             return
         added = self._browse_masters_for_row(kind)
         if not added:
@@ -15314,6 +15730,9 @@ class StackingSuiteDialog(QDialog):
         # Buttons for adding files and directories
         btn_layout = QHBoxLayout()
         self.add_light_files_btn = QPushButton(self.tr("Add Light Files"))
+        self.add_light_files_btn.setToolTip(self.tr(
+            "Choose light frames to add (FITS, XISF, TIFF or camera raw). Each group then "
+            "shows the master dark and flat it will use."))
         self.add_light_files_btn.clicked.connect(self.add_light_files)
         self.add_light_dir_btn = QPushButton(self.tr("Add Light Directory"))
         self.add_light_dir_btn.setToolTip(self._add_directory_tooltip())
@@ -15326,14 +15745,16 @@ class StackingSuiteDialog(QDialog):
  
         self.light_recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
         self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.light_recurse_cb, default=True)
+        self.light_recurse_cb.setToolTip(self._recurse_tooltip())
  
         self.light_auto_session_cb = QCheckBox(self.tr("Auto-detect session"))
         self._bind_shared_setting_checkbox("stacking/auto_session", self.light_auto_session_cb, default=True)
+        self.light_auto_session_cb.setToolTip(self._auto_session_tooltip())
  
         self.auto_register_after_calibration_cb = QCheckBox(self.tr("Auto-register && integrate after calibration"))
         self.auto_register_after_calibration_cb.setToolTip(
-            self.tr("When checked, once calibration finishes the app will switch to Image Registration and run "
-            "'Register and Integrate Images' automatically.")
+            self.tr("When checked, 'Register and Integrate Images' starts by itself as soon "
+            "as calibration finishes.")
         )
         self.auto_register_after_calibration_cb.setChecked(
             self.settings.value("stacking/auto_register_after_cal", False, type=bool)
@@ -15365,9 +15786,12 @@ class StackingSuiteDialog(QDialog):
 
         # --- Manual Session Keyword (shared setting) ---
         sess_row = QHBoxLayout()
-        sess_row.addWidget(QLabel(self.tr("Manual Session:")))
+        light_sess_lbl = QLabel(self.tr("Manual Session:"))
+        light_sess_lbl.setToolTip(self._manual_session_tooltip())
+        sess_row.addWidget(light_sess_lbl)
 
         self.light_session_keyword_edit = QLineEdit()
+        self.light_session_keyword_edit.setToolTip(self._manual_session_tooltip())
         self.light_session_keyword_edit.setPlaceholderText(self.tr("e.g. Night1 / 2025-12-13 / SessionA"))
         self.light_session_keyword_edit.setText(
             self.settings.value("stacking/session_keyword", "Default", type=str)
@@ -15387,12 +15811,17 @@ class StackingSuiteDialog(QDialog):
         self.light_auto_session_cb.toggled.connect(_sync_light_session_keyword_enabled)
         _sync_light_session_keyword_enabled()
         session_hint_label = QLabel(self.tr(
-            "Each group shows the master dark and flat it will use: change them there. "
-            "Right-click frames to give them their own, or to assign session keys."))
+            "Each group shows the master dark and flat it will use: pick others in its Dark "
+            "and Flat rows. Click a group's ▸ frames row to list or hide its frames. Select "
+            "frames (Ctrl+click, Cmd+click on a Mac, or Shift+click for several), then "
+            "right-click to give them "
+            "their own masters or a session tag."))
+        session_hint_label.setWordWrap(True)
         session_hint_label.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
         layout.addWidget(session_hint_label)
 
         clear_selection_btn = QPushButton(self.tr("Remove Selected"))
+        clear_selection_btn.setToolTip(self._remove_selected_tooltip())
         clear_selection_btn.clicked.connect(lambda: self.clear_tree_selection_light(self.light_tree))
         self.clear_all_lights_btn = QPushButton(self.tr("Clear All"))
         self.clear_all_lights_btn.setToolTip(self.tr("Remove every light frame from this list. Files on disk are not touched."))
@@ -15415,8 +15844,14 @@ class StackingSuiteDialog(QDialog):
         self.cosmetic_checkbox.toggled.connect(
             lambda v: self.settings.setValue("stacking/cosmetic_enabled", bool(v))
         )
+        self.cosmetic_checkbox.setToolTip(self.tr(
+            "Replace hot and cold (dead) pixels in each light during calibration. Tune how "
+            "strongly with Tune Cosmetic Correction σ… below."))
 
         self.pedestal_checkbox = QCheckBox(self.tr("Apply Pedestal"))
+        self.pedestal_checkbox.setToolTip(self.tr(
+            "Add a small constant to every light after dark subtraction, so faint pixels "
+            "can't drop below zero. Set the amount in Pedestal below."))
         self.pedestal_checkbox.setChecked(
             self.settings.value("stacking/pedestal_enabled", False, type=bool)
         )
@@ -15445,6 +15880,11 @@ class StackingSuiteDialog(QDialog):
         self.pedestal_spinbox.valueChanged.connect(
             lambda v: self.settings.setValue("stacking/pedestal_value", int(v))
         )
+        _ped_tip = self.tr(
+            "Pedestal added to every calibrated light, in 16-bit ADU (the value / 65535 on "
+            "SASpro's 0-1 scale). Used only when Apply Pedestal is on.")
+        self.pedestal_label.setToolTip(_ped_tip)
+        self.pedestal_spinbox.setToolTip(_ped_tip)
 
         pedestal_layout.addWidget(self.pedestal_label)
         pedestal_layout.addWidget(self.pedestal_spinbox)
@@ -15461,9 +15901,9 @@ class StackingSuiteDialog(QDialog):
 
         # Tooltips (unchanged)
         self.bias_checkbox.setToolTip(
-            self.tr("CMOS users: Bias Subtraction is not needed.\n"
-            "Modern CMOS cameras use Correlated Double Sampling (CDS),\n"
-            "meaning bias is already subtracted at the sensor level.")
+            self.tr("Ticking this asks you to choose a master bias file, which is then "
+            "subtracted from every light. CMOS users don't need it: Correlated Double "
+            "Sampling (CDS) already removes bias at the sensor.")
         )
 
         # Connect to your existing correction updater
@@ -15586,10 +16026,18 @@ class StackingSuiteDialog(QDialog):
         override_layout = QHBoxLayout()
 
         self.override_dark_btn = QPushButton(self.tr("Override Dark Frame"))
+        self.override_dark_btn.setToolTip(self.tr(
+            "Choose a master dark file for the selected frames (each gets its own) or groups "
+            "(set in the group's Dark row). Select in the list above first; Ctrl+click (Cmd "
+            "on a Mac) or Shift+click selects several."))
         self.override_dark_btn.clicked.connect(self.override_selected_master_dark)
         override_layout.addWidget(self.override_dark_btn)
 
         self.override_flat_btn = QPushButton(self.tr("Override Flat Frame"))
+        self.override_flat_btn.setToolTip(self.tr(
+            "Choose a master flat file for the selected frames (each gets its own) or groups "
+            "(set in the group's Flat rows). Select in the list above first; Ctrl+click (Cmd "
+            "on a Mac) or Shift+click selects several."))
         self.override_flat_btn.clicked.connect(self.override_selected_master_flat)
         override_layout.addWidget(self.override_flat_btn)
 
@@ -15597,6 +16045,10 @@ class StackingSuiteDialog(QDialog):
 
         # Calibrate Lights Button
         self.calibrate_lights_btn = QPushButton(self.tr("🚀 Calibrate Light Frames 🚀"))
+        self.calibrate_lights_btn.setToolTip(self.tr(
+            "Calibrate every light in the list with its group's master dark and flat, plus the "
+            "corrections ticked above, saving the results in the Calibrated folder of the "
+            "stacking folder."))
         self.calibrate_lights_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF4500;
@@ -15702,10 +16154,9 @@ class StackingSuiteDialog(QDialog):
         all_paths = self._all_light_paths()
         path = self._selected_light_path() or (all_paths[0] if all_paths else None)
         if not path:
-            QMessageBox.information(
-                self, self.tr("Tune Cosmetic Correction"),
-                self.tr("Add at least one light frame to the list first.")
-            )
+            point_at(self.add_light_files_btn, self.tr(
+                "Add at least one light frame first: click Add Light Files or Add Light "
+                "Directory, then click Tune Cosmetic Correction σ… again."))
             return
         try:
             from setiastro.saspro.cosmetic_correction import open_cosmetic_correction_tune
@@ -16032,6 +16483,9 @@ class StackingSuiteDialog(QDialog):
 
         if not leaves:
             self.update_status("⚠️ No leaf files selected to retag.")
+            point_at(tree, self.tr(
+                "No frames were selected. Select frames or groups in this list, then "
+                "right-click and choose Set Session Tag again.") + " " + self._select_rows_hint())
             return
 
         changed = 0
@@ -16738,6 +17192,9 @@ class StackingSuiteDialog(QDialog):
         paths = self._selected_leaf_paths()
         if not paths:
             self.update_status("ℹ️ Select frames or a group first, then assign to a set.")
+            point_at(self.reg_tree, self.tr(
+                "Select the frames or groups for this set in the list first, then click the "
+                "button again.") + " " + self._select_rows_hint())
             return
         for fp in paths:
             if target == "Default":
@@ -16768,11 +17225,15 @@ class StackingSuiteDialog(QDialog):
         self.settings.setValue("stacking/reg_set_filename_keyword", kw)
         if not kw:
             self.update_status("ℹ️ Enter a filename keyword (e.g. Panel) first.")
+            point_at(self.reg_set_keyword_edit, self.tr(
+                "Type the word that comes before the panel number in your file names (Panel "
+                "for Panel_1, Panel_2), then click Assign from filenames."))
             return
         self._ensure_reg_tree_loaded()
         paths = self._all_reg_tree_paths()
         if not paths:
             self.update_status("ℹ️ No frames in the registration tree to assign.")
+            self._point_at_empty_reg_list()
             return
         self._ensure_default_set()
         counts: dict[str, int] = {}
@@ -16840,8 +17301,10 @@ class StackingSuiteDialog(QDialog):
                 s = self._set_of_frame(fp) if isinstance(fp, str) else "Default"
                 leaf.setText(3, "" if s == "Default" else s)
                 sets_here.add(s)
+            # A group with no frames has no set (next() on it raised StopIteration).
             top.setText(3, self.tr("mixed") if len(sets_here) > 1 else
-                            ("" if sets_here == {"Default"} else next(iter(sets_here))))
+                            ("" if not sets_here or sets_here == {"Default"}
+                             else next(iter(sets_here))))
 
     def create_image_registration_tab(self):
         """
@@ -16893,15 +17356,22 @@ class StackingSuiteDialog(QDialog):
         # 2) Exposure tolerance + Auto-crop + Split dual-band (same row)
         # ─────────────────────────────────────────
         tol_layout = QHBoxLayout()
-        tol_layout.addWidget(QLabel(self.tr("Exposure Tolerance (sec):")))
+        reg_tol_lbl = QLabel(self.tr("Exposure Tolerance (sec):"))
+        tol_layout.addWidget(reg_tol_lbl)
 
         self.exposure_tolerance_spin = QSpinBox()
         self.exposure_tolerance_spin.setRange(0, 900)
         self.exposure_tolerance_spin.setValue(0)
         self.exposure_tolerance_spin.setSingleStep(5)
+        _reg_tol_tip = self.tr(
+            "Frames of the same filter and size whose exposures differ by up to this many "
+            "seconds are stacked together as one group. 0 = same exposure (within half a second).")
+        reg_tol_lbl.setToolTip(_reg_tol_tip)
+        self.exposure_tolerance_spin.setToolTip(_reg_tol_tip)
         tol_layout.addWidget(self.exposure_tolerance_spin)
 
-        tol_layout.addWidget(QLabel(self.tr("Gain Tolerance:")))
+        gain_tol_lbl = QLabel(self.tr("Gain Tolerance:"))
+        tol_layout.addWidget(gain_tol_lbl)
         self.gain_tolerance_spin = QSpinBox()
         self.gain_tolerance_spin.setRange(0, 500)
         self.gain_tolerance_spin.setValue(
@@ -16912,6 +17382,7 @@ class StackingSuiteDialog(QDialog):
             "Max gain difference to group files together.\n"
             "0 = exact match only. 500 = ignore gain differences."
         ))
+        gain_tol_lbl.setToolTip(self.gain_tolerance_spin.toolTip())
         tol_layout.addWidget(self.gain_tolerance_spin)
         self.gain_tolerance_spin.valueChanged.connect(
             lambda v: (
@@ -16927,11 +17398,17 @@ class StackingSuiteDialog(QDialog):
         self.autocrop_cb.setToolTip(self.tr("Crop final image to pixels covered by ≥ Coverage % of frames"))
         tol_layout.addWidget(self.autocrop_cb)
 
-        tol_layout.addWidget(QLabel(self.tr("Coverage:")))
+        coverage_lbl = QLabel(self.tr("Coverage:"))
+        tol_layout.addWidget(coverage_lbl)
         self.autocrop_pct = QDoubleSpinBox()
         self.autocrop_pct.setRange(50.0, 100.0)
         self.autocrop_pct.setSingleStep(1.0)
         self.autocrop_pct.setSuffix(" %")
+        _cov_tip = self.tr(
+            "Auto-crop keeps the area that at least this share of the frames cover. Higher = "
+            "tighter crop with even depth; lower = larger image with noisier edges.")
+        coverage_lbl.setToolTip(_cov_tip)
+        self.autocrop_pct.setToolTip(_cov_tip)
         self.autocrop_pct.setValue(self.settings.value("stacking/autocrop_pct", 95.0, type=float))
         self.autocrop_cb.setChecked(self.settings.value("stacking/autocrop_enabled", True, type=bool))
         tol_layout.addWidget(self.autocrop_pct)
@@ -16952,7 +17429,10 @@ class StackingSuiteDialog(QDialog):
         tol_layout.addStretch()
 
         self.split_dualband_cb = QCheckBox(self.tr("Split dual-band OSC before integration"))
-        self.split_dualband_cb.setToolTip(self.tr("For OSC dual-band data: SII/OIII → R=SII, G=OIII; Ha/OIII → R=Ha, G=OIII"))
+        self.split_dualband_cb.setToolTip(self.tr(
+            "For one-shot-color frames shot through a dual-band filter: after alignment, split "
+            "each frame into its emission lines (Ha/OIII: R = Ha, G = OIII; SII/OIII: R = SII, "
+            "G = OIII) and stack one master per line."))
         tol_layout.addWidget(self.split_dualband_cb)
 
         self.adv_nb_split_cb = QCheckBox(self.tr("Advanced Dual NB Split (matrix)"))
@@ -16980,10 +17460,14 @@ class StackingSuiteDialog(QDialog):
         # ─────────────────────────────────────────
         btn_layout = QHBoxLayout()
         self.add_reg_files_btn = QPushButton(self.tr("Add Light Files"))
+        self.add_reg_files_btn.setToolTip(self.tr(
+            "Add frames that are already calibrated to this list, for example from an earlier "
+            "session. Lights calibrated on the Lights tab appear here by themselves."))
         self.add_reg_files_btn.clicked.connect(self.add_light_files_to_registration)
         btn_layout.addWidget(self.add_reg_files_btn)
 
         self.clear_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_selection_btn.setToolTip(self._remove_selected_tooltip())
         self.clear_selection_btn.clicked.connect(lambda: self.clear_tree_selection_registration(self.reg_tree))
         btn_layout.addWidget(self.clear_selection_btn)
 
@@ -17002,12 +17486,22 @@ class StackingSuiteDialog(QDialog):
         drizzle_layout = QHBoxLayout()
 
         self.drizzle_checkbox = QCheckBox(self.tr("Enable Drizzle"))
+        self.drizzle_checkbox.setToolTip(self.tr(
+            "Stack by drizzle: each aligned frame's pixels are dropped onto a finer output grid "
+            "instead of being resampled. Needs many dithered frames. Ticking it unticks MFDeconv, "
+            "comet stack and Star-Trail Mode."))
         self.drizzle_checkbox.toggled.connect(self._on_drizzle_checkbox_toggled)
         drizzle_layout.addWidget(self.drizzle_checkbox)
 
-        drizzle_layout.addWidget(QLabel(self.tr("Scale:")))
+        drizzle_scale_lbl = QLabel(self.tr("Scale:"))
+        drizzle_layout.addWidget(drizzle_scale_lbl)
         self.drizzle_scale_combo = QComboBox()
         self.drizzle_scale_combo.addItems(["1x", "2x", "3x"])
+        _dz_scale_tip = self.tr(
+            "Output size relative to the frames: 2x doubles the width and height. Larger "
+            "scales need more frames and dithering to fill the finer grid.")
+        drizzle_scale_lbl.setToolTip(_dz_scale_tip)
+        self.drizzle_scale_combo.setToolTip(_dz_scale_tip)
         self.drizzle_scale_combo.currentIndexChanged.connect(self._on_drizzle_param_changed)
         drizzle_layout.addWidget(self.drizzle_scale_combo)
 
@@ -17026,6 +17520,9 @@ class StackingSuiteDialog(QDialog):
         self.drizzle_drop_shrink_spin.setDecimals(3)
         self.drizzle_drop_shrink_spin.setValue(self._get_drizzle_pixfrac())
         self.drizzle_drop_shrink_spin.valueChanged.connect(lambda v: self._set_drizzle_pixfrac(v))
+        self.drizzle_drop_shrink_spin.setToolTip(self.tr(
+            "Drop size as a fraction of an input pixel (pixfrac). Smaller = sharper but noisier, "
+            "and gaps appear with too few frames; 1.0 = a whole pixel."))
         drizzle_layout.addWidget(self.drizzle_drop_shrink_spin)
 
         # shown in place of the above when the Gaussian sigma is pinned
@@ -17037,6 +17534,8 @@ class StackingSuiteDialog(QDialog):
             self.settings.value("stacking/drizzle_gauss_sigma", 0.325, type=float))
         self.drizzle_gauss_sigma_spin.valueChanged.connect(
             lambda v: self.settings.setValue("stacking/drizzle_gauss_sigma", float(v)))
+        self.drizzle_gauss_sigma_spin.setToolTip(self.tr(
+            "Width of the Gaussian drop, in input pixels (pinned in Stacking Settings)."))
         self.drizzle_gauss_sigma_spin.setVisible(False)
         drizzle_layout.addWidget(self.drizzle_gauss_sigma_spin)
         try:
@@ -17047,7 +17546,10 @@ class StackingSuiteDialog(QDialog):
         self.cfa_drizzle_cb = QCheckBox(self.tr("CFA Drizzle"))
         self.cfa_drizzle_cb.setChecked(self.settings.value("stacking/cfa_drizzle", False, type=bool))
         self.cfa_drizzle_cb.toggled.connect(self._on_cfa_drizzle_toggled)
-        self.cfa_drizzle_cb.setToolTip(self.tr("Requires 'Enable Drizzle'. Maps R/G/B CFA samples directly into channels (no interpolation)."))
+        self.cfa_drizzle_cb.setToolTip(self.tr(
+            "One-shot-color frames, with Enable Drizzle on: drops each raw R, G and B sample "
+            "straight into its own color channel, with no debayer interpolation. Needs many "
+            "well-dithered frames."))
         drizzle_layout.addWidget(self.cfa_drizzle_cb)
 
         # Debayer method for OSC/Bayer integration (same options as the Debayer dialog).
@@ -17105,11 +17607,18 @@ class StackingSuiteDialog(QDialog):
         self.ref_frame_path = QLabel(self.tr("No file selected"))
         self.ref_frame_path.setWordWrap(True)
         self.select_ref_frame_btn = QPushButton(self.tr("Select Reference Frame"))
+        _ref_tip = self.tr(
+            "Choose the frame every other frame is aligned to. Without one, the best-scoring "
+            "frame is picked when you register. Off while Auto-accept is ticked.")
+        self.ref_frame_label.setToolTip(_ref_tip)
+        self.select_ref_frame_btn.setToolTip(_ref_tip)
         self.select_ref_frame_btn.clicked.connect(self.select_reference_frame)
 
         self.auto_accept_ref_cb = QCheckBox(self.tr("Auto-accept measured reference"))
         self.auto_accept_ref_cb.setChecked(self.settings.value("stacking/auto_accept_ref", False, type=bool))
-        self.auto_accept_ref_cb.setToolTip(self.tr("If checked, the best measured frame is accepted automatically."))
+        self.auto_accept_ref_cb.setToolTip(self.tr(
+            "If checked, the best measured frame is used as the reference without asking you "
+            "to review it. Ticking it also clears a reference you selected."))
         self.auto_accept_ref_cb.toggled.connect(self._on_auto_accept_toggled)
 
         # If the setting is already on at startup but a user ref is locked, unlock it now.
@@ -17140,30 +17649,44 @@ class StackingSuiteDialog(QDialog):
         set_v = QVBoxLayout(set_box)
 
         set_row = QHBoxLayout()
-        set_row.addWidget(QLabel(self.tr("Active set:")))
+        active_set_lbl = QLabel(self.tr("Active set:"))
+        set_row.addWidget(active_set_lbl)
         self.reg_set_combo = QComboBox()
         self.reg_set_combo.setEditable(False)
         self.reg_set_combo.setMinimumWidth(160)
         self.reg_set_combo.currentTextChanged.connect(self._on_active_set_changed)
+        _active_set_tip = self.tr(
+            "The set that Assign Selected, Pick… and Auto act on. Frames not assigned to a "
+            "set are in Default.")
+        active_set_lbl.setToolTip(_active_set_tip)
+        self.reg_set_combo.setToolTip(_active_set_tip)
         set_row.addWidget(self.reg_set_combo)
 
         self.new_set_btn = QPushButton(self.tr("New Set…"))
+        self.new_set_btn.setToolTip(self.tr(
+            "Name a new set and make it the active set. Frames selected in the list above "
+            "are moved into it straight away."))
         self.new_set_btn.clicked.connect(self._new_reg_set)
         set_row.addWidget(self.new_set_btn)
 
         self.assign_set_btn = QPushButton(self.tr("Assign Selected → Set"))
-        self.assign_set_btn.setToolTip(self.tr("Move the selected frames (or whole groups) into the active set."))
+        self.assign_set_btn.setToolTip(self.tr(
+            "Move the selected frames (or whole groups) into the active set. Select them in "
+            "the list above first; Ctrl+click (Cmd on a Mac) or Shift+click selects several."))
         self.assign_set_btn.clicked.connect(self._assign_selected_to_set)
         set_row.addWidget(self.assign_set_btn)
 
         self.unassign_set_btn = QPushButton(self.tr("Reset Selected → Default"))
+        self.unassign_set_btn.setToolTip(self.tr(
+            "Move the selected frames (or whole groups) back to the Default set."))
         self.unassign_set_btn.clicked.connect(lambda: self._assign_selected_to_set(target="Default"))
         set_row.addWidget(self.unassign_set_btn)
         set_row.addStretch(1)
         set_v.addLayout(set_row)
 
         kw_row = QHBoxLayout()
-        kw_row.addWidget(QLabel(self.tr("Filename keyword:")))
+        kw_lbl = QLabel(self.tr("Filename keyword:"))
+        kw_row.addWidget(kw_lbl)
         self.reg_set_keyword_edit = QLineEdit()
         self.reg_set_keyword_edit.setPlaceholderText(self.tr("e.g. Panel"))
         self.reg_set_keyword_edit.setText(
@@ -17175,6 +17698,7 @@ class StackingSuiteDialog(QDialog):
             "e.g. 'Panel 1', 'Panel_2', 'Panel-3'. Matching frames are assigned "
             "to sets named like 'Panel 1'. Unmatched frames stay in Default."
         ))
+        kw_lbl.setToolTip(self.reg_set_keyword_edit.toolTip())
         self.reg_set_keyword_edit.textChanged.connect(
             lambda txt: self.settings.setValue(
                 "stacking/reg_set_filename_keyword", (txt or "").strip()
@@ -17197,6 +17721,9 @@ class StackingSuiteDialog(QDialog):
         ref_set_row.addWidget(self.set_ref_label, 1)
 
         self.set_ref_pick_btn = QPushButton(self.tr("Pick…"))
+        self.set_ref_pick_btn.setToolTip(self.tr(
+            "Choose the active set's reference frame from a file. A frame from outside the "
+            "set is added to it."))
         self.set_ref_pick_btn.clicked.connect(self._set_reference_for_active_set)
         ref_set_row.addWidget(self.set_ref_pick_btn)
 
@@ -17222,7 +17749,10 @@ class StackingSuiteDialog(QDialog):
         mf_row1 = QHBoxLayout()
         self.mf_enabled_cb = QCheckBox(self.tr("Enable MFDeconv during integration"))
         self.mf_enabled_cb.setChecked(_get("stacking/mfdeconv/enabled", False, bool))
-        self.mf_enabled_cb.setToolTip(self.tr("Runs multi-frame deconvolution during integration. Turn off if testing."))
+        self.mf_enabled_cb.setToolTip(self.tr(
+            "Deconvolve while stacking: MFDeconv fits each frame's own star shape (PSF) and "
+            "noise to build a sharper master. Much slower than a normal stack. Ticking it "
+            "unticks Drizzle, comet stack and Star-Trail Mode."))
         mf_row1.addWidget(self.mf_enabled_cb)
 
         # NEW: Super-Resolution checkbox goes here (between Enable and Save-Intermediate)
@@ -17257,15 +17787,25 @@ class StackingSuiteDialog(QDialog):
 
         # row 2: iterations, min iters, kappa
         mf_row2 = QHBoxLayout()
-        mf_row2.addWidget(QLabel(self.tr("Iterations (max):")))
+        mf_iters_lbl = QLabel(self.tr("Iterations (max):"))
+        mf_row2.addWidget(mf_iters_lbl)
         self.mf_iters_spin = QSpinBox(); self.mf_iters_spin.setRange(1, 500)
         self.mf_iters_spin.setValue(_get("stacking/mfdeconv/iters", 20, int))
+        _mf_iters_tip = self.tr(
+            "Most iterations MFDeconv runs. It can stop sooner, once the Star iterations, "
+            "Shadows stop and Highlights stop in Stacking Settings are all reached.")
+        mf_iters_lbl.setToolTip(_mf_iters_tip)
+        self.mf_iters_spin.setToolTip(_mf_iters_tip)
         mf_row2.addWidget(self.mf_iters_spin)
 
         mf_row2.addSpacing(12)
-        mf_row2.addWidget(QLabel(self.tr("Min iters:")))
+        mf_min_lbl = QLabel(self.tr("Min iters:"))
+        mf_row2.addWidget(mf_min_lbl)
         self.mf_min_iters_spin = QSpinBox(); self.mf_min_iters_spin.setRange(1, 500)
         self.mf_min_iters_spin.setValue(_get("stacking/mfdeconv/min_iters", 3, int))
+        _mf_min_tip = self.tr("MFDeconv runs at least this many iterations before it may stop early.")
+        mf_min_lbl.setToolTip(_mf_min_tip)
+        self.mf_min_iters_spin.setToolTip(_mf_min_tip)
         mf_row2.addWidget(self.mf_min_iters_spin)
 
         mf_row2.addSpacing(16)
@@ -17295,9 +17835,16 @@ class StackingSuiteDialog(QDialog):
         mf_row3.addWidget(self.mf_color_combo)
 
         mf_row3.addSpacing(16)
-        mf_row3.addWidget(QLabel(self.tr("ρ (loss):")))
+        mf_rho_lbl = QLabel(self.tr("ρ (loss):"))
+        mf_row3.addWidget(mf_rho_lbl)
         self.mf_rho_combo = QComboBox(); self.mf_rho_combo.addItems(["Huber", "L2"])
         self.mf_rho_combo.setCurrentText(self.settings.value("stacking/mfdeconv/rho", "Huber", type=str))
+        _mf_rho_tip = self.tr(
+            "How MFDeconv weighs differences between its model and each frame. Huber: large "
+            "differences (beyond Huber δ) count less, so outliers pull less. L2: every "
+            "difference counts in full.")
+        mf_rho_lbl.setToolTip(_mf_rho_tip)
+        self.mf_rho_combo.setToolTip(_mf_rho_tip)
         self.mf_rho_combo.currentTextChanged.connect(lambda s: self.settings.setValue("stacking/mfdeconv/rho", s))
         mf_row3.addWidget(self.mf_rho_combo)
 
@@ -17329,11 +17876,9 @@ class StackingSuiteDialog(QDialog):
         self.mf_rejection_strength_spin.setValue(_get("stacking/mfdeconv/rejection_strength", _RECOMMENDED_STACKING["mfdeconv/rejection_strength"], float))
         self.mf_rejection_strength_spin.setToolTip(
             self.tr(
-                "Controls how strongly stacking-suite rejection maps affect MFDeconv.\n"
-                "0.0 = ignore rejection maps\n"
-                "1.0 = full rejection-map behavior\n"
-                "Values in between blend the no-rejection and full-rejection results.\n"
-                "Note: intermediate values are slower because they run both endpoint solves."
+                "How much the integration's rejection maps (satellite trails, planes, hot "
+                "pixels) count in MFDeconv. 0 = ignored; 1 = rejected samples are left out; "
+                "in between they keep a weight of 1 − strength, in a single solve."
             )
         )
         mf_row3.addWidget(self.mf_rejection_strength_spin)
@@ -17345,6 +17890,12 @@ class StackingSuiteDialog(QDialog):
         # Always ON by default (session-only toggles)
         self.mf_use_star_mask_cb.setChecked(True)
         self.mf_use_noise_map_cb.setChecked(True)
+        self.mf_use_star_mask_cb.setToolTip(self.tr(
+            "Build a star mask for each frame so MFDeconv protects star cores from ringing. "
+            "Tune it under Multi-frame Deconvolution in Stacking Settings."))
+        self.mf_use_noise_map_cb.setToolTip(self.tr(
+            "Build a noise (variance) map for each frame so noisier pixels count less in "
+            "MFDeconv."))
 
         mf_row3.addWidget(self.mf_use_star_mask_cb)
         mf_row3.addWidget(self.mf_use_noise_map_cb)
@@ -17374,12 +17925,18 @@ class StackingSuiteDialog(QDialog):
         comet_trail_row = QHBoxLayout()
         self.comet_cb = QCheckBox(self.tr("🌠 Create comet stack (comet-aligned)"))
         self.comet_cb.setChecked(self.settings.value("stacking/comet/enabled", False, type=bool))
+        self.comet_cb.setToolTip(self.tr(
+            "Also stack the frames aligned on the comet's nucleus, so the comet is sharp. "
+            "Registration asks you to click the comet unless you used Pick comet center…. "
+            "Ticking it unticks Drizzle, MFDeconv and Star-Trail Mode."))
         comet_trail_row.addWidget(self.comet_cb)
 
         comet_trail_row.addSpacing(12)
         self.trail_cb = QCheckBox(self.tr("★★ Star-Trail Mode ★★ (Max-Value Stack)"))
         self.trail_cb.setChecked(self.star_trail_mode)
-        self.trail_cb.setToolTip(self.tr("Skip registration/alignment and use Maximum-Intensity projection for star trails"))
+        self.trail_cb.setToolTip(self.tr(
+            "Skip registration/alignment and use Maximum-Intensity projection for star trails. "
+            "Ticking it unticks Drizzle, MFDeconv and the comet stack."))
         self.trail_cb.stateChanged.connect(self._on_star_trail_toggled)
         comet_trail_row.addWidget(self.trail_cb)
         comet_trail_row.addStretch(1)
@@ -17388,6 +17945,9 @@ class StackingSuiteDialog(QDialog):
         # keep comet options in a compact row just beneath
         comet_opts = QHBoxLayout()
         self.comet_pick_btn = QPushButton(self.tr("Pick comet center…"))
+        self.comet_pick_btn.setToolTip(self.tr(
+            "Opens the frame selected in the list (or the first one); left-click the comet's "
+            "nucleus there and click OK. Comet stack only."))
         self.comet_pick_btn.setEnabled(self.comet_cb.isChecked())
         self.comet_pick_btn.clicked.connect(self._pick_comet_center)
         self.comet_cb.toggled.connect(self.comet_pick_btn.setEnabled)
@@ -17395,11 +17955,20 @@ class StackingSuiteDialog(QDialog):
 
         self.comet_blend_cb = QCheckBox(self.tr("Also output Stars+Comet blend"))
         self.comet_blend_cb.setChecked(self.settings.value("stacking/comet/blend", True, type=bool))
+        self.comet_blend_cb.setToolTip(self.tr(
+            "Also save a feathered blend of the star-aligned and comet-aligned stacks: sharp "
+            "stars and a sharp comet in one image."))
         comet_opts.addWidget(self.comet_blend_cb)
 
-        comet_opts.addWidget(QLabel(self.tr("Mix:")))
+        comet_mix_lbl = QLabel(self.tr("Mix:"))
+        comet_opts.addWidget(comet_mix_lbl)
         self.comet_mix = QDoubleSpinBox(); self.comet_mix.setRange(0.0, 1.0); self.comet_mix.setSingleStep(0.05)
         self.comet_mix.setValue(self.settings.value("stacking/comet/mix", 1.0, type=float))
+        _comet_mix_tip = self.tr(
+            "Opacity of the comet layer in the blend: 1.0 = comet stack only around the "
+            "comet, 0 = star stack only.")
+        comet_mix_lbl.setToolTip(_comet_mix_tip)
+        self.comet_mix.setToolTip(_comet_mix_tip)
         comet_opts.addWidget(self.comet_mix)
         self.comet_save_starless_cb = QCheckBox(self.tr("Save all starless comet-aligned frames"))
         self.comet_save_starless_cb.setChecked(self.settings.value("stacking/comet/save_starless", False, type=bool))
@@ -17469,7 +18038,9 @@ class StackingSuiteDialog(QDialog):
             "After measurement, show a scatter plot of each sub's weighted "
             "score (sorted) with a draggable red threshold line. Subs below "
             "the line are set to weight 0 and excluded from the integration.\n\n"
-            "Non-interactive auto-rejection uses median − k·σ from Settings."
+            "Non-interactive auto-rejection uses median − k·σ from Settings. "
+            "Needs 'Reject score outliers' on in Stacking Settings, and a filter "
+            "with at least 10 subs."
         ))
         self.reject_interactive_cb.setChecked(
             self.settings.value("stacking/reject_outliers_interactive", False, type=bool)
@@ -17582,6 +18153,7 @@ class StackingSuiteDialog(QDialog):
         # 9) Action Buttons
         # ─────────────────────────────────────────
         self.register_images_btn = QPushButton(self.tr("🔥🚀Register and Integrate Images🔥🚀"))
+        self.register_images_btn.setToolTip(self._register_btn_tip())
         self.register_images_btn.clicked.connect(self.register_images)
         self.register_images_btn.setStyleSheet("""
             QPushButton {
@@ -17599,6 +18171,9 @@ class StackingSuiteDialog(QDialog):
         self._registration_busy = False
 
         self.integrate_registered_btn = QPushButton(self.tr("Skip Registration and Integrate"))
+        self.integrate_registered_btn.setToolTip(self.tr(
+            "Stack the frames in the list without aligning them again. Where an aligned copy "
+            "from an earlier run is found in Aligned_Images, that copy is used."))
         self.integrate_registered_btn.clicked.connect(self.integrate_registered_images)
         self.integrate_registered_btn.setStyleSheet("""
             QPushButton {
@@ -17614,10 +18189,7 @@ class StackingSuiteDialog(QDialog):
         """)
         layout.addWidget(self.integrate_registered_btn)
         cleanup_btn = QPushButton(self.tr("🗑️ Clean Up Temp Files"))
-        cleanup_btn.setToolTip(self.tr(
-            "Delete Normalized_Images, Aligned_Images folders and loose .dat/.npy/.tmp files "
-            "from the stacking directory to free disk space."
-        ))
+        cleanup_btn.setToolTip(self._cleanup_tooltip())
         cleanup_btn.clicked.connect(self._cleanup_temp_files)
         layout.addWidget(cleanup_btn)
         # ─────────────────────────────────────────
@@ -17821,7 +18393,9 @@ class StackingSuiteDialog(QDialog):
                 "Images (*.fit *.fits *.tif *.tiff *.png *.jpg *.jpeg)"
             )
             if not fp:
-                QMessageBox.information(self, self.tr("Comet Center"), self.tr("No file chosen."))
+                QMessageBox.information(self, self.tr("Comet Center"), self.tr(
+                    "No frame was chosen, so no comet center is set. Click Pick comet center… "
+                    "again and choose any light frame of the comet."))
                 return
             src_path = fp
 
@@ -17966,6 +18540,8 @@ class StackingSuiteDialog(QDialog):
     def clear_tree_selection_dark(self, tree, file_dict):
         selected_items = tree.selectedItems()
         if not selected_items:
+            point_at(tree, self.tr("Select the darks or groups to remove in this list first.")
+                     + " " + self._select_rows_hint())
             return
 
         removed_paths = []
@@ -18065,6 +18641,8 @@ class StackingSuiteDialog(QDialog):
     def clear_tree_selection_light(self, tree):
         selected_items = tree.selectedItems()
         if not selected_items:
+            point_at(tree, self.tr("Select the lights or groups to remove in this list first.")
+                     + " " + self._select_rows_hint())
             return
 
         removed_paths = []
@@ -18155,6 +18733,8 @@ class StackingSuiteDialog(QDialog):
         """
         selected_items = tree.selectedItems()
         if not selected_items:
+            point_at(tree, self.tr("Select the flats or groups to remove in this list first.")
+                     + " " + self._select_rows_hint())
             return
 
         removed_paths = []
@@ -18250,6 +18830,8 @@ class StackingSuiteDialog(QDialog):
         """
         selected_items = tree.selectedItems()
         if not selected_items:
+            point_at(tree, self.tr("Select the frames or groups to remove in this list first.")
+                     + " " + self._select_rows_hint())
             return
 
         # ensure attrs exist
@@ -19283,6 +19865,7 @@ class StackingSuiteDialog(QDialog):
                 QMessageBox.ButtonRole.ActionRole)
             msg.addButton(QMessageBox.StandardButton.Cancel)
             msg.setDefaultButton(mix_btn)
+            style_action_button(mix_btn, "recommended")
             msg.exec()
 
             clicked = msg.clickedButton()
@@ -19405,12 +19988,9 @@ class StackingSuiteDialog(QDialog):
                 self.assign_best_master_files()
             return
 
-        # Manual session flow (auto OFF): ask once
-        text, ok = QInputDialog.getText(self, self.tr("Set Session Tag"), self.tr("Enter session name:"), text="Default")
-        if not (ok and text.strip()):
-            return
-        self.current_session_tag = text.strip()
-
+        # Manual session flow (auto OFF): no name prompt. The answer was never
+        # used: ingest takes each frame's session from the Session keyword on
+        # the tab (stacking/session_keyword), as Add Directory does.
         if frame_type.upper() == "FLAT":
             if directory_mode:
                 self.add_directory(self.flat_tree, self.tr("Select Flat Directory"), "FLAT")
@@ -20517,12 +21097,17 @@ class StackingSuiteDialog(QDialog):
                     pretty_actual = actual_type or "Unknown"
                     msg.setText(self.tr(
                         "Found '{0}' with IMAGETYP = {1}\n"
-                        "which looks like **{2}**, not {3}.\n\n"
+                        "which looks like {2}, not {3}.\n\n"
                         "What would you like to do?"
                     ).format(os.path.basename(path), header.get('IMAGETYP'), pretty_actual, expected_type_u))
                     btn_redirect = msg.addButton(self.tr("Send to {0} tab").format(pretty_actual.title()), QMessageBox.ButtonRole.YesRole)
                     btn_keep     = msg.addButton(self.tr("Add to {0} tab").format(expected_type_u.title()), QMessageBox.ButtonRole.YesRole)
                     btn_cancel   = msg.addButton(self.tr("Skip file"), QMessageBox.ButtonRole.RejectRole)
+                    # Green: the frame goes where its header says it belongs.
+                    # Red: a frame of the wrong type in this tab spoils its masters.
+                    style_action_button(btn_redirect, "recommended")
+                    style_action_button(btn_keep, "risky")
+                    msg.setDefaultButton(btn_redirect)
 
                     from PyQt6.QtWidgets import QCheckBox
                     # Parented to the box: PyQt's setCheckBox doesn't take ownership, so a
@@ -20912,7 +21497,9 @@ class StackingSuiteDialog(QDialog):
         if not self.stacking_directory:
             self.select_stacking_directory()
             if not self.stacking_directory:
-                QMessageBox.warning(self, self.tr("Error"), self.tr("Output directory is not set."))
+                point_at(self.change_dir_btn, self.tr(
+                    "Choose a stacking folder first: the master darks are saved there. Click "
+                    "Change…, pick a folder, then build again."))
                 return
 
         ui_algo = getattr(self, "calib_rejection_algorithm", "Winsorized Sigma Clipping")
@@ -21111,6 +21698,18 @@ class StackingSuiteDialog(QDialog):
 
         if total_tiles == 0:
             self.update_status("⚠️ No eligible dark groups found to stack.")
+            if not getattr(self, "_exec_monitor_pipeline_active", False):
+                if not self.dark_files:
+                    target = (self.qs_darks_card.primary_btn if self._on_pipeline_tab()
+                              else self.add_dark_files_btn)
+                    point_at(target, self.tr(
+                        "No dark frames are loaded. Add at least 2 darks of the same exposure, "
+                        "then build again."))
+                else:
+                    point_at(self.dark_tree, self.tr(
+                        "No master dark could be built: each needs at least 2 readable darks "
+                        "with the same exposure, size, temperature, gain and offset. Add more "
+                        "darks."))
             return
 
         self.update_status(f"🧭 Total tiles to process: {total_tiles} (base chunk preference {pref_chunk_h}×{pref_chunk_w})")
@@ -21645,8 +22244,13 @@ class StackingSuiteDialog(QDialog):
         self.update_status("Starting Master Flat Creation...")
         self._start_exec_monitor()
         if not self.stacking_directory:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Please set the stacking directory first using the wrench button."))
-            return
+            # Same as the master dark build: ask for the folder now.
+            self.select_stacking_directory()
+            if not self.stacking_directory:
+                point_at(self.change_dir_btn, self.tr(
+                    "Choose a stacking folder first: the master flats are saved there. Click "
+                    "Change…, pick a folder, then build again."))
+                return
 
         # Keep both paths available; we'll override algo selection per group.
         ui_algo = getattr(self, "calib_rejection_algorithm", "Winsorized Sigma Clipping")
@@ -21829,6 +22433,17 @@ class StackingSuiteDialog(QDialog):
 
         if total_tiles == 0:
             self.update_status("⚠️ No eligible flat groups found to stack.")
+            if not getattr(self, "_exec_monitor_pipeline_active", False):
+                if not self.flat_files:
+                    target = (self.qs_flats_card.primary_btn if self._on_pipeline_tab()
+                              else self.add_flat_files_btn)
+                    point_at(target, self.tr(
+                        "No flat frames are loaded. Add at least 2 flats per filter, then "
+                        "build again."))
+                else:
+                    point_at(self.flat_tree, self.tr(
+                        "No master flat could be built: each needs at least 2 readable flats "
+                        "of the same filter, size, night and exposure. Add more flats."))
             return
 
         self.update_status(f"🧭 Total tiles to process: {total_tiles} (base chunk preference {pref_chunk_h}×{pref_chunk_w})")
@@ -24020,12 +24635,10 @@ class StackingSuiteDialog(QDialog):
             if self.settings.value("stacking/auto_register_after_cal", False, type=bool):
                 if hasattr(self, "tabs") and self.tabs is not None:
                     try:
-                        for idx in range(self.tabs.count()):
-                            if self.tabs.tabText(idx).lower().startswith(
-                                "image registration"
-                            ):
-                                self.tabs.setCurrentIndex(idx)
-                                break
+                        # By widget, never by (translated) tab text. A run
+                        # started on the Pipeline tab stays there.
+                        if not self._on_pipeline_tab():
+                            self.tabs.setCurrentWidget(self.image_integration_tab)
                     except Exception:
                         pass
                 self.update_status(
@@ -24302,7 +24915,7 @@ class StackingSuiteDialog(QDialog):
                               for lbl, b in plan if b)
 
         if over:
-            icon = QMessageBox.Icon.Critical
+            icon = "error"
             headline = self.tr("⚠️ Not enough free disk space for this step")
             detail = self.tr(
                 "This step is estimated to write about {0}, "
@@ -24311,39 +24924,159 @@ class StackingSuiteDialog(QDialog):
                 "leave partial or corrupt files behind."
             ).format(_human_bytes(total), _human_bytes(free), drive_txt)
         else:
-            icon = QMessageBox.Icon.Warning
+            icon = "warning"
             headline = self.tr("⚠️ Disk space is going to be tight")
             detail = self.tr(
                 "This step is estimated to write about {0}, "
-                "and only {1} is free on {2}.\n\n"
-                "That leaves very little headroom. Consider freeing space or "
-                "pointing the stacking directory at a larger drive."
+                "and only {1} is free on {2}. That leaves very little headroom."
             ).format(_human_bytes(total), _human_bytes(free), drive_txt)
 
         try:
-            box = QMessageBox(self)
-            box.setIcon(icon)
-            box.setWindowTitle(title)
-            box.setText(headline)
-            box.setInformativeText(
-                self.tr("{0}\n\nEstimated breakdown:\n{1}").format(detail, breakdown) +
+            # A stacking folder on a bigger drive fixes either case. Running out
+            # of room is the risky choice; tight room usually still works.
+            change = Action(
+                "folder", self.tr("Change Stacking Folder…"),
+                "recommended" if over else "advanced",
+                self.tr("Pick a folder on a drive with more room. The Stacking Suite "
+                        "restarts with it; then run this step again."))
+            if over:
+                go = Action("proceed", self.tr("Proceed Anyway"), "risky",
+                            self.tr("Runs the step on this drive. If it fills up, the job "
+                                    "stops and can leave partial files behind."))
+                actions = [change, go]
+            else:
+                go = Action("proceed", self.tr("Proceed"), "recommended",
+                            self.tr("Runs the step on this drive, with little room to spare."))
+                actions = [go, change]
+            choice = ask_action(
+                self, title, headline + "\n\n" + detail, actions,
+                details=self.tr("Estimated breakdown:\n{0}").format(breakdown) +
                 self.tr("\n\n(These are estimates based on frame geometry and "
-                        "32-bit float output; actual sizes vary a little.)")
-            )
-            proceed_btn = box.addButton(self.tr("Proceed anyway"),
-                                        QMessageBox.ButtonRole.AcceptRole)
-            cancel_btn = box.addButton(self.tr("Cancel"),
-                                       QMessageBox.ButtonRole.RejectRole)
-            box.setDefaultButton(cancel_btn if over else proceed_btn)
-            box.exec()
-            if box.clickedButton() is proceed_btn:
+                        "32-bit float output; actual sizes vary a little.)"),
+                icon=icon)
+            if choice == "proceed":
                 self.update_status("▶️ Proceeding despite low disk space (user confirmed).")
                 return True
+            if choice == "folder":
+                self.update_status("🛑 Cancelled: choosing a stacking folder with more free space.")
+                # After the caller has unwound; a changed folder restarts the suite.
+                QTimer.singleShot(0, self.select_stacking_directory)
+                return False
             self.update_status("🛑 Cancelled due to disk-space warning.")
             return False
         except Exception:
             # If the dialog itself fails for any reason, don't hard-block.
             return True
+
+    def _unmatched_light_master_groups(self, leaf_paths) -> dict:
+        """Lights groups that Auto gives no master although masters of that
+        kind are loaded: {"dark": {(filter, exposure): n_frames},
+        "flat": {(filter, exposure, session): n_frames}}. Resolved exactly as
+        calibration resolves them (_light_master_pick); a group or frame set
+        to None by hand is a choice and is not listed."""
+        out = {"dark": {}, "flat": {}}
+        snap = self._master_snapshot()
+        kinds = [k for k in ("dark", "flat") if snap[k]]
+        if not kinds:
+            return out
+        wanted = set(leaf_paths)
+        tree = self.light_tree
+        for i in range(tree.topLevelItemCount()):
+            f_item = tree.topLevelItem(i)
+            filter_name = f_item.text(0)
+            for j in range(f_item.childCount()):
+                e_item = f_item.child(j)
+                if is_control_item(e_item):
+                    continue
+                exposure_text = e_item.text(0)
+                for leaf in self._group_leaves(e_item):
+                    path = leaf.data(0, Qt.ItemDataRole.UserRole)
+                    if not path or path not in wanted:
+                        continue
+                    session = self._leaf_session(leaf)
+                    meta = self._light_frame_meta(path)
+                    for kind in kinds:
+                        picked, state = self._light_master_pick(
+                            kind, filter_name, exposure_text, session, path, meta, snap)
+                        if picked is None and state == "auto":
+                            key = ((filter_name, exposure_text) if kind == "dark"
+                                   else (filter_name, exposure_text, session))
+                            out[kind][key] = out[kind].get(key, 0) + 1
+        return out
+
+    def _confirm_unmatched_masters(self, leaf_paths, quiet: bool = False) -> bool:
+        """Warn before calibrating groups that no loaded master fits. Offers
+        to add a master (then checks again). False = the user cancelled.
+        quiet (Full Pipeline): log only, never block."""
+        while True:
+            try:
+                miss = self._unmatched_light_master_groups(leaf_paths)
+            except Exception as e:
+                self.update_status(f"ℹ️ Master match check skipped: {e}")
+                return True
+            if not miss["dark"] and not miss["flat"]:
+                return True
+
+            def _grp(key):
+                s = f"{key[0]} — {key[1]}"
+                if len(key) > 2 and key[2] and key[2] != "Default":
+                    s += f" [{key[2]}]"
+                return s
+
+            for kind in ("dark", "flat"):
+                for key, n in miss[kind].items():
+                    self.update_status(f"⚠️ No loaded master {kind} fits {_grp(key)} "
+                                       f"({n} frame(s)).")
+            if quiet:
+                self.update_status("▶️ Full Pipeline: calibrating the groups above without "
+                                   "the missing master.")
+                return True
+
+            n_groups = len({k[:2] for k in miss["dark"]} | {k[:2] for k in miss["flat"]})
+            details = []
+            if miss["dark"]:
+                details.append(self.tr("No master dark fits:"))
+                details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
+                            for k, n in miss["dark"].items()]
+            if miss["flat"]:
+                if details:
+                    details.append("")
+                details.append(self.tr("No master flat fits:"))
+                details += [self.tr("  • {0} ({1} frames)").format(_grp(k), n)
+                            for k, n in miss["flat"].items()]
+            details.append("")
+            details.append(self.tr(
+                "Each group's Dark and Flat rows on the Lights tab show why (size, or filter "
+                "for flats). To calibrate a group without a master on purpose, pick None there."))
+
+            acts = []
+            if miss["dark"]:
+                acts.append(Action("dark", self.tr("Choose a Master Dark…"), "recommended",
+                                   self.tr("Opens the file picker to add a master dark, then "
+                                           "checks again.")))
+            if miss["flat"]:
+                acts.append(Action("flat", self.tr("Choose a Master Flat…"), "recommended",
+                                   self.tr("Opens the file picker to add a master flat, then "
+                                           "checks again.")))
+            acts.append(Action("proceed", self.tr("Calibrate Without Them"), "risky",
+                               self.tr("These groups are calibrated without the missing "
+                                       "master; the log lists each frame's masters.")))
+            choice = ask_action(
+                self, self.tr("Calibrate Lights: No Matching Master"),
+                self.tr("{0} light group(s) have no matching master: masters are loaded, but "
+                        "none fits them, so they would be calibrated without one.").format(n_groups),
+                acts, details="\n".join(details))
+            if choice == "dark":
+                self.load_master_dark()
+                continue
+            if choice == "flat":
+                self.load_master_flat()
+                continue
+            if choice == "proceed":
+                self.update_status("▶️ Calibrating the groups above without the missing "
+                                   "master (user confirmed).")
+                return True
+            return False
 
     def calibrate_lights(self):
         """
@@ -24376,10 +25109,19 @@ class StackingSuiteDialog(QDialog):
 
         self._start_exec_monitor()
         self._reset_cancel()
+        # Full Pipeline sets this: no prompt about unmatched masters (log only).
+        # Consumed here so an early return can't leave it set.
+        _pipeline_quiet = bool(getattr(self, "_pipeline_quiet_unmatched", False))
+        self._pipeline_quiet_unmatched = False
 
         if not self.stacking_directory:
-            QMessageBox.warning(self, self.tr("Error"), self.tr("Please set the stacking directory first."))
-            return
+            # Ask for the folder now, as the master dark build does.
+            self.select_stacking_directory()
+            if not self.stacking_directory:
+                point_at(self.change_dir_btn, self.tr(
+                    "Choose a stacking folder first: calibrated lights are saved there. Click "
+                    "Change…, pick a folder, then calibrate again."))
+                return
 
         calibrated_dir = os.path.join(self.stacking_directory, "Calibrated")
         os.makedirs(calibrated_dir, exist_ok=True)
@@ -24388,6 +25130,10 @@ class StackingSuiteDialog(QDialog):
         total_files = len(leaf_paths)
         if total_files == 0:
             self.update_status("⚠️ No light files selected for calibration.")
+            target = (self.qs_lights_card.primary_btn if self._on_pipeline_tab()
+                      else self.add_light_files_btn)
+            point_at(target, self.tr(
+                "No light frames are loaded. Add your lights first, then calibrate again."))
             return
 
         for key in list(self.light_files.keys()):
@@ -24423,12 +25169,10 @@ class StackingSuiteDialog(QDialog):
                 ):
                     if hasattr(self, "tabs") and self.tabs is not None:
                         try:
-                            for idx in range(self.tabs.count()):
-                                if self.tabs.tabText(idx).lower().startswith(
-                                    "image registration"
-                                ):
-                                    self.tabs.setCurrentIndex(idx)
-                                    break
+                            # By widget, never by (translated) tab text. A run
+                            # started on the Pipeline tab stays there.
+                            if not self._on_pipeline_tab():
+                                self.tabs.setCurrentWidget(self.image_integration_tab)
                         except Exception:
                             pass
                     self.update_status("⚙️ Auto: starting registration & integration…")
@@ -24470,6 +25214,12 @@ class StackingSuiteDialog(QDialog):
                 f"calibrated frames for the rest."))
         # "calibrate_all" / None → fall through to normal full calibration.
 
+        # Groups that would calibrate without a master dark / flat because none
+        # of the loaded ones fits them: say so before starting.
+        if not self._confirm_unmatched_masters(leaf_paths, quiet=_pipeline_quiet):
+            self.update_status("🛑 Calibration cancelled.")
+            return
+
         interactive_flat = self.settings.value(
             "stacking/interactive_flat_strength", False, type=bool
         )
@@ -24477,8 +25227,8 @@ class StackingSuiteDialog(QDialog):
             "stacking/calibration_satellite_enabled", False, type=bool
         )
 
-        hot_sigma       = self.settings.value("stacking/cosmetic/hot_sigma",       3.0,    type=float)
-        cold_sigma      = self.settings.value("stacking/cosmetic/cold_sigma",       3.0,    type=float)
+        hot_sigma       = self.settings.value("stacking/cosmetic/hot_sigma",  _COSM_DEF_HOT,  type=float)
+        cold_sigma      = self.settings.value("stacking/cosmetic/cold_sigma", _COSM_DEF_COLD, type=float)
         protect_sigma   = self.settings.value("stacking/cosmetic/protect_sigma",    5.0,    type=float)
         # CFA/OSC cross-colour star protection, stored as the kernel's evidence
         # ratio.  Only consulted for Bayer frames; mono/RGB use protect_sigma.
@@ -24689,8 +25439,8 @@ class StackingSuiteDialog(QDialog):
                 master_bias_np=master_bias_np,
                 interactive_flat=interactive_flat,
                 do_satellite=do_satellite,
-                hot_sigma=self.settings.value("stacking/cosmetic/hot_sigma", 3.0, type=float),
-                cold_sigma=self.settings.value("stacking/cosmetic/cold_sigma", 3.0, type=float),
+                hot_sigma=self.settings.value("stacking/cosmetic/hot_sigma", _COSM_DEF_HOT, type=float),
+                cold_sigma=self.settings.value("stacking/cosmetic/cold_sigma", _COSM_DEF_COLD, type=float),
                 protect_sigma=self.settings.value("stacking/cosmetic/protect_sigma", 5.0, type=float),
                 star_ratio=self.settings.value("stacking/cosmetic/star_ratio", 0.05, type=float),
             )
@@ -25757,12 +26507,10 @@ class StackingSuiteDialog(QDialog):
             if self.settings.value("stacking/auto_register_after_cal", False, type=bool):
                 if hasattr(self, "tabs") and self.tabs is not None:
                     try:
-                        for idx in range(self.tabs.count()):
-                            if self.tabs.tabText(idx).lower().startswith(
-                                "image registration"
-                            ):
-                                self.tabs.setCurrentIndex(idx)
-                                break
+                        # By widget, never by (translated) tab text. A run
+                        # started on the Pipeline tab stays there.
+                        if not self._on_pipeline_tab():
+                            self.tabs.setCurrentWidget(self.image_integration_tab)
                     except Exception:
                         pass
                 self.update_status(
@@ -26752,7 +27500,8 @@ class StackingSuiteDialog(QDialog):
         # let Qt process pending paint/input signals so the UI updates
         QCoreApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 25)
 
-    def _maybe_warn_cfa_low_frames(self):
+    def _maybe_warn_cfa_low_frames(self) -> bool:
+        """Sets self._cfa_for_this_run. False only when the user cancelled the run."""
         if not (getattr(self, "cfa_drizzle_cb", None) and self.cfa_drizzle_cb.isChecked()):
             self._cfa_for_this_run = None  # follow checkbox (OFF)
             return
@@ -26777,23 +27526,32 @@ class StackingSuiteDialog(QDialog):
             self._cfa_for_this_run = True   # keep raw CFA mapping
             return
 
-        # Ask the user
-        msg = self.tr("CFA Drizzle is enabled but at least one group has only {0} frames.\n\n"
-            "CFA Drizzle typically needs ≥{1} frames (scale {2:.0f}×) for good coverage.\n"
-            "Switch to Edge-Aware Interpolation for this run?").format(worst, cutoff, scale)
-        ret = QMessageBox.question(
-            self, self.tr("CFA Drizzle: Low Sample Count"),
-            msg, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes
-        )
+        # Ask the user. Drizzling the debayered frames needs nothing extra:
+        # normalization writes them either way (the dense _n.fit), and
+        # _cfa_pixel_source deposits from them when _cfa_for_this_run is False.
+        msg = self.tr("CFA Drizzle is enabled, but at least one group has only {0} frames. "
+            "CFA Drizzle usually needs {1} or more at {2:.0f}× to cover every output "
+            "pixel; with fewer, the result shows patches.").format(worst, cutoff, scale)
+        ret = ask_action(
+            self, self.tr("CFA Drizzle: Low Sample Count"), msg, [
+                Action("debayered", self.tr("Drizzle the Debayered Frames"), "recommended",
+                       self.tr("For this run only: drizzles the normal debayered frames "
+                               "instead of the raw CFA pixels. The CFA Drizzle box stays ticked.")),
+                Action("cfa", self.tr("Keep CFA Drizzle"), "risky",
+                       self.tr("Expect visible patches where coverage is sparse.")),
+            ])
 
-        if ret == QMessageBox.StandardButton.Yes:
+        if ret == "debayered":
             # Disable raw CFA just for this run
             self._cfa_for_this_run = False
-            self.update_status("⚠️ CFA Drizzle: low-count fallback → using Edge-Aware Interpolation for this run.")
-        else:
+            self.update_status("⚠️ CFA Drizzle: low-count fallback → drizzling the debayered frames for this run.")
+        elif ret == "cfa":
             self._cfa_for_this_run = True
-            self.update_status("ℹ️ CFA Drizzle kept despite low frame count (you chose No).")
+            self.update_status("ℹ️ CFA Drizzle kept despite low frame count (user's choice).")
+        else:
+            self._cfa_for_this_run = None
+            return False
+        return True
 
     def _ensure_comet_seed_now(self) -> bool:
         """If no comet seed exists, open the picker. Return True IFF we have a seed after."""
@@ -26815,7 +27573,7 @@ class StackingSuiteDialog(QDialog):
             self.register_images_btn.setToolTip(self.tr("{0} in progress…").format(label))
         else:
             self.register_images_btn.setText(self.tr("🔥🚀Register and Integrate Images🔥🚀"))
-            self.register_images_btn.setToolTip("")
+            self.register_images_btn.setToolTip(self._register_btn_tip())
             # The ESD reducer may be holding captured CUDA graphs, each pinning
             # a band-sized device buffer. The run is over; give the VRAM back
             # before the cosmetic pass or the next run asks for it.
@@ -27334,7 +28092,7 @@ class StackingSuiteDialog(QDialog):
         _norm2orig_nc = {}
         for orig_nc, norm_np in _orig2norm.items():
             try:
-                _norm2orig_nc[_os.path.normpath(norm_np)] = orig_nc
+                _norm2orig_nc[_os.path.normcase(_os.path.normpath(norm_np))] = orig_nc
             except Exception:
                 pass
 
@@ -27345,13 +28103,20 @@ class StackingSuiteDialog(QDialog):
                 return 1.0
             if p_nc in fw_norm:
                 return fw_norm[p_nc]
+            # A normalized _n.fit path: what self.light_files holds after
+            # Register and Integrate, so the acquisition summary passes these.
+            # Without this step every one fell to 1.0 and the summary counted
+            # soft-rejected subs in its frames and integration time.
+            orig_nc = _norm2orig_nc.get(p_nc)
+            if orig_nc and orig_nc in fw_norm:
+                return fw_norm[orig_nc]
             try:
                 p_np = _os.path.normpath(fp)
             except Exception:
                 return 1.0
             norm_path = _orig_by_aligned.get(p_np)
             if norm_path:
-                orig_nc = _norm2orig_nc.get(_os.path.normpath(norm_path))
+                orig_nc = _norm2orig_nc.get(_os.path.normcase(_os.path.normpath(norm_path)))
                 if orig_nc and orig_nc in fw_norm:
                     return fw_norm[orig_nc]
             return 1.0
@@ -27607,6 +28372,10 @@ class StackingSuiteDialog(QDialog):
             self.update_status(("✅ Sub rejection: no outliers across any filter — "
                 "all {0} subs kept ({1} filter group(s) considered).").format(total_candidates, len(candidate_groups)))
             return 0
+
+        # Register and Integrate skips these from here on: they are not
+        # normalized or registered, since weight 0 keeps them out of the master.
+        self._sub_rejected_paths = set(rejected)
 
         # Soft reject + per-sub log line (always useful for a stacking log).
         for fp in rejected:
@@ -28293,6 +29062,12 @@ class StackingSuiteDialog(QDialog):
                 self.update_status(f"⏹ Multi-set run halted: {reason}")
 
     def register_images(self):
+        # Set again where normalization drops rejected subs; cleared here so
+        # a run that never gets that far can't report an earlier run's count.
+        self._sub_rejected_paths = set()
+        self._sub_rejected_skipped_by_group = {}
+        # A drop shrink raised for an earlier run's drizzle coverage.
+        self._pixfrac_for_this_run = None
 
         # ---- local helper: force exact (H,W) via center-crop or reflect-pad ----
         def _force_shape_hw(img: np.ndarray, target_h: int, target_w: int) -> np.ndarray:
@@ -28487,6 +29262,7 @@ class StackingSuiteDialog(QDialog):
             if not all_files:
                 self.update_status("⚠️ No light files to register!")
                 self._set_registration_busy(False)
+                self._point_at_empty_reg_list()
                 return
             # --- Apply "removed from Registration tab" exclusions (session-level) ---
             dead = set()
@@ -28582,12 +29358,30 @@ class StackingSuiteDialog(QDialog):
                 self.update_status("🌠 Comet mode: please click the comet center to continue…")
                 QApplication.processEvents()
                 ok = self._ensure_comet_seed_now()
-                if not ok:
-                    QMessageBox.information(self, self.tr("Comet Mode"),
-                        self.tr("No comet center was selected. Registration has been cancelled so you can try again."))
+                while not ok:
+                    _choice = ask_action(
+                        self, self.tr("Comet Mode"),
+                        self.tr("No comet center was marked. The comet stack needs it to "
+                                "follow the comet from frame to frame."), [
+                            Action("pick", self.tr("Mark the Comet Center"), "recommended",
+                                   self.tr("Opens the frame again: left-click the comet's "
+                                           "nucleus, then click OK. Registration carries on.")),
+                            Action("stars", self.tr("Register Without a Comet Stack"), "advanced",
+                                   self.tr("Unticks Create comet stack and registers on the "
+                                           "stars only.")),
+                        ], icon="info")
+                    if _choice == "pick":
+                        ok = self._ensure_comet_seed_now()
+                        continue
+                    if _choice == "stars":
+                        self.comet_cb.setChecked(False)
+                        comet_mode = False
+                        self.update_status("ℹ️ Comet stack turned off; registering on the stars only.")
+                        break
+                    self._reg_queue_abort()
                     self.update_status("❌ Registration cancelled (no comet seed).")
                     return
-                else:
+                if ok:
                     self._comet_ref_xy = None
                     self.update_status("✅ Comet seed set. Proceeding with registration…")
                     QApplication.processEvents()
@@ -28653,7 +29447,11 @@ class StackingSuiteDialog(QDialog):
             #    self._split_dual_band_osc(selected_groups=selected_groups)
             #    self._refresh_reg_tree_from_light_files()
 
-            self._maybe_warn_cfa_low_frames()
+            if self._maybe_warn_cfa_low_frames() is False:
+                self._reg_queue_abort()
+                self.update_status("❌ Registration cancelled.")
+                self._set_registration_busy(False)
+                return
 
             all_files = [f for lst in self.light_files.values() for f in lst]
             self.update_status(f"📊 Found {len(all_files)} total frames. Now measuring in parallel batches...")
@@ -28701,6 +29499,7 @@ class StackingSuiteDialog(QDialog):
                     _plan,
                     title=self.tr("Register Images — disk space"),
                 ):
+                    self._reg_queue_abort()
                     self.update_status("🛑 Registration cancelled.")
                     self._set_registration_busy(False)
                     return
@@ -29340,6 +30139,7 @@ class StackingSuiteDialog(QDialog):
             # over the whole set, so a review here showed part of the set and
             # its choices were thrown away. Leave it to that step.
             # ─────────────────────────────────────────────────────────────
+            self._sub_rejected_paths = set()      # filled by _apply_sub_rejection
             if getattr(self, "_integrate_full_after_register", None):
                 if getattr(self, "_integrate_new_only", None):
                     self.update_status("ℹ️ Sub rejection deferred to integration "
@@ -29419,15 +30219,32 @@ class StackingSuiteDialog(QDialog):
                 dialog.setWindowModality(Qt.WindowModality.NonModal)
                 dialog.show(); dialog.raise_(); dialog.activateWindow()
                 _loop = QEventLoop(self); dialog.finished.connect(_loop.quit); _loop.exec()
-                result = dialog.result(); user_choice = dialog.getUserChoice()
-                if result != QDialog.DialogCode.Accepted and user_choice == "select_other":
-                    new_ref = self.prompt_for_reference_frame()
+                result = dialog.result()
+                _picked = os.path.normpath(dialog.ref_frame_path or "")
+                dialog.deleteLater()   # it holds a full-size preview copy
+                if result != QDialog.DialogCode.Accepted:
+                    # Cancel (or closing the window) stops the run; the
+                    # StackCancelled handler below resets the busy state, the
+                    # registration-set queue and the run monitor.
+                    self.update_status("🛑 Reference review cancelled; stopping registration.")
+                    raise StackCancelled()
+                if (_picked and os.path.normcase(_picked)
+                        != os.path.normcase(os.path.normpath(self.reference_frame or ""))):
+                    # Chosen with Select New Reference Frame: this run uses
+                    # it (not locked for later runs; Select Reference does that).
+                    new_ref = _picked
                     if new_ref:
-                        self._set_user_reference(new_ref)  # sets lock + updates UI/settings
-                        self.update_status(f"User selected a new reference frame: {new_ref}")
+                        self.reference_frame = new_ref
+                        try:
+                            self.ref_frame_path.setText(os.path.basename(new_ref))
+                        except Exception:
+                            pass
+                        self.update_status(f"📌 User selected a new reference frame for this run: {new_ref}")
                         ref_img_raw, ref_hdr = self._load_image_any(self.reference_frame)
                         if ref_img_raw is None:
                             self.update_status(f"🚨 Could not load reference {self.reference_frame}. Aborting.")
+                            self._reg_queue_abort()
+                            self._set_registration_busy(False)
                             return
                         if ref_hdr and ref_hdr.get('BAYERPAT') and not ref_hdr.get('SPLITDB', False) and (ref_img_raw.ndim == 2 or (ref_img_raw.ndim == 3 and ref_img_raw.shape[-1] == 1)):
                             self.update_status("📦 Debayering reference frame…")
@@ -29443,8 +30260,6 @@ class StackingSuiteDialog(QDialog):
                         else:
                             ref_median = float(np.median(ref_img))
                         self.update_status(f"📊 (New) reference median: {ref_median:.4f}")
-                    else:
-                        self.update_status("No new reference selected; using previous reference.")
 
             ref_L = _Luma(ref_img)
             ref_min = float(np.nanmin(ref_L))
@@ -29909,11 +30724,26 @@ class StackingSuiteDialog(QDialog):
                     self.update_status(f"🔬[{tag}] stats failed: {_e}")
 
             normalized_files = []
+
+            # Subs the sub-rejection pass rejected (weight 0) never reach the
+            # master, so they are not normalized or registered either: a user
+            # who rejected ~1000 of 4923 subs watched all 4923 go through both
+            # phases. The reference is kept even if rejected (registration
+            # aligns to it; its weight still keeps it out of the master).
+            _rej_skip = {os.path.normcase(os.path.normpath(p))
+                         for p in (getattr(self, "_sub_rejected_paths", None) or ())}
+            _rej_skip.discard(os.path.normcase(os.path.normpath(str(self.reference_frame or ""))))
+            norm_frames = [fp for fp in measured_frames
+                           if os.path.normcase(os.path.normpath(fp)) not in _rej_skip]
+            if len(norm_frames) != len(measured_frames):
+                self.update_status((f"⏭️ {len(measured_frames) - len(norm_frames)} rejected sub(s) "
+                    f"skipped: not normalized, registered or stacked."))
+
             # (Measurement no longer defines chunk_size; the normalization stage
             #  chunks independently.) One cpu-sized chunk keeps peak RAM bounded
             #  while still loading each chunk's frames in parallel below.
             chunk_size = os.cpu_count() or 8
-            chunks = list(chunk_list(measured_frames, chunk_size))
+            chunks = list(chunk_list(norm_frames, chunk_size))
             total_chunks = len(chunks)
 
 
@@ -29968,12 +30798,12 @@ class StackingSuiteDialog(QDialog):
             except Exception:
                 _norm_override = 0
             io_workers, _norm_nb_threads, _norm_phys, _norm_ram_cap = \
-                _normalize_pool_plan(ref_H, ref_W, len(measured_frames),
+                _normalize_pool_plan(ref_H, ref_W, len(norm_frames),
                                      override=_norm_override)
             # The loop below waits for each chunk to finish. Keep chunks
             # several workers deep so a chunk's tail doesn't idle the pool.
             chunk_size = max(chunk_size, 4 * io_workers)
-            chunks = list(chunk_list(measured_frames, chunk_size))
+            chunks = list(chunk_list(norm_frames, chunk_size))
             total_chunks = len(chunks)
             self.update_status(self.tr(
                 f"\U0001F9F5 Normalizing with {io_workers} worker threads "
@@ -30651,7 +31481,17 @@ class StackingSuiteDialog(QDialog):
                 return os.path.isfile(q) or (
                     os.path.normpath(q) in _produced and _nr_chk.has_recipe(q))
 
+            # Rejected subs leave the run here too, by name: an _n.fit an
+            # earlier run left on disk must not bring one back. Counted per
+            # group so integration can still say "N/M contributing (K rejected)".
+            _skipped_by_group = {}
             for group, file_list in self.light_files.items():
+                if _rej_skip:
+                    _kept_src = [p for p in file_list
+                                 if os.path.normcase(os.path.normpath(p)) not in _rej_skip]
+                    if len(_kept_src) != len(file_list):
+                        _skipped_by_group[group] = len(file_list) - len(_kept_src)
+                    file_list = _kept_src
                 _want = [_norm_out_name(p, norm_dir) for p in file_list]
                 _have = [q for q in _want if _norm_present(q)]
                 _gone = [q for q in _want if not _norm_present(q)]
@@ -30663,6 +31503,7 @@ class StackingSuiteDialog(QDialog):
                     if len(_gone) > 8:
                         self.update_status(f"   …and {len(_gone) - 8} more.")
                 self.light_files[group] = _have
+            self._sub_rejected_skipped_by_group = _skipped_by_group
 
             if _missing_total:
                 self.update_status((f"⚠️ {_missing_total} frame(s) did not survive "
@@ -31009,6 +31850,7 @@ class StackingSuiteDialog(QDialog):
         n_frames = len(all_files)
         if not all_files:
             self.update_status("⚠️ No calibrated lights available for star trails.")
+            self._point_at_empty_reg_list()
             return
 
         # 2) load every frame (once), compute its median, and remember its header
@@ -32481,21 +33323,30 @@ class StackingSuiteDialog(QDialog):
                 if fill < 0.65:
                     self.update_status("💡 For best results with CFA drizzle, aim for >65% fill.")
                     self.update_status("   With <~40–55% fill, expect visible patching even with many frames)")
-                    _proceed = QMessageBox.question(
+                    # The dense _n.fit twins are already on disk (normalization
+                    # writes both), so switching costs nothing but the patches.
+                    _proceed = ask_action(
                         self,
                         self.tr("CFA Drizzle: Measured Coverage"),
                         self.tr(
-                            "As flagged before registration, this set is thin for CFA drizzle "
-                            "— and now measured:\n\n"
-                            "  • Sub-pixel phase fill: {0:.1f}%  (>65% recommended)\n\n"
-                            "Expect visible patches where coverage is sparse. Proceed with "
-                            "CFA drizzle anyway?"
+                            "This set's sub-pixel phase fill is {0:.1f}% (over 65% "
+                            "recommended). That is thin for CFA drizzle: expect visible "
+                            "patches where coverage is sparse."
                         ).format(fill * 100),
-                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                        QMessageBox.StandardButton.Yes,
-                    )
-                    if _proceed == QMessageBox.StandardButton.No:
-                        self.update_status("🛑 CFA drizzle cancelled at coverage check (user chose No).")
+                        [Action("debayered", self.tr("Drizzle the Debayered Frames"), "recommended",
+                                self.tr("For this run only: drizzles the normal debayered "
+                                        "frames instead of the raw CFA pixels. No patches.")),
+                         Action("cfa", self.tr("CFA Drizzle Anyway"), "risky",
+                                self.tr("Keeps CFA drizzle; expect visible patches."))])
+                    if _proceed == "debayered":
+                        self._cfa_for_this_run = False
+                        cfa_effective = False
+                        self.update_status("⚠️ CFA drizzle: low phase fill → drizzling the "
+                                           "debayered frames for this run.")
+                    elif _proceed != "cfa":
+                        self.update_status("🛑 CFA drizzle cancelled at coverage check (user cancelled).")
+                        self._reg_queue_abort()
+                        self._set_registration_busy(False)
                         return
             QApplication.processEvents()
 
@@ -32505,31 +33356,36 @@ class StackingSuiteDialog(QDialog):
             # 0.33 with 20 subs used to pass silently. Coverage SNR is the
             # missing half: the weight map's own mean/RMS, where the drizzle
             # literature's "weight RMS under 20% of the mean" is exactly SNR 5.
+            self._pixfrac_for_this_run = None
             try:
-                _dz_rows = []
-                if getattr(self, "valid_matrices", None):
-                    _counts = {g: len(v) for g, v in (aligned_light_files or {}).items() if v}
-                    _pm, _dz_rows = self._drizzle_coverage_report(
-                        drizzle_dict, _counts, self.valid_matrices,
-                        shape=getattr(self, "ref_shape_for_drizzle", None),
-                        check_fill=(not cfa_effective),
-                    )
-                if _dz_rows:
-                    _rot = ""
-                    if _pm["scramble_px"] >= 1.0:
-                        _rot = (f"  (field rotation spans {_pm['rot_span_deg']:+.2f}\u00b0, "
-                                f"scrambling phase by {_pm['scramble_px']:.1f} px "
-                                f"across the frame \u2014 fill is not the limit here)")
-                    self.update_status(f"\U0001f50e Drizzle phase fill {_pm['fill']*100:.1f}%{_rot}")
-                    for _r in _dz_rows:
-                        _snr_txt = ("\u221e" if not math.isfinite(_r["snr"])
-                                    else f"{_r['snr']:.1f}")
-                        self.update_status((f"   \u2022 {_r['group']}: {_r['scale']:.0f}\u00d7 "
-                            f"drop {_r['pixfrac']:.2f}, {_r['frames']} subs "
-                            f"\u2192 coverage SNR {_snr_txt} "
-                            f"(needs {_r['need']} subs at this drop shrink)"))
-                _bad = [r for r in _dz_rows if r["fails"]]
-                if _bad:
+                # Re-checked after "Raise Drop Shrink"; each raise only goes up
+                # (capped at 1.0), so this ends.
+                while True:
+                    _dz_rows = []
+                    if getattr(self, "valid_matrices", None):
+                        _counts = {g: len(v) for g, v in (aligned_light_files or {}).items() if v}
+                        _pm, _dz_rows = self._drizzle_coverage_report(
+                            drizzle_dict, _counts, self.valid_matrices,
+                            shape=getattr(self, "ref_shape_for_drizzle", None),
+                            check_fill=(not cfa_effective),
+                        )
+                    if _dz_rows:
+                        _rot = ""
+                        if _pm["scramble_px"] >= 1.0:
+                            _rot = (f"  (field rotation spans {_pm['rot_span_deg']:+.2f}\u00b0, "
+                                    f"scrambling phase by {_pm['scramble_px']:.1f} px "
+                                    f"across the frame \u2014 fill is not the limit here)")
+                        self.update_status(f"\U0001f50e Drizzle phase fill {_pm['fill']*100:.1f}%{_rot}")
+                        for _r in _dz_rows:
+                            _snr_txt = ("\u221e" if not math.isfinite(_r["snr"])
+                                        else f"{_r['snr']:.1f}")
+                            self.update_status((f"   \u2022 {_r['group']}: {_r['scale']:.0f}\u00d7 "
+                                f"drop {_r['pixfrac']:.2f}, {_r['frames']} subs "
+                                f"\u2192 coverage SNR {_snr_txt} "
+                                f"(needs {_r['need']} subs at this drop shrink)"))
+                    _bad = [r for r in _dz_rows if r["fails"]]
+                    if not _bad:
+                        break
                     _lines = []
                     for _r in _bad:
                         _why = []
@@ -32554,22 +33410,59 @@ class StackingSuiteDialog(QDialog):
                                 _r['group'], _r['scale'], _r['pixfrac'], _r['frames'])
                             + "\n".join(_why))
                     _msg = self.tr(
-                        "Drizzle coverage is thin for these groups:\n\n"
-                        "{0}"
-                        "\n\nCoverage SNR is the weight map's mean divided by its RMS.\n"
-                        "Below 5 the background noise goes visibly uneven \u2014 the\n"
-                        "mottled look \u2014 because some output pixels have collected\n"
-                        "far less drop area than their neighbours.\n\n"
-                        "Raising drop shrink fixes it immediately, at a small cost in\n"
-                        "resolution. More sub-frames fix it without that cost.\n\n"
-                        "Proceed with drizzle anyway?").format("\n\n".join(_lines))
-                    if QMessageBox.question(
-                        self, self.tr("Drizzle: Low Coverage"), _msg,
-                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                        QMessageBox.StandardButton.Yes,
-                    ) == QMessageBox.StandardButton.No:
-                        self.update_status("\U0001f6d1 Drizzle cancelled at coverage check (user chose No).")
+                        "Drizzle coverage is thin for {0} group(s). Below a coverage SNR "
+                        "of 5 the background goes visibly uneven (mottled), because some "
+                        "output pixels collect far less drop area than their neighbours."
+                    ).format(len(_bad))
+                    _details = "\n\n".join(_lines) + self.tr(
+                        "\n\nCoverage SNR is the weight map's mean divided by its RMS. "
+                        "Raising drop shrink fixes it at a small cost in resolution; "
+                        "more sub-frames fix it without that cost.")
+                    # The deposit reads the one global drop shrink, so the raise is
+                    # the largest per-group suggestion. A pinned Gaussian sigma
+                    # ignores drop shrink: nothing to offer then.
+                    _raise_to = max((r["suggest"] for r in _bad
+                                     if "snr" in r["reasons"] and r["suggest"]), default=None)
+                    try:
+                        if (str(self.settings.value("stacking/drizzle_kernel", "square"))
+                                .lower().startswith("gauss") and self._drizzle_gauss_manual()):
+                            _raise_to = None
+                    except Exception:
+                        pass
+                    _acts = []
+                    if _raise_to is not None:
+                        _acts.append(Action(
+                            "raise", self.tr("Raise Drop Shrink to {0:.2f}").format(_raise_to),
+                            "recommended",
+                            self.tr("For this run only: drizzles at drop shrink {0:.2f}, checks "
+                                    "coverage again and carries on. Your saved drizzle settings "
+                                    "are not changed. Slightly softer, evenly "
+                                    "covered.").format(_raise_to)))
+                    _acts.append(Action(
+                        "proceed", self.tr("Drizzle Anyway"), "risky",
+                        self.tr("Keeps these settings; expect a mottled background.")))
+                    _choice = ask_action(self, self.tr("Drizzle: Low Coverage"), _msg, _acts,
+                                         details=_details)
+                    if _choice == "raise":
+                        # This run only (Frank): the deposit reads the run
+                        # override; the saved setting and the groups' drizzle
+                        # column keep the user's own drop shrink.
+                        _v = max(float(_raise_to), float(self._drizzle_pixfrac_for_run()))
+                        self._pixfrac_for_this_run = _v
+                        for _cfg in drizzle_dict.values():
+                            if _cfg.get("drizzle_enabled"):
+                                _cfg["drop_shrink"] = max(float(_cfg.get("drop_shrink") or 0.0), _v)
+                        self.update_status(f"\u2699\ufe0f Drop shrink raised to {_v:.2f} for "
+                                           f"this run only (drizzle coverage; saved setting "
+                                           f"unchanged); checking again.")
+                        continue
+                    if _choice != "proceed":
+                        self._pixfrac_for_this_run = None
+                        self.update_status("\U0001f6d1 Drizzle cancelled at coverage check (user cancelled).")
+                        self._reg_queue_abort()
+                        self._set_registration_busy(False)
                         return
+                    break
             except Exception as _cov_err:
                 self.update_status(f"\u26a0\ufe0f Drizzle coverage check skipped: {_cov_err}")
 
@@ -32913,6 +33806,14 @@ class StackingSuiteDialog(QDialog):
             # that stamps "N stacked" into the filename or NCOMBINE
             # header reads from this field.
             effective_n = self._count_contributing_frames(file_list, frame_weights)
+            # Register and Integrate drops rejected subs before normalization,
+            # so they are no longer in file_list; count them back in for the log.
+            try:
+                n_skipped = int((getattr(self, "_sub_rejected_skipped_by_group", None)
+                                 or {}).get(group_key, 0) or 0)
+            except Exception:
+                n_skipped = 0
+            n_total = len(file_list) + n_skipped
             prepass["groups"][group_key] = {
                 "group_key": group_key,
                 "file_list": list(file_list),
@@ -32921,16 +33822,16 @@ class StackingSuiteDialog(QDialog):
                 "ref_header": ref_header,
                 "rej_maps": group_rej_maps,
                 "n_frames": effective_n,
-                "n_total": len(file_list),  # pre-rejection count, for logs
+                "n_total": n_total,  # pre-rejection count, for logs
             }
 
             dt = perf_counter() - t0
-            rejected_here = len(file_list) - effective_n
+            rejected_here = n_total - effective_n
             rej_note = (f" ({rejected_here} soft-rejected)" if rejected_here else "")
             line = (
                 f"Prepass '{group_key}': "
                 f"{integrated_image.shape[1]}×{integrated_image.shape[0]}, "
-                f"{effective_n}/{len(file_list)} frame(s) contributing{rej_note}, "
+                f"{effective_n}/{n_total} frame(s) contributing{rej_note}, "
                 f"{dt:.1f}s"
             )
             prepass["summary_lines"].append(line)
@@ -33279,7 +34180,7 @@ class StackingSuiteDialog(QDialog):
                 continue
 
             scale_factor = self._get_drizzle_scale()
-            drop_shrink = self._get_drizzle_pixfrac()
+            drop_shrink = self._drizzle_pixfrac_for_run()
 
             kernel = (self.settings.value("stacking/drizzle_kernel", "square", type=str) or "square").lower()
             log(f"Drizzle cfg → scale={scale_factor}×, pixfrac={drop_shrink:.3f}, kernel={kernel}")
@@ -34296,6 +35197,9 @@ class StackingSuiteDialog(QDialog):
             else:
                 dlabel = self.tr("📊  Open Dither Analysis")
             btn_dither = QPushButton(dlabel, dlg)
+            btn_dither.setToolTip(self.tr(
+                "Plot how far each frame's pointing moved from the reference frame, from this "
+                "run's alignment, to check your dithering."))
             btn_row.addWidget(btn_dither)
         if master_paths and sasd_paths:
             btn_both = QPushButton(self.tr("🖼 📊  Open Both"), dlg)
@@ -35718,7 +36622,7 @@ class StackingSuiteDialog(QDialog):
 
             # Use your existing getters (they can read UI/settings)
             scale_factor = self._get_drizzle_scale()
-            drop_shrink  = self._get_drizzle_pixfrac()
+            drop_shrink  = self._drizzle_pixfrac_for_run()
 
             kernel = (self.settings.value("stacking/drizzle_kernel", "square", type=str) or "square").lower()
             log(f"Drizzle cfg → scale={scale_factor}×, pixfrac={drop_shrink:.3f}, kernel={kernel}")
@@ -35965,6 +36869,8 @@ class StackingSuiteDialog(QDialog):
             and _gpu_algo_supported(algo) and _rejection_gpu_ok(status_cb=log)
         )
         log(f"📊 Comet integration: algo={algo}  GPU={'yes' if use_gpu else 'no'}")
+        if use_gpu:
+            chunk_h = _fit_band_to_vram(chunk_h, len(file_list), chunk_w, C, log, algo)
 
         # --- CPU fallback reducer (comet-aware) ---
         def _comet_cpu_reduce(ts, th, tw):
@@ -36546,37 +37452,30 @@ class StackingSuiteDialog(QDialog):
 
         msg = self.tr(
             "{0}\n\n"
-            "Shallowest group: '{1}' with {2} frame(s).\n\n"
-            "{3}\n\n"
-            "Winsorized Sigma Clipping works at every depth (about 85% of "
-            "4-sigma and ~100% of 8-sigma outliers caught, even at 4 frames), "
-            "because Huber winsorisation defeats the masking that blinds the "
-            "other methods on short stacks.\n\n"
-            "Note that Kappa-Sigma is NOT a fix here -- below 7 frames it "
-            "mathematically cannot reject anything at all.\n\n"
-            "Switch this run to Winsorized Sigma Clipping?"
-        ).format(head, worst_g, worst_n, detail)
+            "Shallowest group: '{1}' with {2} frame(s). Winsorized Sigma Clipping "
+            "works at every depth. Kappa-Sigma is no fix here: below 7 frames it "
+            "cannot reject anything at all."
+        ).format(head, worst_g, worst_n)
+        details = detail + "\n\n" + self.tr(
+            "Winsorized Sigma Clipping catches about 85% of 4-sigma and ~100% of "
+            "8-sigma outliers, even at 4 frames, because Huber winsorisation defeats "
+            "the masking that blinds the other methods on short stacks.")
 
-        box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Warning)
-        box.setWindowTitle(self.tr("Rejection: stack too shallow for ESD"))
-        box.setText(msg)
-        box.setStandardButtons(
-            QMessageBox.StandardButton.Yes
-            | QMessageBox.StandardButton.No
-            | QMessageBox.StandardButton.Cancel
-        )
-        box.setDefaultButton(QMessageBox.StandardButton.Yes)
-        box.button(QMessageBox.StandardButton.Yes).setText(
-            self.tr("Switch to Winsorized"))
-        box.button(QMessageBox.StandardButton.No).setText(
-            self.tr("Keep ESD anyway"))
-        choice = box.exec()
+        choice = ask_action(
+            self, self.tr("Rejection: stack too shallow for ESD"), msg, [
+                Action("winsor", self.tr("Switch to Winsorized"), "recommended",
+                       self.tr("Switches the rejection setting to Winsorized Sigma "
+                               "Clipping (saved) and carries on with the integration.")),
+                Action("esd", self.tr("Keep ESD anyway"), "risky",
+                       self.tr("Expect very few rejections: satellite trails and hot "
+                               "pixels can stay in the master.")),
+            ], details=details)
 
-        if choice == QMessageBox.StandardButton.Cancel:
+        if choice is None:
             self.update_status("\U0001F6D1 Integration cancelled at the ESD depth check.")
+            self._reg_queue_abort()
             return False
-        if choice == QMessageBox.StandardButton.Yes:
+        if choice == "winsor":
             self.rejection_algorithm = _ESD_LOWF_FALLBACK
             try:
                 self.settings.setValue("stacking/rejection_algorithm", _ESD_LOWF_FALLBACK)
@@ -37341,6 +38240,7 @@ class StackingSuiteDialog(QDialog):
                                      QMessageBox.ButtonRole.DestructiveRole)
             box.addButton(QMessageBox.StandardButton.Cancel)
             box.setDefaultButton(skip_btn)
+            style_action_button(skip_btn, "recommended")
             box.exec()
             clicked = box.clickedButton()
             if clicked is skip_btn:
@@ -37428,6 +38328,7 @@ class StackingSuiteDialog(QDialog):
                     QMessageBox.ButtonRole.ActionRole)
                 box.addButton(QMessageBox.StandardButton.Cancel)
                 box.setDefaultButton(all_btn)
+                style_action_button(all_btn, "recommended")
                 box.exec()
                 clicked = box.clickedButton()
                 if clicked is new_only_btn:
@@ -37481,6 +38382,7 @@ class StackingSuiteDialog(QDialog):
                                         QMessageBox.ButtonRole.DestructiveRole)
                 box.addButton(QMessageBox.StandardButton.Cancel)
                 box.setDefaultButton(new_btn)
+                style_action_button(new_btn, "recommended")
                 box.exec()
                 clicked = box.clickedButton()
                 if clicked is new_only_btn:
@@ -37720,6 +38622,7 @@ class StackingSuiteDialog(QDialog):
                                      QMessageBox.ButtonRole.DestructiveRole)
             box.addButton(QMessageBox.StandardButton.Cancel)
             box.setDefaultButton(skip_btn)
+            style_action_button(skip_btn, "recommended")
             box.exec()
             clicked = box.clickedButton()
             if clicked is skip_btn:
@@ -37755,6 +38658,7 @@ class StackingSuiteDialog(QDialog):
                                 QMessageBox.ButtonRole.DestructiveRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(new_btn)
+        style_action_button(new_btn, "recommended")
         box.exec()
         clicked = box.clickedButton()
         if clicked is all_btn:
@@ -37829,6 +38733,7 @@ class StackingSuiteDialog(QDialog):
                                       QMessageBox.ButtonRole.DestructiveRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(rerun_btn or skip_btn)
+        style_action_button(rerun_btn or skip_btn, "recommended")
         box.exec()
         clicked = box.clickedButton()
         if clicked is skip_btn:
@@ -38236,7 +39141,12 @@ class StackingSuiteDialog(QDialog):
             return
         self._set_registration_busy(True, label=self.tr("Integrating"))
         self._start_exec_monitor()
-        self._reset_cancel() 
+        self._reset_cancel()
+        # No coverage prompt on this path: drizzle at the saved drop shrink.
+        self._pixfrac_for_this_run = None
+        # Rejected subs skipped by an earlier Register and Integrate run;
+        # this run sees every aligned frame and rejects for itself.
+        self._sub_rejected_skipped_by_group = {}
 
         try:
             self.update_status("🔄 Integrating Previously Registered Images…")
@@ -38305,6 +39215,8 @@ class StackingSuiteDialog(QDialog):
             if not self.light_files:
                 self.update_status("⚠️ No registered images found!")
                 self._set_registration_busy(False)
+                if not self._all_reg_tree_paths():      # the list itself is empty
+                    self._point_at_empty_reg_list()
                 return
 
             # 1b) PixInsight-style swap: if the tree holds calibrated frames and
@@ -38483,6 +39395,7 @@ class StackingSuiteDialog(QDialog):
                     self.stacking_directory, plan,
                     title=self.tr("Integrate — disk space"),
                 ):
+                    self._reg_queue_abort()
                     self.update_status("🛑 Integration cancelled.")
                     self._set_registration_busy(False)
                     return
@@ -40909,6 +41822,8 @@ class StackingSuiteDialog(QDialog):
         pref_w = self.chunk_width
         try:
             chunk_h, chunk_w = compute_safe_chunk(height, width, N, channels, DTYPE, pref_h, pref_w)
+            if use_gpu:
+                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log, algo)
             log(f"🔧 Row-band mode: {chunk_h} rows × {chunk_w}px full width ({DTYPE})")
         except MemoryError as e:
             for s in sources:
@@ -41514,6 +42429,8 @@ class StackingSuiteDialog(QDialog):
                 height, width, N, channels, DTYPE,
                 self.chunk_height, self.chunk_width
             )
+            if use_gpu:
+                chunk_h = _fit_band_to_vram(chunk_h, N, chunk_w, channels, log, algo)
             log(f"🔧 [LowRAM] chunk {chunk_h}×{chunk_w}, {N} frames, {channels}ch, "
                 f"{(os.cpu_count() or 4)} cores")
         except MemoryError as e:

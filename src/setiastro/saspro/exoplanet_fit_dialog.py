@@ -255,15 +255,24 @@ class TransitFitDialog(QDialog):
         self.planet_edit.setPlaceholderText(self.tr("Planet or host name, e.g. HAT-P-32 b"))
         prow.addWidget(self.planet_edit, 1)
         self.lookup_btn = QPushButton(self.tr("Look up"))
-        self.lookup_btn.setToolTip(self.tr("NASA Exoplanet Archive (pscomppars) by planet or host name"))
+        self.lookup_btn.setToolTip(self.tr(
+            "Fill the priors (period, Tc, sizes, orbit) from the NASA Exoplanet "
+            "Archive for the planet or host name typed at the left."))
         self.lookup_btn.clicked.connect(self._lookup_name)
         prow.addWidget(self.lookup_btn)
         self.cone_btn = QPushButton(self.tr("At position"))
-        self.cone_btn.setToolTip(self.tr("Known planets within 20\" of this star's plate-solved position"))
+        self.cone_btn.setToolTip(self.tr(
+            "Fill the priors from a known planet within 20\" of this star's "
+            "plate-solved position. Runs by itself when this window opens."))
         self.cone_btn.clicked.connect(self._lookup_position)
         self.cone_btn.setEnabled(ra is not None and dec is not None)
         prow.addWidget(self.cone_btn)
         ft.addRow(self.tr("Planet:"), prow)
+        tip = self.tr("Planet or host-star name for Look up, for example "
+                      "HAT-P-32 b. It also names the planet in the AAVSO report.")
+        self.planet_edit.setToolTip(tip)
+        if ft.labelForField(prow) is not None:
+            ft.labelForField(prow).setToolTip(tip)
         self.lookup_status = QLabel("")
         self.lookup_status.setWordWrap(True)
         self.lookup_status.setStyleSheet("color: #8fb8de;")
@@ -301,6 +310,11 @@ class TransitFitDialog(QDialog):
         self.night_combo.setCurrentIndex(i0 if i0 >= 0 else 0)
         self.night_combo.currentIndexChanged.connect(self._on_night_changed)
         self.night_lbl = QLabel(self.tr("Night:"))
+        tip = self.tr("The night to fit; each fit uses one night. Looking up a "
+                      "planet switches to the night that covers its predicted "
+                      "transit, unless you picked a night yourself.")
+        self.night_lbl.setToolTip(tip)
+        self.night_combo.setToolTip(tip)
         ft.addRow(self.night_lbl, self.night_combo)
         self.night_lbl.setVisible(len(self._sessions) > 1)
         self.night_combo.setVisible(len(self._sessions) > 1)
@@ -321,21 +335,43 @@ class TransitFitDialog(QDialog):
         self.inc_e = _dspin(0.0, 20.0, 3, 0.0, 0.1)
         self.ecc = _dspin(0.0, 0.95, 4, 0.0, 0.01)
         self.omega = _dspin(0.0, 360.0, 2, 90.0, 1.0)
-        for lbl, a, b in ((self.tr("Period [d]"), self.per, self.per_e),
-                          (self.tr("Tc ref [BJD_TDB]"), self.tc, self.tc_e),
-                          ("Rp/R*", self.rp, self.rp_e),
-                          ("a/R*", self.ars, self.ars_e),
-                          (self.tr("Inclination [°]"), self.inc, self.inc_e)):
+        prior_tips = (
+            self.tr("Orbital period in days, with its uncertainty after ±. Held "
+                    "fixed in the fit; with Tc ref it predicts tonight's transit."),
+            self.tr("A known mid-transit time (BJD_TDB) from the ephemeris, with "
+                    "its uncertainty. Tonight's transit is predicted from it and "
+                    "O-C is measured against it."),
+            self.tr("Planet radius ÷ star radius: the transit depth is about its "
+                    "square. A starting value; the fit always solves for it."),
+            self.tr("Orbit size ÷ star radius; sets how long the transit lasts. "
+                    "Held fixed unless a/R* is ticked under Also free."),
+            self.tr("Orbit tilt; 90° is edge-on, crossing the star's center. Free "
+                    "within ±5° when Inclination is ticked under Also free."),
+        )
+        for (lbl, a, b), tip in zip(((self.tr("Period [d]"), self.per, self.per_e),
+                                     (self.tr("Tc ref [BJD_TDB]"), self.tc, self.tc_e),
+                                     ("Rp/R*", self.rp, self.rp_e),
+                                     ("a/R*", self.ars, self.ars_e),
+                                     (self.tr("Inclination [°]"), self.inc, self.inc_e)),
+                                    prior_tips):
             h = QHBoxLayout()
             h.addWidget(a, 3)
             h.addWidget(QLabel("±"))
             h.addWidget(b, 2)
             fp.addRow(lbl + ":", h)
+            for w in (a, b, fp.labelForField(h)):
+                if w is not None:
+                    w.setToolTip(tip)
         h = QHBoxLayout()
         h.addWidget(self.ecc)
         h.addWidget(QLabel("ω [°]"))
         h.addWidget(self.omega)
         fp.addRow(self.tr("Eccentricity:"), h)
+        tip = self.tr("Orbital eccentricity (0 = circular) and the argument of "
+                      "periastron ω in degrees. Both held fixed; Look up fills them.")
+        for w in (self.ecc, self.omega, fp.labelForField(h)):
+            if w is not None:
+                w.setToolTip(tip)
         lv.addWidget(g_p)
 
         # ── limb darkening ─────────────────────────────────────────────
@@ -349,6 +385,12 @@ class TransitFitDialog(QDialog):
         fi = self.filter_combo.findData(guess) if guess else -1
         self.filter_combo.setCurrentIndex(fi if fi >= 0 else 0)
         fl.addRow(self.tr("Filter (header: {0}):").format(ctx.get('filter_kw') or '—'), self.filter_combo)
+        tip = self.tr("The filter the frames were taken through, guessed from the "
+                      "FILTER header keyword. It picks the limb-darkening band and "
+                      "is written to the AAVSO report.")
+        for w in (self.filter_combo, fl.labelForField(self.filter_combo)):
+            if w is not None:
+                w.setToolTip(tip)
         self.teff = _dspin(0.0, 50000.0, 0, 0.0, 50.0)
         self.teff.setSpecialValueText(self.tr("unknown"))
         self.logg = _dspin(0.0, 6.0, 2, 4.5, 0.1)
@@ -361,6 +403,12 @@ class TransitFitDialog(QDialog):
         h.addWidget(QLabel("[Fe/H]"))
         h.addWidget(self.feh)
         fl.addRow(self.tr("Star:"), h)
+        tip = self.tr("The host star's temperature (K), surface gravity (log g) "
+                      "and metallicity, used by the Claret 2011 lookup. Look up "
+                      "fills them from the archive.")
+        for w in (self.teff, self.logg, self.feh, fl.labelForField(h)):
+            if w is not None:
+                w.setToolTip(tip)
         self.u1 = _dspin(-1.0, 2.0, 4, 0.465, 0.01)
         self.u2 = _dspin(-1.0, 2.0, 4, 0.257, 0.01)
         h = QHBoxLayout()
@@ -374,6 +422,12 @@ class TransitFitDialog(QDialog):
         self.ld_btn.clicked.connect(self._lookup_ld)
         h.addWidget(self.ld_btn)
         fl.addRow(self.tr("Coefficients:"), h)
+        tip = self.tr("Quadratic limb darkening: how much dimmer the star's edge "
+                      "is than its center. Held fixed unless Limb darkening is "
+                      "ticked under Also free.")
+        for w in (self.u1, self.u2, fl.labelForField(h)):
+            if w is not None:
+                w.setToolTip(tip)
         self.ld_src = QLabel(self.tr("Default: solar-type V band (Claret 2011, Teff 5750, log g 4.5)."))
         self.ld_src.setWordWrap(True)
         self.ld_src.setStyleSheet("color: #8fb8de;")
@@ -388,10 +442,29 @@ class TransitFitDialog(QDialog):
             self.sys_combo.addItem(lab, key)
         self.free_inc = QCheckBox(self.tr("Inclination (±5°, Gaussian prior if ± given)"))
         self.free_inc.setChecked(True)
+        self.free_inc.setToolTip(self.tr(
+            "Let the fit adjust the inclination within ±5° of the prior. An "
+            "uncertainty after ± in Priors also holds it near the prior."))
         self.free_ars = QCheckBox(self.tr("a/R* (Gaussian prior if ± given)"))
+        self.free_ars.setToolTip(self.tr(
+            "Let the fit adjust a/R*. Look up turns this off for a known planet; "
+            "starting from a detected dip turns it on."))
         self.free_ld = QCheckBox(self.tr("Limb darkening (σ=0.1 prior)"))
+        self.free_ld.setToolTip(self.tr(
+            "Let the fit adjust u1 and u2, held near the values above "
+            "(within about 0.1)."))
         ff.addRow(self.tr("Systematics:"), self.sys_combo)
+        tip = self.tr("Model for slow brightness drifts through the night, fitted "
+                      "with the transit. Auto tries each model and keeps the best "
+                      "(lowest BIC); Airmass follows atmospheric extinction.")
+        for w in (self.sys_combo, ff.labelForField(self.sys_combo)):
+            if w is not None:
+                w.setToolTip(tip)
         ff.addRow(self.tr("Also free:"), self.free_inc)
+        if ff.labelForField(self.free_inc) is not None:
+            ff.labelForField(self.free_inc).setToolTip(self.tr(
+                "Extra parameters the fit may adjust. Tc, Rp/R* and the "
+                "systematics are always free."))
         ff.addRow("", self.free_ars)
         ff.addRow("", self.free_ld)
         self.ap_combo = QComboBox()
@@ -414,6 +487,29 @@ class TransitFitDialog(QDialog):
         self.use_beta = QCheckBox(self.tr("Inflate errors by red-noise β"))
         self.use_beta.setChecked(True)
         ff.addRow("", self.use_beta)
+        for w, tip in (
+                (self.ap_combo, self.tr(
+                    "Photometry aperture radius. Auto tries every radius and "
+                    "keeps the one with the lowest residual scatter.")),
+                (self.comp_combo, self.tr(
+                    "Which comparison stars to divide by. Auto tries the weighted "
+                    "ensemble, its best subsets and the best single stars, and "
+                    "keeps the lowest scatter.")),
+                (self.clip, self.tr(
+                    "Points whose residual sits more than this many σ from the "
+                    "median of their neighbors are left out of the fit. Lower "
+                    "drops more; 0 turns it off.")),
+                (self.steps, self.tr(
+                    "Length of the MCMC run that measures the uncertainties. "
+                    "More steps give steadier error bars but take longer.")),
+                (self.use_beta, self.tr(
+                    "Scale the error bars by the red-noise factor β, measured from "
+                    "how the residual scatter shrinks when binned. Keeps the Tc "
+                    "error honest when the noise is correlated."))):
+            w.setToolTip(tip)
+            lbl = ff.labelForField(w)
+            if lbl is not None and w is not self.use_beta:
+                lbl.setToolTip(tip)
         lv.addWidget(g_f)
 
         self.time_lbl = QLabel("")
@@ -424,6 +520,9 @@ class TransitFitDialog(QDialog):
         brow = QHBoxLayout()
         self.run_btn = QPushButton(self.tr("Run Fit"))
         self.run_btn.setStyleSheet("font-weight: bold;")
+        self.run_btn.setToolTip(self.tr(
+            "Fit the transit on the selected night. Click again while it runs "
+            "to cancel."))
         self.run_btn.clicked.connect(self._run_or_cancel)
         brow.addWidget(self.run_btn)
         # Reset covers the Fit options; priors, limb darkening and the
@@ -434,8 +533,14 @@ class TransitFitDialog(QDialog):
         self.reset_btn.clicked.connect(self._reset_to_factory)
         brow.addWidget(self.reset_btn)
         self.aavso_btn = QPushButton(self.tr("AAVSO Report…"))
+        self.aavso_btn.setToolTip(self.tr(
+            "Write the fit as an AAVSO Exoplanet Database report, the format "
+            "EXOTIC submits. Available after a fit."))
         self.aavso_btn.clicked.connect(self._export_aavso)
         self.csv_btn = QPushButton("CSV…")
+        self.csv_btn.setToolTip(self.tr(
+            "Save the fitted light curve as CSV: time, flux, error, airmass, "
+            "model, detrended flux, residual and used/clipped. Available after a fit."))
         self.csv_btn.clicked.connect(self._export_csv)
         self.png_btn = QPushButton(self.tr("Save Plot…"))
         self.png_btn.setToolTip(self.tr("Graphical: PNG screenshots of both panels.\n"
@@ -483,14 +588,20 @@ class TransitFitDialog(QDialog):
         ps = QSettings()
         srow = QHBoxLayout()
         srow.setContentsMargins(0, 0, 0, 0)
-        srow.addWidget(QLabel(self.tr("Plot:")))
+        plot_lbl = QLabel(self.tr("Plot:"))
+        srow.addWidget(plot_lbl)
         self.plot_style_combo = QComboBox()
         self.plot_style_combo.addItem(self.tr("Graphical"), "graphical")
         self.plot_style_combo.addItem(self.tr("Scientific"), "scientific")
         self.plot_style_combo.setToolTip(self.tr(
-            "Scientific: the publication figure -- detrended flux with error bars,\n"
-            "binned points and the model, residuals underneath."))
+            "Graphical: interactive plots; the wheel zooms, dragging pans and "
+            "right-click offers View All. Scientific: the publication figure, "
+            "detrended flux with error bars, binned points, model and residuals."))
+        plot_lbl.setToolTip(self.plot_style_combo.toolTip())
         self.plot_bin_combo = QComboBox()
+        self.plot_bin_combo.setToolTip(self.tr(
+            "Width of the binned points drawn over the data. Display only; the "
+            "fit uses every point."))
         for lab, mins in ((self.tr("No bins"), 0), (self.tr("5-min bins"), 5), (self.tr("10-min bins"), 10),
                           (self.tr("15-min bins"), 15), (self.tr("30-min bins"), 30)):
             self.plot_bin_combo.addItem(lab, mins)
@@ -638,6 +749,10 @@ class TransitFitDialog(QDialog):
     def _lookup_name(self):
         name = self.planet_edit.text().strip()
         if not name:
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.planet_edit, self.tr(
+                "Type a planet or host-star name here first, for example "
+                "HAT-P-32 b, then click Look up."))
             return
         self._set_busy_lookup(True, self.tr("Querying NASA Exoplanet Archive for “{0}”…").format(name))
         self._call(xfit.nea_lookup_name, self._rows_arrived, name)
@@ -672,7 +787,19 @@ class TransitFitDialog(QDialog):
             # No WCS: the archive position is good enough for the barycentric
             # correction (an arcminute error moves BJD by < 0.1 s).
             self.ctx["ra"], self.ctx["dec"] = xfit._num(row, "ra"), xfit._num(row, "dec")
+            old_kind = self._time_kind
             self._setup_times()
+            if self._time_kind != old_kind:
+                # A fit belongs to the time base it ran on: a JD_UTC fit
+                # must not be exported under the new BJD_TDB label.
+                if self._out is not None:
+                    self._out = None
+                    for b in (self.aavso_btn, self.csv_btn, self.png_btn):
+                        b.setEnabled(False)
+                    self.summary.setPlainText(self.tr(
+                        "Times are now {0} (from the archive position); the last fit "
+                        "used {1}. Run the fit again.").format(self._time_kind, old_kind))
+                self._plot_preview()
         moved = ""
         if len(self._sessions) > 1 and not self._night_from_user:
             k = self._night_with_transit(p)
@@ -715,6 +842,11 @@ class TransitFitDialog(QDialog):
         teff = self.teff.value()
         if not band or teff <= 0:
             self.ld_src.setText(self.tr("Need a stellar Teff and a standard filter for a Claret lookup."))
+            if teff <= 0:
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.teff, self.tr(
+                    "Enter the host star's temperature (Teff, in K) here, or "
+                    "look up the planet, then click Claret 2011 again."))
             return
         self._set_busy_lookup(True)
         self.ld_src.setText(self.tr("Querying Claret 2011 ({0}) on VizieR…").format(band))
@@ -802,8 +934,11 @@ class TransitFitDialog(QDialog):
             pr.tc_ref = float("nan")
             sc = self.ctx.get("screen") or {}
             if not (sc and np.isfinite(sc.get("dip_t", np.nan))):
-                QMessageBox.information(self, self.tr("Transit Fit"),
-                                        self.tr("Enter a reference Tc (or look up the planet) first."))
+                from setiastro.saspro.widgets.guide_hint import point_at
+                point_at(self.planet_edit, self.tr(
+                    "The fit needs a reference transit time. Type the planet or "
+                    "host name here and click Look up, or enter Tc ref under "
+                    "Priors by hand."))
                 return
         ctx = self.ctx
         m = self._mask
@@ -817,6 +952,7 @@ class TransitFitDialog(QDialog):
             "eligible": ctx.get("eligible"),
             "side": (np.asarray(ctx["side_idx"])[m] if ctx.get("side_idx") is not None
                      and len(ctx["side_idx"]) == m.size else None),
+            "time_kind": self._time_kind,       # what `t` is; labels the result
         }
         if not np.isfinite(pr.tc_ref):
             # unknown ephemeris: centre the Tc window on the observed night
@@ -849,8 +985,14 @@ class TransitFitDialog(QDialog):
             self.prog_lbl.setText(res.message)
             QMessageBox.warning(self, self.tr("Transit Fit"), res.message)
             return
+        job = getattr(self._worker, "job", None) or {}
+        out["time_kind"] = job.get("time_kind", self._time_kind)
         self._out = out
         self.prog_lbl.setText(self.tr("Fit complete."))
+        if out["time_kind"] != self._time_kind:
+            self.prog_lbl.setText(self.tr(
+                "Fit complete, in {0}: the times changed to {1} during the fit. "
+                "Run it again to use {1}.").format(out["time_kind"], self._time_kind))
         for b in (self.aavso_btn, self.csv_btn, self.png_btn):
             b.setEnabled(True)
         self._plot_result()
@@ -861,6 +1003,10 @@ class TransitFitDialog(QDialog):
                 par._remember_transit_fit(self.ctx["target"], out)
             except Exception:
                 pass
+
+    def _fit_kind(self) -> str:
+        """Time kind of the fitted data (the current one when nothing is fitted)."""
+        return (self._out or {}).get("time_kind") or self._time_kind
 
     # ------------------------------------------------------------- plotting
 
@@ -928,8 +1074,8 @@ class TransitFitDialog(QDialog):
         fig = self.sci_plot.figure
         bmin = self._bin_minutes()
         bin_label = self.tr("{0}-min bins").format(bmin) if bmin else ""
-        sub = r"$_\mathrm{TDB}$" if self._time_kind == "BJD_TDB" else r"$_\mathrm{UTC}$"
-        tk = "BJD" if self._time_kind == "BJD_TDB" else "JD"
+        sub = r"$_\mathrm{TDB}$" if self._fit_kind() == "BJD_TDB" else r"$_\mathrm{UTC}$"
+        tk = "BJD" if self._fit_kind() == "BJD_TDB" else "JD"
         if self._out:
             res: xfit.FitResult = self._out["result"]
             pr = res.priors
@@ -1046,7 +1192,7 @@ class TransitFitDialog(QDialog):
             self.p_lc.addLine(x=(pred - tc) * 24.0,
                               pen=pg.mkPen((180, 180, 180), style=Qt.PenStyle.DashLine))
         self.p_lc.setLabel("bottom", self.tr("Hours from fitted mid-transit"))
-        self.p_lc.setTitle(self.tr("{0} — detrended ({1})").format(pr.name or self.tr("Transit"), self._time_kind))
+        self.p_lc.setTitle(self.tr("{0} — detrended ({1})").format(pr.name or self.tr("Transit"), self._fit_kind()))
         r = (res.y - res.model) * 1e3
         self.p_res.plot(h[used], r[used], pen=None, symbol="o", symbolSize=4,
                         symbolBrush=pg.mkBrush(150, 190, 255, 130), symbolPen=None)
@@ -1078,7 +1224,7 @@ class TransitFitDialog(QDialog):
             v = res.fixed.get(name)
             return (fmt.format(v * scale) + self.tr(" (fixed)")) if v is not None else "—"
 
-        L.append(self.tr("{0} — SASpro transit fit ({1}, mid-exposure)").format(pr.name or self.tr("Transit"), self._time_kind))
+        L.append(self.tr("{0} — SASpro transit fit ({1}, mid-exposure)").format(pr.name or self.tr("Transit"), self._fit_kind()))
         L.append("")
         tce = 0.5 * (res.err_lo["tc"] + res.err_hi["tc"])
         L.append(f"Tc        = {res.median['tc']:.6f} ± {tce:.6f}  (± {tce * 1440:.2f} min)")
@@ -1087,7 +1233,7 @@ class TransitFitDialog(QDialog):
             L.append(self.tr("O–C       = {0:+.2f} ± {1:.2f} min   (epoch {2}, "
                              "predicted {3:.5f} ± {4:.2f} min)").format(
                 m, 0.5 * (lo + hi), d['epoch'], d['tc_pred'], d['oc_pred_sigma_min']))
-            if self._time_kind != "BJD_TDB":
+            if self._fit_kind() != "BJD_TDB":
                 # BJD_TDB - JD_UTC runs from -7.2 to +9.5 min (light time
                 # +-8.3 min, plus TDB - UTC = 69.2 s).
                 L.append(self.tr("            ⚠ JD_UTC times against a BJD_TDB ephemeris: "
@@ -1183,36 +1329,69 @@ class TransitFitDialog(QDialog):
         return {"ra": f"{radec[0]:.6f}" if radec else "", "dec": f"{radec[1]:+.6f}" if radec else "",
                 "x": f"{xy[0]:.2f}", "y": f"{xy[1]:.2f}"}
 
+    def _ask_aavso_fields(self, notes_default: str):
+        """Observer code, secondary codes, camera and notes in one dialog.
+        Returns (code, secondary, camera, notes), or None when cancelled."""
+        from PyQt6.QtWidgets import QDialogButtonBox
+        settings = QSettings()
+        dlg = QDialog(self)
+        dlg.setWindowTitle(self.tr("AAVSO Report"))
+        form = QFormLayout(dlg)
+        code_edit = QLineEdit(settings.value("AAVSO/observer_code", "", type=str))
+        code_edit.setToolTip(self.tr("Your AAVSO observer code."))
+        sec_edit = QLineEdit(settings.value("AAVSO/secondary_codes", "", type=str))
+        sec_edit.setToolTip(self.tr("Observer codes of anyone else who worked on this "
+                                    "observation, comma separated. Optional."))
+        cams = ["CCD", "CMOS", "DSLR"]
+        cam_combo = QComboBox()
+        cam_combo.addItems(cams)
+        cam = self.ctx.get("camera_hint", "CCD")
+        if cam != "CMOS":
+            # "CCD" is only the fallback when the header names no known CMOS
+            # camera, so the last choice made here is the better guess.
+            cam = settings.value("AAVSO/camera_type", cam, type=str)
+        cam_combo.setCurrentIndex(cams.index(cam) if cam in cams else 0)
+        notes_edit = QPlainTextEdit(notes_default)
+        notes_edit.setToolTip(self.tr("Free-text notes for the report; written on one line."))
+        form.addRow(self.tr("Observer code:"), code_edit)
+        form.addRow(self.tr("Secondary observer codes (optional):"), sec_edit)
+        form.addRow(self.tr("Camera type:"), cam_combo)
+        form.addRow(self.tr("Notes:"), notes_edit)
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        form.addRow(bb)
+        dlg.resize(560, dlg.sizeHint().height())
+        accepted = dlg.exec() == QDialog.DialogCode.Accepted
+        code = code_edit.text().strip().upper()
+        sec = sec_edit.text().strip()
+        cam = cam_combo.currentText()
+        notes = notes_edit.toPlainText()
+        dlg.deleteLater()
+        if not accepted:
+            return None
+        settings.setValue("AAVSO/observer_code", code)
+        settings.setValue("AAVSO/secondary_codes", sec)
+        settings.setValue("AAVSO/camera_type", cam)
+        return code, sec, cam, notes
+
     def _export_aavso(self):
         if not self._out:
             return
         res: xfit.FitResult = self._out["result"]
-        if self._time_kind != "BJD_TDB":
-            if QMessageBox.question(
+        fit_kind = self._fit_kind()     # the times in `res`, not the current label
+        if fit_kind != "BJD_TDB":
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(
                     self, self.tr("AAVSO Report"),
-                    self.tr("These times are JD_UTC, not BJD_TDB. The AAVSO Exoplanet Database "
-                            "expects BJD_TDB. Write the report anyway?")) != QMessageBox.StandardButton.Yes:
+                    self.tr("These times are JD_UTC, not BJD_TDB. The AAVSO Exoplanet "
+                            "Database expects BJD_TDB."),
+                    [Action("write", self.tr("Write It Anyway"), "risky",
+                            self.tr("Writes the report with JD_UTC times, marked as "
+                                    "such. The database may reject it, or time the "
+                                    "transit minutes off."))],
+                    icon="question") != "write":
                 return
-        settings = QSettings()
-        code, ok = QInputDialog.getText(self, "AAVSO", self.tr("Observer code:"),
-                                        QLineEdit.EchoMode.Normal,
-                                        settings.value("AAVSO/observer_code", "", type=str))
-        if not ok:
-            return
-        code = code.strip().upper()
-        settings.setValue("AAVSO/observer_code", code)
-        sec, ok = QInputDialog.getText(self, "AAVSO", self.tr("Secondary observer codes (optional):"),
-                                       QLineEdit.EchoMode.Normal,
-                                       settings.value("AAVSO/secondary_codes", "", type=str))
-        if not ok:
-            return
-        settings.setValue("AAVSO/secondary_codes", sec.strip())
-        cams = ["CCD", "CMOS", "DSLR"]
-        cam, ok = QInputDialog.getItem(self, "AAVSO", self.tr("Camera type:"), cams,
-                                       cams.index(self.ctx.get("camera_hint", "CCD"))
-                                       if self.ctx.get("camera_hint", "CCD") in cams else 0, False)
-        if not ok:
-            return
         best = self._out["best"]
         st = res.stats
         notes_default = (
@@ -1224,9 +1403,10 @@ class TransitFitDialog(QDialog):
             + ("" if res.options.systematics == "airmass" else
                f"; systematics model: {xfit.SYSTEMATICS_LABELS.get(res.options.systematics)} "
                "(DETREND_2 is that model)"))
-        notes, ok = QInputDialog.getMultiLineText(self, "AAVSO", self.tr("Notes:"), notes_default)
-        if not ok:
+        fields = self._ask_aavso_fields(notes_default)
+        if fields is None:
             return
+        code, sec, cam, notes = fields
         planet = res.priors.name or self.planet_edit.text().strip() or "unknown"
         star = getattr(self, "_host", "") or (planet[:-2] if planet[-2:-1] == " " else planet)
         text = xfit.aavso_exoplanet_report(
@@ -1235,7 +1415,7 @@ class TransitFitDialog(QDialog):
             exposure_s=float(self.ctx.get("exptime_s") or -1),
             binning=self.ctx.get("binning", "1x1"), camera=cam,
             comp_star=self._comp_star_xc(), notes=notes.replace("\n", " "),
-            date_type=self._time_kind)
+            date_type=fit_kind)
         date = _dt.date.today().strftime("%Y-%m-%d")
         default = f"AAVSO_{planet.replace(' ', '')}_{date}.txt"
         path, _ = QFileDialog.getSaveFileName(self, self.tr("Save AAVSO Exoplanet Report"), default,
@@ -1256,7 +1436,7 @@ class TransitFitDialog(QDialog):
             return
         import pandas as pd
         df = pd.DataFrame({
-            self._time_kind: res.t, "rel_flux": res.y, "err": res.yerr,
+            self._fit_kind(): res.t, "rel_flux": res.y, "err": res.yerr,
             "airmass": res.airmass, "model": res.model, "transit": res.transit,
             "systematics": res.systematics, "detrended": res.y / res.systematics,
             "residual": res.y - res.model, "used": res.used.astype(int),

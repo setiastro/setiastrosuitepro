@@ -12,6 +12,8 @@ from PyQt6.QtWidgets import (
 from setiastro.saspro.legacy.image_manager import load_image as legacy_load_image, save_image as legacy_save_image
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 
 # --- helpers ---------------------------------------------------------------
@@ -87,6 +89,14 @@ class _BatchWorker(QThread):
                 files.extend(glob.glob(os.path.join(self.in_dir, pat)))
         # unique + sorted
         files = sorted(set(files))
+        if self.recurse:
+            # An output folder inside the input folder holds earlier results:
+            # converting those again would nest them one level deeper each run.
+            inp = os.path.normcase(os.path.abspath(self.in_dir))
+            out = os.path.normcase(os.path.abspath(self.out_dir))
+            if out != inp and out.startswith(inp.rstrip(os.sep) + os.sep):
+                files = [f for f in files
+                         if not os.path.normcase(os.path.abspath(f)).startswith(out + os.sep)]
         return files
 
     def run(self):
@@ -94,7 +104,9 @@ class _BatchWorker(QThread):
             files = self._collect_files()
             n = len(files)
             if not n:
-                self.failed.emit(self.tr("No matching files in input directory."))
+                self.failed.emit(self.tr(
+                    "No images to convert were found in the input folder (FITS, XISF, TIFF, "
+                    "PNG, JPG or camera raw). If they are in subfolders, tick Recurse subfolders."))
                 return
 
             Path(self.out_dir).mkdir(parents=True, exist_ok=True)
@@ -106,7 +118,14 @@ class _BatchWorker(QThread):
                     break
 
                 base = Path(src).stem
-                dst = os.path.join(self.out_dir, f"{base}{self.out_ext}")
+                out_dir = self.out_dir
+                if self.recurse:
+                    # mirror the input's subfolders, so files of one name in
+                    # different subfolders don't overwrite each other
+                    rel = os.path.relpath(os.path.dirname(src), self.in_dir)
+                    if rel != os.curdir:
+                        out_dir = os.path.join(self.out_dir, rel)
+                dst = os.path.join(out_dir, f"{base}{self.out_ext}")
 
                 if self.skip_existing and os.path.exists(dst):
                     self.progress.emit(int(i * 100 / n), self.tr("Skipping (exists): {0}").format(os.path.basename(dst)))
@@ -154,6 +173,7 @@ class _BatchWorker(QThread):
                 # Write
                 self.progress.emit(int((i - 1) * 100 / n), self.tr("Saving {0}").format(os.path.basename(dst)))
                 try:
+                    os.makedirs(out_dir, exist_ok=True)
                     legacy_save_image(
                         img_array=img,
                         filename=dst,
@@ -194,12 +214,17 @@ class BatchConvertDialog(QDialog):
 
         # in dir
         self.in_edit = QLineEdit()
-        in_row = self._row(self.tr("Input folder:"), self.in_edit, self._browse_in)
+        in_row = self._row(self.tr("Input folder:"), self.in_edit, self._browse_in, self.tr(
+            "Folder with the images to convert. Reads FITS (.fit, .fits, .fts, .fz), XISF, "
+            "TIFF, PNG, JPG and camera raw (CR2, NEF, ARW, DNG, ORF, RW2, PEF)."))
         lay.addLayout(in_row)
 
         # out dir
         self.out_edit = QLineEdit()
-        out_row = self._row(self.tr("Output folder:"), self.out_edit, self._browse_out)
+        out_row = self._row(self.tr("Output folder:"), self.out_edit, self._browse_out, self.tr(
+            "Folder for the converted files. Each keeps its file name with the new extension; "
+            "with Recurse subfolders on, the input's subfolders are recreated inside it. "
+            "Created if it does not exist."))
         lay.addLayout(out_row)
 
         # options row
@@ -207,10 +232,15 @@ class BatchConvertDialog(QDialog):
 
         self.recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
         self.recurse_cb.setChecked(True)
+        self.recurse_cb.setToolTip(self.tr("Also convert the images in every subfolder of the "
+                                           "input folder. Each goes into the matching subfolder "
+                                           "of the output folder."))
         opt_row.addWidget(self.recurse_cb)
 
         self.skip_cb = QCheckBox(self.tr("Skip existing"))
         self.skip_cb.setChecked(True)
+        self.skip_cb.setToolTip(self.tr("Leave a file alone when the output folder already has one "
+                                        "with the same name and format. Untick to overwrite it."))
         opt_row.addWidget(self.skip_cb)
 
         opt_row.addStretch(1)
@@ -226,10 +256,21 @@ class BatchConvertDialog(QDialog):
         self.depth.addItem("Auto")  # always first
         # choices will be populated based on fmt
 
-        fmt_row.addWidget(QLabel(self.tr("Output format:")))
+        fmt_tip = self.tr("File type to write. FITS, XISF and TIFF can hold 32-bit float data; "
+                          "PNG and JPG are 8-bit only, for sharing.")
+        depth_tip = self.tr("How pixel values are stored. Auto keeps the source's bit depth when "
+                            "the format allows it, otherwise 32-bit float (8-bit for PNG and JPG). "
+                            "32-bit float keeps full precision.")
+        self.fmt.setToolTip(fmt_tip)
+        self.depth.setToolTip(depth_tip)
+        lbl_fmt = QLabel(self.tr("Output format:"))
+        lbl_fmt.setToolTip(fmt_tip)
+        lbl_depth = QLabel(self.tr("Bit depth:"))
+        lbl_depth.setToolTip(depth_tip)
+        fmt_row.addWidget(lbl_fmt)
         fmt_row.addWidget(self.fmt)
         fmt_row.addSpacing(16)
-        fmt_row.addWidget(QLabel(self.tr("Bit depth:")))
+        fmt_row.addWidget(lbl_depth)
         fmt_row.addWidget(self.depth)
         fmt_row.addStretch(1)
         lay.addLayout(fmt_row)
@@ -241,6 +282,8 @@ class BatchConvertDialog(QDialog):
 
         # buttons
         self.start_btn = QPushButton(self.tr("Start"))
+        self.start_btn.setToolTip(self.tr("Convert every supported image in the input folder "
+                                          "and write the results to the output folder."))
         self.cancel_btn = QPushButton(self.tr("Cancel"))
         self.cancel_btn.setEnabled(False)
         self.reset_btn = make_reset_button(self)
@@ -269,9 +312,13 @@ class BatchConvertDialog(QDialog):
             return
         restore_controls(self._factory)
 
-    def _row(self, label: str, line: QLineEdit, browse_fn):
+    def _row(self, label: str, line: QLineEdit, browse_fn, tip: str = ""):
         hb = QHBoxLayout()
-        hb.addWidget(QLabel(label))
+        lbl = QLabel(label)
+        if tip:
+            lbl.setToolTip(tip)
+            line.setToolTip(tip)
+        hb.addWidget(lbl)
         hb.addWidget(line, 1)
         b = QPushButton(self.tr("Browse…"))
         b.clicked.connect(browse_fn)
@@ -305,16 +352,42 @@ class BatchConvertDialog(QDialog):
     def _start(self):
         in_dir = self.in_edit.text().strip()
         out_dir = self.out_edit.text().strip()
-        if not in_dir or not out_dir:
-            QMessageBox.warning(self, self.tr("Batch Convert"), self.tr("Pick input and output folders."))
+        if not in_dir:
+            point_at(self.in_edit, self.tr("Choose the folder with your images first: click "
+                                           "Browse… beside it, or paste a folder path here."))
+            return
+        if not out_dir:
+            point_at(self.out_edit, self.tr("Choose where the converted files go: click "
+                                            "Browse… beside it, or paste a folder path here."))
             return
 
-        if os.path.abspath(in_dir) == os.path.abspath(out_dir):
-            # you *can* convert in place, but warn if target ext might overwrite sources
-            QMessageBox.information(
+        if (os.path.abspath(in_dir) == os.path.abspath(out_dir)
+                and not self.skip_cb.isChecked()):
+            # you *can* convert in place, but a converted file can replace one
+            # already there (with Skip existing on, nothing is replaced)
+            choice = ask_action(
                 self, self.tr("In-place Notice"),
-                self.tr("Input and output folders are the same. Existing files with the same base name and extension may be overwritten.")
-            )
+                self.tr("Input and output folders are the same, and Skip existing is off, so "
+                        "a converted file replaces any file there with the same name and "
+                        "extension (the source itself when the format doesn't change)."),
+                [Action("skip", self.tr("Skip Existing Files"), "recommended",
+                        self.tr("Ticks Skip existing and converts: files already in the "
+                                "folder are left as they are.")),
+                 Action("folder", self.tr("Choose Another Output Folder…"), "neutral",
+                        self.tr("Picks a different folder for the converted files, then "
+                                "converts.")),
+                 Action("overwrite", self.tr("Overwrite Existing Files"), "risky",
+                        self.tr("Converts and replaces files of the same name."))])
+            if choice == "skip":
+                self.skip_cb.setChecked(True)
+            elif choice == "folder":
+                before = os.path.abspath(out_dir)
+                self._browse_out()
+                if os.path.abspath(self.out_edit.text().strip() or out_dir) != before:
+                    self._start()
+                return
+            elif choice != "overwrite":
+                return
 
         out_ext = self.fmt.currentText()
         recurse = self.recurse_cb.isChecked()

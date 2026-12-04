@@ -35,6 +35,8 @@ from setiastro.saspro.star_alignment import StarRegistrationWorker, StarRegistra
 from setiastro.saspro.widgets.spinboxes import CustomSpinBox, CustomDoubleSpinBox
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import make_reset_button
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from collections import deque
 from setiastro.saspro import live_stack_worker as _lsw
 from setiastro.saspro.live_stack_worker import (   # also re-exported here
@@ -172,6 +174,9 @@ class LiveStackSettingsDialog(QDialog):
         idx = opts.index(parent.narrowband_mapping) \
               if parent.narrowband_mapping in opts else 0
         self.mapping_combo.setCurrentIndex(idx)
+        self.mapping_combo.setToolTip(self.tr(
+            "How Mono → Color puts the filter stacks into red, green and blue. Natural picks a blend "
+            "from the filters present; SHO = SII red, Ha green, OIII blue (the Hubble palette)."))
         form.addRow(self.tr("Narrowband Mapping:"), self.mapping_combo)
 
         # Demosaic for OSC / Bayer frames: the Stacking Suite's methods
@@ -193,6 +198,31 @@ class LiveStackSettingsDialog(QDialog):
             "Applies to frames stacked after the change; Reset to restack with it.\n"
             "X-Trans RAW always uses LibRaw's demosaic."))
         form.addRow(self.tr("Debayer:"), self.debayer_combo)
+
+        self.bs_spin.setToolTip(self.tr(
+            "The first this many frames are averaged without rejection while per-pixel statistics "
+            "build up; then outlier pixels are clipped. Default 24. Applies to stacks started after the change."))
+        self.sigma_spin.setToolTip(self.tr(
+            "After the switch, a pixel more than this many sigma from the running mean is left out. "
+            "Lower = rejects more (satellites, planes). Default 3.5."))
+        self.fwhm_spin.setToolTip(self.tr(
+            "Frames whose median star size (FWHM, in pixels) is above this are culled. The default 15 "
+            "only catches heavy defocus or very bad seeing."))
+        self.ecc_spin.setToolTip(self.tr(
+            "Frames whose median star elongation is above this are culled (0 = round, 1 = a line). "
+            "Default 0.9 catches tracking slips and wind."))
+        self.star_spin.setToolTip(self.tr(
+            "Frames with fewer detected stars than this are culled, which catches clouds. Default 5; "
+            "0 turns it off."))
+        self.delay_spin.setToolTip(self.tr(
+            "Seconds a new file's size and time must stay unchanged before it is read, so a half-written "
+            "frame is never stacked. Default 3 s; raise it for a slow network drive."))
+        for w in (self.bs_spin, self.sigma_spin, self.fwhm_spin, self.ecc_spin, self.star_spin,
+                  self.delay_spin, self.star_target_spin, self.snr_goal_spin, self.mapping_combo,
+                  self.debayer_combo):
+            lab = form.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(w.toolTip())
 
         # OK / Cancel buttons
         btns = QDialogButtonBox(
@@ -817,6 +847,8 @@ class LiveStackWindow(QDialog):
         self.master_dark = None
         self.master_flat = None
         self.master_flats  = {}
+        self._filter_flat_names = {}   # filter letter → flat file name (for the log)
+        self._flat_note_rev = 0        # bumped per Load MonoFilter Flats, re-notes the match
 
         # Linear stacks: key → LiveAccumulator. "__main__" normally; in
         # Mono → Color mode one per filter letter. Plus each stack's
@@ -931,6 +963,20 @@ class LiveStackWindow(QDialog):
         self.cull_folder_label = QLabel(self.tr("Cull Folder: (none)"))
         self.select_cull_btn = QPushButton(self.tr("Select Cull Folder…"))
         self.select_cull_btn.clicked.connect(self.select_cull_folder)
+        self.select_folder_btn.setToolTip(self.tr(
+            "Pick the folder your capture software saves its frames to. Its subfolders are watched too."))
+        self.load_darks_btn.setToolTip(self.tr(
+            "Load a master dark (FITS, TIFF or XISF) the same size as the frames. It is subtracted from "
+            "each frame as it arrives."))
+        self.load_flats_btn.setToolTip(self.tr(
+            "Load a master flat the same size as the frames. Each frame is divided by it as it arrives."))
+        self.load_filter_flats_btn.setToolTip(self.tr(
+            "For Mono → Color: load one master flat per filter. Each is matched to the frames by its "
+            "FILTER header (Ha, OIII, SII, R, G, B or L), or by its file name when it has none "
+            "(MasterFlat_Ha.fit)."))
+        self.select_cull_btn.setToolTip(self.tr(
+            "Optional: a folder that frames failing the Settings thresholds, or failing to align, are "
+            "moved to. Without one they are only skipped."))
 
         self.dark_status_label = QLabel(self.tr("Dark: ❌"))
         self.flat_status_label = QLabel(self.tr("Flat: ❌"))
@@ -939,7 +985,8 @@ class LiveStackWindow(QDialog):
         # 3) “Process & Monitor” / “Monitor Only” / “Stop” / “Reset”
         self.mono_color_checkbox = QCheckBox(self.tr("Mono → Color Stacking"))
         self.mono_color_checkbox.setToolTip(self.tr(
-            "When checked, bucket mono frames by FILTER and composite R, G, B, Ha, OIII, SII."
+            "For a mono camera with filters: each filter (read from the FILTER header) is stacked on its "
+            "own, and the stacks are combined into a color preview by the Narrowband Mapping in Settings."
         ))
         # **Connect the toggled(bool) signal** before we ever call it
         self.mono_color_checkbox.toggled.connect(self._on_mono_color_toggled)
@@ -947,7 +994,9 @@ class LiveStackWindow(QDialog):
         # ** new: Star-Trail mode checkbox **
         self.star_trail_checkbox = QCheckBox(self.tr("★★ Star-Trail Mode ★★"))
         self.star_trail_checkbox.setChecked(self.star_trail_mode)
-        self.star_trail_checkbox.setToolTip(self.tr("If checked, build a max-value trail instead of a running stack"))
+        self.star_trail_checkbox.setToolTip(self.tr(
+            "Keep the brightest value of each pixel across the frames, with no alignment, to build star "
+            "trails instead of a stack. Mono → Color is unavailable while it is on."))
         self.star_trail_checkbox.toggled.connect(self._on_star_trail_toggled)
 
         self.process_and_monitor_btn = QPushButton(self.tr("Process && Monitor"))
@@ -958,6 +1007,15 @@ class LiveStackWindow(QDialog):
         self.stop_btn.clicked.connect(self.stop_live)
         self.reset_btn = QPushButton(self.tr("Reset"))
         self.reset_btn.clicked.connect(self.reset_live)
+        self.process_and_monitor_btn.setToolTip(self.tr(
+            "Stack every frame already in the folder, then keep stacking each new frame as it lands."))
+        self.monitor_only_btn.setToolTip(self.tr(
+            "Ignore the frames already in the folder and stack only the new ones that arrive from now on."))
+        self.stop_btn.setToolTip(self.tr(
+            "Stop picking up new frames. Frames already being prepared are still stacked; the stack is kept."))
+        self.reset_btn.setToolTip(self.tr(
+            "Stop and throw away the running stack, its metrics and its reference frame, to start over. "
+            "Masters and the cull folder are kept."))
 
         self.frame_count_label = QLabel(self.tr("Frames: {0}").format(0))
 
@@ -970,6 +1028,9 @@ class LiveStackWindow(QDialog):
         self.scene.addItem(self.pixmap_item)
         self._did_initial_fit = False
         self.view.rubberBandChanged.connect(self._on_rubber_band)
+        self.view.setToolTip(self.tr(
+            "The live stack. Drag to pan; zoom with the toolbar above. With SNR Region on, drag a box "
+            "here instead."))
 
         # 5) Zoom toolbar + Settings icon
         tb = QToolBar()
@@ -1015,7 +1076,8 @@ class LiveStackWindow(QDialog):
         # — Replace the QAction “wrench” with a styled QToolButton —
         self.wrench_button = QToolButton()
         self.wrench_button.setIcon(QIcon(self._wrench_path))
-        self.wrench_button.setToolTip(self.tr("Settings"))
+        self.wrench_button.setToolTip(self.tr(
+            "Settings: rejection, culling thresholds, file delay, debayer, Mono → Color mapping and the SNR goal."))
         # Apply your stylesheet to the QToolButton
         self.wrench_button.setStyleSheet("""
             QToolButton {
@@ -1045,19 +1107,27 @@ class LiveStackWindow(QDialog):
         bright_slider = QSlider(Qt.Orientation.Horizontal)
         bright_slider.setRange(-100, 100)
         bright_slider.setValue(0)
-        bright_slider.setToolTip(self.tr("Brightness"))
+        bright_slider.setToolTip(self.tr(
+            "Preview brightness, -1 to +1 (default 0 at the middle). Changes only the preview and Open "
+            "Stretched, never the stack."))
         bright_slider.valueChanged.connect(self.on_brightness_changed)
 
         contrast_slider = QSlider(Qt.Orientation.Horizontal)
         contrast_slider.setRange(10, 1000)
         contrast_slider.setValue(100)
-        contrast_slider.setToolTip(self.tr("Contrast"))
+        contrast_slider.setToolTip(self.tr(
+            "Preview contrast, 0.1 to 10 (default 1.0). Changes only the preview and Open Stretched, "
+            "never the stack."))
         contrast_slider.valueChanged.connect(self.on_contrast_changed)
 
         bc_layout = QHBoxLayout()
-        bc_layout.addWidget(QLabel(self.tr("Brightness")))
+        lbl_bright = QLabel(self.tr("Brightness"))
+        lbl_bright.setToolTip(bright_slider.toolTip())
+        lbl_contrast = QLabel(self.tr("Contrast"))
+        lbl_contrast.setToolTip(contrast_slider.toolTip())
+        bc_layout.addWidget(lbl_bright)
         bc_layout.addWidget(bright_slider)
-        bc_layout.addWidget(QLabel(self.tr("Contrast")))
+        bc_layout.addWidget(lbl_contrast)
         bc_layout.addWidget(contrast_slider)
 
         # 7) “Send to Slot” button
@@ -1081,6 +1151,9 @@ class LiveStackWindow(QDialog):
 
         # 8) “Show Metrics” button
         self.show_metrics_btn = QPushButton(self.tr("Show Metrics"))
+        self.show_metrics_btn.setToolTip(self.tr(
+            "Open plots of each frame's star size (FWHM), eccentricity, star count and weight, plus the "
+            "stack's noise and SNR. Culled frames show as red crosses."))
         self.show_metrics_btn.clicked.connect(self.show_metrics_window)
 
         # ─── ASSEMBLE MAIN LAYOUT (exactly one setLayout call!) ─────
@@ -1409,6 +1482,10 @@ class LiveStackWindow(QDialog):
 
         if not outs:
             self.status_label.setText(self.tr("⚠ Nothing to open"))
+            if not self.is_running:
+                point_at(self.process_and_monitor_btn, self.tr(
+                    "Nothing is stacked yet. Press Process & Monitor (or Monitor Only) to start stacking, "
+                    "then open the result."))
             return
         for img, title, hdr, n in outs:
             meta = {"source": "LiveStack", "frames_stacked": int(n),
@@ -1546,14 +1623,37 @@ class LiveStackWindow(QDialog):
             self.watch_folder = folder
             self.folder_label.setText(self.tr("Folder: {0}").format(os.path.basename(folder)))
 
-    def load_masters(self):
+    def _ask_master_mismatch(self, dark: bool) -> str | None:
+        """The master just picked doesn't fit the other one already loaded.
+        Returns "again" (pick another file), "replace" (keep the new one,
+        unload the other) or None."""
+        return ask_action(
+            self, self.tr("Shape Mismatch"),
+            self.tr("This master dark has a different image size than the master flat already "
+                    "loaded, so the two can't calibrate the same frames.") if dark else
+            self.tr("This master flat has a different image size than the master dark already "
+                    "loaded, so the two can't calibrate the same frames."),
+            [Action("again", self.tr("Choose Another Dark…") if dark
+                    else self.tr("Choose Another Flat…"), "recommended",
+                    self.tr("Opens the file picker again.")),
+             Action("replace", self.tr("Use This Dark, Unload the Flat") if dark
+                    else self.tr("Use This Flat, Unload the Dark"), "advanced",
+                    self.tr("Keeps the master just picked and unloads the master flat, for "
+                            "frames this dark fits.") if dark else
+                    self.tr("Keeps the master just picked and unloads the master dark, for "
+                            "frames this flat fits."))])
+
+    def load_masters(self, *_args, kind: str | None = None):
         """
         When the user picks “Load Master Dark…” or “Load Master Flat…”, we load exactly one file
         (the first in the dialog).  We simply store it in `self.master_dark` or `self.master_flat`,
         but we also check its dimensions against any existing master so that the user can’t load
-        a 2D flat while the dark is 3D (for example).
+        a 2D flat while the dark is 3D (for example). `kind` ("dark"/"flat")
+        stands in for the clicked button when the picker is reopened.
         """
         sender = self.sender()
+        if kind is not None:
+            sender = self.load_darks_btn if kind == "dark" else self.load_flats_btn
         dlg = QFileDialog(self, self.tr("Select Master Files"),
                          filter="FITS TIFF or XISF (*.fit *.fits *.tif *.tiff *.xisf)")
         dlg.setFileMode(QFileDialog.FileMode.ExistingFiles)
@@ -1575,12 +1675,14 @@ class LiveStackWindow(QDialog):
             # If a flat is already loaded, ensure shape‐compatibility
             if self.master_flat is not None:
                 if not self._shapes_compatible(master=img, other=self.master_flat):
-                    QMessageBox.warning(
-                        self, self.tr("Shape Mismatch"),
-                        self.tr("Cannot load this master dark: it has incompatible shape "
-                                "vs. the already‐loaded master flat.")
-                    )
-                    return
+                    choice = self._ask_master_mismatch(dark=True)
+                    if choice == "again":
+                        return self.load_masters(kind="dark")
+                    if choice != "replace":
+                        return
+                    self.master_flat = None
+                    self.flat_status_label.setText(self.tr("Flat: ❌"))
+                    self.flat_status_label.setStyleSheet("color: #cccccc; font-weight: bold;")
 
             self.master_dark = img
             self.dark_status_label.setText(self.tr("Dark: ✅"))
@@ -1593,12 +1695,14 @@ class LiveStackWindow(QDialog):
             # "Flat" was clicked
             if self.master_dark is not None:
                 if not self._shapes_compatible(master=self.master_dark, other=img):
-                    QMessageBox.warning(
-                        self, self.tr("Shape Mismatch"),
-                        self.tr("Cannot load this master flat: it has incompatible shape "
-                                "vs. the already‐loaded master dark.")
-                    )
-                    return
+                    choice = self._ask_master_mismatch(dark=False)
+                    if choice == "again":
+                        return self.load_masters(kind="flat")
+                    if choice != "replace":
+                        return
+                    self.master_dark = None
+                    self.dark_status_label.setText(self.tr("Dark: ❌"))
+                    self.dark_status_label.setStyleSheet("color: #cccccc; font-weight: bold;")
 
             self.master_flat = img
             self.flat_status_label.setText(self.tr("Flat: ✅"))
@@ -1622,34 +1726,80 @@ class LiveStackWindow(QDialog):
 
         files = dlg.selectedFiles()
         loaded = []
+        lines = []
         for path in files:
+            base = os.path.basename(path)
             img, hdr, bit_depth, is_mono = load_image(path)
             if img is None:
+                lines.append(self.tr("{0}: could not be loaded.").format(base))
                 continue
-            # guess filter key from header, else from filename
-            key = None
-            if hdr and hdr.get("FILTER"):
-                key = self._get_filter_key(hdr)
+            # The frames' key comes from their FILTER card; a flat's from its
+            # card, else from its file or folder name.
+            key, how = self._flat_filter_key(hdr, path)
             if not key:
-                # fallback: basename before extension
-                key = os.path.splitext(os.path.basename(path))[0]
+                print(f"[LiveStack] filter flat {base}: no filter in its FILTER card "
+                      f"or file name; not used")
+                lines.append(self.tr(
+                    "{0}: not used. It has no FILTER card naming Ha, OIII, SII, L, R, G or B, "
+                    "and its file name names none.").format(base))
+                continue
 
             # store it
             self.master_flats[key] = img.astype(np.float32)
-            loaded.append(key)
+            self._filter_flat_names[key] = base
+            if key not in loaded:
+                loaded.append(key)
+            label = self._key_label(key)
+            print(f"[LiveStack] filter flat {base} -> {label} (from its {how})")
+            if how == "card":
+                lines.append(self.tr("{0} → {1} (FILTER card)").format(base, label))
+            else:
+                lines.append(self.tr("{0} → {1} (file name)").format(base, label))
+        # a new set of flats is reported again on the next frames
+        self._flat_note_rev += 1
 
         # update the flat status label to list loaded filters
+        detail = "\n".join(lines)
         if loaded:
-            names = ", ".join(loaded)
-            self.flat_status_label.setText(self.tr("Flats: {0}").format(names))
+            labels = ", ".join(self._key_label(k) for k in self.master_flats
+                               if self.master_flats[k] is not None)
+            self.flat_status_label.setText(self.tr("Flats: {0}").format(labels))
             self.flat_status_label.setStyleSheet("color: #00cc66; font-weight: bold;")
             QMessageBox.information(
                 self, self.tr("Filter Flats Loaded"),
-                self.tr("Loaded flats for filters: {0}").format(names)
+                self.tr("Each flat is used on the frames whose FILTER card names its "
+                        "filter:\n\n{0}").format(detail)
             )
         else:
             QMessageBox.warning(self, self.tr("No Flats Loaded"),
-                                self.tr("No flats could be loaded."))
+                                self.tr("No flats could be loaded.") + ("\n\n" + detail if detail else ""))
+
+    def _flat_filter_key(self, hdr, path):
+        """(filter letter, "card" | "name") for a filter flat, or (None, None).
+        The FILTER card first, read as the frames' card is (_get_filter_key),
+        then written another way ("Ha 7nm", "H-alpha", "O3"); else the file or
+        folder name ("MasterFlat_Ha.fit", "masterFlat_FILTER-R.xisf",
+        "Flats/OIII/x.fit"). Never the whole file stem, which no frame's
+        filter ever equals."""
+        from setiastro.saspro import quick_stack_worker as _qsw
+        to_letter = {"ha": "H", "oiii": "O", "sii": "S", "l": "L",
+                     "r": "R", "g": "G", "b": "B"}
+        card = ""
+        try:
+            card = str(hdr.get("FILTER", "") or "").strip() if hdr is not None else ""
+        except Exception:
+            card = ""
+        if card:
+            key = self._get_filter_key(hdr)
+            if key:
+                return key, "card"
+            key = to_letter.get(_qsw.filter_key(card))
+            if key:
+                return key, "card"
+        key = to_letter.get(_qsw.filter_from_name(str(path)))
+        if key:
+            return key, "name"
+        return None, None
 
     def _shapes_compatible(self, master: np.ndarray, other: np.ndarray) -> bool:
         """
@@ -1669,10 +1819,19 @@ class LiveStackWindow(QDialog):
 
         return False
 
+    def _need_folder(self) -> bool:
+        """True when there is still no watch folder. The folder picker (the
+        step that was skipped) is opened first, so a chosen folder just starts."""
+        if not self.watch_folder:
+            self.select_folder()
+        if self.watch_folder:
+            return False
+        self.status_label.setText(self.tr("❗ No folder selected"))
+        return True
+
     def start_and_process(self):
         """Process everything currently in folder, then begin monitoring."""
-        if not self.watch_folder:
-            self.status_label.setText(self.tr("❗ No folder selected"))
+        if self._need_folder():
             return
         self._wait_worker()
         self.processed_files.clear()
@@ -1681,8 +1840,7 @@ class LiveStackWindow(QDialog):
 
     def start_monitor_only(self):
         """Mark existing files as seen and only process new arrivals."""
-        if not self.watch_folder:
-            self.status_label.setText(self.tr("❗ No folder selected"))
+        if self._need_folder():
             return
         self._wait_worker()
         # Populate processed_files with all existing files so they won't be re-processed
@@ -2181,6 +2339,26 @@ class LiveStackWindow(QDialog):
         print(f"[LiveStack] {text}")
         self._notes_pending.append(text)
 
+    def _note_flat_match(self, key):
+        """Say once per filter (and per Load MonoFilter Flats) which filter
+        flat its frames get, or that none matched (load_calibrated then
+        falls back to the master flat, if one is loaded)."""
+        tag = f"flat_{self._flat_note_rev}_{key}"
+        if tag in self._notes_shown:
+            return
+        fallback = "the master flat is used" if self.master_flat is not None else "no flat is applied"
+        if key == "__main__":
+            text = (f"Frames whose FILTER card names no Ha, OIII, SII, L, R, G or B match no "
+                    f"filter flat; {fallback}.")
+        else:
+            label = self._key_label(key)
+            name = self._filter_flat_names.get(key)
+            if key in self.master_flats and name:
+                text = f"{label} frames: filter flat {name}."
+            else:
+                text = f"{label} frames: no filter flat for {label}; {fallback}."
+        self._note_once(tag, text)
+
     def _load_calibrated(self, path):
         """Load one frame linear, calibrated on the mosaic, then debayered
         (live_stack_worker.load_calibrated). Returns (img, header, mono_key,
@@ -2327,6 +2505,8 @@ class LiveStackWindow(QDialog):
             return self._result(gen, status=f"⚠ {name}: {prep.get('why')}")
 
         key = prep["key"]
+        if self.mono_color_mode and self.master_flats:
+            self._note_flat_match(key)
         sc, fwhm, ecc, bg = prep["sc"], prep["fwhm"], prep["ecc"], prep["bg"]
         header = prep.get("header")
         # The star threshold is chosen by count on the stack's first frames and
@@ -2745,6 +2925,7 @@ class LiveStackWindow(QDialog):
             self.norm_targets.clear()
             self._star_sigma.clear()
             self.master_flats.clear()
+            self._filter_flat_names.clear()
         except Exception:
             pass
         self._last_frame_bytes = None

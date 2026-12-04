@@ -19,6 +19,7 @@ from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
 )
 
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
+from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.legacy.image_manager import (load_image, save_image)
 from setiastro.saspro.imageops.stretch import stretch_color_image, stretch_mono_image
 from setiastro.saspro.starless_engines.syqon_nafnet_engine import syqonnafnetSession
@@ -132,9 +133,13 @@ def starnet_starless_pair_from_array(
     This avoids linked-MTF chroma issues and keeps both branches consistent.
     """
 
-    exe = _get_setting_any(settings, ("starnet/exe_path", "paths/starnet"), "")
-    if not exe or not os.path.exists(exe):
-        raise RuntimeError("StarNet executable path is not configured.")
+    # Settings' path first (the one Preferences edits), the picker's key only
+    # when that one is empty. A wrapper script is fine (starnet_cli).
+    from setiastro.saspro import starnet_cli
+    exe, set_as = starnet_cli.configured_program(settings)
+    if not exe:
+        raise RuntimeError("StarNet executable path is not configured"
+                           + (f" ({set_as} not found)." if set_as else "."))
     _ensure_exec_bit(exe)
 
     # -------- normalize & shape: float32 [0..1], keep note if mono ----------
@@ -177,32 +182,27 @@ def starnet_starless_pair_from_array(
             pre_to_save = pre
 
     # -------- StarNet I/O (write float->16b TIFF; read back float) ----------
-    starnet_dir = os.path.dirname(exe) or os.getcwd()
-    in_path  = os.path.join(starnet_dir, "imagetoremovestars.tif")
-    out_path = os.path.join(starnet_dir, "starless.tif")
+    # A temp folder, not the StarNet one: it is read-only on many installs
+    # (/opt, Program Files), and a wrapper's folder is no place for images.
+    tmp_dir  = tempfile.mkdtemp(prefix="SASpro_StarNet_")
+    in_path  = os.path.join(tmp_dir, "imagetoremovestars.tif")
+    out_path = os.path.join(tmp_dir, "starless.tif")
 
     save_image(pre_to_save, in_path, original_format="tif", bit_depth="16-bit",
                    original_header=None, is_mono=False, image_meta=None, file_meta=None)
 
-    exe_name = os.path.basename(exe).lower()
-    if os.name == "nt" or sys.platform.startswith(("linux","linux2")):
-        cmd = [exe, in_path, out_path, "256"]
-    else:
-        cmd = [exe, "--input", in_path, "--output", out_path] if "starnet2" in exe_name else [exe, in_path, out_path]
+    # StarNet2 2.5+ and StarNet++ v2 take different command lines (this always
+    # sent v2's on Windows/Linux, so StarNet2 2.5+ failed in comet stacking).
+    cmd, starnet_dir, note = starnet_cli.command(exe, in_path, out_path)
+    print(f"[StarNet] {note}")
 
     rc = subprocess.call(cmd, cwd=starnet_dir)
     if rc != 0 or not os.path.exists(out_path):
-        try: os.remove(in_path)
-        except Exception as e:
-            import logging
-            logging.debug(f"Exception suppressed: {type(e).__name__}: {e}")
+        shutil.rmtree(tmp_dir, ignore_errors=True)
         raise RuntimeError(f"StarNet failed (rc={rc}).")
 
     starless_pre, _, _, _ = load_image(out_path)
-    try:
-        os.remove(in_path); os.remove(out_path)
-    except Exception:
-        pass
+    shutil.rmtree(tmp_dir, ignore_errors=True)
 
     # Don't expand starless_pre yet if we don't need to.
     starless_pre = starless_pre.astype(np.float32, copy=False)
@@ -1336,6 +1336,9 @@ class CometCentroidPreview(QDialog):
             it.setToolTip(p)
             self.listw.addItem(it)
         self.listw.currentRowChanged.connect(self._on_select)
+        self.listw.setToolTip(self.tr(
+            "The frames to check. Click one to show it; each frame keeps its own comet mark, found "
+            "automatically the first time it is shown."))
 
         # --- center: graphics view ---
         self.scene = QGraphicsScene(self)
@@ -1357,6 +1360,9 @@ class CometCentroidPreview(QDialog):
         self.cross.setPen(pen)
         self.scene.addItem(self.cross)
         self.view.viewport().installEventFilter(self)
+        self.view.setToolTip(self.tr(
+            "Left-click the comet's nucleus to mark it in this frame; the arrow keys nudge the mark "
+            "half a pixel. Ctrl+wheel zooms at the pointer; the wheel scrolls up and down."))
 
         # --- right: controls ---
         self.s_gamma = QSlider(Qt.Orientation.Horizontal); self._prep_slider(self.s_gamma, 10, 200, int(self.gamma*100))
@@ -1381,16 +1387,43 @@ class CometCentroidPreview(QDialog):
         self.btn_ok.clicked.connect(self.accept)
         self.btn_cancel.clicked.connect(self.reject)
 
+        self.n_prop.setToolTip(self.tr("How many of the following frames Propagate → copies the mark to."))
+        self.cb_show_gamma.setToolTip(self.tr(
+            "Show each frame blurred and gamma-stretched so a faint coma stands out. Off = the plain "
+            "frame. Display only."))
+        self.btn_auto.setToolTip(self.tr(
+            "Find the comet in this frame automatically: the strongest large, fuzzy blob with the "
+            "stars damped, searched near the current mark when there is one."))
+        self.btn_copyf.setToolTip(self.tr(
+            "Copy this frame's mark to the next frames (how many is set in the box beside it), then "
+            "show the next frame."))
+        gamma_tip = self.tr(
+            "Preview brightness with Show gamma preview on: lower = brighter faint coma. Default 0.6. "
+            "Display only.")
+        blur_tip = self.tr(
+            "Smoothing of the gamma preview, in pixels (0 to 8). Above 4 it also tells Auto the coma "
+            "is larger, so raise it for a big, diffuse comet.")
+        self.s_gamma.setToolTip(gamma_tip)
+        self.s_blur.setToolTip(blur_tip)
+
         ctrls = QVBoxLayout()
-        ctrls.addWidget(QLabel(self.tr("Gamma"))); ctrls.addWidget(self.s_gamma)
-        ctrls.addWidget(QLabel(self.tr("Blur σ"))); ctrls.addWidget(self.s_blur)
+        lbl_how = QLabel(self.tr(
+            "Left-click the comet's nucleus on the image to mark it (green circle); then the arrow "
+            "keys nudge it half a pixel. Check the other frames in the list. Ctrl+wheel zooms."))
+        lbl_how.setWordWrap(True)
+        soft_text(lbl_how)
+        ctrls.addWidget(lbl_how)
+        lbl_gamma = QLabel(self.tr("Gamma")); lbl_gamma.setToolTip(gamma_tip)
+        lbl_blur = QLabel(self.tr("Blur σ")); lbl_blur.setToolTip(blur_tip)
+        ctrls.addWidget(lbl_gamma); ctrls.addWidget(self.s_gamma)
+        ctrls.addWidget(lbl_blur); ctrls.addWidget(self.s_blur)
         ctrls.addWidget(self.cb_show_gamma)
 
         # Zoom buttons
         zoom_row = QHBoxLayout()
         self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
         self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
+        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100% (one screen pixel per image pixel)"))
         self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
         self.btn_zoom_in.clicked.connect(self._zoom_in)
         self.btn_zoom_out.clicked.connect(self._zoom_out)
@@ -1423,8 +1456,17 @@ class CometCentroidPreview(QDialog):
             self._place_cross()
 
         self.view.viewport().installEventFilter(self)
+        self.view.installEventFilter(self)
+        # Start with the image focused so the arrow-key nudge works at once.
+        self.view.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def eventFilter(self, obj, ev):
+        # The view scrolls on arrow keys before the dialog sees them; take
+        # them first for the nudge. (The frame list keeps Up/Down for
+        # stepping frames, so arrowing through it never moves a mark.)
+        if ev.type() == QEvent.Type.KeyPress and obj is self.view:
+            if self._nudge_key(ev):
+                return True
         if obj is self.view.viewport():
             if ev.type() == QEvent.Type.CursorChange:
                 obj.setCursor(QCursor(CursorShape.ArrowCursor))
@@ -1448,6 +1490,8 @@ class CometCentroidPreview(QDialog):
                 if ev.button() == Qt.MouseButton.LeftButton:
                     pos = self.view.mapToScene(ev.position().toPoint())
                     self._set_xy_current(pos.x(), pos.y())
+                    # arrow keys now nudge this mark
+                    self.view.setFocus(Qt.FocusReason.MouseFocusReason)
                     return True
         return super().eventFilter(obj, ev)
 
@@ -1477,15 +1521,26 @@ class CometCentroidPreview(QDialog):
         t = self.view.transform()
         self.zoom = t.m11()
 
-    def keyPressEvent(self, ev):
+    def _nudge_key(self, ev) -> bool:
+        """Plain arrow key: move this frame's mark half a pixel. True if handled."""
         k = ev.key()
-        if k in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down):
-            dx = -0.5 if k == Qt.Key.Key_Left else (0.5 if k == Qt.Key.Key_Right else 0.0)
-            dy = -0.5 if k == Qt.Key.Key_Up   else (0.5 if k == Qt.Key.Key_Down  else 0.0)
-            f = self._cur_file()
-            if f in self.xy:
-                x, y = self.xy[f]; self.xy[f] = (x+dx, y+dy); self._place_cross()
-            ev.accept(); return
+        if k not in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down):
+            return False
+        mods = Qt.KeyboardModifier
+        if ev.modifiers() & (mods.ShiftModifier | mods.ControlModifier
+                             | mods.AltModifier | mods.MetaModifier):
+            return False
+        dx = -0.5 if k == Qt.Key.Key_Left else (0.5 if k == Qt.Key.Key_Right else 0.0)
+        dy = -0.5 if k == Qt.Key.Key_Up   else (0.5 if k == Qt.Key.Key_Down  else 0.0)
+        f = self._cur_file()
+        if f in self.xy:
+            x, y = self.xy[f]; self.xy[f] = (x+dx, y+dy); self._place_cross()
+        ev.accept()
+        return True
+
+    def keyPressEvent(self, ev):
+        if self._nudge_key(ev):
+            return
         super().keyPressEvent(ev)
 
     # --- logic ---

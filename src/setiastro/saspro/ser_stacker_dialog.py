@@ -27,12 +27,16 @@ from setiastro.saspro.ser_stacker import _shift_image
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.theme_colors import keep_themed, theme_colors
+from setiastro.saspro.widgets.guide_hint import point_at
 # ── Platform-aware anchor gesture text (mirrors serviewer.py) ───────
 import platform as _platform
 _IS_MAC = (_platform.system() == "Darwin")
 # UI sites translate this with context "SerStackerDialog"; log lines use it as-is (English).
 ANCHOR_GESTURE_SHORT = (QT_TRANSLATE_NOOP("SerStackerDialog", "⌃⇧-drag") if _IS_MAC
                         else QT_TRANSLATE_NOOP("SerStackerDialog", "Ctrl+Shift+drag"))
+# Wheel zoom checks ControlModifier, which is the Command key on macOS.
+ZOOM_GESTURE = (QT_TRANSLATE_NOOP("SerStackerDialog", "⌘+scroll") if _IS_MAC
+                else QT_TRANSLATE_NOOP("SerStackerDialog", "Ctrl+wheel"))
 
 # ---------------------------------------------------------------------------
 # CollapsibleGroup
@@ -79,6 +83,7 @@ class CollapsibleGroup(QWidget):
         """)
         self._title = title
         self._update_header_text()
+        self._header.setToolTip(self.tr("Click to show or hide these settings."))
         self._header.clicked.connect(self.toggle)
         outer.addWidget(self._header)
 
@@ -362,6 +367,11 @@ class APEditorDialog(QDialog):
 
         self.btn_zoom_out.setFixedWidth(34)
         self.btn_zoom_in.setFixedWidth(34)
+        zoom_g = QCoreApplication.translate("SerStackerDialog", ZOOM_GESTURE)
+        self.btn_zoom_out.setToolTip(self.tr("Zoom out"))
+        self.btn_zoom_in.setToolTip(self.tr("Zoom in"))
+        self.btn_100.setToolTip(self.tr("Show the image at 100 % (one screen pixel per image pixel)"))
+        self.sld_zoom.setToolTip(self.tr("Zoom, 10 to 400 %. {0} over the image also zooms.").format(zoom_g))
 
         zoom_row.addWidget(QLabel(self.tr("Zoom:"), self))
         zoom_row.addWidget(self.btn_zoom_out)
@@ -374,9 +384,15 @@ class APEditorDialog(QDialog):
 
         outer.addLayout(zoom_row)
 
-        self._lbl_hint = QLabel(self.tr("Left click: add AP   |   Right click: delete nearest AP   |   Ctrl+Wheel: zoom"), self)
+        ap_hint = self.tr(
+            "On the image: left-click to add an alignment point (AP), right-click on or near "
+            "one to delete it, {0} to zoom. Click OK to re-align the frames with these "
+            "points.").format(zoom_g)
+        self._lbl_hint = QLabel(ap_hint, self)
+        self._lbl_hint.setWordWrap(True)
         self._lbl_hint.setStyleSheet("color:#aaa;")
         outer.addWidget(self._lbl_hint, 0)
+        self._pix.setToolTip(ap_hint)
 
         ap_row = QHBoxLayout()
 
@@ -397,25 +413,43 @@ class APEditorDialog(QDialog):
         self.spin_ap_min_mean.setDecimals(3)
         self.spin_ap_min_mean.setSingleStep(0.005)
         self.spin_ap_min_mean.setValue(float(self._ap_min_mean))
-        self.spin_ap_min_mean.setToolTip(self.tr("Minimum mean intensity (0..1) required for an AP tile to be placed."))
+        self.spin_ap_min_mean.setToolTip(self.tr(
+            "Points are only placed where the mean brightness (0–1) is above this. Changing "
+            "it re-places all points automatically, replacing the ones you added or removed."))
+        self.spin_ap_size.setToolTip(self.tr(
+            "Side of each alignment point box, in pixels. Changing it re-places all points "
+            "automatically, replacing the ones you added or removed."))
+        self.spin_ap_spacing.setToolTip(self.tr(
+            "Distance between automatically placed points, in pixels. Changing it re-places "
+            "all points, replacing the ones you added or removed."))
+        lbl_size = QLabel(self.tr("Size"), self)
+        lbl_size.setToolTip(self.spin_ap_size.toolTip())
+        lbl_spacing = QLabel(self.tr("Spacing"), self)
+        lbl_spacing.setToolTip(self.spin_ap_spacing.toolTip())
+        lbl_min_mean = QLabel(self.tr("Min mean"), self)
+        lbl_min_mean.setToolTip(self.spin_ap_min_mean.toolTip())
 
         ap_row.addWidget(self.lbl_ap)
         ap_row.addSpacing(6)
-        ap_row.addWidget(QLabel(self.tr("Size"), self))
+        ap_row.addWidget(lbl_size)
         ap_row.addWidget(self.spin_ap_size)
         ap_row.addSpacing(10)
-        ap_row.addWidget(QLabel(self.tr("Spacing"), self))
+        ap_row.addWidget(lbl_spacing)
         ap_row.addWidget(self.spin_ap_spacing)
         ap_row.addSpacing(10)
-        ap_row.addWidget(QLabel(self.tr("Min mean"), self))
-        ap_row.addWidget(self.spin_ap_min_mean)        
+        ap_row.addWidget(lbl_min_mean)
+        ap_row.addWidget(self.spin_ap_min_mean)
         ap_row.addStretch(1)
 
         outer.addLayout(ap_row, 0)
 
         btn_row = QHBoxLayout()
         self.btn_auto = QPushButton(self.tr("Auto-place"), self)
+        self.btn_auto.setToolTip(self.tr(
+            "Replace all points with an automatic grid over the bright area, using Size, "
+            "Spacing and Min mean."))
         self.btn_clear = QPushButton(self.tr("Clear"), self)
+        self.btn_clear.setToolTip(self.tr("Remove every point so you can place them by hand."))
         self.btn_ok = QPushButton(self.tr("OK"), self)
         self.btn_cancel = QPushButton(self.tr("Cancel"), self)
         btn_row.addWidget(self.btn_auto)
@@ -1095,21 +1129,34 @@ class SERStackerDialog(QDialog):
 
         self.cmb_track = QComboBox(self)
         self.cmb_track.addItems(["Planetary", "Surface", "Off"])
+        self.cmb_track.setToolTip(self.tr(
+            "How the frames are aligned.\n"
+            "Planetary: follows the planet's brightness center. For Jupiter, Saturn, Mars, Venus.\n"
+            "Surface: follows the surface anchor set in the Planetary Stacker Viewer. For the "
+            "Moon, the Sun, or a target that fills the frame.\n"
+            "Off: no alignment, for clips that are already aligned (an exported aligned SER)."))
 
         self.spin_keep = QDoubleSpinBox(self)
         self.spin_keep.setRange(0.1, 100.0)
         self.spin_keep.setDecimals(1)
         self.spin_keep.setSingleStep(1.0)
         self.spin_keep.setValue(20.0)
+        self.spin_keep.setToolTip(self.tr(
+            "Percentage of frames, best first, that go into the stack. After Analyze you can "
+            "also click or drag on the Quality graph. 20–30 % is typical."))
 
         self.chk_debayer = QCheckBox(self.tr("Debayer (Bayer SER)"), self)
         self.chk_debayer.setChecked(True)
+        self.chk_debayer.setToolTip(self.tr(
+            "Convert raw one-shot-color (Bayer) frames to RGB before analyzing and stacking. "
+            "Off treats the frames as mono."))
 
         self.lbl_anchor = QLabel("", self)
         self.lbl_anchor.setWordWrap(True)
         self.lbl_anchor.setToolTip(
-            self.tr("Set the anchor in the Planetary Stacker Viewer, then re-run Analyze.\n"
-                    "Gesture: {0} inside the preview.").format(
+            self.tr("Set in the Planetary Stacker Viewer: {0} a box on its preview. This "
+                    "window picks up the change when you come back to it; then run Analyze "
+                    "again.").format(
                 QCoreApplication.translate("SerStackerDialog", ANCHOR_GESTURE_SHORT))
         )
 
@@ -1119,28 +1166,24 @@ class SERStackerDialog(QDialog):
         self.chk_center_planet = QCheckBox(self.tr("Center planet in output"), self)
         self.chk_center_planet.setChecked(False)
         self.chk_center_planet.setToolTip(self.tr(
-            "Shift every frame so the planet's centroid lands at the exact\n"
-            "center of the output image, rather than aligned to the reference\n"
-            "frame position. Only available in Planetary tracking mode."
+            "Place the planet's center at the exact center of the output image, instead of "
+            "where it sits in the reference frame. Planetary tracking only."
         ))
         form.addRow("", self.chk_center_planet)
         self.chk_atm_dispersion = QCheckBox(self.tr("Correct atmospheric dispersion"), self)
         self.chk_atm_dispersion.setChecked(False)
         self.chk_atm_dispersion.setToolTip(self.tr(
-            "Align R, G, and B channel centroids independently so atmospheric\n"
-            "prismatic dispersion (colour fringing) is removed before stacking.\n"
-            "Only effective for debayered colour frames in Planetary mode."
+            "Line up the red and blue channels on green to remove the color fringes the "
+            "atmosphere adds to a low planet (most useful below about 30° altitude). "
+            "Planetary tracking with Debayer on only."
         ))
         form.addRow("", self.chk_atm_dispersion)
         self.chk_auto_crop = QCheckBox(self.tr("Auto-crop edges"), self)
         self.chk_auto_crop.setChecked(False)
         self.chk_auto_crop.setToolTip(self.tr(
-            "Crop the stack to the area every kept frame covers.\n"
-            "Drift, field rotation and the local warp leave a border where\n"
-            "some frames have no data of their own (repeated edge pixels or\n"
-            "black); this removes it. The crop differs from clip to clip, so\n"
-            "leave it off when stacks must match in size (for example R, G\n"
-            "and B stacked separately)."
+            "Crop the stack to the area every kept frame covers, removing the border that "
+            "drift, field rotation and the local warp leave. Leave off when stacks must match "
+            "in size (for example R, G and B stacked separately)."
         ))
         form.addRow("", self.chk_auto_crop)
 
@@ -1157,6 +1200,10 @@ class SERStackerDialog(QDialog):
         self.spin_pixfrac.setDecimals(2)
         self.spin_pixfrac.setSingleStep(0.05)
         self.spin_pixfrac.setValue(0.80)
+        self.spin_pixfrac.setToolTip(self.tr(
+            "Drop size: how much of each input pixel lands on the finer output grid (0.3–1.0). "
+            "Lower = sharper but can leave gaps and noise; higher = smoother. About 0.8 at "
+            "1.5×, 0.7 at 2×."))
 
         self.cmb_kernel = QComboBox(self)
         self.cmb_kernel.addItems(["Gaussian", "Circle", "Square"])
@@ -1167,17 +1214,23 @@ class SERStackerDialog(QDialog):
         self.spin_sigma.setDecimals(2)
         self.spin_sigma.setSingleStep(0.05)
         self.spin_sigma.setValue(0.00)
-        self.spin_sigma.setToolTip(self.tr("Gaussian sigma in output pixels (0 = auto from pixfrac)"))
+        self.spin_sigma.setToolTip(self.tr(
+            "Width of each Gaussian drop, in output pixels. 0 = automatic (half the pixfrac). "
+            "Higher = smoother coverage, lower = slightly sharper."))
 
         scale_row = QHBoxLayout()
         scale_row.setContentsMargins(0, 0, 0, 0)
 
         self.cmb_drizzle = QComboBox(self)
         self.cmb_drizzle.addItems(["Off (1x)", "1.5x", "2x", "3x", "4x"])
+        self.cmb_drizzle.setToolTip(self.tr(
+            "Output scale. Drizzle can recover detail when the camera undersamples and there "
+            "are many good frames. Time grows with the square: 1.5× ≈ 2.25×, 2× ≈ 4×, 3× ≈ 9×, "
+            "4× ≈ 16×."))
 
         self.btn_drizzle_info = QToolButton(self)
         self.btn_drizzle_info.setText("?")
-        self.btn_drizzle_info.setToolTip(self.tr("Drizzle info"))
+        self.btn_drizzle_info.setToolTip(self.tr("What drizzle does, what it costs, and when it helps"))
         self.btn_drizzle_info.setFixedSize(22, 22)
 
         scale_row.addWidget(self.cmb_drizzle, 1)
@@ -1316,10 +1369,9 @@ class SERStackerDialog(QDialog):
         self.chk_field_rotation = QCheckBox(self.tr("Correct field rotation"), self)
         self.chk_field_rotation.setChecked(False)
         self.chk_field_rotation.setToolTip(self.tr(
-            "After translation alignment, search for a small rotation that further\n"
-            "reduces residual error. Useful for alt-az mounts without a field rotator.\n"
-            "Rotation center: planet centroid (planetary) or surface anchor (surface).\n"
-            "Searches up to the max rotation set below, with a hysteresis quality check."
+            "After the shift alignment, also correct each frame's small rotation, as on an "
+            "alt-az mount without a field rotator. Turns about the planet center (Planetary) "
+            "or the surface anchor (Surface)."
         ))
         fFR.addRow("", self.chk_field_rotation)
 
@@ -1329,8 +1381,8 @@ class SERStackerDialog(QDialog):
         self.spin_field_rot_max.setSingleStep(1.0)
         self.spin_field_rot_max.setValue(10.0)
         self.spin_field_rot_max.setToolTip(self.tr(
-            "Maximum field rotation to search for (degrees).\n"
-            "Increase for longer clips or faster alt-az mounts."
+            "Largest rotation searched, in degrees (default 10). Raise it for long clips or "
+            "fast field rotation; a wider search is slower."
         ))
         self.spin_field_rot_max.setEnabled(False)
         fFR.addRow(self.tr("Max rotation (°)"), self.spin_field_rot_max)
@@ -1344,9 +1396,8 @@ class SERStackerDialog(QDialog):
         self.chk_flat_enabled = QCheckBox(self.tr("Apply master flat"), self)
         self.chk_flat_enabled.setChecked(False)
         self.chk_flat_enabled.setToolTip(self.tr(
-            "Divide every raw frame by a normalised master flat to remove\n"
-            "vignetting, dust motes, and Newton's rings before stacking.\n"
-            "Analogous to AutoStakkert's flat-frame slot."
+            "Divide every frame by a master flat to remove vignetting, dust shadows and "
+            "Newton's rings before stacking. Click Browse… to pick the flat; that ticks this box."
         ))
 
         # File row: label + line-edit + browse button
@@ -1354,12 +1405,13 @@ class SERStackerDialog(QDialog):
         self.ln_flat_path.setReadOnly(True)
         self.ln_flat_path.setPlaceholderText(self.tr("(no flat selected)"))
         self.ln_flat_path.setToolTip(self.tr(
-            "Path to a flat file. Accepted formats:\n"
-            "  .ser  — flat video, will be median/mean-stacked\n"
-            "  .tif / .tiff — single averaged flat\n"
-            "  .fit / .fits / .fits.gz / .fz — single averaged flat"
+            "The master flat (use Browse… to pick it). A .ser flat video is combined with the "
+            "method below; a .tif or .fit file is used as is. It must be captured at the same "
+            "sensor resolution and binning as the video."
         ))
         self.btn_flat_browse = QPushButton(self.tr("Browse…"), self)
+        self.btn_flat_browse.setToolTip(self.tr(
+            "Choose a master flat file (.ser, .tif or .fit). Picking one ticks Apply master flat."))
         self.btn_flat_browse.setFlat(False)
         self.btn_flat_browse.setCursor(Qt.CursorShape.PointingHandCursor)
 
@@ -1375,10 +1427,9 @@ class SERStackerDialog(QDialog):
         self.cmb_flat_method.addItems(["Median", "Mean"])
         self.cmb_flat_method.setCurrentText("Median")
         self.cmb_flat_method.setToolTip(self.tr(
-            "How to combine frames when the flat is a .ser video.\n"
-            "Median rejects outliers (cosmic rays, satellite streaks) and is\n"
-            "safe to leave as default. Mean is marginally smoother for very\n"
-            "clean flat runs. Ignored for single-frame .tif/.fits inputs."
+            "How the frames of a .ser flat video are combined. Median ignores outliers such "
+            "as cosmic-ray hits and is the safe default; Mean is slightly smoother for clean "
+            "flats. Ignored for a single .tif or .fit flat."
         ))
 
         # Info + status row
@@ -1415,7 +1466,7 @@ class SERStackerDialog(QDialog):
             en = bool(self.chk_flat_enabled.isChecked())
             self._flat_enabled = en
             self.ln_flat_path.setEnabled(en)
-            self.btn_flat_browse.setEnabled(en)
+            # Browse stays enabled: picking a file ticks "Apply master flat"
             self.cmb_flat_method.setEnabled(en)
             if not en:
                 self.lbl_flat_status.setText(self.tr("(disabled)"))
@@ -1507,32 +1558,60 @@ class SERStackerDialog(QDialog):
         self.spin_ap_min.setDecimals(3)
         self.spin_ap_min.setSingleStep(0.005)
         self.spin_ap_min.setValue(0.03)
+        self.spin_ap_min.setToolTip(self.tr(
+            "Alignment points (APs) are only placed where the reference's mean brightness "
+            "(0–1) is above this. Raise to keep them on the bright disk; lower to cover a dim "
+            "limb or terminator. Default 0.03."))
         fA.addRow(self.tr("AP min mean (0..1)"), self.spin_ap_min)
 
         self.btn_edit_aps = QPushButton(self.tr("(2) Edit APs…"), self)
         self.btn_edit_aps.setEnabled(False)
+        self.btn_edit_aps.setToolTip(self.tr(
+            "Optional, after Analyze: show the alignment points on the reference frame, add "
+            "or remove them with the mouse, then re-align."))
         fA.addRow("", self.btn_edit_aps)
 
         self.spin_ap_size = QSpinBox(self)
         self.spin_ap_size.setRange(16, 256)
         self.spin_ap_size.setSingleStep(8)
         self.spin_ap_size.setValue(64)
+        self.spin_ap_size.setToolTip(self.tr(
+            "Side of each alignment point box, in pixels (default 64). Larger is steadier; "
+            "smaller follows finer seeing distortion. Run Analyze again after changing it."))
 
         self.spin_ap_spacing = QSpinBox(self)
         self.spin_ap_spacing.setRange(8, 256)
         self.spin_ap_spacing.setSingleStep(8)
         self.spin_ap_spacing.setValue(48)
+        self.spin_ap_spacing.setToolTip(self.tr(
+            "Distance between alignment point centers, in pixels (default 48). Smaller gives "
+            "a denser grid; below the AP size the boxes overlap. Run Analyze again after "
+            "changing it."))
 
+        self.cmb_ref.setToolTip(self.tr(
+            "The image the frames are aligned to. Best frame: the sharpest frame (fast). "
+            "Best stack (N): the average of the N sharpest, smoother on noisy data. Surface "
+            "tracking always uses the first frame."))
+        self.spin_refN.setToolTip(self.tr(
+            "How many of the sharpest frames are averaged into the reference when Reference "
+            "is Best stack (N). Default 10."))
         fA.addRow(self.tr("Reference"), self.cmb_ref)
         fA.addRow(self.tr("Ref stack N"), self.spin_refN)
 
         self.cmb_ap_scale = QComboBox(self)
         self.cmb_ap_scale.addItems([self.tr("Single"), self.tr("Multi-scale (2× / 1× / ½×)")])
+        self.cmb_ap_scale.setToolTip(self.tr(
+            "Single: measure each alignment point at its set size. Multi-scale: measure at "
+            "2×, 1× and ½× the size and combine the results; slower, but steadier when the "
+            "scene has both fine and coarse detail."))
         fA.addRow(self.tr("AP scale"), self.cmb_ap_scale)
 
         self.chk_ssd_bruteforce = QCheckBox(
             self.tr("SSD refine: brute force (slower, can rescue tough data)"), self)
         self.chk_ssd_bruteforce.setChecked(False)
+        self.chk_ssd_bruteforce.setToolTip(self.tr(
+            "Fine alignment tries every offset within 5 pixels instead of stepping downhill "
+            "from the first guess. Try it if frames still look misaligned."))
         fA.addRow("", self.chk_ssd_bruteforce)
 
         fA.addRow(self.tr("AP size (px)"), self.spin_ap_size)
@@ -1544,12 +1623,25 @@ class SERStackerDialog(QDialog):
         row = QHBoxLayout()
         self.btn_analyze = QPushButton(self.tr("(1) Analyze"), self)
         self.btn_analyze.setEnabled(True)
+        self.btn_analyze.setToolTip(self.tr(
+            "Score every frame's sharpness, build the reference, place alignment points and "
+            "measure each frame's shift. Needed before the other steps; run it again after "
+            "changing the ROI, anchor or Analyze settings."))
         self.btn_blink = QPushButton(self.tr("(3) Blink Keepers"), self)
         self.btn_blink.setEnabled(False)
+        self.btn_blink.setToolTip(self.tr(
+            "Optional: step through the frames that will be stacked and reject bad ones by "
+            "hand (R or Space rejects and moves on)."))
         self.btn_export_aligned = QPushButton(self.tr("(4) Export Aligned SER…"), self)
         self.btn_export_aligned.setEnabled(False)
+        self.btn_export_aligned.setToolTip(self.tr(
+            "Optional: save the frames, already aligned, as a new SER, for fast restacking "
+            "with Tracking set to Off or for use in other software."))
         self.btn_stack = QPushButton(self.tr("(5) Stack Now"), self)
         self.btn_stack.setEnabled(False)
+        self.btn_stack.setToolTip(self.tr(
+            "Stack the kept frames, weighted by quality, with the settings above. The result "
+            "opens as a new image window."))
         self.btn_close = QPushButton(self.tr("Close"), self)
 
         row.addWidget(self.btn_analyze)
@@ -1596,9 +1688,14 @@ class SERStackerDialog(QDialog):
         self.graph.setMinimumHeight(180)
         self.graph.setMinimumWidth(480)
 
-        self.lbl_graph_hint = QLabel(self.tr("Tip: click the graph to set Keep cutoff."), self)
+        self.lbl_graph_hint = QLabel(self.tr(
+            "After Analyze: click or drag on the graph to move the yellow Keep % cutoff. "
+            "Frames left of it (the best) are stacked."), self)
         self.lbl_graph_hint.setStyleSheet("color:#888; font-size:11px;")
         self.lbl_graph_hint.setWordWrap(True)
+        self.graph.setToolTip(self.tr(
+            "Frame quality, best (left) to worst (right). Click or drag to set the Keep % "
+            "cutoff (yellow line)."))
 
         vQ.addWidget(self.graph, 1)
         vQ.addWidget(self.lbl_graph_hint, 0)
@@ -1676,7 +1773,55 @@ class SERStackerDialog(QDialog):
         self.graph.keepChanged.connect(_on_graph_keep_changed)
         self._update_center_planet_ui()
 
+        # a form row's label shows its control's tooltip too
+        for lay, field, src in (
+                (form, self.cmb_track, self.cmb_track), (form, self.spin_keep, self.spin_keep),
+                (form, self.lbl_anchor, self.lbl_anchor),
+                (fD, scale_row_w, self.cmb_drizzle), (fD, self.spin_pixfrac, self.spin_pixfrac),
+                (fD, self.spin_sigma, self.spin_sigma),
+                (fFR, self.spin_field_rot_max, self.spin_field_rot_max),
+                (fC, flat_row_w, self.ln_flat_path), (fC, self.cmb_flat_method, self.cmb_flat_method),
+                (fA, self.spin_ap_min, self.spin_ap_min), (fA, self.cmb_ref, self.cmb_ref),
+                (fA, self.spin_refN, self.spin_refN), (fA, self.cmb_ap_scale, self.cmb_ap_scale),
+                (fA, self.spin_ap_size, self.spin_ap_size),
+                (fA, self.spin_ap_spacing, self.spin_ap_spacing)):
+            lab = lay.labelForField(field)
+            if lab is not None:
+                lab.setToolTip(src.toolTip())
+
     # ---------------- helpers ----------------
+    def _guide(self, widget, text: str):
+        """point_at(), opening a collapsed section on the way so the control shows."""
+        p = widget.parentWidget() if widget is not None else None
+        while p is not None:
+            if isinstance(p, CollapsibleGroup) and p.is_collapsed():
+                p.set_collapsed(False)
+            p = p.parentWidget()
+        point_at(widget, text)
+
+    def _need_analyze(self):
+        """A step was asked for with no analysis: take the user to Analyze."""
+        point_at(self.btn_analyze, self.tr(
+            "Click (1) Analyze first. It scores the frames and places the alignment points the "
+            "other steps use. Changing the ROI or surface anchor in the viewer clears the last "
+            "analysis."))
+
+    def _need_anchor(self):
+        """Surface tracking with no anchor: take the user to the viewer's preview,
+        where the anchor is drawn (this dialog only shows it)."""
+        text = self.tr(
+            "Surface tracking needs an anchor. In the Planetary Stacker Viewer, {0} a box "
+            "around a distinctive feature (a crater rim or sunspot) on the preview, then click "
+            "(1) Analyze here again.").format(
+                QCoreApplication.translate("SerStackerDialog", ANCHOR_GESTURE_SHORT))
+        target = getattr(self.parent(), "scroll", None)
+        try:
+            if not isinstance(target, QWidget) or not target.isVisible():
+                target = self.lbl_anchor
+        except RuntimeError:
+            target = self.lbl_anchor
+        point_at(target, text)
+
     def _update_center_planet_ui(self):
         is_planetary = self._track_mode_value() == "planetary"
         self.chk_center_planet.setEnabled(is_planetary)
@@ -1689,6 +1834,7 @@ class SERStackerDialog(QDialog):
 
     def _edit_aps(self):
         if self._analysis is None:
+            self._need_analyze()
             return
 
         try:
@@ -1759,6 +1905,7 @@ class SERStackerDialog(QDialog):
 
     def _export_aligned_clicked(self):
         if self._analysis is None:
+            self._need_analyze()
             return
 
         cfg = self._make_cfg()
@@ -1770,7 +1917,12 @@ class SERStackerDialog(QDialog):
         vl = QVBoxLayout(sel_dlg)
         rb_all = QRadioButton(self.tr("All frames ({0})").format(N), sel_dlg)
         keep_k = max(1, min(N, int(round(N * float(self.spin_keep.value()) / 100.0))))
-        rb_keep = QRadioButton(self.tr("Keep % only ({0} frames)").format(keep_k), sel_dlg)
+        keep_idx = np.asarray(self._analysis.order, np.int32)[:keep_k]
+        # frames rejected in Blink Keepers leave the Keep % set, as in Stack Now
+        km = self._keep_mask
+        if km is not None and np.asarray(km).shape == (N,):
+            keep_idx = keep_idx[np.asarray(km, dtype=bool)[keep_idx]]
+        rb_keep = QRadioButton(self.tr("Keep % only ({0} frames)").format(int(keep_idx.size)), sel_dlg)
         rb_all.setChecked(True)
         from PyQt6.QtWidgets import QCheckBox as _QCB
         chk_field_rot = _QCB(self.tr("Apply field rotation correction"), sel_dlg)
@@ -1779,6 +1931,13 @@ class SERStackerDialog(QDialog):
         chk_planet_derot.setChecked(bool(getattr(self._analysis, "planet_derotate", False)))
         chk_local_warp = _QCB(self.tr("Apply local AP warp"), sel_dlg)
         chk_local_warp.setChecked(True)
+        rb_keep.setToolTip(self.tr(
+            "Only the frames inside the current Keep % cutoff, minus any rejected in Blink Keepers."))
+        rb_keep.setEnabled(keep_idx.size > 0)
+        chk_field_rot.setToolTip(self.tr("Write each frame with its measured field rotation undone."))
+        chk_local_warp.setToolTip(self.tr(
+            "Also apply the per-frame local warp measured at the alignment points (local "
+            "seeing distortion), not only the overall shift."))
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, sel_dlg)
         bb.accepted.connect(sel_dlg.accept)
         bb.rejected.connect(sel_dlg.reject)
@@ -1789,8 +1948,7 @@ class SERStackerDialog(QDialog):
 
         frame_indices = None
         if rb_keep.isChecked():
-            order = np.asarray(self._analysis.order, np.int32)
-            frame_indices = order[:keep_k].tolist()
+            frame_indices = keep_idx.tolist()
 
         src = self._source
         if isinstance(src, str) and src:
@@ -1837,17 +1995,16 @@ class SERStackerDialog(QDialog):
     def _on_export_aligned_ok(self, out_path: str):
         self.prog.setVisible(False)
         self.lbl_prog.setVisible(False)
-        self.btn_export_aligned.setEnabled(True)
         self.btn_analyze.setEnabled(True)
-        self.btn_stack.setEnabled(True)
         self.btn_close.setEnabled(True)
+        self._sync_analysis_buttons()
         self._append_log(f"Export done: {os.path.basename(out_path)}")
         self._append_log("Tip: load this SER with Tracking=Off for fast restacking.")
         QMessageBox.information(self, self.tr("Export Aligned SER"),
             self.tr("Saved aligned SER:\n{0}\n\n"
                     "To restack this file quickly:\n"
-                    "  1. Open it in the Planetary Stacker\n"
-                    "  2. Set Tracking = Off\n"
+                    "  1. Open it in the Planetary Stacker Viewer (Open SER/AVI/Frames…)\n"
+                    "  2. Set Tracking = Off, then click Open Stacker…\n"
                     "  3. Run Analyze (fast — no shift computation)\n"
                     "  4. Stack Now\n\n"
                     "Alignment is already baked in — Analyze just scores quality\n"
@@ -1856,10 +2013,9 @@ class SERStackerDialog(QDialog):
     def _on_export_aligned_fail(self, msg: str):
         self.prog.setVisible(False)
         self.lbl_prog.setVisible(False)
-        self.btn_export_aligned.setEnabled(True)
         self.btn_analyze.setEnabled(True)
-        self.btn_stack.setEnabled(True)
         self.btn_close.setEnabled(True)
+        self._sync_analysis_buttons()
         self._append_log("EXPORT FAILED:")
         self._append_log(msg)
 
@@ -1882,6 +2038,7 @@ class SERStackerDialog(QDialog):
             v = self.parent()
             if v is None:
                 return
+            had_analysis = self._analysis is not None
             try:
                 if hasattr(v, "get_surface_anchor"):
                     a = v.get_surface_anchor()
@@ -1901,7 +2058,21 @@ class SERStackerDialog(QDialog):
                         self._append_log(f"ROI synced from viewer: {r if r is not None else '(full frame)'}")
             except Exception:
                 pass
+            cleared = had_analysis and self._analysis is None
+            if cleared:
+                self._append_log("Analysis cleared: run (1) Analyze again.")
+                self._sync_analysis_buttons()
             self._update_anchor_warning()
+            return cleared
+
+    def _sync_analysis_buttons(self):
+        """The steps that use the last analysis are only clickable while one exists
+        (a new ROI or anchor clears it until Analyze runs again)."""
+        has = self._analysis is not None
+        for b in (self.btn_stack, self.btn_blink, self.btn_edit_aps, self.btn_export_aligned):
+            b.setEnabled(has)
+        if not has:
+            self.btn_set_disk.setEnabled(False)      # Set disk… needs the analysis too
 
     def _update_anchor_warning(self):
         mode = self._track_mode_value()
@@ -1911,7 +2082,8 @@ class SERStackerDialog(QDialog):
             return
 
         if self._surface_anchor is None:
-            self.lbl_anchor.setText(self.tr("REQUIRED (set in SER Viewer with {0})").format(
+            self.lbl_anchor.setText(self.tr("REQUIRED. In the Planetary Stacker Viewer, {0} a box "
+                                            "on the preview.").format(
                 QCoreApplication.translate("SerStackerDialog", ANCHOR_GESTURE_SHORT)))
             self.lbl_anchor.setStyleSheet("color:#c66;")
             return
@@ -1936,6 +2108,7 @@ class SERStackerDialog(QDialog):
         mode = self._track_mode_value()
         if mode == "surface" and self._surface_anchor is None:
             self._append_log(f"Surface mode requires an anchor. Set it in the viewer ({ANCHOR_GESTURE_SHORT}).")
+            self._need_anchor()
             return
 
         ref_mode = "best_stack" if self.cmb_ref.currentText().lower().startswith("best stack") else "best_frame"
@@ -2023,6 +2196,7 @@ class SERStackerDialog(QDialog):
 
     def _blink_keepers(self):
         if self._analysis is None:
+            self._need_analyze()
             return
 
         N = int(self._analysis.frames_total)
@@ -2165,6 +2339,7 @@ class SERStackerDialog(QDialog):
 
     def _set_derotation_disk(self):
         if self._analysis is None:
+            self._need_analyze()
             return
         try:
             from setiastro.saspro.planetprojection import pick_planet_disk_params
@@ -2205,19 +2380,19 @@ class SERStackerDialog(QDialog):
         mode = self._track_mode_value()
         if mode == "surface" and self._surface_anchor is None:
             self._append_log(f"Surface mode requires an anchor. Set it in the viewer ({ANCHOR_GESTURE_SHORT}).")
+            self._need_anchor()
             return
         if self._analysis is None:
-            QMessageBox.warning(
-                self, self.tr("Analyze Required"),
-                self.tr("Please run Analyze first.\n\n"
-                        "Even with Tracking=Off, Analyze is needed to score frame quality\n"
-                        "and place alignment points for the local warp."))
+            self._need_analyze()
             return
         cfg = self._make_cfg()
         cfg.keep_mask = self._keep_mask
         debayer = bool(self.chk_debayer.isChecked())
         if cfg.derotate_enabled and (cfg.derotate_center is None or cfg.derotate_radius is None):
             self._append_log("Derotation enabled but disk is not set. Click 'Set disk…'")
+            self._guide(self.btn_set_disk, self.tr(
+                "Derotation is on but the planet's disk is not set. Click Set disk… and mark "
+                "the disk on the reference frame, or untick Enable derotation."))
             return
         self.btn_stack.setEnabled(False)
         self.btn_close.setEnabled(False)
@@ -2257,10 +2432,9 @@ class SERStackerDialog(QDialog):
         self.prog.setVisible(False)
         self.lbl_prog.setVisible(False)
 
-        self.btn_stack.setEnabled(True)
         self.btn_close.setEnabled(True)
         self.btn_analyze.setEnabled(True)
-        self.btn_edit_aps.setEnabled(True)
+        self._sync_analysis_buttons()
 
         self._append_log(f"Done. Kept {diag.get('frames_kept')} / {diag.get('frames_total')}")
         self._append_log(f"Track: {diag.get('track_mode')}  ROI: {diag.get('roi_used')}")
@@ -2294,19 +2468,21 @@ class SERStackerDialog(QDialog):
 
     def _on_stack_fail(self, msg: str):
         self.prog.setVisible(False)
-        self.btn_stack.setEnabled(True)
         self.btn_close.setEnabled(True)
         self.btn_analyze.setEnabled(True)
+        self._sync_analysis_buttons()
         self._append_log("FAILED:")
         self._append_log(msg)
 
     def showEvent(self, e):
         super().showEvent(e)
-        self._sync_from_viewer()
+        if self._sync_from_viewer():
+            self._need_analyze()        # the greyed-out steps: say why
 
     def event(self, e):
         if e.type() == QEvent.Type.WindowActivate:
-            self._sync_from_viewer()
+            if self._sync_from_viewer():
+                self._need_analyze()
         return super().event(e)
 
 class BlinkKeepersDialog(QDialog):
@@ -2363,9 +2539,9 @@ class BlinkKeepersDialog(QDialog):
             "Shortcuts: "
             "←/→ (or ↑/↓) = Prev/Next   |   PgUp/PgDn = Prev/Next\n"
             "R or Space = Toggle Reject + Next   |   Backspace = Toggle Reject + Prev\n"
-            "Ctrl+Wheel = Zoom   |   Left-drag scrollbars to pan   |   "
+            "{0} over the image = Zoom   |   Left-drag scrollbars to pan   |   "
             "Esc = Cancel   |   Enter = OK"
-        ))
+        ).format(QCoreApplication.translate("SerStackerDialog", ZOOM_GESTURE)))
         outer.addWidget(self.lbl_help, 0)
         info_row = QHBoxLayout()
         self.lbl_info = QLabel("", self)
@@ -2375,6 +2551,8 @@ class BlinkKeepersDialog(QDialog):
 
         self.btn_toggle = QPushButton(self.tr("Reject"), self)
         self.btn_toggle.setCheckable(True)
+        self.btn_toggle.setToolTip(self.tr(
+            "Reject this frame (or keep it again) and go to the next one. Keyboard: R or Space."))
         info_row.addWidget(self.btn_toggle, 0)
 
         outer.addLayout(info_row)
@@ -2393,6 +2571,11 @@ class BlinkKeepersDialog(QDialog):
 
         self.lbl_zoom = QLabel(self.tr("Fit"), self)
         self.lbl_zoom.setStyleSheet("color:#aaa; min-width:60px;")
+        self.btn_zoom_out.setToolTip(self.tr("Zoom out"))
+        self.btn_zoom_in.setToolTip(self.tr("Zoom in"))
+        self.btn_100.setToolTip(self.tr("Show the frame at 100 % (one screen pixel per image pixel)"))
+        self.sld_zoom.setToolTip(self.tr("Zoom, 10 to 800 %. {0} over the image also zooms.").format(
+            QCoreApplication.translate("SerStackerDialog", ZOOM_GESTURE)))
 
         # Keep arrow keys / R / Space on frame navigation, not the zoom widgets
         for _w in (self.btn_zoom_out, self.btn_zoom_in, self.btn_fit,
@@ -2412,10 +2595,13 @@ class BlinkKeepersDialog(QDialog):
         nav = QHBoxLayout()
         self.btn_prev = QPushButton(self.tr("◀ Prev"), self)
         self.btn_next = QPushButton(self.tr("Next ▶"), self)
+        self.btn_prev.setToolTip(self.tr("Previous frame (Left, Up or Page Up key)"))
+        self.btn_next.setToolTip(self.tr("Next frame (Right, Down or Page Down key)"))
 
         self.sld = QSlider(Qt.Orientation.Horizontal, self)
         self.sld.setRange(0, max(0, self.keepers.size - 1))
         self.sld.setValue(0)
+        self.sld.setToolTip(self.tr("Drag to move through the kept frames, best first."))
 
         self.lbl_pos = QLabel("", self)
         self.lbl_pos.setStyleSheet("color:#aaa; min-width:90px;")

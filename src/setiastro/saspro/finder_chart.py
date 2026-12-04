@@ -29,6 +29,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.equipment_profiles import EquipmentPicker
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 if TYPE_CHECKING:
     from astropy.wcs import WCS as AstropyWCS
     from astropy.coordinates import SkyCoord as AstropySkyCoord
@@ -380,6 +381,10 @@ def _load_catalog_rows(kind: str) -> List[Dict[str, Any]]:
 
     if allowed is not None:
         rows = [r for r in rows if _catcode(r) in allowed]
+    elif k == "ALL (DSO)":
+        # the CSV also lists Wolf-Rayet stars and Herbig-Haro jets (WIMI uses
+        # them): a star and a few-arcsecond knot are not finder-chart targets
+        rows = [r for r in rows if _catcode(r) not in ("WR", "HH")]
 
     _CATALOG_CACHE[kind] = rows
     return rows
@@ -1535,6 +1540,34 @@ class LazyStageProgress:
             p.close()
 
 
+def _finder_tips() -> dict:
+    """Tooltips both Finder Chart dialogs share (one translation each)."""
+    return {
+        "survey": _tr("The sky survey downloaded as the background. DSS2 (Color) covers the whole "
+                      "sky; Pan-STARRS stops near -30° Dec; NSNS is narrowband, northern sky only. "
+                      "Changing it downloads again."),
+        "output_px": _tr("Size of the finished square chart in pixels. Higher is sharper but slower "
+                         "to download; 1800-2400 for print. Changing it downloads again."),
+        "render": _tr("Download the survey image again and redraw the chart. Other changes "
+                      "redraw by themselves."),
+        "grid": _tr("Draw RA/Dec grid lines with coordinate labels."),
+        "save": _tr("Save the chart as a PNG file at the Output px size."),
+        "star_names": _tr("Write the names of bright stars (Vega, Altair...) down to the "
+                          "magnitude at right."),
+        "star_mag": _tr("Faintest star that gets a name. Higher numbers are fainter stars and more "
+                        "labels; 5 is a good start."),
+        "dso": _tr("Mark and label galaxies, nebulae and clusters from the catalog at right, with "
+                   "a circle at their size where the catalog gives one."),
+        "dso_catalog": _tr("Which catalog to label: all of them, Messier (M), NGC, IC, Abell, "
+                           "Sharpless (SH2), Lynds bright (LBN) or dark (LDN) nebulae, or planetary "
+                           "nebulae (PN-G)."),
+        "dso_mag": _tr("Faintest deep-sky object labeled; higher numbers add fainter objects. "
+                       "Objects with no catalog magnitude are kept whatever the limit."),
+        "compass": _tr("Draw N and E arrows pointing to true north and east on the chart."),
+        "scale": _tr("Draw a scale bar labeled in arcminutes, with the pixel scale."),
+    }
+
+
 class _SkyChartHostMixin:
     """
     What both Finder Chart dialogs share for the sky chart:
@@ -1732,72 +1765,97 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         root = QVBoxLayout(self._survey_page)
         root.setContentsMargins(0, 0, 0, 0)
 
+        tips = _finder_tips()
+
         # Row 1: survey + FOV radius + grid
         row1 = QHBoxLayout()
-        row1.addWidget(QLabel(self.tr("Survey:")))
+        lbl = QLabel(self.tr("Survey:"))
+        lbl.setToolTip(tips["survey"])
+        row1.addWidget(lbl)
         self.cmb_survey = QComboBox()
         self.cmb_survey.addItems(list(SURVEY_HIPS.keys()))
+        self.cmb_survey.setToolTip(tips["survey"])
         row1.addWidget(self.cmb_survey)
 
         row1.addSpacing(12)
-        row1.addWidget(QLabel("FOV:"))
+        tip = self.tr("Width of the square chart, in degrees. Changing it downloads the survey again.")
+        lbl = QLabel("FOV:")
+        lbl.setToolTip(tip)
+        row1.addWidget(lbl)
         self.cmb_fov = QComboBox()
         self.cmb_fov.addItems([
             "0.25°", "0.5°", "1°", "1.5°", "2°", "3°", "4°", "6°", "8°", "10°"
         ])
         self.cmb_fov.setCurrentIndex(6)  # default 1°
+        self.cmb_fov.setToolTip(tip)
         row1.addWidget(self.cmb_fov)
 
         row1.addSpacing(12)
         self.chk_grid = QCheckBox(self.tr("Show grid"))
+        self.chk_grid.setToolTip(tips["grid"])
         row1.addWidget(self.chk_grid)
 
         row1.addSpacing(12)
-        row1.addWidget(QLabel(self.tr("Output px:")))
+        lbl = QLabel(self.tr("Output px:"))
+        lbl.setToolTip(tips["output_px"])
+        row1.addWidget(lbl)
         self.sb_px = QSpinBox()
         self.sb_px.setRange(300, 2400)
         self.sb_px.setSingleStep(100)
         self.sb_px.setValue(900)
+        self.sb_px.setToolTip(tips["output_px"])
         row1.addWidget(self.sb_px)
 
         row1.addStretch(1)
         self.btn_render = QPushButton(self.tr("Render"))
+        self.btn_render.setToolTip(tips["render"])
         row1.addWidget(self.btn_render)
         root.addLayout(row1)
 
         # Row 2: overlays
         row2 = QHBoxLayout()
         self.chk_stars = QCheckBox(self.tr("Star names"))
+        self.chk_stars.setToolTip(tips["star_names"])
         row2.addWidget(self.chk_stars)
-        row2.addWidget(QLabel(self.tr("Mag ≤")))
+        lbl = QLabel(self.tr("Mag ≤"))
+        lbl.setToolTip(tips["star_mag"])
+        row2.addWidget(lbl)
         self.sb_star_mag = QDoubleSpinBox()
         self.sb_star_mag.setRange(-2.0, 8.0)
         self.sb_star_mag.setSingleStep(0.5)
         self.sb_star_mag.setValue(5.0)
         self.sb_star_mag.setFixedWidth(70)
+        self.sb_star_mag.setToolTip(tips["star_mag"])
         row2.addWidget(self.sb_star_mag)
 
         row2.addSpacing(12)
         self.chk_dso = QCheckBox(self.tr("Deep-sky"))
+        self.chk_dso.setToolTip(tips["dso"])
         row2.addWidget(self.chk_dso)
         self.cmb_dso = QComboBox()
         self.cmb_dso.addItems(["All (DSO)", "M", "NGC", "IC", "Abell", "SH2", "LBN", "LDN", "PN-G"])
         self.cmb_dso.setFixedWidth(140)
+        self.cmb_dso.setToolTip(tips["dso_catalog"])
         row2.addWidget(self.cmb_dso)
-        row2.addWidget(QLabel(self.tr("Mag ≤")))
+        lbl = QLabel(self.tr("Mag ≤"))
+        lbl.setToolTip(tips["dso_mag"])
+        row2.addWidget(lbl)
         self.sb_dso_mag = QDoubleSpinBox()
         self.sb_dso_mag.setRange(-2.0, 30.0)
         self.sb_dso_mag.setSingleStep(0.5)
         self.sb_dso_mag.setValue(12.0)
         self.sb_dso_mag.setFixedWidth(70)
+        self.sb_dso_mag.setToolTip(tips["dso_mag"])
         row2.addWidget(self.sb_dso_mag)
 
         row2.addSpacing(12)
         self.chk_compass = QCheckBox(self.tr("Compass"))
         self.chk_compass.setChecked(True)
+        self.chk_compass.setToolTip(tips["compass"])
         row2.addWidget(self.chk_compass)
         self.chk_scale = QCheckBox(self.tr("Scale bar"))
         self.chk_scale.setChecked(True)
+        self.chk_scale.setToolTip(tips["scale"])
         row2.addWidget(self.chk_scale)
         row2.addStretch(1)
         root.addLayout(row2)
@@ -1805,19 +1863,29 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         # Row 3: Imaging train FOV overlay
         row3 = QHBoxLayout()
         self.chk_fov_box = QCheckBox(self.tr("Show FOV box"))
+        self.chk_fov_box.setToolTip(self.tr(
+            "Draw your camera's frame on the chart, sized from the equipment profile at right "
+            "and turned by Rotation. Nothing is drawn without a profile."))
         row3.addWidget(self.chk_fov_box)
 
         # Focal length, pixel pitch and sensor size: the shared equipment
         # profiles (also used by WIMS and Field Rotation).
         row3.addSpacing(8)
-        row3.addWidget(QLabel(self.tr("Equipment:")))
+        lbl = QLabel(self.tr("Equipment:"))
+        lbl.setToolTip(self.tr("Your telescope and camera: they set the size of the FOV box."))
+        row3.addWidget(lbl)
         self.equipment_picker = EquipmentPicker(self, settings=self._settings, show_summary=False)
         self.equipment_picker.setMinimumWidth(240)
         row3.addWidget(self.equipment_picker)
 
         row3.addSpacing(8)
-        row3.addWidget(QLabel(self.tr("Rotation (°CW):")))
+        tip = self.tr("Camera angle of the FOV box, in degrees clockwise from north. "
+                      "At 0 the sensor's width runs east-west.")
+        lbl = QLabel(self.tr("Rotation (°CW):"))
+        lbl.setToolTip(tip)
+        row3.addWidget(lbl)
         self.sb_rotation = QDoubleSpinBox()
+        self.sb_rotation.setToolTip(tip)
         self.sb_rotation.setRange(-360.0, 360.0)
         self.sb_rotation.setDecimals(1)
         self.sb_rotation.setSingleStep(1.0)
@@ -1847,6 +1915,7 @@ class FinderChartFromCoordDialog(_SkyChartHostMixin, QDialog):
         brow.addWidget(self.lbl_status)
         brow.addStretch(1)
         self.btn_save  = QPushButton(self.tr("Save PNG…"))
+        self.btn_save.setToolTip(tips["save"])
         self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"))
         brow.addWidget(self.btn_save)
@@ -2200,38 +2269,57 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
         root = QVBoxLayout(self._survey_page)
         root.setContentsMargins(0, 0, 0, 0)
 
+        tips = _finder_tips()
+
         # controls row 1 (primary)
         row1 = QHBoxLayout()
 
-        row1.addWidget(QLabel(self.tr("Survey:")))
+        lbl = QLabel(self.tr("Survey:"))
+        lbl.setToolTip(tips["survey"])
+        row1.addWidget(lbl)
         self.cmb_survey = QComboBox()
         self.cmb_survey.clear()
         self.cmb_survey.addItems(list(SURVEY_HIPS.keys()))
+        self.cmb_survey.setToolTip(tips["survey"])
         row1.addWidget(self.cmb_survey)
 
         row1.addSpacing(12)
-        row1.addWidget(QLabel(self.tr("Size:")))
+        tip = self.tr("Chart width as a multiple of your image's own field: 2× shows the close "
+                      "surroundings, 8× wide context. Changing it downloads the survey again.")
+        lbl = QLabel(self.tr("Size:"))
+        lbl.setToolTip(tip)
+        row1.addWidget(lbl)
         self.cmb_size = QComboBox()
         self.cmb_size.addItems([self.tr("2× FOV"), self.tr("4× FOV"), self.tr("8× FOV")])
+        self.cmb_size.setToolTip(tip)
         row1.addWidget(self.cmb_size)
 
         row1.addSpacing(12)
         self.chk_grid = QCheckBox(self.tr("Show grid"))
+        self.chk_grid.setToolTip(tips["grid"])
         row1.addWidget(self.chk_grid)
 
         row1.addSpacing(12)
-        row1.addWidget(QLabel(self.tr("Output px:")))
+        lbl = QLabel(self.tr("Output px:"))
+        lbl.setToolTip(tips["output_px"])
+        row1.addWidget(lbl)
         self.sb_px = QSpinBox()
         self.sb_px.setRange(300, 2400)
         self.sb_px.setSingleStep(100)
         self.sb_px.setValue(900)
+        self.sb_px.setToolTip(tips["output_px"])
         row1.addWidget(self.sb_px)
         row1.addSpacing(12)
-        row1.addWidget(QLabel(self.tr("Image opacity:")))
+        tip = self.tr("How strongly your image is laid over the survey: 0% shows only the survey, "
+                      "100% your image at full strength.")
+        lbl = QLabel(self.tr("Image opacity:"))
+        lbl.setToolTip(tip)
+        row1.addWidget(lbl)
         self.sld_opacity = QSlider(Qt.Orientation.Horizontal)
         self.sld_opacity.setRange(0, 100)
         self.sld_opacity.setValue(35)
         self.sld_opacity.setFixedWidth(140)
+        self.sld_opacity.setToolTip(tip)
         row1.addWidget(self.sld_opacity)
 
         self.lbl_opacity = QLabel("35%")
@@ -2239,6 +2327,7 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
         row1.addWidget(self.lbl_opacity)
         row1.addStretch(1)
         self.btn_render = QPushButton(self.tr("Render"))
+        self.btn_render.setToolTip(tips["render"])
         row1.addWidget(self.btn_render)
 
 
@@ -2248,55 +2337,75 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
         row2 = QHBoxLayout()
 
         self.chk_stars = QCheckBox(self.tr("Star names"))
+        self.chk_stars.setToolTip(tips["star_names"])
         row2.addWidget(self.chk_stars)
 
         row2.addSpacing(8)
-        row2.addWidget(QLabel(self.tr("Star ≤")))
+        lbl = QLabel(self.tr("Star ≤"))
+        lbl.setToolTip(tips["star_mag"])
+        row2.addWidget(lbl)
         self.sb_star_mag = QDoubleSpinBox()
         self.sb_star_mag.setRange(-2.0, 8.0)
         self.sb_star_mag.setSingleStep(0.5)
         self.sb_star_mag.setValue(5.0)
         self.sb_star_mag.setFixedWidth(70)
+        self.sb_star_mag.setToolTip(tips["star_mag"])
         row2.addWidget(self.sb_star_mag)
 
-        row2.addWidget(QLabel(self.tr("Max")))
+        tip = self.tr("Most star names written; the brightest stars come first.")
+        lbl = QLabel(self.tr("Max"))
+        lbl.setToolTip(tip)
+        row2.addWidget(lbl)
         self.sb_star_max = QSpinBox()
         self.sb_star_max.setRange(5, 200)
         self.sb_star_max.setValue(30)
         self.sb_star_max.setFixedWidth(60)
+        self.sb_star_max.setToolTip(tip)
         row2.addWidget(self.sb_star_max)
 
         row2.addSpacing(12)
         self.chk_dso = QCheckBox(self.tr("Deep-sky"))
+        self.chk_dso.setToolTip(tips["dso"])
         row2.addWidget(self.chk_dso)
 
         self.cmb_dso = QComboBox()
         self.cmb_dso.addItems(["All (DSO)", "M", "NGC", "IC", "Abell", "SH2", "LBN", "LDN", "PN-G"])
         self.cmb_dso.setFixedWidth(170)
+        self.cmb_dso.setToolTip(tips["dso_catalog"])
         row2.addWidget(self.cmb_dso)
 
-        row2.addWidget(QLabel(self.tr("Mag ≤")))
+        lbl = QLabel(self.tr("Mag ≤"))
+        lbl.setToolTip(tips["dso_mag"])
+        row2.addWidget(lbl)
         self.sb_dso_mag = QDoubleSpinBox()
         self.sb_dso_mag.setRange(-2.0, 30.0)
         self.sb_dso_mag.setSingleStep(0.5)
         self.sb_dso_mag.setValue(12.0)
         self.sb_dso_mag.setFixedWidth(70)
+        self.sb_dso_mag.setToolTip(tips["dso_mag"])
         row2.addWidget(self.sb_dso_mag)
 
-        row2.addWidget(QLabel(self.tr("Max")))
+        tip = self.tr("Most deep-sky labels drawn, brightest first; crowded ones are thinned out "
+                      "so labels don't pile up.")
+        lbl = QLabel(self.tr("Max"))
+        lbl.setToolTip(tip)
+        row2.addWidget(lbl)
         self.sb_dso_max = QSpinBox()
         self.sb_dso_max.setRange(5, 300)
         self.sb_dso_max.setValue(30)
         self.sb_dso_max.setFixedWidth(60)
+        self.sb_dso_max.setToolTip(tip)
         row2.addWidget(self.sb_dso_max)
 
         row2.addSpacing(12)
         self.chk_compass = QCheckBox(self.tr("Compass"))
         self.chk_compass.setChecked(True)
+        self.chk_compass.setToolTip(tips["compass"])
         row2.addWidget(self.chk_compass)
 
         self.chk_scale = QCheckBox(self.tr("Scale bar"))
         self.chk_scale.setChecked(True)
+        self.chk_scale.setToolTip(tips["scale"])
         row2.addWidget(self.chk_scale)
 
 
@@ -2322,7 +2431,9 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
         brow.addStretch(1)
 
         self.btn_send = QPushButton(self.tr("Send to New Document"))
+        self.btn_send.setToolTip(self.tr("Open the finished chart as a new image window in SASpro."))
         self.btn_save = QPushButton(self.tr("Save PNG…"))
+        self.btn_save.setToolTip(tips["save"])
         self.btn_reset = make_reset_button(self)
         self.btn_close = QPushButton(self.tr("Close"))
         brow.addWidget(self.btn_send)
@@ -2582,9 +2693,23 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
                 hdr = _best_header_from_meta(meta)
                 print("[FinderChart] header cards:", 0 if hdr is None else len(hdr))
                 print("[FinderChart] has CTYPE1:", False if hdr is None else ("CTYPE1" in hdr))
-                print("[FinderChart] meta keys sample:", list(meta.keys())[:20])                
-                QMessageBox.warning(self, self.tr("Finder Chart"), self.tr("Could not render finder chart (missing WCS)."))
+                print("[FinderChart] meta keys sample:", list(meta.keys())[:20])
+                stage.close()
+                self._set_busy(False)
+                text = self.tr("This image has no usable plate solution (WCS), so it can't be "
+                               "placed on the sky.")
+                if getattr(self, "_solved_for_retry", False):
+                    # just solved, and still no usable WCS: don't offer the same again
+                    self._solved_for_retry = False
+                    QMessageBox.warning(self, self.tr("Finder Chart"), text)
+                    return
+                from setiastro.saspro.plate_solution_check import offer_plate_solve
+                if offer_plate_solve(self, self._doc, tool="Finder Chart", text=text):
+                    self._geom_cache_key = None          # its WCS just changed
+                    self._solved_for_retry = True
+                    QTimer.singleShot(0, lambda f=force_refetch: self._render_now(force_refetch=f))
                 return
+            self._solved_for_retry = False
 
             # cache these for reuse (overlay / footprint / labels)
             self._doc_wcs_cached = doc_wcs
@@ -2656,7 +2781,8 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
 
     def _save_png(self):
         if self._last_rgb_u8 is None:
-            QMessageBox.information(self, self.tr("Finder Chart"), self.tr("Nothing rendered yet."))
+            point_at(self.btn_render, self.tr(
+                "Nothing rendered yet: click Render and wait for the chart to appear, then save it."))
             return
 
         start_dir = ""
@@ -2686,7 +2812,8 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
 
     def _send_to_new_doc(self):
         if self._last_rgb_u8 is None:
-            QMessageBox.information(self, self.tr("Finder Chart"), self.tr("Nothing rendered yet."))
+            point_at(self.btn_render, self.tr(
+                "Nothing rendered yet: click Render and wait for the chart to appear, then send it."))
             return
 
         img01 = self._last_rgb_u8.astype(np.float32) / 255.0
@@ -2705,7 +2832,13 @@ class FinderChartDialog(_SkyChartHostMixin, QDialog):
 
         dm = self._get_doc_manager()
         if dm is None:
-            QMessageBox.warning(self, self.tr("Finder Chart"), self.tr("DocManager not found."))
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(
+                    self, self.tr("Finder Chart"),
+                    self.tr("Could not reach SASpro's main window to open a new image."),
+                    [Action("save", self.tr("Save PNG…"), "recommended",
+                            self.tr("Saves the chart as a PNG file instead, to open from disk."))]) == "save":
+                self._save_png()
             return
 
         title = f"Finder Chart ({req.survey})"

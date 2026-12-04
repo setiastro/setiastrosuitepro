@@ -26,6 +26,8 @@ from .remove_stars import (
     _detect_starnet_version, _safe_rmdir,
 )
 from setiastro.saspro.starless_engines.syqon_nafnet_engine import nafnet_starless_rgb01
+# Worker QThreads have no Qt parent (CLAUDE.md); this holds them until they finish.
+from setiastro.saspro.thread_keeper import start_owned_thread
 
 
 def _tr(text: str) -> str:
@@ -59,7 +61,8 @@ def run_remove_stars_via_preset(main, doc_or_preset=None, preset: dict | None = 
         doc = d() if callable(d) else d
 
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main, _tr("Remove Stars"), _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, _tr("Remove Stars"))
         return
 
     tool = str(p.get("tool", "starnet")).lower()
@@ -101,26 +104,22 @@ def apply_remove_stars_to_doc(parent, target_doc, preset: dict | None):
 
 # ---------- StarNet headless ----------
 def _resolve_starnet_exe_headless(main, override: str | None) -> str | None:
-    if override and os.path.exists(override):
-        if platform.system() in ("Darwin", "Linux"): _ensure_exec_bit(override)
-        return override
-    s   = getattr(main, "settings", None)
-    exe = None
-    if s:
-        for key in ("starnet/exe_path", "paths/starnet"):
-            try:
-                val = s.value(key, "", type=str)
-            except Exception:
-                val = s.value(key, "")
-            if isinstance(val, str) and val.strip() and os.path.exists(val):
-                exe = val.strip(); break
+    from setiastro.saspro import starnet_cli
+    exe = starnet_cli.resolve_program(override) if override else ""
+    if not exe:
+        # paths/starnet is the Settings key; starnet/exe_path is the old one,
+        # read only when that one is empty. A wrapper script is fine.
+        exe, _set_as = starnet_cli.configured_program(getattr(main, "settings", None))
     if exe and platform.system() in ("Darwin", "Linux"): _ensure_exec_bit(exe)
-    return exe
+    return exe or None
 
 def _run_starnet_headless(main, doc, p):
     exe = _resolve_starnet_exe_headless(main, p.get("starnet_exe") or p.get("exe"))
     if not exe:
-        QMessageBox.warning(main, "StarNet", _tr("StarNet path not set. Open the interactive tool once to set it."))
+        QMessageBox.warning(main, "StarNet", _tr(
+            "StarNet is not set up yet. Install StarNet (StarNet++ or StarNet2), then run "
+            "Remove Stars once and choose StarNet; SASpro asks for the StarNet program and "
+            "remembers it. Settings > Preferences > StarNet executable also works."))
         return
 
     src = np.asarray(doc.image)
@@ -158,7 +157,6 @@ def _run_starnet_headless(main, doc, p):
         except Exception:
             pass
 
-    starnet_dir = os.path.dirname(exe) or os.getcwd()
     tmp_dir     = tempfile.mkdtemp(prefix="SASpro_StarNet_")
     in_path     = os.path.join(tmp_dir, "imagetoremovestars.tif")
     out_path    = os.path.join(tmp_dir, "starless.tif")
@@ -172,29 +170,18 @@ def _run_starnet_headless(main, doc, p):
         _safe_rmdir(tmp_dir)
         return
 
-    exe_name        = os.path.basename(exe).lower()
-    sysname         = platform.system()
-    starnet_version = _detect_starnet_version(exe)
-
-    if sysname in ("Windows", "Linux"):
-        if starnet_version == "v25":
-            command = [exe, "-i", in_path, "-o", out_path, "-s", "256"]
-        else:
-            command = [exe, in_path, out_path, "256"]
-    else:
-        if starnet_version == "v25":
-            command = [exe, "-i", in_path, "-o", out_path, "-s", "256"]
-        elif "starnet2" in exe_name:
-            command = [exe, "--input", in_path, "--output", out_path]
-        else:
-            command = [exe, in_path, out_path]
+    # The CLI style of the StarNet behind exe (a wrapper's too), run in that
+    # program's folder (classic StarNet++ reads its weights there).
+    from setiastro.saspro import starnet_cli
+    command, starnet_dir, run_note = starnet_cli.command(exe, in_path, out_path)
 
     dlg = _ProcDialog(main, title=_tr("StarNet Progress"))
+    dlg.append_text(run_note + "\n")
     thr = _ProcThread(command, cwd=starnet_dir)
     thr.output_signal.connect(dlg.append_text)
     thr.finished_signal.connect(lambda rc: _finish_starnet(main, doc, rc, dlg, in_path, out_path, did_stretch))
     dlg.cancel_button.clicked.connect(thr.terminate)
-    dlg.show(); thr.start(); dlg.exec()
+    dlg.show(); start_owned_thread(thr); dlg.exec()
 
 def _finish_starnet(main, doc, rc, dlg, in_path, out_path, did_stretch):
     if rc != 0 or not os.path.exists(out_path):
@@ -305,7 +292,8 @@ def _run_darkstar_headless(main, doc, p):
 
     dlg = _ProcDialog(main, title=_tr("Dark Star Progress"))
     dlg.append_text("Starting Dark Star (integrated engine)…\n")
-    thr = _DarkStarEngineThread(x, params, parent=dlg)
+    # No Qt parent (CLAUDE.md); start_owned_thread holds it until it finishes.
+    thr = _DarkStarEngineThread(x, params, parent=None)
 
     def _on_prog(done, total, stage):
         dlg.set_progress(done, total, stage)
@@ -366,7 +354,7 @@ def _run_darkstar_headless(main, doc, p):
     thr.progress_signal.connect(_on_prog)
     thr.finished_signal.connect(_on_done)
     dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for in-process engine.\n"))
-    dlg.show(); thr.start(); dlg.exec()
+    dlg.show(); start_owned_thread(thr); dlg.exec()
 
 
 def _finish_darkstar(main, doc, rc, dlg, in_path, output_dir):
@@ -497,10 +485,19 @@ class RemoveStarsPresetDialog(QDialog):
         j = self.syq_model.findData(_syqon_norm_kind(mk))
         if j >= 0: self.syq_model.setCurrentIndex(j)
 
+        # A new SyQon preset starts from the SyQon Starless window's defaults. A
+        # saved SyQon preset keeps the fallbacks _run_syqon_headless uses for a
+        # key it lacks, so the editor shows what that preset runs with.
+        _syq_saved = idx == 2 and any(k in p for k in (
+            "tile_size", "overlap", "pad_pixels", "mtf_target_median", "stars_extract",
+            "use_mtf", "make_stars", "pad_edges", "model_kind", "engine_mode"))
+        _d_overlap, _d_pad, _d_median, _d_extract = (
+            (64, 128, 0.25, "subtract") if _syq_saved else (128, 256, 0.10, "unscreen"))
+
         self.syq_tile    = QSpinBox(); self.syq_tile.setRange(128, 2048); self.syq_tile.setSingleStep(64)
         self.syq_overlap = QSpinBox(); self.syq_overlap.setRange(16, 512); self.syq_overlap.setSingleStep(16)
         self.syq_tile.setValue(int(p.get("tile_size", 512)))
-        self.syq_overlap.setValue(int(p.get("overlap", 64)))
+        self.syq_overlap.setValue(int(p.get("overlap", _d_overlap)))
 
         # Temp stretch controls
         self.syq_use_mtf = QCheckBox(self.tr("Apply temporary stretch before inference (recommended for linear data)"))
@@ -510,7 +507,7 @@ class RemoveStarsPresetDialog(QDialog):
         self.syq_mtf_median.setRange(0.01, 0.50)
         self.syq_mtf_median.setSingleStep(0.01)
         self.syq_mtf_median.setDecimals(3)
-        self.syq_mtf_median.setValue(float(p.get("mtf_target_median", 0.25)))
+        self.syq_mtf_median.setValue(float(p.get("mtf_target_median", _d_median)))
         self.syq_mtf_median.setEnabled(self.syq_use_mtf.isChecked())
         self.syq_use_mtf.toggled.connect(self.syq_mtf_median.setEnabled)
         self.lbl_mtf_median = QLabel(self.tr("Stretch target median:"))
@@ -521,11 +518,62 @@ class RemoveStarsPresetDialog(QDialog):
         self.syq_pad = QCheckBox(self.tr("Pad edges (reflect)"))
         self.syq_pad.setChecked(bool(p.get("pad_edges", True)))
         self.syq_pad_px = QSpinBox(); self.syq_pad_px.setRange(0, 1024); self.syq_pad_px.setSingleStep(16)
-        self.syq_pad_px.setValue(int(p.get("pad_pixels", 128)))
+        self.syq_pad_px.setValue(int(p.get("pad_pixels", _d_pad)))
 
         self.syq_extract = QComboBox(); self.syq_extract.addItems(["subtract", "unscreen"])
-        sx = str(p.get("stars_extract", "subtract")).lower()
+        sx = str(p.get("stars_extract", _d_extract)).lower()
         self.syq_extract.setCurrentText("unscreen" if sx == "unscreen" else "subtract")
+
+        # Tooltips: same wording as the matching controls in remove_stars.py.
+        self.cmb_tool.setToolTip(self.tr(
+            "Which star removal tool this shortcut runs. Only the settings for that tool are used."))
+        self.chk_linear.setToolTip(self.tr(
+            "On: SASpro stretches the image for StarNet and reverses the stretch afterwards, so the "
+            "result stays linear. Turn off for images that are already stretched."))
+        self.cmb_mode.setToolTip(self.tr(
+            "How the stars-only image is computed; the starless result is the same either way. "
+            "unscreen: for adding stars back with a Screen blend. additive: original minus "
+            "starless, for adding back with an Add blend."))
+        self.cmb_stride.setToolTip(self.tr(
+            "Size in pixels of the tiles the model processes at a time. Larger = fewer tiles but "
+            "more GPU memory. 512 is typical."))
+        self.chk_show.setToolTip(self.tr(
+            "Also opens the removed stars as a new image (name ending in _stars), for adding back "
+            "later with Add Stars."))
+        self.syq_engine.setToolTip(self.tr(
+            "Integrated runs an installed SyQon model inside SASpro. Standalone CLI runs SyQon's "
+            "separate Starless program instead."))
+        tip = self.tr("Location of SyQon's standalone Starless program, which you install "
+                      "yourself (the .exe on Windows, the .app on macOS). Click Browse… to pick it.")
+        self.lbl_cli_path.setToolTip(tip)
+        self.syq_cli_path.setToolTip(tip)
+        self.syq_cli_browse.setToolTip(self.tr("Pick SyQon's standalone Starless program file."))
+        self.syq_model.setToolTip(self.tr(
+            "Which SyQon starless model to use. It must be installed first, from the SyQon "
+            "Starless window (Install Downloaded Model…)."))
+        self.syq_tile.setToolTip(self.tr(
+            "Size in pixels of the tiles the model processes at a time. Larger = fewer seams but "
+            "more GPU memory. 512 is typical."))
+        self.syq_overlap.setToolTip(self.tr(
+            "Pixels shared by neighboring tiles, blended to hide seams. Must be smaller than "
+            "Tile size."))
+        self.syq_use_mtf.setToolTip(self.tr(
+            "Stretches the image for the model and reverses the stretch afterwards, so linear "
+            "data stays linear. Leave on unless the image is already stretched."))
+        tip = self.tr("Background level the temporary stretch aims for (0.01 to 0.50). "
+                      "Higher = brighter stretched image for the model.")
+        self.lbl_mtf_median.setToolTip(tip)
+        self.syq_mtf_median.setToolTip(tip)
+        self.syq_make_stars.setToolTip(self.chk_show.toolTip())
+        self.syq_pad.setToolTip(self.tr(
+            "Adds a mirrored border before processing and crops it afterwards, so stars at the "
+            "image edges are removed cleanly."))
+        self.syq_pad_px.setToolTip(self.tr(
+            "Width of the mirrored border added on each side, in pixels. Larger is slower."))
+        self.syq_extract.setToolTip(self.tr(
+            "How the stars-only image is computed. unscreen: for adding stars back with a Screen "
+            "blend; cleaner around bright cores. subtract: original minus starless, for adding "
+            "back with an Add blend."))
 
         form = QFormLayout(self)
         form.addRow(self.tr("Tool:"), self.cmb_tool)
@@ -548,6 +596,11 @@ class RemoveStarsPresetDialog(QDialog):
         form.addRow("", self.syq_pad)
         form.addRow(self.tr("Pad pixels:"), self.syq_pad_px)
         form.addRow(self.tr("Stars-only extraction:"), self.syq_extract)
+        for _w in (self.cmb_tool, self.cmb_mode, self.cmb_stride, self.syq_engine, self.syq_model,
+                   self.syq_tile, self.syq_overlap, self.syq_pad_px, self.syq_extract):
+            _lbl = form.labelForField(_w)
+            if _lbl is not None:
+                _lbl.setToolTip(_w.toolTip())
 
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=self)
         btns.accepted.connect(self.accept); btns.rejected.connect(self.reject)
@@ -712,8 +765,8 @@ def _run_syqon_headless(main, doc, p):
     if not ckpt_path or not os.path.exists(ckpt_path):
         QMessageBox.warning(
             main, "SyQon",
-            _tr("SyQon model not installed for '{0}'.\n"
-            "Run the interactive SyQon tool once to install it.").format(model_kind)
+            _tr("The SyQon model '{0}' is not installed. Open Remove Stars, choose SyQon Starless, "
+            "select that model variant and click Install Downloaded Model… to install it.").format(model_kind)
         )
         return
 
@@ -762,7 +815,7 @@ def _run_syqon_headless(main, doc, p):
 
     thr = _SyQonEngineThread(
         x_for_net, ckpt_path=ckpt_path, tile=tile, overlap=overlap,
-        model_kind=model_kind, parent=dlg
+        model_kind=model_kind, parent=None   # owned by start_owned_thread, not the dialog
     )
 
     def _on_prog(done, total, stage):
@@ -844,7 +897,7 @@ def _run_syqon_headless(main, doc, p):
     thr.progress_signal.connect(_on_prog)
     thr.finished_signal.connect(_on_done)
     dlg.cancel_button.clicked.connect(lambda: dlg.append_text("Cancel not supported for SyQon thread yet.\n"))
-    dlg.show(); thr.start(); dlg.exec()
+    dlg.show(); start_owned_thread(thr); dlg.exec()
 
 
 # ---------- SyQon Standalone CLI headless ----------
@@ -868,9 +921,9 @@ def _run_syqon_standalone_cli_headless(main, doc, p):
     if not exe_path or not (os.path.isfile(exe_path) or os.path.isdir(exe_path)):
         QMessageBox.warning(
             main, "SyQon",
-            _tr("SyQon Starless standalone CLI path not configured.\n"
-            "Open the interactive SyQon tool once to set it, or provide "
-            "'cli_path' in the preset.")
+            _tr("SyQon's standalone Starless program is not set up. Open Remove Stars, choose "
+            "SyQon Starless, set Processing engine to Starless Standalone CLI and click Browse… "
+            "to pick the program.")
         )
         return
 
@@ -909,7 +962,8 @@ def _run_syqon_standalone_cli_headless(main, doc, p):
 
     thr = _SyQonStandaloneCLIThread(
         input_rgb01=xrgb, exe_path=exe_path,
-        tile=tile, overlap=overlap, device=device, parent=dlg,
+        tile=tile, overlap=overlap, device=device,
+        parent=None,   # owned by start_owned_thread, not the dialog
     )
 
     def _on_prog(pct, stage):
@@ -999,7 +1053,7 @@ def _run_syqon_standalone_cli_headless(main, doc, p):
     # left pointing at the no-arg Qt signal, so the result was never applied.
     thr.result.connect(_on_done)
     dlg.cancel_button.clicked.connect(thr.cancel)
-    dlg.show(); thr.start(); dlg.exec()
+    dlg.show(); start_owned_thread(thr); dlg.exec()
 
 
 # ---------- local util ----------

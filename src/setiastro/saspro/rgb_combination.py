@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import (
     QCheckBox, QDoubleSpinBox, QFrame, QToolButton, QWidget, QTextBrowser,
     QDialogButtonBox, QSizePolicy
 )
-from PyQt6.QtCore import Qt, QSize, QCoreApplication, QT_TRANSLATE_NOOP
+from PyQt6.QtCore import Qt, QSize, QCoreApplication, QT_TRANSLATE_NOOP, QTimer
 
 try:
     from setiastro.saspro.legacy.image_manager import load_image
@@ -18,6 +18,8 @@ except Exception:
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # Luminance machinery is shared with the standalone Recombine Luminance tool,
 # so the Advanced section here exposes exactly the same knobs and produces
@@ -252,6 +254,10 @@ class RGBCombinationDialogPro(QDialog):
         self.load_files_radio = QRadioButton(self.tr("Load Individual Files"))
         self.use_views_radio  = QRadioButton(self.tr("Use Open Views"))
         self.use_views_radio.setChecked(True)
+        self.use_views_radio.setToolTip(self.tr(
+            "Pick each channel from the images already open in SASpro."))
+        self.load_files_radio.setToolTip(self.tr(
+            "Pick each channel from a file on disk instead of an open image."))
 
         self.mode_group = QButtonGroup(self)
         self.mode_group.addButton(self.load_files_radio)
@@ -271,6 +277,15 @@ class RGBCombinationDialogPro(QDialog):
         self.btn_load_g = QPushButton(self.tr("Load Green…")); self.btn_load_g.clicked.connect(lambda: self._pick_file("G"))
         self.btn_load_b = QPushButton(self.tr("Load Blue…"));  self.btn_load_b.clicked.connect(lambda: self._pick_file("B"))
         self.btn_load_l = QPushButton(self.tr("Load Luminance…")); self.btn_load_l.clicked.connect(lambda: self._pick_file("L"))
+        self.btn_load_r.setToolTip(self.tr(
+            "Choose the red-filter stack (mono). A color file gives its first channel."))
+        self.btn_load_g.setToolTip(self.tr(
+            "Choose the green-filter stack (mono). A color file gives its first channel."))
+        self.btn_load_b.setToolTip(self.tr(
+            "Choose the blue-filter stack (mono). A color file gives its first channel."))
+        self.btn_load_l.setToolTip(self.tr(
+            "Choose the luminance (L or clear filter) stack. Used only when Add a Luminance (L) "
+            "channel is ticked; it must match R, G and B in size."))
 
         file_box = QGroupBox(self.tr("Files"))
         fl = QVBoxLayout(file_box)
@@ -301,12 +316,32 @@ class RGBCombinationDialogPro(QDialog):
         vf.addRow(self.tr("Red:"), self.cmb_r)
         vf.addRow(self.tr("Green:"), self.cmb_g)
         vf.addRow(self.tr("Blue:"), self.cmb_b)
+        for cmb, tip in (
+            (self.cmb_l, self.tr(
+                "The luminance image: a mono stack shot through an L or clear filter. Used only when "
+                "Add a Luminance (L) channel is ticked; it must match R, G and B in size.")),
+            (self.cmb_r, self.tr(
+                "The mono image for the red channel, usually the R-filter stack. Pre-picked from the "
+                "FILTER keyword or the name; a color image gives its first channel.")),
+            (self.cmb_g, self.tr(
+                "The mono image for the green channel, usually the G-filter stack. Pre-picked from the "
+                "FILTER keyword or the name; a color image gives its first channel.")),
+            (self.cmb_b, self.tr(
+                "The mono image for the blue channel, usually the B-filter stack. Pre-picked from the "
+                "FILTER keyword or the name; a color image gives its first channel.")),
+        ):
+            cmb.setToolTip(tip)
+            lab = vf.labelForField(cmb)
+            if lab is not None:
+                lab.setToolTip(tip)
 
         # ── luminance section
         lum_box = self._build_luminance_box()
 
         # ── buttons
         self.btn_combine = QPushButton(self.tr("Combine"))
+        self.btn_combine.setToolTip(self.tr(
+            "Build a new color image from the chosen channels. The source images are not changed."))
         self.btn_reset   = make_reset_button(self)
         self.btn_cancel  = QPushButton(self.tr("Cancel"))
         self.btn_cancel.clicked.connect(self.reject)
@@ -354,6 +389,23 @@ class RGBCombinationDialogPro(QDialog):
 
         self.mode_group.buttonClicked.connect(self._refresh_mode)
         self._populate_views()
+        # Images opened or closed while this window is up join or leave the
+        # channel lists (on the next tick, once the main window has added or
+        # dropped the subwindow). Disconnected in _drop_doc_hooks when it ends.
+        self._views_timer = QTimer(self)
+        self._views_timer.setSingleShot(True)
+        self._views_timer.setInterval(0)
+        self._views_timer.timeout.connect(self._refresh_views)
+        self._doc_hooks = None
+        dm = self._docman
+        if dm is not None and hasattr(dm, "documentAdded") and hasattr(dm, "documentRemoved"):
+            try:
+                dm.documentAdded.connect(self._schedule_views_refresh)
+                dm.documentRemoved.connect(self._schedule_views_refresh)
+                self._doc_hooks = dm
+                self.finished.connect(self._drop_doc_hooks)
+            except Exception:
+                self._doc_hooks = None
         self._refresh_mode()
         self._refresh_luminance_enabled()
         # Factory settings: the L channel switch and the luminance options.
@@ -421,6 +473,7 @@ class RGBCombinationDialogPro(QDialog):
         self.btn_adv.setChecked(False)
         self.btn_adv.setArrowType(Qt.ArrowType.RightArrow)
         self.btn_adv.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.btn_adv.setToolTip(self.tr("Show or hide more options for how L is merged."))
         self.btn_adv.toggled.connect(self._toggle_advanced)
         arow = QHBoxLayout()
         arow.addWidget(self.btn_adv)
@@ -484,6 +537,11 @@ class RGBCombinationDialogPro(QDialog):
             "it does NOT subtract a pedestal difference, and it cannot correct\n"
             "for the L filter covering a wider band than R, G or B."))
         af.addRow("", self.chk_linfit)
+        for w in (self.cmb_luma_profile, self.spn_blend, self.spn_knee, self.spn_pedestal,
+                  self.spn_sat, self.spn_cnr):
+            lab = af.labelForField(w)
+            if lab is not None:
+                lab.setToolTip(w.toolTip())
 
         self.adv_widget.setVisible(False)
         v.addWidget(self.adv_widget)
@@ -744,6 +802,8 @@ class RGBCombinationDialogPro(QDialog):
         titles = []
         docs = []
         for title, doc in self._list_open_docs():
+            if getattr(doc, "image", None) is None:
+                continue        # closed (its subwindow may not be gone yet)
             self.cmb_r.addItem(title, doc)
             self.cmb_g.addItem(title, doc)
             self.cmb_b.addItem(title, doc)
@@ -760,6 +820,34 @@ class RGBCombinationDialogPro(QDialog):
             self.cmb_b.setCurrentIndex(self._guess_channel(titles, docs, "B"))
         if titles:
             self.cmb_l.setCurrentIndex(self._guess_channel(titles, docs, "L"))
+
+    def _schedule_views_refresh(self, *_):
+        self._views_timer.start()
+
+    def _refresh_views(self):
+        """An image opened or closed: refill the channel lists, keeping each
+        list's pick while that image is still open."""
+        combos = (self.cmb_r, self.cmb_g, self.cmb_b, self.cmb_l)
+        picks = [cmb.currentData() for cmb in combos]
+        self._populate_views()
+        for cmb, doc in zip(combos, picks):
+            if doc is None:
+                continue
+            for i in range(cmb.count()):
+                if cmb.itemData(i) is doc:
+                    cmb.setCurrentIndex(i)
+                    break
+
+    def _drop_doc_hooks(self, *_):
+        dm, self._doc_hooks = self._doc_hooks, None
+        if dm is None:
+            return
+        self._views_timer.stop()
+        for sig in (dm.documentAdded, dm.documentRemoved):
+            try:
+                sig.disconnect(self._schedule_views_refresh)
+            except Exception:
+                pass
 
     def _refresh_mode(self):
         use_views = self.use_views_radio.isChecked()
@@ -919,6 +1007,75 @@ class RGBCombinationDialogPro(QDialog):
 
         return out
 
+    def _offer_channel_sources(self):
+        """Use Open Views with nothing open: offer File > Open (then refill the
+        lists) or loading the channels from files."""
+        actions = [Action("open", self.tr("Open Images…"), "recommended", self.tr(
+            "Opens File > Open (pick the red, green and blue images), then fills the lists here."))]
+        if self.load_files_radio.isEnabled():
+            actions.append(Action("files", self.tr("Load Individual Files"), "neutral", self.tr(
+                "Switches to loading each channel straight from a file.")))
+        choice = ask_action(self, self.tr("RGB Combination"), self.tr(
+            "No images are open, so the channel lists are empty."), actions, icon="info")
+        if choice == "files":
+            self.load_files_radio.setChecked(True)
+            self._refresh_mode()
+            point_at(self.btn_load_r, self.tr("Click Load Red… and choose the red-filter image file."))
+        elif choice == "open":
+            act = getattr(self.parent(), "act_open", None)
+            if act is None:
+                return
+            act.trigger()
+            self._populate_views()
+            if self.cmb_r.count():
+                point_at(self.cmb_r, self.tr(
+                    "Check which image is in each channel list, then click Combine."))
+
+    def _describe_combine(self, md: dict, shape) -> None:
+        """Write the committed combination to the process console, from the
+        metadata _combine just recorded. Never raises."""
+        try:
+            from setiastro.saspro.process_console import detail
+            if self.use_views_radio.isChecked():
+                names = [c.currentText() for c in (self.cmb_r, self.cmb_g, self.cmb_b)]
+                lname = self.cmb_l.currentText() if md.get("luminance_applied") else ""
+            else:
+                names = [os.path.basename(p or "") for p in (self.r_path, self.g_path, self.b_path)]
+                lname = os.path.basename(self.l_path or "") if md.get("luminance_applied") else ""
+            lines = ["RGB = [R, G, B], each channel clipped to [0,1]",
+                     f"R: {names[0]}   G: {names[1]}   B: {names[2]}   ({shape[1]:,}×{shape[0]:,})"]
+            if md.get("luminance_applied"):
+                w = md.get("luma_weights") or [0.2126, 0.7152, 0.0722]
+                p = float(md.get("l_pedestal", 0.0))
+                k = float(md.get("l_soft_knee", 0.0))
+                b = float(md.get("l_blend", 1.0))
+                lines.append(f"L: {lname}")
+                pre = []
+                if md.get("saturation_boost"):
+                    pre.append(f"saturation {float(md['saturation_boost']):+.2f}")
+                if md.get("chrominance_nr_sigma"):
+                    pre.append(f"chrominance NR σ {float(md['chrominance_nr_sigma']):.2f}")
+                if pre:
+                    lines.append("on the RGB first: " + ", ".join(pre))
+                if md.get("l_linear_fit"):
+                    lines.append(f"L × {float(md['l_linear_fit_scale']):.5f}: median "
+                                 f"{float(md['l_linear_fit_median_src']):.5f} → RGB's Y median "
+                                 f"{float(md['l_linear_fit_median_ref']):.5f} (linear fit)")
+                elif md.get("l_linear_fit_skipped"):
+                    lines.append(f"linear fit skipped: {md['l_linear_fit_skipped']}")
+                lines.append("RGB' = clip(RGB_p·s·(1 + p) − p),  s = L_p / Y_p,  x_p = (x + p)/(1 + p),  "
+                             f"Y = {float(w[0]):.4f} R + {float(w[1]):.4f} G + {float(w[2]):.4f} B")
+                opts = [f"p = {p:.3f}"]
+                if k > 0.0:
+                    opts.append(f"soft knee {k:.2f}: s → s/(1 + {k:.2f}·(s − 1))")
+                if 0.0 <= b < 1.0:
+                    opts.append(f"blend {b:.2f} with the RGB")
+                lines.append(" · ".join(opts)
+                             + f" · luminance profile: {md.get('luma_profile') or md.get('luma_method', '')}")
+            detail(*lines)
+        except Exception:
+            pass
+
     # --- combine → ALWAYS new document
     def _combine(self):
         try:
@@ -930,7 +1087,7 @@ class RGBCombinationDialogPro(QDialog):
                 gdoc = self.cmb_g.currentData()
                 bdoc = self.cmb_b.currentData()
                 if not (rdoc and gdoc and bdoc):
-                    QMessageBox.information(self, self.tr("RGB Combination"), self.tr("Please select three views."))
+                    self._offer_channel_sources()
                     return
                 ldoc = self.cmb_l.currentData() if use_l else None
                 if use_l and not ldoc:
@@ -945,12 +1102,19 @@ class RGBCombinationDialogPro(QDialog):
                 if use_l:
                     l_src = _as_is_from_any(getattr(ldoc, "image", None))
             else:
-                if not (self.r_path and self.g_path and self.b_path):
-                    QMessageBox.information(self, self.tr("RGB Combination"), self.tr("Please choose three files."))
+                if not self.r_path:
+                    point_at(self.btn_load_r, self.tr("Click Load Red… and choose the red-filter image file."))
+                    return
+                if not self.g_path:
+                    point_at(self.btn_load_g, self.tr("Click Load Green… and choose the green-filter image file."))
+                    return
+                if not self.b_path:
+                    point_at(self.btn_load_b, self.tr("Click Load Blue… and choose the blue-filter image file."))
                     return
                 if use_l and not self.l_path:
-                    QMessageBox.information(self, self.tr("RGB Combination"),
-                                            self.tr("Please choose a luminance file."))
+                    point_at(self.btn_load_l, self.tr(
+                        "Click Load Luminance… and choose the luminance (L) image file, or untick "
+                        "Add a Luminance (L) channel."))
                     return
                 r = self._load_file_mono(self.r_path)
                 g = self._load_file_mono(self.g_path)
@@ -1007,6 +1171,7 @@ class RGBCombinationDialogPro(QDialog):
             if hasattr(mw, "_spawn_subwindow_for"):
                 mw._spawn_subwindow_for(newdoc)
 
+            self._describe_combine(md, rgb.shape)
             self.accept()
 
         except Exception as e:

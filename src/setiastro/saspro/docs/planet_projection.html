@@ -104,6 +104,10 @@
 <br>The panel also has Brightness and Gamma, <b>Light up shadows</b> (reveals the terrain in shadowed and night-side areas), the rest-of-the-Moon switch and brightness, and <b>Save picture</b>. The status bar shows the latitude, longitude and height under the cursor.
 </div>
 
+<h4>Elevation colours and contours</h4>
+
+<p>To read heights off the terrain, open <b>Elevation</b> in the panel. <b>Colour by height</b> tints the surface from purple (low) through blue, green and yellow to red and white (high), with the same colours as the Lunar Solver's elevation overlay. <b>Colour strength</b> sets how much of your image shows through; shadows keep their colour, so heights read even where the image is black. <b>Contour lines</b> join points of equal height at the interval you pick (Auto chooses about a dozen lines over the colour range); every 4th or 5th line is thicker (the scale says how often), and where lines crowd closer than a few pixels they fade out. A scale in the bottom-right corner gives the values. Heights are true kilometres above the 1737.4 km reference sphere, the LOLA datum, whatever the exaggeration slider says; the status bar reads the height under the cursor in the same units. <b>From</b> and <b>To</b> set the colour range (Auto: your image's 1st to 99th percentile, so one peak doesn't wash out the rest). The rest of the Moon is coloured on the same scale; contour lines are drawn on your image only, since the global terrain around it is too coarse for them. <b>Scale on saved pictures</b> draws the scale into Save picture, Save still and rendered frames; turn it off for clean video frames. Explorer files saved before this feature don't have it: make the 3D view again.</p>
+
 <h4>Animation and video frames</h4>
 
 <p>The explorer can fly a camera path and render it as a numbered image sequence for a video, in the spirit of Google Earth Studio. Open <b>Animation &amp; video frames</b> at the bottom of the panel.</p>
@@ -158,12 +162,12 @@
   <li><b>Both</b> — background image + starfield painted on top.</li>
 </ul>
 
-<p>The <b>Background depth</b> slider controls how much the background participates in the stereo parallax, as a percentage of the planet's parallax:</p>
+<p>The <b>Background depth</b> slider controls how much the background participates in the stereo parallax, as a multiple of the planet's parallax. The number beside the slider is that multiple (0.25 = 25%, 1.00 = 100%); it runs from &minus;10 to +10 and starts at 3.00:</p>
 
 <ul>
-  <li><b>0%</b> — screen-locked, no parallax. Stars appear to float at the screen plane.</li>
-  <li><b>25%</b> (default for most workflows) — background sits visually behind the planet. Recommended for a clean depth cue without forcing the eye to fuse the stars themselves.</li>
-  <li><b>100%</b> — background at the same depth as the planet (unnatural for astro-stereo, since stars are much farther than planets).</li>
+  <li><b>0.00</b> (0%) — screen-locked, no parallax. Stars appear to float at the screen plane.</li>
+  <li><b>0.25</b> (25%, recommended for most workflows) — background sits visually behind the planet. Recommended for a clean depth cue without forcing the eye to fuse the stars themselves.</li>
+  <li><b>1.00</b> (100%) — background at the same depth as the planet (unnatural for astro-stereo, since stars are much farther than planets).</li>
   <li><b>Negative values</b> — background in front of the planet. Mostly for creative/weird effects.</li>
 </ul>
 
@@ -174,7 +178,7 @@
 <h2>6. Workflow recipes</h2>
 
 <div class="workflow">
-<b>Classic planet stereo with 3D glasses.</b> Planet type: Normal. Output: Anaglyph. Strength: 6°. Turn Starfield on (density 0.03), background depth 25%. Click Generate. Put on red/cyan glasses, look at the preview. The planet pops forward of the stars; you should see curvature in the globe immediately.
+<b>Classic planet stereo with 3D glasses.</b> Planet type: Normal. Output: Anaglyph. Strength: 6°. Turn Starfield on (density 0.03), background depth 0.25. Click Generate. Put on red/cyan glasses, look at the preview. The planet pops forward of the stars; you should see curvature in the globe immediately.
 </div>
 
 <div class="workflow">
@@ -369,7 +373,7 @@
 
 <div class="matheq">\Delta_{\mathrm{bg}} = p_{\mathrm{depth}} \cdot \Delta_{\mathrm{planet}}</div>
 
-<p>where p<sub>depth</sub> is the depth percentage from the slider (0 to 1 for 0% to 100%). The background is then shifted by ±½Δ<sub>bg</sub> for the left/right views. At p<sub>depth</sub> = 0 the shift is zero and both views see the same background — the stars appear "screen locked". At p<sub>depth</sub> = 1 the background shifts the same as the planet — stars appear "at planet depth". The 25% default puts stars visually further than the planet, which is the natural astronomical ordering.</p>
+<p>where p<sub>depth</sub> is the slider's value (0.25 for 25%, 1.00 for 100%). The background is then shifted by ±½Δ<sub>bg</sub> for the left/right views. At p<sub>depth</sub> = 0 the shift is zero and both views see the same background — the stars appear "screen locked". At p<sub>depth</sub> = 1 the background shifts the same as the planet — stars appear "at planet depth". A value of 0.25 puts stars visually further than the planet, which is the natural astronomical ordering.</p>
 
 <div class="credit">
 <b>Credits.</b> 3D Projection — the six-mode output system, the four planet-type pipelines, the Saturn ring geometry with front/back occlusion split, the pseudo-surface heightmap with MAD normalization, the galaxy top-down deprojection, the WinJUPOS-style auto-detect, and the Plotly Mesh3d / Scatter3d HTML exports — is original work by <b>Franklin Marek</b> for SetiAstro Suite Pro. Standard components credited to the community: OpenCV (<code>cv2.remap</code>, <code>cv2.fitEllipse</code>, <code>cv2.connectedComponentsWithStats</code>) for warping and segmentation; Otsu's method (Otsu 1979) for automatic thresholding; the orthographic sphere-to-disk projection is standard computer graphics; the red/cyan luminance anaglyph convention follows mainstream 3D-glasses practice; Plotly for the interactive 3D exports (via CDN); the equirectangular texture mapping is the standard spherical-image convention used across every 3D rendering engine.

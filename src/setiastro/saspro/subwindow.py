@@ -194,10 +194,11 @@ class _DragTab(QLabel):
         self._press_pos = None
         self.setText("⧉")
         self.setToolTip(self.tr(
-            "Drag to duplicate/copy view.\n"
+            "Drag onto empty canvas to duplicate this image, or onto another image to give it this "
+            "zoom and pan. Drop it on View Bundles or the Layers list to add this image there.\n"
             "Hold Alt while dragging to LINK this view with another (live pan/zoom sync).\n"
             "Hold Shift while dragging to drop this image as a mask onto another view.\n"
-            "Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view,\n"
+            "Hold Ctrl while dragging to copy the astrometric solution (WCS) to another view, "
             "or to every open view in a View Bundle."
         ))
 
@@ -880,7 +881,9 @@ class ImageSubWindow(QWidget):
 
         self._preview_btn = QToolButton(self)
         self._preview_btn.setText("⟂")  # crosshair glyph
-        self._preview_btn.setToolTip(self.tr("Create Preview: click, then drag on the image to define a preview rectangle."))
+        self._preview_btn.setToolTip(self.tr(
+            "Create Preview: click this, then drag a rectangle on the image with the left mouse "
+            "button. That area opens in its own tab, where tools run faster. Click again to cancel."))
         self._preview_btn.setCheckable(True)
         self._preview_btn.clicked.connect(self._toggle_preview_select_mode)
         row.addWidget(self._preview_btn, 0, Qt.AlignmentFlag.AlignLeft)
@@ -903,7 +906,8 @@ class ImageSubWindow(QWidget):
         self._btn_replay_main.setText("⟳")  # pick any glyph you like
         self._btn_replay_main.setToolTip(self.tr(
             "Click: replay the last action on the base image.\n"
-            "Arrow: pick a specific past action to replay on the base image."
+            "Arrow: pick a specific past action to replay on the base image.\n"
+            "Available on a preview tab (made with ⟂) once a tool has been run on it."
         ))
         self._btn_replay_main.setEnabled(False)  # enabled only when preview + history
 
@@ -963,13 +967,16 @@ class ImageSubWindow(QWidget):
         self._zoom_label.setFixedWidth(52)
         self._zoom_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self._zoom_label.setStyleSheet("color: rgba(255,255,255,0.55); font-size: 11px;")
-        self._zoom_label.setToolTip(self.tr("Current zoom level"))
+        self._zoom_label.setToolTip(self.tr(
+            "Current zoom level. On the image: the mouse wheel zooms at the cursor, left-drag pans, "
+            "hold Space and click to read pixel values, right-click for more."))
         row.addWidget(self._zoom_label, 0, Qt.AlignmentFlag.AlignRight)
 
         # ---- Inline view title (shown when the MDI subwindow is maximized) ----
         self._inline_title = QLabel(self)
         self._inline_title.setText("")
-        self._inline_title.setToolTip(self.tr("Active view"))
+        self._inline_title.setToolTip(self.tr(
+            "This image's name. Press F2, or right-click the image > Rename Document, to change it."))
         self._inline_title.setVisible(False)
         self._inline_title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self._inline_title.setStyleSheet(_INLINE_TITLE_QSS)
@@ -1873,7 +1880,9 @@ class ImageSubWindow(QWidget):
         if self._preview_select_mode:
             mw = self._find_main_window()
             if mw and hasattr(mw, "statusBar"):
-                mw.statusBar().showMessage(self.tr("Preview mode: drag a rectangle on the image to create a preview."), 6000)
+                mw.statusBar().showMessage(self.tr(
+                    "Preview mode: drag a rectangle on the image with the left mouse button "
+                    "to create a preview. Click ⟂ again to cancel."), 6000)
         else:
             self._cancel_rubber()
 
@@ -2046,7 +2055,9 @@ class ImageSubWindow(QWidget):
         if mw and hasattr(mw, "statusBar"):
             sb = mw.statusBar()
             if sb:
-                sb.showMessage(self.tr("Press Space + Click/Drag to probe pixels (WCS shown if available)"), 8000)
+                sb.showMessage(self.tr(
+                    "Hold Space and click or drag on the image to read pixel values "
+                    "(RA/Dec too if it is plate-solved). Wheel zooms, drag pans, right-click for more."), 8000)
 
 
       
@@ -6006,6 +6017,47 @@ class ImageSubWindow(QWidget):
         super().mouseReleaseEvent(e)
 
 
+    def _ask_close_unsaved(self, mw, doc) -> bool:
+        """This view's image has unsaved edits: True to close it, False to
+        keep it open. Save As… brings this view forward, saves it the File >
+        Save As way and closes it once nothing is left unsaved; a cancelled
+        save, or a lower-depth copy (the image keeps its source), asks again."""
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        can_save = False
+        sw = self._mdi_subwindow()
+        if (sw is not None and mw is not None and hasattr(mw, "save_active")
+                and hasattr(mw, "_active_doc") and hasattr(mw, "_document_has_edits")):
+            try:
+                mdi = getattr(mw, "mdi", None)
+                if mdi is not None and mdi.activeSubWindow() is not sw:
+                    mdi.setActiveSubWindow(sw)
+                # Not with a Preview tab selected: Save As would save the preview.
+                can_save = mw._active_doc() is doc and not self.has_active_preview()
+            except Exception:
+                can_save = False
+        while True:
+            actions = []
+            if can_save:
+                actions.append(Action("save", self.tr("Save As…"), "recommended",
+                                      self.tr("Saves the image, then closes it.")))
+            actions.append(Action("close", self.tr("Close Without Saving"), "risky",
+                                  self.tr("The unsaved edits are lost.")))
+            choice = ask_action(
+                self, self.tr("Close Image?"),
+                self.tr("This image has edits that aren't applied/saved."),
+                actions, icon="question", cancel_label=self.tr("Keep Open"))
+            if choice == "close":
+                return True
+            if choice != "save":
+                return False
+            try:
+                mw.save_active()
+                if not mw._document_has_edits(doc):
+                    return True
+            except Exception as ex:
+                print(f"[ImageSubWindow] save before close failed: {ex}")
+                return False
+
     def closeEvent(self, e):
         # Cancel pending timers before teardown so they can't fire into
         # a partially-destroyed widget and trigger segfaults
@@ -6038,16 +6090,9 @@ class ImageSubWindow(QWidget):
                 except Exception:
                     should_warn = False
 
-            if should_warn:
-                r = QMessageBox.question(
-                    self, self.tr("Close Image?"),
-                    self.tr("This image has edits that aren't applied/saved.\nClose anyway?"),
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.No
-                )
-                if r != QMessageBox.StandardButton.Yes:
-                    e.ignore()
-                    return
+            if should_warn and not self._ask_close_unsaved(mw, doc):
+                e.ignore()
+                return
 
         try:
             if hasattr(self, "_docman") and self._docman is not None:
@@ -7222,6 +7267,46 @@ class PlotTableDialog(QDialog):
         self.sp_hist_bins.setValue(50)
         form.addRow(self.tr("Histogram bins:"), self.sp_hist_bins)
 
+        self.cmb_preset.setToolTip(self.tr(
+            "Plot type. Each preset picks likely columns and options; Phase Folded uses Period "
+            "and Epoch, Histogram counts the Y values."))
+        self.cmb_x.setToolTip(self.tr(
+            "Column for the horizontal axis. Only rows the table's search box leaves visible are "
+            "plotted; a [vector] column plots the values of the selected row."))
+        self.cmb_y.setToolTip(self.tr(
+            "Column for the vertical axis (in Histogram, the values counted)."))
+        self.cmb_yerr.setToolTip(self.tr(
+            "Optional column of Y uncertainties, drawn as error bars (not in Phase Folded or Histogram)."))
+        self.chk_sort_x.setToolTip(self.tr(
+            "Sort points by X before drawing, so connecting lines don't zigzag."))
+        self.chk_remove_nan.setToolTip(self.tr("Leave out rows with missing or non-numeric values."))
+        self.chk_normalize_y.setToolTip(self.tr(
+            "Divide Y (and its errors) by the median of Y, so 1.0 is the typical level. "
+            "Useful for light curves."))
+        self.chk_invert_y.setToolTip(self.tr(
+            "Put larger values lower on the axis, as usual for magnitudes (brighter = smaller number)."))
+        _tip = self.tr("Leave out Y values more than this many sigma from the median (robust, "
+                       "MAD-based). Lower removes more points; 3 to 5 is typical.")
+        self.chk_sigma_clip.setToolTip(_tip)
+        self.sp_sigma.setToolTip(_tip)
+        _tip = self.tr("Plot only points whose X is between Min and Max. Min and Max start at the "
+                       "full X range.")
+        for _w in (self.chk_crop_x, self.sp_xmin, self.sp_xmax):
+            _w.setToolTip(_tip)
+        self.sp_period.setToolTip(self.tr(
+            "Period to fold on, in the X column's units (often days). Phase Folded only."))
+        self.sp_epoch.setToolTip(self.tr(
+            "Time of phase 0 in the X column's units, for example a transit mid-time. "
+            "Phase Folded only."))
+        self.sp_phase_bins.setToolTip(self.tr(
+            "Number of phase bins in the median curve drawn over the points. Phase Folded only."))
+        self.sp_hist_bins.setToolTip(self.tr("Number of bars in the histogram. Histogram only."))
+        for _w in (self.cmb_preset, self.cmb_x, self.cmb_y, self.cmb_yerr,
+                   self.sp_period, self.sp_epoch, self.sp_phase_bins, self.sp_hist_bins):
+            _lbl = form.labelForField(_w)
+            if _lbl is not None:
+                _lbl.setToolTip(_w.toolTip())
+
         # ================= RIGHT: plot =================
         right_wrap = QWidget(self)
         right_root = QVBoxLayout(right_wrap)
@@ -7243,6 +7328,7 @@ class PlotTableDialog(QDialog):
         # ---------------- bottom buttons ----------------
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=self)
         self.btn_plot = QPushButton(self.tr("Plot"), self)
+        self.btn_plot.setToolTip(self.tr("Redraw the plot. It also redraws by itself when a setting changes."))
         self.btn_plot.clicked.connect(self._do_plot)
         btns.addButton(self.btn_plot, QDialogButtonBox.ButtonRole.ActionRole)
         btns.rejected.connect(self.reject)
@@ -7913,6 +7999,12 @@ class CreateTableDialog(QDialog):
         form.addRow(self.tr("Table name:"), self.edit_name)
         form.addRow(self.tr("Initial rows:"), self.sp_rows)
         form.addRow(self.tr("Columns:"), self.sp_cols)
+        self.sp_rows.setToolTip(self.tr("Empty rows the table starts with. You can add more later with Add Row."))
+        self.sp_cols.setToolTip(self.tr("How many columns to define in the list below."))
+        for _w in (self.sp_rows, self.sp_cols):
+            _lbl = form.labelForField(_w)
+            if _lbl is not None:
+                _lbl.setToolTip(_w.toolTip())
         root.addLayout(form)
 
         root.addWidget(QLabel(self.tr("Define columns:")))
@@ -7999,7 +8091,8 @@ class CreateTableDialog(QDialog):
 
         bad = [c.name for c in specs if not str(c.name).strip()]
         if bad:
-            QMessageBox.information(self, self.tr("Create Table"), self.tr("All columns must have names."))
+            QMessageBox.information(self, self.tr("Create Table"), self.tr(
+                "Every column needs a name. Double-click an empty name in the column list and type one."))
             return
 
         self.accept()
@@ -8018,6 +8111,8 @@ class TableStatsPanel(QGroupBox):
     def __init__(self, parent=None):
         super().__init__(_tr("Stats"), parent)
         self.setMinimumWidth(260)
+        self.setToolTip(self.tr(
+            "Statistics of the column you last clicked in the table, over the rows shown."))
 
         lay = QFormLayout(self)
 
@@ -8241,6 +8336,23 @@ class TableSubWindow(QWidget):
         header_row.addWidget(self.btn_copy)
         header_row.addWidget(self.export_btn)
 
+        self.search_edit.setToolTip(self.tr(
+            "Show only rows that contain this text in any column (case doesn't matter). "
+            "Plot, Stats and Export CSV use the rows shown."))
+        if self._editable:
+            self.btn_add_row.setToolTip(self.tr("Add an empty row at the bottom. Double-click a cell to edit it."))
+            self.btn_del_row.setToolTip(self.tr(
+                "Delete the selected rows. Click a row to select it; Ctrl+click or "
+                "Shift+click to select more."))
+            self.btn_add_col.setToolTip(self.tr("Add a column at the right; you name it and pick its type."))
+        self.btn_plot.setToolTip(self.tr(
+            "Plot one column against another (light curve, phase fold, spectrum or histogram)."))
+        self.btn_copy.setToolTip(self.tr(
+            "Copy the selected rows, with the column headers, to the clipboard as CSV."))
+        self.export_btn.setToolTip(self.tr(
+            "Save the rows shown to a CSV file. A table that came from a CSV file is saved "
+            "as a copy of that file."))
+
         root.addLayout(header_row)
 
         # optional table info / warning banner
@@ -8437,7 +8549,9 @@ class TableSubWindow(QWidget):
             return
         rows = sel.selectedRows()
         if not rows:
-            QMessageBox.information(self, self.tr("Copy"), self.tr("No rows selected."))
+            QMessageBox.information(self, self.tr("Copy"), self.tr(
+                "No rows are selected. Click a row in the table to select it; "
+                "Ctrl+click or Shift+click to select more."))
             return
 
         proxy_rows = sorted({r.row() for r in rows})
@@ -8498,7 +8612,9 @@ class TableSubWindow(QWidget):
 
         proxy_rows = sorted({idx.row() for idx in sel.selectedRows()}, reverse=True)
         if not proxy_rows:
-            QMessageBox.information(self, self.tr("Delete Rows"), self.tr("No rows selected."))
+            QMessageBox.information(self, self.tr("Delete Rows"), self.tr(
+                "No rows are selected. Click a row in the table to select it; "
+                "Ctrl+click or Shift+click to select more."))
             return
 
         source_rows = []

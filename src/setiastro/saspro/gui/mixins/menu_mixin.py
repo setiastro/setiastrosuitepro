@@ -140,7 +140,7 @@ class MenuMixin:
         self._rebuild_recent_menus()
 
         # Edit (with icons)
-        m_edit = mb.addMenu(self.tr("&Edit"))
+        m_edit = mb.addMenu(self.tr("&Edit && History"))
         m_edit.addAction(self.act_undo)
         m_edit.addAction(self.act_redo)
         # History Explorer used to have a top-level History menu to itself.

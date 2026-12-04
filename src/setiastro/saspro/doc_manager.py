@@ -596,6 +596,53 @@ _IDENTITY_KEYS_EXACT: frozenset[str] = frozenset({
 })
 
 
+# Star removal leaves a durable mark. Every whole-image star removal applies
+# with one of these step names: StarNet, Dark Star and SyQon (remove_stars
+# and its presets), SyQon Studio's star model ("Stars Removed"), and RC-Astro
+# StarXTerminator (its product label). Continuum Subtract reads the mark to
+# put a starless image in a starless slot.
+_STARLESS_STEPS = frozenset({"stars removed", "starxterminator"})
+
+
+def _note_stars_removed(doc, metadata, step_name):
+    """Metadata for an edit, with a star-removal mark added when the edit is
+    one: `stars_removed` = the tool, plus STARLESS = T and a HISTORY line in
+    a COPY of the header a save will write (original_header when it is a
+    Header, else fits_header). Per edit, not sticky: undoing the removal
+    takes the mark with it. Anything unexpected leaves the edit untouched."""
+    try:
+        if str(step_name or "").strip().lower() not in _STARLESS_STEPS:
+            return metadata
+        if getattr(doc, "_roi_info", None):
+            return metadata                 # a preview region: the image keeps its stars
+        md = dict(metadata or {})
+        params = (md.get("replay_last") or {}).get("params") or {}
+        if str(step_name).strip().lower() == "starxterminator":
+            tool = "StarXTerminator"
+        elif md.get("command_id") == "syqontools":
+            tool = "SyQon Studio"
+        else:
+            tool = str(params.get("engine") or md.get("command_id") or "star removal")
+        md["stars_removed"] = tool
+        from astropy.io import fits as _fits
+        cur = getattr(doc, "metadata", None) or {}
+        oh, fh = cur.get("original_header"), cur.get("fits_header")
+        if isinstance(oh, _fits.Header):
+            key, h = "original_header", oh.copy()
+        elif isinstance(fh, _fits.Header):
+            key, h = "fits_header", fh.copy()
+        elif oh is None and fh is None:
+            key, h = "original_header", _fits.Header()
+        else:
+            return md                       # XISF property dict: flag only
+        h["STARLESS"] = (True, f"stars removed ({tool})"[:47])
+        h.add_history(f"SASpro: stars removed ({tool})")
+        md[key] = h
+        return md
+    except Exception:
+        return metadata
+
+
 def _is_sticky_key(key) -> bool:
     """True if the metadata key represents document-level sticky state."""
     return isinstance(key, str) and key in _STICKY_KEYS
@@ -1257,6 +1304,8 @@ class ImageDocument(QObject):
         - IMPORTANT: merge metadata without nuking FITS/WCS headers.
         """
         import numpy as np
+
+        metadata = _note_stars_removed(self, metadata, step_name)
 
         def _merge_meta(old_meta: dict | None, new_meta: dict | None, step_name: str):
             """

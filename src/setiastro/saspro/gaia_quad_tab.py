@@ -216,9 +216,15 @@ class _QuadRowWidget(QFrame):
         self._btn_build.setFixedWidth(80)
         self._btn_build.setStyleSheet(self._style("#224488", "#3366cc"))
         self._btn_build.clicked.connect(lambda: self.build_requested.emit(d.index))
+        self._btn_build.setToolTip(self.tr(
+            "Build (or rebuild) just this layer now, from the Gaia catalog "
+            "already on this computer. Nothing is downloaded."))
         self._btn_remove = QPushButton(self.tr("Remove"))
         self._btn_remove.setFixedWidth(80)
         self._btn_remove.setStyleSheet(self._style("#442222", "#883333"))
+        self._btn_remove.setToolTip(self.tr(
+            "Delete this layer's file to free disk space. You can rebuild it "
+            "at any time."))
         self._btn_remove.clicked.connect(lambda: self.remove_requested.emit(d.index))
         br.addWidget(self._btn_build)
         br.addWidget(self._btn_remove)
@@ -327,6 +333,9 @@ class BlindSolveIndexTab(QWidget):
         drow.addWidget(self._dir_lbl, stretch=1)
         b_change = QPushButton(self.tr("Change Location…"))
         b_change.setFixedWidth(130)
+        b_change.setToolTip(self.tr(
+            "Pick another folder for the index files, for example a drive with "
+            "more free space. You are asked whether to move built layers there."))
         b_change.clicked.connect(self._change_location)
         drow.addWidget(b_change)
         b_open = QPushButton(self.tr("Open Folder"))
@@ -353,18 +362,17 @@ class BlindSolveIndexTab(QWidget):
         root.addWidget(scroll, stretch=1)
 
         brow = QHBoxLayout()
-        brow.addWidget(QLabel(self.tr("Reader processes:")))
+        workers_label = QLabel(self.tr("Reader processes:"))
+        brow.addWidget(workers_label)
         self._spin_workers = QSpinBox()
         self._spin_workers.setRange(1, 16)
         self._spin_workers.setValue(_default_workers())
-        self._spin_workers.setToolTip(
-            self.tr("Parallel readers for the catalogue scan.\n\n"
-            "Reading the Gaia tables is about half the build time, and each\n"
-            "worker reduces its own slice before anything is handed back, so\n"
-            "extra readers cost little memory. Threads were measured to be\n"
-            "SLOWER than one reader (the GIL is held while sqlite builds row\n"
-            "tuples), so these are processes.\n\n"
-            "Set to 1 if your drive is the bottleneck rather than the CPU."))
+        tip = self.tr(
+            "How many processes read the Gaia catalog at once during a build. "
+            "Higher = faster on a fast drive with many CPU cores, at little "
+            "memory cost. Set 1 if the catalog is on a slow drive.")
+        workers_label.setToolTip(tip)
+        self._spin_workers.setToolTip(tip)
         self._spin_workers.valueChanged.connect(self._save_workers)
         brow.addWidget(self._spin_workers)
         brow.addSpacing(12)
@@ -374,6 +382,9 @@ class BlindSolveIndexTab(QWidget):
         brow.addWidget(self._status, stretch=1)
         self._btn_all = QPushButton(self.tr("Build Selected"))
         self._btn_all.setFixedWidth(130)
+        self._btn_all.setToolTip(self.tr(
+            "Build every ticked layer in turn, from the Gaia catalog already on "
+            "this computer. Layers already finished stay usable if you cancel."))
         self._btn_all.clicked.connect(self._build_selected)
         brow.addWidget(self._btn_all)
         self._btn_cancel = QPushButton(self.tr("Cancel"))
@@ -453,29 +464,54 @@ class BlindSolveIndexTab(QWidget):
     def _build_selected(self):
         want = [d for d in QUAD_LAYER_DEFS if self._rows[d.index].selected]
         if not want:
-            QMessageBox.information(self, self.tr("Blind Solve Index"),
-                                    self.tr("Tick at least one layer to build."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            first = next((self._rows[d.index]._chk for d in QUAD_LAYER_DEFS
+                          if self._rows[d.index]._chk.isEnabled()), None)
+            if first is not None:
+                point_at(first, self.tr(
+                    "Tick the box at the left of each layer you want, then "
+                    "click Build Selected."))
+            else:
+                point_at(self._src_lbl, self.tr(
+                    "No layer can be built yet: install a Gaia catalog tier "
+                    "on the Astrometry tab first."))
             return
         self._start([d.index for d in want])
 
     def _start(self, indices: List[int]):
         if self._worker is not None and self._worker.isRunning():
-            QMessageBox.warning(self, self.tr("Blind Solve Index"),
-                                self.tr("A build is already running."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self._btn_cancel, self.tr(
+                "A build is already running. Wait for it to finish, or click "
+                "Cancel to stop it."))
             return
         defs = [d for d in QUAD_LAYER_DEFS if d.index in set(indices)]
         heavy = [d for d in defs if d.warning]
         if heavy:
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
             names = "\n".join(f"  • {d.label}: {d.warning}" for d in heavy)
-            if QMessageBox.question(
-                    self, self.tr("Long build"),
-                    self.tr("These layers take a long time and a lot of memory:\n"
-                            "\n"
-                            "{0}\n"
-                            "\n"
-                            "Continue?").format(names),
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            light = [d for d in defs if not d.warning]
+            actions = []
+            if light:
+                actions.append(Action(
+                    "light", self.tr("Build Only the Other {0}").format(len(light)),
+                    "recommended",
+                    self.tr("Builds the selected layers that are quick, and leaves "
+                            "these out.")))
+            actions.append(Action(
+                "all", self.tr("Build Them Too") if light else self.tr("Build"),
+                "advanced",
+                self.tr("Builds every selected layer. Leave SASpro to it, and close "
+                        "other programs that use a lot of memory.")))
+            choice = ask_action(
+                self, self.tr("Long build"),
+                self.tr("These layers take a long time and a lot of memory:\n"
+                        "\n"
+                        "{0}").format(names),
+                actions)
+            if choice == "light":
+                defs = light
+            elif choice != "all":
                 return
 
         astro, xp = self._source_dirs()
@@ -547,13 +583,16 @@ class BlindSolveIndexTab(QWidget):
         p = get_quad_library_dir() / d.filename
         if not p.exists():
             return
-        if QMessageBox.question(
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        if ask_action(
                 self, self.tr("Remove Layer"),
                 self.tr("Delete {0}?\n"
                         "\n"
                         "{1} will be freed. You can rebuild it at any time from the Gaia data you already have.").format(d.label, fmt_size(p.stat().st_size)),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-        ) != QMessageBox.StandardButton.Yes:
+                [Action("delete", self.tr("Delete Layer"), "risky",
+                        self.tr("Deletes the layer file. Blind solves stop using it "
+                                "until it is built again."))],
+                icon="question", cancel_label=self.tr("Keep It")) != "delete":
             return
         # close, not refresh: refresh() closes the library and immediately
         # reopens it, which re-maps the very file we are about to delete.
@@ -568,8 +607,10 @@ class BlindSolveIndexTab(QWidget):
 
     def _change_location(self):
         if self._worker is not None and self._worker.isRunning():
-            QMessageBox.warning(self, self.tr("Blind Solve Index"),
-                                self.tr("Wait for the build to finish first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self._btn_cancel, self.tr(
+                "A build is running. Wait for it to finish, or click Cancel, "
+                "before changing the folder."))
             return
         cur = get_quad_library_dir()
         chosen = QFileDialog.getExistingDirectory(
@@ -582,13 +623,21 @@ class BlindSolveIndexTab(QWidget):
         present = [d.filename for d in QUAD_LAYER_DEFS if (cur / d.filename).exists()]
         move = False
         if present:
-            move = QMessageBox.question(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(
                 self, self.tr("Move Existing Layers"),
-                self.tr("Move {0} built layer(s) to the new folder?\n"
-                        "\n"
-                        "Choosing No just points SASpro at the new folder and leaves the files where they are.").format(len(present)),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-            ) == QMessageBox.StandardButton.Yes
+                self.tr("Move {0} built layer(s) to the new folder?").format(len(present)),
+                [Action("move", self.tr("Move the Layers"), "recommended",
+                        self.tr("Moves the built layers into the new folder, so blind "
+                                "solving keeps working.")),
+                 Action("leave", self.tr("Leave Them Where They Are"), "advanced",
+                        self.tr("Points SASpro at the new folder and leaves the files in "
+                                "the old one, unused. Blind solving needs layers built "
+                                "in the new folder."))],
+                icon="question")
+            if choice is None:
+                return
+            move = choice == "move"
 
         # Same reason as Remove: a mapped file cannot be moved on Windows,
         # and refresh() would re-map these from the old folder right before

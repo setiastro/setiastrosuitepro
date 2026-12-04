@@ -176,6 +176,52 @@ def compute_wavescale_dse(image: np.ndarray,
     out_rgb = _lab_to_rgb(lab)
     return out_rgb.astype(np.float32, copy=False), mask.astype(np.float32, copy=False)
 
+
+def _describe_dse(info: dict | None, amount: float, was_mono: bool,
+                  decay_rate: float = 0.5) -> None:
+    """Process-console lines for an applied Dark Enhancer (the dialog's RGB/Lab
+    path of compute_wavescale_dse). `info` is what the preview run recorded
+    (DSEWorker); this only formats it, never touches pixels."""
+    try:
+        if not info or "n_scales" not in info:
+            return
+        from setiastro.saspro.process_console import detail
+        n = int(info["n_scales"])
+        b = float(info["boost"])
+        gm = float(info["mask_gamma"])
+        its = int(info["iterations"])
+        sub = "₀₁₂₃₄₅₆₇₈₉"
+
+        def w(i):
+            return "w" + "".join(sub[int(c)] for c in str(i))
+        # _darkness_mask_base reads planes[1:4] of a min(n, 4)-scale decomposition
+        m = min(n, 4)
+        sel = [w(i) for i in range(1, m)] + (["c"] if m < 4 else [])
+        neg = ", ".join(f"max(−{s}, 0)" for s in sel)
+        gains = ", ".join(f"{w(i)} ×{1.0 + (b - 1.0) * decay_rate ** i:.4g}" for i in range(1, n))
+        lines = [
+            f"L = L* of CIELAB (linear sRGB, D65){'; mono taken as grey RGB' if was_mono else ''};  "
+            f"{n} à trous B3-spline scales {w(0)}…{w(n - 1)} + residual c",
+            f"D = S(G₃(N^γ)),  N = mean({neg}) / max  (on L/100),  S(g) = clip(1.5g − 0.5g², 0, 1),  "
+            f"G₃: Gaussian σ = 3 px",
+            f"{w(1)}…{w(n - 1)}: w ← w − max(−w, 0)·D·(b − 1)·{decay_rate:g}^i  ({w(0)} untouched);  "
+            f"L ← clip(c + Σ w, 0, 100);  out = Lab→RGB(L, a, b)",
+            f"n = {n} · boost b = {b:.2f} · mask γ = {gm:.2f} · {its} iteration{'s' if its != 1 else ''} "
+            f"(D rebuilt from the new L each pass) · Amount {float(amount):.2f}",
+            f"dark (negative) coefficients × (1 + (b − 1)·{decay_rate:g}^i·D), at D = 1: {gains}",
+            f"darkness mask D (last pass{' × active mask' if info.get('masked') else ''}): "
+            f"mean ≈ {float(info.get('mask_mean', float('nan'))):.5f}",
+        ]
+        if info.get("masked"):
+            lines.append("active mask m:  D ← D·m, then out = x·(1 − m) + out·m")
+        if float(amount) < 1.0:
+            lines.append(f"Amount a = {float(amount):.2f}:  out ← (1 − a)·x + a·out")
+        if was_mono:
+            lines.append("mono: out = mean(R, G, B), clipped to [0, 1]")
+        detail(*lines)
+    except Exception:
+        pass
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Worker
 # ─────────────────────────────────────────────────────────────────────────────
@@ -210,7 +256,19 @@ class DSEWorker(QObject):
             )
             self.progress_update.emit(self.tr("Finalizing…"), 95)
             if self.post is not None:
-                self.finished.emit(self.post(out, mask, self.external_mask), None)
+                payload = self.post(out, mask, self.external_mask)
+                try:
+                    # what this run used, for the process console at Apply
+                    # (mask mean from a 1-in-16 sample: ~1 ms on 24 MP)
+                    payload["pc"] = {
+                        "n_scales": int(self.n_scales), "boost": float(self.boost),
+                        "mask_gamma": float(self.gamma), "iterations": int(self.iterations),
+                        "masked": self.external_mask is not None,
+                        "mask_mean": float(np.mean(mask[::4, ::4], dtype=np.float64)),
+                    }
+                except Exception:
+                    pass
+                self.finished.emit(payload, None)
             else:
                 self.finished.emit(out, mask)
         except Exception as e:
@@ -290,6 +348,9 @@ class _MaskWindow(QDialog):
         self.resize(400, 400)
         v = QVBoxLayout(self)
         self.lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        self.lbl.setToolTip(self.tr(
+            "Where the Dark Enhancer acts: white = full effect, black = untouched. It follows Mask Gamma "
+            "and the image's active mask. Display only."))
         v.addWidget(self.lbl)
 
     def set_mask(self, mask: np.ndarray):
@@ -375,6 +436,7 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.view.setToolTip(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
         self.scroll = QScrollArea(self); self.scroll.setWidgetResizable(True); self.scroll.setWidget(self.view)
@@ -406,15 +468,78 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         amount_row.addWidget(self.s_amount, 1)
         amount_row.addWidget(self.lbl_amount_val)
 
-        form.addRow(self.tr("Number of Scales:"), self.s_scales)
-        form.addRow(self.tr("Boost Factor:"), self.s_boost)
-        form.addRow(self.tr("Mask Gamma:"), self.s_gamma)
-        form.addRow(self.tr("Iterations:"), self.s_iters)
+        # Each slider gets a value readout beside it, like Amount's.
+        def _value_row(slider, fmt):
+            lab = QLabel(fmt(slider.value()))
+            lab.setMinimumWidth(42)
+            lab.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            slider.valueChanged.connect(lambda v, _l=lab, _f=fmt: _l.setText(_f(v)))
+            r = QHBoxLayout()
+            r.addWidget(slider, 1)
+            r.addWidget(lab)
+            return r, lab
+
+        scales_row, self.lbl_scales_val = _value_row(self.s_scales, lambda v: f"{int(v)}")
+        boost_row, self.lbl_boost_val = _value_row(self.s_boost, lambda v: f"{v / 100.0:.2f}")
+        gamma_row, self.lbl_gamma_val = _value_row(self.s_gamma, lambda v: f"{v / 100.0:.2f}")
+        iters_row, self.lbl_iters_val = _value_row(self.s_iters, lambda v: f"{int(v)}")
+
+        form.addRow(self.tr("Number of Scales:"), scales_row)
+        form.addRow(self.tr("Boost Factor:"), boost_row)
+        form.addRow(self.tr("Mask Gamma:"), gamma_row)
+        form.addRow(self.tr("Iterations:"), iters_row)
         form.addRow(self.tr("Amount:"), amount_row)
+
+        # hover tooltips (ranges and defaults are in the text); each row label
+        # and value readout gets its slider's tooltip
+        _tip_scales = self.tr(
+            "Number of Scales (2-10)\n\n"
+            "How many wavelet detail layers the luminance is split into. Each layer holds "
+            "detail about twice the size of the one before (1, 2, 4, 8 px...). The finest "
+            "layer (about 1 px, mostly noise) is never boosted, so 6 scales work on dark "
+            "structure from about 2 to 32 px.\n\n"
+            "Higher -> larger dark structures enhanced. Default: 6."
+        )
+        _tip_boost = self.tr(
+            "Boost Factor (0.10-10.00)\n\n"
+            "Strength of the shadow contrast boost: dark detail is pushed darker where "
+            "the Dark Mask is white.\n\n"
+            "1.0 = no change; below 1.0 softens shadow contrast; 3-5 is the usual range; "
+            "above ~7 can look cut out. Default: 5.00."
+        )
+        _tip_dgamma = self.tr(
+            "Mask Gamma (0.10-10.00)\n\n"
+            "Shapes the Dark Mask shown in its own window.\n\n"
+            "Higher -> only the strongest dark features, such as prominent dust lanes. "
+            "Lower -> spreads into subtler shadow texture. Default: 1.00."
+        )
+        _tip_iters = self.tr(
+            "Iterations (1-10)\n\n"
+            "How many times the whole enhancement runs. The mask is rebuilt from the result "
+            "each time, so later passes reach detail the first one revealed.\n\n"
+            "Higher -> deeper and slower; above 5 rarely helps. Default: 2."
+        )
+        for _w, _row, _val, _t in (
+                (self.s_scales, scales_row, self.lbl_scales_val, _tip_scales),
+                (self.s_boost, boost_row, self.lbl_boost_val, _tip_boost),
+                (self.s_gamma, gamma_row, self.lbl_gamma_val, _tip_dgamma),
+                (self.s_iters, iters_row, self.lbl_iters_val, _tip_iters)):
+            _w.setToolTip(_t)
+            _val.setToolTip(_t)
+            _lab = form.labelForField(_row)
+            if _lab is not None:
+                _lab.setToolTip(_t)
+        _lab = form.labelForField(amount_row)
+        if _lab is not None:
+            _lab.setToolTip(_tip_amount)
 
         row = QHBoxLayout()
         self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_toggle  = QPushButton(self.tr("Show Original")); self.btn_toggle.setCheckable(True)
+        self.btn_preview.setToolTip(self.tr(
+            "Run WaveScale Dark Enhancer on the whole image in the background and show the result above. "
+            "Apply to Document becomes available once a preview exists."))
+        self.btn_toggle.setToolTip(self.tr("Switch the view between the original and the preview."))
         row.addWidget(self.btn_preview); row.addWidget(self.btn_toggle)
         form.addRow(row)
 
@@ -428,6 +553,9 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         # bottom
         bot = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply to Document")); self.btn_apply.setEnabled(False)
+        self.btn_apply.setToolTip(self.tr(
+            "Write the preview, at the current Amount, to the image as one undoable step and close. "
+            "Click Preview first."))
         self.btn_reset = QPushButton(self.tr("Reset"))
         self.btn_close = QPushButton(self.tr("Close"))
         bot.addStretch(1); bot.addWidget(self.btn_apply); bot.addWidget(self.btn_reset); bot.addWidget(self.btn_close)
@@ -441,6 +569,8 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         self.btn_zin  = QPushButton(self.tr("Zoom In"))
         self.btn_zout = QPushButton(self.tr("Zoom Out"))
         self.btn_fit  = QPushButton(self.tr("Fit to Preview"))
+        self.btn_zin.setToolTip(self.tr("Zoom in (or Ctrl+wheel over the image)"))
+        self.btn_zout.setToolTip(self.tr("Zoom out (or Ctrl+wheel over the image)"))
         zr.addWidget(self.btn_zin); zr.addWidget(self.btn_zout); zr.addWidget(self.btn_fit)
         main.addWidget(zoom_box)
 
@@ -775,6 +905,7 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         # doc-mask blend, combined mask and display images were done in the worker
         self._blend_gen += 1                # an older re-blend must not land on this preview
         self._full = payload["full"]
+        self._pc_info = payload.get("pc")
         self.preview = payload["preview"]
         qimg = payload.get("qimg")
         self._pm_preview = QPixmap.fromImage(qimg) if qimg is not None else None
@@ -840,6 +971,8 @@ class WaveScaleDarkEnhancerDialogPro(QDialog):
         except Exception as e:
             QMessageBox.critical(self, self.tr("WaveScale Dark Enhancer"), self.tr("Failed to write to document:\n{0}").format(e))
             return
+        if self._full is not None:
+            _describe_dse(getattr(self, "_pc_info", None), self._amount(), self._was_mono)
 
         # ── Build preset from current sliders ─────────────────────────
         try:
@@ -976,7 +1109,10 @@ def install_wavescale_dark_enhancer(main_window: QMainWindow,
                 doc = docman.current_document()
             if doc is None or getattr(doc, "image", None) is None:
                 from PyQt6.QtCore import QCoreApplication
-                QMessageBox.warning(main_window, QCoreApplication.translate("WaveScaleDarkEnhancerDialogPro", "WaveScale Dark Enhancer"), QCoreApplication.translate("WaveScaleDarkEnhancerDialogPro", "No active image."))
+                QMessageBox.warning(main_window, QCoreApplication.translate("WaveScaleDarkEnhancerDialogPro", "WaveScale Dark Enhancer"), QCoreApplication.translate(
+                    "WaveScaleDarkEnhancerDialogPro",
+                    "Open an image first (File > Open, or drag a file onto SASpro), "
+                    "then click its window so it is the active image."))
                 return
             dlg = WaveScaleDarkEnhancerDialogPro(main_window, doc, icon_path=dse_icon_path)
             dlg.exec()

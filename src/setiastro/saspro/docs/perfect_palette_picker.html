@@ -279,6 +279,39 @@ sliders fine-tuned. You'll have three polished versions of the same
 object in different palettes within a few minutes, ready to compare
 side-by-side at the end.</p>
 
+<h3>6.1 Pop Art Collage</h3>
+<p><b>Pop Art Collage&hellip;</b> (below Push Final) puts every palette
+side by side in one image: a borderless grid of tiles, each labelled with
+its palette name, sized for a print or a screen. It is a way to compare
+all 18 at once, and a piece of art in its own right.</p>
+<ul>
+  <li><b>Palettes</b> &mdash; tick the ones to include (all by default).
+      Palettes that can't be built from the channels you loaded are
+      greyed out.</li>
+  <li><b>Size</b> &mdash; print sizes from 8&nbsp;&times;&nbsp;10&nbsp;in
+      to 20&nbsp;&times;&nbsp;30&nbsp;in (11&nbsp;&times;&nbsp;14 fits a
+      14&nbsp;in frame) at the DPI you choose (300 is photo quality), a
+      4K or HD screen, or a custom pixel size; portrait or landscape.
+      Portrait is the default: 18 frames from a 3:2 camera fill a tall
+      print as a 3&nbsp;&times;&nbsp;6 grid with almost no cropping.</li>
+  <li><b>Layout</b> &mdash; <b>Columns: Auto</b> picks the grid that crops
+      the images least for the size; set a number to choose it yourself.
+      A partly filled last row is centred, and the info line says how many
+      cells are empty. <b>Spacing</b> adds a black, white or gray gap
+      between tiles (0&nbsp;=&nbsp;borderless).</li>
+  <li><b>Names</b> &mdash; each tile's palette name, with a choice of
+      corner, size (a share of the tile height) and white-on-dark or
+      black-on-light lettering; the outline keeps it readable on any
+      palette.</li>
+</ul>
+<p>The preview shows the layout with the Palette Gallery thumbnails
+(after Create Palettes). <b>Create Collage</b> builds every ticked palette
+at full resolution &mdash; each tile is exactly the image Push Final
+would give for that palette before balancing &mdash; centre-crops it to
+fill its cell, and opens the collage as a new 32-bit image. Save it as
+TIFF or JPEG for printing. The collage has no plate solution (its
+geometry is new).</p>
+
 <h2>7. Other buttons</h2>
 <ul>
   <li><b>Clear Loaded Channels</b> &mdash; wipes all five channel
@@ -297,6 +330,8 @@ namespace:</p>
   <li>Main window geometry.</li>
   <li>Linear input checkbox.</li>
   <li>Palette Gallery geometry and visibility.</li>
+  <li>Pop Art Collage settings: size, orientation, DPI, layout, names and
+      the palettes left unticked (<code>perfect_palette_picker/collage/</code>).</li>
 </ul>
 
 <h2>9. Technical details</h2>

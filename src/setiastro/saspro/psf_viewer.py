@@ -73,7 +73,9 @@ class _StarWidget(QWidget):
         self._valid = False
         # Click to toggle smooth ↔ true-pixel view
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip(self.tr("Click to toggle: smooth ↔ true pixels"))
+        self.setToolTip(self.tr(
+            "Median star of the image. Click to switch between the smooth model (with FWHM, HFR "
+            "and axis overlays) and the real median star at true pixel size."))
 
     def set_star(self, a: float, b: float, theta: float, fwhm: float, hfr: float, ecc: float,
                  pixel_stamp: np.ndarray | None = None):
@@ -408,7 +410,8 @@ class _PSFWorker(QThread):
                     strips=True,                 # keep the GUI responsive
                 )
                 if cat is None or cat['n'] == 0:
-                    self.done.emit(None, self.tr("Status: Extraction completed — 0 stars."))
+                    self.done.emit(None, self.tr(
+                        "Status: No stars found, even at the lowest threshold (σ=3)."))
                     return
                 sig_used = cat['sigma_stopped']
                 raw_at   = cat['total_at_stop']
@@ -425,7 +428,9 @@ class _PSFWorker(QThread):
                     strips=True,
                 )
                 if cat is None or cat['n'] == 0:
-                    self.done.emit(None, self.tr("Status: Extraction completed — 0 stars at σ={0:g}.").format(self.threshold_sigma))
+                    self.done.emit(None, self.tr(
+                        "Status: No stars found at σ={0:g}. Move the Detection Threshold slider "
+                        "left, or tick Auto.").format(self.threshold_sigma))
                     return
                 raw_at = cat['total_at_stop']
                 status = self.tr("Status: Manual — {0} stars at σ={1:g} "
@@ -540,6 +545,9 @@ class PSFViewer(QDialog):
         self.scroll_area.setWidgetResizable(False)
         self.hist_label = QLabel(self)
         self.hist_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.hist_label.setToolTip(self.tr(
+            "How many detected stars have each size (HFR, in pixels), or each brightness after "
+            "Show Flux Histogram. Use the zoom controls below to enlarge it."))
         self.scroll_area.setWidget(self.hist_label)
         top_layout.addWidget(self.scroll_area, stretch=3)
 
@@ -565,6 +573,9 @@ class PSFViewer(QDialog):
         self.stats_table.setRowCount(4)
         self.stats_table.setColumnCount(0)
         self.stats_table.setVerticalHeaderLabels([self.tr("Median"), self.tr("Min"), self.tr("Max"), self.tr("StdDev")])
+        self.stats_table.setToolTip(self.tr(
+            "Median, lowest, highest and spread of each measurement over all detected stars. "
+            "HFR, FWHM, a and b are in pixels; theta is in radians."))
         self.stats_table.setMinimumHeight(138)
         self.stats_table.setMaximumHeight(160)
         self.stats_table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -573,15 +584,19 @@ class PSFViewer(QDialog):
         # ── Status ──────────────────────────────────────────────────────
         self.status_label = QLabel(self.tr("Status: Ready"), self)
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.status_label.setWordWrap(True)
         main_layout.addWidget(self.status_label)
 
         # ── Zoom controls ───────────────────────────────────────────────
         controls_layout = QHBoxLayout()
-        controls_layout.addWidget(QLabel(self.tr("Zoom:")))
+        zoom_tip = self.tr("Histogram zoom, from 50% to 1000%. Scroll bars appear when it is larger than the panel.")
+        lbl_zoom = QLabel(self.tr("Zoom:"))
+        lbl_zoom.setToolTip(zoom_tip)
+        controls_layout.addWidget(lbl_zoom)
 
         btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
         btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
+        btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit the histogram to the panel width"))
         btn_zoom_out.clicked.connect(lambda: self._step_zoom(1 / 1.25))
         btn_zoom_in.clicked.connect(lambda:  self._step_zoom(1.25))
         btn_fit.clicked.connect(self._fit_histogram)
@@ -594,16 +609,23 @@ class PSFViewer(QDialog):
         self.zoom_slider.setValue(100)
         self.zoom_slider.setTickInterval(10)
         self.zoom_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.zoom_slider.setToolTip(zoom_tip)
         self.zoom_slider.valueChanged.connect(self.updateZoom)
         controls_layout.addWidget(self.zoom_slider, 1)
 
         self.log_toggle_button = QPushButton(self.tr("X-Axis: Linear"), self)
         self.log_toggle_button.setCheckable(True)
         self.log_toggle_button.setChecked(False)
+        self.log_toggle_button.setToolTip(self.tr(
+            "Switches the histogram's horizontal axis between linear and logarithmic. "
+            "Log spreads out values that cover a wide range, such as flux."))
         self.log_toggle_button.toggled.connect(self.toggleLogScale)
         controls_layout.addWidget(self.log_toggle_button)
 
         self.mode_toggle_button = QPushButton(self.tr("Show Flux Histogram"), self)
+        self.mode_toggle_button.setToolTip(self.tr(
+            "Switches the histogram between star size (HFR, pixels) and star brightness (flux). "
+            "Flux also turns on the log axis."))
         self.mode_toggle_button.clicked.connect(self.toggleHistogramMode)
         controls_layout.addWidget(self.mode_toggle_button)
         controls_layout.addStretch(1)
@@ -611,12 +633,18 @@ class PSFViewer(QDialog):
 
         # ── Threshold ───────────────────────────────────────────────────
         thresh_layout = QHBoxLayout()
-        thresh_layout.addWidget(QLabel(self.tr("Detection Threshold (σ):"), self))
+        thr_tip = self.tr(
+            "Only stars this many sigma above the background are measured. Lower = more and "
+            "fainter stars, slower. Used only when Auto is off.")
+        lbl_thr = QLabel(self.tr("Detection Threshold (σ):"), self)
+        lbl_thr.setToolTip(thr_tip)
+        thresh_layout.addWidget(lbl_thr)
         self.threshold_slider = QSlider(Qt.Orientation.Horizontal, self)
         self.threshold_slider.setRange(1, 50)
         self.threshold_slider.setValue(self.detection_threshold)
         self.threshold_slider.setTickInterval(1)
         self.threshold_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.threshold_slider.setToolTip(thr_tip)
         self.threshold_slider.valueChanged.connect(self.onThresholdChange)
         thresh_layout.addWidget(self.threshold_slider)
         self.threshold_value_label = QLabel(str(self.detection_threshold), self)
@@ -624,10 +652,8 @@ class PSFViewer(QDialog):
 
         self.chk_auto = QCheckBox(self.tr("Auto (waterfall → ~1000 stars)"), self)
         self.chk_auto.setToolTip(self.tr(
-            "When checked, descend through σ = 100, 50, 25, 12, 6, 3 and stop "
-            "as soon as ~1000 quality stars are detected. Fast on rich fields "
-            "and gives a more representative PSF median than dropping the "
-            "slider low. Uncheck to use the slider value literally."
+            "Finds about 1000 good stars by starting at a high threshold (σ = 100) and "
+            "lowering it in steps down to σ = 3. Turn off to use the Detection Threshold slider instead."
         ))
         self.chk_auto.setChecked(self.auto_detect)
         self.chk_auto.toggled.connect(self._on_auto_toggled)
@@ -717,7 +743,9 @@ class PSFViewer(QDialog):
     def _applyThreshold(self):
         if self.image is None:
             self.star_list = None
-            self.status_label.setText(self.tr("Status: No image."))
+            self.status_label.setText(self.tr(
+                "Status: No image. Open an image first (File > Open, or drag a file onto SASpro), "
+                "click its window so it is the active image, then open PSF Viewer again."))
             self.drawHistogram()
             self._star_widget.clear()
             return

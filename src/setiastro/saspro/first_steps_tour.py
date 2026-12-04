@@ -425,6 +425,7 @@ class FirstStepsTour(QFrame):
         lay.addSpacing(6)
         row = QHBoxLayout()
         self._skip = QPushButton(_t("Skip tour"), objectName="fst_skip")
+        self._skip.setToolTip(_t("Close the tour. Help > First Steps Tour… starts it again."))
         self._skip.setCursor(Qt.CursorShape.PointingHandCursor)
         self._skip.clicked.connect(lambda: self.finish())
         self._primary = QPushButton(objectName="fst_primary")

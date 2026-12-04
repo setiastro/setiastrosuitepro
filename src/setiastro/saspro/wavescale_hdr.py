@@ -239,13 +239,16 @@ def compute_wavescale_hdr(rgb_image: np.ndarray,
                           base_kernel: np.ndarray = _B3,
                           decay_rate: float = 0.5,
                           dim_gamma: float | None = None,
-                          *, lab_cache: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+                          *, lab_cache: np.ndarray | None = None,
+                          stats: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
     """
     Returns (transformed_rgb, luminance_mask).
     If dim_gamma is None, uses auto gamma = 1.0 + 0.2 * n_scales.
     lab_cache: _rgb_to_lab(rgb_image) computed earlier (copied, not modified).
     Overshoot past white is limited (_limit_headroom), never clipped; pixels
     with no overshoot nearby are unchanged by that step.
+    stats: a dict to receive the values the run computed anyway (medians,
+    limiter count, dim gamma) for the process console; never changes the result.
     """
     lab = _rgb_to_lab(rgb_image) if lab_cache is None else lab_cache.copy()
     L0 = lab[..., 0].astype(np.float32, copy=True)
@@ -291,16 +294,65 @@ def compute_wavescale_hdr(rgb_image: np.ndarray,
 
     # nothing may clip: where the boost would push a patch past white (or past
     # what its colour can show), scale the added detail back (_limit_headroom)
-    _limit_headroom(rgb, lab, L0, Lr)
+    n_limited = _limit_headroom(rgb, lab, L0, Lr)
 
     # dimming curve
     g = (1.0 + n_scales * 0.2) if dim_gamma is None else float(dim_gamma)
+    if stats is not None:
+        try:
+            stats.update(med0=med0, med1=med1, ratio=ratio, n_limited=int(n_limited),
+                         n_px=int(L0.size), dim_gamma=float(g), decay=float(decay_rate))
+        except Exception:
+            pass
     out_rgb = np.empty(rgb.shape, dtype=np.float32)
 
     def _dim_rows(sl):
         out_rgb[sl] = _apply_dim_curve(rgb[sl], gamma=g)
     _run_row_bands(_dim_rows, H)
     return out_rgb, mask
+
+
+def _describe_wavescale_hdr(info: dict | None, amount: float, was_mono: bool) -> None:
+    """Process-console lines for an applied WaveScale HDR. `info` is the stats
+    dict the preview run filled (compute_wavescale_hdr + HDRWorker); this only
+    formats it, never touches pixels."""
+    try:
+        if not info or "n_scales" not in info:
+            return
+        from setiastro.saspro.process_console import detail
+        n = int(info["n_scales"])
+        k = float(info["compression"])
+        gm = float(info["mask_gamma"])
+        dec = float(info.get("decay", 0.5))
+        sub = "₀₁₂₃₄₅₆₇₈₉"
+        ws = "".join(sub[int(c)] for c in str(n - 1))
+        gains = ", ".join(f"w{sub[i] if i < 10 else i} ×{2.0 * (1.0 + (k - 1.0) * dec ** i):.4g}"
+                          for i in range(n))
+        lines = [
+            f"L = L* of CIELAB (linear sRGB, D65){'; mono taken as grey RGB' if was_mono else ''};  "
+            f"{n} à trous B3-spline scales w₀…w{ws} + residual c",
+            f"M = clip(L/100, 0, 1)^γ;   w_i ← 2·w_i·(1 + (k − 1)·M·{dec:g}^i);   L' = c + Σ w_i",
+            f"n = {n} · k (compression) = {k:.2f} · mask γ = {gm:.2f} · Amount {float(amount):.2f}",
+            f"scale gains at M = 1: {gains}  (×2 at M = 0)",
+        ]
+        if "med0" in info:
+            lines.append(f"midtones: L' ← clip(L'·med(L)/med(L'), 0, 100):  med(L) = {info['med0']:.4f}, "
+                         f"med(L') = {info['med1']:.4f} → × {info['ratio']:.5f}")
+            nl, npx = int(info.get("n_limited", 0)), max(1, int(info.get("n_px", 1)))
+            lines.append(f"headroom limiter, L' ← L + g·(L' − L) (g ≤ 1, 4 px gain map) where L' would "
+                         f"leave the gamut: {nl:,} px re-converted ({100.0 * nl / npx:.2f} %)")
+            lines.append(f"rgb = Lab→RGB(L', a, b)^γd,  γd = 1 + 0.2·n = {info['dim_gamma']:.2f}")
+        if info.get("has_doc_mask"):
+            lines.append("out = x·(1 − M·m) + rgb·M·m   (m: active mask)")
+        else:
+            lines.append("out = x·(1 − M) + rgb·M")
+        if float(amount) < 1.0:
+            lines.append(f"Amount a = {float(amount):.2f}:  out ← (1 − a)·x + a·out")
+        if was_mono:
+            lines.append("mono: out = mean(R, G, B), clipped to [0, 1]")
+        detail(*lines)
+    except Exception:
+        pass
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -531,13 +583,23 @@ class HDRWorker(QObject):
             #sasprogress checkpoints inline here are cosmetic
             self.progress_update.emit(self.tr("Decomposing luminance with starlet…"), 20)
             # full compute
+            stats = {}
             transformed, mask = compute_wavescale_hdr(
                 self.rgb_image, self.n_scales, self.compression_factor, self.mask_gamma, self.base_kernel,
-                lab_cache=self.lab_cache
+                lab_cache=self.lab_cache, stats=stats
             )
             self.progress_update.emit(self.tr("Finalizing…"), 95)
             if self.post is not None:
-                self.finished.emit(self.post(transformed, mask), None)
+                payload = self.post(transformed, mask)
+                try:
+                    # what this run used, for the process console at Apply
+                    stats.update(n_scales=int(self.n_scales),
+                                 compression=float(self.compression_factor),
+                                 mask_gamma=float(self.mask_gamma))
+                    payload["pc"] = stats
+                except Exception:
+                    pass
+                self.finished.emit(payload, None)
             else:
                 self.finished.emit(transformed, mask)
         except Exception as e:
@@ -554,6 +616,9 @@ class MaskDisplayWindow(QDialog):
         self.setWindowTitle(self.tr("HDR Mask (L-based)"))
         self.lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.lbl.setFixedSize(400, 400)  # keep it small
+        self.lbl.setToolTip(self.tr(
+            "Where WaveScale HDR acts: white = full effect, black = untouched. It follows Mask Gamma "
+            "and the image's active mask. Display only."))
         lay = QVBoxLayout(self)
         lay.addWidget(self.lbl)
 
@@ -656,6 +721,7 @@ class WaveScaleHDRDialogPro(QDialog):
         self.scene = QGraphicsScene(self)
         self.view  = ZoomableGraphicsView(self.scene, self)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.view.setToolTip(self.tr("Drag to pan; Ctrl+wheel to zoom at the cursor."))
         self.pix   = QGraphicsPixmapItem()
         self.scene.addItem(self.pix)
 
@@ -675,9 +741,11 @@ class WaveScaleHDRDialogPro(QDialog):
         # hover tooltips: what each parameter is and how it affects the image
         _tip_scales = self.tr(
             "Number of Scales (2-10)\n\n"
-            "How many wavelet detail layers the luminance is split into. "
-            "More scales let the effect reach larger structures (broad spiral "
-            "arms, big nebula gradients); fewer keep it focused on fine detail.\n\n"
+            "How many wavelet detail layers the luminance is split into. Each layer holds "
+            "detail about twice the size of the one before (1, 2, 4, 8, 16 px...), so 5 "
+            "scales reach features about 32 px across and 10 reach about 1000 px. More scales "
+            "reach larger structures (broad spiral arms, big nebula gradients) and also apply "
+            "a stronger dimming curve at the end.\n\n"
             "Higher -> larger-scale structure enhanced. Default: 5."
         )
         _tip_comp = self.tr(
@@ -718,9 +786,12 @@ class WaveScaleHDRDialogPro(QDialog):
             row.addWidget(value_label)
             return row
 
-        form.addRow(self.tr("Number of Scales:"), _slider_row(self.s_scales, self.lbl_scales_val))
-        form.addRow(self.tr("Coarse Compression:"), _slider_row(self.s_comp, self.lbl_comp_val))
-        form.addRow(self.tr("Mask Gamma:"), _slider_row(self.s_gamma, self.lbl_gamma_val))
+        _r_scales = _slider_row(self.s_scales, self.lbl_scales_val)
+        _r_comp = _slider_row(self.s_comp, self.lbl_comp_val)
+        _r_gamma = _slider_row(self.s_gamma, self.lbl_gamma_val)
+        form.addRow(self.tr("Number of Scales:"), _r_scales)
+        form.addRow(self.tr("Coarse Compression:"), _r_comp)
+        form.addRow(self.tr("Mask Gamma:"), _r_gamma)
 
         # Amount: blend of the finished result with the original (no recompute)
         self.s_amount = QSlider(Qt.Orientation.Horizontal); self.s_amount.setRange(0, 100); self.s_amount.setValue(100)
@@ -736,7 +807,14 @@ class WaveScaleHDRDialogPro(QDialog):
         self.lbl_amount_val.setToolTip(_tip_amount)
         self.lbl_amount_val.setMinimumWidth(42)
         self.lbl_amount_val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        form.addRow(self.tr("Amount:"), _slider_row(self.s_amount, self.lbl_amount_val))
+        _r_amount = _slider_row(self.s_amount, self.lbl_amount_val)
+        form.addRow(self.tr("Amount:"), _r_amount)
+        # the row labels get their slider's tooltip too
+        for _r, _t in ((_r_scales, _tip_scales), (_r_comp, _tip_comp),
+                       (_r_gamma, _tip_gamma), (_r_amount, _tip_amount)):
+            _lab = form.labelForField(_r)
+            if _lab is not None:
+                _lab.setToolTip(_t)
 
         # keep readouts in sync with the sliders (comp/gamma are slider value / 100)
         self.s_scales.valueChanged.connect(lambda v: self.lbl_scales_val.setText(str(int(v))))
@@ -752,6 +830,10 @@ class WaveScaleHDRDialogPro(QDialog):
         row = QHBoxLayout()
         self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_toggle  = QPushButton(self.tr("Show Original")); self.btn_toggle.setCheckable(True)
+        self.btn_preview.setToolTip(self.tr(
+            "Run WaveScale HDR on the whole image in the background and show the result above. "
+            "Apply to Document becomes available once a preview exists."))
+        self.btn_toggle.setToolTip(self.tr("Switch the view between the original and the preview."))
         row.addWidget(self.btn_preview); row.addWidget(self.btn_toggle)
         form.addRow(row)
 
@@ -760,6 +842,8 @@ class WaveScaleHDRDialogPro(QDialog):
         self.btn_zoom_in  = QPushButton(self.tr("Zoom In"))
         self.btn_zoom_out = QPushButton(self.tr("Zoom Out"))
         self.btn_fit      = QPushButton(self.tr("Fit to Preview"))
+        self.btn_zoom_in.setToolTip(self.tr("Zoom in (or Ctrl+wheel over the image)"))
+        self.btn_zoom_out.setToolTip(self.tr("Zoom out (or Ctrl+wheel over the image)"))
         zoom_row.addWidget(self.btn_zoom_in)
         zoom_row.addWidget(self.btn_zoom_out)
         zoom_row.addWidget(self.btn_fit)
@@ -775,6 +859,9 @@ class WaveScaleHDRDialogPro(QDialog):
         # bottom buttons (unchanged)
         bot = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Apply to Document")); self.btn_apply.setEnabled(False)
+        self.btn_apply.setToolTip(self.tr(
+            "Write the preview, at the current Amount, to the image as one undoable step and close. "
+            "Click Preview first."))
         self.btn_reset = QPushButton(self.tr("Reset"))
         self.btn_close = QPushButton(self.tr("Close"))
         bot.addStretch(1); bot.addWidget(self.btn_apply); bot.addWidget(self.btn_reset); bot.addWidget(self.btn_close)
@@ -1109,6 +1196,7 @@ class WaveScaleHDRDialogPro(QDialog):
         # mask combine + blend + display images were done in the worker
         self._blend_gen += 1                # an older re-blend must not land on this preview
         self._full_rgb = payload["full"]
+        self._pc_info = dict(payload.get("pc") or {}, has_doc_mask=bool(payload.get("has_doc_mask")))
         self.preview_rgb = payload["preview"]
         qimg = payload.get("qimg")
         self._pm_preview = QPixmap.fromImage(qimg) if qimg is not None else None
@@ -1181,6 +1269,8 @@ class WaveScaleHDRDialogPro(QDialog):
             if self._headless:
                 self.reject()   # end the headless exec() loop
             return
+        if self._full_rgb is not None:
+            _describe_wavescale_hdr(getattr(self, "_pc_info", None), self._amount(), self._was_mono)
 
         # ── Build preset from current sliders ─────────────────────────
         try:

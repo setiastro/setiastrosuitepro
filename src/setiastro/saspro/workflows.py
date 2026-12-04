@@ -40,6 +40,7 @@ from PyQt6.QtWidgets import (
     QInputDialog,
 )
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 
 def _tr(text: str) -> str:
@@ -803,6 +804,9 @@ class WorkflowLaneList(QListWidget):
         self.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setItemDelegate(WorkflowStepDelegate(self))
+        self.setToolTip(self.tr(
+            "Double-click a step, or select it and click Open Step, to open its tool. Drag steps to "
+            "reorder them or move them between lanes. Right-click for more step commands."))
 
         self.currentRowChanged.connect(self._notify_selection)
         self.itemSelectionChanged.connect(self._notify_selection_changed)
@@ -1488,8 +1492,12 @@ def unpack_workflow_step_item(item: QListWidgetItem, lane: str) -> WorkflowStep:
     )
 
 
-def open_choice_group(parent, main, lst, step: WorkflowStep, catalog) -> bool:
-    """Menu of a choice title. Empty groups explain themselves and do not count as opened."""
+def open_choice_group(parent, main, lst, step: WorkflowStep, catalog,
+                      on_add=None, fixes=None) -> bool:
+    """Menu of a choice title. Empty groups explain themselves and do not count as opened.
+    on_add: the dialog can add a tool to the choice (Workflow Assistant); it is
+    offered, and the choice opens again once one is there. fixes: what the
+    dialog can offer when the picked tool is missing (open_workflow_command)."""
     lane = getattr(lst, "lane_name", "main")
     children = []
     for i in range(lst.count()):
@@ -1498,13 +1506,22 @@ def open_choice_group(parent, main, lst, step: WorkflowStep, catalog) -> bool:
             children.append(child)
     entries = choice_group_entries(children, catalog)
     if not entries:
-        QMessageBox.information(parent, _tr("Choice"), _tr("This choice has no alternatives yet."))
-        return False
+        if on_add is None:
+            QMessageBox.information(parent, _tr("Choice"), _tr(
+                "This choice has no tools under it yet. In Workflow Assistant, drag a tool onto the "
+                "choice, or right-click it and choose Add Alternative."))
+            return False
+        if ask_action(parent, _tr("Choice"), _tr("This choice has no tools under it yet."), [
+                Action("add", _tr("Add a Tool…"), "recommended",
+                       _tr("Pick a tool to add to this choice, then open it.")),
+            ], icon="info") != "add" or not on_add():
+            return False
+        return open_choice_group(parent, main, lst, step, catalog, fixes=fixes)
     picked = prompt_workflow_choice(parent, entries)
     if picked is None:
         return False
     command_id, preset, _label = picked
-    return open_workflow_command(parent, main, command_id, preset)
+    return open_workflow_command(parent, main, command_id, preset, fixes=fixes)
 
 
 def mark_group_complete(lst, item: QListWidgetItem) -> QListWidgetItem:
@@ -1526,8 +1543,12 @@ def mark_group_complete(lst, item: QListWidgetItem) -> QListWidgetItem:
     return target_item
 
 
-def open_workflow_command(parent, main, command_id: str, preset: Optional[dict]) -> bool:
-    """Open one tool, seeded with preset when an opener exists."""
+def open_workflow_command(parent, main, command_id: str, preset: Optional[dict],
+                          fixes=None) -> bool:
+    """Open one tool, seeded with preset when an opener exists.
+    fixes: a callable(command_id) -> list of Actions the calling dialog can
+    offer when this SASpro has no such tool (Replace / Remove This Step in
+    Workflow Assistant, Skip in the runner). Their `run` does the fix."""
     if isinstance(preset, dict) and preset:
         try:
             from setiastro.saspro.shortcuts import _preset_opener_for_command
@@ -1541,15 +1562,26 @@ def open_workflow_command(parent, main, command_id: str, preset: Optional[dict])
             except Exception as e:
                 QMessageBox.critical(
                     parent, _tr("Step Failed"),
-                    _tr("Error opening seeded step:\n\n{0}\n\n{1}").format(command_id, e),
+                    _tr("Could not open this step's tool with its preset:\n\n{0}\n\n{1}").format(command_id, e),
                 )
                 return False
 
     action = _find_action_by_command_id(main, command_id)
     if action is None:
+        offers = list(fixes(command_id) or []) if callable(fixes) else []
+        if offers:
+            ask_action(
+                parent, _tr("Action Not Found"),
+                _tr("SASpro could not find the tool this step uses ({0}). It may be a script "
+                    "that is no longer in your scripts folder, or a tool this version of SASpro "
+                    "does not have.").format(command_id),
+                offers)
+            return False
         QMessageBox.warning(
             parent, _tr("Action Not Found"),
-            _tr("Could not find QAction for command_id:\n{0}").format(command_id),
+            _tr("SASpro could not find the tool this step uses ({0}). It may be a script that is no "
+                "longer in your scripts folder, or a tool this version of SASpro does not have. "
+                "Replace the step with another tool.").format(command_id),
         )
         return False
     try:
@@ -1786,6 +1818,37 @@ class _WorkflowGraphHost:
         if self._graph is not None and text:
             self._graph.show_hint(text)
 
+    def _point_at_steps(self):
+        """A step button with no step selected: show where the steps are."""
+        from setiastro.saspro.widgets.guide_hint import point_at
+        graph = self._graph is not None and self.view_mode() == "graph"
+        target = self._graph.view if graph else self._list_page
+        if any(lst.count() for lst in self.lane_lists.values()) and not self.graph_editable:
+            text = self.tr("Click a step to select it first, then click it again to open its tool. "
+                           "Double-clicking a step opens it straight away.")
+        elif any(lst.count() for lst in self.lane_lists.values()):
+            text = self.tr("Click a step to select it first. Double-clicking a step opens its tool straight away.")
+        elif self.graph_editable:
+            text = self.tr("This workflow has no steps yet. Drag a tool from the tool list onto a lane, "
+                           "or start from Canned Workflows.")
+        else:
+            text = self.tr("This workflow has no steps.")
+        point_at(target, text)
+
+    def _step_open_hint(self, kind: str) -> str:
+        """The line in the step details that says how to open the step."""
+        if kind == "action" and not self.graph_editable:
+            text = self.tr("Click the step again, double-click it, or click Open Step to open its tool.")
+        elif kind == "action":
+            text = self.tr("Double-click the step, or click Open Step, to open its tool.")
+        elif kind == "choice":
+            text = self.tr("Double-click one of its tools to open it, or click Open Step to pick one from a menu.")
+        else:
+            text = self.tr("There is no tool to open for this step.")
+        if not self.graph_editable:
+            text += " " + self.tr("Click Mark Complete when you are done; the next step is then selected.")
+        return text
+
     # ---- read side ----------------------------------------------------
 
     def graph_workflow(self) -> WorkflowDefinition:
@@ -1889,6 +1952,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self._restore_geometry()
         self.refresh_workflow_view()
         self._restore_autosaved_session()
+        self._restore_progress()
 
     # ------------------------------------------------------------------
     # UI
@@ -1905,6 +1969,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.edt_name.setPlaceholderText(self.tr("Workflow name"))
         self.edt_name.setMinimumWidth(160)
         self.edt_name.setMaximumWidth(420)
+        self.edt_name.setToolTip(self.tr("The workflow's name. Save uses it as the file name in your workflows folder."))
         self.edt_name.textChanged.connect(self._on_name_changed)
 
         self.btn_canned = QPushButton(self.tr("Canned Workflows"), self)
@@ -1919,6 +1984,10 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.btn_load = QPushButton(self.tr("Load..."), self)
         self.btn_save = QPushButton(self.tr("Save"), self)
         self.btn_save_as = QPushButton(self.tr("Save As..."), self)
+        self.btn_new.setToolTip(self.tr("Start an empty workflow with one lane. Save the current one first if you want to keep it."))
+        self.btn_load.setToolTip(self.tr("Open a workflow saved earlier (.json file)."))
+        self.btn_save.setToolTip(self.tr("Save to your workflows folder under the name on the left. A saved workflow with the same name is replaced."))
+        self.btn_save_as.setToolTip(self.tr("Save to a file name and folder you choose."))
         self.btn_new.clicked.connect(self._new_workflow)
         self.btn_load.clicked.connect(self._load_workflow)
         self.btn_save.clicked.connect(self._save_workflow)
@@ -1926,6 +1995,9 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
 
         self.btn_run_mini = QPushButton(self.tr("Run Workflow"), self)
         self.btn_run_mini.setStatusTip(self.tr("Open the compact runner for this workflow"))
+        self.btn_run_mini.setToolTip(self.tr(
+            "Follow this workflow in a smaller window without the editing controls. "
+            "There, Mark Complete ticks a step off and selects the next one."))
         self.btn_run_mini.clicked.connect(self._open_mini_runner)
 
         top.addWidget(self.edt_name, 1)
@@ -1958,6 +2030,9 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         left_lay.addWidget(self.tool_tree, 1)
 
         self.btn_add_selected = QPushButton(self.tr("Add Selected Tool"), self)
+        self.btn_add_selected.setToolTip(self.tr(
+            "Add the tool highlighted above, the same as double-clicking it: below the selected "
+            "step in the graph, or at the end of the current lane in the list."))
         self.btn_add_selected.clicked.connect(self._add_selected_tool)
         left_lay.addWidget(self.btn_add_selected)
 
@@ -1978,6 +2053,11 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.btn_add_lane = QPushButton(self.tr("Add Lane"), self)
         self.btn_rename_lane = QPushButton(self.tr("Rename Lane"), self)
         self.btn_remove_lane = QPushButton(self.tr("Remove Lane"), self)
+        self.btn_add_lane.setToolTip(self.tr(
+            "Add an empty lane on the right, for a branch that runs side by side, such as starless and stars only."))
+        self.btn_rename_lane.setToolTip(self.tr("Rename a lane. In the graph you can also double-click a lane's name."))
+        self.btn_remove_lane.setToolTip(self.tr(
+            "Remove a lane together with its steps. You are asked first when the lane has steps."))
         self.btn_add_lane.clicked.connect(self._add_lane)
         self.btn_rename_lane.clicked.connect(self._rename_current_lane)
         self.btn_remove_lane.clicked.connect(self._remove_current_lane)
@@ -1992,6 +2072,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.btn_add_step.setMenu(step_menu)
 
         self.btn_clear = QPushButton(self.tr("Clear Workflow"), self)
+        self.btn_clear.setToolTip(self.tr("Remove every step and lane, leaving one empty lane. Asks first."))
         self.btn_clear.clicked.connect(self._clear_workflow)
 
         for w in (self.btn_tools, self.btn_add_lane, self.btn_rename_lane, self.btn_remove_lane,
@@ -2021,6 +2102,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.edt_description = QTextEdit(self)
         self.edt_description.setPlaceholderText(self.tr("Workflow description"))
         self.edt_description.setFixedHeight(84)
+        self.edt_description.setToolTip(self.tr("Notes about the workflow as a whole: what it is for and what data it expects. Saved with it."))
         self.edt_description.textChanged.connect(self._on_description_changed)
         side_lay.addWidget(self.edt_description)
 
@@ -2044,6 +2126,26 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         self.btn_run = QPushButton(self.tr("Open Step"), self)
         self.btn_done = QPushButton(self.tr("✓  Mark Complete"), self)
         self.btn_reset_progress = QPushButton(self.tr("Reset Progress"), self)
+
+        self.btn_note.setToolTip(self.tr(
+            "Write instructions for the selected step. They show in the step details and when "
+            "you hover over the step."))
+        self.btn_io.setToolTip(self.tr(
+            "Tag what the selected step takes in and hands on, such as starless or stars only. "
+            "The tags are labels for you; they do not move images between steps."))
+        self.btn_rename.setToolTip(self.tr("Give the selected step your own label. Leave it blank to go back to the tool's name."))
+        self.btn_remove.setToolTip(self.tr(
+            "Delete the selected step from the workflow. Removing a choice removes the tools under it too. "
+            "The Delete key does the same in the graph."))
+        self.btn_prev.setToolTip(self.tr("Select the step before this one: up the lane, then the end of the lane to the left. Does not open it."))
+        self.btn_next.setToolTip(self.tr("Select the step after this one: down the lane, then the top of the lane to the right. Does not open it."))
+        self.btn_run.setToolTip(self.tr(
+            "Open the selected step's tool, with its preset loaded if it has one. "
+            "Double-clicking a step, or pressing Enter in the graph, does the same."))
+        self.btn_done.setToolTip(self.tr(
+            "Tick off the selected step: it gets a ✓ and turns green in the graph. "
+            "Progress is not saved with the workflow."))
+        self.btn_reset_progress.setToolTip(self.tr("Clear every ✓ so the workflow can be followed again from the start."))
 
         self.btn_note.clicked.connect(self._edit_selected_step_note)
         self.btn_io.clicked.connect(self._edit_selected_step_io)
@@ -2490,6 +2592,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
             parts.append(self.tr("<b>Lane:</b> {0}").format(self.current_lane_name))
         if tip:
             parts.append(tip)
+        parts.append(f"<i>{self._step_open_hint(kind)}</i>")
         if note:
             parts.append(self.tr("<br><b>Note:</b> {0}").format(note))
         if inputs:
@@ -2658,8 +2761,13 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
 
     def _add_selected_tool(self):
         item = self.tool_tree.currentItem()
-        if item is not None:
-            self._on_tool_double_clicked(item)
+        if item is None or not item.data(0, Qt.ItemDataRole.UserRole):
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.tool_tree, self.tr(
+                "Click a tool in this list first (not a group name), then click Add Selected Tool. "
+                "Double-clicking a tool, or dragging it onto a lane, adds it too."))
+            return
+        self._on_tool_double_clicked(item)
 
     def _remove_selected_step(self):
         lst = self._current_list()
@@ -2786,7 +2894,12 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         any_steps = any(lst.count() > 0 for lst in self.lane_lists.values())
         if not any_steps:
             return
-        if QMessageBox.question(self, self.tr("Clear Workflow"), self.tr("Remove all steps from the current workflow?")) != QMessageBox.StandardButton.Yes:
+        if ask_action(self, self.tr("Clear Workflow"),
+                      self.tr("Remove all steps from the current workflow?"), [
+                Action("clear", self.tr("Remove All Steps"), "risky",
+                       self.tr("Empties the workflow. There is no undo; a saved copy on disk "
+                               "is not touched.")),
+            ], icon="question") != "clear":
             return
 
         self.current_workflow.steps.clear()
@@ -2926,12 +3039,15 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
 
         self.sync_steps_from_ui()
         n = sum(1 for s in self.current_workflow.steps if s.lane == lane_name)
-        if n and QMessageBox.question(
+        if n and ask_action(
             self,
             self.tr("Remove Lane"),
             (self.tr("Remove lane '{0}' and its {1} step?") if n == 1
-             else self.tr("Remove lane '{0}' and its {1} steps?")).format(lane_name, n),
-        ) != QMessageBox.StandardButton.Yes:
+             else self.tr("Remove lane '{0}' and its {1} steps?")).format(lane_name, n), [
+                Action("remove", self.tr("Remove Lane"), "risky",
+                       self.tr("Removes the lane and its steps. There is no undo.")),
+            ], icon="question",
+        ) != "remove":
             return
 
         self.current_workflow.lanes = [x for x in self.current_workflow.lanes if x != lane_name]
@@ -2966,7 +3082,8 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
     def _save_workflow(self):
         name = self.edt_name.text().strip()
         if not name:
-            QMessageBox.warning(self, self.tr("Missing Name"), self.tr("Please give the workflow a name first."))
+            from setiastro.saspro.widgets.guide_hint import point_at
+            point_at(self.edt_name, self.tr("Type a name for the workflow here, then click Save again."))
             return
 
         safe = "".join(c if c.isalnum() or c in (" ", "-", "_") else "_" for c in name).strip() or "workflow"
@@ -3017,6 +3134,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
     def _run_selected_step(self):
         item = self._current_item()
         if item is None:
+            self._point_at_steps()
             return
 
         kind = str(item.data(Qt.ItemDataRole.UserRole + 4) or "action")
@@ -3024,27 +3142,95 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         lst = self._current_list()
         step = unpack_workflow_step_item(item, lane=lane)
         if kind == "choice":
-            if lst is not None and open_choice_group(self, self.main, lst, step, self.catalog):
+            if lst is not None and open_choice_group(
+                    self, self.main, lst, step, self.catalog,
+                    on_add=lambda: self._add_tool_to_choice(step),
+                    fixes=lambda cid: self._choice_child_fixes(lst, step, cid)):
                 self._refresh_step_visuals()
             return
         if kind != "action":
             QMessageBox.information(
                 self,
                 self.tr("Instruction Step"),
-                self.tr("This step is a note/split/merge marker and does not launch a tool."),
+                self.tr("This step is a note or a split/merge marker, so there is no tool to open."),
             )
             return
 
         choices = workflow_step_choices(step, self.catalog)
         if not choices:
-            QMessageBox.warning(self, self.tr("No Command"), self.tr("This step has no command ID."))
+            QMessageBox.warning(self, self.tr("No Command"),
+                                self.tr("This step has no tool attached, so there is nothing to open."))
             return
         picked = prompt_workflow_choice(self, choices)
         if picked is None:
             return
         command_id, preset, _label = picked
-        if open_workflow_command(self, self.main, command_id, preset):
+        if open_workflow_command(self, self.main, command_id, preset,
+                                 fixes=lambda cid: self._missing_tool_fixes(item, step, cid)):
             self._refresh_step_visuals()
+
+    # A step whose tool this SASpro doesn't have (a removed script, a tool
+    # from another version): fix it here, then carry on.
+    def _missing_tool_fixes(self, item: QListWidgetItem, step: WorkflowStep,
+                            command_id: str) -> list:
+        is_alt = command_id != step.command_id
+        return [
+            Action("replace", self.tr("Replace With Another Tool…"), "recommended",
+                   self.tr("Pick a tool to use instead, then open it."),
+                   run=lambda: self._replace_missing_tool(item, step, command_id)),
+            Action("remove",
+                   self.tr("Remove This Alternative") if is_alt else self.tr("Remove This Step"),
+                   "advanced",
+                   self.tr("Takes it out of the workflow.") if is_alt else
+                   self.tr("Takes the step out of the workflow, with its alternatives."),
+                   run=lambda: self._remove_missing_tool(item, step, command_id)),
+        ]
+
+    def _choice_child_fixes(self, lst, choice: WorkflowStep, command_id: str) -> list:
+        for i in range(lst.count()):
+            it = lst.item(i)
+            child = unpack_workflow_step_item(it, lst.lane_name)
+            if child.parent_id == choice.id and child.command_id == command_id:
+                return self._missing_tool_fixes(it, child, command_id)
+        return []
+
+    def _replace_missing_tool(self, item: QListWidgetItem, step: WorkflowStep, command_id: str):
+        new_cid = pick_catalog_command(self, self.catalog)
+        if not new_cid:
+            return
+        if command_id == step.command_id:
+            step.command_id, step.preset, step.label_override = new_cid, {}, ""
+        else:
+            alt = next((a for a in step.alternatives if a.command_id == command_id), None)
+            if alt is None:
+                return
+            alt.command_id, alt.preset, alt.label_override = new_cid, {}, ""
+        self._rewrite_step_item(item, step)
+        if open_workflow_command(self, self.main, new_cid, {}):
+            self._refresh_step_visuals()
+
+    def _remove_missing_tool(self, item: QListWidgetItem, step: WorkflowStep, command_id: str):
+        if command_id != step.command_id:
+            idx = next((i for i, a in enumerate(step.alternatives)
+                        if a.command_id == command_id), -1)
+            if idx >= 0:
+                del step.alternatives[idx]
+                self._rewrite_step_item(item, step)
+            return
+        lst = item.listWidget()
+        if lst is None:
+            return
+        lst.takeItem(lst.row(item))
+        self.sync_steps_from_ui()
+        self._update_selected_step_info()
+        self._refresh_step_visuals()
+
+    def _add_tool_to_choice(self, choice: WorkflowStep) -> bool:
+        cid = pick_catalog_command(self, self.catalog)
+        if not cid:
+            return False
+        self._append_choice_child(choice, cid)
+        return True
 
     def _rewrite_step_item(self, item: QListWidgetItem, step: WorkflowStep) -> None:
         completed = bool(item.data(Qt.ItemDataRole.UserRole + 7))
@@ -3131,15 +3317,60 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
         item = self._current_item()
         lst = self._current_list()
         if item is None or lst is None:
+            self._point_at_steps()
             return
         mark_group_complete(lst, item)
         self._refresh_step_visuals()
         self._update_selected_step_info()
+        self._autosave_session()     # with the progress
 
     def _reset_progress(self):
         for lst in self.lane_lists.values():
             for i in range(lst.count()):
                 lst.item(i).setData(Qt.ItemDataRole.UserRole + 7, False)
+        self._refresh_step_visuals()
+        self._update_selected_step_info()
+        self._autosave_session()     # with the progress
+
+    # The ✓ marks outlive the dialog: per workflow name, the ids of its
+    # completed steps (JSON in QSettings). They come back with the autosaved
+    # session when the dialog opens; a workflow loaded later starts clear
+    # (load_workflow_definition). Marking saves the session too, so its step
+    # ids match even when SASpro quits with the dialog still open.
+    _PROGRESS_KEY = "workflow_dialog/progress"
+
+    def _progress_store(self) -> dict:
+        if self.settings is None:
+            return {}
+        try:
+            data = json.loads(self.settings.value(self._PROGRESS_KEY, "", type=str) or "{}")
+        except Exception:
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def _save_progress(self):
+        if self.settings is None:
+            return
+        try:
+            store = self._progress_store()
+            name = self.current_workflow.name or "Untitled Workflow"
+            done = sorted(sid for sid in self.graph_completed_ids() if sid)
+            if done:
+                store[name] = done
+            else:
+                store.pop(name, None)
+            self.settings.setValue(self._PROGRESS_KEY, json.dumps(store))
+        except Exception:
+            pass   # progress is a convenience; never block the dialog
+
+    def _restore_progress(self):
+        done = self._progress_store().get(self.current_workflow.name or "Untitled Workflow")
+        if not isinstance(done, list) or not done:
+            return
+        done = {str(x) for x in done}
+        for _lane, _lst, _row, item in self._graph_items():
+            if str(item.data(Qt.ItemDataRole.UserRole) or "") in done:
+                item.setData(Qt.ItemDataRole.UserRole + 7, True)
         self._refresh_step_visuals()
         self._update_selected_step_info()
 
@@ -3520,6 +3751,7 @@ class WorkflowDialog(_WorkflowGraphHost, QDialog):
             )
         except Exception:
             pass   # autosave must never block closing
+        self._save_progress()
 
     def _restore_autosaved_session(self):
         """On open, reload the last session if one was autosaved. Silent no-op otherwise."""
@@ -3631,10 +3863,34 @@ class MiniWorkflowLaneList(QListWidget):
         self.setAcceptDrops(False)
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setItemDelegate(WorkflowStepDelegate(self))
+        self.setToolTip(self.tr(
+            "Click a step to make it the current step; click it again, double-click it, or click Open Step to open "
+            "its tool. Mark Complete ticks it off and moves on to the next step."))
 
         self.currentRowChanged.connect(self._notify_selection)
         self.itemSelectionChanged.connect(self._notify_selection_changed)
-        self.itemDoubleClicked.connect(self._dialog._run_selected_step)
+        self.itemDoubleClicked.connect(self._on_double_click)
+        self._press_on_current = None
+
+    # A click on the step that is already current opens it; the first click
+    # only selects. A double-click opens it too, but only once.
+    def mousePressEvent(self, ev):
+        item = self.itemAt(ev.position().toPoint()) if ev.button() == Qt.MouseButton.LeftButton else None
+        sid = str(item.data(Qt.ItemDataRole.UserRole) or "") if item is not None else ""
+        self._press_on_current = item if (sid and sid == self._dialog.graph_current_id()) else None
+        super().mousePressEvent(ev)
+
+    def mouseReleaseEvent(self, ev):
+        was = self._press_on_current
+        self._press_on_current = None
+        super().mouseReleaseEvent(ev)
+        if (was is not None and ev.button() == Qt.MouseButton.LeftButton
+                and self.itemAt(ev.position().toPoint()) is was):
+            QTimer.singleShot(0, self._dialog.graph_click_open_current)
+
+    def _on_double_click(self, _item):
+        if not self._dialog._recent_click_open():
+            self._dialog._run_selected_step()
 
     def _notify_selection_changed(self):
         self._dialog._on_any_step_selected(self)
@@ -3735,6 +3991,17 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
         self.btn_done = QPushButton(self.tr("✓  Mark Complete"), self)
         self.btn_next = QPushButton(self.tr("Next  ▶"), self)
         self.btn_reset = QPushButton(self.tr("Reset Progress"), self)
+
+        self.btn_prev.setToolTip(self.tr("Go back to the step before the current one. Does not open it."))
+        self.btn_run.setToolTip(self.tr(
+            "Open the current step's tool, with its preset loaded if it has one. "
+            "Clicking the current step again, double-clicking a step, or pressing Enter in the "
+            "graph does the same."))
+        self.btn_done.setToolTip(self.tr("Tick off the current step (✓) and select the next one."))
+        self.btn_next.setToolTip(self.tr(
+            "Move on to the next step without ticking this one off: down the lane, then the top "
+            "of the lane to the right. Does not open it."))
+        self.btn_reset.setToolTip(self.tr("Clear every ✓ so the workflow can be run again from the start."))
 
         self.btn_prev.setMinimumWidth(100)
         self.btn_run.setMinimumWidth(110)
@@ -3935,11 +4202,12 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
             title = self.tr("Merge Marker")
             tip   = self.tr("Merge point — lanes come back together here.")
 
-        parts = [f"<b>{title}</b>"]
+        parts = [self.tr("Current step: <b>{0}</b>").format(title)]
         if self.current_lane_name:
             parts.append(self.tr("<b>Lane:</b> {0}").format(self.current_lane_name))
         if tip:
             parts.append(tip)
+        parts.append(f"<i>{self._step_open_hint(kind)}</i>")
         if note:
             parts.append(self.tr("<br><b>Note:</b> {0}").format(note))
         if inputs:
@@ -4035,9 +4303,33 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
     # Actions
     # ------------------------------------------------------------------
 
+    # Runner only (Frank, 2026-12-03): a click on the step that is already
+    # current opens it, in the graph and the list. The first click selects,
+    # so a step can still be picked for Mark Complete without opening it.
+    # A double-click's second click must not open the tool a second time.
+    def graph_click_open(self, step_id: str):
+        if self.graph_select(step_id):
+            self.graph_click_open_current()
+
+    def graph_click_open_current(self):
+        import time
+        self._click_open_t = time.monotonic()
+        self._run_selected_step()
+
+    def _recent_click_open(self) -> bool:
+        import time
+        from PyQt6.QtWidgets import QApplication
+        since = time.monotonic() - getattr(self, "_click_open_t", 0.0)
+        return since * 1000.0 < QApplication.doubleClickInterval() + 150
+
+    def graph_open(self, step_id: str):
+        if not self._recent_click_open():
+            super().graph_open(step_id)
+
     def _run_selected_step(self):
         item = self._current_item()
         if item is None:
+            self._point_at_steps()
             return
 
         kind = str(item.data(Qt.ItemDataRole.UserRole + 4) or "action")
@@ -4046,28 +4338,40 @@ class MiniWorkflowDialog(_WorkflowGraphHost, QDialog):
         step = unpack_workflow_step_item(item, lane=lane)
         if kind == "choice":
             if lst is not None:
-                open_choice_group(self, self.main, lst, step, self.catalog)
+                open_choice_group(self, self.main, lst, step, self.catalog,
+                                  fixes=self._missing_tool_fixes)
             return
         if kind != "action":
             note = str(item.data(Qt.ItemDataRole.UserRole + 2) or "")
-            msg  = note if note else self.tr("This step is a marker — no tool to launch.")
+            msg  = note if note else self.tr(
+                "There is no tool to open for this step. Click Mark Complete to move on to the next one.")
             QMessageBox.information(self, self.tr("Instruction Step"), msg)
             return
 
         choices = workflow_step_choices(step, self.catalog)
         if not choices:
-            QMessageBox.warning(self, self.tr("No Command"), self.tr("This step has no command ID."))
+            QMessageBox.warning(self, self.tr("No Command"),
+                                self.tr("This step has no tool attached, so there is nothing to open."))
             return
         picked = prompt_workflow_choice(self, choices)
         if picked is None:
             return
         command_id, preset, _label = picked
-        open_workflow_command(self, self.main, command_id, preset)
+        open_workflow_command(self, self.main, command_id, preset,
+                              fixes=self._missing_tool_fixes)
+
+    def _missing_tool_fixes(self, _command_id: str) -> list:
+        """The runner can't edit the workflow (Workflow Assistant can): it
+        offers to skip a step whose tool this SASpro doesn't have."""
+        return [Action("skip", self.tr("Skip This Step"), "neutral",
+                       self.tr("Marks it complete and moves on to the next step."),
+                       run=self._mark_complete_and_advance)]
 
     def _mark_complete_and_advance(self):
         item = self._current_item()
         lst = self._current_list()
         if item is None or lst is None:
+            self._point_at_steps()
             return
 
         target = mark_group_complete(lst, item)

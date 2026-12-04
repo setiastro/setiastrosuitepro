@@ -674,21 +674,31 @@ if _HAS_QT:
 
             self._chk_planet_orbits = QCheckBox(self.tr("Planet orbits"))
             self._chk_planet_orbits.setChecked(True)
+            self._chk_planet_orbits.setToolTip(self.tr(
+                "Show the planets' orbit rings. Turning it off also hides the planet names; "
+                "the planet dots stay."))
             self._chk_planet_orbits.toggled.connect(self._apply_visibility)
             sv.addWidget(self._chk_planet_orbits)
 
             self._chk_labels = QCheckBox(self.tr("Labels"))
             self._chk_labels.setChecked(True)
+            self._chk_labels.setToolTip(self.tr("Show the names of the Sun, the planets and this object."))
             self._chk_labels.toggled.connect(self._apply_visibility)
             sv.addWidget(self._chk_labels)
 
             self._chk_grid = QCheckBox(self.tr("Ecliptic grid"))
             self._chk_grid.setChecked(True)
+            self._chk_grid.setToolTip(self.tr(
+                "A grid on the ecliptic, the plane of Earth's orbit, centered on the Sun. "
+                "Line spacing is in AU and scales with the view."))
             self._chk_grid.toggled.connect(self._apply_visibility)
             sv.addWidget(self._chk_grid)
 
             self._chk_los = QCheckBox(self.tr("Earth → asteroid sight line"))
             self._chk_los.setChecked(True)
+            self._chk_los.setToolTip(self.tr(
+                "Line from Earth to the object at the frame's observation time: the direction "
+                "your telescope was pointing."))
             self._chk_los.toggled.connect(self._apply_visibility)
             sv.addWidget(self._chk_los)
 
@@ -702,6 +712,8 @@ if _HAS_QT:
 
             btn_row = QHBoxLayout()
             self._btn_reset = QPushButton(self.tr("Reset view"))
+            self._btn_reset.setToolTip(self.tr(
+                "Back to the starting angled view, centered on the Sun, after rotating, zooming or panning."))
             self._btn_reset.clicked.connect(self._reset_view)
             self._btn_top = QPushButton(self.tr("Top-down"))
             self._btn_top.setToolTip(self.tr("Look straight down the ecliptic north pole."))
@@ -711,8 +723,11 @@ if _HAS_QT:
             sv.addLayout(btn_row)
 
             sv.addStretch(1)
-            hint = QLabel(self.tr("drag to rotate · wheel to zoom · ⌃-drag to pan"))
-            hint.setStyleSheet("color:#667;font-size:10px;")
+            hint = QLabel(self.tr(
+                "In the 3D view: drag to rotate, scroll the wheel to zoom, Ctrl+drag (Cmd+drag on a Mac) "
+                "or middle-drag to pan. Arrow keys also rotate once you have clicked the view."))
+            hint.setWordWrap(True)
+            hint.setStyleSheet("color:#889;font-size:10px;")
             sv.addWidget(hint)
 
             body.addWidget(side)
@@ -756,6 +771,9 @@ if _HAS_QT:
             self._view = gl.GLViewWidget()
             self._view.setMinimumSize(360, 360)
             self._view.setBackgroundColor((6, 6, 18))
+            self._view.setToolTip(self.tr(
+                "Drag to rotate, scroll the wheel to zoom, Ctrl+drag (Cmd+drag on a Mac) or "
+                "middle-drag to pan. Ctrl+wheel changes the field of view."))
 
             scene = self._compute_scene()
             self._scene = scene

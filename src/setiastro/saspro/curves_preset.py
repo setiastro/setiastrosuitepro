@@ -421,6 +421,11 @@ def apply_curves_via_preset(main_window, doc, preset: Dict):
             "preset": dict(core),
         }
         doc.apply_edit(out01, metadata=meta, step_name="Curves")
+        try:   # process console: the same lines as the editor's Apply
+            from setiastro.saspro.curve_editor_pro import describe_curves
+            describe_curves(modes, arr01.ndim == 2 or (arr01.ndim == 3 and arr01.shape[2] == 1))
+        except Exception:
+            pass
         return
 
     # -------- LEGACY SINGLE --------

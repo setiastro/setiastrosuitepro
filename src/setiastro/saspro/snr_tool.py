@@ -39,6 +39,7 @@ from setiastro.saspro.backgroundneutral import auto_rect_box, auto_rect_50x50
 from setiastro.saspro.imageops.stretch import stretch_color_image
 # We *intentionally* do NOT reuse SFCC pedestal-removal/clamp for photometry.
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.guide_hint import point_at
 
 import socket
 
@@ -199,6 +200,7 @@ class SNRToolDialog(QDialog):
 
         self.object_mask: np.ndarray | None = None
         self.bg_rect = None  # QRect
+        self._target_doc = None  # the image the target was drawn on
 
         if icon:
             try: self.setWindowIcon(icon)
@@ -210,15 +212,24 @@ class SNRToolDialog(QDialog):
         v = QVBoxLayout(self)
 
         self.lbl = QLabel(self.tr(
-            "Pick a target region (signal of interest). Background will be auto-selected.\n"
-            "SNR is computed per-channel using median(signal) − median(background), with noise from background stddev."
+            "1. Click Select Target Region… A second window opens showing the active image.\n"
+            "2. In that window, hold the left mouse button and drag over the object to outline it "
+            "(no modifier key). The gold box is the background, placed automatically. Click Use Target.\n"
+            "3. Click Calculate SNR. SNR per channel = (median of target − median of background) ÷ "
+            "background standard deviation."
         ))
         self.lbl.setWordWrap(True)
         v.addWidget(self.lbl)
 
         row = QHBoxLayout()
         self.btn_pick = QPushButton(self.tr("Select Target Region…"))
+        self.btn_pick.setToolTip(self.tr(
+            "Opens a picker window on the active image. Drag with the left mouse button to outline "
+            "the object; the background box is placed for you."))
         self.btn_calc = QPushButton(self.tr("Calculate SNR"))
+        self.btn_calc.setToolTip(self.tr(
+            "Measures the target and background on the image they were drawn on and reports "
+            "SNR for each channel, as a plain ratio and in dB."))
         self.btn_copy = QPushButton(self.tr("Copy Results"))
         row.addWidget(self.btn_pick)
         row.addWidget(self.btn_calc)
@@ -238,8 +249,13 @@ class SNRToolDialog(QDialog):
 
         # channel selector for histogram (updates based on image)
         ch_row = QHBoxLayout()
-        ch_row.addWidget(QLabel(self.tr("Channel:")))
+        ch_tip = self.tr("Which channel the Distributions plot shows: L for a mono image, "
+                         "R, G or B for a color image.")
+        lbl_ch = QLabel(self.tr("Channel:"))
+        lbl_ch.setToolTip(ch_tip)
+        ch_row.addWidget(lbl_ch)
         self.cmb_plot_channel = QComboBox()
+        self.cmb_plot_channel.setToolTip(ch_tip)
         self.cmb_plot_channel.addItems(["L"])  # will be refreshed when image is known
         self.cmb_plot_channel.currentIndexChanged.connect(self._refresh_distribution_plot)
         ch_row.addWidget(self.cmb_plot_channel)
@@ -315,10 +331,12 @@ class SNRToolDialog(QDialog):
         d = self.doc_manager.get_active_document()
         return d
 
-    def _doc_image_float01(self) -> np.ndarray:
-        doc = self._active_doc()
+    def _doc_image_float01(self, doc=None) -> np.ndarray:
+        doc = doc if doc is not None else self._active_doc()
         if doc is None or getattr(doc, "image", None) is None:
-            raise ValueError("No active image.")
+            raise ValueError(self.tr(
+                "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+                "window so it is the active image."))
         return _to_float01_native(getattr(doc, "image"))
 
 
@@ -329,42 +347,133 @@ class SNRToolDialog(QDialog):
     # called by RegionPickerDialog (matches your Magnitude dialog pattern)
     def set_object_mask(self, mask: np.ndarray):
         self.object_mask = mask
+        try:
+            n = int(mask.sum()) if mask is not None else 0
+        except Exception:
+            n = 0
+        if n > 0:
+            self.out.setPlainText(self.tr(
+                "Target set: {0} pixels. Background picked automatically.\n"
+                "Click Calculate SNR.").format(n))
 
     def set_background_rect(self, qrect):
         self.bg_rect = qrect
+
+    def set_target_doc(self, doc):
+        """The picker's image: Calculate measures this one, not whichever
+        image is active by then (the mask belongs to it)."""
+        self._target_doc = doc
+
+    @staticmethod
+    def _auto_background_rect(img01: np.ndarray) -> QRect:
+        """The box Find Background places (RegionPickerDialog), as a QRect;
+        an empty QRect when none fits."""
+        a = np.asarray(img01, dtype=np.float32)
+        if a.ndim == 2:
+            a = np.dstack([a, a, a])
+        elif a.ndim == 3 and a.shape[2] == 1:
+            a = np.dstack([a[..., 0]] * 3)
+        elif a.ndim == 3:
+            a = a[..., :3]
+        try:
+            x, y, w, h = auto_rect_box(a, box=50, margin=100)
+        except Exception as e:
+            print(f"[SNR] automatic background box failed: {e}")
+            return QRect()
+        return QRect(int(x), int(y), int(w), int(h))
 
     def _pick_region(self):
         try:
             _ = self._doc_image_float01()  # validate image
         except Exception as e:
-            QMessageBox.warning(self, "SNR", str(e))
-            return
+            QMessageBox.warning(self, self.tr("Object SNR"), str(e))
+            return None
+
+        # reuse a picker that is still open on the active image instead of
+        # stacking a second one; one open on another image is replaced
+        old = getattr(self, "_picker", None)
+        try:
+            if old is not None and old.isVisible():
+                if old.doc is self._active_doc():
+                    old.raise_()
+                    old.activateWindow()
+                    return old
+                old.close()
+        except RuntimeError:
+            pass
 
         dlg = RegionPickerDialog(parent=self, doc_manager=self.doc_manager, icon=self.windowIcon())
         # RegionPickerDialog should call back into set_object_mask + set_background_rect
         dlg.show()
+        self._picker = dlg
+        return dlg
 
     def _calculate(self):
+        # Measure the image the target was drawn on, not whatever is active
+        # now: the mask belongs to that image.
+        doc = self._target_doc
+        if doc is None or getattr(doc, "image", None) is None:
+            doc = None
         try:
-            img = self._doc_image_float01()
+            img = self._doc_image_float01(doc)
         except Exception as e:
-            QMessageBox.warning(self, "SNR", str(e))
+            QMessageBox.warning(self, self.tr("Object SNR"), str(e))
+            return
+
+        if self.object_mask is not None and self.object_mask.shape != img.shape[:2]:
+            # The image changed size (crop, resample) since the target was drawn.
+            self.object_mask = None
+            self.bg_rect = None
+            self._target_doc = None
+            dlg = self._pick_region()
+            if dlg is not None:
+                point_at(dlg.view, self.tr(
+                    "The image changed size since the target was drawn. Outline the "
+                    "object again on this image, then click Use Target."))
             return
 
         if self.object_mask is None or int(self.object_mask.sum()) < 25:
-            QMessageBox.warning(self, "SNR", self.tr("No target selected. Click 'Select Target Region…' first."))
+            # no target yet: open the picker and show where to draw
+            dlg = self._pick_region()
+            if dlg is not None:
+                point_at(dlg.view, self.tr(
+                    "No target yet. Hold the left mouse button and drag over the object on this "
+                    "image to outline it, then click Use Target."))
             return
 
         H, W = img.shape[:2]
         if self.bg_rect is None:
-            QMessageBox.warning(self, "SNR", self.tr("Background rectangle not set. Use the picker (it auto-finds background)."))
+            dlg = self._pick_region()
+            if dlg is not None:
+                point_at(dlg.btn_find_bg, self.tr(
+                    "No background box yet. Click Find Background to place the gold box, "
+                    "then click Use Target."))
             return
         self._ensure_plot_channels(img)
         bg_mask = _mask_from_qrect(H, W, self.bg_rect)
 
         # sanity
         if int(bg_mask.sum()) < 25:
-            QMessageBox.warning(self, "SNR", self.tr("Background region too small."))
+            if getattr(self, "_bg_retrying", False):
+                QMessageBox.warning(self, self.tr("Object SNR"), self.tr(
+                    "No background box of 25 pixels or more fits on this image, so "
+                    "the noise can't be measured."))
+                return
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            if ask_action(self, self.tr("Object SNR"), self.tr(
+                    "The background box is too small to measure noise (under 25 "
+                    "pixels)."), [
+                    Action("find", self.tr("Find Background and Retry"), "recommended",
+                           self.tr("Places a new background box on the smoothest dark "
+                                   "patch, as Find Background does, then calculates "
+                                   "the SNR again."))]) != "find":
+                return
+            self.bg_rect = self._auto_background_rect(img)
+            self._bg_retrying = True
+            try:
+                self._calculate()
+            finally:
+                self._bg_retrying = False
             return
 
         sig_stats = _stats_on_mask(img, self.object_mask)  # (median,std) but we only use median
@@ -372,6 +481,13 @@ class SNRToolDialog(QDialog):
 
         lines = []
         lines.append(self.tr("Calculating Improved SNR\n"))
+        meas_doc = doc if doc is not None else self._active_doc()
+        try:
+            name = meas_doc.display_name()
+        except Exception:
+            name = ""
+        if name:
+            lines.append(self.tr("Image: {0}").format(name))
         # Determine channel count + names based on native image
         if img.ndim == 2:
             ch_names = ["L"]
@@ -737,22 +853,37 @@ class RegionPickerDialog(QDialog):
         self.view.setOptimizationFlag(QGraphicsView.OptimizationFlag.DontAdjustForAntialiasing, True)
         # --- layout ---
         v = QVBoxLayout(self)
-        self.lbl = QLabel(self.tr("Draw a Target region (Box/Ellipse/Freehand). Background will be auto-selected (gold)."))
+        self.lbl = QLabel(self.tr(
+            "Choose Box, Ellipse or Freehand below, then hold the left mouse button and drag over "
+            "the object on the image to outline it (no modifier key). The gold box is the background, "
+            "placed automatically. Mouse wheel zooms. Click Use Target when done."))
 
         self.lbl.setWordWrap(True)
         v.addWidget(self.lbl)
 
         self.mode_combo = QComboBox()
         self.mode_combo.addItems(["Box", "Ellipse", "Freehand"])
+        self.mode_combo.setToolTip(self.tr(
+            "Shape of the target outline. Box and Ellipse: drag from corner to corner. Freehand: "
+            "trace round the object; it closes when you let go. Changing shape clears the outline."))
         v.insertWidget(1, self.mode_combo)  # under label, above view
 
         v.addWidget(self.view, 1)
 
         btn_row = QHBoxLayout()
         self.btn_apply = QPushButton(self.tr("Use Target"))
+        self.btn_apply.setToolTip(self.tr(
+            "Sends the outlined target and the gold background box to the Object SNR window "
+            "and closes this picker."))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
         self.btn_find_bg = QPushButton(self.tr("Find Background"))
+        self.btn_find_bg.setToolTip(self.tr(
+            "Moves the gold background box to another dark 50 × 50 pixel patch at least 100 "
+            "pixels from the edges; each click tries a different patch."))
         self.btn_toggle = QPushButton(self.tr("Disable Auto-Stretch") if self.auto_stretch else self.tr("Enable Auto-Stretch"))
+        self.btn_toggle.setToolTip(self.tr(
+            "Brightens this preview so faint structure on linear data is visible. "
+            "Display only: the measurement always uses the unstretched pixels."))
 
         btn_row.addWidget(self.btn_apply)
         btn_row.addWidget(self.btn_cancel)
@@ -763,10 +894,10 @@ class RegionPickerDialog(QDialog):
         from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 
         zoom_row = QHBoxLayout()
-        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom Out"))
-        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
-        self.btn_zoom_100 = themed_toolbtn("zoom-original", "1:1")
-        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
+        self.btn_zoom_out = themed_toolbtn("zoom-out", self.tr("Zoom out (or roll the mouse wheel down over the image)"))
+        self.btn_zoom_in  = themed_toolbtn("zoom-in", self.tr("Zoom in (or roll the mouse wheel up over the image)"))
+        self.btn_zoom_100 = themed_toolbtn("zoom-original", self.tr("Zoom to 100%: one image pixel per screen pixel"))
+        self.btn_zoom_fit = themed_toolbtn("zoom-fit-best", self.tr("Fit the whole image in the window"))
 
         zoom_row.addWidget(self.btn_zoom_out)
         zoom_row.addWidget(self.btn_zoom_in)
@@ -779,7 +910,7 @@ class RegionPickerDialog(QDialog):
         # wiring
         self.btn_cancel.clicked.connect(self.close)
         self.btn_toggle.clicked.connect(self._toggle_autostretch)
-        self.btn_find_bg.clicked.connect(self._on_find_background)
+        self.btn_find_bg.clicked.connect(lambda _=False: self._on_find_background(reroll=True))
         self.btn_zoom_in.clicked.connect(lambda: self._zoom(1.25))
         self.btn_zoom_out.clicked.connect(lambda: self._zoom(0.8))
         self.btn_zoom_100.clicked.connect(self.zoom_100)
@@ -800,6 +931,7 @@ class RegionPickerDialog(QDialog):
         self.destroyed.connect(lambda _=None: self._cleanup_connections())
 
         self._pixmap_item = None
+        self._bg_tried: list[QRect] = []   # boxes Find Background has placed
         self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
         self._load_image()
         QTimer.singleShot(0, self.fit_to_view)
@@ -843,18 +975,24 @@ class RegionPickerDialog(QDialog):
 
 
     def _active_doc(self):
-        d = self.doc_manager.get_active_document()
-        return d if d is not None else self.doc
+        # The image this picker opened on: the outline, the background box
+        # and the stretch toggle all refer to it, whatever is active later.
+        if self.doc is not None:
+            return self.doc
+        return self.doc_manager.get_active_document()
 
     def _doc_image_float01(self) -> np.ndarray:
         doc = self._active_doc()
         img = getattr(doc, "image", None)
+        no_image = self.tr(
+            "Open an image first (File > Open, or drag a file onto SASpro), then click its "
+            "window so it is the active image.")
         if img is None:
-            raise ValueError("No active image.")
+            raise ValueError(no_image)
 
         img = np.asarray(img)
         if img.size == 0:
-            raise ValueError("No active image.")
+            raise ValueError(no_image)
 
         # normalize integers → [0,1]
         if img.dtype.kind in "ui":
@@ -953,6 +1091,9 @@ class RegionPickerDialog(QDialog):
             self.scene.clear()
             self._pixmap_item = self.scene.addPixmap(pix)
             self._pixmap_item.setPos(0, 0)
+            self._pixmap_item.setToolTip(self.tr(
+                "Hold the left mouse button and drag to outline the target. "
+                "Mouse wheel zooms at the cursor; use the scroll bars to move when zoomed in."))
         else:
             self._pixmap_item.setPixmap(pix)
             self._pixmap_item.setPos(0, 0)
@@ -1016,7 +1157,7 @@ class RegionPickerDialog(QDialog):
             self.fit_to_view()
 
     # ---------- background auto-box ----------
-    def _on_find_background(self):
+    def _on_find_background(self, reroll: bool = False):
         try:
             img = self._doc_image_float01()
 
@@ -1029,7 +1170,36 @@ class RegionPickerDialog(QDialog):
                 except Exception:
                     box = 50
 
-            x, y, w, h = auto_rect_box(img, box=box, margin=100)
+            if reroll and self.bg_item is not None:
+                # Clicked again: look somewhere else.  The search itself is
+                # repeatable (fixed seed), so every box placed so far, grown by
+                # half its size, is made bright and the search lands on the
+                # next-darkest patch.  The first placement stays the same one.
+                from setiastro.saspro.widgets.image_utils import rgb_mean_f32
+                self._bg_tried.append(self._scene_rect_to_qrect(self.bg_item.rect()))
+                lum = rgb_mean_f32(img)
+                hi = float(np.nanmax(lum)) if lum.size else 1.0
+                H, W = lum.shape
+                if H > 200 + 2 * box and W > 200 + 2 * box:
+                    # The 100 px edge margin too: the search pulls a minimum
+                    # found out there onto the margin, so every edge pick
+                    # would land on the same box.
+                    lum[:100, :] = hi
+                    lum[H - 100:, :] = hi
+                    lum[:, :100] = hi
+                    lum[:, W - 100:] = hi
+                for r in self._bg_tried:
+                    g = max(r.width(), r.height()) // 2
+                    lum[max(0, r.y() - g):r.y() + r.height() + g,
+                        max(0, r.x() - g):r.x() + r.width() + g] = hi
+                x, y, w, h = auto_rect_box(np.broadcast_to(lum[..., None], lum.shape + (3,)),
+                                           box=box, margin=100)
+                if any(QRect(x, y, w, h).intersects(r) for r in self._bg_tried):
+                    # nowhere new left: start over from the first placement
+                    self._bg_tried = []
+                    x, y, w, h = auto_rect_box(img, box=box, margin=100)
+            else:
+                x, y, w, h = auto_rect_box(img, box=box, margin=100)
             # (or auto_rect_50x50(img) if you want fixed behavior)
         except Exception as e:
             QMessageBox.warning(self, self.tr("Background"), str(e))
@@ -1148,8 +1318,10 @@ class RegionPickerDialog(QDialog):
                 if mode in ("Box", "Ellipse"):
                     self.target_rect_scene = QRectF(self._origin_scene, cur).normalized()
                     if self.target_rect_scene.width() < 10 or self.target_rect_scene.height() < 10:
-                        QMessageBox.warning(self, self.tr("Selection Too Small"), self.tr("Please draw a larger target selection."))
                         self._clear_target_items()
+                        point_at(self.view, self.tr(
+                            "That outline is too small. Drag a larger shape, at least 10 image "
+                            "pixels wide and high."))
                         return True
 
                     # finalize pen
@@ -1161,8 +1333,10 @@ class RegionPickerDialog(QDialog):
                 else:  # Freehand
                     # close path and finalize
                     if self._path.elementCount() < 10:
-                        QMessageBox.warning(self, self.tr("Selection Too Small"), self.tr("Freehand selection too small."))
                         self._clear_target_items()
+                        point_at(self.view, self.tr(
+                            "That outline is too short. Keep the left mouse button held and "
+                            "trace all the way round the object before letting go."))
                         return True
                     self._path.closeSubpath()
                     if self._path_item is not None:
@@ -1197,7 +1371,9 @@ class RegionPickerDialog(QDialog):
     def _on_use_target(self):
         mask = self._target_mask()
         if mask is None or int(mask.sum()) < 25:
-            QMessageBox.warning(self, self.tr("No Target"), self.tr("Draw a target selection first."))
+            point_at(self.view, self.tr(
+                "Draw the target first: hold the left mouse button and drag over the object on "
+                "this image, then click Use Target."))
             return
 
         # background is whatever is drawn (gold); if missing, recompute
@@ -1229,6 +1405,8 @@ class RegionPickerDialog(QDialog):
             # (optional but recommended) also pass bg as mask if you add the setter
             if hasattr(parent, "set_background_rect"):
                 parent.set_background_rect(bgq)
+            if hasattr(parent, "set_target_doc"):
+                parent.set_target_doc(self._active_doc())
 
             # convenience: update label if present
             if hasattr(parent, "lbl_info"):

@@ -35,10 +35,11 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 
 # bring in your existing helpers/classes from the snippet you posted
 # (we assume they live next to this file or already in pro/)
-from .plate_solver import plate_solve_doc_inplace
+from .plate_solver import plate_solve_doc_inplace, offer_solver_fix
 from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
 from astropy.wcs import WCS
 from .plate_solver import _seed_header_from_meta, _solve_numpy_with_fallback
@@ -94,6 +95,8 @@ class PreviewPane(QWidget):
         # the scrollable image area
         self.image_label  = QLabel()
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.image_label.setToolTip(self.tr(
+            "Drag to pan. Mouse wheel zooms at the cursor; hold Ctrl or Shift for finer steps."))
         self.scroll_area  = QScrollArea()
         self.scroll_area.setWidget(self.image_label)
         self.scroll_area.setWidgetResizable(True)
@@ -104,6 +107,7 @@ class PreviewPane(QWidget):
         self.zoom_slider = QSlider(Qt.Orientation.Horizontal)
         self.zoom_slider.setRange(1, 400)
         self.zoom_slider.setValue(100)
+        self.zoom_slider.setToolTip(self.tr("Preview zoom, from 1% to 400%. The mouse wheel over the preview also zooms."))
         self.zoom_slider.valueChanged.connect(self.on_zoom_changed)
 
         self.zoom_in_btn  = themed_toolbtn("zoom-in", self.tr("Zoom In"))
@@ -114,6 +118,9 @@ class PreviewPane(QWidget):
         self.fit_btn.clicked .connect(self.fit_to_view)        
 
         self.stretch_btn  = QPushButton(self.tr("AutoStretch"))
+        self.stretch_btn.setToolTip(self.tr(
+            "Brightens this preview so faint stars show; click again to turn it off. "
+            "Display only: measurements always use the unstretched image."))
         self.stretch_btn.clicked.connect(self.toggle_stretch)
 
         zl = QHBoxLayout()
@@ -4285,6 +4292,9 @@ class SurfaceDialog(QDialog):
         self._btn_toggle = None
         if self._rgb_ticks is not None:
             self._btn_toggle = QPushButton(self.tr("Show axis ticks"))
+            self._btn_toggle.setToolTip(self.tr(
+                "Switches between the color map and the image with short ticks along the "
+                "direction the stars are stretched in each area."))
             self._btn_toggle.setCheckable(True)
             self._btn_toggle.clicked.connect(self._toggle_ticks)
 
@@ -4500,7 +4510,9 @@ class DistortionGridDialog(QDialog):
             stars = stars[order]
 
         if stars is None or len(stars) < 10:
-            QMessageBox.warning(self, self.tr("Distortion"), self.tr("Not enough stars found."))
+            QMessageBox.warning(self, self.tr("Distortion"), self.tr(
+                "Fewer than 10 stars were found, too few to map distortion. "
+                "Try an image with more stars, such as a longer sub."))
             self.reject()
             return
 
@@ -4559,8 +4571,14 @@ class DistortionGridDialog(QDialog):
 
         # — 6) controls: warp slider + Unwarp hook —
         ctrl = QHBoxLayout()
-        ctrl.addWidget(QLabel(self.tr("Grid warp:")))
+        warp_tip = self.tr(
+            "Exaggerates the drawn distortion so it can be seen; ×1 is true size. "
+            "The arcsecond labels always give the real values.")
+        lbl_warp = QLabel(self.tr("Grid warp:"))
+        lbl_warp.setToolTip(warp_tip)
+        ctrl.addWidget(lbl_warp)
         self._amp_slider = QSlider(Qt.Orientation.Horizontal)
+        self._amp_slider.setToolTip(warp_tip)
         self._amp_slider.setRange(0, 200)
         self._amp_slider.setValue(int(round(init_amp)))
         self._amp_slider.setMinimumWidth(160)
@@ -4946,6 +4964,20 @@ class ImagePeekerDialogPro(QDialog):
         # factory snapshot, at the end of __init__.
         self.pixel_size_input.setValue(4.8); self.focal_length_input.setValue(800.0); self.aperture_input.setValue(100.0)
 
+        # What each optics field is for; _fill_optics_from_image adds where
+        # the value came from.
+        self._optics_tips = {
+            "pixel_size_um": self.tr(
+                "Camera pixel size in microns, as binned. Sets the image scale and the micron "
+                "results of Tilt and Focal Plane Analysis."),
+            "focal_length_mm": self.tr(
+                "Telescope focal length in mm, including any reducer or barlow. With pixel size it "
+                "sets the image scale; with aperture, the focal ratio."),
+            "aperture_mm": self.tr(
+                "Telescope aperture in mm. With focal length it gives the focal ratio used by "
+                "Tilt Analysis and the Focal Plane diagnosis."),
+        }
+
         # The image's own pixel size / focal length / aperture win over the
         # remembered ones. They are not remembered in turn (_remember_optics):
         # the remembered values are what YOU typed, for images that carry none.
@@ -4963,17 +4995,33 @@ class ImagePeekerDialogPro(QDialog):
             "Median FWHM, star count and eccentricity of the stars in each panel"))
         self.stats_chk.setChecked(True)
 
+        def _tipped(text, tip, *widgets):
+            lab = QLabel(text)
+            lab.setToolTip(tip)
+            for w_ in widgets:
+                w_.setToolTip(tip)
+            return lab
+
         row = 0
-        gl.addWidget(QLabel(self.tr("Grid size:")), row, 0); gl.addWidget(self.grid_spin, row, 1); row += 1
-        gl.addWidget(QLabel(self.tr("Panel size:")), row, 0)
+        gl.addWidget(_tipped(self.tr("Grid size:"), self.tr(
+            "Panels across and down. 3 shows the four corners, the four edge centers and the "
+            "middle of the image."), self.grid_spin), row, 0)
+        gl.addWidget(self.grid_spin, row, 1); row += 1
+        gl.addWidget(_tipped(self.tr("Panel size:"), self.tr(
+            "Size of each panel in image pixels. Raise it when panels hold too few stars. "
+            "Typical 256."), self.panel_slider), row, 0)
         pr = QHBoxLayout(); pr.addWidget(self.panel_slider, 1); pr.addWidget(self.panel_value_label)
         gl.addLayout(pr, row, 1); row += 1
-        gl.addWidget(QLabel(self.tr("Separation:")), row, 0)
+        gl.addWidget(_tipped(self.tr("Separation:"), self.tr(
+            "Gap between the panels in the preview, in pixels."), self.sep_slider), row, 0)
         sr = QHBoxLayout(); sr.addWidget(self.sep_slider, 1); sr.addWidget(self.sep_value_label)
         gl.addLayout(sr, row, 1); row += 1
-        gl.addWidget(QLabel(self.tr("Pixel size (µm):")), row, 0); gl.addWidget(self.pixel_size_input, row, 1); row += 1
-        gl.addWidget(QLabel(self.tr("Focal length (mm):")), row, 0); gl.addWidget(self.focal_length_input, row, 1); row += 1
-        gl.addWidget(QLabel(self.tr("Aperture (mm):")), row, 0); gl.addWidget(self.aperture_input, row, 1); row += 1
+        gl.addWidget(_tipped(self.tr("Pixel size (µm):"), self._optics_tips["pixel_size_um"]), row, 0)
+        gl.addWidget(self.pixel_size_input, row, 1); row += 1
+        gl.addWidget(_tipped(self.tr("Focal length (mm):"), self._optics_tips["focal_length_mm"]), row, 0)
+        gl.addWidget(self.focal_length_input, row, 1); row += 1
+        gl.addWidget(_tipped(self.tr("Aperture (mm):"), self._optics_tips["aperture_mm"]), row, 0)
+        gl.addWidget(self.aperture_input, row, 1); row += 1
         gl.addWidget(self.optics_note, row, 0, 1, 2); row += 1
         gl.addWidget(QLabel(self.tr("Image scale:")), row, 0); gl.addWidget(self.scale_value_label, row, 1); row += 1
         gl.addWidget(self.stats_chk, row, 0, 1, 2); row += 1
@@ -4983,14 +5031,19 @@ class ImagePeekerDialogPro(QDialog):
         from PyQt6.QtWidgets import QTabWidget
         self.preview_pane = PreviewPane()
         analysis_row = QHBoxLayout()
-        analysis_row.addWidget(QLabel(self.tr("Analysis:")))
         self.analysis_combo = QComboBox()
+        analysis_row.addWidget(_tipped(self.tr("Analysis:"), self.tr(
+            "Tilt: sensor tilt in microns from star sizes. Focal Plane: maps star size, shape and "
+            "direction across the frame. Astrometric Distortion: maps lens distortion, plate solving first if needed."),
+            self.analysis_combo))
         self.analysis_combo.addItem(self.tr("None"), "None")
         self.analysis_combo.addItem(self.tr("Tilt Analysis"), "Tilt Analysis")
         self.analysis_combo.addItem(self.tr("Focal Plane Analysis"), "Focal Plane Analysis")
         self.analysis_combo.addItem(self.tr("Astrometric Distortion Analysis"), "Astrometric Distortion Analysis")
         analysis_row.addWidget(self.analysis_combo)
         self.analyze_btn = QPushButton(self.tr("Analyze"))
+        self.analyze_btn.setToolTip(self.tr(
+            "Runs the analysis picked in the list on the whole image. Results open in their own windows."))
         analysis_row.addWidget(self.analyze_btn)
         analysis_row.addStretch(1)
 
@@ -5071,16 +5124,19 @@ class ImagePeekerDialogPro(QDialog):
         spins = (("pixel_size_um", self.pixel_size_input, "pixel_um", "pixel_key"),
                  ("focal_length_mm", self.focal_length_input, "focal_mm", "focal_key"),
                  ("aperture_mm", self.aperture_input, "aperture_mm", "aperture_key"))
+        tips = getattr(self, "_optics_tips", {}) or {}
         for skey, spin, vkey, kkey in spins:
+            base = tips.get(skey, "")
+            base = (base + "\n") if base else ""
             v = info.get(vkey)
             if v is None:
-                spin.setToolTip(self.tr("Not recorded in the image: your last value."))
+                spin.setToolTip(base + self.tr("Not recorded in the image: your last value."))
                 continue
             spin.blockSignals(True)
             spin.setValue(float(v))
             spin.blockSignals(False)
             self._optics_from_image[skey] = float(spin.value())
-            spin.setToolTip(self.tr("From the image header ({0}).").format(info.get(kkey)))
+            spin.setToolTip(base + self.tr("From the image header ({0}).").format(info.get(kkey)))
 
     def _remember_optics(self, s):
         """Save the optics fields, except values that came from the image unedited."""
@@ -5495,6 +5551,9 @@ class ImagePeekerDialogPro(QDialog):
         if mode_key == "None":
             self._set_busy(False, "")
             self._refresh_mosaic()
+            point_at(self.analysis_combo, self.tr(
+                "Pick an analysis in this list first (Tilt, Focal Plane or Astrometric Distortion), "
+                "then click Analyze."))
             return
         # Guard against re-entrancy while a worker is running.
         if getattr(self, "_analysis_worker", None) is not None:
@@ -5503,7 +5562,7 @@ class ImagePeekerDialogPro(QDialog):
         # Give the busy cursor a chance to render before we spin up the worker.
         QTimer.singleShot(0, lambda: self._run_analysis_dispatch(mode_key))
 
-    def _run_analysis_dispatch(self, mode: str):
+    def _run_analysis_dispatch(self, mode: str, _resolved: bool = False):
         """
         Route analysis modes. SEP-based analyses (Focal Plane, Tilt) run in a
         background QThread so the GUI stays responsive; the plate-solve /
@@ -5551,13 +5610,18 @@ class ImagePeekerDialogPro(QDialog):
 
                 # If we truly have no WCS, plate-solve
                 if hdr is None or not WCS(hdr, naxis=2, relax=True).has_celestial:
-                    ok, hdr_or_err = plate_solve_doc_inplace(
-                        parent=self, doc=self._coerce_doc(self.document), settings=self.settings
-                    )
-                    if not ok:
-                        QMessageBox.warning(self, self.tr("Plate Solve"),
-                                            self.tr("ASTAP/Astrometry failed:\n{0}").format(hdr_or_err))
-                        return
+                    while True:
+                        ok, hdr_or_err = plate_solve_doc_inplace(
+                            parent=self, doc=self._coerce_doc(self.document), settings=self.settings
+                        )
+                        if ok:
+                            break
+                        # A solver that is not set up: offer to set it up and
+                        # solve again, or open the Plate Solver.
+                        self._set_busy_cursor(False)
+                        if offer_solver_fix(self, self.settings, str(hdr_or_err),
+                                            open_solver=True) != "retry":
+                            return
 
                     if isinstance(hdr_or_err, fits.Header):
                         doc = self._coerce_doc(self.document)
@@ -5584,12 +5648,47 @@ class ImagePeekerDialogPro(QDialog):
                 has_sip = (any(k.startswith("A_") for k in hdr.keys())
                            and any(k.startswith("B_") for k in hdr.keys()))
                 if not has_sip:
-                    QMessageBox.warning(
+                    self._set_busy_cursor(False)
+                    if _resolved:
+                        QMessageBox.warning(
+                            self, self.tr("No Distortion Model"),
+                            self.tr("The new plate solution has no distortion terms "
+                                    "(SIP) either, so there is no distortion to map. "
+                                    "The in-house Gaia solver fits them only when it "
+                                    "finds enough stars across the frame."))
+                        return
+                    from setiastro.saspro.widgets.action_prompt import Action, ask_action
+                    choice = ask_action(
                         self, self.tr("No Distortion Model"),
-                        self.tr("This image has a valid WCS, but no SIP distortion terms (A_*, B_*).\n"
-                                "Astrometric distortion analysis requires a SIP-enabled solve.\n\n"
-                                "Re-solve with distortion fitting enabled in ASTAP.")
-                    )
+                        self.tr("This image is plate solved, but its solution has no "
+                                "distortion terms (SIP, the A_* and B_* cards), and "
+                                "Astrometric Distortion Analysis maps exactly those."),
+                        [Action("resolve", self.tr("Re-solve and Retry"), "recommended",
+                                self.tr("Solves the image again (the in-house Gaia solver "
+                                        "fits the distortion when it finds enough stars), "
+                                        "then runs this analysis again.")),
+                         Action("open", self.tr("Open the Plate Solver"), "advanced",
+                                self.tr("Opens the Plate Solver window, to pick the "
+                                        "solver and its settings yourself."))])
+                    if choice == "open":
+                        from .plate_solver import _solver_main_window
+                        act = getattr(_solver_main_window(self), "act_plate_solve", None)
+                        if act is not None:
+                            act.trigger()
+                    elif choice == "resolve":
+                        doc = self._coerce_doc(self.document)
+                        while True:
+                            ok, res = plate_solve_doc_inplace(
+                                parent=self, doc=doc, settings=self.settings)
+                            if ok:
+                                break
+                            if offer_solver_fix(self, self.settings, str(res),
+                                                open_solver=True) != "retry":
+                                return
+                        self._image_optics_info = _image_optics(self._arr_and_meta()[1])
+                        self._update_scale_label()
+                        self._show_panel_stats()
+                        self._run_analysis_dispatch(mode, _resolved=True)
                     return
 
                 asp = _arcsec_per_pix_from_header(hdr, fallback_px_um=ps_um, fallback_fl_mm=fl_mm)
@@ -5619,12 +5718,13 @@ class ImagePeekerDialogPro(QDialog):
                     QMessageBox.warning(
                         self, self.tr("Focal Plane Analysis"),
                         self.tr("Not enough well-shaped stars for a reliable "
-                                "focal-plane fit. Try lowering the SNR threshold "
-                                "or using a longer sub with more detections."))
+                                "focal-plane fit. Try an image with more stars, "
+                                "such as a longer sub."))
                 elif mode == "Tilt Analysis":
                     QMessageBox.warning(
                         self, self.tr("Tilt Analysis"),
-                        self.tr("Not enough stars for a reliable tilt fit."))
+                        self.tr("Not enough stars for a reliable tilt fit. "
+                                "Try an image with more stars, such as a longer sub."))
                 return
 
             if mode == "Focal Plane Analysis":

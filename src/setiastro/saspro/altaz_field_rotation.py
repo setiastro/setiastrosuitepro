@@ -215,12 +215,23 @@ class AltAzFieldRotationDialog(QDialog):
             e.returnPressed.connect(self._calculate)
             return e
 
-        grid.addWidget(QLabel(self.tr("Altitude (°):")),  0, 0, Qt.AlignmentFlag.AlignRight)
+        alt_tip = self.tr("Target altitude in degrees, 0 to 89.9. Higher = faster rotation, so shorter "
+                          "exposures. Used for the single-point result; a target from What's In My Sky "
+                          "uses its whole night track.")
+        lbl_alt = QLabel(self.tr("Altitude (°):"))
+        lbl_alt.setToolTip(alt_tip)
+        grid.addWidget(lbl_alt,  0, 0, Qt.AlignmentFlag.AlignRight)
         self._alt_edit = _le(self.tr("e.g. 45.0"))
+        self._alt_edit.setToolTip(alt_tip)
         grid.addWidget(self._alt_edit, 0, 1)
 
-        grid.addWidget(QLabel(self.tr("Azimuth (°):")),   0, 2, Qt.AlignmentFlag.AlignRight)
+        az_tip = self.tr("Target azimuth in degrees from north through east (0 = N, 90 = E, 180 = S, "
+                         "270 = W). Rotation is fastest toward north or south and zero due east or west.")
+        lbl_az = QLabel(self.tr("Azimuth (°):"))
+        lbl_az.setToolTip(az_tip)
+        grid.addWidget(lbl_az,   0, 2, Qt.AlignmentFlag.AlignRight)
         self._az_edit = _le("0–360")
+        self._az_edit.setToolTip(az_tip)
         grid.addWidget(self._az_edit, 0, 3)
 
         az_hint = QLabel(self.tr("<small>0=N  90=E  180=S  270=W</small>"))
@@ -233,8 +244,13 @@ class AltAzFieldRotationDialog(QDialog):
         self._equipment = EquipmentPicker(self, settings=self._settings)
         grid.addWidget(self._equipment, 1, 1, 1, 4)
 
-        grid.addWidget(QLabel(self.tr("Max corner pixels:")),  2, 0, Qt.AlignmentFlag.AlignRight)
+        tol_tip = self.tr("How far a corner star may drift during one exposure, in pixels. The allowed "
+                          "exposure grows with it: 2 px allows twice as long as 1 px.")
+        lbl_tol = QLabel(self.tr("Max corner pixels:"))
+        lbl_tol.setToolTip(tol_tip)
+        grid.addWidget(lbl_tol,  2, 0, Qt.AlignmentFlag.AlignRight)
         self._tol_edit = _le(self.tr("default: 1"))
+        self._tol_edit.setToolTip(tol_tip)
         self._tol_edit.setText("1")
         grid.addWidget(self._tol_edit, 2, 1)
 
@@ -251,6 +267,9 @@ class AltAzFieldRotationDialog(QDialog):
         calc_btn = QPushButton(self.tr("Calculate"))
         calc_btn.setFixedHeight(32)
         calc_btn.setDefault(True)
+        calc_btn.setToolTip(self.tr("Works out the longest exposure before corner stars trail. With a target "
+                                    "from What's In My Sky it samples the whole astronomical night. Enter in "
+                                    "any field does the same."))
         calc_btn.clicked.connect(self._calculate)
         btn_row.addStretch()
         btn_row.addWidget(calc_btn)
@@ -308,6 +327,8 @@ class AltAzFieldRotationDialog(QDialog):
             self._night_plot.getAxis("bottom").setTicks([ticks])
             self._night_plot.setLabel("bottom", self.tr("Local Time (h)"))
             self._night_plot.setLabel("left",   self.tr("Max Exposure (s)"))
+            self._night_plot.setToolTip(self.tr("Drag to pan, scroll the wheel to zoom, right-click for "
+                                                "View All and Export."))
             pt_lay.addWidget(self._night_plot, 1)
 
             self._night_plot_hint = QLabel(
@@ -348,11 +369,11 @@ class AltAzFieldRotationDialog(QDialog):
     def _parse_float(self, edit: QLineEdit, name: str) -> float:
         txt = edit.text().strip()
         if not txt:
-            raise ValueError(f"{name} is empty")
+            raise ValueError(self.tr("{0} is empty").format(name))
         try:
             return float(txt)
         except ValueError:
-            raise ValueError(f"'{txt}' is not a valid number for {name}")
+            raise ValueError(self.tr("'{0}' is not a valid number for {1}").format(txt, name))
 
     def _calculate(self):
         while self._result_grid.count():
@@ -360,25 +381,53 @@ class AltAzFieldRotationDialog(QDialog):
             if item.widget():
                 item.widget().deleteLater()
 
+        # A missing input: say so in the badge and take the user to the field.
+        def _need(widget, msg):
+            from setiastro.saspro.widgets.guide_hint import point_at
+            self._result_badge.setText(f"⚠  {msg}")
+            self._result_badge.setStyleSheet("color: orange;")
+            point_at(widget, msg)
+
+        if not self._alt_edit.text().strip():
+            _need(self._alt_edit, self.tr("Type the target's altitude in degrees (0 to 89.9), then press Enter."))
+            return
+        if not self._az_edit.text().strip():
+            _need(self._az_edit, self.tr("Type the target's azimuth in degrees (0 = north, 90 = east), "
+                                         "then press Enter."))
+            return
+        if self._equipment.profile() is None:
+            _need(getattr(self._equipment, "btn_edit", self._equipment),
+                  self.tr("Click Edit… to add your telescope and camera (focal length, pixel size and "
+                          "sensor size), then click Calculate."))
+            return
+        if not self._tol_edit.text().strip():
+            _need(self._tol_edit, self.tr("Type how many pixels a corner star may drift, for example 1, "
+                                          "then press Enter."))
+            return
+
         try:
-            alt = self._parse_float(self._alt_edit, "Altitude")
-            az  = self._parse_float(self._az_edit,  "Azimuth")
+            alt = self._parse_float(self._alt_edit, self.tr("Altitude"))
+            az  = self._parse_float(self._az_edit,  self.tr("Azimuth"))
             prof = self._equipment.profile()
             if prof is None:
                 raise ValueError(self.tr("Choose your equipment (Edit… adds a profile)"))
             fl  = prof["focal_mm"]
             px  = prof["pixel_um"]
             sw, sh = sensor_mm(prof)
-            tol = self._parse_float(self._tol_edit, "Max corner pixels")
+            tol = self._parse_float(self._tol_edit, self.tr("Max corner pixels"))
 
             if not (0.0 <= alt < 90.0):
-                raise ValueError("Altitude must be 0°–89.9° (zenith singularity at 90°)")
+                raise ValueError(self.tr("Altitude must be between 0° and 89.9°: field rotation can't be "
+                                         "computed straight overhead (90°)."))
             if not (0.0 <= az <= 360.0):
-                raise ValueError("Azimuth must be 0°–360°")
+                raise ValueError(self.tr("Azimuth must be between 0° and 360°."))
             if px <= 0 or sw <= 0 or sh <= 0 or fl <= 0:
-                raise ValueError("Focal length, sensor dimensions and pixel pitch must be > 0")
+                _need(getattr(self._equipment, "btn_edit", self._equipment),
+                      self.tr("The equipment profile needs a focal length, sensor size and "
+                              "pixel size above 0. Click Edit… to fix it."))
+                return
             if tol <= 0:
-                raise ValueError("Tolerance must be > 0")
+                raise ValueError(self.tr("Max corner pixels must be above 0."))
 
         except ValueError as e:
             self._result_badge.setText(f"⚠  {e}")
@@ -481,8 +530,10 @@ class AltAzFieldRotationDialog(QDialog):
             _row(self.tr("Max exposure at entered Alt/Az:"), _t_str(t), row_offset, bold=True)
             row_offset += 1
             note = QLabel(self.tr(
-                "<small><i>No target RA/Dec available — showing single-point result at "
-                "entered Alt/Az.  Select an object in WIMS to get nightly stats.</i></small>"))
+                "<small><i>No target RA/Dec, so this is a single-point result at the Alt/Az entered "
+                "above. For stats over the whole night, select the object in What's In My Sky's "
+                "results, then click Alt/Az Field Rotation… there (or right-click the row and choose "
+                "Field Rotation…).</i></small>"))
             note.setWordWrap(True)
             note.setStyleSheet("color: palette(placeholderText); font-size: 10px;")
             self._result_grid.addWidget(note, row_offset, 0, 1, 2)
@@ -563,8 +614,8 @@ class AltAzFieldRotationDialog(QDialog):
 
         if None in (ra_deg, dec_deg, date_str, tz_name):
             self._night_plot_hint.setText(self.tr(
-                "No target RA/Dec or date available — "
-                "open via the WIMS object list for a full night curve."))
+                "No target RA/Dec or date. For a night curve, select the object in What's In My "
+                "Sky's results, then click Alt/Az Field Rotation… there."))
             return
 
         # ── Ephemeris — the same noon-to-noon window as _compute_alt_curve ─

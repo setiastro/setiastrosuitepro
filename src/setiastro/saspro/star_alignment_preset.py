@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
     QLabel, QProgressBar, QApplication, QGroupBox,
 )
 from PyQt6.QtCore import Qt, QCoreApplication
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
@@ -230,10 +231,16 @@ class StarAlignmentPresetDialog(QDialog):
         self.cmb_mode = QComboBox()
         self.cmb_mode.addItems(["active", "view_name", "file"])
         self.cmb_mode.setCurrentText(str(init.get("ref_mode", "active")).lower())
+        self.cmb_mode.setToolTip(self.tr(
+            "Where the reference comes from when the shortcut runs: active = the active image; "
+            "view_name = the open image named below; file = the image file below."))
 
         self.edt_name = QLineEdit()
         self.edt_name.setPlaceholderText(self.tr("Exact view title (case-insensitive)"))
         self.edt_name.setText(str(init.get("ref_name", "")))
+        self.edt_name.setToolTip(self.tr(
+            "Title of the open image to use as the reference. Case is ignored and the start of "
+            "the title is enough. Click Pick… to choose from the open images."))
         # Pick-from-list shortcut — the typing-only field was annoying when
         # the view's visible title has long project-specific prefixes or
         # unicode decorations. Clicking "Pick…" pops a chooser that lists
@@ -252,6 +259,8 @@ class StarAlignmentPresetDialog(QDialog):
         self.edt_file = QLineEdit()
         self.edt_file.setPlaceholderText("/absolute/path/to/reference.fits|fit|xisf|tif")
         self.edt_file.setText(str(init.get("ref_file", "")))
+        self.edt_file.setToolTip(self.tr(
+            "Full path of the reference image file. Click Browse… to choose it."))
         self.btn_browse = QPushButton(self.tr("Browse…"))
         def _pick_file():
             p, _ = QFileDialog.getOpenFileName(self, self.tr("Choose reference file"), "",
@@ -262,11 +271,16 @@ class StarAlignmentPresetDialog(QDialog):
 
         self.chk_overwrite = QCheckBox(self.tr("Overwrite target view"))
         self.chk_overwrite.setChecked(bool(init.get("overwrite", False)))
+        self.chk_overwrite.setToolTip(self.tr(
+            "Ticked: replace the pixels of the image the shortcut is dropped on. Unticked: open "
+            "the aligned result as a new view."))
 
         self.spin_down = QSpinBox()
         self.spin_down.setRange(1, 8)
         self.spin_down.setValue(int(init.get("downsample", 2)))
-        self.spin_down.setToolTip(self.tr("Downsample factor during transform solve (speed vs precision)"))
+        self.spin_down.setToolTip(self.tr(
+            "Stars are matched on a copy shrunk by this factor. Higher = faster, less precise; "
+            "1 = full size, default 2."))
 
         # ---- Advanced alignment settings (parity with the live Star
         # Alignment dialog, minus Trial Detect — this is a static-preset
@@ -306,10 +320,8 @@ class StarAlignmentPresetDialog(QDialog):
                 _DEFAULT_ALIGN_SETTINGS["model"])).lower(), 0)
         )
         self.cmb_model.setToolTip(self.tr(
-            "Transform model for the final warp.\n"
-            " • Affine: fast; good for well-matched optics.\n"
-            " • Homography: handles perspective shear / meridian flips.\n"
-            " • Polynomial 3/4: fits radial / mild field distortion."
+            "Shape of the fitted transform. Saved in the preset, but a shortcut run currently "
+            "ignores it and always fits shift, rotation and scale."
         ))
 
         self.spin_det_sigma = QDoubleSpinBox()
@@ -346,7 +358,8 @@ class StarAlignmentPresetDialog(QDialog):
         self.spin_h_reproj.setValue(float(init.get("h_reproj",
             _DEFAULT_ALIGN_SETTINGS["h_reproj"])))
         self.spin_h_reproj.setToolTip(self.tr(
-            "RANSAC inlier threshold (px). ONLY used when Model = Homography."
+            "Match tolerance in pixels for Homography fits. Saved in the preset, but a shortcut "
+            "run currently ignores it."
         ))
 
         self.spin_limit_stars = QSpinBox()
@@ -354,8 +367,8 @@ class StarAlignmentPresetDialog(QDialog):
         self.spin_limit_stars.setValue(int(init.get("limit_stars",
             _DEFAULT_ALIGN_SETTINGS["limit_stars"])))
         self.spin_limit_stars.setToolTip(self.tr(
-            "Hard cap on stars used for matching per frame. Reserved for parity\n"
-            "with Stacking Suite — astroalign honours max_control_points above."
+            "Cap on stars used per frame. Saved in the preset, but a shortcut run currently "
+            "ignores it; Max control points sets how many matches it uses."
         ))
 
         self.spin_min_fwhm = QDoubleSpinBox()
@@ -364,8 +377,8 @@ class StarAlignmentPresetDialog(QDialog):
         self.spin_min_fwhm.setValue(float(init.get("min_fwhm",
             _DEFAULT_ALIGN_SETTINGS["min_fwhm"])))
         self.spin_min_fwhm.setToolTip(self.tr(
-            "Reject detections narrower than this FWHM (filters hot pixels\n"
-            "and cosmic ray hits). Parity with Stacking Suite."
+            "Detections narrower than this are rejected as hot pixels. Saved in the preset, but "
+            "a shortcut run currently ignores it."
         ))
 
         self.spin_max_ellip = QDoubleSpinBox()
@@ -374,9 +387,8 @@ class StarAlignmentPresetDialog(QDialog):
         self.spin_max_ellip.setValue(float(init.get("max_ellipticity",
             _DEFAULT_ALIGN_SETTINGS["max_ellipticity"])))
         self.spin_max_ellip.setToolTip(self.tr(
-            "Reject detections more elliptical than this (1 - b/a).\n"
-            "Lower = strict (rejects slightly trailed stars). Parity with\n"
-            "Stacking Suite."
+            "Detections more elongated than this (1 - b/a) are rejected. Saved in the preset, "
+            "but a shortcut run currently ignores it."
         ))
 
         lay = QFormLayout(self)
@@ -407,6 +419,9 @@ class StarAlignmentPresetDialog(QDialog):
         # has non-default advanced values see the group auto-open — see
         # _advanced_has_overrides below.
         self.grp_advanced.setChecked(self._advanced_has_overrides(init))
+        self.grp_advanced.setToolTip(self.tr(
+            "Tick to edit these settings. The values are saved in the preset whether or not "
+            "this is ticked."))
         _agl = QFormLayout(self.grp_advanced)
         _agl.setContentsMargins(10, 6, 10, 6)
         _agl.setVerticalSpacing(4)
@@ -420,6 +435,25 @@ class StarAlignmentPresetDialog(QDialog):
         _agl.addRow(self.tr("Max ellipticity:"),            self.spin_max_ellip)
         _agl.addRow(self.tr("Homog. RANSAC reproj (px):"),  self.spin_h_reproj)
         lay.addRow(self.grp_advanced)
+
+        # Each row label carries its control's tooltip too.
+        for _form, _field, _tip_from in (
+                (lay, self.cmb_mode, self.cmb_mode),
+                (lay, row_name, self.edt_name),
+                (lay, rowf, self.edt_file),
+                (lay, self.spin_down, self.spin_down),
+                (_agl, self.cmb_method, self.cmb_method),
+                (_agl, self.cmb_model, self.cmb_model),
+                (_agl, self.spin_det_sigma, self.spin_det_sigma),
+                (_agl, self.spin_min_area, self.spin_min_area),
+                (_agl, self.spin_maxcp, self.spin_maxcp),
+                (_agl, self.spin_limit_stars, self.spin_limit_stars),
+                (_agl, self.spin_min_fwhm, self.spin_min_fwhm),
+                (_agl, self.spin_max_ellip, self.spin_max_ellip),
+                (_agl, self.spin_h_reproj, self.spin_h_reproj)):
+            _lab = _form.labelForField(_field)
+            if _lab is not None:
+                _lab.setToolTip(_tip_from.toolTip())
 
         # Enable/disable Advanced fields that only apply to certain Method
         # choices. Mirrors the live dialog's behaviour so the UI feels the
@@ -496,31 +530,36 @@ class StarAlignmentPresetDialog(QDialog):
         """
         app = _find_main_window(self)
         if app is None:
-            QMessageBox.information(
-                self, self.tr("Pick View"),
-                self.tr("Cannot enumerate open views from here — the preset dialog "
-                        "doesn't have a path to the main window.\n\n"
-                        "Type the view's exact title in the field instead.")
-            )
+            self.cmb_mode.setCurrentText("view_name")
+            point_at(self.edt_name, self.tr(
+                "The list of open images can't be read from here. Type the reference image's "
+                "title in this field instead."))
             return
 
         views = [(t, d) for (t, d, _sw) in _iter_views_with_titles(app)
                  if d is not None and getattr(d, "image", None) is not None]
         if not views:
-            QMessageBox.information(
-                self, self.tr("No Views"),
-                self.tr("No open views have image data available to use as a reference.\n\n"
-                        "Open an image first, then try again.")
-            )
+            # Offer File > Open (the main window's prompt); with an image
+            # open, show this picker again.
+            prompt = getattr(app, "_prompt_open_image", None)
+            if callable(prompt):
+                if prompt(self.tr("Star Alignment")):
+                    return self._pick_view()
+                return
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No Views"))
             return
 
         dlg = QDialog(self)
         dlg.setWindowTitle(self.tr("Pick Reference View"))
         dlg.setMinimumWidth(380)
         vb = QVBoxLayout(dlg)
-        vb.addWidget(QLabel(self.tr(
-            "Select which open view should be the reference image:"
-        )))
+        _hint = QLabel(self.tr(
+            "Select which open view should be the reference image. "
+            "Double-click a view to pick it at once."
+        ))
+        _hint.setWordWrap(True)
+        vb.addWidget(_hint)
 
         lst = QListWidget(dlg)
         lst.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -667,7 +706,9 @@ def run_star_alignment_via_preset(app, preset: dict, target_doc) -> None:
             path = pp.get("ref_file") or ""
             _progress.phase(_tr("Loading reference file: {0}").format(os.path.basename(path) if path else _tr('(unset)')))
             if not path or not os.path.exists(path):
-                raise RuntimeError("Reference file does not exist.")
+                raise RuntimeError(_tr(
+                    "The reference file was not found: {0}\n\nRight-click the shortcut, choose "
+                    "Edit Preset… and pick the reference file again.").format(path or _tr("(unset)")))
             ref, _, _, _ = load_image(path)
             if ref is None:
                 raise RuntimeError("Failed to load reference file.")
@@ -679,13 +720,17 @@ def run_star_alignment_via_preset(app, preset: dict, target_doc) -> None:
             raw_name = (pp.get("ref_name") or "").strip()
             _progress.phase(_tr("Resolving reference view: {0}").format(raw_name or _tr('(unset)')))
             if not raw_name:
-                raise RuntimeError("Reference view name is empty.")
+                raise RuntimeError(_tr(
+                    "The preset names no reference view. Right-click the shortcut, choose "
+                    "Edit Preset… and click Pick… to choose one."))
 
             ref_doc, seen_titles = _resolve_ref_doc_by_view_name(app, raw_name)
             if ref_doc is None or getattr(ref_doc, "image", None) is None:
                 # helpful error includes visible open view titles (no glyphs/exts)
-                opts = ", ".join(os.path.splitext(t)[0] for t in seen_titles) if seen_titles else "(no open views)"
-                raise RuntimeError(f"Reference view '{raw_name}' not found.\nOpen views: {opts}")
+                opts = ", ".join(os.path.splitext(t)[0] for t in seen_titles) if seen_titles else _tr("(no open views)")
+                raise RuntimeError(_tr(
+                    "Reference view '{0}' not found.\nOpen views: {1}\n\nOpen that image, or "
+                    "right-click the shortcut, choose Edit Preset… and pick another.").format(raw_name, opts))
 
             ref = np.asarray(ref_doc.image, dtype=np.float32)
 
@@ -700,11 +745,14 @@ def run_star_alignment_via_preset(app, preset: dict, target_doc) -> None:
         else:  # "active" (default) → use the app's active subwindow doc
             _progress.phase(_tr("Reading active view as reference…"))
             sw = getattr(app, "mdi", None).activeSubWindow() if getattr(app, "mdi", None) else None
+            _no_active = _tr(
+                "No active image to use as the reference. Click the reference image's window "
+                "first, or right-click the shortcut, choose Edit Preset… and name a view or file.")
             if sw is None:
-                raise RuntimeError("No active view to use as reference.")
+                raise RuntimeError(_no_active)
             ref_doc = getattr(sw.widget(), "document", None)
             if ref_doc is None or getattr(ref_doc, "image", None) is None:
-                raise RuntimeError("Active view has no image to use as reference.")
+                raise RuntimeError(_no_active)
             ref = np.asarray(ref_doc.image, dtype=np.float32)
             # Prefer visible title if available
             try:
@@ -785,12 +833,12 @@ def run_star_alignment_via_preset(app, preset: dict, target_doc) -> None:
             tgt_wcs = _wcs_from_header(tgt_hdr)
 
             if ref_wcs is None or tgt_wcs is None:
-                missing = [n for n, w in (("reference", ref_wcs), ("target", tgt_wcs)) if w is None]
-                raise RuntimeError(
-                    f"WCS alignment needs plate solves on both images; "
-                    f"missing on: {', '.join(missing)}. Plate-solve them first "
-                    "(or switch Method to Stellar in the preset)."
-                )
+                missing = [n for n, w in ((_tr("reference"), ref_wcs), (_tr("target"), tgt_wcs)) if w is None]
+                raise RuntimeError(_tr(
+                    "WCS alignment needs plate solves on both images; missing on: {0}. "
+                    "Plate-solve them with Analysis > Plate Solver, or set Method to Stellar "
+                    "with Edit Preset… (right-click the shortcut)."
+                ).format(", ".join(missing)))
 
             _progress.phase(_tr("WCS: reprojecting target onto reference grid…"))
             H_ref, W_ref = ref.shape[:2]
@@ -870,29 +918,15 @@ def run_star_alignment_via_preset(app, preset: dict, target_doc) -> None:
             # ---- warp the appropriate source onto the reference geometry ----
             H, W = ref_g.shape[:2]
             warp_src = aligned if (method == "wcs_stellar" and aligned is not None) else tgt
-            if warp_src.ndim == 2:
-                _progress.phase(_tr("Warping target to reference grid…"))
-                aligned = cv2.warpAffine(
-                    warp_src, M, (W, H),
-                    flags=cv2.INTER_LANCZOS4,
-                    borderMode=cv2.BORDER_CONSTANT, borderValue=0,
-                )
-            else:
-                planes = []
-                # Per-plane phase updates — on a 6248×4176 RGB frame each
-                # warp is a visible chunk of wall time, and the user wants
-                # to see motion between them.
-                ch_labels = (["R", "G", "B"] if warp_src.shape[2] == 3
-                             else [f"ch{i}" for i in range(warp_src.shape[2])])
-                for i in range(warp_src.shape[2]):
-                    label = ch_labels[i] if i < len(ch_labels) else f"ch{i}"
-                    _progress.phase(_tr("Warping target ({0}) to reference grid…").format(label))
-                    planes.append(cv2.warpAffine(
-                        warp_src[..., i], M, (W, H),
-                        flags=cv2.INTER_LANCZOS4,
-                        borderMode=cv2.BORDER_CONSTANT, borderValue=0,
-                    ))
-                aligned = np.stack(planes, axis=2)
+            # Lanczos through the anti-ring guard, as every other registration
+            # warp does: plain INTER_LANCZOS4 undershoots around bright stars
+            # (dark rings). _warp_like_ref warps colour in ONE call so the star
+            # mask is taken across channels; 0.0 borders stay 0.0.
+            from setiastro.saspro.star_alignment import _warp_like_ref
+            _progress.phase(_tr("Warping target to reference grid…"))
+            aligned = _warp_like_ref(warp_src, M, (H, W))
+            if warp_src.ndim == 3 and aligned.ndim == 2:
+                aligned = aligned[..., None]   # cv2 drops a lone channel axis
 
         if aligned is None:
             raise RuntimeError(

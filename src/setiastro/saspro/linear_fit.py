@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QIcon
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
 
 
 def _tr(text: str) -> str:
@@ -48,7 +49,13 @@ class _LinearFitPresetDialog(QDialog):
             self.tr("Match to Blue"),
         ])
         self.combo_rgb_mode.setCurrentIndex(int(init.get("rgb_mode_idx", 0)))
-        grid.addWidget(QLabel(self.tr("Target channel:")), 0, 0)
+        lbl_rgb = QLabel(self.tr("Target channel:"))
+        tip = self.tr(
+            "The channel whose median the other two are scaled to match. Highest Median "
+            "brightens the weaker channels; Lowest Median dims the stronger ones.")
+        lbl_rgb.setToolTip(tip)
+        self.combo_rgb_mode.setToolTip(tip)
+        grid.addWidget(lbl_rgb, 0, 0)
         grid.addWidget(self.combo_rgb_mode, 0, 1)
         v.addWidget(gb)
 
@@ -61,7 +68,13 @@ class _LinearFitPresetDialog(QDialog):
             self.tr("Leave values as-is"),
         ])
         self.combo_rescale.setCurrentIndex(int(init.get("rescale_mode_idx", 1)))
-        h2.addWidget(QLabel(self.tr("Mode:")))
+        lbl_mode = QLabel(self.tr("Mode:"))
+        tip = self.tr(
+            "What to do with values the scaling pushes outside 0-1. Normalize rescales "
+            "the image only when that happens; Clip cuts them off; Leave as-is keeps them.")
+        lbl_mode.setToolTip(tip)
+        self.combo_rescale.setToolTip(tip)
+        h2.addWidget(lbl_mode)
         h2.addWidget(self.combo_rescale, 1)
         v.addWidget(gb2)
 
@@ -93,12 +106,13 @@ def _nanmedian(x: np.ndarray) -> float:
         pass
     return 0.0
 
-def _postprocess(arr: np.ndarray, rescale_mode_idx: int) -> np.ndarray:
+def _postprocess(arr: np.ndarray, rescale_mode_idx: int, info: dict | None = None) -> np.ndarray:
     """
     rescale_mode_idx:
       0 = clip to [0..1]
       1 = normalize to [0..1] if min<0 or max>1
       2 = leave values as-is
+    info: optional dict; receives the normalization range when one is applied.
     """
     if rescale_mode_idx == 2:
         return arr
@@ -110,9 +124,61 @@ def _postprocess(arr: np.ndarray, rescale_mode_idx: int) -> np.ndarray:
     if a_min >= 0.0 and a_max <= 1.0:
         return arr
     rng = max(a_max - a_min, 1e-12)
+    if info is not None:
+        info["norm"] = (a_min, a_max)
     return (arr - a_min) / rng
 
-def linear_fit_rgb(img: np.ndarray, rgb_mode_idx: int, rescale_mode_idx: int) -> Tuple[np.ndarray, int, List[float], List[float]]:
+
+_RESCALE_TEXT = {0: "out of range: clip to [0, 1]",
+                 1: "normalize to [0, 1] only if the result leaves it",
+                 2: "out of range: values left as-is"}
+
+
+def _describe_rescale(rescale_mode_idx: int, info: dict | None) -> str:
+    norm = (info or {}).get("norm")
+    if rescale_mode_idx == 1 and norm:
+        lo, hi = norm
+        return f"normalized: x'' = (x' − {lo:.5f}) / ({hi:.5f} − {lo:.5f})   (result left [0, 1])"
+    if rescale_mode_idx == 1:
+        return "result within [0, 1]: no normalization needed"
+    return _RESCALE_TEXT.get(int(rescale_mode_idx), "")
+
+
+def _describe_linear_fit_rgb(ref_idx: int, meds, scales, rgb_mode_idx: int,
+                             rescale_mode_idx: int, info: dict | None = None) -> None:
+    """Process-console lines for one RGB Apply."""
+    try:
+        from setiastro.saspro.process_console import detail
+        names = ["R", "G", "B"]
+        target = {0: "highest median", 1: "lowest median"}.get(int(rgb_mode_idx), "user's choice")
+        lines = [f"C' = C × median({names[ref_idx]}) / median(C)   (reference {names[ref_idx]}: {target})",
+                 "   ".join(f"{names[c]}: median {float(meds[c]):.5f} × {float(scales[c]):.5f}"
+                            for c in range(3)),
+                 _describe_rescale(rescale_mode_idx, info)]
+        detail(*lines)
+    except Exception:
+        pass
+
+
+def _describe_linear_fit_mono(m_src: float, m_ref: float, rescale_mode_idx: int,
+                              info: dict | None = None, ref_name: str = "",
+                              ref_rgb: bool = False) -> None:
+    """Process-console lines for one mono Apply."""
+    try:
+        from setiastro.saspro.process_console import detail
+        s = float(m_ref) / max(float(m_src), 1e-12)
+        ref = f"'{ref_name}'" if ref_name else "reference"
+        lines = ["x' = x × median(reference) / median(x)",
+                 f"median(x) = {float(m_src):.5f}   median({ref}{', Rec.709 luma' if ref_rgb else ''})"
+                 f" = {float(m_ref):.5f}   → × {s:.5f}",
+                 _describe_rescale(rescale_mode_idx, info)]
+        detail(*lines)
+    except Exception:
+        pass
+
+
+def linear_fit_rgb(img: np.ndarray, rgb_mode_idx: int, rescale_mode_idx: int,
+                   info: dict | None = None) -> Tuple[np.ndarray, int, List[float], List[float]]:
     """
     Fit each channel to a reference channel by median.
     Returns (out, ref_idx, medians_before, scales).
@@ -142,10 +208,11 @@ def linear_fit_rgb(img: np.ndarray, rgb_mode_idx: int, rescale_mode_idx: int) ->
         scales.append(float(s))
         out[..., c] *= float(s)
 
-    out = _postprocess(out, rescale_mode_idx)
+    out = _postprocess(out, rescale_mode_idx, info)
     return out, ref_idx, meds, scales
 
-def linear_fit_mono_to_ref(mono: np.ndarray, ref: np.ndarray, rescale_mode_idx: int) -> Tuple[np.ndarray, float, float]:
+def linear_fit_mono_to_ref(mono: np.ndarray, ref: np.ndarray, rescale_mode_idx: int,
+                           info: dict | None = None) -> Tuple[np.ndarray, float, float]:
     """
     Scale mono image median to the reference image median (RGB ref uses luminance proxy).
     Returns (out, m_src, m_ref).
@@ -161,7 +228,7 @@ def linear_fit_mono_to_ref(mono: np.ndarray, ref: np.ndarray, rescale_mode_idx: 
     eps = 1e-12
     s = (m_ref) / max(m_src, eps)
     out = mono * float(s)
-    out = _postprocess(out, rescale_mode_idx)
+    out = _postprocess(out, rescale_mode_idx, info)
     return out, m_src, m_ref
 
 # --------------------------------------------------------------------------------------
@@ -184,6 +251,7 @@ class _LinearFitWorker(QThread):
     def __init__(self, job: _Job):
         super().__init__()
         self.job = job
+        self.info: dict = {}     # numbers for the process console (read in _on_done)
 
     def run(self):
         try:
@@ -193,7 +261,9 @@ class _LinearFitWorker(QThread):
             self.progress.emit(5, self.tr("Analyzing…"))
 
             if j.mode == "rgb":
-                out, ref_idx, meds, scales = linear_fit_rgb(j.src, j.rgb_mode_idx, j.rescale_mode_idx)
+                out, ref_idx, meds, scales = linear_fit_rgb(j.src, j.rgb_mode_idx, j.rescale_mode_idx,
+                                                            self.info)
+                self.info.update(ref_idx=ref_idx, meds=meds, scales=scales)
                 names = ["R", "G", "B"]
                 target = {
                     0: "highest median", 1: "lowest median",
@@ -207,7 +277,9 @@ class _LinearFitWorker(QThread):
             if j.mode == "mono":
                 if j.ref is None:
                     raise RuntimeError("No reference image selected")
-                out, m_src, m_ref = linear_fit_mono_to_ref(j.src, j.ref, j.rescale_mode_idx)
+                out, m_src, m_ref = linear_fit_mono_to_ref(j.src, j.ref, j.rescale_mode_idx,
+                                                           self.info)
+                self.info.update(m_src=m_src, m_ref=m_ref)
                 step = "Linear Fit (mono → reference median)"
                 self.progress.emit(100, self.tr("Done"))
                 self.done.emit(out, step)
@@ -266,7 +338,13 @@ class LinearFitDialog(QDialog):
                 self.tr("Match to Blue"),
             ])
             self.combo_rgb.setCurrentIndex(0)
-            g.addWidget(QLabel(self.tr("Target channel:")), 0, 0)
+            lbl_rgb = QLabel(self.tr("Target channel:"))
+            tip = self.tr(
+                "The channel whose median the other two are scaled to match. Highest Median "
+                "brightens the weaker channels; Lowest Median dims the stronger ones.")
+            lbl_rgb.setToolTip(tip)
+            self.combo_rgb.setToolTip(tip)
+            g.addWidget(lbl_rgb, 0, 0)
             g.addWidget(self.combo_rgb, 0, 1)
             v.addWidget(gb)
         else:
@@ -274,16 +352,24 @@ class LinearFitDialog(QDialog):
             g = QGridLayout(gb)
             self.combo_ref = QComboBox(self)
             self._ref_docs: list = []
-            for d in self.dm.all_documents():
-                if d is active_doc:
-                    continue
-                if getattr(d, "image", None) is None:
-                    continue
-                self._ref_docs.append(d)
-                self.combo_ref.addItem(d.display_name())
-            if not self._ref_docs:
-                self.combo_ref.addItem(self.tr("(no other views open)"))
-            g.addWidget(QLabel(self.tr("Reference view:")), 0, 0)
+            self._rebuild_ref_list()
+            # Images opened or closed while this window is up join or leave
+            # the list. Disconnected in _drop_doc_hooks when the dialog ends.
+            self._doc_hooks = None
+            try:
+                self.dm.documentAdded.connect(self._rebuild_ref_list)
+                self.dm.documentRemoved.connect(self._rebuild_ref_list)
+                self._doc_hooks = True
+                self.finished.connect(self._drop_doc_hooks)
+            except Exception:
+                self._doc_hooks = None
+            lbl_ref = QLabel(self.tr("Reference view:"))
+            tip = self.tr(
+                "Another open image. The active mono image is scaled so its median "
+                "matches this image's median.")
+            lbl_ref.setToolTip(tip)
+            self.combo_ref.setToolTip(tip)
+            g.addWidget(lbl_ref, 0, 0)
             g.addWidget(self.combo_ref, 0, 1)
             note = QLabel(self.tr("If the reference is RGB, a luminance proxy is used to compute its median."))
             note.setWordWrap(True)
@@ -300,7 +386,13 @@ class LinearFitDialog(QDialog):
             self.tr("Leave values as-is"),
         ])
         self.combo_rescale.setCurrentIndex(1)
-        h2.addWidget(QLabel(self.tr("Mode:")))
+        lbl_mode = QLabel(self.tr("Mode:"))
+        tip = self.tr(
+            "What to do with values the scaling pushes outside 0-1. Normalize rescales "
+            "the image only when that happens; Clip cuts them off; Leave as-is keeps them.")
+        lbl_mode.setToolTip(tip)
+        self.combo_rescale.setToolTip(tip)
+        h2.addWidget(lbl_mode)
         h2.addWidget(self.combo_rescale, 1)
         v.addWidget(gb2)
 
@@ -364,6 +456,44 @@ class LinearFitDialog(QDialog):
     def _reset_to_factory(self):
         # the whole dialog is disabled while a fit runs, so no job guard needed
         restore_controls(self._factory)
+
+    def _rebuild_ref_list(self, *_):
+        """Fill the reference list from the open images, keeping the current
+        pick when it is still open. Runs again whenever an image opens or
+        closes."""
+        try:
+            from PyQt6 import sip
+            if sip.isdeleted(self) or sip.isdeleted(self.combo_ref):
+                return
+        except Exception:
+            pass
+        idx = self.combo_ref.currentIndex()
+        prev = self._ref_docs[idx] if 0 <= idx < len(self._ref_docs) else None
+        docs = [d for d in self.dm.all_documents()
+                if d is not self.doc and getattr(d, "image", None) is not None]
+        self.combo_ref.blockSignals(True)
+        try:
+            self.combo_ref.clear()
+            self._ref_docs = docs
+            for d in docs:
+                self.combo_ref.addItem(d.display_name())
+            if not docs:
+                self.combo_ref.addItem(self.tr("(no other views open)"))
+            else:
+                keep = next((i for i, d in enumerate(docs) if d is prev), 0)
+                self.combo_ref.setCurrentIndex(keep)
+        finally:
+            self.combo_ref.blockSignals(False)
+
+    def _drop_doc_hooks(self, *_):
+        if not getattr(self, "_doc_hooks", None):
+            return
+        self._doc_hooks = None
+        for sig in (self.dm.documentAdded, self.dm.documentRemoved):
+            try:
+                sig.disconnect(self._rebuild_ref_list)
+            except Exception:
+                pass
 
     def _linear_fit_params(self) -> dict:
         """
@@ -446,10 +576,17 @@ class LinearFitDialog(QDialog):
             job.rgb_mode_idx = int(self.combo_rgb.currentIndex())
         else:
             if not self._ref_docs:
-                QMessageBox.warning(self, self.tr("Linear Fit"), self.tr("No reference view available."))
+                point_at(self.combo_ref, self.tr(
+                    "A mono image is matched to a second open image. Open the reference "
+                    "image (File > Open, or drag a file onto SASpro): it appears in this "
+                    "list."))
                 return
             ref_doc = self._ref_docs[self.combo_ref.currentIndex()]
             job.ref = np.asarray(ref_doc.image).astype(np.float32, copy=False)
+            try:
+                self._job_ref_name = ref_doc.display_name()   # for the process console
+            except Exception:
+                self._job_ref_name = ""
 
         self._run(job)
 
@@ -488,6 +625,21 @@ class LinearFitDialog(QDialog):
             )
         except Exception as e:
             QMessageBox.warning(self, self.tr("Linear Fit"), self.tr("Applied, but could not update document:\n{0}").format(e))
+        else:
+            try:
+                inf = getattr(self.worker, "info", None) or {}
+                rescale_idx = int(self.combo_rescale.currentIndex())
+                if self.mode == "rgb" and "meds" in inf:
+                    _describe_linear_fit_rgb(inf["ref_idx"], inf["meds"], inf["scales"],
+                                             int(self.combo_rgb.currentIndex()), rescale_idx, inf)
+                elif "m_src" in inf:
+                    ref = self.worker.job.ref
+                    _describe_linear_fit_mono(
+                        inf["m_src"], inf["m_ref"], rescale_idx, inf,
+                        getattr(self, "_job_ref_name", ""),
+                        ref is not None and ref.ndim == 3 and ref.shape[2] >= 3)
+            except Exception:
+                pass
 
         # 2) Remember this as the last headless-style command for Replay
         try:
@@ -537,7 +689,8 @@ def open_linear_fit_dialog(parent, doc_manager) -> None:
     """
     doc = getattr(doc_manager, "get_active_document", lambda: None)()
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.information(parent, _tr("Linear Fit"), _tr("No active image."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(parent, _tr("Linear Fit"))
         return
     try:
         dlg = LinearFitDialog(parent, doc_manager, doc)
@@ -559,7 +712,8 @@ def apply_linear_fit_via_preset(parent, doc_manager, active_doc, preset: dict | 
     img = np.asarray(active_doc.image)
     if img.ndim == 3 and img.shape[2] >= 3:
         rgb_idx = int(preset.get("rgb_mode_idx", 0))
-        out, ref_idx, _, _ = linear_fit_rgb(img, rgb_idx, rescale_idx)
+        _info: dict = {}
+        out, ref_idx, _meds, _scales = linear_fit_rgb(img, rgb_idx, rescale_idx, _info)
         names = ["R","G","B"]
         target = {0:"highest median", 1:"lowest median", 2:"Red", 3:"Green", 4:"Blue"}.get(rgb_idx, "highest median")
         step = f"Linear Fit (RGB → {names[ref_idx]} / {target})"
@@ -570,6 +724,7 @@ def apply_linear_fit_via_preset(parent, doc_manager, active_doc, preset: dict | 
                                  "rgb_mode_idx": rgb_idx,
                                  "rescale_mode_idx": rescale_idx}},
         )
+        _describe_linear_fit_rgb(ref_idx, _meds, _scales, rgb_idx, rescale_idx, _info)
         return
 
     # MONO → prompt for reference
@@ -583,7 +738,9 @@ def apply_linear_fit_via_preset(parent, doc_manager, active_doc, preset: dict | 
         others.append(d)
 
     if not others:
-        QMessageBox.information(parent, _tr("Linear Fit"), _tr("Mono image requires a reference view.\nOpen another image and try again."))
+        QMessageBox.information(parent, _tr("Linear Fit"), _tr(
+            "Linear Fit on a mono image needs a second open image to match to.\n"
+            "Open the reference image (File > Open, or drag a file onto SASpro), then try again."))
         return
 
     # small inline pick
@@ -593,7 +750,11 @@ def apply_linear_fit_via_preset(parent, doc_manager, active_doc, preset: dict | 
     cb = QComboBox(pick)
     for d in others:
         cb.addItem(d.display_name())
-    vv.addWidget(QLabel(_tr("Reference view (median target):")))
+    lbl_ref = QLabel(_tr("Reference view (median target):"))
+    tip = _tr("The active mono image is scaled so its median matches this image's median.")
+    lbl_ref.setToolTip(tip)
+    cb.setToolTip(tip)
+    vv.addWidget(lbl_ref)
     vv.addWidget(cb)
     bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, parent=pick)
     bb.accepted.connect(pick.accept); bb.rejected.connect(pick.reject)
@@ -602,13 +763,17 @@ def apply_linear_fit_via_preset(parent, doc_manager, active_doc, preset: dict | 
         return
     ref = np.asarray(others[cb.currentIndex()].image)
 
-    out, _, _ = linear_fit_mono_to_ref(img, ref, rescale_idx)
+    _info: dict = {}
+    out, _m_src, _m_ref = linear_fit_mono_to_ref(img, ref, rescale_idx, _info)
     step = f"Linear Fit (mono → {others[cb.currentIndex()].display_name()})"
     doc_manager.apply_edit_to_active(
         out, step_name=step,
         metadata={"step_name": step, "command_id": "linear_fit",
                   "preset": {"mode": "mono", "rescale_mode_idx": rescale_idx}},
     )
+    _describe_linear_fit_mono(_m_src, _m_ref, rescale_idx, _info,
+                              others[cb.currentIndex()].display_name(),
+                              ref.ndim == 3 and ref.shape[2] >= 3)
 
 def apply_linear_fit_to_doc(parent, target_doc, preset: dict | None) -> None:
     """
@@ -628,7 +793,8 @@ def apply_linear_fit_to_doc(parent, target_doc, preset: dict | None) -> None:
     img = np.asarray(target_doc.image)
     if img.ndim == 3 and img.shape[2] >= 3:
         rgb_idx = int(preset.get("rgb_mode_idx", 0))
-        out, ref_idx, _, _ = linear_fit_rgb(img, rgb_idx, rescale_idx)
+        _info: dict = {}
+        out, ref_idx, _meds, _scales = linear_fit_rgb(img, rgb_idx, rescale_idx, _info)
 
         names = ["R", "G", "B"]
         target = {
@@ -645,6 +811,7 @@ def apply_linear_fit_to_doc(parent, target_doc, preset: dict | None) -> None:
             target_doc.apply_edit(out.astype(np.float32, copy=False),
                                   metadata=meta,
                                   step_name=step)
+            _describe_linear_fit_rgb(ref_idx, _meds, _scales, rgb_idx, rescale_idx, _info)
         except Exception as e:
             QMessageBox.warning(parent, _tr("Linear Fit"), _tr("Replay apply failed:\n{0}").format(e))
         return
@@ -671,7 +838,8 @@ def run_linear_fit_via_preset(main, preset=None, target_doc=None):
         QMessageBox.warning(main or None, _tr("Linear Fit"), _tr("DocManager not available."))
         return
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main or None, _tr("Linear Fit"), _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main or None, _tr("Linear Fit"))
         return
 
     apply_linear_fit_via_preset(main, dm, doc, p)

@@ -21,6 +21,7 @@ from setiastro.saspro.file_utils import is_appledouble
 from setiastro.saspro.shortcut_registry import add_shortcut
 from setiastro.saspro.doc_manager import ImageDocument
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 def _pin_on_top_mac(win: QDialog):
     if sys.platform == "darwin":
         # Float above normal windows, behave like a palette/tool window
@@ -292,6 +293,12 @@ class BundleChip(QWidget):
         self._badge.setFixedSize(22, 16)
         outer.addWidget(self._badge)
 
+        self.setToolTip(self.tr(
+            "Drop a shortcut or Function Bundle here to run it on every image in this bundle. "
+            "Drop an image's ⧉ tab here to add that image (Ctrl+drag the tab to copy its "
+            "plate solution to the bundle's open images).\n"
+            "Drag to move the chip, double-click to open View Bundles, right-click or Delete to remove the chip."))
+
         self._press_pos: QPoint | None = None
         self._moving = False
         self._grab_offset = None
@@ -441,10 +448,25 @@ class BundleChip(QWidget):
     def dragEnterEvent(self, e):
         md = e.mimeData()
         if (md.hasFormat(MIME_VIEWSTATE) or md.hasFormat(MIME_CMD)
-                or md.hasFormat(MIME_ASTROMETRY)):
+                or md.hasFormat(MIME_ASTROMETRY) or self._has_bundle_files(md)):
             e.acceptProposedAction()
         else:
             e.ignore()
+
+    def _has_bundle_files(self, md) -> bool:
+        """Files or folders dragged from Explorer/Finder that dropEvent adds:
+        a folder, or a file with one of the bundle's image extensions."""
+        if not md.hasUrls():
+            return False
+        try:
+            exts = tuple(x.lower() for x in self._panel._file_exts())
+        except Exception:
+            return False
+        for url in md.urls():
+            p = url.toLocalFile()
+            if p and (os.path.isdir(p) or p.lower().endswith(exts)):
+                return True
+        return False
 
     def dropEvent(self, e):
         md = e.mimeData()
@@ -829,9 +851,43 @@ class ViewBundleDialog(QDialog):
         self.btn_add_files = QPushButton(self.tr("Add Files…"))
         self.btn_add_dir   = QPushButton(self.tr("Add Directory (Recursive)…"))        
         self.btn_compress = QPushButton(self.tr("Compress to Chip"))
-        self.drop_hint = QLabel(self.tr("Drop views here to add • Alt && Drop shortcuts here to apply to THIS bundle"))
+        self.drop_hint = QLabel(self.tr("Drag an image's ⧉ tab or image files here to add them • "
+                                        "Drop a shortcut or Function Bundle here to run it on "
+                                        "everything in the selected bundle"))
+        self.drop_hint.setWordWrap(True)
         self.drop_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.drop_hint.setStyleSheet("color:#aaa; padding:6px; border:1px dashed #666; border-radius:6px;")
+
+        self.list.setToolTip(self.tr(
+            "Your View Bundles. Click one to see what it holds. Double-click or press F2 to "
+            "rename it; right-click to rename, duplicate or delete."))
+        self.docs.setToolTip(self.tr(
+            "Open images (views) and files in the selected bundle. Double-click a view to "
+            "bring its window forward, or a file to open it; right-click for the same."))
+        self.btn_new.setToolTip(self.tr("Add an empty bundle, then add images or files to it."))
+        self.btn_dup.setToolTip(self.tr(
+            "Copy the selected bundle's open images into a new bundle. Its files are not copied."))
+        self.btn_del.setToolTip(self.tr(
+            "Delete the selected bundle and its chip. The images and files themselves are not touched."))
+        self.btn_clear.setToolTip(self.tr(
+            "Empty the selected bundle. Nothing is closed and no file is deleted."))
+        self.btn_remove_sel.setToolTip(self.tr(
+            "Take the selected rows out of the bundle. Nothing is closed and no file is deleted."))
+        self.btn_add_from_open.setToolTip(self.tr(
+            "Tick open images to add to this bundle. You can also drag an image's ⧉ tab "
+            "onto this window."))
+        self.btn_add_files.setToolTip(self.tr(
+            "Add image files from disk without opening them. A shortcut run on the bundle "
+            "processes each file and saves the result over the original."))
+        self.btn_add_dir.setToolTip(self.tr(
+            "Add every supported image in a folder and its subfolders. As with Add Files, "
+            "results are saved over the originals."))
+        self.btn_compress.setToolTip(self.tr(
+            "Put this bundle on the canvas as a small chip. Drop shortcuts or image tabs on "
+            "the chip; double-click it to come back here."))
+        self.drop_hint.setToolTip(self.tr(
+            "Ctrl+drag an image's ⧉ tab here to copy its plate solution (WCS) to every open "
+            "image in the bundle."))
 
         left = QVBoxLayout()
         left.addWidget(QLabel(self.tr("Bundles")))
@@ -1065,7 +1121,14 @@ class ViewBundleDialog(QDialog):
                 if f.lower().endswith(exts) and not is_appledouble(f):
                     found.append(os.path.join(root, f))
         if not found:
-            _QMB.information(self, self.tr("Add Directory"), self.tr("No supported images found recursively."))
+            choice = ask_action(self, self.tr("Add Directory"), self.tr(
+                "No supported image files were found in that folder or its subfolders. "
+                "Supported types: FITS, XISF, TIFF, PNG and JPEG."), [
+                Action("again", self.tr("Choose Another Folder…"), "recommended",
+                       self.tr("Opens the folder picker again.")),
+            ], icon="info")
+            if choice == "again":
+                self._add_directory_into_bundle()
             return
         self._add_files_to_uuid(u, found)
 
@@ -1380,6 +1443,7 @@ class ViewBundleDialog(QDialog):
             "name": f"{b.get('name','Bundle')} (copy)",
             "doc_ptrs": list(b.get("doc_ptrs", [])),
             "doc_uids": dict(b.get("doc_uids") or {}),
+            "file_paths": list(b.get("file_paths") or []),
         }
         self._bundles.insert(i + 1, cp)
         self._save_all(); self._refresh_bundle_list()
@@ -1388,6 +1452,20 @@ class ViewBundleDialog(QDialog):
     def _del_bundle(self):
         i = self._current_index()
         if i < 0: return
+        b = self._bundles[i]
+        n_views = len(b.get("doc_ptrs") or [])
+        n_files = len(b.get("file_paths") or [])
+        if n_views or n_files:
+            # There is no undo: the bundle's list is gone for good.
+            choice = ask_action(self, self.tr("Delete Bundle"), self.tr(
+                "Delete the bundle “{0}” ({1} view(s), {2} file(s)) and its chip? The images "
+                "and files themselves are not touched, but the bundle can't be brought back."
+                ).format(b.get("name") or "Bundle", n_views, n_files), [
+                Action("delete", self.tr("Delete Bundle"), "risky",
+                       self.tr("Removes the bundle and its chip. This can't be undone.")),
+            ], cancel_label=self.tr("Keep It"))
+            if choice != "delete":
+                return
         u = self._bundles[i].get("uuid")
         # remove chip for this bundle, if any
         ch = self._chips.pop(u, None)
@@ -1448,13 +1526,43 @@ class ViewBundleDialog(QDialog):
             if d is not None:
                 choices.append((sw.windowTitle(), int(id(d))))
         if not choices:
-            _QMB.information(self, self.tr("Add from Open"), self.tr("No open views."))
+            act_open = getattr(mw, "act_open", None)
+            if act_open is None:
+                _QMB.information(self, self.tr("Add from Open"), self.tr(
+                    "Open an image first (File > Open, or drag a file onto SASpro), "
+                    "then click Add from Open… again."))
+                return
+            choice = ask_action(self, self.tr("Add from Open"), self.tr(
+                "No images are open, so there is nothing to add."), [
+                Action("open", self.tr("Open Image…"), "recommended",
+                       self.tr("Opens image files (File > Open), then lets you pick "
+                               "which to add.")),
+            ], icon="info")
+            if choice != "open":
+                return
+            act_open.trigger()
+            if any(getattr(sw.widget(), "document", None) is not None
+                   for sw in mw.mdi.subWindowList()):
+                self._add_from_open_picker()
             return
         dlg = SelectViewsDialog(self, choices)
         if dlg.exec() == QDialog.DialogCode.Accepted:
             u = self._current_uuid()
             if not u: return
             self._add_doc_ptrs_to_uuid(u, dlg.selected_ptrs())
+
+    def _add_from_open_to(self, bundle_uuid: str) -> bool:
+        """Add from Open… into this bundle (selecting it first, as the picker
+        adds to the selected one). True when something new was added."""
+        row = next((i for i, b in enumerate(self._bundles)
+                    if b.get("uuid") == bundle_uuid), -1)
+        if row < 0:
+            return False
+        self.list.setCurrentRow(row)
+        before = list((self._get_bundle(bundle_uuid) or {}).get("doc_ptrs", []))
+        self._add_from_open_picker()
+        after = list((self._get_bundle(bundle_uuid) or {}).get("doc_ptrs", []))
+        return after != before
 
     def _compress_to_chip(self):
         b = self._current_bundle()
@@ -1576,8 +1684,18 @@ class ViewBundleDialog(QDialog):
         except Exception:
             wcs = {}
         if not wcs:
-            _QMB.information(self, title, self.tr("Source has no WCS/SIP solution."))
-            return
+            # Offer to solve it now, then carry on with the copy.
+            from setiastro.saspro.plate_solution_check import offer_plate_solve
+            if not offer_plate_solve(self, src_doc, tool=title, text=self.tr(
+                    "The image you dragged has no plate solution (WCS), so there is "
+                    "nothing to copy yet.")):
+                return
+            try:
+                wcs = mw._extract_wcs_dict(src_doc) or {}
+            except Exception:
+                wcs = {}
+            if not wcs:
+                return
 
         b = self._get_bundle(target_uuid) if target_uuid else self._current_bundle()
         bname = (b or {}).get("name") or "bundle"
@@ -1628,6 +1746,36 @@ class ViewBundleDialog(QDialog):
                        "as views to copy the solution to them.").format(n_files))
         (_QMB.warning if failed else _QMB.information)(self, title, "\n\n".join(msg))
 
+    def ask_file_output(self, file_paths: list, what: str, parent: QWidget | None = None):
+        """Before running ``what`` on a bundle's files: save copies or overwrite?
+
+        Files are processed on disk and saved back over the originals, with
+        no undo, so ask first; the safe choice writes copies to a folder.
+        Returns ``(go, out_dir)``: ``go`` False means cancelled, ``out_dir``
+        None means overwrite the originals. Function Bundles asks this too.
+        """
+        parent = parent or self
+        choice = ask_action(parent, self.tr("Apply to Files"), self.tr(
+            "This bundle holds {0} file(s). “{1}” runs on each file and saves the "
+            "result. Saved over the originals, the old pixels can't be brought back."
+            ).format(len(file_paths), what), [
+            Action("copies", self.tr("Save Copies to a Folder…"), "recommended",
+                   self.tr("Pick a folder; each result is saved there under its own "
+                           "name and the originals stay as they are.")),
+            Action("overwrite", self.tr("Overwrite the Originals"), "risky",
+                   self.tr("Saves each result over its file. This can't be undone.")),
+        ])
+        if choice is None:
+            return False, None
+        if choice == "copies":
+            start = os.path.dirname(file_paths[0])
+            out_dir = QFileDialog.getExistingDirectory(
+                parent, self.tr("Folder for the Processed Copies"), start)
+            if not out_dir:
+                return False, None
+            return True, out_dir
+        return True, None
+
     # ---------- applying shortcuts to all views in a bundle ----------
     def _apply_payload_to_bundle(self, payload: dict, target_uuid: Optional[str] = None):
         mw = self._find_mw()
@@ -1653,6 +1801,12 @@ class ViewBundleDialog(QDialog):
             b = self._current_bundle()
             ptrs = self.current_bundle_doc_ptrs()
             file_paths = self.current_bundle_file_paths()
+
+        out_dir = None
+        if file_paths:
+            go, out_dir = self.ask_file_output(file_paths, cmd)
+            if not go:
+                return
 
         # --- counters / errors ---
         view_applied = 0
@@ -1736,6 +1890,7 @@ class ViewBundleDialog(QDialog):
 
         # ---------- Apply to FILE PATHS ----------
         if file_paths:
+            used_targets: set[str] = set()
             for _n, p in enumerate(file_paths, 1):
                 if prog.cancelled:
                     break
@@ -1743,8 +1898,10 @@ class ViewBundleDialog(QDialog):
                     _n, len(file_paths), os.path.basename(p)))
                 try:
                     self._apply_payload_to_single_file(
-                        payload, p, overwrite=True, out_dir=None,
-                        status_cb=prog.sub)
+                        payload, p, overwrite=out_dir is None, out_dir=out_dir,
+                        status_cb=prog.sub,
+                        save_to=(self._copy_target(p, out_dir, used_targets)
+                                 if out_dir else None))
                     file_ok += 1
                 except Exception as e:
                     tb = traceback.format_exc(limit=6)
@@ -1766,7 +1923,16 @@ class ViewBundleDialog(QDialog):
             return
 
         if total_applied == 0 and not (view_errors or file_errors):
-            _QMB.information(self, self.tr("Apply"), self.tr("No valid targets in the bundle."))
+            u = target_uuid or self._current_uuid()
+            choice = ask_action(self, self.tr("Apply"), self.tr(
+                "Nothing was run: none of this bundle's images are open and it holds no files. "
+                "An image closed or reopened since it was added no longer counts."), [
+                Action("add", self.tr("Add from Open…"), "recommended",
+                       self.tr("Picks open images to add to this bundle, then runs “{0}” "
+                               "on them.").format(cmd)),
+            ], icon="info")
+            if choice == "add" and u and self._add_from_open_to(u):
+                self._apply_payload_to_bundle(payload, target_uuid=u)
             return
 
         # If there were any errors, show a detailed mixed summary
@@ -1780,9 +1946,16 @@ class ViewBundleDialog(QDialog):
                 msg.append(self.tr("View errors:\n  {0}").format("\n  ".join(view_errors)))
             if file_errors:
                 msg.append(self.tr("File errors:\n  {0}").format("\n  ".join(file_errors)))
+            if out_dir and file_ok:
+                msg.append(self.tr("Copies saved in:\n{0}").format(out_dir))
             _QMB.warning(self, self.tr("Apply"), "\n\n".join(msg))
             return
 
+        if out_dir and file_ok:
+            _QMB.information(self, self.tr("Apply"), self.tr(
+                "Finished. Applied to {0} target(s).\n\nCopies saved in:\n{1}").format(
+                    total_applied, out_dir))
+            return
         _QMB.information(self, self.tr("Apply"), self.tr("Finished. Applied to {0} target(s).").format(total_applied))
             
 
@@ -1801,9 +1974,26 @@ class ViewBundleDialog(QDialog):
         return (src_path if overwrite or not out_dir
                 else os.path.join(out_dir, os.path.basename(src_path)))
 
+    @staticmethod
+    def _copy_target(src_path: str, out_dir: str, used: set) -> str:
+        """Where a processed copy goes: out_dir/<name>, numbered (_1, _2, ...)
+        when that would hit the source itself, an existing file, or another
+        file of this run (a recursive folder add can hold two of one name)."""
+        stem, ext = os.path.splitext(os.path.basename(src_path))
+        src_key = os.path.normcase(os.path.abspath(src_path))
+        cand = os.path.join(out_dir, stem + ext)
+        n = 0
+        while True:
+            key = os.path.normcase(os.path.abspath(cand))
+            if key != src_key and key not in used and not os.path.exists(cand):
+                used.add(key)
+                return cand
+            n += 1
+            cand = os.path.join(out_dir, f"{stem}_{n}{ext}")
+
     def _apply_payload_to_single_file(self, payload: dict, path: str,
                                     overwrite: bool = True, out_dir: Optional[str] = None,
-                                    status_cb=None) -> bool:
+                                    status_cb=None, save_to: Optional[str] = None) -> bool:
         """
         Headless batch that avoids DocManager completely:
         - load with legacy I/O
@@ -1857,7 +2047,7 @@ class ViewBundleDialog(QDialog):
 
         # 3) save back (still no UI)
         _say(self.tr("saving…"))
-        target_path = self._resolve_file_target(path, overwrite, out_dir)
+        target_path = save_to or self._resolve_file_target(path, overwrite, out_dir)
         ext = os.path.splitext(target_path)[1].lower().lstrip(".")
         # use legacy writer directly; mirror DocManager’s parameter mapping
         save_image(

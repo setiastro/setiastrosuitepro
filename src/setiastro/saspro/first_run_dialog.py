@@ -204,14 +204,18 @@ def _show_tip_bar(main_window) -> None:
     lbl = QLabel(_tr(tip))
     lbl.setObjectName("tip_text")
     lbl.setWordWrap(False)
+    lbl.setToolTip(_tr(tip))     # the whole tip, when the bar is too narrow for it
     h.addWidget(lbl, 1)
 
     btn_dontshow = QPushButton(_tr("Don't show tips"))
+    btn_dontshow.setToolTip(_tr(
+        "Stop showing a tip when SASpro starts. Help > Enable / Disable Tip of the Day turns them back on."))
     btn_dontshow.setObjectName("tip_off")
     btn_dontshow.setFixedHeight(20)
     btn_dontshow.setCursor(Qt.CursorShape.PointingHandCursor)
 
     btn_dismiss = QPushButton("✕")
+    btn_dismiss.setToolTip(_tr("Hide this tip. Another one shows the next time SASpro starts."))
     btn_dismiss.setObjectName("tip_x")
     btn_dismiss.setFixedSize(20, 20)
     btn_dismiss.setCursor(Qt.CursorShape.PointingHandCursor)

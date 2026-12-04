@@ -54,7 +54,7 @@
 </div>
 
 <div class="workflow"><b>Workflow</b><br>
-<b>Open Debayer</b> on a single-channel mosaic view. <b>Confirm the detected pattern</b> (shown next to the dropdown, with <code>XBAYROFF</code>, <code>YBAYROFF</code>, and <code>ROWORDER</code> from the header) or pick one explicitly. <b>Pick a method</b> &mdash; VNG is the default and the usual best choice; Edge-aware trades a bit of smoothness for sharper edges; Bilinear is fastest; Strict CFA splits channels without interpolation (half the resolution per axis, useful as a quick preview). X-Trans data is routed to rawpy automatically; pick AHD or DHT. <b>OK</b> runs the demosaic, pushes the RGB back into the same document (with undo if the doc supports it), and refreshes just that view without switching focus.
+<b>Open Debayer</b> on a single-channel mosaic view. <b>Confirm the detected pattern</b> (shown next to the dropdown, with <code>XBAYROFF</code>, <code>YBAYROFF</code>, and <code>ROWORDER</code> from the header) or pick one explicitly. <b>Pick a method</b> &mdash; RCD is the default and the usual best choice for deep-sky data; AHD keeps fine detail on planets and the Moon; Edge-aware trades a bit of smoothness for sharper edges; Bilinear is fastest; Strict CFA places each raw sample in its own channel without interpolation (full resolution, the two missing colours at each pixel left black). X-Trans data is routed to rawpy automatically; pick AHD or DHT. <b>OK</b> runs the demosaic, pushes the RGB back into the same document (with undo if the doc supports it), and refreshes just that view without switching focus.
 </div>
 
 <div class="hero">
@@ -76,8 +76,8 @@
 <h2 id="s1">1. What Debayer accepts</h2>
 <p>The dialog opens on the active view and requires a <b>single-channel 2D mosaic</b> as input. The early checks reject anything else:</p>
 <ul>
-<li>If the active image is already 3-channel (RGB), the dialog shows a &ldquo;3 channels already&rdquo; information message and closes &mdash; nothing to demosaic.</li>
-<li>If the active image isn't 2D (e.g. a stack, a video, a weird N-D array), it shows a warning and closes.</li>
+<li>If the active image is already 3-channel (RGB), the dialog shows a &ldquo;3 channels already&rdquo; information message and doesn't open &mdash; nothing to demosaic.</li>
+<li>If the active image isn't 2D (e.g. a stack, a video, a weird N-D array), it shows a warning and doesn't open.</li>
 <li>If no view is active, the dialog refuses to open from the start.</li>
 </ul>
 <p>Accepted input dtypes: any integer (<code>uint8</code>, <code>uint16</code>, <code>uint32</code>, &hellip;) or any float. Integer inputs are scaled by their dtype's native maximum (<code>iinfo.max</code>) into [0,&nbsp;1]. Float inputs stay as-is <i>unless</i> they look like unnormalised 16-bit ADU values (<code>max &gt; 256</code>), in which case they're divided by 65535. See the Technical details section on <a href="#s8">normalisation</a> for why the threshold is 256 and not 1.</p>
@@ -99,14 +99,16 @@
 <p>The pattern dropdown is disabled when the dialog has detected X-Trans data &mdash; X-Trans doesn't have a 2&times;2 phase; the whole thing is handed off to rawpy.</p>
 
 <h2 id="s3">3. Bayer methods</h2>
-<p>Four methods for standard Bayer data, all running through SASpro's Numba-accelerated <code>debayer_fits_fast</code>:</p>
+<p>Six methods for standard Bayer data, all running through SASpro's Numba-accelerated <code>debayer_fits_fast</code>:</p>
 <ul>
-<li><b>VNG (Variable Number of Gradients)</b> &mdash; the default. Chang, Cheung &amp; Pollard 1999. Computes eight directional gradients around each pixel, selects the ones below a threshold, and interpolates from only those directions. Produces excellent results on both smooth and high-detail regions; the usual best choice for astronomical data.</li>
+<li><b>RCD (Ratio-Corrected)</b> &mdash; the default. Ratio-Corrected Demosaicing (Luis Sanz Rodr&iacute;guez, 2016) with a noise-adaptive direction pick. Interpolates colour ratios rather than raw values, so faint colour keeps its saturation and dim, noisy data doesn't speckle. The usual best choice for deep-sky data.</li>
+<li><b>AHD (Adaptive Homogeneity-Directed)</b> &mdash; Hirakawa &amp; Parks 2005. Builds horizontal and vertical candidates and keeps, per pixel, whichever is more homogeneous in CIELab. Tends to win on fine detail (planets, the Moon, dense star fields).</li>
+<li><b>VNG (Variable Number of Gradients)</b> &mdash; Chang, Cheung &amp; Pollard 1999. Computes eight directional gradients around each pixel, selects the ones below a threshold, and interpolates from only those directions. Good on daylight subjects; on dim astronomical data it can speckle where RCD doesn't.</li>
 <li><b>Edge-aware (Numba)</b> &mdash; a Hamilton&ndash;Adams-style gradient-informed interpolation. Chooses the interpolation direction based on local gradient strength, so it preserves edges better than bilinear while being faster than VNG.</li>
 <li><b>Bilinear (Numba)</b> &mdash; simple linear interpolation. Fastest; produces slightly softer output than VNG or edge-aware. Useful when demosaicing is on the critical path of a long batch.</li>
-<li><b>Strict CFA (no interpolation)</b> &mdash; just splits the mosaic into its three channels at native CFA resolution. The output is <b>half the resolution</b> on each axis (one R, two Gs averaged, and one B per 2&times;2 block). Useful as an instant preview, or as the input to a subsequent super-resolution step that expects pre-split channels.</li>
+<li><b>Strict CFA (no interpolation)</b> &mdash; places each raw sample in its own colour channel and nothing else. The output is <b>full resolution</b>; at each pixel the one colour the sensor measured is kept and the other two are left <b>black</b> (0.0), so the image looks like a coloured checkerboard. Useful as input to drizzle-style steps that want the untouched samples.</li>
 </ul>
-<div class="tip">For most deep-sky work, <b>VNG</b> is the right default. Switch to Edge-aware when you want tighter edges around high-contrast features (bright stars, galaxy cores); switch to Bilinear only when speed matters more than quality.</div>
+<div class="tip">For most deep-sky work, <b>RCD</b> is the right default; try <b>AHD</b> on planetary and lunar data. Switch to Edge-aware when you want tighter edges around high-contrast features (bright stars, galaxy cores); switch to Bilinear only when speed matters more than quality.</div>
 
 <h2 id="s4">4. X-Trans path</h2>
 <p>Fujifilm's X-Trans CFA is a 6&times;6 repeating pattern &mdash; much more complex than Bayer's 2&times;2 and specifically designed to break moir&eacute; without an optical low-pass filter. The Numba Bayer kernels can't handle it; demosaicing goes to <b>rawpy</b> (the Python wrapper around LibRaw) with two selectable algorithms:</p>
@@ -152,7 +154,7 @@ R_{\mathrm{bu}} = flipud(R_{\mathrm{td}})       # flip the RGB back for display<
 <p>A typical preset for scripting:</p>
 <div class="eq">preset = {
     "pattern": "auto",      # auto | RGGB | BGGR | GRBG | GBRG
-    "method":  "vng",       # auto | vng | edge | bilinear | strict_cfa
+    "method":  "rcd",       # auto | rcd | ahd | vng | edge | bilinear | strict_cfa
                             # (or AHD / DHT for X-Trans)
 }
 run_debayer_via_preset(main, preset)</div>

@@ -65,6 +65,74 @@ def _source_float(src) -> np.ndarray | None:
     return f
 
 
+# ── Process console ──────────────────────────────────────────────────────────
+# The black point and median the stretch uses are computed inside
+# imageops.stretch; an Apply passes info={} and gets back what its MTF kernels
+# were called with (imageops.stretch._note_kernel): (kernel name, bp, 1 - bp,
+# rescaled median) per call. No recomputation, nothing patched.
+
+
+def _describe_stat_stretch(p: dict, calls, is_mono: bool, masked: bool) -> None:
+    """Process-console lines for one Apply (never called from a preview)."""
+    try:
+        from setiastro.saspro.process_console import detail
+        T = float(p["target_median"])
+        sig = float(p["blackpoint_sigma"])
+        luma = (not is_mono) and bool(p["luma_only"])
+        lines = ["x' = MTF(m, max((x − bp)/(1 − bp), 0)),  m puts the median on T: MTF(m, M) = T,"
+                 "  M = (med − bp)/(1 − bp)"]
+        if p["no_black_clip"]:
+            bp_rule = "bp = min(x)  (black clipping off)"
+        else:
+            bp_rule = (f"bp = max(min(x), med − {sig:.2f}·σ),  σ = 1.4826·MAD of the lower half"
+                       " (≤ 400k-px sample)")
+        mode = ("mono" if is_mono else
+                f"luminance only ({p['luma_mode']}), blend {float(p['luma_blend']):.2f}" if luma else
+                "linked" if p["linked"] else "unlinked")
+        lines.append(f"T = {T:.5f} · {mode} · {bp_rule}")
+
+        def _m(M):
+            den = M * (2.0 * T - 1.0) - T
+            return M * (T - 1.0) / den if (0.0 < M < 1.0 and abs(den) > 1e-12) else float("nan")
+
+        def _fmt(lbl, bp, den, M):
+            med = M * den + bp
+            return f"{lbl}bp = {bp:.5f}   med = {med:.5f}   M = {M:.5f}   m = {_m(M):.6f}"
+
+        for name, bp, den, M in calls:
+            if name == "numba_color_unlinked_from_img" and bp.size >= 3:
+                for c, lbl in enumerate("RGB"):
+                    lines.append(_fmt(f"{lbl}: ", float(bp[c]), float(den[c]), float(M[c])))
+            elif name == "numba_color_linked_from_img":
+                lbl = "linked RGB part (× 1 − blend): " if luma else "RGB: "
+                lines.append(_fmt(lbl, float(bp[0]), float(den[0]), float(M[0])))
+            else:
+                lbl = "luminance part (× blend), on L: " if luma else "L: "
+                lines.append(_fmt(lbl, float(bp[0]), float(den[0]), float(M[0])))
+        if luma and float(p["luma_blend"]) > 0.0:
+            lines.append("luminance part to colour: RGB' = RGB × L'/L, scaled down where a channel > 1;"
+                         "  out = (1 − blend)·linked + blend·luminance")
+        if p["apply_curves"] and float(p["curves_boost"]) > 0.0:
+            from setiastro.saspro.imageops.stretch import _calculate_curve_points
+            xs, ys = _calculate_curve_points(T, float(p["curves_boost"]))
+            pts = "  ".join(f"({float(x):.4f}, {float(y):.4f})" for x, y in zip(xs, ys))
+            lines.append(f"curves, boost {float(p['curves_boost']):.2f}: piecewise linear through {pts}"
+                         + ("   (on L and again on RGB)" if luma else ""))
+        if p["hdr_compress"] and float(p["hdr_amount"]) > 0.0:
+            a = min(max(float(p["hdr_amount"]), 0.0), 1.0)
+            k = min(max(float(p["hdr_knee"]), 0.0), 0.99)
+            lines.append(f"HDR above knee {k:.2f}: y' = {k:.2f} + {1.0 - k:.2f}·H((y − {k:.2f})/{1.0 - k:.2f}),"
+                         f"  H = cubic Hermite, end slopes 1 and {1.0 + 4.0 * a:.2f}"
+                         + ("" if is_mono else ";  on Rec.709 luminance, RGB rescaled to it"))
+        if p["normalize"]:
+            lines.append("normalize: x' ÷ max(x')")
+        if masked:
+            lines.append("mask: out = m·x' + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
+
 def _clip_stats_numbers(imgf, sig, no_black_clip, luma_only, linked, mask):
     """The numbers behind the clip-stats label: (bp, bp3, clipped, total, masked)."""
     bp = None
@@ -221,7 +289,11 @@ class StatisticalStretchDialog(QDialog):
         self.sld_target = QSlider(Qt.Orientation.Horizontal)
         self.sld_target.setRange(1, 990)        # 0.001 .. 0.990
         self.sld_target.setValue(250)           # 0.25 default
-        self.sld_target.setToolTip(self.tr("Target background median (0.001–0.990)"))
+        target_tip = self.tr(
+            "Background brightness after the stretch, from 0 (black) to 1 (white). "
+            "Higher = brighter image. Default 0.25; try 0.10–0.20 for a darker sky."
+        )
+        self.sld_target.setToolTip(target_tip)
         tr_lay.addWidget(self.sld_target, 1)
 
         self.spin_target = QDoubleSpinBox()
@@ -230,23 +302,31 @@ class StatisticalStretchDialog(QDialog):
         self.spin_target.setValue(0.25)
         self.spin_target.setDecimals(3)
         self.spin_target.setFixedWidth(72)
+        self.spin_target.setToolTip(target_tip)
         tr_lay.addWidget(self.spin_target)
 
         # ── Auto-refresh toggle ───────────────────────────────────────────
         self.chk_auto_refresh = QCheckBox(self.tr("Auto-refresh preview"))
         self.chk_auto_refresh.setChecked(True)
         self.chk_auto_refresh.setToolTip(self.tr(
-            "When enabled, any control change automatically updates the preview.\n"
-            "A fast downsampled preview fires quickly; full-res follows after a short settle."
+            "Redraws the preview on its own shortly after you change any control. "
+            "Turn off for very large images and click Preview when ready."
         ))
 
         # ── Linked channels ───────────────────────────────────────────────
         self.chk_linked = QCheckBox(self.tr("Linked channels"))
         self.chk_linked.setChecked(False)
+        self.chk_linked.setToolTip(self.tr(
+            "On: one black point and median for R, G and B, so color balance is kept. "
+            "Off: each channel is stretched on its own, which removes a color cast but can shift balance."
+        ))
 
         # ── Normalize ─────────────────────────────────────────────────────
         self.chk_normalize = QCheckBox(self.tr("Normalize to [0..1]"))
         self.chk_normalize.setChecked(False)
+        self.chk_normalize.setToolTip(self.tr(
+            "After the stretch, rescales the image so its brightest pixel is exactly 1.0 (full white)."
+        ))
 
         # ── Black point sigma ─────────────────────────────────────────────
         self.row_bp = QWidget()
@@ -298,32 +378,38 @@ class StatisticalStretchDialog(QDialog):
         row_a = QHBoxLayout()
         row_a.setContentsMargins(0, 0, 0, 0)
         row_a.setSpacing(8)
-        row_a.addWidget(QLabel(self.tr("Amount:")))
+        lbl_hdr_amt_name = QLabel(self.tr("Amount:"))
+        row_a.addWidget(lbl_hdr_amt_name)
         self.sld_hdr_amt = QSlider(Qt.Orientation.Horizontal)
         self.sld_hdr_amt.setRange(0, 100)
         self.sld_hdr_amt.setValue(15)
         row_a.addWidget(self.sld_hdr_amt, 1)
         self.lbl_hdr_amt = QLabel(f"{self.sld_hdr_amt.value()/100:.2f}")
         row_a.addWidget(self.lbl_hdr_amt)
-        self.sld_hdr_amt.setToolTip(self.tr(
+        hdr_amt_tip = self.tr(
             "Compression strength (0–1).\n"
             "Start low (0.10–0.15). Too much can flatten the image and ring stars."
-        ))
+        )
+        self.sld_hdr_amt.setToolTip(hdr_amt_tip)
+        lbl_hdr_amt_name.setToolTip(hdr_amt_tip)
 
         row_k = QHBoxLayout()
         row_k.setContentsMargins(0, 0, 0, 0)
         row_k.setSpacing(8)
-        row_k.addWidget(QLabel(self.tr("Knee:")))
+        lbl_hdr_knee_name = QLabel(self.tr("Knee:"))
+        row_k.addWidget(lbl_hdr_knee_name)
         self.sld_hdr_knee = QSlider(Qt.Orientation.Horizontal)
         self.sld_hdr_knee.setRange(10, 95)
         self.sld_hdr_knee.setValue(75)
         row_k.addWidget(self.sld_hdr_knee, 1)
         self.lbl_hdr_knee = QLabel(f"{self.sld_hdr_knee.value()/100:.2f}")
         row_k.addWidget(self.lbl_hdr_knee)
-        self.sld_hdr_knee.setToolTip(self.tr(
-            "Where compression begins (0–1).\n"
-            "Good starting point: knee ≈ target median + 0.10 to + 0.20."
-        ))
+        hdr_knee_tip = self.tr(
+            "Brightness where compression begins (0–1); pixels below it are not touched. "
+            "It follows the target median + 0.10 until you drag it. Typical: target median + 0.10 to + 0.20."
+        )
+        self.sld_hdr_knee.setToolTip(hdr_knee_tip)
+        lbl_hdr_knee_name.setToolTip(hdr_knee_tip)
 
         hdr_lay.addLayout(row_a)
         hdr_lay.addLayout(row_k)
@@ -337,8 +423,17 @@ class StatisticalStretchDialog(QDialog):
 
         self.chk_luma_only = QCheckBox(self.tr("Luminance-only"))
         self.chk_luma_only.setChecked(False)
+        self.chk_luma_only.setToolTip(self.tr(
+            "Color images: stretches only the brightness and puts it back on the original colors, "
+            "which keeps (and can boost) saturation. Linked channels is not used while this is on."
+        ))
 
         self.cmb_luma = QComboBox()
+        luma_mode_tip = self.tr(
+            "How brightness is computed from R, G and B: a standard weighting (rec709 suits most "
+            "broadband images) or your camera sensor's own response, if it is listed."
+        )
+        self.cmb_luma.setToolTip(luma_mode_tip)
         keys = list(LUMA_PROFILES.keys())
 
         def _cat(k):
@@ -350,7 +445,9 @@ class StatisticalStretchDialog(QDialog):
         self.cmb_luma.setEnabled(False)
 
         lr.addWidget(self.chk_luma_only)
-        lr.addWidget(QLabel(self.tr("Mode:")))
+        lbl_luma_mode = QLabel(self.tr("Mode:"))
+        lbl_luma_mode.setToolTip(luma_mode_tip)
+        lr.addWidget(lbl_luma_mode)
         lr.addWidget(self.cmb_luma, 1)
 
         # ── Luma blend ────────────────────────────────────────────────────
@@ -378,8 +475,15 @@ class StatisticalStretchDialog(QDialog):
         # ── Curves boost ──────────────────────────────────────────────────
         self.chk_curves = QCheckBox(self.tr("Curves boost"))
         self.chk_curves.setChecked(False)
+        self.chk_curves.setToolTip(self.tr(
+            "Adds a gentle S-curve after the stretch for extra contrast. "
+            "Black, the target median and white stay where they are."
+        ))
 
         self.curves_row = QWidget()
+        self.curves_row.setToolTip(self.tr(
+            "Strength of the S-curve (0–1). Higher = more contrast. Start around 0.20."
+        ))
         cr_lay = QHBoxLayout(self.curves_row)
         cr_lay.setContentsMargins(0, 0, 0, 0)
         cr_lay.setSpacing(8)
@@ -406,6 +510,10 @@ class StatisticalStretchDialog(QDialog):
         self.preview_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.preview_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.preview_scroll.viewport().installEventFilter(self)
+        self.preview_scroll.viewport().setToolTip(self.tr(
+            "Preview of the stretch. Scroll the mouse wheel to zoom (hold Ctrl for bigger steps); "
+            "drag with the left or middle button to pan."
+        ))
 
         # Zoom buttons
         zoom_row = QHBoxLayout()
@@ -424,7 +532,19 @@ class StatisticalStretchDialog(QDialog):
         self.btn_close   = QPushButton(self.tr("Close"))
         self.btn_reset   = QPushButton(self.tr("Reset ⟳"))
 
+        self.btn_preview.setToolTip(self.tr(
+            "Shows the stretch in the preview on the right. The image is not changed until you click Apply."
+        ))
+        self.btn_apply.setToolTip(self.tr(
+            "Stretches the active image (only the masked area if it has an active mask) and closes this window. "
+            "Undo brings it back."
+        ))
+
         self.btn_clipstats = QPushButton(self.tr("Clip stats"))
+        self.btn_clipstats.setToolTip(self.tr(
+            "Counts the pixels at or below the black point, which turn pure black. "
+            "It also updates on its own when you move Black point σ."
+        ))
         self.lbl_clipstats = QLabel("")
         self.lbl_clipstats.setWordWrap(True)
         self.lbl_clipstats.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -455,6 +575,9 @@ class StatisticalStretchDialog(QDialog):
         # ──────────────────────────────────────────────────────────────────
         form = QFormLayout()
         form.addRow(self.tr("Target median:"), self.target_row)
+        _lbl_target = form.labelForField(self.target_row)
+        if _lbl_target is not None:
+            _lbl_target.setToolTip(target_tip)
         form.addRow("", self.chk_auto_refresh)
         form.addRow("", self.chk_linked)
         form.addRow("", self.row_bp)
@@ -491,8 +614,11 @@ class StatisticalStretchDialog(QDialog):
         self.btn_store_1 = QPushButton("1")
         self.btn_store_2 = QPushButton("2")
         self.btn_store_3 = QPushButton("3")
-        for b in (self.btn_store_1, self.btn_store_2, self.btn_store_3):
+        for i, b in enumerate((self.btn_store_1, self.btn_store_2, self.btn_store_3), start=1):
             b.setFixedWidth(32)
+            b.setToolTip(self.tr(
+                "Saves all current settings in slot {0}; Recall {0} brings them back for quick A/B comparison."
+            ).format(i))
             store_row.addWidget(b)
         store_row.addStretch(1)
         slots_box.addLayout(store_row)
@@ -526,9 +652,8 @@ class StatisticalStretchDialog(QDialog):
             self._stretch_params,
             icon=QIcon(statstretch_path),
             tooltip=self.tr(
-                "Drag to the canvas to create a Statistical Stretch shortcut\n"
-                "with these exact settings.\n"
-                "Drop directly on an image to apply them headlessly."
+                "Drag to the canvas to create a Statistical Stretch shortcut with these settings. "
+                "Drop it on an image instead to apply them there without opening this window."
             ),
             parent=self,
         )
@@ -1223,7 +1348,7 @@ class StatisticalStretchDialog(QDialog):
             luma_blend      = float(self.sld_luma_blend.value()) / 100.0,
         )
 
-    def _apply_stretch_to_array(self, imgf: np.ndarray, p: dict) -> np.ndarray | None:
+    def _apply_stretch_to_array(self, imgf: np.ndarray, p: dict, info: dict | None = None) -> np.ndarray | None:
         """Run the stretch functions on imgf with params dict p."""
         if imgf is None:
             return None
@@ -1240,6 +1365,7 @@ class StatisticalStretchDialog(QDialog):
                 hdr_compress     = p["hdr_compress"],
                 hdr_amount       = p["hdr_amount"],
                 hdr_knee         = p["hdr_knee"],
+                info             = info,
             )
         else:
             out = stretch_color_image(
@@ -1257,6 +1383,7 @@ class StatisticalStretchDialog(QDialog):
                 luma_only        = p["luma_only"],
                 luma_mode        = p["luma_mode"],
                 luma_blend       = p["luma_blend"],
+                info             = info,
             )
         return out
 
@@ -1265,7 +1392,14 @@ class StatisticalStretchDialog(QDialog):
         if imgf is None:
             return None
         p = self._stretch_params()
-        out = self._apply_stretch_to_array(imgf, p)
+        self._stretch_calls = None
+        if getattr(self, "_job_mode", "") == "apply" or getattr(self, "_headless", False):
+            # an Apply: note the kernels' black points / medians for the console
+            info = {}
+            out = self._apply_stretch_to_array(imgf, p, info=info)
+            self._stretch_calls = info.get("calls", [])
+        else:
+            out = self._apply_stretch_to_array(imgf, p)
         m = self._active_mask_array()
         if m is not None and out is not None:
             base = imgf.astype(np.float32, copy=False)
@@ -1299,7 +1433,8 @@ class StatisticalStretchDialog(QDialog):
         doc = self._target_doc()
         src = getattr(doc, "image", None) if doc is not None else None
         if src is None or np.asarray(src).size == 0:
-            self.lbl_clipstats.setText(self.tr("No image loaded."))
+            self.lbl_clipstats.setText(self.tr(
+                "No image loaded. Open an image (File > Open), then click its window so it is the active image."))
             return
         if thread_running(getattr(self, "_clip_thread", None)):
             self._clip_job_pending = True          # re-run with the latest settings
@@ -1324,7 +1459,8 @@ class StatisticalStretchDialog(QDialog):
     def _on_clip_stats_done(self, res):
         snap, nums = res
         if nums is None:
-            self.lbl_clipstats.setText(self.tr("No image loaded."))
+            self.lbl_clipstats.setText(self.tr(
+                "No image loaded. Open an image (File > Open), then click its window so it is the active image."))
             return
         if isinstance(nums, Exception):
             self.lbl_clipstats.setText(self.tr("Clip stats failed: {0}").format(nums))
@@ -1627,6 +1763,12 @@ class StatisticalStretchDialog(QDialog):
                       "preset": dict(p)},
             step_name=step_name,
         )
+        try:
+            _calls, self._stretch_calls = getattr(self, "_stretch_calls", None) or [], None
+            _describe_stat_stretch(p, _calls, out.ndim == 2 or (out.ndim == 3 and out.shape[2] == 1),
+                                   "masked" in parts)
+        except Exception:
+            pass
 
         mw = self.parent()
         if hasattr(mw, "mdi") and mw.mdi.activeSubWindow():
@@ -1687,7 +1829,8 @@ class StatisticalStretchDialog(QDialog):
                 return
 
             if out is None:
-                QMessageBox.information(self, self.tr("No image"), self.tr("No image is loaded in the active document."))
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(self, self.tr("No image"))
                 return
 
             if getattr(self, "_job_mode", "") == "preview":
@@ -1830,6 +1973,10 @@ def open_stat_stretch_with_preset(main_window, preset: dict | None = None):
             doc = (dm.get_active_document() if hasattr(dm, "get_active_document")
                    else getattr(dm, "active_document", None))
     if doc is None:
+        # no image: offer File > Open, then carry on with the preset
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if callable(prompt) and prompt():
+            return open_stat_stretch_with_preset(main_window, preset)
         return
 
     from setiastro.saspro.stat_stretch import StatisticalStretchDialog

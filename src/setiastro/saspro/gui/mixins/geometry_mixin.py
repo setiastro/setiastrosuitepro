@@ -45,6 +45,13 @@ if TYPE_CHECKING:
     pass
 
 class RescaleDialog(QDialog):
+    # English method names for the log (item data -> name); the combo text is translated
+    LOG_NAMES = {
+        "bilinear": "Bilinear",
+        "bin2x2": "Integer Bin 2×2", "bin3x3": "Integer Bin 3×3", "bin4x4": "Integer Bin 4×4",
+        "up2x": "Integer Upsample 2×", "up3x": "Integer Upsample 3×", "up4x": "Integer Upsample 4×",
+    }
+
     def __init__(self, parent=None, *, cur_w=0, cur_h=0, icon=None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Rescale Image"))
@@ -61,15 +68,29 @@ class RescaleDialog(QDialog):
 
         # ── Method selector ──────────────────────────────────────────────
         method_row = QHBoxLayout()
-        method_row.addWidget(QLabel(self.tr("Method:")))
+        _lbl_method = QLabel(self.tr("Method:"))
+        method_row.addWidget(_lbl_method)
         self.cmb_method = QComboBox(self)
-        self.cmb_method.addItem("Bilinear (smooth, any factor)",  userData="bilinear")
-        self.cmb_method.addItem("Integer Bin 2×2 (avg, ÷2)",     userData="bin2x2")
-        self.cmb_method.addItem("Integer Bin 3×3 (avg, ÷3)",     userData="bin3x3")
-        self.cmb_method.addItem("Integer Bin 4×4 (avg, ÷4)",     userData="bin4x4")
-        self.cmb_method.addItem("Integer Upsample 2× (repeat)",  userData="up2x")
-        self.cmb_method.addItem("Integer Upsample 3× (repeat)",  userData="up3x")
-        self.cmb_method.addItem("Integer Upsample 4× (repeat)",  userData="up4x")
+        self.cmb_method.setToolTip(self.tr(
+            "How the image is resized. Bilinear works with any factor and smooths "
+            "slightly; Integer Bin averages blocks of pixels (smaller, less noise); "
+            "Integer Upsample repeats each pixel (no smoothing)."))
+        _lbl_method.setToolTip(self.cmb_method.toolTip())
+        self.cmb_method.addItem(self.tr("Bilinear (smooth, any factor)"),  userData="bilinear")
+        self.cmb_method.addItem(self.tr("Integer Bin 2×2 (avg, ÷2)"),     userData="bin2x2")
+        self.cmb_method.addItem(self.tr("Integer Bin 3×3 (avg, ÷3)"),     userData="bin3x3")
+        self.cmb_method.addItem(self.tr("Integer Bin 4×4 (avg, ÷4)"),     userData="bin4x4")
+        self.cmb_method.addItem(self.tr("Integer Upsample 2× (repeat)"),  userData="up2x")
+        self.cmb_method.addItem(self.tr("Integer Upsample 3× (repeat)"),  userData="up3x")
+        self.cmb_method.addItem(self.tr("Integer Upsample 4× (repeat)"),  userData="up4x")
+        # short names for the summary line (display only)
+        self._method_short = {
+            "bilinear": self.tr("Bilinear"),
+            "bin2x2": self.tr("Integer Bin 2×2"), "bin3x3": self.tr("Integer Bin 3×3"),
+            "bin4x4": self.tr("Integer Bin 4×4"),
+            "up2x": self.tr("Integer Upsample 2×"), "up3x": self.tr("Integer Upsample 3×"),
+            "up4x": self.tr("Integer Upsample 4×"),
+        }
         method_row.addWidget(self.cmb_method, 1)
         lay.addLayout(method_row)
 
@@ -85,7 +106,13 @@ class RescaleDialog(QDialog):
         self.spn_factor.setDecimals(3)
         self.spn_factor.setSingleStep(0.05)
         self.spn_factor.setValue(1.0)
+        self.spn_factor.setToolTip(self.tr(
+            "Size multiplier for width and height: 0.5 halves them, 2 doubles them. "
+            "The result size is shown below."))
         bilinear_lay.addRow(self.tr("Scale factor:"), self.spn_factor)
+        _lbl = bilinear_lay.labelForField(self.spn_factor)
+        if _lbl is not None:
+            _lbl.setToolTip(self.spn_factor.toolTip())
         self.stk.addWidget(bilinear_widget)
 
         # Page 1 — integer methods: just show a description label
@@ -152,7 +179,7 @@ class RescaleDialog(QDialog):
         new_w = max(1, int(round(self._cur_w * f)))
         new_h = max(1, int(round(self._cur_h * f)))
         method = self.cmb_method.currentData()
-        method_label = self.cmb_method.currentText().split("(")[0].strip()
+        method_label = self._method_short.get(method, self.cmb_method.currentText())
         self.lbl_summary.setText(
             self.tr("Current: <b>{0} × {1}</b> px<br>Result:  <b>{2} × {3}</b> px  ({4:.4g}×)<br>Method:  <b>{5}</b>").format(self._cur_w, self._cur_h, new_w, new_h, f, method_label)
         )
@@ -183,11 +210,15 @@ class ResizeCanvasDialog(QDialog):
         # Units row
         # -----------------------------
         units_row = QHBoxLayout()
-        units_row.addWidget(QLabel(self.tr("Units:")))
+        _lbl_units = QLabel(self.tr("Units:"))
+        units_row.addWidget(_lbl_units)
 
         self.cmb_units = QComboBox(self)
         self.cmb_units.addItem(self.tr("Pixels"), userData="px")
         self.cmb_units.addItem(self.tr("Percent"), userData="percent")
+        self.cmb_units.setToolTip(self.tr(
+            "Enter the new size in pixels, or as a percentage of the current size."))
+        _lbl_units.setToolTip(self.cmb_units.toolTip())
         units_row.addWidget(self.cmb_units, 1)
 
         lay.addLayout(units_row)
@@ -246,6 +277,22 @@ class ResizeCanvasDialog(QDialog):
         form.addRow(self.tr("New width:"), width_host)
         form.addRow(self.tr("New height:"), height_host)
         form.addRow(self.tr("Fill value:"), self.spn_fill)
+        # one tooltip per row: the label and the box(es) in it
+        for _host, _fields, _tip in (
+            (width_host, (self.spn_w_px, self.spn_w_pct), self.tr(
+                "Width of the new canvas. Larger adds a border of the fill value; "
+                "smaller cuts the image. Pixels are not resampled.")),
+            (height_host, (self.spn_h_px, self.spn_h_pct), self.tr(
+                "Height of the new canvas. Larger adds a border of the fill value; "
+                "smaller cuts the image. Pixels are not resampled.")),
+            (self.spn_fill, (self.spn_fill,), self.tr(
+                "Brightness of the added border, from 0 (black) to 1 (white).")),
+        ):
+            for _w in _fields:
+                _w.setToolTip(_tip)
+            _lbl = form.labelForField(_host)
+            if _lbl is not None:
+                _lbl.setToolTip(_tip)
         lay.addLayout(form)
         self._form = form
         # -----------------------------
@@ -258,7 +305,11 @@ class ResizeCanvasDialog(QDialog):
         # -----------------------------
         # Anchor / pin controls
         # -----------------------------
-        lay.addWidget(QLabel(self.tr("Keep image pinned to:")))
+        _lbl_pin = QLabel(self.tr("Keep image pinned to:"))
+        _lbl_pin.setToolTip(self.tr(
+            "Which side or corner of the image stays in place. Canvas is added, or "
+            "cut, on the opposite side. Click one of the nine arrows."))
+        lay.addWidget(_lbl_pin)
 
         grid = QGridLayout()
         self._anchor_buttons = {}
@@ -291,6 +342,9 @@ class ResizeCanvasDialog(QDialog):
         lay.addWidget(self.lbl_anchor_help)
 
         self.chk_update_wcs = QCheckBox(self.tr("Update WCS if present"), self)
+        self.chk_update_wcs.setToolTip(self.tr(
+            "If the image is plate-solved, shift its solution (WCS) so sky coordinates "
+            "stay correct on the new canvas. Leave on."))
         self.chk_update_wcs.setChecked(True)
         lay.addWidget(self.chk_update_wcs)
 
@@ -754,7 +808,8 @@ class RotateDialog(QDialog):
         lay.addWidget(self.canvas, 1)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel(self.tr("Angle")))
+        _lbl_angle = QLabel(self.tr("Angle"))
+        row.addWidget(_lbl_angle)
         self.slider = QSlider(Qt.Orientation.Horizontal, self)
         self.slider.setRange(-1800, 1800)          # tenths of a degree
         self.slider.setSingleStep(10)
@@ -772,11 +827,19 @@ class RotateDialog(QDialog):
         self.btn_reset = QPushButton(self.tr("Reset"), self)
         row.addWidget(self.btn_reset)
         lay.addLayout(row)
+        _tip = self.tr(
+            "Rotation in degrees; positive turns the image counterclockwise. The "
+            "canvas grows to fit the turned corners, which are filled with black.")
+        for _w in (_lbl_angle, self.slider, self.spin):
+            _w.setToolTip(_tip)
+        self.btn_reset.setToolTip(self.tr(
+            "Set the angle back to 0° (or double-click the preview)."))
 
         hint = QLabel(
-            self.tr("Drag the image to rotate · whole degrees by default · "
-            "Shift = 0.1° · Ctrl = snap to 15° · "
-            "wheel or arrows nudge · double-click resets"), self)
+            self.tr("Drag the preview above to rotate (whole degrees). Hold Shift "
+            "while dragging for 0.1° steps, or Ctrl (Cmd on a Mac) to snap to 15°. "
+            "The mouse wheel or arrow keys nudge the angle; double-click resets it."),
+            self)
         hint.setWordWrap(True)
         try:
             pal = hint.palette()
@@ -1039,7 +1102,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Invert"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Invert"))
             return
         try:
             self._apply_geom_invert_to_doc(doc)
@@ -1053,7 +1117,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Flip Horizontal"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Flip Horizontal"))
             return
         try:
             self._apply_geom_flip_h_to_doc(doc)
@@ -1067,7 +1132,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Flip Vertical"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Flip Vertical"))
             return
         try:
             self._apply_geom_flip_v_to_doc(doc)
@@ -1081,7 +1147,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Rotate 90° CW"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Rotate 90° CW"))
             return
         try:
             self._apply_geom_rot_cw_to_doc(doc)
@@ -1095,7 +1162,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Rotate 90° CCW"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Rotate 90° CCW"))
             return
         try:
             self._apply_geom_rot_ccw_to_doc(doc)
@@ -1109,7 +1177,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Rotate 180°"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Rotate 180°"))
             return
         try:
             self._apply_geom_rot_180_to_doc(doc)
@@ -1122,7 +1191,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Rotate..."), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Rotate..."))
             return
 
         if cv2 is None:
@@ -1157,7 +1227,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Rescale Image"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Rescale Image"))
             return
 
         arr = np.asarray(doc.image)
@@ -1177,7 +1248,7 @@ class GeometryMixin:
         try:
             self._apply_geom_rescale_to_doc(doc, factor=vals["factor"], method=vals["method"])
             self._last_rescale_factor = vals["factor"]
-            method_label = dlg.cmb_method.currentText().split("(")[0].strip()
+            method_label = RescaleDialog.LOG_NAMES.get(vals["method"], str(vals["method"]))
             self._log(f"Rescale ({method_label}, {vals['factor']:g}×) applied to active view")
 
             if getattr(self, "_auto_fit_on_resize", False) and view is not None:
@@ -1195,7 +1266,8 @@ class GeometryMixin:
         view = sw.widget() if sw else None
         doc = getattr(view, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
-            QMessageBox.information(self, self.tr("Resize Canvas"), self.tr("Active view has no image."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("Resize Canvas"))
             return
 
         arr = np.asarray(doc.image)

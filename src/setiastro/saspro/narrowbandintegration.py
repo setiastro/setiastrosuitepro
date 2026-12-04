@@ -27,6 +27,8 @@ except Exception:
         return btn
 
 from setiastro.saspro.help_support import make_help_button
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # ---------------------------------------------------------------------------
 # Wavelength → approximate HSV hue (degrees)
@@ -439,6 +441,7 @@ class DynamicFilterRow(QWidget):
 
         self.cb_enable = QCheckBox(self.tr("Enable"))
         self.cb_enable.setChecked(False)
+        self.cb_enable.setToolTip(self.tr("Include this filter's image in the result."))
         self.cb_enable.toggled.connect(self._on_enable_toggled)
         row0.addWidget(self.cb_enable)
 
@@ -446,6 +449,8 @@ class DynamicFilterRow(QWidget):
         self.cmb_doc.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.cmb_doc.setMinimumContentsLength(20)
         self.cmb_doc.setEnabled(False)
+        self.cmb_doc.setToolTip(self.tr(
+            "The open image holding this filter's data. A color image is converted to grayscale first."))
         for name, doc in self._doc_items:
             self.cmb_doc.addItem(name, doc)
         self.cmb_doc.currentIndexChanged.connect(self.changed)
@@ -467,6 +472,7 @@ class DynamicFilterRow(QWidget):
         # Name edit
         self.name_edit = QLineEdit(default_name)
         self.name_edit.setPlaceholderText(self.tr("Filter name"))
+        self.name_edit.setToolTip(self.tr("Name shown on this filter's box. Picking a preset fills it in."))
         self.name_edit.setFixedWidth(90)
         self.name_edit.textChanged.connect(self._on_name_changed)
         row0.addWidget(self.name_edit)
@@ -481,60 +487,80 @@ class DynamicFilterRow(QWidget):
         gb_layout.addLayout(row0)
 
         # Row 1: hue label
-        gb_layout.addWidget(QLabel(self.tr("Colorize hue (°):")))
+        hue_tip = self.tr(
+            "Color this filter is painted in before it is screened into the RGB image. Click or drag "
+            "along the bar, or type degrees: 0 = red, 120 = green, 240 = blue.")
+        lbl_hue = QLabel(self.tr("Colorize hue (°):"))
+        lbl_hue.setToolTip(hue_tip)
+        gb_layout.addWidget(lbl_hue)
 
         # Row 2: hue gradient slider
         self.hue_slider = HueGradientSlider(default_hue=default_hue)
         self.hue_slider.setEnabled(False)
+        self.hue_slider.setToolTip(hue_tip)
         self.hue_slider.hueChanged.connect(self._on_hue_slider_changed)
         gb_layout.addWidget(self.hue_slider)
 
         # Row 3: hue spin + amount + saturation
         row3 = QHBoxLayout()
-        row3.addWidget(QLabel(self.tr("Hue:")))
+        lbl_hue2 = QLabel(self.tr("Hue:"))
+        lbl_hue2.setToolTip(hue_tip)
+        row3.addWidget(lbl_hue2)
         self.hue_spin = QDoubleSpinBox()
         self.hue_spin.setRange(0.0, 359.9)
         self.hue_spin.setSingleStep(1.0)
         self.hue_spin.setDecimals(1)
         self.hue_spin.setValue(default_hue)
         self.hue_spin.setEnabled(False)
+        self.hue_spin.setToolTip(hue_tip)
         self.hue_spin.valueChanged.connect(self._on_hue_spin_changed)
         row3.addWidget(self.hue_spin)
 
         row3.addSpacing(16)
-        row3.addWidget(QLabel(self.tr("Amount:")))
+        amt_tip = self.tr("0 = no contribution, 1 = full screen, 2 = double weight")
+        lbl_amt = QLabel(self.tr("Amount:"))
+        lbl_amt.setToolTip(amt_tip)
+        row3.addWidget(lbl_amt)
         self.amt_spin = QDoubleSpinBox()
         self.amt_spin.setRange(0.0, 2.0)
         self.amt_spin.setSingleStep(0.05)
         self.amt_spin.setDecimals(2)
         self.amt_spin.setValue(1.0)
         self.amt_spin.setEnabled(False)
-        self.amt_spin.setToolTip(self.tr("0 = no contribution, 1 = full screen, 2 = double weight"))
+        self.amt_spin.setToolTip(amt_tip)
         self.amt_spin.valueChanged.connect(self.changed)
         row3.addWidget(self.amt_spin)
 
         row3.addSpacing(16)
-        row3.addWidget(QLabel(self.tr("Sat:")))
+        sat_tip = self.tr(
+            "1.0 = full colorized hue  |  0.0 = greyscale signal only (no hue, full luminance)"
+        )
+        lbl_sat = QLabel(self.tr("Sat:"))
+        lbl_sat.setToolTip(sat_tip)
+        row3.addWidget(lbl_sat)
         self.sat_spin = QDoubleSpinBox()
         self.sat_spin.setRange(0.0, 1.0)
         self.sat_spin.setSingleStep(0.05)
         self.sat_spin.setDecimals(2)
         self.sat_spin.setValue(1.0)
         self.sat_spin.setEnabled(False)
-        self.sat_spin.setToolTip(self.tr(
-            "1.0 = full colorized hue  |  0.0 = greyscale signal only (no hue, full luminance)"
-        ))
+        self.sat_spin.setToolTip(sat_tip)
         self.sat_spin.valueChanged.connect(self.changed)
         row3.addWidget(self.sat_spin)
 
         gb_layout.addLayout(row3)
+        levels_tip = self.tr(
+            "Drag the blue (black), green (mid) and orange (white) markers to set this filter's levels "
+            "before it is colored. Raise black to hide faint background noise.")
         lbl_levels = QLabel(self.tr("Levels  (Black / Mid / White):"))
         lbl_levels.setStyleSheet("color:#aaa; font-size:11px;")
         lbl_levels.setEnabled(False)
+        lbl_levels.setToolTip(levels_tip)
         gb_layout.addWidget(lbl_levels)
 
         self.levels_widget = NbLevelsWidget()
         self.levels_widget.setEnabled(False)
+        self.levels_widget.setToolTip(levels_tip)
         self.levels_widget.levelsChanged.connect(self.changed)
         gb_layout.addWidget(self.levels_widget)
         # Wrap group box in this widget's layout
@@ -701,6 +727,9 @@ class NarrowbandIntegrationDialog(QDialog):
         self.cmb_rgb = QComboBox()
         self.cmb_rgb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.cmb_rgb.setMinimumContentsLength(28)
+        self.cmb_rgb.setToolTip(self.tr(
+            "The broadband color image the narrowband signal is screened into. "
+            "Narrowband images of another size are resized to match it."))
         self.cmb_rgb.currentIndexChanged.connect(self._schedule_preview)
         rgb_row.addWidget(self.cmb_rgb, 1)
         btn_refresh = QPushButton(self.tr("↺ Refresh"))
@@ -733,6 +762,9 @@ class NarrowbandIntegrationDialog(QDialog):
             row0 = QHBoxLayout()
             cb_en = QCheckBox(self.tr("Enable"))
             cb_en.setChecked(False)
+            cb_en.setToolTip(self.tr(
+                "Include this narrowband image in the result. Ticked for you when an open image's "
+                "name contains Ha, SII or OIII."))
             cb_en.toggled.connect(lambda checked, lbl=label: self._on_nb_enable_toggled(lbl, checked))
             self._nb_enabled[label] = cb_en
             row0.addWidget(cb_en)
@@ -741,68 +773,91 @@ class NarrowbandIntegrationDialog(QDialog):
             cmb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             cmb.setMinimumContentsLength(24)
             cmb.setEnabled(False)
+            cmb.setToolTip(self.tr(
+                "The open mono image holding the {0} data. A color image is converted to "
+                "grayscale first.").format(label))
             cmb.currentIndexChanged.connect(self._schedule_preview)
             self._nb_combos[label] = cmb
             row0.addWidget(cmb, 1)
             g.addLayout(row0)
 
-            g.addWidget(QLabel(self.tr("Colorize hue (°):")))
+            hue_tip = self.tr(
+                "Color this channel is painted in before it is screened into the RGB image. Click or "
+                "drag along the bar, or type degrees: 0 = red, 120 = green, 240 = blue.")
+            lbl_hue = QLabel(self.tr("Colorize hue (°):"))
+            lbl_hue.setToolTip(hue_tip)
+            g.addWidget(lbl_hue)
 
             hue_slider = HueGradientSlider(default_hue=_DEFAULT_HUE[label])
             hue_slider.setEnabled(False)
+            hue_slider.setToolTip(hue_tip)
             hue_slider.hueChanged.connect(lambda h, lbl=label: self._on_hue_changed(lbl, h))
             self._nb_hue_sliders[label] = hue_slider
             g.addWidget(hue_slider)
 
             row3 = QHBoxLayout()
-            row3.addWidget(QLabel(self.tr("Hue:")))
+            lbl_hue2 = QLabel(self.tr("Hue:"))
+            lbl_hue2.setToolTip(hue_tip)
+            row3.addWidget(lbl_hue2)
             hue_spin = QDoubleSpinBox()
             hue_spin.setRange(0.0, 359.9)
             hue_spin.setSingleStep(1.0)
             hue_spin.setDecimals(1)
             hue_spin.setValue(_DEFAULT_HUE[label])
             hue_spin.setEnabled(False)
+            hue_spin.setToolTip(hue_tip)
             hue_spin.valueChanged.connect(lambda v, lbl=label: self._on_hue_spin_changed(lbl, v))
             self._nb_hue_spins[label] = hue_spin
             row3.addWidget(hue_spin)
 
             row3.addSpacing(16)
-            row3.addWidget(QLabel(self.tr("Amount:")))
+            amt_tip = self.tr("0 = no contribution, 1 = full screen, 2 = double weight")
+            lbl_amt = QLabel(self.tr("Amount:"))
+            lbl_amt.setToolTip(amt_tip)
+            row3.addWidget(lbl_amt)
             amt_spin = QDoubleSpinBox()
             amt_spin.setRange(0.0, 2.0)
             amt_spin.setSingleStep(0.05)
             amt_spin.setDecimals(2)
             amt_spin.setValue(1.0)
             amt_spin.setEnabled(False)
-            amt_spin.setToolTip(self.tr("0 = no contribution, 1 = full screen, 2 = double weight"))
+            amt_spin.setToolTip(amt_tip)
             amt_spin.valueChanged.connect(self._schedule_preview)
             self._nb_amount[label] = amt_spin
             row3.addWidget(amt_spin)
 
             row3.addSpacing(16)
-            row3.addWidget(QLabel(self.tr("Sat:")))
+            sat_tip = self.tr(
+                "1.0 = full colorized hue  |  0.0 = greyscale signal only (no hue, full luminance)"
+            )
+            lbl_sat = QLabel(self.tr("Sat:"))
+            lbl_sat.setToolTip(sat_tip)
+            row3.addWidget(lbl_sat)
             sat_spin = QDoubleSpinBox()
             sat_spin.setRange(0.0, 1.0)
             sat_spin.setSingleStep(0.05)
             sat_spin.setDecimals(2)
             sat_spin.setValue(1.0)
             sat_spin.setEnabled(False)
-            sat_spin.setToolTip(self.tr(
-                "1.0 = full colorized hue  |  0.0 = greyscale signal only (no hue, full luminance)"
-            ))
+            sat_spin.setToolTip(sat_tip)
             sat_spin.valueChanged.connect(self._schedule_preview)
             self._nb_sat[label] = sat_spin
             row3.addWidget(sat_spin)
 
             g.addLayout(row3)
 
+            levels_tip = self.tr(
+                "Drag the blue (black), green (mid) and orange (white) markers to set this channel's "
+                "levels before it is colored. Raise black to hide faint background noise.")
             lbl_levels = QLabel(self.tr("Levels  (Black / Mid / White):"))
             lbl_levels.setStyleSheet("color:#aaa; font-size:11px;")
             lbl_levels.setEnabled(False)
+            lbl_levels.setToolTip(levels_tip)
             g.addWidget(lbl_levels)
 
             lvl = NbLevelsWidget()
             lvl.setEnabled(False)
+            lvl.setToolTip(levels_tip)
             lvl.levelsChanged.connect(self._schedule_preview)
             self._nb_levels[label] = lvl
             self._nb_levels_label[label] = lbl_levels
@@ -818,7 +873,9 @@ class NarrowbandIntegrationDialog(QDialog):
         # ── Add Filter button ───────────────────────────────────────────────
         add_row = QHBoxLayout()
         self.btn_add_filter = QPushButton(self.tr("＋  Add Filter"))
-        self.btn_add_filter.setToolTip(self.tr("Add a custom narrowband filter channel"))
+        self.btn_add_filter.setToolTip(self.tr(
+            "Add another narrowband channel (for example Neon or Helium) with its own image, color "
+            "and levels."))
         self.btn_add_filter.clicked.connect(self._add_dynamic_filter)
         add_row.addWidget(self.btn_add_filter)
         add_row.addStretch(1)
@@ -837,6 +894,9 @@ class NarrowbandIntegrationDialog(QDialog):
 
         self.cb_small = QCheckBox(self.tr("Small preview (fast)"))
         self.cb_small.setChecked(True)
+        self.cb_small.setToolTip(self.tr(
+            "Preview a copy reduced to 1200 px on its longest side, for speed. "
+            "Apply always works at full resolution."))
         self.cb_small.toggled.connect(self._schedule_preview)
         left_outer.addWidget(self.cb_small)
 
@@ -844,6 +904,10 @@ class NarrowbandIntegrationDialog(QDialog):
         self.btn_apply     = QPushButton(self.tr("Apply to Current View"))
         self.btn_apply_new = QPushButton(self.tr("Apply as New Document"))
         self.btn_reset     = QPushButton(self.tr("↺ Reset"))
+        self.btn_apply.setToolTip(self.tr(
+            "Write the result into the broadband RGB image chosen at the top."))
+        self.btn_apply_new.setToolTip(self.tr(
+            "Open the result as a new image window; the broadband RGB image is unchanged."))
         self.btn_apply.clicked.connect(self._apply_to_current)
         self.btn_apply_new.clicked.connect(self._apply_as_new)
         self.btn_reset.clicked.connect(self._reset_controls)
@@ -877,8 +941,8 @@ class NarrowbandIntegrationDialog(QDialog):
         zoom_row = QHBoxLayout()
         self.btn_zoom_out = themed_toolbtn("zoom-out",      self.tr("Zoom Out"))
         self.btn_zoom_in  = themed_toolbtn("zoom-in",       self.tr("Zoom In"))
-        self.btn_zoom_1   = themed_toolbtn("zoom-original", "1:1")
-        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit"))
+        self.btn_zoom_1   = themed_toolbtn("zoom-original", self.tr("Actual size (1:1)"))
+        self.btn_fit      = themed_toolbtn("zoom-fit-best", self.tr("Fit to Preview"))
         zoom_row.addWidget(self.btn_zoom_out)
         zoom_row.addWidget(self.btn_zoom_in)
         zoom_row.addWidget(self.btn_zoom_1)
@@ -1178,7 +1242,8 @@ class NarrowbandIntegrationDialog(QDialog):
             return
         rgb = self._get_rgb_image()
         if rgb is None:
-            self.lbl_preview.setText(self.tr("Select a broadband RGB image."))
+            self.lbl_preview.setText(self.tr(
+                "Choose the broadband RGB image in the list at the top left to see a preview."))
             self._cached_result_pm = None
             return
         base   = _downsample(rgb, 1200) if self.cb_small.isChecked() else rgb
@@ -1324,7 +1389,24 @@ class NarrowbandIntegrationDialog(QDialog):
     def _apply_fullres(self) -> np.ndarray | None:
         doc = self.cmb_rgb.currentData()
         if doc is None or not hasattr(doc, "image") or doc.image is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Please select a broadband RGB image."))
+            if self.cmb_rgb.count() <= 1:           # only the placeholder: nothing is open
+                choice = ask_action(self, self.tr("Narrowband Integration"), self.tr(
+                    "No images are open, so there is no broadband color image to add narrowband "
+                    "data to."), [
+                    Action("open", self.tr("Open Images…"), "recommended", self.tr(
+                        "Opens File > Open (pick the color image and the narrowband images), then "
+                        "refreshes the lists here."))],
+                    icon="info")
+                if choice != "open":
+                    return None
+                act = getattr(self.parent(), "act_open", None)
+                if act is None:
+                    return None
+                act.trigger()
+                self._refresh_views()
+            point_at(self.cmb_rgb, self.tr(
+                "Choose the broadband color image to add narrowband data to. If it isn't listed, "
+                "open it first, then click Refresh."))
             return None
         return self._compute_result(_ensure_rgb(_to_f32(doc.image)))
 

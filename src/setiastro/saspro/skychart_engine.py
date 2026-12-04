@@ -1224,7 +1224,9 @@ class ChartData:
                     m = re.match(r"^(?:(?:NGC|IC)\s*\d+\s*)?([A-Za-z].*)$", alt)
                     if m and re.search(r"[a-z]{3}", m.group(1)):
                         title = m.group(1).split(",")[0].strip()
-                    put(canon_id(nm), ra, dec, title)
+                    # designations canon_id has no pattern for ('Dolidze 25',
+                    # 'Teutsch 1') still find their row by the plain name
+                    put(canon_id(nm) or norm_name(nm), ra, dec, title)
                     for part in re.split(r",", alt):
                         part = part.strip()
                         if not part or part.lower() == "none":
@@ -1464,6 +1466,13 @@ _ID_PATTERNS = [
     (r"(?:ugc)\s*0*(\d+)", "UGC{}"),
     (r"(?:pgc)\s*0*(\d+)", "PGC{}"),
     (r"(?:hcg)\s*0*(\d+)", "HCG{}"),
+    # celestial_catalog.csv's 2026-12 catalogs (WIMI's id_key reads these too)
+    (r"(?:trumpler|tr)\s*0*(\d+)", "TR{}"),
+    (r"stock\s*0*(\d+)", "STOCK{}"),
+    (r"(?:berkeley|be)\s*0*(\d+)", "BE{}"),
+    (r"mbm\s*0*(\d+)", "MBM{}"),
+    (r"hh\s*0*(\d+)", "HH{}"),
+    (r"wr\s*0*(\d+[a-z]*)", "WR{}"),
 ]
 
 

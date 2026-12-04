@@ -210,7 +210,10 @@ def _fx_film_grain(img: np.ndarray, p: dict) -> np.ndarray:
     if intensity < 0.001:
         return img
     size = float(p["size"])
-    mono = p.get("mono", "Yes") == "Yes"
+    if "colour" in p:
+        mono = str(p["colour"]) != "Yes"
+    else:                                   # legacy key: "mono" Yes = monochrome
+        mono = str(p.get("mono", "Yes")) == "Yes"
 
     rng = np.random.RandomState(42)
     h, w = img.shape[:2]
@@ -281,26 +284,26 @@ EFFECTS: List[dict] = [
         "process": _fx_orton_glow,
         "params": [
             ParamSpec("blur_radius", QT_TRANSLATE_NOOP("FXModule", "Blur radius"), "slider", 10, 1000, 150, 10.0,
-                      lambda v: f"{v:.1f} px", QT_TRANSLATE_NOOP("FXModule", "Size of the soft glow halo.")),
+                      lambda v: f"{v:.1f} px", QT_TRANSLATE_NOOP("FXModule", "Size of the glow: blur radius of the soft copy, in image pixels. Higher = a broader, hazier glow. Default 15 px.")),
             ParamSpec("glow_brightness", QT_TRANSLATE_NOOP("FXModule", "Glow brightness"), "slider", 50, 300, 140, 100.0,
                       lambda v: f"{v:.2f}×",
-                      QT_TRANSLATE_NOOP("FXModule", "Brightness boost of the blurred duplicate before blending — mirrors "
-                      "the film technique of overexposing the soft exposure.")),
+                      QT_TRANSLATE_NOOP("FXModule", "Multiplies the blurred copy before blending. Higher = a brighter glow; "
+                      "below 1.0 gives a darker, smoky glow. Default 1.4×.")),
             ParamSpec("opacity", QT_TRANSLATE_NOOP("FXModule", "Opacity"), "slider", 0, 100, 50, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Overall blend strength.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "How much of the effect is mixed in: 0 = none, 1 = full strength.")),
             ParamSpec("blend_mode", QT_TRANSLATE_NOOP("FXModule", "Blend mode"), "combo", choices=_BLEND_MODES,
                       default_choice="Screen",
-                      tooltip=QT_TRANSLATE_NOOP("FXModule", "Screen: brightest/hazy. Soft Light: gentler, protects shadows. "
-                             "Lighten: least colour shift.")),
+                      tooltip=QT_TRANSLATE_NOOP("FXModule", "Screen: brightest, haziest glow. Soft Light: gentler, protects shadows. "
+                             "Lighten: least color shift.")),
             ParamSpec("highlight_protect", QT_TRANSLATE_NOOP("FXModule", "Highlight protection"), "slider", 0, 100, 50, 100.0,
                       lambda v: f"{v:.2f}",
-                      QT_TRANSLATE_NOOP("FXModule", "Fades the glow out near already-clipped highlights (e.g. a bright "
-                      "solar disc) so it doesn't blow out further.")),
+                      QT_TRANSLATE_NOOP("FXModule", "Fades the glow where the image is already bright (a solar disc, a "
+                      "star core) so it doesn't blow out further. Higher = more protection.")),
             ParamSpec("luma_recovery", QT_TRANSLATE_NOOP("FXModule", "Luma recovery"), "slider", 0, 100, 70, 100.0,
                       lambda v: f"{v:.2f}",
-                      QT_TRANSLATE_NOOP("FXModule", "Screening two similar images always overshoots in brightness. This "
-                      "rescales the blend back toward the average luma of the two source "
-                      "layers — higher = closer to the original exposure level.")),
+                      QT_TRANSLATE_NOOP("FXModule", "Screen blending always brightens the image. This pulls the brightness "
+                      "back toward the original while keeping the glow. Higher = closer to the "
+                      "original brightness.")),
         ],
     },
     {
@@ -311,9 +314,9 @@ EFFECTS: List[dict] = [
         "process": _fx_soft_focus,
         "params": [
             ParamSpec("blur_radius", QT_TRANSLATE_NOOP("FXModule", "Blur radius"), "slider", 10, 1000, 100, 10.0,
-                      lambda v: f"{v:.1f} px", QT_TRANSLATE_NOOP("FXModule", "Softness radius.")),
+                      lambda v: f"{v:.1f} px", QT_TRANSLATE_NOOP("FXModule", "Blur radius of the soft copy, in image pixels. Higher = softer, more diffuse. Default 10 px.")),
             ParamSpec("opacity", QT_TRANSLATE_NOOP("FXModule", "Opacity"), "slider", 0, 100, 40, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Blend strength.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "How much of the blurred copy is mixed in: 0 = none, 1 = fully blurred.")),
         ],
     },
     {
@@ -325,18 +328,21 @@ EFFECTS: List[dict] = [
         "params": [
             ParamSpec("threshold", QT_TRANSLATE_NOOP("FXModule", "Highlight threshold"), "slider", 0, 100, 70, 100.0,
                       lambda v: f"{v:.2f}",
-                      QT_TRANSLATE_NOOP("FXModule", "Luminance above which pixels are treated as highlights.")),
+                      QT_TRANSLATE_NOOP("FXModule", "Only pixels brighter than this (0 to 1) glow. Lower = more of the "
+                      "image blooms; raise it to bloom only stars. Default 0.70.")),
             ParamSpec("blur_radius", QT_TRANSLATE_NOOP("FXModule", "Blur radius"), "slider", 10, 1000, 200, 10.0,
-                      lambda v: f"{v:.1f} px", QT_TRANSLATE_NOOP("FXModule", "Halo size.")),
+                      lambda v: f"{v:.1f} px", QT_TRANSLATE_NOOP("FXModule", "Size of the halo: blur radius in image pixels. Higher = a wider glow. Default 20 px.")),
             ParamSpec("brightness", QT_TRANSLATE_NOOP("FXModule", "Highlight brightness"), "slider", 50, 400, 150, 100.0,
                       lambda v: f"{v:.2f}×",
-                      QT_TRANSLATE_NOOP("FXModule", "Boost applied to isolated highlights before blending.")),
+                      QT_TRANSLATE_NOOP("FXModule", "Multiplies the isolated highlights before blending. Higher = a "
+                      "stronger glow. Default 1.5×.")),
             ParamSpec("opacity", QT_TRANSLATE_NOOP("FXModule", "Opacity"), "slider", 0, 100, 60, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Overall blend strength.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "How much of the effect is mixed in: 0 = none, 1 = full strength.")),
             ParamSpec("luma_recovery", QT_TRANSLATE_NOOP("FXModule", "Luma recovery"), "slider", 0, 100, 70, 100.0,
                       lambda v: f"{v:.2f}",
-                      QT_TRANSLATE_NOOP("FXModule", "Screening two similar highlight layers overshoots in brightness. "
-                      "This rescales back toward the average luma of the two layers.")),
+                      QT_TRANSLATE_NOOP("FXModule", "Screen blending always brightens the image. This pulls the brightness "
+                      "back toward the original while keeping the glow. Higher = closer to the "
+                      "original brightness.")),
         ],
     },
     {
@@ -346,12 +352,13 @@ EFFECTS: List[dict] = [
         "process": _fx_vignette,
         "params": [
             ParamSpec("amount", QT_TRANSLATE_NOOP("FXModule", "Amount"), "slider", 0, 100, 50, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Darkening strength at the edges.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "How dark the edges get: 0 = none, 1 = black corners. Default 0.50.")),
             ParamSpec("radius", QT_TRANSLATE_NOOP("FXModule", "Radius"), "slider", 10, 200, 100, 100.0,
                       lambda v: f"{v:.2f}",
-                      QT_TRANSLATE_NOOP("FXModule", "Distance from centre where falloff begins (1.0 ≈ edge).")),
+                      QT_TRANSLATE_NOOP("FXModule", "Where the darkening is centered, measured from the image center: "
+                      "1.0 = middle of each edge. Lower = it reaches further in.")),
             ParamSpec("softness", QT_TRANSLATE_NOOP("FXModule", "Softness"), "slider", 1, 150, 40, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Falloff softness.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Width of the fade around Radius. Low = a hard edge, high = a smooth, gradual falloff.")),
         ],
     },
     {
@@ -361,12 +368,16 @@ EFFECTS: List[dict] = [
         "process": _fx_film_grain,
         "params": [
             ParamSpec("intensity", QT_TRANSLATE_NOOP("FXModule", "Intensity"), "slider", 0, 100, 30, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Grain strength.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "How strong the grain is. Higher = noisier. Default 0.30.")),
             ParamSpec("size", QT_TRANSLATE_NOOP("FXModule", "Grain size"), "slider", 0, 50, 10, 10.0,
                       lambda v: f"{v:.1f}",
                       QT_TRANSLATE_NOOP("FXModule", "Grain clump size (0 = fine, higher = coarser).")),
-            ParamSpec("mono", QT_TRANSLATE_NOOP("FXModule", "Colour"), "combo", choices=["Yes", "No"], default_choice="Yes",
-                      tooltip=QT_TRANSLATE_NOOP("FXModule", "Yes = monochrome grain, No = independent colour grain.")),
+            # "colour" Yes = colored grain. It replaced "mono" (Yes = monochrome,
+            # shown under this same "Colour" label, so it read backwards); old
+            # presets are mapped by _migrate_fx_params and keep their result.
+            ParamSpec("colour", QT_TRANSLATE_NOOP("FXModule", "Colour"), "combo", choices=["Yes", "No"], default_choice="No",
+                      tooltip=QT_TRANSLATE_NOOP("FXModule", "Yes = separate grain per channel, which gives colored grain. "
+                             "No = monochrome (colorless) grain, the same in every channel.")),
         ],
     },
     {
@@ -376,18 +387,30 @@ EFFECTS: List[dict] = [
         "process": _fx_split_tone,
         "params": [
             ParamSpec("shadow_hue", QT_TRANSLATE_NOOP("FXModule", "Shadow hue"), "slider", 0, 360, 220, 1.0,
-                      lambda v: f"{v:.0f}°", QT_TRANSLATE_NOOP("FXModule", "Hue applied to shadows.")),
+                      lambda v: f"{v:.0f}°", QT_TRANSLATE_NOOP("FXModule", "Tint for the dark areas, as a hue angle: 0 red, 60 yellow, 120 green, 180 cyan, 240 blue, 300 magenta. Default 220 (blue).")),
             ParamSpec("highlight_hue", QT_TRANSLATE_NOOP("FXModule", "Highlight hue"), "slider", 0, 360, 40, 1.0,
-                      lambda v: f"{v:.0f}°", QT_TRANSLATE_NOOP("FXModule", "Hue applied to highlights.")),
+                      lambda v: f"{v:.0f}°", QT_TRANSLATE_NOOP("FXModule", "Tint for the bright areas, as a hue angle (same scale as Shadow hue). Default 40 (warm amber).")),
             ParamSpec("balance", QT_TRANSLATE_NOOP("FXModule", "Balance"), "slider", -100, 100, 0, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Shifts the shadow/highlight split point.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Moves the split between shadows and highlights. Positive = more of the image gets the highlight tint; negative = more gets the shadow tint.")),
             ParamSpec("strength", QT_TRANSLATE_NOOP("FXModule", "Strength"), "slider", 0, 100, 30, 100.0,
-                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "Overall tint strength.")),
+                      lambda v: f"{v:.2f}", QT_TRANSLATE_NOOP("FXModule", "How strong the tint is: 0.2 to 0.4 is subtle, above 0.6 looks stylized. No effect on mono images.")),
         ],
     },
 ]
 
 _EFFECTS_BY_KEY = {e["key"]: e for e in EFFECTS}
+
+
+def _migrate_fx_params(params: dict | None) -> dict:
+    """Map old FX preset keys onto the current ones, keeping their result.
+    Film Grain's "mono" (Yes = monochrome grain) is now "colour" (Yes =
+    colored grain): mono Yes -> colour No, mono No -> colour Yes."""
+    p = dict(params or {})
+    if "mono" in p:
+        legacy = p.pop("mono")
+        if "colour" not in p:
+            p["colour"] = "No" if str(legacy) == "Yes" else "Yes"
+    return p
 
 
 def _process_fx(effect_key: str, img: np.ndarray, params: dict) -> np.ndarray:
@@ -451,7 +474,7 @@ def fx_headless(doc, effect: str = "orton_glow", **params):
         spec.key: (spec.slider_default / spec.scale if spec.kind == "slider" else spec.default_choice)
         for spec in eff["params"]
     }
-    full_params.update(params)
+    full_params.update(_migrate_fx_params(params))
 
     out = _process_fx(effect, src, full_params)
     out = _blend_mask(out, src, _active_mask_array_from_doc(doc))
@@ -480,6 +503,7 @@ def apply_fx_headless(doc, preset: dict, main_window=None) -> bool:
         return False
 
     try:
+        preset = _migrate_fx_params(preset)
         effect = str((preset or {}).get("effect", "orton_glow"))
         eff = _EFFECTS_BY_KEY.get(effect)
         if eff is None:
@@ -687,6 +711,7 @@ class FXDialog(QDialog):
     def _build_preview_src(self, img: np.ndarray) -> np.ndarray:
         h, w = img.shape[:2]
         scale = min(1.0, MAX_PREVIEW / max(h, w, 1))
+        self._preview_scale = scale       # preview px per image px (see _preview_params)
         if scale < 1.0:
             nh, nw = max(1, int(h * scale)), max(1, int(w * scale))
             if cv2 is not None:
@@ -767,6 +792,9 @@ class FXDialog(QDialog):
         self.btn_apply  = QPushButton(self.tr("Apply"))
         self.btn_reset  = QPushButton(self.tr("Reset"))
         self.btn_cancel = QPushButton(self.tr("Cancel"))
+        self.btn_apply.setToolTip(self.tr(
+            "Apply the effect to the full-resolution image as an undoable step, then close. "
+            "An active mask limits where it applies."))
         self.btn_apply.clicked.connect(self._apply)
         self.btn_reset.clicked.connect(self._reset)
         self.btn_cancel.clicked.connect(self.close)
@@ -806,10 +834,12 @@ class FXDialog(QDialog):
         right = QVBoxLayout()
 
         zoom_row = QHBoxLayout()
-        for label, slot in (("–", self._zoom_out), ("+", self._zoom_in),
-                             ("Fit", self._fit)):
+        for label, slot, tip in (("–", self._zoom_out, self.tr("Zoom out (Ctrl+mouse wheel also zooms).")),
+                                 ("+", self._zoom_in, self.tr("Zoom in (Ctrl+mouse wheel also zooms).")),
+                                 ("Fit", self._fit, self.tr("Fit the whole preview in the window."))):
             b = QPushButton(label)
             b.setFixedWidth(44)
+            b.setToolTip(tip)
             b.clicked.connect(slot)
             zoom_row.addWidget(b)
         zoom_row.addStretch(1)
@@ -819,6 +849,8 @@ class FXDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
+        self.scroll.setToolTip(self.tr(
+            "Preview of the effect. Drag to pan; Ctrl+mouse wheel zooms at the cursor."))
         self.preview_lbl = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.preview_lbl)
         right.addWidget(self.scroll, 1)
@@ -931,7 +963,7 @@ class FXDialog(QDialog):
 
     def seed_from_preset(self, p: dict | None):
         """Exact inverse of get_preset."""
-        p = dict(p or {})
+        p = _migrate_fx_params(p)
 
         # 1) pick the effect FIRST so this effect's param widgets exist (trap 7)
         effect_key = str(p.get("effect", self._current_effect["key"]))
@@ -986,11 +1018,29 @@ class FXDialog(QDialog):
         if self._worker is not None and self._worker.isRunning():
             self._worker.cancel()   # it stops at its next check; see _start_fx_worker
 
-        params = self._get_params()
+        params = self._preview_params(self._get_params())
         mask01 = _active_mask_array_from_doc(self.doc)
         self._worker = FXWorker(self._preview_src, self._current_effect["key"], params, mask01)
         self._worker.preview_ready.connect(self._on_preview_ready)
         _start_fx_worker(self._worker)
+
+    # Params in image pixels. The preview runs on a buffer downsampled to
+    # MAX_PREVIEW, so these shrink with it; unscaled, the preview blurred far
+    # more than Apply does on the full-resolution image.
+    _PREVIEW_PIXEL_PARAMS = ("blur_radius",)
+
+    def _preview_params(self, params: dict) -> dict:
+        s = float(getattr(self, "_preview_scale", 1.0) or 1.0)
+        if s >= 1.0:
+            return params
+        p = dict(params)
+        for k in self._PREVIEW_PIXEL_PARAMS:
+            if k in p:
+                try:
+                    p[k] = float(p[k]) * s
+                except (TypeError, ValueError):
+                    pass
+        return p
 
     def _on_preview_ready(self, out: np.ndarray):
         self._pix_processed = QPixmap.fromImage(_as_qimage_rgb8(out))
@@ -1275,7 +1325,8 @@ def open_fx_dialog(main, doc=None, initial_effect: str = "orton_glow", preset: d
         if callable(doc):
             doc = doc()
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.information(main, "FX", _tr("Open an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main, "FX")
         return
     dlg = FXDialog(main, doc, parent=main, initial_effect=initial_effect)
     dlg.show()

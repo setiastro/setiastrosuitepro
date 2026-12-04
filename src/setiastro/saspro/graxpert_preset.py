@@ -62,7 +62,8 @@ def run_graxpert_via_preset(main_window, preset: dict | None = None, target_doc=
         if callable(doc):
             doc = doc()
     if doc is None or getattr(doc, "image", None) is None:
-        QMessageBox.warning(main_window, "GraXpert", _tr("Load an image first."))
+        from setiastro.saspro.widgets.action_prompt import offer_open_image
+        offer_open_image(main_window, "GraXpert")
         return
 
     p = dict(preset or {})
@@ -88,9 +89,19 @@ def run_graxpert_via_preset(main_window, preset: dict | None = None, target_doc=
 
     ai_version = p.get("ai_version")  # None or e.g. "3.0.2"
 
-    # 2) GraXpert executable
-    exe = p.get("exe") or _resolve_graxpert_exec(main_window)
+    # 2) GraXpert executable. Headless: no file picker (a bundle or script
+    # would stop on it); say in the log why nothing ran.
+    exe = p.get("exe") or _resolve_graxpert_exec(main_window, headless=True)
     if not exe:
+        msg = ("GraXpert: no GraXpert program is set, so this run was skipped. Set it in "
+               "Settings > Preferences (GraXpert executable), or run GraXpert once from its menu.")
+        try:
+            if hasattr(main_window, "_log"):
+                main_window._log(msg)
+            else:
+                print(msg)
+        except Exception:
+            pass
         return
 
     # 3) temp write (unchanged)
@@ -185,6 +196,7 @@ def run_graxpert_via_preset(main_window, preset: dict | None = None, target_doc=
                 except Exception:
                     setattr(main_window, name, False)
         QTimer.singleShot(1200, _clear_flags)
+    return True     # launched; the early returns above (nothing ran) give None
 
 
 # -------------------------- Preset editor (optional) --------------------------
@@ -212,6 +224,11 @@ class GraXpertPresetDialog(QDialog):
             self.rb_denoise.setChecked(True)
         else:
             self.rb_background.setChecked(True)
+        self.rb_background.setToolTip(self.tr(
+            "Runs GraXpert's AI background extraction to remove sky gradients such as light "
+            "pollution. GraXpert must be installed separately (graxpert.com)."))
+        self.rb_denoise.setToolTip(self.tr(
+            "Runs GraXpert's AI denoiser. GraXpert must be installed separately (graxpert.com)."))
         form.addRow(self.rb_background)
         form.addRow(self.rb_denoise)
 
@@ -227,12 +244,20 @@ class GraXpertPresetDialog(QDialog):
 
         def _set_for_background():
             self.param_label.setText(self.tr("Smoothing (0–1):"))
+            tip = self.tr("How smooth GraXpert's background model is. Higher = follows only broad "
+                          "gradients; lower = also follows smaller variations. 0.10 is the default.")
+            self.param_label.setToolTip(tip)
+            self.param.setToolTip(tip)
             self.param.setValue(smoothing)
             self.model_label.setEnabled(False)
             self.model_combo.setEnabled(False)
 
         def _set_for_denoise():
             self.param_label.setText(self.tr("Strength (0–1):"))
+            tip = self.tr("How strongly GraXpert suppresses noise. Higher = smoother, with less "
+                          "fine detail. 0.50 is the default.")
+            self.param_label.setToolTip(tip)
+            self.param.setToolTip(tip)
             self.param.setValue(strength)
             self.model_label.setEnabled(True)
             self.model_combo.setEnabled(True)
@@ -247,6 +272,10 @@ class GraXpertPresetDialog(QDialog):
         ai_ver = str(p.get("ai_version") or "")
         idx = max(0, self.model_combo.findData(ai_ver))
         self.model_combo.setCurrentIndex(idx)
+        tip = self.tr("GraXpert AI model version used for Denoise. Latest (auto) lets GraXpert "
+                      "choose; pick a version to get the same result every time.")
+        self.model_label.setToolTip(tip)
+        self.model_combo.setToolTip(tip)
 
         self.rb_background.toggled.connect(lambda checked: _set_for_background() if checked else None)
         self.rb_denoise.toggled.connect(lambda checked: _set_for_denoise() if checked else None)
@@ -270,6 +299,9 @@ class GraXpertPresetDialog(QDialog):
         except Exception:
             pass
         self.gpu.setChecked(bool(p.get("gpu", use_gpu_default)))
+        self.gpu.setToolTip(self.tr(
+            "Lets GraXpert run on your GPU. Turn off if GraXpert fails with GPU errors; the CPU "
+            "is slower."))
 
         form.addRow(self.gpu)
 

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Callable, Optional, Any
 import numpy as np
 from PyQt6.QtCore import QStandardPaths, QObject, QSettings, Qt, QCoreApplication
-from PyQt6.QtGui import QAction, QDesktopServices, QCursor
+from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import QUrl
 
@@ -998,8 +998,8 @@ class ScriptManager(QObject):
         Also adds "Pin Script to Canvas" submenu to create desktop shortcuts for scripts.
         """
         from typing import Any
-        from PyQt6.QtCore import Qt, QPoint
-        from PyQt6.QtGui import QAction, QCursor
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtGui import QAction
 
         menu_scripts.clear()
 
@@ -1033,19 +1033,8 @@ class ScriptManager(QObject):
         def _pin_to_canvas(cmdid: str):
             if not (sc and can_add_sc):
                 return
-            mdi = getattr(self.app, "mdi", None)
-            if mdi is None:
-                return
-            vp = mdi.viewport()
-            if vp is None:
-                return
-
-            pos = vp.mapFromGlobal(QCursor.pos())
-            if not vp.rect().contains(pos):
-                pos = vp.rect().center()
-
             try:
-                sc.add_shortcut(cmdid, QPoint(int(pos.x()), int(pos.y())))
+                sc.add_shortcut(cmdid, sc.point_for_new_chip())
             except Exception:
                 pass
 
@@ -1142,16 +1131,9 @@ class ScriptManager(QObject):
 
     def _pin_command_to_canvas(self, command_id: str):
         mgr = getattr(self.app, "shortcuts", None)
-        mdi = getattr(self.app, "mdi", None)
-        if mgr is None or mdi is None:
+        if mgr is None:
             return
-
-        vp = mdi.viewport()
-        pos = vp.mapFromGlobal(QCursor.pos())
-        if not vp.rect().contains(pos):
-            pos = vp.rect().center()
-
-        mgr.add_shortcut(command_id, pos)
+        mgr.add_shortcut(command_id, mgr.point_for_new_chip())
 
     # ---- running ----
     def run_entry(self, entry: ScriptEntry, *, on_base: bool = False):
@@ -1177,10 +1159,50 @@ class ScriptManager(QObject):
             tb = traceback.format_exc()
             self._log(f"[Scripts] ERROR in '{entry.name}':\n{tb}")
             try:
-                QMessageBox.critical(self.app, self.tr("Script Error"),
-                                     self.tr("{0} failed:\n\n{1}").format(entry.name, e))
+                if not hasattr(self.app, "_show_script_editor"):
+                    QMessageBox.critical(self.app, self.tr("Script Error"),
+                                         self.tr("{0} failed:\n\n{1}").format(entry.name, e))
+                    return
+                # The script's own line that raised, if the traceback reaches it.
+                lineno = None
+                try:
+                    me = Path(entry.path).resolve()
+                    for fr in traceback.extract_tb(e.__traceback__):
+                        if Path(fr.filename).resolve() == me:
+                            lineno = fr.lineno
+                except Exception:
+                    lineno = None
+                from setiastro.saspro.widgets.action_prompt import Action, ask_action
+                ask_action(self.app, self.tr("Script Error"),
+                           self.tr("{0} failed:\n\n{1}").format(entry.name, e), [
+                    Action("edit", self.tr("Open in Script Editor"), "recommended",
+                           (self.tr("Opens {0} at line {1}, where it failed.").format(
+                                entry.path.name, lineno) if lineno else
+                            self.tr("Opens {0}, to fix it.").format(entry.path.name)),
+                           run=lambda: self._open_in_editor(entry.path, lineno)),
+                ], details=tb, icon="error", cancel_label=self.tr("Close"))
             except Exception:
                 pass
+
+    def _open_in_editor(self, path: Path, lineno: int | None = None):
+        """Show the Script Editor with this script open, at `lineno` if given."""
+        show = getattr(self.app, "_show_script_editor", None)
+        if show is None:
+            return
+        show()
+        dock = getattr(self.app, "script_editor_dock", None)
+        if dock is None:
+            return
+        try:
+            def _is_open() -> bool:
+                cur = getattr(dock, "_current_path", None)
+                return cur is not None and Path(cur).resolve() == Path(path).resolve()
+            if not _is_open():
+                dock.open_script(Path(path))     # may ask to save the open one first
+            if lineno and _is_open() and hasattr(dock, "goto_line"):
+                dock.goto_line(lineno)
+        except Exception as ex:
+            self._log(f"[Scripts] Could not open {path} in the Script Editor: {ex}")
 
 
     # ---- convenience actions ----
@@ -1659,7 +1681,20 @@ def run(ctx):
 
         # user message
         try:
-            if created and not skipped:
+            reload = getattr(self.app, "_reload_scripts", None)
+            if created and reload is not None:
+                # New files only show up after a reload: offer it.
+                from setiastro.saspro.widgets.action_prompt import Action, ask_action
+                text = (self.tr("Created sample scripts:\n\n{0}").format("\n".join(created))
+                        if not skipped else
+                        self.tr("Created:\n{0}\n\nAlready existed:\n{1}").format(
+                            "\n".join(created), "\n".join(skipped)))
+                ask_action(self.app, self.tr("Sample Scripts Created"), text, [
+                    Action("reload", self.tr("Reload Scripts"), "recommended",
+                           self.tr("Adds the new scripts to the Scripts menu now."),
+                           run=reload),
+                ], icon="info", cancel_label=self.tr("Later"))
+            elif created and not skipped:
                 QMessageBox.information(
                     self.app, self.tr("Sample Scripts Created"),
                     self.tr("Created sample scripts:\n\n{0}\n\nReload Scripts to see them.").format(

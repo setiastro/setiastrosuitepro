@@ -14,6 +14,8 @@ from PyQt6.QtWidgets import (
     QLabel, QMessageBox, QFileDialog, QSplitter, QInputDialog, QDockWidget,
     QLineEdit, QToolButton, QCheckBox, QTextEdit
 )
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 from typing import TYPE_CHECKING
 
@@ -337,6 +339,14 @@ class FindReplaceBar(QWidget):
 
         self.btn_replace.setVisible(False)
         self.btn_replace_all.setVisible(False)
+
+        self.chk_case.setToolTip(self.tr("Match upper and lower case exactly."))
+        self.chk_word.setToolTip(self.tr("Match whole words only."))
+        self.chk_wrap.setToolTip(self.tr("After the last match, continue from the other end of the script."))
+        self.btn_prev.setToolTip(self.tr("Previous match (Shift+F3)."))
+        self.btn_next.setToolTip(self.tr("Next match (F3, or Enter in the Find box)."))
+        self.btn_replace.setToolTip(self.tr("Replace the selected match and go to the next one."))
+        self.btn_replace_all.setToolTip(self.tr("Replace every match in the script."))
 
         lay.addWidget(QLabel(self.tr("Find:")))
         lay.addWidget(self.find_edit, 2)
@@ -691,6 +701,24 @@ class ScriptEditorDock(QDockWidget):
         self.btn_reload = QPushButton(self.tr("Reload Scripts"))
         self.btn_cmd_help = QPushButton(self.tr("❓ Command Help"))
 
+        self.btn_new.setToolTip(self.tr("Create a new script in your scripts folder from a starter template."))
+        self.btn_save.setToolTip(self.tr("Save the open script. Run also saves it first."))
+        self.btn_delete.setToolTip(self.tr(
+            "Delete the script selected in the list (or the open one) from disk. "
+            "SASpro asks first; this cannot be undone."))
+        self.btn_find.setToolTip(self.tr("Find text in the script (Ctrl+F; F3 / Shift+F3 for next / previous)."))
+        self.btn_replace.setToolTip(self.tr("Find and replace text in the script (Ctrl+H)."))
+        self.btn_run.setToolTip(self.tr(
+            "Save and run this script on the active image (or its active preview tab). "
+            "Output and errors appear below."))
+        self.btn_run_base.setToolTip(self.tr(
+            "Run on the full image even when a preview tab is active in the image window."))
+        self.btn_reload.setToolTip(self.tr(
+            "Re-read the scripts folder and rebuild the Scripts menu. Use after adding or "
+            "editing script files outside SASpro."))
+        self.btn_cmd_help.setToolTip(self.tr(
+            "Browse the commands and ctx functions a script can use, with parameters and examples."))
+
         row2.addWidget(self.btn_find)
         row2.addWidget(self.btn_replace)
         row2.addSpacing(12)
@@ -717,6 +745,8 @@ class ScriptEditorDock(QDockWidget):
         left_lay.addWidget(QLabel(self.tr("Scripts")))
 
         self.list_scripts = QListWidget()
+        self.list_scripts.setToolTip(self.tr(
+            "Scripts in your scripts folder. Double-click one to open it in the editor."))
         left_lay.addWidget(self.list_scripts, 1)
 
         # right: editor + output
@@ -843,31 +873,45 @@ class ScriptEditorDock(QDockWidget):
     def maybe_save_dirty(self) -> bool:
         if not self._dirty:
             return True
-        r = QMessageBox.question(
+        r = ask_action(
             self, self.tr("Unsaved Changes"),
-            self.tr("This script has unsaved changes. Save now?"),
-            QMessageBox.StandardButton.Yes |
-            QMessageBox.StandardButton.No |
-            QMessageBox.StandardButton.Cancel
-        )
-        if r == QMessageBox.StandardButton.Cancel:
+            self.tr("This script has unsaved changes."), [
+                Action("save", self.tr("Save"), "recommended",
+                       self.tr("Saves the script first.")),
+                Action("discard", self.tr("Discard Changes"), "risky",
+                       self.tr("The unsaved changes are lost.")),
+            ], icon="question")
+        if r is None:
             return False
-        if r == QMessageBox.StandardButton.Yes:
+        if r == "save":
             return self.save_script()
         return True
 
     def new_script(self):
         if not self.maybe_save_dirty():
             return
-        name, ok = QInputDialog.getText(
-            self, self.tr("New Script"), self.tr("Script name (no extension):")
-        )
-        if not ok or not name.strip():
-            return
-        path = self.scripts_dir / f"{name.strip()}.py"
-        if path.exists():
-            QMessageBox.warning(self, self.tr("Exists"), self.tr("A script with that name already exists."))
-            return
+        name = ""
+        while True:
+            name, ok = QInputDialog.getText(
+                self, self.tr("New Script"), self.tr("Script name (no extension):"), text=name
+            )
+            if not ok or not name.strip():
+                return
+            path = self.scripts_dir / f"{name.strip()}.py"
+            if not path.exists():
+                break
+            choice = ask_action(self, self.tr("Exists"), self.tr(
+                "A script with that name already exists."), [
+                Action("rename", self.tr("Choose Another Name"), "recommended",
+                       self.tr("Asks for the name again.")),
+                Action("open", self.tr("Open It"), "neutral",
+                       self.tr("Opens the existing {0} instead.").format(path.name)),
+            ])
+            if choice == "open":
+                self.open_script(path)
+                return
+            if choice != "rename":
+                return
 
         template = (
             "# SASpro user script\n"
@@ -957,7 +1001,8 @@ class ScriptEditorDock(QDockWidget):
             target = self._current_path
 
         if target is None or not target.exists():
-            QMessageBox.information(self, self.tr("Delete Script"), self.tr("No script selected or loaded."))
+            point_at(self.list_scripts, self.tr(
+                "Click the script to delete in this list first, then click Delete."))
             return
 
         # If deleting the currently open script and it's dirty, ask first
@@ -976,15 +1021,15 @@ class ScriptEditorDock(QDockWidget):
                     return
 
         name = target.name
-        r = QMessageBox.warning(
+        r = ask_action(
             self,
             self.tr("Delete Script"),
             self.tr("Delete '{0}' permanently?\n\n"
-            "This will remove the file from disk and cannot be undone.").format(name),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
-        if r != QMessageBox.StandardButton.Yes:
+            "This will remove the file from disk and cannot be undone.").format(name), [
+                Action("delete", self.tr("Delete Script"), "risky",
+                       self.tr("Removes the file from disk. This can't be undone.")),
+            ], cancel_label=self.tr("Keep It"))
+        if r != "delete":
             return
 
         try:
@@ -1013,7 +1058,15 @@ class ScriptEditorDock(QDockWidget):
     # running
     def run_script(self, *, on_base: bool):
         if self._current_path is None:
-            QMessageBox.information(self, self.tr("Run Script"), self.tr("No script is loaded."))
+            if self.editor.toPlainText().strip():
+                point_at(self.btn_save_as, self.tr(
+                    "Save this script to a file first (Save As…), then click Run."))
+            elif self.list_scripts.count():
+                point_at(self.list_scripts, self.tr(
+                    "No script is open. Double-click a script in this list to open it, then click Run."))
+            else:
+                point_at(self.btn_new, self.tr(
+                    "No script is open. Click New to start one, then click Run."))
             return
 
         # autosave before run
@@ -1049,6 +1102,18 @@ class ScriptEditorDock(QDockWidget):
         except Exception as e:
             tb = traceback.format_exc()
             self.output.appendPlainText(tb)
+            lineno = getattr(e, "lineno", None)
+            if isinstance(lineno, int) and lineno > 0:
+                ask_action(
+                    self,
+                    self.tr("Indentation / Syntax Error"),
+                    self.tr("This script has a Python parse or indentation problem.\n\n"
+                            "{0}").format(e), [
+                        Action("goto", self.tr("Go to Line {0}").format(lineno), "recommended",
+                               self.tr("Puts the cursor on that line, to fix it before running."),
+                               run=lambda: self.goto_line(lineno)),
+                    ], icon="error")
+                return
             QMessageBox.critical(
                 self,
                 self.tr("Indentation / Syntax Error"),
@@ -1096,6 +1161,17 @@ class ScriptEditorDock(QDockWidget):
         else:
             self._dirty = True
         self._update_title()
+
+    def goto_line(self, lineno: int):
+        """Put the cursor at the start of line `lineno` (1-based) and select it."""
+        block = self.editor.document().findBlockByNumber(max(0, int(lineno) - 1))
+        if not block.isValid():
+            return
+        c = QTextCursor(block)
+        c.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+        self.editor.setTextCursor(c)
+        self.editor.centerCursor()
+        self.editor.setFocus()
 
     def _update_title(self):
         name = self._current_path.name if self._current_path else self.tr("Untitled")

@@ -55,6 +55,10 @@ def open_satchroma_with_preset(main_window, preset: dict | None = None):
         doc = (dm.get_active_document() if hasattr(dm, "get_active_document")
                else getattr(dm, "active_document", None))
     if doc is None or getattr(doc, "image", None) is None:
+        # no image: offer File > Open, then carry on with the preset
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if doc is None and callable(prompt) and prompt():
+            return open_satchroma_with_preset(main_window, preset)
         return
 
     # Note the constructor signature: (doc_manager, document, parent) — parent last.

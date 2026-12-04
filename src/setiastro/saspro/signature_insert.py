@@ -17,6 +17,9 @@ from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.widgets.theme_colors import soft_text
 
 
 def _qcolor_to_rgba(c: QColor) -> str:
@@ -543,18 +546,21 @@ class InsertView(QGraphicsView):
 
         # 4) Build one menu
         m = QMenu(self)
-        pos = {
-            "Top-Left":      "top_left",
-            "Top-Center":    "top_center",
-            "Top-Right":     "top_right",
-            "Middle-Left":   "middle_left",
-            "Center":        "center",
-            "Middle-Right":  "middle_right",
-            "Bottom-Left":   "bottom_left",
-            "Bottom-Center": "bottom_center",
-            "Bottom-Right":  "bottom_right",
-        }
-        for label, key in pos.items():
+        # Same labels as the dialog's Send to Position buttons; owner.tr so they
+        # share that context and its translations.
+        tr = self.owner.tr
+        pos = (
+            ("top_left",      tr("Top Left")),
+            ("top_center",    tr("Top Center")),
+            ("top_right",     tr("Top Right")),
+            ("middle_left",   tr("Middle Left")),
+            ("center",        tr("Center")),
+            ("middle_right",  tr("Middle Right")),
+            ("bottom_left",   tr("Bottom Left")),
+            ("bottom_center", tr("Bottom Center")),
+            ("bottom_right",  tr("Bottom Right")),
+        )
+        for key, label in pos:
             m.addAction(label, lambda k=key, it=item: self.owner.send_insert_to_position(it, k))
 
         m.exec(e.globalPos())
@@ -785,12 +791,20 @@ class SignatureInsertDialogPro(QDialog):
         row_load = QGridLayout()
 
         b_from_view = QPushButton(self.tr("Load Insert from View…"))
+        b_from_view.setToolTip(self.tr(
+            "Add another open image as an overlay. It comes in as RGB, without transparency."))
         b_from_view.clicked.connect(self._load_from_view)
 
         b_from_file = QPushButton(self.tr("Load Insert from File…"))
+        b_from_file.setToolTip(self.tr(
+            "Add a PNG, JPG or TIFF file as an overlay. Use a PNG to keep a transparent "
+            "background, for example a signature or logo."))
         b_from_file.clicked.connect(self._load_from_file)
 
         self.btn_create_from_current = QPushButton(self.tr("Create Insert from Current…"))
+        self.btn_create_from_current.setToolTip(self.tr(
+            "Copy a region of this image, enlarged 3×, as a new overlay. Choose whether to link "
+            "it with a callout, then drag a box on the image (right-click cancels)."))
         self.btn_create_from_current.clicked.connect(self._begin_create_insert_from_current)
 
         row_load.addWidget(b_from_view, 0, 0)
@@ -833,7 +847,7 @@ class SignatureInsertDialogPro(QDialog):
         self.line_spacing.setValue(100)
         self.line_spacing.setToolTip(
             self.tr("Distance between lines, as a percentage of the font's own line spacing.\n"
-            "Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text,\n"
+            "Some fonts build in very tall line spacing (Sans Serif Collection, Javanese Text, "
             "Gabriola), so their lines look double-spaced; lower this to bring them together."))
 
         self.font_box.currentFontChanged.connect(lambda _: self._apply_text_controls_to_selected())
@@ -857,6 +871,28 @@ class SignatureInsertDialogPro(QDialog):
         tg.addWidget(self.outline_w, 5, 1)
         tg.addWidget(QLabel(self.tr("Line spacing")), 6, 0)
         tg.addWidget(self.line_spacing, 6, 1)
+
+        self.btn_add_text.setToolTip(self.tr(
+            "Type text to place on the image. It appears in the center, in the font and colors "
+            "set below."))
+        self.btn_edit_text.setToolTip(self.tr(
+            "Change the wording of the selected text. You can also click inside a text item on "
+            "the image and type."))
+        tip = self.tr("Font for new text and the selected text. The Technical Card uses it too "
+                      "(click Build / Update).")
+        self.font_box.setToolTip(tip); tg.itemAtPosition(1, 0).widget().setToolTip(tip)
+        tip = self.tr("Text size in points (4 to 512), for new text and the selected text.")
+        self.font_size.setToolTip(tip); tg.itemAtPosition(2, 0).widget().setToolTip(tip)
+        self.btn_fill.setToolTip(self.tr(
+            "Main color of new text and the selected text, including the Technical Card's "
+            "text when the card is selected."))
+        self.btn_outline.setToolTip(self.tr(
+            "Color of the outline around each letter (new text, the selected text, and the "
+            "Technical Card when selected). It shows only when Outline (px) is above 0."))
+        tip = self.tr("Outline thickness around each letter, in pixels; 0 = none. An outline keeps "
+                      "light text readable over bright nebulosity.")
+        self.outline_w.setToolTip(tip); tg.itemAtPosition(5, 0).widget().setToolTip(tip)
+        tg.itemAtPosition(6, 0).widget().setToolTip(self.line_spacing.toolTip())
 
         # ---- Tech Card -----------------------------------------------------
         tech_grp = QGroupBox(self.tr("Technical Card"))
@@ -947,12 +983,46 @@ class SignatureInsertDialogPro(QDialog):
         tc.addWidget(self.sp_tech_border_w, 6, 2)
         tc.addWidget(self.cmb_tech_border_style, 6, 3)
 
+        self.cb_tech.setToolTip(self.tr(
+            "Show a card listing this image's header values (object, date, exposure, filter...). "
+            "It starts at the top left; move it like any other overlay."))
+        self.btn_tech_build.setToolTip(self.tr(
+            "Redraw the card with the current fields, font and outline. Most card style changes "
+            "update it on their own."))
+        self.btn_tech_reset.setToolTip(self.tr(
+            "Put the card's field list and style back to their defaults. Other sections are not "
+            "changed."))
+        tip = self.tr("Every FITS header keyword of this image, plus File, Size, Bit Depth and "
+                      "Mono. Pick one, then click Add Field to put it on the card.")
+        self.cmb_tech_field.setToolTip(tip); tc.itemAtPosition(1, 0).widget().setToolTip(tip)
+        self.btn_tech_add_field.setToolTip(self.tr("Add the field picked in Fields to the bottom of the card."))
+        tip = self.tr("The fields on the card, top to bottom. Pick one here, then use Remove "
+                      "Field, Up or Down.")
+        self.cmb_tech_order.setToolTip(tip); tc.itemAtPosition(2, 0).widget().setToolTip(tip)
+        self.btn_tech_remove_field.setToolTip(self.tr("Take the field picked in Order off the card."))
+        self.btn_tech_up.setToolTip(self.tr("Move the field picked in Order one line up."))
+        self.btn_tech_down.setToolTip(self.tr("Move the field picked in Order one line down."))
+        self.cb_tech_hide_empty.setToolTip(self.tr(
+            "Leave out fields that have no value in this image's header. Off: they show as a "
+            "name with nothing after it."))
+        tip = self.tr("Space between the card's text and its edge, in pixels.")
+        self.sp_tech_padding.setToolTip(tip); tc.itemAtPosition(4, 0).widget().setToolTip(tip)
+        tip = self.tr("How solid the card's background is: 0 = fully see-through, 100 = solid.")
+        self.sl_tech_bg_opacity.setToolTip(tip); tc.itemAtPosition(5, 0).widget().setToolTip(tip)
+        self.btn_tech_bg.setToolTip(self.tr("Background color of the card (default black)."))
+        self.btn_tech_border_color.setToolTip(self.tr("Color of the card's border (default white)."))
+        tip = self.tr("Border line width in pixels; 0 hides the border.")
+        self.sp_tech_border_w.setToolTip(tip); tc.itemAtPosition(6, 1).widget().setToolTip(tip)
+        self.cmb_tech_border_style.setToolTip(self.tr("Line style of the card's border."))
+
         # ---- Transform -----------------------------------------------------
         grp = QGroupBox(self.tr("Transform"))
         self.grp_transform = grp
         g = QGridLayout(grp)
 
         b_rot = QPushButton(self.tr("Rotate +90°"))
+        b_rot.setToolTip(self.tr(
+            "Turn the selected overlays (images, text, the Technical Card) 90° clockwise."))
         b_rot.clicked.connect(self._rotate_selected)
         g.addWidget(b_rot, 0, 0, 1, 2)
 
@@ -969,6 +1039,21 @@ class SignatureInsertDialogPro(QDialog):
         self.sl_opacity.setValue(100)
         self.sl_opacity.valueChanged.connect(self._opacity_selected)
         g.addWidget(self.sl_opacity, 2, 1)
+
+        tip = self.tr("Size of the selected overlays (10 to 400%), text and the Technical Card "
+                      "included; new image overlays start at this size.")
+        self.sl_scale.setToolTip(tip); g.itemAtPosition(1, 0).widget().setToolTip(tip)
+        tip = self.tr("How see-through the selected overlays are: 0 = invisible, "
+                      "100 = solid. New overlays start at this value.")
+        self.sl_opacity.setToolTip(tip); g.itemAtPosition(2, 0).widget().setToolTip(tip)
+
+        lbl_canvas = QLabel(self.tr(
+            "On the image: drag an overlay to move it (text: drag its edge; click inside to "
+            "type). Drag the blue dot to resize and rotate. Right-click an overlay to snap it to "
+            "a corner, an edge or the center. Drag empty space to pan; Ctrl+wheel zooms."))
+        lbl_canvas.setWordWrap(True)
+        soft_text(lbl_canvas)
+        g.addWidget(lbl_canvas, 3, 0, 1, 2)
 
         # ---- Bounding boxes ------------------------------------------------
         grp_box = QGroupBox(self.tr("Bounding Box Style"))
@@ -996,6 +1081,15 @@ class SignatureInsertDialogPro(QDialog):
         gb.addWidget(QLabel(self.tr("Style")), 3, 0)
         gb.addWidget(self.cmb_style, 3, 1)
 
+        self.cb_draw.setToolTip(self.tr(
+            "Draw a frame around each image overlay. While on, Affix Inserts burns the frames into "
+            "the image too; turn it off for a clean result."))
+        self.b_color.setToolTip(self.tr("Color of the frames around image overlays."))
+        tip = self.tr("Frame line width in pixels (1 to 10).")
+        self.sl_thick.setToolTip(tip); gb.itemAtPosition(2, 0).widget().setToolTip(tip)
+        tip = self.tr("Line style of the frames.")
+        self.cmb_style.setToolTip(tip); gb.itemAtPosition(3, 0).widget().setToolTip(tip)
+
         # ---- Callout inset -------------------------------------------------
         self._build_callout_group()
 
@@ -1020,9 +1114,20 @@ class SignatureInsertDialogPro(QDialog):
         self.sp_margin_y.setValue(20)
         sg.addWidget(self.sp_margin_y, 0, 3)
 
+        tip = self.tr("Distance from the left or right edge, in image pixels, for the position "
+                      "buttons below.")
+        self.sp_margin_x.setToolTip(tip); sg.itemAtPosition(0, 0).widget().setToolTip(tip)
+        tip = self.tr("Distance from the top or bottom edge, in image pixels, for the position "
+                      "buttons below.")
+        self.sp_margin_y.setToolTip(tip); sg.itemAtPosition(0, 2).widget().setToolTip(tip)
+        send_tip = self.tr("Move the selected overlays here, kept Margin X and Margin Y in from "
+                           "the edges. Right-clicking an overlay on the image offers the same "
+                           "positions.")
+
         def s(key, label):
             btn = QPushButton(label)
             btn.setMinimumWidth(105)
+            btn.setToolTip(send_tip)
             btn.clicked.connect(lambda _, k=key: self._send_selected(k))
             return btn
 
@@ -1042,10 +1147,13 @@ class SignatureInsertDialogPro(QDialog):
         zg = QHBoxLayout(zoom_grp)
 
         b_zo = QPushButton("–")
+        b_zo.setToolTip(self.tr("Zoom out"))
         b_zo.clicked.connect(self.view.zoom_out)
         b_zi = QPushButton("+")
+        b_zi.setToolTip(self.tr("Zoom in"))
         b_zi.clicked.connect(self.view.zoom_in)
         b_fit = QPushButton(self.tr("Fit"))
+        b_fit.setToolTip(self.tr("Fit the whole image in the view."))
         b_fit.clicked.connect(self.view.fit_to_view)
 
         zg.addWidget(QLabel(self.tr("Zoom (Ctrl+Wheel):")))
@@ -1061,12 +1169,22 @@ class SignatureInsertDialogPro(QDialog):
         ag = QHBoxLayout(apply_grp)
 
         b_affix = QPushButton(self.tr("Affix Inserts"))
+        b_affix.setToolTip(self.tr(
+            "Burn every overlay into the image as one undoable step; until then the image is "
+            "unchanged. Frames are included while Draw Bounding Box is on. Overlays past the "
+            "edge enlarge the image."))
         b_affix.clicked.connect(self._affix_inserts)
         self.btn_reset = make_reset_button(self)
         self.btn_reset.clicked.connect(self._reset_to_factory)
         b_clear_sel = QPushButton(self.tr("Clear Selected"))
+        b_clear_sel.setToolTip(self.tr(
+            "Remove the selected image and text overlays and their callouts. The image is not "
+            "changed."))
         b_clear_sel.clicked.connect(self._clear_selected)
         b_clear = QPushButton(self.tr("Clear All"))
+        b_clear.setToolTip(self.tr(
+            "Remove every image and text overlay and callout. The Technical Card stays; turn it "
+            "off with Enable Tech Card."))
         b_clear.clicked.connect(self._clear_inserts)
 
         ag.addWidget(b_affix)
@@ -1139,6 +1257,9 @@ class SignatureInsertDialogPro(QDialog):
 
         # Callout drag capture
         self.view.viewport().installEventFilter(self)
+        self.view.setToolTip(self.tr(
+            "Drag an overlay to move it, or empty space to pan. Blue dot: resize and rotate. "
+            "Right-click an overlay: snap to a position. Ctrl+wheel: zoom."))
 
     def _begin_create_insert_from_current(self):
         mb = QMessageBox(self)
@@ -1171,15 +1292,15 @@ class SignatureInsertDialogPro(QDialog):
         self._callout_draw_mode = False
 
         if self._create_insert_make_callout:
-            self.lbl_callout_status.setText(
-                self.tr("Drag on the image to define the source region for a new 3× callout insert.")
-            )
+            msg = self.tr("Drag a box on the image around the area to copy into a new 3× callout "
+                          "insert. Right-click to cancel.")
         else:
-            self.lbl_callout_status.setText(
-                self.tr("Drag on the image to define a source region for a new 3× insert.")
-            )
+            msg = self.tr("Drag a box on the image around the area to copy into a new 3× insert. "
+                          "Right-click to cancel.")
+        self.lbl_callout_status.setText(msg)
 
         self.view.setCursor(Qt.CursorShape.CrossCursor)
+        point_at(self.view, msg)
 
     def _start_create_insert_preview_rect(self, scene_pos: QPointF):
         if self._create_insert_preview_rect_item is None:
@@ -1211,7 +1332,9 @@ class SignatureInsertDialogPro(QDialog):
             self._create_insert_preview_rect_item = None
 
         if rect.width() < 4 or rect.height() < 4:
-            self.lbl_callout_status.setText(self.tr("Create-from-current region too small."))
+            self.lbl_callout_status.setText(self.tr(
+                "That box was too small. Click Create Insert from Current… and drag a bigger box "
+                "on the image."))
             self._create_insert_make_callout = False
             return
 
@@ -1326,6 +1449,21 @@ class SignatureInsertDialogPro(QDialog):
         form.addRow(self.tr("Line width:"), self.sp_callout_width)
         lay.addLayout(form)
 
+        self.chk_callout_enable.setToolTip(self.tr(
+            "Show every callout: a box around the source region and lines to its overlay. Hidden "
+            "callouts are left out of Affix Inserts."))
+        self.chk_callout_show_box.setToolTip(self.tr("Draw the box around each callout's source region."))
+        self.chk_callout_show_lines.setToolTip(self.tr(
+            "Draw the two lines that join each source region to its overlay."))
+        tip = self.tr("Which sides the lines join. Auto picks them from where the overlay sits; "
+                      "Left → Right joins the source's right side to the overlay's left side, "
+                      "and so on.")
+        self.cmb_callout_mode.setToolTip(tip)
+        form.labelForField(self.cmb_callout_mode).setToolTip(tip)
+        tip = self.tr("Width of the callout boxes and lines, in pixels.")
+        self.sp_callout_width.setToolTip(tip)
+        form.labelForField(self.sp_callout_width).setToolTip(tip)
+
         row = QHBoxLayout()
         self.btn_callout_color = QPushButton(self.tr("Line / Box Color…"))
         self.btn_set_source_region = QPushButton(self.tr("Set Source Region"))
@@ -1334,8 +1472,16 @@ class SignatureInsertDialogPro(QDialog):
         row.addWidget(self.btn_set_source_region)
         row.addWidget(self.btn_clear_source_region)
         lay.addLayout(row)
+        self.btn_callout_color.setToolTip(self.tr("Color of every callout box and line."))
+        self.btn_set_source_region.setToolTip(self.tr(
+            "With an image overlay selected, click this, then drag a box on the image around the "
+            "area the overlay shows. Right-click cancels."))
+        self.btn_clear_source_region.setToolTip(self.tr(
+            "Remove the callout from the selected image overlay. The overlay stays."))
 
-        self.lbl_callout_status = QLabel(self.tr("Select an insert, then click “Set Source Region”."))
+        self.lbl_callout_status = QLabel(self.tr(
+            "To show where an image overlay comes from: click the overlay on the image, click "
+            "“Set Source Region”, then drag a box on the image."))
         self.lbl_callout_status.setWordWrap(True)
         lay.addWidget(self.lbl_callout_status)
 
@@ -1364,14 +1510,31 @@ class SignatureInsertDialogPro(QDialog):
 
     def _begin_set_source_region_mode(self):
         insert_item = self._selected_insert_for_callout()
+        if insert_item is None and len(self.inserts) == 1:
+            # Only one image overlay: it is the one meant, select it and go on.
+            self.scene.clearSelection()
+            self.inserts[0].setSelected(True)
+            insert_item = self._selected_insert_for_callout()
         if insert_item is None:
-            self.lbl_callout_status.setText(self.tr("Select a pixmap insert first, then click Set Source Region."))
+            if not self.inserts:
+                msg = self.tr("Add an image overlay first with one of these buttons, then click "
+                              "Set Source Region.")
+                self.lbl_callout_status.setText(msg)
+                self._collapsible_sections["load"].setExpanded(True)
+                point_at(self.grp_load, msg)
+            else:
+                msg = self.tr("Click the image overlay this callout belongs to, on the image, "
+                              "then click Set Source Region again.")
+                self.lbl_callout_status.setText(msg)
+                point_at(self.view, msg)
             return
 
         self._callout_draw_mode = True
         self._callout_drag_start_scene = None
-        self.lbl_callout_status.setText(self.tr("Drag on the image to define the source region."))
+        msg = self.tr("Drag a box on the image around the area the overlay shows. Right-click to cancel.")
+        self.lbl_callout_status.setText(msg)
         self.view.setCursor(Qt.CursorShape.CrossCursor)
+        point_at(self.view, msg)
 
     def _start_callout_preview_rect(self, scene_pos: QPointF):
         if self._callout_preview_rect_item is None:
@@ -1403,7 +1566,8 @@ class SignatureInsertDialogPro(QDialog):
             self._callout_preview_rect_item = None
 
         if rect.width() < 4 or rect.height() < 4:
-            self.lbl_callout_status.setText(self.tr("Source region too small."))
+            self.lbl_callout_status.setText(self.tr(
+                "That box was too small. Click Set Source Region and drag a bigger box on the image."))
             return
 
         insert_item = self._selected_insert_for_callout()
@@ -1555,7 +1719,10 @@ class SignatureInsertDialogPro(QDialog):
     def _clear_selected_insert_callout(self):
         insert_item = self._selected_insert_for_callout()
         if insert_item is None:
-            self.lbl_callout_status.setText(self.tr("No insert selected."))
+            msg = self.tr("Click the image overlay whose callout you want to remove, on the "
+                          "image, then click Clear Source Region again.")
+            self.lbl_callout_status.setText(msg)
+            point_at(self.view, msg)
             return
 
         self._clear_callout_for_item(insert_item)
@@ -2122,6 +2289,11 @@ class SignatureInsertDialogPro(QDialog):
                 ti.set_fill(c)
             else:
                 ti.setDefaultTextColor(c)
+        if self._tech_card_selected():
+            # the card rebuilds its text from tech_text_fill; set that, or the
+            # next Build / Update put the old color back
+            self.tech_text_fill = QColor(c)
+            self._tech_rebuild(live=True)
         self._save_persistent_ui()
 
     def _pick_text_outline(self):
@@ -2133,11 +2305,22 @@ class SignatureInsertDialogPro(QDialog):
         for ti in self._selected_text_items():
             if isinstance(ti, OutlinedTextItem):
                 ti.set_outline(c, float(w))
+        if self._tech_card_selected():
+            self.tech_text_outline = QColor(c)
+            self._tech_rebuild(live=True)
         self._save_persistent_ui()
+
+    def _tech_card_selected(self) -> bool:
+        """The Technical Card (or the text inside it) is selected."""
+        card = self.tech_card_item
+        return card is not None and any(it is card for it in self._selected_overlays())
 
 
     def _clear_text_selection(self, ti: QGraphicsTextItem):
-        cur = ti.textCursor()
+        try:
+            cur = ti.textCursor()
+        except RuntimeError:        # item deleted (close clears the scene)
+            return
         if cur.hasSelection():
             cur.clearSelection()
             ti.setTextCursor(cur)
@@ -2211,8 +2394,8 @@ class SignatureInsertDialogPro(QDialog):
         # Mirror the selected item's actual scale/opacity back into the sliders so
         # the next drag doesn't snap it to a stale value (TransformHandle mutates
         # scale directly, behind the sliders' back).
-        pix = self._selected_pixmap_items()
-        tgt = pix[0] if pix else (texts[0] if texts else None)
+        ovl = self._selected_overlays()
+        tgt = ovl[0] if ovl else None
         if tgt is not None:
             for w, v in ((self.sl_scale, int(round(tgt.scale() * 100))),
                          (self.sl_opacity, int(round(tgt.opacity() * 100)))):
@@ -2341,7 +2524,23 @@ class SignatureInsertDialogPro(QDialog):
                 if getattr(d, "image", None) is not None:
                     candidates.append((title, d))
         if not candidates:
-            QMessageBox.information(self, self.tr("Insert"), self.tr("No other image windows found."))
+            main = self.parent()
+            act_open = getattr(main, "act_open", None)
+            actions = [Action("file", self.tr("Load Insert from File…"), "recommended",
+                              self.tr("Picks an image file and adds it as an overlay."))]
+            if act_open is not None and hasattr(main, "_subwindow_docs"):
+                actions.append(Action("open", self.tr("Open an Image…"), "neutral",
+                                      self.tr("Opens an image in SASpro (File > Open), then "
+                                              "offers it here.")))
+            choice = ask_action(self, self.tr("Insert"), self.tr(
+                "No other image is open to use as an overlay."), actions, icon="info")
+            if choice == "file":
+                self._load_from_file()
+            elif choice == "open":
+                act_open.trigger()
+                if any(d is not self.doc and getattr(d, "image", None) is not None
+                       for _t, d in main._subwindow_docs()):
+                    self._load_from_view()
             return
 
         names = [t for (t, _) in candidates]
@@ -2357,7 +2556,7 @@ class SignatureInsertDialogPro(QDialog):
         freshly created item. Without this, new items stay at scale/opacity 1.0
         until the user nudges a slider and fires valueChanged.
 
-        Scale is only applied to pixmap inserts, matching _scale_selected().
+        Scale is only applied to new pixmap inserts (text is sized by its font).
         """
         try:
             if isinstance(item, QGraphicsPixmapItem) and item in self.inserts:
@@ -2413,24 +2612,53 @@ class SignatureInsertDialogPro(QDialog):
 
 
     # -------- Commands ----------
+    def _selected_overlays(self) -> list:
+        """Selected image inserts, text items and the Technical Card, each once
+        (images first). The card's own text item counts as the card (the card
+        holds the transform). Read from the scene's live selection: this runs
+        on selectionChanged while close() clears the scene, when stored item
+        references may already be deleted."""
+        try:
+            sel = self.scene.selectedItems()
+        except RuntimeError:
+            return []
+        pix, texts, cards = [], [], []
+        card = self.tech_card_item
+        for it in sel:
+            if isinstance(it, TechCardItem):
+                cards.append(it)
+            elif isinstance(it, QGraphicsTextItem):
+                if card is not None and it is self.tech_card_text:
+                    cards.append(card)
+                else:
+                    texts.append(it)
+            elif isinstance(it, QGraphicsPixmapItem) and any(it is p for p in self.inserts):
+                pix.append(it)
+        out = []
+        for it in pix + texts + cards:
+            if not any(it is o for o in out):
+                out.append(it)
+        return out
+
     def _rotate_selected(self):
-        for it in self.inserts:
-            if it.isSelected():
-                it.setRotation(it.rotation() + 90)
+        for it in self._selected_overlays():
+            it.setRotation(it.rotation() + 90)
+        self._sync_handles()
 
     def _scale_selected(self, val):
         s = val / 100.0
-        for it in self.inserts:
-            if it.isSelected():
-                it.setScale(s)
+        for it in self._selected_overlays():
+            it.setScale(s)
+            if it in self.inserts:
                 # keep the child rect matching the pixmap's local bounds
                 for box in self.bounding_boxes:
                     if box.parentItem() == it:
                         box.setRect(it.boundingRect())
+        self._sync_handles()
 
     def _opacity_selected(self, val):
         o = val / 100.0
-        for it in (self._selected_pixmap_items() + self._selected_text_items()):
+        for it in self._selected_overlays():
             it.setOpacity(o)
 
     def _toggle_boxes(self, state):
@@ -2558,7 +2786,10 @@ class SignatureInsertDialogPro(QDialog):
 
         has_any_overlay = bool(self.inserts) or bool(self.text_inserts) or (self.tech_card_item is not None)
         if not has_any_overlay:
-            QMessageBox.information(self, self.tr("Signature / Insert"), self.tr("Nothing to affix."))
+            self._collapsible_sections["load"].setExpanded(True)
+            point_at(self.grp_load, self.tr(
+                "Nothing to affix yet. Add an overlay first: load an image here, add text (Text "
+                "section) or turn on the Technical Card."))
             return
 
         for it in self.scene.selectedItems():

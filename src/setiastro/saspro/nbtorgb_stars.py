@@ -23,9 +23,56 @@ from setiastro.saspro.legacy.numba_utils import applySCNR_numba, adjust_saturati
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # Optional: your stretch helpers (only used if you’d like to pre-stretch inputs)
 # from imageops.stretch import stretch_mono_image, stretch_color_image
+
+
+def _describe_nbrgb_stars(pc: dict | None, title: str) -> None:
+    """Process-console lines for a pushed NB→RGB Stars composite: the
+    _combine_arrays / _combine_job math with the inputs and settings of the
+    combine that made it (recorded by _combine_job; no pixels read)."""
+    try:
+        if not pc:
+            return
+        from setiastro.saspro.process_console import detail
+        r = float(pc["ratio"])
+        if pc.get("OSC"):
+            osc = "OSC" if pc.get("osc_mono") else None
+            Ro, Go, Bo = (osc, osc, osc) if osc else ("R_osc", "G_osc", "B_osc")
+            sii = "SII" if pc.get("SII") else Ro
+            ha = "Ha" if pc.get("Ha") else Ro
+            oiii = "OIII" if pc.get("OIII") else Bo
+            R = Ro if sii == Ro else f"0.5·{Ro} + 0.5·{sii}"
+            G = f"{r:.2f}·{ha} + {1.0 - r:.2f}·{Go}"
+            used = ["OSC" + (" (mono)" if osc else "")] + [k for k in ("Ha", "OIII", "SII") if pc.get(k)]
+        else:
+            sii = "SII" if pc.get("SII") else "Ha"
+            R = "Ha" if sii == "Ha" else "0.5·Ha + 0.5·SII"
+            G = f"{r:.2f}·Ha + {1.0 - r:.2f}·OIII"
+            oiii = "OIII"
+            used = [k for k in ("Ha", "OIII", "SII") if pc.get(k)]
+        lines = [
+            f"R = {R},   G = {G},   B = {oiii},   clipped to [0, 1]",
+            f"inputs: {', '.join(used)} · Ha ratio r = {r:.2f}",
+        ]
+        if pc.get("star_stretch"):
+            k = float(pc["stretch_k"])
+            lines.append(f"star stretch: x ← t·x / ((t − 1)·x + 1),  t = 3^k = 3^{k:.2f} = {3.0 ** k:.5g}")
+        else:
+            lines.append("star stretch: off")
+        lines.append("SCNR (average neutral): G ← min(G, (R + B)/2)")
+        s = float(pc["sat"])
+        if abs(s - 1.0) > 1e-3:
+            lines.append(f"saturation: HSV S ← clip(S·{s:.2f}, 0, 1), H and V kept;  out = clip(·, 0, 1)")
+        else:
+            lines.append(f"saturation ×{s:.2f}: skipped;  out = clip(·, 0, 1)")
+        lines.append(f"→ new view '{title}'")
+        detail(*lines)
+    except Exception:
+        pass
 
 
 class _NBCombineJob(QThread):
@@ -228,6 +275,18 @@ class NBtoRGBStars(QWidget):
         self.lbl_oiii = QLabel(self.tr("No {0} loaded.").format("OIII"))
         self.lbl_sii  = QLabel(self.tr("No {0} loaded.").format("SII"))
         self.lbl_osc  = QLabel(self.tr("No OSC stars loaded."))
+        self.btn_ha.setToolTip(self.tr(
+            "Load the stars-only Ha image (Remove Stars run on the Ha master), from an open view or a "
+            "file. Needed unless you load an OSC stars image."))
+        self.btn_oiii.setToolTip(self.tr(
+            "Load the stars-only OIII image, from an open view or a file. "
+            "Needed unless you load an OSC stars image."))
+        self.btn_sii.setToolTip(self.tr(
+            "Optional stars-only SII image. It is averaged 50/50 into red; "
+            "without it, red comes from Ha (or the OSC red)."))
+        self.btn_osc.setToolTip(self.tr(
+            "Optional stars-only color image from a one-shot-color camera. Its channels are the base: "
+            "a loaded Ha is mixed into green, SII into red, and OIII replaces blue."))
 
         for lab in (self.lbl_ha, self.lbl_oiii, self.lbl_sii, self.lbl_osc):
             lab.setWordWrap(True); lab.setStyleSheet("color:#888; margin-left:8px;")
@@ -245,9 +304,17 @@ class NBtoRGBStars(QWidget):
         self.sld_ratio.valueChanged.connect(lambda v: self.lbl_ratio.setText(self.tr("Ha:OIII ratio = {0:.2f}").format(v/100)))
         row.addWidget(self.lbl_ratio); left.addLayout(row)
         left.addWidget(self.sld_ratio)
+        ratio_tip = self.tr(
+            "Share of Ha in the green channel; the rest is OIII (or the OSC green). "
+            "Higher = warmer, yellower stars; lower = bluer. Default 0.30.")
+        self.lbl_ratio.setToolTip(ratio_tip)
+        self.sld_ratio.setToolTip(ratio_tip)
 
         # Star Stretch
         self.chk_star_stretch = QCheckBox(self.tr("Enable star stretch")); self.chk_star_stretch.setChecked(self.DEFAULT_STAR_STRETCH)
+        self.chk_star_stretch.setToolTip(self.tr(
+            "Brighten the stars with a curve whose strength is set by Stretch factor. "
+            "Turn it off to keep the input brightness."))
         left.addWidget(self.chk_star_stretch)
 
         row2 = QHBoxLayout()
@@ -256,6 +323,11 @@ class NBtoRGBStars(QWidget):
         self.sld_stretch.valueChanged.connect(lambda v: self.lbl_stretch.setText(self.tr("Stretch factor = {0:.2f}").format(v/100)))
         row2.addWidget(self.lbl_stretch); left.addLayout(row2)
         left.addWidget(self.sld_stretch)
+        stretch_tip = self.tr(
+            "Strength of the star stretch. Higher = brighter, more compressed stars; 0 = no change. "
+            "Default 5.00. Used only when star stretch is on.")
+        self.lbl_stretch.setToolTip(stretch_tip)
+        self.sld_stretch.setToolTip(stretch_tip)
 
         row3 = QHBoxLayout()
         self.lbl_sat = QLabel(self.tr("Saturation = {0:.2f}×").format(1.00))
@@ -266,11 +338,20 @@ class NBtoRGBStars(QWidget):
         row3.addWidget(self.lbl_sat)
         left.addLayout(row3)
         left.addWidget(self.sld_sat)
+        sat_tip = self.tr("Color saturation of the final stars. 1.00 = unchanged, higher = more "
+                          "colorful, 0 = gray.")
+        self.lbl_sat.setToolTip(sat_tip)
+        self.sld_sat.setToolTip(sat_tip)
 
         # Actions
         act = QHBoxLayout()
         self.btn_preview = QPushButton(self.tr("Preview Combine")); self.btn_preview.clicked.connect(self._preview_combine)
         self.btn_push = QPushButton(self.tr("Push Final to New View")); self.btn_push.clicked.connect(self._push_final)
+        self.btn_preview.setToolTip(self.tr(
+            "Combine the loaded images with the current settings and show the result. "
+            "Click again after changing a setting; the preview does not update by itself."))
+        self.btn_push.setToolTip(self.tr(
+            "Open the last Preview Combine result as a new image window."))
         act.addWidget(self.btn_preview); act.addWidget(self.btn_push)
         left.addLayout(act)
 
@@ -282,6 +363,7 @@ class NBtoRGBStars(QWidget):
                                   "saturation to their defaults (loaded images are kept)."))
         self.btn_reset.clicked.connect(self._reset_adjustments)
         self.btn_clear = QPushButton(self.tr("Clear Inputs"))
+        self.btn_clear.setToolTip(self.tr("Unload all loaded images and clear the preview. Settings stay."))
         self.btn_clear.clicked.connect(self._clear_inputs)
         clr_row.addWidget(self.btn_reset)
         clr_row.addWidget(self.btn_clear)
@@ -335,6 +417,7 @@ class NBtoRGBStars(QWidget):
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.preview)
+        self.scroll.setToolTip(self.tr("Mouse wheel zooms at the cursor; left-drag pans."))
         self.preview.setMouseTracking(True)
 
         # Intercept wheel everywhere to prevent scroll while zooming; pan via drag
@@ -417,10 +500,12 @@ class NBtoRGBStars(QWidget):
             lab.setText(self.tr("No {0} loaded.").format(which)); lab.setStyleSheet("color:#888; margin-left:8px;")
 
     def _load_channel(self, which: str):
-        src, ok = QInputDialog.getItem(self, self.tr("Load {0}").format(which), self.tr("Source:"), ["From View", "From File"], 0, False)
+        sources = [self.tr("From View"), self.tr("From File")]
+        src, ok = QInputDialog.getItem(self, self.tr("Load {0}").format(which), self.tr("Source:"), sources, 0, False)
         if not ok: return
 
-        out = self._load_from_view(which) if src == "From View" else self._load_from_file(which)
+        # getItem returns the item's text: match it by position in the list.
+        out = self._load_from_file(which) if src == sources[1] else self._load_from_view(which)
         if out is None: return
         img, header, bit_depth, is_mono, path, label = out
 
@@ -442,7 +527,18 @@ class NBtoRGBStars(QWidget):
     def _load_from_view(self, which):
         views = self._list_open_views()
         if not views:
-            QMessageBox.warning(self, self.tr("No Views"), self.tr("No open image views found."))
+            choice = ask_action(self, self.tr("No Views"), self.tr(
+                "No images are open, so there is no view to load {0} from.").format(which), [
+                Action("open", self.tr("Open Image…"), "recommended", self.tr(
+                    "Opens File > Open, then lists the open images so you can pick the {0} one."
+                ).format(which)),
+                Action("file", self.tr("Load From File…"), "neutral", self.tr(
+                    "Loads {0} straight from a file instead.").format(which))],
+                icon="info")
+            if choice == "file":
+                return self._load_from_file(which)
+            if choice == "open" and self._open_image_via_main():
+                return self._load_from_view(which)
             return None
 
         labels = [lab for lab, _ in views]
@@ -478,7 +574,18 @@ class NBtoRGBStars(QWidget):
     # ---------- combine / preview ----------
     def _preview_combine(self):
         if (self.osc is None) and not (self.ha is not None and self.oiii is not None):
-            QMessageBox.warning(self, self.tr("Missing Images"), self.tr("Load OSC, or Ha+OIII (SII optional)."))
+            point_at(self.btn_ha if self.ha is None else self.btn_oiii, self.tr(
+                "Load the stars-only Ha and OIII images (SII optional), or one OSC stars image: "
+                "click a Load button, then choose From View or From File."))
+            return
+        sizes = [(name, arr.shape[:2]) for name, arr in
+                 (("Ha", self.ha), ("OIII", self.oiii), ("SII", self.sii), ("OSC", self.osc))
+                 if arr is not None]
+        if len({hw for _, hw in sizes}) > 1:
+            QMessageBox.warning(self, self.tr("Different Sizes"), self.tr(
+                "The loaded images are different sizes: {0}. They are combined pixel by pixel, so "
+                "they must be the same size and lined up. Register them to one another first."
+            ).format(", ".join(f"{name} {hw[1]} × {hw[0]}" for name, hw in sizes)))
             return
 
         self._spinner_on(self.tr("Combining…"))
@@ -501,6 +608,7 @@ class NBtoRGBStars(QWidget):
                 QMessageBox.critical(self, self.tr("Combine Error"), res["error"])
                 return
             self.final = res["final"]
+            self._pc_final = res.get("pc")
             self._set_preview_image(res["qimg"])
             self.status.setText(self.tr("Preview updated."))
         finally:
@@ -525,7 +633,12 @@ class NBtoRGBStars(QWidget):
 
         # rgb is the kernel's fresh output: clip it in place
         final = np.clip(rgb, 0.0, 1.0, out=rgb)
-        return {"final": final, "qimg": cls._to_qimage(final)}
+        # what this combine used, for the process console at Push (no pixels read)
+        pc = {"Ha": ha is not None, "OIII": oiii is not None, "SII": sii is not None,
+              "OSC": osc is not None, "osc_mono": osc is not None and getattr(osc, "ndim", 3) != 3,
+              "ratio": float(ratio), "star_stretch": bool(star_stretch),
+              "stretch_k": float(stretch_k), "sat": float(sat_factor)}
+        return {"final": final, "qimg": cls._to_qimage(final), "pc": pc}
 
     def _combine_nb_rgb(self, ratio: float, star_stretch: bool, stretch_k: float) -> np.ndarray:
         return self._combine_arrays(self.ha, self.oiii, self.sii, self.osc,
@@ -762,6 +875,14 @@ class NBtoRGBStars(QWidget):
 
         return None
 
+    def _open_image_via_main(self) -> bool:
+        """File > Open in the main window. True once an image view is open."""
+        act = getattr(self._find_main_window(), "act_open", None)
+        if act is None:
+            return False
+        act.trigger()
+        return bool(self._list_open_views())
+
     def _list_open_views(self):
         mw = self._find_main_window()
         if mw is None:
@@ -871,7 +992,9 @@ class NBtoRGBStars(QWidget):
 
     def _push_final(self):
         if self.final is None:
-            QMessageBox.warning(self, self.tr("No Image"), self.tr("Preview first, then push.")); return
+            point_at(self.btn_preview, self.tr(
+                "Click Preview Combine first. Push sends the previewed result to a new view."))
+            return
         mw = self._find_main_window()
         dm = getattr(mw, "docman", None)
         if not mw or not dm:
@@ -889,6 +1012,7 @@ class NBtoRGBStars(QWidget):
             else:
                 from setiastro.saspro.subwindow import ImageSubWindow
                 sw = ImageSubWindow(doc, parent=mw); sw.setWindowTitle(title); sw.show()
+            _describe_nbrgb_stars(getattr(self, "_pc_final", None), title)
             self.status.setText(self.tr("Opened final composite in a new view."))
         except Exception as e:
             QMessageBox.critical(self, self.tr("Error"), self.tr("Failed to open new view:\n{0}").format(e))

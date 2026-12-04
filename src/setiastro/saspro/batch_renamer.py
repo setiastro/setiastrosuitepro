@@ -22,6 +22,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import QSettings
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 
 class BatchRenamerDialog(QDialog):
@@ -65,7 +67,7 @@ class BatchRenamerDialog(QDialog):
 
     def _reset_to_factory(self):
         restore_controls(self._factory)
-        self._refresh_preview()     # "append .{ext}" has no preview hook of its own
+        self._refresh_preview()
         self._save_settings()       # settings are saved only by the actions
 
     # ---------- UI ----------
@@ -77,9 +79,19 @@ class BatchRenamerDialog(QDialog):
         self.src_edit = QLineEdit(self)
         self.src_edit.setPlaceholderText(self.tr("Select a folder or add files…"))
         btn_scan = QPushButton(self.tr("Scan Folder…"), self); btn_scan.clicked.connect(self._scan_folder)
+        self.btn_scan = btn_scan
         btn_add = QPushButton(self.tr("Add Files…"), self); btn_add.clicked.connect(self._add_files)
         btn_clear = QPushButton(self.tr("Clear Selections"), self); btn_clear.clicked.connect(self._clear_selection)
-        io_row.addWidget(QLabel(self.tr("Source:")))
+        src_tip = self.tr("Folder of FITS files to rename. Use Scan Folder… to load it "
+                          "(subfolders included) or Add Files… to pick files.")
+        self.src_edit.setToolTip(src_tip)
+        btn_scan.setToolTip(self.tr("Choose a folder and load every .fit, .fits, .fts and .fz file "
+                                    "in it and its subfolders, replacing the current list."))
+        btn_add.setToolTip(self.tr("Add individual FITS files to the list."))
+        btn_clear.setToolTip(self.tr("Empty the file list. No files are changed."))
+        lbl_src = QLabel(self.tr("Source:"))
+        lbl_src.setToolTip(src_tip)
+        io_row.addWidget(lbl_src)
         io_row.addWidget(self.src_edit, 1)
         io_row.addWidget(btn_scan)
         io_row.addWidget(btn_add)
@@ -87,9 +99,16 @@ class BatchRenamerDialog(QDialog):
 
         self.dest_edit = QLineEdit(self)
         self.dest_edit.setPlaceholderText(self.tr("(optional) Rename into this folder; leave empty to rename in place"))
+        # the preview's new paths include the destination (typed or browsed)
+        self.dest_edit.textChanged.connect(self._refresh_preview)
         btn_dest = QPushButton(self.tr("Browse…"), self); btn_dest.clicked.connect(self._pick_dest)
+        dest_tip = self.tr("Leave empty to rename files where they are. With a folder set, the "
+                           "files are moved into it under their new names.")
+        self.dest_edit.setToolTip(dest_tip)
+        lbl_dest = QLabel(self.tr("Destination:"))
+        lbl_dest.setToolTip(dest_tip)
         io_row2 = QHBoxLayout()
-        io_row2.addWidget(QLabel(self.tr("Destination:")))
+        io_row2.addWidget(lbl_dest)
         io_row2.addWidget(self.dest_edit, 1)
         io_row2.addWidget(btn_dest)
 
@@ -107,25 +126,55 @@ class BatchRenamerDialog(QDialog):
         self.slug_cb  = QCheckBox(self.tr("spaces→_"), self);      self.slug_cb.toggled.connect(self._refresh_preview)
         self.slug_cb.setChecked(True)
         self.keep_ext_cb = QCheckBox(self.tr("append .{ext} if missing"), self); self.keep_ext_cb.setChecked(True)
+        self.keep_ext_cb.toggled.connect(self._refresh_preview)
         self.index_start = QSpinBox(self); self.index_start.setRange(0, 999999); self.index_start.setValue(1)
         self.index_start.valueChanged.connect(self._refresh_preview)
+
+        tpl_tip = self.tr(
+            "Pattern for each new file name. Placeholders:\n"
+            "{KEYWORD}: any header keyword, e.g. {FILTER} or {OBJECT} (empty if a file lacks it)\n"
+            "{EXPOSURE:.0f}: number format (.1f = one decimal)\n"
+            "{DATE-OBS:%Y%m%d}: date format, also for {DATE}; {TIME-OBS}, {UTSTART} and "
+            "{UTC-START} take time formats such as %H%M\n"
+            "{#}: counter; {#03}: counter padded to 3 digits; both start at Index start\n"
+            "{ext}: the original extension without the dot\n"
+            "Filters after a bar: {OBJECT|upper}, |lower, |strip, |slice:0:5 (first 5 characters), "
+            "|re:(\\w+) (keep what the expression matches)")
+        self.pattern_edit.setToolTip(tpl_tip)
+        self.lower_cb.setToolTip(self.tr("Make each whole new file name lowercase, "
+                                         "including the extension."))
+        self.slug_cb.setToolTip(self.tr("Replace spaces with underscores and remove every character "
+                                        "except letters, digits, period, underscore and hyphen."))
+        self.keep_ext_cb.setToolTip(self.tr("When the template has no {ext}, add each file's "
+                                            "original extension (.fits, .fit…) to the end of its new name."))
+        idx_tip = self.tr("First number of the {#} counter. Files are numbered in the order "
+                          "shown in the preview.")
+        self.index_start.setToolTip(idx_tip)
 
         self.token_combo = QComboBox(self)
         self.token_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.token_combo.setMinimumContentsLength(12)
         self.token_combo.setEditable(False)
-        self.token_combo.setToolTip(self.tr("Insert token"))
+        self.token_combo.setToolTip(self.tr("Pick a placeholder to insert it into the template at "
+                                            "the cursor. Lists {#}, {#03}, {ext} and every keyword "
+                                            "in the loaded headers."))
         self.token_combo.activated.connect(
             lambda idx: self._insert_token(self.token_combo.itemText(idx))
         )
 
         insert_btn = QPushButton(self.tr("Insert"), self)
+        insert_btn.setToolTip(self.tr("Insert the placeholder shown in the list at the "
+                                      "template's cursor."))
         insert_btn.clicked.connect(lambda: self._insert_token(self.token_combo.currentText()))
 
-        pat_lay.addWidget(QLabel(self.tr("Template:"))); pat_lay.addWidget(self.pattern_edit, 1)
+        lbl_tpl = QLabel(self.tr("Template:"))
+        lbl_tpl.setToolTip(tpl_tip)
+        lbl_idx = QLabel(self.tr("Index start:"))
+        lbl_idx.setToolTip(idx_tip)
+        pat_lay.addWidget(lbl_tpl); pat_lay.addWidget(self.pattern_edit, 1)
         pat_lay.addWidget(self.token_combo); pat_lay.addWidget(insert_btn)
         pat_lay.addWidget(self.lower_cb); pat_lay.addWidget(self.slug_cb)
-        pat_lay.addWidget(QLabel(self.tr("Index start:"))); pat_lay.addWidget(self.index_start)
+        pat_lay.addWidget(lbl_idx); pat_lay.addWidget(self.index_start)
         pat_lay.addWidget(self.keep_ext_cb)
 
         root.addWidget(pat_box)
@@ -152,6 +201,9 @@ class BatchRenamerDialog(QDialog):
         self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setToolTip(self.tr("Each file's new name. Status shows 'name collision' when two "
+                                      "files would get the same name and 'will overwrite' when "
+                                      "the new name already exists."))
         try:
             self.table.setTextElideMode(Qt.TextElideMode.ElideMiddle)  # PyQt6
         except AttributeError:
@@ -173,6 +225,11 @@ class BatchRenamerDialog(QDialog):
         self.btn_reset   = make_reset_button(self)
         btns.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
         self.btn_close   = btns.addButton(QDialogButtonBox.StandardButton.Close)
+        self.btn_preview.setToolTip(self.tr("Recalculate the new names and their status in the table, "
+                                            "for example after files on disk changed. The table "
+                                            "already follows every change to the settings above."))
+        self.btn_rename.setToolTip(self.tr("Rename every listed file (or move it into Destination) "
+                                           "using the names in the preview."))
         self.btn_reset.clicked.connect(self._reset_to_factory)
         self.btn_preview.clicked.connect(self._refresh_preview)
         self.btn_rename.clicked.connect(self._do_rename)
@@ -377,20 +434,80 @@ class BatchRenamerDialog(QDialog):
 
     def _do_rename(self):
         n = self.table.rowCount()
+        if n == 0:
+            point_at(self.btn_scan, self.tr("No files are loaded yet. Click Scan Folder… to load a "
+                                            "folder of FITS files, or Add Files… to pick some."))
+            return
+        if not self.pattern_edit.text().strip():
+            point_at(self.pattern_edit, self.tr("Type a file name template here first, for example "
+                                                "LIGHT_{FILTER}_{#03}. Hover over it for the placeholders."))
+            return
+        # rename to the names the current settings give, never a stale preview
+        self._refresh_preview()
         targets = [self.table.item(r, 2).text() for r in range(n)]
         counts = defaultdict(int)
         for t in targets: counts[t] += 1
         collisions = [t for t,c in counts.items() if c > 1]
         if collisions:
-            QMessageBox.warning(self, self.tr("Collisions"),
-                self.tr("Two or more files would map to the same name. Adjust your pattern."))
+            pat = self.pattern_edit.text().strip()
+            if "{#" not in pat:
+                choice = ask_action(
+                    self, self.tr("Name Collision"),
+                    self.tr("Two or more files would get the same name (marked 'name "
+                            "collision' in the preview)."),
+                    [Action("number", self.tr("Add a Number and Rename"), "recommended",
+                            self.tr("Adds a counter ({#03}) to the end of the template so each "
+                                    "name is unique, then renames.")),
+                     Action("edit", self.tr("Edit the Template"), "neutral",
+                            self.tr("Add {#} or another keyword yourself, then click Rename "
+                                    "again."))])
+                if choice == "number":
+                    if pat.endswith(".{ext}"):
+                        pat = pat[:-len(".{ext}")] + "_{#03}.{ext}"
+                    else:
+                        pat = pat + "_{#03}"
+                    self.pattern_edit.setText(pat)      # refreshes the preview
+                    self._do_rename()
+                    return
+                if choice != "edit":
+                    return
+            point_at(self.pattern_edit, self.tr(
+                "Two or more files would get the same name (marked 'name collision' in the "
+                "preview). Add {#} or another keyword to the template so each name is unique."))
             return
+
+        def _same_file(a, b):
+            return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+        taken = {r for r in range(n)
+                 if not _same_file(self.table.item(r, 0).text(), self.table.item(r, 2).text())
+                 and os.path.exists(self.table.item(r, 2).text())}
+        skip = set()
+        if taken:
+            choice = ask_action(
+                self, self.tr("Files Would Be Overwritten"),
+                self.tr("{0} of the new names already belong to existing files (marked 'will "
+                        "overwrite' in the preview). Renaming would replace those files."
+                        ).format(len(taken)),
+                [Action("skip", self.tr("Skip Those Files"), "recommended",
+                        self.tr("Renames the other files and leaves these {0} as they are."
+                                ).format(len(taken))),
+                 Action("overwrite", self.tr("Overwrite {0} File(s)").format(len(taken)), "risky",
+                        self.tr("Renames every file, replacing the existing files with "
+                                "those names."))])
+            if choice == "skip":
+                skip = taken
+            elif choice != "overwrite":
+                return
 
         failures = []
         for r in range(n):
             oldp = self.table.item(r, 0).text()
             newp = self.table.item(r, 2).text()
             if oldp == newp:
+                continue
+            if r in skip:
+                self.table.item(r, 3).setText(self.tr("skipped"))
                 continue
             os.makedirs(os.path.dirname(newp), exist_ok=True)
             try:
@@ -404,6 +521,9 @@ class BatchRenamerDialog(QDialog):
         if failures:
             QMessageBox.warning(self, self.tr("Done with errors"),
                 self.tr("Some files could not be renamed ({0} errors).").format(len(failures)))
+        elif skip:
+            QMessageBox.information(self, self.tr("Done"), self.tr(
+                "Files renamed; {0} skipped because their new name was taken.").format(len(skip)))
         else:
             QMessageBox.information(self, self.tr("Done"), self.tr("All files renamed."))
         self._save_settings()

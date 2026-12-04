@@ -21,6 +21,8 @@ from PyQt6.QtGui import (
 )
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
+from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.widgets.guide_hint import point_at
 
 from setiastro.saspro.widgets.image_utils import float_to_qimage_rgb8 as _float_to_qimage_rgb8
 
@@ -1252,7 +1254,9 @@ class StretchCurveView(QWidget):
         self.canvas = _HistCanvas(self, min_h=min_canvas_h)
 
         self.chk_log  = QCheckBox(self.tr("Log"))
-        self.chk_log.setToolTip(self.tr("Logarithmic histogram scaling (display only)"))
+        self.chk_log.setToolTip(self.tr(
+            "Draws the histogram height on a log scale so small peaks and faint tails are visible. "
+            "Display only; the image is not changed."))
         self.btn_zout = QPushButton("-");   self.btn_zout.setFixedWidth(24)
         self.btn_zin  = QPushButton("+");   self.btn_zin.setFixedWidth(24)
         self.btn_1to1 = QPushButton("1:1"); self.btn_1to1.setFixedWidth(38)
@@ -1754,22 +1758,42 @@ class CurvesDialogPro(QDialog):
         # out: _apply_panel_expand() flips the stretch so the grid fills the
         # window. See _apply_panel_expand().
         left.addWidget(self.editor, 0)
+        self.editor.setToolTip(self.tr(
+            "Horizontal = input level, vertical = output. Click an empty spot to add a point and drag it; "
+            "right-click or double-click a point (or hover it and press Delete) to remove it."))
+
+        # Visible how-to: the grid's mouse actions are otherwise undiscoverable.
+        self._lbl_curve_howto = QLabel(self.tr(
+            "Click the grid to add a point, drag to move it. Right-click or double-click a point "
+            "(or hover it and press Delete) to remove it. Ctrl+click (Cmd+click on a Mac) the grid to "
+            "spread the points around a pivot. Double-click the preview image to add a point at that "
+            "pixel's level."))
+        self._lbl_curve_howto.setWordWrap(True)
+        soft_text(self._lbl_curve_howto, "font-size: 11px;")
+        left.addWidget(self._lbl_curve_howto)
 
         # --- numeric editor for the selected curve point (X/Y in 0..1) ------
         self._suppress_pt_spin = False
         pt_row = QHBoxLayout()
-        pt_row.addWidget(QLabel(self.tr("Point:")))
+        pt_tip = self.tr(
+            "Exact input (X) and output (Y) level, 0–1, of the selected point. "
+            "Click a point on the grid first; type a value and press Enter.")
+        lbl_pt = QLabel(self.tr("Point:"))
+        lbl_pt.setToolTip(pt_tip)
+        pt_row.addWidget(lbl_pt)
         pt_row.addWidget(QLabel("X"))
         self.pt_x = QDoubleSpinBox()
         self.pt_x.setRange(0.0, 1.0); self.pt_x.setDecimals(4)
         self.pt_x.setSingleStep(0.001); self.pt_x.setKeyboardTracking(True)
         self.pt_x.setEnabled(False)
+        self.pt_x.setToolTip(pt_tip)
         pt_row.addWidget(self.pt_x)
         pt_row.addWidget(QLabel("Y"))
         self.pt_y = QDoubleSpinBox()
         self.pt_y.setRange(0.0, 1.0); self.pt_y.setDecimals(4)
         self.pt_y.setSingleStep(0.001); self.pt_y.setKeyboardTracking(True)
         self.pt_y.setEnabled(False)
+        self.pt_y.setToolTip(pt_tip)
         pt_row.addWidget(self.pt_y)
         self._pt_hint = QLabel("")
         self._pt_hint.setStyleSheet("color: gray;")
@@ -1789,6 +1813,13 @@ class CurvesDialogPro(QDialog):
         self.hist = StretchCurveView(self, compact=True)
         self.hist.setMinimumHeight(190)
         self.hist.setMaximumHeight(240)
+        self.hist.canvas.setToolTip(self.tr(
+            "Histogram before (faint) and after (bright) the curves, with the active curve drawn over it. "
+            "Scroll the wheel over it to zoom the horizontal axis. Double-click it (or Ctrl+click, "
+            "Cmd+click on a Mac) to add a curve point at that level."))
+        # The canvas's double-click / Ctrl+click pick (GHS uses it for its pivot)
+        # adds a curve point here.
+        self.hist.pivotPicked.connect(self._on_hist_level_picked)
         left.addWidget(self.hist, 0)
 
         self.mode_group = QButtonGroup(self)
@@ -1811,6 +1842,26 @@ class CurvesDialogPro(QDialog):
         left.addLayout(row1)
         left.addLayout(row2)
 
+        # Keyed on the untranslated button text, as _mode_key_map is.
+        _mode_tips = {
+            "K (Brightness)": self.tr("One curve applied to R, G and B together."),
+            "R": self.tr("Curve for the red channel only."),
+            "G": self.tr("Curve for the green channel only."),
+            "B": self.tr("Curve for the blue channel only."),
+            "L*": self.tr("Lightness (CIELAB): changes brightness without shifting color."),
+            "a*": self.tr("Red–green axis (CIELAB). Raise the curve toward red/magenta, lower it toward green. "
+                          "The horizontal axis is the pixel's current a*, not its brightness; neutral is the center."),
+            "b*": self.tr("Yellow–blue axis (CIELAB). Raise the curve toward yellow, lower it toward blue. "
+                          "The horizontal axis is the pixel's current b*, not its brightness; neutral is the center."),
+            "Chroma": self.tr("Colorfulness (CIELAB). Raise for stronger color with the hue unchanged, "
+                              "lower toward gray."),
+            "Saturation": self.tr("HSV saturation. Raise for more vivid color, lower toward gray."),
+        }
+        for b in self.mode_group.buttons():
+            _t = _mode_tips.get(b.text())
+            if _t:
+                b.setToolTip(_t)
+
         self._mode_key_map = {
             "K (Brightness)":"K", "R":"R", "G":"G", "B":"B",
             "L*":"L*", "a*":"a*", "b*":"b*", "Chroma":"Chroma", "Saturation":"Saturation"
@@ -1825,10 +1876,15 @@ class CurvesDialogPro(QDialog):
         self.btn_presets = QToolButton(self)
         self.btn_presets.setText(self.tr("Presets"))
         self.btn_presets.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.btn_presets.setToolTip(self.tr(
+            "Built-in curve shapes (S-curves, lift or crush shadows, highlight roll-off, ...) "
+            "and the presets you saved."))
         rowp.addWidget(self.btn_presets)
 
         self.btn_save_preset = QToolButton(self)
         self.btn_save_preset.setText(self.tr("Save as Preset..."))
+        self.btn_save_preset.setToolTip(self.tr(
+            "Saves the curves of every channel under a name. It then appears under Presets > Custom."))
         self.btn_save_preset.clicked.connect(self._save_current_as_preset)
         rowp.addWidget(self.btn_save_preset)
         left.addLayout(rowp)
@@ -1840,7 +1896,12 @@ class CurvesDialogPro(QDialog):
         self.btn_preview = QToolButton(self)
         self.btn_preview.setText(self.tr("Toggle Preview"))
         self.btn_preview.setCheckable(True)
+        self.btn_preview.setToolTip(self.tr(
+            "Switches the preview between the curves result (on) and the original image (off)."))
         self.btn_apply   = QPushButton(self.tr("Apply to Document"))
+        self.btn_apply.setToolTip(self.tr(
+            "Applies the curves of all channels to the image (only the masked area if it has an active mask). "
+            "The window stays open with the curves reset, so you can keep refining."))
         self.btn_undo = QToolButton(self)
         self.btn_undo.setText(self.tr("Undo Apply"))
         self.btn_undo.setToolTip(self.tr("Undo the last Apply made in this Curves window only"))
@@ -1854,6 +1915,9 @@ class CurvesDialogPro(QDialog):
         left.addLayout(rowb)
         self.chk_full_bg = QCheckBox(self.tr('Precompute full resolution (uses more RAM)'), self)
         self.chk_full_bg.setChecked(self._full_bg_enabled)
+        self.chk_full_bg.setToolTip(self.tr(
+            "Works out the full-size result in the background while you edit, so Apply is instant. "
+            "Off: Apply computes it when clicked, which takes a moment on large images."))
         self.chk_full_bg.toggled.connect(self._toggle_full_background)
         left.addWidget(self.chk_full_bg)
 
@@ -1881,9 +1945,8 @@ class CurvesDialogPro(QDialog):
             self._curves_params,
             icon=_cv_icon,
             tooltip=self.tr(
-                "Drag to the canvas to create a Curves shortcut with ALL current\n"
-                "channel curves baked in.\n"
-                "Drop directly on an image to apply them headlessly."
+                "Drag to the canvas to create a Curves shortcut with all current channel curves baked in. "
+                "Drop it on an image instead to apply them there without opening this window."
             ),
             parent=self,
         )
@@ -1931,6 +1994,10 @@ class CurvesDialogPro(QDialog):
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.mouseMoved.connect(self._on_preview_mouse_moved)
         self.label.installEventFilter(self)
+        self.label.setToolTip(self.tr(
+            "Hover to see a pixel's values and where it sits on the curve. Double-click a pixel to add "
+            "a curve point at its level. Drag to pan; scroll to zoom (hold Ctrl, Cmd on a Mac, for "
+            "bigger steps)."))
         self.scroll.setWidget(self.label)
         right.addWidget(self.scroll, 1)
         top.addLayout(right, 1)
@@ -2689,10 +2756,29 @@ class CurvesDialogPro(QDialog):
         return [(float(np.clip(x,0,1)), float(np.clip(y,0,1))) for (x,y) in out]
 
     def _save_current_as_preset(self):
-        name, ok = QInputDialog.getText(self, self.tr("Save Curves Preset"), self.tr("Preset name:"))
-        if not ok or not name.strip():
-            return
-        name = name.strip()
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        name = ""
+        while True:
+            name, ok = QInputDialog.getText(self, self.tr("Save Curves Preset"), self.tr("Preset name:"),
+                                            QLineEdit.EchoMode.Normal, name)
+            if not ok or not name.strip():
+                return
+            name = name.strip()
+            # save_custom_preset replaces a same-named preset (case-insensitive): ask first
+            taken = {str(p.get("name", "")).strip().lower() for p in list_custom_presets()}
+            if name.lower() not in taken:
+                break
+            choice = ask_action(
+                self, self.tr("Preset Exists"),
+                self.tr('A custom preset named "{0}" already exists.').format(name),
+                [Action("rename", self.tr("Choose Another Name"), "recommended",
+                        self.tr("Keeps the existing preset and asks for a new name.")),
+                 Action("overwrite", self.tr("Overwrite"), "risky",
+                        self.tr("Replaces the saved preset with these curves. This can't be undone."))])
+            if choice == "overwrite":
+                break
+            if choice != "rename":
+                return
         try:
             self._curves_store[self._current_mode_key] = self._editor_points_norm()
         except Exception:
@@ -2742,7 +2828,8 @@ class CurvesDialogPro(QDialog):
     def _open_manage_customs_dialog(self):
         customs = list_custom_presets()
         if not customs:
-            QMessageBox.information(self, self.tr("Manage Presets"), self.tr("No custom presets."))
+            point_at(self.btn_save_preset, self.tr(
+                "No custom presets yet. Shape the curves, then click Save as Preset... to keep them."))
             return
         names = [p.get("name","") for p in customs]
         name, ok = QInputDialog.getItem(self, self.tr("Delete Preset"),
@@ -2863,7 +2950,8 @@ class CurvesDialogPro(QDialog):
         self._invalidate_full_cache()
         img = self.doc.image
         if img is None:
-            QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+            from setiastro.saspro.widgets.action_prompt import offer_open_image
+            offer_open_image(self, self.tr("No image"))
             return
         self._synced_src = img
         arr = np.asarray(img)
@@ -3250,11 +3338,20 @@ class CurvesDialogPro(QDialog):
             if self._curves_undo and not self._refresh_curves_undo_button():
                 self._curves_undo.clear()
             prior_undo_len = len(getattr(self.doc, '_undo', ()))
+            try:    # the curves this commit applied, for the process console
+                _desc_modes = dict(self._curves_params().get("modes", {}))
+            except Exception:
+                _desc_modes = None
             self._own_doc_edit = True
             try:
                 self.doc.apply_edit(committed, metadata=meta, step_name='Curves')
             finally:
                 self._own_doc_edit = False
+            if _desc_modes is not None:
+                describe_curves(_desc_modes,
+                                np.ndim(committed) == 2 or (np.ndim(committed) == 3
+                                                            and committed.shape[2] == 1),
+                                mname if mid else None)
             self._synced_src = self.doc.image
             # Reuse the disk-backed document Undo snapshot; retain no image copy.
             stack = getattr(self.doc, '_undo', ())
@@ -3589,31 +3686,46 @@ class CurvesDialogPro(QDialog):
             # using brightness here dropped handles at unrelated positions,
             # and on a*/b* (where only the middle of the grid is reachable)
             # usually in dead space where no pixel ever lands.
-            v = self._axis_value_from_rgb(*rgb)
-            x = max(0.001, min(359.999, v*360.0))
-            y = None
-            try:
-                f = self.editor.getCurveFunction()
-                if f is not None: y = float(f(x))
-            except Exception:
-                pass
-            if y is None: y = 360.0-x
-            xs = [p.scenePos().x() for p in (self.editor.end_points+self.editor.control_points)]
-            if any(abs(x-ex)<1e-3 for ex in xs):
-                step = 0.002
-                for ki in range(1,2000):
-                    for cand in (x+ki*step, x-ki*step):
-                        if 0.001<cand<359.999 and all(abs(cand-ex)>=1e-3 for ex in xs):
-                            x=cand; break
-                    else:
-                        continue
-                    break
-            self.editor.addControlPoint(x, y)
-            self._set_status(self.tr("Added point at {0} = {1:.3f}").format(
-                self._current_mode_key, v))
+            self._add_curve_point_at(self._axis_value_from_rgb(*rgb))
             ev.accept(); return True
 
         return super().eventFilter(obj, ev)
+
+    def _on_hist_level_picked(self, u: float):
+        """Double-click / Ctrl+click on the histogram: add a curve point at that
+        level, as double-clicking the preview does. The histogram's x-axis is
+        tone, which is the curve's axis only for K/R/G/B."""
+        if self._current_mode_key in self._COLOUR_AXIS_KEYS:
+            self._set_status(self.tr(
+                "The histogram shows brightness, not {0}: double-click the preview to "
+                "add a point at a pixel's {0}.").format(self._current_mode_key))
+            return
+        self._add_curve_point_at(float(u))
+
+    def _add_curve_point_at(self, v: float):
+        """Add a control point at input level v (0..1) on the active curve,
+        on the curve as it is now (so the shape doesn't change)."""
+        x = max(0.001, min(359.999, v*360.0))
+        y = None
+        try:
+            f = self.editor.getCurveFunction()
+            if f is not None: y = float(f(x))
+        except Exception:
+            pass
+        if y is None: y = 360.0-x
+        xs = [p.scenePos().x() for p in (self.editor.end_points+self.editor.control_points)]
+        if any(abs(x-ex)<1e-3 for ex in xs):
+            step = 0.002
+            for ki in range(1,2000):
+                for cand in (x+ki*step, x-ki*step):
+                    if 0.001<cand<359.999 and all(abs(cand-ex)>=1e-3 for ex in xs):
+                        x=cand; break
+                else:
+                    continue
+                break
+        self.editor.addControlPoint(x, y)
+        self._set_status(self.tr("Added point at {0} = {1:.3f}").format(
+            self._current_mode_key, v))
 
     def _reset_curve(self):
         restore_controls(self._factory)        # channel selection back to K
@@ -3679,6 +3791,47 @@ class CurvesDialogPro(QDialog):
             preset.get("name",self.tr("(built-in)")), shape_tag))
 
 
+_CURVE_PLANES = {
+    "K": "K, same curve on R, G, B", "R": "R", "G": "G", "B": "B",
+    "L*": "L* (Lab), on L*/100", "a*": "a* (Lab), on (a* + 128)/255", "b*": "b* (Lab), on (b* + 128)/255",
+    "Chroma": "Chroma, on C/200 with C = √(a*² + b*²); a*, b* scaled by C'/C",
+    "Saturation": "Saturation (HSV S)",
+}
+
+
+def describe_curves(modes: dict, is_mono: bool, mask_name: str | None = None) -> None:
+    """Process-console lines for one Curves Apply (never called from a preview).
+    `modes` maps K/R/G/B/L*/a*/b*/Chroma/Saturation to normalized (x, y) points;
+    straight-line (identity) curves are skipped, as the apply skips them."""
+    try:
+        from setiastro.saspro.process_console import detail
+
+        def _ident(pts):
+            return (len(pts) == 2 and tuple(map(float, pts[0])) == (0.0, 0.0)
+                    and tuple(map(float, pts[1])) == (1.0, 1.0))
+
+        order = ("K", "R", "G", "B", "L*", "a*", "b*", "Chroma", "Saturation")
+        active = [(k, modes[k]) for k in order
+                  if k in modes and modes[k] and len(modes[k]) >= 2 and not _ident(modes[k])]
+        if is_mono:   # only K and L* apply to a mono image
+            active = [(k, p) for k, p in active if k in ("K", "L*")]
+        if not active:
+            detail("all curves are straight lines: nothing to apply")
+            return
+        lines = ["x' = LUT(x): monotone cubic (PCHIP) through the points, 65,536 entries, index ⌊x·65535⌋"]
+        if not is_mono and len(active) > 1:
+            lines.append("order: K, then R/G/B (composed with K), then L*/a*/b*/Chroma in Lab, then Saturation")
+        for k, pts in active:
+            plane = "K, mono plane" if (is_mono and k == "K") else _CURVE_PLANES.get(k, k)
+            pp = "  ".join(f"({float(x):.3f}, {float(y):.3f})" for x, y in pts)
+            lines.append(f"{plane}: {len(pts)} points  {pp}")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·x' + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
+
 # ── Headless apply (unchanged) ────────────────────────────────────────────────
 
 def apply_curves_ops(doc, op: dict):
@@ -3729,6 +3882,10 @@ def apply_curves_ops(doc, op: dict):
                 "masked":bool(op.get("mask",{}).get("id")),
                 "mask_id":op.get("mask",{}).get("id")}
         doc.apply_edit(out01.copy(), metadata=meta, step_name="Curves (Replay)")
+        mid = getattr(doc, "active_mask_id", None)        # the mask _blend_with_mask used
+        layer = (getattr(doc, "masks", {}) or {}).get(mid) if mid else None
+        describe_curves(modes, out01.ndim == 2 or (out01.ndim == 3 and out01.shape[2] == 1),
+                        (getattr(layer, "name", None) or "mask") if layer is not None else None)
         return True
     except Exception as e:
         print("apply_curves_ops failed:", e)

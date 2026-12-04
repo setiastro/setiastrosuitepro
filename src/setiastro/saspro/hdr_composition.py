@@ -28,10 +28,20 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
+from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 
 class HDRCompositionError(ValueError):
-    """The frames cannot be composed with the current settings."""
+    """The frames cannot be composed with the current settings.
+
+    ``retry_threshold`` is a binarizing threshold that would let the scale be
+    measured (see suggest_threshold), when one exists.
+    """
+
+    def __init__(self, message: str = "", *, retry_threshold: float | None = None):
+        super().__init__(message)
+        self.retry_threshold = retry_threshold
 
 
 # Exposure keywords in preference order. The spread is not padding: N.I.N.A.
@@ -1007,6 +1017,85 @@ def _usable_pixels(long_hwc: np.ndarray, short_hwc: np.ndarray, threshold: float
     return invalid, usable
 
 
+_RETRY_SHARE = 0.10          # share of the shared pixels the lowest suggestion opens up
+_RETRY_MIN = 4096            # ... and never fewer usable pixels than this
+_RETRY_MAX = 1.20            # the dialog's threshold spin box maximum
+_RETRY_STEPS = 4             # thresholds tried, evenly from that lowest one to the clip
+
+
+def suggest_threshold(long_hwc: np.ndarray, short_hwc: np.ndarray, threshold: float, *,
+                      peak: float | None = None,
+                      recovered: np.ndarray | None = None) -> float | None:
+    """The lowest higher binarizing threshold the scale can be measured at, or None.
+
+    _usable_pixels drops every pixel at or above _LINEAR_CEILING times the
+    threshold in either frame, and the cores at or above it, so LOWERING the
+    threshold only shrinks what the scale is measured on: raising it is the
+    one direction that helps. Opening the sky alone is not enough, though:
+    on a bright sky the first threshold that frees it still leaves every
+    star core above the ceiling, and the pixel fit on sky noise returns
+    nonsense (0.45 for a true 8 on a synthetic pair with its sky at 0.76). So
+    the candidates run evenly from the threshold that puts the ceiling at
+    the _RETRY_SHARE quantile of the brighter frame (over the pixels both
+    frames hold) up to ``peak``, the long frame's clip, so its clipped cores
+    still reach the threshold and are still replaced. The first at which
+    every channel measures from stars or bright pixels wins. None when none
+    does: the frames share too little unclipped signal at any threshold.
+    """
+    thr = float(threshold)
+    nch = int(long_hwc.shape[2])
+    empty = _any_channel(long_hwc, lambda ch: ~np.isfinite(ch) | (ch == 0.0))
+    empty |= _any_channel(short_hwc, lambda ch: ~np.isfinite(ch) | (ch == 0.0))
+    shared = ~empty
+    n = int(shared.sum())
+    if n < _RETRY_MIN:
+        return None
+    long_top = _channel_max(long_hwc)
+    if peak is None:
+        peak = float(long_top[shared].max())
+    brighter = np.maximum(long_top, _channel_max(short_hwc))[shared]
+    level = float(np.quantile(brighter, min(1.0, max(_RETRY_SHARE, _RETRY_MIN / n))))
+    lo = float(np.ceil(100.0 * level / _LINEAR_CEILING - 1e-6)) / 100.0
+    lo = max(lo, float(np.floor(100.0 * thr + 1e-6)) / 100.0 + 0.01)
+    hi = min(_RETRY_MAX, float(np.floor(100.0 * float(peak) + 1e-6)) / 100.0)
+    if not (np.isfinite(hi) and hi >= lo):
+        return None
+    ladder = sorted({round(lo + (hi - lo) * k / (_RETRY_STEPS - 1), 2)
+                     for k in range(_RETRY_STEPS)})
+    lums: list = []
+
+    def _measures(cand: float) -> bool:
+        clipped = _any_channel(long_hwc, lambda ch: ch >= cand)
+        invalid, usable = _usable_pixels(long_hwc, short_hwc, cand, clipped=clipped,
+                                         recovered=recovered)
+        if int(usable.sum()) < _RETRY_MIN:
+            return False
+        if not lums:
+            lums.extend((_luminance_plane(long_hwc), _luminance_plane(short_hwc)))
+        stars = _star_set(lums[0], lums[1], invalid)
+        fits = [_measure_gain(long_hwc[..., c], short_hwc[..., c], usable, stars)
+                for c in range(nch)]
+        return all(fit is not None and fit["method"] != "fit" for fit in fits)
+
+    failed = None
+    for cand in ladder:
+        if not _measures(cand):
+            failed = cand
+            continue
+        # Halve the step it was found in twice, so the suggestion stays as
+        # low as it can: every 0.01 higher can leave another core unreplaced.
+        for _ in range(2):
+            mid = round(0.5 * (failed + cand), 2) if failed is not None else cand
+            if not (failed is not None and failed < mid < cand):
+                break
+            if _measures(mid):
+                cand = mid
+            else:
+                failed = mid
+        return float(cand)
+    return None
+
+
 def _any_channel(hwc: np.ndarray, test) -> np.ndarray:
     """``np.any(test(hwc), axis=2)``, one channel at a time.
 
@@ -1304,8 +1393,10 @@ def compose_hdr(
                 "counts": [0] * nch,
                 "spreads": [None] * nch,
                 "replaced": 0.0,
+                "clipped_px": 0,
             })
             continue
+        clipped_px = int(np.count_nonzero(saturated))   # for the process console
         invalid, usable = _usable_pixels(current, plane, threshold, clipped=saturated,
                                          recovered=combined >= 0.999)
         if step_index == 0 and order[0] == 0 and order[1] in star_sets:
@@ -1319,10 +1410,23 @@ def compose_hdr(
             fit = _measure_gain(current[..., channel], plane[..., channel], usable, stars)
             if fit is None:
                 ch_name = "L" if nch == 1 else "RGB"[channel]
+                # Only pixels under _LINEAR_CEILING * threshold in both frames
+                # are measured, so a LOWER threshold leaves fewer of them.
+                base_top = float(np.nanmax(_channel_max(planes[0])))
+                retry = suggest_threshold(current, plane, threshold, peak=base_top,
+                                          recovered=combined >= 0.999)
+                if retry is not None:
+                    raise HDRCompositionError(
+                        f"Could not measure a scale factor for {name} ({ch_name}). "
+                        f"Only pixels below {_LINEAR_CEILING * threshold:.3f} (90 % of the "
+                        "binarizing threshold) in both frames are measured, and too few are. "
+                        f"Raise the threshold to {retry:.2f}; a lower one leaves even fewer.",
+                        retry_threshold=retry,
+                    )
                 raise HDRCompositionError(
                     f"Could not measure a scale factor for {name} ({ch_name}). "
-                    "The unsaturated overlap is too small — lower the binarizing "
-                    "threshold, or check that the frames are linear and registered."
+                    "The frames share too little unclipped signal, and a higher binarizing "
+                    "threshold would not change that: check that they are linear and registered."
                 )
             fits.append(fit)
         soft = _feather(saturated, int(growth), float(smoothness))
@@ -1345,6 +1449,12 @@ def compose_hdr(
         saturated = saturated & _any_channel(plane, lambda ch: ch >= threshold)
         combined = np.maximum(combined, soft)
         replaced = float(soft.mean()) if soft.size else 0.0
+        aperture = None                                  # for the process console
+        try:
+            if stars is not None:
+                aperture = (float(stars["r"]), tuple(stars["annulus"]), float(stars["fwhm"]))
+        except Exception:
+            pass
         steps.append({
             "name": name,
             "scales": [f["scale"] for f in fits],
@@ -1353,8 +1463,12 @@ def compose_hdr(
             "counts": [f["count"] for f in fits],
             "spreads": [f["spread"] for f in fits],
             "replaced": replaced,
+            "clipped_px": clipped_px,
+            "aperture": aperture,
         })
     if steps:
+        steps[0]["params"] = {"threshold": threshold, "growth": int(growth),
+                              "smoothness": float(smoothness)}
         if clipped_below is not None:
             steps[0]["clipped_below"] = {"cores": clipped_below[0],
                                          "lowest": clipped_below[1]}
@@ -1445,6 +1559,99 @@ def _format_steps(steps: list[dict], nch: int) -> str:
             f"by it to land in 0–1."
         )
     return "\n".join(lines)
+
+
+def _describe_steps(steps: list[dict], nch: int) -> None:
+    """Process-console lines for one committed composition (values from ``steps``)."""
+    try:
+        from setiastro.saspro.process_console import detail
+        if not steps:
+            return
+        first = steps[0]
+        params = first.get("params") or {}
+        thr = params.get("threshold")
+        labels = ["L"] if nch == 1 else ["R", "G", "B"]
+        lines = [
+            "out = long·(1 − w) + (k·short + b)·w,  w = smoothstep(1 − min(d/s, 1)),"
+            " d = distance to the core (any channel ≥ t) grown by g px",
+            "k: clipped median of long/short star aperture flux (S/N ≥ 20 in both);"
+            " fallback Σ(long − sky)/Σ(short − sky) over short pixels ≥ 20σ;"
+            " b = median(long − k·short) over pixels < 0.9·t in both",
+        ]
+        names = list(first.get("order_names") or [])
+        order = list(first.get("order") or [])
+        measured = first.get("order_measured")
+        sources = first.get("order_sources")
+        chain = names
+        try:
+            if measured and order and len(names) == len(order) and measured[order[0]]:
+                base = float(measured[order[0]])
+                chain = []
+                for nm, i in zip(names, order):
+                    m = measured[i]
+                    src = (sources[i] if sources and i < len(sources) else "")
+                    if m is None:
+                        chain.append(f"{nm} ({src or 'unmeasured'})")
+                    else:
+                        chain.append(f"{nm} ({float(m) / base:.4g}×)")
+        except Exception:
+            chain = names
+        head = []
+        if thr is not None:
+            head.append(f"t {float(thr):.3f}")
+        if "growth" in params:
+            head.append(f"g {int(params['growth'])} px")
+        if "smoothness" in params:
+            head.append(f"s {float(params['smoothness']):.1f} px")
+        if head:
+            lines.append(" · ".join(head))
+        if chain:
+            lines.append("order, longest first (relative exposure): " + " ← ".join(chain))
+        if first.get("size_note"):
+            lines.append(str(first["size_note"]))
+        for step in steps:
+            ap = step.get("aperture")
+            npx = step.get("clipped_px")
+            hdr = f"{step.get('name', '?')}:"
+            if npx is not None:
+                hdr += f" {int(npx):,} px still clipped"
+            if ap and any(m == "stars" for m in (step.get("methods") or [])):
+                r, ann, fw = ap
+                hdr += (f" · aperture r {float(r):.1f} px (FWHM {float(fw):.2f}),"
+                        f" sky annulus {float(ann[0]):.1f}–{float(ann[1]):.1f} px")
+            hdr += f" · replaced {100.0 * float(step.get('replaced', 0.0)):.2f} % (mean w)"
+            lines.append(hdr)
+            scales = step.get("scales") or []
+            offsets = step.get("offsets") or []
+            methods = step.get("methods") or []
+            counts = step.get("counts") or []
+            spreads = step.get("spreads") or []
+            for ci, lab in enumerate(labels):
+                k = scales[ci] if ci < len(scales) else None
+                b = offsets[ci] if ci < len(offsets) else None
+                if k is None or b is None:
+                    lines.append(f"  {lab}: unchanged (nothing left clipped)")
+                    continue
+                meth = methods[ci] if ci < len(methods) else None
+                n = int(counts[ci]) if ci < len(counts) and counts[ci] is not None else 0
+                if meth == "stars":
+                    sp = spreads[ci] if ci < len(spreads) else None
+                    how = f"{n:,} stars" + (f", spread {100.0 * float(sp):.1f} %" if sp is not None else "")
+                elif meth == "pixels":
+                    how = f"{n:,} pixels ≥ 20σ"
+                else:
+                    how = f"sky-referenced pixel fit, {n:,} px"
+                lines.append(f"  {lab}: k = {float(k):.5g}   b = {float(b):+.5f}   ({how})")
+        below = first.get("clipped_below")
+        if below:
+            lines.append(f"{int(below['cores']):,} clipped core(s) flatten below t"
+                         f" (lowest {float(below['lowest']):.3f}) and were left as they are")
+        peak = first.get("rescaled_by")
+        if peak:
+            lines.append(f"recovered peak {float(peak):.5g} → result ÷ {float(peak):.5g} to land in 0–1")
+        detail(*lines)
+    except Exception:
+        pass
 
 
 def _copied_header(header):
@@ -1573,6 +1780,7 @@ def publish_hdr_composition(
         if hasattr(main_window, "_spawn_subwindow_for"):
             main_window._spawn_subwindow_for(mask_doc)
     summary = _format_steps(steps, nch)
+    _describe_steps(steps, nch)
     if hasattr(main_window, "_log"):
         try:
             main_window._log("HDR Composition → new view 'HDR Composition'\n" + summary)
@@ -1600,7 +1808,8 @@ class _ComposeJob(QThread):
         try:
             out = compose_hdr(self._images, **self._kwargs)
         except HDRCompositionError as exc:
-            out = {"error": str(exc), "expected": True}
+            out = {"error": str(exc), "expected": True,
+                   "retry_threshold": getattr(exc, "retry_threshold", None)}
         except Exception as exc:
             logging.getLogger(__name__).exception("HDR Composition failed")
             out = {"error": str(exc), "expected": False}
@@ -1644,16 +1853,32 @@ class HDRCompositionDialog(QDialog):
         pick.addWidget(self.btn_remove)
         pick.addWidget(self.btn_refresh)
         root.addLayout(pick)
+        self.cb_available.setToolTip(self.tr(
+            "Open images not yet in the list below, with the exposure time read from each header. "
+            "Pick one and click Add."))
+        self.btn_add.setToolTip(self.tr("Add the image chosen at left to the list of images to combine."))
+        self.btn_remove.setToolTip(self.tr("Take the selected row out of the list."))
+        self.btn_refresh.setToolTip(self.tr("Update the image list after you open or close an image."))
 
         self.list = QListWidget()
         self.list.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
         self.list.setMinimumHeight(180)
+        self.list.setToolTip(self.tr(
+            "Images to combine. Order does not matter: Apply measures which is the longest exposure "
+            "and re-orders this list to show what it used."))
         root.addWidget(self.list, 1)
 
         row = QHBoxLayout()
         self.btn_sort = QPushButton(self.tr("Sort by exposure"))
         self.btn_up = QPushButton(self.tr("Up"))
         self.btn_down = QPushButton(self.tr("Down"))
+        self.btn_sort.setToolTip(self.tr(
+            "Sort the list by header exposure time, longest first. Apply measures the order itself; "
+            "the list order only breaks ties."))
+        self.btn_up.setToolTip(self.tr(
+            "Move the selected row up. Apply measures the order itself; the list order only breaks ties."))
+        self.btn_down.setToolTip(self.tr(
+            "Move the selected row down. Apply measures the order itself; the list order only breaks ties."))
         for button in (self.btn_sort, self.btn_up, self.btn_down):
             row.addWidget(button)
         row.addStretch(1)
@@ -1692,7 +1917,14 @@ class HDRCompositionDialog(QDialog):
         form.addRow(self.tr("Mask smoothness (px):"), self.sp_smooth)
 
         self.chk_mask = QCheckBox(self.tr("Also open the replacement mask"))
+        self.chk_mask.setToolTip(self.tr(
+            "Also open a mono view that is white where the short exposures were used, to check that "
+            "the threshold caught the cores you care about."))
         form.addRow(self.chk_mask)
+        for widget in (self.sp_threshold, self.sp_growth, self.sp_smooth):
+            lab = form.labelForField(widget)
+            if lab is not None:
+                lab.setToolTip(widget.toolTip())
         root.addLayout(form)
 
         self._status_hint = self.tr(
@@ -1707,6 +1939,8 @@ class HDRCompositionDialog(QDialog):
 
         buttons = QDialogButtonBox()
         self.btn_apply = buttons.addButton(self.tr("Apply"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btn_apply.setToolTip(self.tr(
+            "Combine the listed images into a new view named HDR Composition. The inputs are not changed."))
         self.btn_reset = make_reset_button(self)
         buttons.addButton(self.btn_reset, QDialogButtonBox.ButtonRole.ActionRole)
         self.btn_reset.clicked.connect(self._reset_to_factory)
@@ -1826,6 +2060,17 @@ class HDRCompositionDialog(QDialog):
         self.cb_available.blockSignals(False)
         self._drop_closed_views()
 
+    def _open_images_via_main(self):
+        """File > Open in the main window, then refresh the picker."""
+        act = getattr(self.mw, "act_open", None)
+        if act is None:
+            return
+        act.trigger()
+        self._refresh_available()
+        if self.cb_available.count():
+            point_at(self.cb_available, self.tr(
+                "Pick an image here and click Add. Add at least two images to the list."))
+
     def _drop_closed_views(self):
         open_ids = {id(doc) for doc in self._open_docs()}
         for row in range(self.list.count() - 1, -1, -1):
@@ -1928,7 +2173,18 @@ class HDRCompositionDialog(QDialog):
             return
         docs = self._chosen_docs()
         if len(docs) < 2:
-            QMessageBox.information(self, self.tr("HDR Composition"), self.tr("Add at least two views."))
+            if len(docs) + self.cb_available.count() < 2:
+                choice = ask_action(self, self.tr("HDR Composition"), self.tr(
+                    "HDR Composition needs at least two registered, linear exposures of the same "
+                    "target and filter, and fewer than two are open."), [
+                    Action("open", self.tr("Open Images…"), "recommended", self.tr(
+                        "Opens File > Open, then refreshes the image list here."))],
+                    icon="info")
+                if choice == "open":
+                    self._open_images_via_main()
+            else:
+                point_at(self.cb_available, self.tr(
+                    "Pick an image here and click Add. Add at least two images to the list."))
             return
         images = []
         for doc in docs:
@@ -1967,6 +2223,27 @@ class HDRCompositionDialog(QDialog):
         docs, open_mask, preset = job
         if isinstance(out, dict):
             self.lbl_status.setText(self._status_hint)
+            retry = out.get("retry_threshold")
+            if (out.get("expected") and retry is not None and self.isVisible()
+                    and self._close_after_apply is None):
+                used = float(preset.get("threshold", self.sp_threshold.value()))
+                value = f"{float(retry):.2f}"
+                choice = ask_action(self, self.tr("HDR Composition"), self.tr(
+                    "Could not measure how much brighter the long exposure is. The scale is "
+                    "measured only on pixels below 90 % of the binarizing threshold ({0}) in "
+                    "both frames, and too few are. A lower threshold leaves even fewer; "
+                    "{1} leaves enough."
+                ).format(f"{used:.3f}", value), [
+                    Action("retry", self.tr("Raise the Threshold to {0} and Retry").format(value),
+                           "recommended", self.tr(
+                               "Pixels from {0} up are still replaced. A core that flattens "
+                               "lower is left as it is, and the status line says so."
+                           ).format(value))],
+                    details=out.get("error", ""))
+                if choice == "retry":
+                    self.sp_threshold.setValue(float(retry))
+                    self._apply()
+                return
             if out.get("expected"):
                 QMessageBox.warning(self, self.tr("HDR Composition"), out.get("error", ""))
             else:

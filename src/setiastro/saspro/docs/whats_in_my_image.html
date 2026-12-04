@@ -28,26 +28,27 @@ p { margin: 6px 0; }
 <h1>What's In My Image</h1>
 
 <div class="hero">
-<b>The exploration tool for the science in your image.</b> Load a plate-solved astronomical image (or let SASpro solve it), define a search region, and WIMI queries SIMBAD, Vizier, MAST, your local Gaia DR3 library, and a local minor-body catalog to identify every object in the field — galaxies, stars, planetary nebulae, HII regions, asteroids, comets, HST footprints, SDSS spectroscopic redshifts, GLADE+ distances, and the rest. Then the real science starts: a <b>3D distance model</b> that places every object in RA/Dec/distance space on the image plane, a <b>Hertzsprung-Russell diagram</b> built from Gaia XP synthetic photometry with Curtis 2020 Teff, a <b>collage</b> of 128×128 cutouts of every object labeled with its physical properties, and 14-column results tree with per-object SIMBAD lookup, Aladin, AstroBin and NED links on right-click.
+<b>The exploration tool for the science in your image.</b> Load a plate-solved astronomical image (or let SASpro solve it), search the whole frame or a region you draw, and WIMI asks SIMBAD, the catalogs installed with SASpro, dozens of online catalogs (NED, VizieR, IRSA, MAST, HEASARC and more), your local Gaia library, and a local minor-body catalog to identify every object in the field — galaxies, stars, planetary nebulae, HII regions, asteroids, comets, HST footprints, SDSS spectroscopic redshifts, GLADE+ distances, and the rest. Then the real science starts: a <b>3D distance model</b> that places every object in RA/Dec/distance space on the image plane, a <b>Hertzsprung-Russell diagram</b> built from Gaia XP synthetic photometry with Curtis 2020 Teff, a <b>collage</b> of 128×128 cutouts of every object labeled with its physical properties, and an 11-column results tree beside a card for the selected object with SIMBAD, NED, Telescopius and Aladin links.
 </div>
 
 <div class="pub">
-<b>Three pillars of exploration.</b> First: <b>identify what's in your frame</b> via five independent databases, deduplicated and merged. Second: <b>visualize the geometry</b> in 3D — see how the foreground stars sit against the background galaxies in your image plane, in light-years. Third: <b>plot the physics</b> — a real H-R diagram of every star in your field, built from Gaia XP spectra when they're available (B/V synthesized from Johnson filter curves; Teff from blackbody fits to the XP continuum or the Gaia-native Curtis 2020 BP-RP relation). This isn't a cataloging tool. It's a bridge from your image to the published science.
+<b>Three pillars of exploration.</b> First: <b>identify what's in your frame</b> from SIMBAD, SASpro's own catalogs and as many online catalogs as you tick, cross-matched into one row per object. Second: <b>visualize the geometry</b> in 3D — see how the foreground stars sit against the background galaxies in your image plane, in light-years. Third: <b>plot the physics</b> — a real H-R diagram of every star in your field, built from Gaia XP spectra when they're available (B/V synthesized from Johnson filter curves; Teff from blackbody fits to the XP continuum or the Gaia-native Curtis 2020 BP-RP relation). This isn't a cataloging tool. It's a bridge from your image to the published science.
 </div>
 
-<h2>1. The three-panel layout</h2>
+<h2>1. The layout</h2>
 <ul>
-<li><b>Left panel</b> — Load controls, AutoStretch, SIMBAD query button, legend, show-names and clear-results toggles, visibility filter, save CSV, advanced-search toggle, status, RA/Dec/orientation readout, mini-preview with a draggable green viewport box, lunar/sidereal info (shared with WIMS).</li>
-<li><b>Right panel</b> — Zoom controls, crosshair toggle (off/thin/outlined/gap), the main image preview, action row (Show Annotations, Push Annotated to View, Save Annotated, Save Collage, 3D Distance Model, H-R Diagram), results tree with 14 sortable columns, and the hidden annotation toolbox.</li>
-<li><b>Advanced search panel</b> (right-side docked, toggled by the Advanced Search button) — OTYPE filter tree organized by 13 categories, Save/Load List as JSON, Gaia augment checkbox, Search Defined Region vs Search Entire Image buttons, Minor Planets/Comets group, Deep Vizier Search button, MAST Search button.</li>
+<li><b>Toolbar</b> (across the top) — Load Image File, Load from View, AutoStretch; zoom in, zoom out, 1:1, fit, and the crosshair toggle (off/thin/gap/rings); <b>Sky Chart</b> (draws the sky chart over the image; its arrow picks the layers); <b>Export</b> (Save Annotated Image, Push Annotated to View, Save Collage of Objects, Save Results as CSV, Save Plate Solved Fits, Copy RA/Dec to Clipboard); 3D Distance Model, H-R Diagram, Legend; Settings and Reset at the right.</li>
+<li><b>Sidebar</b> (left) — the Community Atlas banner, then three tabs. <b>Search</b>: Search in (Whole image / Region), the Search button, Deep Search with its ⋯ catalog-list button, the local-Gaia and magnitude-limit options, progress with Stop, the status line, the Display options (Show Object Names, Show Active Object Name, Show Visible Objects Only, Clear Results) and the MAST search under Observations. <b>Object Types</b>: the OTYPE filter tree with Toggle All, Save List and Load List. <b>Minor Bodies</b>: the asteroid and comet search. Under the tabs: the RA/Dec/orientation readout and the mini-preview with its draggable green viewport box.</li>
+<li><b>Catalog list</b> (opened by ⋯ beside Deep Search) — every catalog Deep Search can ask, grouped, with ready-made sets and, after a search, how many objects each one returned.</li>
+<li><b>Center</b> — the main image preview with Show Annotation Tools and the hidden annotation toolbox under it, and below it the results: the Objects Found count, a filter box, and the results tree with 11 sortable columns.</li>
+<li><b>Object card</b> (right) — the selected object's names, type, magnitude, size, redshift, parallax and distance, the catalogs that found it and its other names, with SIMBAD, NED, Telescopius, Aladin, Copy and Zoom to buttons.</li>
 </ul>
 
 <h2>2. Loading an image</h2>
-<p>Three paths in:</p>
+<p>Two paths in:</p>
 <ul>
 <li><b>Load Image File</b> — standard file dialog. FITS, XISF, TIFF, PNG, JPG all supported.</li>
 <li><b>Load from View ▾</b> — pick any image already open elsewhere in SASpro. The dropdown lists every active document by title; selecting one brings its pixels and metadata into WIMI without a disk round-trip.</li>
-<li><b>Drag &amp; drop</b> onto the main preview area.</li>
 </ul>
 <p>WIMI looks for a WCS solution in this order: (1) <code>wcs_header</code> in the document metadata if a solver has already written one; (2) <code>original_header</code> if it contains valid WCS keywords; (3) for XISF files, a reconstructed FITS header built from the <code>FITSKeywords</code> and <code>LinearTransformationMatrix</code> blocks; (4) finally — auto-solve via the shared plate solver (ASTAP first with any seed data, then Astrometry.net blind). The Force Blind Solve button in Settings always does step 4 regardless.</p>
 
@@ -56,22 +57,18 @@ p { margin: 6px 0; }
 </div>
 
 <h2>3. Defining a search region</h2>
-<p>Shift+click and drag in the main preview to define the search circle. The status bar shows center RA/Dec and radius in arcminutes as you draw. Shift+click again to redraw. This circle is what SIMBAD, Vizier, MAST, Gaia, and the minor-body search all use when "defined region" is selected. "Search Entire Image" ignores the circle and runs the query against a radius that reaches from the image center to the corner (so the whole field is covered, including edge objects).</p>
+<p>Hold Shift and drag in the main preview to draw the search circle; when you let go, the status line shows its center RA/Dec and radius in arcminutes. Shift+drag again to redraw it. Drawing a circle sets <b>Search in</b> to <b>Region</b>, and Search and Deep Search then look only inside it. With <b>Whole image</b>, they ignore the circle and search a radius that reaches from the image center to the corners (so the whole field is covered, including edge objects). The MAST search always uses the circle; the minor-body search has its own <b>Search scope</b> (Defined Region or Entire Image) in the Minor Bodies tab.</p>
 
-<h2>4. SIMBAD identification</h2>
-<p>The <b>Query SIMBAD</b> button runs a two-step lookup against the SIMBAD TAP service at Strasbourg:</p>
-<ol>
-<li>A <b>TAP query on BASIC</b> returning RA, Dec, main_id, redshift, OTYPE, and major/minor axis + position angle for every object within the search circle. OTYPE filtering happens client-side against the Advanced Search tree selection.</li>
-<li>A second <b>sim-sam query</b> fired only against the subset classified as stars or binaries, pulling Johnson B and V flux, parallax, and spectral type. This is why star identification feels richer than galaxy identification in the results — stars get full stellar parameters appended.</li>
-</ol>
-<p>Network failures retry up to 5 times with 1-second backoff. If all five fail you get a clear dialog pointing at your network, VPN, or firewall rather than a silent empty tree.</p>
+<h2>4. Search: SIMBAD and SASpro's catalogs</h2>
+<p>The <b>Search</b> button asks SIMBAD and the catalogs installed with SASpro (OpenNGC, Sharpless, LBN, LDN, Abell, Arp, vdB, Cederblad, RCW, dark nebulae, bright stars and more) at once, and merges their answers into one row per object. The catalogs run in parallel; the progress bar counts them and <b>Stop</b> keeps what was found so far.</p>
+<p>SIMBAD is asked with one <b>TAP query</b> on BASIC joined with its flux table, returning RA, Dec, main_id, OTYPE, spectral type, parallax, redshift, major/minor axis + position angle and B, V and G magnitudes for every object in the search circle. Only the object types ticked in the Object Types tab are asked for. If the SIMBAD server does not answer, its mirrors are tried; if SIMBAD stays unreachable, the other catalogs still fill the tree and the catalog list marks SIMBAD as failed.</p>
 
 <div class="tip">
 <b>Oriented ellipse markers.</b> For every SIMBAD object with major axis + minor axis + position angle (galdim_majaxis, galdim_minaxis, galdim_angle), WIMI draws a proper oriented ellipse at the sky position angle, converted through the WCS so image rotation, flip and parity are all handled. A circular galaxy stays circular; an edge-on spiral at PA = 42° shows the correct 42° on your image regardless of what your rotator was doing. Objects without PA data fall back to a fixed screen-space circle (6 pixel radius, cosmetic — same visible size no matter how far you zoom in).
 </div>
 
-<h2>5. The Advanced Search panel</h2>
-<p>OTYPE filter tree, 13 hierarchical categories expand into individual SIMBAD type codes. Each category has a swatch color that becomes the marker color on the image:</p>
+<h2>5. Object types and search options</h2>
+<p>The <b>Object Types</b> tab holds the OTYPE filter tree: 13 hierarchical categories expand into individual SIMBAD type codes, and only the ticked types are searched and shown. Each category has a swatch color that becomes the marker color on the image:</p>
 <ul>
 <li><b style="color:#ff0000;">Transient &amp; Explosive</b> — SN, SNR, GWE, GRB, novae, microlensing</li>
 <li><b style="color:#ffa500;">High-Energy / X-ray / γ-ray</b> — X-ray sources, pulsars, BH candidates</li>
@@ -89,10 +86,10 @@ p { margin: 6px 0; }
 </ul>
 <p>Click <b>Legend</b> to edit any category color — the swatch and all its markers update immediately. Use <b>Toggle All</b> / <b>Save List…</b> / <b>Load List…</b> to persist your preferred filter sets as JSON files — share them between workstations or with collaborators.</p>
 
-<p>The <b>Augment with local Gaia DR3</b> checkbox adds Gaia sources from your installed astrometric library (see Gaia DR3 Library docs) that SIMBAD doesn't return. Essential for faint fields where most of what you imaged isn't in SIMBAD. A 10″ cKDTree dedup in tangent-plane arcsec filters collisions with SIMBAD results. Local Gaia carries no color photometry (only G + parallax from the astrometric band), so these sources are flagged <code>GaiaLocal</code> and skipped by the H-R diagram when color is required.</p>
+<p>The <b>Augment search with local Gaia</b> checkbox (Search tab) adds Gaia stars from your installed astrometric library (DR4 or DR3; see the Gaia Library docs) that the other catalogs don't return. Essential for faint fields where most of what you imaged isn't in SIMBAD. A Gaia star at the position of a star already found merges into that row instead of adding a duplicate. <b>Limit by magnitude</b> drops every result fainter than the limit (and any result with no magnitude) without searching again. Local Gaia carries no color photometry (only G + parallax from the astrometric band), so these sources are flagged <code>GaiaLocal</code> and skipped by the H-R diagram when color is required.</p>
 
 <h2>6. Minor Planets &amp; Comets</h2>
-<p>WIMI ships with a local SQLite catalog of 1.4M+ asteroids and ~4,000 comets. First-run flow:</p>
+<p>WIMI ships with a local SQLite catalog of 1.4M+ asteroids and ~4,000 comets. First-run flow, in the <b>Minor Bodies</b> tab:</p>
 <ol>
 <li>Click <b>Download Catalog</b> — automatic download from the SetiAstro mirror (~350 MB). The ▾ menu offers Force Re-download, Install from Local File (for macOS Python builds that hit SSL cert errors), and Open Download Page in Browser.</li>
 <li>Set <b>H limits</b> — absolute magnitude cuts for asteroids and comets. Default: H ≤ 20 for asteroids, H ≤ 15 for comets. Lower limit = more objects, slower search.</li>
@@ -100,32 +97,28 @@ p { margin: 6px 0; }
 <li>(Optional) <b>Target</b> — type a designation like "584" or a name like "Semiramis" or "C/2023 A3" to search for that one object specifically. Bypasses the H and count limits.</li>
 <li>(Optional) <b>Time offset (hours)</b> — applied to observation time before computing ephemerides. Useful for sub-exposure midpoints or for scanning positions ±1 hour either side of the frame to see if an asteroid is drifting through.</li>
 <li>Click <b>Count Objects Brighter Than Limits</b> to see how many are in the global catalog at your current H settings before you run a search.</li>
+<li>Set <b>Search scope</b> — Defined Region (the Shift+drag circle) or Entire Image.</li>
 <li>Click <b>Search Minor Bodies</b>.</li>
 </ol>
 
 <div class="tip">
-<b>Where does the observation time come from?</b> WIMI reads <code>DATE-OBS</code> (+ optional <code>TIME-OBS</code>), then <code>MJD-OBS</code>, then <code>JD</code>, from the FITS header. If none are present, it prompts you with a date/time picker and a timezone selector pre-filled from your system locale. The entered time is converted to UTC and used as the Skyfield reference epoch. Minor-body positions are propagated to that instant from the catalog's orbital elements, so what shows up on your image is where the object actually was when the shutter was open.
+<b>Where does the observation time come from?</b> WIMI reads <code>DATE-OBS</code> (+ optional <code>TIME-OBS</code>), then <code>MJD-OBS</code>, then the WCS date, then <code>JD</code>, from the image's header, and moves it to mid-exposure by half of <code>EXPTIME</code>. If none are present, it prompts you with a date/time picker and a timezone selector set to UTC (FITS times are UTC). The entered time is converted to UTC and used as the Skyfield reference epoch. Minor-body positions are propagated to that instant from the catalog's orbital elements, so what shows up on your image is where the object actually was when the shutter was open.
 </div>
 
-<p>Minor-body markers are drawn in the same categorical scheme as everything else. Double-clicking or right-click → Open Website on a minor body opens the gorgeous 3d-asteroids.space page for that object (asteroids and comets go to different URL subpaths; WIMI picks the right one from the catalog kind).</p>
+<p>Minor-body markers are drawn in the same categorical scheme as everything else. Double-clicking or right-click → Open Website on a minor body asks how to explore it: SASpro's own <b>Orbit Explorer</b> (its orbit in 3D, from the local catalog), the <b>JPL Small-Body Database</b> page, or the gorgeous 3d-asteroids.space <b>3D model</b> page (asteroids and comets go to different URL subpaths; WIMI picks the right one from the catalog kind).</p>
 
-<h2>7. Deep Vizier Search</h2>
-<p>The <b>Caution — Deep Vizier Search</b> button queries 12 catalogs in a strict priority order, keeping the first useful entry per RA/Dec and letting SDSS DR12 override Pan-STARRS when both have the same source:</p>
-<ol>
-<li><b>Spectroscopic redshift surveys first</b> (true redshifts, highest confidence): 2MRS, 6dF Galaxy Survey, SDSS DR12, 2dFGRS, GAMA DR3.</li>
-<li><b>Meta-catalogs and composites</b>: GLADE+ (gravitational-wave electromagnetic followup catalog), HyperLEDA, IRAS PSCz.</li>
-<li><b>Photometric &amp; astrometric</b>: 2MASS PSC, Gaia EDR3, UCAC4, Pan-STARRS 1.</li>
-</ol>
-<p>Redshift columns are auto-detected per catalog — <code>cz</code> in km/s gets divided by <i>c</i> to recover z, <code>zhelio</code> / <code>zcmb</code> / <code>zph</code> are used as-is. If no z is available but a <code>Plx</code> parallax is, that gets converted to a parsec distance instead. The results tree shows redshift and parallax in separate columns so you can tell at a glance which came from where.</p>
+<h2>7. Deep Search</h2>
+<p>The <b>Deep Search</b> button searches every catalog ticked in the <b>catalog list</b>; the <b>⋯</b> button beside it opens the list. The catalogs are grouped by kind (deep-sky catalogs, galaxies &amp; quasars, star clusters, nebulae, stars, variable &amp; double stars, supernovae &amp; transients, infrared, X-ray, radio), each with a tooltip saying what it holds and which archive serves it: SIMBAD, NED, VizieR, IRSA, MAST, HEASARC, Gaia, TNS, AAVSO, or SASpro's own installed catalogs. <b>Set</b> ticks a ready-made set (Quick, Deep, Galaxies, Nebulae &amp; clusters, Stars, X-ray, gamma &amp; radio, Everything); <b>Rows per catalog</b> caps how many rows one catalog may return (star surveys return their brightest stars first). After a search, the number beside each catalog shows how many objects it returned, or whether it failed, timed out or was offline; hover it for details.</p>
+<p>Every catalog's answers are cross-matched into one row per object, so a galaxy found by SIMBAD, NED and HyperLEDA is one row whose <b>Catalogs</b> column lists all three, with their other names under <i>Also known as</i> on the object card. Redshifts, parallaxes and sizes are filled from whichever catalog has them; the results tree shows redshift and parallax in separate columns.</p>
 
 <h2>8. MAST footprints</h2>
-<p>The <b>Search M.A.S.T Database</b> button performs an astroquery cone search against the Mikulski Archive for Space Telescopes — HST, JWST, Spitzer, TESS, GALEX, and the rest of the MAST holdings. Returns up to 100 observations, each with target name, instrument, and dataURL. Double-click a MAST row to open the archive portal centered on that observation. Useful for finding every published Hubble image that overlaps your frame before you spend a session on something that was already done at 10× your resolution.</p>
+<p>The <b>Search M.A.S.T Database</b> button (Search tab, under Observations) performs an astroquery cone search inside the Shift+drag circle against the Mikulski Archive for Space Telescopes — HST, JWST, Spitzer, TESS, GALEX, and the rest of the MAST holdings. Returns up to 100 observations, each with target name, instrument, and dataURL. Double-click a MAST row to open the archive portal centered on that observation. Useful for finding every published Hubble image that overlaps your frame before you spend a session on something that was already done at 10× your resolution.</p>
 
 <h2>9. The results tree</h2>
-<p>10-column sortable tree:</p>
+<p>11-column sortable tree:</p>
 <ol>
 <li><b>RA</b> / <b>Dec</b> — object position in decimal degrees</li>
-<li><b>Name</b> — primary catalog identifier (SIMBAD main_id, Vizier designation, Gaia DR3 source_id, minor-body designation)</li>
+<li><b>Name</b> — primary identifier from the best catalog that found it (SIMBAD main_id, NGC/IC, catalog designation, Gaia source_id, minor-body designation)</li>
 <li><b>Diameter</b> — angular size in arcminutes (galaxies, nebulae) or <code>N/A</code> for stars</li>
 <li><b>Type</b> — short OTYPE code</li>
 <li><b>Long Type</b> — human description from the SIMBAD lookup table</li>
@@ -133,28 +126,30 @@ p { margin: 6px 0; }
 <li><b>Parallax (mas)</b> — Gaia or SIMBAD parallax where known</li>
 <li><b>Distance</b> — adaptive unit (ly / kly / Mly / Gly / AU for minor bodies)</li>
 <li><b>Mag</b> — V magnitude for stars, B as fallback</li>
+<li><b>Catalogs</b> — every catalog that found the object</li>
 </ol>
-<p>Click any column header to sort. Click a row to highlight that object's marker in green on the image. Arrow keys walk through the tree with the main preview staying in sync.</p>
+<p>Click any column header to sort. Click a row to highlight that object's marker in green on the image and show it on the object card. Arrow keys walk through the tree with the main preview staying in sync. Type in the <b>filter box</b> above the tree to show only rows whose name, other names, type or catalog contain the text. Ctrl+click (Cmd+click on a Mac) or Shift+click selects several rows; the Delete key removes them.</p>
 
 <h2>10. The right-click context menu (results tree)</h2>
 <p>Right-click any object (in the tree or on the image) for the full action set:</p>
 <ul>
-<li><b>Open Website</b> — launches the catalog-appropriate detail page: SIMBAD basic for Simbad hits, NED cone search for Vizier hits, MAST portal for MAST hits, 3d-asteroids.space for minor bodies, SIMBAD coord-cone for Gaia DR3 local sources (which have no reverse index in SIMBAD).</li>
+<li><b>Open Website</b> (the same as double-clicking the row or the marker) — launches the catalog-appropriate detail page: SIMBAD basic for SIMBAD hits, NED for NED hits, a NED cone search for VizieR hits, TNS for transients, AAVSO VSX for variable stars, the NASA Exoplanet Archive for planet hosts, MAST portal for MAST hits, SIMBAD coord-cone for local Gaia stars (which have no reverse index in SIMBAD), and SIMBAD by name (or a 20″ cone for positional names) for the other catalogs. Minor bodies ask how to explore them (see section 6).</li>
 <li><b>Zoom to Object</b> — resets to 1:1, pads the scene so edge objects can center, and centers on the pixel.</li>
+<li><b>Copy RA/Dec</b> (on the image) — the object's position to the clipboard.</li>
 <li><b>Copy Object Information</b> — RA, Dec, name, diameter, type to clipboard.</li>
 <li><b>View Gaia XP Spectrum</b> — opens the Gaia spectral viewer with the nearest XP source (3″ cone). Requires an installed Gaia XP library band.</li>
-<li><b>Delete Object</b> — removes this object from results and the marker from the image. Doesn't touch the catalog.</li>
+<li><b>Delete Object</b> (on the image) — removes this object from results and the marker from the image. Doesn't touch the catalog. In the tree, select rows and press Delete.</li>
 </ul>
 
 <h2>11. Navigation &amp; the mini-preview</h2>
-<p>The mini-preview at the bottom-left renders the whole scene (image + markers + annotations) and overlays a green rectangle showing the current main-view viewport. Drag inside the mini-preview to scroll the main view; the green box follows. Zoom controls on the main preview toolbar: zoom in, zoom out, 1:1, fit to preview. Scrolling the wheel on the main preview also zooms.</p>
+<p>The mini-preview at the bottom-left renders the whole scene (image + markers + annotations) and overlays a green rectangle showing the current main-view viewport. Drag inside the mini-preview to scroll the main view; the green box follows. Zoom controls in the toolbar: zoom in, zoom out, 1:1, fit to preview. Scrolling the wheel on the main preview also zooms, and dragging on empty image space pans.</p>
 
 <div class="keys">
-<b>The crosshair toggle button</b> cycles four modes: <b>off</b> → <b>thin</b> (white single-pixel full cross) → <b>outlined</b> (yellow with gap in center + center dot) → <b>gap</b> (concentric circles at 30/60/100 px + thin crosshairs). Useful for aligning annotations, placing a text label on a specific object, or centering an object before pushing to a dedicated finder-chart tool.
+<b>The crosshair toggle button</b> cycles four modes: <b>off</b> → <b>thin</b> (white single-pixel full cross) → <b>gap</b> (yellow with gap in center + center dot) → <b>rings</b> (concentric circles at 30/60/100 px + thin crosshairs). Useful for aligning annotations, placing a text label on a specific object, or centering an object before pushing to a dedicated finder-chart tool.
 </div>
 
 <h2>12. AutoStretch</h2>
-<p>Toggle button at top-left. Applies <code>stretch_mono_image</code> (for grayscale) or <code>stretch_color_image</code> (for RGB) with target median 0.25 and no black clipping — the same stretch used by SASpro's AutoStretch tool across other dialogs. The <i>original</i> image data is cached on the first toggle, so turning AutoStretch off restores exactly what you loaded. View state (zoom, pan) is preserved across the toggle — the markers and viewport stay put while the image brightness swaps underneath.</p>
+<p>Toggle button in the toolbar. Applies <code>stretch_mono_image</code> (for grayscale) or <code>stretch_color_image</code> (for RGB) with target median 0.25 and no black clipping — the same stretch used by SASpro's AutoStretch tool across other dialogs. The <i>original</i> image data is cached when you turn it on, so turning AutoStretch off restores exactly what you loaded. Loading another image shows it unstretched, with AutoStretch off. View state (zoom, pan) is preserved across the toggle — the markers and viewport stay put while the image brightness swaps underneath.</p>
 
 <h2>13. 3D Distance Model</h2>
 <p>The headline exploration feature. Opens a Plotly interactive 3D scatter in your browser where every object with a known distance is placed in RA/Dec/distance space, with your image rendered flat as an underlying plane at the near end of the Z axis. The settings dialog offers:</p>
@@ -185,7 +180,7 @@ p { margin: 6px 0; }
 <li><b>Background</b> — the standard HR diagram reference image (so the main sequence, giants, white dwarfs are visible as background structure) or solid black.</li>
 <li><b>Axis range</b> — Default (−0.3 to 2.25 in B-V, −9 to 19 in M_V, matching the reference image) or Custom. Auto-extend widens the window if your field has stars outside the default range (brown-dwarf territory).</li>
 <li><b>Include Sun</b> — adds a gold star at B-V = 0.66, M_V = 4.8 for reference.</li>
-<li><b>3D CMD options</b> — add a button to the output that opens a 3D color-magnitude diagram (B-V, M_V, distance) in a separate window. Distance axis in parsecs or light-years, linear or log, auto range or custom.</li>
+<li><b>3D CMD options</b> — also open a 3D color-magnitude diagram (B-V, M_V, distance) in a second browser tab, and add an <b>Open 3D CMD</b> button to the H-R page that reopens it (the 3D page is written beside the H-R page as <code>&lt;name&gt;_cmd3d.html</code>). Distance axis in parsecs or light-years, linear or log, auto range or custom.</li>
 </ul>
 
 <div class="science">
@@ -195,20 +190,20 @@ p { margin: 6px 0; }
 <p>The 3D CMD view adds the distance dimension. Faint reference planes at round distances help orient. Rotate it to see cluster membership — a true cluster shows as a tight 2D sheet in B-V/M_V at a single Z, while field stars scatter in distance.</p>
 
 <h2>15. Save Collage of Objects</h2>
-<p>Export a grid of 128×128 pixel cutouts, one per object, each labeled with your choice of: Name, RA, Dec, Short Type, Long Type, Redshift, Parallax, Distance. Checkboxes let you pick which fields to show, and the vertical spacing between patches is computed from the field count so text never overlaps. Rendered by PIL as a PNG/JPEG/TIFF ready for publication, a talk, or just a personal keepsake of "look what's in this frame".</p>
+<p><b>Export → Save Collage of Objects…</b> writes a grid of 128×128 pixel cutouts, one per object, each labeled with your choice of: Name, RA, Dec, Short Type, Long Type, Redshift, Parallax, Distance. Checkboxes let you pick which fields to show, and the vertical spacing between patches is computed from the field count so text never overlaps. Rendered by PIL as a PNG/JPEG/TIFF ready for publication, a talk, or just a personal keepsake of "look what's in this frame".</p>
 
 <h2>16. Annotations</h2>
-<p>Click <b>Show Annotation Tools</b> to reveal the annotation toolbox: Ellipse, Rectangle, Arrow, Freehand (lasso), Compass, Text, plus Color picker, Font picker, Undo, Clear, and Delete Selected.</p>
+<p>Click <b>Show Annotation Tools</b> (under the image) to reveal the annotation toolbox: Draw Ellipse, Freehand (Lasso), Draw Rectangle, Draw Arrow, Place Celestial Compass, Add Text, plus Select Color, Select Font, Undo, Clear Annotations, and Delete Selected Items (which removes the selected result rows, not drawings).</p>
 <div class="keys">
-<b>Modifier keys drive annotation input.</b> Ctrl+Click starts an annotation at that point (type depends on which tool is active). Alt+Click starts a celestial distance measurement — the second click completes it with a green dashed line and a label showing the angular distance in degrees:arcminutes:arcseconds. Shift+Click still draws the search circle. Hold the left mouse button on empty space to pan.
+<b>Modifier keys drive annotation input</b> (Cmd and Option instead of Ctrl and Alt on a Mac). Pick a tool, then Ctrl+drag to draw an ellipse, rectangle, arrow (its head is where you let go) or freehand line, or Ctrl+click to place text or the compass. Alt+drag measures a celestial distance: press at one point, let go at the other, and WIMI draws a green dashed line with a label showing the angular distance in degrees:arcminutes:arcseconds. Shift+drag still draws the search circle. Drag on empty space to pan.
 </div>
 
 <p>The <b>Celestial Compass</b> tool places a red N arrow and blue E arrow at the clicked point, computed from the WCS CD matrix determinant for parity and <code>CROTA2</code> or an inferred value for orientation. A WCS sanity check verifies the arrows actually point north and east by probing 3 pixels along each arrow and checking which direction Dec/RA actually increase — if the inferred direction is wrong (which happens with unusual CD matrix combinations), the arrow is flipped automatically. So the compass is correct even when the orientation value in the header is misleading.</p>
 
-<p><b>Push Annotated to View</b> sends the fully annotated image back into SASpro's document system as a new view, so you can save it in any supported format, apply further processing, or push to a project. <b>Save Annotated Image</b> writes a PNG/JPEG/TIFF file directly (full or cropped to current viewport). Both exclude the search circle from the output.</p>
+<p><b>Export → Push Annotated to View</b> sends the fully annotated image back into SASpro's document system as a new view, so you can save it in any supported format, apply further processing, or push to a project. <b>Export → Save Annotated Image…</b> writes a PNG/JPEG/TIFF file directly (full or cropped to current viewport). Both exclude the search circle from the output.</p>
 
 <h2>17. Save Plate Solved FITS</h2>
-<p>Writes a FITS file with the current WCS header merged into the original. Choose 8-bit, 16-bit, or 32-bit float. Color is preserved in the correct (plane, y, x) axis order. This is the fastest way to turn a loaded JPEG with a successful blind solve into a FITS that other astronomy software can consume.</p>
+<p><b>Export → Save Plate Solved Fits…</b> writes a FITS file with the current WCS header merged into the original. Choose 8-bit, 16-bit, or 32-bit float. Color is preserved in the correct (plane, y, x) axis order. This is the fastest way to turn a loaded JPEG with a successful blind solve into a FITS that other astronomy software can consume.</p>
 
 <h2>18. Community Atlas banner</h2>
 <p>Right after a successful WCS load, WIMI fetches the Seti Astro Community Atlas footprint catalog in the background. If any published image overlaps your field, a green banner appears in the left panel: "🌌 N community images overlap this field". Click <b>View in Sky Atlas →</b> to open the atlas at your image's center RA/Dec. Context before you publish: see who else has imaged this region, at what depth, and whether your frame adds something new.</p>
@@ -216,11 +211,11 @@ p { margin: 6px 0; }
 <h2>19. Workflow recipes</h2>
 
 <div class="workflow">
-<b>First light on a new target.</b> Load the image. Wait for auto-solve to finish (status bar). Shift+click &amp; drag a circle around your main subject. Pick a reasonable OTYPE filter set in Advanced Search (defaults are fine). Click Query SIMBAD. The tree populates with everything in your frame. Right-click the brightest unknown → Open Website → read the SIMBAD page.
+<b>First light on a new target.</b> Load the image. Wait for auto-solve to finish (status line). Leave Search in on Whole image, or Shift+drag a circle around your main subject. Pick a reasonable OTYPE filter set in the Object Types tab (defaults are fine). Click Search. The tree populates with everything in your frame. Click the brightest unknown to read its card, or double-click it to open its SIMBAD page.
 </div>
 
 <div class="workflow">
-<b>Faint-star science field.</b> Install the Gaia DR3 astrometric library band in Settings. In WIMI's Advanced Search, check "Augment with local Gaia DR3". Run Query SIMBAD. The tree now includes thousands of Gaia DR3 sources below the SIMBAD depth, with parallax and G magnitude. Perfect for making an H-R diagram of a sparse open cluster or for computing proper-motion-aware astrometry.
+<b>Faint-star science field.</b> Install the Gaia astrometric library band in Settings. In WIMI's Search tab, tick "Augment search with local Gaia". Click Search. The tree now includes thousands of Gaia sources below the SIMBAD depth, with parallax and G magnitude. Perfect for making an H-R diagram of a sparse open cluster or for computing proper-motion-aware astrometry.
 </div>
 
 <div class="workflow">
@@ -228,15 +223,15 @@ p { margin: 6px 0; }
 </div>
 
 <div class="workflow">
-<b>Make a real H-R diagram.</b> Install at least the Gaia XP G ≤ 15 band in Settings. Load a cluster image. Shift+click a tight circle around the cluster. Query SIMBAD with Augment with local Gaia DR3 checked. Click H-R Diagram. Pick "Blackbody fit to XP spectrum" for Teff, "Realistic" for colors. Open the HTML — the main sequence of your cluster appears as a tight band, usually offset vertically from the reference HR image by the cluster distance modulus. The 3D CMD view shows the cluster as a sheet in distance space.
+<b>Make a real H-R diagram.</b> Install at least the Gaia XP G ≤ 15 band in Settings. Load a cluster image. Shift+drag a tight circle around the cluster. Click Search with Augment search with local Gaia ticked. Click H-R Diagram. Pick "Blackbody fit to XP spectrum" for Teff, "Realistic" for colors. Open the HTML — the main sequence of your cluster appears as a tight band, usually offset vertically from the reference HR image by the cluster distance modulus. The 3D CMD view shows the cluster as a sheet in distance space.
 </div>
 
 <div class="workflow">
-<b>Scientific collage for a paper.</b> SIMBAD + Deep Vizier the field. Enable Show Object Names. Save Annotated Image (Full). Save Collage of Objects with Name + Distance + Type + Redshift. Save CSV. You now have four publication-ready artifacts: the annotated image, the collage, the data table, and the WCS-stamped FITS. Add a 3D Distance Model HTML as supplementary material.
+<b>Scientific collage for a paper.</b> Search, then Deep Search the field. Enable Show Object Names. Export → Save Annotated Image (Full). Export → Save Collage of Objects with Name + Distance + Type + Redshift. Export → Save Results as CSV. You now have four publication-ready artifacts: the annotated image, the collage, the data table, and the WCS-stamped FITS. Add a 3D Distance Model HTML as supplementary material.
 </div>
 
 <div class="workflow">
-<b>Extragalactic field redshift check.</b> Load the image. Shift+click a wide region. Click Caution — Deep Vizier Search. Sort the tree by Redshift (z) column descending. Every object with a spectroscopic z shows up at the top. The 3D Distance Model will then span cosmological distances — ideal for a wide-field "deep look" write-up.
+<b>Extragalactic field redshift check.</b> Load the image. Shift+drag a wide region (or search the whole image). Open the catalog list with ⋯, pick the Galaxies set, and click Deep Search. Sort the tree by Redshift (z) column descending. Every object with a spectroscopic z shows up at the top. The 3D Distance Model will then span cosmological distances — ideal for a wide-field "deep look" write-up.
 </div>
 
 <div class="workflow">
@@ -244,7 +239,7 @@ p { margin: 6px 0; }
 </div>
 
 <div class="workflow">
-<b>Already published?</b> Watch the Community Atlas banner after plate solve. If it says "3 community images overlap this field", open the atlas and look — maybe someone's covered this same region at your telescope's depth and you can learn from their approach. Also check MAST Search to see if HST or JWST has covered it (and at what wavelength) before planning a long integration.
+<b>Already published?</b> Watch the Community Atlas banner after plate solve. If it says "3 community images overlap this field", open the atlas and look — maybe someone's covered this same region at your telescope's depth and you can learn from their approach. Also click Search M.A.S.T Database to see if HST or JWST has covered it (and at what wavelength) before planning a long integration.
 </div>
 
 <h2>20. Credits</h2>
@@ -252,7 +247,7 @@ p { margin: 6px 0; }
 Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro Suite</a>.<br><br>
 
 <b>Catalogs &amp; databases.</b>
-Simbad astronomical database and VizieR catalogs operated by the Centre de Données astronomiques de Strasbourg (<a href="https://cds.unistra.fr">CDS</a>). TAP + sim-sam queries follow the Simbad4 and VizieR protocols. Catalog roster used by Deep Vizier Search: 2MRS (Huchra et al. 2012), 6dFGS (Jones et al. 2009), SDSS DR12 (Alam et al. 2015), 2dFGRS (Colless et al. 2001), GAMA DR3 (Baldry et al. 2018), GLADE+ (Dálya et al. 2022), HyperLEDA (Makarov et al. 2014), IRAS PSCz (Saunders et al. 2000), 2MASS PSC (Skrutskie et al. 2006), Gaia EDR3 (Gaia Collaboration 2021), UCAC4 (Zacharias et al. 2013), Pan-STARRS DR1 (Chambers et al. 2016). MAST cone search via the <a href="https://mast.stsci.edu">Mikulski Archive for Space Telescopes</a> operated by STScI.<br><br>
+Simbad astronomical database and VizieR catalogs operated by the Centre de Données astronomiques de Strasbourg (<a href="https://cds.unistra.fr">CDS</a>). TAP queries follow the Simbad4 and VizieR protocols. Among the catalogs Deep Search can ask (each one's tooltip in the catalog list says what it is and which archive serves it): 2MRS (Huchra et al. 2012), 6dFGS (Jones et al. 2009), SDSS, GLADE+ (Dálya et al. 2022), HyperLEDA (Makarov et al. 2014), 2MASS (Skrutskie et al. 2006), Gaia (Gaia Collaboration), Pan-STARRS DR1 (Chambers et al. 2016), and NED, IRSA and HEASARC services. MAST cone search via the <a href="https://mast.stsci.edu">Mikulski Archive for Space Telescopes</a> operated by STScI.<br><br>
 
 <b>Minor bodies.</b> Orbital elements from the Minor Planet Center. Ephemeris propagation via <b>Skyfield</b> (B. Rhodes). Local SQLite catalog format and update pipeline developed for SASpro.<br><br>
 
@@ -297,21 +292,18 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <h3>21.4. WCS header sanitization</h3>
 <p>Headers written by other tools (and especially headers that survived a round-trip through text pickling) sometimes have numeric values stored as strings, SIP orders missing their partner, or stray <code>=</code> characters leaked from bad card parsing. WIMI's <code>_sanitize_wcs_header</code> normalizes the header by: coercing <code>NAXIS</code>, <code>A_ORDER</code>, <code>B_ORDER</code>, <code>AP_ORDER</code>, <code>BP_ORDER</code> to integers; coercing CD, PC, CDELT, CRVAL, CRPIX, CROTA, EQUINOX, EPOCH, LONPOLE, LATPOLE to floats; mirroring <code>A_ORDER</code> to <code>B_ORDER</code> if only one is present; dropping all SIP coefficients (and the <code>-SIP</code> suffix from CTYPE) if the SIP polynomial orders are still inconsistent after mirroring. The result is a header that <code>astropy.wcs.WCS</code> can always load, even when distortion is quietly turned off because it was malformed.</p>
 
-<h3>21.5. Two-step SIMBAD query</h3>
-<p>WIMI uses two SIMBAD interfaces per query to get what SIMBAD's unified APIs don't expose cleanly:</p>
+<h3>21.5. The SIMBAD query</h3>
+<p>WIMI asks SIMBAD's TAP service with one ADQL query that joins BASIC with the flux table:</p>
 <ul>
-<li><b>Step 1: TAP on BASIC</b> — <code>SELECT ra, dec, main_id, rvz_redshift, otype, galdim_majaxis, galdim_minaxis, galdim_angle FROM basic WHERE CONTAINS(POINT(ra, dec), CIRCLE(center, radius)) = 1</code>. Returns all objects in the circle with core metadata.</li>
-<li><b>Step 2: sim-sam cone + OTYPE criteria</b> — a sim-sam VOTable request restricted to stellar OTYPES (the full <code>star_codes</code> list in WIMI), with output params including <code>FLUX(B)</code>, <code>FLUX(V)</code>, <code>PLX_VALUE</code>, <code>SP_TYPE</code>. SIMBAD doesn't expose these as native TAP columns in BASIC, so sim-sam fills the gap.</li>
+<li><code>SELECT TOP n b.main_id, b.ra, b.dec, b.otype, b.sp_type, b.plx_value, b.rvz_redshift, b.galdim_majaxis, b.galdim_minaxis, b.galdim_angle, f.B, f.V, f.G FROM basic AS b LEFT JOIN allfluxes AS f ON f.oidref = b.oid WHERE CONTAINS(POINT('ICRS', b.ra, b.dec), CIRCLE('ICRS', ra, dec, radius)) = 1</code>, plus <code>AND b.otype IN (...)</code> with the ticked object types. <i>n</i> is the catalog list's Rows per catalog.</li>
 </ul>
-<p>The two sets are merged by main_id. Non-stellar objects (galaxies, nebulae, SNRs) get Step 1 metadata only. Stellar objects get both — which is why a Vega-like SIMBAD star carries a parallax, spectral type and B/V in the tree while a Virgo cluster galaxy carries only redshift and angular size. If step 2 fails, step 1 still populates and only the stellar enhancements are missing.</p>
+<p>The magnitude shown is V, else G, else B. A row with a positive parallax keeps the parallax and drops the redshift; without one, the redshift is kept. That is why a Vega-like star carries a parallax, spectral type and B/V in the tree while a Virgo cluster galaxy carries a redshift and angular size. The query goes to the current SIMBAD server and then its mirrors until one answers.</p>
 
-<h3>21.6. Deep Vizier catalog priority</h3>
-<p>Order matters because the first useful entry wins per RA/Dec key: spectroscopic surveys first (so a real z beats a photometric z), then meta-catalogs, then photometric surveys. One targeted override: SDSS DR12 replaces Pan-STARRS 1 at the same position because PS1 has photometry but no z. Redshift column auto-detection prefers <code>cz</code> → <code>z</code> → <code>zhelio</code> → <code>zcmb</code> → <code>zph</code>, with cz divided by <i>c</i> = 299792.458 km/s to recover z. Parallax from <code>Plx</code> is converted to parsecs if no z is available.</p>
+<h3>21.6. Cross-matching the catalogs</h3>
+<p>Search and Deep Search merge every catalog's answers into one row per object. Catalogs are taken one at a time, best first (SIMBAD, OpenNGC, ...): the first gives a row its name and values, later ones fill what it lacks and add their names to the row's other names and Catalogs column. Two answers are the same object when they share an identifier (OpenNGC cross-IDs, HyperLEDA alternate names, NED and SIMBAD main IDs, ...) and lie within a few arcminutes, or when their positions agree within what both catalogs' positions allow (plus a tenth of the size for two extended objects of one kind) and their kinds are compatible: a foreground star never swallows the galaxy behind it, while an X-ray or radio source joins the object it sits on. A catalog never lists one object twice, so each catalog is matched only against the rows before it, with one KD-tree per catalog.</p>
 
-<h3>21.7. Local Gaia augment — tangent-plane dedup</h3>
-<p>With "Augment with local Gaia DR3" checked, WIMI pulls every Gaia source in a bounding box around the search circle (dec-aware RA span) from the local astrometric library, then filters against SIMBAD results using a <b>cKDTree in tangent-plane arcsec</b>:</p>
-<div class="matheq-hero">(\Delta x, \Delta y) = ((\alpha - \alpha_c) \cos\delta_c,\; \delta - \delta_c) \cdot 3600</div>
-<p>Any Gaia source within 10″ of any SIMBAD source is dropped (SIMBAD wins — the 10″ absorbs high-proper-motion stars drifting between J2000 and J2016 epochs). The remaining Gaia sources are added as <code>GaiaLocal</code> rows with parallax, G mag, and derived absolute G where parallax > 0.1 mas. A naive all-pairs loop would be O(N·M) and prohibitive for wide fields; the KDTree is O(M log N).</p>
+<h3>21.7. Local Gaia augment</h3>
+<p>With "Augment search with local Gaia" ticked, WIMI pulls every Gaia source in a bounding box around the search circle (dec-aware RA span) from the local astrometric library, keeps those inside the circle, brightest first up to Rows per catalog, and hands them to the cross-match (21.6) as one more catalog, after SIMBAD and the installed catalogs. A Gaia star at the position of a star already found merges into that row; the rest are added as <code>GaiaLocal</code> rows with parallax, G mag, and derived absolute G where parallax > 0.1 mas.</p>
 
 <h3>21.8. Minor-body ephemerides via Skyfield</h3>
 <p>The minor-body SQLite catalog contains orbital elements for ~1.4M asteroids and ~4,000 comets. For each candidate, WIMI's <code>MinorBodyCatalog.compute_positions_astropy</code> propagates its elements to the observation JD and returns topocentric RA/Dec. Then a cone test against the search center + radius keeps only those in the frame. The time offset from the UI is applied as a <code>timedelta</code> before conversion to JD, so a user-tweaked midpoint propagates to all computed positions. A background-threaded worker (<code>MinorBodySearchWorker</code>) runs the whole computation off the UI thread with a progress dialog.</p>
@@ -371,7 +363,7 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 </ul>
 
 <h3>21.15. Haversine angular distance</h3>
-<p>The Alt+Click measurement tool computes angular distance between two sky points via the haversine formula, which is numerically stable for small separations where the law-of-cosines form loses precision:</p>
+<p>The Alt+drag measurement tool computes angular distance between two sky points via the haversine formula, which is numerically stable for small separations where the law-of-cosines form loses precision:</p>
 <div class="matheq-hero">a = \sin^2(\Delta\delta/2) + \cos\delta_1 \cos\delta_2 \sin^2(\Delta\alpha/2)</div>
 <div class="matheq-hero">c = 2 \cdot \mathrm{atan2}(\sqrt{a},\, \sqrt{1-a})</div>
 <p>Result in degrees, formatted as D° MM' SS.ss″ for the label on the measurement line.</p>

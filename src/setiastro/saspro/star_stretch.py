@@ -79,6 +79,27 @@ def _saturation_boost(rgb01: np.ndarray, amount: float) -> np.ndarray:
     out = mean + (rgb01 - mean) * float(amount)
     return np.clip(out, 0.0, 1.0)
 
+
+def _describe_star_stretch(amount: float, sat: float, scnr: bool, is_rgb: bool,
+                           mask_name: str | None = None) -> None:
+    """Process-console lines for one Apply (never called from a preview)."""
+    try:
+        from setiastro.saspro.process_console import detail
+        a = float(amount)
+        f = 3.0 ** a
+        lines = [f"x' = clamp(f·x / ((f − 1)·x + 1), 0, 1),   f = 3^a = 3^{a:.2f} = {f:.5g}",
+                 f"slope at black {f:.5g}×,   x = {1.0 / (f + 1.0):.5f} → 0.5"
+                 + ("" if is_rgb else "   (mono)")]
+        if is_rgb and abs(float(sat) - 1.0) > 1e-6:
+            lines.append(f"colour boost: C' = μ + {float(sat):.2f}·(C − μ),   μ = (R + G + B)/3")
+        if is_rgb and scnr:
+            lines.append("SCNR, average neutral: G' = min(G, (R + B)/2)")
+        if mask_name:
+            lines.append(f"mask '{mask_name}': out = m·x' + (1 − m)·x")
+        detail(*lines)
+    except Exception:
+        pass
+
 # ---- background thread ----------------------------------------------------
 
 class _StarStretchWorker(QThread):
@@ -209,6 +230,12 @@ class StarStretchDialog(QDialog):
         self.sld_st.setRange(0, 800)
         self.sld_st.setValue(500)
         self.sld_st.valueChanged.connect(self._on_stretch_changed)
+        st_tip = self.tr(
+            "How hard faint signal is lifted (0–8). 0 = no change; higher = brighter shadows and "
+            "midtones, while bright star cores compress instead of clipping. Default 5."
+        )
+        self.lbl_st.setToolTip(st_tip)
+        self.sld_st.setToolTip(st_tip)
         left.addWidget(self.lbl_st)
         left.addWidget(self.sld_st)
 
@@ -218,11 +245,21 @@ class StarStretchDialog(QDialog):
         self.sld_sat.setRange(0, 200)
         self.sld_sat.setValue(100)
         self.sld_sat.valueChanged.connect(self._on_sat_changed)
+        sat_tip = self.tr(
+            "Color saturation after the stretch (0–2). 1.00 = unchanged; higher = more saturated, "
+            "lower = less. Color images only."
+        )
+        self.lbl_sat.setToolTip(sat_tip)
+        self.sld_sat.setToolTip(sat_tip)
         left.addWidget(self.lbl_sat)
         left.addWidget(self.sld_sat)
 
         # SCNR checkbox
         self.chk_scnr = QCheckBox(self.tr("Remove Green via SCNR (Optional)"))
+        self.chk_scnr.setToolTip(self.tr(
+            "Removes a green cast after the stretch: green is limited to the average of red and blue. "
+            "Color images only."
+        ))
         left.addWidget(self.chk_scnr)
 
         # Auto-refresh (instant preview) toggle - mirrors Stat Stretch
@@ -239,6 +276,13 @@ class StarStretchDialog(QDialog):
         self.btn_preview = QPushButton(self.tr("Preview"))
         self.btn_apply = QPushButton(self.tr("Apply to Document"))
         self.btn_reset = make_reset_button(self)
+        self.btn_preview.setToolTip(self.tr(
+            "Shows the result in the preview on the right. The image is not changed until you click Apply to Document."
+        ))
+        self.btn_apply.setToolTip(self.tr(
+            "Stretches the active image (only the masked area if it has an active mask) and closes this window. "
+            "Undo brings it back."
+        ))
         rowb.addWidget(self.btn_preview)
         rowb.addWidget(self.btn_apply)
         rowb.addWidget(self.btn_reset)
@@ -267,9 +311,8 @@ class StarStretchDialog(QDialog):
             self._star_stretch_params,
             icon=QIcon(starstretch_path),
             tooltip=self.tr(
-                "Drag to the canvas to create a Star Stretch shortcut\n"
-                "with these exact settings.\n"
-                "Drop directly on an image to apply them headlessly."
+                "Drag to the canvas to create a Star Stretch shortcut with these settings. "
+                "Drop it on an image instead to apply them there without opening this window."
             ),
             parent=self,
         )
@@ -297,6 +340,10 @@ class StarStretchDialog(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.viewport().installEventFilter(self)
+        self.scroll.viewport().setToolTip(self.tr(
+            "Preview of the stretch. Scroll the mouse wheel to zoom (hold Ctrl for bigger steps); "
+            "drag with the left button to pan."
+        ))
 
         self.label = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.scroll.setWidget(self.label)
@@ -425,7 +472,8 @@ class StarStretchDialog(QDialog):
         img = getattr(self.doc, "image", None) if self.doc is not None else None
         if img is None:
             if interactive:
-                QMessageBox.information(self, self.tr("No image"), self.tr("Open an image first."))
+                from setiastro.saspro.widgets.action_prompt import offer_open_image
+                offer_open_image(self, self.tr("No image"))
             self._apply_when_ready = False
             return
 
@@ -620,6 +668,10 @@ class StarStretchDialog(QDialog):
                 "mask_blend": "m*out + (1-m)*src",
             }
             self.doc.apply_edit(self._preview.copy(), metadata=meta, step_name="Star Stretch")
+            _ss = meta["star_stretch"]
+            _describe_star_stretch(_ss["stretch_factor"], _ss["color_boost"], _ss["scnr_green"],
+                                   self._preview.ndim == 3 and self._preview.shape[2] == 3,
+                                   mname if mid else None)
 
             mw = self._find_main_window()
             if mw is not None:
@@ -1112,6 +1164,10 @@ def open_star_stretch_with_preset(main_window, preset: dict | None = None):
             doc = (dm.get_active_document() if hasattr(dm, "get_active_document")
                    else getattr(dm, "active_document", None))
     if doc is None:
+        # no image: offer File > Open, then carry on with the preset
+        prompt = getattr(main_window, "_prompt_open_image", None)
+        if callable(prompt) and prompt():
+            return open_star_stretch_with_preset(main_window, preset)
         return
 
     dlg = StarStretchDialog(main_window, doc)
@@ -1258,3 +1314,4 @@ def apply_star_stretch_preset_to_doc(doc, preset: dict | None = None):
         }
     }
     doc.apply_edit(out.astype(np.float32, copy=False), metadata=meta, step_name="Star Stretch")
+    _describe_star_stretch(amount, sat, scnr, out.ndim == 3 and out.shape[2] == 3)

@@ -1727,7 +1727,7 @@ register(CommandSpec(
         # Van Cittert
         PresetSpec("vc_iter", "int", default=10, min=1, max=1000,
                    desc="Van Cittert iterations."),
-        PresetSpec("vc_relax", "float", default=0.0, min=0.0, max=1.0,
+        PresetSpec("vc_relax", "float", default=0.2, min=0.0, max=1.0,
                    desc="Van Cittert relaxation."),
 
         # --- TV ---
