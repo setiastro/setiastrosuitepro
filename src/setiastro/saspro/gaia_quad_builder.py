@@ -64,9 +64,11 @@ import numpy as np
 
 from setiastro.saspro.quad_core import quad_codes, pack_keys, nbins_for_tol
 from setiastro.saspro.gaia_quad_index import (
-    BIN_TOL, EPOCH_JYEAR, QuadLayerDef, quantize_codes, write_saq,
+    BIN_TOL, EPOCH_JYEAR, QuadLayerDef, quantize_codes, read_saq_header, write_saq,
 )
-from setiastro.saspro.gaia_release import fallback_epoch_of_connection
+from setiastro.saspro.gaia_release import (
+    LEGACY_RELEASE, fallback_epoch_of_connection, release_of_connection,
+)
 
 # Proper motion is propagated from each row's own ref_epoch, not from a
 # constant: DR3 rows say 2016.0 and DR4 rows 2017.5, and a library mid-upgrade
@@ -179,6 +181,14 @@ class _Source:
     def scan(self, gmax: float, want_pm: bool) -> Iterator[tuple]:
         raise NotImplementedError
 
+    def release_for(self, gmax: float) -> str:
+        """Gaia release of the files a layer to `gmax` reads: 'DR4', or
+        'DR3+DR4' while the library is part-way through an update. '' if no
+        file covers it."""
+        rels = {getattr(self, "_releases", {}).get(p.name, LEGACY_RELEASE)
+                for p in self.files(gmax)}
+        return "+".join(sorted(rels, key=lambda r: (len(r), r)))
+
     def close(self):
         for c in getattr(self, "_conns", {}).values():
             try:
@@ -223,6 +233,7 @@ class AstrometricSource(_Source):
         self._conns: Dict[str, sqlite3.Connection] = {}
         self._bands: Dict[str, Tuple[float, float]] = {}
         self._epochs: Dict[str, float] = {}     # fallback for NULL ref_epoch
+        self._releases: Dict[str, str] = {}
         for p in sorted(self._dir.glob("gaia_astro_*.sqlite")):
             if p.name == neighborhood_name:
                 continue
@@ -231,6 +242,7 @@ class AstrometricSource(_Source):
                 self._conns[p.name] = conn
                 self._bands[p.name] = _band_from_filename(p.name)
                 self._epochs[p.name] = fallback_epoch_of_connection(conn)
+                self._releases[p.name] = release_of_connection(conn)
             except Exception as e:
                 print(f"[quad-builder] skipping {p.name}: {e}")
 
@@ -285,10 +297,12 @@ class XPSource(_Source):
         self._dir = Path(directory)
         self._conns: Dict[str, sqlite3.Connection] = {}
         self._bands: Dict[str, Tuple[float, float]] = {}
+        self._releases: Dict[str, str] = {}
         for p in sorted(self._dir.glob("gaia_xp_*.sqlite")):
             try:
-                self._conns[p.name] = _connect(str(p))
+                conn = self._conns[p.name] = _connect(str(p))
                 self._bands[p.name] = _band_from_filename(p.name)
+                self._releases[p.name] = release_of_connection(conn)
             except Exception as e:
                 print(f"[quad-builder] skipping {p.name}: {e}")
 
@@ -341,6 +355,41 @@ def open_source(astro_dir: Optional[Path] = None,
 
 def buildable_layers(depth: float, layers) -> Dict[int, bool]:
     return {d.index: (depth >= d.gmag_limit - 1e-6) for d in layers}
+
+
+def layer_staleness(layer: QuadLayerDef, path: Path,
+                    source: Optional[_Source]) -> Optional[Tuple[str, str]]:
+    """
+    (built from, installed now) when rebuilding this built layer would read a
+    different Gaia release than it was built from, e.g. ('DR3', 'DR4') after
+    the user updated the catalog. None when it is current or not built, and
+    while the catalog it reads is part-way through an update: the library tabs
+    already flag a mixed install, and a rebuild then would only have to be
+    repeated.
+    """
+    if source is None:
+        return None
+    now = source.release_for(layer.gmag_limit)
+    if not now or "+" in now:
+        return None
+    hdr = read_saq_header(Path(path))
+    if hdr is None:
+        return None
+    built = hdr.get("release")
+    if built:
+        return None if built == now else (built, now)
+    # Untagged: built before SASpro recorded the release. Every release before
+    # DR4 was DR3, so it came from DR3 -- unless the catalog had already been
+    # updated when it was built, which shows as no catalog file younger than
+    # the layer. (Install and Update both leave a file with its download time.)
+    if now == LEGACY_RELEASE:
+        return None
+    try:
+        t_layer = Path(path).stat().st_mtime
+        newer = any(p.stat().st_mtime > t_layer for p in source.files(layer.gmag_limit))
+    except OSError:
+        return None
+    return (LEGACY_RELEASE, now) if newer else None
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -705,13 +754,20 @@ def build_layer(layer: QuadLayerDef,
     rep(0.98, "Writing index file")
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    write_saq(out_path, layer, star_ra, star_dec, keys, codes, refs,
-              nbins=nb, epoch=epoch)
+    # Recorded so the Blind Solve Index tab can tell the user to rebuild once
+    # the catalog moves to a newer Gaia release (layer_staleness).
+    release = source.release_for(layer.gmag_limit) or None
+    # A rebuild whose old file is still mapped lands beside it as .saq.new
+    # (gaia_quad_index.pending_layer_path) and is swapped in on the next open.
+    written = Path(write_saq(out_path, layer, star_ra, star_dec, keys, codes, refs,
+                             nbins=nb, epoch=epoch, release=release))
+    size = written.stat().st_size
 
     dt = time.time() - t0
     rep(1.0, f"Layer {layer.index} built — {n_quads:,} quads, "
-             f"{out_path.stat().st_size / 1024**2:.0f} MB, {dt:.0f}s")
+             f"{size / 1024**2:.0f} MB, {dt:.0f}s")
     return dict(layer=layer.index, n_stars=int(n_stars), n_quads=int(n_quads),
-                bytes=int(out_path.stat().st_size), seconds=dt,
+                bytes=int(size), seconds=dt, release=release,
                 rows_read=int(n_read), read_seconds=t_read,
-                workers=int(workers), path=str(out_path))
+                workers=int(workers), path=str(written),
+                pending=written != out_path)
