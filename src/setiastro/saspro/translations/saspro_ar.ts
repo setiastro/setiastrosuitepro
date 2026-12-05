@@ -13589,6 +13589,10 @@ Lite: أصغر وأسرع، بتفاصيل أقل قليلًا.</translation>
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>افتح صورة أولًا (ملف &gt; فتح، أو اسحب ملفًا إلى SASpro)، ثم انقر نافذتها لتصبح الصورة النشطة، وافتح Cosmic Clarity مرة أخرى.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>حجم البلاطات بالبكسل التي يعالجها الذكاء الاصطناعي في كل مرة. أكبر = حدود فاصلة أقل؛ جرّب 128 أو 192 على بطاقات GPU بسعة 4 GB. الافتراضي 512 (256 مع DirectML، الذي يستخدم 256 كحد أقصى أيًا كانت القيمة المضبوطة).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -43575,6 +43579,46 @@ an installed astrometric band (Gaia Local Library...).</source>
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>لا توجد صورة محمّلة. أغلق الإعدادات، ثم انقر «تحميل ملف صورة» أو «تحميل من العرض».</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>أطياف النجوم</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>قصاصة كل نجم من هذه الصورة بجانب طيف Gaia XP الخاص به، في صفحة ضمن متصفح الويب ترتّبها وتقارن بينها وتحفظ المجمّعة بصيغة JPG أو PNG. يتطلب صورة محلولة اللوحة ومكتبة Gaia XP.</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>مجمّعة أطياف النجوم…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>الحالة: فُتحت «أطياف النجوم» في متصفح الويب.</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>تعرض «أطياف النجوم» طيف Gaia XP لكل نجم، ولا توجد مكتبة Gaia XP مثبّتة.</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>لا يقع أي نجم من مكتبة Gaia XP المثبّتة داخل هذه الصورة.</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>ليس لأي نجم من نتائج البحث طيف في مكتبة Gaia XP المثبّتة، وهي تضم نجومًا حتى G 17 تقريبًا (G 15 في مكتبة Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>تعذّر إنشاء صفحة «أطياف النجوم»: {0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>عرض أسطع النجوم</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>يعرض بدلاً من ذلك أسطع نجوم Gaia XP في الصورة، مع أسماء ما وجده البحث منها.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -49364,6 +49408,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>حد معكوس بالبكسل يُضاف حول الصورة قبل المعالجة ويُقص بعدها، فتُزال النجوم عند الحواف بشكل نظيف. الافتراضي 64.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>حجم البلاطات بالبكسل التي يعالجها النموذج في كل مرة. أكبر = حدود فاصلة أقل. الافتراضي 1024 (512 مع DirectML، الذي يستخدم 256 كحد أقصى أيًا كانت القيمة المضبوطة).</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -53498,6 +53546,42 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
       <translation>ملف الجوار من Gaia DR3. لا يستخدمه «مستكشف الجوار» إلا إلى أن تُثبَّت المجموعة الساطعة من Gaia DR4، التي تحمل النجوم القريبة بنفسها؛ وبعد ذلك يمكن إزالته.</translation>
     </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>{0:.0f} MB  ({1} ملفات)</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>{0:.0f} MB  (ملف واحد)</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>نجوم مرجعية ساطعة من G 4 إلى G 8، بعشرات الآلاف. النجوم الأسطع تُشبع كواشف Gaia وتخرج ألوانها في XP خاطئة، لذا استُبعدت؛ أما Vega وSirius وArcturus وRigel فليس لها طيف XP أصلًا.</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>تغطية عميقة لعمل النطاق الضيق طويل التعرض.</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>تغطية عميقة جدًا لعمل النطاق الضيق طويل التعرض.</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>أقصى  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>للأطوال البؤرية الطويلة والفتحات الكبيرة، حيث يحتوي المجال الضيق على عدد قليل من النجوم الأسطع. جديد في Gaia DR4.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>أقصى عمق  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>حدّ الخفوت في المكتبة، للفتحات الكبيرة على المجالات الضيقة. أطياف XP بهذا الخفوت مشوّشة. جديد في Gaia DR4.</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -54228,6 +54312,81 @@ Useful for keeping large files off your system drive.</source>
         &lt;p style="color:#556; font-size:10px;"&gt;
         كتبه Franklin Marek / www.setiastro.com&lt;/p&gt;
         </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>مثال: RR Lyrae، HD 209458، HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>اسم نجم أو رقم في فهرس، ثم Enter أو «بحث». تغطي مكتبة Gaia DR4 XP النطاق G ≈ 4–17: النجوم الأسطع (Vega، Sirius، Mirach) والأخفت ليست فيها.</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>أدخل source_id لـ Gaia…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;مكتبة Gaia XP الطيفية&lt;/h3&gt;
+        &lt;p&gt;أطياف Gaia BP/RP معايَرة (336–1020 nm، 343 نقطة، بخطوة 2 nm) من Gaia Data Release 4، مخزّنة في قواعد بيانات SQLite مضغوطة وصغيرة الحجم: 154.7 مليون نجم من &lt;b&gt;G 4 إلى G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;ينشر DR4 أطياف XP على شكل معاملات دوال أساس، معايَرة من قِبل DPAC. أخذ SASpro عيّنات منها على شبكة أطواله الموجية باستخدام GaiaXPy 3.0.0، للتدفق فقط: لا تحمل الأطياف أخطاءً لكل عيّنة.&lt;/p&gt;
+        &lt;p&gt;النجوم الأسطع من G≈4 تُشبع كواشف Gaia. تخرج ألوانها في XP أكثر زرقة بمقدار 0.06–0.7 mag مقارنةً بـ Hipparcos، لذا استُبعدت؛ أما الأسطع (Vega وSirius وArcturus وRigel وBetelgeuse) فليس لها طيف XP أصلًا. مجموعتا «أقصى» و«أقصى عمق» (G 15–17) جديدتان في DR4.&lt;/p&gt;
+        &lt;p&gt;تظل المجموعات المثبتة من Gaia DR3 تعمل. والمجموعة التي لا تزال تحتوي على ملفات DR3 تعرض زر &lt;b&gt;تحديث&lt;/b&gt;، الذي يُنزّل ملفات DR4 ويضع كل ملف مكان القديم فور اكتماله.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;الاستشهاد&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0، الذي أُخذت به عيّنات أطياف DR4 XP: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        كتبه Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>ثبّت ملفات مكتبة Gaia DR4 XP الطيفية لمعايرة الألوان دون اتصال. يفحص SASpro هذه الملفات قبل اللجوء إلى أرشيف Gaia الحي. تُستأنف التنزيلات المتقطعة تلقائيًا — فقط انقر 'تثبيت' مجددًا. المستوى الذي يعرض «تحديث» يحتوي على ملفات Gaia DR3؛ ويستبدلها «تحديث» بإصداراتها من DR4.</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>لم يُعثر على طيف ضمن {0:.0f}" من {1}. جرّب وضع RA/Dec أو source_id مباشرة. ملاحظة: النجوم الأسطع من G 4 ليست في مكتبة Gaia DR4 XP.</translation>
     </message>
   </context>
   <context>
@@ -74243,6 +74402,10 @@ Click Calculate SNR.</source>
       <source>Image: {0}</source>
       <translation>الصورة: {0}</translation>
     </message>
+    <message>
+      <source>Object SNR</source>
+      <translation>SNR للجرم</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -80133,6 +80296,10 @@ Overwrite yours? (No keeps yours and skips those.)</source>
       <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>لا يوجد طيف XP لهذا النجم في Gaia {0}. تغطي أطياف XP تقريبًا G ≈ 2.2–15؛ ومعظم أقزام الجوار أخفت من ذلك.</translation>
     </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>لا يوجد طيف XP لهذا النجم في Gaia {0}. تغطي مكتبة XP النطاق G ≈ 4–17 (DR3: 2.2–15)؛ ومعظم أقزام الجوار أخفت من ذلك.</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -83929,6 +84096,10 @@ XYZ المجري  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
     <message>
       <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
       <translation>لا يوجد جرم في SIMBAD ضمن 60" من Gaia {1} {0}. معظم الأقزام الخافتة في الجوار ليست في SIMBAD.</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>اللون الحقيقي: {0:,}/{1:,} من نجوم Gaia لها أطياف XP ({2:.0%}). الرمادي = لا يوجد طيف (تغطي مكتبة Gaia DR4 XP النطاق G≈4–17).{3}</translation>
     </message>
   </context>
   <context>
@@ -92144,6 +92315,18 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
       <translation>تنزيل إصدار Gaia {0} من هذه الفئة: {1}. يحلّ كل ملف محلّ إصداره {2} فور اكتماله، لذا تظل الفئة تعمل في هذه الأثناء.</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} مثبت  ·  {1:.0f} MB على القرص  —  انقر «تحديث» للحصول على Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  {1:.0f} MB على القرص  ·  {2}/{3} ملف</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>جزئي: {0}/{1} ملف  ·  {2}{3:.0f} MB على القرص  —  انقر 'تثبيت' للاستئناف</translation>
     </message>
   </context>
   <context>
@@ -100843,6 +101026,288 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Run</source>
       <translation>تشغيل</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>أطياف النجوم</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>النجوم: {0}</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>ترتيب</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>السطوع</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>درجة الحرارة</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>اللون (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>المسافة</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>الاسم</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>الموضع في الصورة</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>البحث في الأسماء</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>الحجم</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>التكبير</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>الخطوط الطيفية</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>وضع علامات على Hβ و[O III] وHα و[S II] وثلاثية Ca II في الأطياف.</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>علامات التصويب</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>الخريطة</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>مقارنة ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>حفظ JPG</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>حفظ PNG</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>حفظ الصفحة</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>يحفظ المجمّعة كما تظهر: بالترتيب والبحث والحجم والتكبير والخطوط الطيفية وعلامات التصويب نفسها، ومعها الخريطة إن كانت ظاهرة.</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>جارٍ الرسم…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>انقر نجمًا لفتحه؛ و☆ يثبّته للمقارنة. مرّر المؤشر فوق نجم لتجده على الخريطة، أو انقر رقمًا على الخريطة لتجد نجمه.</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>لا يطابق أي نجم البحث.</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>تثبيت للمقارنة</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>إلغاء التثبيت</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>النجم السابق</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>النجم التالي</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>الطول الموجي (nm)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>التدفق (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>التدفق النسبي</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>مصدر Gaia</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>أسماء أخرى</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>نوع الجرم</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>النوع الطيفي (من الكتالوج)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (من XP)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (من XP)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (من XP)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>مقدَّرة من لون B−V في XP (Ballesteros 2012) دون تصحيح للاحمرار، لذا تبدو النجوم المحمرّة أبرد مما هي عليه. فوق نحو 12,000 K يتوقف B−V عن التغيّر، لذا لا تظهر النجوم الأسخن إلا بقيمة &gt; 12,000 K.</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>الصنف ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>اختلاف المنظر</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} سنة ضوئية</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>RA, Dec</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>قمة الطيف</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>المطابقة</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>على بعد {0}″ من نتيجة البحث</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>لون Gaia XP</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>اللون الذي يبدو عليه طيف XP للعين (CIE 1931، sRGB، بعد إزالة السطوع)، لمقارنته بالنجم في الصورة.</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>فتح في SIMBAD</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>المقياس</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>القمة = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>1 عند 550 nm</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>التدفق</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>مسح</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>الأطياف: ESA/Gaia/DPAC، أطياف {0} XP المُعايَنة. درجات الحرارة مقدَّرة من ألوان XP.</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>صُنع باستخدام Seti Astro Suite Pro · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>أطياف النجوم</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>قصاصة كل نجم من هذه الصورة بجانب طيف Gaia XP الخاص به، في صفحة ضمن متصفح الويب. ترتّب الصفحة النجوم وتبحث فيها، وتفتح أيًّا منها بالحجم الكامل، وتقارن الأطياف، وتحفظ المجمّعة بصيغة JPG أو PNG.</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>النجوم في نتائج البحث</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>أسطع نجوم Gaia XP في الصورة</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>النجوم في نتائج البحث: النجوم التي سمّاها البحث ولها طيف XP.
+الأسطع: كل نجم من مكتبة XP داخل الصورة، الأسطع أولًا؛ وتحتفظ النجوم التي وجدها البحث بأسمائها.
+تضم المكتبة نجومًا حتى G 17 تقريبًا (G 15 في مكتبة Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>إذا كان عدد النجوم أكبر، تُبقى الأسطع منها.</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>النجوم:</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>الحد الأقصى:</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>فتح الصفحة</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>شغّل «بحث» أولاً.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
     </message>
   </context>
 </TS>

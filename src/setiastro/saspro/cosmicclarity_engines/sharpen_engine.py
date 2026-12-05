@@ -28,6 +28,7 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (
     tick as _tick,
     evict_models as _evict_models,
 )
+from setiastro.saspro.cosmicclarity_engines._tlc import apply_tlc as _apply_tlc, TLC_WINDOW as _TLC_WINDOW
 import math
 
 # Optional deps used by auto-PSF
@@ -729,6 +730,9 @@ def _load_torch_models(torch, device) -> SharpenModels:
             correct_v2 = m_naf_correct(correct_v2_path, _CORRECT_NAFNET)
         except Exception as e:
             correct_v2 = None
+    # Local channel attention (TLC, see _tlc.py) on the sharpening nets only; the
+    # correction nets keep the global mean on 256 px tiles (_correct_tiling).
+    _apply_tlc((stellar, ns_cond), _TLC_WINDOW)
     return SharpenModels(
         device=device,
         is_onnx=False,
@@ -742,6 +746,21 @@ def _load_torch_models(torch, device) -> SharpenModels:
     )
 
 # ---------------- Inference helpers ----------------
+
+# Correct V2 runs without TLC (_tlc.py), so it keeps the tile size its global
+# channel-attention mean was trained on: bigger tiles flipped whole tiles, and
+# Correct + Sharpen at 1024 px tiles went wrong on Frank's M82 (2026-12-04).
+_CORRECT_MAX_CHUNK = 256
+
+
+def _correct_tiling(chunk_size: int, overlap: int) -> tuple[int, int]:
+    """Tile size and overlap for the correction pass: at most 256 px, the overlap
+    keeping its share of the tile (1024 / 256 -> 256 / 64)."""
+    chunk_size, overlap = int(chunk_size), int(overlap)
+    if chunk_size <= _CORRECT_MAX_CHUNK:
+        return chunk_size, overlap
+    return _CORRECT_MAX_CHUNK, int(round(overlap * _CORRECT_MAX_CHUNK / chunk_size))
+
 
 def _chunk_coords_with_overlap(H: int, W: int, chunk_size: int, overlap: int):
     step = chunk_size - overlap
@@ -841,7 +860,7 @@ def warm_up(image_hw, *, use_gpu: bool = True, mode: str = "Both", chunk_size: i
     H, W = int(image_hw[0]) + 32, int(image_hw[1]) + 32
     tiles = [(ei - i, ej - j) for (i, j, ei, ej, _) in _chunk_coords_with_overlap(H, W, chunk, overlap)]
 
-    # (net, takes a PSF input, built from one plane expanded to 3 channels)
+    # (net, takes a PSF input, built from one plane expanded to 3 channels, chunk, tiles)
     nets = []
     scm = str(stellar_correct_mode).lower()
     if scm in ("correct_only", "correct_sharpen"):    # _correct_rgb_image's pre-pass
@@ -849,17 +868,20 @@ def warm_up(image_hw, *, use_gpu: bool = True, mode: str = "Both", chunk_size: i
         corr = (models.correct_v2 if ("v2" in ver and models.correct_v2 is not None)
                 else (models.correct if models.correct is not None else models.correct_v2))
         if corr is not None:
-            nets.append((corr, False, False))
+            c_chunk, c_ov = _correct_tiling(chunk, overlap)
+            c_ov = max(0, min(c_chunk - 1, c_ov))
+            c_tiles = [(ei - i, ej - j) for (i, j, ei, ej, _) in _chunk_coords_with_overlap(H, W, c_chunk, c_ov)]
+            nets.append((corr, False, False, c_chunk, c_tiles))
     if scm != "correct_only":
         if mode in ("Stellar Only", "Both"):
-            nets.append((models.stellar, False, True))
+            nets.append((models.stellar, False, True, chunk, tiles))
         if mode in ("Non-Stellar Only", "Both") and models.ns_cond is not None:
-            nets.append((models.ns_cond, True, True))
+            nets.append((models.ns_cond, True, True, chunk, tiles))
     done = 0
-    for net, psf, expanded in nets:
-        bs = _recommended_batch_size(models, chunk, psf=psf, execution_mode=execution_mode,
+    for net, psf, expanded, net_chunk, net_tiles in nets:
+        bs = _recommended_batch_size(models, net_chunk, psf=psf, execution_mode=execution_mode,
                                      batch_size_override=batch_size_override)
-        for B, h, w in sorted(_planned_batch_shapes(tiles, bs)):
+        for B, h, w in sorted(_planned_batch_shapes(net_tiles, bs)):
             if should_stop():
                 return done
             # Built the way the loops build theirs: the mono loops expand one
@@ -1207,6 +1229,51 @@ def _infer_chunk(models: SharpenModels, model: Any, chunk2d: np.ndarray) -> np.n
 # so the output is meaningful and consistent.
 # ────────────────────────────────────────────────────────────────────────────
 
+# Correct V1 and V2 replace a tile whose level (the mean of its channels) is
+# under about 0.072 in the pass's normalized space with a flat background near
+# 0.29, stars and all. Synthetic 256 px tiles at 0.0-0.070 came out at
+# 0.28-0.30, noisy or not; from 0.075 up they moved by 0.001 at most
+# (2026-12-05). One curve for the whole image (below) leaves the darkest parts
+# of a frame under that line: the dark nebula in Frank's Ha came out as whole
+# bright tiles (33 of 300). The per-tile normalization used before 2026-11-30
+# put every tile's median near 0.12, so it never got there.
+_CORRECT_DARK_FLOOR = 0.10
+# Larger than any level change the nets make on their own (<= 0.002 on a
+# deep-sky tile) and smaller than the flattening (0.18 or more).
+_CORRECT_TILE_JUMP = 0.03
+
+
+def _dark_area_lift(norm: np.ndarray, floor: float, block: int = 32) -> Optional[np.ndarray]:
+    """Additive (H, W) lift that puts every dark area of `norm` (the correction
+    pass's normalized HxWx3 input) at `floor` or above, or None when nothing is
+    below it. Built from 32 px block medians of the channel mean, grown by two
+    blocks and smoothed: flat inside a dark area, easing out over about 100 px.
+    One field for the whole image, so overlapping tiles still see the same
+    pixels, and taking it off after stitching is exact."""
+    import cv2
+    H, W = norm.shape[:2]
+    step = 4
+    n = block // step
+    lvl = norm[::step, ::step, :3].mean(axis=2)
+    hb, wb = -(-lvl.shape[0] // n), -(-lvl.shape[1] // n)
+    lvl = np.pad(lvl, ((0, hb * n - lvl.shape[0]), (0, wb * n - lvl.shape[1])), mode="edge")
+    med = np.median(lvl.reshape(hb, n, wb, n), axis=(1, 3)).astype(np.float32)
+    need = np.maximum(np.float32(floor) - med, np.float32(0))
+    if not np.any(need > 0):
+        return None
+    need = cv2.dilate(need, np.ones((5, 5), np.uint8))
+    need = cv2.GaussianBlur(need, (0, 0), 2.0)
+    lift = cv2.resize(need, (wb * block, hb * block), interpolation=cv2.INTER_LINEAR)
+    return np.ascontiguousarray(lift[:H, :W])
+
+
+def _tile_level(t: np.ndarray, border: int = 16) -> float:
+    """Median of the channel mean over a tile's interior, every 4th pixel."""
+    h, w = t.shape[:2]
+    b = min(border, h // 4, w // 4)
+    return float(np.median(t[b:h - b:4, b:w - b:4, :3].mean(axis=2)))
+
+
 def _correct_rgb_image(
     models: SharpenModels,
     image_rgb: np.ndarray,
@@ -1219,6 +1286,7 @@ def _correct_rgb_image(
     progress_cb: Optional[Callable[[int, int], bool]] = None,
     progress_done_start: int = 0,
     progress_total: int = 0,
+    status_cb: Optional[Callable[[str], Any]] = None,
 ) -> np.ndarray:
     active_model = correct_model if correct_model is not None else models.correct
     if active_model is None:
@@ -1226,6 +1294,7 @@ def _correct_rgb_image(
     H, W = image_rgb.shape[:2]
     chunk_size = max(64, min(1024, int(chunk_size)))
     chunk_size = _cap_chunk_size_for_device(models.device, chunk_size)
+    chunk_size, overlap = _correct_tiling(chunk_size, overlap)
     overlap    = max(0, min(chunk_size - 1, int(overlap)))
     WHITE_COMPRESS = 0.75 if conservative_compression else 0.95
 
@@ -1282,6 +1351,12 @@ def _correct_rgb_image(
     norm *= WHITE_COMPRESS
     norm += black
 
+    # Dark areas go up to _CORRECT_DARK_FLOOR for the net and come back down
+    # after stitching. Frames without dark areas are not touched.
+    lift = _dark_area_lift(norm, _CORRECT_DARK_FLOOR)
+    if lift is not None:
+        norm += lift[..., None]
+
     chunks_hwc = [norm[i:ei, j:ej, :] for (i, j, ei, ej, _) in coords]
 
     inferred = _infer_chunks_batched_rgb(
@@ -1291,6 +1366,19 @@ def _correct_rgb_image(
         progress_done_start=0,
         progress_total=total,
     )
+
+    # A tile the net still flattened keeps its input: an uncorrected tile
+    # beats a bright block.
+    kept = 0
+    for n, (tile_in, tile_out) in enumerate(zip(chunks_hwc, inferred)):
+        if _tile_level(tile_out) - _tile_level(tile_in) > _CORRECT_TILE_JUMP:
+            inferred[n] = np.array(tile_in, dtype=np.float32)
+            kept += 1
+    if kept and status_cb is not None:
+        try:
+            status_cb(f"Aberration correction: {kept} of {total} tiles came out flattened and were left uncorrected.")
+        except Exception:
+            pass
     del chunks_hwc, norm
 
     # Stitch each channel separately using the existing stitcher
@@ -1300,6 +1388,9 @@ def _correct_rgb_image(
         for (i, j, ei, ej, is_edge), tile_hwc in zip(coords, inferred):
             out_chunks.append((tile_hwc[..., c], i, j, is_edge))
         out[..., c] = stitch_chunks_ignore_border(out_chunks, (H, W), border_size=16)
+    if lift is not None:
+        out -= lift[..., None]
+        del lift
 
     # Exact inverse: white compression, pedestal, then the median curve.
     out -= black
@@ -1480,6 +1571,7 @@ def sharpen_image_array(image: np.ndarray,
                         correct_model=chosen_correct,
                         conservative_compression=bool(getattr(params, "correct_conservative", False)),
                         progress_cb=lambda d, t: progress_cb(d, t, "Aberration correction"),
+                        status_cb=status_cb,
                     )
                 except Exception as e:
                     try:
@@ -1517,6 +1609,7 @@ def sharpen_image_array(image: np.ndarray,
                         correct_model=chosen_correct,
                         conservative_compression=bool(getattr(params, "correct_conservative", False)),
                         progress_cb=lambda d, t: progress_cb(d, t, "Aberration correction"),
+                        status_cb=status_cb,
                     )
                 except Exception as e:
                     try:

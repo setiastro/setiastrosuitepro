@@ -28,6 +28,7 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, pad_constant, fill_batch
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
+from setiastro.saspro.cosmicclarity_engines._tlc import apply_tlc, TLC_WINDOW
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
 from setiastro.saspro.resources import get_resources
 
@@ -125,27 +126,8 @@ def _build_darkstar_nafnet_model(torch):
         """Drop-in for nn.AdaptiveAvgPool2d(1). Numerically identical, but avoids
         the adaptive-pool op, a long-standing torch-directml weak spot.
         Parameterless, so state_dict keys are unchanged (sca.1.weight/bias)."""
-        def __init__(self):
-            super().__init__()
-            self.window = 0   # AI5 TEST: > 0 = TLC local mean over this many px (_set_tlc_window)
-
         def forward(self, x: torch.Tensor) -> torch.Tensor:
-            k = int(self.window)
-            _, _, h, w = x.shape
-            kh, kw = min(h, k), min(w, k)
-            if k <= 0 or (kh >= h and kw >= w):
-                return x.mean(dim=(2, 3), keepdim=True)
-            # AI5 TEST: TLC (Chu et al. 2022). Box mean from an fp32 integral image: fp32 even
-            # under autocast, mean-subtracted for precision (MPS / DirectML have no float64).
-            xf = x.float()
-            m = xf.mean(dim=(2, 3), keepdim=True)
-            s = F.pad((xf - m).cumsum(2).cumsum(3), (1, 0, 1, 0))
-            o = (s[:, :, kh:, kw:] - s[:, :, :-kh, kw:] - s[:, :, kh:, :-kw] + s[:, :, :-kh, :-kw]) / float(kh * kw)
-            o = o + m
-            oh, ow = o.shape[2], o.shape[3]
-            pt, pl = (h - oh) // 2, (w - ow) // 2
-            o = F.pad(o, (pl, w - ow - pl, pt, h - oh - pt), mode="replicate")
-            return o.to(x.dtype)
+            return x.mean(dim=(2, 3), keepdim=True)
 
     class NAFBlock(nn.Module):
         def __init__(self, channels: int):
@@ -278,32 +260,6 @@ def _build_darkstar_nafnet_model(torch):
             return torch.clamp(x, 0.0, 1.0)
 
     return DarkStarNAFNet
-
-
-def _set_tlc_window(model, base: int) -> None:
-    """AI5 TEST (temporary). TLC: each block's channel-attention mean taken over a local
-    window instead of the whole tile, so a 512 tile sees what the 256 training crops saw.
-    base = window at full resolution; a block at 1/f scale gets base / f. 0 = shipped global."""
-    if model is None:
-        return
-    n = len(model.encoders)
-    levels = ([(enc, 2 ** i) for i, enc in enumerate(model.encoders)] + [(model.middle, 2 ** n)]
-              + [(dec, 2 ** (n - 1 - i)) for i, dec in enumerate(model.decoders)])
-    for mod, f in levels:
-        for m in mod.modules():
-            if type(m).__name__ == "GlobalAvgPool2d":
-                m.window = max(1, int(round(base / f))) if base > 0 else 0
-
-
-def _apply_test_options(models, params, status_cb) -> None:
-    """AI5 TEST (temporary): set TLC on the cached nets every run, so a test run never
-    leaks into the next ordinary one."""
-    base = int(getattr(params, "tlc_window", 0) or 0)
-    _set_tlc_window(models.mono_model, base)
-    _set_tlc_window(models.color_model, base)
-    if base > 0:
-        status_cb(f"Dark Star TEST: TLC local pooling, {base} px window")
-
 
 def _extract_state_dict(ckpt):
     """
@@ -579,8 +535,7 @@ class DarkStarModels:
 _MODELS_CACHE: dict[tuple[str, str], DarkStarModels] = {}
 
 
-def load_darkstar_models(*, use_gpu: bool, status_cb=print, color_path_override: str = "",
-                         mono_path_override: str = "") -> DarkStarModels:
+def load_darkstar_models(*, use_gpu: bool, status_cb=print) -> DarkStarModels:
     """
     Runtime version:
       - mono_model: robust mono-trained-triplicated RGB NAFNet
@@ -593,16 +548,6 @@ def load_darkstar_models(*, use_gpu: bool, status_cb=print, color_path_override:
       - no ONNX / ORT fallback
     """
     mono_path, mono_onnx_path, color_path, color_onnx_path = _resolve_darkstar_model_paths()
-    # AI5 TEST: other colour / mono checkpoints (cached apart from the shipped pair)
-    override = str(color_path_override or "")
-    mono_override = str(mono_path_override or "")
-    for _p in (override, mono_override):
-        if _p and not os.path.exists(_p):
-            raise FileNotFoundError(f"Dark Star test model not found:\n{_p}")
-    if override:
-        color_path = override
-    if mono_override:
-        mono_path = mono_override
 
     if not os.path.exists(mono_path):
         raise FileNotFoundError(f"Dark Star mono model not found:\n{mono_path}")
@@ -632,16 +577,11 @@ def load_darkstar_models(*, use_gpu: bool, status_cb=print, color_path_override:
         net.load_state_dict(sd, strict=True)
         net = net.eval().to(dev)
 
-        shown = os.path.basename(path)
-        if path in (override, mono_override):                     # AI5 TEST: name the run folder
-            shown = f"{os.path.basename(os.path.dirname(path))}/{shown}"
-        status_cb(f"Dark Star: loaded {label} model from {shown}")
+        status_cb(f"Dark Star: loaded {label} model from {os.path.basename(path)}")
         return net
 
     def _build_and_load(dev, backend_id: str, backend_msg: str):
         key = ("darkstar_dual", backend_id)
-        if override or mono_override:                             # AI5 TEST
-            key = key + (override, mono_override)
         if key in _MODELS_CACHE:
             return _MODELS_CACHE[key]
 
@@ -667,6 +607,10 @@ def load_darkstar_models(*, use_gpu: bool, status_cb=print, color_path_override:
             torch=torch,
             chunk_size=512,
         )
+        # Local channel attention (TLC, see _tlc.py): trained on 256 px crops, run on
+        # 512 px tiles. Without it each tile's output follows its own statistics
+        # (square blocks, seams through bright cores).
+        apply_tlc((mono_model, color_model), TLC_WINDOW)
         _MODELS_CACHE[key] = m
         return m
 
@@ -713,6 +657,18 @@ def _pad_tile_to_shape_rgb(tile: np.ndarray, out_h: int, out_w: int) -> tuple[np
 
     return tile, h, w
 
+def _batch_for_tile(bs: int, chunk_size: int) -> int:
+    """A batch size chosen for tiles up to 512 px, cut above that to the same
+    pixel count (a quarter at 1024). 1024 px tiles at the mono pass's batch 8
+    peaked at 8.7 GiB: on Windows the driver then spills into shared memory
+    instead of raising out-of-memory, so the smaller-batch retry never runs
+    (49 s instead of 6 s for 2k x 2k Hybrid on an 8 GB card)."""
+    cs = int(chunk_size)
+    if cs <= 512:
+        return int(bs)
+    return max(1, int(bs) * 512 * 512 // (cs * cs))
+
+
 def _darkstar_batch_size(models: DarkStarModels, params) -> int:
     """
     The old fixed 8 (or 2 in compatibility mode) was chosen for CUDA and applied
@@ -728,12 +684,10 @@ def _darkstar_batch_size(models: DarkStarModels, params) -> int:
     if dev == "mps":
         if compat:
             return 1
-        return 4 if cs <= 256 else 2
+        return _batch_for_tile(4 if cs <= 256 else 2, cs)
     if dev == "cpu":
-        return 2 if compat else 4
-    if compat:
-        return 2
-    return 8 if cs <= 512 else 4
+        return _batch_for_tile(2 if compat else 4, cs)
+    return _batch_for_tile(2 if compat else 8, cs)
 
 
 def _infer_tiles_rgb_batched(
@@ -926,6 +880,7 @@ def _run_channel_chunked(
         infer_bs = 2
     else:
         infer_bs = 8
+    infer_bs = _batch_for_tile(infer_bs, chunk_size)
 
     pred_tiles_rgb, done = _infer_tiles_rgb_batched(
         tiles_rgb=tiles_rgb,
@@ -977,10 +932,6 @@ class DarkStarParams:
     processing_path: str = "hybrid_luma_color"  # "mono_per_channel" | "hybrid_luma_color" | "color_only"
     edge_padding: int = 64              # reflect-pad full image before processing
     compatibility_mode: bool = False    # smaller inference batches for weaker GPUs
-    # AI5 TEST (temporary, for comparing the PoC; remove with the dialog's test row)
-    tlc_window: int = 0                 # > 0: TLC local SCA pooling, window at full res
-    color_model_override: str = ""      # path to another colour checkpoint
-    mono_model_override: str = ""       # path to another mono checkpoint
 
 def warm_up(image_hw, *, params: DarkStarParams, mono_input: bool = False,
             should_stop=lambda: False) -> int:
@@ -1001,7 +952,7 @@ def warm_up(image_hw, *, params: DarkStarParams, mono_input: bool = False,
     overlap = int(round(float(eff.overlap_frac) * chunk))
     total = _chunk_count(int(image_hw[0]), int(image_hw[1]), chunk, overlap)
 
-    mono_bs = 2 if bool(getattr(eff, "compatibility_mode", False)) else 8   # _run_channel_chunked
+    mono_bs = _batch_for_tile(2 if bool(getattr(eff, "compatibility_mode", False)) else 8, chunk)   # _run_channel_chunked
     path = str(getattr(eff, "processing_path", "hybrid_luma_color")).strip().lower()
     if mono_input or models.color_model is None or path == "mono_per_channel":
         nets = [(models.mono_model, mono_bs)]
@@ -1035,10 +986,7 @@ def darkstar_starremoval_rgb01(
     device-loss / CPU-fallback policy; _darkstar_impl does the actual work
     against whichever bundle it is handed.
     """
-    models = load_darkstar_models(use_gpu=params.use_gpu, status_cb=status_cb,
-                                  color_path_override=getattr(params, "color_model_override", ""),
-                                  mono_path_override=getattr(params, "mono_model_override", ""))
-    _apply_test_options(models, params, status_cb)      # AI5 TEST
+    models = load_darkstar_models(use_gpu=params.use_gpu, status_cb=status_cb)
 
     eff = _dc_replace(
         params,
@@ -1081,10 +1029,7 @@ def darkstar_starremoval_rgb01(
                 models = None
 
             status_cb("Dark Star: retrying on CPU.")
-            cpu_models = load_darkstar_models(use_gpu=False, status_cb=status_cb,
-                                              color_path_override=getattr(params, "color_model_override", ""),
-                                              mono_path_override=getattr(params, "mono_model_override", ""))
-            _apply_test_options(cpu_models, params, status_cb)      # AI5 TEST
+            cpu_models = load_darkstar_models(use_gpu=False, status_cb=status_cb)
             cpu_params = _dc_replace(
                 params,
                 chunk_size=_cap_chunk_size_for_device(cpu_models.device, int(params.chunk_size)),

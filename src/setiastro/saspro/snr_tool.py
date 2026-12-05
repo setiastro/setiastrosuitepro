@@ -588,7 +588,7 @@ class SNRToolDialog(QDialog):
         )
         ax2.set_ylabel("SNR (dB)")
 
-        ax.set_title(self.tr("Object SNR"))
+        ax.set_title(self.tr("Object SNR by channel"))
         ax.grid(True, axis="y", alpha=0.25)
 
         # Legend across both axes

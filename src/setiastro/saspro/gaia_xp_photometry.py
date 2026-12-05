@@ -12,22 +12,32 @@ Method:
      (centroid 660 nm), which is what AAVSO's R and TR mean.
   2. Vega-system zero points: the Pickles A0V template sets B-V = V-R = 0,
      and V = 0 is a flat 3.631e-11 W m^-2 nm^-1 (Bessell 1998).
-  3. A linear colour term per band in the synthetic B-V, fitted on
-     2026-12-03 to 3,736 Landolt (1992, 2009) and Clem & Landolt (2013, 2016)
-     standards with G <= 15:
+  3. A linear colour term per band in the synthetic B-V, fitted separately
+     for each Gaia release (its XP calibration differs) to Landolt (1992,
+     2009) and Clem & Landolt (2013, 2016) standards:
+       DR3, 2026-12-03, 3,736 standards with G <= 15:
          B  +0.0266 + 0.0743 (B-V)
          V  +0.0183 - 0.0055 (B-V)
          R  +0.0042 + 0.0342 (B-V)
-     Scatter after the terms is 0.015 / 0.011 / 0.010 mag, flat in G down to
-     the library's G 15 limit, and the same in a split-half test. A quadratic
-     term did not help. Without the terms, B ran 0.02 (blue stars) to 0.17 mag
-     (red stars) faint of Landolt.
+       Scatter after the terms 0.015 / 0.011 / 0.010 mag, flat in G.
+       DR4, 2026-12-05, 15,519 standards with G < 17:
+         B  +0.0259 + 0.0822 (B-V)
+         V  +0.0083 + 0.0106 (B-V)
+         R  +0.0008 + 0.0308 (B-V)
+       Scatter 0.016 / 0.011 / 0.011 mag; 0.015 / 0.011 / 0.011 at G 14-15,
+       0.020 / 0.013 / 0.013 at G 16-17.
+     Both hold in a split-half test; a quadratic term did not help. Without
+     the terms, B ran 0.02 (blue stars) to 0.17-0.19 mag (red stars) faint of
+     Landolt. DR3 terms on DR4 spectra would be off by up to 0.015 mag for red
+     stars, so each spectrum takes its own release's terms.
 
 APASS DR9 against these magnitudes, 8 fields, ~2,900 stars: about 0.04 mag
 brighter in V, with field zero points that wander by 0.01-0.09 mag.
 
-The terms were fitted on DR3 sampled spectra. DR4 has its own XP calibration,
-so re-fit before relying on them for a DR4 library.
+Neither release is usable brighter than G ~ 4 (Gaia saturates): against
+Hipparcos (2026-12-05), synthetic B-V runs 0.06 (G 3.5-4) to 0.4-0.7 mag
+(G < 3) too blue and V up to 1 mag faint. DSLR photometry of bright variables
+uses comparison stars that bright.
 
 No Qt here.
 """
@@ -35,7 +45,7 @@ from __future__ import annotations
 
 import math
 from functools import lru_cache
-from typing import Dict, Iterable, List, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -44,18 +54,40 @@ import numpy as np
 # current tag holds magnitudes from an older synthesis (is_stale_xp_star).
 XP_SYNTH_VERSION = "jkc-2026-12-03"
 
-# (offset, slope in synthetic B-V), added to the raw synthetic magnitude.
+# (offset, slope in synthetic B-V), added to the raw synthetic magnitude, per
+# Gaia release of the spectrum. Files with no release tag are DR3.
 _COLOUR_TERMS = {
-    "B": (0.0266, 0.0743),
-    "V": (0.0183, -0.0055),
-    "R": (0.0042, 0.0342),
+    "DR3": {
+        "B": (0.0266, 0.0743),
+        "V": (0.0183, -0.0055),
+        "R": (0.0042, 0.0342),
+    },
+    "DR4": {
+        "B": (0.0259, 0.0822),
+        "V": (0.0083, 0.0106),
+        "R": (0.0008, 0.0308),
+    },
 }
 _V0_FLUX_W_M2_NM = 3.631e-11       # f_lambda of a V = 0 star at V (Bessell 1998)
 
 # For AAVSO NOTES on every row whose zero point used these magnitudes, so a
 # reviewer knows what they are. No commas: NOTES is comma-delimited.
-AAVSO_NOTE = ("Gaia XP comp mags = Johnson B/V and Cousins Rc synthesized from Gaia DR3 "
-              "XP spectra and calibrated on Landolt standards (scatter 0.010-0.015 mag)")
+AAVSO_NOTE = ("Gaia XP comp mags = Johnson B/V and Cousins Rc synthesized from Gaia DR3/DR4 "
+              "XP spectra and calibrated on Landolt standards (scatter 0.010-0.020 mag)")
+
+
+def xp_catalog_label(lib=None) -> str:
+    """'Gaia DR4 XP synthetic', naming the release of the installed library,
+    for the catalog list in AAVSO NOTES ('Gaia DR3+DR4 XP synthetic' while a
+    DR3 library is part way through its update)."""
+    try:
+        if lib is None:
+            from setiastro.saspro.gaia_database import get_library
+            lib = get_library()
+        rels = sorted(lib.release_counts())
+    except Exception:
+        rels = []
+    return f"Gaia {'+'.join(rels)} XP synthetic" if rels else "Gaia XP synthetic"
 
 
 def is_stale_xp_star(star) -> bool:
@@ -107,9 +139,12 @@ def _synthesis_tables():
     return W, zp
 
 
-def synth_jkc_matrix(flux: np.ndarray) -> np.ndarray:
-    """(n, 3) calibrated B, V, R for an (n, n_wl) stack of library spectra.
-    Rows whose integrals are not positive come back NaN."""
+def synth_jkc_matrix(flux: np.ndarray, release: Optional[str] = None) -> np.ndarray:
+    """(n, 3) calibrated B, V, R for an (n, n_wl) stack of library spectra,
+    all from one Gaia `release` (None = DR3, as untagged files are). Rows
+    whose integrals are not positive come back NaN."""
+    from setiastro.saspro.gaia_release import normalize_release
+    terms = _COLOUR_TERMS.get(normalize_release(release) or "DR3", _COLOUR_TERMS["DR3"])
     W, zp = _synthesis_tables()
     F = np.asarray(flux, dtype=np.float64)
     if F.ndim == 1:
@@ -119,38 +154,51 @@ def synth_jkc_matrix(flux: np.ndarray) -> np.ndarray:
         m = np.where(S > 0, -2.5 * np.log10(np.where(S > 0, S, 1.0)), np.nan) + zp[None, :]
     c = m[:, 0] - m[:, 1]                                           # synthetic B-V
     for j, band in enumerate(("B", "V", "R")):
-        a, b = _COLOUR_TERMS[band]
+        a, b = terms[band]
         m[:, j] += a + b * c
     return m
 
 
 def xp_jkc_for_sources(source_ids: Iterable[int], lib=None) -> Dict[int, Dict[str, float]]:
-    """{source_id: {"B", "V", "R"}} for the ids the library has a spectrum for."""
+    """{source_id: {"B", "V", "R"}} for the ids the library has a spectrum for.
+    Each spectrum is calibrated with its own release's colour terms; a library
+    mid-upgrade answers from its DR4 files first."""
     if lib is None:
         from setiastro.saspro.gaia_database import get_library
         lib = get_library()
     want = list(dict.fromkeys(int(s) for s in source_ids if s is not None))
-    ids, rows = [], []
+    batches: List[Tuple[Optional[str], List[int], List[np.ndarray]]] = []
     if hasattr(lib, "get_spectra"):                 # batched: a few queries per file
-        got = lib.get_spectra(want)
-        for sid in want:
-            if sid in got:
-                ids.append(sid)
-                rows.append(np.asarray(got[sid], dtype=np.float64))
+        try:
+            rels = sorted(lib.release_counts(), reverse=True) or [None]
+        except Exception:
+            rels = [None]
+        seen = set()
+        for rel in rels:
+            todo = [s for s in want if s not in seen]
+            if not todo:
+                break
+            got = lib.get_spectra(todo) if rel is None else lib.get_spectra(todo, release=rel)
+            ids = [s for s in todo if s in got]
+            seen.update(ids)
+            batches.append((rel, ids, [np.asarray(got[s], dtype=np.float64) for s in ids]))
     else:
+        ids, rows = [], []
         for sid in want:
             spec = lib.get_spectrum(sid)
             if spec is None or spec.flux is None:
                 continue
             ids.append(sid)
             rows.append(np.asarray(spec.flux, dtype=np.float64))
-    if not ids:
-        return {}
-    m = synth_jkc_matrix(np.vstack(rows))
+        batches.append((None, ids, rows))
     out = {}
-    for sid, (B, V, R) in zip(ids, m):
-        if np.isfinite(B) and np.isfinite(V) and np.isfinite(R):
-            out[sid] = {"B": float(B), "V": float(V), "R": float(R)}
+    for rel, ids, rows in batches:
+        if not ids:
+            continue
+        m = synth_jkc_matrix(np.vstack(rows), release=rel)
+        for sid, (B, V, R) in zip(ids, m):
+            if np.isfinite(B) and np.isfinite(V) and np.isfinite(R):
+                out[sid] = {"B": float(B), "V": float(V), "R": float(R)}
     return out
 
 
@@ -160,9 +208,9 @@ def xp_jkc_near(coords: Sequence[Tuple[float, float]], radius_arcsec: float = 3.
     synthetic magnitudes: {input index: {"source_id", "ra", "dec", "gmag",
     "sep", "B", "V", "R"}}. Raises RuntimeError when no library is installed.
 
-    The library covers G <= 15, so a fainter star can pick up a brighter
-    neighbour within the radius; the callers' MAD clipping of comparison zero
-    points rejects those."""
+    The library stops at G 17 (DR4; DR3 at G 15), so a fainter star can pick
+    up a brighter neighbour within the radius; the callers' MAD clipping of
+    comparison zero points rejects those."""
     if lib is None:
         from setiastro.saspro.gaia_database import get_library
         lib = get_library()

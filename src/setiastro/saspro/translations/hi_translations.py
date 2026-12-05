@@ -24870,3 +24870,177 @@ _ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Chunk Size defaults follow the backend (local channel attention): Dark Star 1024, Cosmic Clarity 512; DirectML keeps 512 / 256.
+_ADDITIONS_2026_12_04_CHUNK_DEFAULTS = {
+    'DarkStarConfigDialog': {
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'उन टाइलों का पिक्सेल में आकार जिन्हें मॉडल एक बार में प्रोसेस करता है। बड़ा = कम सीवन। 1024 डिफ़ॉल्ट है (DirectML के साथ 512, जो यहाँ चाहे जो सेट हो, अधिकतम 256 पर चलता है)।',
+    },
+    'CosmicClarityDialogPro': {
+        'Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).': 'AI एक बार में जितनी टाइलें संसाधित करता है उनका आकार, पिक्सेल में। बड़ा = कम सीवन; 4 GB GPU पर 128 या 192 आज़माएँ। 512 डिफ़ॉल्ट है (DirectML के साथ 256, जो यहाँ चाहे जो सेट हो, अधिकतम 256 पर चलता है)।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_CHUNK_DEFAULTS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia XP spectral library -> DR4 (G 4-17): Extreme and Maximum Depth groups, MB sizes for small groups, the G < 4 cut, About / Citation (GaiaXPy) / tab texts.
+_ADDITIONS_2026_12_05_GAIA_XP_DR4 = {
+    'GaiaDatabase': {
+        '{0:.0f} MB  ({1} files)': '{0:.0f} MB  ({1} फ़ाइलें)',
+        '{0:.0f} MB  (1 file)': '{0:.0f} MB  (1 फ़ाइल)',
+        "Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.": 'G 4 से G 8 तक के चमकीले संदर्भ तारे, दसियों हज़ार की संख्या में। इनसे अधिक चमकीले तारे Gaia के डिटेक्टरों को संतृप्त कर देते हैं और उनके XP रंग गलत आते हैं, इसलिए उन्हें छोड़ दिया गया है; Vega, Sirius, Arcturus और Rigel का कोई XP स्पेक्ट्रम है ही नहीं।',
+        'Deep coverage for long-exposure narrowband work.': 'लंबे-एक्सपोज़र नैरोबैंड कार्य के लिए गहरा कवरेज।',
+        'Very deep coverage for long-exposure narrowband work.': 'लंबे-एक्सपोज़र नैरोबैंड कार्य के लिए बहुत गहरा कवरेज।',
+        'Extreme  (G 15–16)': 'चरम  (G 15–16)',
+        'For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.': 'लंबी फ़ोकल लंबाई और बड़े अपर्चर के लिए, जहाँ संकीर्ण क्षेत्र में चमकीले तारे कम होते हैं। Gaia DR4 में नया।',
+        'Maximum Depth  (G 16–17)': 'अधिकतम गहराई  (G 16–17)',
+        "The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.": 'लाइब्रेरी की धुंधली सीमा, संकीर्ण क्षेत्रों पर बड़े अपर्चर के लिए। इतने धुंधले XP स्पेक्ट्रा में नॉइज़ अधिक होता है। Gaia DR4 में नया।',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}': 'वास्तविक रंग: {1:,} में से {0:,} Gaia तारों के XP स्पेक्ट्रा हैं ({2:.0%})। धूसर = कोई स्पेक्ट्रम नहीं (Gaia DR4 XP लाइब्रेरी G≈4–17 कवर करती है)।{3}',
+    },
+    'SpectrumPopupDialog': {
+        'No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.': 'Gaia {0} में इस तारे का कोई XP स्पेक्ट्रम नहीं। XP लाइब्रेरी G ≈ 4–17 कवर करती है (DR3: 2.2–15); अधिकांश पड़ोसी बौने तारे इससे धुंधले हैं।',
+    },
+    'GaiaDatabaseDialog': {
+        'e.g. RR Lyrae, HD 209458, HD 189733…': 'उदा. RR Lyrae, HD 209458, HD 189733…',
+        'A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.': 'तारे का नाम या कैटलॉग संख्या, फिर Enter या "खोजें"। Gaia DR4 XP लाइब्रेरी G ≈ 4–17 कवर करती है: इससे अधिक चमकीले तारे (Vega, Sirius, Mirach) और अधिक धुंधले तारे इसमें नहीं हैं।',
+        'Enter Gaia source_id…': 'Gaia source_id दर्ज करें…',
+        '\n        <h3 style="color:#8899ee;">Gaia XP Spectral Library</h3>\n        <p>Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from\n        Gaia Data Release 4, stored in compact compressed SQLite databases:\n        154.7 million stars from <b>G 4 to G 17</b>.</p>\n        <p>DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.\n        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:\n        the spectra carry no per-sample errors.</p>\n        <p>Stars brighter than G≈4 saturate Gaia\'s detectors. Their XP colours come out\n        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest\n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The\n        Extreme and Maximum Depth groups (G 15–17) are new with DR4.</p>\n        <p>Groups installed from Gaia DR3 keep working. A group that still holds DR3\n        files shows an <b>Update</b> button, which downloads the DR4 files and swaps\n        each one in as it finishes.</p>': '\n        <h3 style="color:#8899ee;">Gaia XP स्पेक्ट्रल लाइब्रेरी</h3>\n        <p>Gaia Data Release 4 से कैलिब्रेट किए गए Gaia BP/RP स्पेक्ट्रा (336–1020 nm, 343 बिंदु, 2 nm चरण), कॉम्पैक्ट संपीड़ित SQLite डेटाबेस में संग्रहीत: <b>G 4 से G 17</b> तक 154.7 मिलियन तारे।</p>\n        <p>DR4 XP स्पेक्ट्रा को आधार-फ़ंक्शन गुणांकों के रूप में प्रकाशित करता है, जिन्हें DPAC ने कैलिब्रेट किया है। SASpro ने GaiaXPy 3.0.0 से उन्हें अपनी तरंगदैर्ध्य ग्रिड पर सैंपल किया, केवल फ़्लक्स: स्पेक्ट्रा में प्रति-सैंपल त्रुटियाँ नहीं हैं।</p>\n        <p>G≈4 से अधिक चमकीले तारे Gaia के डिटेक्टरों को संतृप्त कर देते हैं। Hipparcos की तुलना में उनके XP रंग 0.06–0.7 mag अधिक नीले आते हैं, इसलिए उन्हें छोड़ दिया गया है; सबसे चमकीले तारों (Vega, Sirius, Arcturus, Rigel, Betelgeuse) का कोई XP स्पेक्ट्रम है ही नहीं। चरम और अधिकतम गहराई समूह (G 15–17) DR4 में नए हैं।</p>\n        <p>Gaia DR3 से इंस्टॉल किए गए समूह काम करते रहते हैं। जिस समूह में अभी भी DR3 फ़ाइलें हैं वह <b>अपडेट करें</b> बटन दिखाता है, जो DR4 फ़ाइलें डाउनलोड करता है और हर फ़ाइल के पूरी होते ही उसे पुरानी की जगह लगा देता है।</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">उद्धरण</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, जिससे DR4 XP स्पेक्ट्रा सैंपल किए गए: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        लेखक: Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'ऑफ़लाइन रंग कैलिब्रेशन के लिए Gaia DR4 XP स्पेक्ट्रल लाइब्रेरी फ़ाइलें इंस्टॉल करें। SASpro लाइव Gaia आर्काइव पर जाने से पहले इन्हें जाँचता है। बाधित डाउनलोड स्वचालित रूप से फिर शुरू होते हैं — बस फिर से इंस्टॉल करें पर क्लिक करें। "अपडेट करें" दिखाने वाले स्तर में Gaia DR3 फ़ाइलें हैं; "अपडेट करें" उन्हें उनके DR4 संस्करणों से बदल देता है।',
+        'No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.': '{1} के {0:.0f}" के भीतर कोई स्पेक्ट्रम नहीं मिला। RA/Dec मोड या सीधे source_id आज़माएँ। नोट: G 4 से अधिक चमकीले तारे Gaia DR4 XP लाइब्रेरी में नहीं हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_XP_DR4.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia Local Library rows show MB on disk below 1 GB (was '0.0 GB on disk').
+_ADDITIONS_2026_12_05_GAIA_DISK_MB = {
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} इंस्टॉल  ·  डिस्क पर {1:.0f} MB  —  Gaia {2} के लिए "अपडेट करें" पर क्लिक करें: {3}',
+        '{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files': '{0}  ·  डिस्क पर {1:.0f} MB  ·  {2}/{3} फ़ाइलें',
+        'Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume': 'आंशिक: {0}/{1} फ़ाइलें  ·  डिस्क पर {2}{3:.0f} MB  —  फिर शुरू करने के लिए इंस्टॉल करें पर क्लिक करें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_DISK_MB.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: WIMI Star Spectra: the HTML page (WIMIStarSpectra), its settings dialog (StarSpectraDialog) and the WIMI button / menu / prompts (WIMIDialog).
+_ADDITIONS_2026_12_05_STAR_SPECTRA = {
+    'WIMIStarSpectra': {
+        'Star Spectra': 'तारा स्पेक्ट्रा',
+        'Stars: {0}': 'तारे: {0}',
+        'Sort': 'क्रम',
+        'Brightness': 'चमक',
+        'Temperature': 'तापमान',
+        'Colour (B−V)': 'रंग (B−V)',
+        'Distance': 'दूरी',
+        'Name': 'नाम',
+        'Position in the image': 'छवि में स्थिति',
+        'Search names': 'नाम खोजें',
+        'Size': 'आकार',
+        'Zoom': 'ज़ूम',
+        'Lines': 'स्पेक्ट्रल रेखाएँ',
+        'Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.': 'स्पेक्ट्रा पर Hβ, [O III], Hα, [S II] और Ca II त्रिक चिह्नित करें।',
+        'Crosshairs': 'क्रॉसहेयर',
+        'Map': 'मानचित्र',
+        'Compare ({0})': 'तुलना ({0})',
+        'Save JPG': 'JPG सहेजें',
+        'Save PNG': 'PNG सहेजें',
+        'Save Page': 'पेज सहेजें',
+        'Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.': 'कोलाज को ठीक वैसा ही सहेजता है जैसा दिख रहा है: वही क्रम, खोज, आकार, ज़ूम, स्पेक्ट्रल रेखाएँ और क्रॉसहेयर, और मानचित्र दिख रहा हो तो वह भी।',
+        'Rendering…': 'रेंडर हो रहा है…',
+        'Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.': 'किसी तारे को खोलने के लिए उस पर क्लिक करें; ☆ उसे तुलना के लिए पिन करता है। मानचित्र पर कोई तारा ढूँढने के लिए उस पर माउस रखें, या मानचित्र पर किसी संख्या पर क्लिक करके उसका तारा ढूँढें।',
+        'No star matches the search.': 'खोज से कोई तारा मेल नहीं खाता।',
+        'Pin for Compare': 'तुलना के लिए पिन करें',
+        'Unpin': 'पिन हटाएँ',
+        'Previous star': 'पिछला तारा',
+        'Next star': 'अगला तारा',
+        'Close': 'बंद करें',
+        'Wavelength (nm)': 'तरंगदैर्ध्य (nm)',
+        'Flux (W m⁻² nm⁻¹)': 'फ़्लक्स (W m⁻² nm⁻¹)',
+        'Relative flux': 'सापेक्ष फ़्लक्स',
+        'Gaia source': 'Gaia स्रोत',
+        'Other names': 'अन्य नाम',
+        'Object type': 'ऑब्जेक्ट प्रकार',
+        'Spectral type (catalog)': 'स्पेक्ट्रल प्रकार (कैटलॉग से)',
+        'V (from XP)': 'V (XP से)',
+        'B−V (from XP)': 'B−V (XP से)',
+        'V−R (from XP)': 'V−R (XP से)',
+        'Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as > 12,000 K.': 'XP B−V रंग से अनुमानित (Ballesteros 2012), बिना लालिमा सुधार के, इसलिए लालिमा-प्रभावित तारे अधिक ठंडे दिखते हैं। लगभग 12,000 K से ऊपर B−V बदलना बंद हो जाता है, इसलिए अधिक गर्म तारे केवल > 12,000 K के रूप में दिखते हैं।',
+        'class ≈ {0}': 'वर्ग ≈ {0}',
+        'Parallax': 'लंबन',
+        '{0} ly': '{0} प्रकाश-वर्ष',
+        'RA, Dec': 'RA, Dec',
+        'Spectrum peak': 'स्पेक्ट्रम शिखर',
+        'Match': 'मिलान',
+        '{0}″ from the search result': 'खोज परिणाम से {0}″ दूर',
+        'Gaia XP colour': 'Gaia XP रंग',
+        'The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.': 'XP स्पेक्ट्रम आँख को जिस रंग का दिखता है (CIE 1931, sRGB, चमक हटाकर), छवि में तारे से तुलना करने के लिए।',
+        'Open in SIMBAD': 'SIMBAD में खोलें',
+        'Scale': 'स्केल',
+        'Peak = 1': 'शिखर = 1',
+        '1 at 550 nm': '550 nm पर 1',
+        'Flux': 'फ़्लक्स',
+        'Clear': 'साफ़ करें',
+        'Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.': 'स्पेक्ट्रा: ESA/Gaia/DPAC, {0} XP सैंपल किए गए स्पेक्ट्रा। तापमान XP रंगों से लगाए गए अनुमान हैं।',
+        'Made with Seti Astro Suite Pro · www.setiastro.com': 'Seti Astro Suite Pro से बनाया गया · www.setiastro.com',
+    },
+    'StarSpectraDialog': {
+        'Star Spectra': 'तारा स्पेक्ट्रा',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.": 'इस छवि से हर तारे का कटआउट उसके Gaia XP स्पेक्ट्रम के बगल में, आपके वेब ब्राउज़र में एक पेज पर। पेज तारों को क्रमबद्ध करता है और उनमें खोजता है, किसी एक को पूरे आकार में खोलता है, स्पेक्ट्रा की तुलना करता है, और कोलाज को JPG या PNG के रूप में सहेजता है।',
+        'Stars in the search results': 'खोज परिणामों के तारे',
+        'Brightest Gaia XP stars in the image': 'छवि के सबसे चमकीले Gaia XP तारे',
+        'Stars in the search results: the stars the search named that have an XP spectrum.\nBrightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.\nThe library holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'खोज परिणामों के तारे: खोज द्वारा नामित वे तारे जिनका XP स्पेक्ट्रम है।\nसबसे चमकीले: छवि के अंदर XP लाइब्रेरी का हर तारा, सबसे चमकीले पहले; खोज में मिले तारों के नाम बने रहते हैं।\nलाइब्रेरी में लगभग G 17 तक के तारे हैं (Gaia DR3 लाइब्रेरी में G 15 तक)।',
+        'The brightest stars are kept when there are more.': 'अधिक तारे होने पर सबसे चमकीले रखे जाते हैं।',
+        'Stars:': 'तारे:',
+        'At most:': 'अधिकतम:',
+        'Open Page': 'पेज खोलें',
+        'Run Search first.': 'पहले "खोजें" चलाएँ।',
+    },
+    'WIMIDialog': {
+        'Star Spectra': 'तारा स्पेक्ट्रा',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.": 'इस छवि से हर तारे का कटआउट उसके Gaia XP स्पेक्ट्रम के बगल में, आपके वेब ब्राउज़र में एक पेज पर जो उन्हें क्रमबद्ध करता है, उनकी तुलना करता है और कोलाज को JPG या PNG के रूप में सहेजता है। प्लेट-सॉल्व की गई छवि और Gaia XP लाइब्रेरी आवश्यक है।',
+        'Star Spectra Collage…': 'तारा स्पेक्ट्रा कोलाज…',
+        'Status: Star Spectra opened in your web browser.': 'स्थिति: तारा स्पेक्ट्रा आपके वेब ब्राउज़र में खोला गया।',
+        'Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.': 'तारा स्पेक्ट्रा हर तारे का Gaia XP स्पेक्ट्रम दिखाता है, और कोई Gaia XP लाइब्रेरी इंस्टॉल नहीं है।',
+        'No star in the installed Gaia XP library lies inside this image.': 'इंस्टॉल की गई Gaia XP लाइब्रेरी का कोई भी तारा इस छवि के अंदर नहीं है।',
+        'None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'खोज परिणामों के किसी भी तारे का स्पेक्ट्रम इंस्टॉल की गई Gaia XP लाइब्रेरी में नहीं है। इस लाइब्रेरी में लगभग G 17 तक के तारे होते हैं (Gaia DR3 लाइब्रेरी में G 15 तक)।',
+        'The Star Spectra page could not be made: {0}': 'तारा स्पेक्ट्रा पेज नहीं बनाया जा सका: {0}',
+        'Show the Brightest Stars': 'सबसे चमकीले तारे दिखाएँ',
+        'Shows the brightest Gaia XP stars in the image instead, named where the search found them.': 'इसके बजाय छवि के सबसे चमकीले Gaia XP तारे दिखाता है; जो तारे खोज में मिले, उनके नाम भी दिखते हैं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Star Spectra dialog Cancel button (set explicitly; Qt's own qtbase translations aren't loaded).
+_ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL = {
+    'StarSpectraDialog': {
+        'Cancel': 'रद्द करें',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: V2.2 sweep - Object SNR message titles (zh/ja/hi/ar) split from the plot title 'Object SNR by channel' (kept English there: matplotlib font); Huber hint (ru/sw).
+_ADDITIONS_2026_12_05_SNR_TITLE = {
+    'SNRToolDialog': {
+        'Object SNR': 'ऑब्जेक्ट SNR',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

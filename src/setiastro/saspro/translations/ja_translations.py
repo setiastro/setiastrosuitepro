@@ -24902,3 +24902,177 @@ _ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Chunk Size defaults follow the backend (local channel attention): Dark Star 1024, Cosmic Clarity 512; DirectML keeps 512 / 256.
+_ADDITIONS_2026_12_04_CHUNK_DEFAULTS = {
+    'DarkStarConfigDialog': {
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'モデルが一度に処理するタイルの大きさ (ピクセル)。大きいほど継ぎ目が減ります。既定値は 1024 です (DirectML では 512。DirectML はこの設定にかかわらず最大 256 で処理します)。',
+    },
+    'CosmicClarityDialogPro': {
+        'Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).': 'AI が一度に処理するタイルのサイズ (ピクセル)。大きいほど継ぎ目が減ります。4 GB の GPU では 128 または 192 を試してください。既定値は 512 です (DirectML では 256。DirectML はこの設定にかかわらず最大 256 で処理します)。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_CHUNK_DEFAULTS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia XP spectral library -> DR4 (G 4-17): Extreme and Maximum Depth groups, MB sizes for small groups, the G < 4 cut, About / Citation (GaiaXPy) / tab texts.
+_ADDITIONS_2026_12_05_GAIA_XP_DR4 = {
+    'GaiaDatabase': {
+        '{0:.0f} MB  ({1} files)': '{0:.0f} MB  ({1} ファイル)',
+        '{0:.0f} MB  (1 file)': '{0:.0f} MB  (1 ファイル)',
+        "Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.": 'G 4 から G 8 までの明るい基準星で、数万個あります。これより明るい星は Gaia の検出器を飽和させ、XP の色が正しく出ないため除外しています。ベガ、シリウス、アークトゥルス、リゲルには XP スペクトルがまったくありません。',
+        'Deep coverage for long-exposure narrowband work.': '長時間露出のナローバンド作業向けの深いカバー範囲。',
+        'Very deep coverage for long-exposure narrowband work.': '長時間露出のナローバンド作業向けの非常に深いカバー範囲。',
+        'Extreme  (G 15–16)': '極限  (G 15–16)',
+        'For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.': '長焦点・大口径向け。狭い視野に明るい星が少ない場合に使います。Gaia DR4 で新たに追加。',
+        'Maximum Depth  (G 16–17)': '最大深度  (G 16–17)',
+        "The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.": 'ライブラリの限界等級です。狭い視野の大口径向け。これほど暗い XP スペクトルはノイズが多くなります。Gaia DR4 で新たに追加。',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}': 'トゥルーカラー: {1:,} 個中 {0:,} 個の Gaia 星に XP スペクトルがあります ({2:.0%})。灰色 = スペクトルなし (Gaia DR4 XP ライブラリの範囲は G≈4–17)。{3}',
+    },
+    'SpectrumPopupDialog': {
+        'No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.': 'Gaia {0} にはこの星の XP スペクトルがありません。XP ライブラリの範囲は G ≈ 4–17 (DR3: 2.2–15) で、近傍の矮星のほとんどはそれより暗いです。',
+    },
+    'GaiaDatabaseDialog': {
+        'e.g. RR Lyrae, HD 209458, HD 189733…': '例: RR Lyrae、HD 209458、HD 189733…',
+        'A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.': '星の名前またはカタログ番号を入力し、Enter キーまたは「検索」を押します。Gaia DR4 XP ライブラリの範囲は G ≈ 4–17 で、これより明るい星 (ベガ、シリウス、ミラク) と暗い星は含まれていません。',
+        'Enter Gaia source_id…': 'Gaia source_id を入力…',
+        '\n        <h3 style="color:#8899ee;">Gaia XP Spectral Library</h3>\n        <p>Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from\n        Gaia Data Release 4, stored in compact compressed SQLite databases:\n        154.7 million stars from <b>G 4 to G 17</b>.</p>\n        <p>DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.\n        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:\n        the spectra carry no per-sample errors.</p>\n        <p>Stars brighter than G≈4 saturate Gaia\'s detectors. Their XP colours come out\n        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest\n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The\n        Extreme and Maximum Depth groups (G 15–17) are new with DR4.</p>\n        <p>Groups installed from Gaia DR3 keep working. A group that still holds DR3\n        files shows an <b>Update</b> button, which downloads the DR4 files and swaps\n        each one in as it finishes.</p>': '\n        <h3 style="color:#8899ee;">Gaia XP スペクトルライブラリ</h3>\n        <p>Gaia Data Release 4 の校正済み Gaia BP/RP スペクトル (336–1020 nm、343 点、2 nm 刻み) を、コンパクトな圧縮 SQLite データベースに格納しています。<b>G 4 から G 17</b> までの 1 億 5470 万個の星を収録しています。</p>\n        <p>DR4 では XP スペクトルが基底関数の係数として公開されており、DPAC が校正しています。SASpro は GaiaXPy 3.0.0 でそれらを独自の波長グリッドにサンプリングしました。フラックスのみで、サンプルごとの誤差は含まれていません。</p>\n        <p>G≈4 より明るい星は Gaia の検出器を飽和させます。その XP の色は Hipparcos と比べて 0.06–0.7 mag 青くなるため除外しています。最も明るい星 (ベガ、シリウス、アークトゥルス、リゲル、ベテルギウス) には XP スペクトルがまったくありません。「極限」と「最大深度」のグループ (G 15–17) は DR4 で新たに追加されました。</p>\n        <p>Gaia DR3 からインストールしたグループは引き続き動作します。まだ DR3 ファイルを含むグループには <b>更新</b> ボタンが表示されます。このボタンは DR4 ファイルをダウンロードし、各ファイルを完了した時点で置き換えます。</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">引用</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0 (DR4 XP スペクトルのサンプリングに使用): doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        作成: Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'オフラインの色キャリブレーション用に Gaia DR4 XP スペクトルライブラリのファイルをインストールします。SASpro はライブの Gaia アーカイブにアクセスする前にこれらを確認します。中断したダウンロードは自動的に再開されます — もう一度「インストール」をクリックするだけです。「更新」が表示されている層には Gaia DR3 ファイルが含まれており、「更新」でそれらを DR4 版に置き換えます。',
+        'No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.': '{1} から {0:.0f}" 以内にスペクトルが見つかりませんでした。RA/Dec モードまたは source_id を直接試してください。注: G 4 より明るい星は Gaia DR4 XP ライブラリに含まれていません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_XP_DR4.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia Local Library rows show MB on disk below 1 GB (was '0.0 GB on disk').
+_ADDITIONS_2026_12_05_GAIA_DISK_MB = {
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} インストール済み  ·  ディスク上 {1:.0f} MB  —  「更新」をクリックして Gaia {2} を取得: {3}',
+        '{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files': '{0}  ·  ディスク上 {1:.0f} MB  ·  {2}/{3} ファイル',
+        'Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume': '一部: {0}/{1} ファイル  ·  ディスク上 {2}{3:.0f} MB  —  「インストール」をクリックして再開',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_DISK_MB.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: WIMI Star Spectra: the HTML page (WIMIStarSpectra), its settings dialog (StarSpectraDialog) and the WIMI button / menu / prompts (WIMIDialog).
+_ADDITIONS_2026_12_05_STAR_SPECTRA = {
+    'WIMIStarSpectra': {
+        'Star Spectra': '恒星スペクトル',
+        'Stars: {0}': '{0} 個の星',
+        'Sort': '並べ替え',
+        'Brightness': '明るさ',
+        'Temperature': '温度',
+        'Colour (B−V)': '色指数 (B−V)',
+        'Distance': '距離',
+        'Name': '名前',
+        'Position in the image': '画像内の位置',
+        'Search names': '名前を検索',
+        'Size': 'サイズ',
+        'Zoom': 'ズーム',
+        'Lines': 'スペクトル線',
+        'Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.': 'スペクトル上に Hβ、[O III]、Hα、[S II] と Ca II 三重線を表示します。',
+        'Crosshairs': '十字線',
+        'Map': 'マップ',
+        'Compare ({0})': '比較 ({0})',
+        'Save JPG': 'JPG で保存',
+        'Save PNG': 'PNG で保存',
+        'Save Page': 'ページを保存',
+        'Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.': '表示どおりにコラージュを保存します: 並び順、検索、サイズ、ズーム、スペクトル線、十字線は表示と同じで、マップを表示している場合はマップも含めます。',
+        'Rendering…': '描画中…',
+        'Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.': '星をクリックすると開きます。☆ で比較用にピン留めします。星にマウスを重ねるとマップ上の位置がわかり、マップ上の番号をクリックするとその星が見つかります。',
+        'No star matches the search.': '検索に一致する星がありません。',
+        'Pin for Compare': '比較用にピン留め',
+        'Unpin': 'ピン留めを解除',
+        'Previous star': '前の星',
+        'Next star': '次の星',
+        'Close': '閉じる',
+        'Wavelength (nm)': '波長 (nm)',
+        'Flux (W m⁻² nm⁻¹)': 'フラックス (W m⁻² nm⁻¹)',
+        'Relative flux': '相対フラックス',
+        'Gaia source': 'Gaia ソース',
+        'Other names': '別名',
+        'Object type': '天体の種類',
+        'Spectral type (catalog)': 'スペクトル型 (カタログ)',
+        'V (from XP)': 'V (XP 合成)',
+        'B−V (from XP)': 'B−V (XP 合成)',
+        'V−R (from XP)': 'V−R (XP 合成)',
+        'Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as > 12,000 K.': 'XP の B−V 色指数から推定した値です (Ballesteros 2012)。星間赤化の補正をしていないため、赤化した星は実際より低温に表示されます。約 12,000 K を超えると B−V が温度によって変わらなくなるため、それより高温の星は > 12,000 K とだけ表示されます。',
+        'class ≈ {0}': 'スペクトル型 ≈ {0}',
+        'Parallax': '視差',
+        '{0} ly': '{0} 光年',
+        'RA, Dec': '赤経、赤緯',
+        'Spectrum peak': 'スペクトルのピーク',
+        'Match': '照合',
+        '{0}″ from the search result': '検索結果から {0}″',
+        'Gaia XP colour': 'Gaia XP の色',
+        'The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.': '人の目に見える XP スペクトルの色 (CIE 1931、sRGB、明るさは除去) です。画像内の星の色と比べられます。',
+        'Open in SIMBAD': 'SIMBAD で開く',
+        'Scale': 'スケール',
+        'Peak = 1': 'ピーク = 1',
+        '1 at 550 nm': '550 nm で 1',
+        'Flux': 'フラックス',
+        'Clear': 'クリア',
+        'Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.': 'スペクトル: ESA/Gaia/DPAC、{0} XP サンプリングスペクトル。温度は XP の色から推定した値です。',
+        'Made with Seti Astro Suite Pro · www.setiastro.com': 'Seti Astro Suite Pro で作成 · www.setiastro.com',
+    },
+    'StarSpectraDialog': {
+        'Star Spectra': '恒星スペクトル',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.": 'この画像から切り抜いた各星を、その Gaia XP スペクトルと並べて Web ブラウザーのページに表示します。ページでは星の並べ替えや検索、1 つの星の拡大表示、スペクトルの比較ができ、コラージュを JPG または PNG で保存できます。',
+        'Stars in the search results': '検索結果の星',
+        'Brightest Gaia XP stars in the image': '画像内で最も明るい Gaia XP の星',
+        'Stars in the search results: the stars the search named that have an XP spectrum.\nBrightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.\nThe library holds stars down to about G 17 (G 15 in a Gaia DR3 library).': '検索結果の星: 検索で見つかった星のうち、XP スペクトルがあるもの。\n最も明るい星: 画像内にある XP ライブラリのすべての星 (明るい順)。検索で見つかった星には名前が付いたままです。\nライブラリには約 G 17 までの星が含まれます (Gaia DR3 ライブラリでは G 15 まで)。',
+        'The brightest stars are kept when there are more.': 'これより多い場合は、最も明るい星が残ります。',
+        'Stars:': '対象の星:',
+        'At most:': '最大数:',
+        'Open Page': 'ページを開く',
+        'Run Search first.': '先に「検索」を実行してください。',
+    },
+    'WIMIDialog': {
+        'Star Spectra': '恒星スペクトル',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.": 'この画像から切り抜いた各星を、その Gaia XP スペクトルと並べて Web ブラウザーのページに表示します。ページでは星の並べ替えと比較ができ、コラージュを JPG または PNG で保存できます。プレートソルブ済みの画像と Gaia XP ライブラリが必要です。',
+        'Star Spectra Collage…': '恒星スペクトルのコラージュ…',
+        'Status: Star Spectra opened in your web browser.': 'ステータス: 恒星スペクトルを Web ブラウザーで開きました。',
+        'Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.': '「恒星スペクトル」は各星の Gaia XP スペクトルを表示しますが、Gaia XP ライブラリがインストールされていません。',
+        'No star in the installed Gaia XP library lies inside this image.': 'インストール済みの Gaia XP ライブラリには、この画像内にある星がありません。',
+        'None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).': '検索結果の星はいずれも、インストール済みの Gaia XP ライブラリにスペクトルがありません。このライブラリには約 G 17 までの星が含まれます (Gaia DR3 ライブラリでは G 15 まで)。',
+        'The Star Spectra page could not be made: {0}': '恒星スペクトルのページを作成できませんでした: {0}',
+        'Show the Brightest Stars': '最も明るい星を表示',
+        'Shows the brightest Gaia XP stars in the image instead, named where the search found them.': '代わりに画像内で最も明るい Gaia XP の星を表示します。検索で見つかった星には名前が付きます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Star Spectra dialog Cancel button (set explicitly; Qt's own qtbase translations aren't loaded).
+_ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL = {
+    'StarSpectraDialog': {
+        'Cancel': 'キャンセル',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: V2.2 sweep - Object SNR message titles (zh/ja/hi/ar) split from the plot title 'Object SNR by channel' (kept English there: matplotlib font); Huber hint (ru/sw).
+_ADDITIONS_2026_12_05_SNR_TITLE = {
+    'SNRToolDialog': {
+        'Object SNR': '天体の SNR',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

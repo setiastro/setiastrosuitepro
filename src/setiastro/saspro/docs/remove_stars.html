@@ -105,7 +105,9 @@ starless result.</p>
   <tr><td>Processing Path</td><td><b>Mono AI per channel</b>, <b>Hybrid Luma +
       Color</b> (best balance), or <b>Color AI only</b>.</td></tr>
   <tr><td>Chunk Size / Overlap (%)</td><td>Tile size (power of two) and the overlap
-      fraction between chunks.</td></tr>
+      fraction between chunks. Chunk Size defaults to 1024 (512 with DirectML, which
+      runs 256 px tiles at most); larger tiles leave fewer seams, and the batch shrinks
+      above 512 so GPU memory stays about the same.</td></tr>
   <tr><td>Edge Padding</td><td>Reflected border added before processing to reduce
       edge artefacts, cropped back after.</td></tr>
   <tr><td>Disable GPU / GPU Compatibility Mode</td><td>Fall back to CPU, or use a
@@ -162,6 +164,13 @@ for Dark Star.</p>
   <li>A mono source is processed as RGB internally and collapsed back to a single
       channel on output; the stars-only document follows the same mono/colour
       shape as the source.</li>
+  <li>Dark Star's networks take their channel-attention average over a local
+      256 px window, the size of their training crops (halved at each level of the
+      network), not over the whole tile. Without it each 512 px tile followed its
+      own statistics, which showed as square blocks and seams through bright cores.
+      This is TLC, the Test-time Local Converter of Chu et al., "Improving Image
+      Restoration by Revisiting Global Information Aggregation" (ECCV 2022); the
+      weights are unchanged.</li>
 </ul>
 
 <h3>2.4 Notes</h3>

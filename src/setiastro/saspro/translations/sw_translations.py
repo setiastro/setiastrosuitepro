@@ -25017,3 +25017,180 @@ _ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
 for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: Chunk Size defaults follow the backend (local channel attention): Dark Star 1024, Cosmic Clarity 512; DirectML keeps 512 / 256.
+_ADDITIONS_2026_12_04_CHUNK_DEFAULTS = {
+    'DarkStarConfigDialog': {
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Ukubwa kwa pixel wa tiles ambazo modeli huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache. 1024 ni chaguo-msingi (512 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).',
+    },
+    'CosmicClarityDialogPro': {
+        'Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).': 'Ukubwa kwa pixel wa vigae ambavyo AI huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache; jaribu 128 au 192 kwenye GPU za 4 GB. 512 ni chaguo-msingi (256 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_CHUNK_DEFAULTS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia XP spectral library -> DR4 (G 4-17): Extreme and Maximum Depth groups, MB sizes for small groups, the G < 4 cut, About / Citation (GaiaXPy) / tab texts.
+_ADDITIONS_2026_12_05_GAIA_XP_DR4 = {
+    'GaiaDatabase': {
+        '{0:.0f} MB  ({1} files)': 'MB {0:.0f}  (faili {1})',
+        '{0:.0f} MB  (1 file)': 'MB {0:.0f}  (faili 1)',
+        "Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.": 'Nyota angavu za marejeo kutoka G 4 hadi G 8, makumi ya maelfu yake. Nyota angavu zaidi hujaza vigunduzi vya Gaia na rangi zao za XP hutoka vibaya, kwa hiyo zimeachwa; Vega, Sirius, Arcturus na Rigel hazina spectrum ya XP kabisa.',
+        'Deep coverage for long-exposure narrowband work.': 'Ufunikaji wa kina kwa kazi ya narrowband ya mfiduo mrefu.',
+        'Very deep coverage for long-exposure narrowband work.': 'Ufunikaji wa kina sana kwa kazi ya narrowband ya mfiduo mrefu.',
+        'Extreme  (G 15–16)': 'Kupindukia  (G 15–16)',
+        'For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.': 'Kwa urefu mkubwa wa focal na apertures kubwa, ambapo uga mwembamba una nyota chache angavu zaidi. Mpya katika Gaia DR4.',
+        'Maximum Depth  (G 16–17)': 'Kina cha Juu  (G 16–17)',
+        "The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.": 'Kikomo cha hafifu cha maktaba, kwa apertures kubwa kwenye uga mwembamba. Spectra za XP hafifu kiasi hiki zina kelele. Mpya katika Gaia DR4.',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}': 'Rangi halisi: nyota {0:,}/{1:,} za Gaia zina spectra za XP ({2:.0%}). Kijivu = hakuna spectrum (maktaba ya Gaia DR4 XP hufunika G≈4–17).{3}',
+    },
+    'SpectrumPopupDialog': {
+        'No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.': 'Hakuna spectrum ya XP kwa nyota hii katika Gaia {0}. Maktaba ya XP hufunika G ≈ 4–17 (DR3: 2.2–15); dwarfs nyingi za ujirani ni hafifu zaidi.',
+    },
+    'GaiaDatabaseDialog': {
+        'e.g. RR Lyrae, HD 209458, HD 189733…': 'k.m. RR Lyrae, HD 209458, HD 189733…',
+        'A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.': 'Jina la nyota au namba ya katalogi, kisha Enter au Tafuta. Maktaba ya Gaia DR4 XP hufunika G ≈ 4–17: nyota angavu zaidi (Vega, Sirius, Mirach) na hafifu zaidi hazimo ndani yake.',
+        'Enter Gaia source_id…': 'Weka source_id ya Gaia…',
+        '\n        <h3 style="color:#8899ee;">Gaia XP Spectral Library</h3>\n        <p>Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from\n        Gaia Data Release 4, stored in compact compressed SQLite databases:\n        154.7 million stars from <b>G 4 to G 17</b>.</p>\n        <p>DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.\n        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:\n        the spectra carry no per-sample errors.</p>\n        <p>Stars brighter than G≈4 saturate Gaia\'s detectors. Their XP colours come out\n        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest\n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The\n        Extreme and Maximum Depth groups (G 15–17) are new with DR4.</p>\n        <p>Groups installed from Gaia DR3 keep working. A group that still holds DR3\n        files shows an <b>Update</b> button, which downloads the DR4 files and swaps\n        each one in as it finishes.</p>': '\n        <h3 style="color:#8899ee;">Maktaba ya Spectral ya Gaia XP</h3>\n        <p>Spectra za Gaia BP/RP zilizosawazishwa (336–1020 nm, pointi 343, hatua ya 2 nm) kutoka Gaia Data Release 4, zimehifadhiwa katika hifadhidata ndogo za SQLite zilizobanwa: nyota milioni 154.7 kutoka <b>G 4 hadi G 17</b>.</p>\n        <p>DR4 huchapisha spectra za XP kama vigawo vya basis functions, vilivyosawazishwa na DPAC. SASpro ilizichukua sampuli kwenye gridi yake ya urefu wa mawimbi kwa GaiaXPy 3.0.0, flux pekee: spectra hazina makosa kwa kila sampuli.</p>\n        <p>Nyota angavu zaidi ya G≈4 hujaza vigunduzi vya Gaia. Rangi zao za XP hutoka buluu kupita kiasi kwa 0.06–0.7 mag ikilinganishwa na Hipparcos, kwa hiyo zimeachwa; zile angavu kabisa (Vega, Sirius, Arcturus, Rigel, Betelgeuse) hazina spectrum ya XP kabisa. Makundi ya Kupindukia na Kina cha Juu (G 15–17) ni mapya katika DR4.</p>\n        <p>Makundi yaliyosakinishwa kutoka Gaia DR3 yanaendelea kufanya kazi. Kundi ambalo bado lina faili za DR3 huonyesha kitufe cha <b>Sasisha</b>, ambacho hupakua faili za DR4 na kuweka kila moja badala ya faili ya zamani inapokamilika.</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Marejeo</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, iliyotumika kuchukua sampuli za spectra za XP za DR4: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Imeandikwa na Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'Sakinisha faili za maktaba ya spectral ya Gaia DR4 XP kwa calibration ya rangi bila mtandao. SASpro hukagua hizi kabla ya kwenda kwenye kumbukumbu ya Gaia ya moja kwa moja. Upakuaji uliokatizwa huendelea kiotomatiki — bofya tu Sakinisha tena. Daraja linaloonyesha Sasisha lina faili za Gaia DR3; Sasisha huzibadilisha na matoleo yao ya DR4.',
+        'No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.': 'Hakuna spectrum iliyopatikana ndani ya {0:.0f}" ya {1}. Jaribu hali ya RA/Dec au source_id moja kwa moja. Kumbuka: nyota angavu zaidi ya G 4 hazimo kwenye maktaba ya Gaia DR4 XP.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_XP_DR4.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia Local Library rows show MB on disk below 1 GB (was '0.0 GB on disk').
+_ADDITIONS_2026_12_05_GAIA_DISK_MB = {
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} imesakinishwa  ·  {1:.0f} MB kwenye diski  —  bofya Sasisha kwa Gaia {2}: {3}',
+        '{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files': '{0}  ·  {1:.0f} MB kwenye diski  ·  faili {2}/{3}',
+        'Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume': 'Sehemu: faili {0}/{1}  ·  {2}{3:.0f} MB kwenye diski  —  bofya Sakinisha kuendelea',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_DISK_MB.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: WIMI Star Spectra: the HTML page (WIMIStarSpectra), its settings dialog (StarSpectraDialog) and the WIMI button / menu / prompts (WIMIDialog).
+_ADDITIONS_2026_12_05_STAR_SPECTRA = {
+    'WIMIStarSpectra': {
+        'Star Spectra': 'Spectra za Nyota',
+        'Stars: {0}': 'Nyota: {0}',
+        'Sort': 'Panga',
+        'Brightness': 'Mwangaza',
+        'Temperature': 'Joto',
+        'Colour (B−V)': 'Rangi (B−V)',
+        'Distance': 'Umbali',
+        'Name': 'Jina',
+        'Position in the image': 'Nafasi kwenye picha',
+        'Search names': 'Tafuta majina',
+        'Size': 'Ukubwa',
+        'Zoom': 'Kuza',
+        'Lines': 'Mistari',
+        'Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.': 'Weka alama za Hβ, [O III], Hα, [S II] na triplet ya Ca II kwenye spectra.',
+        'Crosshairs': 'Misalaba',
+        'Map': 'Ramani',
+        'Compare ({0})': 'Linganisha ({0})',
+        'Save JPG': 'Hifadhi JPG',
+        'Save PNG': 'Hifadhi PNG',
+        'Save Page': 'Hifadhi Ukurasa',
+        'Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.': 'Huhifadhi kolaji jinsi inavyoonekana sasa: mpangilio, utafutaji, ukubwa, ukuzaji, mistari na misalaba, pamoja na ramani ikiwa inaonyeshwa.',
+        'Rendering…': 'Inatengeneza…',
+        'Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.': 'Bofya nyota ili kuifungua; ☆ huibandika ili kulinganisha. Weka kipanya juu ya nyota ili kuiona kwenye ramani, au bofya namba kwenye ramani ili kupata nyota yake.',
+        'No star matches the search.': 'Hakuna nyota inayolingana na utafutaji.',
+        'Pin for Compare': 'Bandika ili kulinganisha',
+        'Unpin': 'Bandua',
+        'Previous star': 'Nyota iliyotangulia',
+        'Next star': 'Nyota inayofuata',
+        'Close': 'Funga',
+        'Wavelength (nm)': 'Urefu wa wimbi (nm)',
+        'Flux (W m⁻² nm⁻¹)': 'Flux (W m⁻² nm⁻¹)',
+        'Relative flux': 'Flux ya uwiano',
+        'Gaia source': 'Chanzo cha Gaia',
+        'Other names': 'Majina mengine',
+        'Object type': 'Aina ya kitu',
+        'Spectral type (catalog)': 'Aina ya spectral (katalogi)',
+        'V (from XP)': 'V (kutoka XP)',
+        'B−V (from XP)': 'B−V (kutoka XP)',
+        'V−R (from XP)': 'V−R (kutoka XP)',
+        'Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as > 12,000 K.': 'Imekadiriwa kutoka rangi ya B−V ya XP (Ballesteros 2012) bila kusahihisha reddening, kwa hiyo nyota zilizopata reddening huonekana baridi kuliko zilivyo. Juu ya takriban 12,000 K, B−V haibadiliki tena, kwa hiyo nyota zenye joto zaidi huonyeshwa tu kama > 12,000 K.',
+        'class ≈ {0}': 'daraja ≈ {0}',
+        'Parallax': 'Parallax',
+        '{0} ly': '{0} miaka ya mwanga',
+        'RA, Dec': 'RA, Dec',
+        'Spectrum peak': 'Kilele cha spectrum',
+        'Match': 'Ulinganifu',
+        '{0}″ from the search result': '{0}″ kutoka kwenye tokeo la utafutaji',
+        'Gaia XP colour': 'Rangi ya Gaia XP',
+        'The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.': 'Rangi ambayo spectrum ya XP ingekuwa nayo machoni (CIE 1931, sRGB, bila mwangaza), ili kulinganisha na nyota kwenye picha.',
+        'Open in SIMBAD': 'Fungua katika SIMBAD',
+        'Scale': 'Kipimo',
+        'Peak = 1': 'Kilele = 1',
+        '1 at 550 nm': '1 kwenye 550 nm',
+        'Flux': 'Flux',
+        'Clear': 'Futa',
+        'Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.': 'Spectra: ESA/Gaia/DPAC, XP sampled spectra za {0}. Viwango vya joto ni makadirio kutoka rangi za XP.',
+        'Made with Seti Astro Suite Pro · www.setiastro.com': 'Imetengenezwa kwa Seti Astro Suite Pro · www.setiastro.com',
+    },
+    'StarSpectraDialog': {
+        'Star Spectra': 'Spectra za Nyota',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.": 'Kipande cha kila nyota kutoka picha hii kando ya spectrum yake ya Gaia XP, kwenye ukurasa katika kivinjari chako cha wavuti. Ukurasa hupanga na kutafuta nyota, hufungua moja kwa ukubwa kamili, hulinganisha spectra, na huhifadhi kolaji kama JPG au PNG.',
+        'Stars in the search results': 'Nyota katika matokeo ya utafutaji',
+        'Brightest Gaia XP stars in the image': 'Nyota za Gaia XP angavu zaidi kwenye picha',
+        'Stars in the search results: the stars the search named that have an XP spectrum.\nBrightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.\nThe library holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'Nyota katika matokeo ya utafutaji: nyota zilizotajwa na utafutaji ambazo zina spectrum ya XP.\nAngavu zaidi: kila nyota ya maktaba ya XP iliyo ndani ya picha, angavu zaidi kwanza; zile ambazo utafutaji ulipata bado zina majina yao.\nMaktaba ina nyota hadi takriban G 17 (G 15 katika maktaba ya Gaia DR3).',
+        'The brightest stars are kept when there are more.': 'Zikiwa nyingi zaidi, nyota angavu zaidi ndizo hubakizwa.',
+        'Stars:': 'Nyota:',
+        'At most:': 'Idadi ya juu:',
+        'Open Page': 'Fungua Ukurasa',
+        'Run Search first.': 'Endesha Tafuta kwanza.',
+    },
+    'WIMIDialog': {
+        'Star Spectra': 'Spectra za Nyota',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.": 'Kipande cha kila nyota kutoka picha hii kando ya spectrum yake ya Gaia XP, kwenye ukurasa katika kivinjari chako cha wavuti unaozipanga, kuzilinganisha na kuhifadhi kolaji kama JPG au PNG. Inahitaji picha iliyofanyiwa plate solve na maktaba ya Gaia XP.',
+        'Star Spectra Collage…': 'Kolaji ya Spectra za Nyota…',
+        'Status: Star Spectra opened in your web browser.': 'Hali: ukurasa wa Spectra za Nyota umefunguliwa kwenye kivinjari chako cha wavuti.',
+        'Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.': 'Spectra za Nyota huonyesha spectrum ya Gaia XP ya kila nyota, lakini hakuna maktaba ya Gaia XP iliyosakinishwa.',
+        'No star in the installed Gaia XP library lies inside this image.': 'Hakuna nyota yoyote kutoka maktaba ya Gaia XP iliyosakinishwa iliyo ndani ya picha hii.',
+        'None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'Hakuna nyota yoyote katika matokeo ya utafutaji iliyo na spectrum katika maktaba ya Gaia XP iliyosakinishwa, ambayo ina nyota hadi takriban G 17 (G 15 katika maktaba ya Gaia DR3).',
+        'The Star Spectra page could not be made: {0}': 'Ukurasa wa Spectra za Nyota haukuweza kutengenezwa: {0}',
+        'Show the Brightest Stars': 'Onyesha Nyota Angavu Zaidi',
+        'Shows the brightest Gaia XP stars in the image instead, named where the search found them.': 'Huonyesha badala yake nyota za Gaia XP angavu zaidi kwenye picha, zikiwa na majina pale utafutaji ulipozipata.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Star Spectra dialog Cancel button (set explicitly; Qt's own qtbase translations aren't loaded).
+_ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL = {
+    'StarSpectraDialog': {
+        'Cancel': 'Ghairi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: V2.2 sweep - Object SNR message titles (zh/ja/hi/ar) split from the plot title 'Object SNR by channel' (kept English there: matplotlib font); Huber hint (ru/sw).
+_ADDITIONS_2026_12_05_SNR_TITLE = {
+    'SNRToolDialog': {
+        'Object SNR by channel': 'SNR ya Kitu kwa kila chaneli',
+    },
+    'StackingSuiteDialog': {
+        '(<0 = scale×RMS, >0 = absolute Δ)': '(<0 = scale×RMS, >0 = Δ kamili)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

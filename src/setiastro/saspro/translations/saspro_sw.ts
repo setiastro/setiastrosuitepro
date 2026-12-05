@@ -13629,6 +13629,10 @@ Lite: ndogo zaidi na ya haraka zaidi, maelezo kidogo pungufu.</translation>
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>Fungua picha kwanza (Faili &gt; Fungua, au vuta faili hadi kwenye SASpro), kisha bofya dirisha lake ili iwe picha inayotumika, na ufungue Cosmic Clarity tena.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Ukubwa kwa pixel wa vigae ambavyo AI huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache; jaribu 128 au 192 kwenye GPU za 4 GB. 512 ni chaguo-msingi (256 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -26478,7 +26482,7 @@ Kidokezo cha macOS (Apple Silicon):
     </message>
     <message>
       <source>(&lt;0 = scale×RMS, &gt;0 = absolute Δ)</source>
-      <translation>(&lt;0 = scale×RMS, &gt;0 = absolute Δ)</translation>
+      <translation>(&lt;0 = scale×RMS, &gt;0 = Δ kamili)</translation>
     </message>
     <message>
       <source>(fallback)</source>
@@ -42668,6 +42672,46 @@ bendi ya astrometric iliyosakinishwa (Maktaba ya Ndani ya Gaia...).</translation
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>Hakuna picha iliyopakiwa. Funga Mipangilio, kisha bofya Pakia Faili ya Picha au Pakia kutoka kwa Mwonekano.</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Spectra za Nyota</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>Kipande cha kila nyota kutoka picha hii kando ya spectrum yake ya Gaia XP, kwenye ukurasa katika kivinjari chako cha wavuti unaozipanga, kuzilinganisha na kuhifadhi kolaji kama JPG au PNG. Inahitaji picha iliyofanyiwa plate solve na maktaba ya Gaia XP.</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>Kolaji ya Spectra za Nyota…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>Hali: ukurasa wa Spectra za Nyota umefunguliwa kwenye kivinjari chako cha wavuti.</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>Spectra za Nyota huonyesha spectrum ya Gaia XP ya kila nyota, lakini hakuna maktaba ya Gaia XP iliyosakinishwa.</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>Hakuna nyota yoyote kutoka maktaba ya Gaia XP iliyosakinishwa iliyo ndani ya picha hii.</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Hakuna nyota yoyote katika matokeo ya utafutaji iliyo na spectrum katika maktaba ya Gaia XP iliyosakinishwa, ambayo ina nyota hadi takriban G 17 (G 15 katika maktaba ya Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>Ukurasa wa Spectra za Nyota haukuweza kutengenezwa: {0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>Onyesha Nyota Angavu Zaidi</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>Huonyesha badala yake nyota za Gaia XP angavu zaidi kwenye picha, zikiwa na majina pale utafutaji ulipozipata.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -48495,6 +48539,10 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>Mpaka ulioakisiwa kwa pixel unaoongezwa kuzunguka picha kabla ya kuchakata na kukatwa baadaye, ili nyota kwenye kingo ziondolewe kwa usafi. 64 ni chaguo-msingi.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Ukubwa kwa pixel wa tiles ambazo modeli huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache. 1024 ni chaguo-msingi (512 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -52699,6 +52747,42 @@ Vuta kuisogeza, bofya mara mbili kufungua Vifurushi vya Kazi, bofya-kulia au Del
       <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
       <translation>Faili ya ujirani ya Gaia DR3. Neighborhood Explorer huitumia tu hadi kundi la Angavu la Gaia DR4 litakaposakinishwa, ambalo lenyewe hubeba nyota zilizo karibu; baada ya hapo inaweza kuondolewa.</translation>
     </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>MB {0:.0f}  (faili {1})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>MB {0:.0f}  (faili 1)</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>Nyota angavu za marejeo kutoka G 4 hadi G 8, makumi ya maelfu yake. Nyota angavu zaidi hujaza vigunduzi vya Gaia na rangi zao za XP hutoka vibaya, kwa hiyo zimeachwa; Vega, Sirius, Arcturus na Rigel hazina spectrum ya XP kabisa.</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>Ufunikaji wa kina kwa kazi ya narrowband ya mfiduo mrefu.</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>Ufunikaji wa kina sana kwa kazi ya narrowband ya mfiduo mrefu.</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>Kupindukia  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>Kwa urefu mkubwa wa focal na apertures kubwa, ambapo uga mwembamba una nyota chache angavu zaidi. Mpya katika Gaia DR4.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>Kina cha Juu  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>Kikomo cha hafifu cha maktaba, kwa apertures kubwa kwenye uga mwembamba. Spectra za XP hafifu kiasi hiki zina kelele. Mpya katika Gaia DR4.</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -53429,6 +53513,81 @@ Inafaa kuweka faili kubwa nje ya diski ya mfumo wako.</translation>
         &lt;p style="color:#556; font-size:10px;"&gt;
         Imeandikwa na Franklin Marek / www.setiastro.com&lt;/p&gt;
         </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>k.m. RR Lyrae, HD 209458, HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>Jina la nyota au namba ya katalogi, kisha Enter au Tafuta. Maktaba ya Gaia DR4 XP hufunika G ≈ 4–17: nyota angavu zaidi (Vega, Sirius, Mirach) na hafifu zaidi hazimo ndani yake.</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>Weka source_id ya Gaia…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Maktaba ya Spectral ya Gaia XP&lt;/h3&gt;
+        &lt;p&gt;Spectra za Gaia BP/RP zilizosawazishwa (336–1020 nm, pointi 343, hatua ya 2 nm) kutoka Gaia Data Release 4, zimehifadhiwa katika hifadhidata ndogo za SQLite zilizobanwa: nyota milioni 154.7 kutoka &lt;b&gt;G 4 hadi G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 huchapisha spectra za XP kama vigawo vya basis functions, vilivyosawazishwa na DPAC. SASpro ilizichukua sampuli kwenye gridi yake ya urefu wa mawimbi kwa GaiaXPy 3.0.0, flux pekee: spectra hazina makosa kwa kila sampuli.&lt;/p&gt;
+        &lt;p&gt;Nyota angavu zaidi ya G≈4 hujaza vigunduzi vya Gaia. Rangi zao za XP hutoka buluu kupita kiasi kwa 0.06–0.7 mag ikilinganishwa na Hipparcos, kwa hiyo zimeachwa; zile angavu kabisa (Vega, Sirius, Arcturus, Rigel, Betelgeuse) hazina spectrum ya XP kabisa. Makundi ya Kupindukia na Kina cha Juu (G 15–17) ni mapya katika DR4.&lt;/p&gt;
+        &lt;p&gt;Makundi yaliyosakinishwa kutoka Gaia DR3 yanaendelea kufanya kazi. Kundi ambalo bado lina faili za DR3 huonyesha kitufe cha &lt;b&gt;Sasisha&lt;/b&gt;, ambacho hupakua faili za DR4 na kuweka kila moja badala ya faili ya zamani inapokamilika.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Marejeo&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, iliyotumika kuchukua sampuli za spectra za XP za DR4: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Imeandikwa na Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>Sakinisha faili za maktaba ya spectral ya Gaia DR4 XP kwa calibration ya rangi bila mtandao. SASpro hukagua hizi kabla ya kwenda kwenye kumbukumbu ya Gaia ya moja kwa moja. Upakuaji uliokatizwa huendelea kiotomatiki — bofya tu Sakinisha tena. Daraja linaloonyesha Sasisha lina faili za Gaia DR3; Sasisha huzibadilisha na matoleo yao ya DR4.</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>Hakuna spectrum iliyopatikana ndani ya {0:.0f}" ya {1}. Jaribu hali ya RA/Dec au source_id moja kwa moja. Kumbuka: nyota angavu zaidi ya G 4 hazimo kwenye maktaba ya Gaia DR4 XP.</translation>
     </message>
   </context>
   <context>
@@ -73554,6 +73713,10 @@ Bofya Kokotoa SNR.</translation>
       <source>Image: {0}</source>
       <translation>Picha: {0}</translation>
     </message>
+    <message>
+      <source>Object SNR by channel</source>
+      <translation>SNR ya Kitu kwa kila chaneli</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -79476,6 +79639,10 @@ Andika juu ya zako? (Hapana huhifadhi zako na kuruka hizo.)</translation>
       <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Hakuna spectrum ya XP kwa nyota hii katika Gaia {0}. Spectra za XP hufunika takriban G ≈ 2.2–15; dwarfs nyingi za ujirani ni hafifu zaidi.</translation>
     </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>Hakuna spectrum ya XP kwa nyota hii katika Gaia {0}. Maktaba ya XP hufunika G ≈ 4–17 (DR3: 2.2–15); dwarfs nyingi za ujirani ni hafifu zaidi.</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -83302,6 +83469,10 @@ XYZ ya galaksi  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
     <message>
       <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
       <translation>Hakuna kitu cha SIMBAD ndani ya 60" ya Gaia {1} {0}. Dwarfs nyingi hafifu za ujirani hazimo kwenye SIMBAD.</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>Rangi halisi: nyota {0:,}/{1:,} za Gaia zina spectra za XP ({2:.0%}). Kijivu = hakuna spectrum (maktaba ya Gaia DR4 XP hufunika G≈4–17).{3}</translation>
     </message>
   </context>
   <context>
@@ -91604,6 +91775,18 @@ Faili {2}/{3} zilikamilika kabla ya kushindwa.</translation>
     <message>
       <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
       <translation>Pakua toleo la Gaia {0} la daraja hili: {1}. Kila faili huchukua nafasi ya toleo lake la {2} inapokamilika, kwa hivyo daraja huendelea kufanya kazi wakati huo.</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} imesakinishwa  ·  {1:.0f} MB kwenye diski  —  bofya Sasisha kwa Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  {1:.0f} MB kwenye diski  ·  faili {2}/{3}</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>Sehemu: faili {0}/{1}  ·  {2}{3:.0f} MB kwenye diski  —  bofya Sakinisha kuendelea</translation>
     </message>
   </context>
   <context>
@@ -100387,6 +100570,288 @@ nyota inayopiga, wa chini kabisa kwa eclipsing binary).</translation>
     <message>
       <source>Close</source>
       <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Spectra za Nyota</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>Nyota: {0}</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>Panga</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Mwangaza</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Joto</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>Rangi (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Umbali</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>Jina</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>Nafasi kwenye picha</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>Tafuta majina</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Ukubwa</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>Mistari</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>Weka alama za Hβ, [O III], Hα, [S II] na triplet ya Ca II kwenye spectra.</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>Misalaba</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Ramani</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>Linganisha ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>Hifadhi JPG</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>Hifadhi PNG</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>Hifadhi Ukurasa</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>Huhifadhi kolaji jinsi inavyoonekana sasa: mpangilio, utafutaji, ukubwa, ukuzaji, mistari na misalaba, pamoja na ramani ikiwa inaonyeshwa.</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>Inatengeneza…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>Bofya nyota ili kuifungua; ☆ huibandika ili kulinganisha. Weka kipanya juu ya nyota ili kuiona kwenye ramani, au bofya namba kwenye ramani ili kupata nyota yake.</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>Hakuna nyota inayolingana na utafutaji.</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>Bandika ili kulinganisha</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>Bandua</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>Nyota iliyotangulia</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>Nyota inayofuata</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Funga</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>Urefu wa wimbi (nm)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>Flux (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>Flux ya uwiano</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>Chanzo cha Gaia</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>Majina mengine</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>Aina ya kitu</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>Aina ya spectral (katalogi)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (kutoka XP)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (kutoka XP)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (kutoka XP)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>Imekadiriwa kutoka rangi ya B−V ya XP (Ballesteros 2012) bila kusahihisha reddening, kwa hiyo nyota zilizopata reddening huonekana baridi kuliko zilivyo. Juu ya takriban 12,000 K, B−V haibadiliki tena, kwa hiyo nyota zenye joto zaidi huonyeshwa tu kama &gt; 12,000 K.</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>daraja ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>Parallax</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} miaka ya mwanga</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>RA, Dec</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>Kilele cha spectrum</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>Ulinganifu</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>{0}″ kutoka kwenye tokeo la utafutaji</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>Rangi ya Gaia XP</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>Rangi ambayo spectrum ya XP ingekuwa nayo machoni (CIE 1931, sRGB, bila mwangaza), ili kulinganisha na nyota kwenye picha.</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>Fungua katika SIMBAD</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Kipimo</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>Kilele = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>1 kwenye 550 nm</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>Flux</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>Spectra: ESA/Gaia/DPAC, XP sampled spectra za {0}. Viwango vya joto ni makadirio kutoka rangi za XP.</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>Imetengenezwa kwa Seti Astro Suite Pro · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Spectra za Nyota</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>Kipande cha kila nyota kutoka picha hii kando ya spectrum yake ya Gaia XP, kwenye ukurasa katika kivinjari chako cha wavuti. Ukurasa hupanga na kutafuta nyota, hufungua moja kwa ukubwa kamili, hulinganisha spectra, na huhifadhi kolaji kama JPG au PNG.</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>Nyota katika matokeo ya utafutaji</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>Nyota za Gaia XP angavu zaidi kwenye picha</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Nyota katika matokeo ya utafutaji: nyota zilizotajwa na utafutaji ambazo zina spectrum ya XP.
+Angavu zaidi: kila nyota ya maktaba ya XP iliyo ndani ya picha, angavu zaidi kwanza; zile ambazo utafutaji ulipata bado zina majina yao.
+Maktaba ina nyota hadi takriban G 17 (G 15 katika maktaba ya Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>Zikiwa nyingi zaidi, nyota angavu zaidi ndizo hubakizwa.</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>Nyota:</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>Idadi ya juu:</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>Fungua Ukurasa</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>Endesha Tafuta kwanza.</translation>
     </message>
     <message>
       <source>Cancel</source>

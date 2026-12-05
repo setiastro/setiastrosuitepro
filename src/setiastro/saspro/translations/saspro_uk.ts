@@ -14253,6 +14253,10 @@ Lite: менша й швидша, трохи менше деталей.</transla
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>Спершу відкрийте зображення (Файл → Відкрити або перетягніть файл у SASpro), потім клацніть його вікно, щоб воно стало активним, і знову відкрийте Cosmic Clarity.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Розмір у пікселях плиток, які AI обробляє за раз. Більше = менше швів; на GPU з 4 ГБ спробуйте 128 або 192. За замовчуванням 512 (256 з DirectML, який незалежно від налаштування використовує щонайбільше 256).</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -43401,6 +43405,46 @@ an installed astrometric band (Gaia Local Library...).</source>
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>Зображення не завантажено. Закрийте налаштування, потім натисніть «Завантажити файл зображення» або «Завантажити з вигляду».</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Спектри зірок</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>Вирізка кожної зірки з цього зображення поруч з її спектром Gaia XP — на сторінці у вебоглядачі, яка сортує й порівнює їх і зберігає колаж як JPG або PNG. Потрібні зображення з вирішеними координатами та бібліотека Gaia XP.</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>Колаж спектрів зірок…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>Стан: сторінку «Спектри зірок» відкрито у вебоглядачі.</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>«Спектри зірок» показують спектр Gaia XP кожної зірки, але бібліотеку Gaia XP не встановлено.</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>Жодна зірка зі встановленої бібліотеки Gaia XP не потрапляє в межі цього зображення.</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Жодна зірка з результатів пошуку не має спектра у встановленій бібліотеці Gaia XP, яка містить зірки приблизно до G 17 (G 15 у бібліотеці Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>Не вдалося створити сторінку «Спектри зірок»: {0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>Показати найяскравіші зірки</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>Натомість показує найяскравіші зірки Gaia XP на зображенні, з назвами там, де їх знайшов пошук.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -49228,6 +49272,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>Віддзеркалена рамка в пікселях, що додається навколо зображення перед обробкою та обрізається після, щоб зірки біля країв видалялися чисто. За замовчуванням 64.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Розмір у пікселях плиток, які модель обробляє за раз. Більше = менше швів. За замовчуванням 1024 (512 з DirectML, який незалежно від налаштування використовує щонайбільше 256).</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -53432,6 +53480,42 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
       <translation>Файл околу Gaia DR3. «Дослідник околу» використовує його лише доти, доки не встановлено групу «Яскраві» з Gaia DR4, яка сама містить близькі зірки; після цього файл можна видалити.</translation>
     </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>{0:.0f} MB  (файлів: {1})</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>{0:.0f} MB  (1 файл)</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>Яскраві опорні зірки від G 4 до G 8, десятки тисяч. Яскравіші зірки насичують детектори Gaia, і їхні кольори XP виходять хибними, тому їх вилучено; Вега, Сіріус, Арктур і Ригель не мають спектра XP взагалі.</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>Глибоке покриття для вузькосмугової зйомки з довгими експозиціями.</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>Дуже глибоке покриття для вузькосмугової зйомки з довгими експозиціями.</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>Екстремальні  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>Для довгих фокусних відстаней і великих апертур, коли у вузькому полі мало яскравіших зірок. Нове в Gaia DR4.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>Максимальна глибина  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>Межа бібліотеки за слабкими зірками, для великих апертур на вузьких полях. Спектри XP таких слабких зірок шумні. Нове в Gaia DR4.</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -54162,6 +54246,81 @@ Useful for keeping large files off your system drive.</source>
         &lt;p style="color:#556; font-size:10px;"&gt;
         Автор: Franklin Marek / www.setiastro.com&lt;/p&gt;
         </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>напр. RR Lyrae, HD 209458, HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>Назва зірки або каталожний номер, потім Enter або «Знайти». Бібліотека Gaia DR4 XP охоплює G ≈ 4–17: яскравіших зірок (Вега, Сіріус, Мірах) і слабших у ній немає.</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>Введіть source_id Gaia…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Спектральна бібліотека Gaia XP&lt;/h3&gt;
+        &lt;p&gt;Калібровані спектри Gaia BP/RP (336–1020 нм, 343 точки, крок 2 нм) з Gaia Data Release 4, що зберігаються в компактних стиснених базах даних SQLite: 154,7 млн зірок від &lt;b&gt;G 4 до G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 публікує спектри XP як коефіцієнти базисних функцій, відкалібровані DPAC. SASpro дискретизував їх на свою сітку довжин хвиль за допомогою GaiaXPy 3.0.0, лише потік: спектри не мають похибок для окремих відліків.&lt;/p&gt;
+        &lt;p&gt;Зірки, яскравіші за G≈4, насичують детектори Gaia. Їхні кольори XP виходять на 0.06–0.7 зор. вел. синішими, ніж за Hipparcos, тому їх вилучено; найяскравіші (Вега, Сіріус, Арктур, Ригель, Бетельгейзе) не мають спектра XP взагалі. Групи «Екстремальні» та «Максимальна глибина» (G 15–17) з'явилися в DR4.&lt;/p&gt;
+        &lt;p&gt;Групи, встановлені з Gaia DR3, і далі працюють. Група, яка ще містить файли DR3, показує кнопку &lt;b&gt;Оновити&lt;/b&gt;: вона завантажує файли DR4 і підставляє кожен із них, щойно він завантажиться.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Цитування&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, за допомогою якого дискретизовано спектри XP DR4: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Автор: Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>Встановіть файли спектральної бібліотеки Gaia DR4 XP для офлайн-калібрування кольору. SASpro перевіряє їх перед зверненням до живого архіву Gaia. Перервані завантаження відновлюються автоматично — просто знову натисніть «Встановити». Рівень із кнопкою «Оновити» містить файли Gaia DR3; «Оновити» замінює їх версіями DR4.</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>У межах {0:.0f}" від {1} спектр не знайдено. Спробуйте режим RA/Dec або безпосередньо source_id. Примітка: зірок, яскравіших за G 4, немає в бібліотеці Gaia DR4 XP.</translation>
     </message>
   </context>
   <context>
@@ -74287,6 +74446,10 @@ Click Calculate SNR.</source>
       <source>Image: {0}</source>
       <translation>Зображення: {0}</translation>
     </message>
+    <message>
+      <source>Object SNR by channel</source>
+      <translation>SNR об'єкта за каналами</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -80209,6 +80372,10 @@ Overwrite yours? (No keeps yours and skips those.)</source>
       <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Для цієї зірки немає спектра XP у Gaia {0}. Спектри XP охоплюють приблизно G ≈ 2.2–15; більшість карликів околу слабші.</translation>
     </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>Для цієї зірки немає спектра XP у Gaia {0}. Бібліотека XP охоплює G ≈ 4–17 (DR3: 2.2–15); більшість карликів околу слабші.</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -84070,6 +84237,10 @@ RA {6:.6f}°   Dec {7:.6f}°
     <message>
       <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
       <translation>У межах 60" від Gaia {1} {0} немає об'єкта SIMBAD. Більшості слабких карликів околу немає в SIMBAD.</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>Справжній колір: {0:,}/{1:,} зірок Gaia мають спектри XP ({2:.0%}). Сірий = немає спектра (бібліотека Gaia DR4 XP охоплює G≈4–17).{3}</translation>
     </message>
   </context>
   <context>
@@ -92372,6 +92543,18 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
       <translation>Завантажити версію Gaia {0} цього рівня: {1}. Кожен файл після завершення замінює свою версію {2}, тож рівень тим часом працює далі.</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Встановлено Gaia {0}  ·  {1:.0f} MB на диску  —  натисніть «Оновити», щоб перейти на Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  {1:.0f} MB на диску  ·  {2}/{3} файлів</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>Частково: {0}/{1} файлів  ·  {2}{3:.0f} MB на диску  —  натисніть «Встановити», щоб продовжити</translation>
     </message>
   </context>
   <context>
@@ -101155,6 +101338,288 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Close</source>
       <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Спектри зірок</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>Зірок: {0}</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>Сортування</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Яскравість</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Температура</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>Колір (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Відстань</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>Назва</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>Положення на зображенні</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>Пошук за назвами</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Розмір</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Масштаб</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>Лінії</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>Позначити на спектрах Hβ, [O III], Hα, [S II] і триплет Ca II.</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>Перехрестя</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Карта</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>Порівняння ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>Зберегти JPG</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>Зберегти PNG</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>Зберегти сторінку</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>Зберігає колаж так, як його показано: той самий порядок, пошук, розмір, масштаб, лінії й перехрестя, з картою, якщо її показано.</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>Рендеринг…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>Клацніть зірку, щоб відкрити її; ☆ закріплює її для порівняння. Наведіть вказівник на зірку, щоб знайти її на карті, або клацніть номер на карті, щоб знайти відповідну зірку.</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>Жодна зірка не відповідає пошуку.</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>Закріпити для порівняння</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>Відкріпити</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>Попередня зірка</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>Наступна зірка</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Закрити</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>Довжина хвилі (нм)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>Потік (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>Відносний потік</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>Джерело Gaia</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>Інші назви</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>Тип об'єкта</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>Спектральний клас (каталог)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (за XP)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (за XP)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (за XP)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>Оцінюється за показником кольору B−V з XP (Ballesteros 2012) без поправки на почервоніння, тож почервонілі зірки здаються холоднішими. Вище приблизно 12 000 K показник B−V перестає змінюватися, тож гарячіші зірки показуються лише як &gt; 12 000 K.</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>клас ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>Паралакс</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} св. р.</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>RA, Dec</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>Пік спектра</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>Збіг</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>{0}″ від результату пошуку</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>Колір Gaia XP</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>Колір спектра XP, яким його бачить око (CIE 1931, sRGB, без урахування яскравості), — для порівняння із зіркою на зображенні.</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>Відкрити в SIMBAD</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Шкала</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>Пік = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>1 на 550 нм</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>Потік</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистити</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>Спектри: ESA/Gaia/DPAC, дискретизовані спектри {0} XP. Температури — оцінки за кольорами XP.</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>Створено в Seti Astro Suite Pro · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Спектри зірок</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>Вирізка кожної зірки з цього зображення поруч з її спектром Gaia XP — на сторінці у вашому вебоглядачі. Сторінка сортує зірки й шукає серед них, відкриває будь-яку в повному розмірі, порівнює спектри та зберігає колаж як JPG або PNG.</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>Зірки з результатів пошуку</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>Найяскравіші зірки Gaia XP на зображенні</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Зірки з результатів пошуку: зірки, які знайшов пошук і які мають спектр XP.
+Найяскравіші: усі зірки бібліотеки XP у межах зображення, від найяскравіших; знайдені пошуком зірки зберігають свої назви.
+Бібліотека містить зірки приблизно до G 17 (G 15 у бібліотеці Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>Якщо зірок більше, залишаються найяскравіші.</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>Зірки:</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>Не більше:</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>Відкрити сторінку</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>Спершу виконайте «Пошук».</translation>
     </message>
     <message>
       <source>Cancel</source>

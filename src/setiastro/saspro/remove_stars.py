@@ -25,6 +25,15 @@ from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
     darkstar_starremoval_rgb01,
     DarkStarParams,
 )
+from setiastro.saspro.cosmicclarity_engines._backend_guard import directml_likely
+
+
+def _darkstar_default_chunk() -> int:
+    """Dark Star's Chunk Size default. With local channel attention
+    (cosmicclarity_engines/_tlc.py) 1024 px tiles leave 3-13x fewer seam pixels
+    than 512, at the same VRAM (the batch shrinks). DirectML keeps 512: it runs
+    256 px tiles at most whatever is set."""
+    return 512 if directml_likely() else 1024
 
 # use your legacy I/O functions (as requested)
 from setiastro.saspro.legacy.image_manager import save_image, load_image
@@ -2828,11 +2837,8 @@ def _darkstar_run_from_dialog(main, doc, cfg):
         processing_path=str(processing_path),
         edge_padding=int(edge_padding),
         compatibility_mode=bool(compatibility_mode),
-        tlc_window=int(v.get("test_tlc_window", 0)),                # AI5 TEST
-        color_model_override=str(v.get("test_color_model", "")),   # AI5 TEST
-        mono_model_override=str(v.get("test_mono_model", "")),     # AI5 TEST
     )
-
+    
     dlg = _ProcDialog(main, title=_tr("Dark Star Progress"))
     dlg.append_text("Starting Dark Star (engine)…\n")
 
@@ -3354,22 +3360,6 @@ class _DarkStarThread(QThread):
         except Exception as e:
             self.finished_signal.emit(None, None, False, str(e))
 
-def _ai5_test_models() -> list[tuple[str, str, str]]:
-    """AI5 TEST (temporary): PoC checkpoints on Frank's machine, fine-tuned ones first, as
-    (name, colour path, mono path or ''). A run <name>_mono is <name>'s mono model."""
-    import glob
-    runs = "G:/data/darkstar_ai5_poc/runs"
-    found = {}
-    for p in glob.glob(os.path.join(runs, "*", "best_ema.pt")):
-        name = os.path.basename(os.path.dirname(p))
-        if not name.startswith("_"):
-            found[name] = p.replace("\\", "/")
-    colour = [n for n in found if not n.endswith("_mono")]
-    first = [n for n in ("B2_ft", "B_ft") if n in colour]
-    order = first + sorted(n for n in colour if n not in first)
-    return [(n, found[n], found.get(n + "_mono", "")) for n in order]
-
-
 class DarkStarConfigDialog(QDialog):
     """
     SASv2-style config UI:
@@ -3416,7 +3406,7 @@ class DarkStarConfigDialog(QDialog):
         # Backward-compatible read: prefer chunk_size, fall back to old stride
         saved_chunk_size = int(settings.value(
             "darkstar/chunk_size",
-            settings.value("darkstar/stride", 512, type=int),
+            settings.value("darkstar/stride", _darkstar_default_chunk(), type=int),
             type=int
         ))
         idx = max(0, self.cmb_chunk_size.findData(saved_chunk_size))
@@ -3448,22 +3438,6 @@ class DarkStarConfigDialog(QDialog):
         self.chk_compatibility = QCheckBox(self.tr("GPU Compatibility Mode"))
         self.chk_compatibility.setChecked(bool(settings.value("darkstar/compatibility_mode", False, type=bool)))
 
-        # AI5 TEST (temporary): not saved, off every time the dialog opens
-        self.chk_test_tlc = QCheckBox("TLC local pooling (256 px)")
-        self.chk_test_tlc.setToolTip(
-            "AI5 test. Channel attention averages over a 256 px window instead of the whole tile, "
-            "as in training. Removes tile seams/blocks; works with every model below.")
-        self.cmb_test_color = QComboBox()
-        self.cmb_test_color.addItem("AI4 (shipped)", "")
-        self._test_mono = {"": ""}
-        for _name, _path, _mono in _ai5_test_models():
-            self.cmb_test_color.addItem(f"PoC: {_name}" + (" (colour + mono)" if _mono else " (colour only)"), _path)
-            self._test_mono[_path] = _mono
-        self.cmb_test_color.setToolTip(
-            "AI5 test. '(colour + mono)' replaces both models, so every Processing Path uses it; "
-            "'(colour only)' keeps the shipped mono model (compare with 'Color AI only'). "
-            "Fine-tuned PoC models (B2_ft, B_ft) should be run with TLC on.")
-
         form = QFormLayout()
         form.addRow(self.tr("Star Removal Mode:"), self.cmb_mode)
         form.addRow(self.tr("Processing Path:"), self.cmb_processing)
@@ -3473,8 +3447,6 @@ class DarkStarConfigDialog(QDialog):
         form.addRow("", self.chk_compatibility)
         form.addRow("", self.chk_disable_gpu)
         form.addRow("", self.chk_show_stars)
-        form.addRow("AI5 test:", self.chk_test_tlc)                 # AI5 TEST
-        form.addRow("Colour model (test):", self.cmb_test_color)    # AI5 TEST
 
         tip = self.tr("How the stars-only image is computed; the starless result is the same "
                       "either way. unscreen: for adding stars back with a Screen blend. "
@@ -3487,7 +3459,8 @@ class DarkStarConfigDialog(QDialog):
         self.cmb_processing.setToolTip(tip)
         form.labelForField(self.cmb_processing).setToolTip(tip)
         tip = self.tr("Size in pixels of the tiles the model processes at a time. Larger = fewer "
-                      "tiles but more GPU memory. 512 is the default.")
+                      "seams. 1024 is the default (512 with DirectML, which runs at most 256 "
+                      "whatever is set).")
         self.cmb_chunk_size.setToolTip(tip)
         form.labelForField(self.cmb_chunk_size).setToolTip(tip)
         tip = self.tr("How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides "
@@ -3569,7 +3542,7 @@ class DarkStarConfigDialog(QDialog):
                 cmb.setCurrentIndex(i)
         self.cmb_mode.setCurrentText("unscreen")
         _pick(self.cmb_processing, "hybrid_luma_color")
-        _pick(self.cmb_chunk_size, 512)
+        _pick(self.cmb_chunk_size, _darkstar_default_chunk())
         _pick(self.cmb_overlap, 0.125)
         _pick(self.cmb_padding, 64)
         self.chk_show_stars.setChecked(True)
@@ -3620,11 +3593,7 @@ class DarkStarConfigDialog(QDialog):
             "chunk_size": int(self.cmb_chunk_size.currentData()),
             "overlap_frac": float(self.cmb_overlap.currentData()),
             "edge_padding": int(self.cmb_padding.currentData()),
-            "compatibility_mode": self.chk_compatibility.isChecked(),
-            # AI5 TEST (temporary, deliberately not saved below)
-            "test_tlc_window": 256 if self.chk_test_tlc.isChecked() else 0,
-            "test_color_model": str(self.cmb_test_color.currentData() or ""),
-            "test_mono_model": str(self._test_mono.get(str(self.cmb_test_color.currentData() or ""), "")),
+            "compatibility_mode": self.chk_compatibility.isChecked(),            
         }
 
         try:

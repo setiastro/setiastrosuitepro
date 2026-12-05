@@ -1304,14 +1304,16 @@ def _aavso_kname(name: str, ra_deg: float, dec_deg: float) -> str:
     return _xpphot.aavso_coord_label(ra_deg, dec_deg)
 
 
-# Catalog tags in NOTES. Gaia XP magnitudes are synthetic, so say so.
-_NOTE_CATALOG = {"GaiaXP": "Gaia DR3 XP synthetic", "APASS9": "APASS DR9",
-                 "UCAC4": "UCAC4", "MagTool": "Magnitude tool cache"}
+# Catalog tags in NOTES. Gaia XP magnitudes are synthetic, so say so; the XP
+# tag names the installed library's release (xp_catalog_label).
+_NOTE_CATALOG = {"APASS9": "APASS DR9", "UCAC4": "UCAC4", "MagTool": "Magnitude tool cache"}
 
 
 def _note_catalogs(sources) -> str:
-    """'APASS DR9 + Gaia DR3 XP synthetic' for the catalogs that set a zero point."""
-    return " + ".join(_NOTE_CATALOG.get(s, str(s)) for s in sorted(set(sources)))
+    """'APASS DR9 + Gaia DR4 XP synthetic' for the catalogs that set a zero point."""
+    def _tag(s):
+        return _xpphot.xp_catalog_label() if s == "GaiaXP" else _NOTE_CATALOG.get(s, str(s))
+    return " + ".join(_tag(s) for s in sorted(set(sources)))
 
 
 # Once per row in NOTES whenever Gaia XP comparison magnitudes set a zero point
@@ -7343,13 +7345,14 @@ class ExoPlanetWindow(QDialog):
                     if entry["V"] is not None or entry["B"] is not None or entry["R"] is not None:
                         out[mkeys[t]] = entry
 
-        # 1) Gaia DR3 XP from the local library, FIRST (Frank, 2026-12-03).
+        # 1) Gaia XP from the local library, FIRST (Frank, 2026-12-03).
         #    Johnson B/V and Cousins R calibrated on Landolt standards to
-        #    0.010-0.015 mag (gaia_xp_photometry): tighter than APASS, whose
+        #    0.010-0.020 mag (gaia_xp_photometry): tighter than APASS, whose
         #    field zero points wander by 0.01-0.09 mag, and a true Cousins R
         #    where APASS/UCAC4 only have Sloan r' (TR came out 0.18 mag faint
         #    on r'). Offline, so a CDS outage no longer touches the ensemble.
-        #    The online tiers below only fill stars XP lacks (G > 15).
+        #    The online tiers below only fill stars XP lacks (G < 4 or G > 17;
+        #    G > 15 with a DR3 library).
         hs = self._gaia_xp_hits(mkeys, mras, mdecs, out, TOL)
         if hs:
             _apply_catalog([h["ra"] for h in hs], [h["dec"] for h in hs],

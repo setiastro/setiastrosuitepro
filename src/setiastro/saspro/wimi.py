@@ -1345,8 +1345,9 @@ class CustomGraphicsView(QGraphicsView):
         menu.addSeparator()
 
         try:
-            from setiastro.saspro.gaia_database import get_library
-            has_lib = bool(get_library().installed_bands())
+            # the installed library, or at least the bright stars bundled with SASpro
+            from setiastro.saspro.gaia_database import get_display_library
+            has_lib = bool(get_display_library().installed_bands())
         except Exception:
             has_lib = False
 
@@ -4390,8 +4391,8 @@ class WIMIDialog(QDialog):
         self.show_spectra_button = QPushButton(self.tr("Star Spectra"))
         self.show_spectra_button.setToolTip(self.tr(
             "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web "
-            "browser that sorts and compares them and saves the collage as a JPG or PNG. Needs a "
-            "plate-solved image and the Gaia XP library."))
+            "browser. The page sorts and compares them and saves the collage as a JPG or PNG. "
+            "Needs a plate-solved image and the Gaia XP library."))
         self.show_spectra_button.setIcon(QApplication.style().standardIcon(
             QStyle.StandardPixmap.SP_FileDialogContentsView))
         self.show_spectra_button.clicked.connect(self.show_star_spectra)
@@ -6377,7 +6378,6 @@ class WIMIDialog(QDialog):
         self.object_count_label.setText(self.tr("Objects Found: {0}").format(count))
 
     def open_context_menu(self, position):
-        from setiastro.saspro.gaia_database import get_library
         import math
         
         item = self.results_tree.itemAt(position)
@@ -6401,10 +6401,11 @@ class WIMIDialog(QDialog):
         copy_info_action.triggered.connect(lambda: self.copy_object_information(item))
         menu.addAction(copy_info_action)
 
-        # Gaia XP Spectrum
+        # Gaia XP Spectrum: the installed library, or at least the bright
+        # stars bundled with SASpro
         try:
-            lib = get_library()
-            has_lib = bool(lib.installed_bands())
+            from setiastro.saspro.gaia_database import get_display_library
+            has_lib = bool(get_display_library().installed_bands())
         except Exception:
             has_lib = False
 
@@ -6421,9 +6422,8 @@ class WIMIDialog(QDialog):
 
     def _show_gaia_spectrum_for_item(self, item):
         from setiastro.saspro.gaia_database import (
-            GaiaBulkLibrary, get_library, SpectrumViewerWidget
+            get_display_library, SpectrumViewerWidget
         )
-        import math
 
         try:
             ra  = float(item.text(0))
@@ -6432,8 +6432,11 @@ class WIMIDialog(QDialog):
         except Exception:
             return
 
-        lib = get_library()
-        if not lib.installed_bands():
+        # The installed library plus the stars brighter than G 4 that SASpro
+        # carries itself (display only; their colours are too blue for photometry).
+        lib = get_display_library()
+        result = lib.find_nearest(ra, dec, radius_arcsec=3.0)
+        if result is None and not lib.has_installed_library():
             if ask_action(
                     self, self.tr("Gaia Library"),
                     self.tr("No Gaia XP spectral library is installed, so there is no spectrum to "
@@ -6445,7 +6448,6 @@ class WIMIDialog(QDialog):
                 self._open_gaia_library()
             return
 
-        result = lib.find_nearest(ra, dec, radius_arcsec=3.0)
         if result is None:
             text = self.tr("No Gaia XP spectrum found within 3\" of {0}.").format(name)
             try:
@@ -7308,15 +7310,16 @@ class WIMIDialog(QDialog):
         if getattr(self, "wcs", None) is None and not self._offer_plate_solve():
             return
         try:
-            from setiastro.saspro.gaia_database import get_library
-            lib = get_library()
-            have_lib = bool(lib.installed_bands())
+            # the installed library plus the bright stars SASpro carries (G < 4)
+            from setiastro.saspro.gaia_database import get_display_library
+            lib = get_display_library()
+            have_lib = lib.has_installed_library()
         except Exception:
             lib, have_lib = None, False
         if not have_lib:
             if ask_action(
                     self, self.tr("Gaia Library"),
-                    self.tr("Star Spectra shows the Gaia XP spectrum of each star, and no Gaia XP "
+                    self.tr("Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP "
                             "library is installed."),
                     [Action("library", self.tr("Open the Gaia Library"), "recommended",
                             self.tr("Opens the Gaia Library, where the XP spectra tiers can be "
@@ -7351,7 +7354,8 @@ class WIMIDialog(QDialog):
                 if ask_action(
                         self, self.tr("Star Spectra"),
                         self.tr("None of the stars in the search results has a spectrum in the "
-                                "installed Gaia XP library, which holds stars down to about G 15."),
+                                "installed Gaia XP library, which holds stars down to about G 17 "
+                                "(G 15 in a Gaia DR3 library)."),
                         [Action("brightest", self.tr("Show the Brightest Stars"), "recommended",
                                 self.tr("Shows the brightest Gaia XP stars in the image instead, "
                                         "named where the search found them."))],

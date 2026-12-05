@@ -18,7 +18,7 @@ __all__ = [
     "is_device_lost_error", "is_backend_unusable_error", "is_recoverable_batch_error",
     "device_type", "dml_disabled", "disable_dml", "reset_dml_disabled",
     "prefer_ort_dml", "tick", "evict_models", "iter_batch_sizes",
-    "cap_chunk_size_for_device",
+    "cap_chunk_size_for_device", "directml_likely",
 ]
 
 
@@ -333,3 +333,30 @@ def cap_chunk_size_for_device(device, chunk_size: int, *, max_dml: int = 256) ->
     if device_type(device) != "dml":
         return int(chunk_size)
     return int(min(int(chunk_size), int(max_dml)))
+
+
+_DML_LIKELY = None
+
+
+def directml_likely() -> bool:
+    """Would the engines most likely run on DirectML? Windows, no NVIDIA driver
+    and torch-directml in a SASpro runtime. Cheap (looks at folders, never
+    imports torch; the check gpu_possible uses), for the dialogs' Chunk Size
+    defaults: DirectML runs 256 px tiles at most (cap_chunk_size_for_device),
+    where the local channel attention of _tlc.py changes nothing."""
+    global _DML_LIKELY
+    if _DML_LIKELY is None:
+        _DML_LIKELY = False
+        try:
+            import sys
+            if sys.platform == "win32":
+                from setiastro.saspro.quick_stack_gpu import nvidia_driver_present
+                if not nvidia_driver_present():
+                    import glob
+                    from setiastro.saspro.runtime_torch import _runtime_base_dir
+                    _DML_LIKELY = bool(glob.glob(os.path.join(
+                        str(_runtime_base_dir()), "py3*", "venv", "Lib", "site-packages",
+                        "torch_directml*")))
+        except Exception:
+            pass
+    return bool(_DML_LIKELY)

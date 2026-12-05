@@ -5977,12 +5977,12 @@ class MagnitudeToolDialog(QDialog):
         """NOTES for the Magnitude tool's AAVSO rows: how the zero point was
         set, from which catalogs, and what KMAG is. No commas (NOTES is
         comma-delimited)."""
-        from setiastro.saspro.gaia_xp_photometry import AAVSO_NOTE
+        from setiastro.saspro.gaia_xp_photometry import AAVSO_NOTE, xp_catalog_label
         zp = getattr(self, "last_zp", None) or {}
         n_xp, n_other = int(zp.get("n_xp") or 0), int(zp.get("n_other") or 0)
         cats = []
         if n_xp:
-            cats.append(f"{n_xp} Gaia DR3 XP synthetic")
+            cats.append(f"{n_xp} {xp_catalog_label()}")
         if n_other:
             cats.append(f"{n_other} SIMBAD/APASS DR9")
         bits = ["ensemble ZP = median(catalog + 2.5log10 F)"

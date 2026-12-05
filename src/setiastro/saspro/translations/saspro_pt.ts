@@ -13485,6 +13485,10 @@ Lite: menor e mais rápido, com um pouco menos de detalhe.</translation>
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>Abra primeiro uma imagem (Arquivo &gt; Abrir, ou arraste um arquivo para o SASpro), clique na janela dela para que seja a imagem ativa e abra o Cosmic Clarity de novo.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Tamanho em pixels dos blocos que a IA processa de cada vez. Maior = menos emendas; experimente 128 ou 192 em GPUs de 4 GB. 512 é o padrão (256 com DirectML, que usa no máximo 256 seja qual for o valor definido).</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -42505,6 +42509,46 @@ uma banda astrométrica instalada (Biblioteca local Gaia...).</translation>
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>Nenhuma imagem está carregada. Feche as Configurações e depois clique em Carregar arquivo de imagem ou Carregar da visualização.</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Espectros estelares</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>O recorte de cada estrela desta imagem ao lado do seu espectro Gaia XP, em uma página no seu navegador que as ordena, compara e salva a colagem como JPG ou PNG. Requer uma imagem com plate solve e a biblioteca Gaia XP.</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>Colagem de espectros estelares…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>Status: página de Espectros estelares aberta no seu navegador.</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>Espectros estelares mostra o espectro Gaia XP de cada estrela, e nenhuma biblioteca Gaia XP está instalada.</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>Nenhuma estrela da biblioteca Gaia XP instalada está dentro desta imagem.</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Nenhuma das estrelas nos resultados da busca tem espectro na biblioteca Gaia XP instalada, que contém estrelas até cerca de G 17 (G 15 em uma biblioteca Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>Não foi possível criar a página de Espectros estelares: {0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>Mostrar as estrelas mais brilhantes</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>Mostra, em vez disso, as estrelas Gaia XP mais brilhantes na imagem, com o nome quando a busca as encontrou.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -48332,6 +48376,10 @@ Solte diretamente sobre uma imagem para aplicá-las sem abrir o diálogo.</trans
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>Borda espelhada em pixels adicionada em volta da imagem antes do processamento e recortada depois, para que as estrelas nas bordas sejam removidas de forma limpa. 64 é o padrão.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Tamanho em pixels dos tiles que o modelo processa de cada vez. Maior = menos emendas. 1024 é o padrão (512 com DirectML, que usa no máximo 256 seja qual for o valor definido).</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -52536,6 +52584,42 @@ Arraste para movê-lo, clique duas vezes para abrir Pacotes de Funções, clique
       <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
       <translation>O arquivo de vizinhança do Gaia DR3. O Explorador da Vizinhança só o usa até que seja instalado um grupo Brilhante do Gaia DR4, que já contém as estrelas próximas; depois disso, ele pode ser removido.</translation>
     </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>{0:.0f} MB  ({1} arquivos)</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>{0:.0f} MB  (1 arquivo)</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>Estrelas de referência brilhantes de G 4 a G 8, dezenas de milhares delas. Estrelas mais brilhantes saturam os detectores do Gaia e suas cores XP saem erradas, por isso ficam de fora; Vega, Sírius, Arcturus e Rigel não têm nenhum espectro XP.</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>Cobertura profunda para trabalho de banda estreita com longas exposições.</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>Cobertura muito profunda para trabalho de banda estreita com longas exposições.</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>Extremo  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>Para distâncias focais longas e grandes aberturas, quando um campo estreito tem poucas estrelas mais brilhantes. Novo no Gaia DR4.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>Profundidade máxima  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>O limite de magnitude da biblioteca, para grandes aberturas em campos estreitos. Espectros XP tão fracos são ruidosos. Novo no Gaia DR4.</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -53266,6 +53350,81 @@ Useful for keeping large files off your system drive.</source>
         &lt;p style="color:#556; font-size:10px;"&gt;
         Escrito por Franklin Marek / www.setiastro.com&lt;/p&gt;
         </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>ex.: RR Lyrae, HD 209458, HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>Um nome de estrela ou número de catálogo, depois Enter ou Consultar. A biblioteca Gaia DR4 XP cobre G ≈ 4–17: estrelas mais brilhantes (Vega, Sírius, Mirach) e mais fracas não estão nela.</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>Informe o source_id do Gaia…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Biblioteca espectral Gaia XP&lt;/h3&gt;
+        &lt;p&gt;Espectros Gaia BP/RP calibrados (336–1020 nm, 343 pontos, passo de 2 nm) do Gaia Data Release 4, armazenados em bancos de dados SQLite compactos e comprimidos: 154,7 milhões de estrelas de &lt;b&gt;G 4 a G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;O DR4 publica os espectros XP como coeficientes de funções de base, calibrados pelo DPAC. O SASpro os amostrou em sua grade de comprimentos de onda com o GaiaXPy 3.0.0, apenas o fluxo: os espectros não trazem erros por amostra.&lt;/p&gt;
+        &lt;p&gt;Estrelas mais brilhantes que G≈4 saturam os detectores do Gaia. Suas cores XP saem 0.06–0.7 mag azuis demais em relação ao Hipparcos, por isso ficam de fora; as mais brilhantes (Vega, Sírius, Arcturus, Rigel, Betelgeuse) não têm nenhum espectro XP. Os grupos Extremo e Profundidade máxima (G 15–17) são novos no DR4.&lt;/p&gt;
+        &lt;p&gt;Os grupos instalados a partir do Gaia DR3 continuam funcionando. Um grupo que ainda contém arquivos DR3 mostra um botão &lt;b&gt;Atualizar&lt;/b&gt;, que baixa os arquivos DR4 e coloca cada um no lugar assim que termina.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Citação&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, com o qual os espectros XP do DR4 foram amostrados: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Escrito por Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>Instala arquivos da biblioteca espectral Gaia DR4 XP para calibração de cor offline. O SASpro os consulta antes de recorrer ao arquivo Gaia ao vivo. Downloads interrompidos são retomados automaticamente — basta clicar em Instalar novamente. Um nível que mostra Atualizar contém arquivos do Gaia DR3; Atualizar os substitui pelas versões DR4.</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>Nenhum espectro encontrado a até {0:.0f}" de {1}. Tente o modo RA/Dec ou o source_id diretamente. Observação: estrelas mais brilhantes que G 4 não estão na biblioteca Gaia DR4 XP.</translation>
     </message>
   </context>
   <context>
@@ -73391,6 +73550,10 @@ Clique em Calcular SNR.</translation>
       <source>Image: {0}</source>
       <translation>Imagem: {0}</translation>
     </message>
+    <message>
+      <source>Object SNR by channel</source>
+      <translation>SNR do objeto por canal</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -79313,6 +79476,10 @@ Sobrescrever as suas? (Não mantém as suas e pula essas.)</translation>
       <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Não há espectro XP para esta estrela no Gaia {0}. Os espectros XP cobrem aproximadamente G ≈ 2.2–15; a maioria das anãs da vizinhança é mais fraca.</translation>
     </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>Não há espectro XP para esta estrela no Gaia {0}. A biblioteca XP cobre G ≈ 4–17 (DR3: 2.2–15); a maioria das anãs da vizinhança é mais fraca.</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -83139,6 +83306,10 @@ XYZ galáctico  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
     <message>
       <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
       <translation>Nenhum objeto SIMBAD a até 60" de Gaia {1} {0}. A maioria das anãs fracas da vizinhança não está no SIMBAD.</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>Cor real: {0:,}/{1:,} estrelas Gaia têm espectros XP ({2:.0%}). Cinza = sem espectro (a biblioteca Gaia DR4 XP cobre G≈4–17).{3}</translation>
     </message>
   </context>
   <context>
@@ -91441,6 +91612,18 @@ Você pode tentar novamente — os arquivos já baixados serão ignorados.</tran
     <message>
       <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
       <translation>Baixa a versão do Gaia {0} deste nível: {1}. Cada arquivo substitui sua versão {2} assim que termina, então o nível continua funcionando enquanto isso.</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} instalado  ·  {1:.0f} MB em disco  —  clique em Atualizar para o Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  {1:.0f} MB em disco  ·  {2}/{3} arquivos</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>Parcial: {0}/{1} arquivos  ·  {2}{3:.0f} MB em disco  —  clique em Instalar para retomar</translation>
     </message>
   </context>
   <context>
@@ -100224,6 +100407,288 @@ estrela pulsante, mínimo para uma binária eclipsante).</translation>
     <message>
       <source>Close</source>
       <translation>Fechar</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Espectros estelares</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>Estrelas: {0}</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>Ordenar</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Brilho</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Temperatura</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>Cor (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Distância</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>Nome</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>Posição na imagem</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>Buscar nomes</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Tamanho</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>Linhas</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>Marca Hβ, [O III], Hα, [S II] e o tripleto de Ca II nos espectros.</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>Retículas</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Mapa</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>Comparar ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>Salvar JPG</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>Salvar PNG</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>Salvar página</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>Salva a colagem como está na tela: mesma ordem, busca, tamanho, zoom, linhas e retículas, com o mapa quando ele estiver visível.</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>Renderizando…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>Clique em uma estrela para abri-la; ☆ fixa a estrela para Comparar. Passe o mouse sobre uma estrela para encontrá-la no mapa, ou clique em um número no mapa para encontrar a estrela correspondente.</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>Nenhuma estrela corresponde à busca.</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>Fixar para Comparar</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>Desafixar</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>Estrela anterior</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>Próxima estrela</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fechar</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>Comprimento de onda (nm)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>Fluxo (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>Fluxo relativo</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>Fonte Gaia</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>Outros nomes</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>Tipo de objeto</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>Tipo espectral (catálogo)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (do XP)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (do XP)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (do XP)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>Estimada a partir da cor B−V do XP (Ballesteros 2012) sem correção de avermelhamento, então estrelas avermelhadas parecem mais frias. Acima de cerca de 12.000 K o B−V deixa de mudar, então estrelas mais quentes aparecem apenas como &gt; 12.000 K.</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>classe ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>Paralaxe</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} al</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>RA, Dec</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>Pico do espectro</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>Correspondência</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>a {0}″ do resultado da busca</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>Cor Gaia XP</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>A cor do espectro XP como o olho a percebe (CIE 1931, sRGB, sem o brilho), para comparar com a estrela na imagem.</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>Abrir no SIMBAD</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Escala</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>Pico = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>1 em 550 nm</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>Fluxo</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Limpar</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>Espectros: ESA/Gaia/DPAC, espectros XP amostrados do {0}. As temperaturas são estimativas a partir das cores XP.</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>Feito com o Seti Astro Suite Pro · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Espectros estelares</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>O recorte de cada estrela desta imagem ao lado do seu espectro Gaia XP, em uma página no seu navegador. A página ordena as estrelas, busca entre elas, abre uma em tamanho completo, compara espectros e salva a colagem como JPG ou PNG.</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>Estrelas nos resultados da busca</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>Estrelas Gaia XP mais brilhantes na imagem</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Estrelas nos resultados da busca: as estrelas identificadas pela busca que têm espectro XP.
+Mais brilhantes: todas as estrelas da biblioteca XP dentro da imagem, das mais brilhantes primeiro; as que a busca encontrou mantêm seus nomes.
+A biblioteca contém estrelas até cerca de G 17 (G 15 em uma biblioteca Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>Se houver mais, as mais brilhantes são mantidas.</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>Estrelas:</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>No máximo:</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>Abrir página</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>Execute Buscar primeiro.</translation>
     </message>
     <message>
       <source>Cancel</source>

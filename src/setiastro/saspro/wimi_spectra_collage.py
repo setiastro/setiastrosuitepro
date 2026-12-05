@@ -187,7 +187,11 @@ def attach_spectra(lib, stars: List[dict]) -> List[dict]:
     if not out:
         return []
 
-    mags = synth_jkc_matrix(np.vstack([s["flux"] for s in out]))
+    try:
+        rel = lib.release()            # None for a library mid-upgrade: DR3 terms
+    except Exception:
+        rel = None
+    mags = synth_jkc_matrix(np.vstack([s["flux"] for s in out]), release=rel)
     for st, (B, V, R) in zip(out, mags):
         st["B"], st["V"], st["R"] = _num(B), _num(V), _num(R)
         bv = st["B"] - st["V"] if st["B"] is not None and st["V"] is not None else None
@@ -313,26 +317,28 @@ def page_strings() -> Dict[str, str]:
         "empty": _t("No star matches the search."),
         "pin": _t("Pin for Compare"),
         "unpin": _t("Unpin"),
-        "prev": _t("Previous"),
-        "next": _t("Next"),
+        "prev": _t("Previous star"),
+        "next": _t("Next star"),
         "close": _t("Close"),
         "wl": _t("Wavelength (nm)"),
         "flux": _t("Flux (W m⁻² nm⁻¹)"),
         "flux_rel": _t("Relative flux"),
         "gaia_source": _t("Gaia source"),
         "other_names": _t("Other names"),
-        "simbad_type": _t("Type"),
+        "simbad_type": _t("Object type"),
         "sp_simbad": _t("Spectral type (catalog)"),
         "v_xp": _t("V (from XP)"),
         "bv_xp": _t("B−V (from XP)"),
         "vr_xp": _t("V−R (from XP)"),
         "teff": _t("Temperature"),
         "teff_note": _t("Estimated from the XP B−V colour (Ballesteros 2012) with no reddening "
-                        "correction, so reddened stars read cooler. Above about 12,000 K B−V "
+                        "correction, so reddened stars read cooler. Above about 12,000 K, B−V "
                         "stops changing, so hotter stars only show as > 12,000 K."),
         "cls_est": _t("class ≈ {0}"),
         "parallax": _t("Parallax"),
         "distance": _t("Distance"),
+        "ly": _t("{0} ly"),
+        "radec": _t("RA, Dec"),
         "pos_image": _t("Position in the image"),
         "peak": _t("Spectrum peak"),
         "match": _t("Match"),
@@ -416,7 +422,14 @@ def build_page(stars: List[dict], rgb: np.ndarray, *, image_name: str = "",
     js = js.replace("</", "<\\/")
     title = page_strings()["title"] + (f" · {image_name}" if image_name else "")
     title = title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return _PAGE.replace("__TITLE__", title).replace("__DATA__", js)
+    try:   # the UI language, so the browser picks the right CJK glyphs and hyphenation
+        from setiastro.saspro.i18n import get_current_language
+        lang = re.sub(r"[^A-Za-z\-]", "", str(get_current_language() or "en")) or "en"
+    except Exception:
+        lang = "en"
+    rtl = ' dir="rtl"' if lang.split("-")[0].lower() in ("ar", "fa", "he", "ur") else ""
+    return (_PAGE.replace('<html lang="en">', f'<html lang="{lang}"{rtl}>', 1)
+            .replace("__TITLE__", title).replace("__DATA__", js))
 
 
 # ── settings dialog ────────────────────────────────────────────────────────────
@@ -447,7 +460,7 @@ class StarSpectraDialog(QDialog):
             "Stars in the search results: the stars the search named that have an XP spectrum.\n"
             "Brightest: every star in the XP library inside the image, brightest first; those the "
             "search found still carry their names.\n"
-            "The library holds stars down to about G 15."))
+            "The library holds stars down to about G 17 (G 15 in a Gaia DR3 library)."))
         self.max_spin = QSpinBox()
         self.max_spin.setRange(1, 500)
         self.max_spin.setToolTip(self.tr("The brightest stars are kept when there are more."))
@@ -472,6 +485,7 @@ class StarSpectraDialog(QDialog):
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
                               | QDialogButtonBox.StandardButton.Cancel)
         bb.button(QDialogButtonBox.StandardButton.Ok).setText(self.tr("Open Page"))
+        bb.button(QDialogButtonBox.StandardButton.Cancel).setText(self.tr("Cancel"))   # no qtbase .qm is loaded
         bb.accepted.connect(self._accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -518,7 +532,7 @@ button:disabled{opacity:.45;cursor:default}
 #mapwrap{padding:14px 18px 0}
 .map{position:relative;display:inline-block;max-width:100%;vertical-align:top}
 .map img{display:block;max-width:100%;max-height:46vh;border-radius:8px;border:1px solid var(--line)}
-.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;direction:ltr}
 .mk circle{fill:none;stroke:rgba(94,200,255,.85);stroke-width:1.4px;vector-effect:non-scaling-stroke}
 .mk text{fill:#e9f6ff;paint-order:stroke;stroke:rgba(0,0,0,.85);stroke-width:3px;vector-effect:non-scaling-stroke;font-family:system-ui,sans-serif;cursor:pointer}
 .mk{cursor:pointer}
@@ -566,6 +580,7 @@ footer{color:#6f7787;font-size:12px;padding:6px 18px 26px}
 table{border-collapse:collapse;margin-top:12px;font-size:13px;width:100%}
 td{padding:3px 10px 3px 0;vertical-align:top}
 td:first-child{color:var(--dim);white-space:nowrap;width:1%}
+[dir=rtl] td{padding:3px 0 3px 10px;text-align:right}
 a{color:var(--acc)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
 .legend span{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
@@ -621,6 +636,8 @@ const LINES = [[486.1, "Hβ"], [500.7, "[O III]"], [656.3, "Hα"], [671.6, "[S I
 const CMP = ["#5ec8ff", "#ffb454", "#7ee787", "#ff7b9c", "#c792ea", "#f2e05e", "#56d4bc", "#ff9e64", "#9fb8ff", "#e6e6e6"];
 const DPR = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const RTL = document.documentElement.dir === "rtl";   // Arabic UI
+const iso = p => (RTL ? p.map(x => "\u2068" + x + "\u2069") : p);   // each item keeps its own direction
 const SVGNS = "http://www.w3.org/2000/svg";
 
 for (const s of ST) {
@@ -762,8 +779,8 @@ function metaLine(s) {
   if (s.G != null) p.push(`G ${s.G.toFixed(2)}`);
   if (s.sp) p.push(s.sp);
   const t = teffText(s); if (t) p.push(t);
-  if (s.ly) p.push(`${NF0.format(s.ly)} ly`);
-  return p.join(" · ");
+  if (s.ly) p.push(fmt(S.ly, NF0.format(s.ly)));
+  return iso(p).join(" · ");
 }
 function hms(ra) { let h = ra / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = Math.floor(m), ss = (m - mm) * 60;
   if (ss >= 59.995) { ss = 0; mm++; } if (mm >= 60) { mm = 0; hh = (hh + 1) % 24; }
@@ -771,7 +788,7 @@ function hms(ra) { let h = ra / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = 
 function dms(dec) { const sg = dec < 0 ? "−" : "+"; let d = Math.abs(dec), dd = Math.floor(d), m = (d - dd) * 60, mm = Math.floor(m), ss = (m - mm) * 60;
   if (ss >= 59.95) { ss = 0; mm++; } if (mm >= 60) { mm = 0; dd++; }
   return `${sg}${String(dd).padStart(2, "0")}° ${String(mm).padStart(2, "0")}′ ${ss.toFixed(1).padStart(4, "0")}″`; }
-const subtitle = n => [M.image, fmt(S.sub_stars, n), `${M.release} XP`, M.made].filter(Boolean).join("  ·  ");
+const subtitle = n => iso([M.image, fmt(S.sub_stars, n), `${M.release} XP`, M.made].filter(Boolean)).join("  ·  ");
 
 // ── header ────────────────────────────────────────────────────────────────────
 $("h1").textContent = S.title;
@@ -958,7 +975,7 @@ function renderDetail() {
   const add = (k, v, href, tip) => {
     if (v == null || v === "") return;
     const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
-    a.textContent = k;
+    a.textContent = k; b.dir = "auto";   // numbers and Latin stay LTR on an RTL page (−0.295, 388 nm)
     if (href) { const l = document.createElement("a"); l.href = href; l.target = "_blank"; l.rel = "noopener"; l.textContent = v; b.appendChild(l); }
     else b.textContent = v;
     if (tip) tr.title = tip;
@@ -974,8 +991,8 @@ function renderDetail() {
   add(S.vr_xp, s.V != null && s.R != null ? (s.V - s.R).toFixed(3) : null);
   add(S.teff, teffText(s) + (s.cls ? `   (${fmt(S.cls_est, s.cls)})` : ""), null, S.teff_note);
   add(S.parallax, s.plx ? `${s.plx.toFixed(3)} mas` : null);
-  add(S.distance, s.ly ? `${NF0.format(s.ly)} ly` : null);
-  add("RA, Dec", `${hms(s.ra)}   ${dms(s.dec)}`);
+  add(S.distance, s.ly ? fmt(S.ly, NF0.format(s.ly)) : null);
+  add(S.radec, `${hms(s.ra)}   ${dms(s.dec)}`);
   add(S.pos_image, `x ${NF0.format(s.x)}   y ${NF0.format(s.y)}`);
   add(S.peak, s.peak != null ? `${s.peak} nm` : null);
   add(S.match, s.sep != null ? fmt(S.match_sep, s.sep.toFixed(2)) : null);
@@ -999,8 +1016,8 @@ document.addEventListener("keydown", e => {
   if (!$("cv").hidden && e.key === "Escape") { closeCompare(); return; }
   if (cur >= 0) {
     if (e.key === "Escape") closeDetail();
-    else if (e.key === "ArrowRight") stepDetail(1);
-    else if (e.key === "ArrowLeft") stepDetail(-1);
+    else if (e.key === "ArrowRight") stepDetail(RTL ? -1 : 1);   // RTL: Next sits on the left
+    else if (e.key === "ArrowLeft") stepDetail(RTL ? 1 : -1);
     return;
   }
   if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }

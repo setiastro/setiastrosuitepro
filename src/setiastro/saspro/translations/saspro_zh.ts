@@ -13665,6 +13665,10 @@ Lite：更小更快，细节略少。</translation>
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>请先打开图像（文件 &gt; 打开，或将文件拖到 SASpro 上），然后单击其窗口使其成为当前图像，再重新打开 Cosmic Clarity。</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>AI 每次处理的图块大小，单位为像素。越大 = 接缝越少；4 GB GPU 可尝试 128 或 192。默认为 512（使用 DirectML 时为 256；无论此处设置多少，DirectML 最多只用 256）。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -42635,6 +42639,46 @@ an installed astrometric band (Gaia Local Library...).</source>
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>未加载图像。请关闭 设置，然后单击 加载图像文件 或 从视图加载。</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星光谱</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>将本图像中每颗星的裁切图与其 Gaia XP 光谱并排，显示在网页浏览器的页面中；该页面可对恒星排序和比较，并将拼贴图保存为 JPG 或 PNG。需要已解析的图像和 Gaia XP 库。</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>恒星光谱拼贴图…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>状态：恒星光谱已在网页浏览器中打开。</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>恒星光谱会显示每颗星的 Gaia XP 光谱，但尚未安装 Gaia XP 库。</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>已安装的 Gaia XP 库中没有位于此图像内的恒星。</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>搜索结果中的恒星在已安装的 Gaia XP 库中都没有光谱；该库包含暗至约 G 17 的恒星（Gaia DR3 库为 G 15）。</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>无法生成恒星光谱页面：{0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>显示最亮的恒星</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>改为显示图像中最亮的 Gaia XP 恒星，搜索找到的恒星会标注名称。</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -48462,6 +48506,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>处理前在图像周围添加、处理后再裁掉的镜像边框（像素），使边缘的星点被干净地去除。默认为 64。</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>模型每次处理的分块大小（像素）。越大 = 接缝越少。默认为 1024（使用 DirectML 时为 512；无论此处设置多少，DirectML 最多只用 256）。</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -52596,6 +52644,42 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
       <translation>Gaia DR3 邻域文件。邻域浏览器仅在安装 Gaia DR4 的“明亮”分组之前使用此文件，该分组本身即包含近邻恒星；安装后即可移除此文件。</translation>
     </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>{0:.0f} MB  （{1} 个文件）</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>{0:.0f} MB  （1 个文件）</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>从 G 4 到 G 8 的明亮参考星，数以万计。更亮的恒星会使 Gaia 探测器饱和，其 XP 颜色不准确，因此未收录；织女星、天狼星、大角星和参宿七根本没有 XP 光谱。</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>适合长曝光窄带拍摄的深度覆盖。</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>适合长曝光窄带拍摄的超深度覆盖。</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>极深  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>适用于长焦距和大口径，此时窄视场中较亮的恒星很少。Gaia DR4 新增。</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>最大深度  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>本库的暗端极限，适用于窄视场的大口径。这么暗的 XP 光谱噪声较大。Gaia DR4 新增。</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -53326,6 +53410,81 @@ Useful for keeping large files off your system drive.</source>
         &lt;p style="color:#556; font-size:10px;"&gt;
         作者：Franklin Marek / www.setiastro.com&lt;/p&gt;
         </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>例如 RR Lyrae、HD 209458、HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>输入恒星名称或星表编号，然后按 Enter 或单击“查询”。Gaia DR4 XP 库覆盖 G ≈ 4–17：更亮的恒星（织女星、天狼星、奎宿九）和更暗的恒星都不在其中。</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>输入 Gaia source_id…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP 光谱库&lt;/h3&gt;
+        &lt;p&gt;经过校准的 Gaia BP/RP 光谱（336–1020 nm，343 个点，步长 2 nm），来自 Gaia Data Release 4，存储在紧凑的压缩 SQLite 数据库中：从 &lt;b&gt;G 4 到 G 17&lt;/b&gt; 共 1.547 亿颗恒星。&lt;/p&gt;
+        &lt;p&gt;DR4 以基函数系数的形式发布 XP 光谱，由 DPAC 校准。SASpro 使用 GaiaXPy 3.0.0 将其采样到自己的波长网格上，仅包含流量：光谱不带逐采样点误差。&lt;/p&gt;
+        &lt;p&gt;亮于 G≈4 的恒星会使 Gaia 探测器饱和。与 Hipparcos 相比，它们的 XP 颜色偏蓝 0.06–0.7 mag，因此未收录；最亮的恒星（织女星、天狼星、大角星、参宿七、参宿四）根本没有 XP 光谱。“极深”和“最大深度”组（G 15–17）为 DR4 新增。&lt;/p&gt;
+        &lt;p&gt;从 Gaia DR3 安装的组仍可继续使用。仍包含 DR3 文件的组会显示&lt;b&gt;更新&lt;/b&gt;按钮，该按钮会下载 DR4 文件，并在每个文件下载完成后立即将其换入。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0（用于对 DR4 XP 光谱进行采样）：doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作者：Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>安装 Gaia DR4 XP 光谱库文件，用于离线颜色校准。SASpro 会先检查这些文件，再访问在线 Gaia 存档。中断的下载会自动续传——只需再次单击“安装”。显示“更新”的层级包含 Gaia DR3 文件；“更新”会将其替换为对应的 DR4 版本。</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>在 {1} 的 {0:.0f}" 内未找到光谱。请尝试 RA/Dec 模式或直接使用 source_id。注意：亮于 G 4 的恒星不在 Gaia DR4 XP 库中。</translation>
     </message>
   </context>
   <context>
@@ -73377,6 +73536,10 @@ Click Calculate SNR.</source>
       <source>Image: {0}</source>
       <translation>图像：{0}</translation>
     </message>
+    <message>
+      <source>Object SNR</source>
+      <translation>天体 SNR</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -79267,6 +79430,10 @@ Overwrite yours? (No keeps yours and skips those.)</source>
       <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
       <translation>Gaia {0} 中没有此恒星的 XP 光谱。XP 光谱大致覆盖 G ≈ 2.2–15；大多数邻域矮星更暗。</translation>
     </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>Gaia {0} 中没有此恒星的 XP 光谱。XP 库覆盖 G ≈ 4–17（DR3：2.2–15）；大多数邻域矮星更暗。</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -83081,6 +83248,10 @@ RA {6:.6f}°   Dec {7:.6f}°
     <message>
       <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
       <translation>Gaia {1} {0} 的 60" 内没有 SIMBAD 天体。大多数暗弱的邻域矮星不在 SIMBAD 中。</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>真实颜色：{0:,}/{1:,} 颗 Gaia 恒星具有 XP 光谱（{2:.0%}）。灰色 = 无光谱（Gaia DR4 XP 库覆盖 G≈4–17）。{3}</translation>
     </message>
   </context>
   <context>
@@ -91296,6 +91467,18 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
       <translation>下载此层级的 Gaia {0} 版本：{1}。每个文件下载完成后即替换其 {2} 版本，因此该层级在此期间仍可正常使用。</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>已安装 Gaia {0}  ·  磁盘上 {1:.0f} MB  ——  单击“更新”获取 Gaia {2}：{3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  磁盘上 {1:.0f} MB  ·  {2}/{3} 个文件</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>部分：{0}/{1} 个文件  ·  磁盘上 {2}{3:.0f} MB  ——  单击“安装”以继续</translation>
     </message>
   </context>
   <context>
@@ -99991,6 +100174,288 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Close</source>
       <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星光谱</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>{0} 颗星</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>排序</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>亮度</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>温度</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>色指数 (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>距离</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>名称</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>图像中的位置</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>搜索名称</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>大小</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>缩放</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>谱线</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>在光谱上标出 Hβ、[O III]、Hα、[S II] 和 Ca II 三重线。</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>十字线</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>位置图</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>比较 ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>保存 JPG</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>保存 PNG</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>保存页面</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>按当前显示的样子保存拼贴图：排序、搜索、大小、缩放、谱线和十字线均与显示相同；位置图显示时也会一并保存。</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>正在渲染…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>单击一颗星可将其打开；☆ 可将其加入比较。将鼠标悬停在一颗星上可在位置图中找到它，或单击位置图上的编号找到对应的星。</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>没有与搜索匹配的星。</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>加入比较</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>移出比较</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>上一颗星</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>下一颗星</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>波长 (nm)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>通量 (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>相对通量</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>Gaia 源</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>其他名称</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>天体类型</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>光谱型 (星表)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (XP 合成)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (XP 合成)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (XP 合成)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>由 XP 的 B−V 色指数估算（Ballesteros 2012），未作红化改正，因此受红化的恒星温度会显得偏低。高于约 12,000 K 时 B−V 不再随温度变化，因此更热的恒星只显示为 &gt; 12,000 K。</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>光谱型 ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>视差</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} 光年</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>赤经、赤纬</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>光谱峰值</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>匹配</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>与搜索结果相距 {0}″</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>Gaia XP 颜色</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>XP 光谱在人眼看来的颜色（CIE 1931、sRGB，已去除亮度），用于与图像中的这颗星对比。</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>在 SIMBAD 中打开</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>归一化</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>峰值 = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>550 nm 处为 1</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>通量</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>光谱：ESA/Gaia/DPAC，{0} XP 采样光谱。温度是根据 XP 颜色估算的值。</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>由 Seti Astro Suite Pro 制作 · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星光谱</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>将本图像中每颗星的裁切图与其 Gaia XP 光谱并排，显示在网页浏览器的页面中。该页面可对恒星排序和搜索、放大查看单颗星、比较光谱，并将拼贴图保存为 JPG 或 PNG。</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>搜索结果中的恒星</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>图像中最亮的 Gaia XP 恒星</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>搜索结果中的恒星：搜索找到的、具有 XP 光谱的恒星。
+最亮的恒星：图像范围内 XP 库中的所有恒星，从最亮的开始；搜索找到的恒星仍显示其名称。
+该库包含暗至约 G 17 的恒星（Gaia DR3 库为 G 15）。</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>数量更多时，保留最亮的恒星。</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>恒星：</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>最多：</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>打开页面</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>请先运行 搜索。</translation>
     </message>
     <message>
       <source>Cancel</source>
