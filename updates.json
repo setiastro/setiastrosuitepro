@@ -1,10 +1,10 @@
 {
-  "version": "2.1.4",
+  "version": "2.2.0",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.4/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.4/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.4/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.1.4/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.1.4\nA new Process Console shows what each tool is doing and the values it calculated, and messages now point at the control they mean and offer their fixes as buttons. Six tools that quietly dropped to 8 bits now keep full 32-bit precision. What's In My Image is rebuilt around one search across 69 catalogs, merged into one row per object, and 2,940 new objects reach What's In My Sky and the Sky Chart. The Magnitude tool is one click, with Gaia XP magnitudes calibrated on standard stars, Continuum Subtract calibrates on Gaia XP spectra, and the Perfect Palette Picker builds a print-sized Pop Art Collage of all 18 palettes. The Lunar Solver and 3D Projection colour the Moon by height with contour lines, GPU integration fits its bands to the card's free memory, Quick Stack gets compiled GPU kernels on Apple Silicon, the FITS Header Editor no longer writes to your file without Save, and macOS uses Qt's own file dialogs so large selections arrive complete. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.2.0\nGaia DR4 is out and in SASpro. The Gaia Local Library installs 154.7 million XP spectra down to G 17 and 2.0 billion stars for astrometry, and DR3 tiers keep working, each with an Update button. What's In My Image gets a Star Spectra page that sets each star's cutout beside its Gaia XP spectrum, with sorting, a map, spectrum comparison and JPG/PNG export. Cosmic Clarity Sharpen, Denoise and Dark Star leave far fewer tile seams, and aberration correction no longer puts bright blocks over dark nebulae. The Stacking Suite sorts frames and masters where they belong, checks your settings before each run, and has re-laid-out tabs. The AAVSO export transforms colour photometry to standard B, V and R, projects keep their plate solutions when reopened and count images as they open and save, Levels draws its curve over the histogram, and RC-Astro NoiseXTerminator's Frequency mode works again. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
