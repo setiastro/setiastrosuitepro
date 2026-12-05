@@ -53,6 +53,14 @@ SAQ_VERSION = 1
 HEADER_BYTES = 128
 ALIGN = 64
 
+# The Gaia release a layer's stars came from ('DR4', or 'DR3+DR4' from a
+# library caught mid-update), ASCII and NUL-padded, in header bytes that files
+# written before 2026-12 left zero. Not a format change: older SASpro never
+# reads these bytes, and an untagged file reads as release None
+# (gaia_quad_builder.layer_staleness says what that means).
+_RELEASE_OFF = 96
+_RELEASE_LEN = 8
+
 # Codes are stored quantised to uint16 over [CODE_LO, CODE_HI] -> 2.3e-5 per
 # step, far finer than any tolerance we ever apply.
 _CODE_SPAN = CODE_HI - CODE_LO
@@ -252,6 +260,20 @@ def clear_quad_library_dir_override():
 
 # ── writing ──────────────────────────────────────────────────────────────────
 
+def pending_layer_path(path: Path) -> Path:
+    """
+    Where a rebuilt layer waits when its old file could not be replaced.
+
+    Windows refuses to replace a file while any process has it memory-mapped:
+    a second SASpro window, or a blind solve during the build. The finished
+    layer is then parked as <name>.saq.new and QuadIndexLibrary._open swaps it
+    in the next time the library opens (the same pattern as the Gaia library's
+    Update downloads).
+    """
+    path = Path(path)
+    return path.with_name(path.name + ".new")
+
+
 def _align(n: int) -> int:
     return (n + ALIGN - 1) // ALIGN * ALIGN
 
@@ -280,7 +302,8 @@ def write_saq(path: Path,
               codes: np.ndarray,
               refs: np.ndarray,
               nbins: int,
-              epoch: float = EPOCH_JYEAR) -> Path:
+              epoch: float = EPOCH_JYEAR,
+              release: Optional[str] = None) -> Path:
     """
     Write one layer. `keys` must already be sorted ascending, with `codes` and
     `refs` in the same order.
@@ -316,6 +339,9 @@ def write_saq(path: Path,
                      CODE_LO, CODE_HI, BIN_TOL, layer.gmag_limit, float(epoch))
     struct.pack_into("<QQ", hdr, 48, n_stars, n_quads)
     struct.pack_into("<QQQQ", hdr, 64, off_stars, off_keys, off_codes, off_refs)
+    if release:
+        tag = str(release).encode("ascii", "replace")[:_RELEASE_LEN]
+        hdr[_RELEASE_OFF:_RELEASE_OFF + len(tag)] = tag
 
     tmp = path.with_suffix(".saq.tmp")
     with open(tmp, "wb") as f:
@@ -334,11 +360,30 @@ def write_saq(path: Path,
         f.seek(total - 1)
         f.write(b"\0")
 
-    os.replace(tmp, path)
+    pending = pending_layer_path(path)
+    try:
+        os.replace(tmp, path)
+    except PermissionError:
+        # The old layer is mapped (another SASpro window, or a solve running):
+        # park the new one for QuadIndexLibrary._open to swap in.
+        if not path.exists():
+            raise
+        os.replace(tmp, pending)
+        return pending
+    # An earlier rebuild that was still waiting is superseded by this one.
+    try:
+        pending.unlink()
+    except FileNotFoundError:
+        pass
     return path
 
 
 # ── reading ──────────────────────────────────────────────────────────────────
+
+def _release_tag(hdr: bytes) -> Optional[str]:
+    raw = bytes(hdr[_RELEASE_OFF:_RELEASE_OFF + _RELEASE_LEN]).split(b"\0", 1)[0]
+    return raw.decode("ascii", "replace") or None
+
 
 def read_saq_header(path: Path) -> Optional[dict]:
     """
@@ -357,7 +402,8 @@ def read_saq_header(path: Path) -> Optional[dict]:
         n_stars, n_quads = struct.unpack_from("<QQ", hdr, 48)
         epoch = struct.unpack_from("<f", hdr, 40)[0]
         return dict(version=int(ver), layer=int(layer_idx), n_stars=int(n_stars),
-                    n_quads=int(n_quads), epoch=float(epoch))
+                    n_quads=int(n_quads), epoch=float(epoch),
+                    release=_release_tag(hdr))
     except Exception:
         return None
 
@@ -385,6 +431,7 @@ class QuadLayer:
         (self.code_lo, self.code_hi, self.bin_tol,
          self.gmag_limit, self.epoch) = struct.unpack_from("<fffff", hdr, 24)
         self.n_stars, self.n_quads = struct.unpack_from("<QQ", hdr, 48)
+        self.release = _release_tag(hdr)             # None: built before tagging
         o_s, o_k, o_c, o_r = struct.unpack_from("<QQQQ", hdr, 64)
 
         n_s, n_q = int(self.n_stars), int(self.n_quads)
@@ -497,7 +544,16 @@ class QuadIndexLibrary:
     def _open(self):
         for d in QUAD_LAYER_DEFS:
             p = self._dir / d.filename
-            if d.index in self._layers or not p.exists():
+            if d.index in self._layers:
+                continue
+            new = pending_layer_path(p)
+            if new.exists():
+                try:
+                    os.replace(new, p)          # a rebuild that was waiting
+                    print(f"[QuadIndexLibrary] swapped in rebuilt {p.name}")
+                except OSError:
+                    pass                        # still mapped elsewhere: next open
+            if not p.exists():
                 continue
             try:
                 self._layers[d.index] = QuadLayer(p)

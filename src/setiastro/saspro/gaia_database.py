@@ -6752,7 +6752,12 @@ class GaiaDatabaseDialog(QDialog):
             from setiastro.saspro.gaia_quad_tab import BlindSolveIndexTab
             self._quad_tab = BlindSolveIndexTab()
             self._quad_tab.library_changed.connect(self.library_changed.emit)
-            tabs.addTab(self._quad_tab, self.tr("Blind Solve Index"))
+            self._quad_tab_index = tabs.addTab(self._quad_tab, self.tr("Blind Solve Index"))
+            # ⚠ on the tab while layers are built from an older Gaia release
+            # (its first refresh ran in its constructor, before this connect)
+            self._quad_tab.stale_changed.connect(self._mark_quad_tab)
+            s = self._quad_tab.stale_summary()
+            self._mark_quad_tab(s[0] if s else 0)
         except Exception as e:
             print(f"[GaiaDatabaseDialog] Blind Solve Index tab unavailable: {e}")
             self._quad_tab = None
@@ -7308,7 +7313,8 @@ class GaiaDatabaseDialog(QDialog):
                         "next time SASpro starts.").format(len(pending)))
 
         if ok:
-            QMessageBox.information(self, self.tr("Install Complete"), msg)
+            if not self._offer_quad_rebuild(msg):
+                QMessageBox.information(self, self.tr("Install Complete"), msg)
             return
         from setiastro.saspro.widgets.action_prompt import Action, ask_action
         choice = ask_action(
@@ -7324,6 +7330,45 @@ class GaiaDatabaseDialog(QDialog):
             self._on_install(key, kind)
         elif choice == "browse":
             self._on_browse(key, kind)
+
+    def _mark_quad_tab(self, n_stale: int):
+        i = getattr(self, "_quad_tab_index", -1)
+        if i < 0:
+            return
+        self._tabs.setTabText(i, self.tr("Blind Solve Index") + ("  ⚠" if n_stale else ""))
+        self._tabs.setTabToolTip(i, self.tr(
+            "Some layers were built from an older Gaia release than the catalog now "
+            "installed. Open this tab to rebuild them.") if n_stale else "")
+
+    def _offer_quad_rebuild(self, msg: str) -> bool:
+        """
+        After an install or Update finishes: when built blind-solve layers now
+        come from an older Gaia release than the catalog (DR3 layers after a
+        DR4 update), the completion message offers the rebuild. Asked once per
+        dialog session; the tab keeps its ⚠ either way. True when it showed
+        the message itself.
+        """
+        qt = getattr(self, "_quad_tab", None)
+        if qt is None or getattr(self, "_quad_rebuild_offered", False):
+            return False
+        summary = qt.stale_summary()
+        if not summary:
+            return False
+        self._quad_rebuild_offered = True
+        from setiastro.saspro.widgets.action_prompt import Action, ask_action
+        text = msg + "\n\n" + self.tr(
+            "Your blind-solve index ({0} layer(s)) was built from Gaia {1}. Rebuild it "
+            "from the Gaia {2} catalog now installed?").format(*summary)
+        choice = ask_action(
+            self, self.tr("Install Complete"), text,
+            [Action("rebuild", self.tr("Rebuild Index"), "recommended",
+                    self.tr("Opens the Blind Solve Index tab and rebuilds those layers from "
+                            "the Gaia data on this computer. Nothing is downloaded."))],
+            icon="info", cancel_label=self.tr("Later"))
+        if choice == "rebuild":
+            self._tabs.setCurrentWidget(qt)
+            qt.rebuild_stale()
+        return True
 
     def _on_cancelled(self, key: str, kind: str = "spectral"):
         rows = self._rows_dict(kind)

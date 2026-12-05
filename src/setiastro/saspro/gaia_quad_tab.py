@@ -19,7 +19,7 @@ import os
 import shutil
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal as _Signal
 from PyQt6.QtWidgets import (
@@ -30,7 +30,7 @@ from PyQt6.QtWidgets import (
 
 from setiastro.saspro.gaia_quad_builder import default_workers as _default_workers
 from setiastro.saspro.gaia_quad_index import (
-    QUAD_LAYER_DEFS, QuadLayerDef, fmt_size, read_saq_header,
+    QUAD_LAYER_DEFS, QuadLayerDef, fmt_size, pending_layer_path, read_saq_header,
     get_quad_library_dir, set_quad_library_dir, refresh_quad_library,
     close_quad_library,
 )
@@ -193,6 +193,13 @@ class _QuadRowWidget(QFrame):
         self._warn.setVisible(bool(d.warning))
         info.addWidget(self._warn)
 
+        # Built from an older Gaia release than the catalog now installed.
+        self._stale = QLabel("")
+        self._stale.setStyleSheet("font-size:11px; color:#ddaa44; border:none;")
+        self._stale.setWordWrap(True)
+        self._stale.setVisible(False)
+        info.addWidget(self._stale)
+
         self._stats = QLabel("")
         self._stats.setStyleSheet("font-size:11px; color:#6688aa; border:none;")
         self._stats.setWordWrap(True)
@@ -242,15 +249,31 @@ class _QuadRowWidget(QFrame):
         return self._chk.isChecked()
 
     def set_state(self, built: bool, buildable: bool, detail: str, size: int = 0,
-                  hdr: Optional[dict] = None):
+                  hdr: Optional[dict] = None,
+                  stale: Optional[Tuple[str, str]] = None,
+                  pending: bool = False):
+        stale = stale if built else None
+        pending = pending and built
+        self._stale.setVisible(bool(stale) or pending)
+        if pending:
+            self._stale.setText(self.tr(
+                "⚠  Rebuilt, but the old layer file is still in use, so blind solves "
+                "keep using it for now. Close any other SASpro window, or restart "
+                "SASpro, to switch to the new one."))
+        elif stale:
+            self._stale.setText(self.tr(
+                "⚠  Built from Gaia {0}; the installed catalog is now Gaia {1}. "
+                "Rebuild this layer to use it.").format(*stale))
         if built:
-            self._dot.setStyleSheet("color:#44cc66; font-size:14px;")
+            self._dot.setStyleSheet("color:#ddaa44; font-size:14px;" if stale or pending else
+                                    "color:#44cc66; font-size:14px;")
             # Once a layer exists, report what it actually holds rather than
             # the estimate above it -- the estimate is a projection, the
             # header is the truth.
             if hdr:
                 self._stats.setText(
-                    self.tr("Built  ·  {0:,} quads from {1:,} stars  ·  {2} on disk  ·  epoch {3:.1f}").format(hdr['n_quads'], hdr['n_stars'], fmt_size(size), hdr['epoch']))
+                    self.tr("Built  ·  {0:,} quads from {1:,} stars  ·  {2} on disk  ·  epoch {3:.1f}").format(hdr['n_quads'], hdr['n_stars'], fmt_size(size), hdr['epoch'])
+                    + (f"  ·  Gaia {hdr['release']}" if hdr.get("release") else ""))
             else:
                 self._stats.setText(self.tr("Built  ·  {0} on disk").format(fmt_size(size))
                                     if size else self.tr("Built"))
@@ -291,11 +314,13 @@ class _QuadRowWidget(QFrame):
 
 class BlindSolveIndexTab(QWidget):
     library_changed = _Signal()
+    stale_changed = _Signal(int)        # layers built from an older Gaia release
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._rows: Dict[int, _QuadRowWidget] = {}
         self._worker: Optional[QuadBuildWorker] = None
+        self._stale: Dict[int, Tuple[str, str]] = {}
         self._build_ui()
         self.refresh()
 
@@ -324,6 +349,24 @@ class BlindSolveIndexTab(QWidget):
         self._src_lbl.setWordWrap(True)
         self._src_lbl.setStyleSheet("font-size:11px; color:#6688aa;")
         root.addWidget(self._src_lbl)
+
+        # Shown when built layers come from an older Gaia release than the
+        # catalog now installed (the user updated DR3 -> DR4 after building).
+        self._stale_box = QWidget()
+        srow = QHBoxLayout(self._stale_box)
+        srow.setContentsMargins(0, 0, 0, 0)
+        self._stale_lbl = QLabel("")
+        self._stale_lbl.setWordWrap(True)
+        self._stale_lbl.setStyleSheet("font-size:11px; color:#ddaa44;")
+        srow.addWidget(self._stale_lbl, stretch=1)
+        b_stale = QPushButton(self.tr("Rebuild These"))
+        b_stale.setToolTip(self.tr(
+            "Rebuilds the layers marked ⚠ from the Gaia catalog already on this "
+            "computer. Nothing is downloaded."))
+        b_stale.clicked.connect(self.rebuild_stale)
+        srow.addWidget(b_stale)
+        self._stale_box.setVisible(False)
+        root.addWidget(self._stale_box)
 
         drow = QHBoxLayout()
         drow.addWidget(QLabel(self.tr("Index folder:")))
@@ -410,15 +453,26 @@ class BlindSolveIndexTab(QWidget):
         return a, x
 
     def refresh(self):
-        from setiastro.saspro.gaia_quad_builder import open_source
+        from setiastro.saspro.gaia_quad_builder import layer_staleness, open_source
 
         d = get_quad_library_dir()
         self._dir_lbl.setText(str(d))
 
         astro, xp = self._source_dirs()
         source, info = open_source(astro, xp)
-        if source is not None:
-            source.close()
+        stale: Dict[int, Tuple[str, str]] = {}
+        try:
+            for x in QUAD_LAYER_DEFS:
+                p = self._effective_path(d / x.filename)
+                if p.exists():
+                    s = layer_staleness(x, p, source)
+                    if s:
+                        stale[x.index] = s
+        except Exception as e:
+            print(f"[BlindSolveIndexTab] release check failed: {e}")
+        finally:
+            if source is not None:
+                source.close()
 
         depth = info.depth
         if depth <= 0:
@@ -434,7 +488,8 @@ class BlindSolveIndexTab(QWidget):
         built = 0
         tot_quads = tot_stars = tot_bytes = 0
         for x in QUAD_LAYER_DEFS:
-            p = d / x.filename
+            p = self._effective_path(d / x.filename)
+            pending = p.name.endswith(".new")
             is_built = p.exists()
             built += is_built
             can = depth >= x.gmag_limit - 1e-6
@@ -450,7 +505,17 @@ class BlindSolveIndexTab(QWidget):
                 if hdr:
                     tot_quads += int(hdr.get("n_quads", 0) or 0)
                     tot_stars += int(hdr.get("n_stars", 0) or 0)
-            self._rows[x.index].set_state(is_built, can, detail, size, hdr)
+            self._rows[x.index].set_state(is_built, can, detail, size, hdr,
+                                          stale.get(x.index), pending)
+
+        self._stale = stale
+        summary = self.stale_summary()
+        if summary:
+            self._stale_lbl.setText(self.tr(
+                "⚠  {0} built layer(s) come from Gaia {1}, but the installed catalog "
+                "is now Gaia {2}. Rebuild them so blind solves use it.").format(*summary))
+        self._stale_box.setVisible(bool(summary))
+        self.stale_changed.emit(len(stale))
 
         if built:
             self._status.setText(
@@ -458,6 +523,27 @@ class BlindSolveIndexTab(QWidget):
         else:
             self._status.setText(
                 self.tr("0/{0} layers built  ·  blind solving is unavailable until at least one layer is built").format(len(QUAD_LAYER_DEFS)))
+
+    @staticmethod
+    def _effective_path(p: Path) -> Path:
+        """The file a layer will be once the library next opens: a rebuild
+        still waiting for its old file to be released (.saq.new), else the
+        layer itself."""
+        new = pending_layer_path(p)
+        return new if new.exists() else p
+
+    def stale_summary(self) -> Optional[Tuple[int, str, str]]:
+        """(layers, built-from release(s), installed release(s)) for the layers
+        built from an older Gaia release than the catalog now installed."""
+        if not self._stale:
+            return None
+        olds = sorted({s[0] for s in self._stale.values()})
+        news = sorted({s[1] for s in self._stale.values()})
+        return len(self._stale), "/".join(olds), "/".join(news)
+
+    def rebuild_stale(self):
+        if self._stale:
+            self._start(sorted(self._stale))
 
     # ── build ────────────────────────────────────────────────────────────
 
@@ -517,6 +603,11 @@ class BlindSolveIndexTab(QWidget):
         astro, xp = self._source_dirs()
         out = get_quad_library_dir()
         nw = int(self._spin_workers.value())
+        # Unmap the layers first: Windows will not replace a mapped file, and
+        # every Rebuild ends by replacing one. Anything that still holds it
+        # (another SASpro window, a solve during the build) makes the new
+        # layer wait as .saq.new, swapped in by _finish's refresh or later.
+        close_quad_library()
         for d in defs:
             self._rows[d.index].set_busy(True)
         self._btn_all.setEnabled(False)
@@ -581,14 +672,16 @@ class BlindSolveIndexTab(QWidget):
         from setiastro.saspro.gaia_quad_index import LAYER_BY_INDEX
         d = LAYER_BY_INDEX[index]
         p = get_quad_library_dir() / d.filename
-        if not p.exists():
+        new = pending_layer_path(p)
+        files = [f for f in (p, new) if f.exists()]
+        if not files:
             return
         from setiastro.saspro.widgets.action_prompt import Action, ask_action
         if ask_action(
                 self, self.tr("Remove Layer"),
                 self.tr("Delete {0}?\n"
                         "\n"
-                        "{1} will be freed. You can rebuild it at any time from the Gaia data you already have.").format(d.label, fmt_size(p.stat().st_size)),
+                        "{1} will be freed. You can rebuild it at any time from the Gaia data you already have.").format(d.label, fmt_size(sum(f.stat().st_size for f in files))),
                 [Action("delete", self.tr("Delete Layer"), "risky",
                         self.tr("Deletes the layer file. Blind solves stop using it "
                                 "until it is built again."))],
@@ -597,10 +690,13 @@ class BlindSolveIndexTab(QWidget):
         # close, not refresh: refresh() closes the library and immediately
         # reopens it, which re-maps the very file we are about to delete.
         close_quad_library()
-        try:
-            p.unlink()
-        except Exception as e:
-            QMessageBox.critical(self, self.tr("Error"), self.tr("Could not delete {0}:\n{1}").format(p.name, e))
+        # The waiting rebuild goes first, or the next open would swap it in.
+        for f in sorted(files, key=lambda f: f != new):
+            try:
+                f.unlink()
+            except Exception as e:
+                QMessageBox.critical(self, self.tr("Error"), self.tr("Could not delete {0}:\n{1}").format(f.name, e))
+                break
         refresh_quad_library()
         self.refresh()
         self.library_changed.emit()
@@ -620,7 +716,9 @@ class BlindSolveIndexTab(QWidget):
         dest = Path(chosen)
         if dest == cur:
             return
-        present = [d.filename for d in QUAD_LAYER_DEFS if (cur / d.filename).exists()]
+        present = [fn for d in QUAD_LAYER_DEFS
+                   for fn in (d.filename, pending_layer_path(Path(d.filename)).name)
+                   if (cur / fn).exists()]
         move = False
         if present:
             from setiastro.saspro.widgets.action_prompt import Action, ask_action
