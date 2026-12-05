@@ -34,6 +34,13 @@ threads or prints:
   probes) are skipped by class/function name even during an action, and
   preview/display refreshes too when they start after the handler returned.
 - The Stacking Suite raises its own Stacking Log and is left out.
+- **Multi-step tools** (KEEP_OPEN_WINDOWS: SRGC, SFCC, SSSC, ABE) fetch,
+  model and apply in steps and write a lot: once a step opens the console it
+  stays open, lines accumulating, until the tool window closes (then it hides
+  JOB_HIDE_AFTER_MS later). A preview there opens it like any step, and SRGC's
+  Fetch / Model / diagnostics buttons are steps (TASK_SOURCES) that end in
+  "✓ finished", not "nothing was applied". Closing the console keeps it closed
+  until the tool closes.
 
 The console never takes focus and follows the main window. It shows the
 run's ▶/✓ lines, detail() lines and anything printed during the run; every
@@ -112,6 +119,13 @@ OK_IS_ACTION_WINDOWS = frozenset({"LinearFitDialog"})
 # Windows whose buttons never count: own log, or not a tool.
 NO_CONSOLE_WINDOWS = frozenset({"StackingSuiteDialog", "QMessageBox", "ActionPrompt",
                                 "QFileDialog", "QInputDialog", "QColorDialog", "QFontDialog"})
+# Tools whose work comes in steps (fetch, model, apply) and writes a lot along
+# the way: once a step opens the console, it stays open until the tool window
+# closes instead of hiding after each step. A preview there is a step too.
+KEEP_OPEN_WINDOWS = frozenset({"SurveyGradientDialog", "SFCCDialog", "SSSCDialog", "ABEDialog"})
+# Buttons that run a step without changing the image (SRGC's fetch and model):
+# they get "✓ finished", never "nothing was applied".
+TASK_SOURCES = ("1. Fetch Reference", "2. Model && Correct", "Run diagnostics")
 
 # A thread whose class name contains one of these is never part of an action...
 _SKIP_CLASS_WORDS = ("probe", "availability", "watch", "monitor", "updatecheck", "thumb")
@@ -144,7 +158,7 @@ _label_cache: dict = {}
 
 
 def button_kind(btn) -> str | None:
-    """"action", "soft" or None for a QPushButton, from its label."""
+    """"action", "task", "soft" or None for a QPushButton, from its label."""
     try:
         text = _clean(btn.text())
         win = btn.window()
@@ -175,7 +189,7 @@ def button_kind(btn) -> str | None:
     labels = _label_cache.get(key)
     if labels is None:
         labels = {}
-        for kind, sources in (("soft", SOFT_SOURCES), ("action", ACTION_SOURCES)):
+        for kind, sources in (("soft", SOFT_SOURCES), ("action", ACTION_SOURCES), ("task", TASK_SOURCES)):
             for src in sources:
                 labels[_clean(src)] = kind
                 for c in ctxs:
@@ -323,6 +337,9 @@ class _ButtonHook(QObject):
                         QTimer.singleShot(0, lambda k=id(btn), aw=aw: self._verify(k, aw))
                     else:
                         self._drop_pending()
+            elif t == QEvent.Type.Hide and self._fol._pins:
+                if obj.isWidgetType() and obj.isWindow():
+                    self._fol.window_hidden(obj)
         except Exception:
             pass
         return False
@@ -368,7 +385,7 @@ def _in_own_log_window(parent) -> bool:
 
 
 @contextmanager
-def activity(name: str, label: str = "", *, parent=None):
+def activity(name: str, label: str = "", *, parent=None, image: str | None = None):
     """Open the console around a long process, whatever started it: a menu,
     an action prompt ("Plate Solve and Retry"), another tool.
 
@@ -376,9 +393,11 @@ def activity(name: str, label: str = "", *, parent=None):
             ...
 
     Inside a button action it joins that action (no second ▶ line); on its
-    own it writes ▶ / "✓ <name> finished in N s". A no-op off the GUI thread,
-    without the GUI, and when `parent` sits in a window with its own log
-    (Stacking Suite). Never raises."""
+    own it writes ▶ / "✓ <name> finished in N s". The ▶ line names the active
+    image ("on M31"); `image` overrides that, and "" leaves it out (a project
+    save is about every image, not the active one). A no-op off the GUI
+    thread, without the GUI, and when `parent` sits in a window with its own
+    log (Stacking Suite). Never raises."""
     fol = _follower
     began = False
     try:
@@ -389,7 +408,7 @@ def activity(name: str, label: str = "", *, parent=None):
                 win = parent.window() if parent is not None and hasattr(parent, "window") else None
             except Exception:
                 win = None
-            fol.action_begin(name, label, kind="task", window=win)
+            fol.action_begin(name, label, kind="task", window=win, image=image)
             began = True
     except Exception:
         began = False
@@ -671,6 +690,7 @@ class ProcessConsoleFollower(QObject):
         self.action = None           # the action whose handler is running (dict), or None
         self._open: list = []        # actions not finished yet (handler or threads running)
         self._jobs: dict = {}        # id(thread) -> (action, t0, ref)
+        self._pins: list = []        # weakrefs: open KEEP_OPEN_WINDOWS tools that ran a step
         self._popup = None
 
         self._finished_sig.connect(self.job_finished)
@@ -789,15 +809,19 @@ class ProcessConsoleFollower(QObject):
 
     @_safe
     def action_begin(self, name: str, label: str = "", *, kind: str = "action", button=None,
-                     window=None):
+                     window=None, image: str | None = None):
         """kind: "action" (a button), "soft" (a preview button), "drop" or
-        "task" (activity(): always gets its ✓ line). window: the tool window
-        the console should stay clear of (default: the button's)."""
+        "task" (activity() or a step button: always gets its ✓ line). window:
+        the tool window the console should stay clear of (default: the
+        button's)."""
+        win = None
         try:
             win = window if window is not None else (button.window() if button is not None else None)
             self._tool_win = weakref.ref(win) if win is not None and win is not self.main else None
         except Exception:
             self._tool_win = None
+        if win is not None and self._pin(win) and kind == "soft":
+            kind = "task"                       # a step of a multi-step tool, not a tuning preview
         a = self.action
         if a is not None:                       # nested: a dialog's button inside a handler ...
             a["depth"] += 1
@@ -813,7 +837,8 @@ class ProcessConsoleFollower(QObject):
             self._errors_at_start = getattr(self._dock, "error_count", 0)
         a = {"name": name or "Process", "label": label, "kind": kind, "t0": time.monotonic(),
              "t_end": None, "edits0": self.edits, "jobs": set(), "had_jobs": False, "depth": 1,
-             "written": False, "button": weakref.ref(button) if button is not None else None}
+             "written": False, "button": weakref.ref(button) if button is not None else None,
+             "image": image}
         self.action = a
         self._open.append(a)
         self._hide_timer.stop()
@@ -829,7 +854,9 @@ class ProcessConsoleFollower(QObject):
             return
         a["written"] = True
         what = f"{a['name']}: {a['label']}" if a["label"] and a["label"] != a["name"] else a["name"]
-        image = self._image_name()
+        image = a.get("image")
+        if image is None:
+            image = self._image_name()
         self._write(f"▶ {what}" + (f" on {image}" if image else ""), "start")
         p = self._popup
         if p is not None and p.isVisible():
@@ -872,6 +899,48 @@ class ProcessConsoleFollower(QObject):
                 self._tick.stop()
             quick = a["kind"] == "drop" and not (changed or a["had_jobs"])
             self._hide_timer.start(0 if quick else JOB_HIDE_AFTER_MS)
+
+    # -- multi-step tools (KEEP_OPEN_WINDOWS) -----------------------------------
+    def _pin(self, win) -> bool:
+        """Keep the console open while `win` stays open, if it is a
+        KEEP_OPEN_WINDOWS tool. True when it is."""
+        try:
+            if type(win).__name__ not in KEEP_OPEN_WINDOWS:
+                return False
+        except Exception:
+            return False
+        if not any(r() is win for r in self._pins):
+            self._pins.append(weakref.ref(win))
+            try:   # deleted without a Hide event first
+                win.destroyed.connect(lambda *_a: QTimer.singleShot(0, self._pins_changed))
+            except Exception:
+                pass
+        return True
+
+    def _pinned_open(self) -> bool:
+        """A pinned tool window is still open (pruning closed / deleted ones)."""
+        live = []
+        for r in self._pins:
+            w = r()
+            try:
+                if w is not None and w.isVisible():
+                    live.append(r)
+            except RuntimeError:            # the C++ window is gone
+                pass
+        self._pins = live
+        return bool(live)
+
+    @_safe
+    def window_hidden(self, win):
+        """A top-level window was hidden (closed, usually): if it was a pinned
+        tool, check once the hide is through."""
+        if any(r() is win for r in self._pins):
+            QTimer.singleShot(0, self._pins_changed)
+
+    @_safe
+    def _pins_changed(self):
+        if not self._pinned_open() and not self._open and not self._jobs:
+            self._hide_timer.start(JOB_HIDE_AFTER_MS)
 
     # -- worker threads of an action -------------------------------------------
     @_safe
@@ -977,17 +1046,21 @@ class ProcessConsoleFollower(QObject):
             if getattr(self._dock, "error_count", 0) > self._errors_at_start:
                 p.set_error(True)   # an error: stays until the user closes it
                 return
+            if self._pinned_open():
+                return              # a multi-step tool is open: stays until it closes
             if p.underMouse():
                 self._hide_timer.start(1500)
                 return
             p.hide()
+        elif self._pinned_open():
+            return                  # closed by the user: stays closed until the tool closes
         self._dismissed = False
 
     @_safe
     def dismiss_popup(self):
         if self._popup is not None:
             self._popup.hide()
-        if self._open:
+        if self._open or self._pinned_open():
             self._dismissed = True
 
     @_safe

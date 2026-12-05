@@ -24871,3 +24871,551 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': 'Коефіцієнти (позначення TG) з колірним діапазоном зірок, що визначили кожен із них:',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R залишається TR: жодна із зірок порівняння не має зоряної величини Cousins R (APASS і UCAC4 дають Sloan r').",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': 'Для цього набору даних доступна кольорова (R/G/B) фотометрія. AAVSO вимагає багатофільтрові зоряні величини, перетворені до стандартної системи.',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'Не перетворено: каталожні B і V мають {0} зірок порівняння, а для перетворення потрібно щонайменше 3.',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": 'Не перетворено: {0} зірок порівняння з каталожними B і V не змогли визначити колірні складові (кожна потребує 10 зірок, що охоплюють 0.3 mag за кольором), і для цієї камери ще жодної не збережено.',
+        'Transformed to the standard system (TRANS=YES): {0}.': 'Перетворено до стандартної системи (TRANS=YES): {0}.',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': 'Збережено для цієї камери ({0}) і використовується для будь-якої колірної складової, для апроксимації якої пізнішому полю бракує зірок.',
+        'Transformed B, V, R': 'Перетворені B, V, R',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": 'Один файл рядків B, V і R з TRANS=YES. Колірні складові апроксимуються за зірками порівняння цього поля, як TG від AAVSO апроксимує їх за стандартним полем.',
+        'Untransformed TB, TG, TR': 'Неперетворені TB, TG, TR',
+        'One file of the channels as measured (TRANS=NO).': 'Один файл каналів у виміряному вигляді (TRANS=NO).',
+        'Single Band': 'Одна смуга',
+        'One filter code, chosen next.': 'Один код фільтра, вибирається далі.',
+        'Left as measured (TRANS=NO): {0}.': 'Залишено як виміряно (TRANS=NO): {0}.',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": '{0} цілі ({1:.2f}) поза діапазоном зірок порівняння від {2:.2f} до {3:.2f}, тож її перетворення — екстраполяція.',
+        'Not transformed: {0}': 'Не перетворено: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Narrowband Normalization follows the active view: the Apply tooltip and the 'Apply writes to' target label.
+_ADDITIONS_2026_12_04_NBN_FOLLOW = {
+    'NarrowbandNormalization': {
+        'Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.': 'Виконати в повній роздільності й записати результат у вікно, зазначене нижче. Після імпорту вікна з RGB-зіставленням це імпортоване зображення, а клацання по іншому кольоровому зображенню заново імпортує з нього. Інакше це активне зображення.',
+        'Apply writes to: no open image (opens a new view)': 'Застосувати запише в: немає відкритого зображення (відкриється нове вікно)',
+        'Apply writes to: {0}': 'Застосувати запише в: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NBN_FOLLOW.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SyQon Studio before 1.2 (Linux 1.1.9): the wait for the app's save reports Studio's exit, and Use Saved File... imports a save from any folder.
+_ADDITIONS_2026_12_04_SYQON_APP_WAIT = {
+    'SyQonStudio': {
+        'Use Saved File…': 'Використати збережений файл…',
+        'Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).': 'Імпортує зображення, збережене в SyQon Studio, коли воно не в теці, за якою стежить SASpro: виберіть його в будь-якій теці (FITS, TIFF або XISF).',
+        'Choose the image you saved in SyQon Studio': 'Виберіть зображення, збережене в SyQon Studio',
+    },
+    '_SyQonStudioCLIThread': {
+        'SASpro could not read {0}. Choose another file, or click Cancel.': 'SASpro не вдалося прочитати {0}. Виберіть інший файл або натисніть «Скасувати».',
+        'SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.': 'SyQon Studio одразу закрився. Якщо зображення відкрите у вікні SyQon Studio, обробіть і збережіть його там. Якщо ні, Studio не зміг його відкрити: натисніть «Скасувати».',
+        'SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.': 'SyQon Studio закрили до того, як результат було збережено в теку, за якою стежить SASpro. Якщо ви зберегли його деінде, натисніть «Використати збережений файл…», щоб імпортувати його; інакше натисніть «Скасувати».',
+        'SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.': 'SyQon Studio закрився з кодом виходу {0} до збереження результату. Оригінальне зображення залишено без змін.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SYQON_APP_WAIT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Levels histogram drawn inside the curve; its lines and triangles both drag.
+_ADDITIONS_2026_12_04_LEVELS_HIST = {
+    'HistogramTransformDialogPro': {
+        'Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.': 'Крива рівнів поверх гістограми оригіналу (тонкі, тьмяні лінії) і результату (товсті, яскраві лінії) для R, G, B і яскравості. Перетягніть синю, зелену чи помаранчеву лінію або її трикутник, щоб задати чорну точку, півтони й білу точку. Під час зсуву чорної чи білої точки півтони зберігають своє відносне положення. Затінені краї обрізаються.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_LEVELS_HIST.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Stacking Suite UX overhaul: Add bar + Add Directory intake, Pipeline cards and guide, collapsible sections and their summaries, the Interactive strip, and the pre-run check (StackingPreRun);
+# plus corrections of existing entries (image registration = the alignment word; broken names).
+_ADDITIONS_2026_12_04_STACKING_UX = {
+    'StackingPreRun': {
+        'Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.': 'Встановлює відхилення Weighted Winsorized Sigma Clipping (зберігається). Працює за будь-якої глибини стеку.',
+        'The bias may come off twice': 'Bias може відніматися двічі',
+        'Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.': 'Увімкнено «Віднімання Bias», і ці лайти також отримують Master Dark. Master Dark, створений із сирих дарків, уже містить bias, тому його віднімають двічі: фон знижується на рівень bias, а пікселі, що опустилися нижче нуля, втрачаються. Залишайте віднімання ввімкненим, лише якщо з вашого Master Dark bias було видалено.',
+        'Turn Off Bias Subtraction': 'Вимкнути віднімання Bias',
+        "ESD can't reject anything useful in '{0}' ({1} frames)": "ESD не може відхилити нічого корисного в '{0}' (кадрів: {1})",
+        "ESD is weak in '{0}' ({1} frames)": "ESD слабкий у '{0}' (кадрів: {1})",
+        'ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.': 'ESD — найобережніший метод відхилення, і він окупається лише за кількості кадрів близько {0}. За кількості кадрів {1} треки супутників і гарячі пікселі можуть лишитися в майстрі. Winsorized працює за будь-якої глибини.',
+        "Kappa-Sigma can't reject anything in '{0}' ({1} frames)": "Kappa-Sigma нічого не може відхилити в '{0}' (кадрів: {1})",
+        'On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.': 'За кількості кадрів {0} жоден кадр не може відхилятися від медіани більш ніж на {1:.2f} сігми, тож ніщо не долає поріг каппи {2:g}: треки супутників і гарячі пікселі лишаються в майстрі. За цього налаштування Kappa-Sigma потрібно, щоб кадрів було більше ніж {3}. Winsorized працює за будь-якої глибини.',
+        'Kappa {0:g} throws out good data': 'Каппа {0:g} відкидає добрі дані',
+        "At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.": 'За каппи {0:g} близько {1} чистих значень кожного пікселя відкидається разом із викидами, і кожна ітерація відсікає ще більше. За замовчуванням — {2:g}.',
+        'Set Kappa to {0:g}': 'Встановити каппу {0:g}',
+        'Sigma {0:g} / {1:g} throws out good data': 'Сігма {0:g} / {1:g} відкидає добрі дані',
+        "At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.": 'За цих порогів близько {0} чистих значень кожного пікселя відкидається разом із викидами. За замовчуванням — {1:g} / {1:g}.',
+        'Set Sigma to {0:g} / {0:g}': 'Встановити сігму {0:g} / {0:g}',
+        'No rejection': 'Без відхилення',
+        'Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.': 'Треки супутників і літаків, космічні промені та гарячі пікселі — усе потрапляє в майстер: нічого не відкидається.',
+        'A median is noisier than an average': 'Медіана шумніша за середнє',
+        'A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.': 'Медіана прибирає треки, але дає до 25% більше шуму, ніж середнє тих самих кадрів, — ніби близько третини з них викинули. Winsorized прибирає треки й зберігає усереднення.',
+        "Trimmed Mean throws out {0} of every pixel's values": '«Урізане середнє» відкидає {0} значень кожного пікселя',
+        "A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.": 'За частки обрізки {0:g} з кожного краю значень кожного пікселя відкидається така частка, добрих і поганих. За замовчуванням — {1:g}.',
+        'Set Trim to {0:g}': 'Встановити частку обрізки {0:g}',
+        'Max Value is for star trails': '«Максимальне значення» — для зоряних треків',
+        "It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.": 'Воно зберігає найяскравіший кадр у кожному пікселі, тож кожен трек супутника, гарячий піксель і пік шуму потрапляють у майстер. Режим зоряних треків використовує його навмисно; звичайному стеку воно не потрібне.',
+        'SNR weighting can favour the worst frames': 'Зважування за SNR може надавати перевагу найгіршим кадрам',
+        'It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.': 'Воно оцінює лише шум, без урахування сигналу, тож усе, що забирає фотони, отримує високу оцінку: роса, серпанок або хмари на темному майданчику. Сильно затемнений кадр може переважити чистий.',
+        'Switch to Balanced': 'Перейти на «Збалансоване»',
+        'Star count × roundness × dark sky × sharpness (saved).': 'Кількість зірок × округлість × темне небо × різкість (зберігається).',
+        'Turn Off CFA Drizzle': 'Вимкнути CFA Drizzle',
+        'Unticks CFA Drizzle: drizzle then uses the normal debayered frames.': 'Знімає позначку CFA Drizzle: drizzle тоді використовує звичайні дебаєризовані кадри.',
+        "CFA Drizzle on {0} frames in '{1}'": "CFA Drizzle у '{1}' (кадрів: {0})",
+        'CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.': 'CFA Drizzle за {1:g}× потрібна кількість кадрів близько {0}, щоб покрити кожен вихідний піксель; з меншою кількістю на результаті видно латки.',
+        '✓ Fixed': '✓ Виправлено',
+        'Check Before Stacking': 'Перевірка перед складанням',
+        'Before You Run': 'Перед запуском',
+        'These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.': 'Ці налаштування можуть погіршити якість цього стеку. Виправте їх тут або залиште, якщо вибрали їх навмисно.',
+        'These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.': 'Ці налаштування можуть погіршити якість цього стеку. Виправте їх тут або все одно запустіть, якщо вибрали їх навмисно.',
+        'Check settings before each run': 'Перевіряти налаштування перед кожним запуском',
+        'Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Зніміть позначку, щоб запускати без цієї паузи. Сторінка «Конвеєр» і далі показує ці налаштування під кнопкою «Запустити повний конвеєр». Знову ввімкнути перевірку можна в «Налаштування складання > Загальні».',
+        'Run': 'Запустити',
+        'Run Anyway': 'Усе одно запустити',
+        'Runs with the settings that are not fixed.': 'Запускає з налаштуваннями, які не виправлено.',
+        'Switch to Winsorized': 'Перейти на Winsorized',
+        'Drizzle the Debayered Frames': 'Drizzle дебаєризованих кадрів',
+        'For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.': 'Лише для цього запуску: застосовує drizzle до звичайних дебаєризованих кадрів замість сирих пікселів CFA. Прапорець CFA Drizzle лишається позначеним.',
+        'Close': 'Закрити',
+        'Cancel': 'Скасувати',
+    },
+    'StackingSuiteDialog': {
+        'Check settings before each run': 'Перевіряти налаштування перед кожним запуском',
+        'Add Darks…': 'Додати дарки…',
+        'Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.': 'Вибрати дарки (а також флет-дарки та bias-кадри) або Master Dark. Майстер-кадри потрапляють до списку «Master Dark-и»; файл, що не є дарком, пропонується додати на його власну вкладку.',
+        'Add Flats…': 'Додати флети…',
+        'Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.': 'Вибрати флети або Master Flat. Майстер-кадри потрапляють до списку «Master Flat-и»; файл, що не є флетом, пропонується додати на його власну вкладку.',
+        'Add Lights…': 'Додати лайти…',
+        'Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.': 'Вибрати лайти. Вибрані разом із ними Master Dark чи Master Flat потрапляють до своїх списків майстер-кадрів; готові стеки (майстер-лайти) не додаються.',
+        'Add Directory…': 'Додати папку…',
+        'Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.': 'Додати всі кадри з папки, кожен на своє місце: дарки, флети й лайти — за їхнім IMAGETYP або назвою папки (Darks, Flats, Lights), майстер-кадри (IMAGETYP містить Master або Master є в назві файлу) — до списків майстер-кадрів. Готові стеки не додаються, а про файли без зазначеного типу вас запитають один раз.',
+        'Subfolders': 'Підпапки',
+        "Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.": '«Додати папку» сканує також підпапки, пропускаючи власні вихідні папки SASpro (Calibrated, Aligned_Images тощо). Спільне для вкладок «Дарки», «Флети» і «Лайти», а також для «Додати папку» внизу.',
+        'Add raw darks, flat darks and bias frames, or master darks you already have.': 'Додайте сирі дарки, флет-дарки та bias-кадри або наявні Master Dark.',
+        'Add Dark Folder…': 'Додати папку дарків…',
+        'Add Dark Files…': 'Додати файли дарків…',
+        'Add Master Dark…': 'Додати Master Dark…',
+        'Add raw flats, or master flats you already have.': 'Додайте сирі флети або наявні Master Flat.',
+        'Add Flat Folder…': 'Додати папку флетів…',
+        'Add Flat Files…': 'Додати файли флетів…',
+        'Add Master Flat…': 'Додати Master Flat…',
+        'Add the light frames you want to calibrate and stack.': 'Додайте лайти, які потрібно відкалібрувати та скласти.',
+        'Add Light Folder…': 'Додати папку лайтів…',
+        'Add Light Files…': 'Додати файли лайтів…',
+        'Check Subs in Blink…': 'Перевірити кадри в Blink…',
+        'Register && Integrate All': 'Реєстрація && інтеграція всіх',
+        'Integrate All (Already Aligned)': 'Інтегрувати все (вже вирівняні)',
+        '👁 Interactive': '👁 Інтерактивно',
+        'Steps that stop and show you a preview, so you decide before the run goes on.': 'Кроки, які зупиняються й показують попередній перегляд, щоб ви вирішили, перш ніж запуск продовжиться.',
+        'While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).': 'Під час калібрування зупинятися на кожній групі й показувати попередній перегляд, де ви задаєте, наскільки сильно застосовується її Master Flat (0 = ні, 1 = звичайно, 2 = подвійно).',
+        'Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.': 'Попередньо переглянути косметичну корекцію на ваших лайтах і задати, наскільки сильно вона прибирає гарячі й холодні пікселі; потім калібрування використовує ці значення.',
+        "After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.": 'Після вимірювання показати графік оцінок усіх кадрів із лінією, яку ви перетягуєте; кадри нижче неї виключаються зі стеку. Потрібно щонайменше 10 кадрів одного фільтра.',
+        'Opens the list, with a button that fixes each one.': 'Відкриває список, де кожне налаштування має кнопку виправлення.',
+        'Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.': 'Додати всі дарки з папки (і її підпапок, коли ввімкнено «Підпапки»): сирі дарки, флет-дарки та bias-кадри — на вкладку «Дарки», Master Dark — до її списку «Master Dark-и». Знайдені там флети й лайти потрапляють на свої вкладки.',
+        'Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.': 'Вибрати дарки (а також флет-дарки та bias-кадри). Master Dark серед них потрапляють до списку «Master Dark-и».',
+        "Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Додати наявні Master Dark (FITS або XISF), зокрема ті, у назві чи заголовку яких не вказано, що це майстер-кадр.',
+        'Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.': "Об'єднати завантажені сирі дарки в Master Dark-и, як це робить «Перетворити Дарки на Master Dark-и» на вкладці «Дарки». «Запустити повний конвеєр» робить це за вас.",
+        'Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.': 'Додати всі флети з папки (і її підпапок, коли ввімкнено «Підпапки»): сирі флети — на вкладку «Флети», Master Flat — до її списку «Master Flat-и». Знайдені там дарки й лайти потрапляють на свої вкладки.',
+        'Choose flat frames. Master flats among them go to the Master Flats list.': 'Вибрати флети. Master Flat серед них потрапляють до списку «Master Flat-и».',
+        "Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Додати наявні Master Flat (FITS або XISF), зокрема ті, у назві чи заголовку яких не вказано, що це майстер-кадр.',
+        'Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.': "Об'єднати завантажені сирі флети в Master Flat-и, спершу віднявши дарк, як це робить «Перетворити Флети на Master Flat-и» на вкладці «Флети». «Запустити повний конвеєр» робить це за вас.",
+        'Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.': 'Додати всі лайти з папки (і її підпапок, коли ввімкнено «Підпапки»). Знайдені там дарки, флети й майстер-кадри потрапляють на свої вкладки та до своїх списків.',
+        'Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.': 'Відкрити завантажені лайти в Blink. Його кнопка «Попередньо позначити за якістю» оцінює кожен кадр і позначає підозрілі (хмари, змазані зірки, нечіткий фокус); потім «Перемістити всі позначені зображення» (правий клік на списку) переміщує їх у вибрану вами папку, і вони також вибувають із цього стеку. Нічого не переміщується без вашого запиту.',
+        'Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.': 'Вирівняти всі калібровані лайти за еталонним кадром і скласти їх у майстер-лайти (по одному на групу фільтра й витримки), як це робить «Реєстрація та інтеграція зображень» на вкладці «Інтеграція зображень».',
+        'Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.': 'Скласти всі вже вирівняні кадри без повторної реєстрації, як це робить «Пропустити реєстрацію та інтегрувати». Щоб скласти лише деякі групи, спершу приберіть інші на вкладці «Інтеграція зображень».',
+        'No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.': 'Лайти не завантажено. Натисніть «Додати папку лайтів…» (або «Додати файли лайтів…»), потім знову запустіть конвеєр.',
+        'Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.': 'Далі: «Запустити повний конвеєр». Він створює майстер-кадри з наявних сирих дарків і флетів, калібрує лайти, потім реєструє та інтегрує їх. Або виконуйте кроки по одному кнопками на кожній картці.',
+        'Calibrated lights are waiting in the stacking folder. Next: Register & Integrate All, or add lights to calibrate first.': 'Калібровані лайти чекають у папці складання. Далі: «Реєстрація & інтеграція всіх» або спершу додайте лайти для калібрування.',
+        'Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.': 'Почніть тут: додайте дарки (а також флет-дарки та bias-кадри), потім флети, потім лайти. Немає дарків чи флетів? Переходьте одразу до «Додати папку лайтів…» або скористайтеся «Додати папку…» внизу для папки, де є все разом.',
+        'Next: add your flats. No flats? Go straight to Add Light Folder…': 'Далі: додайте флети. Немає флетів? Переходьте одразу до «Додати папку лайтів…».',
+        'Next: add the light frames you want to stack.': 'Далі: додайте лайти, які потрібно скласти.',
+        '⚠ {0}. Review…': '⚠ {0}. Переглянути…',
+        '⚠ {0} settings may cost this stack quality. Review…': '⚠ Налаштувань, що можуть погіршити якість стеку: {0}. Переглянути…',
+        'Add your lights first: Blink opens the frames loaded here.': 'Спершу додайте лайти: Blink відкриває кадри, завантажені тут.',
+        'Check Subs in Blink': 'Перевірити кадри в Blink',
+        'Open the Stacking Suite from the main window to use Blink from here.': 'Відкрийте Stacking Suite з головного вікна, щоб користуватися Blink звідси.',
+        "Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.": 'Натисніть «Попередньо позначити за якістю», щоб позначити підозрілі кадри, перевірте їх, потім клацніть правою кнопкою на списку й виберіть «Перемістити всі позначені зображення», щоб перемістити їх у папку на ваш вибір. Переміщені кадри також зникають зі списку Stacking Suite.',
+        'Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, list the settings that would cost\nthis stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\nSNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\neach with a button that fixes it.\n\nOff: runs start straight away. The Pipeline page still lists them.': 'Після натискання кнопок «Запустити повний конвеєр», «Калібрувати лайти»,\n«Реєстрація та інтеграція зображень» або «Пропустити реєстрацію та інтегрувати»\nперед запуском показувати налаштування, що погіршать якість стеку (ESD чи Kappa-Sigma\nна замалій кількості кадрів, без відхилення, зважування за SNR, CFA drizzle\nна замалій кількості кадрів, подвійне віднімання bias…), кожне з кнопкою виправлення.\n\nВимк.: запуск починається одразу. Сторінка «Конвеєр» і далі їх показує.',
+        'Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.': '«Додати папку Dark» сканує папку (і підпапки, якщо ввімкнено) та сортує кадри за IMAGETYP: дарки залишаються тут, флети переходять на вкладку «Флети», лайти — на вкладку «Лайти», а Master Dark і Master Flat — до списків майстер-кадрів.',
+        'Loading & Sessions': 'Завантаження і сесії',
+        'Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.': 'Відкрити завантажені лайти в Blink, щоб позначити погані кадри (хмари, змазані зірки, фокус). Кадри, які ви там перемістите, також зникнуть із цього списку.',
+        'Cosmetic correction': 'Косметична корекція',
+        'pedestal {0}': "п'єдестал {0}",
+        'bias': 'bias',
+        'satellite trails': 'треки супутників',
+        'Darks and flats': 'Дарки й флети',
+        'No subfolders': 'Без підпапок',
+        'sessions from the files': 'сесії з файлів',
+        'session “{0}”': 'сесія «{0}»',
+        'Grouping & Debayer': 'Групування і дебаєр',
+        'Registration Sets': 'Набори реєстрації',
+        'Special Modes': 'Особливі режими',
+        'MFDeconv': 'MFDeconv',
+        'GPU Acceleration': 'GPU прискорення',
+        "a plot of every sub's score; drag the line to leave subs out": 'графік оцінок усіх кадрів; перетягніть лінію, щоб виключити кадри',
+        'Exposure ±{0} s': 'Витримка ±{0} с',
+        'Same exposure': 'Та сама витримка',
+        'any gain': 'будь-який gain',
+        'gain ±{0}': 'gain ±{0}',
+        'same gain': 'той самий gain',
+        'Debayer {0}': 'Дебаєр {0}',
+        'Auto-crop {0}%': 'Автообрізка {0}%',
+        'No auto-crop': 'Без автообрізки',
+        'plate solve': 'вирішення координат',
+        'rejection layers': 'шари відхилення',
+        'per-frame masks': 'покадрові маски',
+        'σ {0}': 'σ {0}',
+        'drop {0}': 'drop {0}',
+        'CFA': 'CFA',
+        '{0} sets': 'Наборів: {0}',
+        'One set (Default)': 'Один набір (Default)',
+        'Comet stack': 'Стек комети',
+        'Star-Trail Mode': 'Режим зоряних треків',
+        'Dual-band split (matrix)': 'Розділення dual-band (матриця)',
+        'Dual-band split': 'Розділення dual-band',
+        'up to {0} iterations': 'ітерацій: до {0}',
+        'super-res {0}×': 'супер-роздільність {0}×',
+        'One of these files is a master flat, so it went to Master Flats.': 'Один із цих файлів — Master Flat, тому його додано до «Master Flat-и».',
+        'One of these files is a master dark, so it went to Master Darks.': 'Один із цих файлів — Master Dark, тому його додано до «Master Dark-и».',
+        '{0} of these files are master flats, so they went to Master Flats.': 'Серед цих файлів Master Flat: {0}, тому їх додано до «Master Flat-и».',
+        '{0} of these files are master darks, so they went to Master Darks.': 'Серед цих файлів Master Dark: {0}, тому їх додано до «Master Dark-и».',
+        "Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:\n  • Darks  → Darks tab\n  • Flats  → Flats tab\n  • Lights → Lights tab\n  • Master darks and flats → the Master Darks and Master Flats lists\nFinished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.": 'Сканує вибрану папку (і підпапки, коли ввімкнено «Включно з підпапками») та сортує кожен кадр за його IMAGETYP або за назвою його папки:\n  • Дарки  → вкладка «Дарки»\n  • Флети  → вкладка «Флети»\n  • Лайти → вкладка «Лайти»\n  • Master Dark і Master Flat → списки «Master Dark-и» і «Master Flat-и»\nГотові стеки не додаються, а файли без зазначеного типу вважаються кадрами цієї вкладки, тож ця кнопка прийме папку, де кадри різних типів упереміш. «Додати папку» внизу натомість запитує про такі файли.',
+        'dark frames: {0}': 'дарків: {0}',
+        'master darks: {0}': 'Master Dark: {0}',
+        'flat frames: {0}': 'флетів: {0}',
+        'master flats: {0}': 'Master Flat: {0}',
+        'light frames: {0}': 'лайтів: {0}',
+        'Added {0}.': 'Додано {0}.',
+        'Nothing was added.': 'Нічого не додано.',
+        ' and {0} more': ' і ще {0}',
+        'Left out, as finished stacks or maps rather than frames: {0}.': 'Пропущено (готові стеки або карти, а не кадри): {0}.',
+        "Left out 1 file that doesn't say whether it is a light, dark or flat.": 'Пропущено 1 файл без зазначення, чи це лайт, дарк чи флет.',
+        "Left out {0} files that don't say whether they are lights, darks or flats.": 'Пропущено файлів без зазначення, чи це лайти, дарки чи флети: {0}.',
+        '1 file could not be read.': 'Не вдалося прочитати 1 файл.',
+        '{0} files could not be read.': 'Файлів не вдалося прочитати: {0}.',
+        '… and {0} more': '… і ще {0}',
+        'What Are These Files?': 'Що це за файли?',
+        "1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should it be added?": 'У цій папці 1 файл без зазначення, чи це лайт, дарк чи флет: у заголовку немає IMAGETYP, а папка не називається Lights, Darks чи Flats.\n\nЯк його додати?',
+        "{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should they be added?": 'Файлів у цій папці без зазначення, чи це лайти, дарки чи флети: {0} — у заголовку немає IMAGETYP, а папка не називається Lights, Darks чи Flats.\n\nЯк їх додати?',
+        'Add as Lights': 'Додати як лайти',
+        'Most capture folders without IMAGETYP hold light frames.': 'Більшість папок зйомки без IMAGETYP містять лайти.',
+        'Add as Darks': 'Додати як дарки',
+        'Dark frames, flat darks or bias frames.': 'Дарки, флет-дарки або bias-кадри.',
+        'Add as Flats': 'Додати як флети',
+        'Leave Them Out': 'Не додавати',
+        'Select a Folder of Frames': 'Вибрати папку з кадрами',
+        'No FITS, XISF, TIFF or camera raw files were found in {0}.': 'У {0} не знайдено файлів FITS, XISF, TIFF або RAW камери.',
+        'Subfolders is off, so its subfolders were not searched.': 'Параметр «Підпапки» вимкнено, тому підпапки не переглядалися.',
+        'Reading headers…': 'Читання заголовків…',
+        'Reading headers… {0} of {1}': 'Читання заголовків… {0} з {1}',
+        'Adding Darks from Directory…': 'Додавання дарків з папки…',
+        'Adding Flats from Directory…': 'Додавання флетів з папки…',
+        'Adding Lights from Directory…': 'Додавання лайтів з папки…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_STACKING_UX.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SRGC computes Apply's full-resolution result in the background; the status line while Apply waits for the end of it.
+_ADDITIONS_2026_12_04_SRGC_APPLY = {
+    'SurveyGradientDialog': {
+        'Finishing the full-resolution correction…': 'Завершення корекції в повній роздільності…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia library DR3 -> DR4: Update button and swap-in, DR4 group texts and sizes, the retired
+# Stellar Neighborhood group, Neighborhood Explorer on the Bright tier, About split into one entry per section.
+_ADDITIONS_2026_12_04_GAIA_DR4 = {
+    'GaiaDatabase': {
+        '{0:.1f} GB  ({1} files)': '{0:.1f} GB  (файлів: {1})',
+        '{0:.1f} GB  (1 file)': '{0:.1f} GB  (1 файл)',
+        'Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.': 'Яскраві астрометричні опорні зірки — достатньо для більшості ширококутних вирішень координат. Також містить близькі зірки для «Дослідника околу», з повним охопленням до 300 pc.',
+        'Large download — about {0:.0f} GB across {1} files.': 'Велике завантаження — близько {0:.0f} GB у {1} файлах.',
+        'Very large download — about {0:.0f} GB across {1} files.': 'Дуже велике завантаження — близько {0:.0f} GB у {1} файлах.',
+        'Maximum Depth  (G ≥ 20)': 'Максимальна глибина  (G ≥ 20)',
+        'Full Gaia depth — the practical faint limit of the catalog.': 'Повна глибина Gaia — практична межа слабкості каталогу.',
+        'The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.': 'Файл околу Gaia DR3. «Дослідник околу» використовує його лише доти, доки не встановлено групу «Яскраві» з Gaia DR4, яка сама містить близькі зірки; після цього файл можна видалити.',
+    },
+    '_GroupDownloadWorker': {
+        '{0} updated to Gaia {1} ({2} files).': 'Групу «{0}» оновлено до Gaia {1} (файлів: {2}).',
+        '{0} updated to Gaia {1} ({2} file).': 'Групу «{0}» оновлено до Gaia {1} ({2} файл).',
+    },
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}': 'Встановлено Gaia {0}  ·  {1:.1f} GB на диску  —  натисніть «Оновити», щоб перейти на Gaia {2}: {3}',
+        'Update': 'Оновити',
+        'Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.': 'Завантажити версію Gaia {0} цього рівня: {1}. Кожен файл після завершення замінює свою версію {2}, тож рівень тим часом працює далі.',
+    },
+    'StellarNeighborhoodTab': {
+        'Install Gaia Stars…': 'Встановити зірки Gaia…',
+        'Takes you to the Bright (G < 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.': 'Переходить до рядка «Яскраві (G < 17)» на вкладці «Астрометрія». Ця група містить зірки Gaia, які показує цей вид: кожну надійну зірку в межах 300 pc і яскравіші — до 1000 pc.',
+        "No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.": 'У межах {0} немає зірок. Встановіть групу «Яскраві» на вкладці «Астрометрія», щоб отримати близькі зірки Gaia.',
+        'Gaia {11} {0}\ndist  {1:.4f} pc   ({2:.3f} ly)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\ngalactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc': 'Gaia {11} {0}\nвідст.  {1:.4f} pc   ({2:.3f} св. р.)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\nгалактичні XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc',
+        'Cone-searching SIMBAD near Gaia {1} {0}…': 'Конусний пошук у SIMBAD біля Gaia {1} {0}…',
+        'No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.': 'У межах 60" від Gaia {1} {0} немає об\'єкта SIMBAD. Більшості слабких карликів околу немає в SIMBAD.',
+    },
+    'SpectrumPopupDialog': {
+        "This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.": 'Ідентифікатор цієї зірки взято з Gaia {0}, але встановлені спектри XP — з {1}. Її спектр можна отримати лише з бібліотеки Gaia {0} XP.',
+        'No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.': 'Для цієї зірки немає спектра XP у Gaia {0}. Спектри XP охоплюють приблизно G ≈ 2.2–15; більшість карликів околу слабші.',
+    },
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Astrometric library</h4>\n        <p>The Astrometry tab installs full-depth Gaia DR4 <b>gaia_source</b> astrometry\n        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —\n        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than\n        the XP spectral library, which only covers sources bright enough for usable\n        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.</p>\n        <p>Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files\n        shows an <b>Update</b> button, which downloads the DR4 files and swaps each one\n        in as it finishes.</p>': '\n        <h4 style="color:#8899ee;">Астрометрична бібліотека</h4>\n        <p>Вкладка «Астрометрія» встановлює астрометрію Gaia DR4 <b>gaia_source</b> на повну глибину\n        (RA, Dec, власний рух, паралакс), розділену за зоряною величиною на 41 файл —\n        2,000,033,276 джерел, 240.6 GB на повній глибині. Це значно щільніший каталог, ніж\n        спектральна бібліотека XP, яка охоплює лише джерела, достатньо яскраві для придатних\n        спектрів BP/RP. Почніть з рівня «Яскраві»; додавайте глибину, лише якщо цього потребують ваші поля.</p>\n        <p>Рівні, встановлені з Gaia DR3, і далі працюють. Рівень, який ще містить файли DR3,\n        показує кнопку <b>Оновити</b>: вона завантажує файли DR4 і підставляє кожен із них,\n        щойно він завантажиться.</p>',
+        '\n        <h4 style="color:#8899ee;">Stellar Neighborhood Explorer</h4>\n        <p>A 3D view of the stars around the Sun, Sun at the origin, galactic plane\n        in XY. Distances come from <i>d</i> = 1000 / parallax(mas).</p>\n        <p>The stars come from the installed Gaia DR4 astrometric tiers: every star whose\n        parallax is measured to better than 20% (parallax more than 5 times its error)\n        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier\n        adds its own magnitude range, and the Bright tier also carries the fainter stars\n        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.</p>\n        <p style="color:#a98;">Caveat: RUWE flags <i>bad astrometric fits</i> (unresolved\n        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose\n        parallax is simply too small to measure. Gaia saturates below G≈3, so most of\n        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the\n        catalog; the explorer adds them from SASpro\'s own bright-star list.</p>\n        <p>Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3\n        neighborhood file if it is installed: every DR3 source with a usable parallax\n        within 300 pc, guarded by a RUWE cut.</p>': '\n        <h4 style="color:#8899ee;">Дослідник зоряного околу</h4>\n        <p>3D-вид зірок навколо Сонця, Сонце в початку координат, галактична площина\n        в XY. Відстані обчислюються як <i>d</i> = 1000 / parallax(mas).</p>\n        <p>Зірки беруться зі встановлених астрометричних рівнів Gaia DR4: кожна зірка, паралакс якої\n        виміряно з точністю, кращою за 20% (паралакс більш ніж у 5 разів перевищує свою похибку)\n        і астрометрію якої Gaia не позначає як ненадійну, до 1000 pc. Кожен рівень\n        додає власний діапазон зоряних величин, а рівень «Яскраві» також містить слабші зірки\n        в межах 300 pc, тож уже один рівень «Яскраві» показує всі такі зірки до 300 pc.</p>\n        <p style="color:#a98;">Застереження: RUWE позначає <i>погані астрометричні розв\'язки</i> (нероздільні\n        подвійні, злиття); а чистий розв\'язок, паралакс якого просто замалий для вимірювання,\n        відсікає саме поріг за похибкою паралаксу. Gaia насичується нижче G≈3, тож більшість\n        найяскравіших зірок (Сіріус, Альфа Центавра, Проціон) відсутні в каталозі;\n        дослідник додає їх із власного списку яскравих зірок SASpro.</p>\n        <p>Доки рівень «Яскраві» не оновлено до Gaia DR4, дослідник використовує файл околу\n        Gaia DR3, якщо його встановлено: кожне джерело DR3 з придатним паралаксом\n        у межах 300 pc, з відсіканням за RUWE.</p>',
+        'Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'Встановіть файли астрометричної бібліотеки Gaia DR4 (RA/Dec/власний рух/паралакс) для вирішення координат та ідентифікації зірок, розділені за зоряною величиною — почніть з найяскравішого рівня й додавайте слабші лише за потреби, так само як на вкладці «Спектральна бібліотека». Рівень «Яскраві» також забезпечує роботу вкладки «3D-дослідник околу». Рівень із кнопкою «Оновити» містить файли Gaia DR3; «Оновити» замінює їх версіями DR4.',
+        "Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.": 'Натисніть «{0}», щоб завантажити групу «Яскраві», яка містить зірки «Дослідника околу», потім поверніться на вкладку «Дослідник околу».',
+        'Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.': 'Встановлено різні випуски Gaia: {0}. Кожен інструмент працює, але зірки біля меж рівнів можуть повторюватися або бути відсутніми. Натисніть «Оновити» на кожному рівні, де є ця кнопка.',
+        'One updated file is still in use; it replaces the old one the next time SASpro starts.': 'Один оновлений файл ще використовується; він замінить старий під час наступного запуску SASpro.',
+        '{0} updated files are still in use; they replace the old ones the next time SASpro starts.': 'Оновлені файли ({0}) ще використовуються; вони замінять старі під час наступного запуску SASpro.',
+        'The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.': '«Дослідник околу» вже читає встановлені рівні Gaia DR4, тож там нічого не зміниться.',
+        'The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.': 'Тоді «Дослідник околу» показуватиме лише вбудовані зірки, видимі неозброєним оком, доки групу «Яскраві» не буде встановлено або оновлено до Gaia DR4.',
+        'Gaia Local Library': 'Локальна бібліотека Gaia',
+        '\n        <h3 style="color:#8899ee;">Gaia DR3 XP Spectral Library</h3>\n        <p>Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)\n        from Gaia Data Release 3, stored in compact compressed SQLite databases.</p>\n        <p>Gaia DR3 XP spectra cover <b>G ≈ 2.2 to G ≲ 15.0</b>. Stars brighter than G≈2.2 \n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia\'s detectors and \n        have no XP spectra. The brightest sources in this library are stars like Arneb \n        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group \n        represents the practical depth limit of the DR3 dataset at G≈15.</p>\n        <p>Spectra were extracted from the <b>xp_sampled_mean_spectrum</b> table\n        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.</p>': '\n        <h3 style="color:#8899ee;">Спектральна бібліотека Gaia DR3 XP</h3>\n        <p>Попередньо відкалібровані спектри Gaia BP/RP (336–1020 нм, 343 точки, крок 2 нм)\n        з Gaia Data Release 3, збережені в компактних стиснутих базах даних SQLite.</p>\n        <p>Спектри Gaia DR3 XP охоплюють <b>від G ≈ 2.2 до G ≲ 15.0</b>. Зірки, яскравіші за G≈2.2 \n        (Вега, Сіріус, Арктур, Рігель, Бетельгейзе тощо), насичують детектори Gaia і \n        не мають спектрів XP. Найяскравіші джерела в цій бібліотеці — зірки на кшталт Арнеба \n        (Альфа Зайця, G=2.55) і Муфріда (Ета Волопаса, G=2.56). Група «Дуже слабкі» \n        відповідає практичній межі глибини набору даних DR3 при G≈15.</p>\n        <p>Спектри отримано з таблиці <b>xp_sampled_mean_spectrum</b>\n        масового CDN Gaia DR3. GaiaXPy не потрібен — калібровано DPAC.</p>',
+        '\n        <h4 style="color:#8899ee;">Lookup priority in SASpro</h4>\n        <ol>\n        <li>Local bulk library (these files) — instant, no network</li>\n        <li>Live download cache (gaia_xp_cache.sqlite)</li>\n        <li>Live Gaia archive — fallback when neither has the source</li>\n        </ol>': '\n        <h4 style="color:#8899ee;">Пріоритет пошуку в SASpro</h4>\n        <ol>\n        <li>Локальна масова бібліотека (ці файли) — миттєво, без мережі</li>\n        <li>Кеш живих завантажень (gaia_xp_cache.sqlite)</li>\n        <li>Живий архів Gaia — резерв, коли джерела немає в жодному з них</li>\n        </ol>',
+        '\n        <h4 style="color:#8899ee;">Blind Solve Index</h4>\n        <p>The Blind Solve Index tab builds a geometric hash of 4-star patterns\n        ("quads") from the catalogs above, so SASpro can plate-solve an image with\n        <b>no RA/Dec and no field of view</b> — the star pattern alone identifies\n        the field. The layers are <b>built locally</b>; nothing extra is downloaded.</p>\n        <p>Each layer is tied to one angular scale and solves fields roughly 2.5&times;\n        to 8&times; its quad size, so the layers overlap. The Recommended set covers\n        about 20&prime; to 25&deg; fields and needs nothing fainter than G&nbsp;&asymp;&nbsp;13.6,\n        which lives entirely inside <code>gaia_astro_lt15.sqlite</code> from the\n        Bright (G&nbsp;&lt;&nbsp;17) astrometric tier.</p>\n        <p style="color:#a98;">A candidate match is accepted on a Bayesian log-odds\n        test against the catalog, not an RMS threshold: a whole-sky search throws up\n        thousands of coincidences that any RMS gate would wave through.\n        Method after Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>': '\n        <h4 style="color:#8899ee;">Індекс сліпого вирішення</h4>\n        <p>Вкладка «Індекс сліпого вирішення» будує геометричний хеш 4-зіркових шаблонів\n        ("квадів") з наведених вище каталогів, щоб SASpro міг вирішити координати зображення\n        <b>без RA/Dec і без поля зору</b> — поле ідентифікується лише за шаблоном\n        зірок. Шари <b>будуються локально</b>; нічого додатково не завантажується.</p>\n        <p>Кожен шар прив\'язаний до одного кутового масштабу й вирішує поля приблизно від 2.5&times;\n        до 8&times; розміру його квада, тож шари перекриваються. Рекомендований набір охоплює\n        поля приблизно від 20&prime; до 25&deg; і не потребує нічого слабшого за G&nbsp;&asymp;&nbsp;13.6,\n        що повністю міститься в <code>gaia_astro_lt15.sqlite</code> з\n        астрометричного рівня «Яскраві» (G&nbsp;&lt;&nbsp;17).</p>\n        <p style="color:#a98;">Кандидат на збіг приймається за байєсівським тестом log-odds\n        відносно каталогу, а не за порогом RMS: пошук по всьому небу дає\n        тисячі випадкових збігів, які пропустив би будь-який поріг RMS.\n        Метод за Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Цитування</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Автор: Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install': 'Встановити',
+    },
+    'AstroSuiteProMainWindow': {
+        'Manage the local Gaia XP spectral and astrometric libraries': 'Керувати локальними спектральною та астрометричною бібліотеками Gaia XP',
+    },
+    'HelpSupport': {
+        'Gaia Local Library': 'Локальна бібліотека Gaia',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_DR4.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia citations (mission, DR3, DR4) in the library's About, and the plate solver's
+# tooltips name the dialog "Gaia Local Library". Derived from the existing translations.
+_ADDITIONS_2026_12_04_GAIA_CITE = {
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Цитування</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Автор: Franklin Marek / www.setiastro.com</p>\n        ',
+    },
+    'PlateSolverDialog': {
+        "Identify the field from the star pattern alone — no coordinates and no\nfield of view needed. Build the index on the Gaia Local Library dialog,\nBlind Solve Index tab; it is built from the Gaia data you already have.\n\nTurn this off to fall back to ASTAP's blind solve instead.": 'Визначити поле лише за візерунком зірок — без координат і без\nполя зору. Побудуйте індекс у діалозі «Локальна бібліотека Gaia»,\nвкладка «Індекс сліпого вирішення»; він будується з даних Gaia, які у вас уже є.\n\nВимкніть, щоб натомість використовувати сліпе вирішення ASTAP.',
+        'Open the Gaia Local Library: download catalogue bands, and build the\nblind-solve quad index from the data you already have.': 'Відкрити локальну бібліотеку Gaia: завантажити смуги каталогу та побудувати\nіндекс квадів для сліпого вирішення з даних, які у вас уже є.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_CITE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: NoiseXTerminator Frequency mode sends High-freq/Low-freq OR the four per-band sliders (RC-Astro refuses overlapping denoise options).
+_ADDITIONS_2026_12_04_NXT_SPLIT = {
+    '_NXTPanel': {
+        'Separate intensity and color': 'Розділити інтенсивність і колір',
+        'Off: High-freq and Low-freq set brightness and color noise together.\nOn: set them separately with the four sliders below.\nRC-Astro takes one set or the other, not both.': 'Вимкнено: Висока частота і Низька частота задають шум яскравості й кольору разом.\nУвімкнено: задайте їх окремо чотирма повзунками нижче.\nRC-Astro приймає лише один із цих наборів, а не обидва.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NXT_SPLIT.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Save Project / Load Project show how many images are done (current images plus undo/redo states).
+_ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
+    'AstroSuiteProMainWindow': {
+        'Saving project: image {0} of {1}': 'Збереження проєкту: зображення {0} з {1}',
+        'Loading project: image {0} of {1}': 'Завантаження проєкту: зображення {0} з {1}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Chunk Size defaults follow the backend (local channel attention): Dark Star 1024, Cosmic Clarity 512; DirectML keeps 512 / 256.
+_ADDITIONS_2026_12_04_CHUNK_DEFAULTS = {
+    'DarkStarConfigDialog': {
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Розмір у пікселях плиток, які модель обробляє за раз. Більше = менше швів. За замовчуванням 1024 (512 з DirectML, який незалежно від налаштування використовує щонайбільше 256).',
+    },
+    'CosmicClarityDialogPro': {
+        'Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).': 'Розмір у пікселях плиток, які AI обробляє за раз. Більше = менше швів; на GPU з 4 ГБ спробуйте 128 або 192. За замовчуванням 512 (256 з DirectML, який незалежно від налаштування використовує щонайбільше 256).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_CHUNK_DEFAULTS.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia XP spectral library -> DR4 (G 4-17): Extreme and Maximum Depth groups, MB sizes for small groups, the G < 4 cut, About / Citation (GaiaXPy) / tab texts.
+_ADDITIONS_2026_12_05_GAIA_XP_DR4 = {
+    'GaiaDatabase': {
+        '{0:.0f} MB  ({1} files)': '{0:.0f} MB  (файлів: {1})',
+        '{0:.0f} MB  (1 file)': '{0:.0f} MB  (1 файл)',
+        "Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.": 'Яскраві опорні зірки від G 4 до G 8, десятки тисяч. Яскравіші зірки насичують детектори Gaia, і їхні кольори XP виходять хибними, тому їх вилучено; Вега, Сіріус, Арктур і Ригель не мають спектра XP взагалі.',
+        'Deep coverage for long-exposure narrowband work.': 'Глибоке покриття для вузькосмугової зйомки з довгими експозиціями.',
+        'Very deep coverage for long-exposure narrowband work.': 'Дуже глибоке покриття для вузькосмугової зйомки з довгими експозиціями.',
+        'Extreme  (G 15–16)': 'Екстремальні  (G 15–16)',
+        'For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.': 'Для довгих фокусних відстаней і великих апертур, коли у вузькому полі мало яскравіших зірок. Нове в Gaia DR4.',
+        'Maximum Depth  (G 16–17)': 'Максимальна глибина  (G 16–17)',
+        "The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.": 'Межа бібліотеки за слабкими зірками, для великих апертур на вузьких полях. Спектри XP таких слабких зірок шумні. Нове в Gaia DR4.',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}': 'Справжній колір: {0:,}/{1:,} зірок Gaia мають спектри XP ({2:.0%}). Сірий = немає спектра (бібліотека Gaia DR4 XP охоплює G≈4–17).{3}',
+    },
+    'SpectrumPopupDialog': {
+        'No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.': 'Для цієї зірки немає спектра XP у Gaia {0}. Бібліотека XP охоплює G ≈ 4–17 (DR3: 2.2–15); більшість карликів околу слабші.',
+    },
+    'GaiaDatabaseDialog': {
+        'e.g. RR Lyrae, HD 209458, HD 189733…': 'напр. RR Lyrae, HD 209458, HD 189733…',
+        'A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.': 'Назва зірки або каталожний номер, потім Enter або «Знайти». Бібліотека Gaia DR4 XP охоплює G ≈ 4–17: яскравіших зірок (Вега, Сіріус, Мірах) і слабших у ній немає.',
+        'Enter Gaia source_id…': 'Введіть source_id Gaia…',
+        '\n        <h3 style="color:#8899ee;">Gaia XP Spectral Library</h3>\n        <p>Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from\n        Gaia Data Release 4, stored in compact compressed SQLite databases:\n        154.7 million stars from <b>G 4 to G 17</b>.</p>\n        <p>DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.\n        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:\n        the spectra carry no per-sample errors.</p>\n        <p>Stars brighter than G≈4 saturate Gaia\'s detectors. Their XP colours come out\n        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest\n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The\n        Extreme and Maximum Depth groups (G 15–17) are new with DR4.</p>\n        <p>Groups installed from Gaia DR3 keep working. A group that still holds DR3\n        files shows an <b>Update</b> button, which downloads the DR4 files and swaps\n        each one in as it finishes.</p>': '\n        <h3 style="color:#8899ee;">Спектральна бібліотека Gaia XP</h3>\n        <p>Калібровані спектри Gaia BP/RP (336–1020 нм, 343 точки, крок 2 нм) з Gaia Data Release 4, що зберігаються в компактних стиснених базах даних SQLite: 154,7 млн зірок від <b>G 4 до G 17</b>.</p>\n        <p>DR4 публікує спектри XP як коефіцієнти базисних функцій, відкалібровані DPAC. SASpro дискретизував їх на свою сітку довжин хвиль за допомогою GaiaXPy 3.0.0, лише потік: спектри не мають похибок для окремих відліків.</p>\n        <p>Зірки, яскравіші за G≈4, насичують детектори Gaia. Їхні кольори XP виходять на 0.06–0.7 зор. вел. синішими, ніж за Hipparcos, тому їх вилучено; найяскравіші (Вега, Сіріус, Арктур, Ригель, Бетельгейзе) не мають спектра XP взагалі. Групи «Екстремальні» та «Максимальна глибина» (G 15–17) з\'явилися в DR4.</p>\n        <p>Групи, встановлені з Gaia DR3, і далі працюють. Група, яка ще містить файли DR3, показує кнопку <b>Оновити</b>: вона завантажує файли DR4 і підставляє кожен із них, щойно він завантажиться.</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Цитування</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, за допомогою якого дискретизовано спектри XP DR4: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Автор: Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'Встановіть файли спектральної бібліотеки Gaia DR4 XP для офлайн-калібрування кольору. SASpro перевіряє їх перед зверненням до живого архіву Gaia. Перервані завантаження відновлюються автоматично — просто знову натисніть «Встановити». Рівень із кнопкою «Оновити» містить файли Gaia DR3; «Оновити» замінює їх версіями DR4.',
+        'No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.': 'У межах {0:.0f}" від {1} спектр не знайдено. Спробуйте режим RA/Dec або безпосередньо source_id. Примітка: зірок, яскравіших за G 4, немає в бібліотеці Gaia DR4 XP.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_XP_DR4.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia Local Library rows show MB on disk below 1 GB (was '0.0 GB on disk').
+_ADDITIONS_2026_12_05_GAIA_DISK_MB = {
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}': 'Встановлено Gaia {0}  ·  {1:.0f} MB на диску  —  натисніть «Оновити», щоб перейти на Gaia {2}: {3}',
+        '{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files': '{0}  ·  {1:.0f} MB на диску  ·  {2}/{3} файлів',
+        'Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume': 'Частково: {0}/{1} файлів  ·  {2}{3:.0f} MB на диску  —  натисніть «Встановити», щоб продовжити',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_DISK_MB.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: WIMI Star Spectra: the HTML page (WIMIStarSpectra), its settings dialog (StarSpectraDialog) and the WIMI button / menu / prompts (WIMIDialog).
+_ADDITIONS_2026_12_05_STAR_SPECTRA = {
+    'WIMIStarSpectra': {
+        'Star Spectra': 'Спектри зірок',
+        'Stars: {0}': 'Зірок: {0}',
+        'Sort': 'Сортування',
+        'Brightness': 'Яскравість',
+        'Temperature': 'Температура',
+        'Colour (B−V)': 'Колір (B−V)',
+        'Distance': 'Відстань',
+        'Name': 'Назва',
+        'Position in the image': 'Положення на зображенні',
+        'Search names': 'Пошук за назвами',
+        'Size': 'Розмір',
+        'Zoom': 'Масштаб',
+        'Lines': 'Лінії',
+        'Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.': 'Позначити на спектрах Hβ, [O III], Hα, [S II] і триплет Ca II.',
+        'Crosshairs': 'Перехрестя',
+        'Map': 'Карта',
+        'Compare ({0})': 'Порівняння ({0})',
+        'Save JPG': 'Зберегти JPG',
+        'Save PNG': 'Зберегти PNG',
+        'Save Page': 'Зберегти сторінку',
+        'Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.': 'Зберігає колаж так, як його показано: той самий порядок, пошук, розмір, масштаб, лінії й перехрестя, з картою, якщо її показано.',
+        'Rendering…': 'Рендеринг…',
+        'Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.': 'Клацніть зірку, щоб відкрити її; ☆ закріплює її для порівняння. Наведіть вказівник на зірку, щоб знайти її на карті, або клацніть номер на карті, щоб знайти відповідну зірку.',
+        'No star matches the search.': 'Жодна зірка не відповідає пошуку.',
+        'Pin for Compare': 'Закріпити для порівняння',
+        'Unpin': 'Відкріпити',
+        'Previous star': 'Попередня зірка',
+        'Next star': 'Наступна зірка',
+        'Close': 'Закрити',
+        'Wavelength (nm)': 'Довжина хвилі (нм)',
+        'Flux (W m⁻² nm⁻¹)': 'Потік (W m⁻² nm⁻¹)',
+        'Relative flux': 'Відносний потік',
+        'Gaia source': 'Джерело Gaia',
+        'Other names': 'Інші назви',
+        'Object type': "Тип об'єкта",
+        'Spectral type (catalog)': 'Спектральний клас (каталог)',
+        'V (from XP)': 'V (за XP)',
+        'B−V (from XP)': 'B−V (за XP)',
+        'V−R (from XP)': 'V−R (за XP)',
+        'Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as > 12,000 K.': 'Оцінюється за показником кольору B−V з XP (Ballesteros 2012) без поправки на почервоніння, тож почервонілі зірки здаються холоднішими. Вище приблизно 12\xa0000 K показник B−V перестає змінюватися, тож гарячіші зірки показуються лише як > 12\xa0000 K.',
+        'class ≈ {0}': 'клас ≈ {0}',
+        'Parallax': 'Паралакс',
+        '{0} ly': '{0} св. р.',
+        'RA, Dec': 'RA, Dec',
+        'Spectrum peak': 'Пік спектра',
+        'Match': 'Збіг',
+        '{0}″ from the search result': '{0}″ від результату пошуку',
+        'Gaia XP colour': 'Колір Gaia XP',
+        'The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.': 'Колір спектра XP, яким його бачить око (CIE 1931, sRGB, без урахування яскравості), — для порівняння із зіркою на зображенні.',
+        'Open in SIMBAD': 'Відкрити в SIMBAD',
+        'Scale': 'Шкала',
+        'Peak = 1': 'Пік = 1',
+        '1 at 550 nm': '1 на 550 нм',
+        'Flux': 'Потік',
+        'Clear': 'Очистити',
+        'Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.': 'Спектри: ESA/Gaia/DPAC, дискретизовані спектри {0} XP. Температури — оцінки за кольорами XP.',
+        'Made with Seti Astro Suite Pro · www.setiastro.com': 'Створено в Seti Astro Suite Pro · www.setiastro.com',
+    },
+    'StarSpectraDialog': {
+        'Star Spectra': 'Спектри зірок',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.": 'Вирізка кожної зірки з цього зображення поруч з її спектром Gaia XP — на сторінці у вашому вебоглядачі. Сторінка сортує зірки й шукає серед них, відкриває будь-яку в повному розмірі, порівнює спектри та зберігає колаж як JPG або PNG.',
+        'Stars in the search results': 'Зірки з результатів пошуку',
+        'Brightest Gaia XP stars in the image': 'Найяскравіші зірки Gaia XP на зображенні',
+        'Stars in the search results: the stars the search named that have an XP spectrum.\nBrightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.\nThe library holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'Зірки з результатів пошуку: зірки, які знайшов пошук і які мають спектр XP.\nНайяскравіші: усі зірки бібліотеки XP у межах зображення, від найяскравіших; знайдені пошуком зірки зберігають свої назви.\nБібліотека містить зірки приблизно до G 17 (G 15 у бібліотеці Gaia DR3).',
+        'The brightest stars are kept when there are more.': 'Якщо зірок більше, залишаються найяскравіші.',
+        'Stars:': 'Зірки:',
+        'At most:': 'Не більше:',
+        'Open Page': 'Відкрити сторінку',
+        'Run Search first.': 'Спершу виконайте «Пошук».',
+    },
+    'WIMIDialog': {
+        'Star Spectra': 'Спектри зірок',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.": 'Вирізка кожної зірки з цього зображення поруч з її спектром Gaia XP — на сторінці у вебоглядачі, яка сортує й порівнює їх і зберігає колаж як JPG або PNG. Потрібні зображення з вирішеними координатами та бібліотека Gaia XP.',
+        'Star Spectra Collage…': 'Колаж спектрів зірок…',
+        'Status: Star Spectra opened in your web browser.': 'Стан: сторінку «Спектри зірок» відкрито у вебоглядачі.',
+        'Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.': '«Спектри зірок» показують спектр Gaia XP кожної зірки, але бібліотеку Gaia XP не встановлено.',
+        'No star in the installed Gaia XP library lies inside this image.': 'Жодна зірка зі встановленої бібліотеки Gaia XP не потрапляє в межі цього зображення.',
+        'None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'Жодна зірка з результатів пошуку не має спектра у встановленій бібліотеці Gaia XP, яка містить зірки приблизно до G 17 (G 15 у бібліотеці Gaia DR3).',
+        'The Star Spectra page could not be made: {0}': 'Не вдалося створити сторінку «Спектри зірок»: {0}',
+        'Show the Brightest Stars': 'Показати найяскравіші зірки',
+        'Shows the brightest Gaia XP stars in the image instead, named where the search found them.': 'Натомість показує найяскравіші зірки Gaia XP на зображенні, з назвами там, де їх знайшов пошук.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Star Spectra dialog Cancel button (set explicitly; Qt's own qtbase translations aren't loaded).
+_ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL = {
+    'StarSpectraDialog': {
+        'Cancel': 'Скасувати',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: V2.2 sweep - Object SNR message titles (zh/ja/hi/ar) split from the plot title 'Object SNR by channel' (kept English there: matplotlib font); Huber hint (ru/sw).
+_ADDITIONS_2026_12_05_SNR_TITLE = {
+    'SNRToolDialog': {
+        'Object SNR by channel': "SNR об'єкта за каналами",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
+    TRANSLATIONS_UK.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

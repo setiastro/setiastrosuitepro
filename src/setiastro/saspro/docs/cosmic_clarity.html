@@ -101,7 +101,7 @@ At 0.0 the input is unchanged; at 1.0 you get the full model output. 0.5 is a se
 <p>All AI networks process images in tiles rather than all at once (memory, mostly, and because the training patch size doesn't match arbitrary image sizes). The Advanced group exposes the two knobs that control tiling behavior:</p>
 
 <ul>
-<li><b>Chunk Size</b> — the tile size in pixels (128, 192, 256, ..., 1024). Default 256. Larger tiles are more coherent (less seam risk) but use proportionally more memory and are harder on low-VRAM GPUs. Smaller tiles use less memory but produce more seams. 256 is a good balance; drop to 192 or 128 for 4GB GPUs; raise to 384 or 512 if you have 12GB+ and want slightly better coherence.</li>
+<li><b>Chunk Size</b> — the tile size in pixels (128, 192, 256, ..., 1024). Default 512, or 256 with DirectML, which runs 256 px tiles at most whatever is set. Larger tiles leave fewer seams (§13.12); up to 512 the batch shrinks as the tiles grow, so GPU memory stays about the same. Smaller tiles produce more seams; drop to 192 or 128 for 4GB GPUs. 1024 leaves fewest seams but needs two to three times the GPU memory of 512; it suits 12GB+ cards. Super Resolution ignores it, and the aberration-correction pass always runs on tiles of at most 256 px.</li>
 <li><b>Overlap (% of tile)</b> — how much adjacent tiles overlap, as a percentage of the chunk size. Default 25%. The pixel overlap is computed as:
 <div class="matheq-hero">O_{\mathrm{px}} = C \cdot (\mathrm{pct} / 100)</div>
 and capped at 50% of the tile (so runtime doesn't explode): 
@@ -200,7 +200,7 @@ Higher overlap = fewer visible seams at tile boundaries, at the cost of more tot
 
 <b>SASpro integration.</b> Dialog UI, preset system, mask blending, mono-preservation, undo-aware history, Hann-blended tiled inference wrappers, GPU provider selection with fallback, temporary-stretch linear assist, Compatibility Mode plumbing, Satellite Removal batch/live-monitor engine, and cache management — all Franklin Marek as part of <a href="https://setiastro.com">SetiAstro Suite Pro</a>.<br><br>
 
-<b>Techniques.</b> Tiled inference with Hann-windowed overlap-add synthesis is standard practice for processing large images with fixed-input-size networks. MTF (midtone transfer function) stretch for the temporary-stretch assist follows the PixInsight-style formulation with boundary conditions M(0)=0, M(m)=0.5, M(1)=1. Mask blending uses standard alpha composition.<br><br>
+<b>Techniques.</b> Tiled inference with Hann-windowed overlap-add synthesis is standard practice for processing large images with fixed-input-size networks. MTF (midtone transfer function) stretch for the temporary-stretch assist follows the PixInsight-style formulation with boundary conditions M(0)=0, M(m)=0.5, M(1)=1. Mask blending uses standard alpha composition. Local channel attention in Sharpen and Denoise (&sect;13.12) follows TLC, the Test-time Local Converter of Chu et al., "Improving Image Restoration by Revisiting Global Information Aggregation" (ECCV 2022).<br><br>
 
 <b>Runtime.</b> PyTorch (<a href="https://pytorch.org">pytorch.org</a>) for all neural network inference; the GPU acceleration path selects CUDA (NVIDIA) or DirectML / MPS as available on the host system, with transparent CPU fallback.
 </div>
@@ -274,6 +274,16 @@ Higher overlap = fewer visible seams at tile boundaries, at the cost of more tot
 <p>For scale factor s and input shape (H, W, C):</p>
 <div class="matheq-hero">\mathrm{out} \in \mathbb{R}^{(s H) \times (s W) \times C}</div>
 <p>The channel count is preserved (RGB stays RGB; mono — after the usual expand/collapse round-trip — stays mono). Memory footprint scales as s² for the output buffer; a 4× pass on a 6000×4000 input needs ~1.1 GB just for the output float32 buffer, so the Compatibility Mode batch=1 path is often the only viable option on consumer GPUs at 4×.</p>
+
+<h3>13.12. Local channel attention (TLC)</h3>
+<p>Every network block scales its features by a learned function of their average (simplified channel attention). The models were trained on 256 px crops, so with a whole-tile average each tile's output follows that tile's own statistics: moving the tile grid changes the result, and tiles larger than 256 px see averages the training never did, which shows as whole-tile blocks in galaxy cores and dark-sky corners. Sharpen and Denoise therefore take the average over a local window the size of the training crop, in every block:</p>
+<div class="matheq-hero">\mathrm{sca}(y)[i,j] = W \cdot \frac{1}{k_l^2} \sum_{|u|,|v| < k_l/2} y[i+u,\,j+v], \qquad k_l = 256 / 2^{l}</div>
+<p>where <code>l</code> is the block's level in the network (resolution 1/2<sup>l</sup>) and <code>W</code> the block's learned 1&times;1 weights. With a Chunk Size of 256 or less the window covers the whole tile and nothing changes; with larger Chunk Sizes neighbouring tiles stop disagreeing, so larger tiles now mean fewer seams. The weights are unchanged (inference only). The local average is computed on a grid pooled by k/32 and upsampled bilinearly. The aberration-correction models are the exception: they keep the whole-tile average, and their pass always runs on tiles of at most 256 px, with the overlap scaled to match, whatever the Chunk Size. DirectML runs 256 px tiles at most, so it is unaffected.</p>
+
+<h3>13.13. Aberration correction in dark areas</h3>
+<p>The correction pass normalizes the whole image with one curve (median to 0.1, then a pedestal and white compression), so every tile is a crop of the same image. Both correction models replace a tile whose level is below about 0.072 on that scale with a flat background near 0.29; that showed as bright square blocks over dark nebulae and dark-sky corners. Before the models run, dark areas are therefore lifted by a smooth field to a level of at least 0.10:</p>
+<div class="matheq-hero">L = \mathrm{blur}\big(\mathrm{dilate}(\max(0,\ 0.10 - \mathrm{med}_{32}))\big)</div>
+<p>where <code>med<sub>32</sub></code> is the median of the channel mean over 32 px blocks. L is added to all channels, the tiles run, and L is subtracted again after stitching, so the background keeps its level. Images without dark areas are not changed. If a tile's level still rises by more than 0.03, which the models never do otherwise, that tile keeps its input and the log says how many tiles were left uncorrected.</p>
 
 </body>
 </html>

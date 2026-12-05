@@ -41,6 +41,7 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (
     tick as _tick,
 )
 from setiastro.saspro.cosmicclarity_engines import _backend_guard as _bg
+from setiastro.saspro.cosmicclarity_engines._tlc import apply_tlc as _apply_tlc, TLC_WINDOW as _TLC_WINDOW
 
 
 def _evict_models(models) -> None:
@@ -383,6 +384,7 @@ def _load_torch_models(torch, device, *, lite: bool, walking: bool = False) -> D
 
     mono  = m_naf_rgb(mono_path,  cfg)
     color = m_naf_rgb(color_path, cfg)
+    _apply_tlc((mono, color), _TLC_WINDOW)     # local channel attention, see _tlc.py
 
     return DenoiseModels(
         device=device,
@@ -708,7 +710,9 @@ def _auto_batch_size(models, chunk_size, *, rgb, execution_mode="auto", batch_si
             pass
         if cs <= 256: return 16 if rgb else 24
         if cs <= 384: return 8 if rgb else 12
-        if cs <= 512: return 4 if rgb else 8
+        # mono 6, not 8: the same pixels per batch as 24 at 256 (3.4 GiB peak on
+        # Denoise full, against 4.4 GiB at 8, which was also slower on an 8 GB card).
+        if cs <= 512: return 4 if rgb else 6
         return 2
 
     if dev == "dml":

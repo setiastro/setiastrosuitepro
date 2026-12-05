@@ -28,6 +28,7 @@ from setiastro.saspro.cosmicclarity_engines._backend_guard import (
 from setiastro.saspro.runtime_torch import _user_runtime_dir, _venv_paths, _check_cuda_in_venv
 from setiastro.saspro.cosmicclarity_engines._fastops import channel_medians, pad_constant, fill_batch
 from setiastro.saspro.cosmicclarity_engines._gpu_thread import gpu_thread_entry
+from setiastro.saspro.cosmicclarity_engines._tlc import apply_tlc, TLC_WINDOW
 from setiastro.saspro.runtime_torch import np_to_torch, torch_to_np, mps_is_usable
 from setiastro.saspro.resources import get_resources
 
@@ -606,6 +607,10 @@ def load_darkstar_models(*, use_gpu: bool, status_cb=print) -> DarkStarModels:
             torch=torch,
             chunk_size=512,
         )
+        # Local channel attention (TLC, see _tlc.py): trained on 256 px crops, run on
+        # 512 px tiles. Without it each tile's output follows its own statistics
+        # (square blocks, seams through bright cores).
+        apply_tlc((mono_model, color_model), TLC_WINDOW)
         _MODELS_CACHE[key] = m
         return m
 
@@ -652,6 +657,18 @@ def _pad_tile_to_shape_rgb(tile: np.ndarray, out_h: int, out_w: int) -> tuple[np
 
     return tile, h, w
 
+def _batch_for_tile(bs: int, chunk_size: int) -> int:
+    """A batch size chosen for tiles up to 512 px, cut above that to the same
+    pixel count (a quarter at 1024). 1024 px tiles at the mono pass's batch 8
+    peaked at 8.7 GiB: on Windows the driver then spills into shared memory
+    instead of raising out-of-memory, so the smaller-batch retry never runs
+    (49 s instead of 6 s for 2k x 2k Hybrid on an 8 GB card)."""
+    cs = int(chunk_size)
+    if cs <= 512:
+        return int(bs)
+    return max(1, int(bs) * 512 * 512 // (cs * cs))
+
+
 def _darkstar_batch_size(models: DarkStarModels, params) -> int:
     """
     The old fixed 8 (or 2 in compatibility mode) was chosen for CUDA and applied
@@ -667,12 +684,10 @@ def _darkstar_batch_size(models: DarkStarModels, params) -> int:
     if dev == "mps":
         if compat:
             return 1
-        return 4 if cs <= 256 else 2
+        return _batch_for_tile(4 if cs <= 256 else 2, cs)
     if dev == "cpu":
-        return 2 if compat else 4
-    if compat:
-        return 2
-    return 8 if cs <= 512 else 4
+        return _batch_for_tile(2 if compat else 4, cs)
+    return _batch_for_tile(2 if compat else 8, cs)
 
 
 def _infer_tiles_rgb_batched(
@@ -865,6 +880,7 @@ def _run_channel_chunked(
         infer_bs = 2
     else:
         infer_bs = 8
+    infer_bs = _batch_for_tile(infer_bs, chunk_size)
 
     pred_tiles_rgb, done = _infer_tiles_rgb_batched(
         tiles_rgb=tiles_rgb,
@@ -936,7 +952,7 @@ def warm_up(image_hw, *, params: DarkStarParams, mono_input: bool = False,
     overlap = int(round(float(eff.overlap_frac) * chunk))
     total = _chunk_count(int(image_hw[0]), int(image_hw[1]), chunk, overlap)
 
-    mono_bs = 2 if bool(getattr(eff, "compatibility_mode", False)) else 8   # _run_channel_chunked
+    mono_bs = _batch_for_tile(2 if bool(getattr(eff, "compatibility_mode", False)) else 8, chunk)   # _run_channel_chunked
     path = str(getattr(eff, "processing_path", "hybrid_luma_color")).strip().lower()
     if mono_input or models.color_model is None or path == "mono_per_channel":
         nets = [(models.mono_model, mono_bs)]

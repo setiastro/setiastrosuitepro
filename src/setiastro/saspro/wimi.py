@@ -1345,8 +1345,9 @@ class CustomGraphicsView(QGraphicsView):
         menu.addSeparator()
 
         try:
-            from setiastro.saspro.gaia_database import get_library
-            has_lib = bool(get_library().installed_bands())
+            # the installed library, or at least the bright stars bundled with SASpro
+            from setiastro.saspro.gaia_database import get_display_library
+            has_lib = bool(get_display_library().installed_bands())
         except Exception:
             has_lib = False
 
@@ -4387,6 +4388,16 @@ class WIMIDialog(QDialog):
         self.show_hr_button.clicked.connect(self.show_hr_diagram)
         save_buttons_layout.addWidget(self.show_hr_button)
 
+        self.show_spectra_button = QPushButton(self.tr("Star Spectra"))
+        self.show_spectra_button.setToolTip(self.tr(
+            "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web "
+            "browser. The page sorts and compares them and saves the collage as a JPG or PNG. "
+            "Needs a plate-solved image and the Gaia XP library."))
+        self.show_spectra_button.setIcon(QApplication.style().standardIcon(
+            QStyle.StandardPixmap.SP_FileDialogContentsView))
+        self.show_spectra_button.clicked.connect(self.show_star_spectra)
+        save_buttons_layout.addWidget(self.show_spectra_button)
+
         right_panel.addLayout(save_buttons_layout)        
 
         # Connect scroll events to update the green box in the mini preview
@@ -5039,13 +5050,15 @@ class WIMIDialog(QDialog):
         ex_menu.addAction(self.tr("Save Annotated Image…"), self.save_annotated_image)
         ex_menu.addAction(self.tr("Push Annotated to View"), self.push_annotated_to_view)
         ex_menu.addAction(self.tr("Save Collage of Objects…"), self.save_collage_of_objects)
+        ex_menu.addAction(self.tr("Star Spectra Collage…"), self.show_star_spectra)
         ex_menu.addSeparator()
         ex_menu.addAction(self.tr("Save Results as CSV…"), self.save_results_as_csv)
         ex_menu.addAction(self.tr("Save Plate Solved Fits…"), self.save_plate_solved_fits)
         ex_menu.addAction(self.tr("Copy RA/Dec to Clipboard"), self.copy_ra_dec_to_clipboard)
         export_btn.setMenu(ex_menu)
         bar.addWidget(export_btn)
-        for w in (self.show_3d_view_button, self.show_hr_button, self.legend_button):
+        for w in (self.show_3d_view_button, self.show_hr_button, self.show_spectra_button,
+                  self.legend_button):
             put(bar, w)
         bar.addStretch(1)
         put(bar, self.settings_button)
@@ -6365,7 +6378,6 @@ class WIMIDialog(QDialog):
         self.object_count_label.setText(self.tr("Objects Found: {0}").format(count))
 
     def open_context_menu(self, position):
-        from setiastro.saspro.gaia_database import get_library
         import math
         
         item = self.results_tree.itemAt(position)
@@ -6389,10 +6401,11 @@ class WIMIDialog(QDialog):
         copy_info_action.triggered.connect(lambda: self.copy_object_information(item))
         menu.addAction(copy_info_action)
 
-        # Gaia XP Spectrum
+        # Gaia XP Spectrum: the installed library, or at least the bright
+        # stars bundled with SASpro
         try:
-            lib = get_library()
-            has_lib = bool(lib.installed_bands())
+            from setiastro.saspro.gaia_database import get_display_library
+            has_lib = bool(get_display_library().installed_bands())
         except Exception:
             has_lib = False
 
@@ -6409,9 +6422,8 @@ class WIMIDialog(QDialog):
 
     def _show_gaia_spectrum_for_item(self, item):
         from setiastro.saspro.gaia_database import (
-            GaiaBulkLibrary, get_library, SpectrumViewerWidget
+            get_display_library, SpectrumViewerWidget
         )
-        import math
 
         try:
             ra  = float(item.text(0))
@@ -6420,8 +6432,11 @@ class WIMIDialog(QDialog):
         except Exception:
             return
 
-        lib = get_library()
-        if not lib.installed_bands():
+        # The installed library plus the stars brighter than G 4 that SASpro
+        # carries itself (display only; their colours are too blue for photometry).
+        lib = get_display_library()
+        result = lib.find_nearest(ra, dec, radius_arcsec=3.0)
+        if result is None and not lib.has_installed_library():
             if ask_action(
                     self, self.tr("Gaia Library"),
                     self.tr("No Gaia XP spectral library is installed, so there is no spectrum to "
@@ -6433,7 +6448,6 @@ class WIMIDialog(QDialog):
                 self._open_gaia_library()
             return
 
-        result = lib.find_nearest(ra, dec, radius_arcsec=3.0)
         if result is None:
             text = self.tr("No Gaia XP spectrum found within 3\" of {0}.").format(name)
             try:
@@ -7272,6 +7286,101 @@ class WIMIDialog(QDialog):
         tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".html", mode="w", encoding="utf-8")
         tmp.write(html); tmp.close()
         webbrowser.open("file://" + tmp.name)
+
+    def _star_spectra_image_name(self) -> str:
+        """The name of the image WIMI shows: its view's title when it came
+        from a view (the same array object), else its file name."""
+        doc = getattr(self, "_loaded_doc", None)
+        if doc is not None and getattr(doc, "image", None) is getattr(self, "image_data", None):
+            try:
+                name = doc.display_name() if callable(getattr(doc, "display_name", None)) else ""
+            except Exception:
+                name = ""
+            if name:
+                return str(name)
+        return os.path.basename(self.image_path) if self.image_path else ""
+
+    def show_star_spectra(self):
+        """Star Spectra: each star's cutout from the image beside its Gaia XP
+        spectrum, as a self-contained page in the web browser
+        (wimi_spectra_collage). The page saves the collage as a JPG or PNG."""
+        if self.main_image is None:
+            self._hint_load_image()
+            return
+        if getattr(self, "wcs", None) is None and not self._offer_plate_solve():
+            return
+        try:
+            # the installed library plus the bright stars SASpro carries (G < 4)
+            from setiastro.saspro.gaia_database import get_display_library
+            lib = get_display_library()
+            have_lib = lib.has_installed_library()
+        except Exception:
+            lib, have_lib = None, False
+        if not have_lib:
+            if ask_action(
+                    self, self.tr("Gaia Library"),
+                    self.tr("Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP "
+                            "library is installed."),
+                    [Action("library", self.tr("Open the Gaia Library"), "recommended",
+                            self.tr("Opens the Gaia Library, where the XP spectra tiers can be "
+                                    "installed."))],
+                    icon="info", cancel_label=self.tr("Close")) == "library":
+                self._open_gaia_library()
+            return
+
+        from setiastro.saspro import wimi_spectra_collage as ssc
+        dlg = ssc.StarSpectraDialog(self, has_results=bool(self.results))
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        which, limit = dlg.choice()
+
+        rel = lib.release()
+        release_label = f"Gaia {rel}" if rel else "Gaia"
+        image_name = self._star_spectra_image_name()
+
+        def busy(fn, *a, **k):
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                return fn(*a, **k)
+            finally:
+                QApplication.restoreOverrideCursor()
+
+        try:
+            rgb = busy(ssc.qimage_to_rgb, self.main_image.toImage())
+            h, w = rgb.shape[:2]
+            stars = busy(ssc.collect_stars, lib, self.wcs, w, h, self.results or [], which,
+                         limit, release_label=release_label)
+            if not stars and which == "results":
+                if ask_action(
+                        self, self.tr("Star Spectra"),
+                        self.tr("None of the stars in the search results has a spectrum in the "
+                                "installed Gaia XP library, which holds stars down to about G 17 "
+                                "(G 15 in a Gaia DR3 library)."),
+                        [Action("brightest", self.tr("Show the Brightest Stars"), "recommended",
+                                self.tr("Shows the brightest Gaia XP stars in the image instead, "
+                                        "named where the search found them."))],
+                        icon="info", cancel_label=self.tr("Close")) != "brightest":
+                    return
+                stars = busy(ssc.collect_stars, lib, self.wcs, w, h, self.results or [],
+                             "brightest", limit, release_label=release_label)
+            if not stars:
+                QMessageBox.information(self, self.tr("Star Spectra"), self.tr(
+                    "No star in the installed Gaia XP library lies inside this image."))
+                return
+            html = busy(ssc.build_page, stars, rgb, image_name=image_name,
+                        release_label=release_label, pixscale=self.pixscale,
+                        simbad_host=cds_health.simbad_web_host())
+            base = re.sub(r"[^\w\-]+", "_", os.path.splitext(image_name or "image")[0]).strip("_")
+            with tempfile.NamedTemporaryFile(delete=False, prefix=f"{base or 'image'}_star_spectra_",
+                                             suffix=".html", mode="w", encoding="utf-8") as tmp:
+                tmp.write(html)
+        except Exception as e:
+            QMessageBox.warning(self, self.tr("Star Spectra"),
+                                self.tr("The Star Spectra page could not be made: {0}").format(e))
+            return
+        print(f"[WIMI] Star Spectra: {len(stars)} stars ({which}) -> {tmp.name}")
+        webbrowser.open(Path(tmp.name).as_uri())
+        self.status_label.setText(self.tr("Status: Star Spectra opened in your web browser."))
 
     def show_hr_diagram(self):
         """

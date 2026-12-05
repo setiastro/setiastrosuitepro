@@ -24,64 +24,71 @@ p { margin: 6px 0; }
 </head>
 <body>
 
-<h1>Gaia DR3 Library</h1>
+<h1>Gaia Local Library</h1>
 
 <div class="hero">
-<b>Gaia DR3, local.</b> This dialog is five things in one: a downloader for the full Gaia DR3 XP spectral library (34 million calibrated stellar spectra), a downloader for the full Gaia DR3 astrometric catalog (1.6 <i>billion</i> stars), a <b>Blind Solve Index</b> builder that turns the astrometry you already downloaded into a quad-hash index SASpro can plate-solve against with no coordinates at all, a 3D <b>Stellar Neighborhood Explorer</b> that puts every nearby star in its real place in galactic coordinates, and a <b>Spectrum Viewer</b> for inspecting individual XP spectra. The spectral and astrometric data power color calibration and plate solving throughout SASpro; the Neighborhood Explorer and the asterism overlay are their own payoff — a tour of what's actually out there within a few hundred parsecs of the Sun.
+<b>Gaia, local.</b> This dialog is five things in one: a downloader for the full Gaia DR4 XP spectral library (155 million calibrated stellar spectra, G 4 to 17), a downloader for the full Gaia DR4 astrometric catalog (2.0 <i>billion</i> stars), a <b>Blind Solve Index</b> builder that turns the astrometry you already downloaded into a quad-hash index SASpro can plate-solve against with no coordinates at all, a 3D <b>Stellar Neighborhood Explorer</b> that puts every nearby star in its real place in galactic coordinates, and a <b>Spectrum Viewer</b> for inspecting individual XP spectra. The spectral and astrometric data power color calibration and plate solving throughout SASpro; the Neighborhood Explorer and the asterism overlay are their own payoff — a tour of what's actually out there within a few hundred parsecs of the Sun.
 </div>
 
 <div class="pub">
-<b>The scale of what you're installing.</b> The spectral library tops out at 34,414,104 XP spectra (~134 GB at full depth). The astrometric library tops out at 1,585,128,120 stars across 41 files (~184 GB at full depth). The pre-built neighborhood extract is 14,708,327 stars within 300 parsecs with precomputed galactic Cartesian positions — 2.5 GB and the fastest way to see something interesting. You do <i>not</i> need the full catalog to get value; the Bright tiers alone cover most practical use.
+<b>The scale of what you're installing.</b> The spectral library tops out at 154,675,036 XP spectra across 43 files (118.1 GB at full depth). The astrometric library tops out at 2,000,033,276 stars across 41 files (240.6 GB at full depth). Its Bright tier (22.7 GB) also carries the Neighborhood Explorer's stars — every reliable star within 300 parsecs, and the brighter ones out to 1,000 — so one install covers wide-field plate solving and the 3D view. You do <i>not</i> need the full catalog to get value; the Bright tiers alone cover most practical use.
 </div>
 
 <div class="warn">
-<b>Honest about DR3's limits.</b> The DR3 astrometric builder did not capture <code>parallax_error</code>, so SASpro cannot do the standard <code>parallax_over_error &gt; 5</code> distance-reliability cut. It guards with (a) <code>parallax &gt; 0</code>, (b) a RUWE &lt; 1.4 cut, and (c) a hard 300 pc radius on the neighborhood extract. RUWE flags <i>bad astrometric fits</i> (unresolved binaries, blends) — it does NOT flag a clean fit whose parallax is simply too small to measure, which is why the 300 pc cap matters. Separately, Gaia saturates below G ≈ 2.2 and XP tops out at G ≈ 15, so the brightest naked-eye stars (Sirius, Vega, Alpha Cen, Procyon…) are missing entirely from the Gaia data and faint M dwarfs beyond 15 are missing from the spectra. Where it matters, this dialog says so in-line rather than hiding it. Gaia DR4 (expected late 2025) will add <code>parallax_error</code> and <code>bp_rp</code> and this whole picture gets honestly deeper.
+<b>Honest about the data's limits.</b> The astrometry is Gaia DR4, which carries <code>parallax_error</code> and Gaia's own <code>unreliable_astrometry</code> flag, so the Neighborhood Explorer applies the standard distance-reliability cut — <code>parallax_over_error &gt; 5</code> (parallax measured to better than 20%) on stars Gaia does not flag — and reaches 1,000 pc honestly. RUWE stays available as an extra cut: it flags <i>bad astrometric fits</i> (unresolved binaries, blends), not distant stars with weak parallax, which is what the parallax-error cut is for. The XP spectra are Gaia DR4 too, from G 4 to G 17. Gaia saturates on the brightest stars: brighter than G ≈ 4 their XP colours come out 0.06–0.7 mag too blue against Hipparcos (in DR3 as in DR4), so the library leaves them out (SASpro carries the DR4 spectra of those 632 stars itself, for display in the Neighborhood Explorer and WIMI; no photometry tool reads them), and the brightest naked-eye stars (Sirius, Vega, Alpha Cen, Procyon…) are missing from the Gaia data entirely. Faint M dwarfs beyond G 17 are missing from the spectra. Where it matters, this dialog says so in-line rather than hiding it.
 </div>
 
 <h2>1. The five tabs at a glance</h2>
 <ul>
-<li><b>Spectrum Library</b> — bulk XP spectra, five magnitude tiers, 220 MB (ultra-bright) up to ~73 GB (very faint). Install one tier at a time; the dialog resumes partial downloads automatically.</li>
-<li><b>Astrometry</b> — bulk gaia_source astrometry (RA, Dec, proper motion, parallax, RUWE), six tiers plus the Stellar Neighborhood extract. 2.5 GB (neighborhood only) up to ~184 GB (full depth).</li>
+<li><b>Spectrum Library</b> — bulk Gaia DR4 XP spectra, seven magnitude tiers, 47 MB (Ultra-Bright) up to 59.6 GB (Maximum Depth). Install one tier at a time; the dialog resumes partial downloads automatically. Tiers installed from Gaia DR3 show an <b>Update</b> button.</li>
+<li><b>Astrometry</b> — bulk Gaia DR4 gaia_source astrometry (RA, Dec, proper motion, parallax and its error, RUWE), five magnitude tiers. 22.7 GB (Bright) up to 240.6 GB (full depth). Tiers installed from Gaia DR3 show an <b>Update</b> button.</li>
 <li><b>Blind Solve Index</b> — builds the plate-solver's quad index <i>locally</i> from the astrometric tiers you already have. Nothing is downloaded here. The Recommended set is under 320 MB and a few minutes of CPU.</li>
-<li><b>Neighborhood Explorer</b> — the 3D view. Needs the neighborhood extract installed, or falls back to a hardcoded list of naked-eye stars so you still see <i>something</i>. Supports true-color rendering if an XP spectral tier is also installed.</li>
+<li><b>Neighborhood Explorer</b> — the 3D view. Reads its stars from the installed astrometric tiers (the Bright tier alone covers 300 pc), or falls back to a hardcoded list of naked-eye stars so you still see <i>something</i>. Supports true-color rendering if an XP spectral tier is also installed.</li>
 <li><b>Spectrum Viewer</b> — look up one star's XP spectrum by name (SIMBAD-resolved), RA/Dec, or Gaia source_id.</li>
 </ul>
 <p>The quad index lives in its own folder too, independent of both (it is derived data, not a download, and is cheap to rebuild). Spectral and astrometric libraries live in separate folders (both configurable) because they're independent downloads — you might want all the astrometry for plate solving but only the Ultra-Bright + Bright spectral tiers for color calibration.</p>
 
 <h2>2. Spectrum Library tab — magnitude tiers</h2>
-<p>XP spectra are 343-point calibrated flux spectra from 336-1020 nm (2 nm step), extracted from Gaia's <code>xp_sampled_mean_spectrum</code> table. Sized by target magnitude range:</p>
+<p>XP spectra are 343-point calibrated flux spectra from 336-1020 nm (2 nm step). Gaia DR4 publishes them as basis-function coefficients (<code>xp_continuous_mean_spectrum</code>), calibrated by DPAC; SASpro sampled them onto its grid with GaiaXPy 3.0.0, flux only, so the spectra carry no per-sample errors and the spectrum viewer shows no ±1σ band. Sized by target magnitude range:</p>
 <ul>
-<li><b>Ultra-Bright (G &lt; 8)</b> — 54,735 spectra, ~220 MB. Arneb, Muphrid, Tania Australis, and tens of thousands of bright reference stars. <b>Recommended minimum install</b>.</li>
-<li><b>Bright (G 8-10)</b> — 385,269 spectra, ~1.5 GB. Covers most calibration stars reachable from backyard setups. <b>Recommended</b>.</li>
-<li><b>Medium (G 10-12)</b> — 2,426,887 spectra, ~9.5 GB across 4 files. Dense coverage for wide-field and narrowband imaging. <b>Recommended</b>.</li>
-<li><b>Faint (G 12-14)</b> — 12,852,953 spectra, ~50 GB across 10 files. Deep coverage for long-exposure narrowband; file sizes range 2-9 GB each.</li>
-<li><b>Very Faint (G 14-15)</b> — 18,694,260 spectra, ~73 GB across 10 files. The practical faint limit of DR3 XP.</li>
+<li><b>Ultra-Bright (G 4-8)</b> — 60,708 spectra, 47 MB. Tens of thousands of bright reference stars. Stars brighter than G 4 are left out: Gaia saturates on them and their XP colours are wrong. SASpro carries their spectra itself (632 stars, 0.6 MB) for the Neighborhood Explorer and WIMI, which only display them. <b>Recommended minimum install</b>.</li>
+<li><b>Bright (G 8-10)</b> — 412,810 spectra, 321 MB. Covers most calibration stars reachable from backyard setups. <b>Recommended</b>.</li>
+<li><b>Medium (G 10-12)</b> — 2,570,650 spectra, 2.0 GB across 4 files. Dense coverage for wide-field and narrowband imaging. <b>Recommended</b>.</li>
+<li><b>Faint (G 12-14)</b> — 13,558,331 spectra, 10.3 GB across 10 files. Deep coverage for long-exposure narrowband.</li>
+<li><b>Very Faint (G 14-15)</b> — 19,754,695 spectra, 15.1 GB across 10 files. Very deep coverage for long-exposure narrowband.</li>
+<li><b>Extreme (G 15-16)</b> — 40,362,045 spectra, 30.8 GB across 7 files. New with DR4: for long focal lengths and large apertures, where a narrow field holds few brighter stars.</li>
+<li><b>Maximum Depth (G 16-17)</b> — 77,955,797 spectra, 59.6 GB across 10 files. New with DR4: the library's faint limit. XP spectra this faint are noisy.</li>
 </ul>
+<p>Below G 15 the DR4 files keep the DR3 file names and magnitude ranges, so <b>Update</b> swaps each DR3 file for its DR4 namesake.</p>
 
 <div class="tip">
 <b>Lookup priority.</b> Any SASpro tool that needs an XP spectrum tries (1) your installed bulk library, (2) the live download cache (<code>gaia_xp_cache.sqlite</code>), (3) the live Gaia archive. The library is first because it's instant; the archive is last because it's slow and needs internet. The practical consequence: install enough of the library that your typical frames hit (1) and never see the latency of (2) or (3).
 </div>
 
-<h2>3. Astrometry tab — magnitude tiers and the neighborhood extract</h2>
-<p>Astrometric data (RA, Dec, pmra, pmdec, parallax, G-mag, RUWE) across 41 physical files grouped into six user-facing tiers. Also hosts the pre-built Stellar Neighborhood extract that powers the 3D explorer:</p>
+<h2>3. Astrometry tab — magnitude tiers</h2>
+<p>Gaia DR4 astrometric data (RA, Dec, pmra, pmdec, parallax, parallax_error, G-mag, BP−RP, RUWE) across 41 physical files grouped into five user-facing tiers. Each tier also carries a small index of its reliable nearby stars, which is what the 3D explorer reads:</p>
 <ul>
-<li><b>Stellar Neighborhood (within 300 pc)</b> — 14,708,327 stars, ~2.5 GB (one file). Precomputed galactic XYZ (Sun at origin), ready to stream straight into the 3D view. <b>Install this first</b> if you want the Neighborhood Explorer to work; it's self-contained and the single biggest payoff per gigabyte in the whole dialog.</li>
-<li><b>Bright (G &lt; 17)</b> — 139,482,635 stars, 16.9 GB across 4 files. Enough for most wide-field plate solves. <b>Recommended</b>.</li>
-<li><b>Faint (G 17-18)</b> — 129,386,971 stars, 15.7 GB across 5 files. Typical narrow-field solves.</li>
-<li><b>Very Faint (G 18-19)</b> — 239,207,768 stars, 28.9 GB across 10 files.</li>
-<li><b>Extreme (G 19-20)</b> — 420,229,783 stars, 50.4 GB across 10 files.</li>
-<li><b>Maximum Depth (G ≥ 20)</b> — 656,820,963 stars, 72.0 GB across 12 files. Full DR3 depth; the practical faint limit.</li>
+<li><b>Bright (G &lt; 17)</b> — 156,471,180 stars, 22.7 GB across 4 files. Enough for most wide-field plate solves, and the Neighborhood Explorer's source: <code>gaia_astro_lt15.sqlite</code> also holds a copy of the fainter (G ≥ 17) reliable stars within 300 pc, so this tier alone shows the neighborhood complete to 300 pc. <b>Recommended</b>.</li>
+<li><b>Faint (G 17-18)</b> — 146,142,322 stars, 18.3 GB across 5 files. Typical narrow-field solves. <b>Recommended</b>.</li>
+<li><b>Very Faint (G 18-19)</b> — 271,180,132 stars, 33.6 GB across 10 files.</li>
+<li><b>Extreme (G 19-20)</b> — 495,286,611 stars, 60.4 GB across 10 files.</li>
+<li><b>Maximum Depth (G ≥ 20)</b> — 930,953,031 stars, 105.6 GB across 12 files. Full Gaia depth; the practical faint limit.</li>
 </ul>
 
 <div class="warn">
-<b>Separate library folders.</b> Spectral and astrometric libraries have independent locations (set each via the "Change Location…" button on its tab). A full astrometric install at 184 GB probably wants to live on a different drive than your system drive; the migration dialog has move / copy / switch-pointer options and shows per-file progress.
+<b>Separate library folders.</b> Spectral and astrometric libraries have independent locations (set each via the "Change Location…" button on its tab). A full astrometric install at 240 GB probably wants to live on a different drive than your system drive; the migration dialog has move / copy / switch-pointer options and shows per-file progress.
+</div>
+
+<div class="tip">
+<b>Upgrading from Gaia DR3.</b> The DR4 files keep the DR3 file names. A tier whose files are still DR3 shows an amber dot and an <b>Update</b> button: it downloads each DR4 file next to its DR3 namesake and swaps it in when that file finishes, so the tier keeps working throughout. If another tool still has a file open, the swap happens the next time SASpro starts. The old <b>Stellar Neighborhood (within 300 pc)</b> file (DR3) is listed, with Remove only, while it is on disk; the explorer uses it until the Bright tier is DR4, after which it can go.
 </div>
 
 <h2>4. Install / Resume / Browse / Remove</h2>
 <p>Each tier row has four possible actions depending on state:</p>
 <ul>
 <li><b>Install</b> — download all missing files for the tier from the SetiAstro CDN. Multi-file tiers show per-file and per-tier progress bars.</li>
-<li><b>Resume</b> — appears when a tier is partially installed. Skips files already present (verified by size match) and downloads only what's missing. Interrupted downloads are safe to retry; the <code>.tmp</code> staging file prevents corrupted partials.</li>
+<li><b>Resume</b> — appears when a tier is partially installed. Skips files already present (verified by size match) and downloads only what's missing. Interrupted downloads are safe to retry; the <code>.tmp</code> staging file prevents corrupted partials, and a dropped connection continues from where it stopped instead of starting the file over.</li>
+<li><b>Update</b> — appears when a fully installed tier holds files from an older Gaia release (DR3). Downloads the current release's files and swaps each one in as it finishes; see §3.</li>
 <li><b>Browse…</b> — point SASpro at files you already have (downloaded manually, copied from a backup, shared from another SASpro install). If one file is selected and others for the same tier sit in the same folder, SASpro asks whether to copy them all.</li>
 <li><b>Remove</b> — delete all installed files for a tier. Confirmation dialog shows the exact disk space to be freed. Removes files only; nothing else in the directory is touched.</li>
 <li><b>Cancel</b> — appears during active downloads. The partial <code>.tmp</code> is cleaned up; already-completed files stay.</li>
@@ -154,7 +161,7 @@ p { margin: 6px 0; }
 
 <h2>6. The Neighborhood Explorer — 3D view of your own neighborhood</h2>
 
-<p>The headline feature. Open the tab, and you're looking at every Gaia DR3 star with a usable parallax inside the current radius, placed in galactic Cartesian coordinates with the Sun at the origin, the galactic plane in XY, and +Z toward the north galactic pole. A grid shows the midplane; three colored axes label the galactic directions; drop-lines fall from each star to the midplane so you can tell at a glance whether a bright point is far above the disk or just far from you.</p>
+<p>The headline feature. Open the tab, and you're looking at every Gaia DR4 star with a reliable parallax (measured to better than 20%, not flagged by Gaia) inside the current radius, placed in galactic Cartesian coordinates with the Sun at the origin, the galactic plane in XY, and +Z toward the north galactic pole. A grid shows the midplane; three colored axes label the galactic directions; drop-lines fall from each star to the midplane so you can tell at a glance whether a bright point is far above the disk or just far from you.</p>
 
 <div class="keys">
 <b>Interaction.</b> Drag to orbit · scroll to zoom · Ctrl+drag to pan · left-click a star to select · right-click a star for an action menu (view XP spectrum, resolve in SIMBAD, open in browser, wedge-slice from here, copy source_id). The nearest-star table on the right lists up to 300 stars by distance; clicking a row selects and highlights.
@@ -163,8 +170,8 @@ p { margin: 6px 0; }
 <h3>6.1. Region controls</h3>
 <ul>
 <li><b>Region shape</b> — <b>Sphere (radius)</b> keeps everything within <i>r</i> of the Sun. <b>Cube (fills the grid)</b> uses an axis-aligned box of half-side <i>r</i> on each axis, which exactly matches the drawn grid and fills the corners a sphere leaves empty.</li>
-<li><b>Radius (pc)</b> — from 0.5 pc out to 750 pc. The extract itself stops at 300 pc; past that you only see the hardcoded naked-eye stars (which reach out to about 680 pc), and the status line says so.</li>
-<li><b>Preset buttons</b> — jump to 3, 10, 25, 50, 100, 300, 750 pc.</li>
+<li><b>Radius (pc)</b> — from 0.5 pc out to 1,000 pc. Within 300 pc the Bright tier alone is complete; beyond that each installed tier adds its own magnitude range, so the faint end of the view follows how deep your library goes. With only the old DR3 neighborhood file, the data stops at 300 pc and the status line says so.</li>
+<li><b>Preset buttons</b> — jump to 3, 10, 25, 50, 100, 300, 1000 pc.</li>
 <li><b>Min dist (pc)</b> — when checked, carves a shell: everything closer than this is excluded. Use it to slice out (say) 200-220 pc and see where a structure actually lives instead of burying it under all the foreground stars.</li>
 <li><b>Max RUWE</b> — astrometric-fit-quality cut, default 1.4. See the honest caveat at the top of this doc: RUWE catches bad fits, not distant stars with weak parallax.</li>
 <li><b>Max G mag</b> — brightness cut on apparent G. Combined with the radius this is how you avoid rendering ten million faint dwarfs when you only care about O/B/A stars.</li>
@@ -176,11 +183,11 @@ p { margin: 6px 0; }
 <li><b>Absolute G (luminosity)</b> — default. Computes M<sub>G</sub> = G - 5·log<sub>10</sub>(d) + 5 and maps the 5th-95th percentile to a blue-white-orange ramp: blue-white = luminous, orange = dim. Not exactly temperature (a luminous red giant and a hot blue dwarf can share an absolute magnitude), but it reads like a stellar HR-diagram slice through the field.</li>
 <li><b>Apparent G</b> — maps the raw G magnitude. Shows what the sky looks like, not what the stars <i>are</i>.</li>
 <li><b>Distance</b> — maps dist_pc. Nearest = blue-white, farthest = orange. Useful for seeing structure along the line of sight.</li>
-<li><b>XP Spectrum (true colour)</b> — the real color each star emits, computed by integrating its actual XP spectrum against the CIE 1931 color matching functions and transforming to sRGB. Stars without an XP spectrum render as dim neutral grey so you can see <i>which</i> stars Gaia characterized and which it didn't. Requires at least one spectral tier installed. Capped at 20,000 spectra per load (the brightest ones are prioritized).</li>
+<li><b>XP Spectrum (true colour)</b> — the real color each star emits, computed by integrating its actual XP spectrum against the CIE 1931 color matching functions and transforming to sRGB. Stars without an XP spectrum render as dim neutral grey so you can see <i>which</i> stars Gaia characterized and which it didn't. Gaia stars brighter than G 4 are coloured from DR4 spectra that come with SASpro (their colours run a little blue, see the Spectrum Library tab); the rest need at least one spectral tier installed. Capped at 20,000 spectra per load (the brightest ones are prioritized).</li>
 </ul>
 
 <div class="tip">
-<b>Why true color is slow.</b> The XP library's <code>bp_rp</code> column is NULL and its <code>synth_phot</code> table is empty in DR3 (not populated by the bulk builder), so there's no shortcut: SASpro integrates the actual 343-point spectrum against the color matching functions on demand, which costs a <code>zlib.decompress</code> plus three dot products per star. Fine for thousands, impossible for millions. The 20k cap keeps the mode usable; results are cached by source_id so re-entering the mode or reloading the same radius doesn't re-integrate. Hardcoded bright stars already carry a color from B-V and are served instantly.
+<b>Why true color is slow.</b> The XP library's <code>synth_phot</code> table is empty (not populated by the bulk builder), and the explorer doesn't colour from <code>bp_rp</code> (NULL in DR3 files, filled in DR4), so there's no shortcut: SASpro integrates the actual 343-point spectrum against the color matching functions on demand, which costs a <code>zlib.decompress</code> plus three dot products per star. Fine for thousands, impossible for millions. The 20k cap keeps the mode usable; results are cached by source_id so re-entering the mode or reloading the same radius doesn't re-integrate. Hardcoded bright stars already carry a color from B-V and are served instantly.
 </div>
 
 <h3>6.3. Depth cues</h3>
@@ -229,7 +236,7 @@ p { margin: 6px 0; }
 <h2>8. The Spectrum Viewer tab</h2>
 <p>One star at a time, three search modes:</p>
 <ul>
-<li><b>Star Name (SIMBAD)</b> — type a name, SIMBAD resolves it to a Gaia DR3 source_id (via its IDS column) or to RA/Dec. If the direct ID resolves and is in your library, it's served instantly; otherwise SASpro falls back to a positional cone search with progressively larger radii (default → 30″ → 120″ → 600″) to catch proper-motion offsets between SIMBAD's J2000 and Gaia's J2016.</li>
+<li><b>Star Name (SIMBAD)</b> — type a name, SIMBAD resolves it to RA/Dec and, through its IDS column, a Gaia DR3 source_id. With DR3 files installed, that id is served instantly if your library has it; otherwise (always with the DR4 library) SASpro does a positional cone search with progressively larger radii (default → 30″ → 120″ → 600″) to catch proper motion between SIMBAD's J2000 positions and Gaia's epoch (J2017.5 for DR4).</li>
 <li><b>RA / Dec</b> — decimal degrees plus a search radius in arcseconds, finds the nearest star in the library.</li>
 <li><b>Gaia source_id</b> — direct lookup. Fastest if you already know the ID.</li>
 </ul>
@@ -239,15 +246,15 @@ p { margin: 6px 0; }
 <h2>9. Workflow recipes</h2>
 
 <div class="workflow">
-<b>Minimum useful install (color calibration + the explorer).</b> Spectrum Library → install <b>Ultra-Bright</b> (220 MB) and <b>Bright</b> (1.5 GB). Astrometry → install <b>Stellar Neighborhood (within 300 pc)</b> (2.5 GB). Total: ~4 GB. You now have offline color calibration for every reasonably bright reference star and the full 3D explorer with true-color mode. Good starting point before you commit to the big tiers.
+<b>Minimum useful install (color calibration + the explorer).</b> Spectrum Library → install <b>Ultra-Bright</b> (220 MB) and <b>Bright</b> (1.5 GB). Astrometry → install <b>Bright (G &lt; 17)</b> (22.7 GB). Total: ~24 GB. You now have offline color calibration for every reasonably bright reference star and the full 3D explorer with true-color mode. Good starting point before you commit to the big tiers.
 </div>
 
 <div class="workflow">
-<b>Full color calibration setup.</b> Spectrum Library → install <b>Ultra-Bright</b> + <b>Bright</b> + <b>Medium</b> (~11 GB). Covers calibration stars down to G 12, which is dense enough for most wide-field and narrowband work. Add <b>Faint</b> (50 GB) only if you're doing long-exposure narrowband where the medium tier runs out of reference stars.
+<b>Full color calibration setup.</b> Spectrum Library → install <b>Ultra-Bright</b> + <b>Bright</b> + <b>Medium</b> (2.3 GB). Covers calibration stars down to G 12, which is dense enough for most wide-field and narrowband work. Add <b>Faint</b> (10.3 GB) if you're doing long-exposure narrowband where the medium tier runs out of reference stars, and <b>Extreme</b> / <b>Maximum Depth</b> only for long focal lengths on narrow fields.
 </div>
 
 <div class="workflow">
-<b>Full plate-solving setup.</b> Astrometry → install <b>Bright (G &lt; 17)</b> (16.9 GB) + <b>Stellar Neighborhood</b> (2.5 GB). Covers most wide-field solves and enables the explorer. Add <b>Faint (G 17-18)</b> (15.7 GB) if you do narrow-field solves below 1° FOV. Then go to <b>Blind Solve Index</b> and build the Recommended layers (~320 MB, a few minutes) — that is what lets SASpro solve a frame with no RA/Dec at all, and it also makes ordinary seeded solves faster by collapsing the search grid to a single correct attempt.
+<b>Full plate-solving setup.</b> Astrometry → install <b>Bright (G &lt; 17)</b> (22.7 GB). Covers most wide-field solves and enables the explorer. Add <b>Faint (G 17-18)</b> (18.3 GB) if you do narrow-field solves below 1° FOV. Then go to <b>Blind Solve Index</b> and build the Recommended layers (~320 MB, a few minutes) — that is what lets SASpro solve a frame with no RA/Dec at all, and it also makes ordinary seeded solves faster by collapsing the search grid to a single correct attempt.
 </div>
 
 <div class="workflow">
@@ -276,7 +283,7 @@ p { margin: 6px 0; }
 
 <h2>10. Credits and citation</h2>
 <div class="credit">
-Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro Suite</a>. Data from <b>Gaia DR3</b> (Gaia Collaboration et al., 2022, A&amp;A 649, A1; <a href="https://gea.esac.esa.int/archive/">gea.esac.esa.int/archive</a>) — XP spectra from <code>xp_sampled_mean_spectrum</code>, astrometry from <code>gaia_source</code>, calibrated by DPAC. CIE 1931 color matching functions via the Wyman, Sloan &amp; Shirley (2013, JCGT) analytical multi-lobe Gaussian fits. Hardcoded naked-eye star table draws distances from <b>Hipparcos</b> and <b>Gaia</b> parallaxes (via SIMBAD) and derives sRGB from B-V photometry through the same CIE integrator. ICRS → galactic frame transforms via <b>astropy.coordinates</b>. The blind-solve quad index implements the four-star geometric hash and Bayesian log-odds verification of <b>Lang, Hogg, Mierle, Blanton &amp; Roweis (2010, AJ 139, 1782)</b>, built locally from the Gaia tiers above rather than downloaded. 3D rendering via <b>pyqtgraph.opengl</b> and <b>PyOpenGL</b>. If you publish science using data served through this dialog, cite Gaia DR3 directly and acknowledge DPAC's calibration pipeline.
+Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro Suite</a>. Data from the ESA <b>Gaia</b> mission (<a href="https://gea.esac.esa.int/archive/">gea.esac.esa.int/archive</a>), calibrated by DPAC: XP spectra from <b>Gaia DR4</b> <code>xp_continuous_mean_spectrum</code>, sampled with <b>GaiaXPy</b> 3.0.0 (doi:10.5281/zenodo.24749625), and astrometry from <b>Gaia DR4</b> <code>gaia_source</code> (Gaia Collaboration, 2026, <i>Gaia Data Release 4: Summary of the contents and survey properties</i>, A&amp;A Gaia DR4 special issue); libraries installed before DR4 are Gaia DR3 (Gaia Collaboration, Vallenari et al., 2023, A&amp;A 674, A1; XP from <code>xp_sampled_mean_spectrum</code>); the mission is Gaia Collaboration, Prusti et al., 2016, A&amp;A 595, A1. Credit: ESA/Gaia/DPAC. CIE 1931 color matching functions via the Wyman, Sloan &amp; Shirley (2013, JCGT) analytical multi-lobe Gaussian fits. Hardcoded naked-eye star table draws distances from <b>Hipparcos</b> and <b>Gaia</b> parallaxes (via SIMBAD) and derives sRGB from B-V photometry through the same CIE integrator. ICRS → galactic frame transforms via <b>astropy.coordinates</b>. The blind-solve quad index implements the four-star geometric hash and Bayesian log-odds verification of <b>Lang, Hogg, Mierle, Blanton &amp; Roweis (2010, AJ 139, 1782)</b>, built locally from the Gaia tiers above rather than downloaded. 3D rendering via <b>pyqtgraph.opengl</b> and <b>PyOpenGL</b>. If you publish science using data served through this dialog, cite the Gaia release it came from directly (DR4, or DR3 for files installed earlier) and GaiaXPy for DR4 spectra, and acknowledge DPAC's calibration pipeline.
 </div>
 
 <h2 style="margin-top:28px;">Technical details</h2>
@@ -302,10 +309,10 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <p>where h<sub>z</sub> is the zone height in degrees (stored in the file's metadata, typically 1°), and builds a composite index on <code>(dec_zone, ra)</code>. Bounding-box queries then scan only the relevant zone-slabs and the relevant RA range inside each. The exact dec filter is applied in Python at the end to tighten the coarse zone bounds. RA wraparound at 0/360° is handled by splitting the query into two ranges when ra_lo &gt; ra_hi.</p>
 
 <h3>10.4. Row-count hardcoding</h3>
-<p>Every <code>GroupDef</code> carries an exact <code>n_items</code> known from the build (54,735 for Ultra-Bright; 656,820,963 for Maximum Depth). The UI reads this directly instead of running <code>COUNT(*)</code> on multi-GB <code>WITHOUT ROWID</code> tables, which is minutes of pointless disk churn to rediscover a known number. The library objects still expose <code>get_group_status()</code> for external callers — but with a header warning that it's slow on the deep tiers.</p>
+<p>Every <code>GroupDef</code> carries an exact <code>n_items</code> known from the build (54,735 for Ultra-Bright; 930,953,031 for Maximum Depth). The UI reads this directly instead of running <code>COUNT(*)</code> on multi-GB <code>WITHOUT ROWID</code> tables, which is minutes of pointless disk churn to rediscover a known number. The library objects still expose <code>get_group_status()</code> for external callers — but with a header warning that it's slow on the deep tiers.</p>
 
-<h3>10.5. Sphere vs cube with the dist_pc index</h3>
-<p>The neighborhood extract has a <code>dist_pc</code> index. The sphere query is a trivial range scan on it:</p>
+<h3>10.5. Sphere vs cube with the dist_pc index (DR3 extract)</h3>
+<p>This and §10.6 are the old DR3 neighborhood extract's query path; DR4 tiers are in §10.19. The extract has a <code>dist_pc</code> index. The sphere query is a trivial range scan on it:</p>
 <div class="matheq">d_{\mathrm{pc}} \leq r</div>
 <p>The cube query is the interesting one. Three separate <code>BETWEEN</code> clauses on <code>x_pc</code>, <code>y_pc</code>, <code>z_pc</code> couldn't use the <code>dist_pc</code> index, forcing a full-table scan of ~14M rows. Trick: a cube of half-side e is contained in the sphere of radius e√3 (the cube's circumradius):</p>
 <div class="matheq-hero">R_{\mathrm{sph}}(e) = e\sqrt{3}</div>
@@ -342,7 +349,7 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <div class="matheq-hero">d_{\mathrm{pc}} = 1000 / \varpi_{\mathrm{mas}}</div>
 <p>Only sources with ϖ &gt; 0 are kept at build time. Absolute magnitude from the distance modulus:</p>
 <div class="matheq">M_G = G - 5 \log_{10}(d_{\mathrm{pc}}) + 5</div>
-<p>used for the "Absolute G (luminosity)" color mode. Both values are stored precomputed in the neighborhood extract so neither per-star arithmetic nor a <code>LOG10</code> extension is needed at query time.</p>
+<p>used for the "Absolute G (luminosity)" color mode. Both values are stored precomputed in the DR3 neighborhood extract so neither per-star arithmetic nor a <code>LOG10</code> extension is needed at query time; for DR4 tiers they are computed in numpy at load.</p>
 
 <h3>10.9. Color ramps</h3>
 <p>For the non-true-color modes (absmag, appmag, dist), SASpro computes a per-star scalar v, finds its 5th and 95th percentiles over the loaded sample, and maps:</p>
@@ -382,7 +389,7 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <p>(the negatives come from the convention that pyqtgraph's azimuth/elevation describe the camera's look-from direction, not look-at). Distance is set to r so the near plane sits at the Sun. Orbit from there makes the depth structure obvious.</p>
 
 <h3>10.15. Hardcoded naked-eye stars</h3>
-<p>Gaia saturates below G ≈ 3, which excludes the brightest ~800 naked-eye stars entirely. SASpro ships a hardcoded table built from Hipparcos / Gaia parallaxes (via SIMBAD cross-match) with per-star SIMBAD identifier, V mag, spectral type, B-V-derived T<sub>eff</sub>, pre-computed galactic XYZ, pre-computed sRGB (from the same CIE integrator as the XP mode, applied to a B-V-indexed stellar spectrum), and a <code>plx_ok</code> flag (false when the Hipparcos parallax SNR is &lt; 5). Their source_ids are <i>negative</i> as a sentinel — any accidental Gaia lookup fails loudly instead of silently hitting the wrong star. They're folded into every neighborhood load that includes them in its radius; the one plausible overlap (Arneb, Alpha Leporis, G = 2.55, in the XP library) sits at 680 pc, well outside any routine query.</p>
+<p>Gaia saturates below G ≈ 3, which excludes the brightest ~800 naked-eye stars entirely. SASpro ships a hardcoded table built from Hipparcos / Gaia parallaxes (via SIMBAD cross-match) with per-star SIMBAD identifier, V mag, spectral type, B-V-derived T<sub>eff</sub>, pre-computed galactic XYZ, pre-computed sRGB (from the same CIE integrator as the XP mode, applied to a B-V-indexed stellar spectrum), and a <code>plx_ok</code> flag (false when the Hipparcos parallax SNR is &lt; 5). Their source_ids are <i>negative</i> as a sentinel — any accidental Gaia lookup fails loudly instead of silently hitting the wrong star. They're folded into every neighborhood load that includes them in its radius. Gaia DR4 does measure about 30 of them (V 1.8–2.6: Alkaid, Polaris, Mizar, Arneb…), all within the explorer's 1 kpc reach, so a Gaia row within 30″ and 1 mag of a listed star is dropped and the star shows once, under its name. 30″ covers proper motion between the table's J2000 positions and Gaia's epoch; Mizar B, 16″ from Mizar but 1.7 mag fainter, stays.</p>
 
 <h3>10.16. Lazy GL initialization and the dialog-flicker tradeoff</h3>
 <p>Constructing a <code>QOpenGLWidget</code> inside an already-visible top-level window makes Qt destroy and recreate that window's native handle. The GL view here is deliberately built in the Neighborhood Explorer tab's <code>showEvent</code>, not in the dialog's constructor. The consequence: the <i>first</i> visit to the Neighborhood Explorer tab shows a brief flicker of this dialog as its native window is rebuilt. The alternative — building the GL view at construction time — would push that flicker to SASpro's main window, which is much worse. A one-off flicker of a modal dialog is the right place to pay the cost. Subsequent visits do nothing (an idempotent <code>_gl_ready</code> flag guards against re-entry if <code>showEvent</code> is pumped during construction).</p>
@@ -391,14 +398,20 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <p>Every download, every file migration, and the neighborhood load itself run on dedicated <code>QThread</code> workers. The main dialog signals through them; a <code>cancel</code> flag lets any in-flight operation stop at the next chunk boundary. The dialog's <code>closeEvent</code> cancels all workers and <code>wait()</code>s for them to settle (2-second timeout) before the dialog actually closes, so a user who hits Close during a 50-GB download gets clean file-system state (partial <code>.tmp</code> cleaned up, no orphan handles).</p>
 
 <h3>10.18. DR4 wishlist — what's being worked around</h3>
-<p>None of these are fixable without a re-fetch when Gaia DR4 lands:</p>
+<p>Items that needed a Gaia DR4 re-fetch. Both libraries are now DR4:</p>
 <ul>
-<li><b><code>parallax_error</code></b> absent — the big one. Blocks the standard <code>parallax_over_error &gt; 5</code> cut. Mitigated with RUWE + 300 pc radius guard (both documented inline wherever they appear in the UI).</li>
-<li><b><code>bp_rp</code></b> empty in the sources table — would let every astrometric source have a real color even without an XP spectrum. Currently ~80% of the solar neighborhood renders grey in true-color mode because it has no XP spectrum.</li>
+<li><b><code>parallax_error</code></b> — <b>resolved by the DR4 astrometry</b>: the explorer applies <code>parallax_over_error &gt; 5</code> plus Gaia's <code>unreliable_astrometry = 0</code> and reaches 1 kpc. The RUWE + 300 pc guard remains only for the old DR3 neighborhood file.</li>
+<li><b><code>bp_rp</code></b> — <b>filled in DR4</b> (astrometric tiers and XP sources), but the explorer doesn't colour from it yet; it would give every astrometric source a real color even without an XP spectrum. Currently stars with no XP spectrum render grey in true-color mode.</li>
 <li><b><code>synth_phot</code></b> table empty — the schema exists but was never populated by the bulk builder. If populated at build time, true color would become three real reads instead of a <code>zlib.decompress</code> plus three CIE integrals per star.</li>
-<li><b>XP magnitude limits</b> (G 2.2 to G 15) — may extend in DR4; the tier boundaries would need revisiting.</li>
+<li><b>XP magnitude limits</b> — <b>extended by the DR4 spectral library</b> to G 17 (DR3: G 2.2 to 15), with two new tiers. Stars brighter than G 4 are left out on purpose: Gaia saturates, and their XP colours run 0.06–0.7 mag too blue against Hipparcos in both releases. Their 632 DR4 spectra ship with SASpro instead, for display only (Neighborhood Explorer colours and spectra, WIMI's spectrum viewer and Star Spectra).</li>
 </ul>
-<p>Everything above the DR4 line is a <i>feature</i> of the current data, documented honestly in the UI rather than fixed in post-processing. When DR4 lands, both catalogs get rebuilt and the explorer reaches farther <i>honestly</i>, not just <i>optimistically</i>.</p>
+<p>Everything above is a <i>feature</i> of the data, documented honestly in the UI rather than fixed in post-processing. The DR4 astrometric rebuild is what let the explorer reach 1 kpc <i>honestly</i>, not just <i>optimistically</i>, and the DR4 spectral library reaches G 17.</p>
+
+<h3>10.19. The explorer on DR4 tiers</h3>
+<p>There is no separate neighborhood file in DR4. Every tier carries a covering partial index, <code>idx_stars_near</code>, on its reliable nearby stars (<code>parallax &gt;= 1 AND parallax &gt; 5 * parallax_error AND unreliable_astrometry = 0</code>, i.e. within 1 kpc). Queries repeat that WHERE text verbatim (it is stored in each tier's metadata), because SQLite uses a partial index only when the query implies its condition.</p>
+<p>A region load reads every installed tier nearest-first (<code>ORDER BY parallax DESC</code>) and merges the streams, stopping once the render cap's worth of stars lies inside the distance every stream has passed — so a capped load returns exactly the nearest N stars without reading the rest. A wedge adds a conservative ICRS RA/Dec box to the SQL; the exact galactic test runs in numpy.</p>
+<p>One planner trap: the radius adds a second lower bound on <code>parallax</code>, and Python's SQLite (built without STAT4) ranged the index from the partial index's own 1.0 instead. Wrapping the radius bound in <code>likelihood(parallax &gt;= ?, 0.001)</code> tells the planner it is the selective one; a 100 pc load went from 17 s to 0.6 s.</p>
+<p><code>gaia_astro_lt15.sqlite</code> also carries <code>near_faint</code>: the G ≥ 17 reliable stars within 300 pc, copied from the fainter tiers. It is read only for the magnitude ranges whose own tier is not installed, so nothing appears twice whatever subset of tiers you have.</p>
 
 </body>
 </html>

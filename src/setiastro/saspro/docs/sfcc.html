@@ -39,7 +39,7 @@
 
 <h1>Spectral Flux Color Calibration (SFCC)</h1>
 <p class="sub">Physics-grounded colour calibration. SASpro detects stars in the
-plate-solved frame, matches each one to a <b>Gaia DR3 XP calibrated spectrum</b>
+plate-solved frame, matches each one to a <b>Gaia XP calibrated spectrum</b>
 (or a Pickles library template as fallback), integrates its spectrum through the
 telescope's filter/sensor/light-pollution curves to predict the expected
 <code>R/G, B/G</code> ratios, measures them in the image, fits a correction
@@ -300,7 +300,9 @@ that star. SFCC uses XP where it has it and falls back to a hierarchical
 Pickles match where it doesn't.</p>
 
 <div class="credit"><b>Third-party data used.</b> SFCC relies on
-<b>Gaia DR3 XP calibrated spectra</b> (ESA/DPAC) via <code>gaiaxpy</code>, the
+<b>Gaia DR4 XP calibrated spectra</b> (ESA/DPAC; DR3 in libraries installed
+earlier) via <code>gaiaxpy</code> (DR4 sampled with GaiaXPy 3.0.0,
+doi:10.5281/zenodo.24749625), the
 <b>Pickles 1998 stellar flux library</b>, <b>SIMBAD</b> (CDS Strasbourg), and
 <b>SEP</b> (Source Extractor as a Python library). The calibration pipeline,
 the three-model fit, the pivot-at-median application, and all SASpro-specific

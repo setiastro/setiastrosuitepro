@@ -67,7 +67,7 @@ import inspect
 import numpy as np
 
 from PyQt6.QtCore import (Qt, QSize, QSettings, QThread, pyqtSignal,
-                          QPoint, QPointF, QRectF, QObject)
+                          QPoint, QPointF, QRectF, QObject, QTimer, QEventLoop)
 from PyQt6.QtGui import (QImage, QPixmap, QIcon, QPainter, QPen, QBrush,
                          QColor, QPolygonF)
 from PyQt6.QtWidgets import (
@@ -3753,6 +3753,129 @@ def apply_survey_gradient(image: np.ndarray, gradient: np.ndarray,
     return out
 
 
+class _ApplyPrecompute:
+    """
+    The full-resolution Apply result, computed on a worker thread before the
+    click.
+
+    Model & Correct only renders previews. The full-resolution subtraction
+    (two medians over every real pixel: ~7 s at 26 MP, ~12 s with a no-data
+    border) used to run on the GUI thread when Apply was pressed. This runs
+    the same apply_survey_gradient call in the background as soon as a model
+    exists, so Apply only has to collect it -- same function, same inputs,
+    same pixels.
+
+    One worker, newest request wins. numpy cannot be stopped halfway, so a
+    superseded job runs to the end and its result is dropped. It is a plain
+    daemon thread, not a QThread, on purpose: the process console counts
+    QThreads as part of the step that started them, which would hold
+    "Model & Correct" open for work nobody is waiting on, and a daemon thread
+    never holds up app exit. numpy releases the GIL in everything this calls;
+    the longest GUI-thread stall measured while it ran was ~55 ms.
+    """
+
+    def __init__(self):
+        import threading
+        self._cv = threading.Condition()
+        self._want = None       # key of the newest request
+        self._job = None        # (key, fn, args) not started yet
+        self._running = None    # key being computed
+        self._done = None       # (key, result)
+        self._thread = None
+
+    def request(self, key, fn, *args) -> None:
+        import threading
+        with self._cv:
+            if self._done is not None and self._done[0] == key:
+                self._want = key
+                self._job = None
+                return
+            self._want = key
+            self._done = None       # for another key: it can never be used
+            if self._running == key:
+                self._job = None    # already on its way
+                return
+            self._job = (key, fn, args)
+            if self._thread is None:
+                self._thread = threading.Thread(
+                    target=self._loop, name="srgc-apply-precompute",
+                    daemon=True)
+                self._thread.start()
+            self._cv.notify_all()
+
+    def _loop(self):
+        import time
+        while True:
+            with self._cv:
+                job, self._job = self._job, None
+                if job is None:
+                    self._thread = None
+                    self._cv.notify_all()
+                    return
+                self._running = job[0]
+            key, fn, args = job
+            t0 = time.perf_counter()
+            try:
+                out = fn(*args)
+            except Exception as e:
+                out = None
+                _log(f"Apply precompute failed ({_brief(e)}); Apply will "
+                     f"compute the result itself")
+            with self._cv:
+                self._running = None
+                kept = out is not None and self._want == key
+                if kept:
+                    self._done = (key, out)
+                self._cv.notify_all()
+            if kept:
+                _log(f"Apply result precomputed in the background in "
+                     f"{time.perf_counter() - t0:.1f} s")
+            out = None
+            job = args = None
+
+    def peek(self, key):
+        """The finished result for key, or None. Never waits."""
+        with self._cv:
+            if self._done is not None and self._done[0] == key:
+                return self._done[1]
+            return None
+
+    def get(self, key, wait_cb=None, take=False):
+        """
+        The result for key, waiting while it is queued or running.
+
+        None when it is not coming (never requested, superseded, failed or
+        cancelled); the caller computes it itself then. wait_cb runs every
+        ~50 ms while waiting, outside the lock. take=True hands the array
+        over and forgets it, so nothing here aliases the document's pixels.
+        """
+        while True:
+            with self._cv:
+                if self._done is not None and self._done[0] == key:
+                    out = self._done[1]
+                    if take:
+                        self._done = None
+                    return out
+                pending = (self._want == key
+                           and (self._running == key
+                                or (self._job is not None
+                                    and self._job[0] == key)))
+                if not pending:
+                    return None
+                self._cv.wait(0.05 if wait_cb is not None else None)
+            if wait_cb is not None:
+                wait_cb()
+
+    def cancel(self) -> None:
+        """Drop the queued job and any finished result. A running job ends
+        on its own and its result is thrown away."""
+        with self._cv:
+            self._want = None
+            self._job = None
+            self._done = None
+            self._cv.notify_all()
+
+
 # =============================================================================
 #                       User-supplied reference (dual scope)
 # =============================================================================
@@ -4363,6 +4486,12 @@ class SurveyGradientDialog(QDialog):
         self._main = parent
         self.doc = document
         self._result: dict | None = None
+        # Apply's full-resolution result, computed in the background once a
+        # model exists (see _ApplyPrecompute). Keyed on (run, strength).
+        self._pre = _ApplyPrecompute()
+        self._run_serial = 0
+        self._applying = False
+        self._close_after_apply = False
         self._preview_buf = None
         self._avail_probe = None
         self._avail_conn = None
@@ -4630,6 +4759,13 @@ class SurveyGradientDialog(QDialog):
         # It never did, which is only survivable because the redraw used to
         # be too slow to drag anyway.
         self.sp_strength.valueChanged.connect(self._redraw)
+        # ... and the full-resolution result Apply will commit. Debounced:
+        # typing 85 passes through 8, and a started job cannot be stopped.
+        self._pre_timer = QTimer(self)
+        self._pre_timer.setSingleShot(True)
+        self._pre_timer.setInterval(400)
+        self._pre_timer.timeout.connect(self._schedule_precompute)
+        self.sp_strength.valueChanged.connect(self._strength_changed)
 
         form = QFormLayout()
         form.addRow(self.tr("Reference source:"), self.cmb_source)
@@ -5187,6 +5323,21 @@ class SurveyGradientDialog(QDialog):
         itself is NOT waited on -- _LIVE_PROBES keeps it alive until it
         finishes on its own, so closing the dialog never blocks on a socket.
         """
+        if getattr(self, "_applying", False):
+            # Apply is collecting the background result and about to commit
+            # it. Close straight after, which is the order the old blocking
+            # Apply gave a close click anyway.
+            self._close_after_apply = True
+            ev.ignore()
+            return
+        try:
+            self._pre_timer.stop()
+        except Exception:
+            pass
+        try:
+            self._pre.cancel()       # frees the precomputed full-res copy
+        except Exception:
+            pass
         p = getattr(self, "_avail_probe", None)
         if p is not None and getattr(self, "_avail_conn", None):
             try:
@@ -5597,6 +5748,7 @@ class SurveyGradientDialog(QDialog):
 
         # A preview-only result. Deliberately carries no gradient, so Apply
         # stays disabled and no other view can be opened on half a run.
+        self._pre.cancel()
         self._result = {"reference": np.asarray(ref, dtype=np.float32),
                         "work_shape": (h, w), "preview_only": True}
         self._disp_cache.clear()
@@ -5831,6 +5983,10 @@ class SurveyGradientDialog(QDialog):
         self._save_settings()
         self.btn_run.setEnabled(False)
         self.btn_apply.setEnabled(False)
+        # The last run's full-resolution copy is about to be stale; free it
+        # before the model allocates its own full-resolution surface.
+        self._pre_timer.stop()
+        self._pre.cancel()
         user_ref = None
         cached_ref = None
         cache_key = None
@@ -5893,6 +6049,7 @@ class SurveyGradientDialog(QDialog):
 
         self.btn_run.setEnabled(True)
         self.btn_apply.setEnabled(True)
+        self._run_serial += 1
 
         # Snapshot of exactly what was corrected. Every preview below works
         # off this, NOT off self.doc.image: once Apply commits, the document
@@ -5997,6 +6154,41 @@ class SurveyGradientDialog(QDialog):
         self.tabs.setCurrentIndex(0)          # Target image
         self.tabs.blockSignals(False)
         self._redraw()
+
+        # Start on the full-resolution result now, while the user is
+        # still looking at the preview, so Apply only has to collect it.
+        self._schedule_precompute()
+
+    # ---- Apply precompute -------------------------------------------------
+    def _precompute_key(self):
+        return (self._run_serial, int(self.sp_strength.value()))
+
+    def _strength_changed(self, *_):
+        # A method, not valueChanged -> timer.start: start(int) would take
+        # the strength as the interval.
+        self._pre_timer.start()
+
+    def _schedule_precompute(self):
+        """
+        Have the worker compute what Apply would commit at this strength.
+
+        Nothing to do when there is no full model yet, or when the dust mote
+        refinement already produced the full-resolution result at this
+        strength (Apply commits that one).
+        """
+        r = self._result
+        if (not r or r.get("preview_only") or r.get("gradient") is None
+                or r.get("source") is None):
+            self._pre.cancel()
+            return
+        s = int(self.sp_strength.value())
+        if (r.get("corrected_full") is not None
+                and r.get("ms_strength") is not None
+                and int(r["ms_strength"]) == s):
+            self._pre.cancel()
+            return
+        self._pre.request(self._precompute_key(), apply_survey_gradient,
+                          r["source"], r["gradient"], s / 100.0)
 
     def _ref_cache_key(self, img, hdr):
         """
@@ -6887,9 +7079,16 @@ class SurveyGradientDialog(QDialog):
                         == int(self.sp_strength.value())):
                     arr = np.asarray(_cf, dtype=np.float32)
                 else:
-                    arr = apply_survey_gradient(
-                        img, self._result["gradient"],
-                        self.sp_strength.value() / 100.0)
+                    # Apply's background result when it is ready, copied:
+                    # the new document must not share pixels with what
+                    # Apply will hand to this one.
+                    arr = self._pre.peek(self._precompute_key())
+                    if arr is not None:
+                        arr = arr.copy()
+                    else:
+                        arr = apply_survey_gradient(
+                            img, self._result["gradient"],
+                            self.sp_strength.value() / 100.0)
                 tag = "Corrected"
                 what = (f"the corrected image at "
                         f"{int(self.sp_strength.value())}% strength "
@@ -7039,12 +7238,14 @@ class SurveyGradientDialog(QDialog):
         self._set_status(self.tr("Pushed '{0}' — {1}.").format(title, what))
         return _newdoc
 
+    @_guard_deleted
     def _do_apply(self):
+        import time
         if self.doc is None:
             from setiastro.saspro.widgets.action_prompt import offer_open_image
             offer_open_image(self, self.tr("No image"))
             return
-        if self._result is None:
+        if self._result is None or self._applying:
             return
         # Same snapshot the preview used. Applying twice from the live
         # document would subtract the gradient twice; this way a second
@@ -7055,15 +7256,49 @@ class SurveyGradientDialog(QDialog):
         if img is None:
             return
         strength = self.sp_strength.value() / 100.0
-        # Commit the refined full-resolution result when the refinement ran
-        # at this strength; otherwise the additive correction alone.
-        _cf = self._result.get("corrected_full")
-        if (_cf is not None and self._result.get("ms_strength") is not None
-                and int(self._result["ms_strength"]) == int(self.sp_strength.value())):
-            out = np.asarray(_cf, dtype=np.float32)
-        else:
-            out = apply_survey_gradient(img, self._result["gradient"], strength)
+        t0 = time.perf_counter()
+        self._pre_timer.stop()
+        self._applying = True
+        try:
+            # Commit the refined full-resolution result when the refinement
+            # ran at this strength; otherwise the additive correction alone,
+            # which the background worker has normally finished already.
+            _cf = self._result.get("corrected_full")
+            if (_cf is not None and self._result.get("ms_strength") is not None
+                    and int(self._result["ms_strength"]) == int(self.sp_strength.value())):
+                out = np.asarray(_cf, dtype=np.float32)
+                how = "the dust mote refinement's result"
+            else:
+                _shown = []
 
+                def _waiting():
+                    if not _shown:
+                        _shown.append(True)
+                        self.status.setText(self.tr(
+                            "Finishing the full-resolution correction…"))
+                    QApplication.processEvents(
+                        QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+
+                out = self._pre.get(self._precompute_key(),
+                                    wait_cb=_waiting, take=True)
+                if out is not None:
+                    how = ("precomputed in the background"
+                           + (", waited for the end of it" if _shown else ""))
+                else:
+                    out = apply_survey_gradient(img, self._result["gradient"],
+                                                strength)
+                    how = "computed at Apply"
+            committed = self._commit_apply(out, strength)
+        finally:
+            self._applying = False
+            if self._close_after_apply:
+                self._close_after_apply = False
+                QTimer.singleShot(0, self.close)
+        if committed:
+            _log(f"Apply: {how}; committed in "
+                 f"{time.perf_counter() - t0:.2f} s")
+
+    def _commit_apply(self, out, strength):
         name = self.cmb_survey.currentText()
         step = f"Survey Gradient ({name}, {int(strength*100)}%)"
         meta = {
@@ -7085,7 +7320,7 @@ class SurveyGradientDialog(QDialog):
                                 step_name=step, metadata=meta)
         except Exception as e:
             QMessageBox.critical(self, self.tr("Apply failed"), str(e))
-            return
+            return False
 
         mw = self._main
         if hasattr(mw, "_log"):
@@ -7094,6 +7329,7 @@ class SurveyGradientDialog(QDialog):
             except Exception:
                 pass
         self._set_status(self.tr("Applied."))
+        return True
 
 
 # Each push is a different kind of object and the tooltip is where that

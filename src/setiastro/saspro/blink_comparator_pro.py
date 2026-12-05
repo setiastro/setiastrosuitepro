@@ -2149,6 +2149,9 @@ class _BlinkSortItem(QTreeWidgetItem):
 class BlinkTab(QWidget):
     imagesChanged = pyqtSignal(int)
     sendToStacking = pyqtSignal(list, str)
+    # Source paths of frames moved to another folder (Move Flagged / Move
+    # Selected): the Stacking Suite drops them from its Lights list.
+    framesMoved = pyqtSignal(list)
     def __init__(self, image_manager=None, doc_manager=None, parent=None):
         super().__init__(parent)
 
@@ -7431,6 +7434,7 @@ class BlinkTab(QWidget):
         # Build a set of indices to remove: those that did NOT fail
         failed_src = {p for p, _ in failures}
         removed_indices = [i for i in flagged_indices if self.image_paths[i] not in failed_src]
+        moved_paths = [self.image_paths[i] for i in removed_indices]
 
         removed_indices = sorted(set(removed_indices), reverse=True)
         for idx in removed_indices:
@@ -7441,6 +7445,7 @@ class BlinkTab(QWidget):
 
         if removed_indices:
             self._after_list_changed(removed_indices)
+            self.framesMoved.emit(moved_paths)
 
         if failures:
             msg = self.tr("Moved {0} flagged file(s). {1} failed:").format(len(removed_indices), len(failures))
@@ -7463,6 +7468,7 @@ class BlinkTab(QWidget):
             return
 
         removed_indices = []
+        moved_paths = []
         failures = []
 
         # Collect (idx, old_path, item) first to avoid index drift
@@ -7487,6 +7493,7 @@ class BlinkTab(QWidget):
                 continue
 
             removed_indices.append(idx)
+            moved_paths.append(old_path)
 
             # remove leaf from tree immediately (optional; _after_list_changed will rebuild anyway)
             #parent = it.parent() or self.fileTree.invisibleRootItem()
@@ -7502,6 +7509,7 @@ class BlinkTab(QWidget):
 
         if removed_indices:
             self._after_list_changed(removed_indices)
+            self.framesMoved.emit(moved_paths)
 
         if failures:
             msg = self.tr("Moved {0} file(s). {1} failed:").format(len(removed_indices), len(failures))

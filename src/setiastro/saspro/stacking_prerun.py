@@ -1,0 +1,398 @@
+# src/setiastro/saspro/stacking_prerun.py
+# SetiAstro Suite Pro  ·  Franklin Marek  ·  www.setiastro.com
+"""
+Before a Stacking Suite run: the settings that would cost this stack quality.
+
+Run Full Pipeline, Register and Integrate, and Integrate show them first, each
+with a button that fixes it, so a choice that hurts the data is seen before an
+hour of stacking rather than after it. The Pipeline page also lists them under
+the Run button. Stacking Settings > General > "Check settings before each run"
+turns the pause off; the Pipeline page line stays.
+
+find_issues() takes a plain dict, so the rules can be tested on their own. Each
+rule rests on something measured or exact:
+  * ESD: weak below 16 frames, close to a plain average below 8 (the Monte
+    Carlo behind _esd_lowframe_guard).
+  * Kappa-Sigma takes its spread about the median over the n kept frames, so no
+    frame can sit more than sqrt(n) of it away: with n <= kappa^2 nothing can
+    be rejected at all.
+  * A clip threshold under 2 sigma throws out good data: the share of clean
+    Gaussian values beyond it, erfc(k / sqrt 2) / 2 per side.
+  * A median is noisier than an average of the same frames, by up to
+    sqrt(pi / 2), about 25 %.
+  * SNR weighting scores noise alone (see the Frame weighting tooltip).
+  * CFA drizzle needs 64 frames (96 at 3x) to cover every output pixel.
+  * Bias subtraction on top of a master dark takes the bias off twice.
+Star Trail mode picks Max Value on purpose, so the rejection rules stay quiet
+while it is on.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Callable, Iterable, Optional
+
+from PyQt6.QtCore import QCoreApplication, Qt
+from PyQt6.QtWidgets import (
+    QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea,
+    QSizePolicy, QVBoxLayout, QWidget,
+)
+
+from setiastro.saspro.widgets.action_prompt import ROLE_COLORS, style_action_button
+from setiastro.saspro.widgets.theme_colors import soft_text
+
+
+def _t(text: str) -> str:
+    return QCoreApplication.translate("StackingPreRun", text)
+
+
+WINSORIZED = "Weighted Winsorized Sigma Clipping"
+DEFAULT_SIGMA = 3.0       # Winsorized low / high, the factory value
+DEFAULT_KAPPA = 3.0       # _KAPPA_RECOMMENDED
+DEFAULT_TRIM = 0.1
+LOW_SIGMA = 2.0           # below this a clip throws out good data
+
+
+def cfa_min_frames(scale: float) -> int:
+    """Frames per group CFA drizzle needs to cover every output pixel."""
+    return {1.0: 64, 2.0: 64, 3.0: 96}.get(float(scale), 64)
+
+
+def clean_share_beyond(k: float) -> float:
+    """Share of clean Gaussian values more than k sigma to one side."""
+    return 0.5 * math.erfc(max(0.0, float(k)) / math.sqrt(2.0))
+
+
+@dataclass(frozen=True)
+class Issue:
+    key: str              # stable id, e.g. "esd_shallow"
+    role: str             # "risky" (red) or "advanced" (amber): ask_action's colours
+    title: str
+    text: str
+    fix: str = ""         # what the suite does for the fix button (see apply_fix)
+    fix_label: str = ""
+    fix_detail: str = ""
+
+
+def _to_winsorized() -> dict:
+    return dict(fix="winsorized", fix_label=_t("Switch to Winsorized"),
+                fix_detail=_t("Sets the rejection to Weighted Winsorized Sigma Clipping "
+                              "(saved). It works at every stack depth."))
+
+
+def _pct(x: float) -> str:
+    return "{0:.0f}%".format(100.0 * x) if x >= 0.01 else "{0:.1f}%".format(100.0 * x)
+
+
+def find_issues(st: dict) -> list[Issue]:
+    """The settings in `st` that would cost this stack quality, worst first.
+
+    Keys (all optional): stages (what the run does: "calibrate", "integrate";
+    both by default), in_run (False on the Pipeline page, where a fix can't be
+    "for this run only"), algo, star_trail, group_counts {label: frames},
+    kappa, sigma_low, sigma_high, trim_fraction, weight_mode, cfa_drizzle,
+    drizzle_scale, bias_on, has_darks, esd_min_frames, esd_blind_frames."""
+    stages = set(st.get("stages") or ("calibrate", "integrate"))
+    out: list[Issue] = []
+    if "calibrate" in stages and st.get("bias_on") and st.get("has_darks"):
+        out.append(Issue(
+            "bias_twice", "advanced",
+            _t("The bias may come off twice"),
+            _t("Apply Bias Subtraction is on, and these lights also get a master dark. A "
+               "master dark built from raw darks already holds the bias, so it is "
+               "subtracted twice: the background drops by the bias level and pixels "
+               "pushed below zero are lost. Leave it on only if your master dark had "
+               "the bias taken out."),
+            fix="bias_off", fix_label=_t("Turn Off Bias Subtraction")))
+    if "integrate" not in stages:
+        return out
+
+    algo = str(st.get("algo") or "")
+    counts = {str(g): int(n) for g, n in (st.get("group_counts") or {}).items() if n}
+    deepest = max(counts.values()) if counts else 0
+    # Below 3 frames no rejection can work, so those groups say nothing about
+    # which method to use.
+    rej = {g: n for g, n in counts.items() if n >= 3}
+    worst_g, worst_n = min(rej.items(), key=lambda kv: kv[1]) if rej else ("", 0)
+    esd_min = int(st.get("esd_min_frames", 16))
+    esd_blind = int(st.get("esd_blind_frames", 8))
+
+    if not st.get("star_trail"):
+        if "Extreme Studentized Deviate" in algo and rej and worst_n < esd_min:
+            blind = worst_n < esd_blind
+            out.append(Issue(
+                "esd_shallow", "risky" if blind else "advanced",
+                (_t("ESD can't reject anything useful in '{0}' ({1} frames)") if blind else
+                 _t("ESD is weak in '{0}' ({1} frames)")).format(worst_g, worst_n),
+                _t("ESD is the most cautious rejection and needs about {0} frames to pay "
+                   "off. On {1} frames satellite trails and hot pixels can stay in the "
+                   "master. Winsorized works at every depth.").format(esd_min, worst_n),
+                **_to_winsorized()))
+
+        elif algo == "Kappa-Sigma Clipping":
+            k = float(st.get("kappa", DEFAULT_KAPPA) or DEFAULT_KAPPA)
+            if rej and worst_n <= k * k:
+                out.append(Issue(
+                    "kappa_shallow", "risky",
+                    _t("Kappa-Sigma can't reject anything in '{0}' ({1} frames)").format(
+                        worst_g, worst_n),
+                    _t("On {0} frames no frame can sit more than {1:.2f} sigma from the "
+                       "median, so nothing clears the {2:g} sigma bar: satellite trails "
+                       "and hot pixels stay in the master. Kappa-Sigma needs more than "
+                       "{3} frames at this setting. Winsorized works at every depth.").format(
+                        worst_n, math.sqrt(worst_n), k, int(math.floor(k * k))),
+                    **_to_winsorized()))
+            elif k < LOW_SIGMA:
+                out.append(Issue(
+                    "low_kappa", "advanced",
+                    _t("Kappa {0:g} throws out good data").format(k),
+                    _t("At {0:g} sigma about {1} of every pixel's clean values are thrown "
+                       "out with the outliers, and each iteration clips more. The "
+                       "default is {2:g}.").format(k, _pct(2 * clean_share_beyond(k)),
+                                                     DEFAULT_KAPPA),
+                    fix="reset_kappa",
+                    fix_label=_t("Set Kappa to {0:g}").format(DEFAULT_KAPPA)))
+
+        elif "Winsorized" in algo:
+            lo = float(st.get("sigma_low", DEFAULT_SIGMA) or DEFAULT_SIGMA)
+            hi = float(st.get("sigma_high", DEFAULT_SIGMA) or DEFAULT_SIGMA)
+            if min(lo, hi) < LOW_SIGMA:
+                out.append(Issue(
+                    "low_sigma", "advanced",
+                    _t("Sigma {0:g} / {1:g} throws out good data").format(lo, hi),
+                    _t("At these thresholds about {0} of every pixel's clean values are "
+                       "thrown out with the outliers. The default is {1:g} / {1:g}.").format(
+                        _pct(clean_share_beyond(lo) + clean_share_beyond(hi)), DEFAULT_SIGMA),
+                    fix="reset_sigma",
+                    fix_label=_t("Set Sigma to {0:g} / {0:g}").format(DEFAULT_SIGMA)))
+
+        elif algo == "Simple Average (No Rejection)" and deepest >= 3:
+            out.append(Issue(
+                "no_rejection", "advanced",
+                _t("No rejection"),
+                _t("Satellite and plane trails, cosmic rays and hot pixels all go into "
+                   "the master: nothing is thrown out."),
+                **_to_winsorized()))
+
+        elif algo == "Simple Median (No Rejection)" and deepest >= 3:
+            out.append(Issue(
+                "median", "advanced",
+                _t("A median is noisier than an average"),
+                _t("A median keeps trails out, but it has up to 25% more noise than an "
+                   "average of the same frames, as if about a third of them had been "
+                   "left out. Winsorized removes trails and keeps the averaging."),
+                **_to_winsorized()))
+
+        elif algo == "Trimmed Mean":
+            f = float(st.get("trim_fraction", DEFAULT_TRIM) or 0.0)
+            if 2 * f >= 0.5:
+                out.append(Issue(
+                    "heavy_trim", "advanced",
+                    _t("Trimmed Mean throws out {0} of every pixel's values").format(_pct(2 * f)),
+                    _t("A trim of {0:g} drops that share from each end of every pixel's "
+                       "values, good or bad. The default is {1:g}.").format(f, DEFAULT_TRIM),
+                    fix="reset_trim",
+                    fix_label=_t("Set Trim to {0:g}").format(DEFAULT_TRIM)))
+
+        elif algo == "Max Value":
+            out.append(Issue(
+                "max_value", "risky",
+                _t("Max Value is for star trails"),
+                _t("It keeps the brightest frame at every pixel, so every satellite trail, "
+                   "hot pixel and noise peak ends up in the master. Star-Trail Mode uses "
+                   "it on purpose; a normal stack shouldn't."),
+                **_to_winsorized()))
+
+    if str(st.get("weight_mode") or "") == "SNR-weighted":
+        out.append(Issue(
+            "snr_weighting", "advanced",
+            _t("SNR weighting can favour the worst frames"),
+            _t("It scores noise alone, with no signal term, so anything that removes "
+               "photons scores well: dew, haze, or cloud at a dark site. A badly dimmed "
+               "frame can outweigh a clear one."),
+            fix="balanced", fix_label=_t("Switch to Balanced"),
+            fix_detail=_t("Star count × roundness × dark sky × sharpness (saved).")))
+
+    if st.get("cfa_drizzle") and counts:
+        scale = float(st.get("drizzle_scale", 2.0) or 2.0)
+        need = cfa_min_frames(scale)
+        thin_g, thin_n = min(counts.items(), key=lambda kv: kv[1])
+        if thin_n < need:
+            fix = (dict(fix="cfa_debayered", fix_label=_t("Drizzle the Debayered Frames"),
+                        fix_detail=_t("For this run only: drizzles the normal debayered "
+                                      "frames instead of the raw CFA pixels. The CFA "
+                                      "Drizzle box stays ticked."))
+                   if st.get("in_run", True) else
+                   dict(fix="cfa_off", fix_label=_t("Turn Off CFA Drizzle"),
+                        fix_detail=_t("Unticks CFA Drizzle: drizzle then uses the normal "
+                                      "debayered frames.")))
+            out.append(Issue(
+                "cfa_thin", "advanced",
+                _t("CFA Drizzle on {0} frames in '{1}'").format(thin_n, thin_g),
+                _t("CFA Drizzle needs about {0} frames at {1:g}× to cover every output "
+                   "pixel; with fewer, the result shows patches.").format(need, scale),
+                **fix))
+
+    out.sort(key=lambda i: 0 if i.role == "risky" else 1)
+    return out
+
+
+class _IssueRow(QFrame):
+    def __init__(self, issue: Issue, on_fix: Callable[["_IssueRow"], None], parent=None):
+        super().__init__(parent)
+        self.issue = issue
+        self.setObjectName("PreRunRow")
+        self._paint(ROLE_COLORS.get(issue.role, ("#888888", ""))[0])
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(10, 6, 6, 6)
+        lay.setSpacing(10)
+        col = QVBoxLayout()
+        col.setSpacing(2)
+        title = QLabel(issue.title, self)
+        title.setWordWrap(True)
+        f = title.font()
+        f.setBold(True)
+        title.setFont(f)
+        col.addWidget(title)
+        body = QLabel(issue.text, self)
+        body.setWordWrap(True)
+        body.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        soft_text(body)
+        col.addWidget(body)
+        lay.addLayout(col, 1)
+        self.fix_btn = None
+        if issue.fix:
+            b = QPushButton(issue.fix_label, self)
+            b.setAutoDefault(False)
+            b.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+            style_action_button(b, "recommended")
+            if issue.fix_detail:
+                b.setToolTip(issue.fix_detail)
+            b.clicked.connect(lambda _=False: on_fix(self))
+            lay.addWidget(b, 0, Qt.AlignmentFlag.AlignVCenter)
+            self.fix_btn = b
+
+    def _paint(self, color: str):
+        self.setStyleSheet("QFrame#PreRunRow { border: none; border-left: 4px solid %s; }" % color)
+
+    def mark_fixed(self):
+        self._paint(ROLE_COLORS["recommended"][0])
+        if self.fix_btn is not None:
+            self.fix_btn.setText(_t("✓ Fixed"))
+            self.fix_btn.setEnabled(False)
+
+
+class PreRunDialog(QDialog):
+    """The issues, one row each with its fix button, then Run / Cancel.
+    review_only: opened from the Pipeline page; Close instead of Run."""
+
+    def __init__(self, parent: Optional[QWidget], issues: Iterable[Issue],
+                 apply_fix: Callable[[Issue], bool], *, review_only: bool = False,
+                 keep_checking: bool = True):
+        super().__init__(parent)
+        self.setWindowTitle(_t("Check Before Stacking") if review_only else _t("Before You Run"))
+        self.setModal(True)
+        self.issues = list(issues)
+        self.fixed: set[str] = set()
+        self.proceed = False
+        self._apply_fix = apply_fix
+        self._review_only = review_only
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(16, 14, 16, 12)
+        root.setSpacing(10)
+        intro = QLabel(
+            _t("These settings may cost this stack quality. Fix them here, or keep "
+               "them if you chose them on purpose.") if review_only else
+            _t("These settings may cost this stack quality. Fix them here, or run "
+               "anyway if you chose them on purpose."), self)
+        intro.setWordWrap(True)
+        root.addWidget(intro)
+
+        holder = QWidget(self)
+        rows = QVBoxLayout(holder)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(8)
+        self.rows = []
+        for iss in self.issues:
+            r = _IssueRow(iss, self._fix, holder)
+            rows.addWidget(r)
+            self.rows.append(r)
+        rows.addStretch(1)
+        if len(self.issues) > 4:
+            sc = QScrollArea(self)
+            sc.setWidgetResizable(True)
+            sc.setFrameShape(QFrame.Shape.NoFrame)
+            sc.setWidget(holder)
+            sc.setMinimumHeight(360)
+            root.addWidget(sc, 1)
+        else:
+            root.addWidget(holder, 1)
+
+        bottom = QHBoxLayout()
+        self.keep_cb = QCheckBox(_t("Check settings before each run"), self)
+        self.keep_cb.setChecked(bool(keep_checking))
+        self.keep_cb.setToolTip(_t(
+            "Untick to run without this pause. The Pipeline page still lists these "
+            "settings under Run Full Pipeline. Turn it back on in Stacking Settings > General."))
+        bottom.addWidget(self.keep_cb)
+        bottom.addStretch(1)
+        if review_only:
+            self.run_btn = None
+            close = QPushButton(_t("Close"), self)
+            close.setAutoDefault(False)
+            close.clicked.connect(self.reject)
+            bottom.addWidget(close)
+        else:
+            cancel = QPushButton(_t("Cancel"), self)
+            cancel.setAutoDefault(False)
+            cancel.clicked.connect(self.reject)
+            bottom.addWidget(cancel)
+            self.run_btn = QPushButton(self)
+            self.run_btn.setAutoDefault(False)
+            self.run_btn.clicked.connect(self._run)
+            bottom.addWidget(self.run_btn)
+            self._update_run_btn()
+        root.addLayout(bottom)
+        self.setMinimumWidth(620)
+
+    def open_issues(self) -> list[Issue]:
+        return [i for i in self.issues if i.key not in self.fixed]
+
+    def _fix(self, row: _IssueRow):
+        try:
+            ok = bool(self._apply_fix(row.issue))
+        except Exception:
+            ok = False
+        if ok:
+            self.fixed.add(row.issue.key)
+            row.mark_fixed()
+            self._update_run_btn()
+
+    def _update_run_btn(self):
+        if self.run_btn is None:
+            return
+        left = self.open_issues()
+        if not left:
+            self.run_btn.setText(_t("Run"))
+            style_action_button(self.run_btn, "recommended")
+            self.run_btn.setToolTip("")
+        else:
+            role = "risky" if any(i.role == "risky" for i in left) else "advanced"
+            self.run_btn.setText(_t("Run Anyway"))
+            style_action_button(self.run_btn, role)
+            self.run_btn.setToolTip(_t("Runs with the settings that are not fixed."))
+
+    def _run(self):
+        self.proceed = True
+        self.accept()
+
+
+def review_before_run(parent, issues, apply_fix, *, review_only=False, keep_checking=True):
+    """Show the check. Returns (proceed, fixed keys, keep checking)."""
+    dlg = PreRunDialog(parent, issues, apply_fix, review_only=review_only,
+                       keep_checking=keep_checking)
+    dlg.exec()
+    result = (bool(dlg.proceed), set(dlg.fixed), bool(dlg.keep_cb.isChecked()))
+    dlg.deleteLater()
+    return result

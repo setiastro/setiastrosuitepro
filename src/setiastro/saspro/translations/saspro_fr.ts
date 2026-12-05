@@ -5562,6 +5562,18 @@ Les outils que vous avez ajoutés sont retirés, ceux que vous avez retirés rev
       <source>The current toolbars, panels, theme and background are not kept.</source>
       <translation>Les barres d'outils, panneaux, thème et arrière-plan actuels ne sont pas conservés.</translation>
     </message>
+    <message>
+      <source>Manage the local Gaia XP spectral and astrometric libraries</source>
+      <translation>Gérer les bibliothèques locales spectrale XP et astrométrique de Gaia</translation>
+    </message>
+    <message>
+      <source>Saving project: image {0} of {1}</source>
+      <translation>Enregistrement du projet: image {0} sur {1}</translation>
+    </message>
+    <message>
+      <source>Loading project: image {0} of {1}</source>
+      <translation>Chargement du projet: image {0} sur {1}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -14241,6 +14253,10 @@ Lite: plus petit et plus rapide, un peu moins de détails.</translation>
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>Ouvrez d'abord une image (Fichier &gt; Ouvrir, ou glissez un fichier sur SASpro), puis cliquez sur sa fenêtre pour qu'elle devienne l'image active, et rouvrez Cosmic Clarity.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Taille en pixels des tuiles que l'IA traite à la fois. Plus grand = moins de raccords; essayez 128 ou 192 sur les GPU de 4 Go. 512 par défaut (256 avec DirectML, qui traite au plus 256 quelle que soit la valeur choisie).</translation>
+    </message>
   </context>
   <context>
     <name>CrashDialog</name>
@@ -18235,6 +18251,70 @@ sous la clé et mesurez à nouveau.</translation>
     <message>
       <source>TESScut</source>
       <translation>TESScut</translation>
+    </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>Coefficients (noms de TG), avec la plage de couleur des étoiles qui ont fixé chacun d'eux:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R reste TR: aucune des étoiles de comparaison n'a de magnitude Cousins R (APASS et UCAC4 fournissent Sloan r').</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>La photométrie couleur (R/G/B) est disponible pour ce jeu de données. L'AAVSO demande des magnitudes multifiltres transformées dans le système standard.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>Non transformé: {0} étoiles de comparaison ont un B et un V de catalogue, et la transformation en nécessite au moins 3.</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>Non transformé: les {0} étoiles de comparaison ayant un B et un V de catalogue n'ont pas pu fixer les termes de couleur (chacun nécessite 10 étoiles couvrant 0.3 mag de couleur), et aucun n'a encore été enregistré pour cette caméra.</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>Transformé dans le système standard (TRANS=YES): {0}.</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>Enregistrés pour cette caméra ({0}) et utilisés pour tout terme de couleur qu'un champ ultérieur, trop clairsemé, ne peut pas ajuster.</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>B, V, R transformés</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>Un fichier de lignes B, V et R avec TRANS=YES. Les termes de couleur sont ajustés sur les étoiles de comparaison de ce champ, comme TG de l'AAVSO les ajuste sur un champ standard.</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>TB, TG, TR non transformés</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>Un fichier des canaux tels que mesurés (TRANS=NO).</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>Monobande</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>Un code de filtre, choisi ensuite.</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>Laissé tel que mesuré (TRANS=NO): {0}.</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>Le {0} de la cible ({1:.2f}) est hors de la plage {2:.2f} à {3:.2f} des étoiles de comparaison, donc sa transformation est une extrapolation.</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>Non transformé: {0}</translation>
     </message>
   </context>
   <context>
@@ -24861,6 +24941,24 @@ et de la taille de pixel et reste juste même quand la monture s'est trompée.</
       <source>Opens View Bundles, to add views to this bundle. Or open its images, then click Apply to View Bundle… again.</source>
       <translation>Ouvre les groupes de vues, pour ajouter des vues à ce groupe. Ou ouvrez ses images, puis cliquez à nouveau sur Appliquer au groupe de vues…</translation>
     </message>
+    <message>
+      <source>Identify the field from the star pattern alone — no coordinates and no
+field of view needed. Build the index on the Gaia Local Library dialog,
+Blind Solve Index tab; it is built from the Gaia data you already have.
+
+Turn this off to fall back to ASTAP's blind solve instead.</source>
+      <translation>Identifier le champ à partir du seul motif d'étoiles — sans coordonnées ni
+champ de vue. Construisez l'index dans la boîte de dialogue Bibliothèque Gaia locale,
+onglet Index de résolution en aveugle; il est construit à partir des données Gaia que vous avez déjà.
+
+Désactivez cette option pour revenir plutôt à la résolution en aveugle d'ASTAP.</translation>
+    </message>
+    <message>
+      <source>Open the Gaia Local Library: download catalogue bands, and build the
+blind-solve quad index from the data you already have.</source>
+      <translation>Ouvrir la bibliothèque Gaia locale: télécharger des bandes de catalogue et construire
+l'index de quads de résolution en aveugle à partir des données que vous avez déjà.</translation>
+    </message>
   </context>
   <context>
     <name>PreviewPane</name>
@@ -29027,7 +29125,7 @@ Conseil macOS (Apple Silicon):
     </message>
     <message>
       <source>  ◦ seeding first registered frame with _comet_ref_xy</source>
-      <translation>  ◦ amorçage de la première image enregistrée avec _comet_ref_xy</translation>
+      <translation>  ◦ amorçage de la première image alignée avec _comet_ref_xy</translation>
     </message>
     <message>
       <source>  ◦ user cancelled or no edits — using auto centroids</source>
@@ -29059,7 +29157,7 @@ Conseil macOS (Apple Silicon):
     </message>
     <message>
       <source>  ⚠️ user seed: no affine for that registered file</source>
-      <translation>  ⚠️ amorce utilisateur: pas d'affine pour ce fichier enregistré</translation>
+      <translation>  ⚠️ amorce utilisateur: pas d'affine pour ce fichier aligné</translation>
     </message>
     <message>
       <source>  ❌ {0}</source>
@@ -29361,7 +29459,7 @@ Conseil macOS (Apple Silicon):
     </message>
     <message>
       <source>Auto-register &amp; integrate after calibration</source>
-      <translation>Auto-registrer &amp; intégrer après calibration</translation>
+      <translation>Aligner &amp; intégrer automatiquement après calibration</translation>
     </message>
     <message>
       <source>Average</source>
@@ -29929,7 +30027,7 @@ le bias est déjà soustrait au niveau du capteur.</translation>
     </message>
     <message>
       <source>Enable Registration</source>
-      <translation>Activer enregistrement</translation>
+      <translation>Activer l'alignement</translation>
     </message>
     <message>
       <source>Enable Star Trails</source>
@@ -30269,7 +30367,7 @@ Exemples: κ=1.1 &amp; δ=-0.7 = doux; κ=2 &amp; δ=-2 = plus agressif.</transl
     </message>
     <message>
       <source>Integrate Previously Registered Images</source>
-      <translation>Intégrer Images Précédemment Registrées</translation>
+      <translation>Intégrer les images déjà alignées</translation>
     </message>
     <message>
       <source>Integrating comet tile {0}…</source>
@@ -30669,7 +30767,7 @@ Cela écrasera la configuration d'empilement actuelle et redémarrera la Stackin
     </message>
     <message>
       <source>No comet center was selected. Registration has been cancelled so you can try again.</source>
-      <translation>Aucun centre de comète n'a été sélectionné. L'enregistrement a été annulé pour que vous puissiez réessayer.</translation>
+      <translation>Aucun centre de comète n'a été sélectionné. L'alignement a été annulé pour que vous puissiez réessayer.</translation>
     </message>
     <message>
       <source>No file chosen.</source>
@@ -31001,23 +31099,23 @@ Coût calcul croît environ ~ r^4. Drizzle donne généralement meilleurs résul
     </message>
     <message>
       <source>Registering...</source>
-      <translation>Enregistrement...</translation>
+      <translation>Alignement...</translation>
     </message>
     <message>
       <source>Registration</source>
-      <translation>Enregistrement</translation>
+      <translation>Alignement</translation>
     </message>
     <message>
       <source>Registration Method</source>
-      <translation>Méthode d'enregistrement</translation>
+      <translation>Méthode d'alignement</translation>
     </message>
     <message>
       <source>Registration Settings</source>
-      <translation>Paramètres d'enregistrement</translation>
+      <translation>Paramètres d'alignement</translation>
     </message>
     <message>
       <source>Registration in progress…</source>
-      <translation>Enregistrement en cours…</translation>
+      <translation>Alignement en cours…</translation>
     </message>
     <message>
       <source>Regularization (lambda):</source>
@@ -31333,7 +31431,7 @@ Requiert: ‘Créer stack comète’ ET ‘Supprimer étoiles sur images aligné
     </message>
     <message>
       <source>Skip registration/alignment and use Maximum-Intensity projection for star trails</source>
-      <translation>Ignorer registration/alignement et utiliser projection Intensité Maximum pour star trails</translation>
+      <translation>Ignorer l'alignement et utiliser la projection Intensité Maximum pour les star trails</translation>
     </message>
     <message>
       <source>Solve downsample:</source>
@@ -31641,7 +31739,7 @@ Requiert: ‘Créer stack comète’ ET ‘Supprimer étoiles sur images aligné
     </message>
     <message>
       <source>When checked, once calibration finishes the app will switch to Image Registration and run 'Register and Integrate Images' automatically.</source>
-      <translation>Si coché, une fois la calibration terminée l'app passera à Registration d'Images et lancera 'Registrer et Intégrer Images' automatiquement.</translation>
+      <translation>Si coché, une fois la calibration terminée l'app passera à l'Alignement d'Images et lancera 'Aligner et Intégrer les Images' automatiquement.</translation>
     </message>
     <message>
       <source>Winsorized Average</source>
@@ -31811,7 +31909,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>ℹ️ Registration already in progress; auto-run skipped.</source>
-      <translation>ℹ️ Enregistrement déjà en cours; exécution auto ignorée.</translation>
+      <translation>ℹ️ Alignement déjà en cours; exécution auto ignorée.</translation>
     </message>
     <message>
       <source>ℹ️ Single group spread {0:.3f}% &gt; tol {1:.2f}% → will normalize.</source>
@@ -31859,7 +31957,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⏳ Registering…</source>
-      <translation>⏳ Enregistrement…</translation>
+      <translation>⏳ Alignement…</translation>
     </message>
     <message>
       <source>⏸ Another job is running; ignoring extra click.</source>
@@ -31867,7 +31965,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⏸ Registration already running; ignoring extra click.</source>
-      <translation>⏸ Enregistrement déjà en cours; clic supplémentaire ignoré.</translation>
+      <translation>⏸ Alignement déjà en cours; clic supplémentaire ignoré.</translation>
     </message>
     <message>
       <source>▶️ Starting tile processing for group '{0}' ({1}s, {2}, session '{3}')</source>
@@ -31883,7 +31981,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⚙️ Auto: starting registration &amp; integration…</source>
-      <translation>⚙️ Auto: démarrage de l'enregistrement &amp; intégration…</translation>
+      <translation>⚙️ Auto: démarrage de l'alignement &amp; intégration…</translation>
     </message>
     <message>
       <source>⚙️ MFDeconv engine: {0}</source>
@@ -31911,7 +32009,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⚠️ Auto register/integrate failed: {0}</source>
-      <translation>⚠️ Échec de l'enregistrement/intégration auto: {0}</translation>
+      <translation>⚠️ Échec de l'alignement/intégration auto: {0}</translation>
     </message>
     <message>
       <source>⚠️ CFA Drizzle: low-count fallback → using Edge-Aware Interpolation for this run.</source>
@@ -32023,7 +32121,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⚠️ Image registration failed: {0}</source>
-      <translation>⚠️ Échec de l'enregistrement d'image: {0}</translation>
+      <translation>⚠️ Échec de l'alignement d'image: {0}</translation>
     </message>
     <message>
       <source>⚠️ MEF save failed ({0}); falling back to single-HDU save.</source>
@@ -32063,7 +32161,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⚠️ No frames found in the registration tree!</source>
-      <translation>⚠️ Aucune image trouvée dans l'arbre d'enregistrement!</translation>
+      <translation>⚠️ Aucune image trouvée dans l'arbre d'alignement!</translation>
     </message>
     <message>
       <source>⚠️ No frames to stack; aborting.</source>
@@ -32075,7 +32173,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⚠️ No light files to register!</source>
-      <translation>⚠️ Aucun fichier light à enregistrer!</translation>
+      <translation>⚠️ Aucun fichier light à aligner!</translation>
     </message>
     <message>
       <source>⚠️ No light frames available for stacking!</source>
@@ -32083,7 +32181,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>⚠️ No registered images found!</source>
-      <translation>⚠️ Aucune image enregistrée trouvée!</translation>
+      <translation>⚠️ Aucune image alignée trouvée!</translation>
     </message>
     <message>
       <source>⚠️ No usable transform for {0} – skipping</source>
@@ -32339,7 +32437,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>✅ All frames registered successfully!</source>
-      <translation>✅ Toutes les images enregistrées avec succès!</translation>
+      <translation>✅ Toutes les images alignées avec succès!</translation>
     </message>
     <message>
       <source>✅ Auto-accept measured reference is enabled; using the measured best frame.</source>
@@ -32355,7 +32453,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>✅ Comet seed set. Proceeding with registration…</source>
-      <translation>✅ Amorce comète définie. Poursuite de l'enregistrement…</translation>
+      <translation>✅ Amorce comète définie. Poursuite de l'alignement…</translation>
     </message>
     <message>
       <source>✅ DEBUG: Added Master {0} -&gt; {1} under {2} with metadata: {3}</source>
@@ -32507,7 +32605,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>❌ Registration cancelled (no comet seed).</source>
-      <translation>❌ Enregistrement annulé (pas d'amorce comète).</translation>
+      <translation>❌ Alignement annulé (pas d'amorce comète).</translation>
     </message>
     <message>
       <source>❌ {0}</source>
@@ -32575,7 +32673,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>🌠 Star-Trail Mode enabled: skipping registration &amp; using max-value stack</source>
-      <translation>🌠 Mode Star-Trail activé: enregistrement ignoré &amp; utilisation de l'empilement max</translation>
+      <translation>🌠 Mode Star-Trail activé: alignement ignoré &amp; utilisation de l'empilement max</translation>
     </message>
     <message>
       <source>🎯 Target pixel scale (hi-res): {0:.3f}"/px × {1:.3f}"/px</source>
@@ -32711,11 +32809,11 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>🔄 Image Registration Started...</source>
-      <translation>🔄 Enregistrement d'Image Démarré...</translation>
+      <translation>🔄 Alignement d'Image Démarré...</translation>
     </message>
     <message>
       <source>🔄 Integrating Previously Registered Images…</source>
-      <translation>🔄 Intégration des Images Précédemment Enregistrées…</translation>
+      <translation>🔄 Intégration des Images Précédemment Alignées…</translation>
     </message>
     <message>
       <source>🔄 Normalizing frame {0}/{1}</source>
@@ -32735,7 +32833,7 @@ Typique: 1.05–1.5 pour conservateur, ~2 pour mises à jour plus percutantes.</
     </message>
     <message>
       <source>🔥🚀Register and Integrate Images🔥🚀</source>
-      <translation>🔥🚀Registrer et Intégrer Images🔥🚀</translation>
+      <translation>🔥🚀Aligner et Intégrer les Images🔥🚀</translation>
     </message>
     <message>
       <source>🔧 Comet stack chunk {0}×{1}</source>
@@ -34769,7 +34867,7 @@ Calibrer uniquement les {2} nouvelle(s) image(s) et réutiliser les images calib
     </message>
     <message>
       <source>Auto-register &amp;&amp; integrate after calibration</source>
-      <translation>Auto-registrer &amp;&amp; intégrer après calibration</translation>
+      <translation>Aligner &amp;&amp; intégrer automatiquement après calibration</translation>
     </message>
     <message>
       <source>Force clean slate — recalibrate &amp;&amp; re-register all frames</source>
@@ -36030,6 +36128,560 @@ Groupe le moins profond: '{1}' avec {2} image(s). Winsorized Sigma Clipping fonc
     <message>
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>Attendez-vous à très peu de rejets: les traînées de satellites et les pixels chauds peuvent rester dans le master.</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>Vérifier les paramètres avant chaque exécution</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>Ajouter des darks…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>Choisissez des darks (ainsi que des flat darks et des bias) ou des master darks. Les masters vont dans la liste Master Darks; un fichier qui n'est pas un dark est proposé à son propre onglet.</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>Ajouter des flats…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>Choisissez des flats ou des master flats. Les masters vont dans la liste Master Flats; un fichier qui n'est pas un flat est proposé à son propre onglet.</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>Ajouter des brutes…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>Choisissez des brutes. Les master darks ou flats sélectionnés avec elles vont dans leurs listes de masters; les empilements terminés (master lights) sont laissés de côté.</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>Ajouter un dossier…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>Ajoute toutes les images d'un dossier, chacune à sa place: darks, flats et brutes selon leur IMAGETYP ou le nom du dossier (Darks, Flats, Lights), masters (IMAGETYP indique Master, ou Master dans le nom du fichier) dans les listes de masters. Les empilements terminés sont laissés de côté, et pour les fichiers qui n'indiquent rien, la question est posée une seule fois.</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>Sous-dossiers</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>Ajouter un dossier analyse aussi les sous-dossiers, en ignorant les propres dossiers de sortie de SASpro (Calibrated, Aligned_Images, etc.). Commun aux onglets Darks, Flats et Brutes et à Ajouter un dossier en bas.</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>Ajouter des darks bruts, flat darks et bias, ou des master darks que vous avez déjà.</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>Ajouter dossier de darks…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>Ajouter fichiers de darks…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>Ajouter un master dark…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>Ajouter des flats bruts, ou des master flats que vous avez déjà.</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>Ajouter dossier de flats…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>Ajouter fichiers de flats…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>Ajouter un master flat…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>Ajouter les brutes que vous voulez calibrer et empiler.</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>Ajouter dossier de brutes…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>Ajouter fichiers de brutes…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>Vérifier dans Blink…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>Aligner &amp;&amp; intégrer tout</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>Intégrer tout (déjà alignées)</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 Interactif</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>Étapes qui s'arrêtent et affichent un aperçu, pour que vous décidiez avant que l'exécution continue.</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>Pendant la calibration, s'arrêter à chaque groupe et afficher un aperçu où vous réglez la force d'application de son master flat (0 = aucune, 1 = normale, 2 = double).</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>Prévisualiser la correction cosmétique sur vos brutes et régler la force avec laquelle elle supprime les pixels chauds et froids; la calibration utilise ensuite ces valeurs.</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>Après la mesure, afficher un graphique du score de chaque sous-pose avec une ligne à faire glisser; les sous-poses en dessous sont exclues de l'empilement. Nécessite au moins 10 sous-poses d'un même filtre.</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>Ouvre la liste, avec un bouton qui corrige chacun.</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>Ajoute tous les darks d'un dossier (et de ses sous-dossiers quand Sous-dossiers est activé): darks bruts, flat darks et bias dans l'onglet Darks, master darks dans sa liste Master Darks. Les flats et brutes qui s'y trouvent vont dans leurs propres onglets.</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>Choisissez des darks (ainsi que des flat darks et des bias). Les master darks parmi eux vont dans la liste Master Darks.</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>Ajoute les master darks que vous avez déjà (FITS ou XISF), y compris ceux dont le nom ou l'en-tête n'indique pas master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>Combine les darks bruts chargés en master darks, comme le fait Transformer Ces Darks en Master Darks dans l'onglet Darks. Lancer le pipeline complet le fait pour vous.</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>Ajoute tous les flats d'un dossier (et de ses sous-dossiers quand Sous-dossiers est activé): flats bruts dans l'onglet Flats, master flats dans sa liste Master Flats. Les darks et brutes qui s'y trouvent vont dans leurs propres onglets.</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>Choisissez des flats. Les master flats parmi eux vont dans la liste Master Flats.</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>Ajoute les master flats que vous avez déjà (FITS ou XISF), y compris ceux dont le nom ou l'en-tête n'indique pas master.</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>Combine les flats bruts chargés en master flats, après soustraction du dark, comme le fait Transformer Ces Flats en Master Flats dans l'onglet Flats. Lancer le pipeline complet le fait pour vous.</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>Ajoute toutes les brutes d'un dossier (et de ses sous-dossiers quand Sous-dossiers est activé). Les darks, flats et masters qui s'y trouvent vont dans leurs propres onglets et listes.</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>Ouvre les brutes chargées dans Blink. Son bouton Pré-marquer selon la qualité évalue chaque image et marque les suspectes (nuages, étoiles filées, mise au point molle); Déplacer Toutes les Images Marquées (clic droit sur la liste) les déplace ensuite dans un dossier de votre choix, et elles quittent aussi cet empilement. Rien n'est déplacé sans votre demande.</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>Aligne chaque brute calibrée sur une image de référence et les empile en master lights (un par groupe de filtre et d'exposition), comme le fait Aligner et intégrer les images dans l'onglet Intégration d'Image.</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>Empile toutes les images déjà alignées, sans les réaligner, comme le fait Ignorer l'alignement et intégrer. Pour n'empiler que certains groupes, retirez d'abord les autres dans l'onglet Intégration d'Image.</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>Aucune brute n'est chargée. Cliquez sur Ajouter dossier de brutes… (ou Ajouter fichiers de brutes…), puis relancez le pipeline.</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>Étape suivante: Lancer le pipeline complet. Il crée les masters à partir des darks et flats bruts éventuels, calibre les brutes, puis les aligne et les intègre. Ou procédez étape par étape avec les boutons de chaque carte.</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>Des brutes calibrées attendent dans le dossier d'empilement. Étape suivante: Aligner &amp; intégrer tout, ou ajoutez d'abord des brutes à calibrer.</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>Commencez ici: ajoutez vos darks (ainsi que flat darks et bias), puis vos flats, puis vos brutes. Pas de darks ni de flats? Passez directement à Ajouter dossier de brutes…, ou utilisez Ajouter un dossier… en bas pour un dossier qui les contient tous.</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>Étape suivante: ajoutez vos flats. Pas de flats? Passez directement à Ajouter dossier de brutes…</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>Étape suivante: ajoutez les brutes que vous voulez empiler.</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}. Examiner…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ {0} paramètres peuvent coûter de la qualité à cet empilement. Examiner…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>Ajoutez d'abord vos brutes: Blink ouvre les images chargées ici.</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>Vérifier les sous-poses dans Blink</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>Ouvrez la Stacking Suite depuis la fenêtre principale pour utiliser Blink d'ici.</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>Cliquez sur Pré-marquer selon la qualité pour marquer les images suspectes, vérifiez-les, puis faites un clic droit sur la liste et utilisez Déplacer Toutes les Images Marquées pour les déplacer dans un dossier de votre choix. Les images déplacées quittent aussi la liste de la Stacking Suite.</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>Avant que Lancer le pipeline complet, Calibrer les brutes,
+Aligner et Intégrer les Images ou Ignorer l'alignement et intégrer ne démarre, lister
+les paramètres qui coûteraient de la qualité à cet empilement (ESD ou Kappa-Sigma
+sur trop peu d'images, aucun rejet, pondération SNR, drizzle CFA sur trop peu
+d'images, bias soustrait deux fois…), chacun avec un bouton qui le corrige.
+
+Désactivé: les exécutions démarrent immédiatement. La page Pipeline les liste toujours.</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>Ajouter Dossier Dark analyse le dossier (et ses sous-dossiers si activé) et trie les images selon IMAGETYP: les darks restent ici, les flats vont dans l'onglet Flats, les brutes dans l'onglet Brutes, et les master darks et flats dans les listes de masters.</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>Chargement &amp; Sessions</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>Ouvre les brutes chargées dans Blink pour marquer les sous-poses médiocres (nuages, étoiles filées, mise au point). Les images que vous y déplacez quittent aussi cette liste.</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>Correction cosmétique</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>piédestal {0}</translation>
+    </message>
+    <message>
+      <source>bias</source>
+      <translation>bias</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>traînées de satellites</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>Darks et flats</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>Sans sous-dossiers</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>sessions d'après les fichiers</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>session « {0} »</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>Groupes &amp; Dématriçage</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>Ensembles d'alignement</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>Modes spéciaux</translation>
+    </message>
+    <message>
+      <source>MFDeconv</source>
+      <translation>MFDeconv</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>Accélération GPU</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>un graphique du score de chaque sous-pose; faites glisser la ligne pour exclure des sous-poses</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>Exposition ±{0} s</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>Même exposition</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>tout gain</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>gain ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>même gain</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>Dématriçage {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>Auto-recadrage {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>Sans auto-recadrage</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>astrométrie</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>couches de rejet</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>masques par image</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>goutte {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>{0} ensembles</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>Un ensemble (Default)</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>Empilement comète</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>Mode Star-Trail</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>Séparation dual-band (matrice)</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>Séparation dual-band</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>jusqu'à {0} itérations</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>super-rés. {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>Un de ces fichiers est un master flat, il a donc été placé dans Master Flats.</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>Un de ces fichiers est un master dark, il a donc été placé dans Master Darks.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>{0} de ces fichiers sont des master flats, ils ont donc été placés dans Master Flats.</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>{0} de ces fichiers sont des master darks, ils ont donc été placés dans Master Darks.</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>Analyse le dossier sélectionné (et ses sous-dossiers quand 'Parcourir sous-dossiers' est activé) et trie chaque image selon son IMAGETYP, ou le nom de son dossier:
+  • Darks  → onglet Darks
+  • Flats  → onglet Flats
+  • Brutes → onglet Brutes
+  • Master darks et flats → les listes Master Darks et Master Flats
+Les empilements terminés sont laissés de côté, et les fichiers qui n'indiquent rien comptent comme images de cet onglet, ainsi ce bouton peut accepter un dossier de capture mixte. Ajouter un dossier, en bas, demande plutôt ce que sont ces fichiers.</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>darks: {0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>master darks: {0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>flats: {0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>master flats: {0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>brutes: {0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>Ajouté: {0}.</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>Rien n'a été ajouté.</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> et {0} de plus</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>Laissés de côté, car empilements terminés ou cartes plutôt qu'images: {0}.</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>1 fichier laissé de côté car il n'indique pas s'il s'agit d'une brute, d'un dark ou d'un flat.</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>Fichiers laissés de côté car ils n'indiquent pas s'il s'agit de brutes, darks ou flats: {0}.</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>1 fichier n'a pas pu être lu.</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>Fichiers illisibles: {0}.</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… et {0} de plus</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>Quels sont ces fichiers?</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>1 fichier de ce dossier n'indique pas s'il s'agit d'une brute, d'un dark ou d'un flat: aucun IMAGETYP dans l'en-tête et aucun nom de dossier Lights, Darks ou Flats.
+
+Comment faut-il l'ajouter?</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>Fichiers de ce dossier qui n'indiquent pas s'il s'agit de brutes, darks ou flats: {0} (aucun IMAGETYP dans l'en-tête et aucun nom de dossier Lights, Darks ou Flats).
+
+Comment faut-il les ajouter?</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>Ajouter comme brutes</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>La plupart des dossiers de capture sans IMAGETYP contiennent des brutes.</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>Ajouter comme darks</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>Darks, flat darks ou bias.</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>Ajouter comme flats</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>Les laisser de côté</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>Sélectionner un dossier d'images</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>Aucun fichier FITS, XISF, TIFF ou raw d'appareil photo trouvé dans {0}.</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>Sous-dossiers est désactivé, ses sous-dossiers n'ont donc pas été parcourus.</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>Lecture des en-têtes…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>Lecture des en-têtes… {0} sur {1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>Ajout des darks depuis le dossier…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>Ajout des flats depuis le dossier…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>Ajout des brutes depuis le dossier…</translation>
     </message>
   </context>
   <context>
@@ -42535,6 +43187,46 @@ une bande astrométrique installée (Bibliothèque Gaia locale...).</translation
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>Aucune image n'est chargée. Fermez Paramètres, puis cliquez sur Charger un fichier image ou Charger depuis la vue.</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Spectres stellaires</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>La vignette de chaque étoile tirée de cette image, à côté de son spectre Gaia XP, sur une page de votre navigateur web qui les trie, les compare et enregistre le collage en JPG ou PNG. Nécessite une image résolue astrométriquement et la bibliothèque Gaia XP.</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>Collage des spectres stellaires…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>État: Spectres stellaires ouverts dans votre navigateur web.</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>« Spectres stellaires » affiche le spectre Gaia XP de chaque étoile, mais aucune bibliothèque Gaia XP n'est installée.</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>Aucune étoile de la bibliothèque Gaia XP installée ne se trouve dans cette image.</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Aucune des étoiles des résultats de recherche n'a de spectre dans la bibliothèque Gaia XP installée, qui contient les étoiles jusqu'à environ G 17 (G 15 dans une bibliothèque Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>La page des spectres stellaires n'a pas pu être créée: {0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>Afficher les étoiles les plus brillantes</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>Affiche à la place les étoiles Gaia XP les plus brillantes de l'image, nommées là où la recherche les a trouvées.</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -48362,6 +49054,10 @@ Déposer directement sur une image pour les appliquer sans ouvrir l'outil.</tran
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>Bordure en miroir en pixels ajoutée autour de l'image avant le traitement et recadrée ensuite, pour que les étoiles en bord d'image soient supprimées proprement. 64 par défaut.</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>Taille en pixels des tuiles que le modèle traite à la fois. Plus grand = moins de raccords. 1024 par défaut (512 avec DirectML, qui traite au plus 256 quelle que soit la valeur choisie).</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -52534,6 +53230,74 @@ Glissez pour la déplacer, double-cliquez pour ouvrir les Groupes de Fonctions, 
       <source>~9.5 GB  (4 files)</source>
       <translation>~9,5 Go  (4 fichiers)</translation>
     </message>
+    <message>
+      <source>{0:.1f} GB  ({1} files)</source>
+      <translation>{0:.1f} Go  ({1} fichiers)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} GB  (1 file)</source>
+      <translation>{0:.1f} Go  (1 fichier)</translation>
+    </message>
+    <message>
+      <source>Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.</source>
+      <translation>Ancres astrométriques brillantes — suffisantes pour la plupart des résolutions astrométriques grand champ. Contient aussi les étoiles proches pour l'Explorateur de voisinage, complètes jusqu'à 300 pc.</translation>
+    </message>
+    <message>
+      <source>Large download — about {0:.0f} GB across {1} files.</source>
+      <translation>Gros téléchargement — environ {0:.0f} Go sur {1} fichiers.</translation>
+    </message>
+    <message>
+      <source>Very large download — about {0:.0f} GB across {1} files.</source>
+      <translation>Très gros téléchargement — environ {0:.0f} Go sur {1} fichiers.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G ≥ 20)</source>
+      <translation>Profondeur maximale  (G ≥ 20)</translation>
+    </message>
+    <message>
+      <source>Full Gaia depth — the practical faint limit of the catalog.</source>
+      <translation>Profondeur Gaia complète — la limite pratique en magnitude faible du catalogue.</translation>
+    </message>
+    <message>
+      <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
+      <translation>Le fichier de voisinage Gaia DR3. L'Explorateur de voisinage ne l'utilise que tant qu'aucun groupe Brillantes Gaia DR4 n'est installé, celui-ci contenant lui-même les étoiles proches; ensuite, ce fichier peut être supprimé.</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>{0:.0f} Mo  ({1} fichiers)</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>{0:.0f} Mo  (1 fichier)</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>Étoiles de référence brillantes de G 4 à G 8, des dizaines de milliers. Les étoiles plus brillantes saturent les détecteurs de Gaia et leurs couleurs XP sont faussées, elles sont donc exclues; Véga, Sirius, Arcturus et Rigel n'ont aucun spectre XP.</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>Couverture profonde pour le travail en bande étroite à longue pose.</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>Couverture très profonde pour le travail en bande étroite à longue pose.</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>Extrêmes  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>Pour les longues focales et les grands diamètres, quand un champ étroit contient peu d'étoiles plus brillantes. Nouveau avec Gaia DR4.</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>Profondeur maximale  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>La magnitude limite de la bibliothèque, pour les grands diamètres sur des champs étroits. Des spectres XP aussi faibles sont bruités. Nouveau avec Gaia DR4.</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -53048,6 +53812,297 @@ Utile pour garder les gros fichiers hors de votre disque système.</translation>
     <message>
       <source>Type the star's Gaia source_id here (a whole number), then press Enter.</source>
       <translation>Saisissez ici le source_id Gaia de l'étoile (un nombre entier), puis appuyez sur Entrée.</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Astrometric library&lt;/h4&gt;
+        &lt;p&gt;The Astrometry tab installs full-depth Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; astrometry
+        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —
+        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than
+        the XP spectral library, which only covers sources bright enough for usable
+        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.&lt;/p&gt;
+        &lt;p&gt;Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files
+        shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps each one
+        in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Bibliothèque astrométrique&lt;/h4&gt;
+        &lt;p&gt;L'onglet Astrométrie installe l'astrométrie Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; en profondeur complète
+        (RA, Dec, mouvement propre, parallaxe) répartie par magnitude sur 41 fichiers —
+        2 000 033 276 sources, 240,6 Go en profondeur complète. C'est un catalogue bien plus dense que
+        la bibliothèque spectrale XP, qui ne couvre que les sources assez brillantes pour des
+        spectres BP/RP exploitables. Commencez par le niveau Brillantes; ajoutez de la profondeur seulement si vos champs l'exigent.&lt;/p&gt;
+        &lt;p&gt;Les niveaux installés depuis Gaia DR3 continuent de fonctionner. Un niveau qui contient encore des fichiers DR3
+        affiche un bouton &lt;b&gt;Mettre à jour&lt;/b&gt;, qui télécharge les fichiers DR4 et met chacun en place
+        dès qu'il est terminé.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Stellar Neighborhood Explorer&lt;/h4&gt;
+        &lt;p&gt;A 3D view of the stars around the Sun, Sun at the origin, galactic plane
+        in XY. Distances come from &lt;i&gt;d&lt;/i&gt; = 1000 / parallax(mas).&lt;/p&gt;
+        &lt;p&gt;The stars come from the installed Gaia DR4 astrometric tiers: every star whose
+        parallax is measured to better than 20% (parallax more than 5 times its error)
+        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier
+        adds its own magnitude range, and the Bright tier also carries the fainter stars
+        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Caveat: RUWE flags &lt;i&gt;bad astrometric fits&lt;/i&gt; (unresolved
+        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose
+        parallax is simply too small to measure. Gaia saturates below G≈3, so most of
+        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the
+        catalog; the explorer adds them from SASpro's own bright-star list.&lt;/p&gt;
+        &lt;p&gt;Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3
+        neighborhood file if it is installed: every DR3 source with a usable parallax
+        within 300 pc, guarded by a RUWE cut.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Explorateur du voisinage stellaire&lt;/h4&gt;
+        &lt;p&gt;Une vue 3D des étoiles autour du Soleil, Soleil à l'origine, plan galactique
+        en XY. Les distances proviennent de &lt;i&gt;d&lt;/i&gt; = 1000 / parallaxe(mas).&lt;/p&gt;
+        &lt;p&gt;Les étoiles proviennent des niveaux astrométriques Gaia DR4 installés: chaque étoile dont la
+        parallaxe est mesurée à mieux que 20% (parallaxe supérieure à 5 fois son erreur)
+        et dont Gaia ne signale pas l'astrométrie comme peu fiable, jusqu'à 1 000 pc. Chaque niveau
+        ajoute sa propre plage de magnitudes, et le niveau Brillantes contient aussi les étoiles plus faibles
+        à moins de 300 pc, si bien que le niveau Brillantes seul affiche toutes ces étoiles jusqu'à 300 pc.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Attention: RUWE signale les &lt;i&gt;mauvais ajustements astrométriques&lt;/i&gt; (binaires
+        non résolues, mélanges); c'est la coupure sur l'erreur de parallaxe qui écarte un ajustement propre dont la
+        parallaxe est simplement trop petite pour être mesurée. Gaia sature en dessous de G≈3, donc la plupart
+        des étoiles les plus brillantes (Sirius, Alpha Centauri, Procyon) sont absentes du
+        catalogue; l'explorateur les ajoute à partir de la liste d'étoiles brillantes propre à SASpro.&lt;/p&gt;
+        &lt;p&gt;Tant que le niveau Brillantes n'est pas en Gaia DR4, l'explorateur utilise le fichier de voisinage
+        Gaia DR3 s'il est installé: chaque source DR3 avec une parallaxe exploitable
+        à moins de 300 pc, filtrée par une coupure RUWE.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>Installe les fichiers de la bibliothèque astrométrique Gaia DR4 (RA/Dec/mouvement propre/parallaxe) pour la résolution astrométrique et l'identification des étoiles, répartis par magnitude — commencez par le niveau le plus brillant et ajoutez les plus faibles seulement si nécessaire, comme pour l'onglet Bibliothèque spectrale. Le niveau Brillantes alimente en plus l'onglet Explorateur de voisinage 3D. Un niveau qui affiche « Mettre à jour » contient des fichiers Gaia DR3; « Mettre à jour » les remplace par leurs versions DR4.</translation>
+    </message>
+    <message>
+      <source>Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.</source>
+      <translation>Cliquez sur « {0} » pour télécharger le groupe Brillantes, qui contient les étoiles de l'Explorateur de voisinage, puis revenez à l'onglet « Explorateur de voisinage ».</translation>
+    </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.</source>
+      <translation>Versions de Gaia mélangées installées: {0}. Chaque outil fonctionne toujours, mais les étoiles proches des limites des niveaux peuvent apparaître en double ou manquer. Cliquez sur « Mettre à jour » pour chaque niveau qui l'affiche.</translation>
+    </message>
+    <message>
+      <source>One updated file is still in use; it replaces the old one the next time SASpro starts.</source>
+      <translation>Un fichier mis à jour est encore utilisé; il remplacera l'ancien au prochain démarrage de SASpro.</translation>
+    </message>
+    <message>
+      <source>{0} updated files are still in use; they replace the old ones the next time SASpro starts.</source>
+      <translation>{0} fichiers mis à jour sont encore utilisés; ils remplaceront les anciens au prochain démarrage de SASpro.</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.</source>
+      <translation>L'explorateur de voisinage lit déjà les niveaux Gaia DR4 installés, rien ne change donc de ce côté.</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.</source>
+      <translation>L'explorateur de voisinage n'affichera alors que les étoiles intégrées visibles à l'œil nu, jusqu'à ce que le groupe Brillantes soit installé ou mis à jour vers Gaia DR4.</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Bibliothèque Gaia locale</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)
+        from Gaia Data Release 3, stored in compact compressed SQLite databases.&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP spectra cover &lt;b&gt;G ≈ 2.2 to G ≲ 15.0&lt;/b&gt;. Stars brighter than G≈2.2 
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia's detectors and 
+        have no XP spectra. The brightest sources in this library are stars like Arneb 
+        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group 
+        represents the practical depth limit of the DR3 dataset at G≈15.&lt;/p&gt;
+        &lt;p&gt;Spectra were extracted from the &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; table
+        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Bibliothèque spectrale Gaia DR3 XP&lt;/h3&gt;
+        &lt;p&gt;Spectres Gaia BP/RP pré-calibrés (336–1020 nm, 343 points, pas de 2 nm)
+        issus de Gaia Data Release 3, stockés dans des bases SQLite compactes et compressées.&lt;/p&gt;
+        &lt;p&gt;Les spectres Gaia DR3 XP couvrent &lt;b&gt;G ≈ 2.2 à G ≲ 15.0&lt;/b&gt;. Les étoiles plus brillantes que G≈2.2 
+        (Véga, Sirius, Arcturus, Rigel, Bételgeuse, etc.) saturent les détecteurs de Gaia et 
+        n'ont pas de spectre XP. Les sources les plus brillantes de cette bibliothèque sont des étoiles comme Arneb 
+        (Alpha Leporis, G=2.55) et Muphrid (Eta Bootis, G=2.56). Le groupe Très faibles 
+        représente la limite de profondeur pratique du jeu de données DR3 à G≈15.&lt;/p&gt;
+        &lt;p&gt;Les spectres ont été extraits de la table &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt;
+        du CDN de masse Gaia DR3. GaiaXPy n'est pas nécessaire — calibrés par le DPAC.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Lookup priority in SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Local bulk library (these files) — instant, no network&lt;/li&gt;
+        &lt;li&gt;Live download cache (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Live Gaia archive — fallback when neither has the source&lt;/li&gt;
+        &lt;/ol&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Priorité de recherche dans SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Bibliothèque locale (ces fichiers) — instantané, sans réseau&lt;/li&gt;
+        &lt;li&gt;Cache de téléchargement en direct (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Archive Gaia en ligne — repli lorsque aucun des deux ne contient la source&lt;/li&gt;
+        &lt;/ol&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Blind Solve Index&lt;/h4&gt;
+        &lt;p&gt;The Blind Solve Index tab builds a geometric hash of 4-star patterns
+        ("quads") from the catalogs above, so SASpro can plate-solve an image with
+        &lt;b&gt;no RA/Dec and no field of view&lt;/b&gt; — the star pattern alone identifies
+        the field. The layers are &lt;b&gt;built locally&lt;/b&gt;; nothing extra is downloaded.&lt;/p&gt;
+        &lt;p&gt;Each layer is tied to one angular scale and solves fields roughly 2.5&amp;times;
+        to 8&amp;times; its quad size, so the layers overlap. The Recommended set covers
+        about 20&amp;prime; to 25&amp;deg; fields and needs nothing fainter than G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        which lives entirely inside &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; from the
+        Bright (G&amp;nbsp;&amp;lt;&amp;nbsp;17) astrometric tier.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;A candidate match is accepted on a Bayesian log-odds
+        test against the catalog, not an RMS threshold: a whole-sky search throws up
+        thousands of coincidences that any RMS gate would wave through.
+        Method after Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Index de résolution à l'aveugle&lt;/h4&gt;
+        &lt;p&gt;L'onglet Index de résolution à l'aveugle construit un hachage géométrique de motifs de 4 étoiles
+        ("quads") à partir des catalogues ci-dessus, pour que SASpro puisse résoudre astrométriquement une image
+        &lt;b&gt;sans RA/Dec ni champ de vision&lt;/b&gt; — le motif d'étoiles seul identifie
+        le champ. Les couches sont &lt;b&gt;construites localement&lt;/b&gt;; rien de plus n'est téléchargé.&lt;/p&gt;
+        &lt;p&gt;Chaque couche est liée à une échelle angulaire et résout des champs d'environ 2.5&amp;times;
+        à 8&amp;times; la taille de ses quads, les couches se chevauchent donc. L'ensemble Recommandé couvre
+        des champs d'environ 20&amp;prime; à 25&amp;deg; et ne nécessite rien de plus faible que G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        qui se trouve entièrement dans &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; du
+        niveau astrométrique Brillantes (G&amp;nbsp;&amp;lt;&amp;nbsp;17).&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Une correspondance candidate est acceptée sur un test bayésien de log-odds
+        par rapport au catalogue, et non sur un seuil RMS: une recherche sur tout le ciel produit
+        des milliers de coïncidences qu'un filtre RMS laisserait passer.
+        Méthode d'après Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Écrit par Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>Installer</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Écrit par Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>ex. RR Lyrae, HD 209458, HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>Un nom d'étoile ou un numéro de catalogue, puis Entrée ou « Rechercher ». La bibliothèque Gaia DR4 XP couvre G ≈ 4–17: les étoiles plus brillantes (Véga, Sirius, Mirach) et plus faibles n'y figurent pas.</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>Saisissez le source_id Gaia…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Bibliothèque spectrale Gaia XP&lt;/h3&gt;
+        &lt;p&gt;Spectres Gaia BP/RP calibrés (336–1020 nm, 343 points, pas de 2 nm) issus de Gaia Data Release 4, stockés dans des bases SQLite compactes et compressées: 154,7 millions d'étoiles de &lt;b&gt;G 4 à G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publie les spectres XP sous forme de coefficients de fonctions de base, calibrés par le DPAC. SASpro les a échantillonnés sur sa grille de longueurs d'onde avec GaiaXPy 3.0.0, flux seul: les spectres ne portent aucune erreur par échantillon.&lt;/p&gt;
+        &lt;p&gt;Les étoiles plus brillantes que G≈4 saturent les détecteurs de Gaia. Leurs couleurs XP sortent trop bleues de 0.06–0.7 mag par rapport à Hipparcos, elles sont donc exclues; les plus brillantes (Véga, Sirius, Arcturus, Rigel, Bételgeuse) n'ont aucun spectre XP. Les groupes Extrêmes et Profondeur maximale (G 15–17) sont nouveaux avec DR4.&lt;/p&gt;
+        &lt;p&gt;Les groupes installés depuis Gaia DR3 continuent de fonctionner. Un groupe qui contient encore des fichiers DR3 affiche un bouton &lt;b&gt;Mettre à jour&lt;/b&gt;, qui télécharge les fichiers DR4 et met chacun en place dès qu'il est terminé.&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, qui a échantillonné les spectres XP de DR4: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Écrit par Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>Installe les fichiers de la bibliothèque spectrale Gaia DR4 XP pour la calibration des couleurs hors ligne. SASpro les consulte avant d'interroger l'archive Gaia en ligne. Les téléchargements interrompus reprennent automatiquement — cliquez simplement à nouveau sur Installer. Un niveau qui affiche « Mettre à jour » contient des fichiers Gaia DR3; « Mettre à jour » les remplace par leurs versions DR4.</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>Aucun spectre trouvé à moins de {0:.0f}" de {1}. Essayez le mode RA/Dec ou directement le source_id. Remarque: les étoiles plus brillantes que G 4 ne sont pas dans la bibliothèque Gaia DR4 XP.</translation>
     </message>
   </context>
   <context>
@@ -54234,6 +55289,10 @@ Déposez directement sur une image pour les appliquer sans interface.</translati
       <source>Banding Blaster</source>
       <translation>Banding Blaster</translation>
     </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Bibliothèque Gaia locale</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -54412,6 +55471,10 @@ Déposer directement sur une image pour les appliquer sans ouvrir l'outil.</tran
     <message>
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>Aperçu du résultat. Glissez avec le bouton gauche pour déplacer; tournez la molette pour zoomer (maintenez Ctrl, Cmd sur Mac, pour des pas plus grands) ou utilisez les boutons de zoom ci-dessus.</translation>
+    </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>Courbe des niveaux sur l'histogramme de l'original (lignes fines et pâles) et du résultat (lignes épaisses et vives) pour R, G, B et la luminance. Faites glisser une ligne bleue, verte ou orange, ou son triangle, pour régler le point noir, les tons moyens et le point blanc. Déplacer le point noir ou le point blanc garde les tons moyens à la même place relative. Les extrémités ombrées sont écrêtées.</translation>
     </message>
   </context>
   <context>
@@ -63704,6 +64767,18 @@ les contrôles disponibles ci-dessous.</translation>
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>Décochez d'abord « Afficher la carte du fond ». C'est une vue de diagnostic, pas un résultat à envoyer.</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>Exécute en pleine résolution et écrit le résultat dans la vue indiquée ci-dessous. Après l'import d'une vue mappée, c'est l'image importée, et cliquer sur une autre image couleur relance l'import depuis celle-ci. Sinon, c'est l'image active.</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>Appliquer écrit dans: aucune image ouverte (ouvre une nouvelle vue)</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>Appliquer écrit dans: {0}</translation>
     </message>
   </context>
   <context>
@@ -73153,6 +74228,10 @@ Cliquez sur Calculer le SNR.</translation>
       <source>Image: {0}</source>
       <translation>Image: {0}</translation>
     </message>
+    <message>
+      <source>Object SNR by channel</source>
+      <translation>SNR de l'objet par canal</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -79067,6 +80146,18 @@ Overwrite yours? (No keeps yours and skips those.)</source>
       <source>XP Spectrum — Gaia {0} {1}</source>
       <translation>Spectre XP — Gaia {0} {1}</translation>
     </message>
+    <message>
+      <source>This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.</source>
+      <translation>L'identifiant de cette étoile provient de Gaia {0}, mais les spectres XP installés sont {1}. Son spectre ne peut provenir que d'une bibliothèque Gaia {0} XP.</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
+      <translation>Aucun spectre XP pour cette étoile dans Gaia {0}. Les spectres XP couvrent environ G ≈ 2.2–15; la plupart des naines du voisinage sont plus faibles.</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>Aucun spectre XP pour cette étoile dans Gaia {0}. La bibliothèque XP couvre G ≈ 4–17 (DR3: 2.2–15); la plupart des naines du voisinage sont plus faibles.</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -82862,6 +83953,42 @@ V {5:.2f}</translation>
       <source>Raises the cap; drawing and panning may be slow on integrated graphics.</source>
       <translation>Relève la limite; l'affichage et le déplacement peuvent être lents avec une carte graphique intégrée.</translation>
     </message>
+    <message>
+      <source>Install Gaia Stars…</source>
+      <translation>Installer les étoiles Gaia…</translation>
+    </message>
+    <message>
+      <source>Takes you to the Bright (G &lt; 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.</source>
+      <translation>Vous amène à la ligne « Brillantes (G &lt; 17) » de l'onglet « Astrométrie ». Ce groupe contient les étoiles Gaia que cette vue affiche: toutes les étoiles fiables à moins de 300 pc, et les plus brillantes jusqu'à 1 000 pc.</translation>
+    </message>
+    <message>
+      <source>No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.</source>
+      <translation>Aucune étoile à moins de {0}. Installez le groupe « Brillantes » dans l'onglet Astrométrie pour les étoiles proches de Gaia.</translation>
+    </message>
+    <message>
+      <source>Gaia {11} {0}
+dist  {1:.4f} pc   ({2:.3f} ly)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+galactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</source>
+      <translation>Gaia {11} {0}
+dist  {1:.4f} pc   ({2:.3f} al)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+XYZ galactique  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
+    </message>
+    <message>
+      <source>Cone-searching SIMBAD near Gaia {1} {0}…</source>
+      <translation>Recherche par cône SIMBAD près de Gaia {1} {0}…</translation>
+    </message>
+    <message>
+      <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
+      <translation>Aucun objet SIMBAD à moins de 60" de Gaia {1} {0}. La plupart des naines faibles du voisinage ne sont pas dans SIMBAD.</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>Couleur vraie: {0:,}/{1:,} étoiles Gaia ont des spectres XP ({2:.0%}). Gris = aucun spectre (la bibliothèque Gaia DR4 XP couvre G≈4–17).{3}</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -83334,7 +84461,7 @@ Tous les filtres: {7} / {8} sous-poses rejetées</translation>
     </message>
     <message>
       <source>Registration</source>
-      <translation>Enregistrement</translation>
+      <translation>Alignement</translation>
     </message>
     <message>
       <source>SIFT feature fallback (soft texture)</source>
@@ -84924,6 +86051,10 @@ Augmentez-la sur un champ dominé par un grand objet (M31, M42); baissez-la sur 
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>Seule la référence a été récupérée pour l'instant, cette vue n'existe donc pas encore. Cliquez sur 2. Modéliser &amp; corriger, puis envoyez-la.</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>Finalisation de la correction en pleine résolution…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -85442,6 +86573,18 @@ Non disponible pour AxiomV3 (ce modèle normalise lui-même chaque tuile).</tran
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>SyQon CLI s'est terminé avec le code {0}.</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>Utiliser le fichier enregistré…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>Importe l'image enregistrée dans SyQon Studio lorsqu'elle n'est pas dans le dossier que SASpro surveille: choisissez-la dans n'importe quel dossier (FITS, TIFF ou XISF).</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>Choisissez l'image enregistrée dans SyQon Studio</translation>
     </message>
   </context>
   <context>
@@ -91057,6 +92200,14 @@ Vous pouvez réessayer — les fichiers déjà téléchargés seront ignorés.</
 
 {2}/{3} fichiers terminés avant l'échec.</translation>
     </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} files).</source>
+      <translation>{0} mis à jour vers Gaia {1} ({2} fichiers).</translation>
+    </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} file).</source>
+      <translation>{0} mis à jour vers Gaia {1} ({2} fichier).</translation>
+    </message>
   </context>
   <context>
     <name>_GroupRowWidget</name>
@@ -91127,6 +92278,30 @@ Vous pouvez réessayer — les fichiers déjà téléchargés seront ignorés.</
     <message>
       <source>Stop the download. Files that finished stay installed; the one in progress is discarded and starts over the next time you click Install or Resume.</source>
       <translation>Arrête le téléchargement. Les fichiers terminés restent installés; celui en cours est abandonné et reprend de zéro au prochain clic sur « Installer » ou « Reprendre ».</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} installé  ·  {1:.1f} Go sur disque  —  cliquez sur « Mettre à jour » pour Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>Mettre à jour</translation>
+    </message>
+    <message>
+      <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
+      <translation>Télécharge la version Gaia {0} de ce niveau: {1}. Chaque fichier remplace sa version {2} dès qu'il est terminé, le niveau continue donc de fonctionner pendant ce temps.</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} installé  ·  {1:.0f} Mo sur disque  —  cliquez sur « Mettre à jour » pour Gaia {2}: {3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  {1:.0f} Mo sur disque  ·  {2}/{3} fichiers</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>Partiel: {0}/{1} fichiers  ·  {2}{3:.0f} Mo sur disque  —  cliquez sur Installer pour reprendre</translation>
     </message>
   </context>
   <context>
@@ -92410,6 +93585,18 @@ Nécessite RC-Astro CLI 0.9.8 ou ultérieur.</translation>
     <message>
       <source>How many denoise passes NXT makes. More = stronger, slower. Default 2.</source>
       <translation>Nombre de passes de débruitage effectuées par NXT. Plus = plus fort, plus lent. Par défaut 2.</translation>
+    </message>
+    <message>
+      <source>Separate intensity and color</source>
+      <translation>Séparer intensité et couleur</translation>
+    </message>
+    <message>
+      <source>Off: High-freq and Low-freq set brightness and color noise together.
+On: set them separately with the four sliders below.
+RC-Astro takes one set or the other, not both.</source>
+      <translation>Désactivé: Hautes fréq. et Basses fréq. règlent ensemble le bruit de luminosité et de couleur.
+Activé: réglez-les séparément avec les quatre curseurs ci-dessous.
+RC-Astro accepte l'un ou l'autre jeu, pas les deux.</translation>
     </message>
   </context>
   <context>
@@ -94284,6 +95471,22 @@ L'annuler et fermer? (La fin de la tuile en cours peut prendre un moment.)</tran
 {0}</source>
       <translation>L'image est ouverte dans SyQon Studio. Traitez-la dans Studio et enregistrez le résultat dans ce dossier ; SASpro l'importe depuis celui-ci. Annuler conserve l'image d'origine.
 {0}</translation>
+    </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>SASpro n'a pas pu lire {0}. Choisissez un autre fichier ou cliquez sur Annuler.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>SyQon Studio s'est fermé aussitôt. Si l'image est ouverte dans une fenêtre SyQon Studio, traitez-la et enregistrez-la dans Studio. Sinon, Studio n'a pas pu l'ouvrir: cliquez sur Annuler.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>SyQon Studio a été fermé avant qu'un résultat soit enregistré dans le dossier que SASpro surveille. Si vous l'avez enregistré ailleurs, cliquez sur Utiliser le fichier enregistré… pour l'importer; sinon, cliquez sur Annuler.</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>SyQon Studio s'est fermé avec le code de sortie {0} avant qu'un résultat soit enregistré. L'image d'origine a été conservée.</translation>
     </message>
   </context>
   <context>
@@ -99695,6 +100898,479 @@ repliée, ou l'époque de la fiche VSX de l'étoile (maximum de lumière pour un
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>Collage ({0} × {1} px) ouvert comme nouvelle image.</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>Passe le rejet sur Sigma Clipping Winsorisé Pondéré (enregistré). Il fonctionne quelle que soit la profondeur de l'empilement.</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>Le bias risque d'être soustrait deux fois</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>Appliquer Soustraction Bias est activé, et ces brutes reçoivent aussi un master dark. Un master dark créé à partir de darks bruts contient déjà le bias, qui est donc soustrait deux fois: le fond baisse du niveau de bias et les pixels poussés sous zéro sont perdus. Ne le laissez activé que si le bias a été retiré de votre master dark.</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>Désactiver la soustraction du bias</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>ESD ne peut rien rejeter d'utile dans '{0}' ({1} images)</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>ESD est faible dans '{0}' ({1} images)</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD est le rejet le plus prudent et a besoin d'environ {0} images pour être efficace. Sur {1} images, les traînées de satellites et les pixels chauds peuvent rester dans le master. Winsorized fonctionne quelle que soit la profondeur.</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>Kappa-Sigma ne peut rien rejeter dans '{0}' ({1} images)</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>Sur {0} images, aucune image ne peut s'écarter de plus de {1:.2f} sigma de la médiane, donc rien ne franchit le seuil de {2:g} sigma: les traînées de satellites et les pixels chauds restent dans le master. Avec ce réglage, Kappa-Sigma a besoin de plus de {3} images. Winsorized fonctionne quelle que soit la profondeur.</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>Kappa {0:g} rejette de bonnes données</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>À {0:g} sigma, environ {1} des valeurs saines de chaque pixel sont rejetées avec les valeurs aberrantes, et chaque itération en écrête davantage. La valeur par défaut est {2:g}.</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>Régler Kappa sur {0:g}</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>Sigma {0:g} / {1:g} rejette de bonnes données</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>Avec ces seuils, environ {0} des valeurs saines de chaque pixel sont rejetées avec les valeurs aberrantes. La valeur par défaut est {1:g} / {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>Régler Sigma sur {0:g} / {0:g}</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>Aucun rejet</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>Traînées de satellites et d'avions, rayons cosmiques et pixels chauds finissent tous dans le master: rien n'est rejeté.</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>Une médiane est plus bruitée qu'une moyenne</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>Une médiane élimine les traînées, mais elle a jusqu'à 25% de bruit de plus qu'une moyenne des mêmes images, comme si environ un tiers d'entre elles avaient été écartées. Winsorized supprime les traînées et conserve le moyennage.</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>Moyenne Tronquée rejette {0} des valeurs de chaque pixel</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>Une coupe de {0:g} retire cette part à chaque extrémité des valeurs de chaque pixel, bonnes ou mauvaises. La valeur par défaut est {1:g}.</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>Régler la coupe sur {0:g}</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>Valeur Maximum sert aux traînées d'étoiles</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>Elle garde l'image la plus brillante à chaque pixel, donc chaque traînée de satellite, pixel chaud et pic de bruit finit dans le master. Le mode Star-Trail l'utilise exprès; un empilement normal ne devrait pas.</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>La pondération SNR peut favoriser les pires images</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>Elle n'évalue que le bruit, sans terme de signal, donc tout ce qui retire des photons obtient un bon score: rosée, brume ou nuages sur un site sombre. Une image fortement assombrie peut peser plus lourd qu'une image limpide.</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>Passer en Équilibré</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>Nombre d'étoiles × rondeur × ciel sombre × netteté (enregistré).</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>Désactiver le Drizzle CFA</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>Décoche Drizzle CFA: le drizzle utilise alors les images dématricées normales.</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>Drizzle CFA sur {0} images dans '{1}'</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>Drizzle CFA nécessite environ {0} images à {1:g}× pour couvrir chaque pixel de sortie; avec moins, le résultat présente des taches.</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ Corrigé</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>Vérification avant l'empilement</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>Avant d'exécuter</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>Ces paramètres peuvent coûter de la qualité à cet empilement. Corrigez-les ici, ou gardez-les si vous les avez choisis exprès.</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>Ces paramètres peuvent coûter de la qualité à cet empilement. Corrigez-les ici, ou exécutez quand même si vous les avez choisis exprès.</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>Vérifier les paramètres avant chaque exécution</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>Décochez pour exécuter sans cette pause. La page Pipeline liste toujours ces paramètres sous Lancer le pipeline complet. Réactivez cette option dans Paramètres d'empilement &gt; Général.</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>Exécuter</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>Exécuter quand même</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>Exécute avec les paramètres non corrigés.</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>Passer en Winsorized</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>Drizzle sur images dématricées</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>Pour cette exécution uniquement: applique le drizzle aux images dématricées normales au lieu des pixels CFA bruts. La case Drizzle CFA reste cochée.</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fermer</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annuler</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Spectres stellaires</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>Étoiles: {0}</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>Trier</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Éclat</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Température</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>Couleur (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Distance</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>Nom</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>Position dans l'image</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>Rechercher un nom</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Taille</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>Zoom</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>Raies</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>Marque Hβ, [O III], Hα, [S II] et le triplet du Ca II sur les spectres.</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>Réticule</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>Carte</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>Comparer ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>Enregistrer en JPG</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>Enregistrer en PNG</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>Enregistrer la page</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>Enregistre le collage tel qu'affiché: même ordre, recherche, taille, zoom, raies et réticules, avec la carte si elle est affichée.</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>Rendu en cours…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>Cliquez sur une étoile pour l'ouvrir; ☆ l'épingle pour la comparaison. Survolez une étoile pour la trouver sur la carte, ou cliquez sur un numéro de la carte pour trouver son étoile.</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>Aucune étoile ne correspond à la recherche.</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>Épingler pour comparer</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>Désépingler</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>Étoile précédente</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>Étoile suivante</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fermer</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>Longueur d'onde (nm)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>Flux (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>Flux relatif</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>Source Gaia</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>Autres noms</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>Type d'objet</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>Type spectral (catalogue)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (d'après XP)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (d'après XP)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (d'après XP)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>Estimée d'après la couleur B−V de XP (Ballesteros 2012), sans correction du rougissement: les étoiles rougies paraissent donc plus froides. Au-delà d'environ 12 000 K, B−V ne varie plus; les étoiles plus chaudes sont donc seulement indiquées comme &gt; 12 000 K.</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>classe ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>Parallaxe</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} al</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>AD, Déc</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>Pic du spectre</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>Correspondance</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>à {0}″ du résultat de la recherche</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>Couleur Gaia XP</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>La couleur du spectre XP telle que l'œil la perçoit (CIE 1931, sRGB, sans la luminosité), à comparer avec l'étoile dans l'image.</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>Ouvrir dans SIMBAD</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Échelle</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>Pic = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>1 à 550 nm</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>Flux</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Vider</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>Spectres: ESA/Gaia/DPAC, spectres XP échantillonnés de {0}. Les températures sont estimées d'après les couleurs XP.</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>Réalisé avec Seti Astro Suite Pro · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>Spectres stellaires</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>La vignette de chaque étoile tirée de cette image, à côté de son spectre Gaia XP, sur une page de votre navigateur web. La page trie et recherche les étoiles, en ouvre une en grand, compare les spectres et enregistre le collage en JPG ou PNG.</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>Étoiles des résultats de recherche</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>Étoiles Gaia XP les plus brillantes de l'image</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>Étoiles des résultats de recherche: les étoiles nommées par la recherche qui ont un spectre XP.
+Les plus brillantes: toutes les étoiles de la bibliothèque XP situées dans l'image, les plus brillantes d'abord; celles trouvées par la recherche gardent leur nom.
+La bibliothèque contient les étoiles jusqu'à environ G 17 (G 15 dans une bibliothèque Gaia DR3).</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>S'il y en a davantage, les étoiles les plus brillantes sont conservées.</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>Étoiles:</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>Au maximum:</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>Ouvrir la page</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>Lancez d'abord Rechercher.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Annuler</translation>
     </message>
   </context>
 </TS>

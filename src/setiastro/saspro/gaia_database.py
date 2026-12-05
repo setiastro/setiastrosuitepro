@@ -6,7 +6,7 @@
 #  \__ \/ _ \/ __/ / /| | / ___/ __/ ___/ __ \
 # ___/ /  __/ /_/ / ___ |(__  ) /_/ /  / /_/ /
 #/____/\___/\__/_/_/  |_/____/\__/_/   \____/ 
-#  SASpro Gaia DR3 Library
+#  SASpro Gaia Local Library
 #
 #  gaia_database.py  —  SASpro Gaia DR3 Spectral + Astrometric Libraries
 #  Manages bulk-downloaded Gaia DR3 SQLite files, three flavors:
@@ -96,7 +96,10 @@
 #
 #  3. Consider `pmra_error` / `pmdec_error` and `phot_g_mean_flux_over_error`.
 #     Cheap to carry, useful for weighting the plate solve.  -- builder: DONE
-#     (optional columns); the splitter now carries whatever columns exist.
+#     (optional columns). DROPPED from the shipped DR4 tiers (Frank,
+#     2026-12-04), with phot_bp/rp_mean_mag (bp_rp is their difference):
+#     nothing read them, and they were ~1/3 of the bytes. The band files keep
+#     them. ref_epoch ships NULL; readers COALESCE it with metadata ref_epoch.
 #
 #  === XP SPECTRAL BUILDER (gaia_bulk_builder.py) ===
 #
@@ -132,9 +135,13 @@
 #     GaiaXPy 3.0.0 on the 343-point grid, flux only, stored XPH1 (16-bit +
 #     per-star scale, gaia_xp_codec; both decoders here and in skychart_engine
 #     read DR3 and DR4 blobs). 820 B/star -> ~61 GB vs DR3's 136 GB at G < 15.
-#     Input is a columns-only mirror (~1.7 TB, no correlation matrices). Still
-#     to do: DR4 GROUP_DEFS (6 groups, the 15-16 one new; the builder prints
-#     n_items) and LIBRARY_DOWNLOAD_BASE -> .../setiastro-gaia/dr4/.
+#     Input is a columns-only mirror (~1.7 TB, no correlation matrices).
+#     -- SHIPPED (2026-12-05): G 4-17 (Frank: G < 17), 154,675,036 spectra,
+#     126.8 GB in 43 files on .../setiastro-gaia/dr4/; GROUP_DEFS are DR4.
+#     Below G 15 the files keep DR3's names and ranges, so Update swaps each
+#     DR3 file for its DR4 namesake. G < 4 is left out (assemble --min-mag 4):
+#     against Hipparcos, XP colours there run 0.06-0.7 mag too blue in DR3
+#     and DR4 alike (the shipped DR3 files hold G 2.2-4 stars like that).
 #
 #  === GENERAL ===
 #
@@ -145,6 +152,9 @@
 #     Also the _CUM_G/_CUM_N depth curve below (DR3 counts; it sizes every
 #     solver and quad-builder query), and re-run the splitter's --dry-run:
 #     DR4 has more rows and 7 more columns, so SPLIT_PLAN file sizes grow.
+#     -- astrometric: DONE (2026-12-04): ASTRO_GROUP_DEFS n_items/size_gb
+#     and _CUM_N are DR4. XP: DONE (2026-12-05), GROUP_DEFS from the
+#     assembled library.
 #
 #  8. Watch out for np.trapz — REMOVED in NumPy 2.0. We bind np.trapezoid with
 #     a fallback. Any new numeric code should do the same.
@@ -152,6 +162,10 @@
 #  9. UI strings say "Gaia DR3" (dialog title, plate solver, tr() status
 #     lines) in every translation. Decide: release-neutral now, or retitle
 #     at the switch. f-string labels already follow the data's release.
+#     -- PARTLY DONE (2026-12-04): the dialog is "Gaia Local Library" (as the
+#     menu was), the Help title too; explorer labels follow the release;
+#     plate_solver.py's messages name the dialog the same way. About cites
+#     the mission, DR3 and DR4 papers. The XP texts are DR4 (2026-12-05).
 #
 # 10. Live paths stay DR3: GaiaDownloader / SFCC / sky chart query gaiadr3.*,
 #     and gaia_xp_cache.sqlite holds DR3 ids (gaia_release.LIVE_ARCHIVE_
@@ -179,6 +193,10 @@
 #     Completeness then follows the installed depth (76% of the 7.2M reliable
 #     stars within 300 pc are G < 19); the splitter could copy near stars into
 #     the base tier if that matters.
+#     -- BUILT (2026-12-04): gaia/gaia_astro_split_tiers.py writes the index
+#     (to 1 kpc, 63,001,072 stars); GaiaNeighborhoodLibrary merges the tiers'
+#     nearest-first streams. Full DR4: 5.98M reliable stars within 300 pc,
+#     59% of them at G < 18. Copying the faint ones into lt15: 228 MB.
 #     DR4 also adds phot_variable_flag (0 non-variable, 1 possible,
 #     2 variable, NULL n/a) and blended (0 = not blended) for screening
 #     comparison / calibration / quad stars.
@@ -201,7 +219,8 @@ from urllib.error import URLError, HTTPError
 import numpy as np
 
 from setiastro.saspro.gaia_release import (
-    describe_releases, release_of_connection,
+    describe_releases, fallback_epoch_of_connection, normalize_release,
+    release_of_connection,
 )
 from setiastro.saspro.gaia_xp_codec import decode_flux
 
@@ -216,7 +235,7 @@ from PyQt6.QtWidgets import (
     QSizePolicy, QRadioButton, QButtonGroup, QSplitter,
     QDoubleSpinBox, QCheckBox, QSlider, QTableWidget, QTableWidgetItem, QMenu,QSpinBox
 )
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QFont, QFontMetrics
 from PyQt6 import sip
 
 
@@ -328,8 +347,11 @@ def _pickable_gl_view_cls():
 
 
 # ── Backblaze public URLs ──────────────────────────────────────────────────────
-LIBRARY_DOWNLOAD_BASE       = "https://f005.backblazeb2.com/file/setiastro-gaia/"
-ASTRO_LIBRARY_DOWNLOAD_BASE = "https://f005.backblazeb2.com/file/setiastro-astrometry/"
+# DR4 files live under dr4/ in both buckets; the bucket roots keep DR3 for
+# older SASpro builds, which fetch fixed names and would misread DR4 files
+# (XP: 16-bit XPH1 blobs read as float32; astrometry: NULL ref_epoch).
+LIBRARY_DOWNLOAD_BASE       = "https://f005.backblazeb2.com/file/setiastro-gaia/dr4/"
+ASTRO_LIBRARY_DOWNLOAD_BASE = "https://f005.backblazeb2.com/file/setiastro-astrometry/dr4/"
 
 # Precomputed 3D neighborhood extract (built by gaia_neighborhood_builder.py).
 # Lives in the astrometric library dir alongside the magnitude tiers, but has
@@ -374,32 +396,71 @@ class GroupDef:
     # WITHOUT ROWID tables — which is minutes of pointless disk churn to
     # rediscover a number we already have.
     n_items:     Optional[int] = None
+    # The Gaia release the download serves. Installed files from another
+    # release make the row offer an Update, which replaces them file by file.
+    release:     str = "DR3"
+    # Download size in GB (GiB, like the "on disk" figures). When set, the
+    # size, star count and any warning are formatted at runtime from this and
+    # n_items, so a rebuild changes numbers, not translated strings; est_size,
+    # est_stars and a warning then hold no numbers ("" / a {0} {1} template).
+    size_gb:     Optional[float] = None
+    # A file SASpro no longer offers (the DR3 neighborhood extract): its row
+    # appears only while the file is on disk, and offers only Remove.
+    legacy:      bool = False
 
 
+def _group_size_text(g: GroupDef) -> str:
+    if g.size_gb is None:
+        return _tr(g.est_size)
+    n = len(g.filenames)
+    if g.size_gb < 1.0:                 # the small XP groups: "47 MB", not "0.0 GB"
+        return (_tr("{0:.0f} MB  ({1} files)") if n != 1
+                else _tr("{0:.0f} MB  (1 file)")).format(g.size_gb * 1024, n)
+    return (_tr("{0:.1f} GB  ({1} files)") if n != 1
+            else _tr("{0:.1f} GB  (1 file)")).format(g.size_gb, n)
+
+
+def _group_count_text(g: GroupDef) -> str:
+    if g.est_stars or g.n_items is None:
+        return _tr(g.est_stars)
+    return f"{g.n_items:,} {_tr(g.unit_label)}"
+
+
+def _group_warning_text(g: GroupDef) -> str:
+    if not g.warning:
+        return ""
+    text = _tr(g.warning)
+    return text.format(g.size_gb, len(g.filenames)) if g.size_gb is not None else text
+
+
+# Gaia DR4, from the assembled library (2026-12-05): 154,675,036 spectra in 43
+# files, 126.8 GB (gaia/gaia_xp_dr4_builder.py assemble prints these numbers;
+# size_gb is GiB). Below G 15 the files keep DR3's names and G ranges, so each
+# DR4 file replaces its DR3 namesake on Update; G 15-17 is new. Stars brighter
+# than G 4 are left out (Gaia saturates; their XP colours are wrong).
 GROUP_DEFS: List[GroupDef] = [
     GroupDef(
         key="ultra_bright",
         label=QT_TRANSLATE_NOOP("GaiaDatabase", "Ultra-Bright  (G < 8)"),
         mag_lo=None, mag_hi=8.0,
         filenames=["gaia_xp_lt8.sqlite"],
-        est_size="~220 MB",
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "54,735 spectra"),
-        n_items=54735,
-        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Bright stars from G≈2.2 to G<8 — Arneb, Muphrid, Tania Australis, and tens of "
-                    "thousands more. Note: Gaia's detector saturates below G≈2.2, so stars "
-                    "like Vega, Sirius, Arcturus and Rigel are not in the dataset."),
+        est_size="", est_stars="",
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Bright reference stars from G 4 to G 8, tens of thousands of them. "
+                    "Brighter stars saturate Gaia's detectors and their XP colours come out "
+                    "wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP "
+                    "spectrum at all."),
         recommended=True,
+        n_items=60708, size_gb=0.0462, release="DR4",
     ),
     GroupDef(
         key="bright",
         label=QT_TRANSLATE_NOOP("GaiaDatabase", "Bright  (G 8–10)"),
         mag_lo=8.0, mag_hi=10.0,
         filenames=["gaia_xp_8_10.sqlite"],
-        est_size="~1.5 GB",
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "385,269 spectra"),
-        n_items=385269,
+        est_size="", est_stars="",
         description=QT_TRANSLATE_NOOP("GaiaDatabase", "Covers most calibration stars reachable from backyard setups."),
         recommended=True,
+        n_items=412810, size_gb=0.314, release="DR4",
     ),
     GroupDef(
         key="medium",
@@ -411,11 +472,10 @@ GROUP_DEFS: List[GroupDef] = [
             "gaia_xp_110_115.sqlite",
             "gaia_xp_115_120.sqlite",
         ],
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "~9.5 GB  (4 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "2,426,887 spectra"),
-        n_items=2426887,
+        est_size="", est_stars="",
         description=QT_TRANSLATE_NOOP("GaiaDatabase", "Dense coverage — recommended for wide-field and narrowband imaging."),
         recommended=True,
+        n_items=2570650, size_gb=1.96, release="DR4",
     ),
     GroupDef(
         key="faint",
@@ -428,12 +488,9 @@ GROUP_DEFS: List[GroupDef] = [
             "gaia_xp_132_134.sqlite", "gaia_xp_134_136.sqlite",
             "gaia_xp_136_138.sqlite", "gaia_xp_138_140.sqlite",
         ],
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "~50 GB  (10 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "12,852,953 spectra"),
-        n_items=12852953,
-        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Deep coverage for long-exposure narrowband work. "
-                    "Note: file sizes range from 2–9 GB each."),
-        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Large download — ~50 GB total. Allow many hours on a typical connection."),
+        est_size="", est_stars="",
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Deep coverage for long-exposure narrowband work."),
+        n_items=13558331, size_gb=10.3, release="DR4",
     ),
     GroupDef(
         key="very_faint",
@@ -446,13 +503,42 @@ GROUP_DEFS: List[GroupDef] = [
             "gaia_xp_146_147.sqlite", "gaia_xp_147_148.sqlite",
             "gaia_xp_148_149.sqlite", "gaia_xp_149_150.sqlite",
         ],
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "~73 GB  (10 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "18,694,260 spectra"),
-        n_items=18694260,
-        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Maximum depth. For the deepest narrowband fields. "
-                    "Gaia DR3 XP spectra top out at G≈15."),
-        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Very large download — ~73 GB total. Files range 5–10 GB each. "
-                "Only needed for extreme deep-field work."),
+        est_size="", est_stars="",
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Very deep coverage for long-exposure narrowband work."),
+        n_items=19754695, size_gb=15.1, release="DR4",
+    ),
+    GroupDef(
+        key="extreme",
+        label=QT_TRANSLATE_NOOP("GaiaDatabase", "Extreme  (G 15–16)"),
+        mag_lo=15.0, mag_hi=16.0,
+        filenames=[
+            "gaia_xp_150_152.sqlite", "gaia_xp_152_154.sqlite",
+            "gaia_xp_154_155.sqlite", "gaia_xp_155_156.sqlite",
+            "gaia_xp_156_158.sqlite", "gaia_xp_158_159.sqlite",
+            "gaia_xp_159_160.sqlite",
+        ],
+        est_size="", est_stars="",
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "For long focal lengths and large apertures, where a narrow field holds "
+                    "few brighter stars. New with Gaia DR4."),
+        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Large download — about {0:.0f} GB across {1} files."),
+        n_items=40362045, size_gb=30.8, release="DR4",
+    ),
+    GroupDef(
+        key="max_depth",
+        label=QT_TRANSLATE_NOOP("GaiaDatabase", "Maximum Depth  (G 16–17)"),
+        mag_lo=16.0, mag_hi=17.0,
+        filenames=[
+            "gaia_xp_160_161.sqlite", "gaia_xp_161_162.sqlite",
+            "gaia_xp_162_163.sqlite", "gaia_xp_163_164.sqlite",
+            "gaia_xp_164_165.sqlite", "gaia_xp_165_166.sqlite",
+            "gaia_xp_166_167.sqlite", "gaia_xp_167_168.sqlite",
+            "gaia_xp_168_169.sqlite", "gaia_xp_169_170.sqlite",
+        ],
+        est_size="", est_stars="",
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "The library's faint limit, for large apertures on narrow fields. XP "
+                    "spectra this faint are noisy. New with Gaia DR4."),
+        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Very large download — about {0:.0f} GB across {1} files."),
+        n_items=77955797, size_gb=59.6, release="DR4",
     ),
 ]
 
@@ -462,13 +548,16 @@ _FILENAME_TO_GROUP: Dict[str, str] = {
 
 
 # ── Astrometric magnitude tiers ──────────────────────────────────────────────
-# Matches gaia_astro_split_bands.py's SPLIT_PLAN exactly: 41 physical files,
-# grouped here into 5 user-facing tiers at clean magnitude boundaries so the
-# UI reuses the same "one tier = many files, one Install downloads them all"
+# Matches gaia/gaia_astro_split_tiers.py's SPLIT_PLAN exactly: 41 physical
+# files, grouped here into 5 user-facing tiers at clean magnitude boundaries so
+# the UI reuses the same "one tier = many files, one Install downloads them all"
 # pattern the Spectrum Library tab already uses for its faint tiers.
 #
-# Row counts and sizes below are the REAL measured values from the completed
-# split (1,585,128,120 rows / 183.9 GB total), not estimates.
+# Gaia DR4, from the completed split (2026-12-04): 2,000,033,276 rows, 240.6 GB
+# (U:\GaiaDR4\astro_dr4_groupdefs.py prints this block's numbers). Same file
+# names as DR3, so each DR4 file replaces its DR3 namesake on Update. The
+# Bright group's gaia_astro_lt15.sqlite also carries the faint nearby stars
+# (near_faint) that make the Neighborhood Explorer complete to 300 pc.
 
 def _astro_filenames(lo: float, hi: float, step: float) -> List[str]:
     """
@@ -487,21 +576,6 @@ def _astro_filenames(lo: float, hi: float, step: float) -> List[str]:
 
 ASTRO_GROUP_DEFS: List[GroupDef] = [
     GroupDef(
-        key="astro_neighborhood",
-        label=QT_TRANSLATE_NOOP("GaiaDatabase", "Stellar Neighborhood  (within 300 pc)"),
-        mag_lo=None, mag_hi=None,
-        filenames=[NEIGHBORHOOD_FILENAME],
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "~2.5 GB  (1 file)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "14,708,327 stars"),
-        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Precomputed 3D positions (galactic XYZ, Sun at origin) for every "
-                    "Gaia DR3 source with a usable parallax within 300 parsecs. Powers "
-                    "the Stellar Neighborhood Explorer tab. Complete and self-contained — "
-                    "no magnitude tiers needed."),
-        recommended=True,
-        unit_label=QT_TRANSLATE_NOOP("GaiaDatabase", "stars"),
-        table_name="neighborhood",
-    ),
-    GroupDef(
         key="astro_bright",
         label=QT_TRANSLATE_NOOP("GaiaDatabase", "Bright  (G < 17)"),
         mag_lo=None, mag_hi=17.0,
@@ -509,68 +583,84 @@ ASTRO_GROUP_DEFS: List[GroupDef] = [
             ["gaia_astro_lt15.sqlite", "gaia_astro_150_160.sqlite"]
             + _astro_filenames(16.0, 17.0, 0.5)
         ),
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "16.9 GB  (4 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "139,482,635 stars"),
-        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Bright astrometric anchors — enough for most wide-field plate solves."),
+        est_size="", est_stars="",
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Bright astrometric anchors — enough for most wide-field plate solves. "
+                    "Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc."),
         recommended=True,
         unit_label=QT_TRANSLATE_NOOP("GaiaDatabase", "stars"),
-        n_items=139482635,
+        n_items=156471180, size_gb=22.7, release="DR4",
     ),
     GroupDef(
         key="astro_faint",
         label=QT_TRANSLATE_NOOP("GaiaDatabase", "Faint  (G 17–18)"),
         mag_lo=17.0, mag_hi=18.0,
         filenames=_astro_filenames(17.0, 18.0, 0.2),
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "15.7 GB  (5 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "129,386,971 stars"),
+        est_size="", est_stars="",
         description=QT_TRANSLATE_NOOP("GaiaDatabase", "Dense coverage for typical narrow-field solves and fainter guide stars."),
         recommended=True,
         unit_label=QT_TRANSLATE_NOOP("GaiaDatabase", "stars"),
-        n_items=129386971,
+        n_items=146142322, size_gb=18.3, release="DR4",
     ),
     GroupDef(
         key="astro_very_faint",
         label=QT_TRANSLATE_NOOP("GaiaDatabase", "Very Faint  (G 18–19)"),
         mag_lo=18.0, mag_hi=19.0,
         filenames=_astro_filenames(18.0, 19.0, 0.1),
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "28.9 GB  (10 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "239,207,768 stars"),
+        est_size="", est_stars="",
         description=QT_TRANSLATE_NOOP("GaiaDatabase", "For deep, narrow-field solves needing very dense star fields."),
-        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Large download — ~29 GB total across 10 files."),
+        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Large download — about {0:.0f} GB across {1} files."),
         unit_label=QT_TRANSLATE_NOOP("GaiaDatabase", "stars"),
-        n_items=239207768,
+        n_items=271180132, size_gb=33.6, release="DR4",
     ),
     GroupDef(
         key="astro_extreme",
         label=QT_TRANSLATE_NOOP("GaiaDatabase", "Extreme  (G 19–20)"),
         mag_lo=19.0, mag_hi=20.0,
         filenames=_astro_filenames(19.0, 20.0, 0.1),
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "50.4 GB  (10 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "420,229,783 stars"),
+        est_size="", est_stars="",
         description=QT_TRANSLATE_NOOP("GaiaDatabase", "Rarely needed — extremely deep solving fields only."),
-        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Very large download — ~50 GB total across 10 files."),
+        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Very large download — about {0:.0f} GB across {1} files."),
         unit_label=QT_TRANSLATE_NOOP("GaiaDatabase", "stars"),
-        n_items=420229783,
+        n_items=495286611, size_gb=60.4, release="DR4",
     ),
     GroupDef(
         key="astro_max_depth",
-        label=QT_TRANSLATE_NOOP("GaiaDatabase", "Maximum Depth  (G ≥ 20, full DR3)"),
+        label=QT_TRANSLATE_NOOP("GaiaDatabase", "Maximum Depth  (G ≥ 20)"),
         mag_lo=20.0, mag_hi=None,
         filenames=_astro_filenames(20.0, 21.0, 0.1) + [
             "gaia_astro_210_213.sqlite", "gaia_astro_gt213.sqlite",
         ],
-        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "72.0 GB  (12 files)"),
-        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "656,820,963 stars"),
-        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Full DR3 depth — the practical faint limit of the catalog. "
-                    "Includes sources with no measured G magnitude."),
-        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Enormous download — ~72 GB total across 12 files."),
+        est_size="", est_stars="",
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "Full Gaia depth — the practical faint limit of the catalog."),
+        warning=QT_TRANSLATE_NOOP("GaiaDatabase", "Very large download — about {0:.0f} GB across {1} files."),
         unit_label=QT_TRANSLATE_NOOP("GaiaDatabase", "stars"),
-        n_items=656820963,
+        n_items=930953031, size_gb=105.6, release="DR4",
+    ),
+]
+
+# Files SASpro no longer offers but may find installed. Shown only while on
+# disk, with Remove only (GroupDef.legacy). The DR3 neighborhood extract still
+# drives the Neighborhood Explorer until a DR4 tier is installed.
+LEGACY_ASTRO_GROUP_DEFS: List[GroupDef] = [
+    GroupDef(
+        key="astro_neighborhood",
+        label=QT_TRANSLATE_NOOP("GaiaDatabase", "Stellar Neighborhood  (within 300 pc)"),
+        mag_lo=None, mag_hi=None,
+        filenames=[NEIGHBORHOOD_FILENAME],
+        est_size=QT_TRANSLATE_NOOP("GaiaDatabase", "~2.5 GB  (1 file)"),
+        est_stars=QT_TRANSLATE_NOOP("GaiaDatabase", "14,708,327 stars"),
+        description=QT_TRANSLATE_NOOP("GaiaDatabase", "The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only "
+                    "until a Gaia DR4 Bright group is installed, which carries the nearby stars "
+                    "itself; after that it can be removed."),
+        unit_label=QT_TRANSLATE_NOOP("GaiaDatabase", "stars"),
+        table_name="neighborhood",
+        n_items=14708327,
+        legacy=True,
     ),
 ]
 
 _ASTRO_FILENAME_TO_GROUP: Dict[str, str] = {
-    fn: g.key for g in ASTRO_GROUP_DEFS for fn in g.filenames
+    fn: g.key for g in ASTRO_GROUP_DEFS + LEGACY_ASTRO_GROUP_DEFS for fn in g.filenames
 }
 
 
@@ -580,17 +670,19 @@ _ASTRO_FILENAME_TO_GROUP: Dict[str, str] = {
 
 ALL_SKY_DEG2 = 41252.96
 
-# Cumulative Gaia DR3 source counts, all-sky, by G limit. Derived from the
-# exact per-band n_items above; kept as a small table because the counts are
-# fixed facts about DR3, not something to recompute.
+# Cumulative Gaia DR4 source counts, all-sky, by G limit (G < knot), from the
+# DR4 build's 0.1-mag histogram; kept as a small table because the counts are
+# fixed facts about the release, not something to recompute. DR3 had 10-15%
+# fewer at each knot (139,482,635 at G 17): about 0.08 mag in the limit this
+# curve picks, so a DR3 library is served by it as well.
 #
 # The curve is interpolated in log10(N) against G, which is the space it is
 # nearly straight in -- counts rise roughly a factor of 4 per magnitude, so
 # interpolating N directly would be badly wrong between the knots.
 _CUM_G = np.array([8.0, 10.0, 12.0, 14.0, 15.0, 17.0, 18.0, 19.0, 20.0, 21.0])
-_CUM_N = np.array([54_735, 440_004, 2_866_891, 15_719_844, 34_414_104,
-                   139_482_635, 268_869_606, 508_077_374, 928_307_157,
-                   1_585_128_120], dtype=float)
+_CUM_N = np.array([61_429, 474_739, 3_052_326, 16_765_990, 36_699_809,
+                   156_471_180, 302_613_502, 573_793_634, 1_069_080_245,
+                   1_833_624_207], dtype=float)
 _CUM_LOG_N = np.log10(_CUM_N)
 
 
@@ -770,10 +862,18 @@ class GroupStatus:
     # "stars") — field name kept for backward compatibility, just holds
     # whichever count applies.
     total_spectra: int
+    # Installed files from a release other than group.release (an Update
+    # replaces them), and the releases they are.
+    outdated:     List[str] = field(default_factory=list)
+    outdated_releases: List[str] = field(default_factory=list)
 
     @property
     def fully_installed(self) -> bool:
         return len(self.missing) == 0
+
+    @property
+    def needs_update(self) -> bool:
+        return bool(self.outdated)
 
     @property
     def partially_installed(self) -> bool:
@@ -843,6 +943,7 @@ class GaiaBulkLibrary(_ReleaseTracking):
         self._open_installed()
 
     def _open_installed(self):
+        _apply_pending_updates(self._dir, "gaia_xp_*.sqlite")
         for path in sorted(self._dir.glob("gaia_xp_*.sqlite")):
             fname = path.name
             if fname not in self._connections:
@@ -1120,14 +1221,16 @@ class GaiaBulkLibrary(_ReleaseTracking):
                     out.setdefault(int(sid), (int(sid), float(ra), float(dec), g))
         return list(out.values())
 
-    def get_spectra(self, source_ids) -> Dict[int, np.ndarray]:
+    def get_spectra(self, source_ids,
+                    release: Optional[str] = None) -> Dict[int, np.ndarray]:
         """{source_id: flux on WL_GRID} for many sources: what get_spectrum gives
         one id at a time, in a few queries per file. Files are searched in the
-        same order and the first one holding an id wins, as there."""
+        same order and the first one holding an id wins, as there; `release`
+        limits the search to that release's files, as there."""
         want = sorted({int(s) for s in source_ids if s is not None})
         out: Dict[int, np.ndarray] = {}
         CHUNK = 900                    # under SQLite's bound-variable limit
-        for conn in self._connections.values():
+        for conn in self._conns_for(release):
             missing = [s for s in want if s not in out]
             if not missing:
                 break
@@ -1220,6 +1323,178 @@ def refresh_library():
     _library_instance = GaiaBulkLibrary()
 
 
+# ── Bright stars bundled with SASpro (display only) ────────────────────────────
+# The DR4 XP library starts at G 4. Gaia saturates on brighter stars and their
+# XP colours run 0.05-0.74 mag too blue in B-V against Hipparcos, so the
+# photometry tools (SFCC, SSSC, Magnitude tool, AAVSO export, Continuum
+# Subtraction, the WIMI H-R diagram) must not read them. Their spectra still
+# show each star's shape, so the 632 DR4 stars with G < 4 ship inside SASpro
+# (data/gaia/gaia_xp_bright.sqlite, 0.6 MB, the schema of a library file) for
+# the tools that only display spectra and colours: the Stellar Neighborhood
+# explorer and WIMI, through get_display_library() and get_spectrum_any().
+
+BRIGHT_XP_FILE = "data/gaia/gaia_xp_bright.sqlite"
+
+
+class BundledBrightXP(GaiaBulkLibrary):
+    """The bundled G < 4 spectra as a one-file GaiaBulkLibrary. Opened
+    immutable: it can sit in a read-only install and nothing writes to it."""
+
+    def __init__(self, path: Optional[Path] = None):
+        if path is None:
+            from setiastro.saspro.resources import _resource_path
+            path = Path(_resource_path(BRIGHT_XP_FILE))
+        path = Path(path).resolve()
+        self._dir = path.parent
+        self._connections: Dict[str, sqlite3.Connection] = {}
+        self._releases: Dict[str, str] = {}
+        if not path.is_file():
+            print(f"[BundledBrightXP] {path} is missing; stars brighter than G 4 "
+                  "have no XP spectrum")
+            return
+        try:
+            conn = sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1",
+                                   uri=True, check_same_thread=False)
+            self._connections[path.name] = conn
+            self._note_release(path.name, conn)
+        except Exception as e:
+            print(f"[BundledBrightXP] Could not open {path}: {e}")
+
+    def refresh(self):
+        pass
+
+    def source_ids(self) -> List[int]:
+        out: List[int] = []
+        for conn in self._connections.values():
+            try:
+                out += [int(r[0]) for r in conn.execute("SELECT source_id FROM spectra")]
+            except Exception:
+                pass
+        return out
+
+
+_bright_instance: Optional[BundledBrightXP] = None
+
+
+def get_bright_xp() -> BundledBrightXP:
+    global _bright_instance
+    if _bright_instance is None:
+        _bright_instance = BundledBrightXP()
+    return _bright_instance
+
+
+class DisplayXPLibrary:
+    """
+    The installed XP library plus the bundled bright stars, for tools that only
+    show spectra and colours. The installed library answers first; the bundled
+    file fills in the stars it lacks (G < 4 under DR4). A DR3 library already
+    holds most of them from G 2.2 (357 of the 632 under the same source_id, the
+    same star), so whole-field reads leave out a bundled star that a library
+    star within 3.5" and 1 mag already covers.
+    """
+
+    _DUP_ARCSEC = 3.5
+    _DUP_DMAG = 1.0
+
+    def __init__(self, library: Optional[GaiaBulkLibrary] = None,
+                 bright: Optional[BundledBrightXP] = None):
+        self._lib = library if library is not None else get_library()
+        self._bright = bright if bright is not None else get_bright_xp()
+
+    def _parts(self):
+        return [p for p in (self._lib, self._bright) if p is not None]
+
+    def has_installed_library(self) -> bool:
+        """True when the user has installed XP tiers, not just the bundled stars."""
+        return bool(self._lib.installed_bands())
+
+    def installed_bands(self) -> List[str]:
+        out: List[str] = []
+        for p in self._parts():
+            out += p.installed_bands()
+        return out
+
+    def release_counts(self) -> Dict[str, int]:
+        out: Dict[str, int] = {}
+        for p in self._parts():
+            for rel, n in p.release_counts().items():
+                out[rel] = out.get(rel, 0) + n
+        return out
+
+    def release(self) -> Optional[str]:
+        """The installed library's release (its labels and colour terms), or
+        the bundled file's when no library is installed."""
+        if self.has_installed_library():
+            return self._lib.release()
+        return self._bright.release()
+
+    def find_nearest(self, ra: float, dec: float,
+                     radius_arcsec: float = 3.0) -> Optional[Tuple[int, float]]:
+        best = None
+        for p in self._parts():
+            hit = p.find_nearest(ra, dec, radius_arcsec=radius_arcsec)
+            if hit is not None and (best is None or hit[1] < best[1]):
+                best = hit
+        return best
+
+    def get_spectrum(self, source_id: int,
+                     release: Optional[str] = None) -> Optional[CalibratedSpectrum]:
+        for p in self._parts():
+            spec = p.get_spectrum(source_id, release=release)
+            if spec is not None:
+                return spec
+        return None
+
+    def get_source_info(self, source_id: int,
+                        release: Optional[str] = None) -> Optional[Dict]:
+        for p in self._parts():
+            info = p.get_source_info(source_id, release=release)
+            if info:
+                return info
+        return None
+
+    def has_spectrum(self, source_id: int, release: Optional[str] = None) -> bool:
+        return any(p.has_spectrum(source_id, release=release) for p in self._parts())
+
+    def get_spectra(self, source_ids,
+                    release: Optional[str] = None) -> Dict[int, np.ndarray]:
+        want = {int(s) for s in source_ids if s is not None}
+        out: Dict[int, np.ndarray] = {}
+        for p in self._parts():
+            missing = [s for s in want if s not in out]
+            if not missing:
+                break
+            for sid, flux in p.get_spectra(missing, release=release).items():
+                out.setdefault(int(sid), flux)
+        return out
+
+    def sources_in_box(self, ra_min: float, ra_max: float,
+                       dec_min: float, dec_max: float) -> List[Tuple[int, float, float, Optional[float]]]:
+        rows = list(self._lib.sources_in_box(ra_min, ra_max, dec_min, dec_max))
+        extra = self._bright.sources_in_box(ra_min, ra_max, dec_min, dec_max)
+        have = {int(r[0]) for r in rows}
+        extra = [r for r in extra if int(r[0]) not in have]
+        if not extra or not rows:
+            return rows + extra
+        ra = np.array([r[1] for r in rows], dtype=np.float64)
+        dec = np.array([r[2] for r in rows], dtype=np.float64)
+        g = np.array([np.nan if r[3] is None else r[3] for r in rows], dtype=np.float64)
+        for sid, bra, bdec, bg in extra:
+            cosd = max(1e-6, abs(math.cos(math.radians(bdec))))
+            dra = ((ra - bra + 180.0) % 360.0 - 180.0) * cosd
+            near = np.hypot(dra, dec - bdec) * 3600.0 <= self._DUP_ARCSEC
+            if bg is not None and np.any(np.abs(g[near] - bg) <= self._DUP_DMAG):
+                continue                      # the library already has this star
+            rows.append((sid, bra, bdec, bg))
+        return rows
+
+
+def get_display_library() -> DisplayXPLibrary:
+    """get_library() with the bundled G < 4 stars added: for display only,
+    never for photometry (see BRIGHT_XP_FILE)."""
+    return DisplayXPLibrary(get_library(), get_bright_xp())
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 #  Astrometric data layer  (new)
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1249,12 +1524,15 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
 
     Each StarRecord carries its own row's ref_epoch, so a library holding DR3
     (J2016.0) and DR4 (J2017.5) tiers stays correct for anyone who propagates.
+    DR4 tiers store ref_epoch NULL on rows at the release epoch (the tier's
+    metadata `ref_epoch` holds it); the query fills it back in per file.
     """
 
     def __init__(self, library_dir: Optional[Path] = None):
         self._dir = library_dir or get_astro_library_dir()
         self._connections: Dict[str, sqlite3.Connection] = {}
         self._releases: Dict[str, str] = {}
+        self._epochs: Dict[str, float] = {}      # fallback for a NULL ref_epoch
         self._zone_height_deg = 1.0
         self._open_installed()
 
@@ -1264,6 +1542,7 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
         # gaia_astro_dec_*.sqlite files are the *build-time* declination bands,
         # never shipped.) Exclude the neighborhood extract, which has its own
         # schema and its own library class.
+        _apply_pending_updates(self._dir, "gaia_astro_*.sqlite")
         for path in sorted(self._dir.glob("gaia_astro_*.sqlite")):
             fname = path.name
             if fname == NEIGHBORHOOD_FILENAME:
@@ -1274,6 +1553,7 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
                     conn.execute("PRAGMA query_only = ON;")
                     self._connections[fname] = conn
                     self._note_release(fname, conn)
+                    self._epochs[fname] = fallback_epoch_of_connection(conn)
                     try:
                         row = conn.execute(
                             "SELECT value FROM metadata WHERE key='zone_height_deg'"
@@ -1298,10 +1578,12 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
                 pass
         self._connections.clear()
         self._releases.clear()
+        self._epochs.clear()
 
     def close_file(self, filename: str):
         conn = self._connections.pop(filename, None)
         self._releases.pop(filename, None)
+        self._epochs.pop(filename, None)
         if conn:
             try:
                 conn.close()
@@ -1354,17 +1636,19 @@ class GaiaAstrometricLibrary(_ReleaseTracking):
         # -- which is why this is slow while the CPU sits idle. Each zone is
         # one extra round trip, and even an all-sky dec span is only 180 of
         # them, so the loop costs nothing next to what it saves.
-        for conn in self._connections.values():
+        for fname, conn in self._connections.items():
+            epoch = self._epochs.get(fname, 2016.0)
             for r_lo, r_hi in ra_ranges:
                 for zone in range(zone_lo, zone_hi + 1):
                     try:
                         sql = (
                             "SELECT source_id, ra, dec, pmra, pmdec, parallax, "
-                            "ref_epoch, phot_g_mean_mag, ruwe, astrometric_params_solved "
+                            "COALESCE(ref_epoch, ?), phot_g_mean_mag, ruwe, "
+                            "astrometric_params_solved "
                             "FROM stars WHERE dec_zone = ? "
                             "AND ra BETWEEN ? AND ?" + mag_clause
                         )
-                        params = [zone, r_lo, r_hi]
+                        params = [epoch, zone, r_lo, r_hi]
                         if max_mag is not None:
                             params.append(max_mag)
                         # Iterate the cursor rather than fetchall(): the rows
@@ -1470,37 +1754,80 @@ def refresh_astro_library():
 #  Neighborhood data layer  (3D explorer)
 # ══════════════════════════════════════════════════════════════════════════════
 
+# ICRS -> galactic rotation (Hipparcos A_G'), v_gal = _ICRS_TO_GAL @ v_icrs.
+# The same matrix gaia_neighborhood_builder.py baked into the DR3 extract, so
+# both sources place a star identically. +X to the galactic centre, +Z to the
+# north galactic pole.
+_ICRS_TO_GAL = np.array([
+    [-0.0548755604162154, -0.8734370902348850, -0.4838350155487132],
+    [ 0.4941094278755837, -0.4448296299600112,  0.7469822444972189],
+    [-0.8676661490190047, -0.1980763734312015,  0.4559837761750669],
+])
+
+
+@dataclass
+class _NearTier:
+    """A DR4 tier file carrying the explorer's partial index."""
+    fname:  str
+    conn:   sqlite3.Connection
+    where:  str              # metadata near_index_where, repeated verbatim
+    max_pc: Optional[float]
+    rows:   int
+    mag_lo: float = -math.inf   # the tier's G range [mag_lo, mag_hi)
+    mag_hi: float = math.inf
+
+
 class GaiaNeighborhoodLibrary:
     """
-    Read-only access to gaia_neighborhood.sqlite — the precomputed extract of
-    every Gaia DR3 source with a usable parallax inside 300 pc, built by
-    gaia_neighborhood_builder.py.
+    The Stellar Neighborhood Explorer's stars, from one of two sources.
 
-    Galactic Cartesian XYZ (Sun at origin, +Z toward the north galactic pole,
-    disk in the XY plane) are baked in at build time, so the explorer can
-    stream them straight into a GL vertex buffer with no per-point math.
+    DR4 tier files (preferred). gaia_astro_split_tiers.py gives every tier a
+    covering partial index, idx_stars_near, on its reliable-parallax stars
+    (parallax > 5 * parallax_error, unreliable_astrometry = 0, within
+    near_index_max_pc). Its WHERE text is in the tier's metadata
+    (`near_index_where`) and every query repeats it verbatim: that is what
+    lets SQLite use the index. Galactic XYZ is computed in numpy at load.
+    Completeness follows the installed depth: a library to G 18 shows the
+    neighborhood to G 18 (wishlist #13; there is no separate extract in DR4).
 
-    Quality note: DR3's astrometric builder did not capture parallax_error, so
-    distance reliability rests on (a) parallax > 0 (enforced at build time),
-    (b) a RUWE cut applied here at query time, and (c) a conservative radius.
-    RUWE catches *bad astrometric fits* (binaries, blends); it does NOT catch a
-    clean fit whose parallax is simply too small to be meaningful. That second
-    failure mode is what the radius limit guards against — which is why the
-    extract stops at 300 pc. DR4 will add parallax_error and let this reach
-    farther honestly.
+    gaia_astro_lt15.sqlite also carries near_faint: the same stars with
+    G >= 17 within 300 pc, copied from the fainter tiers (Frank, 2026-12-04),
+    so the Bright group alone shows the neighborhood complete to 300 pc. A
+    near_faint star is used only while the tier holding its G is not
+    installed; once it is, that tier serves it, so nothing appears twice.
+
+    gaia_neighborhood.sqlite (DR3), used when no installed tier carries the
+    index, and also mid-upgrade while lt15 is not yet DR4 (DR4 tiers without
+    near_faint are complete only in their own G range): the precomputed
+    extract of every DR3 source with a usable parallax
+    inside 300 pc, XYZ baked in. DR3 has no parallax_error, so reliability
+    there rests on parallax > 0, a RUWE cut at query time, and the
+    conservative 300 pc radius.
     """
 
     def __init__(self, library_dir: Optional[Path] = None):
         self._dir = library_dir or get_astro_library_dir()
         self._conn: Optional[sqlite3.Connection] = None
         self._release: Optional[str] = None
+        self._tiers: List[_NearTier] = []
+        self._supp: Optional[sqlite3.Connection] = None   # lt15, for near_faint
+        self._supp_used: Optional[int] = None             # cached count
         self._open()
 
     def _path(self) -> Path:
         return self._dir / NEIGHBORHOOD_FILENAME
 
     def _open(self):
+        self._open_tiers()
         p = self._path()
+        if self._tiers and self._supp is None and p.exists():
+            # A DR3 -> DR4 upgrade under way: until the Bright group's lt15,
+            # which carries the faint nearby stars, is DR4, the DR3 extract is
+            # the more complete source. (A Faint-only DR4 set reaches 1 kpc
+            # but holds G 17-18 only.)
+            self.close()
+        if self._tiers:
+            return
         if not p.exists():
             return
         try:
@@ -1512,11 +1839,59 @@ class GaiaNeighborhoodLibrary:
             self._conn = None
             self._release = None
 
+    def _open_tiers(self):
+        """Every installed tier whose metadata names an explorer index."""
+        # quiet: the astrometric library may hold the old files; it reports.
+        _apply_pending_updates(self._dir, "gaia_astro_*.sqlite", quiet=True)
+        releases: Dict[str, int] = {}
+        for p in sorted(self._dir.glob("gaia_astro_*.sqlite")):
+            if p.name == NEIGHBORHOOD_FILENAME:
+                continue
+            conn = None
+            try:
+                conn = sqlite3.connect(str(p), check_same_thread=False)
+                conn.execute("PRAGMA query_only = ON;")
+                meta = dict(conn.execute(
+                    "SELECT key, value FROM metadata WHERE key IN "
+                    "('near_index_where', 'near_index_max_pc', 'near_index_rows', "
+                    "'mag_lo', 'mag_hi', 'near_faint_rows')"
+                ).fetchall())
+            except Exception:
+                meta = {}
+            where = meta.get("near_index_where")
+            if not where:
+                if conn is not None:
+                    conn.close()
+                continue
+
+            def _num(key, default):
+                try:
+                    v = float(meta.get(key) or "nan")
+                except ValueError:
+                    v = float("nan")
+                return v if math.isfinite(v) else default
+
+            max_pc = _num("near_index_max_pc", None)
+            self._tiers.append(_NearTier(
+                fname=p.name, conn=conn, where=where, max_pc=max_pc,
+                rows=int(meta.get("near_index_rows") or 0),
+                mag_lo=_num("mag_lo", -math.inf), mag_hi=_num("mag_hi", math.inf)))
+            if meta.get("near_faint_rows"):
+                self._supp = conn
+            rel = release_of_connection(conn)
+            releases[rel] = releases.get(rel, 0) + 1
+        if releases:
+            self._release = max(releases, key=releases.get)
+
     def release(self) -> Optional[str]:
-        """Gaia release of the extract ('DR3', 'DR4'); None if not installed.
-        Its source_ids belong to this release: look them up in other library
-        files only with that release pinned."""
+        """Gaia release of the stars served ('DR3', 'DR4'); None if not
+        installed. Their source_ids belong to this release: look them up in
+        other library files only with that release pinned."""
         return self._release
+
+    def uses_tiers(self) -> bool:
+        """True when the stars come from DR4 tier files, not the DR3 extract."""
+        return bool(self._tiers)
 
     def refresh(self):
         self.close()
@@ -1530,13 +1905,25 @@ class GaiaNeighborhoodLibrary:
             except Exception:
                 pass
             self._conn = None
+        for t in self._tiers:
+            try:
+                t.conn.close()
+            except Exception:
+                pass
+        self._tiers = []
+        self._supp = None                  # one of the tiers' connections
+        self._supp_used = None
         self._release = None
 
     def is_installed(self) -> bool:
-        return self._conn is not None
+        return bool(self._tiers) or self._conn is not None
 
     def max_pc(self) -> float:
-        """Radius the extract was built with, read from its metadata table."""
+        """Farthest distance served: the tiers' index radius, or the radius
+        the DR3 extract was built with."""
+        if self._tiers:
+            radii = [t.max_pc for t in self._tiers if t.max_pc]
+            return min(radii) if radii else NEIGHBORHOOD_MAX_PC
         if self._conn is None:
             return NEIGHBORHOOD_MAX_PC
         try:
@@ -1546,13 +1933,250 @@ class GaiaNeighborhoodLibrary:
         except Exception:
             return NEIGHBORHOOD_MAX_PC
 
+    def _supp_sql(self) -> Tuple[str, list]:
+        """SQL keeping the near_faint rows whose own tier is not installed:
+        NOT over the installed tiers' merged G ranges."""
+        ranges: List[List[float]] = []
+        for lo, hi in sorted((t.mag_lo, t.mag_hi) for t in self._tiers):
+            if ranges and lo <= ranges[-1][1]:
+                ranges[-1][1] = max(ranges[-1][1], hi)
+            else:
+                ranges.append([lo, hi])
+        terms, params = [], []
+        for lo, hi in ranges:
+            parts = []
+            if math.isfinite(lo):
+                parts.append("phot_g_mean_mag >= ?")
+                params.append(lo)
+            if math.isfinite(hi):
+                parts.append("phot_g_mean_mag < ?")
+                params.append(hi)
+            terms.append("(" + (" AND ".join(parts) or "1") + ")")
+        return (f" AND NOT ({' OR '.join(terms)})" if terms else ""), params
+
     def total_stars(self) -> int:
+        if self._tiers:
+            n = sum(t.rows for t in self._tiers)
+            if self._supp is not None:
+                if self._supp_used is None:
+                    sql, params = self._supp_sql()
+                    try:
+                        self._supp_used = int(self._supp.execute(
+                            f"SELECT count(*) FROM near_faint WHERE 1{sql}",
+                            params).fetchone()[0])
+                    except Exception:
+                        self._supp_used = 0
+                n += self._supp_used
+            return n
         if self._conn is None:
             return 0
         try:
             return self._conn.execute("SELECT COUNT(*) FROM neighborhood").fetchone()[0]
         except Exception:
             return 0
+
+    @staticmethod
+    def _gal_xyz(ra_deg: np.ndarray, dec_deg: np.ndarray, dist_pc: np.ndarray) -> np.ndarray:
+        """Galactic Cartesian XYZ in pc, Sun at the origin; (N, 3) float64."""
+        ra = np.radians(ra_deg)
+        dec = np.radians(dec_deg)
+        cd = np.cos(dec)
+        v = np.stack([cd * np.cos(ra), cd * np.sin(ra), np.sin(dec)], axis=1)
+        return (v @ _ICRS_TO_GAL.T) * dist_pc[:, None]
+
+    @staticmethod
+    def _wedge_radec_box(wedge) -> Tuple[str, list]:
+        """A loose ICRS (ra, dec) box around a galactic wedge, as SQL.
+
+        Only a prefilter -- the exact wedge test still runs on XYZ -- so it may
+        be loose but must never cut into the wedge. Its point is that ra and
+        dec are in the explorer index, so rows far outside the wedge are
+        dropped at C speed instead of becoming Python tuples: a 10-degree wedge
+        to 1 kpc otherwise reads every star out to a few hundred pc.
+
+        On the sphere dec and ra have no extrema away from the celestial poles,
+        so over a wedge that holds no pole they peak on its boundary, which is
+        sampled densely here. Returns ("", []) when a box would not help: no
+        longitude limit, a pole inside, or the box near a pole.
+        """
+        l0, b0, half_l, half_b = (float(v) for v in wedge)
+        if half_l >= 90.0:
+            return "", []
+        b_lo = max(-90.0, b0 - half_b)
+        b_hi = min(90.0, b0 + half_b)
+
+        def _inside(l, b):
+            dl = (l - l0 + 180.0) % 360.0 - 180.0
+            return b_lo <= b <= b_hi and abs(dl) <= half_l
+
+        for z in (1.0, -1.0):                      # celestial poles, galactic l/b
+            g = _ICRS_TO_GAL @ np.array([0.0, 0.0, z])
+            if _inside(math.degrees(math.atan2(g[1], g[0])) % 360.0,
+                       math.degrees(math.asin(max(-1.0, min(1.0, g[2]))))):
+                return "", []
+
+        step = 0.1
+        ls = np.linspace(l0 - half_l, l0 + half_l, max(3, int(2 * half_l / step) + 1))
+        bs = np.linspace(b_lo, b_hi, max(3, int((b_hi - b_lo) / step) + 1))
+        L = np.radians(np.concatenate([ls, ls, np.full(bs.size, l0 - half_l),
+                                       np.full(bs.size, l0 + half_l)]))
+        B = np.radians(np.concatenate([np.full(ls.size, b_lo), np.full(ls.size, b_hi),
+                                       bs, bs]))
+        v = _ICRS_TO_GAL.T @ np.vstack([np.cos(B) * np.cos(L), np.cos(B) * np.sin(L),
+                                        np.sin(B)])
+        dec = np.degrees(np.arcsin(np.clip(v[2], -1.0, 1.0)))
+        pad = 0.25
+        dec_lo, dec_hi = float(dec.min()) - pad, float(dec.max()) + pad
+        sql, params = " AND dec BETWEEN ? AND ?", [dec_lo, dec_hi]
+        if max(abs(dec_lo), abs(dec_hi)) > 80.0:
+            return sql, params                     # ra changes too fast up there
+        ra = np.sort(np.degrees(np.arctan2(v[1], v[0])) % 360.0)
+        gaps = np.diff(np.concatenate([ra, [ra[0] + 360.0]]))
+        k = int(np.argmax(gaps))
+        if gaps[k] < 5.0:
+            return sql, params                     # wraps the whole sky
+        ra_pad = pad / math.cos(math.radians(max(abs(dec_lo), abs(dec_hi))))
+        ra_lo = (float(ra[(k + 1) % ra.size]) - ra_pad) % 360.0   # arc starts after the gap
+        ra_hi = (float(ra[k]) + ra_pad) % 360.0
+        if ra_lo <= ra_hi:
+            return sql + " AND ra BETWEEN ? AND ?", params + [ra_lo, ra_hi]
+        return sql + " AND (ra >= ? OR ra <= ?)", params + [ra_lo, ra_hi]
+
+    def _load_region_tiers(self, extent_pc, shape, max_ruwe, max_gmag, limit,
+                           min_pc, wedge, use_box: bool = True) -> Dict[str, np.ndarray]:
+        """load_region over the DR4 tiers' explorer index.
+
+        Every tier is read nearest-first (parallax descending, straight off its
+        covering index) and the streams are merged: the tier whose stream has
+        reached the shortest distance is read next, so every star nearer than
+        that frontier has been seen. Reading stops once `limit` passing stars
+        lie inside the frontier, which makes the result exactly the extract's
+        ORDER BY dist_pc LIMIT -- without reading each tier to `limit` on its
+        own (at 1 kpc that was ~50M rows for a 2M-point view).
+
+        Cube and wedge need XYZ and are tested here; a wedge also gets an ICRS
+        box in SQL (_wedge_radec_box). use_box=False exists for testing that
+        the box never changes the answer."""
+        e = float(extent_pc)
+        limit = int(limit)
+        reach = e * math.sqrt(3.0) if shape == "cube" else e
+        plx_lo = 1000.0 / reach if reach > 0 else 0.0
+        plx_hi = 1000.0 / float(min_pc) if (min_pc is not None and min_pc > 0.0) else None
+        extra, extra_params = "", []
+        if plx_hi is not None:
+            extra += " AND parallax <= ?"
+            extra_params.append(plx_hi)
+        if max_ruwe is not None:
+            # NULL ruwe passes, as in the extract: every row here has a
+            # parallax, so a NULL is rare and dropping it would be silent.
+            extra += " AND (ruwe IS NULL OR ruwe < ?)"
+            extra_params.append(float(max_ruwe))
+        if max_gmag is not None:
+            extra += " AND phot_g_mean_mag IS NOT NULL AND phot_g_mean_mag <= ?"
+            extra_params.append(float(max_gmag))
+        if wedge is not None:
+            l0, b0, half_l, half_b = wedge
+            sin_lo = math.sin(math.radians(max(-90.0, b0 - half_b)))
+            sin_hi = math.sin(math.radians(min(90.0, b0 + half_b)))
+            cl0, sl0 = math.cos(math.radians(l0)), math.sin(math.radians(l0))
+            cdl2 = math.cos(math.radians(half_l)) ** 2
+            if use_box:
+                box_sql, box_params = self._wedge_radec_box(wedge)
+                extra += box_sql
+                extra_params += box_params
+
+        streams = []
+        for t in self._tiers:
+            # The index's own WHERE (repeated verbatim so SQLite will use the
+            # partial index) carries "parallax >= 1.0" too. Without STAT4 the
+            # planner cannot tell which lower bound is tighter and ranged from
+            # 1.0: every query walked the tier's whole index, 0.5 s a tier for
+            # 4,000 stars. likelihood() marks ours as the selective one.
+            sql = ("SELECT source_id, parallax, ra, dec, phot_g_mean_mag, ruwe FROM stars "
+                   f"WHERE likelihood(parallax >= ?, 0.001) AND {t.where}{extra} "
+                   "ORDER BY parallax DESC")
+            try:
+                cur = t.conn.execute(sql, [plx_lo] + extra_params)
+            except Exception as e2:
+                print(f"[GaiaNeighborhoodLibrary] {t.fname}: query failed: {e2}")
+                continue
+            streams.append({"cur": cur, "front": 0.0, "done": False, "chunk": 20_000,
+                            "parts": [], "pass_dist": []})
+        if self._supp is not None:
+            # lt15's faint nearby stars, keyed on parallax, minus any whose own
+            # tier is installed (that tier's stream has them).
+            supp_sql, supp_params = self._supp_sql()
+            try:
+                cur = self._supp.execute(
+                    "SELECT source_id, parallax, ra, dec, phot_g_mean_mag, ruwe FROM near_faint "
+                    f"WHERE parallax >= ?{extra}{supp_sql} ORDER BY parallax DESC",
+                    [plx_lo] + extra_params + supp_params)
+                streams.append({"cur": cur, "front": 0.0, "done": False, "chunk": 20_000,
+                                "parts": [], "pass_dist": []})
+            except Exception as e2:
+                print(f"[GaiaNeighborhoodLibrary] near_faint: query failed: {e2}")
+
+        def _read(s):
+            rows = s["cur"].fetchmany(s["chunk"])
+            s["chunk"] = min(s["chunk"] * 2, 400_000)
+            if not rows:
+                s["done"] = True
+                return
+            cols = list(zip(*rows))
+            sid = np.array(cols[0], dtype=np.int64)
+            plx = np.array(cols[1], dtype=np.float64)
+            ra = np.array(cols[2], dtype=np.float64)
+            dec = np.array(cols[3], dtype=np.float64)
+            gmag = np.array(cols[4], dtype=np.float64)      # None -> nan
+            ruwe = np.array(cols[5], dtype=np.float64)
+            dist = 1000.0 / plx
+            s["front"] = float(dist[-1])
+            xyz = self._gal_xyz(ra, dec, dist)
+            keep = np.ones(len(rows), dtype=bool)
+            if shape == "cube":
+                keep &= (np.abs(xyz) <= e).all(axis=1)
+            if wedge is not None:
+                x, y, z = xyz[:, 0], xyz[:, 1], xyz[:, 2]
+                keep &= (z >= dist * sin_lo) & (z <= dist * sin_hi)
+                if half_l < 90.0:
+                    dot = x * cl0 + y * sl0
+                    keep &= (dot >= 0) & (dot * dot >= (x * x + y * y) * cdl2)
+            if keep.any():
+                s["parts"].append((sid[keep], xyz[keep], dist[keep], gmag[keep],
+                                   ruwe[keep], ra[keep], dec[keep]))
+                s["pass_dist"].append(dist[keep])
+
+        for s in streams:
+            _read(s)
+        while True:
+            live = [s for s in streams if not s["done"]]
+            if not live:
+                break
+            slowest = min(live, key=lambda s: s["front"])
+            frontier = slowest["front"]
+            # Each stream's passing distances ascend, chunk after chunk.
+            known = sum(int(np.searchsorted(d, frontier, side="right"))
+                        for s in streams for d in s["pass_dist"])
+            if known >= limit:
+                break
+            _read(slowest)
+        for s in streams:
+            s["cur"].close()
+
+        parts = [p for s in streams for p in s["parts"]]
+        if not parts:
+            return {k: np.empty(0, dtype=t) for k, t in (
+                ("source_id", np.int64), ("dist_pc", np.float32),
+                ("gmag", np.float32), ("ruwe", np.float32),
+                ("ra", np.float64), ("dec", np.float64),
+            )} | {"xyz": np.empty((0, 3), dtype=np.float32)}
+        sid, xyz, dist, gmag, ruwe, ra, dec = (np.concatenate(c) for c in zip(*parts))
+        order = np.argsort(dist, kind="stable")[:limit]
+        return {"source_id": sid[order], "xyz": xyz[order].astype(np.float32),
+                "dist_pc": dist[order].astype(np.float32),
+                "gmag": gmag[order].astype(np.float32),
+                "ruwe": ruwe[order].astype(np.float32),
+                "ra": ra[order], "dec": dec[order]}
 
     def load_region(
         self,
@@ -1579,6 +2203,9 @@ class GaiaNeighborhoodLibrary:
         `limit` is a hard cap so an accidental 300 pc + no-cuts query can't try
         to push ~14M points into a vertex buffer and wedge the UI.
         """
+        if self._tiers:
+            return self._load_region_tiers(extent_pc, shape, max_ruwe, max_gmag,
+                                           limit, min_pc, wedge)
         if self._conn is None:
             return None
 
@@ -1689,6 +2316,41 @@ class GaiaNeighborhoodLibrary:
         return self.load_region(max_pc, "sphere", max_ruwe, max_gmag, limit)
 
     def get_star(self, source_id: int) -> Optional[Dict]:
+        keys = ("source_id", "ra", "dec", "parallax", "dist_pc", "x_pc", "y_pc",
+                "z_pc", "pmra", "pmdec", "gmag", "ruwe")
+        if self._tiers:
+            for t in self._tiers:
+                try:
+                    row = t.conn.execute(
+                        "SELECT source_id, ra, dec, parallax, pmra, pmdec, "
+                        "phot_g_mean_mag, ruwe FROM stars WHERE source_id = ?",
+                        (int(source_id),)).fetchone()
+                except Exception:
+                    continue
+                if row is None or not row[3] or row[3] <= 0:
+                    continue
+                sid, ra, dec, plx, pmra, pmdec, g, ruwe = row
+                d = 1000.0 / plx
+                x, y, z = self._gal_xyz(np.array([ra]), np.array([dec]), np.array([d]))[0]
+                return dict(zip(keys, (sid, ra, dec, plx, d, float(x), float(y), float(z),
+                                       pmra, pmdec, g, ruwe)))
+            if self._supp is not None:
+                # A faint nearby star whose tier is not installed. near_faint is
+                # keyed on parallax, so this scans it (~3M rows); it carries no
+                # proper motion.
+                try:
+                    row = self._supp.execute(
+                        "SELECT source_id, ra, dec, parallax, phot_g_mean_mag, ruwe "
+                        "FROM near_faint WHERE source_id = ?", (int(source_id),)).fetchone()
+                except Exception:
+                    row = None
+                if row:
+                    sid, ra, dec, plx, g, ruwe = row
+                    d = 1000.0 / plx
+                    x, y, z = self._gal_xyz(np.array([ra]), np.array([dec]), np.array([d]))[0]
+                    return dict(zip(keys, (sid, ra, dec, plx, d, float(x), float(y), float(z),
+                                           None, None, g, ruwe)))
+            return None
         if self._conn is None:
             return None
         try:
@@ -1700,8 +2362,6 @@ class GaiaNeighborhoodLibrary:
             return None
         if not row:
             return None
-        keys = ("source_id", "ra", "dec", "parallax", "dist_pc", "x_pc", "y_pc",
-                "z_pc", "pmra", "pmdec", "gmag", "ruwe")
         return dict(zip(keys, row))
 
 
@@ -2116,7 +2776,7 @@ def _is_cert_failure(exc) -> bool:
     return False
 
 
-def _gaia_urlopen(url: str, timeout: float = 7200):
+def _gaia_urlopen(url: str, timeout: float = 7200, headers: Optional[dict] = None):
     """urlopen for a library file, retrying unverified on a cert failure.
 
     Per host and per session, so one warning is printed rather than one per
@@ -2125,7 +2785,8 @@ def _gaia_urlopen(url: str, timeout: float = 7200):
     """
     import urllib.parse
     host = urllib.parse.urlsplit(url).netloc.lower()
-    req = Request(url, headers={"User-Agent": "SASpro-GaiaLibrary/1.0"})
+    req = Request(url, headers={"User-Agent": "SASpro-GaiaLibrary/1.0",
+                                **(headers or {})})
 
     insecure = host in _SSL_INSECURE_HOSTS
     try:
@@ -2207,6 +2868,291 @@ def _verify_sqlite_download(tmp, done: int, total: int) -> None:
         pass
 
 
+# ── Resumable library downloads ───────────────────────────────────────────────
+#
+# DR4 astrometric tiers run to ~18 GB each. Restarting one from byte zero
+# because a connection dropped at 90 % is the difference between an install
+# that finishes and one that never does on a flaky line, so a dropped
+# transfer leaves its .tmp in place and the next attempt -- in the same
+# Install, or a later one -- asks for the remaining bytes with a Range
+# request.
+#
+# Appending is only safe onto the SAME upload. Library files are replaced
+# under their own names (a DR3 tier by its DR4 namesake), and a DR3 head
+# spliced onto a DR4 tail is a database that opens and answers wrongly. So a
+# sidecar next to the .tmp records the server's identity for the file (B2's
+# x-bz-file-id names one upload exactly; ETag or Last-Modified elsewhere) and
+# a resume that comes back under any other identity starts over. When the
+# server publishes a SHA-1 (B2 does), the finished file is checked against it.
+
+_RESUME_ATTEMPTS = 6        # per file, within one Install
+_STALL_TIMEOUT_S = 120      # a read that waits this long is a dropped line
+
+
+def _resume_sidecar(dest: Path) -> Path:
+    return dest.with_name(dest.name + ".resume.json")
+
+
+def _discard_partial_download(dest: Path) -> None:
+    """Remove a file's .tmp and its resume sidecar, if any."""
+    for p in (dest.with_suffix(".tmp"), _resume_sidecar(dest)):
+        try:
+            p.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+# An Update downloads a newer release of a file that is installed, and usually
+# open, beside it as <name>.new; Windows will not replace a file SQLite holds.
+# The dialog swaps it in when the file finishes, after closing SASpro's own
+# handles. One some running tool still holds stays pending, and every library
+# applies pending swaps before it opens anything.
+_UPDATE_SUFFIX = ".new"
+
+
+def _update_path(dest: Path) -> Path:
+    return dest.with_name(dest.name + _UPDATE_SUFFIX)
+
+
+def _apply_pending_updates(lib_dir: Path, pattern: str, quiet: bool = False) -> List[str]:
+    """Swap in finished Update downloads matching `pattern` + '.new'.
+    Returns the names still pending (their old file is in use)."""
+    left = []
+    try:
+        pending = sorted(Path(lib_dir).glob(pattern + _UPDATE_SUFFIX))
+    except Exception:
+        return left
+    for new in pending:
+        dest = new.with_name(new.name[: -len(_UPDATE_SUFFIX)])
+        try:
+            os.replace(new, dest)
+            print(f"[GaiaLibrary] updated {dest.name}")
+        except OSError as e:
+            left.append(dest.name)
+            if not quiet:
+                print(f"[GaiaLibrary] {dest.name}: update still pending ({e})")
+    return left
+
+
+def _file_release(path: Path) -> Optional[str]:
+    """Gaia release of a library file, read from its metadata; None if unreadable."""
+    try:
+        conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+        try:
+            return release_of_connection(conn)
+        finally:
+            conn.close()
+    except Exception:
+        return None
+
+
+def _release_older(rel: Optional[str], than: Optional[str]) -> bool:
+    """True when Gaia release `rel` predates `than` ('DR3' before 'DR4')."""
+    a, b = normalize_release(rel), normalize_release(than)
+    return bool(a and b) and int(a[2:]) < int(b[2:])
+
+
+def _server_file_identity(headers) -> str:
+    for k in ("x-bz-file-id", "ETag", "Last-Modified"):
+        v = headers.get(k)
+        if v:
+            return f"{k}:{v}"
+    return ""
+
+
+def _server_sha1(headers) -> str:
+    for k in ("x-bz-content-sha1", "x-bz-info-large_file_sha1"):
+        v = (headers.get(k) or "").strip().lower()
+        if v.startswith("unverified:"):
+            v = v[len("unverified:"):]
+        if len(v) == 40 and all(c in "0123456789abcdef" for c in v):
+            return v
+    return ""
+
+
+def _http_retryable(exc) -> bool:
+    """Worth another attempt: a dropped or stalled line, or a busy server.
+    Not a 404 or 403 -- those answer the same way every time -- and not a
+    full disk, which no amount of waiting fixes."""
+    import errno
+    import http.client
+    if isinstance(exc, HTTPError):
+        return exc.code in (408, 425, 429) or exc.code >= 500
+    if getattr(exc, "errno", None) == errno.ENOSPC:
+        return False
+    return isinstance(exc, (OSError, http.client.HTTPException))
+
+
+class _RetryDownload(Exception):
+    """One attempt failed in a way the next attempt may not."""
+
+
+class _DownloadCancelled(Exception):
+    pass
+
+
+def _download_library_file(url: str, dest: Path, on_progress, is_cancelled) -> bool:
+    """Download url to dest through dest.tmp, resuming a dropped transfer.
+
+    on_progress(done_bytes, total_bytes) is called per chunk; is_cancelled()
+    is polled per chunk and during back-off. Returns False when cancelled
+    (the partial file is deleted: the user stopped it). Raises IOError when
+    the file cannot be had; a partial file the next Install can resume is
+    kept in that case.
+    """
+    import hashlib
+    import json
+    import re
+
+    tmp   = dest.with_suffix(".tmp")
+    side  = _resume_sidecar(dest)
+    chunk = 1024 * 1024
+
+    def _saved():
+        try:
+            s = json.loads(side.read_text(encoding="utf-8"))
+            if s.get("url") == url and s.get("id") and tmp.exists():
+                return s
+        except Exception:
+            pass
+        return None
+
+    def _check_cancel():
+        if is_cancelled():
+            raise _DownloadCancelled()
+
+    def _hash_partial(have: int, total: int):
+        # The bytes already on disk go into the hash first, so the finished
+        # file is checked whole, not just its tail.
+        h = hashlib.sha1()
+        with open(tmp, "rb") as f:
+            pos = 0
+            while pos < have:
+                _check_cancel()
+                buf = f.read(min(chunk * 8, have - pos))
+                if not buf:
+                    break
+                h.update(buf)
+                pos += len(buf)
+                on_progress(pos, total)
+        return h
+
+    def _fetch():
+        """One attempt. Returns (done, total, sha1, hasher)."""
+        saved = _saved()
+        have  = tmp.stat().st_size if saved else 0
+        saved_total = int((saved or {}).get("total") or 0)
+        hasher = _hash_partial(have, saved_total) if have else hashlib.sha1()
+        if have and have == saved_total:
+            # Every byte arrived last time; only the check and rename did not.
+            return have, have, saved.get("sha1", ""), hasher
+
+        try:
+            resp = _gaia_urlopen(url, timeout=_STALL_TIMEOUT_S,
+                                 headers={"Range": f"bytes={have}-"} if have else None)
+        except HTTPError as e:
+            if e.code == 416 and have:
+                # "Range not satisfiable": the partial is no prefix of this file.
+                _discard_partial_download(dest)
+                raise _RetryDownload(e)
+            if _http_retryable(e):
+                raise _RetryDownload(e)
+            raise IOError(f"HTTP {e.code} {e.reason}") from e
+        except Exception as e:
+            if _http_retryable(e):
+                raise _RetryDownload(e)
+            raise
+
+        try:
+            with resp:
+                status = getattr(resp, "status", None) or resp.getcode()
+                ident  = _server_file_identity(resp.headers)
+                sha1   = _server_sha1(resp.headers)
+                if have and status == 206:
+                    m = re.match(r"bytes\s+(\d+)-\d+/(\d+)",
+                                 resp.headers.get("Content-Range", "") or "")
+                    if not m or int(m.group(1)) != have or ident != saved.get("id"):
+                        # A different upload now (or a reply we cannot line up
+                        # with the partial): start this file over.
+                        _discard_partial_download(dest)
+                        raise _RetryDownload("the file on the server changed")
+                    total = int(m.group(2))
+                    sha1  = sha1 or saved.get("sha1", "")
+                    mode  = "ab"
+                else:
+                    # The whole file: a fresh start, or a server that ignores Range.
+                    have   = 0
+                    hasher = hashlib.sha1()
+                    total  = int(resp.headers.get("Content-Length", 0) or 0)
+                    mode   = "wb"
+                if ident and total:
+                    side.write_text(json.dumps({"url": url, "id": ident,
+                                                "total": total, "sha1": sha1}),
+                                    encoding="utf-8")
+                else:
+                    side.unlink(missing_ok=True)    # nothing to resume against safely
+
+                done = have
+                with open(tmp, mode) as f:
+                    while True:
+                        _check_cancel()
+                        buf = resp.read(chunk)
+                        if not buf:
+                            break
+                        f.write(buf)
+                        hasher.update(buf)
+                        done += len(buf)
+                        on_progress(done, total)
+        except (_RetryDownload, _DownloadCancelled):
+            raise
+        except Exception as e:
+            if _http_retryable(e):
+                raise _RetryDownload(e)
+            raise
+
+        if total and done < total:
+            # The socket stopped yielding bytes early: a dropped line.
+            raise _RetryDownload(f"connection dropped at {done:,} of {total:,} bytes")
+        return done, total, sha1, hasher
+
+    if _saved() is None:
+        _discard_partial_download(dest)
+
+    last_err = None
+    try:
+        for attempt in range(_RESUME_ATTEMPTS):
+            if attempt:
+                end = time.monotonic() + min(60, 5 * 2 ** (attempt - 1))
+                while time.monotonic() < end:
+                    _check_cancel()
+                    time.sleep(0.1)
+            try:
+                done, total, sha1, hasher = _fetch()
+            except _RetryDownload as e:
+                last_err = e
+                continue
+
+            try:
+                _verify_sqlite_download(tmp, done, total)
+                if sha1 and hasher.hexdigest() != sha1:
+                    raise IOError("the downloaded file does not match the server's "
+                                  "SHA-1. Retry -- it downloads again from the start.")
+            except Exception:
+                _discard_partial_download(dest)
+                raise
+            os.replace(tmp, dest)
+            side.unlink(missing_ok=True)
+            return True
+    except _DownloadCancelled:
+        _discard_partial_download(dest)
+        return False
+
+    raise IOError(
+        f"{last_err} (gave up after {_RESUME_ATTEMPTS} attempts). "
+        + ("Retry -- the download resumes where it stopped."
+           if _saved() is not None else "Retry -- completed files are skipped."))
+
+
 class _FileDownloadWorker(QThread):
     progress  = _Signal(int, int, str)
     # Not "finished": that name would shadow QThread.finished, which fires only
@@ -2282,6 +3228,7 @@ class _GroupDownloadWorker(QThread):
     def run(self):
         total_files = len(self._missing)
         done_files  = 0
+        n_updates   = 0
 
         for fname in self._missing:
             if self._cancel:
@@ -2290,43 +3237,34 @@ class _GroupDownloadWorker(QThread):
 
             url  = self._download_base + fname
             dest = self._dir / fname
-            tmp  = dest.with_suffix(".tmp")
+            if dest.exists():
+                # An Update: the installed file is open; the dialog swaps
+                # <name>.new in on file_done.
+                dest = _update_path(dest)
+                n_updates += 1
+
+            def _progress(done, total, _n=done_files + 1, _f=fname):
+                pct      = int(done / total * 100) if total else 0
+                done_mb  = done  / (1024 * 1024)
+                total_mb = total / (1024 * 1024)
+                self.file_progress.emit(
+                    done_mb, total_mb,
+                    f"[{_n}/{total_files}]  {_f}\n"
+                    f"{done_mb:.0f} / {total_mb:.0f} MB  ({pct}%)"
+                )
 
             try:
-                with _gaia_urlopen(url, timeout=7200) as resp:
-                    total = int(resp.headers.get("Content-Length", 0))
-                    done  = 0
-                    chunk = 1024 * 1024
-
-                    with open(tmp, "wb") as f:
-                        while True:
-                            if self._cancel:
-                                f.close()
-                                tmp.unlink(missing_ok=True)
-                                self.cancelled.emit()
-                                return
-                            buf = resp.read(chunk)
-                            if not buf:
-                                break
-                            f.write(buf)
-                            done += len(buf)
-                            pct      = int(done / total * 100) if total else 0
-                            done_mb  = done  / (1024 * 1024)
-                            total_mb = total / (1024 * 1024)
-                            self.file_progress.emit(
-                                done_mb, total_mb,
-                                f"[{done_files+1}/{total_files}]  {fname}\n"
-                                f"{done_mb:.0f} / {total_mb:.0f} MB  ({pct}%)"
-                            )
-
-                _verify_sqlite_download(tmp, done, total)
-                tmp.rename(dest)
+                # Resumes a .tmp a dropped connection left behind; the partial
+                # file survives a failure here so Resume Download picks it up.
+                if not _download_library_file(url, dest, _progress,
+                                              lambda: self._cancel):
+                    self.cancelled.emit()
+                    return
                 done_files += 1
                 self.file_done.emit(fname, True)
                 self.group_progress.emit(done_files, total_files)
 
             except Exception as e:
-                tmp.unlink(missing_ok=True)
                 self.file_done.emit(fname, False)
                 self.group_finished.emit(
                     False,
@@ -2337,6 +3275,12 @@ class _GroupDownloadWorker(QThread):
                 )
                 return
 
+        if total_files and n_updates == total_files:
+            msg = (self.tr("{0} updated to Gaia {1} ({2} files).") if total_files != 1
+                   else self.tr("{0} updated to Gaia {1} ({2} file)."))
+            self.group_finished.emit(
+                True, msg.format(_tr(self._group.label), self._group.release, total_files))
+            return
         self.group_finished.emit(
             True,
             (self.tr("{0} installed successfully ({1} files).") if total_files != 1
@@ -2561,6 +3505,19 @@ class _GroupRowWidget(QFrame):
             lambda: self.remove_requested.emit(self._key))
         self._btn_remove.setStyleSheet(self._btn_style("#442222", "#883333"))
 
+        # One width for the four, so they line up from row to row: the widest
+        # label any of them can show (the first is Install, Resume or Update),
+        # in the stylesheet's 11 px font plus its padding and border; never
+        # below the old 80 px. Translations ran past a fixed 80 px.
+        f = QFont(self.font())
+        f.setPixelSize(11)
+        fm = QFontMetrics(f)
+        w = max([80] + [fm.horizontalAdvance(t) + 22 for t in (
+            self.tr("Install"), self.tr("Resume"), self.tr("Update"),
+            self.tr("Browse…"), self.tr("Cancel"), self.tr("Remove"))])
+        for b in (self._btn_install, self._btn_browse, self._btn_cancel, self._btn_remove):
+            b.setFixedWidth(w)
+
         btn_layout.addWidget(self._btn_install)
         btn_layout.addWidget(self._btn_browse)
         btn_layout.addWidget(self._btn_cancel)
@@ -2586,7 +3543,7 @@ class _GroupRowWidget(QFrame):
             self._lbl_badge.setVisible(True)
 
         if g.warning:
-            self._lbl_warning.setText(f"⚠  {_tr(g.warning)}")
+            self._lbl_warning.setText(f"⚠  {_group_warning_text(g)}")
             self._lbl_warning.setVisible(True)
 
         # what the tier is for and how big it is, on the buttons that act on it
@@ -2599,7 +3556,7 @@ class _GroupRowWidget(QFrame):
                           "and Continuum Subtraction")
         self._btn_install.setToolTip(self.tr(
             "Download this tier: {0}. Size: {1}. Files already here are skipped, so this also resumes "
-            "a stopped download.").format(use, " ".join(_tr(g.est_size).split())))
+            "a stopped download.").format(use, " ".join(_group_size_text(g).split())))
         self._btn_browse.setToolTip(self.tr(
             "Use tier files you already have: pick one .sqlite file and SASpro copies it into the library "
             "folder, and offers to copy the tier's other files found beside it."))
@@ -2610,28 +3567,60 @@ class _GroupRowWidget(QFrame):
             "Stop the download. Files that finished stay installed; the one in progress is discarded "
             "and starts over the next time you click Install or Resume."))
 
-        if status.fully_installed:
+        if status.needs_update and status.fully_installed:
+            # Every file here, some from an older Gaia release.
+            old = ", ".join(sorted(set(status.outdated_releases))) or "?"
+            self._dot.setStyleSheet("color: #ddaa44; font-size: 14px;")
+            if status.total_mb < 1024:     # "47 MB on disk", not "0.0 GB"
+                self._lbl_stats.setText(self.tr(
+                    "Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}"
+                ).format(old, status.total_mb, g.release, _group_size_text(g)))
+            else:
+                self._lbl_stats.setText(self.tr(
+                    "Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}"
+                ).format(old, status.total_mb / 1024, g.release, _group_size_text(g)))
+            self._btn_install.setText(self.tr("Update"))
+            self._btn_install.setToolTip(self.tr(
+                "Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} "
+                "version as it finishes, so the tier keeps working meanwhile.").format(
+                g.release, " ".join(_group_size_text(g).split()), old))
+            self._btn_install.setVisible(True)
+            self._btn_browse.setVisible(False)
+            self._btn_remove.setVisible(True)
+
+        elif status.fully_installed:
             self._dot.setStyleSheet("color: #44cc66; font-size: 14px;")
             # Prefer the exact build-time count when we have it; only fall back
             # to a live COUNT(*) result (spectral tab) when we don't.
             n = g.n_items if g.n_items is not None else status.total_spectra
             n_str = f"{n:,} {unit}" if n else f"— {unit}"
-            self._lbl_stats.setText(
-                self.tr("{0}  ·  {1:.1f} GB on disk  ·  {2}/{3} files").format(n_str, status.total_mb / 1024, len(status.installed), len(g.filenames))
-            )
+            if status.total_mb < 1024:
+                self._lbl_stats.setText(
+                    self.tr("{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files").format(n_str, status.total_mb, len(status.installed), len(g.filenames))
+                )
+            else:
+                self._lbl_stats.setText(
+                    self.tr("{0}  ·  {1:.1f} GB on disk  ·  {2}/{3} files").format(n_str, status.total_mb / 1024, len(status.installed), len(g.filenames))
+                )
             self._btn_install.setVisible(False)
             self._btn_browse.setVisible(False)
             self._btn_remove.setVisible(True)
 
         elif status.partially_installed:
+            # (Older-release files here too are replaced by the same Resume.)
             self._dot.setStyleSheet("color: #ddaa44; font-size: 14px;")
             # Partial: a build-time total would be misleading (not all files are
             # here), so report files + disk only.
             counted = (f"{status.total_spectra:,} {unit}  ·  "
                        if status.total_spectra else "")
-            self._lbl_stats.setText(
-                self.tr("Partial: {0}/{1} files  ·  {2}{3:.1f} GB on disk  —  click Install to resume").format(len(status.installed), len(g.filenames), counted, status.total_mb / 1024)
-            )
+            if status.total_mb < 1024:
+                self._lbl_stats.setText(
+                    self.tr("Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume").format(len(status.installed), len(g.filenames), counted, status.total_mb)
+                )
+            else:
+                self._lbl_stats.setText(
+                    self.tr("Partial: {0}/{1} files  ·  {2}{3:.1f} GB on disk  —  click Install to resume").format(len(status.installed), len(g.filenames), counted, status.total_mb / 1024)
+                )
             self._btn_install.setText(self.tr("Resume"))
             self._btn_install.setVisible(True)
             self._btn_browse.setVisible(True)
@@ -2640,7 +3629,7 @@ class _GroupRowWidget(QFrame):
         else:
             self._dot.setStyleSheet("color: #555; font-size: 14px;")
             self._lbl_stats.setText(
-                self.tr("Not installed  ·  {0}  ·  {1}").format(_tr(g.est_stars), _tr(g.est_size))
+                self.tr("Not installed  ·  {0}  ·  {1}").format(_group_count_text(g), _group_size_text(g))
             )
             self._btn_install.setText(self.tr("Install"))
             self._btn_install.setVisible(True)
@@ -2704,8 +3693,9 @@ class _GroupRowWidget(QFrame):
 #  True star colour from XP spectra
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# The XP library's `sources.bp_rp` column is NULL and its `synth_phot` table is
-# empty (never populated by the bulk builder), so there is no shortcut: to get
+# The XP library's `synth_phot` table is empty (never populated by the bulk
+# builder) and DR3 files leave `sources.bp_rp` NULL (DR4 files carry it, unused
+# here so far), so there is no shortcut: to get
 # a real colour we integrate the actual 343-point spectrum against the CIE 1931
 # colour matching functions. That costs a zlib.decompress + a few dot products
 # per star, which is fine for thousands and hopeless for millions — hence the
@@ -2790,9 +3780,10 @@ from setiastro.saspro.gaia_release import LIVE_ARCHIVE_RELEASE as LIVE_CACHE_REL
 def get_spectrum_any(source_id: int,
                      release: Optional[str] = None) -> Optional[CalibratedSpectrum]:
     """
-    Primary-key lookup for one XP spectrum: installed bulk library first, then
-    the live download cache. Returns None if neither has it (the common case —
-    Gaia XP only covers G ≈ 2.2–15).
+    Primary-key lookup for one XP spectrum, for display: installed bulk library
+    first, then the bright stars bundled with SASpro (G < 4, DR4), then the live
+    download cache. Returns None if none has it (the common case — the XP
+    library covers G ≈ 4–17 in DR4, 2.2–15 in DR3).
 
     `release` says which Gaia release the source_id belongs to. Pass it when
     the id came from another library file (the neighborhood extract): only
@@ -2803,6 +3794,13 @@ def get_spectrum_any(source_id: int,
 
     try:
         spec = get_library().get_spectrum(sid, release=release)
+        if spec is not None:
+            return spec
+    except Exception:
+        pass
+
+    try:
+        spec = get_bright_xp().get_spectrum(sid, release=release)
         if spec is not None:
             return spec
     except Exception:
@@ -2834,6 +3832,33 @@ def get_spectrum_any(source_id: int,
         pass
 
     return None
+
+
+_bright_colours: Dict[str, Dict[int, np.ndarray]] = {}
+
+
+def _bundled_bright_colours(release: Optional[str]) -> Dict[int, np.ndarray]:
+    """{source_id: sRGB} for the bundled G < 4 stars (BRIGHT_XP_FILE), when the
+    caller's ids are from the same Gaia release: an id can name another star in
+    another release. 632 stars, integrated once per session."""
+    try:
+        bright = get_bright_xp()
+        rel = bright.release()
+    except Exception:
+        return {}
+    if rel is None or release != rel:
+        return {}
+    if rel not in _bright_colours:
+        out: Dict[int, np.ndarray] = {}
+        try:
+            for sid, flux in bright.get_spectra(bright.source_ids(), release=rel).items():
+                out[int(sid)] = np.asarray(
+                    spectrum_to_srgb(np.asarray(flux, dtype=np.float64)), dtype=np.float32)
+        except Exception as e:
+            print(f"[BundledBrightXP] colours failed: {e}")
+        _bright_colours[rel] = out
+    return _bright_colours[rel]
+
 
 class _SpectrumColourWorker(QThread):
     """
@@ -3036,11 +4061,10 @@ def _merge_bright(gaia: Dict[str, np.ndarray], extent_pc: float,
     """
     Append the hardcoded bright stars (within max_pc) to a neighborhood load.
 
-    No dedup pass: by construction these stars are absent from gaia_source
-    (Gaia saturates on them), and the one nominal overlap — Arneb, brightest
-    source in the XP library — sits at 680 pc, far outside any radius the
-    extract covers. If a future DR does start resolving them, this is where a
-    positional dedup would go.
+    Most of these stars are absent from gaia_source (Gaia saturates on them),
+    but Gaia DR4 does measure about 30 of them (V 1.8-2.6: Alkaid, Polaris,
+    Mizar, Arneb ...), and its tiers reach 1 kpc. Those Gaia rows are dropped
+    so each star shows once, under its name (positional match below).
     """
     bright = load_bright_stars()
     n_g = len(gaia["source_id"])
@@ -3082,6 +4106,29 @@ def _merge_bright(gaia: Dict[str, np.ndarray], extent_pc: float,
         keep &= wk
     if not keep.any():
         return out
+
+    # The Gaia copy of a listed star: within 30" (proper motion between the
+    # list's J2000 positions and Gaia's epoch) and 1 mag (G against V; red
+    # stars differ most). Mizar B, 16" from Mizar and 1.7 mag fainter, stays.
+    if n_g:
+        g_mag = np.asarray(gaia["gmag"], dtype=np.float64)
+        b_mag = bright["gmag"][keep].astype(np.float64)
+        cand = np.flatnonzero(g_mag < b_mag.max() + 1.0)
+        if cand.size:
+            gra = np.radians(np.asarray(gaia["ra"], dtype=np.float64)[cand])
+            gde = np.radians(np.asarray(gaia["dec"], dtype=np.float64)[cand])
+            bra = np.radians(bright["ra"][keep])[:, None]
+            bde = np.radians(bright["dec"][keep])[:, None]
+            cos_sep = (np.sin(bde) * np.sin(gde)
+                       + np.cos(bde) * np.cos(gde) * np.cos(bra - gra))
+            same = ((cos_sep > math.cos(math.radians(30.0 / 3600.0)))
+                    & (np.abs(b_mag[:, None] - g_mag[cand]) < 1.0))
+            dup = cand[same.any(axis=0)]
+            if dup.size:
+                stay = np.ones(n_g, dtype=bool)
+                stay[dup] = False
+                for k in out:
+                    out[k] = out[k][stay]
 
     for k in out:
         if k == "xyz":
@@ -3810,17 +4857,18 @@ class StellarNeighborhoodTab(QWidget):
         self._lbl_radius = QLabel(self.tr("Radius (pc):"))
         r_row.addWidget(self._lbl_radius)
         self._spin_radius = QDoubleSpinBox()
-        # The extract stops at NEIGHBORHOOD_MAX_PC, but the hardcoded bright
-        # stars run out to ~680 pc (Arneb). Allow the radius past the extract's
-        # limit; the status line says what you are and aren't seeing out there.
-        self._spin_radius.setRange(0.5, 750.0)
+        # The Gaia data stops at the library's max_pc (DR3 extract 300 pc, DR4
+        # tiers 1 kpc), but the hardcoded bright stars run out to ~680 pc
+        # (Arneb). Allow the radius past the DR3 limit; the status line says
+        # what you are and aren't seeing out there.
+        self._spin_radius.setRange(0.5, 1000.0)
         self._spin_radius.setDecimals(1)
         self._spin_radius.setSingleStep(1.0)
         self._spin_radius.setValue(self.DEFAULT_RADIUS_PC)
         self._spin_radius.setToolTip(self.tr(
             "How far from the Sun to show stars, in parsecs (1 pc is about 3.26 light years); half the box "
             "side in Cube mode. The Gaia data stops at {0:.0f} pc: beyond it only naked-eye stars are shown."
-        ).format(NEIGHBORHOOD_MAX_PC))
+        ).format(get_neighborhood_library().max_pc()))
         self._lbl_radius.setToolTip(self._spin_radius.toolTip())
         self._spin_radius.valueChanged.connect(self._schedule_reload)
         r_row.addWidget(self._spin_radius)
@@ -3829,7 +4877,7 @@ class StellarNeighborhoodTab(QWidget):
 
         preset_row = QHBoxLayout()
         preset_row.setSpacing(4)
-        for pc in (3, 10, 25, 50, 100, 300, 750):
+        for pc in (3, 10, 25, 50, 100, 300, 1000):
             b = QPushButton(str(pc))
             b.setFixedWidth(38)
             b.setStyleSheet("QPushButton{background:#1a1a2e;color:#9ab;border:1px solid "
@@ -3854,7 +4902,7 @@ class StellarNeighborhoodTab(QWidget):
         self._chk_min.toggled.connect(self._schedule_reload)
         mn_row.addWidget(self._chk_min)
         self._spin_min = QDoubleSpinBox()
-        self._spin_min.setRange(0.0, 750.0)
+        self._spin_min.setRange(0.0, 1000.0)
         self._spin_min.setDecimals(1)
         self._spin_min.setSingleStep(1.0)
         self._spin_min.setValue(0.0)
@@ -4052,11 +5100,12 @@ class StellarNeighborhoodTab(QWidget):
         self._status.setWordWrap(True)
         self._status.setStyleSheet("color:#668; font-size:11px;")
         side.addWidget(self._status)
-        # Shown only while the neighborhood extract is missing (_reload).
-        self._btn_get_extract = QPushButton(self.tr("Install Neighborhood Library…"))
+        # Shown only while no Gaia neighborhood source is installed (_reload).
+        self._btn_get_extract = QPushButton(self.tr("Install Gaia Stars…"))
         self._btn_get_extract.setToolTip(self.tr(
-            "Takes you to the Stellar Neighborhood (within 300 pc) row on the Astrometry tab, whose "
-            "Install button downloads the ~10M faint stars this view can show."))
+            "Takes you to the Bright (G < 17) row on the Astrometry tab. That group holds the Gaia "
+            "stars this view shows: every reliable star within 300 pc, and the brighter ones out "
+            "to 1,000 pc."))
         self._btn_get_extract.clicked.connect(lambda _=False: self.installRequested.emit())
         self._btn_get_extract.setVisible(False)
         side.addWidget(self._btn_get_extract, 0, Qt.AlignmentFlag.AlignLeft)
@@ -4310,7 +5359,7 @@ class StellarNeighborhoodTab(QWidget):
                     self.tr("Nothing to show: the neighborhood library isn't installed (Astrometry tab) and bright_stars_3d.py is missing ({0}).").format(_BRIGHT_LOAD_ERROR))
             elif self._gaia_missing:
                 self._status.setText(
-                    self.tr("No stars within {0}. Install “Stellar Neighborhood (within 300 pc)” on the Astrometry tab for the ~10M faint ones.").format(region))
+                    self.tr("No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.").format(region))
             else:
                 self._status.setText(self.tr("No stars within {0} matching the cuts.").format(region))
             self._set_points(data)
@@ -4327,16 +5376,17 @@ class StellarNeighborhoodTab(QWidget):
                             "naked-eye stars. Install it on the Astrometry tab.")
         elif n_bright:
             extra = self.tr("  ·  incl. {0} naked-eye stars (distances from Hipparcos)").format(n_bright)
-        if r > NEIGHBORHOOD_MAX_PC and not self._gaia_missing:
+        reach = get_neighborhood_library().max_pc()
+        if r > reach and not self._gaia_missing:
             extra += self.tr("  ·  ⚠ beyond {0:.0f} pc only the "
-                             "naked-eye stars are plotted").format(NEIGHBORHOOD_MAX_PC)
+                             "naked-eye stars are plotted").format(reach)
         self._status.setText(
             self.tr("{0:,} stars within {1}{2}{3}").format(n, region, cut_str, extra)
             + (self.tr("  ·  ⚠ truncated at render cap ({0:,}); "
                        "raise it in the controls to see more").format(self.MAX_POINTS)
                if truncated else
                (self.tr("  ·  entire local catalog")
-                if n > 1_000_000 and r >= NEIGHBORHOOD_MAX_PC else "")))
+                if n > 1_000_000 and r >= reach else "")))
 
         self._set_points(data)
         self._fill_table(data)
@@ -4383,6 +5433,9 @@ class StellarNeighborhoodTab(QWidget):
         rgb   = np.zeros((n, 3), dtype=np.float32)
         found = np.zeros(n, dtype=bool)
         is_bright = self._data.get("is_bright")
+        # Gaia stars brighter than G 4 come from the spectra bundled with
+        # SASpro, with or without an installed library.
+        bundled = _bundled_bright_colours(self._data_release)
         todo  = []
         for i in range(n):
             # Bright stars already carry a colour, derived at build time from
@@ -4393,6 +5446,8 @@ class StellarNeighborhoodTab(QWidget):
                 found[i] = True
                 continue
             c = self._colour_cache.get(int(sids[i]))
+            if c is None and bundled:
+                c = bundled.get(int(sids[i]))
             if c is not None:
                 rgb[i] = c
                 found[i] = True
@@ -4417,7 +5472,7 @@ class StellarNeighborhoodTab(QWidget):
             installed, xp_counts = False, {}
         if not installed:
             self._spec_rgb, self._spec_found = rgb, found
-            n_bright = int(found.sum())
+            n_bright = int(np.count_nonzero(is_bright)) if is_bright is not None else 0
             self._status.setText(
                 self.tr("True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~220 MB).").format(n_bright)
             )
@@ -4427,7 +5482,7 @@ class StellarNeighborhoodTab(QWidget):
             # The extract's source_ids are e.g. DR4 ids and every XP tier is
             # DR3: an id lookup would miss, or worse, hit a different star.
             self._spec_rgb, self._spec_found = rgb, found
-            n_bright = int(found.sum())
+            n_bright = int(np.count_nonzero(is_bright)) if is_bright is not None else 0
             self._status.setText(
                 self.tr("True colour: {0} naked-eye stars coloured from B–V. The neighborhood extract is Gaia {1} but the installed XP tiers are {2}; Gaia stars stay grey until both come from the same release.").format(
                     n_bright, release, ", ".join(sorted(xp_counts)))
@@ -4498,7 +5553,7 @@ class StellarNeighborhoodTab(QWidget):
             bright_note = (self.tr(" + {0} naked-eye stars coloured from B–V.").format(n_bright)
                            if n_bright else "")
             self._status.setText(
-                self.tr("True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (Gaia XP covers G≈2.2–15).{3}").format(n_found, n_gaia, n_found/n_gaia, bright_note)
+                self.tr("True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}").format(n_found, n_gaia, n_found/n_gaia, bright_note)
             )
         self._recolor()
 
@@ -4963,6 +6018,13 @@ class StellarNeighborhoodTab(QWidget):
         if self._selected_is_bright():
             return False, ("Too bright for Gaia — saturates below G≈3, which is "
                            "exactly why this star is hardcoded")
+        release = self._data_release
+        try:
+            # G < 4: bundled with SASpro, installed library or not
+            if release is not None and get_bright_xp().has_spectrum(sid, release=release):
+                return True, ""
+        except Exception:
+            pass
         try:
             lib = get_library()
         except Exception as e:
@@ -4970,7 +6032,6 @@ class StellarNeighborhoodTab(QWidget):
 
         if not lib.installed_bands():
             return False, "No XP spectral tiers installed (Spectrum Library tab)"
-        release = self._data_release
         if release is not None and release not in lib.release_counts():
             return False, (f"The neighborhood extract is Gaia {release}; no XP "
                            f"tier of that release is installed")
@@ -4980,17 +6041,22 @@ class StellarNeighborhoodTab(QWidget):
         except Exception as e:
             return False, f"Lookup failed ({e})"
 
-        # Gaia XP only covers roughly G 2.2–15. Most stars in a 300 pc
+        # The XP library covers G 4–17 (DR4; DR3 2.2–15). Most stars in a 300 pc
         # neighbourhood are faint M dwarfs well past that limit, so "no
         # spectrum" is the common, expected case — say so rather than
         # implying something is broken.
         g = float("nan")
         if self._data is not None and self._selected_idx is not None:
             g = float(self._data["gmag"][self._selected_idx])
-        if np.isfinite(g) and g > 15.0:
-            return False, f"No XP spectrum — G={g:.2f} is past Gaia XP's ~15 mag limit"
-        if np.isfinite(g) and g < 2.2:
-            return False, f"No XP spectrum — G={g:.2f} saturates Gaia's detectors"
+        if np.isfinite(g) and g >= 17.0:
+            return False, f"No XP spectrum — G={g:.2f} is past the XP library's G 17 limit"
+        if np.isfinite(g) and g < 4.0:
+            bundled_rel = get_bright_xp().release()
+            if bundled_rel and release != bundled_rel:
+                return False, (f"No XP spectrum — SASpro's spectra of stars brighter than "
+                               f"G 4 are Gaia {bundled_rel}, and this extract is Gaia {release}")
+            return False, (f"No XP spectrum — G={g:.2f} saturates Gaia's detectors, and "
+                           f"Gaia published no XP spectrum for this star")
         return False, "Not present in the installed XP tiers"
 
     def _show_star_menu(self, global_pos):
@@ -5110,7 +6176,7 @@ class StellarNeighborhoodTab(QWidget):
         else:
             absg = (g - 5.0 * math.log10(max(d, 1e-6)) + 5.0) if np.isfinite(g) else float("nan")
             self._info.setPlainText(
-                self.tr("Gaia DR3 {0}\n"
+                self.tr("Gaia {11} {0}\n"
                         "dist  {1:.4f} pc   ({2:.3f} ly)\n"
                         "G {3}   M_G {4}   RUWE {5}\n"
                         "RA {6:.6f}°   Dec {7:.6f}°\n"
@@ -5119,7 +6185,7 @@ class StellarNeighborhoodTab(QWidget):
                     '—' if not np.isfinite(g) else f'{g:.3f}',
                     '—' if not np.isfinite(absg) else f'{absg:.3f}',
                     '—' if not np.isfinite(ruwe) else f'{ruwe:.3f}',
-                    ra, dec, x, y, z)
+                    ra, dec, x, y, z, self._data_release or "DR3")
             )
         self._btn_simbad.setEnabled(True)
         self._btn_simbad_web.setEnabled(True)
@@ -5235,7 +6301,8 @@ class StellarNeighborhoodTab(QWidget):
         dec = float(self._data["dec"][i])
         sid = int(self._data["source_id"][i])
 
-        self._status.setText(self.tr("Cone-searching SIMBAD near Gaia DR3 {0}…").format(sid))
+        rel = self._data_release or "DR3"
+        self._status.setText(self.tr("Cone-searching SIMBAD near Gaia {1} {0}…").format(sid, rel))
         QApplication.processEvents()
 
         try:
@@ -5251,7 +6318,7 @@ class StellarNeighborhoodTab(QWidget):
 
             coord = SkyCoord(ra=ra * u.deg, dec=dec * u.deg, frame="icrs")
 
-            # Gaia positions are J2016.0; SIMBAD serves J2000.0. A high-PM star
+            # Gaia positions are J2016.0 (DR3) / J2017.5 (DR4); SIMBAD serves J2000.0. A high-PM star
             # can sit well outside 10". Widen rather than declare "not found".
             res = None
             used_r = 0.0
@@ -5266,7 +6333,7 @@ class StellarNeighborhoodTab(QWidget):
 
             if res is None or len(res) == 0:
                 self._status.setText(
-                    self.tr("No SIMBAD object within 60\" of Gaia DR3 {0}. Most faint neighborhood dwarfs are not in SIMBAD.").format(sid))
+                    self.tr("No SIMBAD object within 60\" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.").format(sid, rel))
                 return
 
             j, sep = self._nearest_simbad_row(res, ra, dec)
@@ -5410,14 +6477,25 @@ class SpectrumPopupDialog(QDialog):
         if spec is None:
             self._viewer.clear()
             self._info.setPlainText(f"source_id: {sid}")
+            try:
+                xp_counts = get_library().release_counts()
+            except Exception:
+                xp_counts = {}
+            if self._release and xp_counts and self._release not in xp_counts:
+                # e.g. a DR4 explorer star while the XP tiers are still DR3
+                self._status.setText(
+                    self.tr("This star's id is from Gaia {0}, but the installed XP spectra are "
+                            "{1}. Its spectrum can only come from a Gaia {0} XP library.").format(
+                        self._release, ", ".join(sorted(xp_counts))))
+                return
             self._status.setText(
-                self.tr("No XP spectrum for this star in Gaia DR3. XP spectra cover "
-                "roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter."))
+                self.tr("No XP spectrum for this star in Gaia {0}. The XP library covers "
+                "G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.").format(self._rel_label))
             return
 
         info = None
         try:
-            info = get_library().get_source_info(sid, release=self._release)
+            info = get_display_library().get_source_info(sid, release=self._release)
         except Exception:
             pass
 
@@ -5433,7 +6511,7 @@ class SpectrumPopupDialog(QDialog):
 
         self._viewer.show_spectrum(spec, title=title)
         try:
-            local = get_library().has_spectrum(sid, release=self._release)
+            local = get_display_library().has_spectrum(sid, release=self._release)
         except Exception:
             local = False
         self._status.setText(
@@ -5448,7 +6526,7 @@ class GaiaDatabaseDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(self.tr("Gaia DR3 Library"))
+        self.setWindowTitle(self.tr("Gaia Local Library"))
         self.setWindowFlag(Qt.WindowType.Window, True)
         self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, True)
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
@@ -5497,6 +6575,71 @@ class GaiaDatabaseDialog(QDialog):
 
     def _group_defs(self, kind: str) -> List[GroupDef]:
         return GROUP_DEFS if kind == "spectral" else ASTRO_GROUP_DEFS
+
+    def _legacy_defs(self, kind: str) -> List[GroupDef]:
+        """Groups SASpro no longer offers; listed only while their files are here."""
+        return [] if kind == "spectral" else LEGACY_ASTRO_GROUP_DEFS
+
+    def _find_group(self, kind: str, key: str) -> GroupDef:
+        return next(g for g in self._group_defs(kind) + self._legacy_defs(kind) if g.key == key)
+
+    def _outdated_files(self, kind: str, g: GroupDef, installed: List[str]) -> List[Tuple[str, str]]:
+        """(file, release) for the installed files of `g` from an older Gaia
+        release than the one it offers. A file whose newer version is already
+        downloaded and waiting to swap in (<name>.new) is not counted."""
+        if g.legacy:
+            return []
+        lib_dir = self._lib_dir(kind)
+        try:
+            lib = self._library_obj(kind)
+        except Exception:
+            lib = None
+        out = []
+        for f in installed:
+            if _update_path(lib_dir / f).exists():
+                continue
+            rel = None
+            if lib is not None:
+                try:
+                    rel = lib.release_of(f)
+                except Exception:
+                    rel = None
+            rel = rel or _file_release(lib_dir / f)
+            if _release_older(rel, g.release):
+                out.append((f, rel))
+        return out
+
+    def _swap_in_update(self, fname: str, kind: str) -> bool:
+        """
+        Put a finished Update download (<fname>.new) in place of the installed
+        file. SASpro's own handles on it are closed first; if something else
+        still holds it, the swap happens at the next library open
+        (_apply_pending_updates) and the file is remembered for the summary.
+        """
+        lib_dir = self._lib_dir(kind)
+        new = _update_path(lib_dir / fname)
+        if not new.exists():
+            return True
+        try:
+            self._library_obj(kind).close_file(fname)
+        except Exception:
+            pass
+        if kind != "spectral":
+            try:
+                get_neighborhood_library().close()    # it opens the tiers too
+            except Exception:
+                pass
+        try:
+            os.replace(new, lib_dir / fname)
+            print(f"[GaiaLibrary] updated {fname}")
+            return True
+        except OSError as e:
+            print(f"[GaiaLibrary] {fname}: update pending, file in use ({e})")
+            pending = getattr(self, "_pending_updates", None)
+            if pending is None:
+                pending = self._pending_updates = {}
+            pending.setdefault(kind, set()).add(fname)
+            return False
 
     def _download_base(self, kind: str) -> str:
         return LIBRARY_DOWNLOAD_BASE if kind == "spectral" else ASTRO_LIBRARY_DOWNLOAD_BASE
@@ -5585,7 +6728,7 @@ class GaiaDatabaseDialog(QDialog):
         hdr.setStyleSheet("background: #0a0a18; border-bottom: 1px solid #1a1a3e;")
         hdr_layout = QHBoxLayout(hdr)
         hdr_layout.setContentsMargins(20, 14, 20, 14)
-        title_lbl = QLabel(self.tr("Gaia DR3 Library"))
+        title_lbl = QLabel(self.tr("Gaia Local Library"))
         title_lbl.setStyleSheet(
             "font-size: 18px; font-weight: bold; color: #8899ee; "
             "letter-spacing: 1px; border: none;")
@@ -5645,10 +6788,10 @@ class GaiaDatabaseDialog(QDialog):
         name_layout = QHBoxLayout(self._name_row)
         name_layout.setContentsMargins(0, 0, 0, 0)
         self._name_edit  = QLineEdit()
-        self._name_edit.setPlaceholderText(self.tr("e.g. Arneb, Muphrid, Tania Australis, HD 12345…"))
+        self._name_edit.setPlaceholderText(self.tr("e.g. RR Lyrae, HD 209458, HD 189733…"))
         self._name_edit.setToolTip(self.tr(
-            "A star name or catalog number, then Enter or Look Up. Stars brighter than G ≈ 2.2 (Vega, "
-            "Sirius) and fainter than G ≈ 15 have no Gaia XP spectrum."))
+            "A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers "
+            "G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it."))
         self._name_edit.returnPressed.connect(self._lookup_spectrum)
         name_layout.addWidget(self._name_edit, stretch=1)
         btn_name = QPushButton(self.tr("Look Up"))
@@ -5694,7 +6837,7 @@ class GaiaDatabaseDialog(QDialog):
         sid_layout = QHBoxLayout(self._sid_row)
         sid_layout.setContentsMargins(0, 0, 0, 0)
         self._sid_edit = QLineEdit()
-        self._sid_edit.setPlaceholderText(self.tr("Enter Gaia DR3 source_id…"))
+        self._sid_edit.setPlaceholderText(self.tr("Enter Gaia source_id…"))
         self._sid_edit.returnPressed.connect(self._lookup_spectrum)
         sid_layout.addWidget(self._sid_edit, stretch=1)
         btn_sid = QPushButton(self.tr("Look Up"))
@@ -5728,29 +6871,41 @@ class GaiaDatabaseDialog(QDialog):
         about_text.setReadOnly(True)
         about_text.setStyleSheet(
             "background: #0a0a18; color: #aab; border: none; font-size: 12px;")
-        about_text.setHtml(self.tr("""
-        <h3 style="color:#8899ee;">Gaia DR3 XP Spectral Library</h3>
-        <p>Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)
-        from Gaia Data Release 3, stored in compact compressed SQLite databases.</p>
-        <p>Gaia DR3 XP spectra cover <b>G ≈ 2.2 to G ≲ 15.0</b>. Stars brighter than G≈2.2 
-        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia's detectors and 
-        have no XP spectra. The brightest sources in this library are stars like Arneb 
-        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group 
-        represents the practical depth limit of the DR3 dataset at G≈15.</p>
-        <p>Spectra were extracted from the <b>xp_sampled_mean_spectrum</b> table
-        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.</p>
+        # One tr() per section, so editing a section re-translates only that one.
+        about_text.setHtml("".join((
+            self.tr("""
+        <h3 style="color:#8899ee;">Gaia XP Spectral Library</h3>
+        <p>Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from <b>G 4 to G 17</b>.</p>
+        <p>DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.</p>
+        <p>Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.</p>
+        <p>Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an <b>Update</b> button, which downloads the DR4 files and swaps
+        each one in as it finishes.</p>"""),
+            self.tr("""
         <h4 style="color:#8899ee;">Lookup priority in SASpro</h4>
         <ol>
         <li>Local bulk library (these files) — instant, no network</li>
         <li>Live download cache (gaia_xp_cache.sqlite)</li>
         <li>Live Gaia archive — fallback when neither has the source</li>
-        </ol>
+        </ol>"""),
+            self.tr("""
         <h4 style="color:#8899ee;">Astrometric library</h4>
-        <p>The Astrometry tab installs full-depth Gaia DR3 <b>gaia_source</b> astrometry
+        <p>The Astrometry tab installs full-depth Gaia DR4 <b>gaia_source</b> astrometry
         (RA, Dec, proper motion, parallax) split by magnitude across 41 files —
-        1,585,128,120 sources, 183.9 GB at full depth. It is a far denser catalog than
+        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than
         the XP spectral library, which only covers sources bright enough for usable
         BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.</p>
+        <p>Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files
+        shows an <b>Update</b> button, which downloads the DR4 files and swaps each one
+        in as it finishes.</p>"""),
+            self.tr("""
         <h4 style="color:#8899ee;">Blind Solve Index</h4>
         <p>The Blind Solve Index tab builds a geometric hash of 4-star patterns
         ("quads") from the catalogs above, so SASpro can plate-solve an image with
@@ -5764,27 +6919,40 @@ class GaiaDatabaseDialog(QDialog):
         <p style="color:#a98;">A candidate match is accepted on a Bayesian log-odds
         test against the catalog, not an RMS threshold: a whole-sky search throws up
         thousands of coincidences that any RMS gate would wave through.
-        Method after Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>
+        Method after Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>"""),
+            self.tr("""
         <h4 style="color:#8899ee;">Stellar Neighborhood Explorer</h4>
-        <p>A 3D view of every DR3 source with a usable parallax within 300 parsecs,
-        Sun at the origin, galactic plane in XY. Distances come from
-        <i>d</i> = 1000 / parallax(mas).</p>
-        <p style="color:#a98;">Caveat: DR3 astrometry here does not carry
-        <code>parallax_error</code>, so distance quality is guarded by a RUWE cut plus a
-        conservative 300 pc limit. RUWE flags <i>bad astrometric fits</i> (unresolved
-        binaries, blends) — it does <b>not</b> flag a clean fit whose parallax is simply
-        too small to measure. The radius limit is what guards against that. Gaia DR4
-        will add <code>parallax_error</code> and let this reach farther honestly.
-        Also note Gaia saturates below G≈3, so the very nearest bright stars
-        (Sirius, Alpha Centauri, Procyon) are absent from the catalog entirely.</p>
+        <p>A 3D view of the stars around the Sun, Sun at the origin, galactic plane
+        in XY. Distances come from <i>d</i> = 1000 / parallax(mas).</p>
+        <p>The stars come from the installed Gaia DR4 astrometric tiers: every star whose
+        parallax is measured to better than 20% (parallax more than 5 times its error)
+        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier
+        adds its own magnitude range, and the Bright tier also carries the fainter stars
+        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.</p>
+        <p style="color:#a98;">Caveat: RUWE flags <i>bad astrometric fits</i> (unresolved
+        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose
+        parallax is simply too small to measure. Gaia saturates below G≈3, so most of
+        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the
+        catalog; the explorer adds them from SASpro's own bright-star list.</p>
+        <p>Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3
+        neighborhood file if it is installed: every DR3 source with a usable parallax
+        within 300 pc, guarded by a RUWE cut.</p>"""),
+            self.tr("""
         <h4 style="color:#8899ee;">Citation</h4>
-        <p>Gaia Collaboration et al. (2022), Gaia DR3.
-        <i>A&amp;A</i> 649, A1.<br>
+        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        <i>A&amp;A</i> 595, A1.<br>
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.<br>
+        ESA/Gaia/DPAC.<br>
         <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">
         https://gea.esac.esa.int/archive/</a></p>
         <p style="color:#556; font-size:10px;">
         Written by Franklin Marek / www.setiastro.com</p>
-        """))
+        """),
+        )))
         about_layout.addWidget(about_text)
         tabs.addTab(about_tab, self.tr("About"))
 
@@ -5809,17 +6977,20 @@ class GaiaDatabaseDialog(QDialog):
 
         if kind == "spectral":
             info_text = self.tr(
-                "Install Gaia DR3 XP spectral library files for offline color calibration. "
+                "Install Gaia DR4 XP spectral library files for offline color calibration. "
                 "SASpro checks these before hitting the live Gaia archive. "
-                "Interrupted downloads resume automatically — just click Install again."
+                "Interrupted downloads resume automatically — just click Install again. "
+                "A tier showing Update holds Gaia DR3 files; Update replaces them with their "
+                "DR4 versions."
             )
         else:
             info_text = self.tr(
-                "Install Gaia DR3 astrometric library files (RA/Dec/proper motion/parallax) "
+                "Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) "
                 "for plate solving and star identification, split by magnitude — start with "
                 "the brightest tier and add fainter ones only as needed, same approach as "
-                "the Spectrum Library tab. The Stellar Neighborhood extract additionally "
-                "powers the 3D Neighborhood Explorer tab."
+                "the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood "
+                "Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them "
+                "with their DR4 versions."
             )
 
         info_lbl = QLabel(info_text)
@@ -5836,7 +7007,9 @@ class GaiaDatabaseDialog(QDialog):
         dir_row.addWidget(dir_lbl, stretch=1)
 
         btn_change_loc = QPushButton(self.tr("Change Location…"))
-        btn_change_loc.setFixedWidth(130)
+        # translations run past the old fixed 130 / 100 px: size from the text
+        btn_change_loc.setFixedWidth(max(130, btn_change_loc.fontMetrics().horizontalAdvance(
+            btn_change_loc.text()) + 28))
         btn_change_loc.setToolTip(
             self.tr("Move the library to a different drive or folder.\n"
             "Useful for keeping large files off your system drive."))
@@ -5846,7 +7019,8 @@ class GaiaDatabaseDialog(QDialog):
         dir_row.addWidget(btn_change_loc)
 
         btn_open_dir = QPushButton(self.tr("Open Folder"))
-        btn_open_dir.setFixedWidth(100)
+        btn_open_dir.setFixedWidth(max(100, btn_open_dir.fontMetrics().horizontalAdvance(
+            btn_open_dir.text()) + 28))
         btn_open_dir.clicked.connect(
             self._open_library_dir_spectral if kind == "spectral"
             else self._open_library_dir_astro)
@@ -5859,6 +7033,8 @@ class GaiaDatabaseDialog(QDialog):
         total_row = QHBoxLayout()
         total_lbl = QLabel("")
         total_lbl.setStyleSheet("font-size: 11px; color: #556688;")
+        # wraps: the mixed-release warning under it is a long sentence
+        total_lbl.setWordWrap(True)
         total_row.addWidget(total_lbl, stretch=1)
         layout.addLayout(total_row)
 
@@ -5921,7 +7097,7 @@ class GaiaDatabaseDialog(QDialog):
         current_dir = self._lib_dir(kind)
 
         installed_files = [
-            f for g in self._group_defs(kind)
+            f for g in self._group_defs(kind) + self._legacy_defs(kind)
             for f in g.filenames
             if (current_dir / f).exists()
         ]
@@ -5955,10 +7131,15 @@ class GaiaDatabaseDialog(QDialog):
         point_at(row if btn.isHidden() else btn, text)
 
     def _show_neighborhood_install(self):
+        # The Bright group carries the explorer's stars; its button reads
+        # Install, Resume or Update.
+        row = self._rows_dict("astro").get("astro_bright")
+        btn = row._btn_install.text() if row is not None and not sip.isdeleted(row) \
+            else self.tr("Install")
         self._point_at_install(
-            "astro", "astro_neighborhood",
-            self.tr("Click Install to download the Stellar Neighborhood library, then go back to "
-                    "the Neighborhood Explorer tab."))
+            "astro", "astro_bright",
+            self.tr("Click {0} to download the Bright group, which holds the Neighborhood "
+                    "Explorer's stars, then go back to the Neighborhood Explorer tab.").format(btn))
 
     def _refresh_groups(self, kind: str = "spectral"):
         rows = self._rows_dict(kind)
@@ -5969,19 +7150,24 @@ class GaiaDatabaseDialog(QDialog):
         rows.clear()
 
         lib_dir = self._lib_dir(kind)
-        for g in self._group_defs(kind):
+        legacy = [g for g in self._legacy_defs(kind)
+                  if any((lib_dir / f).exists() for f in g.filenames)]
+        for g in self._group_defs(kind) + legacy:
             installed = [f for f in g.filenames if (lib_dir / f).exists()]
             missing   = [f for f in g.filenames if not (lib_dir / f).exists()]
             total_mb  = sum(
                 (lib_dir / f).stat().st_size / (1024 * 1024)
                 for f in installed
             )
+            outdated = self._outdated_files(kind, g, installed)
             status = GroupStatus(
                 group=g,
                 installed=installed,
                 missing=missing,
                 total_mb=total_mb,
                 total_spectra=0,
+                outdated=[f for f, _ in outdated],
+                outdated_releases=[r for _, r in outdated],
             )
             row = _GroupRowWidget(status)
             row.install_requested.connect(lambda key, k=kind: self._on_install(key, k))
@@ -6046,7 +7232,7 @@ class GaiaDatabaseDialog(QDialog):
             return ""
         return self.tr("Mixed Gaia releases installed: {0}. Each tool still "
                        "works, but stars near tier edges can repeat or be "
-                       "missing. Install the remaining tiers from one release.").format(
+                       "missing. Click Update on each tier that shows it.").format(
             describe_releases(counts))
 
     def _n_installed_groups(self, kind: str = "spectral") -> int:
@@ -6055,9 +7241,15 @@ class GaiaDatabaseDialog(QDialog):
                    if all((lib_dir / f).exists() for f in g.filenames))
 
     def _on_install(self, key: str, kind: str = "spectral"):
-        group_def = next(g for g in self._group_defs(kind) if g.key == key)
+        group_def = self._find_group(kind, key)
+        if group_def.legacy:
+            return
         lib_dir   = self._lib_dir(kind)
         missing   = [f for f in group_def.filenames if not (lib_dir / f).exists()]
+        # Update: older-release files are downloaded again beside themselves
+        outdated  = [f for f, _ in self._outdated_files(
+            kind, group_def, [f for f in group_def.filenames if (lib_dir / f).exists()])]
+        missing   = missing + outdated
 
         if not missing:
             return
@@ -6088,6 +7280,7 @@ class GaiaDatabaseDialog(QDialog):
 
     def _on_file_done(self, fname: str, ok: bool, kind: str = "spectral"):
         if ok:
+            self._swap_in_update(fname, kind)
             self._refresh_library_obj(kind)
 
     def _on_group_finished(self, key: str, ok: bool, msg: str, kind: str = "spectral"):
@@ -6103,6 +7296,16 @@ class GaiaDatabaseDialog(QDialog):
         self._refresh_library_obj(kind)
         self._refresh_groups(kind)
         self.library_changed.emit()
+
+        # Updates some other tool still held: swapped in at the next start.
+        pending = getattr(self, "_pending_updates", {}).pop(kind, set())
+        pending = {f for f in pending if _update_path(self._lib_dir(kind) / f).exists()}
+        if pending:
+            msg += "\n\n" + (
+                self.tr("One updated file is still in use; it replaces the old one the "
+                        "next time SASpro starts.") if len(pending) == 1 else
+                self.tr("{0} updated files are still in use; they replace the old ones the "
+                        "next time SASpro starts.").format(len(pending)))
 
         if ok:
             QMessageBox.information(self, self.tr("Install Complete"), msg)
@@ -6137,7 +7340,7 @@ class GaiaDatabaseDialog(QDialog):
         self._refresh_groups(kind)
 
     def _on_remove(self, key: str, kind: str = "spectral"):
-        group_def = next(g for g in self._group_defs(kind) if g.key == key)
+        group_def = self._find_group(kind, key)
         lib_dir   = self._lib_dir(kind)
         installed = [f for f in group_def.filenames if (lib_dir / f).exists()]
         total_gb  = sum(
@@ -6149,8 +7352,13 @@ class GaiaDatabaseDialog(QDialog):
             fallback_note = self.tr("SASpro will fall back to live Gaia archive downloads for "
                                     "sources in this magnitude range.")
         elif key == "astro_neighborhood":
-            fallback_note = self.tr("The Neighborhood Explorer will then show only the built-in "
-                                    "naked-eye stars.")
+            if get_neighborhood_library().uses_tiers():
+                fallback_note = self.tr("The Neighborhood Explorer already reads the installed "
+                                        "Gaia DR4 tiers, so nothing changes there.")
+            else:
+                fallback_note = self.tr("The Neighborhood Explorer will then show only the "
+                                        "built-in naked-eye stars until the Bright group is "
+                                        "installed or updated to Gaia DR4.")
         else:
             fallback_note = self.tr("SASpro will no longer have offline star positions for this "
                                     "magnitude range.")
@@ -6171,6 +7379,11 @@ class GaiaDatabaseDialog(QDialog):
             return
 
         lib = self._library_obj(kind)
+        if kind != "spectral":
+            try:
+                get_neighborhood_library().close()    # it holds the tiers open too
+            except Exception:
+                pass
         for fname in installed:
             lib.close_file(fname)
             path = lib_dir / fname
@@ -6179,13 +7392,24 @@ class GaiaDatabaseDialog(QDialog):
             except Exception as e:
                 QMessageBox.critical(self, self.tr("Error"), self.tr("Could not delete {0}:\n{1}").format(fname, e))
                 break
+        # Half-finished downloads a dropped connection left for Resume Download,
+        # and Update downloads (finished or not) for files that are now gone.
+        for fname in group_def.filenames:
+            _discard_partial_download(lib_dir / fname)
+            new = _update_path(lib_dir / fname)
+            _discard_partial_download(new)
+            if not (lib_dir / fname).exists():
+                try:
+                    new.unlink(missing_ok=True)
+                except Exception:
+                    pass
 
         self._refresh_library_obj(kind)
         self._refresh_groups(kind)
         self.library_changed.emit()
 
     def _on_browse(self, key: str, kind: str = "spectral"):
-        group_def = next(g for g in self._group_defs(kind) if g.key == key)
+        group_def = self._find_group(kind, key)
         lib_dir   = self._lib_dir(kind)
         missing   = [f for f in group_def.filenames if not (lib_dir / f).exists()]
 
@@ -6358,8 +7582,15 @@ class GaiaDatabaseDialog(QDialog):
                         if col.upper() == "IDS":
                             ids_col = col
                             break
+                    # SIMBAD's Gaia ids are DR3 ids: only DR3 files can hold
+                    # them. With none installed, go straight to the positional
+                    # search below, which is right for any release.
+                    try:
+                        has_dr3 = "DR3" in self._library.release_counts()
+                    except Exception:
+                        has_dr3 = True
 
-                    if ids_col is not None:
+                    if ids_col is not None and has_dr3:
                         ids_str = str(result[ids_col][0])
                         for part in ids_str.split("|"):
                             part = part.strip()
@@ -6372,9 +7603,8 @@ class GaiaDatabaseDialog(QDialog):
                                     QApplication.processEvents()
 
                                     # A DR3 id from SIMBAD: search DR3 files
-                                    # only. A DR4 library misses here and falls
-                                    # to the positional search below, which is
-                                    # right for any release.
+                                    # only. A miss falls to the positional
+                                    # search below.
                                     spec = self._library.get_spectrum(
                                         sid, release="DR3")
                                     if spec is not None:
@@ -6484,7 +7714,7 @@ class GaiaDatabaseDialog(QDialog):
 
             if result is None:
                 self._viewer_status.setText(
-                    self.tr("No spectrum found within {0:.0f}\" of {1}. Try RA/Dec mode or source_id directly. Note: very bright stars (G<2.2) are not in Gaia XP.").format(search_radii[-1], label))
+                    self.tr("No spectrum found within {0:.0f}\" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.").format(search_radii[-1], label))
                 self._spectrum_viewer.clear()
                 self._source_info.clear()
                 return

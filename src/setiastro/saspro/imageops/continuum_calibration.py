@@ -12,9 +12,9 @@ for it.
 * For OIII, when a blue frame is available, the continuum is a fitted blend
   of B and G (OIII at 500.7 nm sits on the B/G filter boundary). On 212 M33
   stars that cut the star-to-star spread from 4.1% (G alone) to 1.6%.
-* Gaia DR3 XP spectra, when the frame is plate-solved and the library is
-  installed, predict each star's own NB/BB continuum ratio through the user's
-  sensor and filter curves. The prediction
+* Gaia XP spectra (DR4, or DR3 in an older library), when the frame is
+  plate-solved and the library is installed, predict each star's own NB/BB
+  continuum ratio through the user's sensor and filter curves. The prediction
     - referees each star: one brighter in NB than its continuum predicts
       carries line emission, and that excess is kept;
     - predicts k for galaxy light, which differs from field stars (the old

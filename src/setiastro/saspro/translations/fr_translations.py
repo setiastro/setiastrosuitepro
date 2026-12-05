@@ -24816,3 +24816,584 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': "Coefficients (noms de TG), avec la plage de couleur des étoiles qui ont fixé chacun d'eux:",
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R reste TR: aucune des étoiles de comparaison n'a de magnitude Cousins R (APASS et UCAC4 fournissent Sloan r').",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': "La photométrie couleur (R/G/B) est disponible pour ce jeu de données. L'AAVSO demande des magnitudes multifiltres transformées dans le système standard.",
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'Non transformé: {0} étoiles de comparaison ont un B et un V de catalogue, et la transformation en nécessite au moins 3.',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": "Non transformé: les {0} étoiles de comparaison ayant un B et un V de catalogue n'ont pas pu fixer les termes de couleur (chacun nécessite 10 étoiles couvrant 0.3 mag de couleur), et aucun n'a encore été enregistré pour cette caméra.",
+        'Transformed to the standard system (TRANS=YES): {0}.': 'Transformé dans le système standard (TRANS=YES): {0}.',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': "Enregistrés pour cette caméra ({0}) et utilisés pour tout terme de couleur qu'un champ ultérieur, trop clairsemé, ne peut pas ajuster.",
+        'Transformed B, V, R': 'B, V, R transformés',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": "Un fichier de lignes B, V et R avec TRANS=YES. Les termes de couleur sont ajustés sur les étoiles de comparaison de ce champ, comme TG de l'AAVSO les ajuste sur un champ standard.",
+        'Untransformed TB, TG, TR': 'TB, TG, TR non transformés',
+        'One file of the channels as measured (TRANS=NO).': 'Un fichier des canaux tels que mesurés (TRANS=NO).',
+        'Single Band': 'Monobande',
+        'One filter code, chosen next.': 'Un code de filtre, choisi ensuite.',
+        'Left as measured (TRANS=NO): {0}.': 'Laissé tel que mesuré (TRANS=NO): {0}.',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": 'Le {0} de la cible ({1:.2f}) est hors de la plage {2:.2f} à {3:.2f} des étoiles de comparaison, donc sa transformation est une extrapolation.',
+        'Not transformed: {0}': 'Non transformé: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Narrowband Normalization follows the active view: the Apply tooltip and the 'Apply writes to' target label.
+_ADDITIONS_2026_12_04_NBN_FOLLOW = {
+    'NarrowbandNormalization': {
+        'Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.': "Exécute en pleine résolution et écrit le résultat dans la vue indiquée ci-dessous. Après l'import d'une vue mappée, c'est l'image importée, et cliquer sur une autre image couleur relance l'import depuis celle-ci. Sinon, c'est l'image active.",
+        'Apply writes to: no open image (opens a new view)': 'Appliquer écrit dans: aucune image ouverte (ouvre une nouvelle vue)',
+        'Apply writes to: {0}': 'Appliquer écrit dans: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NBN_FOLLOW.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SyQon Studio before 1.2 (Linux 1.1.9): the wait for the app's save reports Studio's exit, and Use Saved File... imports a save from any folder.
+_ADDITIONS_2026_12_04_SYQON_APP_WAIT = {
+    'SyQonStudio': {
+        'Use Saved File…': 'Utiliser le fichier enregistré…',
+        'Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).': "Importe l'image enregistrée dans SyQon Studio lorsqu'elle n'est pas dans le dossier que SASpro surveille: choisissez-la dans n'importe quel dossier (FITS, TIFF ou XISF).",
+        'Choose the image you saved in SyQon Studio': "Choisissez l'image enregistrée dans SyQon Studio",
+    },
+    '_SyQonStudioCLIThread': {
+        'SASpro could not read {0}. Choose another file, or click Cancel.': "SASpro n'a pas pu lire {0}. Choisissez un autre fichier ou cliquez sur Annuler.",
+        'SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.': "SyQon Studio s'est fermé aussitôt. Si l'image est ouverte dans une fenêtre SyQon Studio, traitez-la et enregistrez-la dans Studio. Sinon, Studio n'a pas pu l'ouvrir: cliquez sur Annuler.",
+        'SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.': "SyQon Studio a été fermé avant qu'un résultat soit enregistré dans le dossier que SASpro surveille. Si vous l'avez enregistré ailleurs, cliquez sur Utiliser le fichier enregistré… pour l'importer; sinon, cliquez sur Annuler.",
+        'SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.': "SyQon Studio s'est fermé avec le code de sortie {0} avant qu'un résultat soit enregistré. L'image d'origine a été conservée.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SYQON_APP_WAIT.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Levels histogram drawn inside the curve; its lines and triangles both drag.
+_ADDITIONS_2026_12_04_LEVELS_HIST = {
+    'HistogramTransformDialogPro': {
+        'Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.': "Courbe des niveaux sur l'histogramme de l'original (lignes fines et pâles) et du résultat (lignes épaisses et vives) pour R, G, B et la luminance. Faites glisser une ligne bleue, verte ou orange, ou son triangle, pour régler le point noir, les tons moyens et le point blanc. Déplacer le point noir ou le point blanc garde les tons moyens à la même place relative. Les extrémités ombrées sont écrêtées.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_LEVELS_HIST.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Stacking Suite UX overhaul: Add bar + Add Directory intake, Pipeline cards and guide, collapsible sections and their summaries, the Interactive strip, and the pre-run check (StackingPreRun);
+# plus corrections of existing entries (image registration = the alignment word; broken names).
+_ADDITIONS_2026_12_04_STACKING_UX = {
+    'StackingPreRun': {
+        'Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.': "Passe le rejet sur Sigma Clipping Winsorisé Pondéré (enregistré). Il fonctionne quelle que soit la profondeur de l'empilement.",
+        'The bias may come off twice': "Le bias risque d'être soustrait deux fois",
+        'Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.': 'Appliquer Soustraction Bias est activé, et ces brutes reçoivent aussi un master dark. Un master dark créé à partir de darks bruts contient déjà le bias, qui est donc soustrait deux fois: le fond baisse du niveau de bias et les pixels poussés sous zéro sont perdus. Ne le laissez activé que si le bias a été retiré de votre master dark.',
+        'Turn Off Bias Subtraction': 'Désactiver la soustraction du bias',
+        "ESD can't reject anything useful in '{0}' ({1} frames)": "ESD ne peut rien rejeter d'utile dans '{0}' ({1} images)",
+        "ESD is weak in '{0}' ({1} frames)": "ESD est faible dans '{0}' ({1} images)",
+        'ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.': "ESD est le rejet le plus prudent et a besoin d'environ {0} images pour être efficace. Sur {1} images, les traînées de satellites et les pixels chauds peuvent rester dans le master. Winsorized fonctionne quelle que soit la profondeur.",
+        "Kappa-Sigma can't reject anything in '{0}' ({1} frames)": "Kappa-Sigma ne peut rien rejeter dans '{0}' ({1} images)",
+        'On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.': "Sur {0} images, aucune image ne peut s'écarter de plus de {1:.2f} sigma de la médiane, donc rien ne franchit le seuil de {2:g} sigma: les traînées de satellites et les pixels chauds restent dans le master. Avec ce réglage, Kappa-Sigma a besoin de plus de {3} images. Winsorized fonctionne quelle que soit la profondeur.",
+        'Kappa {0:g} throws out good data': 'Kappa {0:g} rejette de bonnes données',
+        "At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.": 'À {0:g} sigma, environ {1} des valeurs saines de chaque pixel sont rejetées avec les valeurs aberrantes, et chaque itération en écrête davantage. La valeur par défaut est {2:g}.',
+        'Set Kappa to {0:g}': 'Régler Kappa sur {0:g}',
+        'Sigma {0:g} / {1:g} throws out good data': 'Sigma {0:g} / {1:g} rejette de bonnes données',
+        "At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.": 'Avec ces seuils, environ {0} des valeurs saines de chaque pixel sont rejetées avec les valeurs aberrantes. La valeur par défaut est {1:g} / {1:g}.',
+        'Set Sigma to {0:g} / {0:g}': 'Régler Sigma sur {0:g} / {0:g}',
+        'No rejection': 'Aucun rejet',
+        'Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.': "Traînées de satellites et d'avions, rayons cosmiques et pixels chauds finissent tous dans le master: rien n'est rejeté.",
+        'A median is noisier than an average': "Une médiane est plus bruitée qu'une moyenne",
+        'A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.': "Une médiane élimine les traînées, mais elle a jusqu'à 25% de bruit de plus qu'une moyenne des mêmes images, comme si environ un tiers d'entre elles avaient été écartées. Winsorized supprime les traînées et conserve le moyennage.",
+        "Trimmed Mean throws out {0} of every pixel's values": 'Moyenne Tronquée rejette {0} des valeurs de chaque pixel',
+        "A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.": 'Une coupe de {0:g} retire cette part à chaque extrémité des valeurs de chaque pixel, bonnes ou mauvaises. La valeur par défaut est {1:g}.',
+        'Set Trim to {0:g}': 'Régler la coupe sur {0:g}',
+        'Max Value is for star trails': "Valeur Maximum sert aux traînées d'étoiles",
+        "It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.": "Elle garde l'image la plus brillante à chaque pixel, donc chaque traînée de satellite, pixel chaud et pic de bruit finit dans le master. Le mode Star-Trail l'utilise exprès; un empilement normal ne devrait pas.",
+        'SNR weighting can favour the worst frames': 'La pondération SNR peut favoriser les pires images',
+        'It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.': "Elle n'évalue que le bruit, sans terme de signal, donc tout ce qui retire des photons obtient un bon score: rosée, brume ou nuages sur un site sombre. Une image fortement assombrie peut peser plus lourd qu'une image limpide.",
+        'Switch to Balanced': 'Passer en Équilibré',
+        'Star count × roundness × dark sky × sharpness (saved).': "Nombre d'étoiles × rondeur × ciel sombre × netteté (enregistré).",
+        'Turn Off CFA Drizzle': 'Désactiver le Drizzle CFA',
+        'Unticks CFA Drizzle: drizzle then uses the normal debayered frames.': 'Décoche Drizzle CFA: le drizzle utilise alors les images dématricées normales.',
+        "CFA Drizzle on {0} frames in '{1}'": "Drizzle CFA sur {0} images dans '{1}'",
+        'CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.': 'Drizzle CFA nécessite environ {0} images à {1:g}× pour couvrir chaque pixel de sortie; avec moins, le résultat présente des taches.',
+        '✓ Fixed': '✓ Corrigé',
+        'Check Before Stacking': "Vérification avant l'empilement",
+        'Before You Run': "Avant d'exécuter",
+        'These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.': 'Ces paramètres peuvent coûter de la qualité à cet empilement. Corrigez-les ici, ou gardez-les si vous les avez choisis exprès.',
+        'These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.': 'Ces paramètres peuvent coûter de la qualité à cet empilement. Corrigez-les ici, ou exécutez quand même si vous les avez choisis exprès.',
+        'Check settings before each run': 'Vérifier les paramètres avant chaque exécution',
+        'Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': "Décochez pour exécuter sans cette pause. La page Pipeline liste toujours ces paramètres sous Lancer le pipeline complet. Réactivez cette option dans Paramètres d'empilement > Général.",
+        'Run': 'Exécuter',
+        'Run Anyway': 'Exécuter quand même',
+        'Runs with the settings that are not fixed.': 'Exécute avec les paramètres non corrigés.',
+        'Switch to Winsorized': 'Passer en Winsorized',
+        'Drizzle the Debayered Frames': 'Drizzle sur images dématricées',
+        'For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.': 'Pour cette exécution uniquement: applique le drizzle aux images dématricées normales au lieu des pixels CFA bruts. La case Drizzle CFA reste cochée.',
+        'Close': 'Fermer',
+        'Cancel': 'Annuler',
+    },
+    'StackingSuiteDialog': {
+        'Check settings before each run': 'Vérifier les paramètres avant chaque exécution',
+        'Add Darks…': 'Ajouter des darks…',
+        'Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.': "Choisissez des darks (ainsi que des flat darks et des bias) ou des master darks. Les masters vont dans la liste Master Darks; un fichier qui n'est pas un dark est proposé à son propre onglet.",
+        'Add Flats…': 'Ajouter des flats…',
+        'Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.': "Choisissez des flats ou des master flats. Les masters vont dans la liste Master Flats; un fichier qui n'est pas un flat est proposé à son propre onglet.",
+        'Add Lights…': 'Ajouter des brutes…',
+        'Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.': 'Choisissez des brutes. Les master darks ou flats sélectionnés avec elles vont dans leurs listes de masters; les empilements terminés (master lights) sont laissés de côté.',
+        'Add Directory…': 'Ajouter un dossier…',
+        'Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.': "Ajoute toutes les images d'un dossier, chacune à sa place: darks, flats et brutes selon leur IMAGETYP ou le nom du dossier (Darks, Flats, Lights), masters (IMAGETYP indique Master, ou Master dans le nom du fichier) dans les listes de masters. Les empilements terminés sont laissés de côté, et pour les fichiers qui n'indiquent rien, la question est posée une seule fois.",
+        'Subfolders': 'Sous-dossiers',
+        "Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.": 'Ajouter un dossier analyse aussi les sous-dossiers, en ignorant les propres dossiers de sortie de SASpro (Calibrated, Aligned_Images, etc.). Commun aux onglets Darks, Flats et Brutes et à Ajouter un dossier en bas.',
+        'Add raw darks, flat darks and bias frames, or master darks you already have.': 'Ajouter des darks bruts, flat darks et bias, ou des master darks que vous avez déjà.',
+        'Add Dark Folder…': 'Ajouter dossier de darks…',
+        'Add Dark Files…': 'Ajouter fichiers de darks…',
+        'Add Master Dark…': 'Ajouter un master dark…',
+        'Add raw flats, or master flats you already have.': 'Ajouter des flats bruts, ou des master flats que vous avez déjà.',
+        'Add Flat Folder…': 'Ajouter dossier de flats…',
+        'Add Flat Files…': 'Ajouter fichiers de flats…',
+        'Add Master Flat…': 'Ajouter un master flat…',
+        'Add the light frames you want to calibrate and stack.': 'Ajouter les brutes que vous voulez calibrer et empiler.',
+        'Add Light Folder…': 'Ajouter dossier de brutes…',
+        'Add Light Files…': 'Ajouter fichiers de brutes…',
+        'Check Subs in Blink…': 'Vérifier dans Blink…',
+        'Register && Integrate All': 'Aligner && intégrer tout',
+        'Integrate All (Already Aligned)': 'Intégrer tout (déjà alignées)',
+        '👁 Interactive': '👁 Interactif',
+        'Steps that stop and show you a preview, so you decide before the run goes on.': "Étapes qui s'arrêtent et affichent un aperçu, pour que vous décidiez avant que l'exécution continue.",
+        'While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).': "Pendant la calibration, s'arrêter à chaque groupe et afficher un aperçu où vous réglez la force d'application de son master flat (0 = aucune, 1 = normale, 2 = double).",
+        'Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.': 'Prévisualiser la correction cosmétique sur vos brutes et régler la force avec laquelle elle supprime les pixels chauds et froids; la calibration utilise ensuite ces valeurs.',
+        "After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.": "Après la mesure, afficher un graphique du score de chaque sous-pose avec une ligne à faire glisser; les sous-poses en dessous sont exclues de l'empilement. Nécessite au moins 10 sous-poses d'un même filtre.",
+        'Opens the list, with a button that fixes each one.': 'Ouvre la liste, avec un bouton qui corrige chacun.',
+        'Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.': "Ajoute tous les darks d'un dossier (et de ses sous-dossiers quand Sous-dossiers est activé): darks bruts, flat darks et bias dans l'onglet Darks, master darks dans sa liste Master Darks. Les flats et brutes qui s'y trouvent vont dans leurs propres onglets.",
+        'Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.': 'Choisissez des darks (ainsi que des flat darks et des bias). Les master darks parmi eux vont dans la liste Master Darks.',
+        "Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.": "Ajoute les master darks que vous avez déjà (FITS ou XISF), y compris ceux dont le nom ou l'en-tête n'indique pas master.",
+        'Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.': "Combine les darks bruts chargés en master darks, comme le fait Transformer Ces Darks en Master Darks dans l'onglet Darks. Lancer le pipeline complet le fait pour vous.",
+        'Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.': "Ajoute tous les flats d'un dossier (et de ses sous-dossiers quand Sous-dossiers est activé): flats bruts dans l'onglet Flats, master flats dans sa liste Master Flats. Les darks et brutes qui s'y trouvent vont dans leurs propres onglets.",
+        'Choose flat frames. Master flats among them go to the Master Flats list.': 'Choisissez des flats. Les master flats parmi eux vont dans la liste Master Flats.',
+        "Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.": "Ajoute les master flats que vous avez déjà (FITS ou XISF), y compris ceux dont le nom ou l'en-tête n'indique pas master.",
+        'Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.': "Combine les flats bruts chargés en master flats, après soustraction du dark, comme le fait Transformer Ces Flats en Master Flats dans l'onglet Flats. Lancer le pipeline complet le fait pour vous.",
+        'Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.': "Ajoute toutes les brutes d'un dossier (et de ses sous-dossiers quand Sous-dossiers est activé). Les darks, flats et masters qui s'y trouvent vont dans leurs propres onglets et listes.",
+        'Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.': "Ouvre les brutes chargées dans Blink. Son bouton Pré-marquer selon la qualité évalue chaque image et marque les suspectes (nuages, étoiles filées, mise au point molle); Déplacer Toutes les Images Marquées (clic droit sur la liste) les déplace ensuite dans un dossier de votre choix, et elles quittent aussi cet empilement. Rien n'est déplacé sans votre demande.",
+        'Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.': "Aligne chaque brute calibrée sur une image de référence et les empile en master lights (un par groupe de filtre et d'exposition), comme le fait Aligner et intégrer les images dans l'onglet Intégration d'Image.",
+        'Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.': "Empile toutes les images déjà alignées, sans les réaligner, comme le fait Ignorer l'alignement et intégrer. Pour n'empiler que certains groupes, retirez d'abord les autres dans l'onglet Intégration d'Image.",
+        'No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.': "Aucune brute n'est chargée. Cliquez sur Ajouter dossier de brutes… (ou Ajouter fichiers de brutes…), puis relancez le pipeline.",
+        'Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.': 'Étape suivante: Lancer le pipeline complet. Il crée les masters à partir des darks et flats bruts éventuels, calibre les brutes, puis les aligne et les intègre. Ou procédez étape par étape avec les boutons de chaque carte.',
+        'Calibrated lights are waiting in the stacking folder. Next: Register & Integrate All, or add lights to calibrate first.': "Des brutes calibrées attendent dans le dossier d'empilement. Étape suivante: Aligner & intégrer tout, ou ajoutez d'abord des brutes à calibrer.",
+        'Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.': 'Commencez ici: ajoutez vos darks (ainsi que flat darks et bias), puis vos flats, puis vos brutes. Pas de darks ni de flats? Passez directement à Ajouter dossier de brutes…, ou utilisez Ajouter un dossier… en bas pour un dossier qui les contient tous.',
+        'Next: add your flats. No flats? Go straight to Add Light Folder…': 'Étape suivante: ajoutez vos flats. Pas de flats? Passez directement à Ajouter dossier de brutes…',
+        'Next: add the light frames you want to stack.': 'Étape suivante: ajoutez les brutes que vous voulez empiler.',
+        '⚠ {0}. Review…': '⚠ {0}. Examiner…',
+        '⚠ {0} settings may cost this stack quality. Review…': '⚠ {0} paramètres peuvent coûter de la qualité à cet empilement. Examiner…',
+        'Add your lights first: Blink opens the frames loaded here.': "Ajoutez d'abord vos brutes: Blink ouvre les images chargées ici.",
+        'Check Subs in Blink': 'Vérifier les sous-poses dans Blink',
+        'Open the Stacking Suite from the main window to use Blink from here.': "Ouvrez la Stacking Suite depuis la fenêtre principale pour utiliser Blink d'ici.",
+        "Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.": 'Cliquez sur Pré-marquer selon la qualité pour marquer les images suspectes, vérifiez-les, puis faites un clic droit sur la liste et utilisez Déplacer Toutes les Images Marquées pour les déplacer dans un dossier de votre choix. Les images déplacées quittent aussi la liste de la Stacking Suite.',
+        'Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, list the settings that would cost\nthis stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\nSNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\neach with a button that fixes it.\n\nOff: runs start straight away. The Pipeline page still lists them.': "Avant que Lancer le pipeline complet, Calibrer les brutes,\nAligner et Intégrer les Images ou Ignorer l'alignement et intégrer ne démarre, lister\nles paramètres qui coûteraient de la qualité à cet empilement (ESD ou Kappa-Sigma\nsur trop peu d'images, aucun rejet, pondération SNR, drizzle CFA sur trop peu\nd'images, bias soustrait deux fois…), chacun avec un bouton qui le corrige.\n\nDésactivé: les exécutions démarrent immédiatement. La page Pipeline les liste toujours.",
+        'Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.': "Ajouter Dossier Dark analyse le dossier (et ses sous-dossiers si activé) et trie les images selon IMAGETYP: les darks restent ici, les flats vont dans l'onglet Flats, les brutes dans l'onglet Brutes, et les master darks et flats dans les listes de masters.",
+        'Loading & Sessions': 'Chargement & Sessions',
+        'Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.': 'Ouvre les brutes chargées dans Blink pour marquer les sous-poses médiocres (nuages, étoiles filées, mise au point). Les images que vous y déplacez quittent aussi cette liste.',
+        'Cosmetic correction': 'Correction cosmétique',
+        'pedestal {0}': 'piédestal {0}',
+        'bias': 'bias',
+        'satellite trails': 'traînées de satellites',
+        'Darks and flats': 'Darks et flats',
+        'No subfolders': 'Sans sous-dossiers',
+        'sessions from the files': "sessions d'après les fichiers",
+        'session “{0}”': 'session « {0} »',
+        'Grouping & Debayer': 'Groupes & Dématriçage',
+        'Registration Sets': "Ensembles d'alignement",
+        'Special Modes': 'Modes spéciaux',
+        'MFDeconv': 'MFDeconv',
+        'GPU Acceleration': 'Accélération GPU',
+        "a plot of every sub's score; drag the line to leave subs out": 'un graphique du score de chaque sous-pose; faites glisser la ligne pour exclure des sous-poses',
+        'Exposure ±{0} s': 'Exposition ±{0} s',
+        'Same exposure': 'Même exposition',
+        'any gain': 'tout gain',
+        'gain ±{0}': 'gain ±{0}',
+        'same gain': 'même gain',
+        'Debayer {0}': 'Dématriçage {0}',
+        'Auto-crop {0}%': 'Auto-recadrage {0}%',
+        'No auto-crop': 'Sans auto-recadrage',
+        'plate solve': 'astrométrie',
+        'rejection layers': 'couches de rejet',
+        'per-frame masks': 'masques par image',
+        'σ {0}': 'σ {0}',
+        'drop {0}': 'goutte {0}',
+        'CFA': 'CFA',
+        '{0} sets': '{0} ensembles',
+        'One set (Default)': 'Un ensemble (Default)',
+        'Comet stack': 'Empilement comète',
+        'Star-Trail Mode': 'Mode Star-Trail',
+        'Dual-band split (matrix)': 'Séparation dual-band (matrice)',
+        'Dual-band split': 'Séparation dual-band',
+        'up to {0} iterations': "jusqu'à {0} itérations",
+        'super-res {0}×': 'super-rés. {0}×',
+        'One of these files is a master flat, so it went to Master Flats.': 'Un de ces fichiers est un master flat, il a donc été placé dans Master Flats.',
+        'One of these files is a master dark, so it went to Master Darks.': 'Un de ces fichiers est un master dark, il a donc été placé dans Master Darks.',
+        '{0} of these files are master flats, so they went to Master Flats.': '{0} de ces fichiers sont des master flats, ils ont donc été placés dans Master Flats.',
+        '{0} of these files are master darks, so they went to Master Darks.': '{0} de ces fichiers sont des master darks, ils ont donc été placés dans Master Darks.',
+        "Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:\n  • Darks  → Darks tab\n  • Flats  → Flats tab\n  • Lights → Lights tab\n  • Master darks and flats → the Master Darks and Master Flats lists\nFinished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.": "Analyse le dossier sélectionné (et ses sous-dossiers quand 'Parcourir sous-dossiers' est activé) et trie chaque image selon son IMAGETYP, ou le nom de son dossier:\n  • Darks  → onglet Darks\n  • Flats  → onglet Flats\n  • Brutes → onglet Brutes\n  • Master darks et flats → les listes Master Darks et Master Flats\nLes empilements terminés sont laissés de côté, et les fichiers qui n'indiquent rien comptent comme images de cet onglet, ainsi ce bouton peut accepter un dossier de capture mixte. Ajouter un dossier, en bas, demande plutôt ce que sont ces fichiers.",
+        'dark frames: {0}': 'darks: {0}',
+        'master darks: {0}': 'master darks: {0}',
+        'flat frames: {0}': 'flats: {0}',
+        'master flats: {0}': 'master flats: {0}',
+        'light frames: {0}': 'brutes: {0}',
+        'Added {0}.': 'Ajouté: {0}.',
+        'Nothing was added.': "Rien n'a été ajouté.",
+        ' and {0} more': ' et {0} de plus',
+        'Left out, as finished stacks or maps rather than frames: {0}.': "Laissés de côté, car empilements terminés ou cartes plutôt qu'images: {0}.",
+        "Left out 1 file that doesn't say whether it is a light, dark or flat.": "1 fichier laissé de côté car il n'indique pas s'il s'agit d'une brute, d'un dark ou d'un flat.",
+        "Left out {0} files that don't say whether they are lights, darks or flats.": "Fichiers laissés de côté car ils n'indiquent pas s'il s'agit de brutes, darks ou flats: {0}.",
+        '1 file could not be read.': "1 fichier n'a pas pu être lu.",
+        '{0} files could not be read.': 'Fichiers illisibles: {0}.',
+        '… and {0} more': '… et {0} de plus',
+        'What Are These Files?': 'Quels sont ces fichiers?',
+        "1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should it be added?": "1 fichier de ce dossier n'indique pas s'il s'agit d'une brute, d'un dark ou d'un flat: aucun IMAGETYP dans l'en-tête et aucun nom de dossier Lights, Darks ou Flats.\n\nComment faut-il l'ajouter?",
+        "{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should they be added?": "Fichiers de ce dossier qui n'indiquent pas s'il s'agit de brutes, darks ou flats: {0} (aucun IMAGETYP dans l'en-tête et aucun nom de dossier Lights, Darks ou Flats).\n\nComment faut-il les ajouter?",
+        'Add as Lights': 'Ajouter comme brutes',
+        'Most capture folders without IMAGETYP hold light frames.': 'La plupart des dossiers de capture sans IMAGETYP contiennent des brutes.',
+        'Add as Darks': 'Ajouter comme darks',
+        'Dark frames, flat darks or bias frames.': 'Darks, flat darks ou bias.',
+        'Add as Flats': 'Ajouter comme flats',
+        'Leave Them Out': 'Les laisser de côté',
+        'Select a Folder of Frames': "Sélectionner un dossier d'images",
+        'No FITS, XISF, TIFF or camera raw files were found in {0}.': "Aucun fichier FITS, XISF, TIFF ou raw d'appareil photo trouvé dans {0}.",
+        'Subfolders is off, so its subfolders were not searched.': "Sous-dossiers est désactivé, ses sous-dossiers n'ont donc pas été parcourus.",
+        'Reading headers…': 'Lecture des en-têtes…',
+        'Reading headers… {0} of {1}': 'Lecture des en-têtes… {0} sur {1}',
+        'Adding Darks from Directory…': 'Ajout des darks depuis le dossier…',
+        'Adding Flats from Directory…': 'Ajout des flats depuis le dossier…',
+        'Adding Lights from Directory…': 'Ajout des brutes depuis le dossier…',
+        '  ◦ seeding first registered frame with _comet_ref_xy': '  ◦ amorçage de la première image alignée avec _comet_ref_xy',
+        '  ⚠️ user seed: no affine for that registered file': "  ⚠️ amorce utilisateur: pas d'affine pour ce fichier aligné",
+        'Auto-register & integrate after calibration': 'Aligner & intégrer automatiquement après calibration',
+        'Auto-register && integrate after calibration': 'Aligner && intégrer automatiquement après calibration',
+        'Enable Registration': "Activer l'alignement",
+        'Integrate Previously Registered Images': 'Intégrer les images déjà alignées',
+        'No comet center was selected. Registration has been cancelled so you can try again.': "Aucun centre de comète n'a été sélectionné. L'alignement a été annulé pour que vous puissiez réessayer.",
+        'Registering...': 'Alignement...',
+        'Registration': 'Alignement',
+        'Registration Method': "Méthode d'alignement",
+        'Registration Settings': "Paramètres d'alignement",
+        'Registration in progress…': 'Alignement en cours…',
+        'Skip registration/alignment and use Maximum-Intensity projection for star trails': "Ignorer l'alignement et utiliser la projection Intensité Maximum pour les star trails",
+        "When checked, once calibration finishes the app will switch to Image Registration and run 'Register and Integrate Images' automatically.": "Si coché, une fois la calibration terminée l'app passera à l'Alignement d'Images et lancera 'Aligner et Intégrer les Images' automatiquement.",
+        'ℹ️ Registration already in progress; auto-run skipped.': 'ℹ️ Alignement déjà en cours; exécution auto ignorée.',
+        '⏳ Registering…': '⏳ Alignement…',
+        '⏸ Registration already running; ignoring extra click.': '⏸ Alignement déjà en cours; clic supplémentaire ignoré.',
+        '⚙️ Auto: starting registration & integration…': "⚙️ Auto: démarrage de l'alignement & intégration…",
+        '⚠️ Auto register/integrate failed: {0}': "⚠️ Échec de l'alignement/intégration auto: {0}",
+        '⚠️ Image registration failed: {0}': "⚠️ Échec de l'alignement d'image: {0}",
+        '⚠️ No frames found in the registration tree!': "⚠️ Aucune image trouvée dans l'arbre d'alignement!",
+        '⚠️ No light files to register!': '⚠️ Aucun fichier light à aligner!',
+        '⚠️ No registered images found!': '⚠️ Aucune image alignée trouvée!',
+        '✅ All frames registered successfully!': '✅ Toutes les images alignées avec succès!',
+        '✅ Comet seed set. Proceeding with registration…': "✅ Amorce comète définie. Poursuite de l'alignement…",
+        '❌ Registration cancelled (no comet seed).': "❌ Alignement annulé (pas d'amorce comète).",
+        '🌠 Star-Trail Mode enabled: skipping registration & using max-value stack': "🌠 Mode Star-Trail activé: alignement ignoré & utilisation de l'empilement max",
+        '🔄 Image Registration Started...': "🔄 Alignement d'Image Démarré...",
+        '🔄 Integrating Previously Registered Images…': '🔄 Intégration des Images Précédemment Alignées…',
+        '🔥🚀Register and Integrate Images🔥🚀': '🔥🚀Aligner et Intégrer les Images🔥🚀',
+    },
+    'SurfaceMosaicDialog': {
+        'Registration': 'Alignement',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_STACKING_UX.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SRGC computes Apply's full-resolution result in the background; the status line while Apply waits for the end of it.
+_ADDITIONS_2026_12_04_SRGC_APPLY = {
+    'SurveyGradientDialog': {
+        'Finishing the full-resolution correction…': 'Finalisation de la correction en pleine résolution…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia library DR3 -> DR4: Update button and swap-in, DR4 group texts and sizes, the retired
+# Stellar Neighborhood group, Neighborhood Explorer on the Bright tier, About split into one entry per section.
+_ADDITIONS_2026_12_04_GAIA_DR4 = {
+    'GaiaDatabase': {
+        '{0:.1f} GB  ({1} files)': '{0:.1f} Go  ({1} fichiers)',
+        '{0:.1f} GB  (1 file)': '{0:.1f} Go  (1 fichier)',
+        'Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.': "Ancres astrométriques brillantes — suffisantes pour la plupart des résolutions astrométriques grand champ. Contient aussi les étoiles proches pour l'Explorateur de voisinage, complètes jusqu'à 300 pc.",
+        'Large download — about {0:.0f} GB across {1} files.': 'Gros téléchargement — environ {0:.0f} Go sur {1} fichiers.',
+        'Very large download — about {0:.0f} GB across {1} files.': 'Très gros téléchargement — environ {0:.0f} Go sur {1} fichiers.',
+        'Maximum Depth  (G ≥ 20)': 'Profondeur maximale  (G ≥ 20)',
+        'Full Gaia depth — the practical faint limit of the catalog.': 'Profondeur Gaia complète — la limite pratique en magnitude faible du catalogue.',
+        'The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.': "Le fichier de voisinage Gaia DR3. L'Explorateur de voisinage ne l'utilise que tant qu'aucun groupe Brillantes Gaia DR4 n'est installé, celui-ci contenant lui-même les étoiles proches; ensuite, ce fichier peut être supprimé.",
+    },
+    '_GroupDownloadWorker': {
+        '{0} updated to Gaia {1} ({2} files).': '{0} mis à jour vers Gaia {1} ({2} fichiers).',
+        '{0} updated to Gaia {1} ({2} file).': '{0} mis à jour vers Gaia {1} ({2} fichier).',
+    },
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} installé  ·  {1:.1f} Go sur disque  —  cliquez sur « Mettre à jour » pour Gaia {2}: {3}',
+        'Update': 'Mettre à jour',
+        'Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.': "Télécharge la version Gaia {0} de ce niveau: {1}. Chaque fichier remplace sa version {2} dès qu'il est terminé, le niveau continue donc de fonctionner pendant ce temps.",
+    },
+    'StellarNeighborhoodTab': {
+        'Install Gaia Stars…': 'Installer les étoiles Gaia…',
+        'Takes you to the Bright (G < 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.': "Vous amène à la ligne « Brillantes (G < 17) » de l'onglet « Astrométrie ». Ce groupe contient les étoiles Gaia que cette vue affiche: toutes les étoiles fiables à moins de 300 pc, et les plus brillantes jusqu'à 1 000 pc.",
+        "No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.": "Aucune étoile à moins de {0}. Installez le groupe « Brillantes » dans l'onglet Astrométrie pour les étoiles proches de Gaia.",
+        'Gaia {11} {0}\ndist  {1:.4f} pc   ({2:.3f} ly)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\ngalactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc': 'Gaia {11} {0}\ndist  {1:.4f} pc   ({2:.3f} al)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\nXYZ galactique  ({8:.3f}, {9:.3f}, {10:.3f}) pc',
+        'Cone-searching SIMBAD near Gaia {1} {0}…': 'Recherche par cône SIMBAD près de Gaia {1} {0}…',
+        'No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.': 'Aucun objet SIMBAD à moins de 60" de Gaia {1} {0}. La plupart des naines faibles du voisinage ne sont pas dans SIMBAD.',
+    },
+    'SpectrumPopupDialog': {
+        "This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.": "L'identifiant de cette étoile provient de Gaia {0}, mais les spectres XP installés sont {1}. Son spectre ne peut provenir que d'une bibliothèque Gaia {0} XP.",
+        'No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.': 'Aucun spectre XP pour cette étoile dans Gaia {0}. Les spectres XP couvrent environ G ≈ 2.2–15; la plupart des naines du voisinage sont plus faibles.',
+    },
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Astrometric library</h4>\n        <p>The Astrometry tab installs full-depth Gaia DR4 <b>gaia_source</b> astrometry\n        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —\n        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than\n        the XP spectral library, which only covers sources bright enough for usable\n        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.</p>\n        <p>Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files\n        shows an <b>Update</b> button, which downloads the DR4 files and swaps each one\n        in as it finishes.</p>': '\n        <h4 style="color:#8899ee;">Bibliothèque astrométrique</h4>\n        <p>L\'onglet Astrométrie installe l\'astrométrie Gaia DR4 <b>gaia_source</b> en profondeur complète\n        (RA, Dec, mouvement propre, parallaxe) répartie par magnitude sur 41 fichiers —\n        2 000 033 276 sources, 240,6 Go en profondeur complète. C\'est un catalogue bien plus dense que\n        la bibliothèque spectrale XP, qui ne couvre que les sources assez brillantes pour des\n        spectres BP/RP exploitables. Commencez par le niveau Brillantes; ajoutez de la profondeur seulement si vos champs l\'exigent.</p>\n        <p>Les niveaux installés depuis Gaia DR3 continuent de fonctionner. Un niveau qui contient encore des fichiers DR3\n        affiche un bouton <b>Mettre à jour</b>, qui télécharge les fichiers DR4 et met chacun en place\n        dès qu\'il est terminé.</p>',
+        '\n        <h4 style="color:#8899ee;">Stellar Neighborhood Explorer</h4>\n        <p>A 3D view of the stars around the Sun, Sun at the origin, galactic plane\n        in XY. Distances come from <i>d</i> = 1000 / parallax(mas).</p>\n        <p>The stars come from the installed Gaia DR4 astrometric tiers: every star whose\n        parallax is measured to better than 20% (parallax more than 5 times its error)\n        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier\n        adds its own magnitude range, and the Bright tier also carries the fainter stars\n        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.</p>\n        <p style="color:#a98;">Caveat: RUWE flags <i>bad astrometric fits</i> (unresolved\n        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose\n        parallax is simply too small to measure. Gaia saturates below G≈3, so most of\n        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the\n        catalog; the explorer adds them from SASpro\'s own bright-star list.</p>\n        <p>Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3\n        neighborhood file if it is installed: every DR3 source with a usable parallax\n        within 300 pc, guarded by a RUWE cut.</p>': '\n        <h4 style="color:#8899ee;">Explorateur du voisinage stellaire</h4>\n        <p>Une vue 3D des étoiles autour du Soleil, Soleil à l\'origine, plan galactique\n        en XY. Les distances proviennent de <i>d</i> = 1000 / parallaxe(mas).</p>\n        <p>Les étoiles proviennent des niveaux astrométriques Gaia DR4 installés: chaque étoile dont la\n        parallaxe est mesurée à mieux que 20% (parallaxe supérieure à 5 fois son erreur)\n        et dont Gaia ne signale pas l\'astrométrie comme peu fiable, jusqu\'à 1 000 pc. Chaque niveau\n        ajoute sa propre plage de magnitudes, et le niveau Brillantes contient aussi les étoiles plus faibles\n        à moins de 300 pc, si bien que le niveau Brillantes seul affiche toutes ces étoiles jusqu\'à 300 pc.</p>\n        <p style="color:#a98;">Attention: RUWE signale les <i>mauvais ajustements astrométriques</i> (binaires\n        non résolues, mélanges); c\'est la coupure sur l\'erreur de parallaxe qui écarte un ajustement propre dont la\n        parallaxe est simplement trop petite pour être mesurée. Gaia sature en dessous de G≈3, donc la plupart\n        des étoiles les plus brillantes (Sirius, Alpha Centauri, Procyon) sont absentes du\n        catalogue; l\'explorateur les ajoute à partir de la liste d\'étoiles brillantes propre à SASpro.</p>\n        <p>Tant que le niveau Brillantes n\'est pas en Gaia DR4, l\'explorateur utilise le fichier de voisinage\n        Gaia DR3 s\'il est installé: chaque source DR3 avec une parallaxe exploitable\n        à moins de 300 pc, filtrée par une coupure RUWE.</p>',
+        'Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': "Installe les fichiers de la bibliothèque astrométrique Gaia DR4 (RA/Dec/mouvement propre/parallaxe) pour la résolution astrométrique et l'identification des étoiles, répartis par magnitude — commencez par le niveau le plus brillant et ajoutez les plus faibles seulement si nécessaire, comme pour l'onglet Bibliothèque spectrale. Le niveau Brillantes alimente en plus l'onglet Explorateur de voisinage 3D. Un niveau qui affiche « Mettre à jour » contient des fichiers Gaia DR3; « Mettre à jour » les remplace par leurs versions DR4.",
+        "Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.": "Cliquez sur « {0} » pour télécharger le groupe Brillantes, qui contient les étoiles de l'Explorateur de voisinage, puis revenez à l'onglet « Explorateur de voisinage ».",
+        'Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.': "Versions de Gaia mélangées installées: {0}. Chaque outil fonctionne toujours, mais les étoiles proches des limites des niveaux peuvent apparaître en double ou manquer. Cliquez sur « Mettre à jour » pour chaque niveau qui l'affiche.",
+        'One updated file is still in use; it replaces the old one the next time SASpro starts.': "Un fichier mis à jour est encore utilisé; il remplacera l'ancien au prochain démarrage de SASpro.",
+        '{0} updated files are still in use; they replace the old ones the next time SASpro starts.': '{0} fichiers mis à jour sont encore utilisés; ils remplaceront les anciens au prochain démarrage de SASpro.',
+        'The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.': "L'explorateur de voisinage lit déjà les niveaux Gaia DR4 installés, rien ne change donc de ce côté.",
+        'The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.': "L'explorateur de voisinage n'affichera alors que les étoiles intégrées visibles à l'œil nu, jusqu'à ce que le groupe Brillantes soit installé ou mis à jour vers Gaia DR4.",
+        'Gaia Local Library': 'Bibliothèque Gaia locale',
+        '\n        <h3 style="color:#8899ee;">Gaia DR3 XP Spectral Library</h3>\n        <p>Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)\n        from Gaia Data Release 3, stored in compact compressed SQLite databases.</p>\n        <p>Gaia DR3 XP spectra cover <b>G ≈ 2.2 to G ≲ 15.0</b>. Stars brighter than G≈2.2 \n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia\'s detectors and \n        have no XP spectra. The brightest sources in this library are stars like Arneb \n        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group \n        represents the practical depth limit of the DR3 dataset at G≈15.</p>\n        <p>Spectra were extracted from the <b>xp_sampled_mean_spectrum</b> table\n        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.</p>': '\n        <h3 style="color:#8899ee;">Bibliothèque spectrale Gaia DR3 XP</h3>\n        <p>Spectres Gaia BP/RP pré-calibrés (336–1020 nm, 343 points, pas de 2 nm)\n        issus de Gaia Data Release 3, stockés dans des bases SQLite compactes et compressées.</p>\n        <p>Les spectres Gaia DR3 XP couvrent <b>G ≈ 2.2 à G ≲ 15.0</b>. Les étoiles plus brillantes que G≈2.2 \n        (Véga, Sirius, Arcturus, Rigel, Bételgeuse, etc.) saturent les détecteurs de Gaia et \n        n\'ont pas de spectre XP. Les sources les plus brillantes de cette bibliothèque sont des étoiles comme Arneb \n        (Alpha Leporis, G=2.55) et Muphrid (Eta Bootis, G=2.56). Le groupe Très faibles \n        représente la limite de profondeur pratique du jeu de données DR3 à G≈15.</p>\n        <p>Les spectres ont été extraits de la table <b>xp_sampled_mean_spectrum</b>\n        du CDN de masse Gaia DR3. GaiaXPy n\'est pas nécessaire — calibrés par le DPAC.</p>',
+        '\n        <h4 style="color:#8899ee;">Lookup priority in SASpro</h4>\n        <ol>\n        <li>Local bulk library (these files) — instant, no network</li>\n        <li>Live download cache (gaia_xp_cache.sqlite)</li>\n        <li>Live Gaia archive — fallback when neither has the source</li>\n        </ol>': '\n        <h4 style="color:#8899ee;">Priorité de recherche dans SASpro</h4>\n        <ol>\n        <li>Bibliothèque locale (ces fichiers) — instantané, sans réseau</li>\n        <li>Cache de téléchargement en direct (gaia_xp_cache.sqlite)</li>\n        <li>Archive Gaia en ligne — repli lorsque aucun des deux ne contient la source</li>\n        </ol>',
+        '\n        <h4 style="color:#8899ee;">Blind Solve Index</h4>\n        <p>The Blind Solve Index tab builds a geometric hash of 4-star patterns\n        ("quads") from the catalogs above, so SASpro can plate-solve an image with\n        <b>no RA/Dec and no field of view</b> — the star pattern alone identifies\n        the field. The layers are <b>built locally</b>; nothing extra is downloaded.</p>\n        <p>Each layer is tied to one angular scale and solves fields roughly 2.5&times;\n        to 8&times; its quad size, so the layers overlap. The Recommended set covers\n        about 20&prime; to 25&deg; fields and needs nothing fainter than G&nbsp;&asymp;&nbsp;13.6,\n        which lives entirely inside <code>gaia_astro_lt15.sqlite</code> from the\n        Bright (G&nbsp;&lt;&nbsp;17) astrometric tier.</p>\n        <p style="color:#a98;">A candidate match is accepted on a Bayesian log-odds\n        test against the catalog, not an RMS threshold: a whole-sky search throws up\n        thousands of coincidences that any RMS gate would wave through.\n        Method after Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>': '\n        <h4 style="color:#8899ee;">Index de résolution à l\'aveugle</h4>\n        <p>L\'onglet Index de résolution à l\'aveugle construit un hachage géométrique de motifs de 4 étoiles\n        ("quads") à partir des catalogues ci-dessus, pour que SASpro puisse résoudre astrométriquement une image\n        <b>sans RA/Dec ni champ de vision</b> — le motif d\'étoiles seul identifie\n        le champ. Les couches sont <b>construites localement</b>; rien de plus n\'est téléchargé.</p>\n        <p>Chaque couche est liée à une échelle angulaire et résout des champs d\'environ 2.5&times;\n        à 8&times; la taille de ses quads, les couches se chevauchent donc. L\'ensemble Recommandé couvre\n        des champs d\'environ 20&prime; à 25&deg; et ne nécessite rien de plus faible que G&nbsp;&asymp;&nbsp;13.6,\n        qui se trouve entièrement dans <code>gaia_astro_lt15.sqlite</code> du\n        niveau astrométrique Brillantes (G&nbsp;&lt;&nbsp;17).</p>\n        <p style="color:#a98;">Une correspondance candidate est acceptée sur un test bayésien de log-odds\n        par rapport au catalogue, et non sur un seuil RMS: une recherche sur tout le ciel produit\n        des milliers de coïncidences qu\'un filtre RMS laisserait passer.\n        Méthode d\'après Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Écrit par Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install': 'Installer',
+    },
+    'AstroSuiteProMainWindow': {
+        'Manage the local Gaia XP spectral and astrometric libraries': 'Gérer les bibliothèques locales spectrale XP et astrométrique de Gaia',
+    },
+    'HelpSupport': {
+        'Gaia Local Library': 'Bibliothèque Gaia locale',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_DR4.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia citations (mission, DR3, DR4) in the library's About, and the plate solver's
+# tooltips name the dialog "Gaia Local Library". Derived from the existing translations.
+_ADDITIONS_2026_12_04_GAIA_CITE = {
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Écrit par Franklin Marek / www.setiastro.com</p>\n        ',
+    },
+    'PlateSolverDialog': {
+        "Identify the field from the star pattern alone — no coordinates and no\nfield of view needed. Build the index on the Gaia Local Library dialog,\nBlind Solve Index tab; it is built from the Gaia data you already have.\n\nTurn this off to fall back to ASTAP's blind solve instead.": "Identifier le champ à partir du seul motif d'étoiles — sans coordonnées ni\nchamp de vue. Construisez l'index dans la boîte de dialogue Bibliothèque Gaia locale,\nonglet Index de résolution en aveugle; il est construit à partir des données Gaia que vous avez déjà.\n\nDésactivez cette option pour revenir plutôt à la résolution en aveugle d'ASTAP.",
+        'Open the Gaia Local Library: download catalogue bands, and build the\nblind-solve quad index from the data you already have.': "Ouvrir la bibliothèque Gaia locale: télécharger des bandes de catalogue et construire\nl'index de quads de résolution en aveugle à partir des données que vous avez déjà.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_CITE.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: NoiseXTerminator Frequency mode sends High-freq/Low-freq OR the four per-band sliders (RC-Astro refuses overlapping denoise options).
+_ADDITIONS_2026_12_04_NXT_SPLIT = {
+    '_NXTPanel': {
+        'Separate intensity and color': 'Séparer intensité et couleur',
+        'Off: High-freq and Low-freq set brightness and color noise together.\nOn: set them separately with the four sliders below.\nRC-Astro takes one set or the other, not both.': "Désactivé: Hautes fréq. et Basses fréq. règlent ensemble le bruit de luminosité et de couleur.\nActivé: réglez-les séparément avec les quatre curseurs ci-dessous.\nRC-Astro accepte l'un ou l'autre jeu, pas les deux.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NXT_SPLIT.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Save Project / Load Project show how many images are done (current images plus undo/redo states).
+_ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
+    'AstroSuiteProMainWindow': {
+        'Saving project: image {0} of {1}': 'Enregistrement du projet: image {0} sur {1}',
+        'Loading project: image {0} of {1}': 'Chargement du projet: image {0} sur {1}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Chunk Size defaults follow the backend (local channel attention): Dark Star 1024, Cosmic Clarity 512; DirectML keeps 512 / 256.
+_ADDITIONS_2026_12_04_CHUNK_DEFAULTS = {
+    'DarkStarConfigDialog': {
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Taille en pixels des tuiles que le modèle traite à la fois. Plus grand = moins de raccords. 1024 par défaut (512 avec DirectML, qui traite au plus 256 quelle que soit la valeur choisie).',
+    },
+    'CosmicClarityDialogPro': {
+        'Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).': "Taille en pixels des tuiles que l'IA traite à la fois. Plus grand = moins de raccords; essayez 128 ou 192 sur les GPU de 4 Go. 512 par défaut (256 avec DirectML, qui traite au plus 256 quelle que soit la valeur choisie).",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_CHUNK_DEFAULTS.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia XP spectral library -> DR4 (G 4-17): Extreme and Maximum Depth groups, MB sizes for small groups, the G < 4 cut, About / Citation (GaiaXPy) / tab texts.
+_ADDITIONS_2026_12_05_GAIA_XP_DR4 = {
+    'GaiaDatabase': {
+        '{0:.0f} MB  ({1} files)': '{0:.0f} Mo  ({1} fichiers)',
+        '{0:.0f} MB  (1 file)': '{0:.0f} Mo  (1 fichier)',
+        "Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.": "Étoiles de référence brillantes de G 4 à G 8, des dizaines de milliers. Les étoiles plus brillantes saturent les détecteurs de Gaia et leurs couleurs XP sont faussées, elles sont donc exclues; Véga, Sirius, Arcturus et Rigel n'ont aucun spectre XP.",
+        'Deep coverage for long-exposure narrowband work.': 'Couverture profonde pour le travail en bande étroite à longue pose.',
+        'Very deep coverage for long-exposure narrowband work.': 'Couverture très profonde pour le travail en bande étroite à longue pose.',
+        'Extreme  (G 15–16)': 'Extrêmes  (G 15–16)',
+        'For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.': "Pour les longues focales et les grands diamètres, quand un champ étroit contient peu d'étoiles plus brillantes. Nouveau avec Gaia DR4.",
+        'Maximum Depth  (G 16–17)': 'Profondeur maximale  (G 16–17)',
+        "The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.": 'La magnitude limite de la bibliothèque, pour les grands diamètres sur des champs étroits. Des spectres XP aussi faibles sont bruités. Nouveau avec Gaia DR4.',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}': 'Couleur vraie: {0:,}/{1:,} étoiles Gaia ont des spectres XP ({2:.0%}). Gris = aucun spectre (la bibliothèque Gaia DR4 XP couvre G≈4–17).{3}',
+    },
+    'SpectrumPopupDialog': {
+        'No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.': 'Aucun spectre XP pour cette étoile dans Gaia {0}. La bibliothèque XP couvre G ≈ 4–17 (DR3: 2.2–15); la plupart des naines du voisinage sont plus faibles.',
+    },
+    'GaiaDatabaseDialog': {
+        'e.g. RR Lyrae, HD 209458, HD 189733…': 'ex. RR Lyrae, HD 209458, HD 189733…',
+        'A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.': "Un nom d'étoile ou un numéro de catalogue, puis Entrée ou « Rechercher ». La bibliothèque Gaia DR4 XP couvre G ≈ 4–17: les étoiles plus brillantes (Véga, Sirius, Mirach) et plus faibles n'y figurent pas.",
+        'Enter Gaia source_id…': 'Saisissez le source_id Gaia…',
+        '\n        <h3 style="color:#8899ee;">Gaia XP Spectral Library</h3>\n        <p>Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from\n        Gaia Data Release 4, stored in compact compressed SQLite databases:\n        154.7 million stars from <b>G 4 to G 17</b>.</p>\n        <p>DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.\n        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:\n        the spectra carry no per-sample errors.</p>\n        <p>Stars brighter than G≈4 saturate Gaia\'s detectors. Their XP colours come out\n        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest\n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The\n        Extreme and Maximum Depth groups (G 15–17) are new with DR4.</p>\n        <p>Groups installed from Gaia DR3 keep working. A group that still holds DR3\n        files shows an <b>Update</b> button, which downloads the DR4 files and swaps\n        each one in as it finishes.</p>': '\n        <h3 style="color:#8899ee;">Bibliothèque spectrale Gaia XP</h3>\n        <p>Spectres Gaia BP/RP calibrés (336–1020 nm, 343 points, pas de 2 nm) issus de Gaia Data Release 4, stockés dans des bases SQLite compactes et compressées: 154,7 millions d\'étoiles de <b>G 4 à G 17</b>.</p>\n        <p>DR4 publie les spectres XP sous forme de coefficients de fonctions de base, calibrés par le DPAC. SASpro les a échantillonnés sur sa grille de longueurs d\'onde avec GaiaXPy 3.0.0, flux seul: les spectres ne portent aucune erreur par échantillon.</p>\n        <p>Les étoiles plus brillantes que G≈4 saturent les détecteurs de Gaia. Leurs couleurs XP sortent trop bleues de 0.06–0.7 mag par rapport à Hipparcos, elles sont donc exclues; les plus brillantes (Véga, Sirius, Arcturus, Rigel, Bételgeuse) n\'ont aucun spectre XP. Les groupes Extrêmes et Profondeur maximale (G 15–17) sont nouveaux avec DR4.</p>\n        <p>Les groupes installés depuis Gaia DR3 continuent de fonctionner. Un groupe qui contient encore des fichiers DR3 affiche un bouton <b>Mettre à jour</b>, qui télécharge les fichiers DR4 et met chacun en place dès qu\'il est terminé.</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, qui a échantillonné les spectres XP de DR4: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Écrit par Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': "Installe les fichiers de la bibliothèque spectrale Gaia DR4 XP pour la calibration des couleurs hors ligne. SASpro les consulte avant d'interroger l'archive Gaia en ligne. Les téléchargements interrompus reprennent automatiquement — cliquez simplement à nouveau sur Installer. Un niveau qui affiche « Mettre à jour » contient des fichiers Gaia DR3; « Mettre à jour » les remplace par leurs versions DR4.",
+        'No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.': 'Aucun spectre trouvé à moins de {0:.0f}" de {1}. Essayez le mode RA/Dec ou directement le source_id. Remarque: les étoiles plus brillantes que G 4 ne sont pas dans la bibliothèque Gaia DR4 XP.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_XP_DR4.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia Local Library rows show MB on disk below 1 GB (was '0.0 GB on disk').
+_ADDITIONS_2026_12_05_GAIA_DISK_MB = {
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} installé  ·  {1:.0f} Mo sur disque  —  cliquez sur « Mettre à jour » pour Gaia {2}: {3}',
+        '{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files': '{0}  ·  {1:.0f} Mo sur disque  ·  {2}/{3} fichiers',
+        'Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume': 'Partiel: {0}/{1} fichiers  ·  {2}{3:.0f} Mo sur disque  —  cliquez sur Installer pour reprendre',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_DISK_MB.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: WIMI Star Spectra: the HTML page (WIMIStarSpectra), its settings dialog (StarSpectraDialog) and the WIMI button / menu / prompts (WIMIDialog).
+_ADDITIONS_2026_12_05_STAR_SPECTRA = {
+    'WIMIStarSpectra': {
+        'Star Spectra': 'Spectres stellaires',
+        'Stars: {0}': 'Étoiles: {0}',
+        'Sort': 'Trier',
+        'Brightness': 'Éclat',
+        'Temperature': 'Température',
+        'Colour (B−V)': 'Couleur (B−V)',
+        'Distance': 'Distance',
+        'Name': 'Nom',
+        'Position in the image': "Position dans l'image",
+        'Search names': 'Rechercher un nom',
+        'Size': 'Taille',
+        'Zoom': 'Zoom',
+        'Lines': 'Raies',
+        'Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.': 'Marque Hβ, [O III], Hα, [S II] et le triplet du Ca II sur les spectres.',
+        'Crosshairs': 'Réticule',
+        'Map': 'Carte',
+        'Compare ({0})': 'Comparer ({0})',
+        'Save JPG': 'Enregistrer en JPG',
+        'Save PNG': 'Enregistrer en PNG',
+        'Save Page': 'Enregistrer la page',
+        'Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.': "Enregistre le collage tel qu'affiché: même ordre, recherche, taille, zoom, raies et réticules, avec la carte si elle est affichée.",
+        'Rendering…': 'Rendu en cours…',
+        'Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.': "Cliquez sur une étoile pour l'ouvrir; ☆ l'épingle pour la comparaison. Survolez une étoile pour la trouver sur la carte, ou cliquez sur un numéro de la carte pour trouver son étoile.",
+        'No star matches the search.': 'Aucune étoile ne correspond à la recherche.',
+        'Pin for Compare': 'Épingler pour comparer',
+        'Unpin': 'Désépingler',
+        'Previous star': 'Étoile précédente',
+        'Next star': 'Étoile suivante',
+        'Close': 'Fermer',
+        'Wavelength (nm)': "Longueur d'onde (nm)",
+        'Flux (W m⁻² nm⁻¹)': 'Flux (W m⁻² nm⁻¹)',
+        'Relative flux': 'Flux relatif',
+        'Gaia source': 'Source Gaia',
+        'Other names': 'Autres noms',
+        'Object type': "Type d'objet",
+        'Spectral type (catalog)': 'Type spectral (catalogue)',
+        'V (from XP)': "V (d'après XP)",
+        'B−V (from XP)': "B−V (d'après XP)",
+        'V−R (from XP)': "V−R (d'après XP)",
+        'Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as > 12,000 K.': "Estimée d'après la couleur B−V de XP (Ballesteros 2012), sans correction du rougissement: les étoiles rougies paraissent donc plus froides. Au-delà d'environ 12\xa0000 K, B−V ne varie plus; les étoiles plus chaudes sont donc seulement indiquées comme > 12\xa0000 K.",
+        'class ≈ {0}': 'classe ≈ {0}',
+        'Parallax': 'Parallaxe',
+        '{0} ly': '{0} al',
+        'RA, Dec': 'AD, Déc',
+        'Spectrum peak': 'Pic du spectre',
+        'Match': 'Correspondance',
+        '{0}″ from the search result': 'à {0}″ du résultat de la recherche',
+        'Gaia XP colour': 'Couleur Gaia XP',
+        'The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.': "La couleur du spectre XP telle que l'œil la perçoit (CIE 1931, sRGB, sans la luminosité), à comparer avec l'étoile dans l'image.",
+        'Open in SIMBAD': 'Ouvrir dans SIMBAD',
+        'Scale': 'Échelle',
+        'Peak = 1': 'Pic = 1',
+        '1 at 550 nm': '1 à 550 nm',
+        'Flux': 'Flux',
+        'Clear': 'Vider',
+        'Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.': "Spectres: ESA/Gaia/DPAC, spectres XP échantillonnés de {0}. Les températures sont estimées d'après les couleurs XP.",
+        'Made with Seti Astro Suite Pro · www.setiastro.com': 'Réalisé avec Seti Astro Suite Pro · www.setiastro.com',
+    },
+    'StarSpectraDialog': {
+        'Star Spectra': 'Spectres stellaires',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.": 'La vignette de chaque étoile tirée de cette image, à côté de son spectre Gaia XP, sur une page de votre navigateur web. La page trie et recherche les étoiles, en ouvre une en grand, compare les spectres et enregistre le collage en JPG ou PNG.',
+        'Stars in the search results': 'Étoiles des résultats de recherche',
+        'Brightest Gaia XP stars in the image': "Étoiles Gaia XP les plus brillantes de l'image",
+        'Stars in the search results: the stars the search named that have an XP spectrum.\nBrightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.\nThe library holds stars down to about G 17 (G 15 in a Gaia DR3 library).': "Étoiles des résultats de recherche: les étoiles nommées par la recherche qui ont un spectre XP.\nLes plus brillantes: toutes les étoiles de la bibliothèque XP situées dans l'image, les plus brillantes d'abord; celles trouvées par la recherche gardent leur nom.\nLa bibliothèque contient les étoiles jusqu'à environ G 17 (G 15 dans une bibliothèque Gaia DR3).",
+        'The brightest stars are kept when there are more.': "S'il y en a davantage, les étoiles les plus brillantes sont conservées.",
+        'Stars:': 'Étoiles:',
+        'At most:': 'Au maximum:',
+        'Open Page': 'Ouvrir la page',
+        'Run Search first.': "Lancez d'abord Rechercher.",
+    },
+    'WIMIDialog': {
+        'Star Spectra': 'Spectres stellaires',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.": 'La vignette de chaque étoile tirée de cette image, à côté de son spectre Gaia XP, sur une page de votre navigateur web qui les trie, les compare et enregistre le collage en JPG ou PNG. Nécessite une image résolue astrométriquement et la bibliothèque Gaia XP.',
+        'Star Spectra Collage…': 'Collage des spectres stellaires…',
+        'Status: Star Spectra opened in your web browser.': 'État: Spectres stellaires ouverts dans votre navigateur web.',
+        'Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.': "« Spectres stellaires » affiche le spectre Gaia XP de chaque étoile, mais aucune bibliothèque Gaia XP n'est installée.",
+        'No star in the installed Gaia XP library lies inside this image.': 'Aucune étoile de la bibliothèque Gaia XP installée ne se trouve dans cette image.',
+        'None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).': "Aucune des étoiles des résultats de recherche n'a de spectre dans la bibliothèque Gaia XP installée, qui contient les étoiles jusqu'à environ G 17 (G 15 dans une bibliothèque Gaia DR3).",
+        'The Star Spectra page could not be made: {0}': "La page des spectres stellaires n'a pas pu être créée: {0}",
+        'Show the Brightest Stars': 'Afficher les étoiles les plus brillantes',
+        'Shows the brightest Gaia XP stars in the image instead, named where the search found them.': "Affiche à la place les étoiles Gaia XP les plus brillantes de l'image, nommées là où la recherche les a trouvées.",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Star Spectra dialog Cancel button (set explicitly; Qt's own qtbase translations aren't loaded).
+_ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL = {
+    'StarSpectraDialog': {
+        'Cancel': 'Annuler',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: V2.2 sweep - Object SNR message titles (zh/ja/hi/ar) split from the plot title 'Object SNR by channel' (kept English there: matplotlib font); Huber hint (ru/sw).
+_ADDITIONS_2026_12_05_SNR_TITLE = {
+    'SNRToolDialog': {
+        'Object SNR by channel': "SNR de l'objet par canal",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
+    TRANSLATIONS_FR.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

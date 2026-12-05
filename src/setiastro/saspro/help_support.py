@@ -112,7 +112,7 @@ _DOC_TITLES: dict[str, str] = {
     "glimr": QT_TRANSLATE_NOOP("HelpSupport", "GLIMR — Galaxy Isophote Modeler"),
     "star_spikes": QT_TRANSLATE_NOOP("HelpSupport", "Diffraction Spikes"),
     "finder_chart": QT_TRANSLATE_NOOP("HelpSupport", "Finder Chart"),
-    "gaia_database": QT_TRANSLATE_NOOP("HelpSupport", "Gaia DR3 Library"),
+    "gaia_database": QT_TRANSLATE_NOOP("HelpSupport", "Gaia Local Library"),
     "whats_in_my_sky": QT_TRANSLATE_NOOP("HelpSupport", "What's In My Sky"),
     "mask_creation": QT_TRANSLATE_NOOP("HelpSupport", "Mask Creation"),
     "function_bundles": QT_TRANSLATE_NOOP("HelpSupport", "Function Bundles"),

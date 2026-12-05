@@ -28,7 +28,7 @@ p { margin: 6px 0; }
 <h1>What's In My Image</h1>
 
 <div class="hero">
-<b>The exploration tool for the science in your image.</b> Load a plate-solved astronomical image (or let SASpro solve it), search the whole frame or a region you draw, and WIMI asks SIMBAD, the catalogs installed with SASpro, dozens of online catalogs (NED, VizieR, IRSA, MAST, HEASARC and more), your local Gaia library, and a local minor-body catalog to identify every object in the field — galaxies, stars, planetary nebulae, HII regions, asteroids, comets, HST footprints, SDSS spectroscopic redshifts, GLADE+ distances, and the rest. Then the real science starts: a <b>3D distance model</b> that places every object in RA/Dec/distance space on the image plane, a <b>Hertzsprung-Russell diagram</b> built from Gaia XP synthetic photometry with Curtis 2020 Teff, a <b>collage</b> of 128×128 cutouts of every object labeled with its physical properties, and an 11-column results tree beside a card for the selected object with SIMBAD, NED, Telescopius and Aladin links.
+<b>The exploration tool for the science in your image.</b> Load a plate-solved astronomical image (or let SASpro solve it), search the whole frame or a region you draw, and WIMI asks SIMBAD, the catalogs installed with SASpro, dozens of online catalogs (NED, VizieR, IRSA, MAST, HEASARC and more), your local Gaia library, and a local minor-body catalog to identify every object in the field — galaxies, stars, planetary nebulae, HII regions, asteroids, comets, HST footprints, SDSS spectroscopic redshifts, GLADE+ distances, and the rest. Then the real science starts: a <b>3D distance model</b> that places every object in RA/Dec/distance space on the image plane, a <b>Hertzsprung-Russell diagram</b> built from Gaia XP synthetic photometry with Curtis 2020 Teff, a <b>Star Spectra</b> page that puts each star's cutout beside its Gaia XP spectrum, a <b>collage</b> of 128×128 cutouts of every object labeled with its physical properties, and an 11-column results tree beside a card for the selected object with SIMBAD, NED, Telescopius and Aladin links.
 </div>
 
 <div class="pub">
@@ -37,7 +37,7 @@ p { margin: 6px 0; }
 
 <h2>1. The layout</h2>
 <ul>
-<li><b>Toolbar</b> (across the top) — Load Image File, Load from View, AutoStretch; zoom in, zoom out, 1:1, fit, and the crosshair toggle (off/thin/gap/rings); <b>Sky Chart</b> (draws the sky chart over the image; its arrow picks the layers); <b>Export</b> (Save Annotated Image, Push Annotated to View, Save Collage of Objects, Save Results as CSV, Save Plate Solved Fits, Copy RA/Dec to Clipboard); 3D Distance Model, H-R Diagram, Legend; Settings and Reset at the right.</li>
+<li><b>Toolbar</b> (across the top) — Load Image File, Load from View, AutoStretch; zoom in, zoom out, 1:1, fit, and the crosshair toggle (off/thin/gap/rings); <b>Sky Chart</b> (draws the sky chart over the image; its arrow picks the layers); <b>Export</b> (Save Annotated Image, Push Annotated to View, Save Collage of Objects, Star Spectra Collage, Save Results as CSV, Save Plate Solved Fits, Copy RA/Dec to Clipboard); 3D Distance Model, H-R Diagram, Star Spectra, Legend; Settings and Reset at the right.</li>
 <li><b>Sidebar</b> (left) — the Community Atlas banner, then three tabs. <b>Search</b>: Search in (Whole image / Region), the Search button, Deep Search with its ⋯ catalog-list button, the local-Gaia and magnitude-limit options, progress with Stop, the status line, the Display options (Show Object Names, Show Active Object Name, Show Visible Objects Only, Clear Results) and the MAST search under Observations. <b>Object Types</b>: the OTYPE filter tree with Toggle All, Save List and Load List. <b>Minor Bodies</b>: the asteroid and comet search. Under the tabs: the RA/Dec/orientation readout and the mini-preview with its draggable green viewport box.</li>
 <li><b>Catalog list</b> (opened by ⋯ beside Deep Search) — every catalog Deep Search can ask, grouped, with ready-made sets and, after a search, how many objects each one returned.</li>
 <li><b>Center</b> — the main image preview with Show Annotation Tools and the hidden annotation toolbox under it, and below it the results: the Objects Found count, a filter box, and the results tree with 11 sortable columns.</li>
@@ -137,7 +137,7 @@ p { margin: 6px 0; }
 <li><b>Zoom to Object</b> — resets to 1:1, pads the scene so edge objects can center, and centers on the pixel.</li>
 <li><b>Copy RA/Dec</b> (on the image) — the object's position to the clipboard.</li>
 <li><b>Copy Object Information</b> — RA, Dec, name, diameter, type to clipboard.</li>
-<li><b>View Gaia XP Spectrum</b> — opens the Gaia spectral viewer with the nearest XP source (3″ cone). Requires an installed Gaia XP library band.</li>
+<li><b>View Gaia XP Spectrum</b> — opens the Gaia spectral viewer with the nearest XP source (3″ cone). Stars brighter than G 4 work without any library: their Gaia DR4 spectra come with SASpro (display only; their colours run too blue for photometry, so the H-R diagram keeps SIMBAD's colours for them). Fainter stars need an installed Gaia XP library band.</li>
 <li><b>Delete Object</b> (on the image) — removes this object from results and the marker from the image. Doesn't touch the catalog. In the tree, select rows and press Delete.</li>
 </ul>
 
@@ -189,10 +189,38 @@ p { margin: 6px 0; }
 
 <p>The 3D CMD view adds the distance dimension. Faint reference planes at round distances help orient. Rotate it to see cluster membership — a true cluster shows as a tight 2D sheet in B-V/M_V at a single Z, while field stars scatter in distance.</p>
 
-<h2>15. Save Collage of Objects</h2>
+<h2>15. Star Spectra</h2>
+<p><b>Star Spectra</b> (toolbar, or <b>Export → Star Spectra Collage…</b>) puts each star's cutout from your image beside its Gaia XP spectrum, on a page in your web browser: how the star looks in your data, next to the light Gaia measured from it between 336 and 1020 nm. It needs a plate-solved image and an installed Gaia XP library band (see the Gaia Library docs); the stars brighter than G 4 that come with SASpro are included too. Where <b>View Gaia XP Spectrum</b> (section 10) shows one star, Star Spectra shows the whole field at once.</p>
+<p>The dialog asks which stars, and how many:</p>
+<ul>
+<li><b>Stars</b> — <i>Stars in the search results</i>: the stars Search or Deep Search named that have an XP spectrum (run a search first). <i>Brightest Gaia XP stars in the image</i>: every library star inside the frame, brightest first; the ones the search found still carry their names. The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</li>
+<li><b>At most</b> — 1 to 500 stars (100 by default). The brightest are kept when there are more.</li>
+</ul>
+<p>Click <b>Open Page</b>. Both choices are remembered. If none of the search results has a spectrum (a field of faint galaxies, say), WIMI offers to show the brightest stars instead.</p>
+
+<h3>The page</h3>
+<ul>
+<li><b>Cards</b> — one per star, numbered by brightness: the 128×128 cutout with a crosshair, its spectrum beside it (peak = 1), a colour swatch, the name, and a line with G, the catalog spectral type, the temperature and the distance when they are known. Hover a name to see the star's other names.</li>
+<li><b>Sort</b> — Brightness, Temperature (hottest first), Colour (B−V), Distance, Name, or Position in the image (top to bottom in six bands, left to right within each). <b>Search names</b> keeps only stars whose name, other names, Gaia source ID, spectral type or object type contain the text; press <code>/</code> to jump to it.</li>
+<li><b>Size</b> sets the card size; <b>Zoom</b> magnifies the middle of each cutout up to 4× for small stars. <b>Lines</b> marks Hβ, [O III], Hα, [S II] and the Ca II triplet on every spectrum; <b>Crosshairs</b> shows or hides the cutout crosshairs.</li>
+<li><b>Map</b> — the whole image with each star's number on it. Hover a card to find its star on the map, or hover a number to find its card; click a number to scroll to the card, double-click it to open the star.</li>
+<li><b>One star, full size</b> — click a card. The spectrum is drawn in physical flux (W m⁻² nm⁻¹) with its error band; hover it to read the flux at any wavelength. Beside it: the Gaia source, other names, the SIMBAD object type and catalog spectral type, G, then V, B−V and V−R synthesized from the XP spectrum, the estimated temperature and class, parallax and distance, RA/Dec, the position in the image, the wavelength where the spectrum peaks, how far the search result lay from the Gaia star, and an <b>Open in SIMBAD</b> link. The arrow keys step through the stars in the current order and search; Esc closes.</li>
+<li><b>Compare</b> — ☆ on a card (or <b>Pin for Compare</b> in the full-size view) pins a star; <b>Compare (n)</b> overlays the pinned spectra in different colours, scaled <i>Peak = 1</i>, <i>1 at 550 nm</i>, or as <i>Flux</i>. Click a name in the legend to unpin it; <b>Clear</b> unpins them all.</li>
+<li><b>Save JPG / Save PNG</b> — the collage exactly as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown. <b>Save Page</b> saves the page itself as one self-contained HTML file. It needs no network and no SASpro, so it can be mailed or archived.</li>
+</ul>
+
+<div class="tip">
+<b>The cutouts are the image as WIMI shows it.</b> Turn on AutoStretch before opening the page if the image is linear, or the stars will be dark. The page opens from a temporary file, so use <b>Save Page</b> to keep it. The swatch beside each name is the colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), for comparing with the star's colour in your image.
+</div>
+
+<div class="science">
+<b>Reading the spectra.</b> Hot stars peak in the blue and fall toward the red; cool stars rise into the red and near-infrared, and the coolest show broad molecular dips. Hβ and Hα absorption is strongest in A stars, and the Ca II triplet near 850 nm stands out in cool stars. XP spectra are low resolution (sampled every 2 nm, with a resolving power of only about 30 to 100), so lines show as broad shallow dips, never sharp lines. Temperatures are estimates from the colour with no reddening correction, so a reddened star reads cooler than it is; above about 12,000 K the colour stops changing, so hotter stars show as "&gt; 12,000 K". See 22.17 for how stars are matched and the numbers derived.
+</div>
+
+<h2>16. Save Collage of Objects</h2>
 <p><b>Export → Save Collage of Objects…</b> writes a grid of 128×128 pixel cutouts, one per object, each labeled with your choice of: Name, RA, Dec, Short Type, Long Type, Redshift, Parallax, Distance. Checkboxes let you pick which fields to show, and the vertical spacing between patches is computed from the field count so text never overlaps. Rendered by PIL as a PNG/JPEG/TIFF ready for publication, a talk, or just a personal keepsake of "look what's in this frame".</p>
 
-<h2>16. Annotations</h2>
+<h2>17. Annotations</h2>
 <p>Click <b>Show Annotation Tools</b> (under the image) to reveal the annotation toolbox: Draw Ellipse, Freehand (Lasso), Draw Rectangle, Draw Arrow, Place Celestial Compass, Add Text, plus Select Color, Select Font, Undo, Clear Annotations, and Delete Selected Items (which removes the selected result rows, not drawings).</p>
 <div class="keys">
 <b>Modifier keys drive annotation input</b> (Cmd and Option instead of Ctrl and Alt on a Mac). Pick a tool, then Ctrl+drag to draw an ellipse, rectangle, arrow (its head is where you let go) or freehand line, or Ctrl+click to place text or the compass. Alt+drag measures a celestial distance: press at one point, let go at the other, and WIMI draws a green dashed line with a label showing the angular distance in degrees:arcminutes:arcseconds. Shift+drag still draws the search circle. Drag on empty space to pan.
@@ -202,13 +230,13 @@ p { margin: 6px 0; }
 
 <p><b>Export → Push Annotated to View</b> sends the fully annotated image back into SASpro's document system as a new view, so you can save it in any supported format, apply further processing, or push to a project. <b>Export → Save Annotated Image…</b> writes a PNG/JPEG/TIFF file directly (full or cropped to current viewport). Both exclude the search circle from the output.</p>
 
-<h2>17. Save Plate Solved FITS</h2>
+<h2>18. Save Plate Solved FITS</h2>
 <p><b>Export → Save Plate Solved Fits…</b> writes a FITS file with the current WCS header merged into the original. Choose 8-bit, 16-bit, or 32-bit float. Color is preserved in the correct (plane, y, x) axis order. This is the fastest way to turn a loaded JPEG with a successful blind solve into a FITS that other astronomy software can consume.</p>
 
-<h2>18. Community Atlas banner</h2>
+<h2>19. Community Atlas banner</h2>
 <p>Right after a successful WCS load, WIMI fetches the Seti Astro Community Atlas footprint catalog in the background. If any published image overlaps your field, a green banner appears in the left panel: "🌌 N community images overlap this field". Click <b>View in Sky Atlas →</b> to open the atlas at your image's center RA/Dec. Context before you publish: see who else has imaged this region, at what depth, and whether your frame adds something new.</p>
 
-<h2>19. Workflow recipes</h2>
+<h2>20. Workflow recipes</h2>
 
 <div class="workflow">
 <b>First light on a new target.</b> Load the image. Wait for auto-solve to finish (status line). Leave Search in on Whole image, or Shift+drag a circle around your main subject. Pick a reasonable OTYPE filter set in the Object Types tab (defaults are fine). Click Search. The tree populates with everything in your frame. Click the brightest unknown to read its card, or double-click it to open its SIMBAD page.
@@ -227,6 +255,10 @@ p { margin: 6px 0; }
 </div>
 
 <div class="workflow">
+<b>See your stars' spectra.</b> Install a Gaia XP library band. Load the image and turn on AutoStretch. Click Search. Click Star Spectra, keep "Stars in the search results", and click Open Page. Sort by Temperature to run from the hottest stars to the coolest, tick Lines to see the Balmer lines, and pin a hot, a Sun-like and a cool star for Compare. Save JPG for a one-image summary of the stars in your frame, or Save Page to keep the whole explorable page.
+</div>
+
+<div class="workflow">
 <b>Scientific collage for a paper.</b> Search, then Deep Search the field. Enable Show Object Names. Export → Save Annotated Image (Full). Export → Save Collage of Objects with Name + Distance + Type + Redshift. Export → Save Results as CSV. You now have four publication-ready artifacts: the annotated image, the collage, the data table, and the WCS-stamped FITS. Add a 3D Distance Model HTML as supplementary material.
 </div>
 
@@ -242,7 +274,7 @@ p { margin: 6px 0; }
 <b>Already published?</b> Watch the Community Atlas banner after plate solve. If it says "3 community images overlap this field", open the atlas and look — maybe someone's covered this same region at your telescope's depth and you can learn from their approach. Also click Search M.A.S.T Database to see if HST or JWST has covered it (and at what wavelength) before planning a long integration.
 </div>
 
-<h2>20. Credits</h2>
+<h2>21. Credits</h2>
 <div class="credit">
 Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro Suite</a>.<br><br>
 
@@ -253,6 +285,8 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 
 <b>Gaia synthetic photometry.</b> Johnson B/V filter curves after Bessell (1990), tabulated on a 1-Å grid. Gaia BP/RP effective passbands from the Gaia DR3 revised calibration. Color→Teff via Curtis et al. (2020) for Gaia BP-RP and Ballesteros (2012) for Johnson B-V. Blackbody fit uses standard Planck optics constants and a bounded scalar minimizer. Blackbody-color conversion follows the Tanner Helland sRGB approximation.<br><br>
 
+<b>Star Spectra.</b> Spectra from ESA/Gaia/DPAC, Gaia XP sampled spectra (DR4, or DR3 in a library installed earlier). Spectrum colours from the CIE 1931 colour-matching functions. The page is plain HTML and canvas with no outside libraries.<br><br>
+
 <b>Image &amp; astronomy stack.</b> <b>astropy</b> (Astropy Collaboration et al.), <b>astroquery</b>, <b>reproject</b>, <b>SEP</b> (Barbary 2016, Bertin &amp; Arnouts 1996), <b>photutils</b>, <b>scikit-image</b>, <b>numpy</b>, <b>scipy</b>, <b>OpenCV</b>, <b>pandas</b>. 3D plots via <b>Plotly</b>. Collage rendering via <b>Pillow</b>. Qt rendering via <b>PyQt6</b> with a custom <code>MarkerLayer</code> graphics item for scalable marker rendering.<br><br>
 
 <b>Reference image.</b> The default H-R diagram background is the public-domain ESO ESA/Richard Powell schematic. The Seti Astro Community Atlas is maintained at <code>setiastro-atlas</code> on Backblaze B2.
@@ -260,7 +294,7 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 
 <h2 style="margin-top:28px;">Technical details</h2>
 
-<h3>21.1. Comoving distance (ΛCDM cosmology)</h3>
+<h3>22.1. Comoving distance (ΛCDM cosmology)</h3>
 <p>For every object with a redshift z, WIMI computes a comoving distance via numerical integration of the Friedmann equation. Standard cosmology constants: H₀ = 69.6 km/s/Mpc, Ω_M = 0.286, Ω_Λ = 0.714, Ω_R from the radiation density, Ω_K the curvature closure:</p>
 <div class="matheq-hero">\Omega_R = 4.165 \times 10^{-5} / (H_0/100)^2</div>
 <div class="matheq-hero">\Omega_K = 1 - \Omega_M - \Omega_\Lambda - \Omega_R</div>
@@ -271,7 +305,7 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <div class="matheq-hero">D_{\mathrm{CMR}} = \frac{c}{H_0} \int_{a_z}^{1} \frac{da}{a \cdot \dot{a}(a)}</div>
 <p>Final conversion from Mpc to Gly via the factor 3.262 × 10⁻³. Negative z (blueshift from peculiar motion) returns None — comoving distance isn't meaningful there, so these objects omit the distance column rather than fold the sign away with abs().</p>
 
-<h3>21.2. Parallax to distance and absolute magnitude</h3>
+<h3>22.2. Parallax to distance and absolute magnitude</h3>
 <p>Standard astrometric distance from parallax ϖ in milliarcseconds, converted to parsecs and then to light-years:</p>
 <div class="matheq-hero">d_{\mathrm{pc}} = 1000 / \varpi_{\mathrm{mas}}</div>
 <div class="matheq-hero">d_{\mathrm{ly}} = d_{\mathrm{pc}} \cdot 3.2616</div>
@@ -279,7 +313,7 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <div class="matheq-hero">M = m - 5(\log_{10} d_{\mathrm{pc}} - 1)</div>
 <p>Used for the H-R diagram vertical axis. Vmag comes from the catalog where available (SIMBAD) or falls back to Gaia G as approximate V. WIMI never uses the Gaia G from an XP source as its V — only catalog V — because XP-synthesized B and V come from the spectrum consistently and mixing them with catalog G would introduce zero-point offsets.</p>
 
-<h3>21.3. WCS orientation and parity</h3>
+<h3>22.3. WCS orientation and parity</h3>
 <p>Image rotation is extracted from the CD matrix:</p>
 <div class="matheq-hero">\theta = \mathrm{atan2}(-\mathrm{CD}_{1,2},\, \mathrm{CD}_{1,1})</div>
 <p>with fallback to the PC matrix + CDELT if CD is absent. Parity (whether the image is flipped) is determined by the sign of the CD determinant:</p>
@@ -289,26 +323,26 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <div class="matheq-hero">\mathrm{pixscale} = \overline{|\mathrm{CD}|} \cdot 3600\ \mathrm{arcsec/px}</div>
 <p>computed from <code>astropy.wcs.utils.proj_plane_pixel_scales</code>, with a CD-matrix magnitude fallback.</p>
 
-<h3>21.4. WCS header sanitization</h3>
+<h3>22.4. WCS header sanitization</h3>
 <p>Headers written by other tools (and especially headers that survived a round-trip through text pickling) sometimes have numeric values stored as strings, SIP orders missing their partner, or stray <code>=</code> characters leaked from bad card parsing. WIMI's <code>_sanitize_wcs_header</code> normalizes the header by: coercing <code>NAXIS</code>, <code>A_ORDER</code>, <code>B_ORDER</code>, <code>AP_ORDER</code>, <code>BP_ORDER</code> to integers; coercing CD, PC, CDELT, CRVAL, CRPIX, CROTA, EQUINOX, EPOCH, LONPOLE, LATPOLE to floats; mirroring <code>A_ORDER</code> to <code>B_ORDER</code> if only one is present; dropping all SIP coefficients (and the <code>-SIP</code> suffix from CTYPE) if the SIP polynomial orders are still inconsistent after mirroring. The result is a header that <code>astropy.wcs.WCS</code> can always load, even when distortion is quietly turned off because it was malformed.</p>
 
-<h3>21.5. The SIMBAD query</h3>
+<h3>22.5. The SIMBAD query</h3>
 <p>WIMI asks SIMBAD's TAP service with one ADQL query that joins BASIC with the flux table:</p>
 <ul>
 <li><code>SELECT TOP n b.main_id, b.ra, b.dec, b.otype, b.sp_type, b.plx_value, b.rvz_redshift, b.galdim_majaxis, b.galdim_minaxis, b.galdim_angle, f.B, f.V, f.G FROM basic AS b LEFT JOIN allfluxes AS f ON f.oidref = b.oid WHERE CONTAINS(POINT('ICRS', b.ra, b.dec), CIRCLE('ICRS', ra, dec, radius)) = 1</code>, plus <code>AND b.otype IN (...)</code> with the ticked object types. <i>n</i> is the catalog list's Rows per catalog.</li>
 </ul>
 <p>The magnitude shown is V, else G, else B. A row with a positive parallax keeps the parallax and drops the redshift; without one, the redshift is kept. That is why a Vega-like star carries a parallax, spectral type and B/V in the tree while a Virgo cluster galaxy carries a redshift and angular size. The query goes to the current SIMBAD server and then its mirrors until one answers.</p>
 
-<h3>21.6. Cross-matching the catalogs</h3>
+<h3>22.6. Cross-matching the catalogs</h3>
 <p>Search and Deep Search merge every catalog's answers into one row per object. Catalogs are taken one at a time, best first (SIMBAD, OpenNGC, ...): the first gives a row its name and values, later ones fill what it lacks and add their names to the row's other names and Catalogs column. Two answers are the same object when they share an identifier (OpenNGC cross-IDs, HyperLEDA alternate names, NED and SIMBAD main IDs, ...) and lie within a few arcminutes, or when their positions agree within what both catalogs' positions allow (plus a tenth of the size for two extended objects of one kind) and their kinds are compatible: a foreground star never swallows the galaxy behind it, while an X-ray or radio source joins the object it sits on. A catalog never lists one object twice, so each catalog is matched only against the rows before it, with one KD-tree per catalog.</p>
 
-<h3>21.7. Local Gaia augment</h3>
-<p>With "Augment search with local Gaia" ticked, WIMI pulls every Gaia source in a bounding box around the search circle (dec-aware RA span) from the local astrometric library, keeps those inside the circle, brightest first up to Rows per catalog, and hands them to the cross-match (21.6) as one more catalog, after SIMBAD and the installed catalogs. A Gaia star at the position of a star already found merges into that row; the rest are added as <code>GaiaLocal</code> rows with parallax, G mag, and derived absolute G where parallax > 0.1 mas.</p>
+<h3>22.7. Local Gaia augment</h3>
+<p>With "Augment search with local Gaia" ticked, WIMI pulls every Gaia source in a bounding box around the search circle (dec-aware RA span) from the local astrometric library, keeps those inside the circle, brightest first up to Rows per catalog, and hands them to the cross-match (22.6) as one more catalog, after SIMBAD and the installed catalogs. A Gaia star at the position of a star already found merges into that row; the rest are added as <code>GaiaLocal</code> rows with parallax, G mag, and derived absolute G where parallax > 0.1 mas.</p>
 
-<h3>21.8. Minor-body ephemerides via Skyfield</h3>
+<h3>22.8. Minor-body ephemerides via Skyfield</h3>
 <p>The minor-body SQLite catalog contains orbital elements for ~1.4M asteroids and ~4,000 comets. For each candidate, WIMI's <code>MinorBodyCatalog.compute_positions_astropy</code> propagates its elements to the observation JD and returns topocentric RA/Dec. Then a cone test against the search center + radius keeps only those in the frame. The time offset from the UI is applied as a <code>timedelta</code> before conversion to JD, so a user-tweaked midpoint propagates to all computed positions. A background-threaded worker (<code>MinorBodySearchWorker</code>) runs the whole computation off the UI thread with a progress dialog.</p>
 
-<h3>21.9. Gaia XP synthetic photometry</h3>
+<h3>22.9. Gaia XP synthetic photometry</h3>
 <p>Johnson B and V from an XP flux spectrum uses the ratio of filter integrals — the multiplicative zero-point cancels, so only an empirical constant anchors the color to the Johnson system:</p>
 <div class="matheq-hero">\langle f \rangle_T = \frac{\int f(\lambda) T(\lambda)\, d\lambda}{\int T(\lambda)\, d\lambda}</div>
 <div class="matheq-hero">B-V = -2.5 \log_{10}\left( \frac{\int f(\lambda) T_B(\lambda)\, d\lambda}{\int f(\lambda) T_V(\lambda)\, d\lambda} \right) + 0.09</div>
@@ -317,7 +351,7 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <div class="matheq-hero">BP-RP = -2.5 \log_{10}(f_{BP}/f_{RP}) + 0.05</div>
 <p>BP-RP is preferred when available because Curtis 2020 is calibrated against it. B-V is kept as a fallback for catalog stars without XP.</p>
 
-<h3>21.10. Color-to-Teff relations</h3>
+<h3>22.10. Color-to-Teff relations</h3>
 <p>Two independent relations, each clamped to its calibrated domain so values outside return None:</p>
 <p><b>Curtis et al. (2020)</b> — 7th-order polynomial in Gaia (BP-RP)₀, valid 0.55 &lt; BP-RP &lt; 3.20 (Teff from 3070 to 6470 K, ~50 K precision):</p>
 <div class="matheq-hero">T_{\mathrm{eff}} = \sum_{i=0}^{7} c_i \cdot (BP-RP)^i</div>
@@ -326,7 +360,7 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <div class="matheq-hero">T_{\mathrm{eff}} = 4600 \left( \frac{1}{0.92(B-V) + 1.7} + \frac{1}{0.92(B-V) + 0.62} \right)</div>
 <p>Has a pole near B-V ≈ −0.674 that inflates Teff to garbage. Clamp: −0.50 ≤ B-V ≤ 2.00, and Teff ceiling 60,000 K (hotter than any real O/WR star). Outside those bounds the function returns None and the star is dropped rather than plotted with a nonsense temperature.</p>
 
-<h3>21.11. Blackbody Planck fit</h3>
+<h3>22.11. Blackbody Planck fit</h3>
 <p>The best Teff estimator is a direct Planck fit to the XP continuum (restricted to 4000–8000 Å to avoid XP edge noise):</p>
 <div class="matheq-hero">B_\lambda(T) = \frac{2hc^2}{\lambda^5} \cdot \frac{1}{\exp(hc/\lambda k T) - 1}</div>
 <p>Both the measured flux and the model Planck are normalized to their maximum before comparison (so the fit is scale-independent), then:</p>
@@ -335,16 +369,16 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <p><b>Outlier flagging</b>: if the blackbody Teff and the color Teff disagree by more than a factor of 2, the star is marked as an outlier. Carbon stars (with strong C₂ Swan bands pulling the Planck fit cooler than the color suggests), emission-line stars, and peculiar atmospheres all trigger this:</p>
 <div class="matheq-hero">\mathrm{outlier\ if}\ T_{\mathrm{BB}} / T_{B-V} < 0.5\ \mathrm{or}\ > 2.0</div>
 
-<h3>21.12. HR radius iso-lines</h3>
+<h3>22.12. HR radius iso-lines</h3>
 <p>The gray dashed curves on the H-R diagram at R = 0.01, 0.1, 1, 10, 100, 1000 R_⊙ come from Stefan-Boltzmann:</p>
 <div class="matheq-hero">L = R^2 \cdot (T/T_\odot)^4</div>
 <div class="matheq-hero">M_V = 4.83 - 2.5 \log_{10} L</div>
 <p>with M_V,⊙ = 4.83 as the Sun's absolute magnitude and T_⊙ = 5772 K. These let you read a star's size directly from the diagram: a star on the R = 10 R_⊙ line is 10× the solar radius regardless of where it sits along the main sequence or giant branch.</p>
 
-<h3>21.13. Spectral class from Teff; Tanner Helland sRGB</h3>
+<h3>22.13. Spectral class from Teff; Tanner Helland sRGB</h3>
 <p>Spectral class assignment is the classical O/B/A/F/G/K/M split by Teff: O ≥ 30,000 K, B ≥ 10,000 K, A ≥ 7,500 K, F ≥ 6,000 K, G ≥ 5,200 K, K ≥ 3,700 K, M below. Each class gets a distinctive color (blue-white for O/B through orange-red for M) used in "Spectral class" color mode. "Realistic" color mode uses the Tanner Helland piecewise-approximation blackbody-to-sRGB formulas: Red is 255 for T ≤ 6600 K and drops as a power of (T−60) above; Green ramps logarithmically through G/K temperatures; Blue is 0 for T ≤ 1900 K, logarithmic from 1900 to 6600 K, and 255 above. Clamped to [0, 255] and emitted as a CSS <code>rgb()</code> string.</p>
 
-<h3>21.14. The MarkerLayer</h3>
+<h3>22.14. The MarkerLayer</h3>
 <p>Rather than adding thousands of individual QGraphicsItems to the scene (which collapses pan performance), WIMI uses a single <code>MarkerLayer</code> item that bakes every marker into one paint call. Internals:</p>
 <ul>
 <li><b>Grid index</b> — markers are bucketed into 64×64 pixel cells. <code>paint()</code> only iterates cells whose bounding rect intersects the exposed region, so a zoomed-in view with 10,000 markers only processes the ~50 visible per frame.</li>
@@ -362,14 +396,21 @@ Simbad astronomical database and VizieR catalogs operated by the Centre de Donn�
 <li><b>Selection highlight</b> — the selected object draws in green instead of its category color. Changing the selection calls <code>update()</code> rather than re-adding items, so it's instant.</li>
 </ul>
 
-<h3>21.15. Haversine angular distance</h3>
+<h3>22.15. Haversine angular distance</h3>
 <p>The Alt+drag measurement tool computes angular distance between two sky points via the haversine formula, which is numerically stable for small separations where the law-of-cosines form loses precision:</p>
 <div class="matheq-hero">a = \sin^2(\Delta\delta/2) + \cos\delta_1 \cos\delta_2 \sin^2(\Delta\alpha/2)</div>
 <div class="matheq-hero">c = 2 \cdot \mathrm{atan2}(\sqrt{a},\, \sqrt{1-a})</div>
 <p>Result in degrees, formatted as D° MM' SS.ss″ for the label on the measurement line.</p>
 
-<h3>21.16. Community Atlas footprint test</h3>
+<h3>22.16. Community Atlas footprint test</h3>
 <p>Same algorithm as WIMS (see that doc for details). The atlas <code>catalog.json</code> is fetched in a background thread (3 retries, 8 s timeout each). Each entry's footprint is tested for containment of the image center via four-corner bounding box with RA wraparound at 0°/360° handled by checking whether the corner span exceeds 180°. The banner shows the count of overlapping footprints and provides a one-click link to the atlas centered on the image coordinates.</p>
+
+<h3>22.17. Star Spectra: matching and the numbers</h3>
+<p><b>Which stars.</b> WIMI reads every XP library source in boxes covering the frame and keeps those whose position falls inside the image through the WCS, brightest first by G.</p>
+<p><b>Names.</b> Each search result names the library star nearest to it (one KD-tree query on unit vectors), so two stars 2″ apart cannot both take the same SIMBAD name. The match must lie within 3″ for a star, because SIMBAD's J2000 positions and Gaia's 2016 epoch differ by the star's proper motion, or within 1″ for anything else (a galaxy nucleus or quasar that Gaia measured itself). A star result whose catalog V differs from the V synthesized from the XP spectrum by more than 1.5 mag is dropped: it is a fainter neighbour that the library lacks, not this star. Names from SIMBAD and the catalogs come before WIMI's own local-Gaia rows; a star nothing named is shown by its Gaia source ID.</p>
+<p><b>Photometry and temperature.</b> B, V and R come from the same Landolt-calibrated Johnson-Kron-Cousins synthesis as the Magnitude tool (its section 9.5), with the colour terms of the library's Gaia release. That is not the Bessell-curve B−V the H-R diagram uses (22.9). Teff is Ballesteros (22.10) on that B−V, shown as "≈". It is printed as "&gt; 12,000 K" above 12,000 K, where B−V barely changes with temperature, and the class follows 22.13.</p>
+<p><b>Colour swatch.</b> The XP spectrum is integrated against the CIE 1931 colour-matching functions to XYZ, divided by Y so only the chromaticity is left, converted to linear sRGB, scaled so its largest channel is 1, then gamma-encoded.</p>
+<p><b>The page.</b> One HTML file holding everything: each star's 128×128 cutout as a JPEG, the spectra at 2 nm from 336 to 1020 nm scaled to integers, and a map of the image at most 1600 px on its long side. Save JPG and Save PNG draw the collage onto one canvas; browsers cap a canvas, so a collage larger than 30,000 px on a side or 150 megapixels is scaled down to fit.</p>
 
 </body>
 </html>

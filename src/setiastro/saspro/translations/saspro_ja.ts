@@ -5271,6 +5271,18 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>The current toolbars, panels, theme and background are not kept.</source>
       <translation>現在のツールバー、パネル、テーマ、背景は保持されません。</translation>
     </message>
+    <message>
+      <source>Manage the local Gaia XP spectral and astrometric libraries</source>
+      <translation>ローカルの Gaia XP スペクトルとアストロメトリのライブラリを管理</translation>
+    </message>
+    <message>
+      <source>Saving project: image {0} of {1}</source>
+      <translation>プロジェクトを保存中: 画像 {0} / {1}</translation>
+    </message>
+    <message>
+      <source>Loading project: image {0} of {1}</source>
+      <translation>プロジェクトを読み込み中: 画像 {0} / {1}</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -13473,6 +13485,10 @@ Lite: 小さく高速ですが、細部がわずかに少なくなります。</
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>先に画像を開き (ファイル &gt; 開く、またはファイルを SASpro にドラッグ)、そのウィンドウをクリックしてアクティブな画像にしてから、もう一度 Cosmic Clarity を開いてください。</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>AI が一度に処理するタイルのサイズ (ピクセル)。大きいほど継ぎ目が減ります。4 GB の GPU では 128 または 192 を試してください。既定値は 512 です (DirectML では 256。DirectML はこの設定にかかわらず最大 256 で処理します)。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -16922,6 +16938,70 @@ the wrench and measure again.</source>
     <message>
       <source>TESScut</source>
       <translation>TESScut</translation>
+    </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>係数 (TG での名前) と、それぞれを決定した星の色範囲:</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R は TR のままです: Cousins R を持つ比較星がありません (APASS と UCAC4 は Sloan r' を提供します)。</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>このデータセットではカラー (R/G/B) 測光が利用可能です。AAVSO は標準系に変換したマルチフィルター等級を求めています。</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>未変換: カタログの B と V を持つ比較星は {0} 個で、変換には少なくとも 3 個必要です。</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>未変換: カタログの B と V を持つ {0} 個の比較星では色の項を決定できず (各項に色で 0.3 mag にわたる 10 個の星が必要)、このカメラ用に保存されたものもまだありません。</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>標準系に変換済み (TRANS=YES): {0}。</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>このカメラ ({0}) 用に保存され、後の視野で星が少なすぎてフィットできない色の項に使用されます。</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>変換済み B, V, R</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>TRANS=YES の B、V、R 行からなる 1 つのファイル。色の項は、AAVSO の TG が標準星野からフィットするのと同様に、この視野の比較星からフィットされます。</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>未変換 TB, TG, TR</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>測定したままのチャネルからなる 1 つのファイル (TRANS=NO)。</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>シングルバンド</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>フィルターコード 1 つ (次に選択)。</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>測定値のまま (TRANS=NO): {0}。</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>ターゲットの {0} ({1:.2f}) は比較星の範囲 {2:.2f}～{3:.2f} の外にあるため、その変換は外挿になります。</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>未変換: {0}</translation>
     </message>
   </context>
   <context>
@@ -22265,6 +22345,24 @@ length and pixel size and stays right even when the mount lied.</source>
       <source>Opens View Bundles, to add views to this bundle. Or open its images, then click Apply to View Bundle… again.</source>
       <translation>ビューバンドルを開いて、このバンドルにビューを追加します。または、その画像を開いてから、もう一度「ビューバンドルに適用…」をクリックしてください。</translation>
     </message>
+    <message>
+      <source>Identify the field from the star pattern alone — no coordinates and no
+field of view needed. Build the index on the Gaia Local Library dialog,
+Blind Solve Index tab; it is built from the Gaia data you already have.
+
+Turn this off to fall back to ASTAP's blind solve instead.</source>
+      <translation>星のパターンだけから視野を特定します — 座標も視野角も
+不要です。インデックスは Gaia ローカルライブラリダイアログの
+「ブラインドソルブ インデックス」タブで構築します。既に持っている Gaia データから構築されます。
+
+オフにすると、代わりに ASTAP のブラインドソルブにフォールバックします。</translation>
+    </message>
+    <message>
+      <source>Open the Gaia Local Library: download catalogue bands, and build the
+blind-solve quad index from the data you already have.</source>
+      <translation>Gaia ローカルライブラリを開きます: カタログバンドをダウンロードし、
+既に持っているデータからブラインドソルブ用のクアッドインデックスを構築します。</translation>
+    </message>
   </context>
   <context>
     <name>PreviewPane</name>
@@ -26176,7 +26274,7 @@ macOS のヒント (Apple Silicon):
     </message>
     <message>
       <source>  ◦ seeding first registered frame with _comet_ref_xy</source>
-      <translation>  ◦ _comet_ref_xy で最初の登録フレームにシードを設定中</translation>
+      <translation>  ◦ _comet_ref_xy で最初の位置合わせフレームにシードを設定中</translation>
     </message>
     <message>
       <source>  ◦ user cancelled or no edits — using auto centroids</source>
@@ -26208,7 +26306,7 @@ macOS のヒント (Apple Silicon):
     </message>
     <message>
       <source>  ⚠️ user seed: no affine for that registered file</source>
-      <translation>  ⚠️ ユーザーシード: その登録されたファイルに対するアフィン変換がありません</translation>
+      <translation>  ⚠️ ユーザーシード: その位置合わせされたファイルに対するアフィン変換がありません</translation>
     </message>
     <message>
       <source>  ❌ {0}</source>
@@ -26646,7 +26744,7 @@ macOS のヒント (Apple Silicon):
     </message>
     <message>
       <source>Auto-register &amp; integrate after calibration</source>
-      <translation>キャリブレーション後に自動登録および統合</translation>
+      <translation>キャリブレーション後に自動位置合わせおよび統合</translation>
     </message>
     <message>
       <source>Average</source>
@@ -27534,7 +27632,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Enable Registration</source>
-      <translation>登録を有効にする</translation>
+      <translation>位置合わせを有効にする</translation>
     </message>
     <message>
       <source>Enable Star Trails</source>
@@ -27694,7 +27792,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Failed to register frame</source>
-      <translation>フレームの登録に失敗しました</translation>
+      <translation>フレームの位置合わせに失敗しました</translation>
     </message>
     <message>
       <source>Failed to save session</source>
@@ -28074,7 +28172,7 @@ Examples: κ=1.1 &amp; δ=-0.7 = gentle; κ=2 &amp; δ=-2 = more aggressive.</so
     </message>
     <message>
       <source>Integrate Previously Registered Images</source>
-      <translation>以前に登録された画像を統合する</translation>
+      <translation>以前に位置合わせされた画像を統合する</translation>
     </message>
     <message>
       <source>Integrating comet tile {0}…</source>
@@ -29178,39 +29276,39 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Register &amp;&amp; Integrate</source>
-      <translation>登録と統合</translation>
+      <translation>位置合わせと統合</translation>
     </message>
     <message>
       <source>Register Only</source>
-      <translation>登録のみ</translation>
+      <translation>位置合わせのみ</translation>
     </message>
     <message>
       <source>Registering...</source>
-      <translation>登録中...</translation>
+      <translation>位置合わせ中...</translation>
     </message>
     <message>
       <source>Registration</source>
-      <translation>登録</translation>
+      <translation>位置合わせ</translation>
     </message>
     <message>
       <source>Registration Method</source>
-      <translation>登録メソッド</translation>
+      <translation>位置合わせメソッド</translation>
     </message>
     <message>
       <source>Registration Settings</source>
-      <translation>登録設定</translation>
+      <translation>位置合わせ設定</translation>
     </message>
     <message>
       <source>Registration complete</source>
-      <translation>登録完了</translation>
+      <translation>位置合わせ完了</translation>
     </message>
     <message>
       <source>Registration failed for frame</source>
-      <translation>フレームの登録に失敗しました</translation>
+      <translation>フレームの位置合わせに失敗しました</translation>
     </message>
     <message>
       <source>Registration in progress…</source>
-      <translation>登録中…</translation>
+      <translation>位置合わせ中…</translation>
     </message>
     <message>
       <source>Regularization (lambda):</source>
@@ -29434,7 +29532,7 @@ Requires: ‘Create comet stack’ AND ‘Remove stars on comet-aligned frames�
     </message>
     <message>
       <source>Save registered frames</source>
-      <translation>登録済みフレームを保存</translation>
+      <translation>位置合わせ済みフレームを保存</translation>
     </message>
     <message>
       <source>Save rejection maps</source>
@@ -30440,7 +30538,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>ℹ️ Registration already in progress; auto-run skipped.</source>
-      <translation>ℹ️ 登録はすでに進行中です。自動実行はスキップされました。</translation>
+      <translation>ℹ️ 位置合わせはすでに進行中です。自動実行はスキップされました。</translation>
     </message>
     <message>
       <source>ℹ️ Single group spread {0:.3f}% &gt; tol {1:.2f}% → will normalize.</source>
@@ -30496,7 +30594,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏳ Registering…</source>
-      <translation>⏳ 登録中…</translation>
+      <translation>⏳ 位置合わせ中…</translation>
     </message>
     <message>
       <source>⏸ Another job is running; ignoring extra click.</source>
@@ -30504,7 +30602,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏸ Registration already running; ignoring extra click.</source>
-      <translation>⏸ 登録はすでに実行中です。余分なクリックを無視しています。</translation>
+      <translation>⏸ 位置合わせはすでに実行中です。余分なクリックを無視しています。</translation>
     </message>
     <message>
       <source>▶️ Starting tile processing for group '{0}' ({1}s, {2}, session '{3}')</source>
@@ -30520,7 +30618,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚙️ Auto: starting registration &amp; integration…</source>
-      <translation>⚙️ 自動: 登録と統合を開始しています…</translation>
+      <translation>⚙️ 自動: 位置合わせと統合を開始しています…</translation>
     </message>
     <message>
       <source>⚙️ MFDeconv engine: {0}</source>
@@ -30548,7 +30646,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Auto register/integrate failed: {0}</source>
-      <translation>⚠️ 自動登録/統合に失敗しました: {0}</translation>
+      <translation>⚠️ 自動位置合わせ/統合に失敗しました: {0}</translation>
     </message>
     <message>
       <source>⚠️ CFA Drizzle: low-count fallback → using Edge-Aware Interpolation for this run.</source>
@@ -30660,7 +30758,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Image registration failed: {0}</source>
-      <translation>⚠️ 画像登録に失敗しました: {0}</translation>
+      <translation>⚠️ 画像位置合わせに失敗しました: {0}</translation>
     </message>
     <message>
       <source>⚠️ MEF save failed ({0}); falling back to single-HDU save.</source>
@@ -30700,7 +30798,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No frames found in the registration tree!</source>
-      <translation>⚠️ 登録ツリー内にフレームが見つかりませんでした！</translation>
+      <translation>⚠️ 位置合わせツリー内にフレームが見つかりませんでした！</translation>
     </message>
     <message>
       <source>⚠️ No frames to stack; aborting.</source>
@@ -30712,7 +30810,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No light files to register!</source>
-      <translation>⚠️ 登録するライトファイルがありません！</translation>
+      <translation>⚠️ 位置合わせするライトファイルがありません！</translation>
     </message>
     <message>
       <source>⚠️ No light frames available for stacking!</source>
@@ -30720,7 +30818,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No registered images found!</source>
-      <translation>⚠️ 登録済みの画像が見つかりませんでした！</translation>
+      <translation>⚠️ 位置合わせ済みの画像が見つかりませんでした！</translation>
     </message>
     <message>
       <source>⚠️ No usable transform for {0} – skipping</source>
@@ -30996,7 +31094,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ All frames registered successfully!</source>
-      <translation>✅ すべてのフレームが正常に登録されました！</translation>
+      <translation>✅ すべてのフレームが正常に位置合わせされました！</translation>
     </message>
     <message>
       <source>✅ Auto-accept measured reference is enabled; using the measured best frame.</source>
@@ -31016,7 +31114,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ Comet seed set. Proceeding with registration…</source>
-      <translation>✅ 彗星シードが設定されました。登録を続行中…</translation>
+      <translation>✅ 彗星シードが設定されました。位置合わせを続行中…</translation>
     </message>
     <message>
       <source>✅ DEBUG: Added Master {0} -&gt; {1} under {2} with metadata: {3}</source>
@@ -31196,7 +31294,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>❌ Registration cancelled (no comet seed).</source>
-      <translation>❌ 登録がキャンセルされました (彗星のシードがありません)。</translation>
+      <translation>❌ 位置合わせがキャンセルされました (彗星のシードがありません)。</translation>
     </message>
     <message>
       <source>❌ {0}</source>
@@ -31268,7 +31366,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🌠 Star-Trail Mode enabled: skipping registration &amp; using max-value stack</source>
-      <translation>🌠 日周運動モードが有効です。登録をスキップし、最大値スタックを使用します。</translation>
+      <translation>🌠 日周運動モードが有効です。位置合わせをスキップし、最大値スタックを使用します。</translation>
     </message>
     <message>
       <source>🎉 CUDA: torch.cuda.is_available() → True, GPU ready.</source>
@@ -31456,11 +31554,11 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔄 Image Registration Started...</source>
-      <translation>🔄 画像登録を開始しました...</translation>
+      <translation>🔄 画像位置合わせを開始しました...</translation>
     </message>
     <message>
       <source>🔄 Integrating Previously Registered Images…</source>
-      <translation>🔄 以前に登録された画像を統合中…</translation>
+      <translation>🔄 以前に位置合わせされた画像を統合中…</translation>
     </message>
     <message>
       <source>🔄 Normalizing frame {0}/{1}</source>
@@ -33578,7 +33676,7 @@ Calibrate only the {2} new frame(s) and reuse the existing calibrated frames for
     </message>
     <message>
       <source>Auto-register &amp;&amp; integrate after calibration</source>
-      <translation>キャリブレーション後に自動登録および統合</translation>
+      <translation>キャリブレーション後に自動位置合わせおよび統合</translation>
     </message>
     <message>
       <source>Force clean slate — recalibrate &amp;&amp; re-register all frames</source>
@@ -34830,6 +34928,556 @@ Shallowest group: '{1}' with {2} frame(s). Winsorized Sigma Clipping works at ev
     <message>
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>除外はほとんど行われません: 人工衛星の軌跡やホットピクセルがマスターに残ることがあります。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>実行のたびに事前に設定をチェック</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>ダークを追加…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>ダークフレーム (フラットダークとバイアスフレームも) またはマスターダークを選択します。マスターは「マスターダーク」リストに入ります。ダークでないファイルは、それぞれのタブへの追加が提案されます。</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>フラットを追加…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>フラットフレームまたはマスターフラットを選択します。マスターは「マスターフラット」リストに入ります。フラットでないファイルは、それぞれのタブへの追加が提案されます。</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>ライトを追加…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>ライトフレームを選択します。一緒に選んだマスターダークやマスターフラットはそれぞれのマスターリストに入ります。完成したスタック (マスターライト) は除外されます。</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>ディレクトリを追加…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>フォルダー内のすべてのフレームを、それぞれ適切な場所に追加します: ダーク、フラット、ライトは IMAGETYP またはフォルダー名 (Darks、Flats、Lights) で振り分け、マスター (IMAGETYP が Master を示すか、ファイル名に Master を含むもの) はマスターリストへ追加します。完成したスタックは除外され、種類が分からないファイルについては一度だけ確認します。</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>サブフォルダー</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>「ディレクトリを追加」でサブフォルダーもスキャンします。SASpro 自身の出力フォルダー (Calibrated、Aligned_Images など) はスキップします。ダーク、フラット、ライトの各タブと、下部の「ディレクトリを追加」で共通の設定です。</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>RAW ダーク、フラットダーク、バイアスフレーム、または既に持っているマスターダークを追加します。</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>ダークフォルダーを追加…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>ダークファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>マスターダークを追加…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>RAW フラット、または既に持っているマスターフラットを追加します。</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>フラットフォルダーを追加…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>フラットファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>マスターフラットを追加…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>キャリブレーションとスタッキングを行うライトフレームを追加します。</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>ライトフォルダーを追加…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>ライトファイルを追加…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>Blink でサブフレームを確認…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>すべて位置合わせ &amp;&amp; 統合</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>すべて統合 (位置合わせ済み)</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 対話型</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>一時停止してプレビューを表示する手順です。実行を続ける前に判断できます。</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>キャリブレーション中、グループごとに一時停止してプレビューを表示し、そのマスターフラットを適用する強さを設定できます (0 = なし、1 = 通常、2 = 2 倍)。</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>ライトでコスメティック補正をプレビューし、ホットピクセルとコールドピクセルを除去する強さを設定します。キャリブレーションではその値が使用されます。</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>測定後、各サブフレームのスコアをプロットし、ドラッグできるラインを表示します。ラインより下のサブフレームはスタックから除外されます。1 つのフィルターにつき少なくとも 10 枚のサブフレームが必要です。</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>リストを開きます。各項目に修正ボタンがあります。</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>フォルダー内のすべてのダークを追加します (「サブフォルダー」がオンの場合はサブフォルダーも): RAW ダーク、フラットダーク、バイアスフレームは「ダーク」タブへ、マスターダークは同タブの「マスターダーク」リストへ追加します。そこで見つかったフラットとライトは、それぞれのタブに追加されます。</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>ダークフレーム (フラットダークとバイアスフレームも) を選択します。その中のマスターダークは「マスターダーク」リストに入ります。</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>既に持っているマスターダーク (FITS または XISF) を追加します。名前やヘッダーにマスターと示されていないものも含みます。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>「ダーク」タブの「ダークフレームをマスターダークに変換」と同様に、読み込んだ RAW ダークを結合してマスターダークを作成します。「フルパイプラインを実行」では自動的に行われます。</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>フォルダー内のすべてのフラットを追加します (「サブフォルダー」がオンの場合はサブフォルダーも): RAW フラットは「フラット」タブへ、マスターフラットは同タブの「マスターフラット」リストへ追加します。そこで見つかったダークとライトは、それぞれのタブに追加されます。</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>フラットフレームを選択します。その中のマスターフラットは「マスターフラット」リストに入ります。</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>既に持っているマスターフラット (FITS または XISF) を追加します。名前やヘッダーにマスターと示されていないものも含みます。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>「フラット」タブの「フラットフレームをマスターフラットに変換」と同様に、読み込んだ RAW フラットを先にダーク減算してから結合し、マスターフラットを作成します。「フルパイプラインを実行」では自動的に行われます。</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>フォルダー内のすべてのライトを追加します (「サブフォルダー」がオンの場合はサブフォルダーも)。そこで見つかったダーク、フラット、マスターは、それぞれのタブとリストに追加されます。</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>読み込んだライトを Blink で開きます。その「品質で事前フラグ付け」ボタンはすべてのフレームを評価し、疑わしいもの (雲、星の流れ、ピンぼけ) にフラグを付けます。続いて「すべてのフラグ付き画像を移動」(リストを右クリック) で選んだフォルダーに移動すると、それらはこのスタックからも外れます。指示しない限り何も移動されません。</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>「画像統合」タブの「画像の位置合わせと統合」と同様に、キャリブレーション済みのすべてのライトをリファレンスフレームに位置合わせし、マスターライト (フィルターと露出のグループごとに 1 枚) にスタックします。</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>「位置合わせをスキップして統合」と同様に、再度位置合わせを行わずに、位置合わせ済みのすべてのフレームをスタックします。一部のグループだけをスタックするには、先に「画像統合」タブで他のグループを削除してください。</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>ライトフレームが読み込まれていません。「ライトフォルダーを追加…」(または「ライトファイルを追加…」) をクリックしてから、もう一度パイプラインを実行してください。</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>次のステップ: 「フルパイプラインを実行」。読み込んだ RAW ダークとフラットからマスターを作成し、ライトをキャリブレーションしてから、位置合わせと統合を行います。各カードのボタンで 1 ステップずつ進めることもできます。</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>スタッキングフォルダーにキャリブレーション済みのライトがあります。次のステップ: 「すべて位置合わせ &amp; 統合」、または先にキャリブレーションするライトを追加してください。</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>ここから開始: まずダーク (フラットダークとバイアスフレームも)、次にフラット、最後にライトを追加します。ダークやフラットがない場合は、直接「ライトフォルダーを追加…」へ進むか、すべてが入ったフォルダーには下部の「ディレクトリを追加…」を使用してください。</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>次のステップ: フラットを追加します。フラットがない場合は、直接「ライトフォルダーを追加…」へ進んでください。</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>次のステップ: スタックするライトフレームを追加します。</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}。確認…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ {0} 件の設定がこのスタックの品質を下げる可能性があります。確認…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>先にライトを追加してください: Blink はここで読み込まれたフレームを開きます。</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>Blink でサブフレームを確認</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>ここから Blink を使用するには、メインウィンドウから Stacking Suite を開いてください。</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>「品質で事前フラグ付け」をクリックして疑わしいフレームにフラグを付け、確認してから、リストを右クリックして「すべてのフラグ付き画像を移動」で任意のフォルダーに移動します。移動したフレームは Stacking Suite のリストからも外れます。</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>「フルパイプラインを実行」、「ライトをキャリブレーション」、
+「画像の位置合わせと統合」または「位置合わせをスキップして統合」の開始前に、
+このスタックの品質を下げる設定 (フレームが少なすぎる場合の ESD やカッパシグマ、
+拒否なし、SNR 重み付け、フレームが少なすぎる場合の CFA ドリズル、バイアスの二重減算…) を、
+それぞれ修正ボタン付きで一覧表示します。
+
+オフ: すぐに実行を開始します。「パイプライン」ページには引き続き表示されます。</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>「ダークディレクトリを追加」はフォルダー (有効な場合はサブフォルダーも) をスキャンし、IMAGETYP でフレームを振り分けます: ダークはここに残り、フラットは「フラット」タブへ、ライトは「ライト」タブへ、マスターダークとマスターフラットはマスターリストへ移動します。</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>読み込み &amp; セッション</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>読み込んだライトを Blink で開き、質の悪いサブフレーム (雲、星の流れ、ピント) にフラグを付けます。そこで移動したフレームはこのリストからも外れます。</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>コスメティック補正</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>ペデスタル {0}</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>衛星の軌跡</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>ダークとフラット</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>サブフォルダーなし</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>セッションはファイルから</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>セッション「{0}」</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>グループ化 &amp; デベイヤー</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>位置合わせセット</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>特殊モード</translation>
+    </message>
+    <message>
+      <source>MFDeconv</source>
+      <translation>MFDeconv</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>GPU アクセラレーション</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>各サブフレームのスコアのプロット。ラインをドラッグしてサブフレームを除外</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>露出 ±{0} 秒</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>同じ露出</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>任意のゲイン</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>ゲイン ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>同じゲイン</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>デベイヤー {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>自動切り抜き {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>自動切り抜きなし</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>プレートソルブ</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>除去レイヤー</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>フレームごとのマスク</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>ドロップ {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>{0} セット</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>1 セット (デフォルト)</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>彗星スタック</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>日周運動モード</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>デュアルバンド分割 (マトリックス)</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>デュアルバンド分割</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>最大 {0} 回反復</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>超解像 {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>これらのファイルのうち 1 個はマスターフラットなので、「マスターフラット」に追加しました。</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>これらのファイルのうち 1 個はマスターダークなので、「マスターダーク」に追加しました。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>これらのうち {0} 個のファイルはマスターフラットなので、「マスターフラット」に追加しました。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>これらのうち {0} 個のファイルはマスターダークなので、「マスターダーク」に追加しました。</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>選択したフォルダー (「サブフォルダを再帰的に検索」がオンの場合はサブフォルダーも) をスキャンし、各フレームを IMAGETYP またはフォルダー名で振り分けます:
+  • ダーク  → 「ダーク」タブ
+  • フラット  → 「フラット」タブ
+  • ライト → 「ライト」タブ
+  • マスターダークとマスターフラット → 「マスターダーク」と「マスターフラット」のリスト
+完成したスタックは除外され、種類が分からないファイルはこのタブのフレームとして扱われます。そのため、このボタンで種類の混在した撮影フォルダーを扱えます。下部の「ディレクトリを追加」では、代わりにこうしたファイルについて確認します。</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>ダークフレーム: {0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>マスターダーク: {0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>フラットフレーム: {0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>マスターフラット: {0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>ライトフレーム: {0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>{0} を追加しました。</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>何も追加されませんでした。</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>フレームではなく完成したスタックまたはマップのため、除外しました: {0}。</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>ライト、ダーク、フラットのいずれであるかが示されていない 1 個のファイルを除外しました。</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>ライト、ダーク、フラットのいずれであるかが示されていない {0} 個のファイルを除外しました。</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>1 個のファイルを読み取れませんでした。</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>{0} 個のファイルを読み取れませんでした。</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… ほか {0} 件</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>これらは何のファイルですか？</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>このフォルダー内の 1 個のファイルは、ライト、ダーク、フラットのいずれであるかが示されていません: ヘッダーに IMAGETYP がなく、フォルダー名も Lights、Darks、Flats ではありません。
+
+どのように追加しますか？</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>このフォルダー内の {0} 個のファイルは、ライト、ダーク、フラットのいずれであるかが示されていません: ヘッダーに IMAGETYP がなく、フォルダー名も Lights、Darks、Flats ではありません。
+
+どのように追加しますか？</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>ライトとして追加</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>IMAGETYP のない撮影フォルダーのほとんどには、ライトフレームが入っています。</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>ダークとして追加</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>ダークフレーム、フラットダーク、またはバイアスフレーム。</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>フラットとして追加</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>除外する</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>フレームのフォルダーを選択</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>{0} に FITS、XISF、TIFF、カメラ RAW ファイルが見つかりませんでした。</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>「サブフォルダー」がオフのため、サブフォルダーは検索されませんでした。</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>ヘッダーを読み取り中…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>ヘッダーを読み取り中… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>ディレクトリからダークを追加中…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>ディレクトリからフラットを追加中…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>ディレクトリからライトを追加中…</translation>
     </message>
   </context>
   <context>
@@ -41806,6 +42454,46 @@ Gaia の星 (DR4 または DR3、ライブラリにある方) を追加します
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>画像が読み込まれていません。「設定」を閉じてから、「画像ファイルを読み込む」または「ビューから読み込む」をクリックしてください。</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星スペクトル</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>この画像から切り抜いた各星を、その Gaia XP スペクトルと並べて Web ブラウザーのページに表示します。ページでは星の並べ替えと比較ができ、コラージュを JPG または PNG で保存できます。プレートソルブ済みの画像と Gaia XP ライブラリが必要です。</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>恒星スペクトルのコラージュ…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>ステータス: 恒星スペクトルを Web ブラウザーで開きました。</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>「恒星スペクトル」は各星の Gaia XP スペクトルを表示しますが、Gaia XP ライブラリがインストールされていません。</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>インストール済みの Gaia XP ライブラリには、この画像内にある星がありません。</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>検索結果の星はいずれも、インストール済みの Gaia XP ライブラリにスペクトルがありません。このライブラリには約 G 17 までの星が含まれます (Gaia DR3 ライブラリでは G 15 まで)。</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>恒星スペクトルのページを作成できませんでした: {0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>最も明るい星を表示</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>代わりに画像内で最も明るい Gaia XP の星を表示します。検索で見つかった星には名前が付きます。</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -47633,6 +48321,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>処理前に画像の周囲に追加し、処理後に切り取る鏡像の境界 (ピクセル)。端の星もきれいに除去されます。既定値は 64 です。</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>モデルが一度に処理するタイルの大きさ (ピクセル)。大きいほど継ぎ目が減ります。既定値は 1024 です (DirectML では 512。DirectML はこの設定にかかわらず最大 256 で処理します)。</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -51735,6 +52427,74 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <source>~9.5 GB  (4 files)</source>
       <translation>~9.5 GB  (4 ファイル)</translation>
     </message>
+    <message>
+      <source>{0:.1f} GB  ({1} files)</source>
+      <translation>{0:.1f} GB  ({1} ファイル)</translation>
+    </message>
+    <message>
+      <source>{0:.1f} GB  (1 file)</source>
+      <translation>{0:.1f} GB  (1 ファイル)</translation>
+    </message>
+    <message>
+      <source>Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.</source>
+      <translation>明るいアストロメトリの基準星 — ほとんどの広視野プレートソルブに十分です。近傍エクスプローラー用の近傍の星も含み、300 pc まで完全に網羅しています。</translation>
+    </message>
+    <message>
+      <source>Large download — about {0:.0f} GB across {1} files.</source>
+      <translation>大きなダウンロード — {1} ファイルで合計約 {0:.0f} GB。</translation>
+    </message>
+    <message>
+      <source>Very large download — about {0:.0f} GB across {1} files.</source>
+      <translation>非常に大きなダウンロード — {1} ファイルで合計約 {0:.0f} GB。</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G ≥ 20)</source>
+      <translation>最大深度  (G ≥ 20)</translation>
+    </message>
+    <message>
+      <source>Full Gaia depth — the practical faint limit of the catalog.</source>
+      <translation>Gaia のフル深度 — カタログの実質的な暗い側の限界。</translation>
+    </message>
+    <message>
+      <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
+      <translation>Gaia DR3 の近傍ファイルです。近傍エクスプローラーがこのファイルを使うのは、近傍の星を含む Gaia DR4 の「明るい」グループがインストールされるまでです。その後は削除できます。</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>{0:.0f} MB  ({1} ファイル)</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>{0:.0f} MB  (1 ファイル)</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>G 4 から G 8 までの明るい基準星で、数万個あります。これより明るい星は Gaia の検出器を飽和させ、XP の色が正しく出ないため除外しています。ベガ、シリウス、アークトゥルス、リゲルには XP スペクトルがまったくありません。</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>長時間露出のナローバンド作業向けの深いカバー範囲。</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>長時間露出のナローバンド作業向けの非常に深いカバー範囲。</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>極限  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>長焦点・大口径向け。狭い視野に明るい星が少ない場合に使います。Gaia DR4 で新たに追加。</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>最大深度  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>ライブラリの限界等級です。狭い視野の大口径向け。これほど暗い XP スペクトルはノイズが多くなります。Gaia DR4 で新たに追加。</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -52249,6 +53009,297 @@ Useful for keeping large files off your system drive.</source>
     <message>
       <source>Type the star's Gaia source_id here (a whole number), then press Enter.</source>
       <translation>ここに星の Gaia source_id (整数) を入力し、Enter キーを押してください。</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Astrometric library&lt;/h4&gt;
+        &lt;p&gt;The Astrometry tab installs full-depth Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; astrometry
+        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —
+        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than
+        the XP spectral library, which only covers sources bright enough for usable
+        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.&lt;/p&gt;
+        &lt;p&gt;Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files
+        shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps each one
+        in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;アストロメトリ ライブラリ&lt;/h4&gt;
+        &lt;p&gt;「アストロメトリ」タブでは、フル深度の Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; アストロメトリ
+        (RA、Dec、固有運動、年周視差) を等級ごとに 41 ファイルに分けてインストールします —
+        2,000,033,276 ソース、フル深度で 240.6 GB。XP スペクトルライブラリよりはるかに高密度のカタログで、
+        XP スペクトルライブラリは使用可能な BP/RP スペクトルが得られる明るさのソースのみを
+        カバーしています。「明るい」層から始め、視野に必要な場合にのみ深さを追加してください。&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 からインストールした層は引き続き動作します。まだ DR3 ファイルを含む層には
+        &lt;b&gt;更新&lt;/b&gt; ボタンが表示されます。このボタンは DR4 ファイルをダウンロードし、各ファイルを
+        完了した時点で置き換えます。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Stellar Neighborhood Explorer&lt;/h4&gt;
+        &lt;p&gt;A 3D view of the stars around the Sun, Sun at the origin, galactic plane
+        in XY. Distances come from &lt;i&gt;d&lt;/i&gt; = 1000 / parallax(mas).&lt;/p&gt;
+        &lt;p&gt;The stars come from the installed Gaia DR4 astrometric tiers: every star whose
+        parallax is measured to better than 20% (parallax more than 5 times its error)
+        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier
+        adds its own magnitude range, and the Bright tier also carries the fainter stars
+        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Caveat: RUWE flags &lt;i&gt;bad astrometric fits&lt;/i&gt; (unresolved
+        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose
+        parallax is simply too small to measure. Gaia saturates below G≈3, so most of
+        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the
+        catalog; the explorer adds them from SASpro's own bright-star list.&lt;/p&gt;
+        &lt;p&gt;Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3
+        neighborhood file if it is installed: every DR3 source with a usable parallax
+        within 300 pc, guarded by a RUWE cut.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;恒星近傍エクスプローラー&lt;/h4&gt;
+        &lt;p&gt;太陽の周りの星の 3D ビュー。太陽を原点とし、銀河面を
+        XY に置きます。距離は &lt;i&gt;d&lt;/i&gt; = 1000 / 年周視差(mas) から求めます。&lt;/p&gt;
+        &lt;p&gt;星はインストール済みの Gaia DR4 アストロメトリ層から取得します: 年周視差が
+        20% より良い精度で測定され (年周視差が誤差の 5 倍超)、
+        Gaia がアストロメトリを信頼できないとフラグ付けしていない、1,000 pc までのすべての星です。各層は
+        それぞれの等級範囲の星を加え、「明るい」層は 300 pc 以内のより暗い星も
+        含むため、「明るい」層だけで 300 pc までのそのような星がすべて表示されます。&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;注意: RUWE は&lt;i&gt;不良なアストロメトリフィット&lt;/i&gt; (分離されていない
+        連星、ブレンド) を検出します。年周視差が小さすぎて測定できないだけのきれいなフィットを
+        除外するのは、年周視差誤差によるカットです。Gaia は G≈3 より明るいと飽和するため、
+        最も明るい星の多く (シリウス、ケンタウルス座α星、プロキオン) は
+        カタログに含まれていません。エクスプローラーは SASpro 独自の輝星リストからそれらを追加します。&lt;/p&gt;
+        &lt;p&gt;「明るい」層が Gaia DR4 になるまでは、Gaia DR3 の近傍ファイルがインストールされていれば
+        エクスプローラーはそれを使用します: 300 pc 以内で使用可能な年周視差を持つ
+        すべての DR3 ソースで、RUWE によるカットで品質を担保しています。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>プレートソルブと星の識別用に Gaia DR4 アストロメトリ ライブラリのファイル (RA/Dec/固有運動/年周視差) を等級別にインストールします — 「スペクトルライブラリ」タブと同様に、最も明るい層から始めて、必要に応じてより暗い層を追加してください。「明るい」層は、3D の「近傍エクスプローラー」タブにも使用されます。「更新」が表示されている層には Gaia DR3 ファイルが含まれており、「更新」でそれらを DR4 版に置き換えます。</translation>
+    </message>
+    <message>
+      <source>Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.</source>
+      <translation>「{0}」をクリックして、近傍エクスプローラーの星を含む「明るい」グループをダウンロードしてから、近傍エクスプローラー タブに戻ってください。</translation>
+    </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.</source>
+      <translation>異なる Gaia リリースが混在してインストールされています: {0}。各ツールは引き続き動作しますが、層の境界付近の星が重複したり欠けたりすることがあります。「更新」が表示されている層ごとに「更新」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>One updated file is still in use; it replaces the old one the next time SASpro starts.</source>
+      <translation>更新済みのファイル 1 個がまだ使用中です。次回 SASpro を起動したときに古いファイルと置き換わります。</translation>
+    </message>
+    <message>
+      <source>{0} updated files are still in use; they replace the old ones the next time SASpro starts.</source>
+      <translation>更新済みのファイル {0} 個がまだ使用中です。次回 SASpro を起動したときに古いファイルと置き換わります。</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.</source>
+      <translation>近傍エクスプローラーは既にインストール済みの Gaia DR4 層を読み込んでいるため、そちらへの影響はありません。</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.</source>
+      <translation>「明るい」グループをインストールするか Gaia DR4 に更新するまで、近傍エクスプローラーでは、組み込みの肉眼星だけが表示されるようになります。</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Gaia ローカルライブラリ</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)
+        from Gaia Data Release 3, stored in compact compressed SQLite databases.&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP spectra cover &lt;b&gt;G ≈ 2.2 to G ≲ 15.0&lt;/b&gt;. Stars brighter than G≈2.2 
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia's detectors and 
+        have no XP spectra. The brightest sources in this library are stars like Arneb 
+        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group 
+        represents the practical depth limit of the DR3 dataset at G≈15.&lt;/p&gt;
+        &lt;p&gt;Spectra were extracted from the &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; table
+        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP スペクトルライブラリ&lt;/h3&gt;
+        &lt;p&gt;Gaia Data Release 3 の事前キャリブレーション済み Gaia BP/RP スペクトル (336–1020 nm、343 点、2 nm 間隔)
+        を、コンパクトに圧縮した SQLite データベースに格納しています。&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP スペクトルの範囲は &lt;b&gt;G ≈ 2.2 から G ≲ 15.0&lt;/b&gt; です。G≈2.2 より明るい星 
+        (ベガ、シリウス、アークトゥルス、リゲル、ベテルギウスなど) は Gaia の検出器で飽和するため、
+        XP スペクトルがありません。このライブラリで最も明るいソースは、アルネブ 
+        (うさぎ座α星、G=2.55) やムフリッド (うしかい座η星、G=2.56) などの星です。「非常に暗い」グループは 
+        G≈15 での DR3 データセットの実質的な深さの限界を表します。&lt;/p&gt;
+        &lt;p&gt;スペクトルは Gaia DR3 バルク CDN の &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; テーブル
+        から抽出しました。GaiaXPy は不要です — DPAC によりキャリブレーション済みです。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Lookup priority in SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Local bulk library (these files) — instant, no network&lt;/li&gt;
+        &lt;li&gt;Live download cache (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Live Gaia archive — fallback when neither has the source&lt;/li&gt;
+        &lt;/ol&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;SASpro での検索の優先順位&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;ローカルのバルクライブラリ (これらのファイル) — 即時、ネットワーク不要&lt;/li&gt;
+        &lt;li&gt;ライブダウンロードのキャッシュ (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;ライブの Gaia アーカイブ — どちらにもソースがない場合のフォールバック&lt;/li&gt;
+        &lt;/ol&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Blind Solve Index&lt;/h4&gt;
+        &lt;p&gt;The Blind Solve Index tab builds a geometric hash of 4-star patterns
+        ("quads") from the catalogs above, so SASpro can plate-solve an image with
+        &lt;b&gt;no RA/Dec and no field of view&lt;/b&gt; — the star pattern alone identifies
+        the field. The layers are &lt;b&gt;built locally&lt;/b&gt;; nothing extra is downloaded.&lt;/p&gt;
+        &lt;p&gt;Each layer is tied to one angular scale and solves fields roughly 2.5&amp;times;
+        to 8&amp;times; its quad size, so the layers overlap. The Recommended set covers
+        about 20&amp;prime; to 25&amp;deg; fields and needs nothing fainter than G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        which lives entirely inside &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; from the
+        Bright (G&amp;nbsp;&amp;lt;&amp;nbsp;17) astrometric tier.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;A candidate match is accepted on a Bayesian log-odds
+        test against the catalog, not an RMS threshold: a whole-sky search throws up
+        thousands of coincidences that any RMS gate would wave through.
+        Method after Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;ブラインドソルブ インデックス&lt;/h4&gt;
+        &lt;p&gt;「ブラインドソルブ インデックス」タブでは、上記のカタログから 4 つの星のパターン
+        ("クワッド") の幾何ハッシュを作成するため、SASpro は
+        &lt;b&gt;RA/Dec も視野もなしで&lt;/b&gt;画像をプレートソルブできます — 星のパターンだけで
+        視野を特定します。レイヤーは&lt;b&gt;ローカルで作成&lt;/b&gt;され、追加のダウンロードはありません。&lt;/p&gt;
+        &lt;p&gt;各レイヤーは 1 つの角度スケールに対応し、クワッドサイズのおよそ 2.5&amp;times;
+        から 8&amp;times; の視野を解くため、レイヤー同士は重なります。推奨セットは
+        約 20&amp;prime; から 25&amp;deg; の視野をカバーし、G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6 より暗い星は不要です。
+        これらは「明るい」(G&amp;nbsp;&amp;lt;&amp;nbsp;17) アストロメトリ層の &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt;
+        の中にすべて含まれています。&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;候補の一致は、RMS しきい値ではなく、カタログに対する
+        ベイズ対数オッズ検定で採択されます: 全天探索では、どんな RMS の判定も
+        通してしまう何千もの偶然の一致が生じるためです。
+        手法は Lang et&amp;nbsp;al. (2010)、&lt;i&gt;AJ&lt;/i&gt; 139, 1782 に基づきます。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作成: Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>インストール</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作成: Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>例: RR Lyrae、HD 209458、HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>星の名前またはカタログ番号を入力し、Enter キーまたは「検索」を押します。Gaia DR4 XP ライブラリの範囲は G ≈ 4–17 で、これより明るい星 (ベガ、シリウス、ミラク) と暗い星は含まれていません。</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>Gaia source_id を入力…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP スペクトルライブラリ&lt;/h3&gt;
+        &lt;p&gt;Gaia Data Release 4 の校正済み Gaia BP/RP スペクトル (336–1020 nm、343 点、2 nm 刻み) を、コンパクトな圧縮 SQLite データベースに格納しています。&lt;b&gt;G 4 から G 17&lt;/b&gt; までの 1 億 5470 万個の星を収録しています。&lt;/p&gt;
+        &lt;p&gt;DR4 では XP スペクトルが基底関数の係数として公開されており、DPAC が校正しています。SASpro は GaiaXPy 3.0.0 でそれらを独自の波長グリッドにサンプリングしました。フラックスのみで、サンプルごとの誤差は含まれていません。&lt;/p&gt;
+        &lt;p&gt;G≈4 より明るい星は Gaia の検出器を飽和させます。その XP の色は Hipparcos と比べて 0.06–0.7 mag 青くなるため除外しています。最も明るい星 (ベガ、シリウス、アークトゥルス、リゲル、ベテルギウス) には XP スペクトルがまったくありません。「極限」と「最大深度」のグループ (G 15–17) は DR4 で新たに追加されました。&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 からインストールしたグループは引き続き動作します。まだ DR3 ファイルを含むグループには &lt;b&gt;更新&lt;/b&gt; ボタンが表示されます。このボタンは DR4 ファイルをダウンロードし、各ファイルを完了した時点で置き換えます。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0 (DR4 XP スペクトルのサンプリングに使用): doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作成: Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>オフラインの色キャリブレーション用に Gaia DR4 XP スペクトルライブラリのファイルをインストールします。SASpro はライブの Gaia アーカイブにアクセスする前にこれらを確認します。中断したダウンロードは自動的に再開されます — もう一度「インストール」をクリックするだけです。「更新」が表示されている層には Gaia DR3 ファイルが含まれており、「更新」でそれらを DR4 版に置き換えます。</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>{1} から {0:.0f}" 以内にスペクトルが見つかりませんでした。RA/Dec モードまたは source_id を直接試してください。注: G 4 より明るい星は Gaia DR4 XP ライブラリに含まれていません。</translation>
     </message>
   </context>
   <context>
@@ -53435,6 +54486,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Banding Blaster</source>
       <translation>Banding Blaster</translation>
     </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Gaia ローカルライブラリ</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -53613,6 +54668,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>結果のプレビュー。左ボタンでドラッグしてパン、ホイールをスクロールしてズーム (Ctrl、Mac では Cmd を押すと大きなステップ)、または上のズームボタンを使用します。</translation>
+    </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>R、G、B、輝度について、元画像 (細く暗い線) と結果 (太く明るい線) のヒストグラムに重ねたレベル曲線。青・緑・オレンジの線またはその三角形をドラッグして、ブラックポイント、中間調、ホワイトポイントを設定します。ブラックポイントやホワイトポイントを動かしても、中間調は同じ相対位置を保ちます。影付きの両端はクリップされます。</translation>
     </message>
   </context>
   <context>
@@ -62905,6 +63964,18 @@ V1 は元の PixelMath 移植版です。
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>先に「背景マップを表示」のチェックを外してください。これは診断用のビューで、送る結果ではありません。</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>フル解像度で実行し、下に表示されたビューに結果を書き込みます。マッピング済みビューをインポートした後はインポートした画像で、別のカラー画像をクリックするとその画像から再インポートします。それ以外はアクティブな画像です。</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>適用の書き込み先: 開いている画像なし (新しいビューを開きます)</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>適用の書き込み先: {0}</translation>
     </message>
   </context>
   <context>
@@ -72280,6 +73351,10 @@ Click Calculate SNR.</source>
       <source>Image: {0}</source>
       <translation>画像: {0}</translation>
     </message>
+    <message>
+      <source>Object SNR</source>
+      <translation>天体の SNR</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -78162,6 +79237,18 @@ Overwrite yours? (No keeps yours and skips those.)</source>
       <source>XP Spectrum — Gaia {0} {1}</source>
       <translation>XP スペクトル — Gaia {0} {1}</translation>
     </message>
+    <message>
+      <source>This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.</source>
+      <translation>この星の ID は Gaia {0} のものですが、インストール済みの XP スペクトルは {1} です。この星のスペクトルは Gaia {0} の XP ライブラリからのみ取得できます。</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
+      <translation>Gaia {0} にはこの星の XP スペクトルがありません。XP スペクトルの範囲はおおよそ G ≈ 2.2–15 で、近傍の矮星のほとんどはそれより暗いです。</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>Gaia {0} にはこの星の XP スペクトルがありません。XP ライブラリの範囲は G ≈ 4–17 (DR3: 2.2–15) で、近傍の矮星のほとんどはそれより暗いです。</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -81945,6 +83032,42 @@ V {5:.2f}</translation>
       <source>Raises the cap; drawing and panning may be slow on integrated graphics.</source>
       <translation>上限を引き上げます。内蔵グラフィックスでは描画やパンが遅くなる場合があります。</translation>
     </message>
+    <message>
+      <source>Install Gaia Stars…</source>
+      <translation>Gaia の星をインストール…</translation>
+    </message>
+    <message>
+      <source>Takes you to the Bright (G &lt; 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.</source>
+      <translation>「アストロメトリ」タブの「明るい  (G &lt; 17)」の行に移動します。このグループには、このビューで表示する Gaia の星が含まれます: 300 pc 以内の信頼できるすべての星と、1,000 pc までのより明るい星です。</translation>
+    </message>
+    <message>
+      <source>No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.</source>
+      <translation>{0} 以内に星はありません。Gaia の近傍の星を表示するには、「アストロメトリ」タブで「明るい」グループをインストールしてください。</translation>
+    </message>
+    <message>
+      <source>Gaia {11} {0}
+dist  {1:.4f} pc   ({2:.3f} ly)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+galactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</source>
+      <translation>Gaia {11} {0}
+距離  {1:.4f} pc   ({2:.3f} 光年)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+銀河 XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
+    </message>
+    <message>
+      <source>Cone-searching SIMBAD near Gaia {1} {0}…</source>
+      <translation>Gaia {1} {0} の近くで SIMBAD をコーン検索中…</translation>
+    </message>
+    <message>
+      <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
+      <translation>Gaia {1} {0} から 60" 以内に SIMBAD 天体はありません。近傍の暗い矮星のほとんどは SIMBAD に登録されていません。</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>トゥルーカラー: {1:,} 個中 {0:,} 個の Gaia 星に XP スペクトルがあります ({2:.0%})。灰色 = スペクトルなし (Gaia DR4 XP ライブラリの範囲は G≈4–17)。{3}</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -82417,7 +83540,7 @@ All filters: {7} / {8} subs rejected</source>
     </message>
     <message>
       <source>Registration</source>
-      <translation>登録</translation>
+      <translation>位置合わせ</translation>
     </message>
     <message>
       <source>SIFT feature fallback (soft texture)</source>
@@ -84007,6 +85130,10 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>まだ参照のみ取得されているため、このビューはまだ存在しません。「2. モデル化 &amp; 補正」をクリックしてから、送ってください。</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>フル解像度の補正を仕上げています…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -84525,6 +85652,18 @@ AxiomV3 では使用できません (このモデルは各タイルを自身で�
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>SyQon CLI がコード {0} で終了しました。</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>保存したファイルを使用…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>SyQon Studio で保存した画像が、SASpro が監視しているフォルダーにない場合に取り込みます。任意のフォルダーから選択できます（FITS、TIFF、XISF）。</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>SyQon Studio で保存した画像を選択</translation>
     </message>
   </context>
   <context>
@@ -90053,6 +91192,14 @@ You can retry — already-downloaded files will be skipped.</source>
 
 失敗前に {2}/{3} 個のファイルが完了しました。</translation>
     </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} files).</source>
+      <translation>{0} を Gaia {1} に更新しました ({2} ファイル)。</translation>
+    </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} file).</source>
+      <translation>{0} を Gaia {1} に更新しました ({2} ファイル)。</translation>
+    </message>
   </context>
   <context>
     <name>_GroupRowWidget</name>
@@ -90123,6 +91270,30 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Stop the download. Files that finished stay installed; the one in progress is discarded and starts over the next time you click Install or Resume.</source>
       <translation>ダウンロードを停止します。完了したファイルはインストールされたまま残り、途中のファイルは破棄されて、次に「インストール」または「再開」をクリックしたときに最初からやり直します。</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} インストール済み  ·  ディスク上 {1:.1f} GB  —  「更新」をクリックして Gaia {2} を取得: {3}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
+      <translation>この層の Gaia {0} 版をダウンロードします: {1}。各ファイルは完了した時点で {2} 版と置き換わるため、その間も層は引き続き使用できます。</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>Gaia {0} インストール済み  ·  ディスク上 {1:.0f} MB  —  「更新」をクリックして Gaia {2} を取得: {3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  ディスク上 {1:.0f} MB  ·  {2}/{3} ファイル</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>一部: {0}/{1} ファイル  ·  ディスク上 {2}{3:.0f} MB  —  「インストール」をクリックして再開</translation>
     </message>
   </context>
   <context>
@@ -91406,6 +92577,18 @@ RC-Astro CLI 0.9.8 以降が必要です。</translation>
     <message>
       <source>How many denoise passes NXT makes. More = stronger, slower. Default 2.</source>
       <translation>NXT がノイズ除去を何回行うか。多いほど強くなりますが、遅くなります。既定値 2。</translation>
+    </message>
+    <message>
+      <source>Separate intensity and color</source>
+      <translation>輝度とカラーを分ける</translation>
+    </message>
+    <message>
+      <source>Off: High-freq and Low-freq set brightness and color noise together.
+On: set them separately with the four sliders below.
+RC-Astro takes one set or the other, not both.</source>
+      <translation>オフ: 高周波と低周波で明るさのノイズとカラーノイズをまとめて調整します。
+オン: 下の4つのスライダーで別々に調整します。
+RC-Astro はどちらか一方のセットしか受け付けません。</translation>
     </message>
   </context>
   <context>
@@ -93280,6 +94463,22 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
 {0}</source>
       <translation>画像は SyQon Studio で開かれています。そこで処理し、結果をこのフォルダーに保存してください。SASpro がそこから取り込みます。キャンセルすると元の画像のままです。
 {0}</translation>
+    </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>SASpro は {0} を読み込めませんでした。別のファイルを選択するか、「キャンセル」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>SyQon Studio はすぐに終了しました。画像が SyQon Studio のウィンドウで開いている場合は、そこで処理して保存してください。開いていない場合、Studio は画像を開けませんでした。「キャンセル」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>SASpro が監視しているフォルダーに結果が保存される前に、SyQon Studio が閉じられました。別の場所に保存した場合は「保存したファイルを使用…」をクリックして取り込んでください。そうでなければ「キャンセル」をクリックしてください。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>結果が保存される前に、SyQon Studio が終了コード {0} で終了しました。元の画像はそのままです。</translation>
     </message>
   </context>
   <context>
@@ -98603,6 +99802,479 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>コラージュ ({0} × {1} px) を新しい画像として開きました。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>拒否方法を「加重ウィンゾライズドシグマクリッピング」に設定します (保存されます)。どのスタック枚数でも機能します。</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>バイアスが 2 回減算される可能性があります</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>「バイアス減算を適用」がオンで、これらのライトにはマスターダークも適用されます。RAW ダークから作成したマスターダークにはすでにバイアスが含まれているため、バイアスが 2 回減算されます: 背景がバイアスレベル分だけ下がり、ゼロ未満に押し下げられたピクセルは失われます。マスターダークからバイアスを除去済みの場合にのみ、オンのままにしてください。</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>バイアス減算をオフにする</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>'{0}' ({1} フレーム) では ESD は有用な除去を行えません</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>'{0}' ({1} フレーム) では ESD の効果は弱くなります</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD は最も慎重な拒否方法で、効果を発揮するには約 {0} フレームが必要です。{1} フレームでは、人工衛星の軌跡やホットピクセルがマスターに残ることがあります。ウィンゾライズドはどの枚数でも機能します。</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>'{0}' ({1} フレーム) ではカッパシグマは何も除去できません</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>{0} フレームでは、どのフレームも中央値から {1:.2f} シグマより離れることはできないため、{2:g} シグマの基準を超えるものはありません: 人工衛星の軌跡やホットピクセルはマスターに残ります。この設定では、カッパシグマには {3} フレームより多くのフレームが必要です。ウィンゾライズドはどの枚数でも機能します。</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>カッパ {0:g} では正常なデータが捨てられます</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>{0:g} シグマでは、各ピクセルの正常な値の約 {1} が外れ値と一緒に捨てられ、反復のたびにさらに多くがクリップされます。デフォルトは {2:g} です。</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>カッパを {0:g} に設定</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>シグマ {0:g} / {1:g} では正常なデータが捨てられます</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>これらのしきい値では、各ピクセルの正常な値の約 {0} が外れ値と一緒に捨てられます。デフォルトは {1:g} / {1:g} です。</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>シグマを {0:g} / {0:g} に設定</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>拒否なし</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>人工衛星や飛行機の軌跡、宇宙線、ホットピクセルがすべてマスターに入ります: 何も除外されません。</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>メディアンは平均よりノイズが多くなります</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>メディアンは軌跡を除外できますが、同じフレームの平均より最大 25% ノイズが多くなり、約 3 分の 1 のフレームを使わなかったのと同じになります。ウィンゾライズドは軌跡を除去しつつ平均化を維持します。</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>トリム平均では各ピクセルの値の {0} が捨てられます</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>トリム {0:g} では、各ピクセルの値の両端からその割合が、良し悪しに関係なく除外されます。デフォルトは {1:g} です。</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>トリミング率を {0:g} に設定</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>最大値は日周運動用です</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>各ピクセルで最も明るいフレームを残すため、人工衛星の軌跡、ホットピクセル、ノイズのピークがすべてマスターに入ります。日周運動モードは意図的にこれを使用しますが、通常のスタックでは使用すべきではありません。</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>SNR 重み付けは最も悪いフレームを優遇することがあります</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>ノイズのみを評価し、信号の項を含まないため、光子を減らすものはすべて高く評価されます: 夜露、もや、暗い観測地での雲など。ひどく暗くなったフレームが、晴れたフレームより重くなることがあります。</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>「バランス」に切り替え</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>星の数 × 真円度 × 暗い空 × シャープさ (保存されます)。</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>CFA ドリズルをオフにする</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>CFA ドリズルのチェックを外します: ドリズルは通常のデベイヤー済みフレームを使用します。</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>'{1}' の {0} フレームで CFA ドリズル</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>CFA ドリズルですべての出力ピクセルを埋めるには、{1:g}× で約 {0} フレームが必要です。それより少ないと、結果にパッチ状のむらが現れます。</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ 修正済み</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>スタッキング前のチェック</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>実行の前に</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>これらの設定は、このスタックの品質を下げる可能性があります。ここで修正するか、意図的に選んだ場合はそのままにしてください。</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>これらの設定は、このスタックの品質を下げる可能性があります。ここで修正するか、意図的に選んだ場合はそのまま実行してください。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>実行のたびに事前に設定をチェック</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>チェックを外すと、この確認で止まらずに実行します。「パイプライン」ページには、引き続き「フルパイプラインを実行」の下にこれらの設定が表示されます。「スタッキング設定 &gt; 一般」で再びオンにできます。</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>実行</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>それでも実行</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>修正していない設定のまま実行します。</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>ウィンゾライズドに切り替え</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>デベイヤー済みフレームでドリズル</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>今回の実行のみ: RAW の CFA ピクセルではなく、通常のデベイヤー済みフレームでドリズルします。「CFA ドリズル」のチェックは入ったままです。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星スペクトル</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>{0} 個の星</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>並べ替え</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>明るさ</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>温度</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>色指数 (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>距離</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>名前</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>画像内の位置</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>名前を検索</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>サイズ</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>ズーム</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>スペクトル線</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>スペクトル上に Hβ、[O III]、Hα、[S II] と Ca II 三重線を表示します。</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>十字線</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>マップ</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>比較 ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>JPG で保存</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>PNG で保存</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>ページを保存</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>表示どおりにコラージュを保存します: 並び順、検索、サイズ、ズーム、スペクトル線、十字線は表示と同じで、マップを表示している場合はマップも含めます。</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>描画中…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>星をクリックすると開きます。☆ で比較用にピン留めします。星にマウスを重ねるとマップ上の位置がわかり、マップ上の番号をクリックするとその星が見つかります。</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>検索に一致する星がありません。</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>比較用にピン留め</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>ピン留めを解除</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>前の星</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>次の星</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>波長 (nm)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>フラックス (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>相対フラックス</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>Gaia ソース</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>別名</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>天体の種類</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>スペクトル型 (カタログ)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (XP 合成)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (XP 合成)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (XP 合成)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>XP の B−V 色指数から推定した値です (Ballesteros 2012)。星間赤化の補正をしていないため、赤化した星は実際より低温に表示されます。約 12,000 K を超えると B−V が温度によって変わらなくなるため、それより高温の星は &gt; 12,000 K とだけ表示されます。</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>スペクトル型 ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>視差</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} 光年</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>赤経、赤緯</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>スペクトルのピーク</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>照合</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>検索結果から {0}″</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>Gaia XP の色</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>人の目に見える XP スペクトルの色 (CIE 1931、sRGB、明るさは除去) です。画像内の星の色と比べられます。</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>SIMBAD で開く</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>スケール</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>ピーク = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>550 nm で 1</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>フラックス</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>スペクトル: ESA/Gaia/DPAC、{0} XP サンプリングスペクトル。温度は XP の色から推定した値です。</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>Seti Astro Suite Pro で作成 · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星スペクトル</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>この画像から切り抜いた各星を、その Gaia XP スペクトルと並べて Web ブラウザーのページに表示します。ページでは星の並べ替えや検索、1 つの星の拡大表示、スペクトルの比較ができ、コラージュを JPG または PNG で保存できます。</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>検索結果の星</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>画像内で最も明るい Gaia XP の星</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>検索結果の星: 検索で見つかった星のうち、XP スペクトルがあるもの。
+最も明るい星: 画像内にある XP ライブラリのすべての星 (明るい順)。検索で見つかった星には名前が付いたままです。
+ライブラリには約 G 17 までの星が含まれます (Gaia DR3 ライブラリでは G 15 まで)。</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>これより多い場合は、最も明るい星が残ります。</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>対象の星:</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>最大数:</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>ページを開く</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>先に「検索」を実行してください。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
     </message>
   </context>
 </TS>

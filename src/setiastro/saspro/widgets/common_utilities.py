@@ -441,7 +441,9 @@ class ProjectSaveWorker(QThread):
     
     ok = pyqtSignal()
     error = pyqtSignal(str)
-    
+    # (images written, total images, view name, step like "undo 3/12")
+    progress = pyqtSignal(int, int, str, str)
+
     def __init__(
         self,
         path: str,
@@ -464,6 +466,11 @@ class ProjectSaveWorker(QThread):
         """Execute the save operation in background thread."""
         try:
             from setiastro.saspro.project_io import ProjectWriter
+            try:
+                # thread-safe, a no-op without the GUI: one line per view
+                from setiastro.saspro.process_console import detail as _log
+            except Exception:
+                _log = None
             ProjectWriter.write(
                 self.path,
                 docs=self.docs,
@@ -471,6 +478,8 @@ class ProjectSaveWorker(QThread):
                 mdi=self.mdi,
                 compress=self.compress,
                 shelf=self.window_shelf,
+                progress_cb=lambda d, t, v, s: self.progress.emit(int(d), int(t), str(v), str(s)),
+                log_cb=_log,
             )
             self.ok.emit()
         except Exception as e:

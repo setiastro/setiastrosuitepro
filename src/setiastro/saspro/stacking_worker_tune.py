@@ -1317,6 +1317,11 @@ def tune_warp(frame_shape=(3000, 4000),
     if not GW.available():
         log("   No GPU device for warping; leaving it off.")
         return _save_warp(out, save, log)
+    why_not = getattr(GW, "unsupported_reason", lambda: None)()
+    if why_not:
+        log(f"   {why_not}, so the warp stays on the CPU (the default). "
+            f"Nothing is lost; the CPU warp is the reference path.")
+        return _save_warp(out, save, log)
     if GW.bilinear_mode() is None:
         log("   This OpenCV build's bilinear could not be identified, so the "
             "GPU warp would decline every frame anyway; leaving it off.")
@@ -1339,8 +1344,11 @@ def tune_warp(frame_shape=(3000, 4000),
     c, s_ = math.cos(th), math.sin(th)
     M = np.array([[c, -s_, 7.43], [s_, c, -4.17], [9e-7, -5e-7, 1.0]], np.float64)
 
+    _why = []
+
     def _gpu():
-        return GW.warp_antiring_gpu(img, M, (w, h), perspective=True)
+        return GW.warp_antiring_gpu(img, M, (w, h), perspective=True,
+                                    status_cb=_why.append)
 
     def _cpu():
         return cpu_fn(
@@ -1369,7 +1377,14 @@ def tune_warp(frame_shape=(3000, 4000),
     old_threads = None
     try:
         if _gpu() is None:
-            log("   The GPU warp declined this frame; leaving it off.")
+            # the warp logs its reason through status_cb; a bare "declined"
+            # left a Mac user asking what it meant
+            reason = (_why[-1].replace("⚠️", "").replace("; using CPU.", "")
+                      .strip() if _why else
+                      "no reason given; another SASpro process may hold the "
+                      "GPU warp slot")
+            log(f"   The GPU warp declined this frame ({reason}); "
+                f"leaving it off.")
             return _save_warp(out, save, log)
         t_gpu = _best(_gpu, WARP_REPS)
 

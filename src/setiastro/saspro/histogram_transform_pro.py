@@ -262,8 +262,45 @@ def _to_pixmap(img01: np.ndarray) -> QPixmap:
 
 
 # ---------------- widgets ----------------
+def _draw_histograms(p: QPainter, r, orig: dict | None, prev: dict | None) -> None:
+    """Original (thin, dim) and result (thick, bright) R/G/B/L histograms in rect r,
+    each scaled to its own peak, not counting the end bins: clipping piles pixels
+    into bin 0 / bin 255, and scaling to that spike flattened the rest of the
+    result. The end bins still draw, cut off at the top.
+    Opaque pens and separate segments: on a jagged histogram a 2 px polyline
+    (joins) costs ~6x more, a translucent one ~10x."""
+    from PyQt6.QtCore import QLineF
+
+    def draw(h, rgb: tuple, width: float):
+        if h is None or getattr(h, "size", 0) < 2:
+            return
+        h = np.asarray(h, dtype=np.float32)
+        mx = float(h[1:-1].max()) if h.size > 2 else 0.0
+        if mx <= 0:
+            mx = float(h.max())
+        h = np.minimum(h / (mx if mx > 0 else 1.0), 1.0)
+        n = int(h.shape[0])
+        xs = (r.left() + np.arange(n, dtype=np.float32) * (r.width() / (n - 1))).tolist()
+        ys = (r.bottom() - h * r.height()).tolist()
+        p.setPen(QPen(QColor(*rgb), width))
+        p.drawLines([QLineF(xs[i], ys[i], xs[i + 1], ys[i + 1]) for i in range(n - 1)])
+
+    if isinstance(orig, dict):
+        draw(orig.get("L"), (120, 120, 120), 1)
+        draw(orig.get("R"), (160, 80, 80), 1)
+        draw(orig.get("G"), (80, 160, 80), 1)
+        draw(orig.get("B"), (80, 120, 200), 1)
+    if isinstance(prev, dict):
+        draw(prev.get("L"), (190, 190, 190), 2)
+        draw(prev.get("R"), (255, 90, 90), 2)
+        draw(prev.get("G"), (90, 255, 120), 2)
+        draw(prev.get("B"), (100, 160, 255), 2)
+
+
 class CurveWidget(QWidget):
-    """Draw the histogram transform curve defined by black/mid/white — with draggable handles."""
+    """The histogram transform curve defined by black/mid/white, drawn over the
+    original and result histograms. Each handle drags by its dashed line
+    (anywhere along it) or by its triangle under the plot."""
     from PyQt6.QtCore import pyqtSignal
     paramsChanged = pyqtSignal(float, float, float)  # black, mid, white
 
@@ -274,6 +311,9 @@ class CurveWidget(QWidget):
         self.mid   = 0.5
         self.white = 1.0
         self._dragging = None   # "black" | "mid" | "white" | None
+        self._orig = None       # histograms {"R","G","B","L"} of the original
+        self._prev = None       # ... and of the preview result
+        self._hist_pm = None    # histograms drawn once; handle drags reuse it
         self.setMouseTracking(True)
 
     def set_params(self, black: float, mid: float, white: float, notify=False):
@@ -283,6 +323,29 @@ class CurveWidget(QWidget):
         self.update()
         if notify:
             self.paramsChanged.emit(self.black, self.mid, self.white)
+
+    def set_histograms(self, orig: dict | None, prev: dict | None):
+        self._orig = orig
+        self._prev = prev
+        self._hist_pm = None
+        self.update()
+
+    def _histogram_layer(self, r) -> QPixmap | None:
+        """The histograms on a transparent pixmap of the widget's size, rebuilt
+        only when they or the size change."""
+        if self._orig is None and self._prev is None:
+            return None
+        dpr = self.devicePixelRatioF()
+        pm = self._hist_pm
+        if pm is None or pm.deviceIndependentSize().toSize() != self.size() or pm.devicePixelRatio() != dpr:
+            pm = QPixmap(max(1, int(round(self.width() * dpr))), max(1, int(round(self.height() * dpr))))
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.GlobalColor.transparent)
+            hp = QPainter(pm)
+            _draw_histograms(hp, r, self._orig, self._prev)
+            hp.end()
+            self._hist_pm = pm
+        return pm
 
     def _plot_rect(self):
         return self.rect().adjusted(10, 10, -10, -10)
@@ -296,16 +359,21 @@ class CurveWidget(QWidget):
         return r.left() + int(np.clip(val, 0.0, 1.0) * r.width())
 
     def _handle_at(self, x: int, y: int) -> str | None:
-        """Return which handle (if any) is close to (x, y)."""
-        r = self._plot_rect()
-        tol = 8
+        """The handle whose dashed line or triangle is nearest x, within 8 px.
+        The lines run the full height of the plot and the triangles sit right
+        under it, so any y in the widget counts. When handles overlap, a click
+        right of them takes the higher one (it can only move right), a click
+        left of them the lower one."""
+        best, best_key = None, None
         for name, val in (("black", self.black), ("mid", self.mid), ("white", self.white)):
             hx = self._val_to_x(val)
-            # handle is at the bottom tick mark
-            hy = r.bottom() - 5
-            if abs(x - hx) <= tol and abs(y - hy) <= tol + 10:
-                return name
-        return None
+            d = abs(x - hx)
+            if d > 8:
+                continue
+            key = (int(round(d)), -val if x >= hx else val)
+            if best_key is None or key < best_key:
+                best, best_key = name, key
+        return best
 
     def mousePressEvent(self, ev):
         if ev.button() == Qt.MouseButton.LeftButton:
@@ -380,6 +448,22 @@ class CurveWidget(QWidget):
             p.drawLine(x, r.top(), x, r.bottom())
             p.drawLine(r.left(), y, r.right(), y)
 
+        # histograms behind the curve, a little transparent so the curve leads
+        layer = self._histogram_layer(r)
+        if layer is not None:
+            p.setOpacity(0.75)
+            p.drawPixmap(0, 0, layer)
+            p.setOpacity(1.0)
+
+        # shade the input range the black / white points clip
+        from PyQt6.QtCore import QRect
+        shade = QColor(0, 0, 0, 110)
+        xb, xw = self._val_to_x(self.black), self._val_to_x(self.white)
+        if xb > r.left():
+            p.fillRect(QRect(r.left(), r.top(), xb - r.left(), r.height()), shade)
+        if xw < r.right():
+            p.fillRect(QRect(xw, r.top(), r.right() - xw, r.height()), shade)
+
         # curve
         xs = np.linspace(0.0, 1.0, 512, dtype=np.float32)
         b = self.black; w = self.white
@@ -392,13 +476,10 @@ class CurveWidget(QWidget):
         ys = _mtf_vect(t, mid_rel)
 
         p.setPen(QPen(QColor(220, 220, 220), 2))
-        last = None
-        for x, y in zip(xs, ys):
-            px = r.left() + int(x * r.width())
-            py = r.bottom() - int(y * r.height())
-            if last is not None:
-                p.drawLine(last[0], last[1], px, py)
-            last = (px, py)
+        from PyQt6.QtCore import QPointF
+        from PyQt6.QtGui import QPolygonF
+        p.drawPolyline(QPolygonF([QPointF(r.left() + float(x) * r.width(), r.bottom() - float(y) * r.height())
+                                  for x, y in zip(xs, ys)]))
 
         # handle definitions: (name, value, color, label)
         handles = [
@@ -411,8 +492,8 @@ class CurveWidget(QWidget):
             hx = self._val_to_x(val)
             is_dragging = (self._dragging == name)
 
-            # vertical dashed line from top to bottom
-            pen = QPen(color, 1, Qt.PenStyle.DashLine)
+            # vertical dashed line from top to bottom (grabbable too)
+            pen = QPen(color, 2 if is_dragging else 1, Qt.PenStyle.DashLine)
             p.setPen(pen)
             p.drawLine(hx, r.top(), hx, r.bottom())
 
@@ -634,6 +715,12 @@ class HistogramTransformDialogPro(QDialog):
             s.valueChanged.connect(self._schedule)       # live update (debounced)
             s.sliderReleased.connect(self._schedule)     # ensure final recompute when user lets go
 
+        # the curve's lines follow at once, not after the preview's debounce
+        # (connected after bind(), so the paired control already holds the value)
+        for w in (self.sp_black, self.sp_mid, self.sp_white,
+                  self.sl_black, self.sl_mid, self.sl_white):
+            w.valueChanged.connect(self._sync_curve)
+
         self.cb_live.toggled.connect(self._schedule)
         lbl_black = QLabel(self.tr("Black point:"))
         lbl_mid   = QLabel(self.tr("Midtones:"))
@@ -666,18 +753,17 @@ class HistogramTransformDialogPro(QDialog):
         self.lbl_minmax.setAlignment(Qt.AlignmentFlag.AlignCenter)
         left.addWidget(self.lbl_minmax)
 
-        # curve + histogram
+        # curve over the histogram: the one graphical control. It takes the spare
+        # height up to a slight portrait (400 px on the 342 px panel width); past
+        # that the stretch under the buttons takes it.
         self.curve = CurveWidget(self)
+        self.curve.setMaximumHeight(400)
         self.curve.setToolTip(self.tr(
-            "Drag the B, M and W triangles under the curve to set the black point, midtones and white point. "
-            "Moving B or W keeps M at the same relative place."))
-        left.addWidget(self.curve, 0)
-
-        self.hist = HistogramWidget(self)
-        self.hist.setToolTip(self.tr(
-            "Histogram before (thin, dim lines) and after (thick, bright lines) the levels, "
-            "for R, G, B and luminance."))
-        left.addWidget(self.hist, 0)
+            "Levels curve over the histogram of the original (thin, dim lines) and the result "
+            "(thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, "
+            "or its triangle, to set the black point, midtones and white point. Moving the black "
+            "or white point keeps the midtones at the same relative place. The shaded ends get clipped."))
+        left.addWidget(self.curve, 1)
 
         # buttons
         brow = QHBoxLayout()
@@ -694,7 +780,7 @@ class HistogramTransformDialogPro(QDialog):
         brow.addWidget(self.btn_reset)
         left.addLayout(brow)
 
-        left.addStretch(1)
+        left.addStretch(0)
 
         # ── Drag-to-canvas grip (PI-style "new instance") ─────────────────
         # Placed AFTER the stretch so it pins to the lower-left corner.
@@ -797,6 +883,15 @@ class HistogramTransformDialogPro(QDialog):
                       self.sl_black, self.sl_mid, self.sl_white):
                 w.blockSignals(False)
         self._schedule()
+
+    def _sync_curve(self, *_):
+        """Curve handles from the spin boxes, without the preview's debounce
+        (_recompute repeats it with the sanitised values)."""
+        curve = getattr(self, "curve", None)   # built after the sliders
+        if curve is None or curve._dragging:
+            return
+        curve.set_params(float(self.sp_black.value()), float(self.sp_mid.value()),
+                         float(self.sp_white.value()))
 
     def _update_channel_ui_for_image(self):
         """
@@ -1171,7 +1266,7 @@ class HistogramTransformDialogPro(QDialog):
             pass
 
         h1_rgb = self._hist_rgb_256(self._out)
-        self.hist.set_histograms(self._h0_rgb, h1_rgb)
+        self.curve.set_histograms(self._h0_rgb, h1_rgb)
 
         self._base_pm = _to_pixmap(self._out)
         self._apply_zoom()

@@ -32,7 +32,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.cosmicclarity_engines.denoise_engine import denoise_rgb01
 from setiastro.saspro.cosmicclarity_engines.superres_engine import superres_rgb01
-from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled, native_error_text
+from setiastro.saspro.cosmicclarity_engines._backend_guard import EngineCancelled, native_error_text, directml_likely
 from setiastro.saspro.cosmicclarity_engines.satellite_engine import (
     get_satellite_models,
     satellite_remove_image,
@@ -53,6 +53,14 @@ import subprocess
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("CosmicClarity", text)
+
+
+def _cc_default_chunk() -> str:
+    """The dialog's Chunk Size default (as its combo text). Sharpen and Denoise
+    take a local channel attention window (cosmicclarity_engines/_tlc.py), so
+    512 px tiles leave ~3x fewer seam pixels than 256, at the same VRAM (the
+    batch shrinks). DirectML keeps 256: it runs 256 px tiles at most."""
+    return "256" if directml_likely() else "512"
 
 
 # ---------------------------------------------------------------------------
@@ -1085,11 +1093,12 @@ class CosmicClarityDialogPro(QDialog):
         self.lbl_chunk = QLabel(self.tr("Chunk Size:"))
         self.cmb_chunk = QComboBox()
         self.cmb_chunk.addItems(["128", "192", "256", "320", "384", "512", "640", "768", "1024"])
-        self.cmb_chunk.setCurrentText("256")
+        self.cmb_chunk.setCurrentText(_cc_default_chunk())
         adv.addWidget(self.lbl_chunk, 3, 0)
         adv.addWidget(self.cmb_chunk, 3, 1)
-        tip = self.tr("Size in pixels of the tiles the AI processes at a time. Larger = fewer seams "
-                      "but more memory; try 128 or 192 on 4 GB GPUs. 256 suits most systems.")
+        tip = self.tr("Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; "
+                      "try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which "
+                      "runs at most 256 whatever is set).")
         self.lbl_chunk.setToolTip(tip)
         self.cmb_chunk.setToolTip(tip)
 
@@ -1590,7 +1599,7 @@ class CosmicClarityDialogPro(QDialog):
 
     def _load_chunk_overlap_settings(self):
         s = QSettings()
-        chunk = s.value("cc/chunk_size", "256")
+        chunk = s.value("cc/chunk_size", _cc_default_chunk())
         if self.cmb_chunk.findText(str(chunk)) >= 0:
             self.cmb_chunk.setCurrentText(str(chunk))
 

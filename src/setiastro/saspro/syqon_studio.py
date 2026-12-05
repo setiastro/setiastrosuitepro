@@ -632,6 +632,29 @@ def studio_input_headers(doc):
     return header, _as_header(meta.get("wcs_header"))
 
 
+def use_saved_button(parent) -> QPushButton:
+    """
+    "Use Saved File…" for a run in the Studio app (before 1.2), hidden until
+    the worker's app_wait. The caller connects clicked to pick_app_result and
+    hands the path to the worker's use_file.
+    """
+    btn = QPushButton(_tr("Use Saved File…"), parent)
+    btn.setToolTip(_tr("Import the image you saved in SyQon Studio when it is not in the "
+                       "folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF)."))
+    btn.setVisible(False)
+    return btn
+
+
+def pick_app_result(parent) -> str:
+    """The image the user saved from the Studio app, from any folder; "" if none."""
+    # Both cases: a Linux file system tells .FIT from .fit.
+    exts = " ".join(f"*{e} *{e.upper()}" for e in _SyQonStudioCLIThread._APP_SAVE_EXTS)
+    path, _ = QFileDialog.getOpenFileName(
+        parent, _tr("Choose the image you saved in SyQon Studio"),
+        str(Path.home()), f"FITS / TIFF / XISF ({exts})")
+    return path or ""
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Worker thread
 # ─────────────────────────────────────────────────────────────────────────────
@@ -641,6 +664,9 @@ class _SyQonStudioCLIThread(QThread):
     # or GUI-editor Cancel which exits 20).
     progress = pyqtSignal(int, str)
     result = pyqtSignal(object, object, dict, str)
+    # Studio before 1.2: the image is open in the app and the worker waits
+    # for the user's save (the run folder). UIs show "Use Saved File…".
+    app_wait = pyqtSignal(str)
 
     def __init__(self, *, input_image, exe, model_id, argv_opts: dict,
                  want_secondary: bool, secondary_flag: str | None,
@@ -666,12 +692,18 @@ class _SyQonStudioCLIThread(QThread):
         self._tmp_in = None
         self._tmp_out = None
         self._tmp_sec = None
+        self._picked = None
 
     def cancel(self):
         self._cancel = True
         # Closes the GUI editor too; the CLI then exits and the worker
         # reports a cancel.
         _stop_cli_process(self._p)
+
+    def use_file(self, path: str):
+        """The image the user saved from the Studio app somewhere other than
+        the run folder (Use Saved File…). The wait in _run_in_app takes it."""
+        self._picked = str(path or "") or None
 
     def _emit(self, pct: int, stage: str):
         self.progress.emit(int(np.clip(pct, 0, 100)), str(stage or ""))
@@ -757,6 +789,12 @@ class _SyQonStudioCLIThread(QThread):
     # What the Studio app (before 1.2) may save that SASpro can take back at
     # full depth. PNG / JPEG are left alone.
     _APP_SAVE_EXTS = (".fit", ".fits", ".fts", ".tif", ".tiff", ".xisf")
+    # A clean exit sooner than this is a hand-off to an open Studio, or an
+    # image it could not open; later, the user closed Studio.
+    _APP_QUICK_EXIT_S = 10.0
+    # After an error exit, how long a save made as Studio closed may take to
+    # show up and settle (two looks 0.5 s apart) before the run fails.
+    _APP_EXIT_GRACE_S = 3.0
 
     @staticmethod
     def _is_star_layer(path: str) -> bool:
@@ -774,12 +812,17 @@ class _SyQonStudioCLIThread(QThread):
         argument as an image. So it is given the input alone, the user
         processes and saves it there, and the result is the image that turns
         up in this run's folder (the one the input was opened from), or the
-        input itself if Studio saves over it. A file counts once its size and
-        time have held for one look and it loads; one that does not load yet
-        (a write that paused) is looked at again when it changes. The app may
-        hand the image to a Studio that is already open and exit at once, so
-        its exit ends nothing: the wait ends with a result or Cancel. Returns
-        the result's path.
+        input itself if Studio saves over it, or the file the user picks with
+        Use Saved File… (use_file). A file counts once its size and time have
+        held for one look and it loads; one that does not load yet (a write
+        that paused) is looked at again when it changes.
+
+        The app may hand the image to a Studio that is already open and exit
+        at once, so a clean exit (0) does not end the wait: the status line
+        says what happened and the wait goes on for a save, a picked file or
+        Cancel. An exit with an error code ends the run with Studio's last
+        output, after a short grace for a save that landed as it closed.
+        Returns the result's path.
         """
         run_dir = self._run_dir
         before = set(os.listdir(run_dir))
@@ -802,12 +845,34 @@ class _SyQonStudioCLIThread(QThread):
         self._emit(10, self.tr("The image is open in SyQon Studio. Process it there and save "
                                "the result into this folder; SASpro imports it from there. "
                                "Cancel keeps the original image.\n{0}").format(run_dir))
+        self.app_wait.emit(run_dir)
 
+        started = time.monotonic()
+        exited_at = None
         last: dict = {}
         bad: dict = {}
         while True:
             if self._cancel:
                 raise RuntimeError("__cancelled__")
+
+            picked, self._picked = self._picked, None
+            if picked:
+                self._emit(10, self.tr("Loading result…"))
+                try:
+                    loads = self._load_result(picked) is not None
+                except Exception as e:
+                    print(f"[SyQon Studio] could not read {picked}: {e!r}", flush=True)
+                    loads = False
+                if loads:
+                    info["returncode"] = self._p.poll() if self._p is not None else None
+                    info["saved_in_app"] = os.path.basename(picked)
+                    info["picked_by_user"] = True
+                    print(f"[SyQon Studio] chosen with Use Saved File: {picked}", flush=True)
+                    self._p = None          # Studio stays open: the user closes it.
+                    return picked
+                self._emit(10, self.tr("SASpro could not read {0}. Choose another file, or "
+                                       "click Cancel.").format(os.path.basename(picked)))
+
             names = [n for n in os.listdir(run_dir)
                      if n not in before and not n.startswith(".")
                      and os.path.splitext(n)[1].lower() in self._APP_SAVE_EXTS]
@@ -842,6 +907,32 @@ class _SyQonStudioCLIThread(QThread):
                 # Studio stays open: the user closes it.
                 self._p = None
                 return primary
+
+            # The app's exit, told once: what it means depends on how soon.
+            rc = self._p.poll() if self._p is not None else None
+            if rc is not None and exited_at is None:
+                exited_at = time.monotonic()
+                ran = exited_at - started
+                info["returncode"] = rc
+                print(f"[SyQon Studio] the app exited with code {rc} after {ran:.1f} s; "
+                      f"nothing saved in {run_dir} yet", flush=True)
+                if rc == 0 and ran < self._APP_QUICK_EXIT_S:
+                    self._emit(10, self.tr(
+                        "SyQon Studio closed straight away. If the image is open in a SyQon "
+                        "Studio window, process and save it there. If it is not, Studio could "
+                        "not open it: click Cancel."))
+                elif rc == 0:
+                    self._emit(10, self.tr(
+                        "SyQon Studio was closed before a result was saved into the folder "
+                        "SASpro is watching. If you saved it somewhere else, click Use Saved "
+                        "File… to import it; otherwise click Cancel."))
+            if rc not in (None, 0) and time.monotonic() - exited_at >= self._APP_EXIT_GRACE_S:
+                msg = self.tr("SyQon Studio closed with exit code {0} before a result was "
+                              "saved. The original image was kept.").format(rc)
+                tail = "\n".join((stderr_lines or stdout_lines)[-6:]).strip()
+                if tail:
+                    msg = f"{msg}\n\n{tail}"
+                raise RuntimeError(msg)
             time.sleep(0.5)
 
     def run(self):
@@ -1235,6 +1326,10 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         lay.addWidget(self.lbl_status)
 
         lay.addStretch(1)
+        # Studio before 1.2 only: shown once the image is open in the app.
+        self.btn_use_saved = use_saved_button(self)
+        self.btn_use_saved.clicked.connect(self._use_saved_file)
+        lay.addWidget(self.btn_use_saved)
         self.btn_cancel = QPushButton(self.tr("Cancel"), self)
         self.btn_cancel.setVisible(False)
         self.btn_cancel.clicked.connect(self._cancel_processing)
@@ -1775,7 +1870,21 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         )
         self.proc_thr.progress.connect(self._on_worker_progress)
         self.proc_thr.result.connect(self._on_worker_finished)
+        self.proc_thr.app_wait.connect(self._on_app_wait)
         _start_syqon_thread(self.proc_thr)
+
+    def _on_app_wait(self, _run_dir: str):
+        thr = getattr(self, "proc_thr", None)
+        if thr is not None and thr.isRunning():
+            self.btn_use_saved.setVisible(True)
+
+    def _use_saved_file(self):
+        thr = getattr(self, "proc_thr", None)
+        if thr is None or not thr.isRunning():
+            return
+        path = pick_app_result(self)
+        if path and thr is getattr(self, "proc_thr", None) and thr.isRunning():
+            thr.use_file(path)
 
     def _cancel_processing(self):
         thr = getattr(self, "proc_thr", None)
@@ -1795,6 +1904,7 @@ class _SyQonStudioHubPage(_WorkerCloseGuardMixin, QWidget):
         self.pbar.setVisible(busy)
         self.btn_cancel.setVisible(busy)
         self.btn_cancel.setEnabled(busy)
+        self.btn_use_saved.setVisible(False)        # shown by _on_app_wait
         if busy:
             # GUI editor doesn't emit percent progress — show an indeterminate
             # busy bar so the user doesn't stare at a stuck 10%.

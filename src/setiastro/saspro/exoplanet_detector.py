@@ -5,6 +5,7 @@ from __future__ import annotations
 from setiastro.saspro.main_helpers import non_blocking_sleep
 
 import os
+import json
 import shutil
 import tempfile
 import time
@@ -58,6 +59,7 @@ from setiastro.saspro import cds_health
 from setiastro.saspro import exoplanet_photometry as xphot
 from setiastro.saspro import exoplanet_transit as xfit
 from setiastro.saspro import gaia_xp_photometry as _xpphot
+from setiastro.saspro import aavso_transform as _atrans
 from setiastro.saspro.widgets.themed_buttons import themed_toolbtn
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
@@ -1302,14 +1304,16 @@ def _aavso_kname(name: str, ra_deg: float, dec_deg: float) -> str:
     return _xpphot.aavso_coord_label(ra_deg, dec_deg)
 
 
-# Catalog tags in NOTES. Gaia XP magnitudes are synthetic, so say so.
-_NOTE_CATALOG = {"GaiaXP": "Gaia DR3 XP synthetic", "APASS9": "APASS DR9",
-                 "UCAC4": "UCAC4", "MagTool": "Magnitude tool cache"}
+# Catalog tags in NOTES. Gaia XP magnitudes are synthetic, so say so; the XP
+# tag names the installed library's release (xp_catalog_label).
+_NOTE_CATALOG = {"APASS9": "APASS DR9", "UCAC4": "UCAC4", "MagTool": "Magnitude tool cache"}
 
 
 def _note_catalogs(sources) -> str:
-    """'APASS DR9 + Gaia DR3 XP synthetic' for the catalogs that set a zero point."""
-    return " + ".join(_NOTE_CATALOG.get(s, str(s)) for s in sorted(set(sources)))
+    """'APASS DR9 + Gaia DR4 XP synthetic' for the catalogs that set a zero point."""
+    def _tag(s):
+        return _xpphot.xp_catalog_label() if s == "GaiaXP" else _NOTE_CATALOG.get(s, str(s))
+    return " + ".join(_tag(s) for s in sorted(set(sources)))
 
 
 # Once per row in NOTES whenever Gaia XP comparison magnitudes set a zero point
@@ -7341,13 +7345,14 @@ class ExoPlanetWindow(QDialog):
                     if entry["V"] is not None or entry["B"] is not None or entry["R"] is not None:
                         out[mkeys[t]] = entry
 
-        # 1) Gaia DR3 XP from the local library, FIRST (Frank, 2026-12-03).
+        # 1) Gaia XP from the local library, FIRST (Frank, 2026-12-03).
         #    Johnson B/V and Cousins R calibrated on Landolt standards to
-        #    0.010-0.015 mag (gaia_xp_photometry): tighter than APASS, whose
+        #    0.010-0.020 mag (gaia_xp_photometry): tighter than APASS, whose
         #    field zero points wander by 0.01-0.09 mag, and a true Cousins R
         #    where APASS/UCAC4 only have Sloan r' (TR came out 0.18 mag faint
         #    on r'). Offline, so a CDS outage no longer touches the ensemble.
-        #    The online tiers below only fill stars XP lacks (G > 15).
+        #    The online tiers below only fill stars XP lacks (G < 4 or G > 17;
+        #    G > 15 with a DR3 library).
         hs = self._gaia_xp_hits(mkeys, mras, mdecs, out, TOL)
         if hs:
             _apply_catalog([h["ra"] for h in hs], [h["dec"] for h in hs],
@@ -7458,15 +7463,188 @@ class ExoPlanetWindow(QDialog):
             return []
         return list(hits.values())
 
+    def _aavso_transform_bands(self, idx, k_idx, kname, comp_members, cmap, fn, floor):
+        """Transformed B, V, R for the multi-band export (aavso_transform).
+
+        The colour terms are fitted from the comparison stars with catalog B
+        and V (and Cousins R: a Sloan r' is not R), over every frame. Any the
+        field can't set come from the set last fitted with this camera
+        (QSettings AAVSO/transform_sets). The target and the check star are
+        then transformed frame by frame against the ensemble.
+
+        Returns {"bands": {ch: per_ch tuple}, "comps": set of comp indices,
+        "note": NOTES text, "subfields": the coefficients as TA-style NOTES
+        subfields, "report": summary text}. "bands" holds only the channels
+        that could be transformed, keyed "B"/"G"/"R" like per_ch.
+        """
+        LOGC = 2.5 / np.log(10.0)
+        out = {"bands": {}, "comps": set(), "note": "", "subfields": "", "report": ""}
+
+        def _cat(m, k):
+            e = cmap[int(m)]
+            v = e.get(k)
+            if v is None or (k == "R" and e.get("R_is_sloan")):
+                return np.nan
+            return float(v)
+
+        comps = np.array([m for m in comp_members if m in cmap
+                          and cmap[m].get("B") is not None
+                          and cmap[m].get("V") is not None], dtype=int)
+        if comps.size < 3:
+            out["report"] = self.tr(
+                "Not transformed: {0} comparison stars have a catalog B and V, "
+                "and the transformation needs at least 3.").format(int(comps.size))
+            return out
+        cat = {k: np.array([_cat(m, k) for m in comps], dtype=np.float64)
+               for k in ("B", "V", "R")}
+
+        F = self.raw_flux_rgb
+        E = self.raw_flux_err_rgb
+
+        def _inst(rows):
+            # channels are stored R, G, B
+            f = np.asarray(F[:, rows, :], dtype=np.float64)
+            fe = np.asarray(E[:, rows, :], dtype=np.float64)
+            ok = np.isfinite(f) & (f > 0)
+            safe = np.where(ok, f, 1.0)
+            m = np.where(ok, -2.5 * np.log10(safe), np.nan)
+            e = np.where(ok, LOGC * fe / safe, np.nan)
+            return ({"r": m[0], "g": m[1], "b": m[2]},
+                    {"r": e[0], "g": e[1], "b": e[2]})
+
+        inst_c, _ = _inst(comps)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ts = _atrans.fit_transform(inst_c, cat)
+
+        hdr = None
+        try:
+            hdr = self._cached_headers[self.ref_idx] if self._cached_headers else None
+        except Exception:
+            hdr = None
+        cam_key = _atrans.camera_key(hdr)
+        settings = QSettings()
+        try:
+            store = json.loads(settings.value("AAVSO/transform_sets", "", type=str) or "{}")
+            if not isinstance(store, dict):
+                store = {}
+        except Exception:
+            store = {}
+        merged = _atrans.merge_saved(ts, _atrans.saved_set(store, cam_key))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ens = _atrans.build_ensemble(merged, inst_c, cat)
+        bands = ens.bands()
+        print(f"[AAVSO] transformation, camera '{cam_key}', {comps.size} comps with B and V:\n"
+              + (merged.table() or "  (no coefficient could be fitted)"))
+        if not bands:
+            out["report"] = self.tr(
+                "Not transformed: the {0} comparison stars with a catalog B and V "
+                "couldn't set the color terms (each needs 10 stars spanning 0.3 mag "
+                "of color), and none have been saved for this camera yet.").format(
+                    int(comps.size))
+            return out
+
+        # Keep what this field fitted, for fields too sparse to fit their own.
+        if any(c.usable() for c in ts.coeffs.values()):
+            try:
+                settings.setValue("AAVSO/transform_sets",
+                                  json.dumps(_atrans.remember(store, cam_key, ts)))
+            except Exception as e:
+                print(f"[AAVSO] could not save the transformation coefficients: {e}")
+
+        inst_t, err_t = _inst(int(idx))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            res_t = _atrans.apply(ens, inst_t, err_t)
+            res_k = None
+            if k_idx is not None:
+                inst_k, err_k = _inst(int(k_idx))
+                res_k = _atrans.apply(ens, inst_k, err_k)
+
+        zkey = {"B": "b", "V": "v_bv" if bands.get("V") == "bv" else "v_vr", "R": "r"}
+        used_coeffs = []
+        for band, names in (("B", ("Tbv", "Tb_bv")),
+                            ("V", ("Tbv", "Tv_bv") if bands.get("V") == "bv"
+                             else ("Tvr", "Tv_vr")),
+                            ("R", ("Tvr", "Tr_vr"))):
+            if band in bands:
+                used_coeffs += [n for n in names if n not in used_coeffs]
+        used_coeffs = [n for n in _atrans.COEFF_ORDER if n in used_coeffs]
+
+        for band, ch in (("B", "B"), ("V", "G"), ("R", "R")):
+            if band not in res_t:
+                continue
+            mags, merr = res_t[band]
+            merr = np.sqrt(merr ** 2 + fn ** 2 + floor ** 2)
+            bad = ~np.isfinite(mags)
+            mags = np.where(bad, np.nan, mags)
+            merr = np.where(bad | ~np.isfinite(merr), np.nan, merr)
+            keep = ens.comps_used.get(zkey[band])
+            members = comps[keep] if keep is not None else comps
+            out["comps"].update(int(m) for m in members)
+            cats = _note_catalogs(cmap[int(m)]["source"] for m in members)
+            note = (f"{band}: transformed; ensemble ZP N={ens.n_comps.get(zkey[band], 0)}"
+                    f" vs catalog {band} ({cats}); err incl SEM+coef+{floor:.2f}floor")
+            kmag = "na"
+            if res_k is not None and band in res_k:
+                kk = res_k[band][0]
+                kk = kk[np.isfinite(kk)]
+                if kk.size:
+                    kmag = float(np.median(kk))
+            out["bands"][ch] = (mags, merr, note, "ENSEMBLE", "na", kname, kmag)
+
+        # NOTES: how the colour terms were set, then (at the very end of the
+        # field, as AAVSO's TA writes them) the coefficients as subfields.
+        fitted = [n for n in used_coeffs if merged.coeffs[n].origin == "field"]
+        n_fit = max((merged.coeffs[n].n for n in fitted), default=0)
+        how = merged.origin_text(used_coeffs)
+        if how == "fitted in-field":
+            how = f"fitted in-field on {n_fit} comps"
+        out["note"] = f"Transformed with color terms {how}"
+        out["subfields"] = merged.subfields(used_coeffs)
+
+        # Summary for the user
+        lines = [self.tr("Transformed to the standard system (TRANS=YES): {0}.").format(
+            ", ".join(b for b in ("B", "V", "R") if b in res_t))]
+        missing = [b for b in ("B", "V", "R") if b not in res_t]
+        if "R" in missing and not np.any(np.isfinite(cat["R"])):
+            lines.append(self.tr("R stays TR: none of the comparison stars has a Cousins R "
+                                 "(APASS and UCAC4 give Sloan r')."))
+        elif missing:
+            lines.append(self.tr("Left as measured (TRANS=NO): {0}.").format(
+                ", ".join({"B": "TB", "V": "TG", "R": "TR"}[b] for b in missing)))
+        lines.append(self.tr("Coefficients (TG names), with the color range of the "
+                             "stars that set each one:"))
+        lines.append(merged.table())
+        if fitted:
+            lines.append(self.tr("Saved for this camera ({0}) and used for any color term "
+                                 "a later field is too sparse to fit.").format(cam_key))
+        # A target redder or bluer than the comparison stars is an extrapolation.
+        for col, key in (("B-V", "Tbv"), ("V-R", "Tvr")):
+            rng = merged.colour_range(key) if merged.get(key) is not None else None
+            if rng is None or col not in res_t:
+                continue
+            tc = res_t[col][0]
+            tc = tc[np.isfinite(tc)]
+            if tc.size:
+                med = float(np.median(tc))
+                if med < rng[0] - 0.05 or med > rng[1] + 0.05:
+                    lines.append(self.tr(
+                        "The target's {0} ({1:.2f}) is outside the comparison stars' "
+                        "{2:.2f} to {3:.2f}, so its transformation is an "
+                        "extrapolation.").format(col, med, rng[0], rng[1]))
+        out["report"] = "\n".join(lines)
+        return out
+
     # ------------------------------------------------------------------
     # Multi-band AAVSO export path (TB + TG + TR interleaved in one file).
     # ------------------------------------------------------------------
-    def _export_aavso_multiband(self, idx):
+    def _export_aavso_multiband(self, idx, transform=False):
         """AAVSO Extended export using per-channel raw fluxes.  Reuses
         photometry_aavso.build_rgb_rows + format_aavso_extended for the
         row/file plumbing so both tools stay in sync.  Falls back to
         single-comparison calibration on a per-channel basis when the
-        catalog can't cover that band."""
+        catalog can't cover that band.  With `transform`, the bands the
+        comparison stars can transform go out as B, V, R with TRANS=YES
+        (_aavso_transform_bands); the rest stay TB/TG/TR."""
         wcs = self._wcs
         if wcs is None:
             self._warn_no_wcs(self.tr("Export AAVSO"))
@@ -7638,6 +7816,7 @@ class ExoPlanetWindow(QDialog):
         # RGB_FILTER_MAP: R→("TR","R"), G→("TG","V"), B→("TB","B")
         per_ch = {}
         used_comps = set()   # comp indices that actually formed the ensemble/comparison
+        _used_by_ch = {}     # the same, per channel
         r_note_extra = ""
         # Detect if any comp's R is Sloan-derived; a single flag on the note
         # is honest enough for AAVSO's NOTES field.
@@ -7717,6 +7896,7 @@ class ExoPlanetWindow(QDialog):
                 # instrumental mag). Compute K exactly like the target so a data
                 # user can diff it against the catalog value as a quality check.
                 used_comps.update(int(m) for m in comp_idx_all[keepC])
+                _used_by_ch[ch] = {int(m) for m in comp_idx_all[keepC]}
                 F_K = self.raw_flux_rgb[ci, k_idx, :].astype(np.float64)
                 with np.errstate(divide="ignore", invalid="ignore"):
                     _K = -2.5 * np.log10(F_K) + ZP_t
@@ -7760,6 +7940,7 @@ class ExoPlanetWindow(QDialog):
                 # standardised to the comp's catalog mag). Keep the independent
                 # check star in KNAME/KMAG.
                 used_comps.add(int(c_idx))
+                _used_by_ch[ch] = {int(c_idx)}
                 F_K = self.raw_flux_rgb[ci, k_idx, :].astype(np.float64)
                 _fc = float(np.nanmedian(F_C[F_C > 0])) if np.any(F_C > 0) else np.nan
                 _fk = float(np.nanmedian(F_K[F_K > 0])) if np.any(F_K > 0) else np.nan
@@ -7790,6 +7971,7 @@ class ExoPlanetWindow(QDialog):
                 # otherwise that line comes out empty and the submission
                 # records nothing about what set the zero point.
                 used_comps.add(int(k_idx))
+                _used_by_ch[ch] = {int(k_idx)}
                 # Degenerate: the check star is doubling as the comparison, so
                 # it can't also be an independent check — CNAME=check with its
                 # instrumental CMAG, and KNAME/KMAG left as na.
@@ -7814,6 +7996,36 @@ class ExoPlanetWindow(QDialog):
                         "comparison stars and no check-star magnitude for any band.")
             )
             return
+
+        # -- Transformation to the standard system (TRANS=YES) -------------
+        # Bands the comparison stars can transform replace their TB/TG/TR
+        # rows with B/V/R; a band they can't stays as measured, TRANS=NO.
+        ch_filt = {ch: aav.RGB_FILTER_MAP[ch][0] for ch in ("B", "G", "R")}
+        ch_trans = {ch: "NO" for ch in ("B", "G", "R")}
+        transform_note = ""
+        transform_subfields = ""
+        transform_report = ""
+        if transform:
+            try:
+                tr_out = self._aavso_transform_bands(idx, k_idx, kname, comp_members,
+                                                     cmap, fn, floor)
+            except Exception as e:
+                print(f"[AAVSO] transformation failed: {e}")
+                tr_out = {"bands": {}, "comps": set(), "note": "", "subfields": "",
+                          "report": self.tr("Not transformed: {0}").format(e)}
+            transform_report = tr_out["report"]
+            transform_note = tr_out["note"]
+            transform_subfields = tr_out["subfields"]
+            for ch, val in tr_out["bands"].items():
+                per_ch[ch] = val
+                ch_filt[ch] = {"B": "B", "G": "V", "R": "R"}[ch]
+                ch_trans[ch] = "YES"
+            if tr_out["bands"]:
+                # Only the stars that set a zero point the rows use.
+                used_comps = set(tr_out["comps"])
+                for ch in ("B", "G", "R"):
+                    if ch not in tr_out["bands"] and per_ch.get(ch) is not None:
+                        used_comps.update(_used_by_ch.get(ch, ()))
 
         # AAVSO asks that the comps forming an ensemble be identified in NOTES.
         # We have no AUIDs for arbitrary field stars, so list their RA/Dec (ICRS
@@ -7857,7 +8069,7 @@ class ExoPlanetWindow(QDialog):
                 pc = per_ch.get(ch)
                 if pc is None:
                     continue
-                filt_lbl = aav.RGB_FILTER_MAP[ch][0]
+                filt_lbl = ch_filt[ch]
                 m = float(pc[0][j]); e = float(pc[1][j])
                 if not np.isfinite(m):
                     # No MAG to report — drop the row entirely.
@@ -7887,14 +8099,19 @@ class ExoPlanetWindow(QDialog):
             note_bits = [per_ch[ch][2] for ch in ("B", "G", "R")
                          if per_ch.get(ch) is not None and ch in frame_mags]
             frame_note = " | ".join(note_bits)
+            frame_tr = transform_note and any(ch_trans[ch] == "YES" for ch in frame_mags)
+            if frame_tr:
+                frame_note = f"{frame_note} || {transform_note}" if frame_note else transform_note
             if comps_note:
                 frame_note = f"{frame_note} || {comps_note}" if frame_note else comps_note
+            if frame_tr:
+                frame_note += transform_subfields     # |Tbv=..|TbvErr=.. (last)
             new_rows = aav.build_rgb_rows(
                 name=star_id, date_jd=float(t),
                 mags=frame_mags, merrs=frame_merrs, amass=am,
                 cnames=frame_cnames, cmags=frame_cmags,
                 knames=frame_knames, kmags=frame_kmags,
-                notes=frame_note,
+                notes=frame_note, filts=ch_filt, trans=ch_trans,
             )
             rows.extend(new_rows)
 
@@ -7948,6 +8165,8 @@ class ExoPlanetWindow(QDialog):
         _body = self.tr("Wrote {0} row(s) → {1}\n\nBy filter: {2}").format(len(rows), path, breakdown)
         for _ln in _skip_lines:
             _body += f"\n{_ln}"
+        if transform_report:
+            _body += "\n\n" + transform_report
         _body += self.tr("\n\nOpen AAVSO WebObs upload page now?")
 
         msg = QMessageBox(self)
@@ -8098,19 +8317,29 @@ class ExoPlanetWindow(QDialog):
             return
         idx = sels[0].data(Qt.ItemDataRole.UserRole)
 
-        # Offer a multi-band (TB+TG+TR) export when color photometry is on hand.
+        # Offer a multi-band export when color photometry is on hand:
+        # transformed B/V/R (what AAVSO asks for), the channels as measured
+        # (TB/TG/TR), or one band.
         if getattr(self, "raw_flux_rgb", None) is not None:
-            reply = QMessageBox.question(
+            from setiastro.saspro.widgets.action_prompt import Action, ask_action
+            choice = ask_action(
                 self, self.tr("Multi-Band Export"),
-                self.tr("Color (R/G/B) photometry is available for this dataset.\n\n"
-                        "Export as multi-band AAVSO (TB + TG + TR)?\n"
-                        "  Yes  → one file with interleaved TB/TG/TR rows\n"
-                        "  No   → single-band export (choose one filter code)"),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes
-            )
-            if reply == QMessageBox.StandardButton.Yes:
-                return self._export_aavso_multiband(idx)
+                self.tr("Color (R/G/B) photometry is available for this dataset. "
+                        "AAVSO asks for multi-filter magnitudes transformed to the "
+                        "standard system."),
+                [Action("transformed", self.tr("Transformed B, V, R"), "recommended",
+                        self.tr("One file of B, V and R rows with TRANS=YES. The color "
+                                "terms are fitted from this field's comparison stars, as "
+                                "AAVSO's TG fits them from a standard field.")),
+                 Action("untransformed", self.tr("Untransformed TB, TG, TR"), "neutral",
+                        self.tr("One file of the channels as measured (TRANS=NO).")),
+                 Action("single", self.tr("Single Band"), "neutral",
+                        self.tr("One filter code, chosen next."))],
+                icon="question")
+            if choice is None:
+                return
+            if choice != "single":
+                return self._export_aavso_multiband(idx, transform=(choice == "transformed"))
 
         star_id = self._query_simbad_main_id()
         # Resolve the VSX designation by COORDINATE, not by name. VSX has

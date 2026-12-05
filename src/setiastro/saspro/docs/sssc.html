@@ -259,8 +259,9 @@ response <code>R_c(&lambda;)</code> as the unknown and solves it from the
 measured photometry of stars with known Gaia XP spectra. The <i>filter</i>
 transmission is the only published optical datum that enters the solver.</p>
 
-<div class="credit"><b>Third-party data used.</b> Gaia DR3 XP calibrated
-spectra (ESA/DPAC) via <code>gaiaxpy</code>; the Pickles&nbsp;1998 stellar
+<div class="credit"><b>Third-party data used.</b> Gaia DR4 XP calibrated
+spectra (ESA/DPAC; DR3 in libraries installed earlier) via <code>gaiaxpy</code>
+(DR4 sampled with GaiaXPy 3.0.0, doi:10.5281/zenodo.24749625); the Pickles&nbsp;1998 stellar
 flux library and SIMBAD (CDS Strasbourg) as fallbacks when a field has fewer
 than 50 XP stars; SEP for source extraction. The empirical system-response solver,
 the bootstrap-stage machinery, the hat-basis control-point parameterisation,

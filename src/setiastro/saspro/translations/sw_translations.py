@@ -24635,3 +24635,562 @@ _ADDITIONS_2026_12_03_POP_ART = {
 for _ctx, _msgs in _ADDITIONS_2026_12_03_POP_ART.items():
     TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-04: AAVSO export, transformed B/V/R (colour terms fitted from the field's comparison stars): the Multi-Band Export choice and the transformation summary.
+_ADDITIONS_2026_12_04_AAVSO_TRANSFORM = {
+    'ExoPlanetWindow': {
+        'Coefficients (TG names), with the color range of the stars that set each one:': 'Coefficients (majina ya TG), pamoja na masafa ya rangi ya nyota zilizoweka kila moja:',
+        "R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').": "R inabaki TR: hakuna nyota ya ulinganisho iliyo na magnitude ya Cousins R (APASS na UCAC4 hutoa Sloan r').",
+        'Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.': 'Photometry ya rangi (R/G/B) inapatikana kwa data hii. AAVSO inaomba magnitude za vichujio vingi zilizobadilishwa hadi mfumo sanifu.',
+        'Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.': 'Haijabadilishwa: nyota {0} za ulinganisho zina B na V za katalogi, na ubadilishaji unahitaji angalau 3.',
+        "Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.": 'Haijabadilishwa: nyota {0} za ulinganisho zenye B na V za katalogi hazikuweza kuweka vipengele vya rangi (kila kimoja kinahitaji nyota 10 zinazochukua 0.3 mag ya rangi), na hakuna kilichohifadhiwa kwa kamera hii bado.',
+        'Transformed to the standard system (TRANS=YES): {0}.': 'Imebadilishwa hadi mfumo sanifu (TRANS=YES): {0}.',
+        'Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.': 'Imehifadhiwa kwa kamera hii ({0}) na hutumika kwa kipengele chochote cha rangi ambacho uwanja wa baadaye una nyota chache mno kukikokotoa.',
+        'Transformed B, V, R': 'B, V, R zilizobadilishwa',
+        "One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.": 'Faili moja ya mistari ya B, V na R yenye TRANS=YES. Vipengele vya rangi hukokotolewa kutoka nyota za ulinganisho za uwanja huu, kama TG ya AAVSO inavyovikokotoa kutoka uwanja sanifu.',
+        'Untransformed TB, TG, TR': 'TB, TG, TR bila kubadilishwa',
+        'One file of the channels as measured (TRANS=NO).': 'Faili moja ya chaneli kama zilivyopimwa (TRANS=NO).',
+        'Single Band': 'Bendi Moja',
+        'One filter code, chosen next.': 'Msimbo mmoja wa kichujio, utachaguliwa baadaye.',
+        'Left as measured (TRANS=NO): {0}.': 'Imeachwa kama ilivyopimwa (TRANS=NO): {0}.',
+        "The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.": '{0} ya lengo ({1:.2f}) iko nje ya masafa ya nyota za ulinganisho ya {2:.2f} hadi {3:.2f}, kwa hivyo ubadilishaji wake ni ukisiaji wa nje.',
+        'Not transformed: {0}': 'Haijabadilishwa: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_AAVSO_TRANSFORM.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Narrowband Normalization follows the active view: the Apply tooltip and the 'Apply writes to' target label.
+_ADDITIONS_2026_12_04_NBN_FOLLOW = {
+    'NarrowbandNormalization': {
+        'Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.': 'Endesha kwa resolution kamili na uandike matokeo kwenye mwonekano uliotajwa hapa chini. Baada ya kuingiza mwonekano uliopangwa, huo ni picha iliyoingizwa, na kubofya picha nyingine ya rangi huingiza upya kutoka kwake. Vinginevyo ni picha inayotumika.',
+        'Apply writes to: no open image (opens a new view)': 'Tumia huandika kwenye: hakuna picha iliyo wazi (hufungua mwonekano mpya)',
+        'Apply writes to: {0}': 'Tumia huandika kwenye: {0}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NBN_FOLLOW.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SyQon Studio before 1.2 (Linux 1.1.9): the wait for the app's save reports Studio's exit, and Use Saved File... imports a save from any folder.
+_ADDITIONS_2026_12_04_SYQON_APP_WAIT = {
+    'SyQonStudio': {
+        'Use Saved File…': 'Tumia faili iliyohifadhiwa…',
+        'Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).': 'Ingiza picha uliyohifadhi katika SyQon Studio wakati haiko kwenye folda ambayo SASpro inaifuatilia: ichague kutoka folda yoyote (FITS, TIFF au XISF).',
+        'Choose the image you saved in SyQon Studio': 'Chagua picha uliyohifadhi katika SyQon Studio',
+    },
+    '_SyQonStudioCLIThread': {
+        'SASpro could not read {0}. Choose another file, or click Cancel.': 'SASpro haikuweza kusoma {0}. Chagua faili nyingine, au bofya Ghairi.',
+        'SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.': 'SyQon Studio ilifungwa mara moja. Ikiwa picha imefunguliwa kwenye dirisha la SyQon Studio, ichakate na uihifadhi hapo. Ikiwa haijafunguliwa, Studio haikuweza kuifungua: bofya Ghairi.',
+        'SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.': 'SyQon Studio ilifungwa kabla matokeo hayajahifadhiwa kwenye folda ambayo SASpro inaifuatilia. Ikiwa uliyahifadhi mahali pengine, bofya Tumia faili iliyohifadhiwa… ili kuyaingiza; vinginevyo bofya Ghairi.',
+        'SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.': 'SyQon Studio ilifungwa na msimbo wa kutoka {0} kabla matokeo hayajahifadhiwa. Picha asili imebaki.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SYQON_APP_WAIT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Levels histogram drawn inside the curve; its lines and triangles both drag.
+_ADDITIONS_2026_12_04_LEVELS_HIST = {
+    'HistogramTransformDialogPro': {
+        'Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.': 'Mkunjo wa viwango juu ya histogram ya picha asili (mistari myembamba, hafifu) na ya matokeo (mistari minene, angavu) kwa R, G, B na luminance. Buruta mstari wa buluu, kijani au machungwa, au pembetatu yake, ili kuweka kiwango cha weusi, toni za kati na kiwango cha weupe. Ukisogeza kiwango cha weusi au cha weupe, toni za kati hubaki mahali palepale kwa uwiano. Ncha zilizotiwa kivuli hukatwa.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_LEVELS_HIST.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Stacking Suite UX overhaul: Add bar + Add Directory intake, Pipeline cards and guide, collapsible sections and their summaries, the Interactive strip, and the pre-run check (StackingPreRun);
+# plus corrections of existing entries (image registration = the alignment word; broken names).
+_ADDITIONS_2026_12_04_STACKING_UX = {
+    'StackingPreRun': {
+        'Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.': 'Hubadilisha mpangilio wa rejection kuwa Weighted Winsorized Sigma Clipping (huhifadhiwa). Hufanya kazi kwa kina chochote cha stack.',
+        'The bias may come off twice': 'Bias inaweza kutolewa mara mbili',
+        'Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.': 'Tumia Bias Subtraction imewashwa, na lights hizi pia zinapata master dark. Master dark iliyoundwa kutoka darks ghafi tayari ina bias, kwa hiyo bias hutolewa mara mbili: background hushuka kwa kiwango cha bias na pixel zinazosukumwa chini ya sifuri hupotea. Iache imewashwa tu ikiwa bias iliondolewa kwenye master dark yako.',
+        'Turn Off Bias Subtraction': 'Zima Bias Subtraction',
+        "ESD can't reject anything useful in '{0}' ({1} frames)": "ESD haiwezi kuondoa chochote cha manufaa katika '{0}' (fremu {1})",
+        "ESD is weak in '{0}' ({1} frames)": "ESD ni dhaifu katika '{0}' (fremu {1})",
+        'ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.': 'ESD ndiyo rejection ya tahadhari zaidi na inahitaji takriban fremu {0} ili kuleta faida. Kwa fremu {1}, michirizi ya satelaiti na hot pixels zinaweza kubaki kwenye master. Winsorized hufanya kazi kwa kina chochote.',
+        "Kappa-Sigma can't reject anything in '{0}' ({1} frames)": "Kappa-Sigma haiwezi kuondoa chochote katika '{0}' (fremu {1})",
+        'On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.': 'Kwa fremu {0}, hakuna fremu inayoweza kuwa zaidi ya sigma {1:.2f} kutoka kwenye median, kwa hiyo hakuna kinachovuka kizingiti cha sigma {2:g}: michirizi ya satelaiti na hot pixels hubaki kwenye master. Kappa-Sigma inahitaji zaidi ya fremu {3} kwa mpangilio huu. Winsorized hufanya kazi kwa kina chochote.',
+        'Kappa {0:g} throws out good data': 'Kappa {0:g} hutupa data nzuri',
+        "At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.": 'Kwa sigma {0:g}, takriban {1} ya thamani safi za kila pixel hutupwa pamoja na outliers, na kila mzunguko hukata zaidi. Chaguo-msingi ni {2:g}.',
+        'Set Kappa to {0:g}': 'Weka Kappa kuwa {0:g}',
+        'Sigma {0:g} / {1:g} throws out good data': 'Sigma {0:g} / {1:g} hutupa data nzuri',
+        "At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.": 'Kwa vizingiti hivi, takriban {0} ya thamani safi za kila pixel hutupwa pamoja na outliers. Chaguo-msingi ni {1:g} / {1:g}.',
+        'Set Sigma to {0:g} / {0:g}': 'Weka Sigma kuwa {0:g} / {0:g}',
+        'No rejection': 'Hakuna rejection',
+        'Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.': 'Michirizi ya satelaiti na ndege, miale ya anga (cosmic rays) na hot pixels zote huingia kwenye master: hakuna kinachotupwa.',
+        'A median is noisier than an average': 'Median ina kelele zaidi kuliko wastani',
+        'A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.': 'Median huzuia michirizi, lakini ina kelele hadi 25% zaidi kuliko wastani wa fremu zilezile, kana kwamba takriban theluthi moja yake iliachwa nje. Winsorized huondoa michirizi na huendelea kutumia wastani.',
+        "Trimmed Mean throws out {0} of every pixel's values": 'Trimmed Mean hutupa {0} ya thamani za kila pixel',
+        "A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.": 'Trim ya {0:g} huondoa sehemu hiyo kutoka kila mwisho wa thamani za kila pixel, nzuri au mbaya. Chaguo-msingi ni {1:g}.',
+        'Set Trim to {0:g}': 'Weka Trim kuwa {0:g}',
+        'Max Value is for star trails': 'Thamani ya Juu ni kwa ajili ya star trails',
+        "It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.": 'Huhifadhi fremu angavu zaidi kwenye kila pixel, kwa hiyo kila mchirizi wa satelaiti, hot pixel na kilele cha kelele huishia kwenye master. Hali ya Star Trail huitumia kwa makusudi; stack ya kawaida haipaswi kuitumia.',
+        'SNR weighting can favour the worst frames': 'Uzito wa SNR unaweza kupendelea fremu mbaya zaidi',
+        'It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.': 'Hupima kelele pekee, bila sehemu ya signal, kwa hiyo chochote kinachoondoa photons hupata alama nzuri: umande, ukungu, au mawingu kwenye eneo lenye giza. Fremu iliyofifishwa vibaya inaweza kupata uzito zaidi kuliko fremu iliyo safi.',
+        'Switch to Balanced': 'Badili kwenda Balanced',
+        'Star count × roundness × dark sky × sharpness (saved).': 'Idadi ya nyota × mduara × anga la giza × ukali (huhifadhiwa).',
+        'Turn Off CFA Drizzle': 'Zima CFA Drizzle',
+        'Unticks CFA Drizzle: drizzle then uses the normal debayered frames.': 'Huondoa alama kwenye CFA Drizzle: drizzle kisha hutumia fremu za kawaida zilizofanyiwa debayer.',
+        "CFA Drizzle on {0} frames in '{1}'": "CFA Drizzle kwenye fremu {0} katika '{1}'",
+        'CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.': 'CFA Drizzle inahitaji takriban fremu {0} kwa {1:g}× ili kufunika kila pixel ya matokeo; zikiwa chache, matokeo huonyesha mabaka.',
+        '✓ Fixed': '✓ Imerekebishwa',
+        'Check Before Stacking': 'Kagua Kabla ya Kustack',
+        'Before You Run': 'Kabla ya Kuendesha',
+        'These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.': 'Mipangilio hii inaweza kupunguza ubora wa stack hii. Irekebishe hapa, au iache kama uliichagua kwa makusudi.',
+        'These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.': 'Mipangilio hii inaweza kupunguza ubora wa stack hii. Irekebishe hapa, au endesha hata hivyo kama uliichagua kwa makusudi.',
+        'Check settings before each run': 'Kagua mipangilio kabla ya kila uendeshaji',
+        'Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings > General.': 'Ondoa alama ili kuendesha bila kusimama huku. Ukurasa wa Pipeline bado huorodhesha mipangilio hii chini ya Endesha Pipeline Kamili. Iwashe tena katika Mipangilio ya Stacking > Jumla.',
+        'Run': 'Endesha',
+        'Run Anyway': 'Endesha Hata Hivyo',
+        'Runs with the settings that are not fixed.': 'Huendesha na mipangilio ambayo haijarekebishwa.',
+        'Switch to Winsorized': 'Badili kwenda Winsorized',
+        'Drizzle the Debayered Frames': 'Drizzle Fremu za Debayer',
+        'For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.': 'Kwa uendeshaji huu pekee: hufanya drizzle ya fremu za kawaida zilizofanyiwa debayer badala ya pixel ghafi za CFA. Kisanduku cha CFA Drizzle hubaki kimewekwa alama.',
+        'Close': 'Funga',
+        'Cancel': 'Ghairi',
+    },
+    'StackingSuiteDialog': {
+        'Check settings before each run': 'Kagua mipangilio kabla ya kila uendeshaji',
+        'Add Darks…': 'Ongeza Darks…',
+        'Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.': 'Chagua fremu za dark (flat darks na fremu za bias pia) au master darks. Masters huenda kwenye orodha ya Master Darks; faili ambayo si dark hutolewa kwa kichupo chake.',
+        'Add Flats…': 'Ongeza Flats…',
+        'Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.': 'Chagua fremu za flat au master flats. Masters huenda kwenye orodha ya Master Flats; faili ambayo si flat hutolewa kwa kichupo chake.',
+        'Add Lights…': 'Ongeza Lights…',
+        'Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.': 'Chagua fremu za light. Master darks au flats zilizochaguliwa pamoja nazo huenda kwenye orodha zake za master; stacks zilizokamilika (master lights) huachwa nje.',
+        'Add Directory…': 'Ongeza Saraka…',
+        'Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.': 'Ongeza kila fremu kwenye folda, kila moja mahali inapostahili: darks, flats na lights kwa IMAGETYP yao au jina la folda (Darks, Flats, Lights), masters (IMAGETYP inasema Master, au Master kwenye jina la faili) kwenye orodha za master. Stacks zilizokamilika huachwa nje, na faili zisizosema chochote huulizwa mara moja.',
+        'Subfolders': 'Folda ndogo',
+        "Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.": 'Ongeza Saraka pia huchunguza folda ndogo, ikiruka folda za matokeo za SASpro yenyewe (Calibrated, Aligned_Images na kadhalika). Inashirikiwa na vichupo vya Darks, Flats na Lights na Ongeza Saraka iliyo chini.',
+        'Add raw darks, flat darks and bias frames, or master darks you already have.': 'Ongeza darks ghafi, flat darks na fremu za bias, au master darks ulizo nazo tayari.',
+        'Add Dark Folder…': 'Ongeza Folda ya Dark…',
+        'Add Dark Files…': 'Ongeza Faili za Dark…',
+        'Add Master Dark…': 'Ongeza Master Dark…',
+        'Add raw flats, or master flats you already have.': 'Ongeza flats ghafi, au master flats ulizo nazo tayari.',
+        'Add Flat Folder…': 'Ongeza Folda ya Flat…',
+        'Add Flat Files…': 'Ongeza Faili za Flat…',
+        'Add Master Flat…': 'Ongeza Master Flat…',
+        'Add the light frames you want to calibrate and stack.': 'Ongeza fremu za light unazotaka kucalibrate na kustack.',
+        'Add Light Folder…': 'Ongeza Folda ya Light…',
+        'Add Light Files…': 'Ongeza Faili za Light…',
+        'Check Subs in Blink…': 'Kagua Subs kwenye Blink…',
+        'Register && Integrate All': 'Sajili && Unganisha Zote',
+        'Integrate All (Already Aligned)': 'Unganisha Zote (Zimepangiliwa)',
+        '👁 Interactive': '👁 Maingiliano',
+        'Steps that stop and show you a preview, so you decide before the run goes on.': 'Hatua zinazosimama na kukuonyesha muhtasari, ili uamue kabla uendeshaji haujaendelea.',
+        'While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).': 'Wakati wa calibration, simama kwenye kila kikundi na uonyeshe muhtasari ambapo unaweka nguvu ya kutumia master flat yake (0 = hakuna, 1 = kawaida, 2 = mara mbili).',
+        'Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.': 'Ona muhtasari wa cosmetic correction kwenye lights zako na uweke nguvu ya kuondoa hot na cold pixels; kisha calibration hutumia thamani hizo.',
+        "After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.": 'Baada ya kupima, onyesha grafu ya alama ya kila sub pamoja na mstari unaouburuta; subs zilizo chini yake huachwa nje ya stack. Inahitaji angalau subs 10 za kichujio kimoja.',
+        'Opens the list, with a button that fixes each one.': 'Hufungua orodha, pamoja na kitufe kinachorekebisha kila kimoja.',
+        'Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.': 'Ongeza kila dark kwenye folda (na folda zake ndogo wakati Folda ndogo imewashwa): darks ghafi, flat darks na fremu za bias kwenye kichupo cha Darks, master darks kwenye orodha yake ya Master Darks. Flats na lights zinazopatikana hapo huenda kwenye vichupo vyake.',
+        'Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.': 'Chagua fremu za dark (flat darks na fremu za bias pia). Master darks zilizo miongoni mwazo huenda kwenye orodha ya Master Darks.',
+        "Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Ongeza master darks ulizo nazo tayari (FITS au XISF), zikiwemo zile ambazo jina au header yake haisemi master.',
+        'Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.': 'Unganisha darks ghafi zilizopakiwa kuwa master darks, kama Badilisha Dark hizo kuwa Master Darks kwenye kichupo cha Darks inavyofanya. Endesha Pipeline Kamili hukufanyia hivi.',
+        'Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.': 'Ongeza kila flat kwenye folda (na folda zake ndogo wakati Folda ndogo imewashwa): flats ghafi kwenye kichupo cha Flats, master flats kwenye orodha yake ya Master Flats. Darks na lights zinazopatikana hapo huenda kwenye vichupo vyake.',
+        'Choose flat frames. Master flats among them go to the Master Flats list.': 'Chagua fremu za flat. Master flats zilizo miongoni mwazo huenda kwenye orodha ya Master Flats.',
+        "Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.": 'Ongeza master flats ulizo nazo tayari (FITS au XISF), zikiwemo zile ambazo jina au header yake haisemi master.',
+        'Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.': 'Unganisha flats ghafi zilizopakiwa kuwa master flats, zikiwa zimetolewa dark kwanza, kama Badilisha Flat hizo kuwa Master Flats kwenye kichupo cha Flats inavyofanya. Endesha Pipeline Kamili hukufanyia hivi.',
+        'Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.': 'Ongeza kila light kwenye folda (na folda zake ndogo wakati Folda ndogo imewashwa). Darks, flats na masters zinazopatikana hapo huenda kwenye vichupo na orodha zake.',
+        'Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.': 'Fungua lights zilizopakiwa kwenye Blink. Kitufe chake cha Weka alama ya ubora mapema hupima kila fremu na kuweka alama kwenye zile zinazotiliwa shaka (mawingu, michirizi ya nyota, focus hafifu); kisha Move All Flagged Images (bofya-kulia orodha) huzihamisha kwenye folda unayochagua, na huondoka kwenye stack hii pia. Hakuna kinachohamishwa usipoomba.',
+        'Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.': 'Pangilia kila light iliyofanyiwa calibration na fremu ya marejeo na uzifanyie stack kuwa master lights (moja kwa kila kikundi cha kichujio na exposure), kama Sajili na Unganisha Picha kwenye kichupo cha Image Integration inavyofanya.',
+        'Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.': 'Fanya stack ya kila fremu ambayo tayari imepangiliwa, bila kusajili tena, kama Ruka Registration na Unganisha inavyofanya. Ili kustack baadhi ya vikundi pekee, ondoa vingine kwenye kichupo cha Image Integration kwanza.',
+        'No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.': 'Hakuna fremu za light zilizopakiwa. Bofya Ongeza Folda ya Light… (au Ongeza Faili za Light…), kisha endesha pipeline tena.',
+        'Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.': 'Inayofuata: Endesha Pipeline Kamili. Huunda masters kutoka darks na flats zozote ghafi, hufanya calibration ya lights, kisha huzisajili na kuziunganisha. Au chukua hatua moja baada ya nyingine kwa vitufe vilivyo kwenye kila kadi.',
+        'Calibrated lights are waiting in the stacking folder. Next: Register & Integrate All, or add lights to calibrate first.': 'Lights zilizofanyiwa calibration zinasubiri kwenye folda ya stacking. Inayofuata: Sajili & Unganisha Zote, au ongeza lights za kucalibrate kwanza.',
+        'Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.': 'Anza hapa: ongeza darks zako (flat darks na fremu za bias pia), kisha flats zako, kisha lights zako. Huna darks wala flats? Nenda moja kwa moja kwenye Ongeza Folda ya Light…, au tumia Ongeza Saraka… iliyo chini kwa folda iliyo na zote.',
+        'Next: add your flats. No flats? Go straight to Add Light Folder…': 'Inayofuata: ongeza flats zako. Huna flats? Nenda moja kwa moja kwenye Ongeza Folda ya Light…',
+        'Next: add the light frames you want to stack.': 'Inayofuata: ongeza fremu za light unazotaka kustack.',
+        '⚠ {0}. Review…': '⚠ {0}. Kagua…',
+        '⚠ {0} settings may cost this stack quality. Review…': '⚠ Mipangilio {0} inaweza kupunguza ubora wa stack hii. Kagua…',
+        'Add your lights first: Blink opens the frames loaded here.': 'Ongeza lights zako kwanza: Blink hufungua fremu zilizopakiwa hapa.',
+        'Check Subs in Blink': 'Kagua Subs kwenye Blink',
+        'Open the Stacking Suite from the main window to use Blink from here.': 'Fungua Stacking Suite kutoka kwenye dirisha kuu ili kutumia Blink kutoka hapa.',
+        "Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.": 'Bofya Weka alama ya ubora mapema ili kuweka alama kwenye fremu zinazotiliwa shaka, zikague, kisha bofya-kulia orodha na utumie Move All Flagged Images kuzihamisha kwenye folda unayochagua. Fremu zilizohamishwa huondoka kwenye orodha ya Stacking Suite pia.',
+        'Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\nSkip Registration and Integrate starts, list the settings that would cost\nthis stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\nSNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\neach with a button that fixes it.\n\nOff: runs start straight away. The Pipeline page still lists them.': 'Kabla ya Endesha Pipeline Kamili, Calibrate Lights,\nSajili na Unganisha Picha au Ruka Registration na Unganisha kuanza, orodhesha\nmipangilio ambayo ingepunguza ubora wa stack hii (ESD au Kappa-Sigma kwenye\nfremu chache mno, hakuna rejection, uzito wa SNR, CFA drizzle kwenye fremu chache mno,\nbias kutolewa mara mbili…), kila moja ikiwa na kitufe cha kuirekebisha.\n\nImezimwa: uendeshaji huanza mara moja. Ukurasa wa Pipeline bado huziorodhesha.',
+        'Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.': 'Ongeza Saraka ya Dark huchanganua folda (na folda ndogo ikiwa imewezeshwa) na kupanga fremu kwa IMAGETYP: darks hubaki hapa, flats huenda kwenye kichupo cha Flats, lights huenda kwenye kichupo cha Lights, na master darks na flats huenda kwenye orodha za master.',
+        'Loading & Sessions': 'Upakiaji na Vipindi',
+        'Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.': 'Fungua lights zilizopakiwa kwenye Blink ili kuweka alama kwenye subs duni (mawingu, michirizi ya nyota, focus). Fremu unazohamisha huko huondoka kwenye orodha hii pia.',
+        'Cosmetic correction': 'Cosmetic correction',
+        'pedestal {0}': 'pedestal {0}',
+        'satellite trails': 'michirizi ya satelaiti',
+        'Darks and flats': 'Darks na flats',
+        'No subfolders': 'Bila folda ndogo',
+        'sessions from the files': 'vipindi kutoka kwenye faili',
+        'session “{0}”': 'kipindi “{0}”',
+        'Grouping & Debayer': 'Vikundi na Debayer',
+        'Registration Sets': 'Seti za Registration',
+        'Special Modes': 'Hali Maalum',
+        'MFDeconv': 'MFDeconv',
+        'GPU Acceleration': 'Mchapuo wa GPU',
+        "a plot of every sub's score; drag the line to leave subs out": 'grafu ya alama ya kila sub; buruta mstari ili kuacha subs nje',
+        'Exposure ±{0} s': 'Mfiduo ±{0} s',
+        'Same exposure': 'Mfiduo sawa',
+        'any gain': 'gain yoyote',
+        'gain ±{0}': 'gain ±{0}',
+        'same gain': 'gain sawa',
+        'Debayer {0}': 'Debayer {0}',
+        'Auto-crop {0}%': 'Ukataji otomatiki {0}%',
+        'No auto-crop': 'Bila ukataji otomatiki',
+        'plate solve': 'plate solve',
+        'rejection layers': 'tabaka za rejection',
+        'per-frame masks': 'maski za kila fremu',
+        'σ {0}': 'σ {0}',
+        'drop {0}': 'drop {0}',
+        'CFA': 'CFA',
+        '{0} sets': 'Seti {0}',
+        'One set (Default)': 'Seti moja (Default)',
+        'Comet stack': 'Stack ya comet',
+        'Star-Trail Mode': 'Hali ya Star-Trail',
+        'Dual-band split (matrix)': 'Mgawanyo wa bendi mbili (matrix)',
+        'Dual-band split': 'Mgawanyo wa bendi mbili',
+        'up to {0} iterations': 'hadi mizunguko {0}',
+        'super-res {0}×': 'azimio la juu {0}×',
+        'One of these files is a master flat, so it went to Master Flats.': 'Faili moja kati ya hizi ni master flat, kwa hiyo imeenda kwenye Master Flats.',
+        'One of these files is a master dark, so it went to Master Darks.': 'Faili moja kati ya hizi ni master dark, kwa hiyo imeenda kwenye Master Darks.',
+        '{0} of these files are master flats, so they went to Master Flats.': 'Faili {0} kati ya hizi ni master flats, kwa hiyo zimeenda kwenye Master Flats.',
+        '{0} of these files are master darks, so they went to Master Darks.': 'Faili {0} kati ya hizi ni master darks, kwa hiyo zimeenda kwenye Master Darks.',
+        "Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:\n  • Darks  → Darks tab\n  • Flats  → Flats tab\n  • Lights → Lights tab\n  • Master darks and flats → the Master Darks and Master Flats lists\nFinished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.": "Huchunguza folda iliyochaguliwa (na folda ndogo wakati 'Tafuta kwenye folda ndogo' imewashwa) na kupanga kila fremu kwa IMAGETYP yake, au jina la folda yake:\n  • Darks  → kichupo cha Darks\n  • Flats  → kichupo cha Flats\n  • Lights → kichupo cha Lights\n  • Master darks na flats → orodha za Master Darks na Master Flats\nStacks zilizokamilika huachwa nje, na faili zisizosema chochote huhesabiwa kama fremu za kichupo hiki, kwa hiyo kitufe hiki kinaweza kupokea folda ya upigaji picha iliyochanganyika. Ongeza Saraka iliyo chini badala yake huuliza faili kama hizo ni nini.",
+        'dark frames: {0}': 'fremu za dark: {0}',
+        'master darks: {0}': 'master darks: {0}',
+        'flat frames: {0}': 'fremu za flat: {0}',
+        'master flats: {0}': 'master flats: {0}',
+        'light frames: {0}': 'fremu za light: {0}',
+        'Added {0}.': 'Imeongezwa: {0}.',
+        'Nothing was added.': 'Hakuna kilichoongezwa.',
+        ' and {0} more': ' na {0} zaidi',
+        'Left out, as finished stacks or maps rather than frames: {0}.': 'Zimeachwa nje, kama stacks zilizokamilika au ramani badala ya fremu: {0}.',
+        "Left out 1 file that doesn't say whether it is a light, dark or flat.": 'Faili 1 imeachwa nje kwa sababu haisemi kama ni light, dark au flat.',
+        "Left out {0} files that don't say whether they are lights, darks or flats.": 'Faili zilizoachwa nje kwa sababu hazisemi kama ni lights, darks au flats: {0}.',
+        '1 file could not be read.': 'Faili 1 haikuweza kusomwa.',
+        '{0} files could not be read.': 'Faili zisizoweza kusomwa: {0}.',
+        '… and {0} more': '… na {0} zaidi',
+        'What Are These Files?': 'Faili Hizi ni Nini?',
+        "1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should it be added?": 'Faili 1 kwenye folda hii haisemi kama ni light, dark au flat: hakuna IMAGETYP kwenye header na hakuna jina la folda Lights, Darks au Flats.\n\nIongezwe vipi?',
+        "{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\nHow should they be added?": 'Faili {0} kwenye folda hii hazisemi kama ni lights, darks au flats: hakuna IMAGETYP kwenye header na hakuna jina la folda Lights, Darks au Flats.\n\nZiongezwe vipi?',
+        'Add as Lights': 'Ongeza kama Lights',
+        'Most capture folders without IMAGETYP hold light frames.': 'Folda nyingi za upigaji picha zisizo na IMAGETYP huwa na fremu za light.',
+        'Add as Darks': 'Ongeza kama Darks',
+        'Dark frames, flat darks or bias frames.': 'Fremu za dark, flat darks au fremu za bias.',
+        'Add as Flats': 'Ongeza kama Flats',
+        'Leave Them Out': 'Ziache Nje',
+        'Select a Folder of Frames': 'Chagua Folda ya Fremu',
+        'No FITS, XISF, TIFF or camera raw files were found in {0}.': 'Hakuna faili za FITS, XISF, TIFF au raw ya kamera zilizopatikana katika {0}.',
+        'Subfolders is off, so its subfolders were not searched.': 'Folda ndogo imezimwa, kwa hiyo folda zake ndogo hazikutafutwa.',
+        'Reading headers…': 'Inasoma headers…',
+        'Reading headers… {0} of {1}': 'Inasoma headers… {0} kati ya {1}',
+        'Adding Darks from Directory…': 'Inaongeza Darks kutoka Saraka…',
+        'Adding Flats from Directory…': 'Inaongeza Flats kutoka Saraka…',
+        'Adding Lights from Directory…': 'Inaongeza Lights kutoka Saraka…',
+        'Gain': 'Gain',
+        'ON, Scale {0}, Drop {1:.2f}': 'IMEWASHWA, Scale {0}, Drop {1:.2f}',
+    },
+    'MultiscaleDecompDialog': {
+        'Gain': 'Gain',
+    },
+    '_MultiScaleDecompPresetDialog': {
+        'Gain': 'Gain',
+        "Untick On to leave a layer out. Double-click a number to type it: Gain multiplies the layer's detail, Thr is a threshold in units of the layer's noise, Amount and Denoise run 0-1.": 'Ondoa alama kwenye Washa kuacha tabaka nje. Bofya mara mbili namba kuiandika: Gain huzidisha maelezo ya tabaka, Kikomo ni kizingiti kwa vipimo vya kelele ya tabaka, Kiasi na Denoise ni 0-1.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_STACKING_UX.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: SRGC computes Apply's full-resolution result in the background; the status line while Apply waits for the end of it.
+_ADDITIONS_2026_12_04_SRGC_APPLY = {
+    'SurveyGradientDialog': {
+        'Finishing the full-resolution correction…': 'Inakamilisha usahihishaji wa ubora kamili…',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_SRGC_APPLY.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia library DR3 -> DR4: Update button and swap-in, DR4 group texts and sizes, the retired
+# Stellar Neighborhood group, Neighborhood Explorer on the Bright tier, About split into one entry per section.
+_ADDITIONS_2026_12_04_GAIA_DR4 = {
+    'GaiaDatabase': {
+        '{0:.1f} GB  ({1} files)': 'GB {0:.1f}  (faili {1})',
+        '{0:.1f} GB  (1 file)': 'GB {0:.1f}  (faili 1)',
+        'Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.': 'Nanga angavu za astrometric — zinatosha kwa plate solves nyingi za uwanja mpana. Pia huhifadhi nyota zilizo karibu kwa Neighborhood Explorer, kamili hadi pc 300.',
+        'Large download — about {0:.0f} GB across {1} files.': 'Upakuaji mkubwa — takriban GB {0:.0f} katika faili {1}.',
+        'Very large download — about {0:.0f} GB across {1} files.': 'Upakuaji mkubwa sana — takriban GB {0:.0f} katika faili {1}.',
+        'Maximum Depth  (G ≥ 20)': 'Kina cha Juu  (G ≥ 20)',
+        'Full Gaia depth — the practical faint limit of the catalog.': 'Kina kamili cha Gaia — kikomo cha vitendo cha uhafifu wa katalogi.',
+        'The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.': 'Faili ya ujirani ya Gaia DR3. Neighborhood Explorer huitumia tu hadi kundi la Angavu la Gaia DR4 litakaposakinishwa, ambalo lenyewe hubeba nyota zilizo karibu; baada ya hapo inaweza kuondolewa.',
+    },
+    '_GroupDownloadWorker': {
+        '{0} updated to Gaia {1} ({2} files).': '{0} imesasishwa hadi Gaia {1} (faili {2}).',
+        '{0} updated to Gaia {1} ({2} file).': '{0} imesasishwa hadi Gaia {1} (faili {2}).',
+    },
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} imesakinishwa  ·  {1:.1f} GB kwenye diski  —  bofya Sasisha kwa Gaia {2}: {3}',
+        'Update': 'Sasisha',
+        'Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.': 'Pakua toleo la Gaia {0} la daraja hili: {1}. Kila faili huchukua nafasi ya toleo lake la {2} inapokamilika, kwa hivyo daraja huendelea kufanya kazi wakati huo.',
+    },
+    'StellarNeighborhoodTab': {
+        'Install Gaia Stars…': 'Sakinisha Nyota za Gaia…',
+        'Takes you to the Bright (G < 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.': 'Hukupeleka kwenye safu ya Angavu (G < 17) kwenye kichupo cha Astrometry. Kundi hilo lina nyota za Gaia ambazo mwonekano huu huonyesha: kila nyota inayoaminika ndani ya pc 300, na zile angavu zaidi hadi pc 1,000.',
+        "No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.": 'Hakuna nyota ndani ya {0}. Sakinisha kundi la Angavu kwenye kichupo cha Astrometry kwa nyota za Gaia zilizo karibu.',
+        'Gaia {11} {0}\ndist  {1:.4f} pc   ({2:.3f} ly)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\ngalactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc': 'Gaia {11} {0}\numbali  {1:.4f} pc   ({2:.3f} ly)\nG {3}   M_G {4}   RUWE {5}\nRA {6:.6f}°   Dec {7:.6f}°\nXYZ ya galaksi  ({8:.3f}, {9:.3f}, {10:.3f}) pc',
+        'Cone-searching SIMBAD near Gaia {1} {0}…': 'Inatafuta kwa cone kwenye SIMBAD karibu na Gaia {1} {0}…',
+        'No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.': 'Hakuna kitu cha SIMBAD ndani ya 60" ya Gaia {1} {0}. Dwarfs nyingi hafifu za ujirani hazimo kwenye SIMBAD.',
+    },
+    'SpectrumPopupDialog': {
+        "This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.": 'Kitambulisho cha nyota hii kinatoka Gaia {0}, lakini spectra za XP zilizosakinishwa ni {1}. Spectrum yake inaweza kutoka tu kwenye maktaba ya XP ya Gaia {0}.',
+        'No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.': 'Hakuna spectrum ya XP kwa nyota hii katika Gaia {0}. Spectra za XP hufunika takriban G ≈ 2.2–15; dwarfs nyingi za ujirani ni hafifu zaidi.',
+    },
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Astrometric library</h4>\n        <p>The Astrometry tab installs full-depth Gaia DR4 <b>gaia_source</b> astrometry\n        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —\n        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than\n        the XP spectral library, which only covers sources bright enough for usable\n        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.</p>\n        <p>Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files\n        shows an <b>Update</b> button, which downloads the DR4 files and swaps each one\n        in as it finishes.</p>': '\n        <h4 style="color:#8899ee;">Maktaba ya astrometric</h4>\n        <p>Kichupo cha Astrometry husakinisha astrometry kamili ya Gaia DR4 <b>gaia_source</b>\n        (RA, Dec, proper motion, parallax) iliyogawanywa kwa magnitude katika faili 41 —\n        vyanzo 2,000,033,276, GB 240.6 kwa kina kamili. Ni katalogi yenye msongamano mkubwa zaidi kuliko\n        maktaba ya spectral ya XP, ambayo hufunika tu vyanzo angavu vya kutosha kwa\n        spectra za BP/RP zinazotumika. Anza na daraja la Angavu; ongeza kina tu ikiwa maeneo yako yanahitaji.</p>\n        <p>Madaraja yaliyosakinishwa kutoka Gaia DR3 yanaendelea kufanya kazi. Daraja ambalo bado lina faili za DR3\n        huonyesha kitufe cha <b>Sasisha</b>, ambacho hupakua faili za DR4 na kuweka kila moja\n        badala ya faili ya zamani inapokamilika.</p>',
+        '\n        <h4 style="color:#8899ee;">Stellar Neighborhood Explorer</h4>\n        <p>A 3D view of the stars around the Sun, Sun at the origin, galactic plane\n        in XY. Distances come from <i>d</i> = 1000 / parallax(mas).</p>\n        <p>The stars come from the installed Gaia DR4 astrometric tiers: every star whose\n        parallax is measured to better than 20% (parallax more than 5 times its error)\n        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier\n        adds its own magnitude range, and the Bright tier also carries the fainter stars\n        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.</p>\n        <p style="color:#a98;">Caveat: RUWE flags <i>bad astrometric fits</i> (unresolved\n        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose\n        parallax is simply too small to measure. Gaia saturates below G≈3, so most of\n        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the\n        catalog; the explorer adds them from SASpro\'s own bright-star list.</p>\n        <p>Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3\n        neighborhood file if it is installed: every DR3 source with a usable parallax\n        within 300 pc, guarded by a RUWE cut.</p>': '\n        <h4 style="color:#8899ee;">Stellar Neighborhood Explorer</h4>\n        <p>Mwonekano wa 3D wa nyota zinazolizunguka Jua, Jua likiwa kwenye asili, ndege ya galaksi\n        katika XY. Umbali hutoka <i>d</i> = 1000 / parallax(mas).</p>\n        <p>Nyota hutoka kwenye madaraja ya astrometric ya Gaia DR4 yaliyosakinishwa: kila nyota ambayo\n        parallax yake imepimwa kwa usahihi bora kuliko 20% (parallax zaidi ya mara 5 ya hitilafu yake)\n        na ambayo astrometry yake haijawekewa alama na Gaia kuwa isiyoaminika, hadi pc 1,000. Kila daraja\n        huongeza masafa yake ya magnitude, na daraja la Angavu pia hubeba nyota hafifu zaidi\n        zilizo ndani ya pc 300, kwa hivyo daraja la Angavu peke yake huonyesha kila nyota ya aina hiyo hadi pc 300.</p>\n        <p style="color:#a98;">Tahadhari: RUWE huweka alama <i>ufaaji mbaya wa astrometric</i> (binaries\n        zisizotenganishwa, mchanganyiko); ni ukataji wa hitilafu ya parallax unaozuia ufaaji safi ambao\n        parallax yake ni ndogo mno kupimwa. Gaia hujaa chini ya G≈3, kwa hivyo nyota nyingi kati ya\n        zile angavu zaidi (Sirius, Alpha Centauri, Procyon) hazipo kwenye\n        katalogi; Explorer huziongeza kutoka orodha ya nyota angavu ya SASpro yenyewe.</p>\n        <p>Hadi daraja la Angavu liwe Gaia DR4, Explorer hutumia faili ya ujirani ya Gaia DR3\n        ikiwa imesakinishwa: kila chanzo cha DR3 chenye parallax inayotumika\n        ndani ya pc 300, kikilindwa na ukataji wa RUWE.</p>',
+        'Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'Sakinisha faili za maktaba ya astrometric ya Gaia DR4 (RA/Dec/proper motion/parallax) kwa plate solving na utambuzi wa nyota, zilizogawanywa kwa magnitude — anza na daraja angavu zaidi na uongeze hafifu zaidi tu inapohitajika, njia ileile kama kichupo cha Maktaba ya Spectrum. Daraja la Angavu pia huwezesha kichupo cha 3D Neighborhood Explorer. Daraja linaloonyesha Sasisha lina faili za Gaia DR3; Sasisha huzibadilisha na matoleo yao ya DR4.',
+        "Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.": 'Bofya {0} kupakua kundi la Angavu, ambalo lina nyota za Neighborhood Explorer, kisha rudi kwenye kichupo cha Neighborhood Explorer.',
+        'Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.': 'Matoleo mchanganyiko ya Gaia yamesakinishwa: {0}. Kila zana bado inafanya kazi, lakini nyota zilizo karibu na kingo za madaraja zinaweza kujirudia au kukosekana. Bofya Sasisha kwenye kila daraja linaloonyesha kitufe hicho.',
+        'One updated file is still in use; it replaces the old one the next time SASpro starts.': 'Faili moja iliyosasishwa bado inatumika; itachukua nafasi ya ile ya zamani SASpro itakapoanza wakati ujao.',
+        '{0} updated files are still in use; they replace the old ones the next time SASpro starts.': 'Faili {0} zilizosasishwa bado zinatumika; zitachukua nafasi ya zile za zamani SASpro itakapoanza wakati ujao.',
+        'The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.': 'Neighborhood Explorer tayari husoma madaraja ya Gaia DR4 yaliyosakinishwa, kwa hivyo hakuna kinachobadilika huko.',
+        'The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.': 'Neighborhood Explorer kisha itaonyesha tu nyota zilizojengwa ndani zinazoonekana kwa macho hadi kundi la Angavu litakaposakinishwa au kusasishwa hadi Gaia DR4.',
+        'Gaia Local Library': 'Maktaba ya Ndani ya Gaia',
+        '\n        <h3 style="color:#8899ee;">Gaia DR3 XP Spectral Library</h3>\n        <p>Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)\n        from Gaia Data Release 3, stored in compact compressed SQLite databases.</p>\n        <p>Gaia DR3 XP spectra cover <b>G ≈ 2.2 to G ≲ 15.0</b>. Stars brighter than G≈2.2 \n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia\'s detectors and \n        have no XP spectra. The brightest sources in this library are stars like Arneb \n        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group \n        represents the practical depth limit of the DR3 dataset at G≈15.</p>\n        <p>Spectra were extracted from the <b>xp_sampled_mean_spectrum</b> table\n        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.</p>': '\n        <h3 style="color:#8899ee;">Maktaba ya Spectral ya Gaia DR3 XP</h3>\n        <p>Spectra za Gaia BP/RP zilizocalibratiwa mapema (336–1020 nm, pointi 343, hatua ya 2 nm)\n        kutoka Gaia Data Release 3, zimehifadhiwa katika hifadhidata fupi za SQLite zilizobanwa.</p>\n        <p>Spectra za Gaia DR3 XP hufunika <b>G ≈ 2.2 hadi G ≲ 15.0</b>. Nyota angavu zaidi ya G≈2.2 \n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, n.k.) hujaza vigunduzi vya Gaia na \n        hazina spectra za XP. Vyanzo angavu zaidi katika maktaba hii ni nyota kama Arneb \n        (Alpha Leporis, G=2.55) na Muphrid (Eta Bootis, G=2.56). Kundi la Hafifu Sana \n        linawakilisha kikomo cha kina cha vitendo cha data ya DR3 kwa G≈15.</p>\n        <p>Spectra zilitolewa kutoka jedwali la <b>xp_sampled_mean_spectrum</b>\n        la bulk CDN ya Gaia DR3. Hakuna GaiaXPy inayohitajika — zimecalibratiwa na DPAC.</p>',
+        '\n        <h4 style="color:#8899ee;">Lookup priority in SASpro</h4>\n        <ol>\n        <li>Local bulk library (these files) — instant, no network</li>\n        <li>Live download cache (gaia_xp_cache.sqlite)</li>\n        <li>Live Gaia archive — fallback when neither has the source</li>\n        </ol>': '\n        <h4 style="color:#8899ee;">Kipaumbele cha utafutaji katika SASpro</h4>\n        <ol>\n        <li>Maktaba ya ndani ya bulk (faili hizi) — papo hapo, bila mtandao</li>\n        <li>Cache ya upakuaji wa moja kwa moja (gaia_xp_cache.sqlite)</li>\n        <li>Kumbukumbu ya Gaia ya moja kwa moja — mbadala wakati hakuna kati ya hizo iliyo na chanzo</li>\n        </ol>',
+        '\n        <h4 style="color:#8899ee;">Blind Solve Index</h4>\n        <p>The Blind Solve Index tab builds a geometric hash of 4-star patterns\n        ("quads") from the catalogs above, so SASpro can plate-solve an image with\n        <b>no RA/Dec and no field of view</b> — the star pattern alone identifies\n        the field. The layers are <b>built locally</b>; nothing extra is downloaded.</p>\n        <p>Each layer is tied to one angular scale and solves fields roughly 2.5&times;\n        to 8&times; its quad size, so the layers overlap. The Recommended set covers\n        about 20&prime; to 25&deg; fields and needs nothing fainter than G&nbsp;&asymp;&nbsp;13.6,\n        which lives entirely inside <code>gaia_astro_lt15.sqlite</code> from the\n        Bright (G&nbsp;&lt;&nbsp;17) astrometric tier.</p>\n        <p style="color:#a98;">A candidate match is accepted on a Bayesian log-odds\n        test against the catalog, not an RMS threshold: a whole-sky search throws up\n        thousands of coincidences that any RMS gate would wave through.\n        Method after Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>': '\n        <h4 style="color:#8899ee;">Blind Solve Index</h4>\n        <p>Kichupo cha Blind Solve Index huunda hash ya kijiometri ya mitindo ya nyota 4\n        ("quads") kutoka katalogi zilizo hapo juu, ili SASpro iweze kufanya plate solve ya picha\n        <b>bila RA/Dec na bila uwanja wa mwonekano</b> — mtindo wa nyota pekee hutambua\n        uwanja. Tabaka <b>hujengwa ndani</b>; hakuna kinachopakuliwa zaidi.</p>\n        <p>Kila tabaka limefungwa kwa scale moja ya pembe na hutatua maeneo takriban 2.5&times;\n        hadi 8&times; ukubwa wa quad yake, kwa hivyo tabaka huingiliana. Seti Inayopendekezwa hufunika\n        maeneo ya takriban 20&prime; hadi 25&deg; na haihitaji chochote hafifu zaidi ya G&nbsp;&asymp;&nbsp;13.6,\n        ambacho kiko kabisa ndani ya <code>gaia_astro_lt15.sqlite</code> kutoka\n        daraja la astrometric la Angavu (G&nbsp;&lt;&nbsp;17).</p>\n        <p style="color:#a98;">Ulinganisho mgombea hukubaliwa kwa jaribio la Bayesian log-odds\n        dhidi ya katalogi, si kikomo cha RMS: utafutaji wa anga nzima huibua\n        maelfu ya bahati nasibu ambazo lango lolote la RMS lingeziruhusu kupita.\n        Mbinu kufuatia Lang et&nbsp;al. (2010), <i>AJ</i> 139, 1782.</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Marejeo</h4>\n        <p>Gaia Collaboration et al. (2022), Gaia DR3.\n        <i>A&amp;A</i> 649, A1.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Imeandikwa na Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install': 'Sakinisha',
+    },
+    'AstroSuiteProMainWindow': {
+        'Manage the local Gaia XP spectral and astrometric libraries': 'Dhibiti maktaba za ndani za Gaia za spectral ya XP na astrometric',
+    },
+    'HelpSupport': {
+        'Gaia Local Library': 'Maktaba ya Ndani ya Gaia',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_DR4.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Gaia citations (mission, DR3, DR4) in the library's About, and the plate solver's
+# tooltips name the dialog "Gaia Local Library". Derived from the existing translations.
+_ADDITIONS_2026_12_04_GAIA_CITE = {
+    'GaiaDatabaseDialog': {
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Marejeo</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Imeandikwa na Franklin Marek / www.setiastro.com</p>\n        ',
+    },
+    'PlateSolverDialog': {
+        "Identify the field from the star pattern alone — no coordinates and no\nfield of view needed. Build the index on the Gaia Local Library dialog,\nBlind Solve Index tab; it is built from the Gaia data you already have.\n\nTurn this off to fall back to ASTAP's blind solve instead.": 'Tambua uga kutoka kwa mpangilio wa nyota pekee — hakuna kuratibu wala\nuga wa mwonekano unaohitajika. Jenga index kwenye kidirisha cha Maktaba ya Ndani ya Gaia,\nkichupo cha Blind Solve Index; hujengwa kutoka kwa data ya Gaia uliyonayo tayari.\n\nZima hili ili kurudi kwa blind solve ya ASTAP badala yake.',
+        'Open the Gaia Local Library: download catalogue bands, and build the\nblind-solve quad index from the data you already have.': 'Fungua Maktaba ya Ndani ya Gaia: pakua bendi za katalogi, na ujenge\nquad index ya blind-solve kutoka kwa data uliyonayo tayari.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_GAIA_CITE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: NoiseXTerminator Frequency mode sends High-freq/Low-freq OR the four per-band sliders (RC-Astro refuses overlapping denoise options).
+_ADDITIONS_2026_12_04_NXT_SPLIT = {
+    '_NXTPanel': {
+        'Separate intensity and color': 'Tenganisha ukali na rangi',
+        'Off: High-freq and Low-freq set brightness and color noise together.\nOn: set them separately with the four sliders below.\nRC-Astro takes one set or the other, not both.': 'Imezimwa: Masafa ya juu na Masafa ya chini huweka kelele ya mwangaza na ya rangi pamoja.\nImewashwa: ziweke kando kwa vitelezi vinne vilivyo chini.\nRC-Astro hukubali seti moja au nyingine, si zote mbili.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_NXT_SPLIT.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Save Project / Load Project show how many images are done (current images plus undo/redo states).
+_ADDITIONS_2026_12_04_PROJECT_PROGRESS = {
+    'AstroSuiteProMainWindow': {
+        'Saving project: image {0} of {1}': 'Inahifadhi mradi: picha {0} kati ya {1}',
+        'Loading project: image {0} of {1}': 'Inapakia mradi: picha {0} kati ya {1}',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_PROJECT_PROGRESS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-04: Chunk Size defaults follow the backend (local channel attention): Dark Star 1024, Cosmic Clarity 512; DirectML keeps 512 / 256.
+_ADDITIONS_2026_12_04_CHUNK_DEFAULTS = {
+    'DarkStarConfigDialog': {
+        'Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).': 'Ukubwa kwa pixel wa tiles ambazo modeli huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache. 1024 ni chaguo-msingi (512 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).',
+    },
+    'CosmicClarityDialogPro': {
+        'Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).': 'Ukubwa kwa pixel wa vigae ambavyo AI huchakata kwa wakati mmoja. Kubwa zaidi = mishono michache; jaribu 128 au 192 kwenye GPU za 4 GB. 512 ni chaguo-msingi (256 kwa DirectML, ambayo hutumia upeo wa 256 bila kujali kilichowekwa).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_04_CHUNK_DEFAULTS.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia XP spectral library -> DR4 (G 4-17): Extreme and Maximum Depth groups, MB sizes for small groups, the G < 4 cut, About / Citation (GaiaXPy) / tab texts.
+_ADDITIONS_2026_12_05_GAIA_XP_DR4 = {
+    'GaiaDatabase': {
+        '{0:.0f} MB  ({1} files)': 'MB {0:.0f}  (faili {1})',
+        '{0:.0f} MB  (1 file)': 'MB {0:.0f}  (faili 1)',
+        "Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.": 'Nyota angavu za marejeo kutoka G 4 hadi G 8, makumi ya maelfu yake. Nyota angavu zaidi hujaza vigunduzi vya Gaia na rangi zao za XP hutoka vibaya, kwa hiyo zimeachwa; Vega, Sirius, Arcturus na Rigel hazina spectrum ya XP kabisa.',
+        'Deep coverage for long-exposure narrowband work.': 'Ufunikaji wa kina kwa kazi ya narrowband ya mfiduo mrefu.',
+        'Very deep coverage for long-exposure narrowband work.': 'Ufunikaji wa kina sana kwa kazi ya narrowband ya mfiduo mrefu.',
+        'Extreme  (G 15–16)': 'Kupindukia  (G 15–16)',
+        'For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.': 'Kwa urefu mkubwa wa focal na apertures kubwa, ambapo uga mwembamba una nyota chache angavu zaidi. Mpya katika Gaia DR4.',
+        'Maximum Depth  (G 16–17)': 'Kina cha Juu  (G 16–17)',
+        "The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.": 'Kikomo cha hafifu cha maktaba, kwa apertures kubwa kwenye uga mwembamba. Spectra za XP hafifu kiasi hiki zina kelele. Mpya katika Gaia DR4.',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}': 'Rangi halisi: nyota {0:,}/{1:,} za Gaia zina spectra za XP ({2:.0%}). Kijivu = hakuna spectrum (maktaba ya Gaia DR4 XP hufunika G≈4–17).{3}',
+    },
+    'SpectrumPopupDialog': {
+        'No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.': 'Hakuna spectrum ya XP kwa nyota hii katika Gaia {0}. Maktaba ya XP hufunika G ≈ 4–17 (DR3: 2.2–15); dwarfs nyingi za ujirani ni hafifu zaidi.',
+    },
+    'GaiaDatabaseDialog': {
+        'e.g. RR Lyrae, HD 209458, HD 189733…': 'k.m. RR Lyrae, HD 209458, HD 189733…',
+        'A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.': 'Jina la nyota au namba ya katalogi, kisha Enter au Tafuta. Maktaba ya Gaia DR4 XP hufunika G ≈ 4–17: nyota angavu zaidi (Vega, Sirius, Mirach) na hafifu zaidi hazimo ndani yake.',
+        'Enter Gaia source_id…': 'Weka source_id ya Gaia…',
+        '\n        <h3 style="color:#8899ee;">Gaia XP Spectral Library</h3>\n        <p>Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from\n        Gaia Data Release 4, stored in compact compressed SQLite databases:\n        154.7 million stars from <b>G 4 to G 17</b>.</p>\n        <p>DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.\n        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:\n        the spectra carry no per-sample errors.</p>\n        <p>Stars brighter than G≈4 saturate Gaia\'s detectors. Their XP colours come out\n        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest\n        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The\n        Extreme and Maximum Depth groups (G 15–17) are new with DR4.</p>\n        <p>Groups installed from Gaia DR3 keep working. A group that still holds DR3\n        files shows an <b>Update</b> button, which downloads the DR4 files and swaps\n        each one in as it finishes.</p>': '\n        <h3 style="color:#8899ee;">Maktaba ya Spectral ya Gaia XP</h3>\n        <p>Spectra za Gaia BP/RP zilizosawazishwa (336–1020 nm, pointi 343, hatua ya 2 nm) kutoka Gaia Data Release 4, zimehifadhiwa katika hifadhidata ndogo za SQLite zilizobanwa: nyota milioni 154.7 kutoka <b>G 4 hadi G 17</b>.</p>\n        <p>DR4 huchapisha spectra za XP kama vigawo vya basis functions, vilivyosawazishwa na DPAC. SASpro ilizichukua sampuli kwenye gridi yake ya urefu wa mawimbi kwa GaiaXPy 3.0.0, flux pekee: spectra hazina makosa kwa kila sampuli.</p>\n        <p>Nyota angavu zaidi ya G≈4 hujaza vigunduzi vya Gaia. Rangi zao za XP hutoka buluu kupita kiasi kwa 0.06–0.7 mag ikilinganishwa na Hipparcos, kwa hiyo zimeachwa; zile angavu kabisa (Vega, Sirius, Arcturus, Rigel, Betelgeuse) hazina spectrum ya XP kabisa. Makundi ya Kupindukia na Kina cha Juu (G 15–17) ni mapya katika DR4.</p>\n        <p>Makundi yaliyosakinishwa kutoka Gaia DR3 yanaendelea kufanya kazi. Kundi ambalo bado lina faili za DR3 huonyesha kitufe cha <b>Sasisha</b>, ambacho hupakua faili za DR4 na kuweka kila moja badala ya faili ya zamani inapokamilika.</p>',
+        '\n        <h4 style="color:#8899ee;">Citation</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Written by Franklin Marek / www.setiastro.com</p>\n        ': '\n        <h4 style="color:#8899ee;">Marejeo</h4>\n        <p>Gaia Collaboration, Prusti et al. (2016), The Gaia mission.\n        <i>A&amp;A</i> 595, A1.<br>\n        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:\n        Summary of the content and survey properties. <i>A&amp;A</i> 674, A1.<br>\n        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents\n        and survey properties. <i>A&amp;A</i>, Gaia DR4 special issue.<br>\n        GaiaXPy 3.0.0, iliyotumika kuchukua sampuli za spectra za XP za DR4: doi:10.5281/zenodo.24749625.<br>\n        ESA/Gaia/DPAC.<br>\n        <a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;">\n        https://gea.esac.esa.int/archive/</a></p>\n        <p style="color:#556; font-size:10px;">\n        Imeandikwa na Franklin Marek / www.setiastro.com</p>\n        ',
+        'Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.': 'Sakinisha faili za maktaba ya spectral ya Gaia DR4 XP kwa calibration ya rangi bila mtandao. SASpro hukagua hizi kabla ya kwenda kwenye kumbukumbu ya Gaia ya moja kwa moja. Upakuaji uliokatizwa huendelea kiotomatiki — bofya tu Sakinisha tena. Daraja linaloonyesha Sasisha lina faili za Gaia DR3; Sasisha huzibadilisha na matoleo yao ya DR4.',
+        'No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.': 'Hakuna spectrum iliyopatikana ndani ya {0:.0f}" ya {1}. Jaribu hali ya RA/Dec au source_id moja kwa moja. Kumbuka: nyota angavu zaidi ya G 4 hazimo kwenye maktaba ya Gaia DR4 XP.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_XP_DR4.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Gaia Local Library rows show MB on disk below 1 GB (was '0.0 GB on disk').
+_ADDITIONS_2026_12_05_GAIA_DISK_MB = {
+    '_GroupRowWidget': {
+        'Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}': 'Gaia {0} imesakinishwa  ·  {1:.0f} MB kwenye diski  —  bofya Sasisha kwa Gaia {2}: {3}',
+        '{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files': '{0}  ·  {1:.0f} MB kwenye diski  ·  faili {2}/{3}',
+        'Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume': 'Sehemu: faili {0}/{1}  ·  {2}{3:.0f} MB kwenye diski  —  bofya Sakinisha kuendelea',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_DISK_MB.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: WIMI Star Spectra: the HTML page (WIMIStarSpectra), its settings dialog (StarSpectraDialog) and the WIMI button / menu / prompts (WIMIDialog).
+_ADDITIONS_2026_12_05_STAR_SPECTRA = {
+    'WIMIStarSpectra': {
+        'Star Spectra': 'Spectra za Nyota',
+        'Stars: {0}': 'Nyota: {0}',
+        'Sort': 'Panga',
+        'Brightness': 'Mwangaza',
+        'Temperature': 'Joto',
+        'Colour (B−V)': 'Rangi (B−V)',
+        'Distance': 'Umbali',
+        'Name': 'Jina',
+        'Position in the image': 'Nafasi kwenye picha',
+        'Search names': 'Tafuta majina',
+        'Size': 'Ukubwa',
+        'Zoom': 'Kuza',
+        'Lines': 'Mistari',
+        'Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.': 'Weka alama za Hβ, [O III], Hα, [S II] na triplet ya Ca II kwenye spectra.',
+        'Crosshairs': 'Misalaba',
+        'Map': 'Ramani',
+        'Compare ({0})': 'Linganisha ({0})',
+        'Save JPG': 'Hifadhi JPG',
+        'Save PNG': 'Hifadhi PNG',
+        'Save Page': 'Hifadhi Ukurasa',
+        'Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.': 'Huhifadhi kolaji jinsi inavyoonekana sasa: mpangilio, utafutaji, ukubwa, ukuzaji, mistari na misalaba, pamoja na ramani ikiwa inaonyeshwa.',
+        'Rendering…': 'Inatengeneza…',
+        'Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.': 'Bofya nyota ili kuifungua; ☆ huibandika ili kulinganisha. Weka kipanya juu ya nyota ili kuiona kwenye ramani, au bofya namba kwenye ramani ili kupata nyota yake.',
+        'No star matches the search.': 'Hakuna nyota inayolingana na utafutaji.',
+        'Pin for Compare': 'Bandika ili kulinganisha',
+        'Unpin': 'Bandua',
+        'Previous star': 'Nyota iliyotangulia',
+        'Next star': 'Nyota inayofuata',
+        'Close': 'Funga',
+        'Wavelength (nm)': 'Urefu wa wimbi (nm)',
+        'Flux (W m⁻² nm⁻¹)': 'Flux (W m⁻² nm⁻¹)',
+        'Relative flux': 'Flux ya uwiano',
+        'Gaia source': 'Chanzo cha Gaia',
+        'Other names': 'Majina mengine',
+        'Object type': 'Aina ya kitu',
+        'Spectral type (catalog)': 'Aina ya spectral (katalogi)',
+        'V (from XP)': 'V (kutoka XP)',
+        'B−V (from XP)': 'B−V (kutoka XP)',
+        'V−R (from XP)': 'V−R (kutoka XP)',
+        'Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as > 12,000 K.': 'Imekadiriwa kutoka rangi ya B−V ya XP (Ballesteros 2012) bila kusahihisha reddening, kwa hiyo nyota zilizopata reddening huonekana baridi kuliko zilivyo. Juu ya takriban 12,000 K, B−V haibadiliki tena, kwa hiyo nyota zenye joto zaidi huonyeshwa tu kama > 12,000 K.',
+        'class ≈ {0}': 'daraja ≈ {0}',
+        'Parallax': 'Parallax',
+        '{0} ly': '{0} miaka ya mwanga',
+        'RA, Dec': 'RA, Dec',
+        'Spectrum peak': 'Kilele cha spectrum',
+        'Match': 'Ulinganifu',
+        '{0}″ from the search result': '{0}″ kutoka kwenye tokeo la utafutaji',
+        'Gaia XP colour': 'Rangi ya Gaia XP',
+        'The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.': 'Rangi ambayo spectrum ya XP ingekuwa nayo machoni (CIE 1931, sRGB, bila mwangaza), ili kulinganisha na nyota kwenye picha.',
+        'Open in SIMBAD': 'Fungua katika SIMBAD',
+        'Scale': 'Kipimo',
+        'Peak = 1': 'Kilele = 1',
+        '1 at 550 nm': '1 kwenye 550 nm',
+        'Flux': 'Flux',
+        'Clear': 'Futa',
+        'Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.': 'Spectra: ESA/Gaia/DPAC, XP sampled spectra za {0}. Viwango vya joto ni makadirio kutoka rangi za XP.',
+        'Made with Seti Astro Suite Pro · www.setiastro.com': 'Imetengenezwa kwa Seti Astro Suite Pro · www.setiastro.com',
+    },
+    'StarSpectraDialog': {
+        'Star Spectra': 'Spectra za Nyota',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.": 'Kipande cha kila nyota kutoka picha hii kando ya spectrum yake ya Gaia XP, kwenye ukurasa katika kivinjari chako cha wavuti. Ukurasa hupanga na kutafuta nyota, hufungua moja kwa ukubwa kamili, hulinganisha spectra, na huhifadhi kolaji kama JPG au PNG.',
+        'Stars in the search results': 'Nyota katika matokeo ya utafutaji',
+        'Brightest Gaia XP stars in the image': 'Nyota za Gaia XP angavu zaidi kwenye picha',
+        'Stars in the search results: the stars the search named that have an XP spectrum.\nBrightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.\nThe library holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'Nyota katika matokeo ya utafutaji: nyota zilizotajwa na utafutaji ambazo zina spectrum ya XP.\nAngavu zaidi: kila nyota ya maktaba ya XP iliyo ndani ya picha, angavu zaidi kwanza; zile ambazo utafutaji ulipata bado zina majina yao.\nMaktaba ina nyota hadi takriban G 17 (G 15 katika maktaba ya Gaia DR3).',
+        'The brightest stars are kept when there are more.': 'Zikiwa nyingi zaidi, nyota angavu zaidi ndizo hubakizwa.',
+        'Stars:': 'Nyota:',
+        'At most:': 'Idadi ya juu:',
+        'Open Page': 'Fungua Ukurasa',
+        'Run Search first.': 'Endesha Tafuta kwanza.',
+    },
+    'WIMIDialog': {
+        'Star Spectra': 'Spectra za Nyota',
+        "Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.": 'Kipande cha kila nyota kutoka picha hii kando ya spectrum yake ya Gaia XP, kwenye ukurasa katika kivinjari chako cha wavuti unaozipanga, kuzilinganisha na kuhifadhi kolaji kama JPG au PNG. Inahitaji picha iliyofanyiwa plate solve na maktaba ya Gaia XP.',
+        'Star Spectra Collage…': 'Kolaji ya Spectra za Nyota…',
+        'Status: Star Spectra opened in your web browser.': 'Hali: ukurasa wa Spectra za Nyota umefunguliwa kwenye kivinjari chako cha wavuti.',
+        'Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.': 'Spectra za Nyota huonyesha spectrum ya Gaia XP ya kila nyota, lakini hakuna maktaba ya Gaia XP iliyosakinishwa.',
+        'No star in the installed Gaia XP library lies inside this image.': 'Hakuna nyota yoyote kutoka maktaba ya Gaia XP iliyosakinishwa iliyo ndani ya picha hii.',
+        'None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).': 'Hakuna nyota yoyote katika matokeo ya utafutaji iliyo na spectrum katika maktaba ya Gaia XP iliyosakinishwa, ambayo ina nyota hadi takriban G 17 (G 15 katika maktaba ya Gaia DR3).',
+        'The Star Spectra page could not be made: {0}': 'Ukurasa wa Spectra za Nyota haukuweza kutengenezwa: {0}',
+        'Show the Brightest Stars': 'Onyesha Nyota Angavu Zaidi',
+        'Shows the brightest Gaia XP stars in the image instead, named where the search found them.': 'Huonyesha badala yake nyota za Gaia XP angavu zaidi kwenye picha, zikiwa na majina pale utafutaji ulipozipata.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Star Spectra dialog Cancel button (set explicitly; Qt's own qtbase translations aren't loaded).
+_ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL = {
+    'StarSpectraDialog': {
+        'Cancel': 'Ghairi',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_STAR_SPECTRA_CANCEL.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: V2.2 sweep - Object SNR message titles (zh/ja/hi/ar) split from the plot title 'Object SNR by channel' (kept English there: matplotlib font); Huber hint (ru/sw).
+_ADDITIONS_2026_12_05_SNR_TITLE = {
+    'SNRToolDialog': {
+        'Object SNR by channel': 'SNR ya Kitu kwa kila chaneli',
+    },
+    'StackingSuiteDialog': {
+        '(<0 = scale×RMS, >0 = absolute Δ)': '(<0 = scale×RMS, >0 = Δ kamili)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
+    TRANSLATIONS_SW.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

@@ -734,6 +734,11 @@ cases, because they have very different fixes:</p>
       flicking Before/After or dragging Strength is immediate. <b>Apply always
       runs on the full-resolution image</b> &mdash; nothing committed depends on
       the preview path.</li>
+  <li>That full-resolution result is computed in the background as soon as
+      Model &amp; Correct finishes, and again shortly after you change Strength,
+      so Apply normally commits at once. Click Apply before it is ready and the
+      status line says it is finishing the full-resolution correction; it commits
+      when that is done. The pixels are the same either way.</li>
   <li>Apply is idempotent. Previews and Apply both work from the snapshot taken
       when the model was built, so applying twice recommits the same pixels
       rather than correcting twice.</li>

@@ -25,6 +25,15 @@ from setiastro.saspro.cosmicclarity_engines.darkstar_engine import (
     darkstar_starremoval_rgb01,
     DarkStarParams,
 )
+from setiastro.saspro.cosmicclarity_engines._backend_guard import directml_likely
+
+
+def _darkstar_default_chunk() -> int:
+    """Dark Star's Chunk Size default. With local channel attention
+    (cosmicclarity_engines/_tlc.py) 1024 px tiles leave 3-13x fewer seam pixels
+    than 512, at the same VRAM (the batch shrinks). DirectML keeps 512: it runs
+    256 px tiles at most whatever is set."""
+    return 512 if directml_likely() else 1024
 
 # use your legacy I/O functions (as requested)
 from setiastro.saspro.legacy.image_manager import save_image, load_image
@@ -3397,7 +3406,7 @@ class DarkStarConfigDialog(QDialog):
         # Backward-compatible read: prefer chunk_size, fall back to old stride
         saved_chunk_size = int(settings.value(
             "darkstar/chunk_size",
-            settings.value("darkstar/stride", 512, type=int),
+            settings.value("darkstar/stride", _darkstar_default_chunk(), type=int),
             type=int
         ))
         idx = max(0, self.cmb_chunk_size.findData(saved_chunk_size))
@@ -3450,7 +3459,8 @@ class DarkStarConfigDialog(QDialog):
         self.cmb_processing.setToolTip(tip)
         form.labelForField(self.cmb_processing).setToolTip(tip)
         tip = self.tr("Size in pixels of the tiles the model processes at a time. Larger = fewer "
-                      "tiles but more GPU memory. 512 is the default.")
+                      "seams. 1024 is the default (512 with DirectML, which runs at most 256 "
+                      "whatever is set).")
         self.cmb_chunk_size.setToolTip(tip)
         form.labelForField(self.cmb_chunk_size).setToolTip(tip)
         tip = self.tr("How much neighboring tiles overlap, as a percent of Chunk Size. Higher hides "
@@ -3532,7 +3542,7 @@ class DarkStarConfigDialog(QDialog):
                 cmb.setCurrentIndex(i)
         self.cmb_mode.setCurrentText("unscreen")
         _pick(self.cmb_processing, "hybrid_luma_color")
-        _pick(self.cmb_chunk_size, 512)
+        _pick(self.cmb_chunk_size, _darkstar_default_chunk())
         _pick(self.cmb_overlap, 0.125)
         _pick(self.cmb_padding, 64)
         self.chk_show_stars.setChecked(True)

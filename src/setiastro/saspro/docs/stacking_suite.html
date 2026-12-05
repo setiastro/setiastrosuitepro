@@ -56,13 +56,15 @@
 <h1>Stacking Suite</h1>
 <p class="sub">SASpro's complete calibration-and-integration pipeline: from raw camera RAW/TIFF through master darks and flats, debayer, cosmetic correction, satellite trail masking, registration against any alignment model up to 4th-order polynomial, star-measured local normalization (Aperture Flux Normalization), drizzle, up to multi-panel mosaic sets, multi-frame deconvolution, and a final rejected-and-weighted integrated master &mdash; all driven from one window, with CPU, CUDA, MPS and DirectML backends shared across every heavy stage.</p>
 
-<p>The Stacking Suite is laid out as five tabs along the top (<i>Pipeline</i>, <i>Darks</i>, <i>Flats</i>, <i>Lights</i>, <i>Image Integration</i>) with a header strip above them (wrench, folder path, Change&hellip;, Open Log, document) and almost every parameter you'll want to touch living in the orange-wrench <b>Stacking Settings</b> dialog. The sections below walk through each tab in the order you'll meet them, then cover the Settings dialog, then the maths and plumbing behind the scenes.</p>
+<p>The Stacking Suite is laid out as five tabs along the top (<i>Pipeline</i>, <i>Darks</i>, <i>Flats</i>, <i>Lights</i>, <i>Image Integration</i>) with a bar below them on every tab (Add Darks / Flats / Lights / Directory, wrench, folder path, Change&hellip;, Open Log, Monitor, document) and almost every parameter you'll want to touch living in the orange-wrench <b>Stacking Settings</b> dialog. The sections below walk through each tab in the order you'll meet them, then cover the Settings dialog, then the maths and plumbing behind the scenes.</p>
 
 <div class="toc">
 <h3>Contents</h3>
 <ul>
-  <li><a href="#top-row">Top row &amp; the wrench</a></li>
+  <li><a href="#top-row">The bottom bar &amp; the wrench</a></li>
   <li><a href="#pipeline">1. Pipeline</a></li>
+  <li><a href="#adding">&nbsp;&nbsp;1.3 Adding files: what goes where</a></li>
+  <li><a href="#prerun">&nbsp;&nbsp;1.4 Before you run: settings that cost quality</a></li>
   <li><a href="#convert">2. Camera RAW and TIFF frames</a></li>
   <li><a href="#darks">3. Darks</a></li>
   <li><a href="#flats">4. Flats</a></li>
@@ -91,10 +93,16 @@
 </div>
 
 <a id="top-row"></a>
-<h2>Top row &amp; the wrench</h2>
-<p>A single strip sits above the tabs and stays visible at all times:</p>
+<h2>The bottom bar &amp; the wrench</h2>
+<p>Two rows sit below the tabs and stay visible whichever tab is open:</p>
 <table>
   <tr><th>Control</th><th>What it does</th></tr>
+  <tr><td><b>Add Darks&hellip;</b>, <b>Add Flats&hellip;</b>, <b>Add Lights&hellip;</b></td>
+      <td>Add files as that kind, from any tab. A master among them goes to the Master Darks or Master Flats list instead (&sect;1.3).</td></tr>
+  <tr><td><b>Add Directory&hellip;</b></td>
+      <td>Scans a folder (and its subfolders, when <b>Subfolders</b> is ticked) and sorts everything in it: raw darks, flats and lights to their tabs, masters to the master lists, finished stacks and rejection maps left out (&sect;1.3). A bubble says how many of each went where, and the tab titles show the counts.</td></tr>
+  <tr><td><b>Subfolders</b></td>
+      <td>The same setting as <i>Recurse subfolders</i> on the Darks, Flats and Lights tabs.</td></tr>
   <tr><td><b>🔧 wrench (orange)</b></td>
       <td>Opens the <b>Stacking Settings</b> dialog &mdash; profiles, distortion/transform, alignment, performance, drizzle, MFDeconv tuning, rejection, cosmetic correction, comet, comet star removal. See &sect;7.</td></tr>
   <tr><td><b>Current Stacking Folder</b></td>
@@ -103,6 +111,8 @@
       <td>Picks a new stacking folder. The suite creates <code>Calibrated/</code>, <code>Normalized_Images/</code>, <code>Aligned_Images/</code> and <code>Masters/</code> underneath it on demand.</td></tr>
   <tr><td><b>Open Log</b></td>
       <td>Raises the dockable Stacking Suite log window. Everything the suite prints is tee'd to this log <i>and</i> to <code>stacking_log.txt</code> inside the stacking folder, so you have a timestamped record of every run.</td></tr>
+  <tr><td><b>Monitor</b></td>
+      <td>Opens the execution monitor, which shows what a run is doing.</td></tr>
   <tr><td><b>📄 document</b></td>
       <td>This help page. Added at the far right of the row.</td></tr>
 </table>
@@ -116,20 +126,55 @@
 Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="color:#e8d987">yellow</b> when raw frames are present but no master has been built, and <b style="color:#8fd99f">green</b> when the step is complete.
 </div>
 
+<p>The page lights the <b>one</b> button to press next in orange, and the line under the top cards says why: <i>Add Dark Folder&hellip;</i> first, then <i>Add Flat Folder&hellip;</i>, then <i>Add Light Folder&hellip;</i>. Each step is optional (no darks? go straight to flats or lights), and once lights are loaded nothing on the cards is lit and <b>Run Full Pipeline</b> turns from dim to full orange. With only calibrated lights in the stacking folder, <i>Register &amp; Integrate All</i> is lit.</p>
+
 <h3>1.1 Card controls</h3>
 <ul>
-  <li><b>1) Darks</b> &mdash; <i>Load Raw Darks</i>, <i>Load Master Dark</i>, <i>Build Master</i>, <i>Darks Tab</i>. Also accepts flat darks and bias frames; they are routed by IMAGETYP into the same tree.</li>
-  <li><b>2) Flats</b> &mdash; <i>Load Raw Flats</i>, <i>Load Master Flat</i>, <i>Build Master</i>, <i>Flats Tab</i>.</li>
-  <li><b>3) Lights</b> &mdash; <i>Load Lights</i> (files) or <i>Load Light Folder</i> (directory), plus <i>Lights Tab</i> to drop into the full view.</li>
+  <li><b>1) Darks</b> &mdash; <i>Add Dark Folder&hellip;</i>, <i>Add Dark Files&hellip;</i>, <i>Add Master Dark&hellip;</i>, <i>Build Master</i>, <i>Darks Tab</i>. Flat darks and bias frames go here too. A master dark, master bias or master flat dark added with any of these goes to the Master Darks list; a master flat goes to Master Flats (&sect;1.3).</li>
+  <li><b>2) Flats</b> &mdash; <i>Add Flat Folder&hellip;</i>, <i>Add Flat Files&hellip;</i>, <i>Add Master Flat&hellip;</i>, <i>Build Master</i>, <i>Flats Tab</i>.</li>
+  <li><b>3) Lights</b> &mdash; <i>Add Light Folder&hellip;</i>, <i>Add Light Files&hellip;</i>, <i>Check Subs in Blink&hellip;</i> and <i>Lights Tab</i>. <b>Check Subs in Blink&hellip;</b> opens the loaded lights in the Blink Comparator, which grades them; frames you flag there and move away with <i>Move All Flagged Images</i> (right-click its list) leave this stack too.</li>
   <li><b>4) Calibration</b> &mdash; <i>Calibrate Lights</i> runs the pipeline (dark&nbsp;sub &rarr; flat&nbsp;div &rarr; cosmetic correction &rarr; optional pedestal &rarr; optional satellite masking). <i>Refresh Status</i> re-counts raw and master files.</li>
-  <li><b>5) Register + Integrate</b> &mdash; <i>Register + Integrate</i> runs the full back-half, <i>Integrate Only</i> skips re-registration if <code>_r.fit</code> files already exist, and <i>Image Integration Tab</i> hands off to the advanced view.</li>
+  <li><b>5) Register + Integrate</b> &mdash; <i>Register &amp; Integrate All</i> runs the full back-half, <i>Integrate All (Already Aligned)</i> integrates the aligned frames already in the stacking folder without registering again, and <i>Image Integration Tab</i> hands off to the advanced view.</li>
 </ul>
 
 <h3>1.2 Pipeline buttons at the bottom</h3>
+<p>These stay in view at the bottom of the page; on a short screen the cards above them scroll.</p>
 <ul>
+  <li><b>👁 Interactive</b> &mdash; the steps that stop and show you a preview, so you decide before the run goes on: <b>Interactive flat strength</b> (&sect;5.2), <b>🔬 Tune Cosmetic Correction &sigma;&hellip;</b> (&sect;5.4) and <b>Review subs interactively before stacking</b> (&sect;6.11). They are the same switches as on the Lights and Image Integration tabs: tick one here and it is ticked there.</li>
+  <li><b>Force clean slate &mdash; recalibrate &amp; re-register all frames</b> &mdash; Run Full Pipeline normally reuses the calibrated and aligned frames already in the stacking folder and processes only new ones. Tick this to redo every frame.</li>
   <li><b>🗑️ Clean Up Intermediate Files</b> &mdash; deletes <code>Normalized_Images/</code>, <code>Aligned_Images/</code> and loose <code>.dat</code>/<code>.npy</code>/<code>.tmp</code> inside the stacking folder to reclaim disk space between runs.</li>
-  <li><b>🚀 Run Full Pipeline</b> &mdash; chains everything: build master darks &rarr; build master flats &rarr; calibrate lights &rarr; register &amp; integrate. Honours the current traffic-light state (will skip steps you don't need) and uses the current Settings for every stage.</li>
+  <li><b>🚀 Run Full Pipeline</b> &mdash; chains everything: build master darks &rarr; build master flats &rarr; calibrate lights &rarr; register &amp; integrate. Honours the current traffic-light state (will skip steps you don't need) and uses the current Settings for every stage. Dim until lights are loaded.</li>
+  <li><b>⚠ line under it</b> &mdash; shown when a setting would cost this stack quality (&sect;1.4): red when one of them makes the stack noticeably worse, amber otherwise. Click it to see the list and fix them.</li>
 </ul>
+
+<a id="adding"></a>
+<h3>1.3 Adding files: what goes where</h3>
+<p>Every way of adding files (the bar at the bottom, the Pipeline cards, the Add buttons on each tab) looks at each file before it goes in:</p>
+<ul>
+  <li><b>Masters go to the master lists</b>, whichever button brought them in. A file is a master when its <code>IMAGETYP</code> says so (<i>Master Dark</i>, <i>Master Flat</i>, <i>MasterBias</i>: PixInsight writes these, in FITS and in XISF's <code>imageType</code>), when its file name says <i>master</i> or <i>stacked</i> as a word of its own (SASpro's <code>MasterDark_&hellip;</code>, PixInsight's <code>masterFlat_BIN-1_&hellip;</code>, Siril's <code>dark_stacked</code>), or when <code>NCOMBINE</code> or <code>STACKCNT</code> says it combines more than one frame. Master darks, master bias frames and master flat darks go to <b>Master Darks</b>; master flats to <b>Master Flats</b>. 32-bit float pixels alone don't make a master: Siril converts raw frames to float.</li>
+  <li><b>Raw frames</b> go by <code>IMAGETYP</code>, then by a folder named Darks, Flats, Lights&hellip;, then by the file name (<code>dark_001</code>, <code>FLAT_Ha_0001</code>). Bias and flat-dark frames count as darks.</li>
+  <li><b>Left out</b>: finished stacks (<code>MasterLight_&hellip;</code>, <code>IMAGETYP = MASTER STACK</code>) and rejection, weight and slope maps. They are not frames to calibrate.</li>
+  <li><b>Files that say nothing</b> about their kind: from an Add Darks/Flats/Lights button they are taken as that kind. From <b>Add Directory&hellip;</b> at the bottom, the suite asks once what they are (lights, darks, flats, or leave them out).</li>
+</ul>
+<p>After a folder scan, or when a file went somewhere other than the button's own tab, a bubble lists how many of each kind went where.</p>
+
+<a id="prerun"></a>
+<h3>1.4 Before you run: settings that cost quality</h3>
+<p><b>Run Full Pipeline</b>, <b>Calibrate Lights</b>, <b>Register &amp; Integrate</b> and <b>Integrate</b> first check the settings against the frames loaded. When one would cost the stack quality, a <b>Before You Run</b> window lists it with a green button that fixes it; <b>Run Anyway</b> runs with the settings as they are (red when something on the list makes the stack noticeably worse), and <b>Cancel</b> stops. The checks:</p>
+<table>
+  <tr><th>Setting</th><th>Why it costs quality</th><th>Fix</th></tr>
+  <tr><td>ESD on a group of fewer than 16 frames</td><td>ESD is the most cautious method and needs depth: under 8 frames it behaves close to a plain average (red), from 8 to 15 it is weak (amber). Trails and hot pixels stay.</td><td>Switch to Winsorized</td></tr>
+  <tr><td>Kappa-Sigma on <i>kappa</i>&sup2; frames or fewer</td><td>Its spread is measured about the median over the n frames, so no frame can sit more than &radic;n of it away: at kappa 3 nothing at all is rejected on 9 frames or fewer.</td><td>Switch to Winsorized</td></tr>
+  <tr><td>Sigma or Kappa below 2</td><td>Throws out good data with the outliers: at 1.5 / 1.5 about 13% of every pixel's clean values.</td><td>Set back to 3</td></tr>
+  <tr><td>Simple Average (No Rejection)</td><td>Trails, cosmic rays and hot pixels all go into the master.</td><td>Switch to Winsorized</td></tr>
+  <tr><td>Simple Median (No Rejection)</td><td>Up to 25% more noise than an average of the same frames.</td><td>Switch to Winsorized</td></tr>
+  <tr><td>Trimmed Mean trimming 25% or more from each end</td><td>Drops half of every pixel's values or more, good or bad.</td><td>Set Trim to 0.1</td></tr>
+  <tr><td>Max Value outside Star Trail mode</td><td>Keeps every trail, hot pixel and noise peak.</td><td>Switch to Winsorized</td></tr>
+  <tr><td>SNR-weighted frame weighting</td><td>Scores noise alone, so dew, haze and cloud score well.</td><td>Switch to Balanced</td></tr>
+  <tr><td>CFA Drizzle on fewer than 64 frames (96 at 3&times;)</td><td>Too few samples to cover every output pixel: patches.</td><td>Drizzle the debayered frames, for this run</td></tr>
+  <tr><td>Apply Bias Subtraction with a master dark</td><td>A master dark built from raw darks already holds the bias, so it comes off twice and pixels pushed below zero are lost.</td><td>Turn off Bias Subtraction</td></tr>
+</table>
+<p><b>Calibrate Lights</b> on its own checks only the bias; with <i>Auto-register &amp; integrate after calibration</i> on, it checks everything. Groups of fewer than 3 frames are left out of the rejection checks (no method can reject on 2). Star Trail mode picks Max Value on purpose. What you decide here is not asked again during the run: the ESD and CFA questions that used to come up after registration stay quiet. Untick <b>Check settings before each run</b> in the window, or in Stacking Settings &rarr; General, to run without the pause; the &#9888; line on the Pipeline page stays.</p>
 
 <a id="convert"></a>
 <h2>2. Camera RAW and TIFF frames</h2>
@@ -144,20 +189,19 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 
 <a id="darks"></a>
 <h2>3. Darks</h2>
-<p>Groups raw dark/flat-dark/bias frames and turns them into master darks. The tab is split in two: raw darks on the left, controls on the right, and the master-dark list across the bottom.</p>
+<p>Groups raw dark/flat-dark/bias frames and turns them into master darks. Raw darks are on the left and master darks on the right; drag the divider between them to give either more room. The options sit in one row under both, and <b>Turn Those Darks Into Master Darks</b> at the bottom.</p>
 
-<h3>3.1 Left pane: raw darks tree</h3>
+<h3>3.1 Left: raw darks tree</h3>
 <ul>
   <li><b>Dark Frames tree</b> &mdash; grouped by exposure (seconds) and image size; metadata column shows file count, total integration time, temperature, gain and offset; each dark's row also shows the night it was shot. Temperatures are grouped in the steps set in Settings (<i>Temp grouping step</i>), but the rows show the darks' real temperatures, and master darks are named by their median temperature.</li>
-  <li><b>Add Dark Files</b>, <b>Add Dark Directory</b> &mdash; adds files or scans a folder. The directory scan honours <i>Recurse subfolders</i> and sorts by <code>IMAGETYP</code>: darks stay here, flats are routed to the Flats tab, lights to the Lights tab.</li>
-  <li><b>Recurse subfolders</b> &mdash; shared with the Flats and Lights tabs via the <code>stacking/recurse_dirs</code> setting.</li>
-  <li><b>Auto-detect session</b> &mdash; shared with Flats/Lights. Darks don't use sessions, so it doesn't change how they combine; capture dates do that (<i>New master after a gap of</i>, 3.2).</li>
+  <li><b>Add Dark Files</b>, <b>Add Dark Directory</b> &mdash; adds files or scans a folder. The directory scan honours <i>Recurse subfolders</i> and sorts by <code>IMAGETYP</code>: darks stay here, flats are routed to the Flats tab, lights to the Lights tab, and masters to the Master Darks and Master Flats lists (&sect;1.3). Files that say nothing about their kind are taken as darks.</li>
   <li><b>Remove Selected</b> &mdash; removes highlighted items from the list only.</li>
   <li><b>Clear All</b> &mdash; removes every dark from the list, after asking. Files on disk are not touched.</li>
 </ul>
 
-<h3>3.2 Right pane</h3>
+<h3>3.2 Options and the build button</h3>
 <ul>
+  <li><b>Recurse subfolders</b> &mdash; shared with the Flats and Lights tabs via the <code>stacking/recurse_dirs</code> setting. Darks don't use sessions, so the tab has no session controls; capture dates split them instead (<i>New master after a gap of</i>, below).</li>
   <li><b>Exposure Tolerance (seconds)</b> &mdash; 0&ndash;30 s window around each exposure for grouping (default 5 s). Prevents a 299.8&nbsp;s dark being orphaned from a 300.0&nbsp;s group.</li>
   <li><b>New master after a gap of</b> &mdash; darks with the same exposure, size, temperature, gain and offset make one master until there is a gap of more than this many days between the nights they were shot (default 30 days; <i>every night</i> makes one master per night). A dark library shot over a few nights stays one master, while darks from other months or years become separate masters, named by their first night (<code>MasterDark_2025-11-20_300s_&hellip;</code>). Darks with no capture date combine as before. Each light, and each flat group, then uses the master nearest its own date (the Dark rows on the Flats and Lights tabs show which).</li>
   <li><b>Turn Those Darks Into Master Darks</b> &mdash; the big yellow-bordered button. Builds one master per unique (exposure, size, temperature bucket, gain, offset) group, split where the darks' capture dates leave a gap (above), using the <b>Calibration Rejection Algorithm</b> set in Settings (default: Winsorized Sigma Clipping).</li>
@@ -166,23 +210,23 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 <h3>3.3 Right-click &amp; context</h3>
 
 <h3>3.4 Master Darks list</h3>
-<p>Shows every master dark currently loaded, with its exposure and file path. <b>Load Master Dark</b> adds a pre-built master from disk; <b>Remove Selected</b> removes items from the list and persists the change, and <b>Clear All Masters</b> removes every master dark from it (the Master Flats list on the Flats tab has the same two buttons). Files on disk are not touched.</p>
+<p>On the right: every master dark currently loaded, with its exposure and file path. <b>Load Master Dark</b> adds a pre-built master from disk; <b>Remove Selected</b> removes items from the list and persists the change, and <b>Clear All Masters</b> removes every master dark from it (the Master Flats list on the Flats tab has the same two buttons). Files on disk are not touched.</p>
 
 <a id="flats"></a>
 <h2>4. Flats</h2>
-<p>Same shape as Darks, with filter awareness. Each flat group shows the master dark it will use, and you can change it there.</p>
+<p>Same shape as Darks, with filter awareness: raw flats on the left, master flats on the right, options in two rows under both and the build button at the bottom. Each flat group shows the master dark it will use, and you can change it there.</p>
 
-<h3>4.1 Left pane: raw flats tree</h3>
+<h3>4.1 Left: raw flats tree</h3>
 <ul>
   <li><b>Flat Frames tree</b> &mdash; two columns: Filter &amp; Exposure, Metadata. Under each group: its <b>Dark</b> row (&sect;4.3) and an <b>N frames</b> row; click that to list or hide the group's frames.</li>
   <li><b>Add Flat Files</b> / <b>Add Flat Directory</b> &mdash; same semantics as Darks.</li>
-  <li><b>Recurse subfolders</b>, <b>Auto-detect session</b> &mdash; shared toggles. When Auto-detect is off, the <b>Manual Session</b> field below applies to every new flat.</li>
-  <li><b>Manual Session</b> &mdash; freeform tag (e.g. <code>Night1</code>, <code>2025-12-13</code>, <code>SessionA</code>). Only used when Auto-detect is off, and master flats always include their session in the key.</li>
   <li><b>Remove Selected</b>, <b>Clear All</b> &mdash; as on the Darks tab.</li>
 </ul>
 
-<h3>4.2 Right pane</h3>
+<h3>4.2 Options and the build button</h3>
 <ul>
+  <li><b>Recurse subfolders</b>, <b>Auto-detect session</b> &mdash; shared toggles. When Auto-detect is off, the <b>Manual Session</b> field beside them applies to every new flat.</li>
+  <li><b>Manual Session</b> &mdash; freeform tag (e.g. <code>Night1</code>, <code>2025-12-13</code>, <code>SessionA</code>). Only used when Auto-detect is off, and master flats always include their session in the key.</li>
   <li><b>Exposure Tolerance (seconds)</b> &mdash; sub-second precision (0&ndash;30&nbsp;s, step 0.01), persisted. Flats are usually short, so a tight tolerance groups 1.1&nbsp;s and 1.2&nbsp;s shots correctly.</li>
   <li><b>Auto-Select Closest Master Dark</b> &mdash; for every flat group, picks a master dark of the same size, then with matching GAIN/OFFSET (within 1 count), then the nearest exposure, then the nearest date, then the nearest temperature. Unchecked, a group gets no dark unless you pick one in its Dark row.</li>
   <li><b>Turn Those Flats Into Master Flats</b> &mdash; builds one master flat per (filter, size, session) group.</li>
@@ -213,30 +257,40 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 </ul>
 <p>Each Dark and Flat row lists <b>Auto: &lt;name&gt;</b>, every loaded master (one of another size greyed out), <b>None</b> and <b>Add a master dark/flat&hellip;</b>. Its badge says why: <b>✓ auto</b>, <b>✓ same night</b>, <b>≈ nearest night: &lt;date&gt;</b>, <b>✎ your choice</b>, <b>✎ none</b>, and a <b>⚠</b> when nothing fits or the master is another size, another filter, another gain, or an exposure or temperature away from the frames. When a row's frames would get different masters (different temperatures, say), it reads <b>Auto: N masters, picked per frame</b>. <b>Calibrate Light Frames</b> uses exactly what each frame shows.</p>
 
+<p>The buttons under the list, in one row:</p>
 <ul>
   <li><b>Add Light Files</b>, <b>Add Light Directory</b> &mdash; files or recursive folder scan.</li>
   <li><b>Remove Selected</b> &mdash; removes highlighted leaves from the tree only.</li>
   <li><b>Clear All</b> &mdash; removes every light from the list, after asking, along with any Dark/Flat picks you made for them. Files on disk are not touched.</li>
+  <li><b>Override Dark Frame</b>, <b>Override Flat Frame</b> &mdash; for the selection (&sect;5.6).</li>
 </ul>
 
-<h3>5.2 Options row</h3>
+<h3>5.2 Layout, sections and the Interactive strip</h3>
+<p>Under the list, the options are in two sections that fold to one line each. The line says what is on (<i>Darks and flats &middot; Cosmetic correction &middot; pedestal 50</i>), so a closed section hides nothing. Click it to open or close it; the suite remembers. <b>Calibration</b> (&sect;5.3) starts open. Drag the divider above the sections to give the list more room.</p>
 <ul>
-  <li><b>Recurse subfolders</b>, <b>Auto-detect session</b> &mdash; shared toggles.</li>
-  <li><b>Auto-register &amp; integrate after calibration</b> &mdash; when checked, the moment calibration finishes the suite switches to Image Integration and clicks <i>Register and Integrate Images</i> for you.</li>
-  <li><b>Interactive flat strength</b> &mdash; before saving each calibrated group, pops a side-by-side preview letting you tune &alpha; (0 = no flat, 1 = normal, 2 = doubled correction) with a live &ldquo;raw / corrected&rdquo; view. Lifesaver when your flats slightly over- or under-correct vignetting.</li>
+  <li><b>Loading &amp; Sessions</b> &mdash; <b>Recurse subfolders</b> and <b>Auto-detect session</b> (shared toggles), and the <b>Manual Session</b> field: same as Flats, shared via <code>stacking/session_keyword</code>.</li>
+</ul>
+<p>At the bottom, always in view:</p>
+<ul>
+  <li><b>👁 Interactive</b> &mdash; the steps that stop and show you something before calibration goes on:
+    <ul>
+      <li><b>Interactive flat strength</b> &mdash; before saving each calibrated group, pops a side-by-side preview letting you tune &alpha; (0 = no flat, 1 = normal, 2 = doubled correction) with a live &ldquo;raw / corrected&rdquo; view. Lifesaver when your flats slightly over- or under-correct vignetting.</li>
+      <li><b>🔬 Tune Cosmetic Correction &sigma;&hellip;</b> &mdash; &sect;5.4.</li>
+      <li><b>Check Subs in Blink&hellip;</b> &mdash; opens the loaded lights in the Blink Comparator, as on the Pipeline page (&sect;1.1).</li>
+    </ul></li>
+  <li><b>🚀 Calibrate Light Frames 🚀</b>, with <b>Auto-register &amp; integrate after calibration</b> beside it &mdash; when that is checked, the moment calibration finishes the suite switches to Image Integration and clicks <i>Register and Integrate Images</i> for you.</li>
 </ul>
 
-<p><b>Manual Session</b> field: same as Flats, shared via <code>stacking/session_keyword</code>.</p>
-
-<h3>5.3 Corrections row</h3>
+<h3>5.3 Calibration section</h3>
 <ul>
   <li><b>Enable Cosmetic Correction</b> &mdash; MAD-based hot/cold pixel detector with structure protection. On by default. Tuning lives in the Settings dialog (&sect;7.10); the Lights tab has a <b>🔬 Tune Cosmetic Correction &sigma;&hellip;</b> button that opens a dedicated preview dialog on your selected frame.</li>
   <li><b>Apply Pedestal</b> &mdash; adds a small positive constant <i>before</i> dark subtraction so a near-black sky never clips at zero. <b>Pedestal (0&ndash;1000)</b> below is the DN value; divided by 65535 internally (so 50 &asymp; +0.000763 in 0&ndash;1 units).</li>
-  <li><b>Apply Bias Subtraction (For CCD Users)</b> &mdash; subtracts a scaled master bias. Modern CMOS cameras use correlated double sampling and don't need this; tooltip reminds you.</li>
+  <li><b>Apply Bias Subtraction (For CCD Users)</b> &mdash; subtracts a scaled master bias. Modern CMOS cameras use correlated double sampling and don't need this; tooltip reminds you. Ticking it asks for the master bias once; unticking it stops the subtraction. With a master dark built from raw darks the bias would come off twice, and the check before a run says so (&sect;1.4).</li>
+  <li><b>Remove Satellite Trails During Calibration</b> and its <b>Workers</b> &mdash; &sect;5.5.</li>
 </ul>
 
 <h3>5.4 🔬 Tune Cosmetic Correction &sigma;&hellip;</h3>
-<p>Opens the standalone Cosmetic Correction dialog on your selected light (or the first available). Use the ◀ / picker / ▶ bar at the top to bounce between frames. Adjust Hot&nbsp;&sigma; and Cold&nbsp;&sigma; with the live preview until you're happy with how it handles hot pixels without eating star cores. &ldquo;Save &sigma; Settings&rdquo; writes the values back here so calibration uses them.</p>
+<p>In the 👁 Interactive strip of the Lights tab and the Pipeline page. Opens the standalone Cosmetic Correction dialog on your selected light (or the first available). Use the ◀ / picker / ▶ bar at the top to bounce between frames. Adjust Hot&nbsp;&sigma; and Cold&nbsp;&sigma; with the live preview until you're happy with how it handles hot pixels without eating star cores. &ldquo;Save &sigma; Settings&rdquo; writes the values back here so calibration uses them.</p>
 
 <h3>5.5 Satellite trail masking</h3>
 <ul>
@@ -245,14 +299,20 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 
 <h3>5.6 Overrides &amp; context</h3>
 <ul>
-  <li><b>Override Dark Frame</b>, <b>Override Flat Frame</b> &mdash; file pickers that load a master and use it for the selection: selected frames get it as their own pick (<b>✎</b>), a selected exposure or filter group gets it in its Dark or Flat rows.</li>
-  <li><b>🚀 Calibrate Light Frames 🚀</b> &mdash; the big orange button. Runs the two-phase GPU pipeline (see &sect;9.1).</li>
+  <li><b>Override Dark Frame</b>, <b>Override Flat Frame</b> (in the row under the list) &mdash; file pickers that load a master and use it for the selection: selected frames get it as their own pick (<b>✎</b>), a selected exposure or filter group gets it in its Dark or Flat rows.</li>
+  <li><b>🚀 Calibrate Light Frames 🚀</b> &mdash; the big orange button at the bottom. Runs the two-phase GPU pipeline (see &sect;9.1).</li>
   <li><b>Right-click a light</b> &mdash; <i>Override Dark Frame</i>, <i>Override Flat Frame</i>, <i>Use the Group's Dark and Flat</i> (drops the frames' own picks) and <i>Set Session Tag&hellip;</i>. Can be applied to a whole exposure group at once.</li>
 </ul>
 
 <a id="integration"></a>
 <h2>6. Image Integration</h2>
-<p>The back half of the pipeline. The tree lists calibrated lights ready for registration + integration; the row stack below configures tolerances, output cropping, drizzle, registration sets, MFDeconv, comet/trail modes, GPU backend and the big red launch buttons.</p>
+<p>The back half of the pipeline. At the top, the list of calibrated lights ready for registration + integration, its buttons, and the reference frame (&sect;6.4). Under it, every option sits in a section that folds to one line: <b>Output</b>, <b>Drizzle</b>, <b>Grouping &amp; Debayer</b>, <b>Registration Sets</b>, <b>Special Modes</b>, <b>MFDeconv</b> and <b>GPU Acceleration</b>. Each line says what is set in it (<i>Off</i>, <i>On &middot; 2x &middot; drop 0.65</i>, <i>Auto-crop 95% &middot; plate solve</i>); it turns bold when something that changes the result is on (drizzle, MFDeconv, a special mode, more than one set), so a closed section never hides a mode that is running.</p>
+<ul>
+  <li>Click a section's line to open or close it. The suite remembers which are open. Before you have chosen, a section starts open only when its mode is on.</li>
+  <li>Ticking <b>Enable Drizzle</b>, <b>Enable MFDeconv</b>, the comet stack, Star-Trail Mode or the dual-band split opens its section.</li>
+  <li>The sections take the height of what is open in them and the list the rest; drag the divider between them to change that.</li>
+  <li>At the bottom, always in view: the <b>👁 Interactive</b> strip and the run buttons (&sect;6.11).</li>
+</ul>
 
 <h3>6.1 Calibrated Light Frames tree</h3>
 <p>Four columns: Filter &ndash; Exposure &ndash; Size, Metadata, Drizzle (per-group indicator), Set (registration-set membership). Grouping follows filter + (exposure &plusmn; tolerance) + size, with the tolerances set below.</p>
@@ -262,32 +322,36 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
   <li><b>Clear All</b> &mdash; drops every frame from the list, after asking. Like Remove Selected, the files stay in <code>Calibrated/</code> and stay out of the list until you close Stacking Suite. A frame you calibrate again, or add again with <b>Add Light Files</b>, comes back.</li>
 </ul>
 
-<h3>6.2 Tolerance &amp; output row</h3>
+<h3>6.2 Output and Grouping &amp; Debayer sections</h3>
+<p><b>Output</b>:</p>
+<ul>
+  <li><b>Auto-crop output</b> + <b>Coverage %</b> &mdash; crops the final image to pixels covered by at least this fraction of frames (default 95%). Prevents the ragged, dark-cornered borders you get from registered mosaics.</li>
+  <li><b>Plate solve master(s) before saving</b> &mdash; runs the Gaia&nbsp;DR3 &rarr; ASTAP &rarr; Astrometry.net waterfall on the final master and merges the WCS into the saved FITS header.</li>
+  <li><b>Save rejection layers with master lights</b>, <b>Save per-frame rejection masks</b> &mdash; &sect;6.9.</li>
+</ul>
+<p><b>Grouping &amp; Debayer</b>:</p>
 <ul>
   <li><b>Exposure Tolerance (sec)</b> &mdash; 0&ndash;900, step 5. 0 = exact match.</li>
   <li><b>Gain Tolerance</b> &mdash; 0&ndash;500, step 5 (default 10). 0 = exact match; 500 = ignore gain. Keeps high-gain and low-gain subs from being stacked together by accident.</li>
-  <li><b>Auto-crop output</b> + <b>Coverage %</b> &mdash; crops the final image to pixels covered by at least this fraction of frames (default 95%). Prevents the ragged, dark-cornered borders you get from registered mosaics.</li>
-  <li><b>Plate solve master(s) before saving</b> &mdash; runs the Gaia&nbsp;DR3 &rarr; ASTAP &rarr; Astrometry.net waterfall on the final master and merges the WCS into the saved FITS header.</li>
-  <li><b>Split dual-band OSC before integration</b> &mdash; splits one-shot narrowband data into channels (SII/OIII &rarr; R=SII, G=OIII; H&alpha;/OIII &rarr; R=H&alpha;, G=OIII). Produces two mono masters per group.</li>
-  <li><b>Advanced Dual NB Split (matrix)</b> &mdash; plate-solves a few subs per dual-band filter, fits an empirical NBExtract mixing matrix, and applies it per-frame instead of the naive R&rarr;H&alpha;/G&rarr;OIII assignment. Only applies to non-drizzle groups.</li>
+  <li><b>Debayer</b> &mdash; RCD (default) / Edge-aware / AHD / VNG / Bilinear / Strict CFA. Only used for non-drizzle OSC integration; ignored when CFA Drizzle is on.</li>
 </ul>
 
-<h3>6.3 Drizzle controls</h3>
+<h3>6.3 Drizzle section</h3>
 <ul>
   <li><b>Enable Drizzle</b> &mdash; master toggle.</li>
   <li><b>Scale</b> &mdash; 1&times;, 2&times;, 3&times; output grid.</li>
   <li><b>Drop Shrink</b> &mdash; the pixfrac, 0&ndash;1.0 (default 1.0). Smaller values give sharper output at the cost of noise and empty pixels.</li>
   <li><b>CFA Drizzle</b> &mdash; maps R/G/B CFA samples directly into channels (no interpolation). Requires Enable Drizzle; the suite's native way to drizzle one-shot colour.</li>
-  <li><b>Debayer</b> &mdash; VNG (highest quality, slower) / Edge-aware / Bilinear / Strict CFA. Only used for non-drizzle OSC integration; ignored when CFA Drizzle is on.</li>
 </ul>
 
 <h3>6.4 Reference frame</h3>
+<p>In the row under the list, outside the sections.</p>
 <ul>
   <li><b>Select Reference Frame</b> &mdash; manual pick, locks the reference until you unlock.</li>
   <li><b>Auto-accept measured reference</b> &mdash; the best-scoring frame (by the weighting criteria in &sect;9.6) is used automatically. Checking this disables the manual Select button and unlocks any previously locked reference.</li>
 </ul>
 
-<h3>6.5 Registration Sets</h3>
+<h3>6.5 Registration Sets section</h3>
 <p>A full subsystem for independent references &mdash; use it for mosaic panels or completely different targets loaded in one run. See &sect;9.10 for the full logic. Controls:</p>
 <ul>
   <li><b>Active set</b> dropdown + <b>New Set&hellip;</b> &mdash; create a named set.</li>
@@ -319,13 +383,15 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
 <div class="tip"><b>Dark rings around ordinary stars?</b> Raise <i>Dilate (+px)</i> in the tuning dialog (&sect;7.8) so the stars' region covers the ring, or lower <i>Star detect &sigma;</i> so it takes in more stars. A faint ring left around the very brightest stars forms during their own <i>Star iterations</i>, before they stop; fewer star iterations soften it.</div>
 <div class="warn"><b>Sharpening an MFDeconv master.</b> MFDeconv is an analytic deconvolution, not a neural network. It fits a physical model to your own subframes &mdash; each frame's measured PSF and noise &mdash; with no training data and nothing learned from other images. The method (ImageMM) was developed by professional astronomers for restoring real research data.<br><br>The master it produces is already deconvolved. AI sharpeners such as BlurXTerminator were trained to remove the blur of an ordinary stack and never saw already-deconvolved data, so on an MFDeconv master they over-sharpen: hard, artificial-looking stars and rings. Use any further sharpening or deconvolution with caution &mdash; skip it, or apply it gently and check the stars at 100&nbsp;%. For more detail, push MFDeconv itself as far as your data supports: a more negative Huber &delta;, more iterations, or a larger &kappa;.</div>
 
-<h3>6.7 Comet + Star-Trail row</h3>
+<h3>6.7 Special Modes section</h3>
 <ul>
   <li><b>🌠 Create comet stack (comet-aligned)</b> &mdash; registers on the comet nucleus instead of stars. Mutually exclusive with Drizzle, MFDeconv and Star-Trail.</li>
   <li><b>★★ Star-Trail Mode ★★ (Max-Value Stack)</b> &mdash; skip registration/alignment and use Maximum-Intensity projection for star trails. Mutually exclusive with the others.</li>
+  <li><b>Split dual-band OSC before integration</b> &mdash; splits one-shot narrowband data into channels (SII/OIII &rarr; R=SII, G=OIII; H&alpha;/OIII &rarr; R=H&alpha;, G=OIII). Produces two mono masters per group.</li>
+  <li><b>Advanced Dual NB Split (matrix)</b> &mdash; plate-solves a few subs per dual-band filter, fits an empirical NBExtract mixing matrix, and applies it per-frame instead of the naive R&rarr;H&alpha;/G&rarr;OIII assignment. Only applies to non-drizzle groups.</li>
 </ul>
 
-<h3>6.8 Comet options row</h3>
+<h3>6.8 Comet options (Special Modes)</h3>
 <ul>
   <li><b>Pick comet center&hellip;</b> &mdash; opens the reference frame and lets you click the nucleus. Enabled only when comet mode is on.</li>
   <li><b>Also output Stars+Comet blend</b> &mdash; produces a feathered blend of the star-aligned and comet-aligned stacks alongside both masters.</li>
@@ -333,19 +399,21 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
   <li><b>Save all starless comet-aligned frames</b> &mdash; keeps every intermediate starless frame for inspection. Requires comet star removal to be enabled in Settings (&sect;7.12), otherwise greyed with a hover reason.</li>
 </ul>
 
-<h3>6.9 Output options</h3>
+<h3>6.9 Rejection output (Output section)</h3>
 <p><b>Save rejection layers with master lights</b> &mdash; off in the recommended settings that new installs and Factory Reset use. When on, master light FITS files are saved as multi-extension FITS (MEF) with extra HDUs containing the rejection any-mask, fraction map, and count map &mdash; useful for post-mortem analysis and for feeding back into MFDeconv. Off = smaller single-HDU FITS.</p>
 <p><b>Save per-frame rejection masks</b> &mdash; off by default. When on, the integration also writes one small FITS mask per frame to <code>Rejection_Masks/&lt;group&gt;/</code> in the stacking directory, on the registered grid: white (255) = rejected by the rejection algorithm (in any channel), grey (128) = no data in that frame (alignment borders, trails already removed at calibration), black (0) = used. Use it to check what rejection removed from individual frames, for example by blinking the masks against the master. While integrating it holds one byte per pixel per frame in memory (100 frames of 26 MP: about 2.6 GB), as drizzle already does. Applies to normal stacking; comet stacks don't write them.</p>
 
-<h3>6.10 Backend row</h3>
+<h3>6.10 GPU Acceleration section</h3>
 <ul>
   <li><b>Backend: &hellip;</b> &mdash; shows the currently detected acceleration backend (CUDA, MPS, DirectML, or CPU).</li>
   <li><b>Install/Update GPU Acceleration&hellip;</b> &mdash; downloads PyTorch with the right backend for your hardware. One-time per machine; needs supported Python (3.12/3.13/3.14).</li>
   <li><b>?</b> &mdash; help popup for &ldquo;GPU still not being used&rdquo; troubleshooting steps.</li>
 </ul>
 
-<h3>6.11 Action buttons</h3>
+<h3>6.11 The Interactive strip and the run buttons</h3>
+<p>Pinned at the bottom of the tab.</p>
 <ul>
+  <li><b>👁 Interactive: Review subs interactively before stacking</b> &mdash; after the subs are measured, a plot of every sub's weighted score per filter, with a red line you drag: subs below it get weight 0 and stay out of this stack (the files are not touched). Its Advanced view shows FWHM, eccentricity, background, star count and noise side by side. It needs <i>Reject score outliers</i> on in Stacking Settings (&sect;7.9) and at least 10 subs of a filter; without the review, subs below median&nbsp;&minus;&nbsp;k&middot;&sigma; of the score are left out automatically. The same switch as on the Pipeline page.</li>
   <li><b>🔥🚀 Register and Integrate Images 🔥🚀</b> &mdash; the full back-half: register every group against its reference, normalize, reject, weight, integrate, and save.</li>
   <li><b>Skip Registration and Integrate</b> &mdash; integrate only. Expects <code>_r.fit</code> registered frames to already exist (from a previous run). Great for re-running integration with different rejection settings.</li>
   <li><b>🗑️ Clean Up Temp Files</b> &mdash; same cleanup action as on the Pipeline tab.</li>
@@ -456,7 +524,9 @@ Cards go <b style="color:#ff6b6b">red</b> when nothing is loaded, <b style="colo
   <li><b>Kappa</b> &mdash; 0.1&ndash;10 (default 2.5). Used by Kappa-Sigma.</li>
   <li><b>Iterations</b> &mdash; 1&ndash;10 (default 3).</li>
   <li><b>ESD threshold</b>, <b>Biweight constant</b>, <b>Trim fraction</b>, <b>Modified Z threshold</b> &mdash; one row each, enabled according to the chosen algorithm.</li>
+  <li><b>Reject score outliers below median &minus; k&middot;&sigma;</b> + <b>k</b> &mdash; after the subs are measured, a sub whose weighted score sits that far below its filter's median (&sigma; from the MAD) gets weight 0 for this stack. Only filters with at least 10 subs, and only when the scores actually spread out. <b>Default to interactive review</b> ticks <i>Review subs interactively before stacking</i> (&sect;6.11) in new sessions; <b>Start review in Advanced mode</b> opens that review on its per-metric view.</li>
 </ul>
+<p>Choices here that would cost the stack quality on the frames loaded (ESD or Kappa-Sigma on too few frames, no rejection, a median, thresholds under 2, SNR weighting) are named under Run Full Pipeline and before each run (&sect;1.4).</p>
 
 <h3>7.10 Cosmetic Correction (Advanced)</h3>
 <ul>

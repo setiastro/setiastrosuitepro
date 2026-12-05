@@ -3027,7 +3027,11 @@ class CurvesDialogPro(QDialog):
             if not on:
                 self.hist.set_result(clear_result=True)
             else:
-                self.hist.set_result(result_image=self._preview_proc)
+                # Turning it off cleared the curve overlay; put the active
+                # channel's curve back (None for a straight line).
+                lut = self._build_all_active_luts().get(self._current_mode_key)
+                self.hist.set_result(result_image=self._preview_proc, lut=lut,
+                                     clear_result=lut is None)
         except Exception:
             pass
         self._set_status(self.tr("Preview ON") if self._show_proc else self.tr("Preview OFF"))
@@ -3049,9 +3053,13 @@ class CurvesDialogPro(QDialog):
             # result_image rather than a LUT: the composite spans several
             # per-channel LUTs plus Lab/HSV round-trips, so there is no single
             # monotone LUT to push the histogram through. The active channel's
-            # LUT still drives the curve overlay.
-            self.hist.set_result(result_image=hist_proc,
-                                 lut=luts.get(self._current_mode_key))
+            # LUT still drives the curve overlay. A straight-line curve has no
+            # LUT (_build_all_active_luts skips identities), so clear the
+            # overlay then; lut=None alone keeps the last one, which left the
+            # applied curve drawn after Apply reset the curves.
+            active_lut = luts.get(self._current_mode_key)
+            self.hist.set_result(result_image=hist_proc, lut=active_lut,
+                                 clear_result=active_lut is None)
         except Exception:
             pass
         try:

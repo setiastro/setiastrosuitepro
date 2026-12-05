@@ -5271,6 +5271,18 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>The current toolbars, panels, theme and background are not kept.</source>
       <translation>当前的工具栏、面板、主题和背景不会保留。</translation>
     </message>
+    <message>
+      <source>Manage the local Gaia XP spectral and astrometric libraries</source>
+      <translation>管理本地 Gaia XP 光谱库和天体测量库</translation>
+    </message>
+    <message>
+      <source>Saving project: image {0} of {1}</source>
+      <translation>正在保存项目：第 {0} 张图像，共 {1} 张</translation>
+    </message>
+    <message>
+      <source>Loading project: image {0} of {1}</source>
+      <translation>正在加载项目：第 {0} 张图像，共 {1} 张</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -13653,6 +13665,10 @@ Lite：更小更快，细节略少。</translation>
       <source>Open an image first (File &gt; Open, or drag a file onto SASpro), then click its window so it is the active image, and open Cosmic Clarity again.</source>
       <translation>请先打开图像（文件 &gt; 打开，或将文件拖到 SASpro 上），然后单击其窗口使其成为当前图像，再重新打开 Cosmic Clarity。</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the AI processes at a time. Larger = fewer seams; try 128 or 192 on 4 GB GPUs. 512 is the default (256 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>AI 每次处理的图块大小，单位为像素。越大 = 接缝越少；4 GB GPU 可尝试 128 或 192。默认为 512（使用 DirectML 时为 256；无论此处设置多少，DirectML 最多只用 256）。</translation>
+    </message>
   </context>
   <context>
     <name>CrashHandler</name>
@@ -17102,6 +17118,70 @@ the wrench and measure again.</source>
     <message>
       <source>TESScut</source>
       <translation>TESScut</translation>
+    </message>
+    <message>
+      <source>Coefficients (TG names), with the color range of the stars that set each one:</source>
+      <translation>系数（TG 中的名称），以及确定每个系数的恒星的颜色范围：</translation>
+    </message>
+    <message>
+      <source>R stays TR: none of the comparison stars has a Cousins R (APASS and UCAC4 give Sloan r').</source>
+      <translation>R 保持为 TR：没有一颗比较星有 Cousins R 星等（APASS 和 UCAC4 提供的是 Sloan r'）。</translation>
+    </message>
+    <message>
+      <source>Color (R/G/B) photometry is available for this dataset. AAVSO asks for multi-filter magnitudes transformed to the standard system.</source>
+      <translation>此数据集提供彩色 (R/G/B) 测光。AAVSO 要求提交转换到标准系统的多滤镜星等。</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0} comparison stars have a catalog B and V, and the transformation needs at least 3.</source>
+      <translation>未转换：{0} 颗比较星具有星表 B 和 V，而转换至少需要 3 颗。</translation>
+    </message>
+    <message>
+      <source>Not transformed: the {0} comparison stars with a catalog B and V couldn't set the color terms (each needs 10 stars spanning 0.3 mag of color), and none have been saved for this camera yet.</source>
+      <translation>未转换：具有星表 B 和 V 的 {0} 颗比较星无法确定颜色项（每一项需要 10 颗颜色跨度达 0.3 mag 的恒星），且尚未为此相机保存任何颜色项。</translation>
+    </message>
+    <message>
+      <source>Transformed to the standard system (TRANS=YES): {0}.</source>
+      <translation>已转换到标准系统 (TRANS=YES)：{0}。</translation>
+    </message>
+    <message>
+      <source>Saved for this camera ({0}) and used for any color term a later field is too sparse to fit.</source>
+      <translation>已为此相机 ({0}) 保存，之后的视场若恒星过少、无法拟合某个颜色项，将使用此值。</translation>
+    </message>
+    <message>
+      <source>Transformed B, V, R</source>
+      <translation>已转换的 B、V、R</translation>
+    </message>
+    <message>
+      <source>One file of B, V and R rows with TRANS=YES. The color terms are fitted from this field's comparison stars, as AAVSO's TG fits them from a standard field.</source>
+      <translation>一个包含 B、V 和 R 行且 TRANS=YES 的文件。颜色项由此视场的比较星拟合，就像 AAVSO 的 TG 从标准星场拟合它们一样。</translation>
+    </message>
+    <message>
+      <source>Untransformed TB, TG, TR</source>
+      <translation>未转换的 TB、TG、TR</translation>
+    </message>
+    <message>
+      <source>One file of the channels as measured (TRANS=NO).</source>
+      <translation>一个包含实测通道的文件 (TRANS=NO)。</translation>
+    </message>
+    <message>
+      <source>Single Band</source>
+      <translation>单波段</translation>
+    </message>
+    <message>
+      <source>One filter code, chosen next.</source>
+      <translation>一个滤镜代码，下一步选择。</translation>
+    </message>
+    <message>
+      <source>Left as measured (TRANS=NO): {0}.</source>
+      <translation>保持实测值 (TRANS=NO)：{0}。</translation>
+    </message>
+    <message>
+      <source>The target's {0} ({1:.2f}) is outside the comparison stars' {2:.2f} to {3:.2f}, so its transformation is an extrapolation.</source>
+      <translation>目标的 {0} ({1:.2f}) 超出比较星的 {2:.2f} 至 {3:.2f} 范围，因此其转换属于外推。</translation>
+    </message>
+    <message>
+      <source>Not transformed: {0}</source>
+      <translation>未转换：{0}</translation>
     </message>
   </context>
   <context>
@@ -22445,6 +22525,24 @@ length and pixel size and stays right even when the mount lied.</source>
       <source>Opens View Bundles, to add views to this bundle. Or open its images, then click Apply to View Bundle… again.</source>
       <translation>打开视图捆绑包，以向此捆绑包添加视图。或者打开其图像，然后再次单击 应用到视图捆绑包…。</translation>
     </message>
+    <message>
+      <source>Identify the field from the star pattern alone — no coordinates and no
+field of view needed. Build the index on the Gaia Local Library dialog,
+Blind Solve Index tab; it is built from the Gaia data you already have.
+
+Turn this off to fall back to ASTAP's blind solve instead.</source>
+      <translation>仅根据星点图案识别视场 — 无需坐标，也无需
+视场大小。请在 Gaia 本地库对话框的
+“盲解析索引”选项卡中构建索引；它由您已有的 Gaia 数据构建。
+
+关闭此选项则改为回退到 ASTAP 的盲解析。</translation>
+    </message>
+    <message>
+      <source>Open the Gaia Local Library: download catalogue bands, and build the
+blind-solve quad index from the data you already have.</source>
+      <translation>打开 Gaia 本地库：下载星表波段，并根据
+您已有的数据构建盲解析四边形索引。</translation>
+    </message>
   </context>
   <context>
     <name>PreviewPane</name>
@@ -26356,7 +26454,7 @@ macOS 提示 (Apple Silicon)：
     </message>
     <message>
       <source>  ◦ seeding first registered frame with _comet_ref_xy</source>
-      <translation>  ◦ 正在使用 _comet_ref_xy 为第一帧注册帧播种</translation>
+      <translation>  ◦ 正在使用 _comet_ref_xy 为第一帧配准帧播种</translation>
     </message>
     <message>
       <source>  ◦ user cancelled or no edits — using auto centroids</source>
@@ -26388,7 +26486,7 @@ macOS 提示 (Apple Silicon)：
     </message>
     <message>
       <source>  ⚠️ user seed: no affine for that registered file</source>
-      <translation>  ⚠️ 用户种子：该注册文件没有仿射变换</translation>
+      <translation>  ⚠️ 用户种子：该配准文件没有仿射变换</translation>
     </message>
     <message>
       <source>  ❌ {0}</source>
@@ -26818,7 +26916,7 @@ macOS 提示 (Apple Silicon)：
     </message>
     <message>
       <source>Auto-register &amp; integrate after calibration</source>
-      <translation>校准后自动注册并集成</translation>
+      <translation>校准后自动配准并集成</translation>
     </message>
     <message>
       <source>Average</source>
@@ -27706,7 +27804,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Enable Registration</source>
-      <translation>启用注册</translation>
+      <translation>启用配准</translation>
     </message>
     <message>
       <source>Enable Star Trails</source>
@@ -27866,7 +27964,7 @@ meaning bias is already subtracted at the sensor level.</source>
     </message>
     <message>
       <source>Failed to register frame</source>
-      <translation>注册帧失败</translation>
+      <translation>配准帧失败</translation>
     </message>
     <message>
       <source>Failed to save session</source>
@@ -28294,7 +28392,7 @@ Examples: κ=1.1 &amp; δ=-0.7 = gentle; κ=2 &amp; δ=-2 = more aggressive.</so
     </message>
     <message>
       <source>Integrate Previously Registered Images</source>
-      <translation>集成之前注册的图像</translation>
+      <translation>集成之前配准的图像</translation>
     </message>
     <message>
       <source>Integrating comet tile {0}…</source>
@@ -28886,7 +28984,7 @@ This will overwrite the current stacking configuration and restart the Stacking 
     </message>
     <message>
       <source>No comet center was selected. Registration has been cancelled so you can try again.</source>
-      <translation>未选择彗星中心。注册已取消，您可以重试。</translation>
+      <translation>未选择彗星中心。配准已取消，您可以重试。</translation>
     </message>
     <message>
       <source>No file chosen.</source>
@@ -29398,15 +29496,15 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Register &amp;&amp; Integrate</source>
-      <translation>注册 &amp;&amp; 集成</translation>
+      <translation>配准 &amp;&amp; 集成</translation>
     </message>
     <message>
       <source>Register Only</source>
-      <translation>仅注册</translation>
+      <translation>仅配准</translation>
     </message>
     <message>
       <source>Registering...</source>
-      <translation>正在注册...</translation>
+      <translation>正在配准...</translation>
     </message>
     <message>
       <source>Registration</source>
@@ -29426,11 +29524,11 @@ Compute cost grows roughly ~ r^4. Drizzle usually provides better results.</sour
     </message>
     <message>
       <source>Registration failed for frame</source>
-      <translation>帧注册失败</translation>
+      <translation>帧配准失败</translation>
     </message>
     <message>
       <source>Registration in progress…</source>
-      <translation>正在注册…</translation>
+      <translation>正在配准…</translation>
     </message>
     <message>
       <source>Regularization (lambda):</source>
@@ -29654,7 +29752,7 @@ Requires: ‘Create comet stack’ AND ‘Remove stars on comet-aligned frames�
     </message>
     <message>
       <source>Save registered frames</source>
-      <translation>保存注册后的帧</translation>
+      <translation>保存配准后的帧</translation>
     </message>
     <message>
       <source>Save rejection maps</source>
@@ -29930,7 +30028,7 @@ Requires: ‘Create comet stack’ AND ‘Remove stars on comet-aligned frames�
     </message>
     <message>
       <source>Skip registration/alignment and use Maximum-Intensity projection for star trails</source>
-      <translation>跳过注册/对齐，并使用最大强度投影生成星轨</translation>
+      <translation>跳过配准/对齐，并使用最大强度投影生成星轨</translation>
     </message>
     <message>
       <source>Smoothness</source>
@@ -30442,7 +30540,7 @@ https://developer.nvidia.com/cuda-downloads</translation>
     </message>
     <message>
       <source>When checked, once calibration finishes the app will switch to Image Registration and run 'Register and Integrate Images' automatically.</source>
-      <translation>勾选后，校准完成后应用将切换到图像注册并自动运行“注册并集成图像”。</translation>
+      <translation>勾选后，校准完成后应用将切换到图像配准并自动运行“配准并集成图像”。</translation>
     </message>
     <message>
       <source>Width</source>
@@ -30660,7 +30758,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>ℹ️ Registration already in progress; auto-run skipped.</source>
-      <translation>ℹ️ 注册已在进行中；跳过自动运行。</translation>
+      <translation>ℹ️ 配准已在进行中；跳过自动运行。</translation>
     </message>
     <message>
       <source>ℹ️ Single group spread {0:.3f}% &gt; tol {1:.2f}% → will normalize.</source>
@@ -30716,7 +30814,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏳ Registering…</source>
-      <translation>⏳ 正在注册…</translation>
+      <translation>⏳ 正在配准…</translation>
     </message>
     <message>
       <source>⏸ Another job is running; ignoring extra click.</source>
@@ -30724,7 +30822,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⏸ Registration already running; ignoring extra click.</source>
-      <translation>⏸ 注册已在运行；忽略额外点击。</translation>
+      <translation>⏸ 配准已在运行；忽略额外点击。</translation>
     </message>
     <message>
       <source>▶️ Starting tile processing for group '{0}' ({1}s, {2}, session '{3}')</source>
@@ -30740,7 +30838,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚙️ Auto: starting registration &amp; integration…</source>
-      <translation>⚙️ 自动: 开始注册 &amp; 集成…</translation>
+      <translation>⚙️ 自动: 开始配准 &amp; 集成…</translation>
     </message>
     <message>
       <source>⚙️ MFDeconv engine: {0}</source>
@@ -30768,7 +30866,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Auto register/integrate failed: {0}</source>
-      <translation>⚠️ 自动注册/集成失败: {0}</translation>
+      <translation>⚠️ 自动配准/集成失败: {0}</translation>
     </message>
     <message>
       <source>⚠️ CFA Drizzle: low-count fallback → using Edge-Aware Interpolation for this run.</source>
@@ -30880,7 +30978,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ Image registration failed: {0}</source>
-      <translation>⚠️ 图像注册失败: {0}</translation>
+      <translation>⚠️ 图像配准失败: {0}</translation>
     </message>
     <message>
       <source>⚠️ MEF save failed ({0}); falling back to single-HDU save.</source>
@@ -30920,7 +31018,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No frames found in the registration tree!</source>
-      <translation>⚠️ 注册树中未找到任何帧！</translation>
+      <translation>⚠️ 配准树中未找到任何帧！</translation>
     </message>
     <message>
       <source>⚠️ No frames to stack; aborting.</source>
@@ -30932,7 +31030,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No light files to register!</source>
-      <translation>⚠️ 无亮场文件可注册！</translation>
+      <translation>⚠️ 无亮场文件可配准！</translation>
     </message>
     <message>
       <source>⚠️ No light frames available for stacking!</source>
@@ -30940,7 +31038,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>⚠️ No registered images found!</source>
-      <translation>⚠️ 未找到注册后的图像！</translation>
+      <translation>⚠️ 未找到配准后的图像！</translation>
     </message>
     <message>
       <source>⚠️ No usable transform for {0} – skipping</source>
@@ -31216,7 +31314,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ All frames registered successfully!</source>
-      <translation>✅ 所有帧已成功注册！</translation>
+      <translation>✅ 所有帧已成功配准！</translation>
     </message>
     <message>
       <source>✅ Auto-accept measured reference is enabled; using the measured best frame.</source>
@@ -31236,7 +31334,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>✅ Comet seed set. Proceeding with registration…</source>
-      <translation>✅ 彗星种子已设置。正在进行注册…</translation>
+      <translation>✅ 彗星种子已设置。正在进行配准…</translation>
     </message>
     <message>
       <source>✅ DEBUG: Added Master {0} -&gt; {1} under {2} with metadata: {3}</source>
@@ -31416,7 +31514,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>❌ Registration cancelled (no comet seed).</source>
-      <translation>❌ 注册已取消（无彗星种子）。</translation>
+      <translation>❌ 配准已取消（无彗星种子）。</translation>
     </message>
     <message>
       <source>❌ {0}</source>
@@ -31488,7 +31586,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🌠 Star-Trail Mode enabled: skipping registration &amp; using max-value stack</source>
-      <translation>🌠 星轨模式已启用：跳过注册并使用最大值堆叠</translation>
+      <translation>🌠 星轨模式已启用：跳过配准并使用最大值堆叠</translation>
     </message>
     <message>
       <source>🎉 CUDA: torch.cuda.is_available() → True, GPU ready.</source>
@@ -31676,11 +31774,11 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔄 Image Registration Started...</source>
-      <translation>🔄 图像注册已开始...</translation>
+      <translation>🔄 图像配准已开始...</translation>
     </message>
     <message>
       <source>🔄 Integrating Previously Registered Images…</source>
-      <translation>🔄 正在集成之前注册的图像…</translation>
+      <translation>🔄 正在集成之前配准的图像…</translation>
     </message>
     <message>
       <source>🔄 Normalizing frame {0}/{1}</source>
@@ -31720,7 +31818,7 @@ Typical: 1.05–1.5 for conservative, ~2 for punchier updates.</source>
     </message>
     <message>
       <source>🔥🚀Register and Integrate Images🔥🚀</source>
-      <translation>🔥🚀注册并集成图像🔥🚀</translation>
+      <translation>🔥🚀配准并集成图像🔥🚀</translation>
     </message>
     <message>
       <source>🔧 Applying corrections…</source>
@@ -33794,7 +33892,7 @@ Calibrate only the {2} new frame(s) and reuse the existing calibrated frames for
     </message>
     <message>
       <source>Auto-register &amp;&amp; integrate after calibration</source>
-      <translation>校准后自动注册并集成</translation>
+      <translation>校准后自动配准并集成</translation>
     </message>
     <message>
       <source>Force clean slate — recalibrate &amp;&amp; re-register all frames</source>
@@ -35046,6 +35144,556 @@ Shallowest group: '{1}' with {2} frame(s). Winsorized Sigma Clipping works at ev
     <message>
       <source>Expect very few rejections: satellite trails and hot pixels can stay in the master.</source>
       <translation>剔除会非常少：卫星轨迹和热像素可能留在主图像中。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>每次运行前检查设置</translation>
+    </message>
+    <message>
+      <source>Add Darks…</source>
+      <translation>添加暗场…</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too) or master darks. Masters go to the Master Darks list; a file that is not a dark is offered to its own tab.</source>
+      <translation>选择暗场帧（也包括平场暗场和偏置场帧）或主暗场。主暗场会进入“主暗场”列表；不是暗场的文件会提示添加到它所属的选项卡。</translation>
+    </message>
+    <message>
+      <source>Add Flats…</source>
+      <translation>添加平场…</translation>
+    </message>
+    <message>
+      <source>Choose flat frames or master flats. Masters go to the Master Flats list; a file that is not a flat is offered to its own tab.</source>
+      <translation>选择平场帧或主平场。主平场会进入“主平场”列表；不是平场的文件会提示添加到它所属的选项卡。</translation>
+    </message>
+    <message>
+      <source>Add Lights…</source>
+      <translation>添加亮场…</translation>
+    </message>
+    <message>
+      <source>Choose light frames. Master darks or flats picked with them go to their master lists; finished stacks (master lights) are left out.</source>
+      <translation>选择亮场帧。一同选中的主暗场或主平场会进入各自的主场列表；已完成的叠加结果（主亮场）会被排除。</translation>
+    </message>
+    <message>
+      <source>Add Directory…</source>
+      <translation>添加目录…</translation>
+    </message>
+    <message>
+      <source>Add every frame in a folder, each where it belongs: darks, flats and lights by their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says Master, or Master in the file name) to the master lists. Finished stacks are left out, and files that say nothing are asked about once.</source>
+      <translation>添加文件夹中的每一帧，并各归其位：暗场、平场和亮场按其 IMAGETYP 或文件夹名称（Darks、Flats、Lights）分类，主场（IMAGETYP 为 Master，或文件名中含 Master）进入主场列表。已完成的叠加结果会被排除，无法判断类型的文件只会询问一次。</translation>
+    </message>
+    <message>
+      <source>Subfolders</source>
+      <translation>子文件夹</translation>
+    </message>
+    <message>
+      <source>Add Directory also scans subfolders, skipping SASpro's own output folders (Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs and Add Directory at the bottom.</source>
+      <translation>“添加目录”也会扫描子文件夹，并跳过 SASpro 自己的输出文件夹（Calibrated、Aligned_Images 等）。“暗场”“平场”“亮场”选项卡以及底部的“添加目录”共用此设置。</translation>
+    </message>
+    <message>
+      <source>Add raw darks, flat darks and bias frames, or master darks you already have.</source>
+      <translation>添加原始暗场、平场暗场和偏置场帧，或您已有的主暗场。</translation>
+    </message>
+    <message>
+      <source>Add Dark Folder…</source>
+      <translation>添加暗场文件夹…</translation>
+    </message>
+    <message>
+      <source>Add Dark Files…</source>
+      <translation>添加暗场文件…</translation>
+    </message>
+    <message>
+      <source>Add Master Dark…</source>
+      <translation>添加主暗场…</translation>
+    </message>
+    <message>
+      <source>Add raw flats, or master flats you already have.</source>
+      <translation>添加原始平场，或您已有的主平场。</translation>
+    </message>
+    <message>
+      <source>Add Flat Folder…</source>
+      <translation>添加平场文件夹…</translation>
+    </message>
+    <message>
+      <source>Add Flat Files…</source>
+      <translation>添加平场文件…</translation>
+    </message>
+    <message>
+      <source>Add Master Flat…</source>
+      <translation>添加主平场…</translation>
+    </message>
+    <message>
+      <source>Add the light frames you want to calibrate and stack.</source>
+      <translation>添加您要校准和叠加的亮场帧。</translation>
+    </message>
+    <message>
+      <source>Add Light Folder…</source>
+      <translation>添加亮场文件夹…</translation>
+    </message>
+    <message>
+      <source>Add Light Files…</source>
+      <translation>添加亮场文件…</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink…</source>
+      <translation>在 Blink 中检查子帧…</translation>
+    </message>
+    <message>
+      <source>Register &amp;&amp; Integrate All</source>
+      <translation>全部配准 &amp;&amp; 集成</translation>
+    </message>
+    <message>
+      <source>Integrate All (Already Aligned)</source>
+      <translation>全部集成（已配准）</translation>
+    </message>
+    <message>
+      <source>👁 Interactive</source>
+      <translation>👁 交互式</translation>
+    </message>
+    <message>
+      <source>Steps that stop and show you a preview, so you decide before the run goes on.</source>
+      <translation>这些步骤会暂停并显示预览，让您在运行继续之前做出决定。</translation>
+    </message>
+    <message>
+      <source>While calibrating, stop at each group and show a preview where you set how strongly its master flat is applied (0 = none, 1 = normal, 2 = double).</source>
+      <translation>校准时，在每个组处暂停并显示预览，您可以在其中设置该组主平场的应用强度（0 = 不应用，1 = 正常，2 = 双倍）。</translation>
+    </message>
+    <message>
+      <source>Preview cosmetic correction on your lights and set how hard it removes hot and cold pixels; calibration then uses those values.</source>
+      <translation>在亮场上预览瑕疵修复，并设置其去除热像素和冷像素的力度；之后校准会使用这些值。</translation>
+    </message>
+    <message>
+      <source>After measuring, show a plot of every sub's score with a line you drag; subs below it are left out of the stack. Needs at least 10 subs of a filter.</source>
+      <translation>测量完成后，显示每个子帧评分的图表，并带有一条可拖动的线；低于该线的子帧不参与叠加。每个滤镜至少需要 10 个子帧。</translation>
+    </message>
+    <message>
+      <source>Opens the list, with a button that fixes each one.</source>
+      <translation>打开列表，每一项都有一个修复按钮。</translation>
+    </message>
+    <message>
+      <source>Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, flat darks and bias frames to the Darks tab, master darks to its Master Darks list. Flats and lights found there go to their own tabs.</source>
+      <translation>添加文件夹中的所有暗场（开启“子文件夹”时也包括其子文件夹）：原始暗场、平场暗场和偏置场帧添加到“暗场”选项卡，主暗场添加到该选项卡的“主暗场”列表。在其中找到的平场和亮场会进入各自的选项卡。</translation>
+    </message>
+    <message>
+      <source>Choose dark frames (flat darks and bias frames too). Master darks among them go to the Master Darks list.</source>
+      <translation>选择暗场帧（也包括平场暗场和偏置场帧）。其中的主暗场会进入“主暗场”列表。</translation>
+    </message>
+    <message>
+      <source>Add master darks you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>添加您已有的主暗场（FITS 或 XISF），包括名称或文件头中未注明为主暗场的文件。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw darks into master darks, as Turn Those Darks Into Master Darks on the Darks tab does. Run Full Pipeline does this for you.</source>
+      <translation>将已加载的原始暗场合并为主暗场，与“暗场”选项卡上的“将这些暗场转换为主暗场”作用相同。“运行完整流程”会自动完成这一步。</translation>
+    </message>
+    <message>
+      <source>Add every flat in a folder (and its subfolders when Subfolders is on): raw flats to the Flats tab, master flats to its Master Flats list. Darks and lights found there go to their own tabs.</source>
+      <translation>添加文件夹中的所有平场（开启“子文件夹”时也包括其子文件夹）：原始平场添加到“平场”选项卡，主平场添加到该选项卡的“主平场”列表。在其中找到的暗场和亮场会进入各自的选项卡。</translation>
+    </message>
+    <message>
+      <source>Choose flat frames. Master flats among them go to the Master Flats list.</source>
+      <translation>选择平场帧。其中的主平场会进入“主平场”列表。</translation>
+    </message>
+    <message>
+      <source>Add master flats you already have (FITS or XISF), including ones whose name or header doesn't say master.</source>
+      <translation>添加您已有的主平场（FITS 或 XISF），包括名称或文件头中未注明为主平场的文件。</translation>
+    </message>
+    <message>
+      <source>Combine the loaded raw flats into master flats, dark-subtracted first, as Turn Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this for you.</source>
+      <translation>将已加载的原始平场先减去暗场后合并为主平场，与“平场”选项卡上的“将这些平场转换为主平场”作用相同。“运行完整流程”会自动完成这一步。</translation>
+    </message>
+    <message>
+      <source>Add every light in a folder (and its subfolders when Subfolders is on). Darks, flats and masters found there go to their own tabs and lists.</source>
+      <translation>添加文件夹中的所有亮场（开启“子文件夹”时也包括其子文件夹）。在其中找到的暗场、平场和主场会进入各自的选项卡和列表。</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink. Its Pre-flag quality button grades every frame and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged Images (right-click the list) then moves them to a folder you choose, and they leave this stack too. Nothing is moved unless you ask.</source>
+      <translation>在 Blink 中打开已加载的亮场。其“预标记质量”按钮会为每一帧评分并标记可疑的帧（云、拖尾、失焦）；然后“移动所有标记的图像”（在列表上右键单击）会将它们移动到您选择的文件夹，它们也会从本次叠加中移除。除非您要求，否则不会移动任何文件。</translation>
+    </message>
+    <message>
+      <source>Align every calibrated light to a reference frame and stack them into master lights (one per filter and exposure group), as Register and Integrate Images on the Image Integration tab does.</source>
+      <translation>将每张已校准的亮场配准到参考帧，并叠加为主亮场（每个滤镜和曝光组各一张），与“图像集成”选项卡上的“配准并集成图像”作用相同。</translation>
+    </message>
+    <message>
+      <source>Stack every frame that is already aligned, without registering again, as Skip Registration and Integrate does. To stack only some groups, remove the others on the Image Integration tab first.</source>
+      <translation>叠加所有已配准的帧而不再次配准，与“跳过配准并集成”作用相同。若只想叠加部分组，请先在“图像集成”选项卡上移除其他组。</translation>
+    </message>
+    <message>
+      <source>No light frames are loaded. Click Add Light Folder… (or Add Light Files…), then run the pipeline again.</source>
+      <translation>未加载亮场帧。请单击“添加亮场文件夹…”（或“添加亮场文件…”），然后再次运行流程。</translation>
+    </message>
+    <message>
+      <source>Next: Run Full Pipeline. It builds the masters from any raw darks and flats, calibrates the lights, then registers and integrates them. Or take the steps one at a time with the buttons on each card.</source>
+      <translation>下一步：“运行完整流程”。它会用已加载的原始暗场和平场生成主场，校准亮场，然后对其进行配准和集成。也可以使用各卡片上的按钮逐步执行。</translation>
+    </message>
+    <message>
+      <source>Calibrated lights are waiting in the stacking folder. Next: Register &amp; Integrate All, or add lights to calibrate first.</source>
+      <translation>叠加文件夹中有已校准的亮场。下一步：“全部配准 &amp; 集成”，或先添加要校准的亮场。</translation>
+    </message>
+    <message>
+      <source>Start here: add your darks (flat darks and bias frames too), then your flats, then your lights. No darks or flats? Go straight to Add Light Folder…, or use Add Directory… at the bottom for a folder that holds them all.</source>
+      <translation>从这里开始：先添加暗场（也包括平场暗场和偏置场帧），然后是平场，最后是亮场。没有暗场或平场？直接使用“添加亮场文件夹…”，或者对包含全部文件的文件夹使用底部的“添加目录…”。</translation>
+    </message>
+    <message>
+      <source>Next: add your flats. No flats? Go straight to Add Light Folder…</source>
+      <translation>下一步：添加平场。没有平场？直接使用“添加亮场文件夹…”。</translation>
+    </message>
+    <message>
+      <source>Next: add the light frames you want to stack.</source>
+      <translation>下一步：添加您要叠加的亮场帧。</translation>
+    </message>
+    <message>
+      <source>⚠ {0}. Review…</source>
+      <translation>⚠ {0}。查看…</translation>
+    </message>
+    <message>
+      <source>⚠ {0} settings may cost this stack quality. Review…</source>
+      <translation>⚠ 有 {0} 项设置可能会降低本次叠加的质量。查看…</translation>
+    </message>
+    <message>
+      <source>Add your lights first: Blink opens the frames loaded here.</source>
+      <translation>请先添加亮场：Blink 会打开此处已加载的帧。</translation>
+    </message>
+    <message>
+      <source>Check Subs in Blink</source>
+      <translation>在 Blink 中检查子帧</translation>
+    </message>
+    <message>
+      <source>Open the Stacking Suite from the main window to use Blink from here.</source>
+      <translation>请从主窗口打开 Stacking Suite，才能在此处使用 Blink。</translation>
+    </message>
+    <message>
+      <source>Click Pre-flag quality to flag the suspect frames, check them, then right-click the list and use Move All Flagged Images to move them to a folder of your choice. Moved frames leave the Stacking Suite's list too.</source>
+      <translation>单击“预标记质量”标记可疑的帧并检查它们，然后在列表上右键单击，使用“移动所有标记的图像”将它们移动到您选择的文件夹。被移动的帧也会从 Stacking Suite 的列表中移除。</translation>
+    </message>
+    <message>
+      <source>Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or
+Skip Registration and Integrate starts, list the settings that would cost
+this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,
+SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),
+each with a button that fixes it.
+
+Off: runs start straight away. The Pipeline page still lists them.</source>
+      <translation>在“运行完整流程”、“校准亮场”、“配准并集成图像”或
+“跳过配准并集成”开始之前，列出可能降低本次叠加
+质量的设置（帧数过少时的 ESD 或 Kappa-Sigma、无剔除、
+SNR 加权、帧数过少时的 CFA Drizzle、偏置场被减去两次…），
+每项都附带一个修复按钮。
+
+关闭：直接开始运行。“流程”页面仍会列出这些设置。</translation>
+    </message>
+    <message>
+      <source>Add Dark Directory scans the folder (and subfolders if enabled) and sorts frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to the Lights tab, and master darks and flats go to the master lists.</source>
+      <translation>“添加暗场目录”会扫描该文件夹（若启用则包括子文件夹），并按 IMAGETYP 分拣帧：暗场留在此处，平场转到“平场”选项卡，亮场转到“亮场”选项卡，主暗场和主平场进入主场列表。</translation>
+    </message>
+    <message>
+      <source>Loading &amp; Sessions</source>
+      <translation>加载 &amp; 会话</translation>
+    </message>
+    <message>
+      <source>Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). Frames you move away there leave this list too.</source>
+      <translation>在 Blink 中打开已加载的亮场，以标记质量差的子帧（云、拖尾、对焦）。在那里移走的帧也会从此列表中移除。</translation>
+    </message>
+    <message>
+      <source>Cosmetic correction</source>
+      <translation>瑕疵修复</translation>
+    </message>
+    <message>
+      <source>pedestal {0}</source>
+      <translation>底数 {0}</translation>
+    </message>
+    <message>
+      <source>satellite trails</source>
+      <translation>卫星轨迹</translation>
+    </message>
+    <message>
+      <source>Darks and flats</source>
+      <translation>暗场和平场</translation>
+    </message>
+    <message>
+      <source>No subfolders</source>
+      <translation>无子文件夹</translation>
+    </message>
+    <message>
+      <source>sessions from the files</source>
+      <translation>会话取自文件</translation>
+    </message>
+    <message>
+      <source>session “{0}”</source>
+      <translation>会话“{0}”</translation>
+    </message>
+    <message>
+      <source>Grouping &amp; Debayer</source>
+      <translation>分组 &amp; 去马赛克</translation>
+    </message>
+    <message>
+      <source>Registration Sets</source>
+      <translation>配准集合</translation>
+    </message>
+    <message>
+      <source>Special Modes</source>
+      <translation>特殊模式</translation>
+    </message>
+    <message>
+      <source>MFDeconv</source>
+      <translation>MFDeconv</translation>
+    </message>
+    <message>
+      <source>GPU Acceleration</source>
+      <translation>GPU 加速</translation>
+    </message>
+    <message>
+      <source>a plot of every sub's score; drag the line to leave subs out</source>
+      <translation>每个子帧评分的图表；拖动线条以排除子帧</translation>
+    </message>
+    <message>
+      <source>Exposure ±{0} s</source>
+      <translation>曝光 ±{0} 秒</translation>
+    </message>
+    <message>
+      <source>Same exposure</source>
+      <translation>相同曝光</translation>
+    </message>
+    <message>
+      <source>any gain</source>
+      <translation>任意增益</translation>
+    </message>
+    <message>
+      <source>gain ±{0}</source>
+      <translation>增益 ±{0}</translation>
+    </message>
+    <message>
+      <source>same gain</source>
+      <translation>相同增益</translation>
+    </message>
+    <message>
+      <source>Debayer {0}</source>
+      <translation>去马赛克 {0}</translation>
+    </message>
+    <message>
+      <source>Auto-crop {0}%</source>
+      <translation>自动裁剪 {0}%</translation>
+    </message>
+    <message>
+      <source>No auto-crop</source>
+      <translation>不自动裁剪</translation>
+    </message>
+    <message>
+      <source>plate solve</source>
+      <translation>天体测量解析</translation>
+    </message>
+    <message>
+      <source>rejection layers</source>
+      <translation>剔除图层</translation>
+    </message>
+    <message>
+      <source>per-frame masks</source>
+      <translation>逐帧蒙版</translation>
+    </message>
+    <message>
+      <source>σ {0}</source>
+      <translation>σ {0}</translation>
+    </message>
+    <message>
+      <source>drop {0}</source>
+      <translation>Drop 收缩 {0}</translation>
+    </message>
+    <message>
+      <source>CFA</source>
+      <translation>CFA</translation>
+    </message>
+    <message>
+      <source>{0} sets</source>
+      <translation>{0} 个集合</translation>
+    </message>
+    <message>
+      <source>One set (Default)</source>
+      <translation>一个集合（默认）</translation>
+    </message>
+    <message>
+      <source>Comet stack</source>
+      <translation>彗星叠加</translation>
+    </message>
+    <message>
+      <source>Star-Trail Mode</source>
+      <translation>星轨模式</translation>
+    </message>
+    <message>
+      <source>Dual-band split (matrix)</source>
+      <translation>双窄带拆分（矩阵）</translation>
+    </message>
+    <message>
+      <source>Dual-band split</source>
+      <translation>双窄带拆分</translation>
+    </message>
+    <message>
+      <source>up to {0} iterations</source>
+      <translation>最多 {0} 次迭代</translation>
+    </message>
+    <message>
+      <source>super-res {0}×</source>
+      <translation>超分辨率 {0}×</translation>
+    </message>
+    <message>
+      <source>One of these files is a master flat, so it went to Master Flats.</source>
+      <translation>其中一个文件是主平场，因此已放入“主平场”。</translation>
+    </message>
+    <message>
+      <source>One of these files is a master dark, so it went to Master Darks.</source>
+      <translation>其中一个文件是主暗场，因此已放入“主暗场”。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master flats, so they went to Master Flats.</source>
+      <translation>其中 {0} 个文件是主平场，因此已放入“主平场”。</translation>
+    </message>
+    <message>
+      <source>{0} of these files are master darks, so they went to Master Darks.</source>
+      <translation>其中 {0} 个文件是主暗场，因此已放入“主暗场”。</translation>
+    </message>
+    <message>
+      <source>Scans the selected folder (and subfolders when 'Recurse subfolders' is on) and sorts each frame by its IMAGETYP, or its folder's name:
+  • Darks  → Darks tab
+  • Flats  → Flats tab
+  • Lights → Lights tab
+  • Master darks and flats → the Master Darks and Master Flats lists
+Finished stacks are left out, and files that say nothing count as this tab's frames, so this button can take a mixed capture folder. Add Directory at the bottom asks about such files instead.</source>
+      <translation>扫描所选文件夹（开启“递归子文件夹”时也包括子文件夹），并按每帧的 IMAGETYP 或其所在文件夹的名称分拣：
+  • 暗场  → “暗场”选项卡
+  • 平场  → “平场”选项卡
+  • 亮场 → “亮场”选项卡
+  • 主暗场和主平场 → “主暗场”和“主平场”列表
+已完成的叠加结果会被排除，无法判断类型的文件会被视为当前选项卡的帧，因此此按钮可以处理混合的拍摄文件夹。底部的“添加目录”则会询问如何处理这类文件。</translation>
+    </message>
+    <message>
+      <source>dark frames: {0}</source>
+      <translation>暗场帧：{0}</translation>
+    </message>
+    <message>
+      <source>master darks: {0}</source>
+      <translation>主暗场：{0}</translation>
+    </message>
+    <message>
+      <source>flat frames: {0}</source>
+      <translation>平场帧：{0}</translation>
+    </message>
+    <message>
+      <source>master flats: {0}</source>
+      <translation>主平场：{0}</translation>
+    </message>
+    <message>
+      <source>light frames: {0}</source>
+      <translation>亮场帧：{0}</translation>
+    </message>
+    <message>
+      <source>Added {0}.</source>
+      <translation>已添加 {0}。</translation>
+    </message>
+    <message>
+      <source>Nothing was added.</source>
+      <translation>未添加任何内容。</translation>
+    </message>
+    <message>
+      <source> and {0} more</source>
+      <translation> 及其他 {0} 个</translation>
+    </message>
+    <message>
+      <source>Left out, as finished stacks or maps rather than frames: {0}.</source>
+      <translation>以下文件是已完成的叠加结果或图，而不是帧，已被排除：{0}。</translation>
+    </message>
+    <message>
+      <source>Left out 1 file that doesn't say whether it is a light, dark or flat.</source>
+      <translation>已排除 1 个未注明是亮场、暗场还是平场的文件。</translation>
+    </message>
+    <message>
+      <source>Left out {0} files that don't say whether they are lights, darks or flats.</source>
+      <translation>已排除 {0} 个未注明是亮场、暗场还是平场的文件。</translation>
+    </message>
+    <message>
+      <source>1 file could not be read.</source>
+      <translation>1 个文件无法读取。</translation>
+    </message>
+    <message>
+      <source>{0} files could not be read.</source>
+      <translation>{0} 个文件无法读取。</translation>
+    </message>
+    <message>
+      <source>… and {0} more</source>
+      <translation>… 以及另外 {0} 个</translation>
+    </message>
+    <message>
+      <source>What Are These Files?</source>
+      <translation>这些是什么文件？</translation>
+    </message>
+    <message>
+      <source>1 file in this folder doesn't say whether it is a light, dark or flat: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should it be added?</source>
+      <translation>此文件夹中有 1 个文件未注明是亮场、暗场还是平场：文件头中没有 IMAGETYP，文件夹名称也不是 Lights、Darks 或 Flats。
+
+应如何添加它？</translation>
+    </message>
+    <message>
+      <source>{0} files in this folder don't say whether they are lights, darks or flats: no IMAGETYP in the header and no Lights, Darks or Flats folder name.
+
+How should they be added?</source>
+      <translation>此文件夹中有 {0} 个文件未注明是亮场、暗场还是平场：文件头中没有 IMAGETYP，文件夹名称也不是 Lights、Darks 或 Flats。
+
+应如何添加它们？</translation>
+    </message>
+    <message>
+      <source>Add as Lights</source>
+      <translation>作为亮场添加</translation>
+    </message>
+    <message>
+      <source>Most capture folders without IMAGETYP hold light frames.</source>
+      <translation>大多数没有 IMAGETYP 的拍摄文件夹存放的都是亮场帧。</translation>
+    </message>
+    <message>
+      <source>Add as Darks</source>
+      <translation>作为暗场添加</translation>
+    </message>
+    <message>
+      <source>Dark frames, flat darks or bias frames.</source>
+      <translation>暗场帧、平场暗场或偏置场帧。</translation>
+    </message>
+    <message>
+      <source>Add as Flats</source>
+      <translation>作为平场添加</translation>
+    </message>
+    <message>
+      <source>Leave Them Out</source>
+      <translation>排除它们</translation>
+    </message>
+    <message>
+      <source>Select a Folder of Frames</source>
+      <translation>选择帧所在的文件夹</translation>
+    </message>
+    <message>
+      <source>No FITS, XISF, TIFF or camera raw files were found in {0}.</source>
+      <translation>在 {0} 中未找到 FITS、XISF、TIFF 或相机 RAW 文件。</translation>
+    </message>
+    <message>
+      <source>Subfolders is off, so its subfolders were not searched.</source>
+      <translation>“子文件夹”已关闭，因此未搜索其子文件夹。</translation>
+    </message>
+    <message>
+      <source>Reading headers…</source>
+      <translation>正在读取文件头…</translation>
+    </message>
+    <message>
+      <source>Reading headers… {0} of {1}</source>
+      <translation>正在读取文件头… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Adding Darks from Directory…</source>
+      <translation>正在从目录添加暗场…</translation>
+    </message>
+    <message>
+      <source>Adding Flats from Directory…</source>
+      <translation>正在从目录添加平场…</translation>
+    </message>
+    <message>
+      <source>Adding Lights from Directory…</source>
+      <translation>正在从目录添加亮场…</translation>
     </message>
   </context>
   <context>
@@ -41991,6 +42639,46 @@ an installed astrometric band (Gaia Local Library...).</source>
       <source>No image is loaded. Close Settings, then click Load Image File or Load from View.</source>
       <translation>未加载图像。请关闭 设置，然后单击 加载图像文件 或 从视图加载。</translation>
     </message>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星光谱</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and compares them and saves the collage as a JPG or PNG. Needs a plate-solved image and the Gaia XP library.</source>
+      <translation>将本图像中每颗星的裁切图与其 Gaia XP 光谱并排，显示在网页浏览器的页面中；该页面可对恒星排序和比较，并将拼贴图保存为 JPG 或 PNG。需要已解析的图像和 Gaia XP 库。</translation>
+    </message>
+    <message>
+      <source>Star Spectra Collage…</source>
+      <translation>恒星光谱拼贴图…</translation>
+    </message>
+    <message>
+      <source>Status: Star Spectra opened in your web browser.</source>
+      <translation>状态：恒星光谱已在网页浏览器中打开。</translation>
+    </message>
+    <message>
+      <source>Star Spectra shows the Gaia XP spectrum of each star, but no Gaia XP library is installed.</source>
+      <translation>恒星光谱会显示每颗星的 Gaia XP 光谱，但尚未安装 Gaia XP 库。</translation>
+    </message>
+    <message>
+      <source>No star in the installed Gaia XP library lies inside this image.</source>
+      <translation>已安装的 Gaia XP 库中没有位于此图像内的恒星。</translation>
+    </message>
+    <message>
+      <source>None of the stars in the search results has a spectrum in the installed Gaia XP library, which holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>搜索结果中的恒星在已安装的 Gaia XP 库中都没有光谱；该库包含暗至约 G 17 的恒星（Gaia DR3 库为 G 15）。</translation>
+    </message>
+    <message>
+      <source>The Star Spectra page could not be made: {0}</source>
+      <translation>无法生成恒星光谱页面：{0}</translation>
+    </message>
+    <message>
+      <source>Show the Brightest Stars</source>
+      <translation>显示最亮的恒星</translation>
+    </message>
+    <message>
+      <source>Shows the brightest Gaia XP stars in the image instead, named where the search found them.</source>
+      <translation>改为显示图像中最亮的 Gaia XP 恒星，搜索找到的恒星会标注名称。</translation>
+    </message>
   </context>
   <context>
     <name>WhatsInMySkyDialog</name>
@@ -47818,6 +48506,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Mirrored border in pixels added around the image before processing and cropped afterwards, so stars at the edges are removed cleanly. 64 is the default.</source>
       <translation>处理前在图像周围添加、处理后再裁掉的镜像边框（像素），使边缘的星点被干净地去除。默认为 64。</translation>
     </message>
+    <message>
+      <source>Size in pixels of the tiles the model processes at a time. Larger = fewer seams. 1024 is the default (512 with DirectML, which runs at most 256 whatever is set).</source>
+      <translation>模型每次处理的分块大小（像素）。越大 = 接缝越少。默认为 1024（使用 DirectML 时为 512；无论此处设置多少，DirectML 最多只用 256）。</translation>
+    </message>
   </context>
   <context>
     <name>Debayer</name>
@@ -51920,6 +52612,74 @@ Drag to move it, double-click to open Function Bundles, right-click or Delete to
       <source>~9.5 GB  (4 files)</source>
       <translation>~9.5 GB  （4 个文件）</translation>
     </message>
+    <message>
+      <source>{0:.1f} GB  ({1} files)</source>
+      <translation>{0:.1f} GB  （{1} 个文件）</translation>
+    </message>
+    <message>
+      <source>{0:.1f} GB  (1 file)</source>
+      <translation>{0:.1f} GB  （1 个文件）</translation>
+    </message>
+    <message>
+      <source>Bright astrometric anchors — enough for most wide-field plate solves. Also holds the nearby stars for the Neighborhood Explorer, complete to 300 pc.</source>
+      <translation>明亮的天体测量锚点——足以满足大多数广角解析。还包含邻域浏览器所需的近邻恒星，完整覆盖至 300 pc。</translation>
+    </message>
+    <message>
+      <source>Large download — about {0:.0f} GB across {1} files.</source>
+      <translation>大型下载——共约 {0:.0f} GB，分为 {1} 个文件。</translation>
+    </message>
+    <message>
+      <source>Very large download — about {0:.0f} GB across {1} files.</source>
+      <translation>超大下载——共约 {0:.0f} GB，分为 {1} 个文件。</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G ≥ 20)</source>
+      <translation>最大深度  (G ≥ 20)</translation>
+    </message>
+    <message>
+      <source>Full Gaia depth — the practical faint limit of the catalog.</source>
+      <translation>完整 Gaia 深度——星表的实际暗端极限。</translation>
+    </message>
+    <message>
+      <source>The Gaia DR3 neighborhood file. The Neighborhood Explorer uses it only until a Gaia DR4 Bright group is installed, which carries the nearby stars itself; after that it can be removed.</source>
+      <translation>Gaia DR3 邻域文件。邻域浏览器仅在安装 Gaia DR4 的“明亮”分组之前使用此文件，该分组本身即包含近邻恒星；安装后即可移除此文件。</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  ({1} files)</source>
+      <translation>{0:.0f} MB  （{1} 个文件）</translation>
+    </message>
+    <message>
+      <source>{0:.0f} MB  (1 file)</source>
+      <translation>{0:.0f} MB  （1 个文件）</translation>
+    </message>
+    <message>
+      <source>Bright reference stars from G 4 to G 8, tens of thousands of them. Brighter stars saturate Gaia's detectors and their XP colours come out wrong, so they are left out; Vega, Sirius, Arcturus and Rigel have no XP spectrum at all.</source>
+      <translation>从 G 4 到 G 8 的明亮参考星，数以万计。更亮的恒星会使 Gaia 探测器饱和，其 XP 颜色不准确，因此未收录；织女星、天狼星、大角星和参宿七根本没有 XP 光谱。</translation>
+    </message>
+    <message>
+      <source>Deep coverage for long-exposure narrowband work.</source>
+      <translation>适合长曝光窄带拍摄的深度覆盖。</translation>
+    </message>
+    <message>
+      <source>Very deep coverage for long-exposure narrowband work.</source>
+      <translation>适合长曝光窄带拍摄的超深度覆盖。</translation>
+    </message>
+    <message>
+      <source>Extreme  (G 15–16)</source>
+      <translation>极深  (G 15–16)</translation>
+    </message>
+    <message>
+      <source>For long focal lengths and large apertures, where a narrow field holds few brighter stars. New with Gaia DR4.</source>
+      <translation>适用于长焦距和大口径，此时窄视场中较亮的恒星很少。Gaia DR4 新增。</translation>
+    </message>
+    <message>
+      <source>Maximum Depth  (G 16–17)</source>
+      <translation>最大深度  (G 16–17)</translation>
+    </message>
+    <message>
+      <source>The library's faint limit, for large apertures on narrow fields. XP spectra this faint are noisy. New with Gaia DR4.</source>
+      <translation>本库的暗端极限，适用于窄视场的大口径。这么暗的 XP 光谱噪声较大。Gaia DR4 新增。</translation>
+    </message>
   </context>
   <context>
     <name>GaiaDatabaseDialog</name>
@@ -52434,6 +53194,297 @@ Useful for keeping large files off your system drive.</source>
     <message>
       <source>Type the star's Gaia source_id here (a whole number), then press Enter.</source>
       <translation>在此输入恒星的 Gaia source_id（整数），然后按 Enter。</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Astrometric library&lt;/h4&gt;
+        &lt;p&gt;The Astrometry tab installs full-depth Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; astrometry
+        (RA, Dec, proper motion, parallax) split by magnitude across 41 files —
+        2,000,033,276 sources, 240.6 GB at full depth. It is a far denser catalog than
+        the XP spectral library, which only covers sources bright enough for usable
+        BP/RP spectra. Start with the Bright tier; add depth only if your fields need it.&lt;/p&gt;
+        &lt;p&gt;Tiers installed from Gaia DR3 keep working. A tier that still holds DR3 files
+        shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps each one
+        in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;天体测量库&lt;/h4&gt;
+        &lt;p&gt;“天体测量”选项卡会安装全深度的 Gaia DR4 &lt;b&gt;gaia_source&lt;/b&gt; 天体测量数据
+        （RA、Dec、自行、视差），按星等拆分为 41 个文件——
+        共 2,000,033,276 个源，全深度为 240.6 GB。它是比
+        XP 光谱库密集得多的星表，后者只覆盖亮度足以获得可用
+        BP/RP 光谱的源。请从“明亮”层级开始；仅当您的视场需要时再增加深度。&lt;/p&gt;
+        &lt;p&gt;从 Gaia DR3 安装的层级仍可继续使用。仍包含 DR3 文件的层级
+        会显示&lt;b&gt;更新&lt;/b&gt;按钮，该按钮会下载 DR4 文件，并在每个文件
+        下载完成后立即将其换入。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Stellar Neighborhood Explorer&lt;/h4&gt;
+        &lt;p&gt;A 3D view of the stars around the Sun, Sun at the origin, galactic plane
+        in XY. Distances come from &lt;i&gt;d&lt;/i&gt; = 1000 / parallax(mas).&lt;/p&gt;
+        &lt;p&gt;The stars come from the installed Gaia DR4 astrometric tiers: every star whose
+        parallax is measured to better than 20% (parallax more than 5 times its error)
+        and whose astrometry Gaia does not flag as unreliable, out to 1,000 pc. Each tier
+        adds its own magnitude range, and the Bright tier also carries the fainter stars
+        within 300 pc, so the Bright tier alone shows every such star out to 300 pc.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;Caveat: RUWE flags &lt;i&gt;bad astrometric fits&lt;/i&gt; (unresolved
+        binaries, blends); it is the parallax-error cut that keeps out a clean fit whose
+        parallax is simply too small to measure. Gaia saturates below G≈3, so most of
+        the brightest stars (Sirius, Alpha Centauri, Procyon) are missing from the
+        catalog; the explorer adds them from SASpro's own bright-star list.&lt;/p&gt;
+        &lt;p&gt;Until the Bright tier is Gaia DR4, the explorer uses the Gaia DR3
+        neighborhood file if it is installed: every DR3 source with a usable parallax
+        within 300 pc, guarded by a RUWE cut.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;恒星邻域浏览器&lt;/h4&gt;
+        &lt;p&gt;太阳周围恒星的 3D 视图，太阳位于原点，银道面位于
+        XY 平面。距离由 &lt;i&gt;d&lt;/i&gt; = 1000 / 视差(mas) 计算。&lt;/p&gt;
+        &lt;p&gt;恒星来自已安装的 Gaia DR4 天体测量层级：包括视差测量精度优于
+        20%（视差大于其误差的 5 倍）、
+        且 Gaia 未将其天体测量标记为不可靠的所有恒星，远至 1,000 pc。每个层级
+        各自加入其星等范围内的恒星，而“明亮”层级还包含 300 pc 内
+        较暗的恒星，因此仅凭“明亮”层级即可显示 300 pc 内的所有此类恒星。&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;注意：RUWE 标记的是&lt;i&gt;不良的天体测量拟合&lt;/i&gt;（未分辨的
+        双星、混合星像）；真正排除那些拟合良好但视差小到无法测量的源的，
+        是视差误差截断。Gaia 在 G≈3 以下会饱和，因此大多数
+        最亮的恒星（天狼星、半人马座 α、南河三）不在
+        星表中；浏览器会从 SASpro 自带的亮星列表中补充它们。&lt;/p&gt;
+        &lt;p&gt;在“明亮”层级为 Gaia DR4 版本之前，如果已安装 Gaia DR3
+        邻域文件，浏览器会使用该文件：其中包含 300 pc 内所有具有可用视差的
+        DR3 源，并通过 RUWE 截断保证质量。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 astrometric library files (RA/Dec/proper motion/parallax) for plate solving and star identification, split by magnitude — start with the brightest tier and add fainter ones only as needed, same approach as the Spectrum Library tab. The Bright tier also powers the 3D Neighborhood Explorer tab. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>安装 Gaia DR4 天体测量库文件（RA/Dec/自行/视差），用于解析和恒星识别，按星等拆分——从最亮的层级开始，仅在需要时再添加较暗的层级，与“光谱库”选项卡的做法相同。“明亮”层级还为 3D 邻域浏览器选项卡提供支持。显示“更新”的层级包含 Gaia DR3 文件；“更新”会将其替换为对应的 DR4 版本。</translation>
+    </message>
+    <message>
+      <source>Click {0} to download the Bright group, which holds the Neighborhood Explorer's stars, then go back to the Neighborhood Explorer tab.</source>
+      <translation>单击“{0}”下载“明亮”分组（其中包含邻域浏览器的恒星），然后返回“邻域浏览器”选项卡。</translation>
+    </message>
+    <message>
+      <source>Mixed Gaia releases installed: {0}. Each tool still works, but stars near tier edges can repeat or be missing. Click Update on each tier that shows it.</source>
+      <translation>已安装了不同的 Gaia 数据版本：{0}。各工具仍可使用，但层级边界附近的恒星可能重复或缺失。请在每个显示“更新”的层级上单击“更新”。</translation>
+    </message>
+    <message>
+      <source>One updated file is still in use; it replaces the old one the next time SASpro starts.</source>
+      <translation>有一个已更新的文件仍在使用中；下次启动 SASpro 时，它将替换旧文件。</translation>
+    </message>
+    <message>
+      <source>{0} updated files are still in use; they replace the old ones the next time SASpro starts.</source>
+      <translation>{0} 个已更新的文件仍在使用中；下次启动 SASpro 时，它们将替换旧文件。</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer already reads the installed Gaia DR4 tiers, so nothing changes there.</source>
+      <translation>邻域浏览器已在读取已安装的 Gaia DR4 层级，因此那里不会有任何变化。</translation>
+    </message>
+    <message>
+      <source>The Neighborhood Explorer will then show only the built-in naked-eye stars until the Bright group is installed or updated to Gaia DR4.</source>
+      <translation>之后邻域浏览器将仅显示内置的肉眼可见恒星，直到安装“明亮”分组或将其更新到 Gaia DR4。</translation>
+    </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Gaia 本地库</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Pre-calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step)
+        from Gaia Data Release 3, stored in compact compressed SQLite databases.&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP spectra cover &lt;b&gt;G ≈ 2.2 to G ≲ 15.0&lt;/b&gt;. Stars brighter than G≈2.2 
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse, etc.) saturate Gaia's detectors and 
+        have no XP spectra. The brightest sources in this library are stars like Arneb 
+        (Alpha Leporis, G=2.55) and Muphrid (Eta Bootis, G=2.56). The Very Faint group 
+        represents the practical depth limit of the DR3 dataset at G≈15.&lt;/p&gt;
+        &lt;p&gt;Spectra were extracted from the &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; table
+        of the Gaia DR3 bulk CDN. No GaiaXPy required — calibrated by DPAC.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia DR3 XP 光谱库&lt;/h3&gt;
+        &lt;p&gt;预校准的 Gaia BP/RP 光谱（336–1020 nm，343 个点，步长 2 nm），
+        来自 Gaia 第三次数据发布 (DR3)，存储在紧凑的压缩 SQLite 数据库中。&lt;/p&gt;
+        &lt;p&gt;Gaia DR3 XP 光谱覆盖 &lt;b&gt;G ≈ 2.2 至 G ≲ 15.0&lt;/b&gt;。亮于 G≈2.2 的恒星
+        （织女星、天狼星、大角星、参宿七、参宿四等）会使 Gaia 的探测器饱和，
+        因此没有 XP 光谱。此库中最亮的源是诸如 Arneb
+        （天兔座 α，G=2.55）和 Muphrid（牧夫座 η，G=2.56）之类的恒星。“极暗”组
+        代表了 DR3 数据集在 G≈15 处的实际深度极限。&lt;/p&gt;
+        &lt;p&gt;光谱提取自 &lt;b&gt;xp_sampled_mean_spectrum&lt;/b&gt; 表，
+        该表属于 Gaia DR3 批量 CDN。无需 GaiaXPy——由 DPAC 校准。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Lookup priority in SASpro&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;Local bulk library (these files) — instant, no network&lt;/li&gt;
+        &lt;li&gt;Live download cache (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;Live Gaia archive — fallback when neither has the source&lt;/li&gt;
+        &lt;/ol&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;SASpro 中的查询优先级&lt;/h4&gt;
+        &lt;ol&gt;
+        &lt;li&gt;本地批量库（这些文件）——即时，无需网络&lt;/li&gt;
+        &lt;li&gt;实时下载缓存 (gaia_xp_cache.sqlite)&lt;/li&gt;
+        &lt;li&gt;在线 Gaia 存档——两者都没有该源时的备用方案&lt;/li&gt;
+        &lt;/ol&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Blind Solve Index&lt;/h4&gt;
+        &lt;p&gt;The Blind Solve Index tab builds a geometric hash of 4-star patterns
+        ("quads") from the catalogs above, so SASpro can plate-solve an image with
+        &lt;b&gt;no RA/Dec and no field of view&lt;/b&gt; — the star pattern alone identifies
+        the field. The layers are &lt;b&gt;built locally&lt;/b&gt;; nothing extra is downloaded.&lt;/p&gt;
+        &lt;p&gt;Each layer is tied to one angular scale and solves fields roughly 2.5&amp;times;
+        to 8&amp;times; its quad size, so the layers overlap. The Recommended set covers
+        about 20&amp;prime; to 25&amp;deg; fields and needs nothing fainter than G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6,
+        which lives entirely inside &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; from the
+        Bright (G&amp;nbsp;&amp;lt;&amp;nbsp;17) astrometric tier.&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;A candidate match is accepted on a Bayesian log-odds
+        test against the catalog, not an RMS threshold: a whole-sky search throws up
+        thousands of coincidences that any RMS gate would wave through.
+        Method after Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782.&lt;/p&gt;</source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;盲解析索引&lt;/h4&gt;
+        &lt;p&gt;“盲解析索引”选项卡会根据上述星表构建 4 星图案
+        （“四边形”）的几何哈希，使 SASpro 能够在
+        &lt;b&gt;没有 RA/Dec 也没有视场&lt;/b&gt;的情况下解析图像——仅凭星点图案即可识别
+        视场。各层均&lt;b&gt;在本地构建&lt;/b&gt;；不会额外下载任何内容。&lt;/p&gt;
+        &lt;p&gt;每一层对应一个角尺度，可解析大约为其四边形尺寸 2.5&amp;times;
+        至 8&amp;times; 的视场，因此各层相互重叠。推荐组合覆盖
+        约 20&amp;prime; 至 25&amp;deg; 的视场，所需恒星不暗于 G&amp;nbsp;&amp;asymp;&amp;nbsp;13.6，
+        全部包含在 &lt;code&gt;gaia_astro_lt15.sqlite&lt;/code&gt; 中，该文件属于
+        “明亮”(G&amp;nbsp;&amp;lt;&amp;nbsp;17) 天体测量层级。&lt;/p&gt;
+        &lt;p style="color:#a98;"&gt;候选匹配是否被接受取决于针对星表的贝叶斯对数几率
+        检验，而不是 RMS 阈值：全天搜索会产生
+        成千上万个巧合匹配，任何 RMS 门限都会放行它们。
+        方法参考 Lang et&amp;nbsp;al. (2010), &lt;i&gt;AJ&lt;/i&gt; 139, 1782。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration et al. (2022), Gaia DR3.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 649, A1.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作者：Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install</source>
+      <translation>安装</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作者：Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>e.g. RR Lyrae, HD 209458, HD 189733…</source>
+      <translation>例如 RR Lyrae、HD 209458、HD 189733…</translation>
+    </message>
+    <message>
+      <source>A star name or catalog number, then Enter or Look Up. The Gaia DR4 XP library covers G ≈ 4–17: brighter stars (Vega, Sirius, Mirach) and fainter ones are not in it.</source>
+      <translation>输入恒星名称或星表编号，然后按 Enter 或单击“查询”。Gaia DR4 XP 库覆盖 G ≈ 4–17：更亮的恒星（织女星、天狼星、奎宿九）和更暗的恒星都不在其中。</translation>
+    </message>
+    <message>
+      <source>Enter Gaia source_id…</source>
+      <translation>输入 Gaia source_id…</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP Spectral Library&lt;/h3&gt;
+        &lt;p&gt;Calibrated Gaia BP/RP spectra (336–1020 nm, 343 points, 2 nm step) from
+        Gaia Data Release 4, stored in compact compressed SQLite databases:
+        154.7 million stars from &lt;b&gt;G 4 to G 17&lt;/b&gt;.&lt;/p&gt;
+        &lt;p&gt;DR4 publishes XP spectra as basis-function coefficients, calibrated by DPAC.
+        SASpro sampled them onto its wavelength grid with GaiaXPy 3.0.0, flux only:
+        the spectra carry no per-sample errors.&lt;/p&gt;
+        &lt;p&gt;Stars brighter than G≈4 saturate Gaia's detectors. Their XP colours come out
+        0.06–0.7 mag too blue against Hipparcos, so they are left out; the brightest
+        (Vega, Sirius, Arcturus, Rigel, Betelgeuse) have no XP spectrum at all. The
+        Extreme and Maximum Depth groups (G 15–17) are new with DR4.&lt;/p&gt;
+        &lt;p&gt;Groups installed from Gaia DR3 keep working. A group that still holds DR3
+        files shows an &lt;b&gt;Update&lt;/b&gt; button, which downloads the DR4 files and swaps
+        each one in as it finishes.&lt;/p&gt;</source>
+      <translation>
+        &lt;h3 style="color:#8899ee;"&gt;Gaia XP 光谱库&lt;/h3&gt;
+        &lt;p&gt;经过校准的 Gaia BP/RP 光谱（336–1020 nm，343 个点，步长 2 nm），来自 Gaia Data Release 4，存储在紧凑的压缩 SQLite 数据库中：从 &lt;b&gt;G 4 到 G 17&lt;/b&gt; 共 1.547 亿颗恒星。&lt;/p&gt;
+        &lt;p&gt;DR4 以基函数系数的形式发布 XP 光谱，由 DPAC 校准。SASpro 使用 GaiaXPy 3.0.0 将其采样到自己的波长网格上，仅包含流量：光谱不带逐采样点误差。&lt;/p&gt;
+        &lt;p&gt;亮于 G≈4 的恒星会使 Gaia 探测器饱和。与 Hipparcos 相比，它们的 XP 颜色偏蓝 0.06–0.7 mag，因此未收录；最亮的恒星（织女星、天狼星、大角星、参宿七、参宿四）根本没有 XP 光谱。“极深”和“最大深度”组（G 15–17）为 DR4 新增。&lt;/p&gt;
+        &lt;p&gt;从 Gaia DR3 安装的组仍可继续使用。仍包含 DR3 文件的组会显示&lt;b&gt;更新&lt;/b&gt;按钮，该按钮会下载 DR4 文件，并在每个文件下载完成后立即将其换入。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>
+        &lt;h4 style="color:#8899ee;"&gt;Citation&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0, which sampled the DR4 XP spectra: doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        Written by Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </source>
+      <translation>
+        &lt;h4 style="color:#8899ee;"&gt;引用&lt;/h4&gt;
+        &lt;p&gt;Gaia Collaboration, Prusti et al. (2016), The Gaia mission.
+        &lt;i&gt;A&amp;amp;A&lt;/i&gt; 595, A1.&lt;br&gt;
+        Gaia Collaboration, Vallenari et al. (2023), Gaia Data Release 3:
+        Summary of the content and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt; 674, A1.&lt;br&gt;
+        Gaia Collaboration (2026), Gaia Data Release 4: Summary of the contents
+        and survey properties. &lt;i&gt;A&amp;amp;A&lt;/i&gt;, Gaia DR4 special issue.&lt;br&gt;
+        GaiaXPy 3.0.0（用于对 DR4 XP 光谱进行采样）：doi:10.5281/zenodo.24749625.&lt;br&gt;
+        ESA/Gaia/DPAC.&lt;br&gt;
+        &lt;a href="https://gea.esac.esa.int/archive/" style="color:#6688cc;"&gt;
+        https://gea.esac.esa.int/archive/&lt;/a&gt;&lt;/p&gt;
+        &lt;p style="color:#556; font-size:10px;"&gt;
+        作者：Franklin Marek / www.setiastro.com&lt;/p&gt;
+        </translation>
+    </message>
+    <message>
+      <source>Install Gaia DR4 XP spectral library files for offline color calibration. SASpro checks these before hitting the live Gaia archive. Interrupted downloads resume automatically — just click Install again. A tier showing Update holds Gaia DR3 files; Update replaces them with their DR4 versions.</source>
+      <translation>安装 Gaia DR4 XP 光谱库文件，用于离线颜色校准。SASpro 会先检查这些文件，再访问在线 Gaia 存档。中断的下载会自动续传——只需再次单击“安装”。显示“更新”的层级包含 Gaia DR3 文件；“更新”会将其替换为对应的 DR4 版本。</translation>
+    </message>
+    <message>
+      <source>No spectrum found within {0:.0f}" of {1}. Try RA/Dec mode or source_id directly. Note: stars brighter than G 4 are not in the Gaia DR4 XP library.</source>
+      <translation>在 {1} 的 {0:.0f}" 内未找到光谱。请尝试 RA/Dec 模式或直接使用 source_id。注意：亮于 G 4 的恒星不在 Gaia DR4 XP 库中。</translation>
     </message>
   </context>
   <context>
@@ -53620,6 +54671,10 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Banding Blaster</source>
       <translation>Banding Blaster</translation>
     </message>
+    <message>
+      <source>Gaia Local Library</source>
+      <translation>Gaia 本地库</translation>
+    </message>
   </context>
   <context>
     <name>HistogramTransformDialogPro</name>
@@ -53798,6 +54853,10 @@ Drop directly on an image to apply them headlessly.</source>
     <message>
       <source>Preview of the result. Drag with the left button to pan; scroll the wheel to zoom (hold Ctrl, Cmd on a Mac, for bigger steps) or use the zoom buttons above.</source>
       <translation>结果预览。按住左键拖动可平移；滚动滚轮可缩放（按住 Ctrl，Mac 上为 Cmd，步幅更大），也可使用上方的缩放按钮。</translation>
+    </message>
+    <message>
+      <source>Levels curve over the histogram of the original (thin, dim lines) and the result (thick, bright lines) for R, G, B and luminance. Drag a blue, green or orange line, or its triangle, to set the black point, midtones and white point. Moving the black or white point keeps the midtones at the same relative place. The shaded ends get clipped.</source>
+      <translation>色阶曲线叠加在原图（细、暗线）和结果（粗、亮线）的直方图上，包括 R、G、B 和亮度。拖动蓝、绿、橙色线条或其下方的三角形，可设置黑点、中间调和白点。移动黑点或白点时，中间调保持相同的相对位置。阴影部分的两端会被裁切。</translation>
     </message>
   </context>
   <context>
@@ -63090,6 +64149,18 @@ V1 为最初的 PixelMath 移植版本。
     <message>
       <source>Untick Show background map first. It is a diagnostic view, not a result to push.</source>
       <translation>请先取消勾选“显示背景图”。它是诊断视图，不是可推送的结果。</translation>
+    </message>
+    <message>
+      <source>Run at full resolution and write the result into the view named below. After a mapped view import that is the imported image, and clicking another color image re-imports from it. Otherwise it is the active image.</source>
+      <translation>以全分辨率运行，并将结果写入下方显示的视图。导入已映射的视图后，即为导入的图像，点击另一幅彩色图像会从该图像重新导入；否则为当前图像。</translation>
+    </message>
+    <message>
+      <source>Apply writes to: no open image (opens a new view)</source>
+      <translation>应用写入：没有打开的图像（将打开新视图）</translation>
+    </message>
+    <message>
+      <source>Apply writes to: {0}</source>
+      <translation>应用写入：{0}</translation>
     </message>
   </context>
   <context>
@@ -72465,6 +73536,10 @@ Click Calculate SNR.</source>
       <source>Image: {0}</source>
       <translation>图像：{0}</translation>
     </message>
+    <message>
+      <source>Object SNR</source>
+      <translation>天体 SNR</translation>
+    </message>
   </context>
   <context>
     <name>SSSCDialog</name>
@@ -78347,6 +79422,18 @@ Overwrite yours? (No keeps yours and skips those.)</source>
       <source>XP Spectrum — Gaia {0} {1}</source>
       <translation>XP 光谱 — Gaia {0} {1}</translation>
     </message>
+    <message>
+      <source>This star's id is from Gaia {0}, but the installed XP spectra are {1}. Its spectrum can only come from a Gaia {0} XP library.</source>
+      <translation>此恒星的 ID 来自 Gaia {0}，但已安装的 XP 光谱来自 {1}。其光谱只能从 Gaia {0} XP 库获取。</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. XP spectra cover roughly G ≈ 2.2–15; most neighborhood dwarfs are fainter.</source>
+      <translation>Gaia {0} 中没有此恒星的 XP 光谱。XP 光谱大致覆盖 G ≈ 2.2–15；大多数邻域矮星更暗。</translation>
+    </message>
+    <message>
+      <source>No XP spectrum for this star in Gaia {0}. The XP library covers G ≈ 4–17 (DR3: 2.2–15); most neighborhood dwarfs are fainter.</source>
+      <translation>Gaia {0} 中没有此恒星的 XP 光谱。XP 库覆盖 G ≈ 4–17（DR3：2.2–15）；大多数邻域矮星更暗。</translation>
+    </message>
   </context>
   <context>
     <name>SpectrumViewerWidget</name>
@@ -82130,6 +83217,42 @@ V {5:.2f}</translation>
       <source>Raises the cap; drawing and panning may be slow on integrated graphics.</source>
       <translation>提高上限；在集成显卡上绘制和平移可能较慢。</translation>
     </message>
+    <message>
+      <source>Install Gaia Stars…</source>
+      <translation>安装 Gaia 恒星…</translation>
+    </message>
+    <message>
+      <source>Takes you to the Bright (G &lt; 17) row on the Astrometry tab. That group holds the Gaia stars this view shows: every reliable star within 300 pc, and the brighter ones out to 1,000 pc.</source>
+      <translation>跳转到“天体测量”选项卡上的“明亮 (G &lt; 17)”行。该分组包含此视图显示的 Gaia 恒星：300 pc 内所有可靠的恒星，以及远至 1,000 pc 的较亮恒星。</translation>
+    </message>
+    <message>
+      <source>No stars within {0}. Install the Bright group on the Astrometry tab for Gaia's nearby stars.</source>
+      <translation>{0} 内没有恒星。请在“天体测量”选项卡中安装“明亮”分组，以获取 Gaia 的近邻恒星。</translation>
+    </message>
+    <message>
+      <source>Gaia {11} {0}
+dist  {1:.4f} pc   ({2:.3f} ly)
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+galactic XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</source>
+      <translation>Gaia {11} {0}
+距离  {1:.4f} pc   （{2:.3f} 光年）
+G {3}   M_G {4}   RUWE {5}
+RA {6:.6f}°   Dec {7:.6f}°
+银道 XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
+    </message>
+    <message>
+      <source>Cone-searching SIMBAD near Gaia {1} {0}…</source>
+      <translation>正在 Gaia {1} {0} 附近对 SIMBAD 进行锥形搜索…</translation>
+    </message>
+    <message>
+      <source>No SIMBAD object within 60" of Gaia {1} {0}. Most faint neighborhood dwarfs are not in SIMBAD.</source>
+      <translation>Gaia {1} {0} 的 60" 内没有 SIMBAD 天体。大多数暗弱的邻域矮星不在 SIMBAD 中。</translation>
+    </message>
+    <message>
+      <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
+      <translation>真实颜色：{0:,}/{1:,} 颗 Gaia 恒星具有 XP 光谱（{2:.0%}）。灰色 = 无光谱（Gaia DR4 XP 库覆盖 G≈4–17）。{3}</translation>
+    </message>
   </context>
   <context>
     <name>StretchCurveView</name>
@@ -84192,6 +85315,10 @@ Raise it on a field dominated by a big object (M31, M42); lower it on sparse fie
       <source>Only the reference has been fetched so far, so this view does not exist yet. Click 2. Model &amp; Correct, then push it.</source>
       <translation>目前只获取了参考，因此此视图尚不存在。请单击 2. 建模 &amp; 校正，然后再推送。</translation>
     </message>
+    <message>
+      <source>Finishing the full-resolution correction…</source>
+      <translation>正在完成全分辨率校正…</translation>
+    </message>
   </context>
   <context>
     <name>SyQonLivePreviewWindow</name>
@@ -84710,6 +85837,18 @@ Not available for AxiomV3 (that model normalizes each tile itself).</source>
     <message>
       <source>SyQon CLI exited with code {0}.</source>
       <translation>SyQon CLI 已退出，退出代码 {0}。</translation>
+    </message>
+    <message>
+      <source>Use Saved File…</source>
+      <translation>使用已保存的文件…</translation>
+    </message>
+    <message>
+      <source>Import the image you saved in SyQon Studio when it is not in the folder SASpro is watching: choose it in any folder (FITS, TIFF or XISF).</source>
+      <translation>当您在 SyQon Studio 中保存的图像不在 SASpro 监视的文件夹中时，用它导入：可从任意文件夹选择（FITS、TIFF 或 XISF）。</translation>
+    </message>
+    <message>
+      <source>Choose the image you saved in SyQon Studio</source>
+      <translation>选择您在 SyQon Studio 中保存的图像</translation>
     </message>
   </context>
   <context>
@@ -90238,6 +91377,14 @@ You can retry — already-downloaded files will be skipped.</source>
 
 失败前已完成 {2}/{3} 个文件。</translation>
     </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} files).</source>
+      <translation>{0} 已更新到 Gaia {1}（{2} 个文件）。</translation>
+    </message>
+    <message>
+      <source>{0} updated to Gaia {1} ({2} file).</source>
+      <translation>{0} 已更新到 Gaia {1}（{2} 个文件）。</translation>
+    </message>
   </context>
   <context>
     <name>_GroupRowWidget</name>
@@ -90308,6 +91455,30 @@ You can retry — already-downloaded files will be skipped.</source>
     <message>
       <source>Stop the download. Files that finished stay installed; the one in progress is discarded and starts over the next time you click Install or Resume.</source>
       <translation>停止下载。已完成的文件保持安装；正在下载的文件会被丢弃，下次单击“安装”或“恢复”时重新开始。</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.1f} GB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>已安装 Gaia {0}  ·  磁盘上 {1:.1f} GB  ——  单击“更新”获取 Gaia {2}：{3}</translation>
+    </message>
+    <message>
+      <source>Update</source>
+      <translation>更新</translation>
+    </message>
+    <message>
+      <source>Download the Gaia {0} version of this tier: {1}. Each file replaces its {2} version as it finishes, so the tier keeps working meanwhile.</source>
+      <translation>下载此层级的 Gaia {0} 版本：{1}。每个文件下载完成后即替换其 {2} 版本，因此该层级在此期间仍可正常使用。</translation>
+    </message>
+    <message>
+      <source>Gaia {0} installed  ·  {1:.0f} MB on disk  —  click Update for Gaia {2}: {3}</source>
+      <translation>已安装 Gaia {0}  ·  磁盘上 {1:.0f} MB  ——  单击“更新”获取 Gaia {2}：{3}</translation>
+    </message>
+    <message>
+      <source>{0}  ·  {1:.0f} MB on disk  ·  {2}/{3} files</source>
+      <translation>{0}  ·  磁盘上 {1:.0f} MB  ·  {2}/{3} 个文件</translation>
+    </message>
+    <message>
+      <source>Partial: {0}/{1} files  ·  {2}{3:.0f} MB on disk  —  click Install to resume</source>
+      <translation>部分：{0}/{1} 个文件  ·  磁盘上 {2}{3:.0f} MB  ——  单击“安装”以继续</translation>
     </message>
   </context>
   <context>
@@ -91591,6 +92762,18 @@ Requires RC-Astro CLI 0.9.8 or later.</source>
     <message>
       <source>How many denoise passes NXT makes. More = stronger, slower. Default 2.</source>
       <translation>NXT 执行的降噪遍数。越多 = 越强、越慢。默认 2。</translation>
+    </message>
+    <message>
+      <source>Separate intensity and color</source>
+      <translation>分离强度和颜色</translation>
+    </message>
+    <message>
+      <source>Off: High-freq and Low-freq set brightness and color noise together.
+On: set them separately with the four sliders below.
+RC-Astro takes one set or the other, not both.</source>
+      <translation>关闭：高频和低频同时调整亮度噪声和颜色噪声。
+开启：用下面的四个滑块分别调整。
+RC-Astro 只接受其中一组，不能两组同时使用。</translation>
     </message>
   </context>
   <context>
@@ -93465,6 +94648,22 @@ Cancel it and close? (May take a moment to finish the current tile.)</source>
 {0}</source>
       <translation>图像已在 SyQon Studio 中打开。请在其中处理，并将结果保存到此文件夹；SASpro 会从这里导入。取消则保留原始图像。
 {0}</translation>
+    </message>
+    <message>
+      <source>SASpro could not read {0}. Choose another file, or click Cancel.</source>
+      <translation>SASpro 无法读取 {0}。请选择其他文件，或单击“取消”。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed straight away. If the image is open in a SyQon Studio window, process and save it there. If it is not, Studio could not open it: click Cancel.</source>
+      <translation>SyQon Studio 立即关闭了。如果图像已在某个 SyQon Studio 窗口中打开，请在其中处理并保存。如果没有，说明 Studio 无法打开该图像：请单击“取消”。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio was closed before a result was saved into the folder SASpro is watching. If you saved it somewhere else, click Use Saved File… to import it; otherwise click Cancel.</source>
+      <translation>SyQon Studio 在结果保存到 SASpro 监视的文件夹之前就已关闭。如果您把结果保存到了其他位置，请单击“使用已保存的文件…”导入；否则请单击“取消”。</translation>
+    </message>
+    <message>
+      <source>SyQon Studio closed with exit code {0} before a result was saved. The original image was kept.</source>
+      <translation>SyQon Studio 在保存结果之前以退出代码 {0} 关闭。已保留原始图像。</translation>
     </message>
   </context>
   <context>
@@ -98788,6 +99987,479 @@ pulsator, minimum for an eclipsing binary).</source>
     <message>
       <source>Opened the collage ({0} × {1} px) as a new image.</source>
       <translation>已将拼贴图（{0} × {1} px）作为新图像打开。</translation>
+    </message>
+  </context>
+  <context>
+    <name>StackingPreRun</name>
+    <message>
+      <source>Sets the rejection to Weighted Winsorized Sigma Clipping (saved). It works at every stack depth.</source>
+      <translation>将剔除方法设为“加权 Winsorized Sigma 裁剪”（会保存）。无论叠加多少帧都适用。</translation>
+    </message>
+    <message>
+      <source>The bias may come off twice</source>
+      <translation>偏置场可能被减去两次</translation>
+    </message>
+    <message>
+      <source>Apply Bias Subtraction is on, and these lights also get a master dark. A master dark built from raw darks already holds the bias, so it is subtracted twice: the background drops by the bias level and pixels pushed below zero are lost. Leave it on only if your master dark had the bias taken out.</source>
+      <translation>“应用偏置场减法”已开启，而这些亮场还会使用主暗场。由原始暗场生成的主暗场本身已包含偏置，因此偏置会被减去两次：背景会降低一个偏置电平，被压到零以下的像素会丢失。只有当您的主暗场已去除偏置时，才保持开启。</translation>
+    </message>
+    <message>
+      <source>Turn Off Bias Subtraction</source>
+      <translation>关闭偏置场减法</translation>
+    </message>
+    <message>
+      <source>ESD can't reject anything useful in '{0}' ({1} frames)</source>
+      <translation>ESD 在 '{0}'（{1} 帧）中无法剔除任何有用的内容</translation>
+    </message>
+    <message>
+      <source>ESD is weak in '{0}' ({1} frames)</source>
+      <translation>ESD 在 '{0}'（{1} 帧）中效果较弱</translation>
+    </message>
+    <message>
+      <source>ESD is the most cautious rejection and needs about {0} frames to pay off. On {1} frames satellite trails and hot pixels can stay in the master. Winsorized works at every depth.</source>
+      <translation>ESD 是最保守的剔除方法，大约需要 {0} 帧才能发挥作用。只有 {1} 帧时，卫星轨迹和热像素可能留在主图像中。Winsorized 无论帧数多少都适用。</translation>
+    </message>
+    <message>
+      <source>Kappa-Sigma can't reject anything in '{0}' ({1} frames)</source>
+      <translation>Kappa-Sigma 在 '{0}'（{1} 帧）中无法剔除任何内容</translation>
+    </message>
+    <message>
+      <source>On {0} frames no frame can sit more than {1:.2f} sigma from the median, so nothing clears the {2:g} sigma bar: satellite trails and hot pixels stay in the master. Kappa-Sigma needs more than {3} frames at this setting. Winsorized works at every depth.</source>
+      <translation>只有 {0} 帧时，任何帧偏离中值都不可能超过 {1:.2f} sigma，因此没有任何值能越过 {2:g} sigma 的门槛：卫星轨迹和热像素会留在主图像中。在此设置下，Kappa-Sigma 需要超过 {3} 帧。Winsorized 无论帧数多少都适用。</translation>
+    </message>
+    <message>
+      <source>Kappa {0:g} throws out good data</source>
+      <translation>Kappa {0:g} 会丢弃有效数据</translation>
+    </message>
+    <message>
+      <source>At {0:g} sigma about {1} of every pixel's clean values are thrown out with the outliers, and each iteration clips more. The default is {2:g}.</source>
+      <translation>在 {0:g} sigma 下，每个像素约有 {1} 的正常值会与离群值一起被丢弃，而且每次迭代都会裁剪掉更多。默认值为 {2:g}。</translation>
+    </message>
+    <message>
+      <source>Set Kappa to {0:g}</source>
+      <translation>将 Kappa 设为 {0:g}</translation>
+    </message>
+    <message>
+      <source>Sigma {0:g} / {1:g} throws out good data</source>
+      <translation>Sigma {0:g} / {1:g} 会丢弃有效数据</translation>
+    </message>
+    <message>
+      <source>At these thresholds about {0} of every pixel's clean values are thrown out with the outliers. The default is {1:g} / {1:g}.</source>
+      <translation>在这些阈值下，每个像素约有 {0} 的正常值会与离群值一起被丢弃。默认值为 {1:g} / {1:g}。</translation>
+    </message>
+    <message>
+      <source>Set Sigma to {0:g} / {0:g}</source>
+      <translation>将 Sigma 设为 {0:g} / {0:g}</translation>
+    </message>
+    <message>
+      <source>No rejection</source>
+      <translation>无剔除</translation>
+    </message>
+    <message>
+      <source>Satellite and plane trails, cosmic rays and hot pixels all go into the master: nothing is thrown out.</source>
+      <translation>卫星和飞机轨迹、宇宙射线和热像素都会进入主图像：没有任何内容被丢弃。</translation>
+    </message>
+    <message>
+      <source>A median is noisier than an average</source>
+      <translation>中值比平均值噪声更大</translation>
+    </message>
+    <message>
+      <source>A median keeps trails out, but it has up to 25% more noise than an average of the same frames, as if about a third of them had been left out. Winsorized removes trails and keeps the averaging.</source>
+      <translation>中值可以排除轨迹，但其噪声比同样帧的平均值最多高 25%，相当于少用了大约三分之一的帧。Winsorized 既能去除轨迹，又保留了平均。</translation>
+    </message>
+    <message>
+      <source>Trimmed Mean throws out {0} of every pixel's values</source>
+      <translation>修剪均值会丢弃每个像素 {0} 的值</translation>
+    </message>
+    <message>
+      <source>A trim of {0:g} drops that share from each end of every pixel's values, good or bad. The default is {1:g}.</source>
+      <translation>修剪比例 {0:g} 会从每个像素的值的两端各去掉这一比例，无论好坏。默认值为 {1:g}。</translation>
+    </message>
+    <message>
+      <source>Set Trim to {0:g}</source>
+      <translation>将修剪比例设为 {0:g}</translation>
+    </message>
+    <message>
+      <source>Max Value is for star trails</source>
+      <translation>最大值用于星轨</translation>
+    </message>
+    <message>
+      <source>It keeps the brightest frame at every pixel, so every satellite trail, hot pixel and noise peak ends up in the master. Star-Trail Mode uses it on purpose; a normal stack shouldn't.</source>
+      <translation>它在每个像素上保留最亮的帧，因此所有卫星轨迹、热像素和噪声峰值都会进入主图像。星轨模式是有意使用它的；普通叠加不应使用。</translation>
+    </message>
+    <message>
+      <source>SNR weighting can favour the worst frames</source>
+      <translation>SNR 加权可能偏向最差的帧</translation>
+    </message>
+    <message>
+      <source>It scores noise alone, with no signal term, so anything that removes photons scores well: dew, haze, or cloud at a dark site. A badly dimmed frame can outweigh a clear one.</source>
+      <translation>它只对噪声评分，不含信号项，因此任何减少光子的因素都会得到高分：结露、雾霾，或暗夜地点的云。一张严重变暗的帧可能比晴朗的帧权重更高。</translation>
+    </message>
+    <message>
+      <source>Switch to Balanced</source>
+      <translation>切换到“均衡”</translation>
+    </message>
+    <message>
+      <source>Star count × roundness × dark sky × sharpness (saved).</source>
+      <translation>星点数 × 圆度 × 暗背景 × 锐度（会保存）。</translation>
+    </message>
+    <message>
+      <source>Turn Off CFA Drizzle</source>
+      <translation>关闭 CFA Drizzle</translation>
+    </message>
+    <message>
+      <source>Unticks CFA Drizzle: drizzle then uses the normal debayered frames.</source>
+      <translation>取消勾选 CFA Drizzle：之后 Drizzle 将使用普通的去马赛克帧。</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle on {0} frames in '{1}'</source>
+      <translation>在 '{1}' 的 {0} 帧上使用 CFA Drizzle</translation>
+    </message>
+    <message>
+      <source>CFA Drizzle needs about {0} frames at {1:g}× to cover every output pixel; with fewer, the result shows patches.</source>
+      <translation>在 {1:g}× 下，CFA Drizzle 大约需要 {0} 帧才能覆盖每个输出像素；帧数更少时，结果会出现斑块。</translation>
+    </message>
+    <message>
+      <source>✓ Fixed</source>
+      <translation>✓ 已修复</translation>
+    </message>
+    <message>
+      <source>Check Before Stacking</source>
+      <translation>叠加前检查</translation>
+    </message>
+    <message>
+      <source>Before You Run</source>
+      <translation>运行之前</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or keep them if you chose them on purpose.</source>
+      <translation>这些设置可能会降低本次叠加的质量。请在此修复；如果是您有意选择的，也可以保留。</translation>
+    </message>
+    <message>
+      <source>These settings may cost this stack quality. Fix them here, or run anyway if you chose them on purpose.</source>
+      <translation>这些设置可能会降低本次叠加的质量。请在此修复；如果是您有意选择的，也可以仍然运行。</translation>
+    </message>
+    <message>
+      <source>Check settings before each run</source>
+      <translation>每次运行前检查设置</translation>
+    </message>
+    <message>
+      <source>Untick to run without this pause. The Pipeline page still lists these settings under Run Full Pipeline. Turn it back on in Stacking Settings &gt; General.</source>
+      <translation>取消勾选后，运行时将不再在此暂停。“流程”页面仍会在“运行完整流程”下方列出这些设置。可在“叠加设置 &gt; 常规”中重新开启。</translation>
+    </message>
+    <message>
+      <source>Run</source>
+      <translation>运行</translation>
+    </message>
+    <message>
+      <source>Run Anyway</source>
+      <translation>仍然运行</translation>
+    </message>
+    <message>
+      <source>Runs with the settings that are not fixed.</source>
+      <translation>使用未修复的设置运行。</translation>
+    </message>
+    <message>
+      <source>Switch to Winsorized</source>
+      <translation>切换到 Winsorized</translation>
+    </message>
+    <message>
+      <source>Drizzle the Debayered Frames</source>
+      <translation>对去马赛克后的帧进行 Drizzle</translation>
+    </message>
+    <message>
+      <source>For this run only: drizzles the normal debayered frames instead of the raw CFA pixels. The CFA Drizzle box stays ticked.</source>
+      <translation>仅限本次运行：对普通的去马赛克帧而不是原始 CFA 像素进行 Drizzle。CFA Drizzle 复选框保持勾选。</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+  </context>
+  <context>
+    <name>WIMIStarSpectra</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星光谱</translation>
+    </message>
+    <message>
+      <source>Stars: {0}</source>
+      <translation>{0} 颗星</translation>
+    </message>
+    <message>
+      <source>Sort</source>
+      <translation>排序</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>亮度</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>温度</translation>
+    </message>
+    <message>
+      <source>Colour (B−V)</source>
+      <translation>色指数 (B−V)</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>距离</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>名称</translation>
+    </message>
+    <message>
+      <source>Position in the image</source>
+      <translation>图像中的位置</translation>
+    </message>
+    <message>
+      <source>Search names</source>
+      <translation>搜索名称</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>大小</translation>
+    </message>
+    <message>
+      <source>Zoom</source>
+      <translation>缩放</translation>
+    </message>
+    <message>
+      <source>Lines</source>
+      <translation>谱线</translation>
+    </message>
+    <message>
+      <source>Mark Hβ, [O III], Hα, [S II] and the Ca II triplet on the spectra.</source>
+      <translation>在光谱上标出 Hβ、[O III]、Hα、[S II] 和 Ca II 三重线。</translation>
+    </message>
+    <message>
+      <source>Crosshairs</source>
+      <translation>十字线</translation>
+    </message>
+    <message>
+      <source>Map</source>
+      <translation>位置图</translation>
+    </message>
+    <message>
+      <source>Compare ({0})</source>
+      <translation>比较 ({0})</translation>
+    </message>
+    <message>
+      <source>Save JPG</source>
+      <translation>保存 JPG</translation>
+    </message>
+    <message>
+      <source>Save PNG</source>
+      <translation>保存 PNG</translation>
+    </message>
+    <message>
+      <source>Save Page</source>
+      <translation>保存页面</translation>
+    </message>
+    <message>
+      <source>Saves the collage as shown: the same order, search, size, zoom, lines and crosshairs, with the map when it is shown.</source>
+      <translation>按当前显示的样子保存拼贴图：排序、搜索、大小、缩放、谱线和十字线均与显示相同；位置图显示时也会一并保存。</translation>
+    </message>
+    <message>
+      <source>Rendering…</source>
+      <translation>正在渲染…</translation>
+    </message>
+    <message>
+      <source>Click a star to open it; ☆ pins it for Compare. Hover a star to find it on the map, or click a number on the map to find its star.</source>
+      <translation>单击一颗星可将其打开；☆ 可将其加入比较。将鼠标悬停在一颗星上可在位置图中找到它，或单击位置图上的编号找到对应的星。</translation>
+    </message>
+    <message>
+      <source>No star matches the search.</source>
+      <translation>没有与搜索匹配的星。</translation>
+    </message>
+    <message>
+      <source>Pin for Compare</source>
+      <translation>加入比较</translation>
+    </message>
+    <message>
+      <source>Unpin</source>
+      <translation>移出比较</translation>
+    </message>
+    <message>
+      <source>Previous star</source>
+      <translation>上一颗星</translation>
+    </message>
+    <message>
+      <source>Next star</source>
+      <translation>下一颗星</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
+    <message>
+      <source>Wavelength (nm)</source>
+      <translation>波长 (nm)</translation>
+    </message>
+    <message>
+      <source>Flux (W m⁻² nm⁻¹)</source>
+      <translation>通量 (W m⁻² nm⁻¹)</translation>
+    </message>
+    <message>
+      <source>Relative flux</source>
+      <translation>相对通量</translation>
+    </message>
+    <message>
+      <source>Gaia source</source>
+      <translation>Gaia 源</translation>
+    </message>
+    <message>
+      <source>Other names</source>
+      <translation>其他名称</translation>
+    </message>
+    <message>
+      <source>Object type</source>
+      <translation>天体类型</translation>
+    </message>
+    <message>
+      <source>Spectral type (catalog)</source>
+      <translation>光谱型 (星表)</translation>
+    </message>
+    <message>
+      <source>V (from XP)</source>
+      <translation>V (XP 合成)</translation>
+    </message>
+    <message>
+      <source>B−V (from XP)</source>
+      <translation>B−V (XP 合成)</translation>
+    </message>
+    <message>
+      <source>V−R (from XP)</source>
+      <translation>V−R (XP 合成)</translation>
+    </message>
+    <message>
+      <source>Estimated from the XP B−V colour (Ballesteros 2012) with no reddening correction, so reddened stars read cooler. Above about 12,000 K, B−V stops changing, so hotter stars only show as &gt; 12,000 K.</source>
+      <translation>由 XP 的 B−V 色指数估算（Ballesteros 2012），未作红化改正，因此受红化的恒星温度会显得偏低。高于约 12,000 K 时 B−V 不再随温度变化，因此更热的恒星只显示为 &gt; 12,000 K。</translation>
+    </message>
+    <message>
+      <source>class ≈ {0}</source>
+      <translation>光谱型 ≈ {0}</translation>
+    </message>
+    <message>
+      <source>Parallax</source>
+      <translation>视差</translation>
+    </message>
+    <message>
+      <source>{0} ly</source>
+      <translation>{0} 光年</translation>
+    </message>
+    <message>
+      <source>RA, Dec</source>
+      <translation>赤经、赤纬</translation>
+    </message>
+    <message>
+      <source>Spectrum peak</source>
+      <translation>光谱峰值</translation>
+    </message>
+    <message>
+      <source>Match</source>
+      <translation>匹配</translation>
+    </message>
+    <message>
+      <source>{0}″ from the search result</source>
+      <translation>与搜索结果相距 {0}″</translation>
+    </message>
+    <message>
+      <source>Gaia XP colour</source>
+      <translation>Gaia XP 颜色</translation>
+    </message>
+    <message>
+      <source>The colour the XP spectrum has to the eye (CIE 1931, sRGB, brightness removed), to compare with the star in the image.</source>
+      <translation>XP 光谱在人眼看来的颜色（CIE 1931、sRGB，已去除亮度），用于与图像中的这颗星对比。</translation>
+    </message>
+    <message>
+      <source>Open in SIMBAD</source>
+      <translation>在 SIMBAD 中打开</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>归一化</translation>
+    </message>
+    <message>
+      <source>Peak = 1</source>
+      <translation>峰值 = 1</translation>
+    </message>
+    <message>
+      <source>1 at 550 nm</source>
+      <translation>550 nm 处为 1</translation>
+    </message>
+    <message>
+      <source>Flux</source>
+      <translation>通量</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>清除</translation>
+    </message>
+    <message>
+      <source>Spectra: ESA/Gaia/DPAC, {0} XP sampled spectra. Temperatures are estimates from the XP colours.</source>
+      <translation>光谱：ESA/Gaia/DPAC，{0} XP 采样光谱。温度是根据 XP 颜色估算的值。</translation>
+    </message>
+    <message>
+      <source>Made with Seti Astro Suite Pro · www.setiastro.com</source>
+      <translation>由 Seti Astro Suite Pro 制作 · www.setiastro.com</translation>
+    </message>
+  </context>
+  <context>
+    <name>StarSpectraDialog</name>
+    <message>
+      <source>Star Spectra</source>
+      <translation>恒星光谱</translation>
+    </message>
+    <message>
+      <source>Each star's cutout from this image beside its Gaia XP spectrum, on a page in your web browser. The page sorts and searches the stars, opens one full size, compares spectra, and saves the collage as a JPG or PNG.</source>
+      <translation>将本图像中每颗星的裁切图与其 Gaia XP 光谱并排，显示在网页浏览器的页面中。该页面可对恒星排序和搜索、放大查看单颗星、比较光谱，并将拼贴图保存为 JPG 或 PNG。</translation>
+    </message>
+    <message>
+      <source>Stars in the search results</source>
+      <translation>搜索结果中的恒星</translation>
+    </message>
+    <message>
+      <source>Brightest Gaia XP stars in the image</source>
+      <translation>图像中最亮的 Gaia XP 恒星</translation>
+    </message>
+    <message>
+      <source>Stars in the search results: the stars the search named that have an XP spectrum.
+Brightest: every star in the XP library inside the image, brightest first; those the search found still carry their names.
+The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source>
+      <translation>搜索结果中的恒星：搜索找到的、具有 XP 光谱的恒星。
+最亮的恒星：图像范围内 XP 库中的所有恒星，从最亮的开始；搜索找到的恒星仍显示其名称。
+该库包含暗至约 G 17 的恒星（Gaia DR3 库为 G 15）。</translation>
+    </message>
+    <message>
+      <source>The brightest stars are kept when there are more.</source>
+      <translation>数量更多时，保留最亮的恒星。</translation>
+    </message>
+    <message>
+      <source>Stars:</source>
+      <translation>恒星：</translation>
+    </message>
+    <message>
+      <source>At most:</source>
+      <translation>最多：</translation>
+    </message>
+    <message>
+      <source>Open Page</source>
+      <translation>打开页面</translation>
+    </message>
+    <message>
+      <source>Run Search first.</source>
+      <translation>请先运行 搜索。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
     </message>
   </context>
 </TS>

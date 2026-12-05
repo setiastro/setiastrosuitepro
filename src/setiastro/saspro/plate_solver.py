@@ -2188,7 +2188,7 @@ def _gaia_blind_resolve(parent, settings, image, seed_header):
             have_index = False
         if not have_index:
             return False, ("Gaia DR3 blind solve needs a Blind Solve Index. Build one "
-                           "on the Gaia DR3 Library → Blind Solve Index tab.")
+                           "on the Gaia Local Library → Blind Solve Index tab.")
         base = _strip_wcs_keys(seed_header) if isinstance(seed_header, Header) else None
 
         def _once(b: int = 1):
@@ -3398,7 +3398,7 @@ def _blind_seed_header(image: np.ndarray, scale_hint, say) -> tuple[bool, object
         from setiastro.saspro.gaia_blind_solver import blind_seed
     except Exception as e:
         return False, (f"blind solver unavailable ({e}). Build a Blind Solve "
-                       f"Index on the Gaia DR3 Library dialog.")
+                       f"Index on the Gaia Local Library dialog.")
     # _set_status_ui only forwards a line to the batch log when it is tagged
     # like the rest of the chain, so tag everything the blind solver says
     # here rather than prefixing a dozen strings over there.
@@ -3897,7 +3897,7 @@ def _solve_with_GAIA(image: np.ndarray,
             if not lib.installed_bands():
                 return False, ("Gaia DR3 solver: no Gaia library installed — install the "
                               "Astrometry tiers (recommended, denser) or XP Spectral bands "
-                              "via Settings → Gaia DR3 Library")
+                              "via Settings → Gaia Local Library")
     except Exception as e:
         return False, f"Gaia DR3 solver: could not load Gaia library: {e}"
 
@@ -6543,7 +6543,7 @@ class PlateSolverDialog(QDialog):
             seed_box)
         self.chk_blind.setToolTip(self.tr(
             "Identify the field from the star pattern alone — no coordinates and no\n"
-            "field of view needed. Build the index on the Gaia DR3 Library dialog,\n"
+            "field of view needed. Build the index on the Gaia Local Library dialog,\n"
             "Blind Solve Index tab; it is built from the Gaia data you already have.\n\n"
             "Turn this off to fall back to ASTAP's blind solve instead."))
         seed_form.addRow("", self.chk_blind)
@@ -6571,7 +6571,7 @@ class PlateSolverDialog(QDialog):
         self.lbl_quad_status.setTextFormat(Qt.TextFormat.RichText)
         self.btn_gaia_db = QPushButton(self.tr("Open Gaia Database\u2026"), seed_box)
         self.btn_gaia_db.setToolTip(self.tr(
-            "Open the Gaia DR3 Library: download catalogue bands, and build the\n"
+            "Open the Gaia Local Library: download catalogue bands, and build the\n"
             "blind-solve quad index from the data you already have."))
         self.btn_gaia_db.clicked.connect(self._open_gaia_database)
         quad_row.addWidget(self.lbl_quad_status, 1)

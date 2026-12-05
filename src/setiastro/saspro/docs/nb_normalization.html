@@ -112,9 +112,12 @@ you selected:</p>
   <li><b>HOO</b>: R &rarr; Ha, mean(G,&nbsp;B) &rarr; OIII, no SII.</li>
 </ul>
 <p>This is the fastest way to re-normalize an existing palette image
-from Perfect Palette Picker. The source document is tracked so that
-<b>Apply to Current View</b> writes back to the <i>original</i>
-mapped composite, not the temp split channels.</p>
+from Perfect Palette Picker. The imported view is both the input and
+the output: <b>Apply to Current View</b> writes back to that composite.
+Click another color image in SASpro and the tool follows it, re-importing
+from the new view with the same mapping, so the preview and Apply always
+work on the image you're looking at. Clicking a mono view leaves the
+import alone.</p>
 
 <p class="tip"><b>Dimension mismatch</b> is detected automatically.
 If the loaded channels aren't the same pixel size, you're prompted
@@ -284,12 +287,14 @@ the preview looking black.</p>
       schedules a new preview automatically; this button is for
       forcing one on demand.</li>
   <li><b>Apply to Current View</b> &mdash; re-runs the pipeline at
-      <i>full resolution</i> and writes the result back to the
-      source document. Uses <code>apply_edit</code> if the document
-      supports it (history + metadata recorded as &ldquo;Narrowband
-      Normalization&rdquo;). When channels came from a mapped RGB
-      view import, Apply writes to that original composite, not to
-      the temp split channels.</li>
+      <i>full resolution</i> and writes the result into the view named
+      under the button (<b>Apply writes to:</b>). After a mapped RGB
+      view import that is the imported composite. With channels loaded
+      one by one, from views or files, it is the active view, and it
+      changes as you click views in SASpro. Uses <code>apply_edit</code>
+      if the document supports it (history + metadata recorded as
+      &ldquo;Narrowband Normalization&rdquo;). If that view has been
+      closed, the result opens as a new view instead.</li>
   <li><b>Push as New View</b> &mdash; same full-resolution pipeline
       but opens the result as a new SASpro document titled
       &ldquo;NBN &lt;scenario&gt;&rdquo;.</li>

@@ -222,6 +222,8 @@ from setiastro.saspro.stacking_master_picks import (
     norm_path as _norm_path_key,
 )
 from setiastro.saspro import comet_stacking as CS
+from setiastro.saspro import stacking_intake as SI
+from setiastro.saspro import stacking_prerun as PR
 #from setiastro.saspro.remove_stars import starnet_starless_from_array, darkstar_starless_from_array
 from setiastro.saspro.mfdeconv import MultiFrameDeconvWorker
 from setiastro.saspro.mfdeconvcudnn import MultiFrameDeconvWorkercuDNN
@@ -1285,6 +1287,11 @@ def _get_valid_header_impl(path: str):
                 hdr["NAXIS2"] = h
                 if c > 1:
                     hdr["NAXIS3"] = c
+                # XISF's own frame type ("MasterDark", "Flat", ...), for files
+                # whose FITS keywords don't carry IMAGETYP (stacking_intake).
+                _xt = str(im.get("imageType") or "").strip()
+                if _xt and not str(hdr.get("IMAGETYP") or "").strip():
+                    hdr["IMAGETYP"] = _xt
 
             # Normalize exposure keyword convenience
             if "EXPTIME" not in hdr and "EXPOSURE" in hdr:
@@ -7424,10 +7431,15 @@ def _resolve_syqon_ckpt_for_comet(settings) -> str:
             return str(Path.home() / ".saspro" / "models" / "syqon_starless" / "nadir")
 
 class QuickStackCard(QFrame):
+    """One step on the Pipeline page. Its buttons are plain grey; only the
+    step to do next has one lit in the suite's orange (set_glow), so a new
+    user sees the ONE thing to press. Two rows of buttons when it has an
+    extra or tertiary button: adding on the first, building on the second."""
     advancedRequested = pyqtSignal()
     primaryRequested = pyqtSignal()
     secondaryRequested = pyqtSignal()
     tertiaryRequested = pyqtSignal()
+    extraRequested = pyqtSignal()
 
     def __init__(
         self,
@@ -7438,6 +7450,7 @@ class QuickStackCard(QFrame):
         tertiary_text: str = "",
         advanced_text: str = "Advanced…",
         parent=None,
+        extra_text: str = "",
     ):
         super().__init__(parent)
 
@@ -7469,33 +7482,17 @@ class QuickStackCard(QFrame):
                 font-size: 18px;
                 font-weight: bold;
             }
-            QPushButton[role="primary"] {
-                background-color: #FF4500;
-                color: white;
-                font-weight: bold;
-                padding: 6px 10px;
-                border-radius: 6px;
-            }
-            QPushButton[role="primary"]:hover {
-                background-color: #FF6347;
-            }
-            QPushButton[role="secondary"] {
+            QPushButton[role="primary"], QPushButton[role="secondary"],
+            QPushButton[role="tertiary"], QPushButton[role="extra"] {
                 background-color: #3a3a3a;
-                color: white;
+                color: #f0f0f0;
                 padding: 6px 10px;
                 border-radius: 6px;
+                border: 1px solid #4a4a4a;
             }
-            QPushButton[role="secondary"]:hover {
+            QPushButton[role="primary"]:hover, QPushButton[role="secondary"]:hover,
+            QPushButton[role="tertiary"]:hover, QPushButton[role="extra"]:hover {
                 background-color: #4a4a4a;
-            }
-            QPushButton[role="tertiary"] {
-                background-color: #444444;
-                color: white;
-                padding: 6px 10px;
-                border-radius: 6px;
-            }
-            QPushButton[role="tertiary"]:hover {
-                background-color: #555555;
             }
             QPushButton[role="advanced"] {
                 background-color: #2f2f2f;
@@ -7506,6 +7503,15 @@ class QuickStackCard(QFrame):
             }
             QPushButton[role="advanced"]:hover {
                 border: 1px solid #999;
+            }
+            QPushButton[glow="true"] {
+                background-color: #FF4500;
+                color: white;
+                font-weight: bold;
+                border: 1px solid #FF6347;
+            }
+            QPushButton[glow="true"]:hover {
+                background-color: #FF6347;
             }
         """)
 
@@ -7540,38 +7546,61 @@ class QuickStackCard(QFrame):
         self.summary_label.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         lay.addWidget(self.summary_label, 1)
 
-        btn_row = QHBoxLayout()
-        btn_row.setContentsMargins(0, 0, 0, 0)
-        btn_row.setSpacing(6)
+        def _btn(text, role, signal):
+            b = QPushButton(text) if text else QPushButton()
+            b.setProperty("role", role)
+            b.setProperty("glow", False)
+            b.setVisible(bool(text))
+            b.clicked.connect(signal.emit)
+            return b
 
-        self.primary_btn = QPushButton(primary_text) if primary_text else QPushButton()
-        self.primary_btn.setProperty("role", "primary")
-        self.primary_btn.setVisible(bool(primary_text))
-        self.primary_btn.clicked.connect(self.primaryRequested.emit)
-        btn_row.addWidget(self.primary_btn)
-
-        self.secondary_btn = QPushButton(secondary_text) if secondary_text else QPushButton()
-        self.secondary_btn.setProperty("role", "secondary")
-        self.secondary_btn.setVisible(bool(secondary_text))
-        self.secondary_btn.clicked.connect(self.secondaryRequested.emit)
-        btn_row.addWidget(self.secondary_btn)
-
-        self.tertiary_btn = QPushButton(tertiary_text) if tertiary_text else QPushButton()
-        self.tertiary_btn.setProperty("role", "tertiary")
-        self.tertiary_btn.setVisible(bool(tertiary_text))
-        self.tertiary_btn.clicked.connect(self.tertiaryRequested.emit)
-        btn_row.addWidget(self.tertiary_btn)
-
-        btn_row.addStretch(1)
-
+        self.primary_btn = _btn(primary_text, "primary", self.primaryRequested)
+        self.secondary_btn = _btn(secondary_text, "secondary", self.secondaryRequested)
+        self.extra_btn = _btn(extra_text, "extra", self.extraRequested)
+        self.tertiary_btn = _btn(tertiary_text, "tertiary", self.tertiaryRequested)
         self.advanced_btn = QPushButton(advanced_text)
         self.advanced_btn.setProperty("role", "advanced")
         self.advanced_btn.clicked.connect(self.advancedRequested.emit)
-        btn_row.addWidget(self.advanced_btn)
 
+        if extra_text or tertiary_text:
+            # the add buttons wrap onto a second row rather than widen the
+            # card: three cards side by side must fit a 1366 px window in
+            # every language (de/ru "Add … Folder…" labels are long)
+            from setiastro.saspro.widgets.flow_layout import FlowLayout
+            btn_row = FlowLayout(h_spacing=6, v_spacing=6)
+        else:
+            btn_row = QHBoxLayout()
+            btn_row.setContentsMargins(0, 0, 0, 0)
+            btn_row.setSpacing(6)
+        for b in (self.primary_btn, self.secondary_btn, self.extra_btn):
+            btn_row.addWidget(b)
+        if isinstance(btn_row, QHBoxLayout):
+            btn_row.addStretch(1)
         lay.addLayout(btn_row)
 
+        if extra_text or tertiary_text:
+            row2 = QHBoxLayout()
+            row2.setContentsMargins(0, 0, 0, 0)
+            row2.setSpacing(6)
+            row2.addWidget(self.tertiary_btn)
+            row2.addStretch(1)
+            row2.addWidget(self.advanced_btn)
+            lay.addLayout(row2)
+        else:
+            btn_row.addWidget(self.tertiary_btn)
+            btn_row.addWidget(self.advanced_btn)
+
         self.set_state("red")
+
+    def set_glow(self, btn=None):
+        """Light `btn` (one of this card's buttons) as the next step; None
+        puts every button back to plain grey."""
+        for b in (self.primary_btn, self.secondary_btn, self.extra_btn, self.tertiary_btn):
+            on = b is btn
+            if bool(b.property("glow")) != on:
+                b.setProperty("glow", on)
+                b.style().unpolish(b)
+                b.style().polish(b)
 
     def set_summary(self, text: str):
         self.summary_label.setText(text or self.tr("Nothing loaded yet."))
@@ -9069,6 +9098,7 @@ class StackingSuiteDialog(QDialog):
         )
 
         self._cfa_for_this_run = None  # None = follow checkbox; True/False = override for this run
+        self._prerun_decisions = {}    # what the pre-run check settled for this run (_prerun_gate)
         self._debayer_method_for_this_run = None  # None = follow the Debayer dropdown / saved setting; else force this token
         self._pixfrac_for_this_run = None  # None = the saved drop shrink; else this run's raised value
         self._platesolve_signal.connect(self._platesolve_slot, Qt.ConnectionType.BlockingQueuedConnection)
@@ -9322,6 +9352,45 @@ class StackingSuiteDialog(QDialog):
             "of the stack are saved. Changing it restarts the Stacking Suite."))
         self.change_dir_btn.clicked.connect(self.select_stacking_directory)
         header_row.addWidget(self.change_dir_btn)
+
+        # Add buttons for every tab, as WBPP has them: each file goes where it
+        # belongs whichever button brought it in (stacking_intake), so these
+        # work the same from the Pipeline page and from any tab.
+        add_row = QHBoxLayout()
+        add_row.setContentsMargins(0, 0, 0, 0)
+        add_row.setSpacing(6)
+        self.footer_add_darks_btn = QPushButton(self.tr("Add Darks…"))
+        self.footer_add_darks_btn.setToolTip(self.tr(
+            "Choose dark frames (flat darks and bias frames too) or master darks. Masters go "
+            "to the Master Darks list; a file that is not a dark is offered to its own tab."))
+        self.footer_add_darks_btn.clicked.connect(self.add_dark_files)
+        self.footer_add_flats_btn = QPushButton(self.tr("Add Flats…"))
+        self.footer_add_flats_btn.setToolTip(self.tr(
+            "Choose flat frames or master flats. Masters go to the Master Flats list; a file "
+            "that is not a flat is offered to its own tab."))
+        self.footer_add_flats_btn.clicked.connect(self.add_flat_files)
+        self.footer_add_lights_btn = QPushButton(self.tr("Add Lights…"))
+        self.footer_add_lights_btn.setToolTip(self.tr(
+            "Choose light frames. Master darks or flats picked with them go to their master "
+            "lists; finished stacks (master lights) are left out."))
+        self.footer_add_lights_btn.clicked.connect(self.add_light_files)
+        self.footer_add_dir_btn = QPushButton(self.tr("Add Directory…"))
+        self.footer_add_dir_btn.setToolTip(self.tr(
+            "Add every frame in a folder, each where it belongs: darks, flats and lights by "
+            "their IMAGETYP or folder name (Darks, Flats, Lights), masters (IMAGETYP says "
+            "Master, or Master in the file name) to the master lists. Finished stacks are "
+            "left out, and files that say nothing are asked about once."))
+        self.footer_add_dir_btn.clicked.connect(lambda: self.add_any_directory(
+            anchor=self.footer_add_dir_btn))
+        self.footer_recurse_cb = QCheckBox(self.tr("Subfolders"))
+        self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.footer_recurse_cb, default=True)
+        self.footer_recurse_cb.setToolTip(self._recurse_tooltip())
+        for _w in (self.footer_add_darks_btn, self.footer_add_flats_btn,
+                   self.footer_add_lights_btn, self.footer_add_dir_btn):
+            add_row.addWidget(_w)
+        add_row.addWidget(self.footer_recurse_cb)
+        add_row.addStretch(1)
+        layout.addLayout(add_row)
 
         layout.addLayout(header_row)
 
@@ -9803,7 +9872,8 @@ class StackingSuiteDialog(QDialog):
     def _recurse_tooltip(self) -> str:
         return self.tr(
             "Add Directory also scans subfolders, skipping SASpro's own output folders "
-            "(Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights tabs.")
+            "(Calibrated, Aligned_Images and so on). Shared by the Darks, Flats and Lights "
+            "tabs and Add Directory at the bottom.")
 
     def _auto_session_tooltip(self) -> str:
         return self.tr(
@@ -9848,8 +9918,14 @@ class StackingSuiteDialog(QDialog):
 
     def create_quick_stack_tab(self):
         tab = QWidget()
-        root = QVBoxLayout(tab)
-        root.setContentsMargins(12, 12, 12, 12)
+        page_v = QVBoxLayout(tab)
+        page_v.setContentsMargins(12, 12, 12, 12)
+        page_v.setSpacing(10)
+        # The cards scroll on a short screen; the interactive switches and
+        # Run Full Pipeline stay pinned under them, always in view.
+        cards_w = QWidget()
+        root = QVBoxLayout(cards_w)
+        root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(10)
 
         header = QLabel(self.tr("Full Stacking Pipeline"))
@@ -9871,9 +9947,11 @@ class StackingSuiteDialog(QDialog):
 
         self.qs_darks_card = QuickStackCard(
             title=self.tr("1) Darks (including flat darks and bias frames)"),
-            subtitle=self.tr("Load raw darks, flat darks, bias frames, or an existing master dark."),
-            primary_text=self.tr("Load Raw Darks"),
-            secondary_text=self.tr("Load Master Dark"),
+            subtitle=self.tr("Add raw darks, flat darks and bias frames, or master darks you "
+                             "already have."),
+            primary_text=self.tr("Add Dark Folder…"),
+            secondary_text=self.tr("Add Dark Files…"),
+            extra_text=self.tr("Add Master Dark…"),
             tertiary_text=self.tr("Build Master"),
             advanced_text=self.tr("Darks Tab")
         )
@@ -9881,9 +9959,10 @@ class StackingSuiteDialog(QDialog):
 
         self.qs_flats_card = QuickStackCard(
             title=self.tr("2) Flats"),
-            subtitle=self.tr("Load raw flats or an existing master flat."),
-            primary_text=self.tr("Load Raw Flats"),
-            secondary_text=self.tr("Load Master Flat"),
+            subtitle=self.tr("Add raw flats, or master flats you already have."),
+            primary_text=self.tr("Add Flat Folder…"),
+            secondary_text=self.tr("Add Flat Files…"),
+            extra_text=self.tr("Add Master Flat…"),
             tertiary_text=self.tr("Build Master"),
             advanced_text=self.tr("Flats Tab")
         )
@@ -9891,19 +9970,22 @@ class StackingSuiteDialog(QDialog):
 
         self.qs_lights_card = QuickStackCard(
             title=self.tr("3) Lights"),
-            subtitle=self.tr("Load the light frames you want to calibrate and stack."),
-            primary_text=self.tr("Load Lights"),
-            secondary_text=self.tr("Load Light Folder"),
+            subtitle=self.tr("Add the light frames you want to calibrate and stack."),
+            primary_text=self.tr("Add Light Folder…"),
+            secondary_text=self.tr("Add Light Files…"),
+            tertiary_text=self.tr("Check Subs in Blink…"),
             advanced_text=self.tr("Lights Tab")
         )
         top_row.addWidget(self.qs_lights_card, 1)
 
         root.addLayout(top_row)
 
+        # Says what to do next; refresh_quick_stack_summary rewrites it.
         flow_hint = QLabel(self.tr(
             "Build or load your master dark first, then your master flat, then load lights. "
             "The lights are calibrated using those masters and then move on to registration and integration."
         ))
+        self.qs_flow_hint = flow_hint
         flow_hint.setWordWrap(True)
         flow_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         flow_hint.setStyleSheet("""
@@ -9932,13 +10014,50 @@ class StackingSuiteDialog(QDialog):
         self.qs_reg_card = QuickStackCard(
             title=self.tr("5) Register + Integrate"),
             subtitle=self.tr("Align calibrated lights and integrate them into the final stack."),
-            primary_text=self.tr("Register + Integrate"),
-            secondary_text=self.tr("Integrate Only"),
+            primary_text=self.tr("Register && Integrate All"),
+            secondary_text=self.tr("Integrate All (Already Aligned)"),
             advanced_text=self.tr("Image Integration Tab")
         )
         bottom_row.addWidget(self.qs_reg_card, 1)
 
         root.addLayout(bottom_row)
+        root.addStretch(1)
+
+        cards_scroll = QScrollArea()
+        cards_scroll.setWidgetResizable(True)
+        cards_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        cards_scroll.setWidget(cards_w)
+        cards_w.setAutoFillBackground(False)            # the tab's pane shows through
+        cards_scroll.viewport().setAutoFillBackground(False)
+        page_v.addWidget(cards_scroll, 1)
+        root = page_v                                   # pinned from here down
+
+        # Steps that stop and show you something, the same switches as on the
+        # Lights and Image Integration tabs (bound to the same settings).
+        from setiastro.saspro.widgets.interactive_strip import InteractiveStrip
+        qs_strip = InteractiveStrip(self.tr("👁 Interactive"), tooltip=self.tr(
+            "Steps that stop and show you a preview, so you decide before the run goes on."))
+        self.qs_flat_strength_cb = QCheckBox(self.tr("Interactive flat strength"))
+        self.qs_flat_strength_cb.setToolTip(self.tr(
+            "While calibrating, stop at each group and show a preview where you set how "
+            "strongly its master flat is applied (0 = none, 1 = normal, 2 = double)."))
+        self._bind_shared_setting_checkbox(
+            "stacking/interactive_flat_strength", self.qs_flat_strength_cb, default=False)
+        qs_strip.add_widget(self.qs_flat_strength_cb)
+        qs_tune_cc_btn = QPushButton(self.tr("🔬 Tune Cosmetic Correction σ…"))
+        qs_tune_cc_btn.setToolTip(self.tr(
+            "Preview cosmetic correction on your lights and set how hard it removes hot and "
+            "cold pixels; calibration then uses those values."))
+        qs_tune_cc_btn.clicked.connect(self._open_tune_cosmetic_dialog)
+        qs_strip.add_widget(qs_tune_cc_btn)
+        self.qs_review_subs_cb = QCheckBox(self.tr("Review subs interactively before stacking"))
+        self.qs_review_subs_cb.setToolTip(self.tr(
+            "After measuring, show a plot of every sub's score with a line you drag; subs "
+            "below it are left out of the stack. Needs at least 10 subs of a filter."))
+        self._bind_shared_setting_checkbox(
+            "stacking/reject_outliers_interactive", self.qs_review_subs_cb, default=False)
+        qs_strip.add_widget(self.qs_review_subs_cb)
+        root.addWidget(qs_strip)
 
         cleanup_btn = QPushButton(self.tr("🗑️ Clean Up Intermediate Files"))
         cleanup_btn.setToolTip(self._cleanup_tooltip())
@@ -9954,7 +10073,6 @@ class StackingSuiteDialog(QDialog):
             QPushButton:hover { border: 1px solid #999; }
         """)
         cleanup_btn.clicked.connect(self._cleanup_temp_files)
-        root.addWidget(cleanup_btn)
 
         # ── Full Pipeline force-clean-slate toggle ───────────────────────────
         # Default-off opt-in override: when checked, the Full Pipeline button
@@ -9983,7 +10101,11 @@ class StackingSuiteDialog(QDialog):
                 "stacking/pipeline_force_clean_slate", bool(v)
             )
         )
-        root.addWidget(self.pipeline_force_clean_slate_cb)
+        slate_row = QHBoxLayout()
+        slate_row.addWidget(self.pipeline_force_clean_slate_cb)
+        slate_row.addStretch(1)
+        slate_row.addWidget(cleanup_btn)
+        root.addLayout(slate_row)
 
         # ── Full Pipeline button ─────────────────────────────────────────────
         pipeline_btn = QPushButton(self.tr("🚀 Run Full Pipeline (Darks → Flats → Calibrate → Register → Integrate)"))
@@ -9991,6 +10113,8 @@ class StackingSuiteDialog(QDialog):
             "In one run: build master darks and flats from any raw darks and flats "
             "loaded, calibrate the lights, then register and integrate them. Load "
             "your lights first."))
+        # Dim orange until there are lights to run it on (the cards say what
+        # to add first), full orange once it can run.
         pipeline_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF4500;
@@ -10003,66 +10127,106 @@ class StackingSuiteDialog(QDialog):
             QPushButton:hover {
                 background-color: #FF6347;
             }
+            QPushButton[ready="false"] {
+                background-color: #6b3a26;
+                color: #d9c2b8;
+            }
+            QPushButton[ready="false"]:hover {
+                background-color: #7d4630;
+            }
         """)
+        pipeline_btn.setProperty("ready", False)
+        self.qs_pipeline_btn = pipeline_btn
         pipeline_btn.clicked.connect(self._run_full_pipeline)
         root.addWidget(pipeline_btn)
 
-        root.addStretch(1)
+        # Settings that would cost this stack quality (the pre-run check's
+        # list), named here all the time, not only when a run starts.
+        self.qs_prerun_btn = QPushButton()
+        self.qs_prerun_btn.setFlat(True)
+        self.qs_prerun_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.qs_prerun_btn.setToolTip(self.tr(
+            "Opens the list, with a button that fixes each one."))
+        self.qs_prerun_btn.setVisible(False)
+        self.qs_prerun_btn.clicked.connect(self._review_prerun)
+        root.addWidget(self.qs_prerun_btn, 0, Qt.AlignmentFlag.AlignLeft)
 
         # Wiring: actions
-        self.qs_darks_card.primaryRequested.connect(self.add_dark_files)
-        self.qs_darks_card.secondaryRequested.connect(self.load_master_dark)
+        self.qs_darks_card.primaryRequested.connect(self.add_dark_directory)
+        self.qs_darks_card.secondaryRequested.connect(self.add_dark_files)
+        self.qs_darks_card.extraRequested.connect(self.load_master_dark)
         self.qs_darks_card.tertiaryRequested.connect(self._quick_build_master_dark)
         self.qs_darks_card.advancedRequested.connect(lambda: self.tabs.setCurrentWidget(self.dark_tab))
 
-        self.qs_flats_card.primaryRequested.connect(self.add_flat_files)
-        self.qs_flats_card.secondaryRequested.connect(self.load_master_flat)
+        self.qs_flats_card.primaryRequested.connect(self.add_flat_directory)
+        self.qs_flats_card.secondaryRequested.connect(self.add_flat_files)
+        self.qs_flats_card.extraRequested.connect(self.load_master_flat)
         self.qs_flats_card.tertiaryRequested.connect(self._quick_build_master_flat)
         self.qs_flats_card.advancedRequested.connect(lambda: self.tabs.setCurrentWidget(self.flat_tab))
 
-        self.qs_lights_card.primaryRequested.connect(self.add_light_files)
-        self.qs_lights_card.secondaryRequested.connect(self.add_light_directory)
+        self.qs_lights_card.primaryRequested.connect(self.add_light_directory)
+        self.qs_lights_card.secondaryRequested.connect(self.add_light_files)
+        self.qs_lights_card.tertiaryRequested.connect(self._check_subs_in_blink)
         self.qs_lights_card.advancedRequested.connect(lambda: self.tabs.setCurrentWidget(self.light_tab))
 
-        self.qs_cal_card.primaryRequested.connect(self.calibrate_lights)
+        self.qs_cal_card.primaryRequested.connect(self._calibrate_clicked)
         self.qs_cal_card.secondaryRequested.connect(self.refresh_quick_stack_summary)
         self.qs_cal_card.advancedRequested.connect(lambda: self.tabs.setCurrentWidget(self.light_tab))
 
-        self.qs_reg_card.primaryRequested.connect(self.register_images)
-        self.qs_reg_card.secondaryRequested.connect(self.integrate_registered_images)
+        self.qs_reg_card.primaryRequested.connect(self._register_clicked)
+        self.qs_reg_card.secondaryRequested.connect(self._integrate_clicked)
         self.qs_reg_card.advancedRequested.connect(lambda: self.tabs.setCurrentWidget(self.image_integration_tab))
 
         # Tooltips: what each card button does, in the terms of the full tabs.
         self.qs_darks_card.primary_btn.setToolTip(self.tr(
-            "Add raw dark frames (flat darks and bias frames too) to the Darks tab."))
+            "Add every dark in a folder (and its subfolders when Subfolders is on): raw darks, "
+            "flat darks and bias frames to the Darks tab, master darks to its Master Darks "
+            "list. Flats and lights found there go to their own tabs."))
         self.qs_darks_card.secondary_btn.setToolTip(self.tr(
-            "Add master darks you already have (FITS or XISF)."))
+            "Choose dark frames (flat darks and bias frames too). Master darks among them go "
+            "to the Master Darks list."))
+        self.qs_darks_card.extra_btn.setToolTip(self.tr(
+            "Add master darks you already have (FITS or XISF), including ones whose name "
+            "or header doesn't say master."))
         self.qs_darks_card.tertiary_btn.setToolTip(self.tr(
             "Combine the loaded raw darks into master darks, as Turn Those Darks Into "
-            "Master Darks on the Darks tab does."))
+            "Master Darks on the Darks tab does. Run Full Pipeline does this for you."))
         self.qs_flats_card.primary_btn.setToolTip(self.tr(
-            "Add raw flat frames to the Flats tab."))
+            "Add every flat in a folder (and its subfolders when Subfolders is on): raw flats "
+            "to the Flats tab, master flats to its Master Flats list. Darks and lights found "
+            "there go to their own tabs."))
         self.qs_flats_card.secondary_btn.setToolTip(self.tr(
-            "Add master flats you already have (FITS or XISF)."))
+            "Choose flat frames. Master flats among them go to the Master Flats list."))
+        self.qs_flats_card.extra_btn.setToolTip(self.tr(
+            "Add master flats you already have (FITS or XISF), including ones whose name "
+            "or header doesn't say master."))
         self.qs_flats_card.tertiary_btn.setToolTip(self.tr(
             "Combine the loaded raw flats into master flats, dark-subtracted first, as Turn "
-            "Those Flats Into Master Flats on the Flats tab does."))
+            "Those Flats Into Master Flats on the Flats tab does. Run Full Pipeline does this "
+            "for you."))
         self.qs_lights_card.primary_btn.setToolTip(self.tr(
-            "Choose light frames to add to the Lights tab."))
+            "Add every light in a folder (and its subfolders when Subfolders is on). Darks, "
+            "flats and masters found there go to their own tabs and lists."))
         self.qs_lights_card.secondary_btn.setToolTip(self.tr(
-            "Add every frame in a folder (and its subfolders when Recurse subfolders is on). "
-            "Darks and flats found there are offered to their own tabs."))
+            "Choose light frames to add to the Lights tab."))
+        self.qs_lights_card.tertiary_btn.setToolTip(self.tr(
+            "Open the loaded lights in Blink. Its Pre-flag quality button grades every frame "
+            "and flags the suspect ones (clouds, trailing, soft focus); Move All Flagged "
+            "Images (right-click the list) then moves them to a folder you choose, and they "
+            "leave this stack too. Nothing is moved unless you ask."))
         self.qs_cal_card.primary_btn.setToolTip(self.tr(
             "Subtract each group's master dark and divide by its master flat (plus "
             "cosmetic correction when it is on), saving the results in the Calibrated folder."))
         self.qs_cal_card.secondary_btn.setToolTip(self.tr(
             "Recount the frames and masters shown on these cards."))
         self.qs_reg_card.primary_btn.setToolTip(self.tr(
-            "Align the calibrated lights to a reference frame and stack them into a master "
-            "light, as Register and Integrate Images on the Image Integration tab does."))
+            "Align every calibrated light to a reference frame and stack them into master "
+            "lights (one per filter and exposure group), as Register and Integrate Images on "
+            "the Image Integration tab does."))
         self.qs_reg_card.secondary_btn.setToolTip(self.tr(
-            "Stack frames that are already aligned, without registering again, as Skip "
-            "Registration and Integrate does."))
+            "Stack every frame that is already aligned, without registering again, as Skip "
+            "Registration and Integrate does. To stack only some groups, remove the others "
+            "on the Image Integration tab first."))
 
         return tab
 
@@ -10074,8 +10238,10 @@ class StackingSuiteDialog(QDialog):
         )
         if not has_lights:
             point_at(self.qs_lights_card.primary_btn, self.tr(
-                "No light frames are loaded. Click Load Lights (or Load Light Folder), "
+                "No light frames are loaded. Click Add Light Folder… (or Add Light Files…), "
                 "then run the pipeline again."))
+            return
+        if not self._prerun_gate(("calibrate", "integrate")):
             return
 
         # Enable auto-register so calibration hands off automatically
@@ -10579,6 +10745,352 @@ class StackingSuiteDialog(QDialog):
             self.qs_reg_card.set_state("yellow")
         else:
             self.qs_reg_card.set_state("red")
+
+        self._update_pipeline_guide(raw_dark_count + master_dark_count,
+                                    raw_flat_count + master_flat_count,
+                                    light_count, reg_count)
+        self._update_tab_counts(raw_dark_count + master_dark_count,
+                                raw_flat_count + master_flat_count, light_count)
+
+    def _update_pipeline_guide(self, darks: int, flats: int, lights: int, calibrated: int):
+        """Light the ONE button to press next on the Pipeline page and say why:
+        darks, then flats, then lights (each optional: having lights skips
+        ahead), then Run Full Pipeline, which stays dim until it can run."""
+        cards = (self.qs_darks_card, self.qs_flats_card, self.qs_lights_card,
+                 self.qs_cal_card, self.qs_reg_card)
+        glow, hint = None, ""
+        if lights > 0:
+            hint = self.tr(
+                "Next: Run Full Pipeline. It builds the masters from any raw darks and flats, "
+                "calibrates the lights, then registers and integrates them. Or take the steps "
+                "one at a time with the buttons on each card.")
+        elif calibrated > 0:
+            glow = self.qs_reg_card.primary_btn
+            hint = self.tr(
+                "Calibrated lights are waiting in the stacking folder. Next: Register & "
+                "Integrate All, or add lights to calibrate first.")
+        elif darks == 0 and flats == 0:
+            glow = self.qs_darks_card.primary_btn
+            hint = self.tr(
+                "Start here: add your darks (flat darks and bias frames too), then your flats, "
+                "then your lights. No darks or flats? Go straight to Add Light Folder…, or use "
+                "Add Directory… at the bottom for a folder that holds them all.")
+        elif flats == 0:
+            glow = self.qs_flats_card.primary_btn
+            hint = self.tr(
+                "Next: add your flats. No flats? Go straight to Add Light Folder…")
+        else:
+            glow = self.qs_lights_card.primary_btn
+            hint = self.tr("Next: add the light frames you want to stack.")
+        for c in cards:
+            c.set_glow(glow if glow is not None and glow.parent() is c else None)
+        hint_lbl = getattr(self, "qs_flow_hint", None)
+        if hint_lbl is not None and hint:
+            hint_lbl.setText(hint)
+        btn = getattr(self, "qs_pipeline_btn", None)
+        if btn is not None and bool(btn.property("ready")) != (lights > 0):
+            btn.setProperty("ready", lights > 0)
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
+        self._update_prerun_line()
+
+    # ── Before a run: settings that would cost this stack quality ───────────
+    # stacking_prerun.find_issues holds the rules. Run Full Pipeline, Calibrate,
+    # Register and Integrate ask through _prerun_gate first; the Pipeline page
+    # names the same list under Run Full Pipeline. What the user decides there
+    # goes in _prerun_decisions, which the mid-run guards (ESD depth, CFA frame
+    # count) read so the same question isn't asked twice.
+
+    def _prerun_group_counts(self, prefer_reg_tree: bool = False) -> dict:
+        """Frames per integration group (Set / group, sessions merged): the
+        registration tree's groups for Register / Integrate, the loaded lights
+        otherwise; each falls back to the other when empty."""
+        def from_lights():
+            out = []
+            for key, paths in (getattr(self, "light_files", None) or {}).items():
+                g = key[0] if isinstance(key, tuple) and key else key
+                out.extend((str(g), p) for p in (paths or ()) if p)
+            return out
+
+        def from_reg_tree():
+            out = []
+            tree = getattr(self, "reg_tree", None)
+            if tree is None:
+                return out
+            for i in range(tree.topLevelItemCount()):
+                top = tree.topLevelItem(i)
+                if is_control_item(top):
+                    continue
+                for j in range(top.childCount()):
+                    leaf = top.child(j)
+                    p = leaf.data(0, Qt.ItemDataRole.UserRole)
+                    if leaf.childCount() == 0 and isinstance(p, str) and p:
+                        out.append((top.text(0), p))
+            return out
+
+        first, second = (from_reg_tree, from_lights) if prefer_reg_tree else (from_lights, from_reg_tree)
+        pairs = first() or second()
+        has_sets = bool(getattr(self, "frame_set_of", None))
+        counts = {}
+        for g, p in pairs:
+            try:
+                st = self._set_of_frame(p) if has_sets else "Default"
+            except Exception:
+                st = "Default"
+            label = g if st in (None, "", "Default") else "{0} / {1}".format(st, g)
+            counts[label] = counts.get(label, 0) + 1
+        return counts
+
+    def _prerun_state(self, stages=("calibrate", "integrate"), in_run: bool = True,
+                      prefer_reg_tree: bool = False) -> dict:
+        try:
+            scale = float(str(self.drizzle_scale_combo.currentText()).replace("x", "").strip())
+        except Exception:
+            scale = 2.0
+        cfa_cb = getattr(self, "cfa_drizzle_cb", None)
+        bias_cb = getattr(self, "bias_checkbox", None)
+        mdt = getattr(self, "master_dark_tree", None)
+        has_darks = bool(getattr(self, "dark_files", None)) or bool(
+            mdt is not None and mdt.topLevelItemCount() > 0)
+        return dict(
+            stages=tuple(stages), in_run=bool(in_run),
+            algo=str(getattr(self, "rejection_algorithm", "") or ""),
+            star_trail=bool(getattr(self, "star_trail_mode", False)),
+            group_counts=self._prerun_group_counts(prefer_reg_tree),
+            kappa=float(getattr(self, "kappa", PR.DEFAULT_KAPPA)),
+            iterations=int(getattr(self, "iterations", 3)),
+            sigma_low=float(getattr(self, "sigma_low", PR.DEFAULT_SIGMA)),
+            sigma_high=float(getattr(self, "sigma_high", PR.DEFAULT_SIGMA)),
+            trim_fraction=float(getattr(self, "trim_fraction", PR.DEFAULT_TRIM)),
+            weight_mode=str(self.settings.value("stacking/weight_mode", "Balanced", type=str) or ""),
+            cfa_drizzle=bool(cfa_cb is not None and cfa_cb.isChecked()
+                             and getattr(self, "drizzle_checkbox", None) is not None
+                             and self.drizzle_checkbox.isChecked()),
+            drizzle_scale=scale,
+            bias_on=bool(bias_cb is not None and bias_cb.isChecked()
+                         and (getattr(self, "master_files", None) or {}).get("Bias")),
+            has_darks=has_darks,
+            esd_min_frames=_ESD_MIN_USEFUL_FRAMES,
+            esd_blind_frames=_ESD_BLIND_FRAMES,
+        )
+
+    def _set_rejection_algorithm(self, key: str):
+        self.rejection_algorithm = key
+        self.settings.setValue("stacking/rejection_algorithm", key)
+        combo = getattr(self, "rejection_algo_combo", None)
+        if combo is not None:
+            try:
+                i = combo.findData(key)
+                if i >= 0:
+                    combo.setCurrentIndex(i)
+            except RuntimeError:
+                pass   # the Settings dialog that owned it is gone
+
+    def _prerun_apply_fix(self, issue) -> bool:
+        """Do what an issue's fix button says. True when it was done."""
+        fx, s = issue.fix, self.settings
+
+        def spin(name, value):
+            w = getattr(self, name, None)
+            if w is not None:
+                try:
+                    w.setValue(value)
+                except RuntimeError:
+                    pass
+
+        if fx == "winsorized":
+            self._set_rejection_algorithm(PR.WINSORIZED)
+        elif fx == "reset_sigma":
+            self.sigma_low = self.sigma_high = PR.DEFAULT_SIGMA
+            s.setValue("stacking/sigma_low", PR.DEFAULT_SIGMA)
+            s.setValue("stacking/sigma_high", PR.DEFAULT_SIGMA)
+            spin("sigma_low_spinbox", PR.DEFAULT_SIGMA)
+            spin("sigma_high_spinbox", PR.DEFAULT_SIGMA)
+        elif fx == "reset_kappa":
+            self.kappa = PR.DEFAULT_KAPPA
+            s.setValue("stacking/kappa", PR.DEFAULT_KAPPA)
+            spin("kappa_spinbox", PR.DEFAULT_KAPPA)
+        elif fx == "reset_trim":
+            self.trim_fraction = PR.DEFAULT_TRIM
+            s.setValue("stacking/trim_fraction", PR.DEFAULT_TRIM)
+            spin("trim_spinbox", PR.DEFAULT_TRIM)
+        elif fx == "balanced":
+            self.weight_mode = "Balanced"
+            s.setValue("stacking/weight_mode", "Balanced")
+            combo = getattr(self, "weight_mode_combo", None)
+            if combo is not None:
+                try:
+                    i = combo.findData("Balanced")
+                    if i >= 0:
+                        combo.setCurrentIndex(i)
+                except RuntimeError:
+                    pass
+        elif fx == "cfa_debayered":
+            self._prerun_decisions = dict(getattr(self, "_prerun_decisions", None) or {})
+            self._prerun_decisions["cfa_thin"] = False
+        elif fx == "cfa_off":
+            self.cfa_drizzle_cb.setChecked(False)
+        elif fx == "bias_off":
+            self.bias_checkbox.setChecked(False)   # drops master_files["Bias"] too
+        else:
+            return False
+        self.update_status(f"✅ Pre-run check: fixed {issue.key} ({fx}).")
+        return True
+
+    def _prerun_gate(self, stages=("calibrate", "integrate"), prefer_reg_tree: bool = False) -> bool:
+        """Before a run: show the settings that would cost this stack quality.
+        False when the user cancelled."""
+        self._prerun_decisions = {}
+        if not self.settings.value("stacking/prerun_check", True, type=bool):
+            return True
+        try:
+            issues = PR.find_issues(self._prerun_state(stages, True, prefer_reg_tree))
+        except Exception as e:
+            self.update_status(f"⚠️ Pre-run check skipped: {e}")
+            return True
+        if not issues:
+            return True
+        proceed, fixed, keep = PR.review_before_run(self, issues, self._prerun_apply_fix)
+        self.settings.setValue("stacking/prerun_check", bool(keep))
+        self._update_prerun_line()
+        if not proceed:
+            self._prerun_decisions = {}
+            self.update_status("🛑 Run cancelled at the pre-run check.")
+            return False
+        kept = [i.key for i in issues if i.key not in fixed]
+        for k in kept:
+            self._prerun_decisions.setdefault(k, True if k == "cfa_thin" else "keep")
+        if kept:
+            self.update_status("⚠️ Pre-run check: running with {0} (the user's choice).".format(
+                ", ".join(kept)))
+        return True
+
+    def _calibrate_clicked(self):
+        stages = ["calibrate"]
+        cb = getattr(self, "auto_register_after_calibration_cb", None)
+        if cb is not None and cb.isChecked():
+            stages.append("integrate")
+        if self._prerun_gate(tuple(stages)):
+            self.calibrate_lights()
+
+    def _register_clicked(self):
+        if self._prerun_gate(("integrate",), prefer_reg_tree=True):
+            self.register_images()
+
+    def _integrate_clicked(self):
+        if self._prerun_gate(("integrate",), prefer_reg_tree=True):
+            self.integrate_registered_images()
+
+    def _review_prerun(self):
+        """The Pipeline page's line: the same list, Close instead of Run."""
+        issues = PR.find_issues(self._prerun_state(in_run=False))
+        if issues:
+            keep = self.settings.value("stacking/prerun_check", True, type=bool)
+            _run, _fixed, keep = PR.review_before_run(
+                self, issues, self._prerun_apply_fix, review_only=True, keep_checking=keep)
+            self.settings.setValue("stacking/prerun_check", bool(keep))
+        self._update_prerun_line()
+
+    def _update_prerun_line(self):
+        btn = getattr(self, "qs_prerun_btn", None)
+        if btn is None:
+            return
+        try:
+            issues = PR.find_issues(self._prerun_state(in_run=False))
+        except Exception:
+            issues = []
+        if not issues:
+            btn.setVisible(False)
+            return
+        red = any(i.role == "risky" for i in issues)
+        if len(issues) == 1:
+            text = self.tr("⚠ {0}. Review…").format(issues[0].title)
+        else:
+            text = self.tr("⚠ {0} settings may cost this stack quality. Review…").format(len(issues))
+        btn.setText(text)
+        btn.setStyleSheet(
+            "QPushButton { color: %s; font-weight: 600; text-align: left; border: none; "
+            "padding: 2px 4px; } QPushButton:hover { text-decoration: underline; }"
+            % ("#E53935" if red else "#E0A000"))
+        btn.setVisible(True)
+
+    def _update_tab_counts(self, darks: int, flats: int, lights: int):
+        """How many files each tab holds, in its title, so an add from the
+        buttons at the bottom shows where it went."""
+        try:
+            for tab, name, n in ((self.dark_tab, self.tr("Darks"), darks),
+                                 (self.flat_tab, self.tr("Flats"), flats),
+                                 (self.light_tab, self.tr("Lights"), lights)):
+                i = self.tabs.indexOf(tab)
+                if i >= 0:
+                    self.tabs.setTabText(i, f"{name} ({n})" if n else name)
+        except Exception:
+            pass
+
+    def _check_subs_in_blink(self):
+        """Lights card: open the loaded lights in Blink, which grades them and
+        moves the frames the user flags; those leave this stack too."""
+        paths = [p for lst in (self.light_files or {}).values() for p in (lst or [])]
+        if not paths:
+            point_at(self.qs_lights_card.primary_btn if self._on_pipeline_tab()
+                     else self.add_light_files_btn, self.tr(
+                "Add your lights first: Blink opens the frames loaded here."))
+            return
+        mw = self.parent()
+        while mw is not None and not hasattr(mw, "_open_blink_tool"):
+            mw = mw.parent()
+        if mw is None:
+            QMessageBox.information(self, self.tr("Check Subs in Blink"), self.tr(
+                "Open the Stacking Suite from the main window to use Blink from here."))
+            return
+        try:
+            blink = mw._open_blink_tool()
+        except Exception as e:
+            self.update_status(f"⚠️ Could not open Blink: {e}")
+            return
+        if blink is None:
+            return
+        try:
+            blink.framesMoved.connect(self._drop_light_paths)
+        except Exception:
+            pass
+        self.update_status(f"🔎 Opening {len(paths)} lights in Blink for review…")
+        blink.loadImages(list(dict.fromkeys(paths)))
+        btn = getattr(blink, "preflagButton", None)
+        if btn is not None:
+            QTimer.singleShot(600, lambda b=btn: point_at(b, self.tr(
+                "Click Pre-flag quality to flag the suspect frames, check them, then right-click "
+                "the list and use Move All Flagged Images to move them to a folder of your "
+                "choice. Moved frames leave the Stacking Suite's list too.")) if b.isVisible() else None)
+
+    def _drop_light_paths(self, paths):
+        """Frames moved away (Blink's Move All Flagged Images): out of the Lights list."""
+        gone = {os.path.normcase(os.path.abspath(p)) for p in (paths or []) if p}
+        if not gone:
+            return
+        dropped = []
+        for k, lst in list((self.light_files or {}).items()):
+            keep = [p for p in (lst or []) if os.path.normcase(os.path.abspath(p)) not in gone]
+            if len(keep) != len(lst or []):
+                dropped += [p for p in lst if p not in keep]
+                if keep:
+                    self.light_files[k] = keep
+                else:
+                    self.light_files.pop(k, None)
+        if not dropped:
+            return
+        self._purge_removed_paths(dropped)
+        self._normalize_sessioned_files_map(self.light_files)
+        if hasattr(self, "_light_filter_item"):
+            self._light_filter_item.clear()
+        if hasattr(self, "_light_exp_item"):
+            self._light_exp_item.clear()
+        try:
+            self.rebuild_light_tree()
+        except Exception:
+            pass
+        self.update_status(f"🗂️ {len(dropped)} lights moved away in Blink were taken out of the stack.")
+        self._refresh_quick_stack_summary_later()
 
     def _refresh_quick_stack_summary_later(self):
         try:
@@ -11121,7 +11633,7 @@ class StackingSuiteDialog(QDialog):
         "comet/save_starless", "mfdeconv/sr_enabled", "mfdeconv/sr_factor",
         "mfdeconv/save_intermediate", "mfdeconv/iters", "mfdeconv/min_iters",
         "mfdeconv/color_mode", "mfdeconv/rho", "mfdeconv/use_star_masks",
-        "mfdeconv/use_noise_maps", "save_rejection_frames",
+        "mfdeconv/use_noise_maps", "save_rejection_frames", "prerun_check",
     )
 
     # The tab options their builders read from QSettings: (attribute, key,
@@ -11133,6 +11645,7 @@ class StackingSuiteDialog(QDialog):
         ("dark_recurse_cb", "stacking/recurse_dirs", True),
         ("flat_recurse_cb", "stacking/recurse_dirs", True),
         ("light_recurse_cb", "stacking/recurse_dirs", True),
+        ("footer_recurse_cb", "stacking/recurse_dirs", True),
         ("dark_auto_session_cb", "stacking/auto_session", True),
         ("flat_auto_session_cb", "stacking/auto_session", True),
         ("light_auto_session_cb", "stacking/auto_session", True),
@@ -11574,7 +12087,10 @@ class StackingSuiteDialog(QDialog):
         # bands, so only the band height is user-tunable. The old width control
         # is forced to the image width at run time and hidden.
         self.chunkHeightSpinBox = QSpinBox()
-        self.chunkHeightSpinBox.setRange(8, 8192)
+        # Floor 1, the same as Optimize…'s own Rows box: its sweep starts at 4
+        # rows, and a floor of 8 here clamped a tuned 4 up to 8 on the way in,
+        # then wrote the 8 back over it on Save. _band_shape floors at 1 row.
+        self.chunkHeightSpinBox.setRange(1, 8192)
         self.chunkHeightSpinBox.setValue(self.settings.value("stacking/chunk_height", _DEFAULT_BAND_ROWS, type=int))
         self.chunkHeightSpinBox.setToolTip(self.tr(
             "Number of image rows processed per pass. Each band spans the full "
@@ -11654,6 +12170,20 @@ class StackingSuiteDialog(QDialog):
             self.settings.value("stacking/auto_show_log", False, type=bool)
         )
         fl_general.addRow(self.auto_show_log_cb)
+
+        self.prerun_check_cb = QCheckBox(self.tr("Check settings before each run"))
+        self.prerun_check_cb.setToolTip(self.tr(
+            "Before Run Full Pipeline, Calibrate Lights, Register and Integrate Images or\n"
+            "Skip Registration and Integrate starts, list the settings that would cost\n"
+            "this stack quality (ESD or Kappa-Sigma on too few frames, no rejection,\n"
+            "SNR weighting, CFA drizzle on too few frames, bias subtracted twice…),\n"
+            "each with a button that fixes it.\n\n"
+            "Off: runs start straight away. The Pipeline page still lists them."
+        ))
+        self.prerun_check_cb.setChecked(
+            self.settings.value("stacking/prerun_check", True, type=bool)
+        )
+        fl_general.addRow(self.prerun_check_cb)
 
         self.completion_sound_cb = QCheckBox(self.tr("Play a sound when stacking finishes"))
         self.completion_sound_cb.setToolTip(self.tr(
@@ -13235,6 +13765,9 @@ class StackingSuiteDialog(QDialog):
                                bool(self.low_ram_safe_mode_cb.isChecked()))
         self.settings.setValue("stacking/auto_show_log",
                                bool(self.auto_show_log_cb.isChecked()))
+        if hasattr(self, "prerun_check_cb"):
+            self.settings.setValue("stacking/prerun_check",
+                                   bool(self.prerun_check_cb.isChecked()))
         self.settings.setValue("stacking/completion_sound",
                                bool(self.completion_sound_cb.isChecked()))
         self.settings.setValue("stacking/completion_sound_file",
@@ -13405,6 +13938,11 @@ class StackingSuiteDialog(QDialog):
         # Image Integration drizzle row may be showing the wrong control
         try:
             self._sync_drizzle_kernel_row()
+        except Exception:
+            pass
+        # the rejection or weighting may have changed what the Pipeline page warns about
+        try:
+            self._update_prerun_line()
         except Exception:
             pass
         
@@ -13741,7 +14279,12 @@ class StackingSuiteDialog(QDialog):
             self.dark_files = dark_files
         self.dark_tree.clear()
         self._dark_group_item = {}
-        all_paths = [p for paths in self.dark_files.values() for p in paths]
+        self._dark_temp_item = {}     # their rows went with the clear
+        self._dark_go_item = {}
+        # The ingest below appends every path to dark_files again; the dict
+        # it was rebuilt from stays the record (it used to end up doubled).
+        before = {k: list(v) for k, v in self.dark_files.items()}
+        all_paths = list(dict.fromkeys(p for paths in self.dark_files.values() for p in paths))
         if all_paths:
             self._ingest_paths_with_progress(
                 paths=all_paths,
@@ -13749,6 +14292,8 @@ class StackingSuiteDialog(QDialog):
                 expected_type="DARK",
                 title=self.tr("Loading Dark Files…")
             )
+            self.dark_files.clear()
+            self.dark_files.update(before)
 
     def rebuild_light_tree(self, light_files=None):
         """Rebuild the light_tree widget from self.light_files (or supplied dict)."""
@@ -13757,7 +14302,10 @@ class StackingSuiteDialog(QDialog):
         self.light_tree.clear()
         self._light_filter_item = {}
         self._light_exp_item = {}
-        all_paths = [p for paths in self.light_files.values() for p in paths]
+        # As in rebuild_dark_tree: keep the dict the tree is rebuilt from
+        # (with any session a frame was given by hand), not doubled.
+        before = {k: list(v) for k, v in self.light_files.items()}
+        all_paths = list(dict.fromkeys(p for paths in self.light_files.values() for p in paths))
         if all_paths:
             self._ingest_paths_with_progress(
                 paths=all_paths,
@@ -13765,6 +14313,8 @@ class StackingSuiteDialog(QDialog):
                 expected_type="LIGHT",
                 title=self.tr("Loading Light Files…")
             )
+            self.light_files.clear()
+            self.light_files.update(before)
             try:
                 self.assign_best_master_files()
             except Exception:
@@ -14009,11 +14559,13 @@ class StackingSuiteDialog(QDialog):
         tab = QWidget()
         main_layout = QVBoxLayout(tab)  # Vertical layout to separate sections
 
-        # --- DARK FRAMES TREEBOX (TOP) ---
-        darks_layout = QHBoxLayout()  # Left = Dark Tree, Right = Controls
+        # Raw darks on the left, master darks on the right, the options in
+        # one row under both and the build button pinned at the bottom.
 
-        # Left Side - Dark Frames
-        dark_frames_layout = QVBoxLayout()
+        # --- DARK FRAMES (left) ---
+        dark_frames_w = QWidget()
+        dark_frames_layout = QVBoxLayout(dark_frames_w)
+        dark_frames_layout.setContentsMargins(0, 0, 0, 0)
         dark_frames_layout.addWidget(QLabel(self.tr("Dark Frames")))
         # 1) Create the tree
         self.dark_tree = QTreeWidget()
@@ -14031,9 +14583,9 @@ class StackingSuiteDialog(QDialog):
         self.dark_tree.resizeColumnToContents(1)
 
         # Then add it to the layout
-        dark_frames_layout.addWidget(self.dark_tree)
+        dark_frames_layout.addWidget(self.dark_tree, 1)
 
-        # Buttons to Add Dark Files & Directories
+        # Buttons to Add Dark Files & Directories, and to take them out again
         btn_layout = QHBoxLayout()
         self.add_dark_files_btn = QPushButton(self.tr("Add Dark Files"))
         self.add_dark_files_btn.setToolTip(self.tr(
@@ -14045,34 +14597,6 @@ class StackingSuiteDialog(QDialog):
         self.add_dark_dir_btn.clicked.connect(self.add_dark_directory)
         btn_layout.addWidget(self.add_dark_files_btn)
         btn_layout.addWidget(self.add_dark_dir_btn)
-        dark_frames_layout.addLayout(btn_layout)
-
-        # Options row (parity with Flats/Lights): recurse + shared auto-session toggle.
-        dark_opts_row = QHBoxLayout()
-        self.dark_recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
-        self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.dark_recurse_cb, default=True)
-        self.dark_recurse_cb.setToolTip(self._recurse_tooltip())
-        self.dark_auto_session_cb = QCheckBox(self.tr("Auto-detect session"))
-        self._bind_shared_setting_checkbox("stacking/auto_session", self.dark_auto_session_cb, default=True)
-        self.dark_auto_session_cb.setToolTip(self.tr(
-            "Shared session-detection toggle (also affects Lights and Flats).\n"
-            "Darks don't use sessions: they combine by exposure, image size,\n"
-            "temperature, gain and offset, and split only by 'New master after\n"
-            "a gap of', so this setting does not change how darks are combined."
-        ))
-        dark_opts_row.addWidget(self.dark_recurse_cb)
-        dark_opts_row.addWidget(self.dark_auto_session_cb)
-        dark_opts_row.addStretch(1)
-        dark_frames_layout.addLayout(dark_opts_row)
-
-        dark_dir_hint = QLabel(self.tr(
-            "Add Dark Directory scans the folder (and subfolders if enabled) and sorts "
-            "frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to "
-            "the Lights tab."
-        ))
-        dark_dir_hint.setWordWrap(True)
-        dark_dir_hint.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
-        dark_frames_layout.addWidget(dark_dir_hint)
 
         self.clear_dark_selection_btn = QPushButton(self.tr("Remove Selected"))
         self.clear_dark_selection_btn.setToolTip(self._remove_selected_tooltip())
@@ -14080,19 +14604,68 @@ class StackingSuiteDialog(QDialog):
         self.clear_all_darks_btn = QPushButton(self.tr("Clear All"))
         self.clear_all_darks_btn.setToolTip(self.tr("Remove every dark frame from this list. Files on disk are not touched."))
         self.clear_all_darks_btn.clicked.connect(self.clear_all_darks)
-        dark_clear_row = QHBoxLayout()
-        dark_clear_row.addWidget(self.clear_dark_selection_btn)
-        dark_clear_row.addWidget(self.clear_all_darks_btn)
-        dark_frames_layout.addLayout(dark_clear_row)
+        btn_layout.addWidget(self.clear_dark_selection_btn)
+        btn_layout.addWidget(self.clear_all_darks_btn)
+        btn_layout.addStretch(1)
+        dark_frames_layout.addLayout(btn_layout)
 
-        darks_layout.addLayout(dark_frames_layout, 2)  # Dark Frames Tree takes more space
+        dark_dir_hint = QLabel(self.tr(
+            "Add Dark Directory scans the folder (and subfolders if enabled) and sorts "
+            "frames by IMAGETYP: darks stay here, flats go to the Flats tab, lights go to "
+            "the Lights tab, and master darks and flats go to the master lists."
+        ))
+        dark_dir_hint.setWordWrap(True)
+        dark_dir_hint.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
+        dark_frames_layout.addWidget(dark_dir_hint)
 
+        # --- MASTER DARKS (right) ---
+        master_dark_w = QWidget()
+        master_dark_v = QVBoxLayout(master_dark_w)
+        master_dark_v.setContentsMargins(0, 0, 0, 0)
+        master_dark_v.addWidget(QLabel(self.tr("Master Darks")))
+        self.master_dark_tree = QTreeWidget()
+        self.master_dark_tree.setColumnCount(2)
+        self.master_dark_tree.setHeaderLabels([self.tr("Exposure Time"), self.tr("Master File")])
+        self.master_dark_tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        # the group names are long ("60s (6248x4176) · Temp: -10C …"): show them whole
+        self.master_dark_tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        master_dark_v.addWidget(self.master_dark_tree, 1)
 
-        # --- RIGHT SIDE: Exposure Tolerance & Master Darks Button ---
-        right_controls_layout = QVBoxLayout()
+        # Master Dark Selection Button
+        self.master_dark_btn = QPushButton(self.tr("Load Master Dark"))
+        self.master_dark_btn.setToolTip(self.tr(
+            "Add master darks you already have (FITS or XISF). Lights and flats then pick the "
+            "closest one automatically."))
+        self.master_dark_btn.clicked.connect(self.load_master_dark)
+
+        # "Remove Selected" / "Clear All Masters" for Master Darks
+        self.clear_master_dark_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_master_dark_selection_btn.setToolTip(self._remove_selected_tooltip())
+        self.clear_master_dark_selection_btn.clicked.connect(
+            lambda: self._remove_selected_masters(self.master_dark_tree)
+        )
+        self.clear_all_master_darks_btn = QPushButton(self.tr("Clear All Masters"))
+        self.clear_all_master_darks_btn.setToolTip(self.tr("Remove every master dark from this list. Files on disk are not touched."))
+        self.clear_all_master_darks_btn.clicked.connect(lambda: self.clear_all_masters("dark"))
+        master_dark_clear_row = QHBoxLayout()
+        master_dark_clear_row.addWidget(self.master_dark_btn)
+        master_dark_clear_row.addWidget(self.clear_master_dark_selection_btn)
+        master_dark_clear_row.addWidget(self.clear_all_master_darks_btn)
+        master_dark_clear_row.addStretch(1)
+        master_dark_v.addLayout(master_dark_clear_row)
+
+        dark_split = QSplitter(Qt.Orientation.Horizontal)
+        dark_split.setChildrenCollapsible(False)
+        dark_split.addWidget(dark_frames_w)
+        dark_split.addWidget(master_dark_w)
+        dark_split.setStretchFactor(0, 3)
+        dark_split.setStretchFactor(1, 2)
+        main_layout.addWidget(dark_split, 1)
+
+        # --- Options, one row ---
+        dark_opts_row = QHBoxLayout()
 
         # Exposure Tolerance
-        exposure_tolerance_layout = QHBoxLayout()
         exposure_tolerance_label = QLabel(self.tr("Exposure Tolerance (seconds):"))
         self.exposure_tolerance_spinbox = QSpinBox()
         self.exposure_tolerance_spinbox.setRange(0, 30)  # Acceptable range
@@ -14102,12 +14675,11 @@ class StackingSuiteDialog(QDialog):
             "one master. 0 = exact match only.")
         exposure_tolerance_label.setToolTip(_dark_tol_tip)
         self.exposure_tolerance_spinbox.setToolTip(_dark_tol_tip)
-        exposure_tolerance_layout.addWidget(exposure_tolerance_label)
-        exposure_tolerance_layout.addWidget(self.exposure_tolerance_spinbox)
-        right_controls_layout.addLayout(exposure_tolerance_layout)
+        dark_opts_row.addWidget(exposure_tolerance_label)
+        dark_opts_row.addWidget(self.exposure_tolerance_spinbox)
+        dark_opts_row.addSpacing(20)
 
         # Darks combine across nights until a gap in their dates (_DARK_SESSION).
-        dark_gap_layout = QHBoxLayout()
         dark_gap_label = QLabel(self.tr("New master after a gap of:"))
         self.dark_split_days_spin = QSpinBox()
         self.dark_split_days_spin.setRange(0, 3650)
@@ -14124,11 +14696,30 @@ class StackingSuiteDialog(QDialog):
             "Every night: one master per night. Darks with no date combine as before.")
         dark_gap_label.setToolTip(_gap_tip)
         self.dark_split_days_spin.setToolTip(_gap_tip)
-        dark_gap_layout.addWidget(dark_gap_label)
-        dark_gap_layout.addWidget(self.dark_split_days_spin)
-        right_controls_layout.addLayout(dark_gap_layout)
+        dark_opts_row.addWidget(dark_gap_label)
+        dark_opts_row.addWidget(self.dark_split_days_spin)
+        dark_opts_row.addSpacing(20)
 
-        # --- "Turn Those Darks Into Master Darks" Button ---
+        # Recurse (shared with Flats/Lights). The shared auto-session toggle
+        # is kept for the settings code but not shown: darks don't use sessions.
+        self.dark_recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
+        self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.dark_recurse_cb, default=True)
+        self.dark_recurse_cb.setToolTip(self._recurse_tooltip())
+        self.dark_auto_session_cb = QCheckBox(self.tr("Auto-detect session"))
+        self._bind_shared_setting_checkbox("stacking/auto_session", self.dark_auto_session_cb, default=True)
+        self.dark_auto_session_cb.setToolTip(self.tr(
+            "Shared session-detection toggle (also affects Lights and Flats).\n"
+            "Darks don't use sessions: they combine by exposure, image size,\n"
+            "temperature, gain and offset, and split only by 'New master after\n"
+            "a gap of', so this setting does not change how darks are combined."
+        ))
+        self.dark_auto_session_cb.setVisible(False)
+        dark_opts_row.addWidget(self.dark_recurse_cb)
+        dark_opts_row.addWidget(self.dark_auto_session_cb)
+        dark_opts_row.addStretch(1)
+        main_layout.addLayout(dark_opts_row)
+
+        # --- "Turn Those Darks Into Master Darks" Button, pinned ---
         self.create_master_dark_btn = QPushButton(self.tr("Turn Those Darks Into Master Darks"))
         self.create_master_dark_btn.setToolTip(self.tr(
             "Combine each group of darks (same exposure, size, temperature, gain and offset; "
@@ -14154,43 +14745,7 @@ class StackingSuiteDialog(QDialog):
                 border: 2px solid #FFA500;  /* Orange border when pressed */
             }
         """)
-
-        right_controls_layout.addWidget(self.create_master_dark_btn)
-
-
-        darks_layout.addLayout(right_controls_layout, 1)  # Right side takes less space
-
-        main_layout.addLayout(darks_layout)
-
-        # --- MASTER DARKS TREEBOX (BOTTOM) ---
-        main_layout.addWidget(QLabel(self.tr("Master Darks")))
-        self.master_dark_tree = QTreeWidget()
-        self.master_dark_tree.setColumnCount(2)
-        self.master_dark_tree.setHeaderLabels([self.tr("Exposure Time"), self.tr("Master File")])
-        self.master_dark_tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        main_layout.addWidget(self.master_dark_tree)
-
-        # Master Dark Selection Button
-        self.master_dark_btn = QPushButton(self.tr("Load Master Dark"))
-        self.master_dark_btn.setToolTip(self.tr(
-            "Add master darks you already have (FITS or XISF). Lights and flats then pick the "
-            "closest one automatically."))
-        self.master_dark_btn.clicked.connect(self.load_master_dark)
-        main_layout.addWidget(self.master_dark_btn)
-
-        # "Remove Selected" / "Clear All Masters" for Master Darks
-        self.clear_master_dark_selection_btn = QPushButton(self.tr("Remove Selected"))
-        self.clear_master_dark_selection_btn.setToolTip(self._remove_selected_tooltip())
-        self.clear_master_dark_selection_btn.clicked.connect(
-            lambda: self._remove_selected_masters(self.master_dark_tree)
-        )
-        self.clear_all_master_darks_btn = QPushButton(self.tr("Clear All Masters"))
-        self.clear_all_master_darks_btn.setToolTip(self.tr("Remove every master dark from this list. Files on disk are not touched."))
-        self.clear_all_master_darks_btn.clicked.connect(lambda: self.clear_all_masters("dark"))
-        master_dark_clear_row = QHBoxLayout()
-        master_dark_clear_row.addWidget(self.clear_master_dark_selection_btn)
-        master_dark_clear_row.addWidget(self.clear_all_master_darks_btn)
-        main_layout.addLayout(master_dark_clear_row)
+        main_layout.addWidget(self.create_master_dark_btn)
 
         # No right-click menu on raw darks: its only entry was Set Session
         # Tag, and darks don't use sessions (create_master_dark groups them by
@@ -14454,8 +15009,11 @@ class StackingSuiteDialog(QDialog):
         tab = QWidget()
         main_layout = QVBoxLayout(tab)
 
-        flats_layout = QHBoxLayout()
-        flat_frames_layout = QVBoxLayout()
+        # Raw flats on the left, master flats on the right, the options in
+        # rows under both and the build button pinned at the bottom.
+        flat_frames_w = QWidget()
+        flat_frames_layout = QVBoxLayout(flat_frames_w)
+        flat_frames_layout.setContentsMargins(0, 0, 0, 0)
         flat_frames_layout.addWidget(QLabel(self.tr("Flat Frames")))
 
         # Each group lists the master dark it will use (a Dark row under it)
@@ -14472,7 +15030,7 @@ class StackingSuiteDialog(QDialog):
         self.flat_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.flat_tree.customContextMenuRequested.connect(self.flat_tree_context_menu)
         self.flat_tree.itemClicked.connect(self._on_frames_row_clicked)
-        flat_frames_layout.addWidget(self.flat_tree)
+        flat_frames_layout.addWidget(self.flat_tree, 1)
 
         btn_layout = QHBoxLayout()
         self.add_flat_files_btn = QPushButton(self.tr("Add Flat Files"))
@@ -14484,39 +15042,19 @@ class StackingSuiteDialog(QDialog):
         self.add_flat_dir_btn.clicked.connect(self.add_flat_directory)
         btn_layout.addWidget(self.add_flat_files_btn)
         btn_layout.addWidget(self.add_flat_dir_btn)
-        flat_frames_layout.addLayout(btn_layout)
 
-        opts_row = QHBoxLayout()
-        self.flat_recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
-        self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.flat_recurse_cb, default=True)
-        self.flat_recurse_cb.setToolTip(self._recurse_tooltip())
-        self.flat_auto_session_cb = QCheckBox(self.tr("Auto-detect session"))
-        self._bind_shared_setting_checkbox("stacking/auto_session", self.flat_auto_session_cb, default=True)
-        self.flat_auto_session_cb.setToolTip(self._auto_session_tooltip())
-        opts_row.addWidget(self.flat_recurse_cb)
-        opts_row.addWidget(self.flat_auto_session_cb)
-        flat_frames_layout.addLayout(opts_row)
-
-        sess_row = QHBoxLayout()
-        flat_sess_lbl = QLabel(self.tr("Manual Session:"))
-        flat_sess_lbl.setToolTip(self._manual_session_tooltip())
-        sess_row.addWidget(flat_sess_lbl)
-        self.flat_session_keyword_edit = QLineEdit()
-        self.flat_session_keyword_edit.setToolTip(self._manual_session_tooltip())
-        self.flat_session_keyword_edit.setPlaceholderText(self.tr("e.g. Night1 / 2025-12-13 / SessionA"))
-        self.flat_session_keyword_edit.setText(
-            self.settings.value("stacking/session_keyword", "Default", type=str)
+        self.clear_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_flat_selection_btn.setToolTip(self._remove_selected_tooltip())
+        self.clear_flat_selection_btn.clicked.connect(
+            lambda: self.clear_tree_selection_flat(self.flat_tree, self.flat_files)
         )
-        def _save_sess_keyword_flat(txt: str):
-            self.settings.setValue("stacking/session_keyword", (txt or "").strip() or "Default")
-        self.flat_session_keyword_edit.textChanged.connect(_save_sess_keyword_flat)
-        sess_row.addWidget(self.flat_session_keyword_edit)
-        flat_frames_layout.addLayout(sess_row)
-
-        def _sync_flat_session_keyword_enabled(_=None):
-            self.flat_session_keyword_edit.setEnabled(not self.flat_auto_session_cb.isChecked())
-        self.flat_auto_session_cb.toggled.connect(_sync_flat_session_keyword_enabled)
-        _sync_flat_session_keyword_enabled()
+        self.clear_all_flats_btn = QPushButton(self.tr("Clear All"))
+        self.clear_all_flats_btn.setToolTip(self.tr("Remove every flat frame from this list. Files on disk are not touched."))
+        self.clear_all_flats_btn.clicked.connect(self.clear_all_flats)
+        btn_layout.addWidget(self.clear_flat_selection_btn)
+        btn_layout.addWidget(self.clear_all_flats_btn)
+        btn_layout.addStretch(1)
+        flat_frames_layout.addLayout(btn_layout)
 
         session_hint_label = QLabel(self.tr(
             "Each group shows the master dark it will use: pick another in its Dark row. "
@@ -14527,24 +15065,50 @@ class StackingSuiteDialog(QDialog):
         session_hint_label.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
         flat_frames_layout.addWidget(session_hint_label)
 
-        self.clear_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
-        self.clear_flat_selection_btn.setToolTip(self._remove_selected_tooltip())
-        self.clear_flat_selection_btn.clicked.connect(
-            lambda: self.clear_tree_selection_flat(self.flat_tree, self.flat_files)
+        # --- MASTER FLATS (right) ---
+        master_flat_w = QWidget()
+        master_flat_v = QVBoxLayout(master_flat_w)
+        master_flat_v.setContentsMargins(0, 0, 0, 0)
+        master_flat_v.addWidget(QLabel(self.tr("Master Flats")))
+        self.master_flat_tree = QTreeWidget()
+        self.master_flat_tree.setColumnCount(2)
+        self.master_flat_tree.setHeaderLabels([self.tr("Filter"), self.tr("Master File")])
+        self.master_flat_tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        # the group names are long ("Ha (6248x4176) [2026-11-19]"): show them whole
+        self.master_flat_tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        master_flat_v.addWidget(self.master_flat_tree, 1)
+
+        self.master_flat_btn = QPushButton(self.tr("Load Master Flat"))
+        self.master_flat_btn.setToolTip(self.tr(
+            "Add master flats you already have (FITS or XISF). Each light group then picks "
+            "the closest match by filter, size and night."))
+        self.master_flat_btn.clicked.connect(self.load_master_flat)
+
+        self.clear_master_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
+        self.clear_master_flat_selection_btn.setToolTip(self._remove_selected_tooltip())
+        self.clear_master_flat_selection_btn.clicked.connect(
+            lambda: self._remove_selected_masters(self.master_flat_tree)
         )
-        self.clear_all_flats_btn = QPushButton(self.tr("Clear All"))
-        self.clear_all_flats_btn.setToolTip(self.tr("Remove every flat frame from this list. Files on disk are not touched."))
-        self.clear_all_flats_btn.clicked.connect(self.clear_all_flats)
-        flat_clear_row = QHBoxLayout()
-        flat_clear_row.addWidget(self.clear_flat_selection_btn)
-        flat_clear_row.addWidget(self.clear_all_flats_btn)
-        flat_frames_layout.addLayout(flat_clear_row)
-        flats_layout.addLayout(flat_frames_layout, 3)
+        self.clear_all_master_flats_btn = QPushButton(self.tr("Clear All Masters"))
+        self.clear_all_master_flats_btn.setToolTip(self.tr("Remove every master flat from this list. Files on disk are not touched."))
+        self.clear_all_master_flats_btn.clicked.connect(lambda: self.clear_all_masters("flat"))
+        master_flat_clear_row = QHBoxLayout()
+        master_flat_clear_row.addWidget(self.master_flat_btn)
+        master_flat_clear_row.addWidget(self.clear_master_flat_selection_btn)
+        master_flat_clear_row.addWidget(self.clear_all_master_flats_btn)
+        master_flat_clear_row.addStretch(1)
+        master_flat_v.addLayout(master_flat_clear_row)
 
-        # Right controls — simplified, no single global dark override combo
-        right_controls_layout = QVBoxLayout()
+        flat_split = QSplitter(Qt.Orientation.Horizontal)
+        flat_split.setChildrenCollapsible(False)
+        flat_split.addWidget(flat_frames_w)
+        flat_split.addWidget(master_flat_w)
+        flat_split.setStretchFactor(0, 3)
+        flat_split.setStretchFactor(1, 2)
+        main_layout.addWidget(flat_split, 1)
 
-        exposure_tolerance_layout = QHBoxLayout()
+        # --- Options: grouping and dark choice, then loading and sessions ---
+        opts1 = QHBoxLayout()
         exposure_tolerance_label = QLabel(self.tr("Exposure Tolerance (seconds):"))
         self.flat_exposure_tolerance_spinbox = QDoubleSpinBox()
         self.flat_exposure_tolerance_spinbox.setRange(0.0, 30.0)
@@ -14558,9 +15122,9 @@ class StackingSuiteDialog(QDialog):
             "this many seconds make one master flat. 0 = exact match only.")
         exposure_tolerance_label.setToolTip(_flat_tol_tip)
         self.flat_exposure_tolerance_spinbox.setToolTip(_flat_tol_tip)
-        exposure_tolerance_layout.addWidget(exposure_tolerance_label)
-        exposure_tolerance_layout.addWidget(self.flat_exposure_tolerance_spinbox)
-        right_controls_layout.addLayout(exposure_tolerance_layout)
+        opts1.addWidget(exposure_tolerance_label)
+        opts1.addWidget(self.flat_exposure_tolerance_spinbox)
+        opts1.addSpacing(20)
         self.flat_exposure_tolerance_spinbox.valueChanged.connect(
             lambda v: self.settings.setValue("stacking/flat_exposure_tolerance", float(v))
         )
@@ -14568,21 +15132,48 @@ class StackingSuiteDialog(QDialog):
 
         self.auto_select_dark_checkbox = QCheckBox(self.tr("Auto-Select Closest Master Dark"))
         self.auto_select_dark_checkbox.setChecked(True)
-        self.auto_select_dark_checkbox.setToolTip(self.tr(
-            "On: each flat group uses the closest loaded master dark. Off: a group uses no "
-            "dark unless you pick one in its Dark row."))
+        self.auto_select_dark_checkbox.setToolTip(
+            self.tr(
+                "On: each flat group uses the closest loaded master dark. Off: a group uses no "
+                "dark unless you pick one in its Dark row.")
+            + "\n\n" + self.tr(
+                "Auto picks by size, then gain, exposure, date and temperature. "
+                "Each flat group's Dark row shows its pick: choose another master, or None, there."))
         self.auto_select_dark_checkbox.toggled.connect(self._fill_flat_dark_rows)
-        right_controls_layout.addWidget(self.auto_select_dark_checkbox)
+        opts1.addWidget(self.auto_select_dark_checkbox)
+        opts1.addStretch(1)
+        main_layout.addLayout(opts1)
+        opts1 = QHBoxLayout()   # loading and sessions
 
-        dark_info = QLabel(self.tr(
-            "Auto picks by size, then gain, exposure, date and temperature. "
-            "Each flat group's Dark row shows its pick: choose another master, or None, there."
-        ))
-        dark_info.setWordWrap(True)
-        dark_info.setStyleSheet("color: #aaa; font-size: 11px;")
-        right_controls_layout.addWidget(dark_info)
+        self.flat_recurse_cb = QCheckBox(self.tr("Recurse subfolders"))
+        self._bind_shared_setting_checkbox("stacking/recurse_dirs", self.flat_recurse_cb, default=True)
+        self.flat_recurse_cb.setToolTip(self._recurse_tooltip())
+        self.flat_auto_session_cb = QCheckBox(self.tr("Auto-detect session"))
+        self._bind_shared_setting_checkbox("stacking/auto_session", self.flat_auto_session_cb, default=True)
+        self.flat_auto_session_cb.setToolTip(self._auto_session_tooltip())
+        opts1.addWidget(self.flat_recurse_cb)
+        opts1.addWidget(self.flat_auto_session_cb)
+        opts1.addSpacing(12)
 
-        right_controls_layout.addStretch(1)
+        flat_sess_lbl = QLabel(self.tr("Manual Session:"))
+        flat_sess_lbl.setToolTip(self._manual_session_tooltip())
+        opts1.addWidget(flat_sess_lbl)
+        self.flat_session_keyword_edit = QLineEdit()
+        self.flat_session_keyword_edit.setToolTip(self._manual_session_tooltip())
+        self.flat_session_keyword_edit.setPlaceholderText(self.tr("e.g. Night1 / 2025-12-13 / SessionA"))
+        self.flat_session_keyword_edit.setText(
+            self.settings.value("stacking/session_keyword", "Default", type=str)
+        )
+        def _save_sess_keyword_flat(txt: str):
+            self.settings.setValue("stacking/session_keyword", (txt or "").strip() or "Default")
+        self.flat_session_keyword_edit.textChanged.connect(_save_sess_keyword_flat)
+        opts1.addWidget(self.flat_session_keyword_edit, 1)
+        main_layout.addLayout(opts1)
+
+        def _sync_flat_session_keyword_enabled(_=None):
+            self.flat_session_keyword_edit.setEnabled(not self.flat_auto_session_cb.isChecked())
+        self.flat_auto_session_cb.toggled.connect(_sync_flat_session_keyword_enabled)
+        _sync_flat_session_keyword_enabled()
 
         self.create_master_flat_btn = QPushButton(self.tr("Turn Those Flats Into Master Flats"))
         self.create_master_flat_btn.setToolTip(self.tr(
@@ -14602,36 +15193,7 @@ class StackingSuiteDialog(QDialog):
             QPushButton:hover { border: 2px solid #FFD700; }
             QPushButton:pressed { background-color: #222; border: 2px solid #FFA500; }
         """)
-        right_controls_layout.addWidget(self.create_master_flat_btn)
-        flats_layout.addLayout(right_controls_layout, 1)
-        main_layout.addLayout(flats_layout)
-
-        main_layout.addWidget(QLabel(self.tr("Master Flats")))
-        self.master_flat_tree = QTreeWidget()
-        self.master_flat_tree.setColumnCount(2)
-        self.master_flat_tree.setHeaderLabels([self.tr("Filter"), self.tr("Master File")])
-        self.master_flat_tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        main_layout.addWidget(self.master_flat_tree)
-
-        self.master_flat_btn = QPushButton(self.tr("Load Master Flat"))
-        self.master_flat_btn.setToolTip(self.tr(
-            "Add master flats you already have (FITS or XISF). Each light group then picks "
-            "the closest match by filter, size and night."))
-        self.master_flat_btn.clicked.connect(self.load_master_flat)
-        main_layout.addWidget(self.master_flat_btn)
-
-        self.clear_master_flat_selection_btn = QPushButton(self.tr("Remove Selected"))
-        self.clear_master_flat_selection_btn.setToolTip(self._remove_selected_tooltip())
-        self.clear_master_flat_selection_btn.clicked.connect(
-            lambda: self._remove_selected_masters(self.master_flat_tree)
-        )
-        self.clear_all_master_flats_btn = QPushButton(self.tr("Clear All Masters"))
-        self.clear_all_master_flats_btn.setToolTip(self.tr("Remove every master flat from this list. Files on disk are not touched."))
-        self.clear_all_master_flats_btn.clicked.connect(lambda: self.clear_all_masters("flat"))
-        master_flat_clear_row = QHBoxLayout()
-        master_flat_clear_row.addWidget(self.clear_master_flat_selection_btn)
-        master_flat_clear_row.addWidget(self.clear_all_master_flats_btn)
-        main_layout.addLayout(master_flat_clear_row)
+        main_layout.addWidget(self.create_master_flat_btn)
 
         # Initialize the per-group override dict
         if not hasattr(self, "flat_dark_override"):
@@ -15724,8 +16286,15 @@ class StackingSuiteDialog(QDialog):
         self.light_tree.setColumnWidth(0, 320)
         self.light_tree.itemClicked.connect(self._on_frames_row_clicked)
 
-        layout.addWidget(QLabel(self.tr("Light Frames")))
-        layout.addWidget(self.light_tree)
+        # Layout as on Image Integration: the list and its buttons on top,
+        # options in sections that fold to one line, the interactive steps
+        # and the Calibrate button pinned underneath.
+        top = QWidget()
+        top_v = QVBoxLayout(top)
+        top_v.setContentsMargins(0, 0, 0, 0)
+        top_v.addWidget(QLabel(self.tr("Light Frames")))
+        top_v.addWidget(self.light_tree, 1)
+        self.light_tree.setMinimumHeight(140)
 
         # Buttons for adding files and directories
         btn_layout = QHBoxLayout()
@@ -15739,7 +16308,6 @@ class StackingSuiteDialog(QDialog):
         self.add_light_dir_btn.clicked.connect(self.add_light_directory)
         btn_layout.addWidget(self.add_light_files_btn)
         btn_layout.addWidget(self.add_light_dir_btn)
-        layout.addLayout(btn_layout)
         # under your existing buttons:
         opts_row = QHBoxLayout()
  
@@ -15771,18 +16339,13 @@ class StackingSuiteDialog(QDialog):
             "1 = normal, 2 = doubled correction).\n\n"
             "Useful when your flats slightly over- or under-correct vignetting."
         ))
-        self.interactive_flat_strength_cb.setChecked(
-            self.settings.value("stacking/interactive_flat_strength", False, type=bool)
-        )
-        self.interactive_flat_strength_cb.toggled.connect(
-            lambda v: self.settings.setValue("stacking/interactive_flat_strength", bool(v))
-        )
- 
+        # bound with the Pipeline page's copy of this box (same setting)
+        self._bind_shared_setting_checkbox(
+            "stacking/interactive_flat_strength", self.interactive_flat_strength_cb, default=False)
+
         opts_row.addWidget(self.light_recurse_cb)
         opts_row.addWidget(self.light_auto_session_cb)
-        opts_row.addWidget(self.auto_register_after_calibration_cb)
-        opts_row.addWidget(self.interactive_flat_strength_cb)
-        layout.addLayout(opts_row)
+        opts_row.addStretch(1)
 
         # --- Manual Session Keyword (shared setting) ---
         sess_row = QHBoxLayout()
@@ -15803,7 +16366,6 @@ class StackingSuiteDialog(QDialog):
         self.light_session_keyword_edit.textChanged.connect(_save_sess_keyword_light)
 
         sess_row.addWidget(self.light_session_keyword_edit)
-        layout.addLayout(sess_row)
 
         def _sync_light_session_keyword_enabled(_=None):
             self.light_session_keyword_edit.setEnabled(not self.light_auto_session_cb.isChecked())
@@ -15818,7 +16380,6 @@ class StackingSuiteDialog(QDialog):
             "their own masters or a session tag."))
         session_hint_label.setWordWrap(True)
         session_hint_label.setStyleSheet("color: #888; font-style: italic; font-size: 11px; margin-left: 4px;")
-        layout.addWidget(session_hint_label)
 
         clear_selection_btn = QPushButton(self.tr("Remove Selected"))
         clear_selection_btn.setToolTip(self._remove_selected_tooltip())
@@ -15826,10 +16387,8 @@ class StackingSuiteDialog(QDialog):
         self.clear_all_lights_btn = QPushButton(self.tr("Clear All"))
         self.clear_all_lights_btn.setToolTip(self.tr("Remove every light frame from this list. Files on disk are not touched."))
         self.clear_all_lights_btn.clicked.connect(self.clear_all_lights)
-        light_clear_row = QHBoxLayout()
-        light_clear_row.addWidget(clear_selection_btn)
-        light_clear_row.addWidget(self.clear_all_lights_btn)
-        layout.addLayout(light_clear_row)
+        btn_layout.addWidget(clear_selection_btn)
+        btn_layout.addWidget(self.clear_all_lights_btn)
 
         # Cosmetic Correction & Pedestal Controls
         correction_layout = QHBoxLayout()
@@ -15867,12 +16426,7 @@ class StackingSuiteDialog(QDialog):
             lambda v: self.settings.setValue("stacking/bias_enabled", bool(v))
         )
 
-        correction_layout.addWidget(self.cosmetic_checkbox)
-        correction_layout.addWidget(self.pedestal_checkbox)
-        correction_layout.addWidget(self.bias_checkbox)
-
         # Pedestal Value (0-1000, converted to 0-1)
-        pedestal_layout = QHBoxLayout()
         self.pedestal_label = QLabel(self.tr("Pedestal (0-1000):"))
         self.pedestal_spinbox = QSpinBox()
         self.pedestal_spinbox.setRange(0, 1000)
@@ -15885,11 +16439,6 @@ class StackingSuiteDialog(QDialog):
             "SASpro's 0-1 scale). Used only when Apply Pedestal is on.")
         self.pedestal_label.setToolTip(_ped_tip)
         self.pedestal_spinbox.setToolTip(_ped_tip)
-
-        pedestal_layout.addWidget(self.pedestal_label)
-        pedestal_layout.addWidget(self.pedestal_spinbox)
-        pedestal_layout.addStretch(1)
-        layout.addLayout(pedestal_layout)
 
         # 👇 tie enabled state to the checkbox (initial + live updates)
         def _sync_pedestal_enabled(checked: bool):
@@ -15911,14 +16460,17 @@ class StackingSuiteDialog(QDialog):
         self.pedestal_checkbox.stateChanged.connect(self.update_light_corrections)
         self.bias_checkbox.stateChanged.connect(self.update_light_corrections)
 
-        # Add checkboxes to layout
+        # Add checkboxes to layout: each pedestal control next to its box
         correction_layout.addWidget(self.cosmetic_checkbox)
+        correction_layout.addSpacing(12)
         correction_layout.addWidget(self.pedestal_checkbox)
+        correction_layout.addWidget(self.pedestal_label)
+        correction_layout.addWidget(self.pedestal_spinbox)
+        correction_layout.addSpacing(12)
         correction_layout.addWidget(self.bias_checkbox)
+        correction_layout.addStretch(1)
 
-        layout.addLayout(correction_layout)     
-        # Interactive cosmetic-correction tuning button
-        tune_row = QHBoxLayout()
+        # Interactive cosmetic-correction tuning button (Interactive strip)
         self.tune_cosmetic_btn = QPushButton(self.tr("🔬 Tune Cosmetic Correction σ…"))
         self.tune_cosmetic_btn.setToolTip(self.tr(
             "Opens the Cosmetic Correction dialog on the light frame selected in your\n"
@@ -15929,9 +16481,6 @@ class StackingSuiteDialog(QDialog):
             "writes the values back to Stacking Suite so calibration uses them."
         ))
         self.tune_cosmetic_btn.clicked.connect(self._open_tune_cosmetic_dialog)
-        tune_row.addWidget(self.tune_cosmetic_btn)
-        tune_row.addStretch(1)
-        layout.addLayout(tune_row)           
         # ---------- Satellite Trail Masking (post-calibration, for integration) ----------
         sat_layout = QHBoxLayout()
 
@@ -15978,7 +16527,7 @@ class StackingSuiteDialog(QDialog):
 
         sat_layout.addWidget(self.cal_satellite_checkbox)
         sat_layout.addWidget(self.cal_satellite_clip_checkbox)
-        sat_layout.addStretch(1)
+        sat_layout.addSpacing(12)
 
         # Concurrent workers for the Phase 2 satellite trail pass. Each
         # worker holds one calibrated frame in RAM and allocates its own
@@ -16020,10 +16569,11 @@ class StackingSuiteDialog(QDialog):
 
         sat_layout.addWidget(sat_workers_lbl)
         sat_layout.addWidget(self.cal_satellite_workers_spin)
+        sat_layout.addStretch(1)
 
-        layout.addLayout(sat_layout)
-        # --- RIGHT SIDE CONTROLS: Override Dark & Flat ---
-        override_layout = QHBoxLayout()
+        # --- Override Dark & Flat: act on the selection, so next to the list ---
+        override_layout = btn_layout
+        override_layout.addSpacing(16)
 
         self.override_dark_btn = QPushButton(self.tr("Override Dark Frame"))
         self.override_dark_btn.setToolTip(self.tr(
@@ -16040,8 +16590,9 @@ class StackingSuiteDialog(QDialog):
             "on a Mac) or Shift+click selects several."))
         self.override_flat_btn.clicked.connect(self.override_selected_master_flat)
         override_layout.addWidget(self.override_flat_btn)
-
-        layout.addLayout(override_layout)
+        btn_layout.addStretch(1)
+        top_v.addLayout(btn_layout)
+        top_v.addWidget(session_hint_label)
 
         # Calibrate Lights Button
         self.calibrate_lights_btn = QPushButton(self.tr("🚀 Calibrate Light Frames 🚀"))
@@ -16062,14 +16613,81 @@ class StackingSuiteDialog(QDialog):
                 background-color: #FF6347;
             }
         """)
-        self.calibrate_lights_btn.clicked.connect(self.calibrate_lights)
-        layout.addWidget(self.calibrate_lights_btn)
+        self.calibrate_lights_btn.clicked.connect(self._calibrate_clicked)
+
+        # Assemble: list on top, sections under it, then the interactive
+        # steps and the Calibrate row pinned at the bottom.
+        from setiastro.saspro.widgets.interactive_strip import InteractiveStrip
+        self._light_split, self._light_sections = self._build_section_split(layout, top, [
+            ("calibration", self.tr("Calibration"), [correction_layout, sat_layout]),
+            ("loading", self.tr("Loading & Sessions"), [opts_row, sess_row]),
+        ])
+
+        light_strip = InteractiveStrip(self.tr("👁 Interactive"), tooltip=self.tr(
+            "Steps that stop and show you a preview, so you decide before the run goes on."))
+        light_strip.add_widget(self.interactive_flat_strength_cb)
+        light_strip.add_widget(self.tune_cosmetic_btn)
+        self.light_blink_btn = QPushButton(self.tr("Check Subs in Blink…"))
+        self.light_blink_btn.setToolTip(self.tr(
+            "Open the loaded lights in Blink to flag poor subs (clouds, trailing, focus). "
+            "Frames you move away there leave this list too."))
+        self.light_blink_btn.clicked.connect(self._check_subs_in_blink)
+        light_strip.add_widget(self.light_blink_btn)
+        layout.addWidget(light_strip)
+
+        cal_row = QHBoxLayout()
+        cal_row.addWidget(self.calibrate_lights_btn, 1)
+        cal_row.addWidget(self.auto_register_after_calibration_cb)
+        layout.addLayout(cal_row)
+
+        # Section summaries
+        self._light_sec_timer = QTimer(self)
+        self._light_sec_timer.setSingleShot(True)
+        self._light_sec_timer.setInterval(0)
+        self._light_sec_timer.timeout.connect(self._refresh_light_sections)
+        for sig in (self.cosmetic_checkbox.toggled, self.pedestal_checkbox.toggled,
+                    self.pedestal_spinbox.valueChanged, self.bias_checkbox.toggled,
+                    self.cal_satellite_checkbox.toggled, self.light_recurse_cb.toggled,
+                    self.light_auto_session_cb.toggled, self.light_session_keyword_edit.textChanged):
+            sig.connect(lambda *_: self._light_sec_timer.start())
+        # the shared Subfolders / session boxes update this tab's copies silently
+        self.tabs.currentChanged.connect(lambda *_: self._light_sec_timer.start())
+        # Calibration starts open for a newcomer: it's where the choices are.
+        self._wire_sections(tab, self._light_split, self._light_sections, "light",
+                            {"calibration": True})
+        self._refresh_light_sections()
 
         # Enable Context Menu
         self.light_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.light_tree.customContextMenuRequested.connect(self.light_tree_context_menu)
 
         return tab
+
+    def _refresh_light_sections(self):
+        """One-line summaries of the Lights tab's sections."""
+        secs = getattr(self, "_light_sections", None)
+        if not secs:
+            return
+        sep = " · "
+        cal = []
+        if self.cosmetic_checkbox.isChecked():
+            cal.append(self.tr("Cosmetic correction"))
+        if self.pedestal_checkbox.isChecked():
+            cal.append(self.tr("pedestal {0}").format(self.pedestal_spinbox.value()))
+        if self.bias_checkbox.isChecked():
+            cal.append(self.tr("bias"))
+        if self.cal_satellite_checkbox.isChecked():
+            cal.append(self.tr("satellite trails"))
+        secs["calibration"].set_summary(
+            self.tr("Darks and flats") + (sep + sep.join(cal) if cal else ""))
+        load = [self.tr("Subfolders") if self.light_recurse_cb.isChecked()
+                else self.tr("No subfolders")]
+        if self.light_auto_session_cb.isChecked():
+            load.append(self.tr("sessions from the files"))
+        else:
+            load.append(self.tr("session “{0}”").format(
+                self.light_session_keyword_edit.text().strip() or "Default"))
+        secs["loading"].set_summary(sep.join(load))
     
     def _first_light_path(self) -> str | None:
         """Return the path of the first usable light frame in the tree.
@@ -17339,8 +17957,15 @@ class StackingSuiteDialog(QDialog):
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
 
-        layout.addWidget(QLabel(self.tr("Calibrated Light Frames")))
-        layout.addWidget(self.reg_tree)
+        # Layout: the frames and what they align to on top; every option below
+        # in sections that fold to one line each (_int_sections), in a scroll
+        # area of their own; the run buttons pinned under both, so they show
+        # on a laptop screen without scrolling the page.
+        top = QWidget()
+        top_v = QVBoxLayout(top)
+        top_v.setContentsMargins(0, 0, 0, 0)
+        top_v.addWidget(QLabel(self.tr("Calibrated Light Frames")))
+        top_v.addWidget(self.reg_tree, 1)
 
         # One refresh per batch of row changes: the model signals once per row,
         # and a full-tree refresh per row made loading N frames cost O(N²).
@@ -17390,16 +18015,17 @@ class StackingSuiteDialog(QDialog):
                 self.populate_calibrated_lights(),
                 self._refresh_reg_tree_summaries()
             )
-        )        
-        tol_layout.addStretch()
+        )
+        tol_layout.addStretch(1)
 
-        # Auto-crop moved here
+        # Output: auto-crop and plate solve
+        out_row1 = QHBoxLayout()
         self.autocrop_cb = QCheckBox(self.tr("Auto-crop output"))
         self.autocrop_cb.setToolTip(self.tr("Crop final image to pixels covered by ≥ Coverage % of frames"))
-        tol_layout.addWidget(self.autocrop_cb)
+        out_row1.addWidget(self.autocrop_cb)
 
         coverage_lbl = QLabel(self.tr("Coverage:"))
-        tol_layout.addWidget(coverage_lbl)
+        out_row1.addWidget(coverage_lbl)
         self.autocrop_pct = QDoubleSpinBox()
         self.autocrop_pct.setRange(50.0, 100.0)
         self.autocrop_pct.setSingleStep(1.0)
@@ -17411,8 +18037,8 @@ class StackingSuiteDialog(QDialog):
         self.autocrop_pct.setToolTip(_cov_tip)
         self.autocrop_pct.setValue(self.settings.value("stacking/autocrop_pct", 95.0, type=float))
         self.autocrop_cb.setChecked(self.settings.value("stacking/autocrop_enabled", True, type=bool))
-        tol_layout.addWidget(self.autocrop_pct)
-        tol_layout.addStretch()
+        out_row1.addWidget(self.autocrop_pct)
+        out_row1.addSpacing(24)
         self.platesolve_master_cb = QCheckBox(self.tr("Plate solve master(s) before saving"))
         self.platesolve_master_cb.setToolTip(self.tr(
             "Runs the Gaia DR3 → ASTAP → Astrometry.net solver waterfall on the final "
@@ -17425,15 +18051,17 @@ class StackingSuiteDialog(QDialog):
         self.platesolve_master_cb.toggled.connect(
             lambda v: self.settings.setValue("stacking/platesolve_master_enabled", bool(v))
         )
-        tol_layout.addWidget(self.platesolve_master_cb)
-        tol_layout.addStretch()
+        out_row1.addWidget(self.platesolve_master_cb)
+        out_row1.addStretch(1)
 
+        # Special modes: dual-band split
+        split_row = QHBoxLayout()
         self.split_dualband_cb = QCheckBox(self.tr("Split dual-band OSC before integration"))
         self.split_dualband_cb.setToolTip(self.tr(
             "For one-shot-color frames shot through a dual-band filter: after alignment, split "
             "each frame into its emission lines (Ha/OIII: R = Ha, G = OIII; SII/OIII: R = SII, "
             "G = OIII) and stack one master per line."))
-        tol_layout.addWidget(self.split_dualband_cb)
+        split_row.addWidget(self.split_dualband_cb)
 
         self.adv_nb_split_cb = QCheckBox(self.tr("Advanced Dual NB Split (matrix)"))
         self.adv_nb_split_cb.setToolTip(self.tr(
@@ -17448,9 +18076,9 @@ class StackingSuiteDialog(QDialog):
         self.adv_nb_split_cb.toggled.connect(
             lambda v: self.settings.setValue("stacking/adv_nb_split_enabled", bool(v))
         )
-        tol_layout.addWidget(self.adv_nb_split_cb)
+        split_row.addWidget(self.adv_nb_split_cb)
+        split_row.addStretch(1)
 
-        layout.addLayout(tol_layout)
         self.exposure_tolerance_spin.valueChanged.connect(
                 lambda _ : (self.populate_calibrated_lights(), self._refresh_reg_tree_summaries())
             )
@@ -17477,8 +18105,8 @@ class StackingSuiteDialog(QDialog):
             "calibrate or add after this are listed again."))
         self.clear_all_reg_btn.clicked.connect(self.clear_all_registration)
         btn_layout.addWidget(self.clear_all_reg_btn)
-
-        layout.addLayout(btn_layout)
+        btn_layout.addStretch(1)
+        top_v.addLayout(btn_layout)
 
         # ─────────────────────────────────────────
         # 4) Global Drizzle Controls
@@ -17553,7 +18181,8 @@ class StackingSuiteDialog(QDialog):
         drizzle_layout.addWidget(self.cfa_drizzle_cb)
 
         # Debayer method for OSC/Bayer integration (same options as the Debayer dialog).
-        drizzle_layout.addWidget(QLabel(self.tr("Debayer:")))
+        debayer_row = QHBoxLayout()
+        debayer_row.addWidget(QLabel(self.tr("Debayer:")))
         self.debayer_method_combo = QComboBox()
         # RCD first + default. On OSC narrowband data VNG's first-order
         # gradient test gets randomized by shot noise and sprays chrominance
@@ -17596,9 +18225,9 @@ class StackingSuiteDialog(QDialog):
                 "stacking/debayer_method", self.debayer_method_combo.currentData()
             )
         )
-        drizzle_layout.addWidget(self.debayer_method_combo)
-
-        layout.addLayout(drizzle_layout)
+        debayer_row.addWidget(self.debayer_method_combo)
+        debayer_row.addStretch(1)
+        drizzle_layout.addStretch(1)
 
         # ─────────────────────────────────────────
         # 5) Reference Frame Selection
@@ -17631,7 +18260,7 @@ class StackingSuiteDialog(QDialog):
         ref_layout.addWidget(self.select_ref_frame_btn)
         ref_layout.addWidget(self.auto_accept_ref_cb)
         ref_layout.addStretch()
-        layout.addLayout(ref_layout)
+        top_v.addLayout(ref_layout)
 
         # Disable Select button when auto-accept is on
         self.auto_accept_ref_cb.toggled.connect(self.select_ref_frame_btn.setDisabled)
@@ -17640,13 +18269,14 @@ class StackingSuiteDialog(QDialog):
         # 5b) Registration Sets (mosaic panels / multiple targets)
         # ─────────────────────────────────────────
         self._ensure_default_set()
-        set_box = QGroupBox(self.tr("Registration Sets — per-panel / per-target references"))
+        set_box = QWidget()   # its section says "Registration Sets"
         set_box.setToolTip(self.tr(
             "Assign frames to independent sets. Each set registers to its own reference and "
             "integrates separately — use this for mosaic panels or completely different targets "
             "loaded in one run. Unassigned frames use the 'Default' set and the global reference above."
         ))
         set_v = QVBoxLayout(set_box)
+        set_v.setContentsMargins(0, 0, 0, 0)
 
         set_row = QHBoxLayout()
         active_set_lbl = QLabel(self.tr("Active set:"))
@@ -17734,13 +18364,13 @@ class StackingSuiteDialog(QDialog):
         ref_set_row.addStretch(1)
         set_v.addLayout(ref_set_row)
 
-        layout.addWidget(set_box)
         self._rebuild_set_combo()
         # ─────────────────────────────────────────
         # 6) MFDeconv (title cleaned; no “beta”)
         # ─────────────────────────────────────────
-        mf_box = QGroupBox(self.tr("MFDeconv — Multi-Frame Deconvolution (ImageMM)"))
+        mf_box = QWidget()   # its section says "MFDeconv"
         mf_v = QVBoxLayout(mf_box)
+        mf_v.setContentsMargins(0, 0, 0, 0)
 
         def _get(key, default, t):
             return self.settings.value(key, default, type=t)
@@ -17867,7 +18497,10 @@ class StackingSuiteDialog(QDialog):
         self.mf_Huber_hint = QLabel(self.tr("(<0 = scale×RMS, >0 = absolute Δ)"))
         self.mf_Huber_hint.setStyleSheet("color:#888;")
         mf_row3.addWidget(self.mf_Huber_hint)
-        mf_row3.addSpacing(16)
+        mf_row3.addStretch(1)
+        mf_v.addLayout(mf_row3)
+        # row 4: rejection maps, star mask, noise map
+        mf_row3 = QHBoxLayout()
         mf_row3.addWidget(QLabel(self.tr("Rejection Strength:")))
         self.mf_rejection_strength_spin = QDoubleSpinBox()
         self.mf_rejection_strength_spin.setRange(0.0, 1.0)
@@ -17917,7 +18550,6 @@ class StackingSuiteDialog(QDialog):
         self.mf_rejection_strength_spin.valueChanged.connect(
             lambda v: self.settings.setValue("stacking/mfdeconv/rejection_strength", float(v))
         )
-        layout.addWidget(mf_box)
 
         # ─────────────────────────────────────────
         # 7) Comet + Star-Trail checkboxes (same row) — now BELOW MFDeconv
@@ -17940,7 +18572,6 @@ class StackingSuiteDialog(QDialog):
         self.trail_cb.stateChanged.connect(self._on_star_trail_toggled)
         comet_trail_row.addWidget(self.trail_cb)
         comet_trail_row.addStretch(1)
-        layout.addLayout(comet_trail_row)
 
         # keep comet options in a compact row just beneath
         comet_opts = QHBoxLayout()
@@ -17972,10 +18603,8 @@ class StackingSuiteDialog(QDialog):
         comet_opts.addWidget(self.comet_mix)
         self.comet_save_starless_cb = QCheckBox(self.tr("Save all starless comet-aligned frames"))
         self.comet_save_starless_cb.setChecked(self.settings.value("stacking/comet/save_starless", False, type=bool))
-        comet_opts.addWidget(self.comet_save_starless_cb)        
+        comet_opts.addWidget(self.comet_save_starless_cb)
         comet_opts.addStretch(1)
-
-        layout.addLayout(comet_opts)
 
         # persist comet settings
         self.settings.setValue("stacking/comet/enabled", self.comet_cb.isChecked())
@@ -18042,20 +18671,13 @@ class StackingSuiteDialog(QDialog):
             "Needs 'Reject score outliers' on in Stacking Settings, and a filter "
             "with at least 10 subs."
         ))
-        self.reject_interactive_cb.setChecked(
-            self.settings.value("stacking/reject_outliers_interactive", False, type=bool)
-        )
-        # Persist toggles immediately so this checkbox survives a tab reopen,
-        # same pattern as the Interactive Flat checkbox on the lights tab.
-        # Writes to the same QSettings key the stacking-settings dialog
-        # reads/writes, so the two touchpoints always agree.
-        self.reject_interactive_cb.toggled.connect(
-            lambda v: self.settings.setValue("stacking/reject_outliers_interactive", bool(v))
-        )
-        output_opts_row.addWidget(self.reject_interactive_cb)
+        # Same QSettings key as the Settings dialog's "Default to interactive
+        # review" and the Pipeline page's copy of this box; bound so the
+        # copies follow each other.
+        self._bind_shared_setting_checkbox(
+            "stacking/reject_outliers_interactive", self.reject_interactive_cb, default=False)
 
         output_opts_row.addStretch(1)
-        layout.addLayout(output_opts_row)
 
         # ─────────────────────────────────────────
         # 8) Backend / Install GPU Acceleration — MOVED BELOW comet+trail row
@@ -18075,7 +18697,6 @@ class StackingSuiteDialog(QDialog):
         accel_row.addWidget(gpu_help_btn)
 
         accel_row.addStretch(1)
-        layout.addLayout(accel_row)
 
         # same installer wiring as before
         def _install_accel():
@@ -18154,7 +18775,7 @@ class StackingSuiteDialog(QDialog):
         # ─────────────────────────────────────────
         self.register_images_btn = QPushButton(self.tr("🔥🚀Register and Integrate Images🔥🚀"))
         self.register_images_btn.setToolTip(self._register_btn_tip())
-        self.register_images_btn.clicked.connect(self.register_images)
+        self.register_images_btn.clicked.connect(self._register_clicked)
         self.register_images_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF4500;
@@ -18166,7 +18787,6 @@ class StackingSuiteDialog(QDialog):
             }
             QPushButton:hover { background-color: #FF6347; }
         """)
-        layout.addWidget(self.register_images_btn)
 
         self._registration_busy = False
 
@@ -18174,7 +18794,7 @@ class StackingSuiteDialog(QDialog):
         self.integrate_registered_btn.setToolTip(self.tr(
             "Stack the frames in the list without aligning them again. Where an aligned copy "
             "from an earlier run is found in Aligned_Images, that copy is used."))
-        self.integrate_registered_btn.clicked.connect(self.integrate_registered_images)
+        self.integrate_registered_btn.clicked.connect(self._integrate_clicked)
         self.integrate_registered_btn.setStyleSheet("""
             QPushButton {
                 background-color: #333;
@@ -18187,11 +18807,42 @@ class StackingSuiteDialog(QDialog):
             QPushButton:hover  { border: 2px solid #FFD700; }
             QPushButton:pressed{ background-color: #222; border: 2px solid #FFA500; }
         """)
-        layout.addWidget(self.integrate_registered_btn)
         cleanup_btn = QPushButton(self.tr("🗑️ Clean Up Temp Files"))
         cleanup_btn.setToolTip(self._cleanup_tooltip())
         cleanup_btn.clicked.connect(self._cleanup_temp_files)
-        layout.addWidget(cleanup_btn)
+
+        # ─────────────────────────────────────────
+        # 9b) Assemble. Each section folds to one line that says what is set
+        #     in it, so a closed section never hides a mode that is on.
+        # ─────────────────────────────────────────
+        from setiastro.saspro.widgets.interactive_strip import InteractiveStrip
+
+        self.reg_tree.setMinimumHeight(120)
+        self._int_split, self._int_sections = self._build_section_split(layout, top, [
+            ("output", self.tr("Output"), [out_row1, output_opts_row]),
+            ("drizzle", self.tr("Drizzle"), [drizzle_layout]),
+            ("frames", self.tr("Grouping & Debayer"), [tol_layout, debayer_row]),
+            ("sets", self.tr("Registration Sets"), [set_box]),
+            ("modes", self.tr("Special Modes"), [comet_trail_row, comet_opts, split_row]),
+            ("mfdeconv", self.tr("MFDeconv"), [mf_box]),
+            ("gpu", self.tr("GPU Acceleration"), [accel_row]),
+        ])
+
+        # Steps that stop to show you something: in view, never folded away.
+        int_strip = InteractiveStrip(self.tr("👁 Interactive"), tooltip=self.tr(
+            "Steps that stop and show you a preview, so you decide before the run goes on."))
+        int_strip.add_widget(self.reject_interactive_cb)
+        review_hint = QLabel(self.tr("a plot of every sub's score; drag the line to leave subs out"))
+        soft_text(review_hint, "font-size: 11px;")
+        int_strip.add_widget(review_hint)
+        layout.addWidget(int_strip)
+
+        # Run buttons, pinned under everything
+        run_row = QHBoxLayout()
+        run_row.addWidget(self.register_images_btn, 3)
+        run_row.addWidget(self.integrate_registered_btn, 2)
+        run_row.addWidget(cleanup_btn)
+        layout.addLayout(run_row)
         # ─────────────────────────────────────────
         # 10) Init + persist bits
         # ─────────────────────────────────────────
@@ -18274,8 +18925,202 @@ class StackingSuiteDialog(QDialog):
         # run once AFTER you restore all initial states from settings
         self._refresh_comet_starless_enable()
 
+        # Section summaries: one refresh per batch of changes.
+        self._int_sec_timer = QTimer(self)
+        self._int_sec_timer.setSingleShot(True)
+        self._int_sec_timer.setInterval(0)
+        self._int_sec_timer.timeout.connect(self._refresh_int_sections)
+        _later = lambda *_: self._int_sec_timer.start()
+        for sig in (
+            self.exposure_tolerance_spin.valueChanged, self.gain_tolerance_spin.valueChanged,
+            self.debayer_method_combo.currentIndexChanged,
+            self.autocrop_cb.toggled, self.autocrop_pct.valueChanged,
+            self.platesolve_master_cb.toggled, self.save_rejection_layers_cb.toggled,
+            self.save_rejection_frames_cb.toggled,
+            self.drizzle_checkbox.toggled, self.drizzle_scale_combo.currentIndexChanged,
+            self.drizzle_drop_shrink_spin.valueChanged, self.drizzle_gauss_sigma_spin.valueChanged,
+            self.cfa_drizzle_cb.toggled,
+            self.reg_set_combo.currentTextChanged,
+            self.comet_cb.toggled, self.trail_cb.toggled, self.split_dualband_cb.toggled,
+            self.adv_nb_split_cb.toggled,
+            self.mf_enabled_cb.toggled, self.mf_iters_spin.valueChanged,
+            self.mf_sr_cb.toggled, self.mf_sr_factor_spin.valueChanged,
+        ):
+            sig.connect(_later)
+        self.tabs.currentChanged.connect(_later)   # the backend label can change meanwhile
+
+        # Open/closed is remembered per section; never chosen yet = open when
+        # the mode in it is on.
+        self._wire_sections(tab, self._int_split, self._int_sections, "int",
+                            self._int_section_active())
+
+        # Turning a mode on opens its section (after the restore above, so
+        # loading the saved state doesn't).
+        def _open_on(key):
+            return lambda on: on and self._int_sections[key].set_expanded(True)
+        self.drizzle_checkbox.toggled.connect(_open_on("drizzle"))
+        self.mf_enabled_cb.toggled.connect(_open_on("mfdeconv"))
+        for cb in (self.comet_cb, self.trail_cb, self.split_dualband_cb):
+            cb.toggled.connect(_open_on("modes"))
+        self._refresh_int_sections()
 
         return tab
+
+    # ── a frame list over folding sections (Lights, Image Integration) ─────
+    def _build_section_split(self, layout, top, specs):
+        """Put `top` (the frame list and its buttons) over a column of
+        CollapsibleSections in a scroll area of their own, in a vertical
+        splitter added to `layout` with stretch. specs: [(key, title, rows)],
+        a row being a widget or a layout. The sections take the height of
+        what is open in them (_fit_section_split) and the list the rest; the
+        divider can be dragged. Returns (splitter, {key: section})."""
+        from setiastro.saspro.widgets.collapsible_section import CollapsibleSection
+        opts = QWidget()
+        opts_v = QVBoxLayout(opts)
+        opts_v.setContentsMargins(0, 2, 0, 0)
+        opts_v.setSpacing(4)
+        secs = {}
+        for key, title, rows in specs:
+            sec = CollapsibleSection(title, opts)
+            body = sec.body_layout()
+            for r in rows:
+                if isinstance(r, QWidget):
+                    body.addWidget(r)
+                else:
+                    body.addLayout(r)
+            opts_v.addWidget(sec)
+            secs[key] = sec
+        opts_v.addStretch(1)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(opts)
+
+        split = QSplitter(Qt.Orientation.Vertical)
+        split.setChildrenCollapsible(False)
+        split.addWidget(top)
+        split.addWidget(scroll)
+        split.setStretchFactor(0, 1)
+        split.setStretchFactor(1, 0)
+        layout.addWidget(split, 1)
+        return split, secs
+
+    def _wire_sections(self, page, split, secs, prefix, default_open):
+        """Restore each section's open state (stacking/ui/<prefix>_open/<key>;
+        never chosen = default_open[key]), save it on change, and refit the
+        splitter on change and the first time `page` is shown."""
+        for key, sec in secs.items():
+            skey = f"stacking/ui/{prefix}_open/{key}"
+            if self.settings.contains(skey):
+                sec.set_expanded(self.settings.value(skey, False, type=bool))
+            else:
+                sec.set_expanded(bool(default_open.get(key)))
+            sec.toggled.connect(lambda on, k=skey: self.settings.setValue(k, bool(on)))
+            sec.toggled.connect(lambda _on, s=split: QTimer.singleShot(0, lambda: self._fit_section_split(s)))
+        # A dragged divider is kept until a section opens or closes.
+        self.tabs.currentChanged.connect(
+            lambda *_, s=split, p=page: (not s.property("fitted")
+                                         and self.tabs.currentWidget() is p
+                                         and QTimer.singleShot(0, lambda: self._fit_section_split(s))))
+
+    def _fit_section_split(self, split):
+        """Give the sections the height of what is open in them, at most 60 %
+        of the splitter; the frame list gets the rest."""
+        try:
+            if split is None or not split.isVisible():
+                return
+        except RuntimeError:        # the suite is closing
+            return
+        total = sum(split.sizes())
+        if total <= 0:
+            return
+        body = split.widget(1).widget()
+        lay = body.layout()
+        lay.invalidate()
+        lay.activate()
+        need = body.sizeHint().height() + 2
+        opt_h = max(40, min(need, int(total * 0.6)))
+        split.setSizes([max(1, total - opt_h), opt_h])
+        split.setProperty("fitted", True)
+
+    def _int_section_active(self) -> dict:
+        """Image Integration sections whose mode changes the result."""
+        return {
+            "drizzle": self.drizzle_checkbox.isChecked(),
+            "modes": (self.comet_cb.isChecked() or self.trail_cb.isChecked()
+                      or self.split_dualband_cb.isChecked()),
+            "mfdeconv": self.mf_enabled_cb.isChecked(),
+            "sets": len(getattr(self, "reg_sets", {}) or {}) > 1,
+        }
+
+    def _refresh_int_sections(self):
+        """Write each Image Integration section's one-line summary."""
+        secs = getattr(self, "_int_sections", None)
+        if not secs:
+            return
+        sep = " · "
+        active = self._int_section_active()
+
+        exp = int(self.exposure_tolerance_spin.value())
+        gain = int(self.gain_tolerance_spin.value())
+        frames = [
+            self.tr("Exposure ±{0} s").format(exp) if exp else self.tr("Same exposure"),
+            (self.tr("any gain") if gain >= self.gain_tolerance_spin.maximum()
+             else self.tr("gain ±{0}").format(gain) if gain else self.tr("same gain")),
+            self.tr("Debayer {0}").format(self.debayer_method_combo.currentText()),
+        ]
+        secs["frames"].set_summary(sep.join(frames))
+
+        out = []
+        if self.autocrop_cb.isChecked():
+            out.append(self.tr("Auto-crop {0}%").format(f"{self.autocrop_pct.value():g}"))
+        else:
+            out.append(self.tr("No auto-crop"))
+        if self.platesolve_master_cb.isChecked():
+            out.append(self.tr("plate solve"))
+        if self.save_rejection_layers_cb.isChecked():
+            out.append(self.tr("rejection layers"))
+        if self.save_rejection_frames_cb.isChecked():
+            out.append(self.tr("per-frame masks"))
+        secs["output"].set_summary(sep.join(out))
+
+        if self.drizzle_checkbox.isChecked():
+            dz = [self.tr("On"), self.drizzle_scale_combo.currentText()]
+            if not self.drizzle_gauss_sigma_spin.isHidden():
+                dz.append(self.tr("σ {0}").format(f"{self.drizzle_gauss_sigma_spin.value():.3g}"))
+            else:
+                dz.append(self.tr("drop {0}").format(f"{self.drizzle_drop_shrink_spin.value():.3g}"))
+            if self.cfa_drizzle_cb.isChecked():
+                dz.append(self.tr("CFA"))
+            secs["drizzle"].set_summary(sep.join(dz), active=True)
+        else:
+            secs["drizzle"].set_summary(self.tr("Off"))
+
+        n_sets = len(getattr(self, "reg_sets", {}) or {})
+        secs["sets"].set_summary(
+            self.tr("{0} sets").format(n_sets) if n_sets > 1 else self.tr("One set (Default)"),
+            active=active["sets"])
+
+        modes = []
+        if self.comet_cb.isChecked():
+            modes.append(self.tr("Comet stack"))
+        if self.trail_cb.isChecked():
+            modes.append(self.tr("Star-Trail Mode"))
+        if self.split_dualband_cb.isChecked():
+            modes.append(self.tr("Dual-band split (matrix)") if self.adv_nb_split_cb.isChecked()
+                         else self.tr("Dual-band split"))
+        secs["modes"].set_summary(sep.join(modes) if modes else self.tr("Off"), active=bool(modes))
+
+        if self.mf_enabled_cb.isChecked():
+            mf = [self.tr("On"), self.tr("up to {0} iterations").format(self.mf_iters_spin.value())]
+            if self.mf_sr_cb.isChecked():
+                mf.append(self.tr("super-res {0}×").format(self.mf_sr_factor_spin.value()))
+            secs["mfdeconv"].set_summary(sep.join(mf), active=True)
+        else:
+            secs["mfdeconv"].set_summary(self.tr("Off"))
+
+        secs["gpu"].set_summary(self.backend_label.text())
     
 
     def _show_gpu_accel_fix_help(self):
@@ -19663,10 +20508,9 @@ class StackingSuiteDialog(QDialog):
     def add_dark_files(self):
         self.add_files(self.dark_tree, self.tr("Select Dark Files"), "DARK")
         self._refresh_quick_stack_summary_later()
-    
+
     def add_dark_directory(self):
-        self.add_directory(self.dark_tree, self.tr("Select Dark Directory"), "DARK")
-        self._refresh_quick_stack_summary_later()
+        self.add_any_directory(default_type="DARK", anchor=self._sender_widget())
 
     def add_flat_files(self):
         self.prompt_session_before_adding("FLAT")
@@ -19674,11 +20518,7 @@ class StackingSuiteDialog(QDialog):
 
 
     def add_flat_directory(self):
-        auto = bool(self.flat_auto_session_cb.isChecked())  # ✅ use UI state
-        self.add_directory(self.flat_tree, self.tr("Select Flat Directory"), "FLAT")
-        self.assign_best_master_dark()
-        self.rebuild_flat_tree()
-        self._refresh_quick_stack_summary_later()
+        self.add_any_directory(default_type="FLAT", anchor=self._sender_widget())
 
     
     # ── Mixed-target guard ──────────────────────────────────────────────────
@@ -19909,10 +20749,7 @@ class StackingSuiteDialog(QDialog):
 
     
     def add_light_directory(self):
-        auto = bool(self.light_auto_session_cb.isChecked())  # ✅ use UI state
-        self.add_directory(self.light_tree, self.tr("Select Light Directory"), "LIGHT")
-        self.assign_best_master_files()
-        self._refresh_quick_stack_summary_later()
+        self.add_any_directory(default_type="LIGHT", anchor=self._sender_widget())
 
     def _normalize_sessioned_files_map(self, files_map: dict):
         """
@@ -20018,9 +20855,8 @@ class StackingSuiteDialog(QDialog):
         )
         if files:
             self.settings.setValue("stacking/last_master_dark_dir", os.path.dirname(files[0]))
-            self.add_master_files(self.master_dark_tree, "DARK", files)
-            self.save_master_paths_to_settings()
-        
+            self._add_masters_routed(files, "DARK")
+
         self.assign_best_master_dark()
         self.assign_best_master_files()
         self._refresh_quick_stack_summary_later()
@@ -20037,11 +20873,44 @@ class StackingSuiteDialog(QDialog):
         )
         if files:
             self.settings.setValue("stacking/last_master_flat_dir", os.path.dirname(files[0]))
-            self.add_master_files(self.master_flat_tree, "FLAT", files)
-            self.save_master_paths_to_settings()
+            self._add_masters_routed(files, "FLAT")
             self._refresh_master_picks()
             self._refresh_quick_stack_summary_later()
 
+    def _add_masters_routed(self, files, want: str):
+        """Load Master Dark / Flat: the files are masters by the user's word,
+        but one whose header or name says it is the other kind ("Master Flat"
+        picked with Load Master Dark) goes to that list instead."""
+        keep, other = [], []
+        other_kind = SI.MASTER_FLAT if want == "DARK" else SI.MASTER_DARK
+        for f in files:
+            try:
+                h, ok = get_valid_header(f)
+                kind = SI.classify(f, h if ok else None).kind
+            except Exception:
+                kind = ""
+            (other if kind == other_kind else keep).append(f)
+        if keep:
+            self.add_master_files(self.master_dark_tree if want == "DARK" else self.master_flat_tree,
+                                  want, keep)
+        if other:
+            o = "FLAT" if want == "DARK" else "DARK"
+            self.add_master_files(self.master_flat_tree if o == "FLAT" else self.master_dark_tree, o, other)
+            for f in other:
+                self.update_status(("📥 {0} says it is a master {1}: added to the Master {2} "
+                                    "list.").format(os.path.basename(f), o.lower(),
+                                                    "Flats" if o == "FLAT" else "Darks"))
+            if len(other) == 1:
+                msg = (self.tr("One of these files is a master flat, so it went to Master Flats.")
+                       if o == "FLAT" else
+                       self.tr("One of these files is a master dark, so it went to Master Darks."))
+            else:
+                msg = (self.tr("{0} of these files are master flats, so they went to Master Flats.")
+                       if o == "FLAT" else
+                       self.tr("{0} of these files are master darks, so they went to Master Darks.")
+                       ).format(len(other))
+            point_at(self._sender_widget() or getattr(self, "footer_add_dir_btn", None) or self, msg)
+        self.save_master_paths_to_settings()
 
     def add_files(self, tree, title, expected_type):
         """ Adds frames (FITS, XISF, TIFF, camera raw) and assigns best master files if needed. """
@@ -20054,9 +20923,13 @@ class StackingSuiteDialog(QDialog):
             return
 
         self.settings.setValue("last_opened_folder", os.path.dirname(files[0]))
+        anchor = self._sender_widget()
 
         if expected_type.upper() == "LIGHT":
-            if not self._maybe_offer_new_stacking_dir(files):
+            # Masters picked with the lights go to their lists; their OBJECT
+            # ("Flats") is no new target.
+            if not self._maybe_offer_new_stacking_dir(
+                    [f for f in files if not SI.name_says_master(f)]):
                 return
 
         # Show a standalone progress dialog while ingesting
@@ -20064,8 +20937,11 @@ class StackingSuiteDialog(QDialog):
             paths=files,
             tree=tree,
             expected_type=expected_type,
-            title=self.tr("Adding {0} Files…").format(expected_type.title())
+            title=self.tr("Adding {0} Files…").format(expected_type.title()),
+            route_masters=True,
         )
+        self._show_intake_summary(getattr(self, "_last_intake", None), anchor,
+                                  clicked=expected_type.upper())
 
         # Auto-assign after ingest (LIGHT only, same behavior you had)
         if expected_type.upper() == "LIGHT":
@@ -20086,20 +20962,186 @@ class StackingSuiteDialog(QDialog):
         that a directory add scans and sorts frames into the correct tab."""
         return self.tr(
             "Scans the selected folder (and subfolders when 'Recurse subfolders' is on) "
-            "and sorts each frame into the right tab by its IMAGETYP:\n"
+            "and sorts each frame by its IMAGETYP, or its folder's name:\n"
             "  • Darks  → Darks tab\n"
             "  • Flats  → Flats tab\n"
             "  • Lights → Lights tab\n"
-            "Frames whose type doesn't match this tab are offered to the correct tab "
-            "(with an 'apply to all' option), so you can point any of the three "
-            "Add Directory buttons at a mixed capture folder."
+            "  • Master darks and flats → the Master Darks and Master Flats lists\n"
+            "Finished stacks are left out, and files that say nothing count as this "
+            "tab's frames, so this button can take a mixed capture folder. Add Directory "
+            "at the bottom asks about such files instead."
         )
 
     def add_directory(self, tree, title, expected_type):
+        """Old entry point: a folder whose unlabelled files are `expected_type`."""
+        self.add_any_directory(default_type=(expected_type or "").upper() or None,
+                               anchor=self._sender_widget(), title=title)
+
+    # ── Intake: one path for every Add button (see stacking_intake) ──────────
+    def _sender_widget(self):
+        """The visible widget whose signal called the running slot, to point a
+        hint at; None outside a slot."""
+        try:
+            w = self.sender()
+        except Exception:
+            return None
+        return w if isinstance(w, QWidget) and w.isVisible() else None
+
+    def _intake_begin(self) -> bool:
+        """Start collecting one add's masters and left-out files. True when
+        this call owns the batch and must call _intake_end."""
+        if getattr(self, "_intake_batch", None) is not None:
+            return False
+        self._intake_batch = {"added": {}, SI.MASTER_DARK: [], SI.MASTER_FLAT: [],
+                              "left_out": [], "skipped_unknown": [], "unreadable": []}
+        return True
+
+    def _intake_note(self, path, intake):
+        """A master (to its list once the add finishes) or a file left out."""
+        owner = self._intake_begin()
+        b = self._intake_batch
+        if intake.kind in SI.MASTER_KINDS:
+            have = {_norm_path_key(p) for p in b[intake.kind]}
+            if _norm_path_key(path) not in have:
+                b[intake.kind].append(path)
+            dest = "Master Darks" if intake.kind == SI.MASTER_DARK else "Master Flats"
+            self.update_status(f"📥 {os.path.basename(path)} is a master ({intake.why}): "
+                               f"going to the {dest} list.")
+        else:
+            b["left_out"].append((path, intake))
+            what = ("a finished master light (a stack, not a frame to calibrate)"
+                    if intake.kind == SI.MASTER_LIGHT else "a map, not an image frame")
+            self.update_status(f"⏭️ Left out {os.path.basename(path)}: {what} ({intake.why}).")
+        if owner:
+            self._intake_end()
+
+    def _intake_flush_masters(self):
+        """Put the masters collected so far into their lists."""
+        b = getattr(self, "_intake_batch", None)
+        if b is None:
+            return
+        md, mf = list(b[SI.MASTER_DARK]), list(b[SI.MASTER_FLAT])
+        if not (md or mf):
+            return
+        b.setdefault("masters_added", {SI.MASTER_DARK: 0, SI.MASTER_FLAT: 0})
+        b[SI.MASTER_DARK].clear()
+        b[SI.MASTER_FLAT].clear()
+        if md:
+            self.add_master_files(self.master_dark_tree, "DARK", md)
+            b["masters_added"][SI.MASTER_DARK] += len(md)
+        if mf:
+            self.add_master_files(self.master_flat_tree, "FLAT", mf)
+            b["masters_added"][SI.MASTER_FLAT] += len(mf)
+        self.save_master_paths_to_settings()
+        self._refresh_master_picks()
+
+    def _intake_end(self):
+        self._intake_flush_masters()
+        b = self._intake_batch
+        self._intake_batch = None
+        self._last_intake = b
+        self._refresh_quick_stack_summary_later()
+        return b
+
+    def _intake_summary_text(self, b) -> str:
+        a = b.get("added") or {}
+        m = b.get("masters_added") or {}
+        parts = []
+        for n, text in ((a.get(SI.DARK, 0), self.tr("dark frames: {0}")),
+                        (m.get(SI.MASTER_DARK, 0), self.tr("master darks: {0}")),
+                        (a.get(SI.FLAT, 0), self.tr("flat frames: {0}")),
+                        (m.get(SI.MASTER_FLAT, 0), self.tr("master flats: {0}")),
+                        (a.get(SI.LIGHT, 0), self.tr("light frames: {0}"))):
+            if n:
+                parts.append(text.format(n))
+        lines = [self.tr("Added {0}.").format(", ".join(parts)) if parts
+                 else self.tr("Nothing was added.")]
+        left = b.get("left_out") or []
+        if left:
+            names = ", ".join(os.path.basename(p) for p, _ in left[:3])
+            if len(left) > 3:
+                names += self.tr(" and {0} more").format(len(left) - 3)
+            lines.append(self.tr("Left out, as finished stacks or maps rather than frames: {0}.")
+                         .format(names))
+        n_unknown = len(b.get("skipped_unknown") or [])
+        if n_unknown == 1:
+            lines.append(self.tr("Left out 1 file that doesn't say whether it is a light, "
+                                 "dark or flat."))
+        elif n_unknown:
+            lines.append(self.tr("Left out {0} files that don't say whether they are lights, "
+                                 "darks or flats.").format(n_unknown))
+        n_bad = len(b.get("unreadable") or [])
+        if n_bad == 1:
+            lines.append(self.tr("1 file could not be read."))
+        elif n_bad:
+            lines.append(self.tr("{0} files could not be read.").format(n_bad))
+        return "\n".join(lines)
+
+    def _show_intake_summary(self, b, anchor=None, clicked=None):
+        """Say what an add did. Always after a folder add; after a file add
+        only when something went somewhere other than the button's own list."""
+        if not b:
+            return
+        a = b.get("added") or {}
+        m = b.get("masters_added") or {}
+        elsewhere = (any(m.values()) or b.get("left_out") or b.get("skipped_unknown")
+                     or b.get("unreadable")
+                     or any(n for k, n in a.items() if clicked and k != clicked))
+        text = self._intake_summary_text(b)
+        self.update_status("📥 " + text.replace("\n", " "))
+        if clicked is not None and not elsewhere:
+            return
+        target = anchor if (anchor is not None and anchor.isVisible()) else \
+            getattr(self, "footer_add_dir_btn", None)
+        if target is not None:
+            try:
+                point_at(target, text, msec=9000)
+            except Exception:
+                pass
+
+    def _ask_unknown_kind(self, paths) -> str | None:
+        """Files that say nothing (no IMAGETYP, no Darks/Flats/Lights folder,
+        no telling name): asked once for the whole folder."""
+        names = "\n".join(os.path.basename(p) for p in paths[:25])
+        if len(paths) > 25:
+            names += "\n" + self.tr("… and {0} more").format(len(paths) - 25)
+        choice = ask_action(
+            self, self.tr("What Are These Files?"),
+            (self.tr("1 file in this folder doesn't say whether it is a light, dark or flat: "
+                     "no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\n"
+                     "How should it be added?") if len(paths) == 1 else
+             self.tr("{0} files in this folder don't say whether they are lights, darks or flats: "
+                     "no IMAGETYP in the header and no Lights, Darks or Flats folder name.\n\n"
+                     "How should they be added?").format(len(paths))),
+            [Action(SI.LIGHT, self.tr("Add as Lights"), "recommended",
+                    self.tr("Most capture folders without IMAGETYP hold light frames.")),
+             Action(SI.DARK, self.tr("Add as Darks"), "neutral",
+                    self.tr("Dark frames, flat darks or bias frames.")),
+             Action(SI.FLAT, self.tr("Add as Flats"), "neutral"),
+             Action("skip", self.tr("Leave Them Out"), "neutral")],
+            details=names)
+        return choice if choice in SI.RAW_KINDS else None
+
+    def add_any_directory(self, default_type=None, anchor=None, title=None):
+        """Add Directory: scan a folder (and its subfolders when Recurse is on)
+        and send each file where it belongs, by stacking_intake.classify: raw
+        darks, flats and lights to their tabs, masters to the master lists,
+        finished stacks and maps left out.
+
+        default_type: what a file that says nothing is (a tab's own Add ...
+        Directory passes its type); None asks once (Add Directory at the bottom).
+        """
+        if anchor is None or anchor is False:
+            anchor = self._sender_widget()
         last_dir = (
             self.settings.value("stacking/dir", "", type=str)
             or self.settings.value("last_opened_folder", "", type=str)
         )
+        if not title:
+            title = {"DARK": self.tr("Select Dark Directory"),
+                     "FLAT": self.tr("Select Flat Directory"),
+                     "LIGHT": self.tr("Select Light Directory")}.get(
+                default_type or "", self.tr("Select a Folder of Frames"))
         directory = QFileDialog.getExistingDirectory(self, title, last_dir)
         if not directory:
             return
@@ -20108,44 +21150,95 @@ class StackingSuiteDialog(QDialog):
         recursive = self.settings.value("stacking/recurse_dirs", True, type=bool)
         paths = self._collect_fits_paths(directory, recursive=recursive)
         if not paths:
+            target = anchor or getattr(self, "footer_add_dir_btn", None)
+            if target is not None:
+                point_at(target, self.tr(
+                    "No FITS, XISF, TIFF or camera raw files were found in {0}.").format(directory)
+                    + ("" if recursive else " " + self.tr(
+                        "Subfolders is off, so its subfolders were not searched.")))
             return
+        self._ingest_mixed(paths, default_type=default_type, anchor=anchor)
 
-        if expected_type.upper() == "LIGHT":
-            if not self._maybe_offer_new_stacking_dir(paths):
+    def _ingest_mixed(self, paths, default_type=None, anchor=None):
+        """Sort `paths` by what each file is and add every kind to its place:
+        masters and darks first, then flats, lights last (the new-target check
+        on lights can restart the suite)."""
+        owner = self._intake_begin()
+        b = self._intake_batch
+        headers, buckets = {}, {SI.LIGHT: [], SI.DARK: [], SI.FLAT: [], SI.UNKNOWN: []}
+        cancelled = False
+        dlg = QProgressDialog(self.tr("Reading headers…"), self.tr("Cancel"), 0, len(paths), self)
+        dlg.setWindowTitle(self.tr("Please wait"))
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        dlg.setMinimumDuration(400)
+        try:
+            for i, p in enumerate(paths, start=1):
+                if dlg.wasCanceled():
+                    cancelled = True
+                    break
+                try:
+                    h, ok = get_valid_header(p)
+                except Exception:
+                    h, ok = None, False
+                if not ok or h is None:
+                    b["unreadable"].append(p)
+                    self.update_status(f"❌ Could not read the header of {os.path.basename(p)}")
+                else:
+                    headers[p] = h
+                    intake = SI.classify(p, h, self._guess_frame_type(h, p))
+                    if intake.kind in SI.MASTER_KINDS or intake.kind in SI.LEFT_OUT:
+                        self._intake_note(p, intake)
+                    else:
+                        buckets[intake.kind].append(p)
+                if i % 25 == 0 or i == len(paths):
+                    dlg.setValue(i)
+                    dlg.setLabelText(self.tr("Reading headers… {0} of {1}").format(i, len(paths)))
+                    QCoreApplication.processEvents()
+            dlg.close()
+            if cancelled:
+                b[SI.MASTER_DARK].clear()
+                b[SI.MASTER_FLAT].clear()
+                self.update_status("🛑 Add Directory cancelled: nothing was added.")
                 return
 
-        auto_session = self.settings.value("stacking/auto_session", True, type=bool)
+            unknown = buckets.pop(SI.UNKNOWN)
+            if unknown:
+                kind = default_type if default_type in SI.RAW_KINDS else self._ask_unknown_kind(unknown)
+                if kind in SI.RAW_KINDS:
+                    buckets[kind].extend(unknown)
+                else:
+                    b["skipped_unknown"].extend(unknown)
 
-        # Optional: only needed if you still use a precomputed session map for fast UI stamping
-        # Otherwise you can delete session_by_path entirely and let process_fits_header decide per-file.
-        session_by_path = self._auto_tag_sessions_for_paths(paths) if auto_session else {}
-
-        # ✅ NO manual "session name" prompt anymore.
-        # Manual mode uses the stored keyword (stacking/session_keyword) and derives NIGHT1/NIGHT2/...
-        self._ingest_paths_with_progress(
-            paths=paths,
-            tree=tree,
-            expected_type=expected_type,
-            title=self.tr("Adding {0} from Directory…").format(expected_type.title()),
-            manual_session_name=None,  # legacy param, safe to remove later
-        )
-
-        # ✅ If you keep this function, only use it for AUTO mode.
-        # In manual mode, your per-file logic already sets Session: NIGHT1/NIGHT2/etc.
-        if auto_session:
-            target_dict = self.flat_files if expected_type.upper() == "FLAT" else self.light_files
-            self._apply_session_tags_to_tree(tree=tree, target_dict=target_dict, session_by_path=session_by_path)
-
-        # As before…
-        if expected_type.upper() == "LIGHT":
-            busy = self._busy_progress(self.tr("Assigning best Master Dark/Flat…"))
+            self._intake_flush_masters()
+            if buckets[SI.DARK]:
+                self._ingest_paths_with_progress(
+                    buckets[SI.DARK], self.dark_tree, "DARK",
+                    self.tr("Adding Darks from Directory…"), headers=headers)
+            if buckets[SI.FLAT]:
+                self._ingest_paths_with_progress(
+                    buckets[SI.FLAT], self.flat_tree, "FLAT",
+                    self.tr("Adding Flats from Directory…"), headers=headers)
+                self.assign_best_master_dark()
+                self.rebuild_flat_tree()
+            lights = buckets[SI.LIGHT]
+            if lights and self._maybe_offer_new_stacking_dir(lights):
+                self._ingest_paths_with_progress(
+                    lights, self.light_tree, "LIGHT",
+                    self.tr("Adding Lights from Directory…"), headers=headers)
+                busy = self._busy_progress(self.tr("Assigning best Master Dark/Flat…"))
+                try:
+                    self.assign_best_master_files()
+                finally:
+                    busy.close()
+        finally:
             try:
-                self.assign_best_master_files()
-            finally:
-                busy.close()
-        elif expected_type.upper() == "FLAT":
-            self.assign_best_master_dark()
-            self.rebuild_flat_tree()
+                dlg.close()
+            except Exception:
+                pass
+            if owner:
+                b = self._intake_end()
+        if not cancelled:
+            self._show_intake_summary(b, anchor)
 
 
 
@@ -20892,7 +21985,25 @@ class StackingSuiteDialog(QDialog):
                 return path
         return candidates[0][1]
 
-    def _ingest_paths_with_progress(self, paths, tree, expected_type, title, manual_session_name=None):
+    def _ingest_paths_with_progress(self, paths, tree, expected_type, title, manual_session_name=None,
+                                    route_masters=False, headers=None):
+        """Add `paths` to `tree` as `expected_type` frames.
+
+        route_masters (every add the user makes, never a tree rebuild): masters
+        go to the master lists and finished stacks are left out, whichever
+        button brought them in (stacking_intake). headers: {path: header}
+        already read by the caller, so no file is read twice.
+        """
+        owner = self._intake_begin() if route_masters else False
+        try:
+            self._ingest_paths_loop(paths, tree, expected_type, title, manual_session_name,
+                                    route_masters, headers or {})
+        finally:
+            if owner:
+                self._intake_end()
+
+    def _ingest_paths_loop(self, paths, tree, expected_type, title, manual_session_name,
+                           route_masters, headers):
         # Reset per-batch missing-FILTER policy; keep _path_filter_override
         # accumulating across batches so the calibrated/master writers can find
         # a filter for any path ingested in this session.
@@ -20927,7 +22038,8 @@ class StackingSuiteDialog(QDialog):
 
                     self.process_fits_header(
                         path, tree, expected_type,
-                        manual_session_name=manual_session_name
+                        manual_session_name=manual_session_name,
+                        header=headers.get(path), route=route_masters,
                     )
                     added += 1
                 except Exception:
@@ -21014,7 +22126,8 @@ class StackingSuiteDialog(QDialog):
         """
         return re.sub(r"[^\w\s\-]", "_", name)
     
-    def process_fits_header(self, path, tree, expected_type, manual_session_name=None):
+    def process_fits_header(self, path, tree, expected_type, manual_session_name=None,
+                            header=None, route=False):
         try:
             expected_type_u = (expected_type or "").upper()
 
@@ -21023,9 +22136,21 @@ class StackingSuiteDialog(QDialog):
             if not hasattr(self, "session_tags") or self.session_tags is None:
                 self.session_tags = {}
 
-            header, ok = get_valid_header(path)
+            if header is not None:
+                ok = True
+            else:
+                header, ok = get_valid_header(path)
             if not ok or header is None:
                 raise RuntimeError("Header read failed")
+
+            # Masters go to the master lists and finished stacks are left out,
+            # whichever Add button brought them (stacking_intake). Not for the
+            # Image Integration list: those are calibrated lights on purpose.
+            if route and tree is not getattr(self, "reg_tree", None):
+                intake = SI.classify(path, header, self._guess_frame_type(header, path))
+                if intake.kind in SI.MASTER_KINDS or intake.kind in SI.LEFT_OUT:
+                    self._intake_note(path, intake)
+                    return
 
             # Record target name for the mixed-target guard
             if expected_type_u == "LIGHT":
@@ -21087,7 +22212,8 @@ class StackingSuiteDialog(QDialog):
                 elif cached == "redirect":
                     dst_tree = self._tree_for_type(actual_type)
                     if dst_tree is not None:
-                        self.process_fits_header(path, dst_tree, actual_type, manual_session_name=manual_session_name)
+                        self.process_fits_header(path, dst_tree, actual_type, manual_session_name=manual_session_name,
+                                                 header=header)
                         return
                 elif cached == "keep":
                     pass
@@ -21135,7 +22261,8 @@ class StackingSuiteDialog(QDialog):
                     if choice == "redirect":
                         dst_tree = self._tree_for_type(actual_type)
                         if dst_tree is not None:
-                            self.process_fits_header(path, dst_tree, actual_type, manual_session_name=manual_session_name)
+                            self.process_fits_header(path, dst_tree, actual_type, manual_session_name=manual_session_name,
+                                                     header=header)
                             return
 
             # --- Resolve session tag (auto vs keyword-driven) ---
@@ -21364,6 +22491,9 @@ class StackingSuiteDialog(QDialog):
                     pass
 
             self.update_status(f"✅ Added {os.path.basename(path)} as {expected_type_u}")
+            _b = getattr(self, "_intake_batch", None)
+            if _b is not None and expected_type_u in SI.RAW_KINDS:
+                _b["added"][expected_type_u] = _b["added"].get(expected_type_u, 0) + 1
             QApplication.processEvents()
 
         except Exception as e:
@@ -23556,14 +24686,21 @@ class StackingSuiteDialog(QDialog):
             corrections.append("Pedestal: False")
 
         if self.bias_checkbox.isChecked():
-            # Show file dialog to select a Master Bias
-            bias_file, _ = QFileDialog.getOpenFileName(self, self.tr("Select Master Bias Frame"), "", "FITS Files (*.fits *.fit)")
+            # Ask for a Master Bias once: ticking Cosmetic or Pedestal later
+            # runs this too and must not ask again.
+            bias_file = self.master_files.get("Bias")
+            if not (bias_file and os.path.exists(bias_file)):
+                bias_file, _ = QFileDialog.getOpenFileName(self, self.tr("Select Master Bias Frame"), "", "FITS Files (*.fits *.fit)")
             if bias_file:
                 self.master_files["Bias"] = bias_file  # ✅ Store bias path
                 corrections.append(f"Bias: {os.path.basename(bias_file)}")
             else:
                 self.bias_checkbox.setChecked(False)  # If no file selected, uncheck
                 return
+        else:
+            # Calibration subtracts master_files["Bias"] whenever it is set,
+            # so unticking has to drop it.
+            self.master_files.pop("Bias", None)
 
         # Update all rows
         for i in range(self.light_tree.topLevelItemCount()):
@@ -23696,8 +24833,14 @@ class StackingSuiteDialog(QDialog):
         if best:
             return best
 
+        # "Unknown (WxH)" is also the key of a master dark or bias with no
+        # exposure: never hand one of those back as a flat.
         fallback_key = f"{filter_name} ({image_size})"
-        return self.master_files.get(fallback_key)
+        fb = self.master_files.get(fallback_key)
+        if fb and (self._is_master_dark_path(fb)
+                   or self._master_kind_of_key(fallback_key, fb) != "flat"):
+            return None
+        return fb
 
     # --- key helpers (scoped to filter+exposure) ---------------------------------
     def _light_key(self, filter_name: str, exposure_text: str) -> str:
@@ -27520,7 +28663,17 @@ class StackingSuiteDialog(QDialog):
             scale = float(scale_txt.replace("x", "").strip())
         except Exception:
             scale = 1.0
-        cutoff = {1.0: 64, 2.0: 64, 3.0: 96}.get(scale, 64)
+        cutoff = PR.cfa_min_frames(scale)
+
+        # Already decided at the pre-run check (whose counts may group the
+        # frames a little differently): don't ask again.
+        pre = (getattr(self, "_prerun_decisions", None) or {}).get("cfa_thin")
+        if pre is not None:
+            self._cfa_for_this_run = bool(pre)
+            self.update_status(("ℹ️ CFA Drizzle kept despite low frame count (pre-run check)."
+                if pre else "⚠️ CFA Drizzle: low-count fallback → drizzling the debayered "
+                "frames for this run (pre-run check)."))
+            return True
 
         if worst >= cutoff:
             self._cfa_for_this_run = True   # keep raw CFA mapping
@@ -37426,6 +38579,12 @@ class StackingSuiteDialog(QDialog):
             worst_g = min(thin, key=thin.get)
             worst_n = thin[worst_g]
         except Exception:
+            return True
+
+        # Already shown by the pre-run check and run anyway: don't ask again.
+        if (getattr(self, "_prerun_decisions", None) or {}).get("esd_shallow") == "keep":
+            self.update_status(("⚠️ Keeping ESD on a {0}-frame group (accepted at the "
+                "pre-run check); expect very few rejections.").format(worst_n))
             return True
 
         if worst_n < _ESD_BLIND_FRAMES:

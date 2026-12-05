@@ -102,9 +102,17 @@ class NarrowbandNormalization(QWidget):
         self.osc1: np.ndarray | None = None   # (Ha/OIII)
         self.osc2: np.ndarray | None = None   # (SII/OIII)
 
-        # Track the source document so Apply writes back to the correct
-        # image even when channels were split from an OSC (colour) view.
-        self._source_doc = None
+        # Where Apply writes. A mapped-RGB import ties input and output to the
+        # imported view (_mapped_doc), and clicking another color view
+        # re-imports from it. Otherwise Apply writes to the active view
+        # (_active_doc, followed through currentDocumentChanged).
+        self._mapped_doc = None
+        self._mapped_scenario = None
+        self._active_doc = None
+        self._busy = False
+        self._full_res_job = False     # the running job is Apply/Push
+        self._follow_pending = False   # a re-import waiting for Apply/Push to finish
+        self._preview_after_job = False
 
         self._dim_mismatch_accepted = False
 
@@ -131,6 +139,28 @@ class NarrowbandNormalization(QWidget):
         self._build_ui()
         # Factory defaults for Reset (preview autostretch is view-only)
         self._factory = snapshot_controls(self, exclude=(self.chk_preview_autostretch,))
+
+        # Follow the active view. closeEvent disconnects, guarded by _follow_conn.
+        self._follow_conn = None
+        self._main = self._find_main_window()
+        self._active_doc = self._initial_active_doc()
+        if self._main is not None and hasattr(self._main, "currentDocumentChanged"):
+            try:
+                self._main.currentDocumentChanged.connect(self._on_active_doc_changed)
+                self._follow_conn = True
+            except Exception:
+                self._follow_conn = None
+        # Closing a view that isn't the active one changes no activation, so
+        # the "Apply writes to" label needs the close itself.
+        self._removed_dm = None
+        dm = self._get_doc_manager()
+        if dm is not None and hasattr(dm, "documentRemoved"):
+            try:
+                dm.documentRemoved.connect(self._on_doc_removed)
+                self._removed_dm = dm
+            except Exception:
+                self._removed_dm = None
+        self._refresh_target_label()
 
     def _reset_to_factory(self):
         """Every normalization setting back to its factory default. Loaded
@@ -209,6 +239,8 @@ class NarrowbandNormalization(QWidget):
         for b in (self.btn_clear, self.btn_preview, self.btn_apply, self.btn_push, self.btn_reset):
             b.setMinimumHeight(28)
             actv.addWidget(b)
+            if b is self.btn_apply:
+                actv.addWidget(self.lbl_apply_target)
         colB.addWidget(actions)
         colB.addStretch(1)
 
@@ -385,8 +417,13 @@ class NarrowbandNormalization(QWidget):
         self.btn_preview.setToolTip(self.tr(
             "Recompute the preview now. It also updates by itself whenever you change a setting."))
         self.btn_apply.setToolTip(self.tr(
-            "Run at full resolution and write the result into the view the channels were loaded "
-            "from (the first one, if several), or into the active image if they all came from files."))
+            "Run at full resolution and write the result into the view named below. After a "
+            "mapped view import that is the imported image, and clicking another color image "
+            "re-imports from it. Otherwise it is the active image."))
+        self.lbl_apply_target = QLabel("", self)
+        self.lbl_apply_target.setStyleSheet("color:#888; margin-left:4px;")
+        self.lbl_apply_target.setWordWrap(False)
+        self.lbl_apply_target.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.btn_push.setToolTip(self.tr(
             "Run at full resolution and open the result as a new image window."))
 
@@ -849,6 +886,12 @@ class NarrowbandNormalization(QWidget):
 
     def _schedule_preview(self):
         """Call this on ANY UI change that should recompute preview."""
+        if self._busy and self._full_res_job:
+            # Apply/Push is running: bumping the seq now would make _start_job
+            # drop its result (and leave the buttons disabled). Recompute the
+            # preview once it lands instead.
+            self._preview_after_job = True
+            return
         self._calc_seq += 1
         self.status.setText(self.tr("Updating preview..."))
         self._debounce.start()
@@ -907,6 +950,12 @@ class NarrowbandNormalization(QWidget):
         return cv2.resize(img, (nw, nh), interpolation=cv2.INTER_AREA)
 
     def _kick_preview_compute(self):
+        if self._busy and self._full_res_job:
+            # Apply/Push is running. A preview started now would supersede it
+            # (_start_job's seq gate drops the older result), so the Apply
+            # would silently never land. Run the preview once it's done.
+            self._preview_after_job = True
+            return
         # If nothing loaded, don't compute
         try:
             ha, oo, si = self._prepared_channels()
@@ -1257,9 +1306,10 @@ class NarrowbandNormalization(QWidget):
 
         img, header, bit_depth, is_mono, path, label, src_doc = out
 
-        # Track source document for apply-back (first loaded view wins)
-        if src_doc is not None and self._source_doc is None:
-            self._source_doc = src_doc
+        # A hand-loaded channel ends a mapped-view import: Apply writes to the
+        # active view again, and clicking views no longer re-imports.
+        self._mapped_doc = None
+        self._mapped_scenario = None
 
         # NB channels → mono; OSC → RGB
         if which in ("Ha", "OIII", "SII"):
@@ -1273,6 +1323,7 @@ class NarrowbandNormalization(QWidget):
         self._set_status_label(which, label)
         self.status.setText(self.tr("{0} loaded ({1}) shape={2}").format(which, self.tr("mono") if img.ndim==2 else 'RGB', img.shape))
 
+        self._refresh_target_label()
         self._schedule_preview()
 
     def _import_mapped_view(self, scenario: str):
@@ -1324,9 +1375,32 @@ class NarrowbandNormalization(QWidget):
             )
             return
 
-        rgb = self._as_float01(img)
+        self._set_mapped_source(doc, scenario)
+        # Make the imported view the active one too. Otherwise the next time
+        # the main window is activated, Qt re-reports whatever view was
+        # current, and the follow would re-import from that instead.
+        self._active_doc = doc
+        self._make_view_current(sw)
 
-        ha, oiii, sii = self._split_mapped_rgb(rgb, scenario)
+    def _make_view_current(self, view):
+        """Make view's subwindow the MDI's current one (no window activation:
+        with the main window inactive Qt just records it as current)."""
+        from PyQt6.QtWidgets import QMdiSubWindow
+        sub = view
+        while sub is not None and not isinstance(sub, QMdiSubWindow):
+            sub = sub.parentWidget()
+        mdi = getattr(self._main, "mdi", None)
+        if sub is None or mdi is None:
+            return
+        try:
+            mdi.setActiveSubWindow(sub)
+        except Exception:
+            pass
+
+    def _set_mapped_source(self, doc, scenario: str):
+        """Split a mapped RGB view into Ha/OIII/SII and make it Apply's target.
+        Used by the import buttons and by the active-view follow."""
+        ha, oiii, sii = self._split_mapped_rgb(self._as_float01(doc.image), scenario)
 
         # Store as mono float [0..1]
         self.ha = ha
@@ -1337,12 +1411,11 @@ class NarrowbandNormalization(QWidget):
         self.osc1 = None
         self.osc2 = None
 
-        # Track source document so Apply writes back to the correct view
-        # (not the temp split channels that only exist in memory)
-        self._source_doc = doc
+        # Input and output stay together: Apply writes back to this view.
+        self._mapped_doc = doc
+        self._mapped_scenario = scenario
 
         # Labels
-        src = f"From View: {choice}"
         if scenario == "HOO":
             self._set_status_label("Ha",   f"(Ha←R)")
             self._set_status_label("OIII", f"(OIII←G/B)")
@@ -1359,6 +1432,7 @@ class NarrowbandNormalization(QWidget):
             self._set_status_label("SII",  f"{map_txt}")
 
         self.status.setText(self.tr("Imported mapped {0} view → channels loaded.").format(scenario))
+        self._refresh_target_label()
         self._schedule_preview()
 
 
@@ -1581,6 +1655,15 @@ class NarrowbandNormalization(QWidget):
 
     # ---------------- Single Launch Job Function -----------------------
     def _set_busy(self, busy: bool, msg: str = ""):
+        self._busy = bool(busy)
+        if not busy:
+            # Work held back while Apply/Push ran (see _kick_preview_compute).
+            if self._follow_pending:
+                self._follow_pending = False
+                QTimer.singleShot(0, self._follow_mapped)
+            if self._preview_after_job:
+                self._preview_after_job = False
+                self._schedule_preview()
         # Optional UX: disable buttons while processing
         for w in (self.btn_preview, self.btn_apply, self.btn_push, self.btn_clear, self.btn_reset,
                   self.btn_ha, self.btn_oiii, self.btn_sii, self.btn_osc1, self.btn_osc2):
@@ -1645,6 +1728,7 @@ class NarrowbandNormalization(QWidget):
             self._safe_set_status(str(e))
             return
 
+        self._full_res_job = not downsample
         if downsample and s < 0.999:
             self._set_busy(True, self.tr("Computing preview… (downsample {0:.2f}×)").format(s))
         else:
@@ -1984,7 +2068,8 @@ class NarrowbandNormalization(QWidget):
     # ---------------- actions ----------------
     def _clear_channels(self):
         self.ha = self.oiii = self.sii = self.osc1 = self.osc2 = None
-        self._source_doc = None
+        self._mapped_doc = None
+        self._mapped_scenario = None
         self._dim_mismatch_accepted = False
         self.final = None
         self._base_pm = None
@@ -1992,29 +2077,96 @@ class NarrowbandNormalization(QWidget):
         for which in ("Ha", "OIII", "SII", "OSC1", "OSC2"):
             self._set_status_label(which, None)
         self.status.setText(self.tr("Cleared all loaded channels."))
+        self._refresh_target_label()
 
     def _resolve_target_doc(self):
         """
-        Return the document that "Apply to Current View" should write to.
-
-        Priority:
-          1. _source_doc  – the view the user loaded channels from (especially
-             important for OSC imports where the temp channel arrays are in
-             memory only).
-          2. mw.current_document()  – whatever is focused right now.
-          3. None  → caller falls back to Push.
+        Return the document that "Apply to Current View" should write to:
+        the mapped-import view while one is loaded (its channels are the
+        input, so writing them anywhere else would paste one image's result
+        over another), else the active view. None when that view is no longer
+        open; the caller then pushes a new view instead.
         """
-        # Try the source doc we tracked at load time
-        if self._source_doc is not None:
-            img = getattr(self._source_doc, "image", None)
-            if img is not None:
-                return self._source_doc
+        doc = self._mapped_doc if self._mapped_doc is not None else self._active_doc
+        if doc is None or getattr(doc, "image", None) is None:
+            return None
+        return doc if self._open_view_title(doc) is not None else None
 
-        mw = self._find_main_window()
-        doc = getattr(mw, "current_document", None)
-        if callable(doc):
-            doc = doc()
-        return doc
+    # ---------------- active-view follow ----------------
+    def _initial_active_doc(self):
+        """The active image view's document when the tool opens."""
+        try:
+            mdi = getattr(self._main, "mdi", None)
+            sw = mdi.currentSubWindow() if mdi is not None else None
+            doc = getattr(sw.widget(), "document", None) if sw is not None else None
+        except Exception:
+            doc = None
+        return doc if getattr(doc, "image", None) is not None else None
+
+    def _open_view_title(self, doc):
+        """Title of the open view showing doc, or None if none does. Closed
+        documents stay alive, so a reference alone doesn't mean it's open,
+        and a closing view can still be in the widget tree: its document
+        must also still be registered with the DocManager."""
+        if doc is None:
+            return None
+        try:
+            dm = self._get_doc_manager()
+            live = dm.all_documents() if dm is not None else None
+        except Exception:
+            live = None
+        for title, sw in self._list_open_views():
+            if getattr(sw, "document", None) is doc:
+                base = getattr(sw, "base_document", None)
+                if live is not None and base is not None and not any(base is d for d in live):
+                    return None
+                return title
+        return None
+
+    def _on_doc_removed(self, _doc):
+        if not getattr(self, "_memory_released", False):
+            self._refresh_target_label()
+
+    def _on_active_doc_changed(self, doc):
+        if getattr(self, "_memory_released", False):
+            return
+        if doc is not None and getattr(doc, "image", None) is not None:
+            self._active_doc = doc
+            self._follow_mapped()
+        self._refresh_target_label()
+
+    def _follow_mapped(self):
+        """After a mapped-RGB import, re-import from the active view when it is
+        a different color image, so preview and Apply move together. A mono
+        view leaves the import alone. Deferred while Apply/Push runs."""
+        if getattr(self, "_memory_released", False):
+            return
+        doc = self._active_doc
+        if self._mapped_doc is None or doc is None or doc is self._mapped_doc:
+            return
+        img = getattr(doc, "image", None)
+        if img is None or getattr(img, "ndim", 0) != 3 or img.shape[2] != 3:
+            return
+        if self._busy and self._full_res_job:
+            self._follow_pending = True
+            return
+        if self._open_view_title(doc) is None:
+            return
+        self._set_mapped_source(doc, self._mapped_scenario or self._scenario())
+
+    def _refresh_target_label(self):
+        lab = getattr(self, "lbl_apply_target", None)
+        if lab is None:
+            return
+        doc = self._resolve_target_doc()
+        title = self._open_view_title(doc) if doc is not None else None
+        if title is None:
+            lab.setText(self.tr("Apply writes to: no open image (opens a new view)"))
+            lab.setToolTip("")
+        else:
+            lab.setText(self.tr("Apply writes to: {0}").format(
+                self._elide_label_text(title, max_chars=40)))
+            lab.setToolTip(title)
 
     def _missing_channel_button(self):
         """The Load button of the first channel the current scenario still
@@ -2074,6 +2226,7 @@ class NarrowbandNormalization(QWidget):
                     doc.image = out2
 
                 self.status.setText(self.tr("Applied normalization to current view."))
+                self._refresh_target_label()
             except Exception as e:
                 print(f"[NBN] apply failed:\n{traceback.format_exc()}")
                 QMessageBox.critical(self, self.tr("Apply Error"), self.tr("Failed to apply:\n{0}").format(e))
@@ -2270,6 +2423,18 @@ class NarrowbandNormalization(QWidget):
         return super().eventFilter(obj, ev)
 
     def closeEvent(self, e):
+        try:
+            if self._follow_conn and hasattr(self._main, "currentDocumentChanged"):
+                self._main.currentDocumentChanged.disconnect(self._on_active_doc_changed)
+        except Exception:
+            pass
+        self._follow_conn = None
+        try:
+            if self._removed_dm is not None:
+                self._removed_dm.documentRemoved.disconnect(self._on_doc_removed)
+        except Exception:
+            pass
+        self._removed_dm = None
         # bump seq so any in-flight callbacks are ignored
         try:
             self._calc_seq += 1
@@ -2293,7 +2458,8 @@ class NarrowbandNormalization(QWidget):
         self._memory_released = True
 
         self.ha = self.oiii = self.sii = self.osc1 = self.osc2 = None
-        self._source_doc = None
+        self._mapped_doc = None
+        self._active_doc = None
         self.final = None
         self._base_pm = None
         self.doc_manager = None

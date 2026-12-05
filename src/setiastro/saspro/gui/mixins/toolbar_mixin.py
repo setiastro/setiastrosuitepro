@@ -1850,7 +1850,7 @@ class ToolbarMixin:
 
         self.act_gaia_database = QAction(QIcon(gaia_path), self.tr("Gaia Local Library..."), self)
         self.act_gaia_database.setObjectName("gaia_database")
-        self.act_gaia_database.setToolTip(self.tr("Manage Gaia DR3 XP spectral and astrometric library databases"))
+        self.act_gaia_database.setToolTip(self.tr("Manage the local Gaia XP spectral and astrometric libraries"))
         self.act_gaia_database.triggered.connect(self._open_gaia_database)
 
         self.act_convo = QAction(QIcon(convoicon_path), self.tr("Convolution / Deconvolution..."), self)
