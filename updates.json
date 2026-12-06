@@ -1,10 +1,10 @@
 {
-  "version": "2.2.0.post1",
+  "version": "2.2.1",
   "downloads": {
-      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/setiastrosuitepro_windows.zip",
-      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/SetiAstroSuitePro_macOS_Intel.dmg",
-      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/SetiAstroSuitePro_AppleSilicon.dmg",
-      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.0/SetiAstroSuitePro_linux.tar.xz"
+      "Windows": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/setiastrosuitepro_windows.zip",
+      "macOS_Intel": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/SetiAstroSuitePro_macOS_Intel.dmg",
+      "macOS_AppleSilicon": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/SetiAstroSuitePro_AppleSilicon.dmg",
+      "Linux": "https://github.com/setiastro/setiastrosuitepro/releases/download/V2.2.1/SetiAstroSuitePro_linux.tar.xz"
   },
-  "notes": "Seti Astro Suite Pro\n\nV2.2.0\nGaia DR4 is out and in SASpro. The Gaia Local Library installs 154.7 million XP spectra down to G 17 and 2.0 billion stars for astrometry, and DR3 tiers keep working, each with an Update button. What's In My Image gets a Star Spectra page that sets each star's cutout beside its Gaia XP spectrum, with sorting, a map, spectrum comparison and JPG/PNG export. Cosmic Clarity Sharpen, Denoise and Dark Star leave far fewer tile seams, and aberration correction no longer puts bright blocks over dark nebulae. The Stacking Suite sorts frames and masters where they belong, checks your settings before each run, and has re-laid-out tabs. The AAVSO export transforms colour photometry to standard B, V and R, projects keep their plate solutions when reopened and count images as they open and save, Levels draws its curve over the histogram, and RC-Astro NoiseXTerminator's Frequency mode works again. Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
+  "notes": "Seti Astro Suite Pro\n\nV2.2.1\nThe Planetary Stacker is now one window, and it stacks better: the alignment-point warp worked backwards, planet derotation did nothing, and a Best N reference was averaged without aligning it first. Mosaic Master builds one mosaic per filter and catches broken plate solutions. You can drag an image's ⧉ tab onto the image fields of 24 tools. Variable Stars & Exoplanets debayers raw colour subs for transformed B, V and R, and checks that a transformation helps before using it. The AI models and GPU runtime can move to another drive from Preferences. Also fixed: Gaia downloads to a network drive, Stellar Register on bottom-up FITS, master builds that crashed on one odd-sized frame, and stars from a Gaia DR4 library labelled \"Gaia DR3\". Full release notes: https://github.com/setiastro/setiastrosuitepro/releases"
 }
