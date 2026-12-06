@@ -13,6 +13,11 @@ Authenticode-sign the Windows build with the Certum code-signing certificate.
         self-copies it starts from, and the uninstaller. build_installer.cmd
         hands it to ISCC with /S.
 
+    python ops\sign_windows.py --check
+        Makes one test signature with the cloud key and waits until that works.
+        build_installer.cmd runs this FIRST, so a logged-out SimplySign shows
+        its login window at the start of the build instead of 15 minutes in.
+
 Why: Windows 11 Smart App Control blocks unsigned exe/dll/pyd files and the
 installer's unsigned temp copy outright (error 4551), with no user override.
 
@@ -36,6 +41,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 CERT_SUBJECT = "Open Source Developer Franklin Marek"
+KSP_NAME = "SimplySign KSP"     # CNG provider that holds the cloud key
 TIMESTAMP_URL = "http://time.certum.pl"
 SIGN_EXTS = (".exe", ".dll", ".pyd")
 
@@ -184,6 +190,162 @@ def sign_files(signtool, files, label):
     return True
 
 
+def hx(status):
+    return "0x%08X" % (status & 0xFFFFFFFF)
+
+
+def key_test():
+    """One end-to-end test of the cloud key: find the certificate, open its
+    private key and sign a dummy SHA-256 digest with it. When SimplySign is
+    logged out, opening the key makes SimplySign Desktop show its login window
+    (its ShowLoginDialogOnAppRequest setting) and this call waits for it.
+    Returns (state, message): state is "ok", "login" or "fatal"."""
+    import ctypes
+    import hashlib
+    from ctypes import wintypes as wt
+
+    ncrypt = ctypes.WinDLL("ncrypt.dll")
+    ncrypt.NCryptOpenStorageProvider.argtypes = [ctypes.POINTER(ctypes.c_size_t), wt.LPCWSTR, wt.DWORD]
+    ncrypt.NCryptOpenStorageProvider.restype = ctypes.c_long
+    ncrypt.NCryptFreeObject.argtypes = [ctypes.c_size_t]
+    ncrypt.NCryptFreeObject.restype = ctypes.c_long
+    ncrypt.NCryptSignHash.argtypes = [ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p, wt.DWORD,
+                                      ctypes.c_void_p, wt.DWORD, ctypes.POINTER(wt.DWORD), wt.DWORD]
+    ncrypt.NCryptSignHash.restype = ctypes.c_long
+
+    prov = ctypes.c_size_t(0)
+    st = ncrypt.NCryptOpenStorageProvider(ctypes.byref(prov), KSP_NAME, 0)
+    if st != 0:
+        return "fatal", (
+            f"[sign] Windows has no '{KSP_NAME}' key provider ({hx(st)}). SimplySign's\n"
+            "[sign] installer fails to register it; from an ADMIN prompt run\n"
+            "[sign]     python ops\\register_simplysign_ksp.py")
+    ncrypt.NCryptFreeObject(prov)
+
+    class CERT_CONTEXT(ctypes.Structure):
+        _fields_ = [("dwCertEncodingType", wt.DWORD), ("pbCertEncoded", ctypes.c_void_p),
+                    ("cbCertEncoded", wt.DWORD), ("pCertInfo", ctypes.c_void_p),
+                    ("hCertStore", ctypes.c_void_p)]
+
+    PCCERT = ctypes.POINTER(CERT_CONTEXT)
+    crypt32 = ctypes.WinDLL("crypt32.dll", use_last_error=True)
+    crypt32.CertOpenSystemStoreW.argtypes = [ctypes.c_void_p, wt.LPCWSTR]
+    crypt32.CertOpenSystemStoreW.restype = ctypes.c_void_p
+    crypt32.CertFindCertificateInStore.argtypes = [ctypes.c_void_p, wt.DWORD, wt.DWORD, wt.DWORD,
+                                                   wt.LPCWSTR, PCCERT]
+    crypt32.CertFindCertificateInStore.restype = PCCERT
+    crypt32.CertVerifyTimeValidity.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    crypt32.CertVerifyTimeValidity.restype = ctypes.c_long
+    crypt32.CertFreeCertificateContext.argtypes = [PCCERT]
+    crypt32.CertCloseStore.argtypes = [ctypes.c_void_p, wt.DWORD]
+    crypt32.CryptAcquireCertificatePrivateKey.argtypes = [
+        PCCERT, wt.DWORD, ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t),
+        ctypes.POINTER(wt.DWORD), ctypes.POINTER(wt.BOOL)]
+    crypt32.CryptAcquireCertificatePrivateKey.restype = wt.BOOL
+
+    store = crypt32.CertOpenSystemStoreW(None, "MY")
+    if not store:
+        return "fatal", "[sign] Cannot open your personal certificate store (CurrentUser\\My)."
+    cert = None
+    try:
+        # CERT_FIND_SUBJECT_STR; each call frees the context passed back in.
+        cur = crypt32.CertFindCertificateInStore(store, 0x10001, 0, 0x00080007, CERT_SUBJECT, None)
+        while cur:
+            if crypt32.CertVerifyTimeValidity(None, cur.contents.pCertInfo) == 0:
+                cert = cur
+                break
+            cur = crypt32.CertFindCertificateInStore(store, 0x10001, 0, 0x00080007, CERT_SUBJECT, cur)
+        if cert is None:
+            return "login", (f"No valid '{CERT_SUBJECT}' certificate in your store. Logging in to\n"
+                             "[sign] SimplySign registers it; if it expired, renew it at Certum first.")
+
+        key = ctypes.c_size_t(0)
+        spec = wt.DWORD(0)
+        caller_frees = wt.BOOL(0)
+        # CRYPT_ACQUIRE_ONLY_NCRYPT_KEY_FLAG. No silent flag: when logged out
+        # we WANT SimplySign's login window, here at the start of the build.
+        if not crypt32.CryptAcquireCertificatePrivateKey(cert, 0x40000, None, ctypes.byref(key),
+                                                         ctypes.byref(spec), ctypes.byref(caller_frees)):
+            return "login", (f"SimplySign did not open the key ({hx(ctypes.get_last_error())}): "
+                             "the login was cancelled or timed out.")
+        try:
+            class BCRYPT_PKCS1_PADDING_INFO(ctypes.Structure):
+                _fields_ = [("pszAlgId", wt.LPCWSTR)]
+
+            pad = BCRYPT_PKCS1_PADDING_INFO("SHA256")
+            digest = (ctypes.c_ubyte * 32).from_buffer_copy(hashlib.sha256(b"SASpro signing check").digest())
+            sig = (ctypes.c_ubyte * 1024)()
+            n = wt.DWORD(0)
+            st = ncrypt.NCryptSignHash(key, ctypes.byref(pad), digest, 32, sig, len(sig),
+                                       ctypes.byref(n), 0x2)   # BCRYPT_PAD_PKCS1
+            if st != 0 or n.value == 0:
+                return "login", f"The test signature failed ({hx(st)})."
+        finally:
+            if caller_frees.value:
+                ncrypt.NCryptFreeObject(key)
+        return "ok", ""
+    finally:
+        if cert:
+            crypt32.CertFreeCertificateContext(cert)
+        crypt32.CertCloseStore(store, 0)
+
+
+WAIT_BANNER = """\
+[sign] ============================================================
+[sign]  SimplySign is NOT logged in - log in now.
+[sign]  Its login window should be open (check the taskbar if it is
+[sign]  hidden): email + 6-digit code from the phone app.
+[sign]  The build carries on by itself once you are logged in.
+[sign] ============================================================"""
+
+
+def beep():
+    try:
+        import winsound
+        winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+    except Exception:
+        print("\a", end="", flush=True)
+
+
+def ensure_logged_in():
+    """Block until the cloud key signs, so a logged-out SimplySign gets ONE
+    login window with time to answer it (not 8 parallel signtools racing it).
+    True when ready; False on a fatal problem, Ctrl+C or no console to ask."""
+    while True:
+        log("[sign] Checking the SimplySign login (one test signature)...")
+        t0 = time.perf_counter()
+        result = {}
+
+        def run():
+            try:
+                result["r"] = key_test()
+            except Exception as e:   # a ctypes/DLL failure must not hang the wait below
+                result["r"] = ("fatal", f"[sign] The SimplySign check crashed: {e!r}")
+
+        worker = threading.Thread(target=run, daemon=True)
+        worker.start()
+        worker.join(4)
+        if worker.is_alive():           # the key open is waiting on the login window
+            beep()
+            log(WAIT_BANNER)
+            while worker.is_alive():
+                worker.join(0.5)        # short joins so Ctrl+C still gets through
+        state, msg = result["r"]
+        if state == "ok":
+            log(f"[sign] SimplySign is logged in; the key signs ({time.perf_counter() - t0:.1f} s).")
+            return True
+        if state == "fatal":
+            log(msg)
+            return False
+        beep()
+        log(f"[sign] Not ready: {msg}")
+        log("[sign] Log in to SimplySign Desktop (tray icon -> Connect to SimplySign),")
+        try:
+            input("[sign] then press Enter to check again, or Ctrl+C to stop... ")
+        except EOFError:
+            return False
+
+
 def sign_tree(signtool, root):
     if not os.path.isdir(root):
         sys.exit(f"[sign] folder not found: {root}")
@@ -206,6 +368,9 @@ def sign_tree(signtool, root):
     log(f"[sign] {root}: {len(todo)} to sign, {vendor} already signed (kept as is)")
     if not todo:
         return True
+    # The login was checked when the build started, but the build takes a while.
+    if not ensure_logged_in():
+        return False
     if not sign_files(signtool, todo, os.path.basename(os.path.normpath(root))):
         return False
     left = [p for p in todo if not has_signature(p)]
@@ -220,15 +385,23 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", nargs="?", help="sign every unsigned binary under this folder")
     ap.add_argument("--file", help="sign this one file unconditionally (Inno Setup SignTool)")
+    ap.add_argument("--check", action="store_true",
+                    help="wait until SimplySign is logged in and the key signs (build start)")
     a = ap.parse_args()
-    if bool(a.folder) == bool(a.file):
-        ap.error("give either a folder or --file <path>")
+    if sum(map(bool, (a.folder, a.file, a.check))) != 1:
+        ap.error("give one of: a folder, --file <path>, --check")
 
-    signtool = find_signtool()
-    if a.file:
-        ok = sign_files(signtool, [os.path.abspath(a.file)], os.path.basename(a.file))
-    else:
-        ok = sign_tree(signtool, a.folder)
+    signtool = find_signtool()   # in --check too: a missing signtool should fail at the start
+    try:
+        if a.check:
+            ok = ensure_logged_in()
+        elif a.file:
+            ok = sign_files(signtool, [os.path.abspath(a.file)], os.path.basename(a.file))
+        else:
+            ok = sign_tree(signtool, a.folder)
+    except KeyboardInterrupt:
+        log("[sign] Stopped (Ctrl+C).")
+        ok = False
     sys.exit(0 if ok else 1)
 
 

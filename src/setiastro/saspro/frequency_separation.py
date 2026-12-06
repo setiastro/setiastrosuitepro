@@ -167,6 +167,7 @@ from setiastro.saspro.thread_keeper import start_owned_thread, thread_running
 from setiastro.saspro.widgets.factory_reset import snapshot_controls, restore_controls
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_view_drop
 
 # ---------------------------- Display helpers ----------------------------
 
@@ -1117,6 +1118,18 @@ class FrequencySeperationTab(QWidget):
         right_host = QWidget(self); right_host.setLayout(right)
         main.addWidget(right_host, 1)
 
+        # A view dragged by its ⧉ tab: onto Load Source Image or the name above
+        # it, it becomes the source; onto Load LF/HF (View) or that preview, it
+        # replaces the layer. The pickers list full images, so a Preview tab
+        # gives its full image.
+        for w in (self.btn_load_source, self.fileLabel):
+            install_view_drop(w, lambda dv: self._load_source_from_doc(dv.base))
+        for which, widgets in (("LF", (self.btn_load_lf_view, self.scrollLF, self.labelLF)),
+                               ("HF", (self.btn_load_hf_view, self.scrollHF, self.labelHF))):
+            for w in widgets:
+                install_view_drop(
+                    w, lambda dv, which=which: self._load_component_from_doc(which, dv.base))
+
     def _try_autoload_active(self) -> bool:
         # 1) DocManager paths
         dm = self.doc_manager
@@ -1360,6 +1373,11 @@ class FrequencySeperationTab(QWidget):
         doc = self._select_document_via_dropdown(which)
         if not doc:
             return
+        self._load_component_from_doc(which, doc)
+
+    def _load_component_from_doc(self, which: str, doc):
+        """Replace the HF or LF layer with an open document's image: the
+        Load HF/LF (View) choice, or a view dropped on that button or preview."""
         arr = self._image_from_doc(doc)
         if arr is None:
             return
@@ -1400,6 +1418,11 @@ class FrequencySeperationTab(QWidget):
         doc = self._select_document_via_dropdown("Source")
         if not doc:
             return
+        self._load_source_from_doc(doc)
+
+    def _load_source_from_doc(self, doc):
+        """Make an open document the source image and split it: the Load
+        Source Image choice, or a view dropped on that button or the name."""
         arr = self._image_from_doc(doc)
         if arr is None:
             return

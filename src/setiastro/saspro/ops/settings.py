@@ -53,6 +53,10 @@ from setiastro.saspro.widgets.action_prompt import Action, ask_action
 MINORBODY_DB_PATH_KEY = "wimi/minorbody_db_path"
 MINORBODY_DATA_DIR_KEY = "wimi/minorbody_data_dir"
 
+# The GPU runtime was moved this session (its new folder). The old one stays
+# in use until SASpro restarts, so Install/Repair and a second move wait.
+_RUNTIME_MOVED_TO: str | None = None
+
 
 def minorbody_data_dir(settings: "QSettings | None" = None) -> Path:
     """
@@ -737,9 +741,30 @@ class SettingsDialog(QDialog):
         accel_row_pref.addWidget(self.cb_accel_pref, 1)
         accel_row_pref.addWidget(self.install_accel_btn)
 
+        # Where the runtime lives (it is several GB: users short of space on
+        # the system drive move it)
+        self.lbl_runtime_location = QLabel()
+        self.lbl_runtime_location.setStyleSheet("color:#888;")
+        self.lbl_runtime_location.setWordWrap(True)
+        self.lbl_runtime_location.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.btn_runtime_folder = QPushButton(self.tr("Change Folder…"))
+        self.btn_runtime_folder.clicked.connect(self._runtime_change_folder_clicked)
+        self.btn_runtime_default = QPushButton(self.tr("Use Default Folder"))
+        self.btn_runtime_default.setToolTip(self.tr(
+            "Move the hardware acceleration runtime back to SASpro's own data folder."))
+        self.btn_runtime_default.clicked.connect(self._runtime_use_default_clicked)
+        accel_row_loc = QHBoxLayout()
+        accel_row_loc.setContentsMargins(0, 0, 0, 0)
+        accel_row_loc.addWidget(self.btn_runtime_folder)
+        accel_row_loc.addWidget(self.btn_runtime_default)
+        accel_row_loc.addStretch(1)
+
         accel_box.addLayout(accel_row_top)
         accel_box.addWidget(self.accel_deps_label)
         accel_box.addLayout(accel_row_pref)
+        accel_box.addWidget(self.lbl_runtime_location)
+        accel_box.addLayout(accel_row_loc)
+        self._refresh_runtime_location()
 
         w_accel = QWidget()
         w_accel.setLayout(accel_box)
@@ -789,8 +814,26 @@ class SettingsDialog(QDialog):
         row_models_bottom.addWidget(self.btn_models_install_zip)
         row_models_bottom.addStretch(1)
 
+        # Folder row: where the models live (e.g. a bigger drive, or a folder
+        # that already holds them)
+        self.btn_models_folder = QPushButton(self.tr("Change Folder…"))
+        self.btn_models_folder.setToolTip(self.tr(
+            "Keep the AI models in another folder, for example on a drive with more space, or use "
+            "a folder that already holds them. Models already installed can move there too."))
+        self.btn_models_folder.clicked.connect(self._models_change_folder_clicked)
+        self.btn_models_default = QPushButton(self.tr("Use Default Folder"))
+        self.btn_models_default.setToolTip(self.tr(
+            "Go back to keeping the AI models in SASpro's own data folder."))
+        self.btn_models_default.clicked.connect(self._models_use_default_clicked)
+        row_models_folder = QHBoxLayout()
+        row_models_folder.setContentsMargins(0, 0, 0, 0)
+        row_models_folder.addWidget(self.btn_models_folder)
+        row_models_folder.addWidget(self.btn_models_default)
+        row_models_folder.addStretch(1)
+
         models_box.addLayout(row_models_top)
         models_box.addLayout(row_models_bottom)
+        models_box.addLayout(row_models_folder)
 
         w_models = QWidget()
         w_models.setLayout(models_box)
@@ -1644,14 +1687,32 @@ class SettingsDialog(QDialog):
         self._models_thread.start()
 
     def _refresh_models_status(self):
-        from setiastro.saspro.model_manager import read_installed_manifest, models_root
+        from setiastro.saspro.model_manager import (
+            read_installed_manifest, models_root, models_root_is_custom, core_model_count,
+        )
         import os
 
         m = read_installed_manifest()
         models_dir = models_root()
+        custom = models_root_is_custom()
+        btn_default = getattr(self, "btn_models_default", None)
+        if btn_default is not None:
+            btn_default.setVisible(custom)
+        loc = (self.tr("Location: {0} (your folder)") if custom
+               else self.tr("Location: {0}")).format(models_dir)
 
-        if not m:
-            self.lbl_models_status.setText(self.tr("Status: not installed"))
+        if custom and not os.path.isdir(models_dir):
+            self.lbl_models_status.setText("\n".join([
+                self.tr("Status: folder not found (is its drive connected?)"), loc]))
+            return
+
+        have, need = core_model_count(models_dir)
+        if have == 0:
+            self.lbl_models_status.setText("\n".join([self.tr("Status: not installed"), loc]))
+            return
+        if have < need:
+            self.lbl_models_status.setText("\n".join([
+                self.tr("Status: incomplete ({0} of {1} core model files)").format(have, need), loc]))
             return
 
         src = (m.get("source") or "").strip()
@@ -1669,10 +1730,7 @@ class SettingsDialog(QDialog):
             "manual_zip": "Manual ZIP",
         }.get(src, src or "Unknown")
 
-        lines = [
-            self.tr("Status: installed"),
-            self.tr("Location: {0}").format(models_dir),
-        ]
+        lines = [self.tr("Status: installed"), loc]
 
         if ref:
             lines.append(self.tr("Source: {0}").format(src_label))
@@ -1717,6 +1775,429 @@ class SettingsDialog(QDialog):
 
         self.lbl_models_status.setText("\n".join(lines))
         self.lbl_models_status.setStyleSheet("color:#888;")
+
+    # ---- AI models folder: Change Folder… / Use Default Folder ----
+    @staticmethod
+    def _size_text(n: int | None) -> str:
+        if n is None:
+            return "?"
+        x = float(n)
+        for unit in ("B", "KB", "MB", "GB"):
+            if x < 1024:
+                return f"{x:.0f} {unit}" if unit in ("B", "KB") else f"{x:.1f} {unit}"
+            x /= 1024
+        return f"{x:.1f} TB"
+
+    def _models_buttons_enabled(self, on: bool):
+        for name in ("btn_models_update", "btn_models_install_zip",
+                     "btn_models_folder", "btn_models_default"):
+            b = getattr(self, name, None)
+            if b is not None:
+                b.setEnabled(on)
+
+    def _models_change_folder_clicked(self):
+        if self._setup_is_installing("models"):
+            return
+        from setiastro.saspro.model_manager import models_root, find_models_folder
+        picked = QFileDialog.getExistingDirectory(
+            self, self.tr("Choose a Folder for the AI Models"), models_root())
+        if not picked:
+            return
+        self._models_switch_to(find_models_folder(picked), to_default=False)
+
+    def _models_use_default_clicked(self):
+        if self._setup_is_installing("models"):
+            return
+        from setiastro.saspro.model_manager import default_models_root
+        self._models_switch_to(Path(default_models_root()), to_default=True)
+
+    def _models_switched_message(self, new: Path) -> str:
+        from setiastro.saspro.model_manager import core_model_count
+        msg = self.tr("SASpro now keeps the AI models in {0}.").format(new)
+        have, need = core_model_count(new)
+        if have < need:
+            msg += "\n\n" + self.tr(
+                "That folder does not hold all the Cosmic Clarity models yet. Click "
+                "Download/Update Models… to install them there.")
+        return msg
+
+    def _models_switch_to(self, new: Path, *, to_default: bool):
+        """Point SASpro at another models folder, offering to move the models
+        already installed. The move copies first, switches only once every
+        file is across, then deletes the old copies."""
+        from PyQt6.QtWidgets import QMessageBox
+        from setiastro.saspro import model_manager as mm
+        from setiastro.saspro.data_locations import (
+            same_folder, same_or_nested, folder_is_writable, free_bytes,
+        )
+        title = self.tr("AI Models Folder")
+        cur, new = Path(mm.models_root()), Path(new)
+        target = None if to_default else new
+
+        if same_folder(cur, new):
+            QMessageBox.information(self, title, self.tr(
+                "SASpro already keeps the AI models in this folder."))
+            return
+        if same_or_nested(cur, new):
+            QMessageBox.warning(self, title, self.tr(
+                "Choose a folder that is not inside the current models folder and does not "
+                "contain it.\n\nCurrent folder: {0}").format(cur))
+            return
+        if not folder_is_writable(new):
+            QMessageBox.warning(self, title, self.tr(
+                "SASpro cannot write to {0}. Choose another folder, or check its "
+                "permissions.").format(new))
+            return
+
+        plan = mm.plan_models_move(cur, new)
+        n_old = len(plan["copy"]) + len(plan["dup"]) + len(plan["conflict"])
+        if n_old == 0:
+            # Nothing installed in the current folder: just switch.
+            mm.set_models_root(target)
+            self._refresh_models_status()
+            QMessageBox.information(self, title, self._models_switched_message(new))
+            return
+
+        size = self._size_text(plan["copy_bytes"])
+        free = free_bytes(new)
+        room = free is None or free > plan["copy_bytes"] + 200 * 1024 * 1024
+        details = [self.tr("From: {0}").format(cur), self.tr("To: {0}").format(new),
+                   self.tr("Files to copy: {0} ({1})").format(len(plan["copy"]), size)]
+        if plan["dup"]:
+            details.append(self.tr("Files the new folder already has (they will be deleted from "
+                                   "the old folder, not copied): {0}").format(len(plan["dup"])))
+        if plan["conflict"]:
+            details.append(self.tr("Files that differ from the copies in the new folder (the new "
+                                   "folder's copies are used, the old ones stay where they "
+                                   "are): {0}").format(len(plan["conflict"])))
+        if not room:
+            details.append(self.tr("Free space in the new folder: {0}, not enough to copy "
+                                   "{1}").format(self._size_text(free), size))
+
+        actions = []
+        if room:
+            actions.append(Action(
+                "move", self.tr("Move the Models There"), "recommended",
+                self.tr("Copies the models to the new folder, switches to it, then deletes them "
+                        "from the old one. Nothing is deleted unless every file copies.")))
+        actions.append(Action(
+            "use", self.tr("Switch Without Moving"), "advanced",
+            self.tr("Switches to the new folder without copying anything. The models in the "
+                    "old folder stay where they are.")))
+        choice = ask_action(
+            self, title,
+            self.tr("The models already installed can move to the new folder too, so "
+                    "they are not kept twice."),
+            actions, details="\n".join(details), icon="question")
+        if choice == "use":
+            mm.set_models_root(target)
+            self._refresh_models_status()
+            QMessageBox.information(self, title, self._models_switched_message(new))
+        elif choice == "move":
+            self._models_move_start(cur, new, plan, target)
+
+    def _models_move_start(self, cur: Path, new: Path, plan: dict, target):
+        from setiastro.saspro.model_workers import ModelsMoveWorker
+        self._models_buttons_enabled(False)
+        pd = QProgressDialog(self.tr("Preparing…"), self.tr("Cancel"), 0, 0, self)
+        pd.setWindowTitle(self.tr("Moving AI Models"))
+        pd.setWindowModality(Qt.WindowModality.ApplicationModal)
+        pd.setAutoClose(False)
+        pd.setAutoReset(False)
+        pd.setMinimumDuration(0)
+        pd.setMinimumWidth(480)
+        pd.show()
+
+        th = QThread()                     # parent=None, as SASpro's workers are
+        wk = ModelsMoveWorker(plan)
+        wk.moveToThread(th)
+        self._models_move_thread, self._models_move_worker = th, wk
+        th.started.connect(wk.run, Qt.ConnectionType.QueuedConnection)
+        wk.progress.connect(pd.setLabelText, Qt.ConnectionType.QueuedConnection)
+        pd.canceled.connect(lambda: th.requestInterruption())
+
+        def _done(ok: bool, msg: str):
+            pd.reset()
+            pd.deleteLater()
+            th.quit()
+            th.wait()
+            self._models_move_thread = self._models_move_worker = None
+            self._models_buttons_enabled(True)
+            self._models_move_finished(ok, msg, cur, new, plan, target)
+
+        wk.finished.connect(_done, Qt.ConnectionType.QueuedConnection)
+        th.finished.connect(wk.deleteLater)
+        th.finished.connect(th.deleteLater)
+        th.start()
+
+    def _models_move_finished(self, ok: bool, msg: str, cur: Path, new: Path, plan: dict, target):
+        from PyQt6.QtWidgets import QMessageBox
+        from setiastro.saspro import model_manager as mm
+        title = self.tr("AI Models Folder")
+        if not ok:
+            if "cancel" in msg.lower():
+                QMessageBox.information(self, title, self.tr(
+                    "Move cancelled. Nothing changed: the models are still in {0}.").format(cur))
+            else:
+                QMessageBox.warning(self, title, self.tr(
+                    "The models could not be copied: {0}\n\nNothing changed: SASpro still "
+                    "uses {1}.").format(msg, cur))
+            return
+        mm.set_models_root(target)
+        n_paths = self._retarget_stored_model_paths(cur, new)
+        failed = mm.delete_moved_models(plan, cur)
+        print(f"[Models] moved to {new}: {len(plan['copy'])} copied, {len(plan['dup'])} "
+              f"already there, {len(plan['conflict'])} left in {cur}; "
+              f"{n_paths} saved paths updated; {len(failed)} could not be deleted")
+        self._refresh_models_status()
+        lines = [self.tr("Moved the AI models to {0}.").format(new)]
+        if plan["conflict"]:
+            lines.append(self.tr(
+                "Files that differ from the copies already in the new folder: {0}. SASpro uses "
+                "the new folder's copies; the old ones are still in {1}.").format(
+                    len(plan["conflict"]), cur))
+        if failed:
+            lines.append(self.tr(
+                "Files that could not be deleted from the old folder, perhaps because they are "
+                "in use: {0}. You can delete them yourself from {1}.").format(len(failed), cur))
+        QMessageBox.information(self, title, "\n\n".join(lines))
+
+    def _retarget_stored_model_paths(self, old: Path, new: Path) -> int:
+        """Saved settings that name a file in the old models folder (the SyQon
+        installs remember theirs) now name the same file in the new one."""
+        old_n = os.path.normcase(os.path.abspath(str(old))).rstrip("\\/") + os.sep
+        n = 0
+        for k in self.settings.allKeys():
+            v = self.settings.value(k)
+            if not isinstance(v, str) or not os.path.isabs(v):
+                continue
+            full = os.path.abspath(v)
+            if os.path.normcase(full).startswith(old_n):
+                self.settings.setValue(k, str(Path(new) / full[len(old_n):]))
+                n += 1
+        if n:
+            self.settings.sync()
+        return n
+
+    # ---- GPU runtime folder: Change Folder… / Use Default Folder ----
+    def _refresh_runtime_location(self):
+        from setiastro.saspro.runtime_torch import _runtime_base_dir
+        from setiastro.saspro.data_locations import get_location, RUNTIME
+        env = (os.getenv("SASPRO_RUNTIME_DIR") or "").strip()
+        custom = bool(get_location(RUNTIME))
+        if _RUNTIME_MOVED_TO:
+            text = self.tr("Runtime folder: {0} (moved: restart SASpro to use it)").format(
+                _RUNTIME_MOVED_TO)
+        elif env:
+            text = self.tr("Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)").format(
+                _runtime_base_dir())
+        elif custom:
+            text = self.tr("Runtime folder: {0} (your folder)").format(_runtime_base_dir())
+        else:
+            text = self.tr("Runtime folder: {0}").format(_runtime_base_dir())
+        self.lbl_runtime_location.setText(text)
+        self.btn_runtime_folder.setEnabled(not env and not _RUNTIME_MOVED_TO)
+        self.btn_runtime_default.setEnabled(not env and not _RUNTIME_MOVED_TO)
+        self.btn_runtime_default.setVisible(custom and not env)
+        if env:
+            self.btn_runtime_folder.setToolTip(self.tr(
+                "The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to "
+                "choose a folder here."))
+        elif _RUNTIME_MOVED_TO:
+            self.btn_runtime_folder.setToolTip(self.tr(
+                "The runtime was moved. Restart SASpro before moving it again."))
+        else:
+            self.btn_runtime_folder.setToolTip(self.tr(
+                "Move the hardware acceleration runtime (PyTorch, several GB) to another folder, "
+                "for example on a drive with more space. It is used from the next start."))
+        if _RUNTIME_MOVED_TO:
+            self.install_accel_btn.setEnabled(False)
+
+    def _runtime_change_folder_clicked(self):
+        if self._setup_is_installing("accel"):
+            return
+        from setiastro.saspro.runtime_torch import _runtime_base_dir
+        picked = QFileDialog.getExistingDirectory(
+            self, self.tr("Choose a Folder for the Hardware Acceleration Runtime"),
+            str(_runtime_base_dir().parent))
+        if not picked:
+            return
+        new = Path(picked)
+        try:
+            # SASpro's py3*/ folders need a folder of their own: in a folder
+            # that holds other things, make one.
+            if new.is_dir() and any(new.iterdir()) and not self._runtime_holds_runtime(new):
+                new = new / "SASpro Runtime"
+        except OSError:
+            pass
+        self._runtime_switch_to(new, to_default=False)
+
+    def _runtime_use_default_clicked(self):
+        if self._setup_is_installing("accel"):
+            return
+        from setiastro.saspro.data_locations import default_runtime_base
+        self._runtime_switch_to(default_runtime_base(), to_default=True)
+
+    @staticmethod
+    def _runtime_holds_runtime(folder: Path) -> bool:
+        from setiastro.saspro.data_locations import runtime_tags
+        return bool(runtime_tags(folder))
+
+    def _runtime_switch_to(self, new: Path, *, to_default: bool):
+        """Copy the runtime to `new`, check it runs there, and use it from the
+        next start. The copy in use is not touched; it is deleted on the
+        start after the switch (data_locations.cleanup_pending_runtime)."""
+        from PyQt6.QtWidgets import QMessageBox
+        from setiastro.saspro.runtime_torch import _runtime_base_dir
+        from setiastro.saspro.model_manager import models_root_is_custom
+        from setiastro.saspro.data_locations import (
+            same_folder, same_or_nested, folder_is_writable, free_bytes, runtime_tags, tree_size,
+        )
+        title = self.tr("Hardware Acceleration Runtime")
+        if _RUNTIME_MOVED_TO or os.getenv("SASPRO_RUNTIME_DIR"):
+            return
+        old, new = _runtime_base_dir(), Path(new)
+        if same_folder(old, new):
+            QMessageBox.information(self, title, self.tr(
+                "The runtime is already in this folder."))
+            return
+        if same_or_nested(old, new):
+            QMessageBox.warning(self, title, self.tr(
+                "Choose a folder that is not inside the current runtime folder and does not "
+                "contain it.\n\nCurrent folder: {0}").format(old))
+            return
+        if runtime_tags(new):
+            QMessageBox.warning(self, title, self.tr(
+                "{0} already holds a SASpro runtime. Choose an empty folder, or delete the "
+                "runtime there first.").format(new))
+            return
+        if not folder_is_writable(new):
+            QMessageBox.warning(self, title, self.tr(
+                "SASpro cannot write to {0}. Choose another folder, or check its "
+                "permissions.").format(new))
+            return
+
+        tags = runtime_tags(old)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            files = nbytes = 0
+            for t in tags:
+                f, b = tree_size(t)
+                files, nbytes = files + f, nbytes + b
+        finally:
+            QApplication.restoreOverrideCursor()
+        if files == 0:
+            # Nothing installed yet (at most empty folders): switch now, and
+            # the next install goes to the new folder.
+            from setiastro.saspro import runtime_torch
+            from setiastro.saspro.data_locations import set_location, RUNTIME
+            for t in tags:
+                for dirpath, _d, _f in sorted(os.walk(t), key=lambda w: -len(w[0])):
+                    try:
+                        os.rmdir(dirpath)
+                    except OSError:
+                        pass
+            set_location(RUNTIME, None if to_default else new)
+            runtime_torch._RUNTIME_DIR_CACHED = None
+            self._refresh_runtime_location()
+            self._refresh_models_status()
+            QMessageBox.information(self, title, self.tr(
+                "Hardware acceleration will be installed in {0}.").format(new))
+            return
+        size = self._size_text(nbytes)
+        free = free_bytes(new)
+        if free is not None and free < nbytes + 500 * 1024 * 1024:
+            QMessageBox.warning(self, title, self.tr(
+                "There is not enough free space in {0}: the runtime needs {1}, and {2} is "
+                "free.").format(new, size, self._size_text(free)))
+            return
+
+        details = [self.tr("From: {0}").format(old), self.tr("To: {0}").format(new),
+                   self.tr("Files: {0} ({1})").format(f"{files:,}", size)]
+        if not models_root_is_custom():
+            details.append(self.tr("The AI models are kept in the runtime folder and move "
+                                   "with it."))
+        if ask_action(
+                self, title,
+                self.tr("Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies "
+                        "it, checks that it runs from there, and uses it from the next start. "
+                        "The old copy is deleted when SASpro next starts.").format(size, new), [
+                    Action("move", self.tr("Move the Runtime"), "recommended",
+                           self.tr("Copies and checks the runtime. If the copy fails or you "
+                                   "cancel, nothing changes.")),
+                ], details="\n".join(details), icon="question") != "move":
+            return
+        self._runtime_move_start(old, new, to_default)
+
+    def _runtime_move_start(self, old: Path, new: Path, to_default: bool):
+        from setiastro.saspro.accel_workers import RuntimeMoveWorker
+        for b in (self.btn_runtime_folder, self.btn_runtime_default, self.install_accel_btn):
+            b.setEnabled(False)
+        pd = QProgressDialog(self.tr("Preparing…"), self.tr("Cancel"), 0, 0, self)
+        pd.setWindowTitle(self.tr("Moving the Runtime"))
+        pd.setWindowModality(Qt.WindowModality.ApplicationModal)
+        pd.setAutoClose(False)
+        pd.setAutoReset(False)
+        pd.setMinimumDuration(0)
+        pd.setMinimumWidth(520)
+        pd.show()
+
+        th = QThread()                     # parent=None, as SASpro's workers are
+        wk = RuntimeMoveWorker(str(old), str(new))
+        wk.moveToThread(th)
+        self._runtime_move_thread, self._runtime_move_worker = th, wk
+        th.started.connect(wk.run, Qt.ConnectionType.QueuedConnection)
+        wk.progress.connect(pd.setLabelText, Qt.ConnectionType.QueuedConnection)
+        pd.canceled.connect(lambda: th.requestInterruption())
+
+        def _done(ok: bool, msg: str):
+            pd.reset()
+            pd.deleteLater()
+            th.quit()
+            th.wait()
+            self._runtime_move_thread = self._runtime_move_worker = None
+            self._runtime_move_finished(ok, msg, old, new, to_default)
+
+        wk.finished.connect(_done, Qt.ConnectionType.QueuedConnection)
+        th.finished.connect(wk.deleteLater)
+        th.finished.connect(th.deleteLater)
+        th.start()
+
+    def _runtime_move_finished(self, ok: bool, msg: str, old: Path, new: Path, to_default: bool):
+        global _RUNTIME_MOVED_TO
+        from PyQt6.QtWidgets import QMessageBox
+        from setiastro.saspro.data_locations import set_location, RUNTIME, PENDING_RUNTIME_DELETE
+        title = self.tr("Hardware Acceleration Runtime")
+        if not ok:
+            self.install_accel_btn.setEnabled(True)
+            self._refresh_runtime_location()
+            if "cancel" in msg.lower():
+                QMessageBox.information(self, title, self.tr(
+                    "Move cancelled. Nothing changed: the runtime is still in {0}.").format(old))
+            else:
+                QMessageBox.warning(self, title, self.tr(
+                    "The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses "
+                    "{1}.").format(msg, old))
+            return
+        set_location(RUNTIME, None if to_default else new)
+        set_location(PENDING_RUNTIME_DELETE, old)
+        _RUNTIME_MOVED_TO = str(new)
+        print(f"[Runtime] moved from {old} to {new}; the old copy is deleted on the next start")
+        self._refresh_runtime_location()
+        main = self.parent()
+        text = self.tr("The runtime is now in {0}. SASpro uses it from the next start, and "
+                       "deletes the old copy then.").format(new)
+        if main is None or not hasattr(main, "restart_app"):
+            QMessageBox.information(self, title, text)
+            return
+        if ask_action(
+                self, title, text, [
+                    Action("restart", self.tr("Restart Now"), "recommended",
+                           self.tr("Saves these settings, then restarts SASpro "
+                                   "(it asks first if images are open).")),
+                ], icon="info", cancel_label=self.tr("Later")) == "restart":
+            self._save_and_accept(offer_restart=False)
+            QTimer.singleShot(0, main.restart_app)
 
     def _accel_pref_changed(self, idx: int):
         key = "auto"
@@ -2060,6 +2541,13 @@ class SettingsDialog(QDialog):
     def _install_or_update_accel(self):
         if self._setup_is_installing("accel"):
             return
+        if _RUNTIME_MOVED_TO:
+            from PyQt6.QtWidgets import QMessageBox
+            QMessageBox.information(
+                self, self.tr("Install GPU Acceleration"),
+                self.tr("The runtime was moved to {0}. Restart SASpro before installing or "
+                        "repairing it.").format(_RUNTIME_MOVED_TO))
+            return
         # Single hard-stop gate
         if not self._gate_python_for_accel_install():
             self.backend_label.setText(self.tr("Backend: CPU (Python 3.12/3.13/3.14 required)"))
@@ -2377,7 +2865,7 @@ class SettingsDialog(QDialog):
         except Exception:
             pass
         try:
-            self._refresh_models_status()
+            self._refresh_runtime_location()
         except Exception:
             pass
         try:

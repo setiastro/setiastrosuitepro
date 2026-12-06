@@ -40,6 +40,7 @@ from setiastro.saspro.skychart_engine import (           # underscore names
 )
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.view_drop import install_view_drop
 
 _log = logging.getLogger("setiastro.skychart")
 _SETTINGS_KEY = "skychart/params_json"
@@ -758,7 +759,11 @@ class SkyChartPanel(QWidget):
         b_i = QPushButton(self.tr("From image..."))
         b_i.setToolTip(self.tr("Choose one of the plate-solved images open in SASpro and take its\n"
                                "center, field, orientation and outline (the active one is preselected)"))
-        b_i.clicked.connect(self.from_image)
+        b_i.clicked.connect(lambda: self.from_image())     # not clicked(bool) into doc
+        # a plate-solved view dragged by its ⧉ tab: as if picked in From image...
+        self.btn_from_image = b_i
+        install_view_drop(b_i, lambda dv: self.from_image(dv.proxy, dv.title),
+                          accept=lambda dv: self._doc_wcs(self._base_doc(dv.proxy)) is not None)
         srow = QHBoxLayout()
         srow.addWidget(self.ed_search, 1)
         srow.addWidget(b_s)

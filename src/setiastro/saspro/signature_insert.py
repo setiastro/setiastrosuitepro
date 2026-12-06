@@ -20,6 +20,7 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.view_drop import install_view_drop
 
 
 def _qcolor_to_rgba(c: QColor) -> str:
@@ -791,9 +792,14 @@ class SignatureInsertDialogPro(QDialog):
         row_load = QGridLayout()
 
         b_from_view = QPushButton(self.tr("Load Insert from View…"))
+        self.btn_insert_from_view = b_from_view
         b_from_view.setToolTip(self.tr(
             "Add another open image as an overlay. It comes in as RGB, without transparency."))
         b_from_view.clicked.connect(self._load_from_view)
+        # a view dragged by its ⧉ tab is added as the picker would add it;
+        # this image itself is refused, as the picker leaves it out
+        install_view_drop(b_from_view, lambda dv: self._add_insert_from_doc(dv.proxy),
+                          accept=lambda dv: dv.proxy is not self.doc)
 
         b_from_file = QPushButton(self.tr("Load Insert from File…"))
         b_from_file.setToolTip(self.tr(
@@ -2546,7 +2552,14 @@ class SignatureInsertDialogPro(QDialog):
         names = [t for (t, _) in candidates]
         choice, ok = QInputDialog.getItem(self, self.tr("Load Insert from View"), self.tr("Choose:"), names, 0, False)
         if not ok: return
-        d = candidates[names.index(choice)][1]
+        self._add_insert_from_doc(candidates[names.index(choice)][1])
+
+    def _add_insert_from_doc(self, d):
+        """Add an open image (a view's document) as an RGB overlay: what
+        Load Insert from View does with the image picked, and what a view
+        dropped on that button does."""
+        if d is None or getattr(d, "image", None) is None:
+            return
         pm = QPixmap.fromImage(self._numpy_to_qimage(np.asarray(d.image, dtype=np.float32)))
         self._add_insert(pm)
 

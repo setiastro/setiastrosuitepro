@@ -5271,6 +5271,14 @@ Von Ihnen hinzugefügte Werkzeuge werden entfernt, entfernte kommen zurück, und
       <source>Loading project: image {0} of {1}</source>
       <translation>Projekt wird geladen: Bild {0} von {1}</translation>
     </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Ein Bild, das dieser Dialog verwendet hat, wurde geschlossen. Führen Sie „Luminanz rekombinieren“ erneut aus.</translation>
+    </message>
+    <message>
+      <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
+      <translation>Quelle A ist eine Vorschau eines Mono-Bildes und Quelle B ist farbig. Das Ergebnis ist daher farbig und kann nicht in die Vorschau zurück. Ziehen Sie die Voreinstellung stattdessen auf das ganze Bild.</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11051,6 +11059,14 @@ Näherung — was Sie sehen, wird mit Anwenden übernommen.</translation>
       <source>Drag a toolbar button onto a view</source>
       <translation>Eine Werkzeugleisten-Schaltfläche auf eine Ansicht ziehen</translation>
     </message>
+    <message>
+      <source>Drag the ⧉ tab onto a tool's image field</source>
+      <translation>Den ⧉-Reiter auf das Bildfeld eines Werkzeugs ziehen</translation>
+    </message>
+    <message>
+      <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
+      <translation>Dieses Bild dort verwenden (ein Kanal, ein Slot, ein Referenzbild oder eine Panelliste)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -12166,6 +12182,14 @@ Was danach noch hell ist, ist Linienemission, kein Kontinuum.</translation>
     <message>
       <source>Open what is shown here as a new image window.</source>
       <translation>Öffnet die Anzeige hier als neues Bildfenster.</translation>
+    </message>
+    <message>
+      <source>No HaO3 (starless)</source>
+      <translation>Kein HaO3 (sternlos)</translation>
+    </message>
+    <message>
+      <source>No S2O3 (starless)</source>
+      <translation>Kein S2O3 (sternlos)</translation>
     </message>
   </context>
   <context>
@@ -16991,6 +17015,158 @@ dem Schraubenschlüssel und messen erneut.</translation>
       <source>Not transformed: {0}</source>
       <translation>Nicht transformiert: {0}</translation>
     </message>
+    <message>
+      <source>{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.</source>
+      <translation>{0} bleibt {1}: Auf den {2} Vergleichssternen, die dem Ziel in Helligkeit und Farbe am nächsten liegen und vom Fit ausgeschlossen waren, ergab die Transformation {3:.3f} mag RMS pro Frame gegenüber {4:.3f} untransformiert.</translation>
+    </message>
+    <message>
+      <source>{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.</source>
+      <translation>{0} geprüft an den {1} Vergleichssternen, die dem Ziel in Helligkeit und Farbe am nächsten liegen und vom Fit ausgeschlossen waren: {2:.3f} mag RMS pro Frame transformiert, {3:.3f} untransformiert.</translation>
+    </message>
+    <message>
+      <source>{0}: too few comparison stars ({1}) to check the transformation on held-out stars.</source>
+      <translation>{0}: zu wenige Vergleichssterne ({1}), um die Transformation an vom Fit ausgeschlossenen Sternen zu prüfen.</translation>
+    </message>
+    <message>
+      <source>The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.</source>
+      <translation>Die Farben der Kamera sind gestaucht ({0} = {1:.1f}; ein gut angepasstes System liegt nahe 1), daher vervielfacht der Farbterm das Rauschen jedes Frames. Bei einem Farbsensor ist das oft Nahinfrarotlicht, das alle Kanäle erreicht; ein UV/IR-Sperrfilter hilft meist.</translation>
+    </message>
+    <message>
+      <source>Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.</source>
+      <translation>Nicht transformiert: An vom Fit ausgeschlossenen Vergleichssternen war die Transformation schlechter, als die Bänder für dieses Ziel wie gemessen zu belassen.</translation>
+    </message>
+    <message>
+      <source>tri-color green (DSLR / OSC)</source>
+      <translation>Dreifarben-Grün (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color blue (DSLR / OSC)</source>
+      <translation>Dreifarben-Blau (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color red (DSLR / OSC)</source>
+      <translation>Dreifarben-Rot (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), V comparison magnitudes</source>
+      <translation>Clear (ohne Filter), V-Vergleichshelligkeiten</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), R comparison magnitudes</source>
+      <translation>Clear (ohne Filter), R-Vergleichshelligkeiten</translation>
+    </message>
+    <message>
+      <source>clear with a blue-blocking filter</source>
+      <translation>Clear mit Blausperrfilter</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta wide</source>
+      <translation>Strömgren H-beta breit</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta narrow</source>
+      <translation>Strömgren H-beta schmal</translation>
+    </message>
+    <message>
+      <source>near-infrared {0} µm</source>
+      <translation>Nahinfrarot {0} µm</translation>
+    </message>
+    <message>
+      <source>H-alpha continuum</source>
+      <translation>H-alpha-Kontinuum</translation>
+    </message>
+    <message>
+      <source>other</source>
+      <translation>andere</translation>
+    </message>
+    <message>
+      <source>AAVSO filter code for this dataset (R and I are Cousins):</source>
+      <translation>AAVSO-Filtercode für diesen Datensatz (R und I sind Cousins):</translation>
+    </message>
+    <message>
+      <source>Bayer (OSC) frames:</source>
+      <translation>Bayer-Frames (OSC):</translation>
+    </message>
+    <message>
+      <source>Bayer Frames</source>
+      <translation>Bayer-Frames</translation>
+    </message>
+    <message>
+      <source>Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.</source>
+      <translation>Bayer-Frames werden vor dem Debayern kalibriert, daher müssen die Master Raw-(Bayer-)Master in voller Größe von derselben Kamera sein.</translation>
+    </message>
+    <message>
+      <source>Calibrating the Bayer frames before debayering: loading them again…</source>
+      <translation>Bayer-Frames werden vor dem Debayern kalibriert: erneutes Laden…</translation>
+    </message>
+    <message>
+      <source>Debayer method:</source>
+      <translation>Debayer-Methode:</translation>
+    </message>
+    <message>
+      <source>Debayer on load (color)</source>
+      <translation>Beim Laden debayern (Farbe)</translation>
+    </message>
+    <message>
+      <source>Debayering {0} ({1}).</source>
+      <translation>Debayern {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Measure as mono</source>
+      <translation>Als Mono messen</translation>
+    </message>
+    <message>
+      <source>Raw frames from a color camera (OSC or DSLR), one color per pixel.
+
+Debayer on load: each frame is debayered as it loads, so R, G and B
+are measured separately. The multi-band and transformed B, V, R AAVSO
+exports need this. The frames take three times the memory and disk.
+
+Measure as mono: the mosaic is binned by an even factor and measured
+as one band, with no color.
+
+Frames that are already RGB are measured in color either way.
+Fujifilm X-Trans RAW files are measured as mono.  Applies when
+frames are next loaded.</source>
+      <translation>Rohframes einer Farbkamera (OSC oder DSLR), eine Farbe pro Pixel.
+
+Beim Laden debayern: Jedes Frame wird beim Laden debayert, sodass R, G und B getrennt
+gemessen werden. Der Mehrband-Export und der transformierte B-, V-, R-Export für AAVSO
+brauchen das. Die Frames belegen dreimal so viel Arbeitsspeicher und Speicherplatz.
+
+Als Mono messen: Das Mosaik wird um einen geraden Faktor gebinnt und
+als ein Band gemessen, ohne Farbe.
+
+Frames, die bereits RGB sind, werden in jedem Fall in Farbe gemessen.
+Fujifilm-X-Trans-RAW-Dateien werden als Mono gemessen. Gilt beim
+nächsten Laden von Frames.</translation>
+    </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load. RCD is
+the default, as in the Debayer tool; Bilinear is the fastest.
+The frames are then binned like any other, so the method matters
+less here than for an image you will look at.</source>
+      <translation>Das Demosaicing-Verfahren, wenn Bayer-Frames beim Laden debayert werden. RCD ist
+die Voreinstellung, wie im Debayer-Werkzeug; Bilinear ist am schnellsten.
+Die Frames werden danach wie alle anderen gebinnt, daher spielt die Methode
+hier eine kleinere Rolle als bei einem Bild, das Sie ansehen.</translation>
+    </message>
+    <message>
+      <source>The master dark is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Das Master-Dark passt in der Größe nicht zu {0} der {1} Frames und wurde daher nicht auf sie angewendet.</translation>
+    </message>
+    <message>
+      <source>The master flat is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Das Master-Flat passt in der Größe nicht zu {0} der {1} Frames und wurde daher nicht auf sie angewendet.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.</source>
+      <translation>Im Temp-Ordner ist nicht genug freier Speicherplatz, um diese {0} Frames in Farbe zu halten, daher werden sie diesmal als Mono gemessen: keine kanalweise Photometrie und kein Mehrband-AAVSO-Export. Laden Sie weniger Frames oder schaffen Sie Platz für Farbe.</translation>
+    </message>
+    <message>
+      <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
+      <translation>Diese Bayer-Frames (OSC) wurden als Mono gemessen. Für B, V und R stellen Sie in den Einstellungen (Schraubenschlüssel-Schaltfläche) Bayer-Frames (OSC) auf Beim Laden debayern und laden Sie sie erneut.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21740,6 +21916,38 @@ Direkt auf ein Bild ziehen, um sie ohne Dialog anzuwenden.</translation>
       <source>Sky size of one pixel in arcseconds: 206.265 × pixel size in µm (× binning) ÷ focal length in mm. 3.76 µm at 530 mm gives 1.46. Used in Manual seed mode.</source>
       <translation>Himmelsgröße eines Pixels in Bogensekunden: 206.265 × Pixelgröße in µm (× Binning) ÷ Brennweite in mm. 3.76 µm bei 530 mm ergibt 1.46. Wird im Seed-Modus Manuell verwendet.</translation>
     </message>
+    <message>
+      <source>In-house Gaia failed: {0}</source>
+      <translation>Eigener Gaia-Solver fehlgeschlagen: {0}</translation>
+    </message>
+    <message>
+      <source>In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.</source>
+      <translation>Lösung mit dem eigenen Gaia-Solver fehlgeschlagen. Ausweichen auf ASTAP und Astrometry.net ist deaktiviert.</translation>
+    </message>
+    <message>
+      <source>Status: Gaia solve failed and solver is set to Gaia only.</source>
+      <translation>Status: Gaia-Lösung fehlgeschlagen und Solver ist auf „Nur Gaia“ eingestellt.</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed. Trying Astrometry.net…</source>
+      <translation>Status: Eigener Gaia-Solver fehlgeschlagen. Versuche Astrometry.net…</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed: {0}</source>
+      <translation>Status: Eigener Gaia-Solver fehlgeschlagen: {0}</translation>
+    </message>
+    <message>
+      <source>Status: Solved via in-house Gaia.</source>
+      <translation>Status: Mit eigenem Gaia-Solver gelöst.</translation>
+    </message>
+    <message>
+      <source>Status: Solver preference = In-House Gaia only…</source>
+      <translation>Status: Solver-Präferenz = Nur eigener Gaia-Solver…</translation>
+    </message>
+    <message>
+      <source>Status: Trying in-house Gaia solver…</source>
+      <translation>Status: Versuche eigenen Gaia-Solver…</translation>
+    </message>
   </context>
   <context>
     <name>PlateSolverDialog</name>
@@ -22350,6 +22558,22 @@ Deaktivieren Sie dies, um stattdessen auf den Blind-Solve von ASTAP zurückzugre
 blind-solve quad index from the data you already have.</source>
       <translation>Die lokale Gaia-Bibliothek öffnen: Katalogbänder herunterladen und den
 Quad-Index für Blind-Solve aus den bereits vorhandenen Daten erstellen.</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (alle)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Nur eigener Gaia-Solver</translation>
+    </message>
+    <message>
+      <source>Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.</source>
+      <translation>Stellt den Solver auf Gaia → ASTAP → Astrometry.net um und startet das Lösen. Nicht eingerichtete Solver werden übersprungen.</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
+      <translation>„Nur eigener Gaia-Solver“ ist ausgewählt, aber es ist kein Gaia-Katalog installiert.</translation>
     </message>
   </context>
   <context>
@@ -25095,6 +25319,250 @@ Auf vielen Linux-Systemen ist /tmp ein tmpfs (RAM). Große Projekte belegen dann
     <message>
       <source>Installing again often fixes this. If it doesn't, update your graphics driver first.</source>
       <translation>Eine erneute Installation behebt dies oft. Falls nicht, aktualisieren Sie zuerst Ihren Grafiktreiber.</translation>
+    </message>
+    <message>
+      <source>AI Models Folder</source>
+      <translation>Ordner der KI-Modelle</translation>
+    </message>
+    <message>
+      <source>Hardware Acceleration Runtime</source>
+      <translation>Laufzeitumgebung der Hardwarebeschleunigung</translation>
+    </message>
+    <message>
+      <source>Change Folder…</source>
+      <translation>Ordner ändern…</translation>
+    </message>
+    <message>
+      <source>Use Default Folder</source>
+      <translation>Standardordner verwenden</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime back to SASpro's own data folder.</source>
+      <translation>Die Laufzeitumgebung der Hardwarebeschleunigung zurück in den eigenen Datenordner von SASpro verschieben.</translation>
+    </message>
+    <message>
+      <source>Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.</source>
+      <translation>Die KI-Modelle in einem anderen Ordner aufbewahren, zum Beispiel auf einem Laufwerk mit mehr Platz, oder einen Ordner verwenden, der sie bereits enthält. Bereits installierte Modelle können Sie dorthin mitnehmen.</translation>
+    </message>
+    <message>
+      <source>Go back to keeping the AI models in SASpro's own data folder.</source>
+      <translation>Die KI-Modelle wieder im eigenen Datenordner von SASpro aufbewahren.</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the AI Models</source>
+      <translation>Ordner für die KI-Modelle wählen</translation>
+    </message>
+    <message>
+      <source>The models already installed can move to the new folder too, so they are not kept twice.</source>
+      <translation>Die bereits installierten Modelle können Sie in den neuen Ordner mitnehmen, damit sie nicht doppelt vorhanden sind.</translation>
+    </message>
+    <message>
+      <source>Moving AI Models</source>
+      <translation>KI-Modelle werden verschoben</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the Hardware Acceleration Runtime</source>
+      <translation>Ordner für die Laufzeitumgebung der Hardwarebeschleunigung wählen</translation>
+    </message>
+    <message>
+      <source>Moving the Runtime</source>
+      <translation>Laufzeitumgebung wird verschoben</translation>
+    </message>
+    <message>
+      <source>SASpro now keeps the AI models in {0}.</source>
+      <translation>SASpro bewahrt die KI-Modelle jetzt in {0} auf.</translation>
+    </message>
+    <message>
+      <source>That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.</source>
+      <translation>Dieser Ordner enthält noch nicht alle Modelle von Cosmic Clarity. Klicken Sie auf „Modelle herunterladen/aktualisieren…“, um sie dort zu installieren.</translation>
+    </message>
+    <message>
+      <source>SASpro already keeps the AI models in this folder.</source>
+      <translation>SASpro bewahrt die KI-Modelle bereits in diesem Ordner auf.</translation>
+    </message>
+    <message>
+      <source>Switch Without Moving</source>
+      <translation>Nur Ordner wechseln</translation>
+    </message>
+    <message>
+      <source>Switches to the new folder without copying anything. The models in the old folder stay where they are.</source>
+      <translation>Wechselt zum neuen Ordner, ohne etwas zu kopieren. Die Modelle im alten Ordner bleiben, wo sie sind.</translation>
+    </message>
+    <message>
+      <source>The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.</source>
+      <translation>Die Umgebungsvariable SASPRO_RUNTIME_DIR legt den Ordner der Laufzeitumgebung fest. Entfernen Sie sie, um hier einen Ordner zu wählen.</translation>
+    </message>
+    <message>
+      <source>The runtime is already in this folder.</source>
+      <translation>Die Laufzeitumgebung befindet sich bereits in diesem Ordner.</translation>
+    </message>
+    <message>
+      <source>The AI models are kept in the runtime folder and move with it.</source>
+      <translation>Die KI-Modelle liegen im Ordner der Laufzeitumgebung und werden mit ihr verschoben.</translation>
+    </message>
+    <message>
+      <source>The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.</source>
+      <translation>Die Laufzeitumgebung befindet sich jetzt in {0}. SASpro verwendet sie ab dem nächsten Start und löscht dann die alte Kopie.</translation>
+    </message>
+    <message>
+      <source>Location: {0} (your folder)</source>
+      <translation>Speicherort: {0} (Ihr Ordner)</translation>
+    </message>
+    <message>
+      <source>From: {0}</source>
+      <translation>Von: {0}</translation>
+    </message>
+    <message>
+      <source>To: {0}</source>
+      <translation>Nach: {0}</translation>
+    </message>
+    <message>
+      <source>Files to copy: {0} ({1})</source>
+      <translation>Zu kopierende Dateien: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Move the Models There</source>
+      <translation>Modelle dorthin verschieben</translation>
+    </message>
+    <message>
+      <source>Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.</source>
+      <translation>Kopiert die Modelle in den neuen Ordner, wechselt dorthin und löscht sie dann aus dem alten. Gelöscht wird nur, wenn alle Dateien kopiert wurden.</translation>
+    </message>
+    <message>
+      <source>Moved the AI models to {0}.</source>
+      <translation>Die KI-Modelle wurden nach {0} verschoben.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (moved: restart SASpro to use it)</source>
+      <translation>Ordner der Laufzeitumgebung: {0} (verschoben: SASpro neu starten, um ihn zu verwenden)</translation>
+    </message>
+    <message>
+      <source>The runtime was moved. Restart SASpro before moving it again.</source>
+      <translation>Die Laufzeitumgebung wurde verschoben. Starten Sie SASpro neu, bevor Sie sie erneut verschieben.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.</source>
+      <translation>Die Laufzeitumgebung der Hardwarebeschleunigung (PyTorch, mehrere GB) in einen anderen Ordner verschieben, zum Beispiel auf ein Laufwerk mit mehr Platz. Sie wird ab dem nächsten Start verwendet.</translation>
+    </message>
+    <message>
+      <source>Files: {0} ({1})</source>
+      <translation>Dateien: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Status: folder not found (is its drive connected?)</source>
+      <translation>Status: Ordner nicht gefunden (ist sein Laufwerk angeschlossen?)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current models folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>Wählen Sie einen Ordner, der weder im aktuellen Modellordner liegt noch ihn enthält.
+
+Aktueller Ordner: {0}</translation>
+    </message>
+    <message>
+      <source>SASpro cannot write to {0}. Choose another folder, or check its permissions.</source>
+      <translation>SASpro kann nicht in {0} schreiben. Wählen Sie einen anderen Ordner oder prüfen Sie dessen Berechtigungen.</translation>
+    </message>
+    <message>
+      <source>Files the new folder already has (they will be deleted from the old folder, not copied): {0}</source>
+      <translation>Dateien, die der neue Ordner bereits enthält (aus dem alten Ordner gelöscht, nicht kopiert): {0}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}</source>
+      <translation>Dateien, die von den Kopien im neuen Ordner abweichen (die Kopien im neuen Ordner werden verwendet, die alten bleiben, wo sie sind): {0}</translation>
+    </message>
+    <message>
+      <source>Free space in the new folder: {0}, not enough to copy {1}</source>
+      <translation>Freier Speicherplatz im neuen Ordner: {0}, nicht genug, um {1} zu kopieren</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.</source>
+      <translation>Dateien, die von den bereits im neuen Ordner vorhandenen Kopien abweichen: {0}. SASpro verwendet die Kopien im neuen Ordner; die alten liegen weiterhin in {1}.</translation>
+    </message>
+    <message>
+      <source>Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.</source>
+      <translation>Dateien, die nicht aus dem alten Ordner gelöscht werden konnten, vielleicht weil sie gerade verwendet werden: {0}. Sie können sie selbst aus {1} löschen.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)</source>
+      <translation>Ordner der Laufzeitumgebung: {0} (festgelegt durch SASPRO_RUNTIME_DIR)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current runtime folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>Wählen Sie einen Ordner, der weder im aktuellen Ordner der Laufzeitumgebung liegt noch ihn enthält.
+
+Aktueller Ordner: {0}</translation>
+    </message>
+    <message>
+      <source>{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.</source>
+      <translation>{0} enthält bereits eine SASpro-Laufzeitumgebung. Wählen Sie einen leeren Ordner oder löschen Sie zuerst die dortige Laufzeitumgebung.</translation>
+    </message>
+    <message>
+      <source>Hardware acceleration will be installed in {0}.</source>
+      <translation>Die Hardwarebeschleunigung wird in {0} installiert.</translation>
+    </message>
+    <message>
+      <source>There is not enough free space in {0}: the runtime needs {1}, and {2} is free.</source>
+      <translation>In {0} ist nicht genug Speicherplatz frei: Die Laufzeitumgebung benötigt {1}, frei sind {2}.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime ({0}) to {1}?
+
+SASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.</source>
+      <translation>Die Laufzeitumgebung der Hardwarebeschleunigung ({0}) nach {1} verschieben?
+
+SASpro kopiert sie, prüft, ob sie von dort aus läuft, und verwendet sie ab dem nächsten Start. Die alte Kopie wird beim nächsten Start von SASpro gelöscht.</translation>
+    </message>
+    <message>
+      <source>Move the Runtime</source>
+      <translation>Laufzeitumgebung verschieben</translation>
+    </message>
+    <message>
+      <source>Copies and checks the runtime. If the copy fails or you cancel, nothing changes.</source>
+      <translation>Kopiert und prüft die Laufzeitumgebung. Schlägt das Kopieren fehl oder brechen Sie ab, ändert sich nichts.</translation>
+    </message>
+    <message>
+      <source>The runtime was moved to {0}. Restart SASpro before installing or repairing it.</source>
+      <translation>Die Laufzeitumgebung wurde nach {0} verschoben. Starten Sie SASpro neu, bevor Sie sie installieren oder reparieren.</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the models are still in {0}.</source>
+      <translation>Verschieben abgebrochen. Es wurde nichts geändert: Die Modelle befinden sich weiterhin in {0}.</translation>
+    </message>
+    <message>
+      <source>The models could not be copied: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>Die Modelle konnten nicht kopiert werden: {0}
+
+Es wurde nichts geändert: SASpro verwendet weiterhin {1}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (your folder)</source>
+      <translation>Ordner der Laufzeitumgebung: {0} (Ihr Ordner)</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0}</source>
+      <translation>Ordner der Laufzeitumgebung: {0}</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the runtime is still in {0}.</source>
+      <translation>Verschieben abgebrochen. Es wurde nichts geändert: Die Laufzeitumgebung befindet sich weiterhin in {0}.</translation>
+    </message>
+    <message>
+      <source>The runtime could not be moved: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>Die Laufzeitumgebung konnte nicht verschoben werden: {0}
+
+Es wurde nichts geändert: SASpro verwendet weiterhin {1}.</translation>
+    </message>
+    <message>
+      <source>Status: incomplete ({0} of {1} core model files)</source>
+      <translation>Status: unvollständig ({0} von {1} Kerndateien der Modelle)</translation>
     </message>
   </context>
   <context>
@@ -37135,6 +37603,14 @@ Andere Körper im Feld können sie dennoch haben.</translation>
       <translation>Für den Referenzframe konnte keine astrometrische Lösung ermittelt werden.
 
 {0}</translation>
+    </message>
+    <message>
+      <source>Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)</source>
+      <translation>Plate-Solve für die Referenz jetzt ausführen  (internes Gaia → ASTAP → Astrometry.net)</translation>
+    </message>
+    <message>
+      <source>Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…</source>
+      <translation>Plate-Solve für den Referenzframe läuft (Gaia → ASTAP → Astrometry.net)…</translation>
     </message>
   </context>
   <context>
@@ -61267,6 +61743,106 @@ Normalerweise sollten alle Panels entweder linear oder alle auf dieselbe Weise g
       <source>Skip This Panel</source>
       <translation>Dieses Panel überspringen</translation>
     </message>
+    <message>
+      <source>, plate solved against Gaia.</source>
+      <translation>, Plate-Solving gegen Gaia.</translation>
+    </message>
+    <message>
+      <source>Plate solve the finished mosaic (in-house Gaia)</source>
+      <translation>Plate-Solving des fertigen Mosaiks (eigener Gaia-Solver)</translation>
+    </message>
+    <message>
+      <source>Re-solve the finished mosaic against the local Gaia catalogue and
+attach that solution, tied to stars from every panel, instead of the
+reference panel's. Falls back to the geometric solution if it fails.</source>
+      <translation>Das fertige Mosaik erneut gegen den lokalen Gaia-Katalog lösen und
+diese Lösung, gestützt auf Sterne aus allen Panels, anstelle der des
+Referenz-Panels anhängen. Fällt bei Fehlschlag auf die geometrische Lösung zurück.</translation>
+    </message>
+    <message>
+      <source>Which filter's mosaic is shown. The mosaics share one canvas, so they line up
+pixel for pixel. Push to New View opens all of them.</source>
+      <translation>Welches Filter-Mosaik angezeigt wird. Die Mosaike teilen sich eine Fläche und decken sich daher
+pixelgenau. „An neue Ansicht übergeben“ öffnet alle.</translation>
+    </message>
+    <message>
+      <source>Push {0} Mosaics to New Views  ⇪</source>
+      <translation>{0} Mosaike an neue Ansichten übergeben  ⇪</translation>
+    </message>
+    <message>
+      <source>From the panel's FILTER keyword.</source>
+      <translation>Aus dem FILTER-Schlüsselwort des Panels.</translation>
+    </message>
+    <message>
+      <source>Read from the file name: the panel has no FILTER keyword.</source>
+      <translation>Aus dem Dateinamen gelesen: Das Panel hat kein FILTER-Schlüsselwort.</translation>
+    </message>
+    <message>
+      <source>Set by you.</source>
+      <translation>Von Ihnen festgelegt.</translation>
+    </message>
+    <message>
+      <source>No filter in the header or the file name.</source>
+      <translation>Kein Filter im Header oder im Dateinamen.</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic. Right-click to set the filter.</source>
+      <translation>Panels mit demselben Filter ergeben ein Mosaik. Rechtsklick, um den Filter festzulegen.</translation>
+    </message>
+    <message>
+      <source>Each filter's mosaic has its own reference panel.</source>
+      <translation>Das Mosaik jedes Filters hat ein eigenes Referenz-Panel.</translation>
+    </message>
+    <message>
+      <source>{0} filters: {1}. One mosaic per filter, all on one canvas.</source>
+      <translation>{0} Filter: {1}. Ein Mosaik pro Filter, alle auf einer Fläche.</translation>
+    </message>
+    <message>
+      <source>no filter</source>
+      <translation>kein Filter</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Filter: {0}</translation>
+    </message>
+    <message>
+      <source>Set Filter…</source>
+      <translation>Filter festlegen…</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic.</source>
+      <translation>Panels mit demselben Filter ergeben ein Mosaik.</translation>
+    </message>
+    <message>
+      <source>Use the Filter From the File</source>
+      <translation>Filter aus der Datei verwenden</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>Filter festlegen</translation>
+    </message>
+    <message>
+      <source>Filter of the selected panels. Panels with the same filter make one mosaic.
+Leave it empty for no filter.</source>
+      <translation>Filter der ausgewählten Panels. Panels mit demselben Filter ergeben ein Mosaik.
+Leer lassen für keinen Filter.</translation>
+    </message>
+    <message>
+      <source>No filter</source>
+      <translation>Kein Filter</translation>
+    </message>
+    <message>
+      <source>Opened {0} mosaics as new views, one per filter.</source>
+      <translation>{0} Mosaike als neue Ansichten geöffnet, eines pro Filter.</translation>
+    </message>
+    <message>
+      <source>{0} ({1}/{2}) — </source>
+      <translation>{0} ({1}/{2}) — </translation>
+    </message>
+    <message>
+      <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
+      <translation>{0} Mosaike fertig, eines pro Filter ({1}) — {2}×{3}, alle auf einer Fläche</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -65177,6 +65753,10 @@ Lineare Panels mit Plate-Solve-Lösung funktionieren am besten.</translation>
       <source>Scale</source>
       <translation>Skalierung</translation>
     </message>
+    <message>
+      <source>Filter</source>
+      <translation>Filter</translation>
+    </message>
   </context>
   <context>
     <name>Pedestal</name>
@@ -66469,6 +67049,14 @@ Legen Sie seine Größe mit den Radius-Reglern fest; die Schaltflächen ▲ ◀ 
       <source>Could not detect a disk automatically. Place it yourself: hold Ctrl and drag the circle here (Cmd+drag on a Mac), and set its size with the Radius controls.</source>
       <translation>Es konnte keine Scheibe automatisch erkannt werden. Platzieren Sie sie selbst: Halten Sie Strg gedrückt und ziehen Sie den Kreis hierher (Cmd+Ziehen auf einem Mac), und legen Sie seine Größe mit den Radius-Reglern fest.</translation>
     </message>
+    <message>
+      <source>Equator tilt (b/a):</source>
+      <translation>Äquatorneigung (b/a):</translation>
+    </message>
+    <message>
+      <source>How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.</source>
+      <translation>Wie weit geöffnet der Äquator des Planeten erscheint: der Sinus der Neigung seines Pols zu Ihnen hin oder von Ihnen weg. 0 = der Äquator von der Kante gesehen, als gerade Linie über die Scheibe. Jupiter liegt nahe 0.05; Mars und Saturn erreichen etwa 0.4. Nicht die Abplattung der Scheibe; diese lässt „Scheibe automatisch erkennen“ hier unverändert.</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionDialog</name>
@@ -67753,6 +68341,14 @@ abdecken (für die ganze Scheibe wird nur der 35-MB-Satz verwendet).</translatio
     <message>
       <source>Value (deg)</source>
       <translation>Wert (Grad)</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (alle)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Nur eigener Gaia-Solver</translation>
     </message>
   </context>
   <context>
@@ -81768,6 +82364,30 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>No document manager is available.</source>
       <translation>Kein Dokumentmanager verfügbar.</translation>
     </message>
+    <message>
+      <source>Registration is still running. You can close this window when it finishes.</source>
+      <translation>Die Registrierung läuft noch. Sie können dieses Fenster schließen, wenn sie fertig ist.</translation>
+    </message>
+    <message>
+      <source>Status: Preparing {0} (BOTTOM-UP FITS)…</source>
+      <translation>Status: {0} wird vorbereitet (BOTTOM-UP FITS)…</translation>
+    </message>
+    <message>
+      <source>no image in the primary HDU</source>
+      <translation>kein Bild in der primären HDU</translation>
+    </message>
+    <message>
+      <source>Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.</source>
+      <translation>'{0}' (eine BOTTOM-UP FITS) konnte nicht für die Registrierung vorbereitet werden: {1}; wird übersprungen.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.</source>
+      <translation>Keines der {0} Ziele konnte an der Referenz ausgerichtet werden, daher wurde nichts geschrieben. Die WCS-Methoden platzieren jedes Ziel anhand seiner Plate-Solving-Lösung und überspringen Ziele ohne eine.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
+      <translation>Keines der {0} Ziele konnte an der Referenz ausgerichtet werden, daher wurde nichts geschrieben. Prüfen Sie, ob die Referenz denselben Himmelsausschnitt zeigt wie die Ziele.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -83292,6 +83912,10 @@ galaktisch XYZ  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
     <message>
       <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
       <translation>Echtfarbe: {0:,}/{1:,} Gaia-Sterne haben XP-Spektren ({2:.0%}). Grau = kein Spektrum (die Gaia-DR4-XP-Bibliothek deckt G≈4–17 ab).{3}</translation>
+    </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).</source>
+      <translation>Echtfarbe: {0} mit bloßem Auge sichtbare Sterne aus B–V eingefärbt. Gaia-Sterne benötigen XP-Spektren — installieren Sie eine Stufe im Tab Spektralbibliothek (Ultrahell ist nur ~47 MB groß).</translation>
     </message>
   </context>
   <context>
@@ -100675,6 +101299,1218 @@ Die Bibliothek enthält Sterne bis etwa G 17 (G 15 bei einer Gaia-DR3-Bibliothek
     <message>
       <source>Cancel</source>
       <translation>Abbrechen</translation>
+    </message>
+  </context>
+  <context>
+    <name>ViewDrop</name>
+    <message>
+      <source>You can also drag an image's ⧉ tab here.</source>
+      <translation>Sie können auch den ⧉-Reiter eines Bildes hierher ziehen.</translation>
+    </message>
+    <message>
+      <source>{0} is not one of the choices here.</source>
+      <translation>{0} steht hier nicht zur Auswahl.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetaryStacker</name>
+    <message>
+      <source>Open Clip…</source>
+      <translation>Clip öffnen…</translation>
+    </message>
+    <message>
+      <source>Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.</source>
+      <translation>Eine SER- oder Videodatei öffnen (AVI, MP4, MOV, MKV) oder mehrere Bilddateien auswählen, um sie als Frame-Sequenz zu laden, sortiert nach Dateiname. Sie können Dateien auch auf dieses Fenster ziehen.</translation>
+    </message>
+    <message>
+      <source>No clip open.</source>
+      <translation>Kein Clip geöffnet.</translation>
+    </message>
+    <message>
+      <source>Debayer (color camera)</source>
+      <translation>Debayer (Farbkamera)</translation>
+    </message>
+    <message>
+      <source>Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.</source>
+      <translation>Rohe One-Shot-Color-Frames (Bayer) in RGB umwandeln, für die Ansicht, die Analyse und den Stack. Aus behandelt die Frames als mono. Keine Wirkung bei Monodaten.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Auto</translation>
+    </message>
+    <message>
+      <source>Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.</source>
+      <translation>Farbfilteranordnung des Kamerasensors. Auto liest sie aus dem SER-Header; ein Video wird beim Öffnen geprüft. Wenn die Farben falsch aussehen, probieren Sie ein anderes Muster.</translation>
+    </message>
+    <message>
+      <source>Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.</source>
+      <translation>Die Frames vom Start-Frame bis zum End-Frame in eine neue SER-Datei schreiben. Eine SER-Quelle wird unverändert kopiert; ein Video oder eine Bildsequenz wird als rohes Bayer gespeichert, wenn ein anderes Bayer-Muster als Auto gewählt ist, sonst als 8-Bit-RGB.</translation>
+    </message>
+    <message>
+      <source>Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.</source>
+      <translation>Jeden Frame durch ein Master-Flat teilen, um Vignettierung, Staubschatten und Newtonsche Ringe vor dem Analysieren und Stacken zu entfernen. Die Auswahl einer Datei hakt dieses Kästchen an.</translation>
+    </message>
+    <message>
+      <source>(no flat chosen)</source>
+      <translation>(kein Flat gewählt)</translation>
+    </message>
+    <message>
+      <source>The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.</source>
+      <translation>Das Master-Flat. Ein .ser-Flat-Video wird mit der Methode unten kombiniert; eine .tif- oder .fit-Datei wird unverändert verwendet. Sensorgröße und Binning müssen zum Clip passen.</translation>
+    </message>
+    <message>
+      <source>Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.</source>
+      <translation>Ein Master-Flat wählen (.ser, .tif oder .fit). Durch die Auswahl wird Master-Flat anwenden angehakt.</translation>
+    </message>
+    <message>
+      <source>Combine (SER flat)</source>
+      <translation>Kombinieren (SER-Flat)</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Median</translation>
+    </message>
+    <message>
+      <source>Mean</source>
+      <translation>Mittelwert</translation>
+    </message>
+    <message>
+      <source>How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.</source>
+      <translation>Wie die Frames eines .ser-Flat-Videos kombiniert werden. Median ignoriert Ausreißer wie Treffer kosmischer Strahlung; Mittelwert ist bei sauberen Flats etwas glatter. Wird bei einem einzelnen .tif- oder .fit-Flat nicht verwendet.</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>Anzeige</translation>
+    </message>
+    <message>
+      <source>Linear</source>
+      <translation>Linear</translation>
+    </message>
+    <message>
+      <source>Levels (1–99.5 %)</source>
+      <translation>Tonwerte (1–99.5 %)</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>Autostretch</translation>
+    </message>
+    <message>
+      <source>How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.</source>
+      <translation>Wie die Ansicht die Daten zeigt. Linear: wie aufgenommen. Tonwerte: gestreckt zwischen den Helligkeitspunkten bei 1 % und 99.5 %. Autostretch: eine starke Streckung für schwache Details. Nur Anzeige: Analyse und Stack sind nicht betroffen.</translation>
+    </message>
+    <message>
+      <source>Brighten (right) or darken (left) the view. Display only.</source>
+      <translation>Die Ansicht aufhellen (rechts) oder abdunkeln (links). Nur Anzeige.</translation>
+    </message>
+    <message>
+      <source>View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.</source>
+      <translation>Ansichts-Gamma, 0.3 bis 3.0 (1.0 = keine Änderung). Nach rechts werden die Mitteltöne dunkler, nach links heller. Nur Anzeige.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Streckung</translation>
+    </message>
+    <message>
+      <source>Stack several video files one after another with the settings in this window. The clip open here is added to the list.</source>
+      <translation>Mehrere Videodateien nacheinander mit den Einstellungen dieses Fensters stacken. Der hier geöffnete Clip wird der Liste hinzugefügt.</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Frames</translation>
+    </message>
+    <message>
+      <source>The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.</source>
+      <translation>Der Clip, Frame für Frame, mit eingezeichneter ROI, Oberflächenanker und Planetenmitte.</translation>
+    </message>
+    <message>
+      <source>Alignment Points</source>
+      <translation>Ausrichtungspunkte</translation>
+    </message>
+    <message>
+      <source>The reference image with its alignment points, after Analyze. Add and remove points with the mouse.</source>
+      <translation>Das Referenzbild mit seinen Ausrichtungspunkten, nach Analysieren. Punkte mit der Maus hinzufügen und entfernen.</translation>
+    </message>
+    <message>
+      <source>Blink</source>
+      <translation>Blink</translation>
+    </message>
+    <message>
+      <source>The frames that will be stacked, aligned, best first. Reject bad ones one by one.</source>
+      <translation>Die Frames, die gestackt werden, ausgerichtet, die besten zuerst. Schlechte einzeln verwerfen.</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Ergebnis</translation>
+    </message>
+    <message>
+      <source>The last stack.</source>
+      <translation>Der letzte Stack.</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view</source>
+      <translation>Das ganze Bild in die Ansicht einpassen</translation>
+    </message>
+    <message>
+      <source>Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.</source>
+      <translation>Frame-Qualität, vom besten (links) bis zum schlechtesten (rechts), nach Analysieren. Klicken oder ziehen, um die gelbe Behalten-Linie zu verschieben; Doppelklick zeigt diesen Frame. Die cyanfarbene Linie ist der angezeigte Frame; rote Striche sind in Blink verworfene Frames.</translation>
+    </message>
+    <message>
+      <source>Play the clip in a loop, about 30 frames per second (Space). Click again to pause.</source>
+      <translation>Den Clip in einer Schleife abspielen, etwa 30 Bilder pro Sekunde (Leertaste). Erneut klicken zum Pausieren.</translation>
+    </message>
+    <message>
+      <source>Show any frame of the clip (← and → step one frame when the view has the keys).</source>
+      <translation>Einen beliebigen Frame des Clips anzeigen (← und → gehen einen Frame weiter, wenn die Ansicht den Tastaturfokus hat).</translation>
+    </message>
+    <message>
+      <source>Zoom to ROI</source>
+      <translation>Auf ROI zoomen</translation>
+    </message>
+    <message>
+      <source>Zoom the view onto the green ROI box.</source>
+      <translation>Die Ansicht auf den grünen ROI-Rahmen zoomen.</translation>
+    </message>
+    <message>
+      <source>Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.</source>
+      <translation>Ziehen zum Verschieben, Scrollen zum Zoomen. Umschalt+Ziehen zeichnet die ROI und {0} den Oberflächenanker; die Schaltflächen „ROI zeichnen“ und „Anker zeichnen“ rechts tun dasselbe mit einfachem Ziehen.</translation>
+    </message>
+    <message>
+      <source>Auto-Place</source>
+      <translation>Auto-Platzieren</translation>
+    </message>
+    <message>
+      <source>Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.</source>
+      <translation>Alle Punkte durch ein automatisches Raster über dem hellen Bereich ersetzen, aus Größe, Abstand und Min. Mittelwert.</translation>
+    </message>
+    <message>
+      <source>Remove every point, to place them by hand.</source>
+      <translation>Alle Punkte entfernen, um sie von Hand zu platzieren.</translation>
+    </message>
+    <message>
+      <source>Re-align</source>
+      <translation>Neu ausrichten</translation>
+    </message>
+    <message>
+      <source>Measure every frame's alignment again with these points. Stack does this for you when the points changed.</source>
+      <translation>Die Ausrichtung jedes Frames mit diesen Punkten neu messen. Stacken erledigt das für Sie, wenn sich die Punkte geändert haben.</translation>
+    </message>
+    <message>
+      <source>Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.</source>
+      <translation>Linksklick fügt einen Punkt hinzu, Rechtsklick entfernt den nächstgelegenen, Ziehen verschiebt die Ansicht. Eine Änderung von Größe, Abstand oder Min. Mittelwert platziert alle Punkte neu.</translation>
+    </message>
+    <message>
+      <source>Previous frame (←)</source>
+      <translation>Vorheriger Frame (←)</translation>
+    </message>
+    <message>
+      <source>Move through the frames that will be stacked, best first.</source>
+      <translation>Durch die Frames gehen, die gestackt werden, die besten zuerst.</translation>
+    </message>
+    <message>
+      <source>Next frame (→)</source>
+      <translation>Nächster Frame (→)</translation>
+    </message>
+    <message>
+      <source>Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.</source>
+      <translation>Diesen Frame aus dem Stack herausnehmen (oder wieder aufnehmen) und zum nächsten gehen. Tastatur: R oder Leertaste.</translation>
+    </message>
+    <message>
+      <source>Keep All</source>
+      <translation>Alle behalten</translation>
+    </message>
+    <message>
+      <source>Put every rejected frame back.</source>
+      <translation>Alle verworfenen Frames wieder aufnehmen.</translation>
+    </message>
+    <message>
+      <source>R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.</source>
+      <translation>R oder Leertaste verwirft den Frame (oder behält ihn wieder) und geht weiter; Rücktaste tut dasselbe und geht zurück; ← und → blättern. Klicken Sie zuerst in die Ansicht, damit sie den Tastaturfokus hat.</translation>
+    </message>
+    <message>
+      <source>Open as New Image</source>
+      <translation>Als neues Bild öffnen</translation>
+    </message>
+    <message>
+      <source>Open this stack as a new image window in SASpro.</source>
+      <translation>Diesen Stack als neues Bildfenster in SASpro öffnen.</translation>
+    </message>
+    <message>
+      <source>Open each stack as a new image</source>
+      <translation>Jeden Stack als neues Bild öffnen</translation>
+    </message>
+    <message>
+      <source>Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.</source>
+      <translation>Jeden fertigen Stack als neues Bildfenster öffnen. Haken entfernen, um Stacks zuerst hier zu vergleichen und nur den zu öffnen, den Sie behalten.</translation>
+    </message>
+    <message>
+      <source>Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.</source>
+      <translation>Die Schärfe jedes Frames bewerten, die Referenz erstellen, die Ausrichtungspunkte platzieren und die Verschiebung jedes Frames messen. Optional: Stacken führt es bei Bedarf aus. Führen Sie es selbst aus, um vor dem Stacken das Qualitätsdiagramm, die Punkte oder die Frames zu prüfen.</translation>
+    </message>
+    <message>
+      <source>Stack</source>
+      <translation>Stacken</translation>
+    </message>
+    <message>
+      <source>Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.</source>
+      <translation>Die behaltenen Frames, nach Qualität gewichtet, mit den obigen Einstellungen stacken. Führt zuerst Analysieren aus, wenn keine Analyse vorliegt oder sich eine von ihr verwendete Einstellung geändert hat.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Ausrichten</translation>
+    </message>
+    <message>
+      <source>Planetary</source>
+      <translation>Planetar</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Oberfläche</translation>
+    </message>
+    <message>
+      <source>Off (already aligned)</source>
+      <translation>Aus (bereits ausgerichtet)</translation>
+    </message>
+    <message>
+      <source>How the frames are aligned.
+Planetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.
+Surface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.
+Off: no alignment, for a clip that is already aligned (an exported aligned SER).</source>
+      <translation>Wie die Frames ausgerichtet werden.
+Planetar: folgt dem Helligkeitsschwerpunkt des Planeten (dem gelben Kreuz). Für Jupiter, Saturn, Mars, Venus.
+Oberfläche: folgt einem Ausschnitt, den Sie in der Ansicht markieren. Für Mond, Sonne oder ein Ziel, das den Frame füllt.
+Aus: keine Ausrichtung, für einen bereits ausgerichteten Clip (ein exportiertes ausgerichtetes SER).</translation>
+    </message>
+    <message>
+      <source>Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.</source>
+      <translation>Pixel heller als dieser Wert (0–1) werden verwendet, um den Mittelpunkt des Planeten zu finden, angezeigt als gelbes Kreuz in der Ansicht. Niedriger bezieht den dunklen Rand ein; höher nur den Kern. Standard 0.05.</translation>
+    </message>
+    <message>
+      <source>Draw Anchor</source>
+      <translation>Anker zeichnen</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.</source>
+      <translation>Dann in der Ansicht einen Rahmen um ein markantes, kontrastreiches Merkmal (einen Kraterrand oder eine Sonnenfleckengruppe) abseits des Frame-Rands aufziehen. Oberflächen-Tracking verfolgt es durch jeden Frame; Frames, in denen es nicht sichtbar ist, werden verworfen.</translation>
+    </message>
+    <message>
+      <source>Crop to ROI</source>
+      <translation>Auf ROI zuschneiden</translation>
+    </message>
+    <message>
+      <source>Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.</source>
+      <translation>Nur den Bereich im grünen Rahmen analysieren und stacken (schneller, und andere helle Objekte bleiben aus dem Tracking heraus). Zeichnen Sie ihn in der Ansicht oder lassen Sie ihn von „Planet einpassen“ platzieren; dieses Kästchen hakt sich dann selbst an.</translation>
+    </message>
+    <message>
+      <source>Draw</source>
+      <translation>Zeichnen</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view to set the ROI.</source>
+      <translation>Dann in der Ansicht einen Rahmen aufziehen, um die ROI festzulegen.</translation>
+    </message>
+    <message>
+      <source>Fit to Planet</source>
+      <translation>Planet einpassen</translation>
+    </message>
+    <message>
+      <source>Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.</source>
+      <translation>Die ROI um den Planeten legen, mit einem Rand für seine Drift, anhand einiger über den Clip verteilter Frames.</translation>
+    </message>
+    <message>
+      <source>Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).</source>
+      <translation>Linker Rand der ROI in Pixeln des vollen Frames (immer gerade, damit das Bayer-Muster erhalten bleibt).</translation>
+    </message>
+    <message>
+      <source>Top edge of the ROI, in pixels of the full frame (always even).</source>
+      <translation>Oberer Rand der ROI in Pixeln des vollen Frames (immer gerade).</translation>
+    </message>
+    <message>
+      <source>Corrections</source>
+      <translation>Korrekturen</translation>
+    </message>
+    <message>
+      <source>Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).</source>
+      <translation>Auch die kleine Rotation jedes Frames korrigieren, wie bei einer azimutalen Montierung ohne Feldrotator. Dreht um den Planetenmittelpunkt (Planetar) oder den Oberflächenanker (Oberfläche).</translation>
+    </message>
+    <message>
+      <source>Largest rotation</source>
+      <translation>Größte Rotation</translation>
+    </message>
+    <message>
+      <source>Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.</source>
+      <translation>Größte gesuchte Rotation (Standard 10°). Erhöhen Sie den Wert für lange Clips oder schnelle Bildfeldrotation; eine breitere Suche ist langsamer.</translation>
+    </message>
+    <message>
+      <source>Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.</source>
+      <translation>Den Rot- und Blaukanal an Grün ausrichten und so die Farbsäume entfernen, die die Atmosphäre bei einem tief stehenden Planeten hinzufügt (am nützlichsten unterhalb von etwa 30° Höhe). Nur bei Planetar-Tracking mit eingeschaltetem Debayer.</translation>
+    </message>
+    <message>
+      <source>Center the planet in the output</source>
+      <translation>Planet in der Ausgabe zentrieren</translation>
+    </message>
+    <message>
+      <source>Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.</source>
+      <translation>Den Mittelpunkt des Planeten in die Mitte des Stacks setzen statt dorthin, wo er im Referenzframe liegt. Nur bei Planetar-Tracking.</translation>
+    </message>
+    <message>
+      <source>Best frame</source>
+      <translation>Bester Frame</translation>
+    </message>
+    <message>
+      <source>Best N frames</source>
+      <translation>Beste N Frames</translation>
+    </message>
+    <message>
+      <source>The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.</source>
+      <translation>Das Bild, auf das die Frames ausgerichtet werden. Bester Frame: der schärfste Frame (schnell). Beste N Frames: der Mittelwert der N schärfsten, glatter bei verrauschten Daten. Oberflächen-Tracking verwendet immer den ersten Frame.</translation>
+    </message>
+    <message>
+      <source>How many of the sharpest frames are averaged into the reference.</source>
+      <translation>Wie viele der schärfsten Frames zur Referenz gemittelt werden.</translation>
+    </message>
+    <message>
+      <source>Alignment points</source>
+      <translation>Ausrichtungspunkte</translation>
+    </message>
+    <message>
+      <source>Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.</source>
+      <translation>Seitenlänge jedes Ausrichtungspunkt-Rahmens (Standard 64 px). Größer ist stabiler; kleiner folgt feineren Seeing-Verzerrungen. Eine Änderung platziert die Punkte neu.</translation>
+    </message>
+    <message>
+      <source>Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.</source>
+      <translation>Abstand zwischen den Mittelpunkten der Punkte (Standard 48 px). Unterhalb der Rahmengröße überlappen die Rahmen. Eine Änderung platziert die Punkte neu.</translation>
+    </message>
+    <message>
+      <source>Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.</source>
+      <translation>Punkte werden nur dort platziert, wo die mittlere Helligkeit der Referenz (0–1) über diesem Wert liegt. Erhöhen, um sie auf der hellen Scheibe zu halten; senken für einen dunklen Rand oder Terminator. Standard 0.03.</translation>
+    </message>
+    <message>
+      <source>Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.</source>
+      <translation>Einzeln: jeden Punkt in seiner eingestellten Größe messen. Mehrskalig: bei 2×, 1× und ½× der Größe, kombiniert; langsamer, aber stabiler, wenn die Szene feine und grobe Details hat.</translation>
+    </message>
+    <message>
+      <source>Brute-force fine alignment</source>
+      <translation>Brute-Force-Feinausrichtung</translation>
+    </message>
+    <message>
+      <source>Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.</source>
+      <translation>Die Feinausrichtung probiert jeden Versatz innerhalb von 5 Pixeln aus, statt vom ersten Schätzwert aus schrittweise abwärts zu suchen. Langsamer; versuchen Sie es, wenn Frames noch falsch ausgerichtet aussehen.</translation>
+    </message>
+    <message>
+      <source>Select frames</source>
+      <translation>Frames auswählen</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Behalten</translation>
+    </message>
+    <message>
+      <source>Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.</source>
+      <translation>Anteil der Frames, die schärfsten zuerst, die in den Stack eingehen. Niedriger = schärfer, aber verrauschter. 20–30 % ist üblich; erhöhen Sie den Wert in ruhigen Nächten.</translation>
+    </message>
+    <message>
+      <source>Or drag the yellow line on the quality graph; double-click the graph to see a frame.</source>
+      <translation>Oder die gelbe Linie im Qualitätsdiagramm ziehen; Doppelklick ins Diagramm zeigt einen Frame.</translation>
+    </message>
+    <message>
+      <source>Review in Blink</source>
+      <translation>In Blink prüfen</translation>
+    </message>
+    <message>
+      <source>Step through the frames that will be stacked and reject bad ones by hand.</source>
+      <translation>Die zu stackenden Frames durchgehen und schlechte von Hand verwerfen.</translation>
+    </message>
+    <message>
+      <source>Edit Points</source>
+      <translation>Punkte bearbeiten</translation>
+    </message>
+    <message>
+      <source>Show the alignment points on the reference, to add or remove them with the mouse.</source>
+      <translation>Die Ausrichtungspunkte auf der Referenz anzeigen, um sie mit der Maus hinzuzufügen oder zu entfernen.</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).</source>
+      <translation>Den Stack auf den Bereich beschneiden, den alle behaltenen Frames abdecken, und so den Rand entfernen, den Drift, Bildfeldrotation und die lokale Verzerrung hinterlassen. Aus lassen, wenn Stacks in der Größe übereinstimmen müssen (zum Beispiel R, G und B separat gestackt).</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Aus</translation>
+    </message>
+    <message>
+      <source>Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.</source>
+      <translation>Ausgabeskalierung. Drizzle kann Details zurückgewinnen, wenn die Kamera unterabtastet und es viele gute Frames gibt. Die Zeit wächst quadratisch: 2× dauert etwa 4-mal so lange.</translation>
+    </message>
+    <message>
+      <source>Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.</source>
+      <translation>Tropfengröße (pixfrac): wie viel jedes Eingabepixels auf dem feineren Ausgaberaster landet. Niedriger ist schärfer, kann aber Lücken und Rauschen hinterlassen. Etwa 0.8 bei 1.5×, 0.7 bei 2×.</translation>
+    </message>
+    <message>
+      <source>Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.</source>
+      <translation>Breite jedes Gauß-Tropfens in Ausgabepixeln. Auto = halbe Tropfengröße. Höher ergibt eine glattere Abdeckung, niedriger etwas schärfer.</translation>
+    </message>
+    <message>
+      <source>Drop size</source>
+      <translation>Tropfengröße</translation>
+    </message>
+    <message>
+      <source>Drop width</source>
+      <translation>Tropfenbreite</translation>
+    </message>
+    <message>
+      <source>Planet rotation</source>
+      <translation>Planetenrotation</translation>
+    </message>
+    <message>
+      <source>Undo the planet's rotation</source>
+      <translation>Planetenrotation ausgleichen</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.</source>
+      <translation>Jeden Frame auf einer Kugel zum Zeitpunkt des Referenzframes zurückdrehen, damit eine lange Aufnahme eines schnell rotierenden Planeten (Jupiter, Saturn, Mars) ohne Verschmieren gestackt wird. Scheibe, Achse und Drehrichtung werden aus dem Clip gemessen. Nur bei Planetar-Tracking.</translation>
+    </message>
+    <message>
+      <source>Jupiter (System III)</source>
+      <translation>Jupiter (System III)</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>Saturn</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>Mars</translation>
+    </message>
+    <message>
+      <source>Venus (retrograde)</source>
+      <translation>Venus (rückläufig)</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>Merkur</translation>
+    </message>
+    <message>
+      <source>Uranus (retrograde)</source>
+      <translation>Uranus (rückläufig)</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>Neptun</translation>
+    </message>
+    <message>
+      <source>Moon</source>
+      <translation>Mond</translation>
+    </message>
+    <message>
+      <source>Custom rate</source>
+      <translation>Eigene Rate</translation>
+    </message>
+    <message>
+      <source>The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.</source>
+      <translation>Der Planet, für seine Rotationsrate (und bei Saturn, um die Größe der Kugel innerhalb der Ringe zu bestimmen). Eigene Rate: die Rate selbst eingeben.</translation>
+    </message>
+    <message>
+      <source>Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.</source>
+      <translation>Rotationsrate in Grad pro Minute; durch den Planeten festgelegt, bei Eigene Rate bearbeitbar. Die Richtung wird aus dem Clip gemessen, daher spielt das Vorzeichen selten eine Rolle.</translation>
+    </message>
+    <message>
+      <source>From the clip</source>
+      <translation>Aus dem Clip</translation>
+    </message>
+    <message>
+      <source>Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.</source>
+      <translation>Nur für einen Clip ohne Frame-Zeiten (keine SER-Zeitstempel, keine Video-Bildrate): die Aufnahme-Bildrate, damit die Zeit jedes Frames bekannt ist.</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>Planet</translation>
+    </message>
+    <message>
+      <source>Rate</source>
+      <translation>Rate</translation>
+    </message>
+    <message>
+      <source>Frame rate</source>
+      <translation>Bildrate</translation>
+    </message>
+    <message>
+      <source>Set Disk…</source>
+      <translation>Scheibe festlegen…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).</source>
+      <translation>Optional, nach Analysieren: Scheibe und Achse des Planeten selbst auf der Referenz markieren, wenn die automatische Anpassung danebenliegt (das Log zeigt, was verwendet wurde).</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Automatisch</translation>
+    </message>
+    <message>
+      <source>Forget the disk set by hand and measure it from the clip again.</source>
+      <translation>Die von Hand gesetzte Scheibe verwerfen und sie erneut aus dem Clip messen.</translation>
+    </message>
+    <message>
+      <source>Use the axis from Set Disk</source>
+      <translation>Achse aus „Scheibe festlegen“ verwenden</translation>
+    </message>
+    <message>
+      <source>Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.</source>
+      <translation>Den von Hand gesetzten Achsenwinkel verwenden. Haken entfernen, um die Achse stattdessen aus dem Clip zu messen; das ist besser bei einer runden Scheibe wie Mars, bei der die Achse im Umriss nicht zu sehen ist.</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER…</source>
+      <translation>Ausgerichtetes SER exportieren…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.</source>
+      <translation>Optional, nach Analysieren: die bereits ausgerichteten Frames als neues SER speichern, für schnelles erneutes Stacken mit Tracking auf „Aus“ oder zur Verwendung in anderer Software.</translation>
+    </message>
+    <message>
+      <source>Anchor needed</source>
+      <translation>Anker nötig</translation>
+    </message>
+    <message>
+      <source>Not run yet</source>
+      <translation>Noch nicht ausgeführt</translation>
+    </message>
+    <message>
+      <source>Settings changed: run again</source>
+      <translation>Geändert: erneut ausführen</translation>
+    </message>
+    <message>
+      <source>Points changed: re-align</source>
+      <translation>Punkte geändert: neu ausrichten</translation>
+    </message>
+    <message>
+      <source>✓ {0} frames</source>
+      <translation>✓ {0} Frames</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames, {2} rejected by hand</source>
+      <translation>{0} von {1} Frames, {2} von Hand verworfen</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames</source>
+      <translation>{0} von {1} Frames</translation>
+    </message>
+    <message>
+      <source>{0} frames</source>
+      <translation>{0} Frames</translation>
+    </message>
+    <message>
+      <source>✓ Stacked</source>
+      <translation>✓ Gestackt</translation>
+    </message>
+    <message>
+      <source>Frames {0}–{1}</source>
+      <translation>Frames {0}–{1}</translation>
+    </message>
+    <message>
+      <source>All frames</source>
+      <translation>Alle Frames</translation>
+    </message>
+    <message>
+      <source>{0}, adjusted</source>
+      <translation>{0}, angepasst</translation>
+    </message>
+    <message>
+      <source>field rotation</source>
+      <translation>Bildfeldrotation</translation>
+    </message>
+    <message>
+      <source>dispersion</source>
+      <translation>Dispersion</translation>
+    </message>
+    <message>
+      <source>centered</source>
+      <translation>zentriert</translation>
+    </message>
+    <message>
+      <source>{0} px, every {1} px</source>
+      <translation>{0} px, alle {1} px</translation>
+    </message>
+    <message>
+      <source>{0}× · drop {1:.2f}</source>
+      <translation>{0}× · Tropfen {1:.2f}</translation>
+    </message>
+    <message>
+      <source>Planetary tracking only</source>
+      <translation>Nur Planetar-Tracking</translation>
+    </message>
+    <message>
+      <source>{0} · {1:.3f}°/min</source>
+      <translation>{0} · {1:.3f}°/min</translation>
+    </message>
+    <message>
+      <source>Anchor: not set</source>
+      <translation>Anker: nicht gesetzt</translation>
+    </message>
+    <message>
+      <source>Anchor: outside the ROI</source>
+      <translation>Anker: außerhalb der ROI</translation>
+    </message>
+    <message>
+      <source>Anchor: {0}×{1} at ({2}, {3})</source>
+      <translation>Anker: {0}×{1} bei ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Disk and axis: measured from the clip.</source>
+      <translation>Scheibe und Achse: aus dem Clip gemessen.</translation>
+    </message>
+    <message>
+      <source>The disk was set for another ROI; it is measured from the clip.</source>
+      <translation>Die Scheibe wurde für eine andere ROI gesetzt; sie wird aus dem Clip gemessen.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.</source>
+      <translation>Scheibe von Hand gesetzt: Radius {0:.0f} px, Achse {1:.0f}°.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px; axis measured from the clip.</source>
+      <translation>Scheibe von Hand gesetzt: Radius {0:.0f} px; Achse aus dem Clip gemessen.</translation>
+    </message>
+    <message>
+      <source>No flat chosen yet: click Browse…</source>
+      <translation>Noch kein Flat gewählt: Klicken Sie auf Durchsuchen…</translation>
+    </message>
+    <message>
+      <source>{0} ({1:.1f} MB)</source>
+      <translation>{0} ({1:.1f} MB)</translation>
+    </message>
+    <message>
+      <source>Fit ({0:.0f} %)</source>
+      <translation>Einpassen ({0:.0f} %)</translation>
+    </message>
+    <message>
+      <source>Open Planetary Clip</source>
+      <translation>Planetenclip öffnen</translation>
+    </message>
+    <message>
+      <source>Planetary clips</source>
+      <translation>Planetenclips</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Bilder</translation>
+    </message>
+    <message>
+      <source>RAW camera</source>
+      <translation>Kamera-RAW</translation>
+    </message>
+    <message>
+      <source>All files</source>
+      <translation>Alle Dateien</translation>
+    </message>
+    <message>
+      <source>Could not open the clip:
+{0}</source>
+      <translation>Der Clip konnte nicht geöffnet werden:
+{0}</translation>
+    </message>
+    <message>
+      <source>frame times known</source>
+      <translation>Frame-Zeiten bekannt</translation>
+    </message>
+    <message>
+      <source>no frame times</source>
+      <translation>keine Frame-Zeiten</translation>
+    </message>
+    <message>
+      <source>image sequence</source>
+      <translation>Bildsequenz</translation>
+    </message>
+    <message>
+      <source>video</source>
+      <translation>Video</translation>
+    </message>
+    <message>
+      <source>{0}×{1} · {2} frames · {3}-bit · {4}</source>
+      <translation>{0}×{1} · {2} Frames · {3} Bit · {4}</translation>
+    </message>
+    <message>
+      <source>The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.</source>
+      <translation>Die Frames sehen wie ein rohes Bayer-Mosaik aus: Das Muster wurde auf RGGB gesetzt. Wenn die Farben falsch aussehen, wählen Sie das Muster Ihres Sensors unter Bayer-Muster.</translation>
+    </message>
+    <message>
+      <source>Open a clip to start: a SER or video file, or a set of images. You can also drop files here.</source>
+      <translation>Öffnen Sie zum Start einen Clip: eine SER- oder Videodatei oder eine Reihe von Bildern. Sie können Dateien auch hierher ziehen.</translation>
+    </message>
+    <message>
+      <source>rejected by hand</source>
+      <translation>von Hand verworfen</translation>
+    </message>
+    <message>
+      <source>kept</source>
+      <translation>behalten</translation>
+    </message>
+    <message>
+      <source>not kept</source>
+      <translation>nicht behalten</translation>
+    </message>
+    <message>
+      <source>quality rank {0} of {1} · {2}</source>
+      <translation>Qualitätsrang {0} von {1} · {2}</translation>
+    </message>
+    <message>
+      <source>{0} points</source>
+      <translation>{0} Punkte</translation>
+    </message>
+    <message>
+      <source>Kept {0} of {1} frames</source>
+      <translation>{0} von {1} Frames behalten</translation>
+    </message>
+    <message>
+      <source>drizzle {0}×</source>
+      <translation>Drizzle {0}×</translation>
+    </message>
+    <message>
+      <source>derotated</source>
+      <translation>derotiert</translation>
+    </message>
+    <message>
+      <source>auto-cropped</source>
+      <translation>automatisch beschnitten</translation>
+    </message>
+    <message>
+      <source>Rejected</source>
+      <translation>Verworfen</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.</source>
+      <translation>Der Anker muss innerhalb des grünen ROI-Rahmens liegen. Zeichnen Sie ihn innerhalb des Rahmens neu oder entfernen Sie den Haken bei „Auf ROI zuschneiden“.</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.</source>
+      <translation>Über dem Schwellenwert wurde kein Planet gefunden. Senken Sie den Schwellenwert oder zeichnen Sie die ROI selbst mit „Zeichnen“.</translation>
+    </message>
+    <message>
+      <source>Choose Master Flat</source>
+      <translation>Master-Flat wählen</translation>
+    </message>
+    <message>
+      <source>Flat files</source>
+      <translation>Flat-Dateien</translation>
+    </message>
+    <message>
+      <source>Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.
+
+Time grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.
+
+Drop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.</source>
+      <translation>Drizzle stackt auf ein feineres Ausgaberaster mit 1.5- bis 4-mal so vielen Pixeln in jeder Richtung. Es kann Details zurückgewinnen, wenn die Kamera den Planeten unterabtastet (kurze Öffnungsverhältnisse) und es viele gute Frames gibt. Ist das Bild bereits gut abgetastet oder das Seeing schlecht, vergrößert es vor allem Unschärfe und Rauschen.
+
+Die Zeit wächst mit dem Quadrat der Skalierung: 1.5× dauert etwa 2.25-mal so lange, 2× etwa 4-mal, 3× etwa 9-mal.
+
+Die Tropfengröße (pixfrac) gibt an, wie viel jedes Eingabepixels auf dem Ausgaberaster landet. Kleiner ist schärfer, kann aber Lücken und Rauschen hinterlassen. Beginnen Sie bei 1.5× mit 0.8; erhöhen Sie die Tropfengröße, wenn das Ergebnis fleckig aussieht.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} · frame {2} · quality {3:.4g}</source>
+      <translation>{0} von {1} · Frame {2} · Qualität {3:.4g}</translation>
+    </message>
+    <message>
+      <source>{0} rejected</source>
+      <translation>{0} verworfen</translation>
+    </message>
+    <message>
+      <source>Open a clip first: a SER or video file, or a set of images.</source>
+      <translation>Öffnen Sie zuerst einen Clip: eine SER- oder Videodatei oder eine Reihe von Bildern.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.</source>
+      <translation>Oberflächen-Tracking folgt einem Ausschnitt, den Sie markieren. Ziehen Sie in der Ansicht einen Rahmen um ein markantes Merkmal, einen Kraterrand oder eine Sonnenfleckengruppe, abseits des Frame-Rands auf.</translation>
+    </message>
+    <message>
+      <source>Apply master flat is ticked but no flat is chosen. Choose one, or untick it.</source>
+      <translation>Master-Flat anwenden ist angehakt, aber kein Flat gewählt. Wählen Sie eines oder entfernen Sie den Haken.</translation>
+    </message>
+    <message>
+      <source>The run stopped with an error; the log has the details.</source>
+      <translation>Der Lauf wurde mit einem Fehler beendet; Details stehen im Log.</translation>
+    </message>
+    <message>
+      <source>Re-aligning…</source>
+      <translation>Neuausrichtung…</translation>
+    </message>
+    <message>
+      <source>Every frame inside Keep % is rejected. Put some back, or raise Keep %.</source>
+      <translation>Alle Frames innerhalb von Behalten % sind verworfen. Nehmen Sie einige wieder auf oder erhöhen Sie Behalten %.</translation>
+    </message>
+    <message>
+      <source>Stacking…</source>
+      <translation>Stacken…</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the export uses the alignment it measures.</source>
+      <translation>Führen Sie zuerst Analysieren aus: Der Export verwendet die dort gemessene Ausrichtung.</translation>
+    </message>
+    <message>
+      <source>Kept frames only ({0})</source>
+      <translation>Nur behaltene Frames ({0})</translation>
+    </message>
+    <message>
+      <source>Only the frames inside Keep %, minus those rejected in Blink.</source>
+      <translation>Nur die Frames innerhalb von Behalten %, abzüglich der in Blink verworfenen.</translation>
+    </message>
+    <message>
+      <source>Apply the field rotation correction</source>
+      <translation>Bildfeldrotationskorrektur anwenden</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference instant, with the Planet rotation settings.</source>
+      <translation>Jeden Frame zum Zeitpunkt der Referenz zurückdrehen, mit den Einstellungen unter Planetenrotation.</translation>
+    </message>
+    <message>
+      <source>Apply the local warp</source>
+      <translation>Lokale Verzerrung anwenden</translation>
+    </message>
+    <message>
+      <source>Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.</source>
+      <translation>Zusätzlich die an den Ausrichtungspunkten gemessene lokale Verzerrung jedes Frames anwenden (lokale Seeing-Verzerrung), nicht nur die Gesamtverschiebung.</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>Exportieren…</translation>
+    </message>
+    <message>
+      <source>Saved the aligned SER:
+{0}
+
+To restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.</source>
+      <translation>Ausgerichtetes SER gespeichert:
+{0}
+
+Um es schnell erneut zu stacken, öffnen Sie es hier mit Clip öffnen…, stellen Tracking auf „Aus“ und klicken dann auf Stacken. Die Ausrichtung steckt bereits in den Frames; Analysieren bewertet sie nur und platziert die Punkte für die lokale Verzerrung.</translation>
+    </message>
+    <message>
+      <source>Canceling… (finishing the current frame)</source>
+      <translation>Wird abgebrochen… (aktueller Frame wird abgeschlossen)</translation>
+    </message>
+    <message>
+      <source>Trimmed SER Saved</source>
+      <translation>Gekürztes SER gespeichert</translation>
+    </message>
+    <message>
+      <source>Saved frames {0} to {1} ({2} frames) to:
+{3}</source>
+      <translation>Frames {0} bis {1} ({2} Frames) gespeichert unter:
+{3}</translation>
+    </message>
+    <message>
+      <source>Open It Here</source>
+      <translation>Hier öffnen</translation>
+    </message>
+    <message>
+      <source>Replaces the clip open now with the trimmed one.</source>
+      <translation>Ersetzt den aktuell geöffneten Clip durch den gekürzten.</translation>
+    </message>
+    <message>
+      <source>Not Now</source>
+      <translation>Nicht jetzt</translation>
+    </message>
+    <message>
+      <source>Could not save the trimmed SER:
+{0}</source>
+      <translation>Das gekürzte SER konnte nicht gespeichert werden:
+{0}</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the disk is marked on its reference image.</source>
+      <translation>Führen Sie zuerst Analysieren aus: Die Scheibe wird auf dessen Referenzbild markiert.</translation>
+    </message>
+    <message>
+      <source>A Run Is Still Going</source>
+      <translation>Ein Lauf ist noch aktiv</translation>
+    </message>
+    <message>
+      <source>If you close now, the run keeps going in the background until it ends, and its result is dropped.</source>
+      <translation>Wenn Sie jetzt schließen, läuft der Vorgang im Hintergrund bis zum Ende weiter, und sein Ergebnis wird verworfen.</translation>
+    </message>
+    <message>
+      <source>Close Anyway</source>
+      <translation>Trotzdem schließen</translation>
+    </message>
+    <message>
+      <source>The run ends on its own; nothing is opened or saved from it.</source>
+      <translation>Der Lauf endet von selbst; nichts daraus wird geöffnet oder gespeichert.</translation>
+    </message>
+    <message>
+      <source>Keep Working</source>
+      <translation>Weiterarbeiten</translation>
+    </message>
+    <message>
+      <source>⌃⇧-drag</source>
+      <translation>⌃⇧-Ziehen</translation>
+    </message>
+    <message>
+      <source>Ctrl+Shift+drag</source>
+      <translation>Strg+Umschalt+Ziehen</translation>
+    </message>
+    <message>
+      <source>Planetary Stacker</source>
+      <translation>Planeten-Stacker</translation>
+    </message>
+    <message>
+      <source>Bayer pattern</source>
+      <translation>Bayer-Muster</translation>
+    </message>
+    <message>
+      <source>Trim</source>
+      <translation>Kürzen</translation>
+    </message>
+    <message>
+      <source>First frame to keep in the trimmed SER (frame numbers start at 0).</source>
+      <translation>Erster Frame, der im gekürzten SER behalten wird (Frame-Nummern beginnen bei 0).</translation>
+    </message>
+    <message>
+      <source>Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.</source>
+      <translation>Letzter Frame, der im gekürzten SER behalten wird, einschließlich. Er kann nicht vor dem Startframe liegen.</translation>
+    </message>
+    <message>
+      <source>Start frame</source>
+      <translation>Start-Frame</translation>
+    </message>
+    <message>
+      <source>End frame</source>
+      <translation>End-Frame</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER…</source>
+      <translation>Gekürztes SER speichern…</translation>
+    </message>
+    <message>
+      <source>Calibration</source>
+      <translation>Kalibrierung</translation>
+    </message>
+    <message>
+      <source>Apply master flat</source>
+      <translation>Master-Flat anwenden</translation>
+    </message>
+    <message>
+      <source>Browse…</source>
+      <translation>Durchsuchen…</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Helligkeit</translation>
+    </message>
+    <message>
+      <source>Gamma</source>
+      <translation>Gamma</translation>
+    </message>
+    <message>
+      <source>Batch Stack…</source>
+      <translation>Stapel-Stacking…</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Verkleinern</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Vergrößern</translation>
+    </message>
+    <message>
+      <source>Show the image at 100 % (one screen pixel per image pixel)</source>
+      <translation>Das Bild bei 100 % zeigen (ein Bildschirmpixel pro Bildpixel)</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Einpassen</translation>
+    </message>
+    <message>
+      <source>Log</source>
+      <translation>Log</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Löschen</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Größe</translation>
+    </message>
+    <message>
+      <source>Spacing</source>
+      <translation>Abstand</translation>
+    </message>
+    <message>
+      <source>Min mean</source>
+      <translation>Min. Mittelwert</translation>
+    </message>
+    <message>
+      <source>Reject</source>
+      <translation>Verwerfen</translation>
+    </message>
+    <message>
+      <source>Analyze</source>
+      <translation>Analysieren</translation>
+    </message>
+    <message>
+      <source>Tracking</source>
+      <translation>Tracking</translation>
+    </message>
+    <message>
+      <source>Threshold</source>
+      <translation>Schwellenwert</translation>
+    </message>
+    <message>
+      <source>Width of the ROI in pixels (always even).</source>
+      <translation>Breite der ROI in Pixeln (immer gerade).</translation>
+    </message>
+    <message>
+      <source>Height of the ROI in pixels (always even).</source>
+      <translation>Höhe der ROI in Pixeln (immer gerade).</translation>
+    </message>
+    <message>
+      <source>Correct field rotation</source>
+      <translation>Bildfeldrotation korrigieren</translation>
+    </message>
+    <message>
+      <source>Correct atmospheric dispersion</source>
+      <translation>Atmosphärische Dispersion korrigieren</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Referenz</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>Einzeln</translation>
+    </message>
+    <message>
+      <source>Multi-scale (2× / 1× / ½×)</source>
+      <translation>Mehrskalig (2× / 1× / ½×)</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Skalierung</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Ränder automatisch beschneiden</translation>
+    </message>
+    <message>
+      <source>Drizzle</source>
+      <translation>Drizzle</translation>
+    </message>
+    <message>
+      <source>What drizzle does, what it costs, and when it helps</source>
+      <translation>Was Drizzle macht, was es kostet und wann es hilft</translation>
+    </message>
+    <message>
+      <source>Loading frames…</source>
+      <translation>Frames werden geladen…</translation>
+    </message>
+    <message>
+      <source>Opening</source>
+      <translation>Wird geöffnet</translation>
+    </message>
+    <message>
+      <source>Loading frames… {0}/{1}</source>
+      <translation>Frames werden geladen… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>unknown error</source>
+      <translation>unbekannter Fehler</translation>
+    </message>
+    <message>
+      <source>Analyzing…</source>
+      <translation>Analyse…</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER</source>
+      <translation>Ausgerichtetes SER exportieren</translation>
+    </message>
+    <message>
+      <source>All frames ({0})</source>
+      <translation>Alle Frames ({0})</translation>
+    </message>
+    <message>
+      <source>Write each frame with its measured field rotation undone.</source>
+      <translation>Jeden Frame mit rückgängig gemachter gemessener Bildfeldrotation schreiben.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Save Aligned SER</source>
+      <translation>Ausgerichtetes SER speichern</translation>
+    </message>
+    <message>
+      <source>Exporting aligned SER…</source>
+      <translation>Ausgerichtetes SER wird exportiert…</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER</source>
+      <translation>Gekürztes SER speichern</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER…</source>
+      <translation>Gekürztes SER wird exportiert…</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER… {0}/{1}</source>
+      <translation>Gekürztes SER wird exportiert… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Draw ROI</source>
+      <translation>ROI zeichnen</translation>
+    </message>
+    <message>
+      <source>Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.</source>
+      <translation>Klicken, dann in der Ansicht einen Rahmen um das Ziel aufziehen. Nur dieser Bereich wird analysiert und gestackt: schneller, und andere helle Objekte bleiben aus dem Tracking heraus. Esc bricht ab.</translation>
+    </message>
+    <message>
+      <source>Remove the ROI: the whole frame is used again.</source>
+      <translation>ROI entfernen: Es wird wieder der ganze Frame verwendet.</translation>
+    </message>
+    <message>
+      <source>Remove the surface anchor.</source>
+      <translation>Den Oberflächenanker entfernen.</translation>
+    </message>
+    <message>
+      <source>ROI: whole frame</source>
+      <translation>ROI: ganzer Frame</translation>
+    </message>
+    <message>
+      <source>ROI: {0}×{1} at ({2}, {3})</source>
+      <translation>ROI: {0}×{1} bei ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Drag a box on the view to set the ROI. Esc cancels.</source>
+      <translation>In der Ansicht einen Rahmen aufziehen, um die ROI festzulegen. Esc bricht ab.</translation>
+    </message>
+    <message>
+      <source>Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.</source>
+      <translation>Einen Rahmen um ein scharfes, kontrastreiches Merkmal für den Oberflächenanker aufziehen. Esc bricht ab.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.</source>
+      <translation>Oberflächen-Tracking folgt einem Ausschnitt, den Sie markieren: Klicken Sie auf „Anker zeichnen“ und ziehen Sie dann in der Ansicht einen Rahmen um einen Kraterrand oder ein anderes scharfes Merkmal auf.</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.</source>
+      <translation>Der Anker muss innerhalb des grünen ROI-Rahmens liegen. Zeichnen Sie ihn innerhalb des Rahmens neu oder löschen Sie die ROI.</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.</source>
+      <translation>Über dem Schwellenwert wurde kein Planet gefunden. Senken Sie den Schwellenwert oder zeichnen Sie die ROI selbst mit „ROI zeichnen“.</translation>
+    </message>
+    <message>
+      <source>A run is going: this opens once it has finished.</source>
+      <translation>Ein Vorgang läuft: Diese Ansicht öffnet sich, sobald er fertig ist.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: it places the alignment points on its reference image.</source>
+      <translation>Führen Sie zuerst Analysieren aus: Es setzt die Ausrichtungspunkte auf sein Referenzbild.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: Blink shows the frames it ranked, best first.</source>
+      <translation>Führen Sie zuerst Analysieren aus: Blink zeigt die dort bewerteten Frames, die besten zuerst.</translation>
+    </message>
+    <message>
+      <source>Run Stack first: Result shows the stack.</source>
+      <translation>Führen Sie zuerst Stacken aus: Ergebnis zeigt den Stack.</translation>
     </message>
   </context>
 </TS>

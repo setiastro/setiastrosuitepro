@@ -172,9 +172,15 @@ def seed_star_catalog(seed2d, *, max_stars=200, frame_rms=None, status_cb=lambda
     ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(fw) & (fw > 0.5) & (flux > 0)
     fwm = float(np.median(fw[ok])) if ok.any() else 3.0
     r_edge = int(4 * fwm) + 8
-    sel = (ok & (ba >= 0.8) & (fw >= 0.6 * fwm) & (fw <= 1.8 * fwm)
+    sel = (ok & (fw >= 0.6 * fwm) & (fw <= 1.8 * fwm)
            & (x > r_edge) & (x < W - r_edge) & (y > r_edge) & (y < H - r_edge)
            & (peak < 0.8 * float(np.nanmax(img))))
+    # Roundness: b/a >= 0.8 while most bright stars pass it (a round field, unchanged);
+    # relative to the field's own stars when every sub is smeared the same way (a fixed
+    # 0.8 then kept only the odd round star).
+    from setiastro.saspro.psf_utils import relative_roundness_floor
+    ba_min = relative_roundness_floor(ba[sel], flux[sel], base=0.8)
+    sel = sel & (ba >= ba_min)
     # isolation: no other source within ~4 FWHM brighter than 5 % of this one
     idx = np.flatnonzero(sel)
     if idx.size and x.size > 1:
@@ -194,7 +200,8 @@ def seed_star_catalog(seed2d, *, max_stars=200, frame_rms=None, status_cb=lambda
         return None
     idx = idx[np.argsort(-flux[idx])][: 4 * int(max_stars)]
     fwhm = float(np.median(fw[idx]))
-    status_cb(f"MFDeconv: PSF stars from the seed ({src}): {idx.size} of {x.size} detections, FWHM≈{fwhm:.2f}px")
+    status_cb(f"MFDeconv: PSF stars from the seed ({src}): {idx.size} of {x.size} detections, FWHM≈{fwhm:.2f}px, "
+              f"b/a≥{ba_min:.2f}")
     return {"x": x[idx], "y": y[idx], "fwhm": fwhm,
             "all_x": x, "all_y": y, "all_flux": flux}     # every detection, for isolation tests
 

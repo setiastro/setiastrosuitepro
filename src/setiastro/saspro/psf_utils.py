@@ -9,6 +9,35 @@ from typing import Optional, Tuple
 EPS = 1e-6
 
 
+def relative_roundness_floor(ba, flux, base: float, k: float = 3.0, n_bright: int = 500) -> float:
+    """Lowest b/a a PSF star may have.
+
+    `base` is the cut for a round PSF, and it stays exactly that while the bright stars'
+    median b/a is at or above it (a round field is untouched). When every sub of a stack
+    is smeared the same way (RA drift, wind, tilt) the PSF itself is elongated, the
+    median falls below `base`, and a fixed cut keeps only the odd star that happens to
+    read round. On 4 real Bubble Ha subs given one common smear (SEP shapes), the seed's
+    PSF stars fell 253 -> 43 -> 10 -> 1 at b/a >= 0.8, and the seed FWHM that sizes every
+    kernel went 7.9 -> 6.1 -> 12.7 px. Below the median the cut sits as far under it as
+    `base` sat over it, and at most k robust sigmas under it, so in an elongated field
+    only the shape outliers (blends, galaxies) go. Continuous in the median.
+    """
+    base = float(base)
+    ba = np.asarray(ba, dtype=np.float64).ravel()
+    flux = np.asarray(flux, dtype=np.float64).ravel()
+    ok = np.isfinite(ba) & np.isfinite(flux) & (ba > 0)
+    if int(ok.sum()) < 10:
+        return base
+    idx = np.flatnonzero(ok)
+    idx = idx[np.argsort(-flux[idx])][: int(n_bright)]
+    v = ba[idx]
+    med = float(np.median(v))
+    if med >= base:
+        return base
+    sig = 1.4826 * float(np.median(np.abs(v - med)))
+    return float(min(base, max(med - float(k) * sig, 2.0 * med - base)))
+
+
 # =============================================================================
 #  Shared descending-threshold star detection
 #
@@ -297,8 +326,6 @@ def compute_psf_kernel_for_image(
     x    = cat['x']
     y    = cat['y']
 
-    ecc = np.sqrt(1.0 - (b / np.maximum(a, 1e-9)) ** 2)
-
     # Estimate typical FWHM in px from 'a' (use median of central bulk)
     good_a = a[np.isfinite(a) & (a > 0.5)]
     if good_a.size:
@@ -319,13 +346,16 @@ def compute_psf_kernel_for_image(
         "total_at_stop": cat.get('total_at_stop'),
     })
 
-    # Shape / flux filter on top of the waterfall's quality filter.
-    idx = np.where(
-        np.isfinite(a) & np.isfinite(b) &
-        (a > 0.5) & (b > 0.5) &
-        (ecc <= max_ecc) &
-        (flux > min_flux)
-    )[0]
+    # Shape / flux filter on top of the waterfall's quality filter. max_ecc holds while
+    # most bright stars pass it; past that the cut follows the field's own shapes. On one
+    # real sub, b/a >= 0.866 (ecc 0.5) passed only 15 % of ROUND stars (38 PSF stars;
+    # 75 now), and 13 -> 6 -> 3 -> 1 as a common smear grew (76-78 now).
+    shape_ok = np.isfinite(a) & np.isfinite(b) & (a > 0.5) & (b > 0.5) & (flux > min_flux)
+    ba = b / np.maximum(a, 1e-9)
+    ba_min = relative_roundness_floor(ba[shape_ok], flux[shape_ok],
+                                      base=float(np.sqrt(max(0.0, 1.0 - float(max_ecc) ** 2))))
+    info["min_axis_ratio"] = ba_min
+    idx = np.where(shape_ok & (ba >= ba_min))[0]
     info["detected"] = int(cat['n'])
 
     if idx.size == 0:

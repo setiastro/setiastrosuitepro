@@ -55,8 +55,8 @@ Pick <b>Source A</b> and <b>Source B</b> &rarr; choose a <b>Mode</b> &rarr; drag
 </div>
 
 <h2>1. Loading images</h2>
-<p>Both <b>Source A</b> and <b>Source B</b> dropdowns list every open document with an image. The dropdowns repopulate every time the dialog is shown, so loading a new view and reopening Image Combine always picks it up. The first time you open the dialog it auto-selects the currently active document as A and the next available document as B.</p>
-<p>A and B <b>must have the same width and height</b>. If they don't match, the preview area shows <code>Images must be the same size.</code> and Apply refuses with a warning. Channel count may differ: a mono B blended into an RGB A applies the same mono value to all three channels of A, and vice versa.</p>
+<p>Both <b>Source A</b> and <b>Source B</b> dropdowns list every open document with an image. The dropdowns repopulate every time the dialog is shown, so loading a new view and reopening Image Combine always picks it up. The first time you open the dialog it auto-selects the currently active document as A and the next available document as B. You can also drag an image's &#x29C9; tab onto Source A or Source B to choose it.</p>
+<p>A and B <b>must have the same width and height</b>. If they don't match, the preview area says so and Apply refuses with a warning. Channel count may differ: a mono B blended into an RGB A uses the same mono value in all three channels of A. The other way round, a mono A blended with an RGB B uses A's value in each of B's channels, so the result is colour and <b>A becomes an RGB image</b> (Undo restores the mono original).</p>
 
 <h2>2. Blend mode &amp; opacity</h2>
 <p>Nine blend modes are available in the <b>Mode</b> dropdown. The <b>Opacity</b> slider (0&ndash;100%) controls how strongly the mode's result replaces A. The exact mapping differs by mode:</p>
@@ -116,7 +116,7 @@ Zoom range is 5% to 1600%.
 <div class="matheq">R = A\,(1-\alpha) + B\,\alpha</div>
 
 <h3>7.2 The seven arithmetic modes</h3>
-<p>Each produces the <code>f(A,&nbsp;B)</code> used in the mix formula above. All operate per-channel in float32 with inputs clipped to <code>[0,&nbsp;1]</code>.</p>
+<p>Each produces the <code>f(A,&nbsp;B)</code> used in the mix formula above. All operate per-channel in float32 with inputs clipped to <code>[0,&nbsp;1]</code>. When one image is mono and the other RGB, the mono image's single value enters the formula for each of the three channels, so the output has three channels.</p>
 
 <p><b>Add</b> and <b>Subtract</b> &mdash; linear combination, clipped:</p>
 <div class="matheq">f(A,B) = \mathrm{clip}(A + B,\;0,\;1)</div>

@@ -38,6 +38,8 @@ from pathlib import Path
 
 import numpy as np
 
+from setiastro.saspro.file_utils import sqlite_uri
+
 from PyQt6.QtCore import (
     Qt, QRectF, QPointF, QSize, QSizeF, QMarginsF, QRect, QTimer, pyqtSignal,
     QCoreApplication, QT_TRANSLATE_NOOP,
@@ -884,7 +886,7 @@ class ChartData:
         t0 = time.time()
         chunks, ids = [], []
         try:
-            con = sqlite3.connect(f"file:{src.as_posix()}?mode=ro", uri=True)
+            con = sqlite3.connect(sqlite_uri(src, "mode=ro"), uri=True)
             # no INDEXED BY: if the index were ever renamed the hint would make
             # the query fail outright, while SQLite picks it up on its own
             total = con.execute("SELECT count(*) FROM stars "
@@ -1001,7 +1003,7 @@ class ChartData:
             if not len(sub):
                 continue
             try:
-                con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+                con = sqlite3.connect(sqlite_uri(path, "mode=ro"), uri=True)
             except Exception:
                 continue
             got_ids, fluxes = [], []

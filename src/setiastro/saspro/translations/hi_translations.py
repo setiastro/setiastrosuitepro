@@ -25044,3 +25044,574 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': 'इन-हाउस Gaia विफल: {0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': 'इन-हाउस Gaia सॉल्व विफल। ASTAP और Astrometry.net फ़ॉलबैक अक्षम हैं।',
+        'Status: Gaia solve failed and solver is set to Gaia only.': 'स्थिति: Gaia सॉल्व विफल और सॉल्वर केवल Gaia पर सेट है।',
+        'Status: In-house Gaia failed. Trying Astrometry.net…': 'स्थिति: इन-हाउस Gaia विफल। Astrometry.net आज़माया जा रहा है…',
+        'Status: In-house Gaia failed: {0}': 'स्थिति: इन-हाउस Gaia विफल: {0}',
+        'Status: Solved via in-house Gaia.': 'स्थिति: इन-हाउस Gaia से सॉल्व हुआ।',
+        'Status: Solver preference = In-House Gaia only…': 'स्थिति: सॉल्वर वरीयता = केवल इन-हाउस Gaia…',
+        'Status: Trying in-house Gaia solver…': 'स्थिति: इन-हाउस Gaia सॉल्वर आज़माया जा रहा है…',
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (सभी)',
+        'In-House Gaia only': 'केवल इन-हाउस Gaia',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': 'सॉल्वर को Gaia → ASTAP → Astrometry.net पर बदलता है और सॉल्व शुरू करता है। जो सॉल्वर सेट अप नहीं हैं उन्हें छोड़ दिया जाता है।',
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': 'केवल इन-हाउस Gaia चुना गया है, लेकिन कोई Gaia कैटलॉग इंस्टॉल नहीं है।',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': 'संदर्भ को अभी प्लेट सॉल्व करें  (आंतरिक Gaia → ASTAP → Astrometry.net)',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': 'संदर्भ फ़्रेम प्लेट सॉल्व किया जा रहा है (Gaia → ASTAP → Astrometry.net)…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': 'Gaia source_id दर्ज करें…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': ', Gaia के विरुद्ध प्लेट सॉल्व किया गया।',
+        'Plate solve the finished mosaic (in-house Gaia)': 'तैयार मोज़ेक को प्लेट सॉल्व करें (इन-हाउस Gaia)',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": 'तैयार मोज़ेक को लोकल Gaia कैटलॉग के विरुद्ध फिर से सॉल्व करें और\nसंदर्भ पैनल के समाधान के बजाय, हर पैनल के तारों से जुड़ा वह समाधान\nसंलग्न करें। विफल होने पर ज्यामितीय समाधान पर वापस जाता है।',
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (सभी)',
+        'In-House Gaia only': 'केवल इन-हाउस Gaia',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': 'वास्तविक रंग: B–V से रंगे गए {0} नग्न-आँख तारे। Gaia तारों को XP स्पेक्ट्रा चाहिए — स्पेक्ट्रम लाइब्रेरी टैब पर कोई स्तर इंस्टॉल करें (अति-चमकीला केवल ~47 MB है)।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": 'किस फ़िल्टर का मोज़ेक दिखाया गया है। सभी मोज़ेक एक ही कैनवास साझा करते हैं, इसलिए वे\nपिक्सेल-दर-पिक्सेल मेल खाते हैं। नए दृश्य पर भेजें उन सभी को खोलता है।',
+        'Push {0} Mosaics to New Views  ⇪': '{0} मोज़ेक नए दृश्यों पर भेजें  ⇪',
+        "From the panel's FILTER keyword.": 'पैनल के FILTER कीवर्ड से।',
+        'Read from the file name: the panel has no FILTER keyword.': 'फ़ाइल नाम से पढ़ा गया: पैनल में FILTER कीवर्ड नहीं है।',
+        'Set by you.': 'आपके द्वारा सेट किया गया।',
+        'No filter in the header or the file name.': 'हेडर या फ़ाइल नाम में कोई फ़िल्टर नहीं।',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': 'एक ही फ़िल्टर वाले पैनल एक मोज़ेक बनाते हैं। फ़िल्टर सेट करने के लिए दायाँ-क्लिक करें।',
+        "Each filter's mosaic has its own reference panel.": 'हर फ़िल्टर के मोज़ेक का अपना संदर्भ पैनल होता है।',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': '{0} फ़िल्टर: {1}। हर फ़िल्टर का एक मोज़ेक, सभी एक ही कैनवास पर।',
+        'no filter': 'कोई फ़िल्टर नहीं',
+        'Filter: {0}': 'फ़िल्टर: {0}',
+        'Set Filter…': 'फ़िल्टर सेट करें…',
+        'Panels with the same filter make one mosaic.': 'एक ही फ़िल्टर वाले पैनल एक मोज़ेक बनाते हैं।',
+        'Use the Filter From the File': 'फ़ाइल का फ़िल्टर उपयोग करें',
+        'Set Filter': 'फ़िल्टर सेट करें',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': 'चयनित पैनलों का फ़िल्टर। एक ही फ़िल्टर वाले पैनल एक मोज़ेक बनाते हैं।\nकोई फ़िल्टर न रखने के लिए इसे खाली छोड़ें।',
+        'No filter': 'कोई फ़िल्टर नहीं',
+        'Opened {0} mosaics as new views, one per filter.': '{0} मोज़ेक नए दृश्यों के रूप में खोले गए, हर फ़िल्टर का एक।',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': '{0} मोज़ेक तैयार, हर फ़िल्टर का एक ({1}) — {2}×{3}, सभी एक ही कैनवास पर',
+    },
+    'PanelTable': {
+        'Filter': 'फ़िल्टर',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'AI मॉडल फ़ोल्डर',
+        'Hardware Acceleration Runtime': 'हार्डवेयर त्वरण रनटाइम',
+        'Change Folder…': 'फ़ोल्डर बदलें…',
+        'Use Default Folder': 'डिफ़ॉल्ट फ़ोल्डर उपयोग करें',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": 'हार्डवेयर त्वरण रनटाइम को वापस SASpro के अपने डेटा फ़ोल्डर में स्थानांतरित करें।',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': 'AI मॉडल किसी दूसरे फ़ोल्डर में रखें, उदाहरण के लिए अधिक जगह वाली ड्राइव पर, या ऐसा फ़ोल्डर उपयोग करें जिसमें वे पहले से हों। पहले से इंस्टॉल मॉडल भी वहाँ जा सकते हैं।',
+        "Go back to keeping the AI models in SASpro's own data folder.": 'AI मॉडल फिर से SASpro के अपने डेटा फ़ोल्डर में रखें।',
+        'Choose a Folder for the AI Models': 'AI मॉडल के लिए फ़ोल्डर चुनें',
+        'The models already installed can move to the new folder too, so they are not kept twice.': 'पहले से इंस्टॉल मॉडल भी नए फ़ोल्डर में जा सकते हैं, ताकि वे दो जगह न रखे जाएँ।',
+        'Moving AI Models': 'AI मॉडल स्थानांतरित हो रहे हैं',
+        'Choose a Folder for the Hardware Acceleration Runtime': 'हार्डवेयर त्वरण रनटाइम के लिए फ़ोल्डर चुनें',
+        'Moving the Runtime': 'रनटाइम स्थानांतरित हो रहा है',
+        'SASpro now keeps the AI models in {0}.': 'SASpro अब AI मॉडल {0} में रखता है।',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': 'उस फ़ोल्डर में अभी सभी Cosmic Clarity मॉडल नहीं हैं। उन्हें वहाँ इंस्टॉल करने के लिए "मॉडल डाउनलोड/अपडेट करें…" पर क्लिक करें।',
+        'SASpro already keeps the AI models in this folder.': 'SASpro पहले से AI मॉडल इसी फ़ोल्डर में रखता है।',
+        'Switch Without Moving': 'इसे उपयोग करें, मॉडल वहीं रखें',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': 'कुछ भी कॉपी किए बिना नए फ़ोल्डर पर स्विच करता है। पुराने फ़ोल्डर के मॉडल जहाँ हैं वहीं रहते हैं।',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': 'SASPRO_RUNTIME_DIR एनवायरनमेंट वेरिएबल रनटाइम फ़ोल्डर सेट करता है। यहाँ फ़ोल्डर चुनने के लिए इसे हटाएँ।',
+        'The runtime is already in this folder.': 'रनटाइम पहले से इसी फ़ोल्डर में है।',
+        'The AI models are kept in the runtime folder and move with it.': 'AI मॉडल रनटाइम फ़ोल्डर में रखे जाते हैं और उसके साथ स्थानांतरित होते हैं।',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': 'रनटाइम अब {0} में है। SASpro अगली बार शुरू होने पर इसका उपयोग करेगा, और तभी पुरानी कॉपी हटा देगा।',
+        'Location: {0} (your folder)': 'स्थान: {0} (आपका फ़ोल्डर)',
+        'From: {0}': 'स्रोत: {0}',
+        'To: {0}': 'गंतव्य: {0}',
+        'Files to copy: {0} ({1})': 'कॉपी की जाने वाली फ़ाइलें: {0} ({1})',
+        'Move the Models There': 'मॉडल वहाँ स्थानांतरित करें',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': 'मॉडल को नए फ़ोल्डर में कॉपी करता है, उस पर स्विच करता है, फिर उन्हें पुराने फ़ोल्डर से हटाता है। जब तक हर फ़ाइल कॉपी न हो जाए, कुछ भी नहीं हटाया जाता।',
+        'Moved the AI models to {0}.': 'AI मॉडल {0} में स्थानांतरित किए गए।',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': 'रनटाइम फ़ोल्डर: {0} (स्थानांतरित: इसका उपयोग करने के लिए SASpro पुनः आरंभ करें)',
+        'The runtime was moved. Restart SASpro before moving it again.': 'रनटाइम स्थानांतरित किया जा चुका है। इसे फिर से स्थानांतरित करने से पहले SASpro पुनः आरंभ करें।',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': 'हार्डवेयर त्वरण रनटाइम (PyTorch, कई GB) को किसी दूसरे फ़ोल्डर में स्थानांतरित करें, उदाहरण के लिए अधिक जगह वाली ड्राइव पर। अगली बार शुरू होने पर इसका उपयोग होगा।',
+        'Files: {0} ({1})': 'फ़ाइलें: {0} ({1})',
+        'Status: folder not found (is its drive connected?)': 'स्थिति: फ़ोल्डर नहीं मिला (क्या इसकी ड्राइव जुड़ी है?)',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': 'ऐसा फ़ोल्डर चुनें जो वर्तमान मॉडल फ़ोल्डर के अंदर न हो और जिसमें वह शामिल न हो।\n\nवर्तमान फ़ोल्डर: {0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'SASpro {0} में लिख नहीं सकता। दूसरा फ़ोल्डर चुनें, या उसकी अनुमतियाँ जाँचें।',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': 'फ़ाइलें जो नए फ़ोल्डर में पहले से हैं (पुराने फ़ोल्डर से हटाई जाएँगी, कॉपी नहीं होंगी): {0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": 'फ़ाइलें जो नए फ़ोल्डर की कॉपियों से भिन्न हैं (नए फ़ोल्डर की कॉपियाँ उपयोग होती हैं, पुरानी जहाँ हैं वहीं रहती हैं): {0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': 'नए फ़ोल्डर में खाली जगह: {0}, {1} कॉपी करने के लिए पर्याप्त नहीं',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": 'नए फ़ोल्डर में पहले से मौजूद कॉपियों से भिन्न फ़ाइलें: {0}। SASpro नए फ़ोल्डर की कॉपियाँ उपयोग करता है; पुरानी अभी भी {1} में हैं।',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': 'फ़ाइलें जो पुराने फ़ोल्डर से हटाई नहीं जा सकीं, शायद इसलिए कि वे उपयोग में हैं: {0}। आप उन्हें {1} से स्वयं हटा सकते हैं।',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': 'रनटाइम फ़ोल्डर: {0} (SASPRO_RUNTIME_DIR द्वारा सेट)',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': 'ऐसा फ़ोल्डर चुनें जो वर्तमान रनटाइम फ़ोल्डर के अंदर न हो और जिसमें वह शामिल न हो।\n\nवर्तमान फ़ोल्डर: {0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': '{0} में पहले से एक SASpro रनटाइम है। कोई खाली फ़ोल्डर चुनें, या पहले वहाँ का रनटाइम हटाएँ।',
+        'Hardware acceleration will be installed in {0}.': 'हार्डवेयर त्वरण {0} में इंस्टॉल होगा।',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': '{0} में पर्याप्त खाली जगह नहीं है: रनटाइम को {1} चाहिए, और {2} खाली है।',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': 'हार्डवेयर त्वरण रनटाइम ({0}) को {1} में स्थानांतरित करें?\n\nSASpro इसे कॉपी करता है, जाँचता है कि यह वहाँ से चलता है, और अगली बार शुरू होने पर इसका उपयोग करता है। पुरानी कॉपी SASpro के अगली बार शुरू होने पर हटा दी जाती है।',
+        'Move the Runtime': 'रनटाइम स्थानांतरित करें',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': 'रनटाइम को कॉपी करता है और जाँचता है। यदि कॉपी विफल हो या आप रद्द करें, तो कुछ नहीं बदलता।',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': 'रनटाइम {0} में स्थानांतरित किया जा चुका है। इसे इंस्टॉल या रिपेयर करने से पहले SASpro पुनः आरंभ करें।',
+        'Move cancelled. Nothing changed: the models are still in {0}.': 'स्थानांतरण रद्द किया गया। कुछ नहीं बदला: मॉडल अभी भी {0} में हैं।',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': 'मॉडल कॉपी नहीं हो सके: {0}\n\nकुछ नहीं बदला: SASpro अभी भी {1} का उपयोग करता है।',
+        'Runtime folder: {0} (your folder)': 'रनटाइम फ़ोल्डर: {0} (आपका फ़ोल्डर)',
+        'Runtime folder: {0}': 'रनटाइम फ़ोल्डर: {0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': 'स्थानांतरण रद्द किया गया। कुछ नहीं बदला: रनटाइम अभी भी {0} में है।',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': 'रनटाइम स्थानांतरित नहीं हो सका: {0}\n\nकुछ नहीं बदला: SASpro अभी भी {1} का उपयोग करता है।',
+        'Status: incomplete ({0} of {1} core model files)': 'स्थिति: अधूरा (मुख्य मॉडल फ़ाइलें: {1} में से {0})',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": 'आप किसी छवि का ⧉ टैब यहाँ भी खींचकर ला सकते हैं।',
+        '{0} is not one of the choices here.': '{0} यहाँ उपलब्ध विकल्पों में नहीं है।',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": '⧉ टैब को किसी टूल के छवि फ़ील्ड पर खींचें',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': 'इस छवि का वहाँ उपयोग करें (एक चैनल, एक स्लॉट, एक संदर्भ छवि या एक पैनल सूची)',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': 'कोई HaO3 नहीं (तारारहित)',
+        'No S2O3 (starless)': 'कोई S2O3 नहीं (तारारहित)',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': "इस डायलॉग द्वारा उपयोग की जा रही एक छवि बंद कर दी गई है। 'ल्यूमिनेंस पुन: संयोजित करें' को फिर से चलाएँ।",
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': '{0} को {1} के रूप में छोड़ा गया: चमक और रंग में लक्ष्य के सबसे निकट और फ़िट से बाहर रखे गए {2} तुलना तारों पर, रूपांतरण से प्रति फ़्रेम {3:.3f} mag RMS मिला, जबकि बिना रूपांतरण {4:.3f}।',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': '{0} की जाँच चमक और रंग में लक्ष्य के सबसे निकट और फ़िट से बाहर रखे गए {1} तुलना तारों पर की गई: रूपांतरण के साथ प्रति फ़्रेम {2:.3f} mag RMS, बिना रूपांतरण {3:.3f}।',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}: फ़िट से बाहर रखे गए तारों पर रूपांतरण जाँचने के लिए तुलना तारे बहुत कम हैं ({1})।',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": 'कैमरे के रंग संकुचित हैं ({0} = {1:.1f}; अच्छी तरह मेल खाने वाली प्रणाली में यह 1 के पास होता है), इसलिए रंग पद हर फ़्रेम के शोर को कई गुना कर देता है। रंगीन सेंसर पर इसका कारण अक्सर निकट-अवरक्त प्रकाश होता है जो हर चैनल तक पहुँचता है; UV/IR-कट फ़िल्टर आम तौर पर मदद करता है।',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': 'रूपांतरित नहीं: फ़िट से बाहर रखे गए तुलना तारों पर, रूपांतरण करना इस लक्ष्य पर बैंडों को मापे गए रूप में छोड़ने से खराब रहा।',
+        'tri-color green (DSLR / OSC)': 'त्रि-रंग हरा (DSLR / OSC)',
+        'tri-color blue (DSLR / OSC)': 'त्रि-रंग नीला (DSLR / OSC)',
+        'tri-color red (DSLR / OSC)': 'त्रि-रंग लाल (DSLR / OSC)',
+        'clear (unfiltered), V comparison magnitudes': 'क्लियर (बिना फ़िल्टर), V तुलना मैग्निट्यूड',
+        'clear (unfiltered), R comparison magnitudes': 'क्लियर (बिना फ़िल्टर), R तुलना मैग्निट्यूड',
+        'clear with a blue-blocking filter': 'नीला-रोधी फ़िल्टर के साथ क्लियर',
+        'Strömgren H-beta wide': 'Strömgren H-beta चौड़ा',
+        'Strömgren H-beta narrow': 'Strömgren H-beta संकीर्ण',
+        'near-infrared {0} µm': 'निकट-अवरक्त {0} µm',
+        'H-alpha continuum': 'H-alpha सातत्य',
+        'other': 'अन्य',
+        'AAVSO filter code for this dataset (R and I are Cousins):': 'इस डेटासेट के लिए AAVSO फ़िल्टर कोड (R और I Cousins हैं):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': 'क्लिप खोलें…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': 'एक SER या वीडियो फ़ाइल (AVI, MP4, MOV, MKV) खोलें, या कई छवि फ़ाइलें चुनकर उन्हें फ़ाइल नाम के क्रम में फ़्रेम अनुक्रम के रूप में लोड करें। आप फ़ाइलें इस विंडो पर ड्रॉप भी कर सकते हैं।',
+        'No clip open.': 'कोई क्लिप खुली नहीं है।',
+        'Debayer (color camera)': 'डीबेयर (कलर कैमरा)',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': 'रॉ वन-शॉट-कलर (Bayer) फ़्रेमों को व्यू, विश्लेषण और स्टैक के लिए RGB में बदलें। बंद होने पर फ़्रेम मोनो माने जाते हैं। मोनो डेटा पर कोई प्रभाव नहीं।',
+        'Auto': 'स्वचालित',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': 'कैमरा सेंसर का कलर फ़िल्टर लेआउट। स्वचालित इसे SER हेडर से पढ़ता है; वीडियो खुलते समय जाँचा जाता है। अगर रंग गलत दिखें, तो कोई दूसरा पैटर्न आज़माएं।',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': 'प्रारंभ से अंत तक के फ़्रेमों को एक नई SER फ़ाइल में लिखें। SER स्रोत जैसा है वैसा कॉपी होता है; वीडियो या छवि अनुक्रम स्वचालित के अलावा कोई Bayer पैटर्न चुनने पर रॉ Bayer के रूप में, अन्यथा 8-बिट RGB के रूप में सहेजा जाता है।',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": 'विश्लेषण और स्टैकिंग से पहले विग्नेटिंग, धूल की छायाएँ और न्यूटन के वलय हटाने के लिए हर फ़्रेम को मास्टर फ्लैट से भाग दें। फ़ाइल चुनने से यह बॉक्स टिक हो जाता है।',
+        '(no flat chosen)': '(कोई फ्लैट नहीं चुना गया)',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": 'मास्टर फ्लैट। .ser फ्लैट वीडियो को नीचे की विधि से संयोजित किया जाता है; .tif या .fit फ़ाइल जैसी है वैसी उपयोग होती है। इसका सेंसर आकार और बिनिंग क्लिप से मेल खाना चाहिए।',
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': 'एक मास्टर फ्लैट चुनें (.ser, .tif या .fit)। एक चुनने से मास्टर फ्लैट लागू करें टिक हो जाता है।',
+        'Combine (SER flat)': 'संयोजन (SER फ्लैट)',
+        'Median': 'माध्यिका',
+        'Mean': 'माध्य',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': '.ser फ्लैट वीडियो के फ़्रेम कैसे संयोजित होते हैं। माध्यिका कॉस्मिक-रे हिट जैसे आउटलायर को अनदेखा करती है; माध्य साफ़ फ्लैट पर थोड़ा अधिक स्मूथ है। एकल .tif या .fit फ्लैट के लिए उपयोग नहीं होता।',
+        'Display': 'प्रदर्शन',
+        'Linear': 'रैखिक',
+        'Levels (1–99.5 %)': 'लेवल्स (1–99.5 %)',
+        'Autostretch': 'ऑटोस्ट्रेच',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': 'व्यू डेटा को कैसे दिखाता है। रैखिक: जैसा कैप्चर हुआ। लेवल्स: 1 % और 99.5 % चमक बिंदुओं के बीच स्ट्रेच किया गया। ऑटोस्ट्रेच: धुंधले विवरण के लिए तेज़ स्ट्रेच। केवल प्रदर्शन: विश्लेषण और स्टैक प्रभावित नहीं होते।',
+        'Brighten (right) or darken (left) the view. Display only.': 'व्यू को चमकीला (दाएं) या गहरा (बाएं) करें। केवल प्रदर्शन।',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': 'व्यू गामा, 0.3 से 3.0 (1.0 = कोई बदलाव नहीं)। दाईं ओर मिडटोन गहरे होते हैं, बाईं ओर चमकीले। केवल प्रदर्शन।',
+        'Stretch': 'स्ट्रेच',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': 'इस विंडो की सेटिंग्स के साथ कई वीडियो फ़ाइलों को एक के बाद एक स्टैक करें। यहाँ खुली क्लिप सूची में जोड़ी जाती है।',
+        'Frames': 'फ़्रेम',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': 'क्लिप, फ़्रेम-दर-फ़्रेम, उस पर बने ROI, सतह एंकर और ग्रह केंद्र के साथ।',
+        'Alignment Points': 'संरेखण बिंदु',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': 'विश्लेषण करें के बाद, संदर्भ छवि उसके संरेखण बिंदुओं के साथ। माउस से बिंदु जोड़ें और हटाएं।',
+        'Blink': 'ब्लिंक',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': 'स्टैक होने वाले फ़्रेम, संरेखित, सबसे अच्छे पहले। खराब फ़्रेमों को एक-एक करके अस्वीकार करें।',
+        'Result': 'परिणाम',
+        'The last stack.': 'सबसे हाल का स्टैक।',
+        'Fit the whole image in the view': 'पूरी छवि को व्यू में फिट करें',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': 'फ़्रेम गुणवत्ता, सर्वश्रेष्ठ (बाएं) से सबसे खराब (दाएं) तक, विश्लेषण करें के बाद। पीली रखें रेखा को हिलाने के लिए क्लिक करें या खींचें; उस फ़्रेम को दिखाने के लिए डबल-क्लिक करें। सियान रेखा स्क्रीन पर दिख रहा फ़्रेम है; लाल निशान ब्लिंक में अस्वीकार किए गए फ़्रेम हैं।',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': 'क्लिप को लूप में चलाएं, लगभग 30 फ़्रेम प्रति सेकंड (Space)। रोकने के लिए फिर से क्लिक करें।',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': 'क्लिप का कोई भी फ़्रेम दिखाएं (जब कीबोर्ड फ़ोकस व्यू पर हो, तो ← और → एक फ़्रेम आगे-पीछे करते हैं)।',
+        'Zoom to ROI': 'ROI पर ज़ूम करें',
+        'Zoom the view onto the green ROI box.': 'व्यू को हरे ROI बॉक्स पर ज़ूम करें।',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'पैन करने के लिए खींचें, ज़ूम करने के लिए स्क्रॉल करें। Shift+खींचें से ROI बनता है और {0} से सतह एंकर; दाईं ओर के बनाएं बटन सादे खींचने से यही करते हैं।',
+        'Auto-Place': 'ऑटो-प्लेस',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': 'आकार, अंतराल और न्यूनतम माध्य से, सभी बिंदुओं को चमकीले क्षेत्र पर एक स्वचालित ग्रिड से बदलें।',
+        'Remove every point, to place them by hand.': 'हर बिंदु हटाएं, ताकि उन्हें हाथ से रखा जा सके।',
+        'Re-align': 'पुनः संरेखित करें',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": 'इन बिंदुओं के साथ हर फ़्रेम का संरेखण फिर से मापें। बिंदु बदलने पर स्टैक यह आपके लिए करता है।',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': 'बायाँ क्लिक एक बिंदु जोड़ता है, दायाँ क्लिक निकटतम बिंदु हटाता है, खींचने से पैन होता है। आकार, अंतराल या न्यूनतम माध्य बदलने से सभी बिंदु फिर से रखे जाते हैं।',
+        'Previous frame (←)': 'पिछला फ़्रेम (←)',
+        'Move through the frames that will be stacked, best first.': 'स्टैक होने वाले फ़्रेमों में, सबसे अच्छे पहले, आगे बढ़ें।',
+        'Next frame (→)': 'अगला फ़्रेम (→)',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': 'इस फ़्रेम को स्टैक से बाहर रखें (या वापस रखें) और अगले पर जाएं। कीबोर्ड: R या Space।',
+        'Keep All': 'सभी रखें',
+        'Put every rejected frame back.': 'हर अस्वीकृत फ़्रेम वापस रखें।',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R या Space फ़्रेम को अस्वीकार करता है (या फिर से रखता है) और आगे बढ़ता है; Backspace यही करके पीछे जाता है; ← और → आगे-पीछे जाते हैं। पहले व्यू पर क्लिक करें ताकि कीबोर्ड फ़ोकस उस पर हो।',
+        'Open as New Image': 'नई छवि के रूप में खोलें',
+        'Open this stack as a new image window in SASpro.': 'इस स्टैक को SASpro में एक नई छवि विंडो के रूप में खोलें।',
+        'Open each stack as a new image': 'हर स्टैक को नई छवि के रूप में खोलें',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': 'हर पूरा हुआ स्टैक एक नई छवि विंडो के रूप में खोलें। पहले यहाँ स्टैक की तुलना करने और केवल वही खोलने के लिए जिसे आप रखते हैं, इसे अनटिक करें।',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": 'हर फ़्रेम की तीक्ष्णता का स्कोर दें, संदर्भ बनाएं, संरेखण बिंदु रखें और हर फ़्रेम का शिफ़्ट मापें। वैकल्पिक: ज़रूरत होने पर स्टैक इसे चलाता है। स्टैकिंग से पहले गुणवत्ता ग्राफ़, बिंदु या फ़्रेम जाँचने के लिए इसे स्वयं चलाएं।',
+        'Stack': 'स्टैक',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': 'रखे गए फ़्रेमों को, गुणवत्ता के अनुसार भारित, ऊपर की सेटिंग्स के साथ स्टैक करें। जब कोई विश्लेषण न हो या उसकी उपयोग की गई कोई सेटिंग बदल गई हो, तो पहले विश्लेषण करें चलाता है।',
+        'Align': 'संरेखित करें',
+        'Planetary': 'ग्रहीय',
+        'Surface': 'सतह',
+        'Off (already aligned)': 'बंद (पहले से संरेखित)',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": 'फ़्रेम कैसे संरेखित होते हैं।\nग्रहीय: ग्रह के चमक केंद्र (पीला क्रॉस) का अनुसरण करता है। बृहस्पति, शनि, मंगल, शुक्र के लिए।\nसतह: व्यू पर आपके चिह्नित पैच का अनुसरण करता है। चंद्रमा, सूर्य, या फ़्रेम भरने वाले लक्ष्य के लिए।\nबंद: कोई संरेखण नहीं, ऐसी क्लिप के लिए जो पहले से संरेखित है (निर्यात किया गया संरेखित SER)।',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": 'इससे चमकीले पिक्सेल (0–1) का उपयोग ग्रह का केंद्र ढूँढने के लिए होता है, जो व्यू पर पीले क्रॉस के रूप में दिखता है। कम मान मंद लिंब को भी शामिल करता है; अधिक, केवल कोर को। डिफ़ॉल्ट 0.05।',
+        'Draw Anchor': 'एंकर बनाएं',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': 'फिर व्यू पर फ़्रेम के किनारे से दूर किसी विशिष्ट, उच्च-कंट्रास्ट विशेषता (क्रेटर का किनारा या सनस्पॉट समूह) के चारों ओर एक बॉक्स खींचें। सतह ट्रैकिंग हर फ़्रेम में इसका अनुसरण करती है; जिन फ़्रेमों में यह दिखाई नहीं देता वे हटा दिए जाते हैं।',
+        'Crop to ROI': 'ROI तक क्रॉप करें',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': 'केवल हरे बॉक्स के अंदर के क्षेत्र का विश्लेषण और स्टैक करें (तेज़, और अन्य चमकीली वस्तुओं को ट्रैकिंग से बाहर रखता है)। इसे व्यू पर बनाएं या ग्रह पर फिट करें से रखवाएं; यह विकल्प अपने आप टिक हो जाता है।',
+        'Draw': 'बनाएं',
+        'Then drag a box on the view to set the ROI.': 'फिर ROI सेट करने के लिए व्यू पर एक बॉक्स खींचें।',
+        'Fit to Planet': 'ग्रह पर फिट करें',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': 'क्लिप में फैले कुछ फ़्रेमों के आधार पर, ग्रह के ड्रिफ़्ट के लिए मार्जिन के साथ, ROI को ग्रह के चारों ओर रखें।',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'ROI का बायाँ किनारा, पूर्ण फ़्रेम के पिक्सेल में (हमेशा सम, जिससे Bayer पैटर्न बरकरार रहता है)।',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'ROI का ऊपरी किनारा, पूर्ण फ़्रेम के पिक्सेल में (हमेशा सम)।',
+        'Corrections': 'सुधार',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": 'हर फ़्रेम का छोटा रोटेशन भी सुधारें, जैसे फ़ील्ड रोटेटर के बिना ऑल्ट-एज़ माउंट पर। ग्रह के केंद्र (ग्रहीय) या सतह एंकर (सतह) के चारों ओर घुमाता है।',
+        'Largest rotation': 'अधिकतम रोटेशन',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': 'खोजा जाने वाला अधिकतम रोटेशन (डिफ़ॉल्ट 10°)। लंबी क्लिप या तेज़ फ़ील्ड रोटेशन के लिए इसे बढ़ाएं; व्यापक खोज धीमी होती है।',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': 'लाल और नीले चैनलों को हरे पर संरेखित करें, जिससे वातावरण द्वारा नीचे स्थित ग्रह पर जोड़े गए रंग फ्रिंज हटते हैं (लगभग 30° ऊँचाई से नीचे सबसे उपयोगी)। केवल डीबेयर चालू होने पर ग्रहीय ट्रैकिंग के साथ।',
+        'Center the planet in the output': 'आउटपुट में ग्रह को केंद्रित करें',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": 'ग्रह के केंद्र को स्टैक के केंद्र पर रखें, बजाय इसके कि वह संदर्भ फ़्रेम में जहाँ है। केवल ग्रहीय ट्रैकिंग।',
+        'Best frame': 'सर्वश्रेष्ठ फ़्रेम',
+        'Best N frames': 'सर्वश्रेष्ठ N फ़्रेम',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': 'वह छवि जिस पर फ़्रेम संरेखित होते हैं। सर्वश्रेष्ठ फ़्रेम: सबसे तीखा फ़्रेम (तेज़)। सर्वश्रेष्ठ N फ़्रेम: N सबसे तीखे फ़्रेमों का औसत, शोर वाले डेटा पर अधिक स्मूथ। सतह ट्रैकिंग हमेशा पहला फ़्रेम उपयोग करती है।',
+        'How many of the sharpest frames are averaged into the reference.': 'सबसे तीखे फ़्रेमों में से कितनों का औसत संदर्भ में लिया जाए।',
+        'Alignment points': 'संरेखण बिंदु',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': 'हर संरेखण बिंदु बॉक्स की भुजा (डिफ़ॉल्ट 64 px)। बड़ा अधिक स्थिर है; छोटा सीइंग की बारीक विकृति का बेहतर अनुसरण करता है। इसे बदलने से बिंदु फिर से रखे जाते हैं।',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": 'बिंदुओं के केंद्रों के बीच की दूरी (डिफ़ॉल्ट 48 px)। बॉक्स आकार से कम होने पर बॉक्स ओवरलैप करते हैं। इसे बदलने से बिंदु फिर से रखे जाते हैं।',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": 'बिंदु केवल वहीं रखे जाते हैं जहाँ संदर्भ की औसत चमक (0–1) इससे ऊपर हो। उन्हें चमकीली डिस्क पर रखने के लिए इसे बढ़ाएं; मंद लिंब या टर्मिनेटर के लिए घटाएं। डिफ़ॉल्ट 0.03।',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': 'एकल: हर बिंदु को उसके सेट आकार पर मापें। मल्टी-स्केल: आकार के 2×, 1× और ½× पर, संयोजित; धीमा, लेकिन जब दृश्य में बारीक और मोटे दोनों विवरण हों तब अधिक स्थिर।',
+        'Brute-force fine alignment': 'ब्रूट-फ़ोर्स बारीक संरेखण',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': 'बारीक संरेखण पहले अनुमान से नीचे की ओर कदम बढ़ाने के बजाय 5 पिक्सेल के भीतर हर ऑफ़सेट आज़माता है। धीमा; अगर फ़्रेम अब भी गलत संरेखित दिखें तो इसे आज़माएं।',
+        'Select frames': 'फ़्रेम चुनें',
+        'Keep': 'रखें',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': 'स्टैक में जाने वाले फ़्रेमों का हिस्सा, सबसे तीखे पहले। कम = अधिक तीखा लेकिन अधिक शोर। 20–30 % सामान्य है; स्थिर रातों में इसे बढ़ाएं।',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': 'या गुणवत्ता ग्राफ़ पर पीली रेखा खींचें; कोई फ़्रेम देखने के लिए ग्राफ़ पर डबल-क्लिक करें।',
+        'Review in Blink': 'ब्लिंक में देखें',
+        'Step through the frames that will be stacked and reject bad ones by hand.': 'स्टैक होने वाले फ़्रेमों को एक-एक करके देखें और खराब फ़्रेमों को हाथ से अस्वीकार करें।',
+        'Edit Points': 'बिंदु संपादित करें',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': 'संदर्भ पर संरेखण बिंदु दिखाएं, ताकि माउस से उन्हें जोड़ा या हटाया जा सके।',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': 'स्टैक को उस क्षेत्र तक क्रॉप करें जिसे हर रखा गया फ़्रेम कवर करता है, ड्रिफ़्ट, फ़ील्ड रोटेशन और लोकल वार्प से बचा बॉर्डर हटाते हुए। जब स्टैक का आकार मेल खाना ज़रूरी हो (उदाहरण के लिए R, G और B अलग-अलग स्टैक किए गए) तो इसे बंद रखें।',
+        'Off': 'बंद',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': 'आउटपुट स्केल। जब कैमरा अंडरसैंपल करता है और कई अच्छे फ़्रेम हों तो ड्रिज़ल विवरण वापस ला सकता है। समय वर्ग के साथ बढ़ता है: 2× में लगभग 4 गुना समय लगता है।',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': 'ड्रॉप आकार (pixfrac): हर इनपुट पिक्सेल का कितना हिस्सा अधिक बारीक आउटपुट ग्रिड पर गिरता है। कम अधिक तीखा है लेकिन खाली जगह और शोर छोड़ सकता है। 1.5× पर लगभग 0.8, 2× पर 0.7।',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': 'हर गॉसियन ड्रॉप की चौड़ाई, आउटपुट पिक्सेल में। स्वचालित = ड्रॉप आकार का आधा। अधिक मान अधिक स्मूथ कवरेज देता है, कम थोड़ा अधिक तीखा।',
+        'Drop size': 'ड्रॉप आकार',
+        'Drop width': 'ड्रॉप चौड़ाई',
+        'Planet rotation': 'ग्रह घूर्णन',
+        "Undo the planet's rotation": 'ग्रह का घूर्णन हटाएं',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": 'हर फ़्रेम को एक गोले पर संदर्भ फ़्रेम के क्षण तक वापस घुमाएं, ताकि तेज़ घूमने वाले ग्रह (बृहस्पति, शनि, मंगल) की लंबी कैप्चर बिना धुंधलेपन के स्टैक हो। डिस्क, अक्ष और घूर्णन दिशा क्लिप से मापी जाती हैं। केवल ग्रहीय ट्रैकिंग।',
+        'Jupiter (System III)': 'बृहस्पति (सिस्टम III)',
+        'Saturn': 'शनि',
+        'Mars': 'मंगल',
+        'Venus (retrograde)': 'शुक्र (प्रतिगामी)',
+        'Mercury': 'बुध',
+        'Uranus (retrograde)': 'यूरेनस (प्रतिगामी)',
+        'Neptune': 'नेपच्यून',
+        'Moon': 'चंद्रमा',
+        'Custom rate': 'कस्टम दर',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': 'ग्रह, उसकी घूर्णन दर के लिए (और, शनि के लिए, वलयों के अंदर गोले का आकार तय करने के लिए)। कस्टम दर: दर स्वयं दर्ज करें।',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': 'घूर्णन दर डिग्री प्रति मिनट में; ग्रह से तय होती है, कस्टम दर के लिए संपादन योग्य। दिशा क्लिप से मापी जाती है, इसलिए चिह्न का शायद ही कोई महत्व होता है।',
+        'From the clip': 'क्लिप से',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": 'केवल ऐसी क्लिप के लिए जिसमें फ़्रेम समय नहीं हैं (न SER टाइमस्टैम्प, न वीडियो फ़्रेम दर): कैप्चर की फ़्रेम दर, ताकि हर फ़्रेम का समय ज्ञात हो।',
+        'Planet': 'ग्रह',
+        'Rate': 'दर',
+        'Frame rate': 'फ़्रेम दर',
+        'Set Disk…': 'डिस्क सेट करें…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": 'वैकल्पिक, विश्लेषण करें के बाद: अगर स्वचालित फिट सही नहीं है, तो संदर्भ पर ग्रह की डिस्क और अक्ष स्वयं चिह्नित करें (लॉग बताता है कि क्या उपयोग हुआ)।',
+        'Automatic': 'स्वचालित',
+        'Forget the disk set by hand and measure it from the clip again.': 'हाथ से सेट की गई डिस्क भूल जाएं और उसे क्लिप से फिर से मापें।',
+        'Use the axis from Set Disk': 'डिस्क सेट करें वाला अक्ष उपयोग करें',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": 'हाथ से सेट किया गया अक्ष कोण उपयोग करें। इसके बजाय क्लिप से अक्ष मापने के लिए इसे अनटिक करें, जो मंगल जैसी गोल डिस्क के लिए बेहतर है, जहाँ रूपरेखा में अक्ष दिखाई नहीं देता।',
+        'Export Aligned SER…': 'संरेखित SER निर्यात करें…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': 'वैकल्पिक, विश्लेषण करें के बाद: फ़्रेमों को, पहले से संरेखित, एक नए SER के रूप में सहेजें, ट्रैकिंग को बंद पर सेट करके तेज़ी से फिर से स्टैक करने के लिए या अन्य सॉफ़्टवेयर में उपयोग के लिए।',
+        'Anchor needed': 'एंकर आवश्यक',
+        'Not run yet': 'अभी चलाया नहीं गया',
+        'Settings changed: run again': 'सेटिंग्स बदलीं: फिर चलाएं',
+        'Points changed: re-align': 'बिंदु बदले: पुनः संरेखित करें',
+        '✓ {0} frames': '✓ {0} फ़्रेम',
+        '{0} of {1} frames, {2} rejected by hand': '{1} में से {0} फ़्रेम, {2} हाथ से अस्वीकृत',
+        '{0} of {1} frames': '{1} में से {0} फ़्रेम',
+        '{0} frames': '{0} फ़्रेम',
+        '✓ Stacked': '✓ स्टैक हो गया',
+        'Frames {0}–{1}': 'फ़्रेम {0}–{1}',
+        'All frames': 'सभी फ़्रेम',
+        '{0}, adjusted': '{0}, समायोजित',
+        'field rotation': 'फ़ील्ड रोटेशन',
+        'dispersion': 'विक्षेपण',
+        'centered': 'केंद्रित',
+        '{0} px, every {1} px': '{0} px, हर {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · ड्रॉप {1:.2f}',
+        'Planetary tracking only': 'केवल ग्रहीय ट्रैकिंग',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/मिनट',
+        'Anchor: not set': 'एंकर: सेट नहीं',
+        'Anchor: outside the ROI': 'एंकर: ROI के बाहर',
+        'Anchor: {0}×{1} at ({2}, {3})': 'एंकर: ({2}, {3}) पर {0}×{1}',
+        'Disk and axis: measured from the clip.': 'डिस्क और अक्ष: क्लिप से मापे गए।',
+        'The disk was set for another ROI; it is measured from the clip.': 'डिस्क किसी अन्य ROI के लिए सेट की गई थी; इसे क्लिप से मापा जाता है।',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': 'हाथ से सेट डिस्क: त्रिज्या {0:.0f} px, अक्ष {1:.0f}°।',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': 'हाथ से सेट डिस्क: त्रिज्या {0:.0f} px; अक्ष क्लिप से मापा गया।',
+        'No flat chosen yet: click Browse…': 'अभी तक कोई फ्लैट नहीं चुना गया: ब्राउज़ करें…',
+        '{0} ({1:.1f} MB)': '{0} ({1:.1f} MB)',
+        'Fit ({0:.0f} %)': 'फिट ({0:.0f} %)',
+        'Open Planetary Clip': 'ग्रहीय क्लिप खोलें',
+        'Planetary clips': 'ग्रहीय क्लिप',
+        'Images': 'छवियाँ',
+        'RAW camera': 'RAW कैमरा',
+        'All files': 'सभी फ़ाइलें',
+        'Could not open the clip:\n{0}': 'क्लिप नहीं खोली जा सकी:\n{0}',
+        'frame times known': 'फ़्रेम समय ज्ञात',
+        'no frame times': 'फ़्रेम समय नहीं',
+        'image sequence': 'छवि अनुक्रम',
+        'video': 'वीडियो',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · {2} फ़्रेम · {3}-बिट · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": 'फ़्रेम रॉ Bayer मोज़ेक जैसे दिखते हैं: पैटर्न RGGB पर सेट किया गया है। अगर रंग गलत दिखें, तो बेयर पैटर्न में अपने सेंसर का पैटर्न चुनें।',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': 'शुरू करने के लिए एक क्लिप खोलें: एक SER या वीडियो फ़ाइल, या छवियों का एक सेट। आप फ़ाइलें यहाँ ड्रॉप भी कर सकते हैं।',
+        'rejected by hand': 'हाथ से अस्वीकृत',
+        'kept': 'रखा गया',
+        'not kept': 'नहीं रखा गया',
+        'quality rank {0} of {1} · {2}': 'गुणवत्ता रैंक {1} में से {0} · {2}',
+        '{0} points': '{0} बिंदु',
+        'Kept {0} of {1} frames': '{1} में से {0} फ़्रेम रखे गए',
+        'drizzle {0}×': 'ड्रिज़ल {0}×',
+        'derotated': 'डीरोटेट किया गया',
+        'auto-cropped': 'ऑटो-क्रॉप किया गया',
+        'Rejected': 'अस्वीकृत',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': 'एंकर हरे ROI बॉक्स के अंदर होना चाहिए। इसे बॉक्स के अंदर फिर से बनाएं, या ROI तक क्रॉप करें को अनटिक करें।',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': 'थ्रेशोल्ड से ऊपर कोई ग्रह नहीं मिला। थ्रेशोल्ड घटाएं, या बनाएं से ROI स्वयं बनाएं।',
+        'Choose Master Flat': 'मास्टर फ्लैट चुनें',
+        'Flat files': 'फ्लैट फ़ाइलें',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'ड्रिज़ल एक अधिक बारीक आउटपुट ग्रिड पर स्टैक करता है, जिसकी चौड़ाई में 1.5 से 4 गुना पिक्सेल होते हैं। जब कैमरा ग्रह को अंडरसैंपल करता है (छोटे फ़ोकल अनुपात) और कई अच्छे फ़्रेम हों, तो यह विवरण वापस ला सकता है। जब छवि पहले से अच्छी तरह सैंपल हो, या सीइंग खराब हो, तो यह ज़्यादातर धुंधलापन और शोर को बड़ा करता है।\n\nसमय स्केल के वर्ग के साथ बढ़ता है: 1.5× में लगभग 2.25 गुना समय लगता है, 2× में लगभग 4 गुना, 3× में लगभग 9 गुना।\n\nड्रॉप आकार (pixfrac) यह है कि हर इनपुट पिक्सेल का कितना हिस्सा आउटपुट ग्रिड पर गिरता है। छोटा अधिक तीखा है लेकिन खाली जगह और शोर छोड़ सकता है। 1.5× और 0.8 से शुरू करें; अगर परिणाम धब्बेदार दिखे तो ड्रॉप आकार बढ़ाएं।',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{1} में से {0} · फ़्रेम {2} · गुणवत्ता {3:.4g}',
+        '{0} rejected': '{0} अस्वीकृत',
+        'Open a clip first: a SER or video file, or a set of images.': 'पहले एक क्लिप खोलें: एक SER या वीडियो फ़ाइल, या छवियों का एक सेट।',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': 'सतह ट्रैकिंग आपके चिह्नित पैच का अनुसरण करती है। व्यू पर फ़्रेम के किनारे से दूर किसी विशिष्ट विशेषता, क्रेटर के किनारे या सनस्पॉट समूह, के चारों ओर एक बॉक्स खींचें।',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': 'मास्टर फ्लैट लागू करें टिक है लेकिन कोई फ्लैट नहीं चुना गया है। एक चुनें, या इसे अनटिक करें।',
+        'The run stopped with an error; the log has the details.': 'रन एक त्रुटि के साथ रुक गया; विवरण लॉग में है।',
+        'Re-aligning…': 'पुनः संरेखित किया जा रहा है…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': 'रखें % के अंदर का हर फ़्रेम अस्वीकृत है। कुछ वापस रखें, या रखें % बढ़ाएं।',
+        'Stacking…': 'स्टैक किया जा रहा है…',
+        'Run Analyze first: the export uses the alignment it measures.': 'पहले विश्लेषण करें चलाएं: निर्यात उसके द्वारा मापे गए संरेखण का उपयोग करता है।',
+        'Kept frames only ({0})': 'केवल रखे गए फ़्रेम ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': 'केवल रखें % के अंदर के फ़्रेम, ब्लिंक में अस्वीकार किए गए फ़्रेमों को छोड़कर।',
+        'Apply the field rotation correction': 'फ़ील्ड रोटेशन सुधार लागू करें',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': 'ग्रह घूर्णन सेटिंग्स के साथ, हर फ़्रेम को संदर्भ क्षण तक वापस घुमाएं।',
+        'Apply the local warp': 'लोकल वार्प लागू करें',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": 'केवल समग्र शिफ़्ट ही नहीं, संरेखण बिंदुओं पर मापा गया हर फ़्रेम का लोकल वार्प (स्थानीय सीइंग विकृति) भी लागू करें।',
+        'Export…': 'निर्यात करें…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': 'संरेखित SER सहेजा गया:\n{0}\n\nइसे जल्दी फिर से स्टैक करने के लिए, इसे यहाँ क्लिप खोलें… से खोलें, ट्रैकिंग को बंद पर सेट करें, फिर स्टैक पर क्लिक करें। संरेखण पहले से फ़्रेमों में है; विश्लेषण करें केवल उन्हें स्कोर देता है और लोकल वार्प के लिए बिंदु रखता है।',
+        'Canceling… (finishing the current frame)': 'रद्द किया जा रहा है… (वर्तमान फ़्रेम पूरा किया जा रहा है)',
+        'Trimmed SER Saved': 'ट्रिम किया गया SER सहेजा गया',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': 'फ़्रेम {0} से {1} तक ({2} फ़्रेम) यहाँ सहेजे गए:\n{3}',
+        'Open It Here': 'इसे यहाँ खोलें',
+        'Replaces the clip open now with the trimmed one.': 'अभी खुली क्लिप को ट्रिम की गई क्लिप से बदल देता है।',
+        'Not Now': 'अभी नहीं',
+        'Could not save the trimmed SER:\n{0}': 'ट्रिम किया गया SER सहेजा नहीं जा सका:\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': 'पहले विश्लेषण करें चलाएं: डिस्क उसकी संदर्भ छवि पर चिह्नित की जाती है।',
+        'A Run Is Still Going': 'एक रन अभी भी चल रहा है',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': 'अभी बंद करने पर रन पृष्ठभूमि में समाप्त होने तक चलता रहेगा, और उसका परिणाम छोड़ दिया जाएगा।',
+        'Close Anyway': 'फिर भी बंद करें',
+        'The run ends on its own; nothing is opened or saved from it.': 'रन अपने आप समाप्त होता है; उससे कुछ भी खोला या सहेजा नहीं जाता।',
+        'Keep Working': 'काम जारी रखें',
+        '⌃⇧-drag': '⌃⇧-खींचें',
+        'Ctrl+Shift+drag': 'Ctrl+Shift+खींचें',
+        'Planetary Stacker': 'प्लैनेटरी स्टैकर',
+        'Bayer pattern': 'बेयर पैटर्न',
+        'Trim': 'ट्रिम',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': 'ट्रिम किए गए SER में रखने वाला पहला फ़्रेम (फ़्रेम संख्याएँ 0 से शुरू होती हैं)।',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": 'ट्रिम किए गए SER में रखने वाला अंतिम फ़्रेम, शामिल। यह प्रारंभ फ़्रेम से पहले का नहीं हो सकता।',
+        'Start frame': 'प्रारंभ फ्रेम',
+        'End frame': 'अंतिम फ्रेम',
+        'Save Trimmed SER…': 'ट्रिम किया गया SER सहेजें…',
+        'Calibration': 'कैलिब्रेशन',
+        'Apply master flat': 'मास्टर फ्लैट लागू करें',
+        'Browse…': 'ब्राउज़ करें…',
+        'Brightness': 'चमक',
+        'Gamma': 'गामा',
+        'Batch Stack…': 'बैच स्टैक…',
+        'Zoom Out': 'ज़ूम आउट',
+        'Zoom In': 'ज़ूम इन',
+        'Show the image at 100 % (one screen pixel per image pixel)': 'छवि को 100 % पर दिखाएं (प्रति छवि पिक्सेल एक स्क्रीन पिक्सेल)',
+        'Fit': 'फिट',
+        'Log': 'लॉग',
+        'Clear': 'साफ़ करें',
+        'Size': 'आकार',
+        'Spacing': 'अंतराल',
+        'Min mean': 'न्यूनतम माध्य',
+        'Reject': 'अस्वीकार करें',
+        'Analyze': 'विश्लेषण करें',
+        'Tracking': 'ट्रैकिंग',
+        'Threshold': 'थ्रेशोल्ड',
+        'Width of the ROI in pixels (always even).': 'ROI की चौड़ाई पिक्सेल में (हमेशा सम)।',
+        'Height of the ROI in pixels (always even).': 'ROI की ऊँचाई पिक्सेल में (हमेशा सम)।',
+        'Correct field rotation': 'फ़ील्ड रोटेशन सुधारें',
+        'Correct atmospheric dispersion': 'वायुमंडलीय विक्षेपण सुधारें',
+        'Reference': 'संदर्भ',
+        'Single': 'एकल',
+        'Multi-scale (2× / 1× / ½×)': 'मल्टी-स्केल (2× / 1× / ½×)',
+        'Scale': 'स्केल',
+        'Auto-crop edges': 'किनारे ऑटो-क्रॉप करें',
+        'Drizzle': 'ड्रिज़ल (Drizzle)',
+        'What drizzle does, what it costs, and when it helps': 'ड्रिज़ल क्या करता है, इसकी क्या लागत है, और यह कब मदद करता है',
+        'Loading frames…': 'फ्रेम लोड हो रहे हैं…',
+        'Opening': 'खोला जा रहा है',
+        'Loading frames… {0}/{1}': 'फ्रेम लोड हो रहे हैं… {0}/{1}',
+        'unknown error': 'अज्ञात त्रुटि',
+        'Analyzing…': 'विश्लेषण किया जा रहा है…',
+        'Export Aligned SER': 'संरेखित SER निर्यात करें',
+        'All frames ({0})': 'सभी फ्रेम ({0})',
+        'Write each frame with its measured field rotation undone.': 'हर फ़्रेम को उसका मापा गया फ़ील्ड रोटेशन हटाकर लिखें।',
+        'Cancel': 'रद्द करें',
+        'Save Aligned SER': 'संरेखित SER सहेजें',
+        'Exporting aligned SER…': 'संरेखित SER निर्यात किया जा रहा है…',
+        'Save Trimmed SER': 'ट्रिम किया गया SER सहेजें',
+        'Exporting trimmed SER…': 'ट्रिम किया गया SER निर्यात किया जा रहा है…',
+        'Exporting trimmed SER… {0}/{1}': 'ट्रिम किया गया SER निर्यात किया जा रहा है… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': 'भूमध्य रेखा झुकाव (b/a):',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": 'ग्रह की भूमध्य रेखा कितनी खुली दिखती है: उसके ध्रुव के आपकी ओर या आपसे दूर झुकाव का साइन। 0 = भूमध्य रेखा किनारे से दिखती है, डिस्क के पार एक सीधी रेखा के रूप में। बृहस्पति लगभग 0.05 पर है; मंगल और शनि लगभग 0.4 तक पहुँचते हैं। यह डिस्क का चपटापन नहीं है, जिसे डिस्क का स्वतः पता लगाएं यहाँ नहीं बदलता।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": 'स्रोत A एक मोनो छवि का पूर्वावलोकन है और स्रोत B रंगीन है, इसलिए परिणाम रंगीन है और पूर्वावलोकन में वापस नहीं जा सकता। इसके बजाय प्रीसेट को पूरी छवि पर छोड़ें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': 'ROI बनाएं',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': 'क्लिक करें, फिर व्यू पर लक्ष्य के चारों ओर एक बॉक्स खींचें। केवल उसी क्षेत्र का विश्लेषण और स्टैक होता है: तेज़, और अन्य चमकीली वस्तुएं ट्रैकिंग से बाहर रहती हैं। Esc रद्द करता है।',
+        'Remove the ROI: the whole frame is used again.': 'ROI हटाएं: फिर से पूरा फ़्रेम उपयोग होगा।',
+        'Remove the surface anchor.': 'सतह एंकर हटाएं।',
+        'ROI: whole frame': 'ROI: पूरा फ़्रेम',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI: ({2}, {3}) पर {0}×{1}',
+        'Drag a box on the view to set the ROI. Esc cancels.': 'ROI सेट करने के लिए व्यू पर एक बॉक्स खींचें। Esc रद्द करता है।',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': 'सतह एंकर के लिए किसी स्पष्ट, उच्च-कंट्रास्ट विशेषता के चारों ओर एक बॉक्स खींचें। Esc रद्द करता है।',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': 'सतह ट्रैकिंग आपके चिह्नित पैच का अनुसरण करती है: एंकर बनाएं पर क्लिक करें, फिर व्यू पर किसी क्रेटर के किनारे या किसी अन्य स्पष्ट विशेषता के चारों ओर एक बॉक्स खींचें।',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': 'एंकर हरे ROI बॉक्स के अंदर होना चाहिए। इसे बॉक्स के अंदर फिर से बनाएं, या ROI साफ़ करें।',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': 'थ्रेशोल्ड से ऊपर कोई ग्रह नहीं मिला। थ्रेशोल्ड घटाएं, या ROI बनाएं से ROI स्वयं बनाएं।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': 'रजिस्ट्रेशन अभी चल रहा है। इसके पूरा होने पर आप यह विंडो बंद कर सकते हैं।',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': 'स्थिति: {0} तैयार किया जा रहा है (BOTTOM-UP FITS)…',
+        'no image in the primary HDU': 'प्राथमिक HDU में कोई छवि नहीं',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": "'{0}' (एक BOTTOM-UP FITS) को रजिस्ट्रेशन के लिए तैयार नहीं किया जा सका: {1}; छोड़ा जा रहा है।",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': '{0} लक्ष्यों में से कोई भी संदर्भ से संरेखित नहीं हो सका, इसलिए कुछ भी नहीं लिखा गया। WCS विधियाँ हर लक्ष्य को उसके प्लेट सॉल्यूशन से रखती हैं और जिन लक्ष्यों का प्लेट सॉल्यूशन नहीं है उन्हें छोड़ देती हैं।',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': '{0} लक्ष्यों में से कोई भी संदर्भ से संरेखित नहीं हो सका, इसलिए कुछ भी नहीं लिखा गया। जाँचें कि संदर्भ में आकाश का वही भाग है जो लक्ष्यों में है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': 'Bayer (OSC) फ़्रेम:',
+        'Bayer Frames': 'Bayer फ़्रेम',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': 'Bayer फ़्रेम डीबेयर होने से पहले कैलिब्रेट किए जाते हैं, इसलिए मास्टर उसी कैमरे के पूर्ण-आकार के raw (Bayer) मास्टर होने चाहिए।',
+        'Calibrating the Bayer frames before debayering: loading them again…': 'डीबेयर से पहले Bayer फ़्रेम कैलिब्रेट किए जा रहे हैं: उन्हें फिर से लोड किया जा रहा है…',
+        'Debayer method:': 'डीबेयर विधि:',
+        'Debayer on load (color)': 'लोड करते समय डीबेयर (रंगीन)',
+        'Debayering {0} ({1}).': 'डीबेयर {0} ({1})।',
+        'Measure as mono': 'मोनो के रूप में मापें',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': 'कलर कैमरा (OSC या DSLR) के raw फ़्रेम, प्रति पिक्सेल एक रंग।\n\nलोड करते समय डीबेयर: हर फ़्रेम लोड होते समय डीबेयर होता है, इसलिए R, G और B\nअलग-अलग मापे जाते हैं। बहु-बैंड और रूपांतरित B, V, R AAVSO निर्यात के लिए\nयह आवश्यक है। फ़्रेम तीन गुना मेमोरी और डिस्क लेते हैं।\n\nमोनो के रूप में मापें: मोज़ेक को सम गुणांक से बिन किया जाता है और\nबिना रंग के एक बैंड के रूप में मापा जाता है।\n\nजो फ़्रेम पहले से RGB हैं, वे हर हाल में रंगीन मापे जाते हैं।\nFujifilm X-Trans RAW फ़ाइलें मोनो के रूप में मापी जाती हैं।\nअगली बार फ़्रेम लोड होने पर लागू होता है।',
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': 'लोड करते समय Bayer फ़्रेम को डीबेयर करने में प्रयुक्त डेमोज़ेक विधि। RCD\nडिफ़ॉल्ट है, जैसे डीबेयर टूल में; Bilinear सबसे तेज़ है।\nइसके बाद फ़्रेम अन्य फ़्रेमों की तरह बिन किए जाते हैं, इसलिए यहाँ विधि\nउतना मायने नहीं रखती जितना देखने वाली छवि के लिए।',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': 'मास्टर डार्क {1} में से {0} फ़्रेम के आकार का नहीं है, इसलिए उन पर लागू नहीं किया गया।',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': 'मास्टर फ्लैट {1} में से {0} फ़्रेम के आकार का नहीं है, इसलिए उन पर लागू नहीं किया गया।',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": 'अस्थायी फ़ोल्डर में इन {0} फ़्रेम को रंग में रखने के लिए पर्याप्त खाली डिस्क स्थान नहीं है, इसलिए इस बार उन्हें मोनो के रूप में मापा जा रहा है: कोई प्रति-चैनल फोटोमेट्री नहीं और कोई बहु-बैंड AAVSO निर्यात नहीं। कम फ़्रेम लोड करें या रंग के लिए कुछ जगह खाली करें।',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': 'ये Bayer (OSC) फ़्रेम मोनो के रूप में मापे गए। B, V और R के लिए, सेटिंग्स (रिंच बटन) में Bayer (OSC) फ़्रेम को लोड करते समय डीबेयर पर सेट करें और उन्हें फिर से लोड करें।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': 'एक रन चल रहा है: इसके समाप्त होने पर यह खुलेगा।',
+        'Run Analyze first: it places the alignment points on its reference image.': 'पहले विश्लेषण करें चलाएं: यह अपनी संदर्भ छवि पर संरेखण बिंदु रखता है।',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': 'पहले विश्लेषण करें चलाएं: ब्लिंक उसके द्वारा रैंक किए गए फ़्रेम दिखाता है, सबसे अच्छे पहले।',
+        'Run Stack first: Result shows the stack.': 'पहले स्टैक चलाएं: परिणाम स्टैक दिखाता है।',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_HI.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

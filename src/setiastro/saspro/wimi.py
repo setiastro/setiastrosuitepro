@@ -81,6 +81,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_view_drop
 
 #################################
 # PyQt6 Imports
@@ -3517,8 +3518,8 @@ def _lookup_minor_body_row(db_path, name: str, kind: str = ""):
               if str(kind or "").lower().startswith("comet")
               else ["asteroids", "comets"])
     try:
-        uri = f"file:{Path(db_path).as_posix()}?mode=ro"
-        conn = sqlite3.connect(uri, uri=True)
+        from setiastro.saspro.file_utils import sqlite_uri
+        conn = sqlite3.connect(sqlite_uri(db_path, "mode=ro"), uri=True)
     except Exception:
         return None
     try:
@@ -4340,6 +4341,12 @@ class WIMIDialog(QDialog):
         self.main_preview.clear_query_results = lambda: self._cg_clear_query_results_proxy()
         self.main_preview.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         right_panel.addWidget(self.main_preview)
+
+        # A view dragged by its ⧉ tab onto Load from View or the preview loads
+        # like a pick from the Load from View menu. No hint tooltip over the
+        # preview: it would cover the image.
+        install_view_drop(self.load_from_view_btn, self._on_view_dropped)
+        install_view_drop(self.main_preview, self._on_view_dropped, hint=False)
 
         # Save Annotated Image and Save Collage of Objects Buttons in a Horizontal Layout between main image and treebox
         save_buttons_layout = QHBoxLayout()
@@ -6244,6 +6251,11 @@ class WIMIDialog(QDialog):
             title = getattr(doc, "display_name", lambda: self.tr("Untitled"))()
             act = self.load_from_view_menu.addAction(title)
             act.triggered.connect(lambda _, d=doc: self._load_from_view(d))
+
+    def _on_view_dropped(self, dv):
+        """A view dropped on Load from View or the preview: load the document
+        the menu lists for it (the full image, also from a Preview tab)."""
+        self._load_from_view(dv.base)
 
     def _ensure_wcs_on_doc(self, doc) -> bool:
         """

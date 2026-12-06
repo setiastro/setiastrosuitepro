@@ -30,6 +30,7 @@ from setiastro.saspro.widgets.factory_reset import (
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 from setiastro.saspro.widgets.theme_colors import soft_text
+from setiastro.saspro.view_drop import install_view_drop
 
 
 # ---------------------------------------------------------------------------
@@ -224,14 +225,16 @@ def _ppp_match_sizes(ha, oo, si):
 
 def _ppp_thumb_channels(ha, oo, si, o1, o2, box_w, box_h):
     """Thumbnail Ha / OIII / SII: the same recipe as before (OSC synthesis, then size-match to
-    the OIII -> Ha -> SII reference), but on inputs first shrunk to about twice the thumbnail
-    box instead of to 50%. The 18 palettes then map ~0.1 MP each instead of a quarter frame;
-    each result is scaled down to the button size either way. Thumbnails only."""
+    the OIII -> Ha -> SII reference), but on inputs first shrunk until they cover about twice
+    the thumbnail box instead of to 50%. The 18 palettes then map ~0.1-0.3 MP each instead of a
+    quarter frame; each result is scaled down to cover the button (the icon shows its middle)
+    either way. "Cover", not "fit": a portrait frame fitted into the 2:1 box would be too
+    narrow to fill the icon without upscaling. Thumbnails only."""
     srcs = [x for x in (ha, oo, si, o1, o2) if x is not None]
     if srcs:
         big_h = max(x.shape[0] for x in srcs)
         big_w = max(x.shape[1] for x in srcs)
-        s = min(0.5, 2.0 * box_w / max(1, big_w), 2.0 * box_h / max(1, big_h))
+        s = min(0.5, max(2.0 * box_w / max(1, big_w), 2.0 * box_h / max(1, big_h)))
 
         def _shrink(x):
             if x is None:
@@ -1120,6 +1123,17 @@ class PerfectPalettePicker(QWidget):
         ):
             left.addWidget(btn); left.addWidget(lab)
 
+        # A view's ⧉ tab dropped on a slot's button or label loads it there, as From View does
+        for which, btn, lab in (
+            ("Ha", self.btn_ha, self.lbl_ha),
+            ("OIII", self.btn_oiii, self.lbl_oiii),
+            ("SII", self.btn_sii, self.lbl_sii),
+            ("OSC1", self.btn_osc1, self.lbl_osc1),
+            ("OSC2", self.btn_osc2, self.lbl_osc2),
+        ):
+            for w in (btn, lab):
+                install_view_drop(w, lambda dv, which=which: self._on_view_dropped(which, dv))
+
         # Linear toggle (stretch BEFORE palette build)
         self.chk_linear = QCheckBox(self.tr("Linear input (apply statistical stretch before build)"))
         self.chk_linear.setChecked(True)
@@ -1542,7 +1556,11 @@ class PerfectPalettePicker(QWidget):
             out = self._load_from_file(which)
         if out is None:
             return
+        self._store_channel(which, out)
 
+    def _store_channel(self, which: str, out):
+        """Keep a loaded image as input `which`: the part of a Load after the source
+        was chosen, shared by the Load buttons and a dropped view."""
         img, header, bit_depth, is_mono, path, label = out
 
         # NB channels → mono; OSC → RGB
@@ -1598,7 +1616,10 @@ class PerfectPalettePicker(QWidget):
         sw = dict(views)[choice]
         vw = sw.widget()
         doc = getattr(vw, "document", None)
+        return self._read_view(doc, choice)
 
+    def _read_view(self, doc, choice):
+        """From View's load tuple for a view's document; `choice` is its name in the list."""
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected view has no image."))
             return None
@@ -1622,6 +1643,21 @@ class PerfectPalettePicker(QWidget):
             return None
         label = self.tr("From File: {0}").format(os.path.basename(path))
         return img, header, bit_depth, is_mono, path, label
+
+    def _on_view_dropped(self, which: str, dv):
+        """A view's ⧉ tab dropped on a slot: load it as picking it under From View would,
+        named as the view list names it."""
+        choice = dv.title
+        for title, sub in self._list_open_views():
+            try:
+                if dv.view is not None and sub.widget() is dv.view:
+                    choice = title
+                    break
+            except Exception:
+                continue
+        out = self._read_view(dv.proxy, choice)
+        if out is not None:
+            self._store_channel(which, out)
 
     def showEvent(self, e):
         super().showEvent(e)
@@ -1791,16 +1827,23 @@ class PerfectPalettePicker(QWidget):
         base = self._thumb_base_pm.get(name)
         if base is None:
             return
-        pm = base.copy()
+        # the middle of the frame, filling the whole icon (no side bars on portrait frames)
+        tw = min(base.width(), self.thumb_size.width())
+        th = min(base.height(), self.thumb_size.height())
+        pm = base.copy((base.width() - tw) // 2, (base.height() - th) // 2, tw, th)
 
         p = QPainter(pm)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        font = QFont("Helvetica", 10, QFont.Weight.DemiBold)
-        p.setFont(font)
-        fm = QFontMetrics(font)
-
         pad = 6
+        font = QFont("Helvetica", 10, QFont.Weight.DemiBold)
+        fm = QFontMetrics(font)
+        while fm.horizontalAdvance(name) > pm.width() - 2 * pad and font.pointSize() > 7:
+            font.setPointSize(font.pointSize() - 1)     # a long name shrinks to fit the strip
+            fm = QFontMetrics(font)
+        p.setFont(font)
+        text = fm.elidedText(name, Qt.TextElideMode.ElideRight, max(1, pm.width() - 2 * pad))
+
         strip_h = fm.height() + pad * 2
         strip = pm.rect().adjusted(0, pm.height() - strip_h, 0, 0)
 
@@ -1808,7 +1851,7 @@ class PerfectPalettePicker(QWidget):
         p.fillRect(strip, QColor(0, 0, 0, 160))
         color = QColor(102, 255, 102) if self._selected_name == name else QColor(255, 255, 255)
         p.setPen(QPen(color))
-        p.drawText(strip, Qt.AlignmentFlag.AlignCenter, name)
+        p.drawText(strip, Qt.AlignmentFlag.AlignCenter, text)
         p.end()
 
         btn = self._thumb_buttons[name]
@@ -1867,9 +1910,11 @@ class PerfectPalettePicker(QWidget):
                 self._thumb_buttons[name].setIcon(QIcon())
                 continue
 
-            # scale the thumbnail to EXACTLY the button icon size first
+            # the whole frame, scaled to COVER the icon box (one side exact, the other at least
+            # as big): _render_thumb crops its middle for the button, and the Pop Art Collage
+            # preview crops these same pixmaps to its own tile shape, so they stay uncropped here
             pm = QPixmap.fromImage(qimg).scaled(
-                self.thumb_size, Qt.AspectRatioMode.KeepAspectRatio,
+                self.thumb_size, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
                 Qt.TransformationMode.SmoothTransformation
             )
             self._thumb_base_pm[name] = pm

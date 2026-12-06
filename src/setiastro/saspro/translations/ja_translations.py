@@ -25076,3 +25076,574 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': '内蔵 Gaia が失敗しました: {0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': '内蔵 Gaia によるソルブに失敗しました。ASTAP と Astrometry.net へのフォールバックは無効です。',
+        'Status: Gaia solve failed and solver is set to Gaia only.': 'ステータス: Gaia によるソルブに失敗しました。ソルバーは Gaia のみに設定されています。',
+        'Status: In-house Gaia failed. Trying Astrometry.net…': 'ステータス: 内蔵 Gaia が失敗しました。Astrometry.net を試行中…',
+        'Status: In-house Gaia failed: {0}': 'ステータス: 内蔵 Gaia が失敗しました: {0}',
+        'Status: Solved via in-house Gaia.': 'ステータス: 内蔵 Gaia でソルブしました。',
+        'Status: Solver preference = In-House Gaia only…': 'ステータス: ソルバーの優先設定 = 内蔵 Gaia のみ…',
+        'Status: Trying in-house Gaia solver…': 'ステータス: 内蔵 Gaia ソルバーを試行中…',
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (すべて)',
+        'In-House Gaia only': '内蔵 Gaia のみ',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': 'ソルバーを Gaia → ASTAP → Astrometry.net に切り替えて、ソルブを開始します。設定されていないソルバーはスキップされます。',
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': '「内蔵 Gaia のみ」が選択されていますが、Gaia カタログがインストールされていません。',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': '今すぐ参照をプレートソルブ  (内蔵 Gaia → ASTAP → Astrometry.net)',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': '参照フレームをプレートソルブ中 (Gaia → ASTAP → Astrometry.net)…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': 'Gaia source_id を入力…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': '、Gaia でプレートソルブ済み。',
+        'Plate solve the finished mosaic (in-house Gaia)': '完成したモザイクをプレートソルブ (内蔵 Gaia)',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": '完成したモザイクをローカルの Gaia カタログで再ソルブし、参照パネルの解の\n代わりに、すべてのパネルの星に基づくその解を付加します。\n失敗した場合は幾何学的な解にフォールバックします。',
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (すべて)',
+        'In-House Gaia only': '内蔵 Gaia のみ',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': 'トゥルーカラー: B–V で着色した肉眼星 {0} 個。Gaia 星には XP スペクトルが必要です — 「スペクトルライブラリ」タブで層をインストールしてください (超明るい層は約 47 MB のみ)。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": '表示するモザイクのフィルター。モザイクは同じキャンバスを共有するため、\nピクセル単位で一致します。「新しいビューに送る」ですべて開きます。',
+        'Push {0} Mosaics to New Views  ⇪': '{0} 個のモザイクを新しいビューに送る  ⇪',
+        "From the panel's FILTER keyword.": 'パネルの FILTER キーワードから。',
+        'Read from the file name: the panel has no FILTER keyword.': 'ファイル名から読み取り: パネルに FILTER キーワードがありません。',
+        'Set by you.': 'ユーザーが設定。',
+        'No filter in the header or the file name.': 'ヘッダーにもファイル名にもフィルターがありません。',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': '同じフィルターのパネルで 1 つのモザイクになります。右クリックでフィルターを設定します。',
+        "Each filter's mosaic has its own reference panel.": '各フィルターのモザイクにはそれぞれ参照パネルがあります。',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': '{0} 種類のフィルター: {1}。フィルターごとに 1 つのモザイク、すべて同じキャンバス上。',
+        'no filter': 'フィルターなし',
+        'Filter: {0}': 'フィルター: {0}',
+        'Set Filter…': 'フィルターを設定…',
+        'Panels with the same filter make one mosaic.': '同じフィルターのパネルで 1 つのモザイクになります。',
+        'Use the Filter From the File': 'ファイルのフィルターを使用',
+        'Set Filter': 'フィルターを設定',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': '選択したパネルのフィルター。同じフィルターのパネルで 1 つのモザイクになります。\n空欄にするとフィルターなしになります。',
+        'No filter': 'フィルターなし',
+        'Opened {0} mosaics as new views, one per filter.': '{0} 個のモザイクを新しいビューとして開きました (フィルターごとに 1 つ)。',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': '{0} 個のモザイクの準備完了、フィルターごとに 1 つ ({1}) — {2}×{3}、すべて同じキャンバス上',
+    },
+    'PanelTable': {
+        'Filter': 'フィルター',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'AI モデルのフォルダー',
+        'Hardware Acceleration Runtime': 'ハードウェアアクセラレーションのランタイム',
+        'Change Folder…': 'フォルダーを変更…',
+        'Use Default Folder': '既定のフォルダーを使用',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": 'ハードウェアアクセラレーションのランタイムを SASpro 自身のデータフォルダーに戻します。',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': 'AI モデルを別のフォルダー (空き容量の多いドライブ上など) に保存するか、既にモデルが入っているフォルダーを使用します。インストール済みのモデルも一緒にそこへ移動できます。',
+        "Go back to keeping the AI models in SASpro's own data folder.": 'AI モデルの保存先を SASpro 自身のデータフォルダーに戻します。',
+        'Choose a Folder for the AI Models': 'AI モデルのフォルダーを選択',
+        'The models already installed can move to the new folder too, so they are not kept twice.': 'インストール済みのモデルを新しいフォルダーへ一緒に移動できるため、二重に保存されることはありません。',
+        'Moving AI Models': 'AI モデルを移動中',
+        'Choose a Folder for the Hardware Acceleration Runtime': 'ハードウェアアクセラレーションのランタイム用フォルダーを選択',
+        'Moving the Runtime': 'ランタイムを移動中',
+        'SASpro now keeps the AI models in {0}.': 'SASpro は AI モデルを {0} に保存するようになりました。',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': 'そのフォルダーには、まだ Cosmic Clarity のモデルがすべて揃っていません。「モデルをダウンロード/更新…」をクリックして、そこにインストールしてください。',
+        'SASpro already keeps the AI models in this folder.': 'SASpro は既にこのフォルダーに AI モデルを保存しています。',
+        'Switch Without Moving': '移動せずに使用',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': '何もコピーせずに新しいフォルダーに切り替えます。古いフォルダーのモデルはそのまま残ります。',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': 'ランタイムフォルダーは環境変数 SASPRO_RUNTIME_DIR で設定されています。ここでフォルダーを選択するには、この変数を削除してください。',
+        'The runtime is already in this folder.': 'ランタイムは既にこのフォルダーにあります。',
+        'The AI models are kept in the runtime folder and move with it.': 'AI モデルはランタイムフォルダー内に保存されており、ランタイムと一緒に移動します。',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': 'ランタイムは現在 {0} にあります。SASpro は次回の起動時からこれを使用し、その際に古いコピーを削除します。',
+        'Location: {0} (your folder)': '場所: {0} (指定したフォルダー)',
+        'From: {0}': '移動元: {0}',
+        'To: {0}': '移動先: {0}',
+        'Files to copy: {0} ({1})': 'コピーするファイル: {0} ({1})',
+        'Move the Models There': 'モデルを移動',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': 'モデルを新しいフォルダーにコピーして切り替えた後、古いフォルダーから削除します。すべてのファイルのコピーに成功しない限り、何も削除されません。',
+        'Moved the AI models to {0}.': 'AI モデルを {0} に移動しました。',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': 'ランタイムフォルダー: {0} (移動済み: 使用するには SASpro を再起動してください)',
+        'The runtime was moved. Restart SASpro before moving it again.': 'ランタイムは移動済みです。再度移動する前に SASpro を再起動してください。',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': 'ハードウェアアクセラレーションのランタイム (PyTorch、数 GB) を別のフォルダー (空き容量の多いドライブ上など) に移動します。次回の起動時から使用されます。',
+        'Files: {0} ({1})': 'ファイル: {0} ({1})',
+        'Status: folder not found (is its drive connected?)': 'ステータス: フォルダーが見つかりません (ドライブは接続されていますか？)',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': '現在のモデルフォルダーの中になく、それを含んでもいないフォルダーを選択してください。\n\n現在のフォルダー: {0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'SASpro は {0} に書き込めません。別のフォルダーを選択するか、アクセス権を確認してください。',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': '新しいフォルダーに既にあるファイル (コピーせず、古いフォルダーから削除): {0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": '新しいフォルダーのコピーと内容が異なるファイル (新しいフォルダーのものを使用し、古いものはそのまま残します): {0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': '新しいフォルダーの空き容量: {0}、{1} をコピーするには不足しています',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": '新しいフォルダーに既にあるコピーと内容が異なるファイル: {0}。SASpro は新しいフォルダーのものを使用します。古いものは {1} に残っています。',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': '古いフォルダーから削除できなかったファイル (使用中の可能性があります): {0}。{1} から手動で削除できます。',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': 'ランタイムフォルダー: {0} (SASPRO_RUNTIME_DIR で設定)',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': '現在のランタイムフォルダーの中になく、それを含んでもいないフォルダーを選択してください。\n\n現在のフォルダー: {0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': '{0} には既に SASpro のランタイムがあります。空のフォルダーを選択するか、先にそこにあるランタイムを削除してください。',
+        'Hardware acceleration will be installed in {0}.': 'ハードウェアアクセラレーションは {0} にインストールされます。',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': '{0} の空き容量が不足しています: ランタイムには {1} が必要ですが、空き容量は {2} です。',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': 'ハードウェアアクセラレーションのランタイム ({0}) を {1} に移動しますか？\n\nSASpro はランタイムをコピーし、移動先で動作することを確認して、次回の起動時から使用します。古いコピーは SASpro の次回起動時に削除されます。',
+        'Move the Runtime': 'ランタイムを移動',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': 'ランタイムをコピーして確認します。コピーに失敗した場合やキャンセルした場合は、何も変更されません。',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': 'ランタイムは {0} に移動されました。インストールまたは修復の前に SASpro を再起動してください。',
+        'Move cancelled. Nothing changed: the models are still in {0}.': '移動をキャンセルしました。何も変更されていません: モデルは引き続き {0} にあります。',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': 'モデルをコピーできませんでした: {0}\n\n何も変更されていません: SASpro は引き続き {1} を使用します。',
+        'Runtime folder: {0} (your folder)': 'ランタイムフォルダー: {0} (指定したフォルダー)',
+        'Runtime folder: {0}': 'ランタイムフォルダー: {0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': '移動をキャンセルしました。何も変更されていません: ランタイムは引き続き {0} にあります。',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': 'ランタイムを移動できませんでした: {0}\n\n何も変更されていません: SASpro は引き続き {1} を使用します。',
+        'Status: incomplete ({0} of {1} core model files)': 'ステータス: 不完全 (コアモデルファイル {0}/{1})',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": '画像の ⧉ タブをここにドラッグすることもできます。',
+        '{0} is not one of the choices here.': '{0} はここでは選択肢にありません。',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": '⧉ タブをツールの画像フィールドにドラッグ',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': 'その場所でこの画像を使用 (チャンネル、スロット、参照画像、パネルリスト)',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': 'HaO3 なし (星なし)',
+        'No S2O3 (starless)': 'S2O3 なし (星なし)',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'このダイアログで使用していた画像が閉じられました。「輝度を再結合」をもう一度実行してください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': '{0} は {1} のまま: 明るさと色がターゲットに最も近く、フィットから除外した {2} 個の比較星で、フレームごとの RMS は変換後 {3:.3f} mag、未変換 {4:.3f} でした。',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': '{0} は明るさと色がターゲットに最も近く、フィットから除外した {1} 個の比較星で検証済み: フレームごとの RMS は変換後 {2:.3f} mag、未変換 {3:.3f}。',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}: 比較星が少なすぎるため ({1} 個)、フィットから除外した星で変換を検証できません。',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": 'カメラの色が圧縮されています ({0} = {1:.1f}。よく合ったシステムでは 1 に近い値)。そのため色の項が各フレームのノイズを増幅します。カラーセンサーでは、近赤外光がすべてのチャネルに届いていることが多く、UV/IR カットフィルターが通常有効です。',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': '未変換: フィットから除外した比較星では、変換したほうが、このターゲットで測定したままのバンドより悪い結果になりました。',
+        'tri-color green (DSLR / OSC)': '3 色の緑 (DSLR / OSC)',
+        'tri-color blue (DSLR / OSC)': '3 色の青 (DSLR / OSC)',
+        'tri-color red (DSLR / OSC)': '3 色の赤 (DSLR / OSC)',
+        'clear (unfiltered), V comparison magnitudes': 'クリア (フィルターなし)、V 比較等級',
+        'clear (unfiltered), R comparison magnitudes': 'クリア (フィルターなし)、R 比較等級',
+        'clear with a blue-blocking filter': 'クリア + 青色カットフィルター',
+        'Strömgren H-beta wide': 'Strömgren H-beta ワイド',
+        'Strömgren H-beta narrow': 'Strömgren H-beta ナロー',
+        'near-infrared {0} µm': '近赤外 {0} µm',
+        'H-alpha continuum': 'H-alpha 連続光',
+        'other': 'その他',
+        'AAVSO filter code for this dataset (R and I are Cousins):': 'このデータセットの AAVSO フィルターコード (R と I は Cousins):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': 'クリップを開く…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': 'SER または動画ファイル (AVI、MP4、MOV、MKV) を 1 つ開くか、複数の画像ファイルを選択して、ファイル名順のフレームシーケンスとしてロードします。このウィンドウにファイルをドロップすることもできます。',
+        'No clip open.': 'クリップが開かれていません。',
+        'Debayer (color camera)': 'デベイヤー (カラーカメラ)',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': 'ワンショットカラー (ベイヤー) の RAW フレームを RGB に変換し、ビュー、分析、スタックに使用します。オフにするとフレームをモノクロとして扱います。モノクロデータには影響しません。',
+        'Auto': '自動',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': 'カメラセンサーのカラーフィルター配列。「自動」は SER ヘッダーから読み取ります。動画は開いたときに確認されます。色がおかしく見える場合は、別のパターンを試してください。',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': '開始から終了までのフレームを新しい SER ファイルに書き出します。SER のソースはそのままコピーされます。動画や画像シーケンスは、「自動」以外のベイヤーパターンを選んだ場合は RAW のベイヤーとして、それ以外は 8 ビット RGB として保存されます。',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": '分析とスタックの前に各フレームをマスターフラットで除算し、周辺減光、ゴミの影、ニュートンリングを除去します。ファイルを選択すると、このボックスにチェックが入ります。',
+        '(no flat chosen)': '(フラット未選択)',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": 'マスターフラット。.ser のフラット動画は下の方法で結合され、.tif または .fit ファイルはそのまま使用されます。クリップと同じセンサーサイズとビニングである必要があります。',
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': 'マスターフラット (.ser、.tif、.fit) を選択します。選択すると「マスターフラットを適用」にチェックが入ります。',
+        'Combine (SER flat)': '結合 (SER フラット)',
+        'Median': '中間値',
+        'Mean': '平均',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': '.ser のフラット動画のフレームを結合する方法。「中間値」は宇宙線の当たりなどの外れ値を無視します。「平均」はきれいなフラットでわずかに滑らかになります。単一の .tif または .fit のフラットには使用されません。',
+        'Display': '表示',
+        'Linear': 'リニア',
+        'Levels (1–99.5 %)': 'レベル (1–99.5 %)',
+        'Autostretch': '自動ストレッチ',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': 'ビューでのデータの表示方法。リニア: 撮影したまま。レベル: 明るさの 1 % と 99.5 % の点の間でストレッチします。自動ストレッチ: 淡いディテール向けの強いストレッチ。表示のみ: 分析とスタックには影響しません。',
+        'Brighten (right) or darken (left) the view. Display only.': 'ビューを明るく (右) または暗く (左) します。表示のみ。',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': 'ビューのガンマ (0.3 から 3.0、1.0 = 変化なし)。右で中間調が暗くなり、左で明るくなります。表示のみ。',
+        'Stretch': 'ストレッチ',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': 'このウィンドウの設定で、複数の動画ファイルを順にスタックします。ここで開いているクリップはリストに追加されます。',
+        'Frames': 'フレーム',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': 'クリップをフレームごとに表示し、ROI、サーフェスアンカー、惑星の中心を重ねて描画します。',
+        'Alignment Points': 'アライメントポイント',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': '「分析」後の参照画像とそのアライメントポイント。マウスでポイントを追加・削除します。',
+        'Blink': 'ブリンク',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': 'スタックするフレーム (位置合わせ済み、良いものから順)。悪いものを 1 枚ずつ除外します。',
+        'Result': '結果',
+        'The last stack.': '最後のスタック結果。',
+        'Fit the whole image in the view': '画像全体をビューに合わせる',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': 'フレームの品質 (左が最良、右が最悪。「分析」後に表示)。クリックまたはドラッグで黄色の「保持」ラインを移動し、ダブルクリックでそのフレームを表示します。シアンの線は画面に表示中のフレーム、赤い目盛りは「ブリンク」で除外したフレームです。',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': '約 30 フレーム/秒でクリップをループ再生します (Space)。もう一度クリックすると一時停止します。',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': 'クリップの任意のフレームを表示します (ビューがキー入力を受け付けているときは、← と → で 1 フレームずつ移動)。',
+        'Zoom to ROI': 'ROI にズーム',
+        'Zoom the view onto the green ROI box.': 'ビューを緑の ROI ボックスにズームします。',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'ドラッグでパン、スクロールでズーム。Shift+ドラッグで ROI を、{0} でサーフェスアンカーを描きます。右側の「描画」ボタンでは、通常のドラッグで同じことができます。',
+        'Auto-Place': '自動配置',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': '「サイズ」「間隔」「最小平均」に基づいて、すべてのポイントを明るい領域上の自動グリッドに置き換えます。',
+        'Remove every point, to place them by hand.': 'すべてのポイントを削除して、手動で配置できるようにします。',
+        'Re-align': '再位置合わせ',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": 'これらのポイントで各フレームの位置合わせを再測定します。ポイントを変更した場合は、「スタック」が自動的にこれを行います。',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': '左クリックでポイントを追加、右クリックで最も近いポイントを削除、ドラッグでパンします。「サイズ」「間隔」「最小平均」を変更すると、すべてのポイントが再配置されます。',
+        'Previous frame (←)': '前のフレーム (←)',
+        'Move through the frames that will be stacked, best first.': 'スタックするフレームを良いものから順に移動します。',
+        'Next frame (→)': '次のフレーム (→)',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': 'このフレームをスタックから外して (または戻して)、次のフレームに進みます。キーボード: R または Space。',
+        'Keep All': 'すべて保持',
+        'Put every rejected frame back.': '除外したすべてのフレームを戻します。',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R または Space でフレームを除外 (または再び採用) して次へ進みます。Backspace では同じ操作をして前に戻ります。← と → で移動します。キー入力を受け付けるよう、先にビューをクリックしてください。',
+        'Open as New Image': '新しい画像として開く',
+        'Open this stack as a new image window in SASpro.': 'このスタックを SASpro の新しい画像ウィンドウとして開きます。',
+        'Open each stack as a new image': '各スタックを新しい画像として開く',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': '完成した各スタックを新しい画像ウィンドウとして開きます。チェックを外すと、ここでスタックを比較してから、残すものだけを開けます。',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": '各フレームのシャープさを採点し、参照を作成し、アライメントポイントを配置して、各フレームのシフトを測定します。オプション: 必要に応じて「スタック」が実行します。スタック前に品質グラフ、ポイント、フレームを確認するには、自分で実行してください。',
+        'Stack': 'スタック',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': '上の設定で、採用したフレームを品質で重み付けしてスタックします。分析がない場合や、分析で使う設定が変更された場合は、先に「分析」を実行します。',
+        'Align': '位置合わせ',
+        'Planetary': '惑星',
+        'Surface': 'サーフェス',
+        'Off (already aligned)': 'オフ (位置合わせ済み)',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": 'フレームの位置合わせ方法。\n惑星: 惑星の明るさの中心 (黄色の十字) を追跡します。木星、土星、火星、金星向け。\nサーフェス: ビュー上で指定した領域を追跡します。月、太陽、またはフレームいっぱいの対象向け。\nオフ: 位置合わせなし。既に位置合わせ済みのクリップ (エクスポートした整列済み SER) 用。',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": 'これより明るいピクセル (0–1) を使って惑星の中心を求め、ビュー上に黄色の十字で表示します。低いと暗い周縁部も含み、高いと中心部のみになります。既定値 0.05。',
+        'Draw Anchor': 'アンカーを描画',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': '次に、ビュー上で、フレームの端から離れた特徴的でコントラストの高い地形 (クレーターの縁や黒点群) の周りにボックスをドラッグします。サーフェス追尾はそれをすべてのフレームで追跡し、それが視野外にあるフレームは除外されます。',
+        'Crop to ROI': 'ROI で切り抜き',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': '緑のボックス内の領域だけを分析・スタックします (高速になり、他の明るい天体が追尾に入り込みません)。ビュー上で描くか、「惑星に合わせる」で配置します。このボックスには自動でチェックが入ります。',
+        'Draw': '描画',
+        'Then drag a box on the view to set the ROI.': '次に、ビュー上でボックスをドラッグして ROI を設定します。',
+        'Fit to Planet': '惑星に合わせる',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': 'クリップ全体から選んだ数フレームをもとに、ドリフト分の余白を取って ROI を惑星の周りに配置します。',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'ROI の左端 (フルフレームのピクセル単位。常に偶数で、ベイヤーパターンを崩しません)。',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'ROI の上端 (フルフレームのピクセル単位、常に偶数)。',
+        'Corrections': '補正',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": '視野回転装置のない経緯台の場合のように、各フレームの小さな回転も補正します。回転の中心は惑星の中心 (惑星) またはサーフェスアンカー (サーフェス) です。',
+        'Largest rotation': '最大回転',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': '探索する回転の最大値 (既定値 10°)。長いクリップや視野回転が速い場合は上げてください。探索範囲が広いほど遅くなります。',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': '赤と青のチャネルを緑に合わせ、低空の惑星に大気が加える色のにじみを除去します (高度約 30° 以下で特に有効)。惑星追尾で「デベイヤー」がオンの場合のみ。',
+        'Center the planet in the output': '出力で惑星を中央に配置',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": '参照フレームでの位置ではなく、スタックの中心に惑星の中心を配置します。惑星追尾のみ。',
+        'Best frame': '最良フレーム',
+        'Best N frames': '最良 N フレーム',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': 'フレームの位置合わせの基準となる画像。最良フレーム: 最もシャープなフレーム (高速)。最良 N フレーム: 最もシャープな N 枚の平均で、ノイズの多いデータでより滑らかです。サーフェス追尾では常に最初のフレームを使用します。',
+        'How many of the sharpest frames are averaged into the reference.': '参照に平均する、最もシャープなフレームの枚数。',
+        'Alignment points': 'アライメントポイント',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': '各アライメントポイントのボックスの一辺 (既定値 64 px)。大きいほど安定し、小さいほど細かなシーイングの歪みに追従します。変更するとポイントが再配置されます。',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": 'ポイントの中心間の距離 (既定値 48 px)。ボックスサイズより小さいとボックスが重なります。変更するとポイントが再配置されます。',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": '参照の平均の明るさ (0–1) がこの値を超える場所にのみポイントを配置します。明るいディスク上に限定するには上げ、暗い周縁部や明暗境界線には下げてください。既定値 0.03。',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': '単一: 各ポイントを設定したサイズで測定します。マルチスケール: サイズの 2×、1×、½× で測定して組み合わせます。遅くなりますが、細かいディテールと粗いディテールの両方がある場合により安定します。',
+        'Brute-force fine alignment': '総当たりの精密位置合わせ',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': '精密な位置合わせで、最初の推定値から勾配を下るのではなく、5 ピクセル以内のすべてのオフセットを試します。低速です。フレームがまだずれて見える場合に試してください。',
+        'Select frames': 'フレーム選択',
+        'Keep': '保持',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': 'スタックに使用するフレームの割合 (シャープなものから順に)。低いほどシャープになりますが、ノイズが増えます。20–30 % が一般的です。シーイングの安定した夜は上げてください。',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': 'または品質グラフ上の黄色のラインをドラッグします。グラフをダブルクリックするとフレームを表示します。',
+        'Review in Blink': 'ブリンクで確認',
+        'Step through the frames that will be stacked and reject bad ones by hand.': 'スタックするフレームを順に確認し、悪いものを手動で除外します。',
+        'Edit Points': 'ポイントを編集',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': '参照上にアライメントポイントを表示し、マウスで追加・削除できるようにします。',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': 'スタックを、採用したすべてのフレームがカバーする領域に切り抜き、ドリフト、視野回転、ローカルワープによって生じる縁を取り除きます。スタックのサイズを揃える必要がある場合 (R、G、B を別々にスタックする場合など) はオフにしてください。',
+        'Off': 'オフ',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': '出力倍率。カメラがアンダーサンプリングで良質なフレームが多い場合、ドリズルでディテールを復元できます。処理時間は倍率の 2 乗で増えます: 2× では約 4 倍の時間がかかります。',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': 'ドロップサイズ (pixfrac): 各入力ピクセルのうち、より細かい出力グリッドに落とす割合。低いほどシャープになりますが、隙間やノイズが残ることがあります。1.5× では約 0.8、2× では約 0.7。',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': '各ガウスドロップの幅 (出力ピクセル単位)。自動 = ドロップサイズの半分。高いほど均一に覆われ、低いほどわずかにシャープになります。',
+        'Drop size': 'ドロップサイズ',
+        'Drop width': 'ドロップ幅',
+        'Planet rotation': '惑星の自転',
+        "Undo the planet's rotation": '惑星の自転を打ち消す',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": '各フレームを球面上で参照フレームの時刻まで回転させて戻し、自転の速い惑星 (木星、土星、火星) を長時間撮影しても流れずにスタックできるようにします。ディスク、軸、自転方向はクリップから測定されます。惑星追尾のみ。',
+        'Jupiter (System III)': '木星 (体系 III)',
+        'Saturn': '土星',
+        'Mars': '火星',
+        'Venus (retrograde)': '金星 (逆行自転)',
+        'Mercury': '水星',
+        'Uranus (retrograde)': '天王星 (逆行自転)',
+        'Neptune': '海王星',
+        'Moon': '月',
+        'Custom rate': 'カスタム速度',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': '惑星 (自転速度のため。土星の場合は、環の内側の本体の大きさを決めるためにも使用)。カスタム速度: 速度を自分で入力します。',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': '自転速度 (度/分)。惑星によって設定され、「カスタム速度」では編集できます。方向はクリップから測定されるため、符号はほとんど問題になりません。',
+        'From the clip': 'クリップから',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": 'フレーム時刻を持たないクリップ (SER のタイムスタンプも動画のフレームレートもない) の場合のみ: 撮影時のフレームレート。これにより各フレームの時刻がわかります。',
+        'Planet': '惑星',
+        'Rate': '速度',
+        'Frame rate': 'フレームレート',
+        'Set Disk…': 'ディスクを設定…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": 'オプション (「分析」後): 自動フィットがずれている場合に、参照上で惑星のディスクと軸を自分で指定します (何が使われたかはログに表示されます)。',
+        'Automatic': '自動',
+        'Forget the disk set by hand and measure it from the clip again.': '手動で設定したディスクを破棄し、クリップから再度測定します。',
+        'Use the axis from Set Disk': '「ディスクを設定」の軸を使用',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": '手動で設定した軸の角度を使用します。チェックを外すと、代わりにクリップから軸を測定します。火星のような丸いディスクでは輪郭から軸がわからないため、その方が適しています。',
+        'Export Aligned SER…': '整列済み SER をエクスポート…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': 'オプション (「分析」後): 位置合わせ済みのフレームを新しい SER として保存します。「追尾」を「オフ」にしてすばやく再スタックしたり、他のソフトウェアで使用したりできます。',
+        'Anchor needed': 'アンカーが必要',
+        'Not run yet': '未実行',
+        'Settings changed: run again': '設定変更: 再実行',
+        'Points changed: re-align': 'ポイント変更: 再位置合わせ',
+        '✓ {0} frames': '✓ {0} フレーム',
+        '{0} of {1} frames, {2} rejected by hand': '{0} / {1} フレーム、手動で {2} フレーム除外',
+        '{0} of {1} frames': '{0} / {1} フレーム',
+        '{0} frames': '{0} フレーム',
+        '✓ Stacked': '✓ スタック済み',
+        'Frames {0}–{1}': 'フレーム {0}–{1}',
+        'All frames': 'すべてのフレーム',
+        '{0}, adjusted': '{0}、調整済み',
+        'field rotation': '視野回転',
+        'dispersion': '大気分散',
+        'centered': '中央配置',
+        '{0} px, every {1} px': '{0} px、間隔 {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · ドロップ {1:.2f}',
+        'Planetary tracking only': '惑星追尾のみ',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/分',
+        'Anchor: not set': 'アンカー: 未設定',
+        'Anchor: outside the ROI': 'アンカー: ROI の外',
+        'Anchor: {0}×{1} at ({2}, {3})': 'アンカー: {0}×{1}、位置 ({2}, {3})',
+        'Disk and axis: measured from the clip.': 'ディスクと軸: クリップから測定。',
+        'The disk was set for another ROI; it is measured from the clip.': 'ディスクは別の ROI 用に設定されたため、クリップから測定します。',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': '手動設定のディスク: 半径 {0:.0f} px、軸 {1:.0f}°。',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': '手動設定のディスク: 半径 {0:.0f} px。軸はクリップから測定。',
+        'No flat chosen yet: click Browse…': 'フラットが未選択です。選択するには「参照…」',
+        '{0} ({1:.1f} MB)': '{0} ({1:.1f} MB)',
+        'Fit ({0:.0f} %)': 'フィット ({0:.0f} %)',
+        'Open Planetary Clip': '惑星クリップを開く',
+        'Planetary clips': '惑星クリップ',
+        'Images': '画像',
+        'RAW camera': 'カメラ RAW',
+        'All files': 'すべてのファイル',
+        'Could not open the clip:\n{0}': 'クリップを開けませんでした:\n{0}',
+        'frame times known': 'フレーム時刻あり',
+        'no frame times': 'フレーム時刻なし',
+        'image sequence': '画像シーケンス',
+        'video': '動画',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · {2} フレーム · {3} ビット · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": 'フレームは RAW のベイヤーモザイクのようです。パターンを RGGB に設定しました。色がおかしく見える場合は、「ベイヤー パターン」でセンサーのパターンを選んでください。',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': 'クリップを開いて始めましょう: SER または動画ファイル、あるいは画像のセット。ここにファイルをドロップすることもできます。',
+        'rejected by hand': '手動で除外',
+        'kept': '採用',
+        'not kept': '不採用',
+        'quality rank {0} of {1} · {2}': '品質順位 {0} / {1} · {2}',
+        '{0} points': '{0} ポイント',
+        'Kept {0} of {1} frames': '{0} / {1} フレームを採用',
+        'drizzle {0}×': 'ドリズル {0}×',
+        'derotated': '逆回転済み',
+        'auto-cropped': '自動切り抜き済み',
+        'Rejected': '除外',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': 'アンカーは緑の ROI ボックス内にある必要があります。ボックス内に描き直すか、「ROI で切り抜き」のチェックを外してください。',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': 'しきい値を超える惑星が見つかりませんでした。「しきい値」を下げるか、「描画」で ROI を自分で描いてください。',
+        'Choose Master Flat': 'マスターフラットを選択',
+        'Flat files': 'フラットファイル',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'ドリズルは、縦横それぞれ 1.5 から 4 倍のピクセル数を持つ、より細かい出力グリッドにスタックします。カメラが惑星をアンダーサンプリングしていて (短い F 値)、良質なフレームが多い場合、ディテールを復元できます。画像が既に十分にサンプリングされている場合やシーイングが悪い場合は、主にぼけとノイズを拡大するだけです。\n\n処理時間は倍率の 2 乗で増えます: 1.5× では約 2.25 倍、2× では約 4 倍、3× では約 9 倍の時間がかかります。\n\nドロップサイズ (pixfrac) は、各入力ピクセルのうち出力グリッドに落とす割合です。小さいほどシャープになりますが、隙間やノイズが残ることがあります。まず 1.5× と 0.8 から始め、結果がざらついて見える場合はドロップサイズを上げてください。',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{0} / {1} · フレーム {2} · 品質 {3:.4g}',
+        '{0} rejected': '{0} フレーム除外',
+        'Open a clip first: a SER or video file, or a set of images.': 'まずクリップを開いてください: SER または動画ファイル、あるいは画像のセット。',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': 'サーフェス追尾は、指定した領域を追跡します。ビュー上で、フレームの端から離れた特徴的な地形 (クレーターの縁や黒点群など) の周りにボックスをドラッグしてください。',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': '「マスターフラットを適用」にチェックが入っていますが、フラットが選択されていません。フラットを選択するか、チェックを外してください。',
+        'The run stopped with an error; the log has the details.': 'エラーで実行が停止しました。詳細はログを参照してください。',
+        'Re-aligning…': '再位置合わせ中…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': '「保持 %」内のフレームがすべて除外されています。いくつか戻す (「すべて保持」) か、「保持 %」を上げてください。',
+        'Stacking…': 'スタック中…',
+        'Run Analyze first: the export uses the alignment it measures.': '先に「分析」を実行してください: エクスポートは、分析で測定した位置合わせを使用します。',
+        'Kept frames only ({0})': '採用フレームのみ ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': '「保持 %」内のフレームのみ (「ブリンク」で除外したものを除く)。',
+        'Apply the field rotation correction': '視野回転補正を適用',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': '「惑星の自転」の設定で、各フレームを参照時刻まで回転させて戻します。',
+        'Apply the local warp': 'ローカルワープを適用',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": '全体のシフトだけでなく、アライメントポイントで測定した各フレームのローカルワープ (局所的なシーイングの歪み) も適用します。',
+        'Export…': 'エクスポート…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': '整列済み SER を保存しました:\n{0}\n\nすばやく再スタックするには、ここで「クリップを開く…」で開き、「追尾」を「オフ」にしてから「スタック」をクリックします。位置合わせは既にフレームに含まれています。「分析」はフレームを採点し、ローカルワープ用のポイントを配置するだけです。',
+        'Canceling… (finishing the current frame)': 'キャンセル中… (現在のフレームを完了しています)',
+        'Trimmed SER Saved': 'トリミングした SER を保存しました',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': 'フレーム {0} から {1} まで ({2} フレーム) を保存しました:\n{3}',
+        'Open It Here': 'ここで開く',
+        'Replaces the clip open now with the trimmed one.': '現在開いているクリップを、トリミングしたクリップに置き換えます。',
+        'Not Now': '後で',
+        'Could not save the trimmed SER:\n{0}': 'トリミングした SER を保存できませんでした:\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': '先に「分析」を実行してください: ディスクはその参照画像上で指定します。',
+        'A Run Is Still Going': 'まだ実行中です',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': '今閉じると、実行はバックグラウンドで最後まで続き、その結果は破棄されます。',
+        'Close Anyway': 'それでも閉じる',
+        'The run ends on its own; nothing is opened or saved from it.': '実行はそのまま終了し、その結果は何も開かれず、保存もされません。',
+        'Keep Working': '作業を続ける',
+        '⌃⇧-drag': '⌃⇧-ドラッグ',
+        'Ctrl+Shift+drag': 'Ctrl+Shift+ドラッグ',
+        'Planetary Stacker': '惑星スタッカー',
+        'Bayer pattern': 'ベイヤー パターン',
+        'Trim': 'トリミング',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': 'トリミングした SER に残す最初のフレーム (フレーム番号は 0 から始まります)。',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": 'トリミングした SER に残す最後のフレーム (このフレームを含む)。開始フレームより前にはできません。',
+        'Start frame': '開始フレーム',
+        'End frame': '終了フレーム',
+        'Save Trimmed SER…': 'トリミングした SER を保存…',
+        'Calibration': 'キャリブレーション',
+        'Apply master flat': 'マスターフラットを適用',
+        'Browse…': '参照…',
+        'Brightness': '明るさ',
+        'Gamma': 'ガンマ',
+        'Batch Stack…': 'バッチスタック…',
+        'Zoom Out': 'ズームアウト',
+        'Zoom In': 'ズームイン',
+        'Show the image at 100 % (one screen pixel per image pixel)': '画像を 100 % で表示 (画像の 1 ピクセルを画面の 1 ピクセルで表示)',
+        'Fit': 'フィット',
+        'Log': 'ログ',
+        'Clear': 'クリア',
+        'Size': 'サイズ',
+        'Spacing': '間隔',
+        'Min mean': '最小平均',
+        'Reject': '除外',
+        'Analyze': '分析',
+        'Tracking': '追尾',
+        'Threshold': 'しきい値',
+        'Width of the ROI in pixels (always even).': 'ROI の幅 (ピクセル、常に偶数)。',
+        'Height of the ROI in pixels (always even).': 'ROI の高さ (ピクセル、常に偶数)。',
+        'Correct field rotation': '視野回転を補正',
+        'Correct atmospheric dispersion': '大気分散を補正',
+        'Reference': '参照',
+        'Single': '単一',
+        'Multi-scale (2× / 1× / ½×)': 'マルチスケール (2× / 1× / ½×)',
+        'Scale': 'スケール',
+        'Auto-crop edges': '縁を自動切り抜き',
+        'Drizzle': 'ドリズル',
+        'What drizzle does, what it costs, and when it helps': 'ドリズルの仕組み、コスト、効果がある場面',
+        'Loading frames…': 'フレームをロード中…',
+        'Opening': '開いています',
+        'Loading frames… {0}/{1}': 'フレームをロード中… {0}/{1}',
+        'unknown error': '不明なエラー',
+        'Analyzing…': '解析中…',
+        'Export Aligned SER': '整列済み SER をエクスポート',
+        'All frames ({0})': 'すべてのフレーム ({0})',
+        'Write each frame with its measured field rotation undone.': '測定した視野回転を戻した状態で、各フレームを書き出します。',
+        'Cancel': 'キャンセル',
+        'Save Aligned SER': '整列済み SER を保存',
+        'Exporting aligned SER…': '整列済み SER をエクスポート中…',
+        'Save Trimmed SER': 'トリミングした SER を保存',
+        'Exporting trimmed SER…': 'トリミングした SER をエクスポート中…',
+        'Exporting trimmed SER… {0}/{1}': 'トリミングした SER をエクスポート中… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': '赤道の傾き (b/a):',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": '惑星の赤道がどれだけ開いて見えるか: 極がこちらに向かって、または向こうへ傾いている角度の正弦。0 = 赤道を真横から見た状態で、ディスクを横切る直線に見えます。木星は約 0.05、火星と土星は約 0.4 に達します。ディスクの扁平率ではありません。扁平率は、ここでは「ディスクを自動検出」でも変更されません。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": 'ソース A はモノクロ画像のプレビューで、ソース B はカラーです。結果はカラーになるため、プレビューには戻せません。プリセットは画像全体にドロップしてください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': 'ROI を描画',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': 'クリックしてから、ビュー上で対象の周りにボックスをドラッグします。その領域だけを分析・スタックします。高速になり、他の明るい天体が追尾に入り込みません。Esc でキャンセルします。',
+        'Remove the ROI: the whole frame is used again.': 'ROI を削除します。フレーム全体が再び使われます。',
+        'Remove the surface anchor.': 'サーフェスアンカーを削除します。',
+        'ROI: whole frame': 'ROI: フレーム全体',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI: {0}×{1}、位置 ({2}, {3})',
+        'Drag a box on the view to set the ROI. Esc cancels.': 'ビュー上でボックスをドラッグして ROI を設定します。Esc でキャンセルします。',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': 'サーフェスアンカーにする、くっきりとしたコントラストの高い地形の周りにボックスをドラッグします。Esc でキャンセルします。',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': 'サーフェス追尾は、指定した領域を追跡します。「アンカーを描画」をクリックしてから、ビュー上でクレーターの縁などのくっきりした地形の周りにボックスをドラッグしてください。',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': 'アンカーは緑の ROI ボックス内にある必要があります。ボックス内に描き直すか、ROI をクリアしてください。',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': 'しきい値を超える惑星が見つかりませんでした。「しきい値」を下げるか、「ROI を描画」で ROI を自分で描いてください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': 'レジストレーションはまだ実行中です。終了したらこのウィンドウを閉じられます。',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': 'ステータス: {0} を準備中 (BOTTOM-UP FITS)…',
+        'no image in the primary HDU': 'プライマリ HDU に画像がありません',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": "'{0}' (BOTTOM-UP FITS) をレジストレーション用に準備できませんでした: {1}。スキップします。",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': '{0} 個のターゲットのいずれもリファレンスに位置合わせできなかったため、何も書き出されませんでした。WCS 方式は各ターゲットをプレートソルブの結果で配置し、結果のないターゲットはスキップします。',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': '{0} 個のターゲットのいずれもリファレンスに位置合わせできなかったため、何も書き出されませんでした。リファレンスがターゲットと同じ空の領域を写しているか確認してください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': 'Bayer (OSC) フレーム:',
+        'Bayer Frames': 'Bayer フレーム',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': 'Bayer フレームはデベイヤーの前にキャリブレーションされるため、マスターは同じカメラのフルサイズの RAW (Bayer) マスターである必要があります。',
+        'Calibrating the Bayer frames before debayering: loading them again…': 'デベイヤーの前に Bayer フレームをキャリブレーション中: 再読み込みしています…',
+        'Debayer method:': 'デベイヤー方法:',
+        'Debayer on load (color)': '読み込み時にデベイヤー (カラー)',
+        'Debayering {0} ({1}).': 'デベイヤー {0} ({1})。',
+        'Measure as mono': 'モノクロとして測定',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': 'カラーカメラ (OSC または DSLR) の RAW フレーム。1 ピクセルにつき 1 色です。\n\n読み込み時にデベイヤー: 各フレームを読み込み時にデベイヤーし、R、G、B を\n個別に測定します。マルチバンドおよび変換済み B、V、R の AAVSO エクスポートに\n必要です。フレームはメモリとディスクを 3 倍使用します。\n\nモノクロとして測定: モザイクを偶数の係数でビニングし、\n色なしの 1 つのバンドとして測定します。\n\nすでに RGB のフレームは、どちらの場合もカラーで測定されます。\nFujifilm X-Trans の RAW ファイルはモノクロとして測定されます。\n次にフレームを読み込むときに適用されます。',
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': '読み込み時に Bayer フレームをデベイヤーするときのアルゴリズムです。RCD は\nデベイヤー ツールと同じく既定値で、Bilinear が最速です。\nその後フレームは他と同様にビニングされるため、ここでは鑑賞用の画像ほど\n方法の影響は大きくありません。',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': 'マスター ダークは {1} フレーム中 {0} フレームとサイズが一致しないため、それらには適用されませんでした。',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': 'マスター フラットは {1} フレーム中 {0} フレームとサイズが一致しないため、それらには適用されませんでした。',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": '一時フォルダーの空きディスク容量が不足しているため、この {0} フレームをカラーで保持できません。今回はモノクロとして測定します: チャネルごとの測光とマルチバンド AAVSO エクスポートはありません。読み込むフレームを減らすか、カラー用に空き容量を確保してください。',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': 'これらの Bayer (OSC) フレームはモノクロとして測定されました。B、V、R を得るには、設定 (レンチ ボタン) で「Bayer (OSC) フレーム」を「読み込み時にデベイヤー」に設定し、もう一度読み込んでください。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': '実行中です。終了すると開けるようになります。',
+        'Run Analyze first: it places the alignment points on its reference image.': '先に「分析」を実行してください: 分析が参照画像上にアライメントポイントを配置します。',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': '先に「分析」を実行してください: 「ブリンク」は分析で順位付けしたフレームを、良い順に表示します。',
+        'Run Stack first: Result shows the stack.': '先に「スタック」を実行してください: 「結果」にはスタック結果が表示されます。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_JA.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

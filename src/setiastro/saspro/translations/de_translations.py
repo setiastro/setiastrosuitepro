@@ -25108,3 +25108,575 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': 'Eigener Gaia-Solver fehlgeschlagen: {0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': 'Lösung mit dem eigenen Gaia-Solver fehlgeschlagen. Ausweichen auf ASTAP und Astrometry.net ist deaktiviert.',
+        'Status: Gaia solve failed and solver is set to Gaia only.': 'Status: Gaia-Lösung fehlgeschlagen und Solver ist auf „Nur Gaia“ eingestellt.',
+        'Status: In-house Gaia failed. Trying Astrometry.net…': 'Status: Eigener Gaia-Solver fehlgeschlagen. Versuche Astrometry.net…',
+        'Status: In-house Gaia failed: {0}': 'Status: Eigener Gaia-Solver fehlgeschlagen: {0}',
+        'Status: Solved via in-house Gaia.': 'Status: Mit eigenem Gaia-Solver gelöst.',
+        'Status: Solver preference = In-House Gaia only…': 'Status: Solver-Präferenz = Nur eigener Gaia-Solver…',
+        'Status: Trying in-house Gaia solver…': 'Status: Versuche eigenen Gaia-Solver…',
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (alle)',
+        'In-House Gaia only': 'Nur eigener Gaia-Solver',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': 'Stellt den Solver auf Gaia → ASTAP → Astrometry.net um und startet das Lösen. Nicht eingerichtete Solver werden übersprungen.',
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': '„Nur eigener Gaia-Solver“ ist ausgewählt, aber es ist kein Gaia-Katalog installiert.',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': 'Plate-Solve für die Referenz jetzt ausführen  (internes Gaia → ASTAP → Astrometry.net)',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': 'Plate-Solve für den Referenzframe läuft (Gaia → ASTAP → Astrometry.net)…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': 'Gaia-source_id eingeben…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': ', Plate-Solving gegen Gaia.',
+        'Plate solve the finished mosaic (in-house Gaia)': 'Plate-Solving des fertigen Mosaiks (eigener Gaia-Solver)',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": 'Das fertige Mosaik erneut gegen den lokalen Gaia-Katalog lösen und\ndiese Lösung, gestützt auf Sterne aus allen Panels, anstelle der des\nReferenz-Panels anhängen. Fällt bei Fehlschlag auf die geometrische Lösung zurück.',
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net (alle)',
+        'In-House Gaia only': 'Nur eigener Gaia-Solver',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': 'Echtfarbe: {0} mit bloßem Auge sichtbare Sterne aus B–V eingefärbt. Gaia-Sterne benötigen XP-Spektren — installieren Sie eine Stufe im Tab Spektralbibliothek (Ultrahell ist nur ~47 MB groß).',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": 'Welches Filter-Mosaik angezeigt wird. Die Mosaike teilen sich eine Fläche und decken sich daher\npixelgenau. „An neue Ansicht übergeben“ öffnet alle.',
+        'Push {0} Mosaics to New Views  ⇪': '{0} Mosaike an neue Ansichten übergeben  ⇪',
+        "From the panel's FILTER keyword.": 'Aus dem FILTER-Schlüsselwort des Panels.',
+        'Read from the file name: the panel has no FILTER keyword.': 'Aus dem Dateinamen gelesen: Das Panel hat kein FILTER-Schlüsselwort.',
+        'Set by you.': 'Von Ihnen festgelegt.',
+        'No filter in the header or the file name.': 'Kein Filter im Header oder im Dateinamen.',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': 'Panels mit demselben Filter ergeben ein Mosaik. Rechtsklick, um den Filter festzulegen.',
+        "Each filter's mosaic has its own reference panel.": 'Das Mosaik jedes Filters hat ein eigenes Referenz-Panel.',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': '{0} Filter: {1}. Ein Mosaik pro Filter, alle auf einer Fläche.',
+        'no filter': 'kein Filter',
+        'Filter: {0}': 'Filter: {0}',
+        'Set Filter…': 'Filter festlegen…',
+        'Panels with the same filter make one mosaic.': 'Panels mit demselben Filter ergeben ein Mosaik.',
+        'Use the Filter From the File': 'Filter aus der Datei verwenden',
+        'Set Filter': 'Filter festlegen',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': 'Filter der ausgewählten Panels. Panels mit demselben Filter ergeben ein Mosaik.\nLeer lassen für keinen Filter.',
+        'No filter': 'Kein Filter',
+        'Opened {0} mosaics as new views, one per filter.': '{0} Mosaike als neue Ansichten geöffnet, eines pro Filter.',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': '{0} Mosaike fertig, eines pro Filter ({1}) — {2}×{3}, alle auf einer Fläche',
+    },
+    'PanelTable': {
+        'Filter': 'Filter',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'Ordner der KI-Modelle',
+        'Hardware Acceleration Runtime': 'Laufzeitumgebung der Hardwarebeschleunigung',
+        'Change Folder…': 'Ordner ändern…',
+        'Use Default Folder': 'Standardordner verwenden',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": 'Die Laufzeitumgebung der Hardwarebeschleunigung zurück in den eigenen Datenordner von SASpro verschieben.',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': 'Die KI-Modelle in einem anderen Ordner aufbewahren, zum Beispiel auf einem Laufwerk mit mehr Platz, oder einen Ordner verwenden, der sie bereits enthält. Bereits installierte Modelle können Sie dorthin mitnehmen.',
+        "Go back to keeping the AI models in SASpro's own data folder.": 'Die KI-Modelle wieder im eigenen Datenordner von SASpro aufbewahren.',
+        'Choose a Folder for the AI Models': 'Ordner für die KI-Modelle wählen',
+        'The models already installed can move to the new folder too, so they are not kept twice.': 'Die bereits installierten Modelle können Sie in den neuen Ordner mitnehmen, damit sie nicht doppelt vorhanden sind.',
+        'Moving AI Models': 'KI-Modelle werden verschoben',
+        'Choose a Folder for the Hardware Acceleration Runtime': 'Ordner für die Laufzeitumgebung der Hardwarebeschleunigung wählen',
+        'Moving the Runtime': 'Laufzeitumgebung wird verschoben',
+        'SASpro now keeps the AI models in {0}.': 'SASpro bewahrt die KI-Modelle jetzt in {0} auf.',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': 'Dieser Ordner enthält noch nicht alle Modelle von Cosmic Clarity. Klicken Sie auf „Modelle herunterladen/aktualisieren…“, um sie dort zu installieren.',
+        'SASpro already keeps the AI models in this folder.': 'SASpro bewahrt die KI-Modelle bereits in diesem Ordner auf.',
+        'Switch Without Moving': 'Nur Ordner wechseln',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': 'Wechselt zum neuen Ordner, ohne etwas zu kopieren. Die Modelle im alten Ordner bleiben, wo sie sind.',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': 'Die Umgebungsvariable SASPRO_RUNTIME_DIR legt den Ordner der Laufzeitumgebung fest. Entfernen Sie sie, um hier einen Ordner zu wählen.',
+        'The runtime is already in this folder.': 'Die Laufzeitumgebung befindet sich bereits in diesem Ordner.',
+        'The AI models are kept in the runtime folder and move with it.': 'Die KI-Modelle liegen im Ordner der Laufzeitumgebung und werden mit ihr verschoben.',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': 'Die Laufzeitumgebung befindet sich jetzt in {0}. SASpro verwendet sie ab dem nächsten Start und löscht dann die alte Kopie.',
+        'Location: {0} (your folder)': 'Speicherort: {0} (Ihr Ordner)',
+        'From: {0}': 'Von: {0}',
+        'To: {0}': 'Nach: {0}',
+        'Files to copy: {0} ({1})': 'Zu kopierende Dateien: {0} ({1})',
+        'Move the Models There': 'Modelle dorthin verschieben',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': 'Kopiert die Modelle in den neuen Ordner, wechselt dorthin und löscht sie dann aus dem alten. Gelöscht wird nur, wenn alle Dateien kopiert wurden.',
+        'Moved the AI models to {0}.': 'Die KI-Modelle wurden nach {0} verschoben.',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': 'Ordner der Laufzeitumgebung: {0} (verschoben: SASpro neu starten, um ihn zu verwenden)',
+        'The runtime was moved. Restart SASpro before moving it again.': 'Die Laufzeitumgebung wurde verschoben. Starten Sie SASpro neu, bevor Sie sie erneut verschieben.',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': 'Die Laufzeitumgebung der Hardwarebeschleunigung (PyTorch, mehrere GB) in einen anderen Ordner verschieben, zum Beispiel auf ein Laufwerk mit mehr Platz. Sie wird ab dem nächsten Start verwendet.',
+        'Files: {0} ({1})': 'Dateien: {0} ({1})',
+        'Status: folder not found (is its drive connected?)': 'Status: Ordner nicht gefunden (ist sein Laufwerk angeschlossen?)',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': 'Wählen Sie einen Ordner, der weder im aktuellen Modellordner liegt noch ihn enthält.\n\nAktueller Ordner: {0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'SASpro kann nicht in {0} schreiben. Wählen Sie einen anderen Ordner oder prüfen Sie dessen Berechtigungen.',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': 'Dateien, die der neue Ordner bereits enthält (aus dem alten Ordner gelöscht, nicht kopiert): {0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": 'Dateien, die von den Kopien im neuen Ordner abweichen (die Kopien im neuen Ordner werden verwendet, die alten bleiben, wo sie sind): {0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': 'Freier Speicherplatz im neuen Ordner: {0}, nicht genug, um {1} zu kopieren',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": 'Dateien, die von den bereits im neuen Ordner vorhandenen Kopien abweichen: {0}. SASpro verwendet die Kopien im neuen Ordner; die alten liegen weiterhin in {1}.',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': 'Dateien, die nicht aus dem alten Ordner gelöscht werden konnten, vielleicht weil sie gerade verwendet werden: {0}. Sie können sie selbst aus {1} löschen.',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': 'Ordner der Laufzeitumgebung: {0} (festgelegt durch SASPRO_RUNTIME_DIR)',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': 'Wählen Sie einen Ordner, der weder im aktuellen Ordner der Laufzeitumgebung liegt noch ihn enthält.\n\nAktueller Ordner: {0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': '{0} enthält bereits eine SASpro-Laufzeitumgebung. Wählen Sie einen leeren Ordner oder löschen Sie zuerst die dortige Laufzeitumgebung.',
+        'Hardware acceleration will be installed in {0}.': 'Die Hardwarebeschleunigung wird in {0} installiert.',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': 'In {0} ist nicht genug Speicherplatz frei: Die Laufzeitumgebung benötigt {1}, frei sind {2}.',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': 'Die Laufzeitumgebung der Hardwarebeschleunigung ({0}) nach {1} verschieben?\n\nSASpro kopiert sie, prüft, ob sie von dort aus läuft, und verwendet sie ab dem nächsten Start. Die alte Kopie wird beim nächsten Start von SASpro gelöscht.',
+        'Move the Runtime': 'Laufzeitumgebung verschieben',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': 'Kopiert und prüft die Laufzeitumgebung. Schlägt das Kopieren fehl oder brechen Sie ab, ändert sich nichts.',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': 'Die Laufzeitumgebung wurde nach {0} verschoben. Starten Sie SASpro neu, bevor Sie sie installieren oder reparieren.',
+        'Move cancelled. Nothing changed: the models are still in {0}.': 'Verschieben abgebrochen. Es wurde nichts geändert: Die Modelle befinden sich weiterhin in {0}.',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': 'Die Modelle konnten nicht kopiert werden: {0}\n\nEs wurde nichts geändert: SASpro verwendet weiterhin {1}.',
+        'Runtime folder: {0} (your folder)': 'Ordner der Laufzeitumgebung: {0} (Ihr Ordner)',
+        'Runtime folder: {0}': 'Ordner der Laufzeitumgebung: {0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': 'Verschieben abgebrochen. Es wurde nichts geändert: Die Laufzeitumgebung befindet sich weiterhin in {0}.',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': 'Die Laufzeitumgebung konnte nicht verschoben werden: {0}\n\nEs wurde nichts geändert: SASpro verwendet weiterhin {1}.',
+        'Status: incomplete ({0} of {1} core model files)': 'Status: unvollständig ({0} von {1} Kerndateien der Modelle)',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": 'Sie können auch den ⧉-Reiter eines Bildes hierher ziehen.',
+        '{0} is not one of the choices here.': '{0} steht hier nicht zur Auswahl.',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": 'Den ⧉-Reiter auf das Bildfeld eines Werkzeugs ziehen',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': 'Dieses Bild dort verwenden (ein Kanal, ein Slot, ein Referenzbild oder eine Panelliste)',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': 'Kein HaO3 (sternlos)',
+        'No S2O3 (starless)': 'Kein S2O3 (sternlos)',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': 'Ein Bild, das dieser Dialog verwendet hat, wurde geschlossen. Führen Sie „Luminanz rekombinieren“ erneut aus.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': '{0} bleibt {1}: Auf den {2} Vergleichssternen, die dem Ziel in Helligkeit und Farbe am nächsten liegen und vom Fit ausgeschlossen waren, ergab die Transformation {3:.3f} mag RMS pro Frame gegenüber {4:.3f} untransformiert.',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': '{0} geprüft an den {1} Vergleichssternen, die dem Ziel in Helligkeit und Farbe am nächsten liegen und vom Fit ausgeschlossen waren: {2:.3f} mag RMS pro Frame transformiert, {3:.3f} untransformiert.',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}: zu wenige Vergleichssterne ({1}), um die Transformation an vom Fit ausgeschlossenen Sternen zu prüfen.',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": 'Die Farben der Kamera sind gestaucht ({0} = {1:.1f}; ein gut angepasstes System liegt nahe 1), daher vervielfacht der Farbterm das Rauschen jedes Frames. Bei einem Farbsensor ist das oft Nahinfrarotlicht, das alle Kanäle erreicht; ein UV/IR-Sperrfilter hilft meist.',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': 'Nicht transformiert: An vom Fit ausgeschlossenen Vergleichssternen war die Transformation schlechter, als die Bänder für dieses Ziel wie gemessen zu belassen.',
+        'tri-color green (DSLR / OSC)': 'Dreifarben-Grün (DSLR / OSC)',
+        'tri-color blue (DSLR / OSC)': 'Dreifarben-Blau (DSLR / OSC)',
+        'tri-color red (DSLR / OSC)': 'Dreifarben-Rot (DSLR / OSC)',
+        'clear (unfiltered), V comparison magnitudes': 'Clear (ohne Filter), V-Vergleichshelligkeiten',
+        'clear (unfiltered), R comparison magnitudes': 'Clear (ohne Filter), R-Vergleichshelligkeiten',
+        'clear with a blue-blocking filter': 'Clear mit Blausperrfilter',
+        'Strömgren H-beta wide': 'Strömgren H-beta breit',
+        'Strömgren H-beta narrow': 'Strömgren H-beta schmal',
+        'near-infrared {0} µm': 'Nahinfrarot {0} µm',
+        'H-alpha continuum': 'H-alpha-Kontinuum',
+        'other': 'andere',
+        'AAVSO filter code for this dataset (R and I are Cousins):': 'AAVSO-Filtercode für diesen Datensatz (R und I sind Cousins):',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': 'Clip öffnen…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': 'Eine SER- oder Videodatei öffnen (AVI, MP4, MOV, MKV) oder mehrere Bilddateien auswählen, um sie als Frame-Sequenz zu laden, sortiert nach Dateiname. Sie können Dateien auch auf dieses Fenster ziehen.',
+        'No clip open.': 'Kein Clip geöffnet.',
+        'Debayer (color camera)': 'Debayer (Farbkamera)',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': 'Rohe One-Shot-Color-Frames (Bayer) in RGB umwandeln, für die Ansicht, die Analyse und den Stack. Aus behandelt die Frames als mono. Keine Wirkung bei Monodaten.',
+        'Auto': 'Auto',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': 'Farbfilteranordnung des Kamerasensors. Auto liest sie aus dem SER-Header; ein Video wird beim Öffnen geprüft. Wenn die Farben falsch aussehen, probieren Sie ein anderes Muster.',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': 'Die Frames vom Start-Frame bis zum End-Frame in eine neue SER-Datei schreiben. Eine SER-Quelle wird unverändert kopiert; ein Video oder eine Bildsequenz wird als rohes Bayer gespeichert, wenn ein anderes Bayer-Muster als Auto gewählt ist, sonst als 8-Bit-RGB.',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": 'Jeden Frame durch ein Master-Flat teilen, um Vignettierung, Staubschatten und Newtonsche Ringe vor dem Analysieren und Stacken zu entfernen. Die Auswahl einer Datei hakt dieses Kästchen an.',
+        '(no flat chosen)': '(kein Flat gewählt)',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": 'Das Master-Flat. Ein .ser-Flat-Video wird mit der Methode unten kombiniert; eine .tif- oder .fit-Datei wird unverändert verwendet. Sensorgröße und Binning müssen zum Clip passen.',
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': 'Ein Master-Flat wählen (.ser, .tif oder .fit). Durch die Auswahl wird Master-Flat anwenden angehakt.',
+        'Combine (SER flat)': 'Kombinieren (SER-Flat)',
+        'Median': 'Median',
+        'Mean': 'Mittelwert',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': 'Wie die Frames eines .ser-Flat-Videos kombiniert werden. Median ignoriert Ausreißer wie Treffer kosmischer Strahlung; Mittelwert ist bei sauberen Flats etwas glatter. Wird bei einem einzelnen .tif- oder .fit-Flat nicht verwendet.',
+        'Display': 'Anzeige',
+        'Linear': 'Linear',
+        'Levels (1–99.5 %)': 'Tonwerte (1–99.5 %)',
+        'Autostretch': 'Autostretch',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': 'Wie die Ansicht die Daten zeigt. Linear: wie aufgenommen. Tonwerte: gestreckt zwischen den Helligkeitspunkten bei 1 % und 99.5 %. Autostretch: eine starke Streckung für schwache Details. Nur Anzeige: Analyse und Stack sind nicht betroffen.',
+        'Brighten (right) or darken (left) the view. Display only.': 'Die Ansicht aufhellen (rechts) oder abdunkeln (links). Nur Anzeige.',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': 'Ansichts-Gamma, 0.3 bis 3.0 (1.0 = keine Änderung). Nach rechts werden die Mitteltöne dunkler, nach links heller. Nur Anzeige.',
+        'Stretch': 'Streckung',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': 'Mehrere Videodateien nacheinander mit den Einstellungen dieses Fensters stacken. Der hier geöffnete Clip wird der Liste hinzugefügt.',
+        'Frames': 'Frames',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': 'Der Clip, Frame für Frame, mit eingezeichneter ROI, Oberflächenanker und Planetenmitte.',
+        'Alignment Points': 'Ausrichtungspunkte',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': 'Das Referenzbild mit seinen Ausrichtungspunkten, nach Analysieren. Punkte mit der Maus hinzufügen und entfernen.',
+        'Blink': 'Blink',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': 'Die Frames, die gestackt werden, ausgerichtet, die besten zuerst. Schlechte einzeln verwerfen.',
+        'Result': 'Ergebnis',
+        'The last stack.': 'Der letzte Stack.',
+        'Fit the whole image in the view': 'Das ganze Bild in die Ansicht einpassen',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': 'Frame-Qualität, vom besten (links) bis zum schlechtesten (rechts), nach Analysieren. Klicken oder ziehen, um die gelbe Behalten-Linie zu verschieben; Doppelklick zeigt diesen Frame. Die cyanfarbene Linie ist der angezeigte Frame; rote Striche sind in Blink verworfene Frames.',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': 'Den Clip in einer Schleife abspielen, etwa 30 Bilder pro Sekunde (Leertaste). Erneut klicken zum Pausieren.',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': 'Einen beliebigen Frame des Clips anzeigen (← und → gehen einen Frame weiter, wenn die Ansicht den Tastaturfokus hat).',
+        'Zoom to ROI': 'Auf ROI zoomen',
+        'Zoom the view onto the green ROI box.': 'Die Ansicht auf den grünen ROI-Rahmen zoomen.',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'Ziehen zum Verschieben, Scrollen zum Zoomen. Umschalt+Ziehen zeichnet die ROI und {0} den Oberflächenanker; die Schaltflächen „Zeichnen“ und „Anker zeichnen“ rechts tun dasselbe mit einfachem Ziehen.',
+        'Auto-Place': 'Auto-Platzieren',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': 'Alle Punkte durch ein automatisches Raster über dem hellen Bereich ersetzen, aus Größe, Abstand und Min. Mittelwert.',
+        'Remove every point, to place them by hand.': 'Alle Punkte entfernen, um sie von Hand zu platzieren.',
+        'Re-align': 'Neu ausrichten',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": 'Die Ausrichtung jedes Frames mit diesen Punkten neu messen. Stacken erledigt das für Sie, wenn sich die Punkte geändert haben.',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': 'Linksklick fügt einen Punkt hinzu, Rechtsklick entfernt den nächstgelegenen, Ziehen verschiebt die Ansicht. Eine Änderung von Größe, Abstand oder Min. Mittelwert platziert alle Punkte neu.',
+        'Previous frame (←)': 'Vorheriger Frame (←)',
+        'Move through the frames that will be stacked, best first.': 'Durch die Frames gehen, die gestackt werden, die besten zuerst.',
+        'Next frame (→)': 'Nächster Frame (→)',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': 'Diesen Frame aus dem Stack herausnehmen (oder wieder aufnehmen) und zum nächsten gehen. Tastatur: R oder Leertaste.',
+        'Keep All': 'Alle behalten',
+        'Put every rejected frame back.': 'Alle verworfenen Frames wieder aufnehmen.',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R oder Leertaste verwirft den Frame (oder behält ihn wieder) und geht weiter; Rücktaste tut dasselbe und geht zurück; ← und → blättern. Klicken Sie zuerst in die Ansicht, damit sie den Tastaturfokus hat.',
+        'Open as New Image': 'Als neues Bild öffnen',
+        'Open this stack as a new image window in SASpro.': 'Diesen Stack als neues Bildfenster in SASpro öffnen.',
+        'Open each stack as a new image': 'Jeden Stack als neues Bild öffnen',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': 'Jeden fertigen Stack als neues Bildfenster öffnen. Haken entfernen, um Stacks zuerst hier zu vergleichen und nur den zu öffnen, den Sie behalten.',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": 'Die Schärfe jedes Frames bewerten, die Referenz erstellen, die Ausrichtungspunkte platzieren und die Verschiebung jedes Frames messen. Optional: Stacken führt es bei Bedarf aus. Führen Sie es selbst aus, um vor dem Stacken das Qualitätsdiagramm, die Punkte oder die Frames zu prüfen.',
+        'Stack': 'Stacken',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': 'Die behaltenen Frames, nach Qualität gewichtet, mit den obigen Einstellungen stacken. Führt zuerst Analysieren aus, wenn keine Analyse vorliegt oder sich eine von ihr verwendete Einstellung geändert hat.',
+        'Align': 'Ausrichten',
+        'Planetary': 'Planetar',
+        'Surface': 'Oberfläche',
+        'Off (already aligned)': 'Aus (bereits ausgerichtet)',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": 'Wie die Frames ausgerichtet werden.\nPlanetar: folgt dem Helligkeitsschwerpunkt des Planeten (dem gelben Kreuz). Für Jupiter, Saturn, Mars, Venus.\nOberfläche: folgt einem Ausschnitt, den Sie in der Ansicht markieren. Für Mond, Sonne oder ein Ziel, das den Frame füllt.\nAus: keine Ausrichtung, für einen bereits ausgerichteten Clip (ein exportiertes ausgerichtetes SER).',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": 'Pixel heller als dieser Wert (0–1) werden verwendet, um den Mittelpunkt des Planeten zu finden, angezeigt als gelbes Kreuz in der Ansicht. Niedriger bezieht den dunklen Rand ein; höher nur den Kern. Standard 0.05.',
+        'Draw Anchor': 'Anker zeichnen',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': 'Dann in der Ansicht einen Rahmen um ein markantes, kontrastreiches Merkmal (einen Kraterrand oder eine Sonnenfleckengruppe) abseits des Frame-Rands aufziehen. Oberflächen-Tracking verfolgt es durch jeden Frame; Frames, in denen es nicht sichtbar ist, werden verworfen.',
+        'Crop to ROI': 'Auf ROI zuschneiden',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': 'Nur den Bereich im grünen Rahmen analysieren und stacken (schneller, und andere helle Objekte bleiben aus dem Tracking heraus). Zeichnen Sie ihn in der Ansicht oder lassen Sie ihn von „Planet einpassen“ platzieren; dieses Kästchen hakt sich dann selbst an.',
+        'Draw': 'Zeichnen',
+        'Then drag a box on the view to set the ROI.': 'Dann in der Ansicht einen Rahmen aufziehen, um die ROI festzulegen.',
+        'Fit to Planet': 'Planet einpassen',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': 'Die ROI um den Planeten legen, mit einem Rand für seine Drift, anhand einiger über den Clip verteilter Frames.',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'Linker Rand der ROI in Pixeln des vollen Frames (immer gerade, damit das Bayer-Muster erhalten bleibt).',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'Oberer Rand der ROI in Pixeln des vollen Frames (immer gerade).',
+        'Corrections': 'Korrekturen',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": 'Auch die kleine Rotation jedes Frames korrigieren, wie bei einer azimutalen Montierung ohne Feldrotator. Dreht um den Planetenmittelpunkt (Planetar) oder den Oberflächenanker (Oberfläche).',
+        'Largest rotation': 'Größte Rotation',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': 'Größte gesuchte Rotation (Standard 10°). Erhöhen Sie den Wert für lange Clips oder schnelle Bildfeldrotation; eine breitere Suche ist langsamer.',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': 'Den Rot- und Blaukanal an Grün ausrichten und so die Farbsäume entfernen, die die Atmosphäre bei einem tief stehenden Planeten hinzufügt (am nützlichsten unterhalb von etwa 30° Höhe). Nur bei Planetar-Tracking mit eingeschaltetem Debayer.',
+        'Center the planet in the output': 'Planet in der Ausgabe zentrieren',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": 'Den Mittelpunkt des Planeten in die Mitte des Stacks setzen statt dorthin, wo er im Referenzframe liegt. Nur bei Planetar-Tracking.',
+        'Best frame': 'Bester Frame',
+        'Best N frames': 'Beste N Frames',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': 'Das Bild, auf das die Frames ausgerichtet werden. Bester Frame: der schärfste Frame (schnell). Beste N Frames: der Mittelwert der N schärfsten, glatter bei verrauschten Daten. Oberflächen-Tracking verwendet immer den ersten Frame.',
+        'How many of the sharpest frames are averaged into the reference.': 'Wie viele der schärfsten Frames zur Referenz gemittelt werden.',
+        'Alignment points': 'Ausrichtungspunkte',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': 'Seitenlänge jedes Ausrichtungspunkt-Rahmens (Standard 64 px). Größer ist stabiler; kleiner folgt feineren Seeing-Verzerrungen. Eine Änderung platziert die Punkte neu.',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": 'Abstand zwischen den Mittelpunkten der Punkte (Standard 48 px). Unterhalb der Rahmengröße überlappen die Rahmen. Eine Änderung platziert die Punkte neu.',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": 'Punkte werden nur dort platziert, wo die mittlere Helligkeit der Referenz (0–1) über diesem Wert liegt. Erhöhen, um sie auf der hellen Scheibe zu halten; senken für einen dunklen Rand oder Terminator. Standard 0.03.',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': 'Einzeln: jeden Punkt in seiner eingestellten Größe messen. Mehrskalig: bei 2×, 1× und ½× der Größe, kombiniert; langsamer, aber stabiler, wenn die Szene feine und grobe Details hat.',
+        'Brute-force fine alignment': 'Brute-Force-Feinausrichtung',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': 'Die Feinausrichtung probiert jeden Versatz innerhalb von 5 Pixeln aus, statt vom ersten Schätzwert aus schrittweise abwärts zu suchen. Langsamer; versuchen Sie es, wenn Frames noch falsch ausgerichtet aussehen.',
+        'Select frames': 'Frames auswählen',
+        'Keep': 'Behalten',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': 'Anteil der Frames, die schärfsten zuerst, die in den Stack eingehen. Niedriger = schärfer, aber verrauschter. 20–30 % ist üblich; erhöhen Sie den Wert in ruhigen Nächten.',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': 'Oder die gelbe Linie im Qualitätsdiagramm ziehen; Doppelklick ins Diagramm zeigt einen Frame.',
+        'Review in Blink': 'In Blink prüfen',
+        'Step through the frames that will be stacked and reject bad ones by hand.': 'Die zu stackenden Frames durchgehen und schlechte von Hand verwerfen.',
+        'Edit Points': 'Punkte bearbeiten',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': 'Die Ausrichtungspunkte auf der Referenz anzeigen, um sie mit der Maus hinzuzufügen oder zu entfernen.',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': 'Den Stack auf den Bereich beschneiden, den alle behaltenen Frames abdecken, und so den Rand entfernen, den Drift, Bildfeldrotation und die lokale Verzerrung hinterlassen. Aus lassen, wenn Stacks in der Größe übereinstimmen müssen (zum Beispiel R, G und B separat gestackt).',
+        'Off': 'Aus',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': 'Ausgabeskalierung. Drizzle kann Details zurückgewinnen, wenn die Kamera unterabtastet und es viele gute Frames gibt. Die Zeit wächst quadratisch: 2× dauert etwa 4-mal so lange.',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': 'Tropfengröße (pixfrac): wie viel jedes Eingabepixels auf dem feineren Ausgaberaster landet. Niedriger ist schärfer, kann aber Lücken und Rauschen hinterlassen. Etwa 0.8 bei 1.5×, 0.7 bei 2×.',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': 'Breite jedes Gauß-Tropfens in Ausgabepixeln. Auto = halbe Tropfengröße. Höher ergibt eine glattere Abdeckung, niedriger etwas schärfer.',
+        'Drop size': 'Tropfengröße',
+        'Drop width': 'Tropfenbreite',
+        'Planet rotation': 'Planetenrotation',
+        "Undo the planet's rotation": 'Planetenrotation ausgleichen',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": 'Jeden Frame auf einer Kugel zum Zeitpunkt des Referenzframes zurückdrehen, damit eine lange Aufnahme eines schnell rotierenden Planeten (Jupiter, Saturn, Mars) ohne Verschmieren gestackt wird. Scheibe, Achse und Drehrichtung werden aus dem Clip gemessen. Nur bei Planetar-Tracking.',
+        'Jupiter (System III)': 'Jupiter (System III)',
+        'Saturn': 'Saturn',
+        'Mars': 'Mars',
+        'Venus (retrograde)': 'Venus (rückläufig)',
+        'Mercury': 'Merkur',
+        'Uranus (retrograde)': 'Uranus (rückläufig)',
+        'Neptune': 'Neptun',
+        'Moon': 'Mond',
+        'Custom rate': 'Eigene Rate',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': 'Der Planet, für seine Rotationsrate (und bei Saturn, um die Größe der Kugel innerhalb der Ringe zu bestimmen). Eigene Rate: die Rate selbst eingeben.',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': 'Rotationsrate in Grad pro Minute; durch den Planeten festgelegt, bei Eigene Rate bearbeitbar. Die Richtung wird aus dem Clip gemessen, daher spielt das Vorzeichen selten eine Rolle.',
+        'From the clip': 'Aus dem Clip',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": 'Nur für einen Clip ohne Frame-Zeiten (keine SER-Zeitstempel, keine Video-Bildrate): die Aufnahme-Bildrate, damit die Zeit jedes Frames bekannt ist.',
+        'Planet': 'Planet',
+        'Rate': 'Rate',
+        'Frame rate': 'Bildrate',
+        'Set Disk…': 'Scheibe festlegen…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": 'Optional, nach Analysieren: Scheibe und Achse des Planeten selbst auf der Referenz markieren, wenn die automatische Anpassung danebenliegt (das Log zeigt, was verwendet wurde).',
+        'Automatic': 'Automatisch',
+        'Forget the disk set by hand and measure it from the clip again.': 'Die von Hand gesetzte Scheibe verwerfen und sie erneut aus dem Clip messen.',
+        'Use the axis from Set Disk': 'Achse aus „Scheibe festlegen“ verwenden',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": 'Den von Hand gesetzten Achsenwinkel verwenden. Haken entfernen, um die Achse stattdessen aus dem Clip zu messen; das ist besser bei einer runden Scheibe wie Mars, bei der die Achse im Umriss nicht zu sehen ist.',
+        'Export Aligned SER…': 'Ausgerichtetes SER exportieren…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': 'Optional, nach Analysieren: die bereits ausgerichteten Frames als neues SER speichern, für schnelles erneutes Stacken mit Tracking auf „Aus“ oder zur Verwendung in anderer Software.',
+        'Anchor needed': 'Anker nötig',
+        'Not run yet': 'Noch nicht ausgeführt',
+        'Settings changed: run again': 'Geändert: erneut ausführen',
+        'Points changed: re-align': 'Punkte geändert: neu ausrichten',
+        '✓ {0} frames': '✓ {0} Frames',
+        '{0} of {1} frames, {2} rejected by hand': '{0} von {1} Frames, {2} von Hand verworfen',
+        '{0} of {1} frames': '{0} von {1} Frames',
+        '{0} frames': '{0} Frames',
+        '✓ Stacked': '✓ Gestackt',
+        'Frames {0}–{1}': 'Frames {0}–{1}',
+        'All frames': 'Alle Frames',
+        '{0}, adjusted': '{0}, angepasst',
+        'field rotation': 'Bildfeldrotation',
+        'dispersion': 'Dispersion',
+        'centered': 'zentriert',
+        '{0} px, every {1} px': '{0} px, alle {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · Tropfen {1:.2f}',
+        'Planetary tracking only': 'Nur Planetar-Tracking',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/min',
+        'Anchor: not set': 'Anker: nicht gesetzt',
+        'Anchor: outside the ROI': 'Anker: außerhalb der ROI',
+        'Anchor: {0}×{1} at ({2}, {3})': 'Anker: {0}×{1} bei ({2}, {3})',
+        'Disk and axis: measured from the clip.': 'Scheibe und Achse: aus dem Clip gemessen.',
+        'The disk was set for another ROI; it is measured from the clip.': 'Die Scheibe wurde für eine andere ROI gesetzt; sie wird aus dem Clip gemessen.',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': 'Scheibe von Hand gesetzt: Radius {0:.0f} px, Achse {1:.0f}°.',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': 'Scheibe von Hand gesetzt: Radius {0:.0f} px; Achse aus dem Clip gemessen.',
+        'No flat chosen yet: click Browse…': 'Noch kein Flat gewählt: Klicken Sie auf Durchsuchen…',
+        '{0} ({1:.1f} MB)': '{0} ({1:.1f} MB)',
+        'Fit ({0:.0f} %)': 'Einpassen ({0:.0f} %)',
+        'Open Planetary Clip': 'Planetenclip öffnen',
+        'Planetary clips': 'Planetenclips',
+        'Images': 'Bilder',
+        'RAW camera': 'Kamera-RAW',
+        'All files': 'Alle Dateien',
+        'Could not open the clip:\n{0}': 'Der Clip konnte nicht geöffnet werden:\n{0}',
+        'frame times known': 'Frame-Zeiten bekannt',
+        'no frame times': 'keine Frame-Zeiten',
+        'image sequence': 'Bildsequenz',
+        'video': 'Video',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · {2} Frames · {3} Bit · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": 'Die Frames sehen wie ein rohes Bayer-Mosaik aus: Das Muster wurde auf RGGB gesetzt. Wenn die Farben falsch aussehen, wählen Sie das Muster Ihres Sensors unter Bayer-Muster.',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': 'Öffnen Sie zum Start einen Clip: eine SER- oder Videodatei oder eine Reihe von Bildern. Sie können Dateien auch hierher ziehen.',
+        'rejected by hand': 'von Hand verworfen',
+        'kept': 'behalten',
+        'not kept': 'nicht behalten',
+        'quality rank {0} of {1} · {2}': 'Qualitätsrang {0} von {1} · {2}',
+        '{0} points': '{0} Punkte',
+        'Kept {0} of {1} frames': '{0} von {1} Frames behalten',
+        'drizzle {0}×': 'Drizzle {0}×',
+        'derotated': 'derotiert',
+        'auto-cropped': 'automatisch beschnitten',
+        'Rejected': 'Verworfen',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': 'Der Anker muss innerhalb des grünen ROI-Rahmens liegen. Zeichnen Sie ihn innerhalb des Rahmens neu oder entfernen Sie den Haken bei „Auf ROI zuschneiden“.',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': 'Über dem Schwellenwert wurde kein Planet gefunden. Senken Sie den Schwellenwert oder zeichnen Sie die ROI selbst mit „Zeichnen“.',
+        'Choose Master Flat': 'Master-Flat wählen',
+        'Flat files': 'Flat-Dateien',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'Drizzle stackt auf ein feineres Ausgaberaster mit 1.5- bis 4-mal so vielen Pixeln in jeder Richtung. Es kann Details zurückgewinnen, wenn die Kamera den Planeten unterabtastet (kurze Öffnungsverhältnisse) und es viele gute Frames gibt. Ist das Bild bereits gut abgetastet oder das Seeing schlecht, vergrößert es vor allem Unschärfe und Rauschen.\n\nDie Zeit wächst mit dem Quadrat der Skalierung: 1.5× dauert etwa 2.25-mal so lange, 2× etwa 4-mal, 3× etwa 9-mal.\n\nDie Tropfengröße (pixfrac) gibt an, wie viel jedes Eingabepixels auf dem Ausgaberaster landet. Kleiner ist schärfer, kann aber Lücken und Rauschen hinterlassen. Beginnen Sie bei 1.5× mit 0.8; erhöhen Sie die Tropfengröße, wenn das Ergebnis fleckig aussieht.',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{0} von {1} · Frame {2} · Qualität {3:.4g}',
+        '{0} rejected': '{0} verworfen',
+        'Open a clip first: a SER or video file, or a set of images.': 'Öffnen Sie zuerst einen Clip: eine SER- oder Videodatei oder eine Reihe von Bildern.',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': 'Oberflächen-Tracking folgt einem Ausschnitt, den Sie markieren. Ziehen Sie in der Ansicht einen Rahmen um ein markantes Merkmal, einen Kraterrand oder eine Sonnenfleckengruppe, abseits des Frame-Rands auf.',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': 'Master-Flat anwenden ist angehakt, aber kein Flat gewählt. Wählen Sie eines oder entfernen Sie den Haken.',
+        'The run stopped with an error; the log has the details.': 'Der Lauf wurde mit einem Fehler beendet; Details stehen im Log.',
+        'Re-aligning…': 'Neuausrichtung…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': 'Alle Frames innerhalb von Behalten % sind verworfen. Nehmen Sie einige wieder auf oder erhöhen Sie Behalten %.',
+        'Stacking…': 'Stacken…',
+        'Run Analyze first: the export uses the alignment it measures.': 'Führen Sie zuerst Analysieren aus: Der Export verwendet die dort gemessene Ausrichtung.',
+        'Kept frames only ({0})': 'Nur behaltene Frames ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': 'Nur die Frames innerhalb von Behalten %, abzüglich der in Blink verworfenen.',
+        'Apply the field rotation correction': 'Bildfeldrotationskorrektur anwenden',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': 'Jeden Frame zum Zeitpunkt der Referenz zurückdrehen, mit den Einstellungen unter Planetenrotation.',
+        'Apply the local warp': 'Lokale Verzerrung anwenden',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": 'Zusätzlich die an den Ausrichtungspunkten gemessene lokale Verzerrung jedes Frames anwenden (lokale Seeing-Verzerrung), nicht nur die Gesamtverschiebung.',
+        'Export…': 'Exportieren…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': 'Ausgerichtetes SER gespeichert:\n{0}\n\nUm es schnell erneut zu stacken, öffnen Sie es hier mit Clip öffnen…, stellen Tracking auf „Aus“ und klicken dann auf Stacken. Die Ausrichtung steckt bereits in den Frames; Analysieren bewertet sie nur und platziert die Punkte für die lokale Verzerrung.',
+        'Canceling… (finishing the current frame)': 'Wird abgebrochen… (aktueller Frame wird abgeschlossen)',
+        'Trimmed SER Saved': 'Gekürztes SER gespeichert',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': 'Frames {0} bis {1} ({2} Frames) gespeichert unter:\n{3}',
+        'Open It Here': 'Hier öffnen',
+        'Replaces the clip open now with the trimmed one.': 'Ersetzt den aktuell geöffneten Clip durch den gekürzten.',
+        'Not Now': 'Nicht jetzt',
+        'Could not save the trimmed SER:\n{0}': 'Das gekürzte SER konnte nicht gespeichert werden:\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': 'Führen Sie zuerst Analysieren aus: Die Scheibe wird auf dessen Referenzbild markiert.',
+        'A Run Is Still Going': 'Ein Lauf ist noch aktiv',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': 'Wenn Sie jetzt schließen, läuft der Vorgang im Hintergrund bis zum Ende weiter, und sein Ergebnis wird verworfen.',
+        'Close Anyway': 'Trotzdem schließen',
+        'The run ends on its own; nothing is opened or saved from it.': 'Der Lauf endet von selbst; nichts daraus wird geöffnet oder gespeichert.',
+        'Keep Working': 'Weiterarbeiten',
+        '⌃⇧-drag': '⌃⇧-Ziehen',
+        'Ctrl+Shift+drag': 'Strg+Umschalt+Ziehen',
+        'Planetary Stacker': 'Planeten-Stacker',
+        'Bayer pattern': 'Bayer-Muster',
+        'Trim': 'Kürzen',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': 'Erster Frame, der im gekürzten SER behalten wird (Frame-Nummern beginnen bei 0).',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": 'Letzter Frame, der im gekürzten SER behalten wird, einschließlich. Er kann nicht vor dem Startframe liegen.',
+        'Start frame': 'Start-Frame',
+        'End frame': 'End-Frame',
+        'Save Trimmed SER…': 'Gekürztes SER speichern…',
+        'Calibration': 'Kalibrierung',
+        'Apply master flat': 'Master-Flat anwenden',
+        'Browse…': 'Durchsuchen…',
+        'Brightness': 'Helligkeit',
+        'Gamma': 'Gamma',
+        'Batch Stack…': 'Stapel-Stacking…',
+        'Zoom Out': 'Verkleinern',
+        'Zoom In': 'Vergrößern',
+        'Show the image at 100 % (one screen pixel per image pixel)': 'Das Bild bei 100 % zeigen (ein Bildschirmpixel pro Bildpixel)',
+        'Fit': 'Einpassen',
+        'Log': 'Log',
+        'Clear': 'Löschen',
+        'Size': 'Größe',
+        'Spacing': 'Abstand',
+        'Min mean': 'Min. Mittelwert',
+        'Reject': 'Verwerfen',
+        'Analyze': 'Analysieren',
+        'Tracking': 'Tracking',
+        'Threshold': 'Schwellenwert',
+        'Width of the ROI in pixels (always even).': 'Breite der ROI in Pixeln (immer gerade).',
+        'Height of the ROI in pixels (always even).': 'Höhe der ROI in Pixeln (immer gerade).',
+        'Correct field rotation': 'Bildfeldrotation korrigieren',
+        'Correct atmospheric dispersion': 'Atmosphärische Dispersion korrigieren',
+        'Reference': 'Referenz',
+        'Single': 'Einzeln',
+        'Multi-scale (2× / 1× / ½×)': 'Mehrskalig (2× / 1× / ½×)',
+        'Scale': 'Skalierung',
+        'Auto-crop edges': 'Ränder automatisch beschneiden',
+        'Drizzle': 'Drizzle',
+        'What drizzle does, what it costs, and when it helps': 'Was Drizzle macht, was es kostet und wann es hilft',
+        'Loading frames…': 'Frames werden geladen…',
+        'Opening': 'Wird geöffnet',
+        'Loading frames… {0}/{1}': 'Frames werden geladen… {0}/{1}',
+        'unknown error': 'unbekannter Fehler',
+        'Analyzing…': 'Analyse…',
+        'Export Aligned SER': 'Ausgerichtetes SER exportieren',
+        'All frames ({0})': 'Alle Frames ({0})',
+        'Write each frame with its measured field rotation undone.': 'Jeden Frame mit rückgängig gemachter gemessener Bildfeldrotation schreiben.',
+        'Cancel': 'Abbrechen',
+        'Save Aligned SER': 'Ausgerichtetes SER speichern',
+        'Exporting aligned SER…': 'Ausgerichtetes SER wird exportiert…',
+        'Save Trimmed SER': 'Gekürztes SER speichern',
+        'Exporting trimmed SER…': 'Gekürztes SER wird exportiert…',
+        'Exporting trimmed SER… {0}/{1}': 'Gekürztes SER wird exportiert… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': 'Äquatorneigung (b/a):',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": 'Wie weit geöffnet der Äquator des Planeten erscheint: der Sinus der Neigung seines Pols zu Ihnen hin oder von Ihnen weg. 0 = der Äquator von der Kante gesehen, als gerade Linie über die Scheibe. Jupiter liegt nahe 0.05; Mars und Saturn erreichen etwa 0.4. Nicht die Abplattung der Scheibe; diese lässt „Scheibe automatisch erkennen“ hier unverändert.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": 'Quelle A ist eine Vorschau eines Mono-Bildes und Quelle B ist farbig. Das Ergebnis ist daher farbig und kann nicht in die Vorschau zurück. Ziehen Sie die Voreinstellung stattdessen auf das ganze Bild.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': 'ROI zeichnen',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': 'Klicken, dann in der Ansicht einen Rahmen um das Ziel aufziehen. Nur dieser Bereich wird analysiert und gestackt: schneller, und andere helle Objekte bleiben aus dem Tracking heraus. Esc bricht ab.',
+        'Remove the ROI: the whole frame is used again.': 'ROI entfernen: Es wird wieder der ganze Frame verwendet.',
+        'Remove the surface anchor.': 'Den Oberflächenanker entfernen.',
+        'ROI: whole frame': 'ROI: ganzer Frame',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI: {0}×{1} bei ({2}, {3})',
+        'Drag a box on the view to set the ROI. Esc cancels.': 'In der Ansicht einen Rahmen aufziehen, um die ROI festzulegen. Esc bricht ab.',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': 'Einen Rahmen um ein scharfes, kontrastreiches Merkmal für den Oberflächenanker aufziehen. Esc bricht ab.',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': 'Oberflächen-Tracking folgt einem Ausschnitt, den Sie markieren: Klicken Sie auf „Anker zeichnen“ und ziehen Sie dann in der Ansicht einen Rahmen um einen Kraterrand oder ein anderes scharfes Merkmal auf.',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': 'Der Anker muss innerhalb des grünen ROI-Rahmens liegen. Zeichnen Sie ihn innerhalb des Rahmens neu oder löschen Sie die ROI.',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': 'Über dem Schwellenwert wurde kein Planet gefunden. Senken Sie den Schwellenwert oder zeichnen Sie die ROI selbst mit „ROI zeichnen“.',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': 'Ziehen zum Verschieben, Scrollen zum Zoomen. Umschalt+Ziehen zeichnet die ROI und {0} den Oberflächenanker; die Schaltflächen „ROI zeichnen“ und „Anker zeichnen“ rechts tun dasselbe mit einfachem Ziehen.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': 'Die Registrierung läuft noch. Sie können dieses Fenster schließen, wenn sie fertig ist.',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': 'Status: {0} wird vorbereitet (BOTTOM-UP FITS)…',
+        'no image in the primary HDU': 'kein Bild in der primären HDU',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": "'{0}' (eine BOTTOM-UP FITS) konnte nicht für die Registrierung vorbereitet werden: {1}; wird übersprungen.",
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': 'Keines der {0} Ziele konnte an der Referenz ausgerichtet werden, daher wurde nichts geschrieben. Die WCS-Methoden platzieren jedes Ziel anhand seiner Plate-Solving-Lösung und überspringen Ziele ohne eine.',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': 'Keines der {0} Ziele konnte an der Referenz ausgerichtet werden, daher wurde nichts geschrieben. Prüfen Sie, ob die Referenz denselben Himmelsausschnitt zeigt wie die Ziele.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': 'Bayer-Frames (OSC):',
+        'Bayer Frames': 'Bayer-Frames',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': 'Bayer-Frames werden vor dem Debayern kalibriert, daher müssen die Master Raw-(Bayer-)Master in voller Größe von derselben Kamera sein.',
+        'Calibrating the Bayer frames before debayering: loading them again…': 'Bayer-Frames werden vor dem Debayern kalibriert: erneutes Laden…',
+        'Debayer method:': 'Debayer-Methode:',
+        'Debayer on load (color)': 'Beim Laden debayern (Farbe)',
+        'Debayering {0} ({1}).': 'Debayern {0} ({1}).',
+        'Measure as mono': 'Als Mono messen',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': 'Rohframes einer Farbkamera (OSC oder DSLR), eine Farbe pro Pixel.\n\nBeim Laden debayern: Jedes Frame wird beim Laden debayert, sodass R, G und B getrennt\ngemessen werden. Der Mehrband-Export und der transformierte B-, V-, R-Export für AAVSO\nbrauchen das. Die Frames belegen dreimal so viel Arbeitsspeicher und Speicherplatz.\n\nAls Mono messen: Das Mosaik wird um einen geraden Faktor gebinnt und\nals ein Band gemessen, ohne Farbe.\n\nFrames, die bereits RGB sind, werden in jedem Fall in Farbe gemessen.\nFujifilm-X-Trans-RAW-Dateien werden als Mono gemessen. Gilt beim\nnächsten Laden von Frames.',
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': 'Das Demosaicing-Verfahren, wenn Bayer-Frames beim Laden debayert werden. RCD ist\ndie Voreinstellung, wie im Debayer-Werkzeug; Bilinear ist am schnellsten.\nDie Frames werden danach wie alle anderen gebinnt, daher spielt die Methode\nhier eine kleinere Rolle als bei einem Bild, das Sie ansehen.',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': 'Das Master-Dark passt in der Größe nicht zu {0} der {1} Frames und wurde daher nicht auf sie angewendet.',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': 'Das Master-Flat passt in der Größe nicht zu {0} der {1} Frames und wurde daher nicht auf sie angewendet.',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": 'Im Temp-Ordner ist nicht genug freier Speicherplatz, um diese {0} Frames in Farbe zu halten, daher werden sie diesmal als Mono gemessen: keine kanalweise Photometrie und kein Mehrband-AAVSO-Export. Laden Sie weniger Frames oder schaffen Sie Platz für Farbe.',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': 'Diese Bayer-Frames (OSC) wurden als Mono gemessen. Für B, V und R stellen Sie in den Einstellungen (Schraubenschlüssel-Schaltfläche) Bayer-Frames (OSC) auf Beim Laden debayern und laden Sie sie erneut.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': 'Ein Vorgang läuft: Diese Ansicht öffnet sich, sobald er fertig ist.',
+        'Run Analyze first: it places the alignment points on its reference image.': 'Führen Sie zuerst Analysieren aus: Es setzt die Ausrichtungspunkte auf sein Referenzbild.',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': 'Führen Sie zuerst Analysieren aus: Blink zeigt die dort bewerteten Frames, die besten zuerst.',
+        'Run Stack first: Result shows the stack.': 'Führen Sie zuerst Stacken aus: Ergebnis zeigt den Stack.',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_DE.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

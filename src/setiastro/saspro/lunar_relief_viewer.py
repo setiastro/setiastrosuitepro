@@ -469,7 +469,7 @@ button:disabled{opacity:.45;cursor:default}
     <label class="ck" title="Draw the colour scale into Save picture, Save still and rendered frames"><input type="checkbox" id="escale" checked><span>Scale on saved pictures</span></label>
     <div id="einfo"></div>
   </div></div>
-  <div class="sec" id="anim"><h4 id="animh"><span>Animation &amp; video frames</span><small id="animarr">show</small></h4>
+  <div class="sec" id="anim"><h4 id="animh"><span>Animation &amp; video</span><small id="animarr">show</small></h4>
   <div class="sbody">
     <div class="btns"><button id="kadd" title="Add the current view as a keyframe (K)">Add keyframe</button>
       <button id="korbit" title="A full circle around the spot in the middle of the view (around the Moon's axis when you are far out)">Orbit here</button></div>
@@ -495,8 +495,9 @@ button:disabled{opacity:.45;cursor:default}
       <span>Frame rate</span><select id="ofps">
         <option value="24">24 fps</option><option value="25">25 fps</option><option value="30" selected>30 fps</option>
         <option value="50">50 fps</option><option value="60">60 fps</option></select>
-      <span>Format</span><select id="ofmt">
-        <option value="png" selected>PNG (lossless)</option><option value="jpeg">JPEG (quality 95)</option></select>
+      <span>Format</span><select id="ofmt" title="MP4 renders one video file; PNG and JPEG render a numbered picture for every frame">
+        <option value="mp4" selected>MP4 video</option>
+        <option value="png">PNG frames (lossless)</option><option value="jpeg">JPEG frames (quality 95)</option></select>
       <span>Length</span><span><input type="number" id="olen" min="0.5" max="3600" step="0.5"> s</span>
     </div>
     <div id="oinfo"></div>
@@ -519,10 +520,11 @@ button:disabled{opacity:.45;cursor:default}
 <tr><td>H, Esc</td><td>Show / hide this help</td></tr>
 </table><p style="color:#8a8f99;margin:10px 0 0">Horizontal distances are true; heights are exaggerated by
 the slider. Your image is laid on the terrain exactly where each pixel saw it.</p>
-<p style="color:#8a8f99;margin:8px 0 0"><b style="color:#d8dce2">Animation:</b> open <i>Animation &amp; video
-frames</i>, frame a view and press K, move, press K again. The camera glides smoothly through the keyframes; the
-lit frame shows exactly what each picture will contain. <i>Render frames</i> writes a numbered PNG or JPEG
-sequence for any video editor (DaVinci Resolve, Premiere, Blender) or ffmpeg.</p></div></div>
+<p style="color:#8a8f99;margin:8px 0 0"><b style="color:#d8dce2">Animation:</b> open <i>Animation &amp; video</i>,
+frame a view and press K, move, press K again. The camera glides smoothly through the keyframes; the
+lit frame shows exactly what each picture will contain. With Format <i>MP4 video</i>, <i>Render video</i> saves one
+MP4 file, ready to play or upload. PNG or JPEG frames give a numbered picture sequence for any video editor
+(DaVinci Resolve, Premiere, Blender) or ffmpeg.</p></div></div>
 <div id="rbox"><div class="box"><h2 id="rtitle">Rendering</h2><div id="rtext"></div>
   <div id="rbar"><div></div></div><div id="rcmd"></div>
   <div class="btns"><button id="rcopy" style="visibility:hidden">Copy command</button><button id="rstop">Cancel</button></div>
@@ -1524,7 +1526,7 @@ function whenLoaded(img) { return img.complete && img.naturalWidth ? Promise.res
 // lowest ground under the keyframes), so a path never cuts a chord through the Moon and
 // a dive from orbit slows as it nears the ground, like a fly-to.
 const AN = { keys: [], sel: -1, t: 0, playing: false, p0: 0, c0: 0, open: false, busy: false, stop: false,
-             fps: 30, size: "1920x1080", fmt: "png", ease: true };
+             fps: 30, size: "1920x1080", fmt: "mp4", ease: true };   // setupAnim falls back to PNG without WebCodecs
 const DEF_DUR = 4, TILE = 2048;
 const STORE = "saspro.lunarRelief.path." + (META.title || "") + "." + TGH + "x" + TGW;
 const baseName = () => String(META.title || "lunar_relief").replace(/\.(fits?|fts|fit\.fz|xisf|tiff?|png|jpe?g)$/i, "")
@@ -1609,8 +1611,18 @@ function info() {
   $("kcount").textContent = n ? "(" + n + ")" : "";
   $("olen").value = n > 1 ? L.toFixed(1) : "";
   $("olen").disabled = $("rend").disabled = $("play").disabled = $("tm").disabled = n < 2;
+  const mp4 = AN.fmt === "mp4", rb = $("rend");
+  rb.textContent = mp4 ? "Render video…" : "Render frames…";
+  rb.title = mp4 ? "Render the path as one MP4 video at the chosen size" : "Render every frame of the path at the chosen size";
   o.textContent = n < 2 ? "Add at least two keyframes to make a path." :
     `${Math.round(L * AN.fps) + 1} frames · ${L.toFixed(1)} s at ${AN.fps} fps · ${w} × ${h}`;
+  if (n < 2 || !mp4) return;
+  const ok = videoKnown(w, h, AN.fps);            // null until the browser has answered
+  if (ok && !ok.length) {
+    rb.disabled = true; o.style.color = "#e8c27a";
+    o.textContent = `This browser cannot encode a ${w} × ${h} video. Choose a smaller size, or PNG frames.`;
+  } else if (ok) o.textContent += ` · ${ok[0].name.replace(/ \w+$/, "")} · about ${fmtBytes(ok[0].cfg.bitrate * L / 8)}`;
+  else o.textContent += " · checking the video encoder…";
 }
 function markSel() { [...$("klist").children].forEach((r, i) => r.classList.toggle("sel", i === AN.sel)); }
 function drawList() {
@@ -1900,6 +1912,7 @@ function encode(cv, type) {
 }
 async function renderFrames() {
   if (AN.busy || AN.keys.length < 2) return;
+  if (AN.fmt === "mp4") return renderVideo();
   stopPlay(); anim = null;
   const [w, h] = outSize(), base = baseName(), png = AN.fmt === "png", fps = AN.fps;
   const ext = png ? "png" : "jpg", type = png ? "image/png" : "image/jpeg";
@@ -1955,7 +1968,7 @@ async function renderFrames() {
 async function saveStill() {
   if (AN.busy) return;
   stopPlay(); anim = null;
-  const [w, h] = outSize(), png = AN.fmt === "png";
+  const [w, h] = outSize(), png = AN.fmt !== "jpeg";   // with MP4 chosen a still is a PNG
   try {
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), gr = guideRect();
@@ -1967,10 +1980,272 @@ async function saveStill() {
   render();
 }
 
+// ---- animation: one MP4 video, encoded by the browser (WebCodecs) --------------------------
+// H.264 where the browser can encode it at the chosen size (High, then Main, then Baseline),
+// else VP9 (8K, where H.264 encoders stop). The MP4 container is written here, so nothing
+// outside the page is needed. With a file picker (Chrome, Edge) the video streams to disk:
+// the samples first, the index after them, then the sample box's size is patched in.
+// Other browsers build it in memory and download it.
+const VBPP = { avc: 0.2, vp9: 0.14 };           // bits per pixel per frame: about 12 Mbit/s at 1080p30
+const canVideo = () => typeof window.VideoEncoder === "function" && typeof window.VideoFrame === "function";
+const fmtBytes = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(0.1, b / 1e6).toFixed(b >= 1e8 ? 0 : 1) + " MB");
+const hex2 = (n) => n.toString(16).toUpperCase().padStart(2, "0");
+function avcLevel(w, h, fps) {                   // the smallest H.264 level for this frame size and rate
+  const mw = Math.ceil(w / 16), mh = Math.ceil(h / 16), fs = mw * mh, side = Math.max(mw, mh);
+  for (const [lv, maxFs, maxRate] of [[30, 1620, 40500], [31, 3600, 108000], [32, 5120, 216000], [40, 8192, 245760],
+       [42, 8704, 522240], [50, 22080, 589824], [51, 36864, 983040], [52, 36864, 2073600], [60, 139264, 4177920],
+       [61, 139264, 8355840], [62, 139264, 16711680]])
+    if (fs <= maxFs && fs * fps <= maxRate && side * side <= 8 * maxFs) return lv;
+  return 0;
+}
+function vp9Level(w, h, fps) {
+  const s = w * h, r = s * fps;
+  for (const [lv, maxS, maxR] of [[10, 36864, 829440], [11, 73728, 2764800], [20, 122880, 4608000], [21, 245760, 9216000],
+       [30, 552960, 20736000], [31, 983040, 36864000], [40, 2228224, 83558400], [41, 2228224, 160432128],
+       [50, 8912896, 311951360], [51, 8912896, 588251136], [52, 8912896, 1176502272], [60, 35651584, 1176502272],
+       [61, 35651584, 2353004544]])
+    if (s <= maxS && r <= maxR) return lv;
+  return 62;
+}
+function codecPlans(w, h, fps) {                 // in order of preference
+  const px = w * h * fps, out = [], lv = avcLevel(w, h, fps), vl = vp9Level(w, h, fps);
+  if (lv) for (const [p, c, name] of [[0x64, 0x00, "H.264 High"], [0x4D, 0x40, "H.264 Main"], [0x42, 0xE0, "H.264 Baseline"]])
+    out.push({ kind: "avc", name, cfg: { codec: "avc1." + hex2(p) + hex2(c) + hex2(lv), avc: { format: "avc" },
+                                         bitrate: Math.round(px * VBPP.avc) } });
+  out.push({ kind: "vp9", name: "VP9", level: vl, cfg: { codec: "vp09.00." + String(vl).padStart(2, "0") + ".08",
+                                                         bitrate: Math.round(px * VBPP.vp9) } });
+  for (const o of out) Object.assign(o.cfg, { width: w, height: h, framerate: fps, bitrateMode: "variable", latencyMode: "quality" });
+  return out;
+}
+const vAsk = new Map(), vKnown = new Map();
+function videoSupport(w, h, fps) {               // the plans this browser says it can encode (cached)
+  const key = w + "x" + h + "@" + fps;
+  if (!vAsk.has(key)) vAsk.set(key, (async () => {
+    const plans = canVideo() ? codecPlans(w, h, fps) : [];
+    const yes = await Promise.all(plans.map((p) => {   // all at once: one answer can take seconds
+      try { return VideoEncoder.isConfigSupported(p.cfg).then((r) => !!(r && r.supported), () => false); } catch (e) { return false; }
+    }));
+    const ok = plans.filter((_, i) => yes[i]);
+    vKnown.set(key, ok);
+    return ok;
+  })());
+  return vAsk.get(key);
+}
+function videoKnown(w, h, fps) {                 // for the info line: null until the browser has answered
+  const key = w + "x" + h + "@" + fps;
+  if (vKnown.has(key)) return vKnown.get(key);
+  videoSupport(w, h, fps).then(() => { if (AN.fmt === "mp4") info(); });
+  return null;
+}
+async function startEncoder(plans, vf, onErr) {  // the first plan whose encoder really takes the first frame
+  let why = null;
+  for (const plan of plans) {
+    const got = [];
+    let fail = null, live = false, to = (ch, md) => got.push([ch, md]);
+    const enc = new VideoEncoder({ output: (ch, md) => to(ch, md),
+                                   error: (e) => { if (live) onErr(e); else fail = fail || e; } });
+    try { enc.configure(plan.cfg); enc.encode(vf, { keyFrame: true }); await enc.flush(); } catch (e) { fail = fail || e; }
+    if (!fail && got.length) {
+      live = true;
+      return { enc, plan, feed(fn) { to = fn; for (const [ch, md] of got) fn(ch, md); } };
+    }
+    why = fail;
+    try { if (enc.state !== "closed") enc.close(); } catch (e) { /* already closed */ }
+  }
+  throw new Error("the browser's video encoder failed" + (why ? " (" + (why.message || why) + ")" : ""));
+}
+
+// MP4 boxes (ISO/IEC 14496-12): big-endian, each a 32-bit size and a four-letter type
+const ascii = (s) => new TextEncoder().encode(s);
+const u16 = (n) => [n >>> 8 & 255, n & 255];
+const u32 = (n) => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255];
+const u64 = (n) => u32(Math.floor(n / 4294967296)).concat(u32(n % 4294967296));
+function box(type, ...parts) {
+  const us = parts.map((p) => (p instanceof Uint8Array ? p : typeof p === "string" ? ascii(p) : new Uint8Array(p)));
+  let n = 8; for (const u of us) n += u.length;
+  const out = new Uint8Array(n);
+  out.set(u32(n), 0); out.set(ascii(type), 4);
+  let o = 8; for (const u of us) { out.set(u, o); o += u.length; }
+  return out;
+}
+const fullBox = (type, ver, flags, ...parts) => box(type, [ver, flags >>> 16 & 255, flags >>> 8 & 255, flags & 255], ...parts);
+function table(n, bytes, put) {                  // an entry count, then n entries
+  const u = new Uint8Array(4 + n * bytes), v = new DataView(u.buffer);
+  v.setUint32(0, n);
+  for (let i = 0; i < n; i++) put(v, 4 + i * bytes, i);
+  return u;
+}
+const CSV = { primaries: { bt709: 1, bt470bg: 5, smpte170m: 6, bt2020: 9, smpte432: 12 },
+              transfer: { bt709: 1, smpte170m: 6, linear: 8, "iec61966-2-1": 13, pq: 16, hlg: 18 },
+              matrix: { rgb: 0, bt709: 1, bt470bg: 5, smpte170m: 6, "bt2020-ncl": 9 } };
+const csCode = (cs, k) => { const v = cs && CSV[k][cs[k]]; return v === undefined ? 2 : v; };   // 2 = unspecified
+const u8of = (d) => (d instanceof ArrayBuffer ? new Uint8Array(d) : new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
+function mp4Moov(m) {                            // m: w, h, fps, kind, cfg (avcC / vpcC box), colr, sizes, offs, keys
+  const N = m.sizes.length, TS = 90000, d = TS / m.fps, ms = Math.round(N * 1000 / m.fps);
+  const t = Math.floor(Date.now() / 1000) + 2082844800;   // seconds since 1904
+  const M = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].flatMap(u32);
+  const big = N > 0 && m.offs[N - 1] + m.sizes[N - 1] > 0xFFFFFFFF;
+  const entry = box(m.kind === "avc" ? "avc1" : "vp09", new Uint8Array(6), u16(1), new Uint8Array(16), u16(m.w), u16(m.h),
+                    u32(0x00480000), u32(0x00480000), u32(0), u16(1), new Uint8Array(32), u16(0x18), u16(0xFFFF),
+                    m.cfg, ...(m.colr ? [m.colr] : []), box("pasp", u32(1), u32(1)));
+  const stbl = box("stbl",
+    fullBox("stsd", 0, 0, u32(1), entry),
+    fullBox("stts", 0, 0, u32(1), u32(N), u32(d)),
+    fullBox("stss", 0, 0, table(m.keys.length, 4, (v, o, i) => v.setUint32(o, m.keys[i]))),
+    fullBox("stsc", 0, 0, u32(1), u32(1), u32(1), u32(1)),
+    fullBox("stsz", 0, 0, u32(0), table(N, 4, (v, o, i) => v.setUint32(o, m.sizes[i]))),
+    big ? fullBox("co64", 0, 0, table(N, 8, (v, o, i) => { v.setUint32(o, Math.floor(m.offs[i] / 4294967296)); v.setUint32(o + 4, m.offs[i] % 4294967296); }))
+        : fullBox("stco", 0, 0, table(N, 4, (v, o, i) => v.setUint32(o, m.offs[i]))));
+  const minf = box("minf", fullBox("vmhd", 0, 1, new Uint8Array(8)),
+                   box("dinf", fullBox("dref", 0, 0, u32(1), fullBox("url ", 0, 1))), stbl);
+  const mdia = box("mdia", fullBox("mdhd", 0, 0, u32(t), u32(t), u32(TS), u32(N * d), u16(0x55C4), u16(0)),   // 'und'
+                   fullBox("hdlr", 0, 0, u32(0), "vide", new Uint8Array(12), "VideoHandler", [0]), minf);
+  const tkhd = fullBox("tkhd", 0, 3, u32(t), u32(t), u32(1), u32(0), u32(ms), new Uint8Array(8), u16(0), u16(0), u16(0), u16(0),
+                       M, u32(m.w * 65536), u32(m.h * 65536));
+  const mvhd = fullBox("mvhd", 0, 0, u32(t), u32(t), u32(1000), u32(ms), u32(0x10000), u16(0x100), new Uint8Array(10), M,
+                       new Uint8Array(24), u32(2));
+  return box("moov", mvhd, box("trak", tkhd, mdia));
+}
+const mdatHead = (size) => new Uint8Array([0, 0, 0, 1, ...ascii("mdat"), ...u64(size)]);   // 64-bit size: no 4 GB limit
+function mp4File(sink, w, h, fps, plan) {
+  const sizes = [], offs = [], keys = [];
+  let pos = 0, pend = 0, q = Promise.resolve(), err = null, mdat0 = 0, cfg = null, colr = null, lastTs = -Infinity;
+  const put = (u8) => {
+    const n = u8.length; pos += n; pend += n;
+    q = q.then(() => (err ? null : sink.write(u8))).then(() => { pend -= n; }, (e) => { err = err || e; pend -= n; });
+  };
+  put(box("ftyp", "isom", u32(0x200), "isom", "iso2", ...(plan.kind === "avc" ? ["avc1"] : []), "mp41"));
+  mdat0 = pos; put(mdatHead(16));
+  return {
+    get count() { return sizes.length; },
+    get bytes() { return pos; },
+    add(chunk, md) {
+      if (err) return;
+      const dc = md && md.decoderConfig;
+      if (dc && !cfg) {
+        colr = dc.colorSpace && dc.colorSpace.matrix ? box("colr", "nclx", u16(csCode(dc.colorSpace, "primaries")),
+                 u16(csCode(dc.colorSpace, "transfer")), u16(csCode(dc.colorSpace, "matrix")), [dc.colorSpace.fullRange ? 0x80 : 0]) : null;
+        if (plan.kind === "avc") {
+          if (!dc.description) { err = new Error("the browser's H.264 encoder sent no stream header"); return; }
+          cfg = box("avcC", u8of(dc.description));
+        } else {
+          const cs = dc.colorSpace;
+          cfg = fullBox("vpcC", 1, 0, [0, plan.level, (8 << 4) | (1 << 1) | (cs && cs.fullRange ? 1 : 0),
+                                       csCode(cs, "primaries"), csCode(cs, "transfer"), csCode(cs, "matrix")], u16(0));
+        }
+      }
+      if (!cfg) { err = new Error("the video encoder sent no stream header"); return; }
+      if (!(chunk.timestamp > lastTs)) { err = new Error("the video encoder sent frames out of order"); return; }
+      lastTs = chunk.timestamp;
+      const u8 = new Uint8Array(chunk.byteLength); chunk.copyTo(u8);
+      if (chunk.type === "key") keys.push(sizes.length + 1);
+      offs.push(pos); sizes.push(u8.length); put(u8);
+    },
+    async drain(limit) { while (pend > limit && !err) await q; if (err) throw err; },
+    async finish() {
+      if (err) throw err;
+      const end = pos;
+      put(mp4Moov({ w, h, fps, kind: plan.kind, cfg, colr, sizes, offs, keys }));
+      q = q.then(() => (err ? null : sink.patch(mdat0, mdatHead(end - mdat0)))).catch((e) => { err = err || e; });
+      await q;
+      if (err) throw err;
+      await sink.close();
+    },
+    async abort() { try { await q; } catch (e) { /* ignored */ } try { await sink.abort(); } catch (e) { /* ignored */ } },
+  };
+}
+async function openVideoSink(name, est) {        // must be the click's first await (saving needs the click)
+  if (typeof window.showSaveFilePicker === "function") {
+    const fh = await window.showSaveFilePicker({ id: "lunar-relief-video", suggestedName: name,
+                                                 types: [{ description: "MP4 video", accept: { "video/mp4": [".mp4"] } }] });
+    const ws = await fh.createWritable();
+    return { where: "“" + fh.name + "”", write: (u8) => ws.write(u8),
+             patch: (at, u8) => ws.write({ type: "write", position: at, data: u8 }),
+             close: () => ws.close(), abort: () => ws.abort() };
+  }
+  if (est > 1.5e9 && !confirm(`This browser keeps the video in memory until it is finished (about ${fmtBytes(est)}), then ` +
+                              "downloads it. Chrome and Edge write it straight to a file.\n\nContinue?")) return null;
+  const parts = [];
+  return { where: "your downloads as “" + name + "”", write: async (u8) => { parts.push(u8); },
+           patch: async (at, u8) => {
+             let o = 0;
+             for (let i = 0; i < parts.length; o += parts[i].length, i++) if (o === at && parts[i].length === u8.length) { parts[i] = u8; return; }
+             throw new Error("could not finish the file");
+           },
+           close: async () => download(new Blob(parts, { type: "video/mp4" }), name), abort: async () => { parts.length = 0; } };
+}
+async function renderVideo() {
+  if (AN.busy || AN.keys.length < 2) return;
+  stopPlay(); anim = null;
+  const [w, h] = outSize(), fps = AN.fps, L = pathLen(), N = Math.round(L * fps) + 1, name = baseName() + ".mp4";
+  if (!canVideo()) { showBox("No video in this browser", "This browser cannot encode video. Open the page in Chrome or Edge, or render PNG frames.", 0, false); return; }
+  const known = videoKnown(w, h, fps), est = known && known.length ? known[0].cfg.bitrate * L / 8 : 0;
+  let sink;
+  try { sink = await openVideoSink(name, est); } catch (err) {
+    if (!err || err.name !== "AbortError") note("Could not save the video: " + (err && err.message || err));
+    return;
+  }
+  if (!sink) return;
+  const gr = guideRect(), k = gr.k, lw = h / gr.h, ls = legendScale(w, h), t0 = performance.now(), gop = fps;   // a keyframe every second
+  AN.busy = true; AN.stop = false;
+  showBox("Rendering a " + L.toFixed(1) + " s video", "Starting…", 0, true);
+  let enc = null, plan = null, mux = null, err = null, encErr = null;
+  try {
+    const plans = await videoSupport(w, h, fps);
+    if (!plans.length) throw new Error(`this browser cannot encode a ${w} × ${h} video; choose a smaller size, or PNG frames`);
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(w, h), px8 = new Uint8Array(img.data.buffer);
+    for (let f = 0; f < N && !AN.stop; f++) {
+      AN.t = N > 1 ? L * f / (N - 1) : 0;
+      applyPose(poseAt(AN.t));
+      drawOut(w, h, Math.tan(cam.fov / 2) * k, px8, lw);
+      ctx.putImageData(img, 0, 0);
+      burnLegend(ctx, w, h, ls);
+      const vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      try {
+        if (!enc) {
+          const s = await startEncoder(plans, vf, (e) => { encErr = encErr || e; });
+          enc = s.enc; plan = s.plan; mux = mp4File(sink, w, h, fps, plan);
+          s.feed((ch, md) => mux.add(ch, md));
+        } else enc.encode(vf, { keyFrame: f % gop === 0 });
+      } finally { vf.close(); }
+      while (enc.encodeQueueSize > 2 && !encErr) await new Promise((r) => setTimeout(r, 2));
+      if (encErr) throw encErr;
+      await mux.drain(64 << 20);
+      render(); showTime(); syncFov();
+      const per = (performance.now() - t0) / 1000 / (f + 1);
+      $("rtext").textContent = `Frame ${f + 1} of ${N} · ${w} × ${h} · ${plan.name} · about ${fmtDur(per * (N - f - 1))} left`;
+      $("rbar").firstElementChild.style.width = (100 * (f + 1) / N).toFixed(1) + "%";
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  } catch (e) { err = e; }
+  if (enc) {                                     // what was already sent still goes into the file
+    try { if (!encErr && enc.state === "configured") await enc.flush(); } catch (e) { err = err || e; }
+    try { if (enc.state !== "closed") enc.close(); } catch (e) { /* already closed */ }
+  }
+  if (encErr) err = err || encErr;
+  let saved = false;
+  const keep = mux && mux.count && (err || !AN.stop || mux.count >= fps);   // cancelled in the first second: keep nothing
+  if (keep) {
+    try { await mux.finish(); saved = true; } catch (e) { err = err || e; await mux.abort(); }
+  } else if (mux) await mux.abort();
+  else { try { await sink.abort(); } catch (e) { /* nothing written */ } }
+  AN.busy = false;
+  render();
+  const took = fmtDur((performance.now() - t0) / 1000);
+  const nf = saved ? mux.count : 0;
+  const part = saved ? ` The first ${(nf / fps).toFixed(1)} s (${nf} frame${nf === 1 ? "" : "s"}, ${fmtBytes(mux.bytes)}) ` +
+                       `${nf === 1 ? "was" : "were"} saved to ${sink.where}.` : " No video was saved.";
+  if (err) showBox("Rendering stopped", `${err.message || err}.` + part, 0, false);
+  else if (AN.stop) showBox("Cancelled", part.trim(), 0, false);
+  else showBox("Done", `A ${L.toFixed(1)} s video (${w} × ${h}, ${fps} fps, ${plan.name}, ${fmtBytes(mux.bytes)}) was saved to ` +
+               `${sink.where} in ${took}.`, 1, false);
+}
+
 // ---- animation: saved paths (Moon-fixed, so a path also fits another image of the same area)
 const fin3 = (a) => Array.isArray(a) && a.length === 3 && a.every((x) => typeof x === "number" && isFinite(x));
 function pathJson() {
-  return { kind: "saspro-lunar-relief-path", version: 1, title: META.title || "", fps: AN.fps, size: AN.size,
+  return { kind: "saspro-lunar-relief-path", version: 2, title: META.title || "", fps: AN.fps, size: AN.size,
            fmt: AN.fmt, ease: AN.ease,
            keys: AN.keys.map((k) => ({ P: toBody(sub(k.P, MC)), F: toBody(k.F), U: toBody(k.U),
                                        fov: k.fov * 180 / Math.PI, dur: k.dur })) };
@@ -1985,12 +2260,18 @@ function usePath(j) {
   AN.keys = ks; AN.sel = ks.length ? 0 : -1; AN.t = 0;
   if ([24, 25, 30, 50, 60].includes(+j.fps)) AN.fps = +j.fps;
   if ([...$("osz").options].some((o) => o.value === j.size)) AN.size = j.size;
-  if (j.fmt === "png" || j.fmt === "jpeg") AN.fmt = j.fmt;
+  // version 1 paths predate MP4: their "png" was only the old default, so the current default stands
+  if (j.fmt === "jpeg" || (j.fmt === "png" && +j.version >= 2) || (j.fmt === "mp4" && canVideo())) AN.fmt = j.fmt;
   if (typeof j.ease === "boolean") AN.ease = j.ease;
   $("ofps").value = String(AN.fps); $("osz").value = AN.size; $("ofmt").value = AN.fmt; $("ease").checked = AN.ease;
   changed(); guideSig = "x"; placeGuide();
 }
 function setupAnim() {
+  if (!canVideo()) {
+    const o = $("ofmt").querySelector('option[value="mp4"]');
+    o.disabled = true; o.textContent += " (not in this browser)";
+    if (AN.fmt === "mp4") { AN.fmt = "png"; $("ofmt").value = "png"; }
+  }
   $("animh").addEventListener("click", () => openAnim());
   $("kadd").addEventListener("click", addKey);
   $("korbit").addEventListener("click", orbitHere);
@@ -2037,6 +2318,7 @@ function setupAnim() {
   try { saved = localStorage.getItem(STORE); open = localStorage.getItem(STORE + ".open"); } catch (e) { /* storage blocked */ }
   if (saved) { try { usePath(JSON.parse(saved)); } catch (e) { /* damaged: start empty */ } }
   openAnim(open === "1"); syncFov(); playLabel(); changed();
+  if (canVideo()) { const [w, h] = outSize(); videoSupport(w, h, AN.fps); }   // the browser's first answer is slow: ask now
 }
 
 // ---- start ----------------------------------------------------------------------------

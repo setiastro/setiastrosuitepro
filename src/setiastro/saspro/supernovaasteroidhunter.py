@@ -3598,7 +3598,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
         The solve itself is plate_solver._solve_numpy_with_fallback,
         which already runs the whole in-house chain:
 
-            in-house Gaia DR3  →  ASTAP seeded  →  ASTAP blind
+            in-house Gaia  →  ASTAP seeded  →  ASTAP blind
                                →  Astrometry.net (local solve-field,
                                   then the web API)
 
@@ -3633,7 +3633,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
         acq_base = _strip_wcs_keys(seed_h) if isinstance(seed_h, Header) else None
 
         _solving_msg = self.tr("Plate solving the reference frame "
-                               "(Gaia DR3 → ASTAP → Astrometry.net)…")
+                               "(Gaia → ASTAP → Astrometry.net)…")
         self.status_label.setText(self.tr("Status: {0}").format(_solving_msg))
         if self._results_dialog is not None:
             try:
@@ -3956,7 +3956,7 @@ class SupernovaAsteroidHunterDialog(QDialog):
         lbl_wcs.setWordWrap(True)
         ag.addWidget(lbl_wcs)
         chk_solve = QCheckBox(self.tr(
-            "Plate solve the reference now  (in-house Gaia DR3 → ASTAP → Astrometry.net)"))
+            "Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)"))
         chk_solve.setChecked(not ok_wcs)
         chk_solve.setToolTip(self.tr(
             "Runs SASpro's own solver chain on the binned reference frame.\n"

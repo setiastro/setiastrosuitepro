@@ -650,8 +650,13 @@ def get_models_dir() -> str:
     """
     from setiastro.saspro.model_manager import models_root
     p = Path(models_root())
-    # Ensure dir exists (models_root should already do this, but harmless)
-    p.mkdir(parents=True, exist_ok=True)
+    # Ensure dir exists (models_root should already do this, but harmless).
+    # A chosen folder on a drive that is not attached cannot be made: return
+    # it anyway, so the tools report missing models.
+    try:
+        p.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
     return str(p)
 
 

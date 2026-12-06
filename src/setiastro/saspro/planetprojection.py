@@ -3488,20 +3488,25 @@ class PlanetDiskAdjustDialog(QDialog):
             rings_form.addRow(pa_label, row)
 
 
-            # tilt
+            # tilt (derotation: the equator ellipse, b/a = sin|B|, 0 = seen edge-on)
             row, self.sld_ring_tilt, self.spin_ring_tilt = self._make_slider_spin_row(
-                min_v=0.05, max_v=1.0, step_v=0.01,
+                min_v=(0.0 if self.overlay_mode == "planet" else 0.05), max_v=1.0, step_v=0.01,
                 value=self.ring_tilt, decimals=2,
                 on_change=self._on_ring_widgets_changed
             )
+            tilt_tip = self.tr("Ellipse width ratio, short axis over long: 1 = circle (seen face-on), "
+                               "smaller = more edge-on.")
             if self.overlay_mode == "saturn":
                 tilt_label = self.tr("Ring tilt (b/a):")
             elif self.overlay_mode == "galaxy":
                 tilt_label = self.tr("Disk tilt (b/a):")
             else:
-                tilt_label = self.tr("Axis tilt (b/a):")  # <-- derotation
-            tilt_tip = self.tr("Ellipse width ratio, short axis over long: 1 = circle (seen face-on), "
-                               "smaller = more edge-on.")
+                tilt_label = self.tr("Equator tilt (b/a):")  # <-- derotation
+                tilt_tip = self.tr(
+                    "How open the planet's equator looks: the sine of the tilt of its pole toward "
+                    "or away from you. 0 = the equator seen edge-on, as a straight line across the "
+                    "disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's "
+                    "flattening, which Auto-detect leaves alone here.")
             self.sld_ring_tilt.setToolTip(tilt_tip)
             self.spin_ring_tilt.setToolTip(tilt_tip)
             rings_form.addRow(tilt_label, row)
@@ -4015,14 +4020,16 @@ class PlanetDiskAdjustDialog(QDialog):
         self.sld_r.setValue(int(round(self.r)))
         self.spin_r.blockSignals(False); self.sld_r.blockSignals(False)
 
-        # sync PA / tilt for ellipse overlay modes (galaxy / planet / saturn)
+        # sync PA / tilt for ellipse overlay modes (galaxy / planet / saturn).
+        # Planet (derotation): the limb's b/a is the globe's flattening, not
+        # how open the equator is (sin|B|), so only the PA is taken.
         if self.overlay_mode in ("saturn", "galaxy", "planet"):
             self.ring_pa = float(pa)
-            self.ring_tilt = float(tilt)
-            for spn, sld, val in (
-                (getattr(self, "spin_ring_pa", None),   getattr(self, "sld_ring_pa", None),   pa),
-                (getattr(self, "spin_ring_tilt", None), getattr(self, "sld_ring_tilt", None), tilt),
-            ):
+            syncs = [(getattr(self, "spin_ring_pa", None), getattr(self, "sld_ring_pa", None), pa)]
+            if self.overlay_mode != "planet":
+                self.ring_tilt = float(tilt)
+                syncs.append((getattr(self, "spin_ring_tilt", None), getattr(self, "sld_ring_tilt", None), tilt))
+            for spn, sld, val in syncs:
                 if spn is not None:
                     scale = int(round(1.0 / max(1e-9, spn.singleStep())))
                     spn.blockSignals(True); spn.setValue(float(val)); spn.blockSignals(False)

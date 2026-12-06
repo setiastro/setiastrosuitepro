@@ -83,6 +83,54 @@ def _tr(text: str) -> str:
     return QCoreApplication.translate("MosaicMaster", text)
 
 
+# Luminance / clear filter names, which norm_filter_key alone keeps apart.
+_LUM_KEYS = {"l", "lum", "luma", "luminance", "clear", "c"}
+# "..._FILTER-Ha_..." in Stacking Suite master file names
+_NAME_FILTER_RE = re.compile(r"(?:^|[_\s-])FILTER[-_=]([A-Za-z0-9+]+)", re.IGNORECASE)
+
+
+def panel_filter(item: dict) -> tuple[str, str]:
+    """(name, source) of a panel's filter. The name as written comes from the
+    user's choice (source "set"), else the filter keyword ("keyword"), else a
+    FILTER-xxx token in the file name ("file name"); ("", "") when none."""
+    ov = item.get("filter_override")
+    if ov is not None:
+        return str(ov).strip(), "set"
+    from setiastro.saspro.nb_filter_names import filter_name_from_header
+    try:
+        name = filter_name_from_header(item.get("header"))
+    except Exception:
+        name = None
+    if name:
+        return name, "keyword"
+    for s in (item.get("display"), os.path.basename(str(item.get("path") or ""))):
+        m = _NAME_FILTER_RE.search(str(s or ""))
+        if m:
+            return m.group(1), "file name"
+    return "", ""
+
+
+def panel_filter_name(item: dict) -> str:
+    return panel_filter(item)[0]
+
+
+def filter_group_key(name: str) -> str:
+    """The key panels are grouped on: "Ha", "H-alpha" and "Halpha 3nm" are one
+    filter, as are "OIII" and "O3", or "L" and "Lum". "" for no filter."""
+    from setiastro.saspro.nb_filter_names import (
+        broadband_channel, classify_filter_name, norm_filter_key)
+    k = norm_filter_key(name)
+    if not k:
+        return ""
+    cls = classify_filter_name(name)
+    if cls != "UNKNOWN":
+        return cls
+    bb = broadband_channel(name)
+    if bb:
+        return "BB_" + bb
+    return "BB_L" if k in _LUM_KEYS else k
+
+
 def _gaia_solver_parts() -> tuple[bool, bool]:
     """(catalog installed, Blind Solve Index installed): what the in-house
     Gaia solver needs. A check that can't run counts as installed, so the
@@ -363,6 +411,57 @@ def _wcs_is_usable(w, hdr=None) -> bool:
         pass
 
     return True
+
+
+# A SIP fitted to real optics moves a pixel by a fraction of a percent of the
+# frame: RC's three good IC 1396 masters (6248x4176 at 1.38"/px) peak at 10 px,
+# 0.26 % of the half-diagonal. The fourth carried a broken solve: 921 px
+# (24.5 %), local scale 0.84 to 2.14, 65 of 1681 in-frame points with no
+# inverse. No placement can use that. Exact could not invert it (NoConvergence)
+# and Fast fitted its homography to sky the polynomial had bent.
+SIP_MAX_SHIFT_FRAC = 0.05      # of the frame's half-diagonal
+SIP_INVERSE_TOL_PX = 0.5
+
+
+def sip_problem(w, shape, n: int = 41):
+    """None when the panel's SIP distortion is usable (or it has none), else
+    {"max_px", "frac", "max_arcmin", "n_noinv", "n"} saying why it is not.
+
+    Measured on an n x n grid over the panel's own frame, so nothing is
+    extrapolated. The shift is the forward SIP (all_pix2world) against the
+    linear part alone (wcs_world2pix). Every grid point must also invert back
+    (all_world2pix) to within SIP_INVERSE_TOL_PX: a polynomial fitted to this
+    frame inverts everywhere inside it, one that folds the frame does not.
+    """
+    if w is None or getattr(w, "sip", None) is None:
+        return None
+    try:
+        H, W = int(shape[0]), int(shape[1])
+        gx, gy = np.meshgrid(np.linspace(0, W - 1, n), np.linspace(0, H - 1, n))
+        px, py = gx.ravel(), gy.ravel()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            ra, dec = w.all_pix2world(px, py, 0)
+            lx, ly = w.wcs_world2pix(ra, dec, 0)
+            sx, sy = w.all_world2pix(ra, dec, 0, quiet=True)
+        shift = np.hypot(lx - px, ly - py)
+        back = np.hypot(sx - px, sy - py)
+        max_px = float(np.max(np.where(np.isfinite(shift), shift, np.inf)))
+        n_noinv = int(np.count_nonzero(~np.isfinite(back) | (back > SIP_INVERSE_TOL_PX)))
+        frac = max_px / max(0.5 * math.hypot(W, H), 1.0)
+    except Exception as e:
+        print(f"[Mosaic] SIP check skipped: {e}")
+        return None
+    if frac <= SIP_MAX_SHIFT_FRAC and n_noinv == 0:
+        return None
+    try:
+        from astropy.wcs.utils import proj_plane_pixel_scales
+        scale_arcmin = float(np.mean(proj_plane_pixel_scales(w.celestial))) * 60.0
+    except Exception:
+        scale_arcmin = float("nan")
+    return {"max_px": max_px, "frac": frac, "max_arcmin": max_px * scale_arcmin,
+            "n_noinv": n_noinv, "n": int(px.size)}
+
 
 def get_wcs_from_header(header):
     """Build a WCS while keeping SIP terms; suppress fix warnings; force 2D if needed."""
@@ -2154,6 +2253,12 @@ class MosaicMasterDialog(QDialog):
                                             "automatic choice. Clicking a footprint on the sky map selects its row."))
         QShortcut(QKeySequence(QKeySequence.StandardKey.Delete), self.panel_table,
                   activated=self.remove_selected)
+        self.panel_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.panel_table.customContextMenuRequested.connect(self._panel_context_menu)
+        # a view dragged by its ⧉ tab onto the list (or + Views…) is added as + Views… adds it
+        from setiastro.saspro.view_drop import install_view_drop
+        for w in (self.panel_table, self.addViewsBtn):
+            install_view_drop(w, self._add_dropped_view, accept=self._view_drop_ok)
         lv.addWidget(self.panel_table, 1)
 
         # ── main options ───────────────────────────────────────────────────
@@ -2414,9 +2519,9 @@ class MosaicMasterDialog(QDialog):
         # ── Output (collapsed) ─────────────────────────────────────────────
         self._outGroup = CollapsibleGroup(self.tr("Output"), self, collapsed=True)
         of = self._outGroup.content_layout()
-        self.gaiaSolveCheckBox = QCheckBox(self.tr("Plate solve the finished mosaic (in-house Gaia DR3)"))
+        self.gaiaSolveCheckBox = QCheckBox(self.tr("Plate solve the finished mosaic (in-house Gaia)"))
         self.gaiaSolveCheckBox.setToolTip(self.tr(
-            "Re-solve the finished mosaic against the local Gaia DR3 catalogue and\n"
+            "Re-solve the finished mosaic against the local Gaia catalogue and\n"
             "attach that solution, tied to stars from every panel, instead of the\n"
             "reference panel's. Falls back to the geometric solution if it fails."))
         self.gaiaSolveCheckBox.setChecked(qs_bool(s, "mosaic/gaia_solve_final", True))
@@ -2441,6 +2546,14 @@ class MosaicMasterDialog(QDialog):
         top = QHBoxLayout()
         self.mapTitle = QLabel(self.tr("<b>Sky map</b>"))
         top.addWidget(self.mapTitle)
+        # One mosaic per filter: which one the result pane shows
+        self.resultFilterCombo = QComboBox()
+        self.resultFilterCombo.setToolTip(self.tr(
+            "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\n"
+            "pixel for pixel. Push to New View opens all of them."))
+        self.resultFilterCombo.hide()
+        self.resultFilterCombo.currentIndexChanged.connect(self._on_result_filter_changed)
+        top.addWidget(self.resultFilterCombo)
         top.addStretch(1)
         self.overlayCheck = QCheckBox(self.tr("Panel map"))
         self.overlayCheck.setChecked(True)
@@ -2653,6 +2766,9 @@ class MosaicMasterDialog(QDialog):
         if building:
             return
         push_next = has and not getattr(self, "_result_stale", False)
+        n_res = len(getattr(self, "_mosaic_results", None) or [])
+        self.openViewBtn.setText(self.tr("Push {0} Mosaics to New Views  ⇪").format(n_res) if n_res > 1
+                                 else self.tr("Push to New View  ⇪"))
         self.openViewBtn.setStyleSheet(self._BTN_PUSH if has else self._BTN_PLAIN)
         self.buildBtn.setStyleSheet(self._BTN_PLAIN if push_next else self._BTN_BUILD)
         self.buildBtn.setText(self.tr("Rebuild Mosaic  ↻") if has else self.tr("Build Mosaic  ▶"))
@@ -2666,7 +2782,7 @@ class MosaicMasterDialog(QDialog):
                   self.starRefineCombo, self.blendSharpSlider, self._prepGroup,
                   self.addFolderBtn, self.seestarRejectCheck,
                   self._starGroup, self._outGroup, self.fullPreviewBtn,
-                  self.mapToggleBtn):
+                  self.mapToggleBtn, self.resultFilterCombo):
             w.setEnabled(not on)
         self.buildBtn.setEnabled(not on)
         if on:
@@ -2716,7 +2832,7 @@ class MosaicMasterDialog(QDialog):
             return c
         if img is None:
             return self._panel_info_lazy(item, key)
-        c = {"key": key, "scale": None, "sip": False, "fp": None}
+        c = {"key": key, "scale": None, "sip": False, "fp": None, "sip_bad": None}
         a = np.asarray(img)
         H, W = a.shape[:2]
         c["size"] = (W, H)
@@ -2753,6 +2869,7 @@ class MosaicMasterDialog(QDialog):
             except Exception:
                 c["scale"] = None
             c["sip"] = self._wcs_has_sip(w)
+            c["sip_bad"] = sip_problem(w, (H, W)) if c["sip"] else None
             try:
                 NS = 16
                 xs = np.linspace(0, W - 1, NS); ys = np.linspace(0, H - 1, NS)
@@ -2769,7 +2886,8 @@ class MosaicMasterDialog(QDialog):
     def _panel_info_lazy(self, item, key):
         H, W = item.get("shape") or (0, 0)
         c = {"key": key, "size": (W, H), "mad": 0.0, "valid_px": W * H, "valid_frac": 1.0,
-             "icon": None, "scale": None, "sip": False, "fp": None, "approx": False}
+             "icon": None, "scale": None, "sip": False, "fp": None, "approx": False,
+             "sip_bad": None}
         w = item.get("wcs")
         try:
             if w is None:
@@ -2853,6 +2971,10 @@ class MosaicMasterDialog(QDialog):
         seestar = self._opt_seestar()
         force = self.forceBlindCheckBox.isChecked()
         ref, pinned = self._reference_index(infos)
+        refs = self._reference_rows(infos)          # one reference per filter's mosaic
+        fgroups = [] if seestar else self._filter_groups(items)
+        multi_f = len(fgroups) > 1
+        group_of = {id(it): g_no for g_no, (_k, _n, grp) in enumerate(fgroups) for it in grp}
         scales = [inf["scale"] for inf in infos if inf.get("scale")]
         med_scale = float(np.median(scales)) if scales else None
         mads = [inf["mad"] for inf in infos if inf["mad"] > 0]
@@ -2881,6 +3003,9 @@ class MosaicMasterDialog(QDialog):
                             abs(inf["scale"] / med_scale - 1.0) > 0.10:
                         warns.append(self.tr("Pixel scale {0:.2f}″ differs from the others "
                                              "({1:.2f}″).").format(inf['scale'], med_scale))
+                    if inf.get("sip_bad"):
+                        warns.append(self.tr("Broken plate solution: {0}. Building offers to "
+                                             "re-solve it.").format(self._sip_problem_text(inf["sip_bad"])))
                     n_warn += bool(warns)
                     notes = [str(it.get("path", "")), f"{W} × {H} px"]
                     if inf["valid_frac"] < 0.995:
@@ -2895,6 +3020,19 @@ class MosaicMasterDialog(QDialog):
                     if warns:
                         nm.setForeground(amber)
                     cells[_PT.COL_NAME] = nm
+                    fname, fsrc = panel_filter(it)
+                    fc = QTableWidgetItem(fname or "—")
+                    if not seestar:
+                        fc.setToolTip({
+                            "keyword": self.tr("From the panel's FILTER keyword."),
+                            "file name": self.tr("Read from the file name: the panel has no FILTER keyword."),
+                            "set": self.tr("Set by you."),
+                        }.get(fsrc, self.tr("No filter in the header or the file name."))
+                            + "\n" + self.tr("Panels with the same filter make one mosaic. "
+                                             "Right-click to set the filter."))
+                        if multi_f:
+                            fc.setForeground(QColor(*PANEL_COLORS[group_of[id(it)] % len(PANEL_COLORS)]))
+                    cells[_PT.COL_FILTER] = fc
                     state = it.get("solve_state")
                     if seestar and state == "failed":
                         sv = QTableWidgetItem(self.tr("✗ Not solved"))
@@ -2924,6 +3062,11 @@ class MosaicMasterDialog(QDialog):
                         sv = QTableWidgetItem(self.tr("Re-solve at build"))
                         sv.setForeground(blue)
                         sv.setToolTip(self.tr("Re-solve every panel is on (Preparation)."))
+                    elif it.get("wcs") is not None and inf.get("sip_bad"):
+                        sv = QTableWidgetItem(self.tr("⚠ Broken"))
+                        sv.setForeground(amber)
+                        sv.setToolTip(self.tr("Broken plate solution: {0}. Building offers to "
+                                              "re-solve it.").format(self._sip_problem_text(inf["sip_bad"])))
                     elif it.get("wcs") is not None:
                         sv = QTableWidgetItem(self.tr("✓ Solved (SIP)") if inf["sip"] else self.tr("✓ Solved"))
                         sv.setForeground(green)
@@ -2937,21 +3080,22 @@ class MosaicMasterDialog(QDialog):
                     cells[_PT.COL_SOLVE] = sv
                     cells[_PT.COL_SCALE] = QTableWidgetItem(
                         f"{inf['scale']:.2f}″" if inf.get("scale") else "—")
-                    rf = QTableWidgetItem("—" if seestar else ("★" if r == ref else "☆"))
+                    is_ref = r in refs
+                    rf = QTableWidgetItem("—" if seestar else ("★" if is_ref else "☆"))
                     rf.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                    rf.setForeground(QColor(255, 215, 0) if (r == ref and not seestar) else grey)
+                    rf.setForeground(QColor(255, 215, 0) if (is_ref and not seestar) else grey)
                     if seestar:
                         rf.setToolTip(self.tr("Seestar mosaics need no reference frame: the canvas is "
                                               "laid out north up from the plate solutions."))
                     if not seestar:
                         # One whole sentence per state; the old prefix + shared
                         # lowercase tail could not be translated as a sentence.
-                        if r == ref and pinned:
+                        if is_ref and refs[r]:
                             rf.setToolTip(self.tr(
                                 "Reference panel (pinned): it defines the mosaic's sky frame and sky level.\n"
                                 "Click again to go back to the automatic choice: the plate-solved panel "
                                 "with the most real data."))
-                        elif r == ref:
+                        elif is_ref:
                             rf.setToolTip(self.tr(
                                 "Reference panel (automatic): it defines the mosaic's sky frame and sky level.\n"
                                 "Automatic choice: the plate-solved panel with the most real data."))
@@ -2959,14 +3103,19 @@ class MosaicMasterDialog(QDialog):
                             rf.setToolTip(self.tr(
                                 "Click to make this the reference: it defines the mosaic's sky frame and sky level.\n"
                                 "Automatic choice: the plate-solved panel with the most real data."))
+                        if multi_f:
+                            rf.setToolTip(rf.toolTip() + "\n" + self.tr(
+                                "Each filter's mosaic has its own reference panel."))
                     cells[_PT.COL_REF] = rf
                     for col, cell in enumerate(cells):
                         t.setItem(r, col, cell)
         finally:
             t.blockSignals(False)
+        t.setColumnHidden(_PT.COL_FILTER, seestar)
 
         # sky map
-        self._update_plan_map(infos, ref, PANEL_COLORS)
+        self._update_plan_map(infos, ref, PANEL_COLORS, refs=refs,
+                              group_of=group_of if multi_f else None)
 
         # hint line
         hint = []
@@ -2980,6 +3129,10 @@ class MosaicMasterDialog(QDialog):
             sip_note = getattr(self, "_sip_note", "")
             if sip_note:
                 hint.append(sip_note)
+            if multi_f:
+                hint.append(self.tr("{0} filters: {1}. One mosaic per filter, all on one canvas.").format(
+                    len(fgroups), ", ".join(f"{n or self.tr('no filter')} ({len(g)})"
+                                            for _k, n, g in fgroups)))
             n_uns = sum(1 for it in items if it.get("wcs") is None)
             if n_uns and not force:
                 hint.append((self.tr("{0} panel will be plate-solved when you build.") if n_uns == 1
@@ -2991,9 +3144,11 @@ class MosaicMasterDialog(QDialog):
         self.optHint.setVisible(bool(hint))
         self.buildBtn.setEnabled(len(items) >= 1 and not getattr(self, "_building", False))
 
-    def _update_plan_map(self, infos, ref, colors):
+    def _update_plan_map(self, infos, ref, colors, refs=None, group_of=None):
         """Footprints laid out in the reference panel's linear TAN frame: the
-        frame the mosaic canvas is built in, so the plan looks like the result."""
+        frame the mosaic canvas is built in, so the plan looks like the result.
+        refs: the rows starred as references (one per filter); group_of:
+        id(panel) -> filter number, to colour footprints by filter."""
         fps = [(i, inf["fp"]) for i, inf in enumerate(infos) if inf.get("fp") is not None]
         panels = []
         frame = None
@@ -3049,22 +3204,26 @@ class MosaicMasterDialog(QDialog):
                 inf = infos[i]
                 it = self.loaded_images[i]
                 W, H = inf["size"]
+                is_ref = (i in refs) if refs is not None else (i == ref)
                 tip = (f"{i + 1}. {self._item_label(it)}\n{W} × {H} px"
                        + (f", {inf['scale']:.2f}″/px" if inf.get("scale") else "")
                        + (self.tr("\nSIP distortion: placed by WCS") if inf.get("sip") else "")
-                       + (self.tr("\nReference panel") if i == ref else ""))
+                       + (self.tr("\nReference panel") if is_ref else ""))
+                if group_of is not None:
+                    tip += "\n" + self.tr("Filter: {0}").format(panel_filter_name(it) or self.tr("no filter"))
                 if seestar:
                     st = it.get("solve_state")
                     tip = (f"{i + 1}. {self._item_label(it)}\n"
                            + (self.tr("position from the header only (not solved yet)") if inf.get("approx")
                               else self.tr("plate-solved") + (self.tr(" (cached)") if st == "cached" else ""))
                            + (self.tr("\nsolve failed: {0}").format(it.get('solve_error', '')) if st == "failed" else ""))
+                ci = group_of.get(id(it), i) if group_of is not None else i
                 panels.append({"idx": i, "name": self._item_label(it),
                                "poly": np.column_stack([x[g], y[g]]),
-                               "ref": (i == ref) and not seestar,
+                               "ref": is_ref and not seestar,
                                "approx": bool(inf.get("approx")),
                                "failed": it.get("solve_state") == "failed",
-                               "color": colors[i % len(colors)], "tip": tip})
+                               "color": colors[ci % len(colors)], "tip": tip})
         n_uns = len(infos) - len(fps)
         if seestar:
             n_appr = sum(1 for d in panels if d["approx"])
@@ -3080,8 +3239,10 @@ class MosaicMasterDialog(QDialog):
             return
         it = self.loaded_images[row]
         was = bool(it.get("pinned_ref"))
+        fkey = filter_group_key(panel_filter_name(it))       # one reference per filter
         for x in self.loaded_images:
-            x.pop("pinned_ref", None)
+            if filter_group_key(panel_filter_name(x)) == fkey:
+                x.pop("pinned_ref", None)
         if not was:
             it["pinned_ref"] = True
             self.status_label.setText(self.tr("Reference panel: {0} (pinned).").format(self._item_label(it)))
@@ -3092,6 +3253,130 @@ class MosaicMasterDialog(QDialog):
     def _on_table_selection(self):
         rows = sorted({i.row() for i in self.panel_table.selectionModel().selectedRows()})
         self.map.set_selected(rows)
+
+    # ── filters: one mosaic per filter ────────────────────────────────────
+    def _filter_groups(self, items):
+        """Panels grouped by filter, in the order each filter first appears:
+        [(key, name, items)]. name is the spelling most of its panels use,
+        "" for panels without a filter. One group when all share a filter."""
+        groups = {}
+        for it in items:
+            raw = panel_filter_name(it)
+            g = groups.setdefault(filter_group_key(raw), {"names": {}, "items": []})
+            g["items"].append(it)
+            if raw:
+                g["names"][raw] = g["names"].get(raw, 0) + 1
+        return [(k, (max(g["names"].items(), key=lambda kv: kv[1])[0] if g["names"] else ""),
+                 g["items"]) for k, g in groups.items()]
+
+    def _reference_rows(self, infos):
+        """{row: pinned} for the reference panel of each filter's mosaic,
+        chosen as _reference_index chooses (pinned, else most real data)."""
+        items = self.loaded_images
+        if self._opt_seestar() or not items:
+            return {}
+        row_of = {id(it): i for i, it in enumerate(items)}
+        d2 = self._centre_d2(infos)
+        out = {}
+        for _k, _n, grp in self._filter_groups(items):
+            rows = [row_of[id(it)] for it in grp]
+            pinned = [i for i in rows if items[i].get("pinned_ref")]
+            if pinned:
+                out[pinned[0]] = True
+                continue
+            cand = [i for i in rows if items[i].get("wcs") is not None] or rows
+            out[max(cand, key=lambda i: (infos[i]["valid_px"], -d2.get(i, float("inf"))))] = False
+        return out
+
+    def _panel_context_menu(self, pos):
+        if self._opt_seestar() or getattr(self, "_building", False):
+            return
+        row = self.panel_table.rowAt(pos.y())
+        if not (0 <= row < len(self.loaded_images)):
+            return
+        rows = sorted({i.row() for i in self.panel_table.selectionModel().selectedRows()})
+        if row not in rows:
+            self.panel_table.selectRow(row)
+            rows = [row]
+        from PyQt6.QtWidgets import QMenu
+        menu = QMenu(self)
+        a_set = menu.addAction(self.tr("Set Filter…"))
+        a_set.setToolTip(self.tr("Panels with the same filter make one mosaic."))
+        a_clr = menu.addAction(self.tr("Use the Filter From the File"))
+        a_clr.setEnabled(any(self.loaded_images[r].get("filter_override") is not None for r in rows))
+        act = menu.exec(self.panel_table.viewport().mapToGlobal(pos))
+        if act is a_set:
+            self._set_panel_filter(rows)
+        elif act is a_clr:
+            for r in rows:
+                self.loaded_images[r].pop("filter_override", None)
+            self._refresh_panels()
+            self._mark_result_stale()
+
+    def _set_panel_filter(self, rows):
+        names = []
+        for _k, n, _g in self._filter_groups(self.loaded_images):
+            if n and n not in names:
+                names.append(n)
+        cur = panel_filter_name(self.loaded_images[rows[0]])
+        if cur not in names:
+            names.insert(0, cur)
+        text, ok = QInputDialog.getItem(
+            self, self.tr("Set Filter"),
+            self.tr("Filter of the selected panels. Panels with the same filter make one "
+                    "mosaic.\nLeave it empty for no filter."),
+            names, names.index(cur), True)
+        if not ok:
+            return
+        for r in rows:
+            self.loaded_images[r]["filter_override"] = str(text).strip()
+        self._refresh_panels()
+        self._mark_result_stale()
+
+    def _use_result(self, k):
+        """Make filter result k the current mosaic: what finalize_mosaic, the
+        Gaia solve and Full Preview work on."""
+        r = self._mosaic_results[k]
+        self._result_idx = k
+        self.final_mosaic = r["final"]
+        self.weight_mosaic = r["weight"]
+        self.wcs_metadata = r["wcs"]
+        self._build_report = r["report"]
+        self._result_filter_name = r["name"]
+        self.was_single_channel = np.asarray(r["final"]).ndim == 2
+
+    def _result_display_image(self, k):
+        f = self._mosaic_results[k]["final"]
+        disp = np.stack([f] * 3, axis=-1) if f.ndim == 2 else f
+        return self._autostretch_if_requested(disp)
+
+    def _sync_result_combo(self):
+        res = getattr(self, "_mosaic_results", None) or []
+        c = self.resultFilterCombo
+        c.blockSignals(True)
+        try:
+            c.clear()
+            for r in res:
+                c.addItem(r["name"] or self.tr("No filter"))
+            if res:
+                c.setCurrentIndex(min(max(0, int(getattr(self, "_result_idx", 0))), len(res) - 1))
+        finally:
+            c.blockSignals(False)
+        c.setVisible(len(res) > 1 and self.map.mode() == "result")
+
+    def _on_result_filter_changed(self, k):
+        res = getattr(self, "_mosaic_results", None) or []
+        if not (0 <= k < len(res)) or k == getattr(self, "_result_idx", -1):
+            return
+        stale = bool(getattr(self, "_result_stale", False))
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            self._use_result(k)
+            self._show_result(self._result_display_image(k), res[k]["title"])
+        finally:
+            QApplication.restoreOverrideCursor()
+        self._result_stale = stale
+        self._update_action_buttons()
 
     def _select_panel_row(self, idx):
         if 0 <= idx < self.panel_table.rowCount():
@@ -3617,7 +3902,7 @@ class MosaicMasterDialog(QDialog):
                 hdr["EXPTIME"] = (float(np.median(exps)), "per frame (s)")
                 hdr["TOTALEXP"] = (float(np.sum(exps)), "total integration (s)")
             hdr["NCOMBINE"] = (len(stacked), "frames stacked")
-            hdr["HISTORY"] = "SASpro Mosaic Master: Seestar frames plate-solved (Gaia DR3), placed by WCS, averaged"
+            hdr["HISTORY"] = "SASpro Mosaic Master: Seestar frames plate-solved (Gaia), placed by WCS, averaged"
             if srgc_ok:
                 # FITS cards are printable ASCII; survey names carry dashes like "—"
                 _sv = "".join(ch if 32 <= ord(ch) < 127 else "-" for ch in srgc_ref["survey"])
@@ -3643,6 +3928,9 @@ class MosaicMasterDialog(QDialog):
             if clip:
                 rej = self.tr(", {0:.2f}% of samples "
                               "rejected as outliers").format(100.0 * stack.rejected / max(stack.considered, 1))
+            self._mosaic_results = []          # one mosaic, not one per filter
+            self._result_filter_name = ""
+            self._sync_result_combo()
             self._show_result(self._run_live(self._autostretch_if_requested, self.final_mosaic,
                                              self.autostretchPreviewCheck.isChecked()),
                               self.tr("Seestar Mosaic"))
@@ -3728,6 +4016,7 @@ class MosaicMasterDialog(QDialog):
         self.mapToggleBtn.setText(self.tr("Sky map"))
         self.mapToggleBtn.show()
         self.fullPreviewBtn.show()
+        self.resultFilterCombo.setVisible(len(getattr(self, "_mosaic_results", None) or []) > 1)
         self._result_stale = False
         self._update_action_buttons()
 
@@ -3737,10 +4026,12 @@ class MosaicMasterDialog(QDialog):
             self.mapTitle.setText(self.tr("<b>Sky map</b>"))
             self.mapToggleBtn.setText(self.tr("Result"))
             self.overlayCheck.hide()
+            self.resultFilterCombo.hide()
         elif self.map.has_result():
             self.map.show_result()
             self.mapTitle.setText(self.tr("<b>Result</b>"))
             self.mapToggleBtn.setText(self.tr("Sky map"))
+            self.resultFilterCombo.setVisible(len(getattr(self, "_mosaic_results", None) or []) > 1)
             _rep = getattr(self, "_build_report", None) or {}
             self.overlayCheck.setVisible(bool(_rep.get("panels")) or _rep.get("coverage") is not None)
 
@@ -3748,19 +4039,37 @@ class MosaicMasterDialog(QDialog):
         if self._result_display is None:
             return
         MosaicPreviewWindow(self._result_display, title=getattr(self, "_result_title", self.tr("Mosaic")),
-                            parent=self, push_cb=self._open_result_as_view).show()
+                            parent=self,
+                            push_cb=lambda: self._open_result_as_view(current_only=True)).show()
 
-    def _open_result_as_view(self):
+    def _open_result_as_view(self, current_only=False):
+        """Push the finished mosaic -- every filter's, when there are several."""
+        res = getattr(self, "_mosaic_results", None) or []
+        if len(res) > 1 and not current_only and self.final_mosaic is not None:
+            keep = int(getattr(self, "_result_idx", 0))
+            n = 0
+            try:
+                for k in range(len(res)):
+                    self._use_result(k)
+                    n += bool(self._push_current_result(quiet=True))
+            finally:
+                self._use_result(keep)
+            if n:
+                self.status_label.setText(self.tr("Opened {0} mosaics as new views, one per filter.").format(n))
+            return
+        self._push_current_result()
+
+    def _push_current_result(self, quiet=False) -> bool:
         fin = self.finalize_mosaic()
         if fin is None:
             self.status_label.setText(self.tr("No mosaic yet: build one first."))
             point_at(self.buildBtn, self.tr("Click Build Mosaic first. Push to New View then opens the result."))
-            return
+            return False
         img, meta = fin
         dm = self._docman
         if dm is None:
             QMessageBox.warning(self, self.tr("Mosaic Master"), self.tr("No document manager is available."))
-            return
+            return False
         try:
             title = self._proposed_mosaic_title()
             if hasattr(dm, "open_array") and callable(dm.open_array):
@@ -3772,9 +4081,12 @@ class MosaicMasterDialog(QDialog):
             parent = self.parent()
             if parent and hasattr(parent, "_spawn_subwindow_for"):
                 parent._spawn_subwindow_for(newdoc)
-            self.status_label.setText(self.tr("Opened the mosaic as a new view."))
+            if not quiet:
+                self.status_label.setText(self.tr("Opened the mosaic as a new view."))
+            return True
         except Exception as e:
             QMessageBox.critical(self, self.tr("Mosaic Master"), self.tr("Could not open the mosaic:\n{0}").format(e))
+            return False
 
     @staticmethod
     def _wcs_has_sip(w):
@@ -3793,6 +4105,43 @@ class MosaicMasterDialog(QDialog):
             return bool(np.any(a != 0.0) or np.any(b != 0.0))
         except Exception:
             return False
+
+    def _sip_problem_text(self, p) -> str:
+        """One clause saying what sip_problem found."""
+        if p["frac"] > SIP_MAX_SHIFT_FRAC:
+            return self.tr("its distortion terms move pixels by up to {0:.0f} px ({1:.0f}′ on the "
+                           "sky), far more than any lens bends a frame").format(p["max_px"], p["max_arcmin"])
+        return self.tr("its distortion terms fold the frame: {0} of {1} points inside it can't "
+                       "be mapped back").format(p["n_noinv"], p["n"])
+
+    def _broken_solutions(self, items):
+        """(panel, sip_problem) for each panel of `items` whose plate solution
+        is broken. Logs each one."""
+        out = []
+        for it in items:
+            w, img = it.get("wcs"), it.get("image")
+            if w is None or img is None or not self._wcs_has_sip(w):
+                continue
+            p = sip_problem(w, img.shape[:2])
+            if p:
+                print(f"[Mosaic] {self._item_label(it)}: broken plate solution: SIP moves pixels "
+                      f"up to {p['max_px']:.0f} px ({100 * p['frac']:.1f}% of the half-diagonal), "
+                      f"{p['n_noinv']}/{p['n']} in-frame points don't invert")
+                out.append((it, p))
+        return out
+
+    def _ask_resolve_broken(self, bad) -> bool:
+        """Offer to re-solve panels with a broken plate solution. True: re-solve
+        them and build; False: stop."""
+        lines = "\n".join(f"• {self._item_label(it)}: {self._sip_problem_text(p)}"
+                          for it, p in bad)
+        text = self.tr("These panels carry a broken plate solution. Neither Exact nor Fast "
+                       "placement can put them in the right place:")
+        return ask_action(
+            self, self.tr("Broken Plate Solution"), text + "\n\n" + lines,
+            [Action("resolve", self.tr("Re-solve and Build"), "recommended",
+                    self.tr("Plate-solves those panels again from their own stars, then builds."))],
+            cancel_label=self.tr("Stop")) == "resolve"
 
     def _refresh_sip_autodisable(self):
         """After the panel set changes: describe the SIP situation, and default
@@ -4698,7 +5047,11 @@ class MosaicMasterDialog(QDialog):
         chosen = dlg.selected_entries()
         if not chosen:
             return
+        self._add_view_entries(chosen)
 
+    def _add_view_entries(self, chosen):
+        """Add open views as panels: the + Views… picker's choice, or a view
+        dropped on the Panels list. `chosen`: _collect_view_candidates entries."""
         for e in chosen:
             img = e["image"]
             meta = e["meta"]
@@ -4722,6 +5075,36 @@ class MosaicMasterDialog(QDialog):
             self.tr("{0} panels loaded "
                     "({1} added, {2} already plate-solved).").format(
                 len(self.loaded_images), len(chosen), n_solved))
+
+    @staticmethod
+    def _view_drop_keys(dv):
+        """The view:// keys _collect_view_candidates can give a dropped view:
+        the view's document (what the host lists), then the shown and the
+        full image's documents (the doc manager fallback)."""
+        keys = []
+        for d in (dv.proxy, dv.doc, dv.base):
+            k = f"view://{id(d)}"
+            if d is not None and k not in keys:
+                keys.append(k)
+        return keys
+
+    def _view_drop_ok(self, dv) -> bool:
+        """Refuse a view that is already a panel, as + Views… greys it out."""
+        have = {d.get("path") for d in self.loaded_images}
+        return not any(k in have for k in self._view_drop_keys(dv))
+
+    def _add_dropped_view(self, dv):
+        """A view dragged by its ⧉ tab onto the Panels list (or + Views…):
+        added exactly as the + Views… picker adds it."""
+        by_key = {e["key"]: e for e in self._collect_view_candidates()}
+        for k in self._view_drop_keys(dv):
+            e = by_key.get(k)
+            if e is not None:
+                if not e["already"]:
+                    self._add_view_entries([e])
+                return
+        point_at(self.panel_table, QCoreApplication.translate(
+            "ViewDrop", "{0} is not one of the choices here.").format(dv.display_name()))
 
     def _item_label(self, item: dict) -> str:
         # 1) explicit display label wins
@@ -5544,6 +5927,18 @@ class MosaicMasterDialog(QDialog):
         # Crop first. SRGC needs a WCS, so it runs after plate solving below.
         if not self._preprocess_panels():
             return
+
+        # A broken plate solution (sip_problem) places a panel wrongly in
+        # either mode, so it is caught here, not discovered in the result.
+        # Re-solve clears the WCS; step 1 below then solves those panels.
+        if not self.forceBlindCheckBox.isChecked():
+            bad = self._broken_solutions(self.loaded_images)
+            if bad:
+                if not self._ask_resolve_broken(bad):
+                    self.status_label.setText(self.tr("Not built: a panel's plate solution is broken."))
+                    return
+                for it, _p in bad:
+                    it["wcs"] = None
         try:
             blend_sharp = float(self.blendSharpSlider.value()) / 10.0
         except Exception:
@@ -5660,6 +6055,9 @@ class MosaicMasterDialog(QDialog):
             self._report_no_solutions()
             return
 
+        # One mosaic per filter (panels in the order they were added)
+        groups = self._filter_groups(wcs_items)
+
         _tick(text=self.tr("Ordering panels..."))
         wcs_items = self._order_panels(wcs_items)
 
@@ -5677,9 +6075,17 @@ class MosaicMasterDialog(QDialog):
             print(f"[Mosaic] {self._item_label(itm)}: centre "
                   f"RA={cents[-1][0]:.5f} Dec={cents[-1][1]:.5f}")
 
-        fin = np.array([c for c in cents if np.isfinite(c[0])], dtype=float)
-        if len(fin) > 1:
-            spread = float(np.hypot(*(fin.max(axis=0) - fin.min(axis=0))))
+        # Checked per filter: the same field in two filters is normal, even
+        # with one plate solution copied to both.
+        cent_of = {id(itm): c for itm, c in zip(wcs_items, cents)}
+        spreads = []
+        for _gk, _gn, gitems in groups:
+            fin = np.array([cent_of[id(it)] for it in gitems if np.isfinite(cent_of[id(it)][0])],
+                           dtype=float)
+            if len(fin) > 1:
+                spreads.append(float(np.hypot(*(fin.max(axis=0) - fin.min(axis=0)))))
+        if spreads:
+            spread = min(spreads)
             print(f"[Mosaic] panel centre spread = {spread:.4f} deg")
             if spread < 1e-4:
                 _finish()
@@ -5719,7 +6125,97 @@ class MosaicMasterDialog(QDialog):
         mosaic_wcs.wcs.crpix[0] -= min_x
         mosaic_wcs.wcs.crpix[1] -= min_y
         self.wcs_metadata = mosaic_wcs.to_header(relax=True)
+        geo_header = self.wcs_metadata
 
+        # ------------------------------------------------------------
+        # 4-8) One mosaic per filter, every one on this canvas
+        # ------------------------------------------------------------
+        # The canvas is laid out over the panels of every filter, so the Ha,
+        # OIII and SII mosaics come out the same size and line up pixel for
+        # pixel. Each filter has its own reference panel, sky level and
+        # brightness match.
+        multi = len(groups) > 1
+        if multi:
+            print("[Mosaic] one mosaic per filter: " + ", ".join(
+                f"{gn or 'no filter'} ({len(gi)} panel{'s' if len(gi) != 1 else ''})"
+                for _gk, gn, gi in groups))
+        results = []
+        for g_no, (_gk, gname, gitems) in enumerate(groups):
+            if multi:
+                label = gname or self.tr("No filter")
+                print(f"[Mosaic] ── {label}: {len(gitems)} panel(s) ──")
+                gitems = self._order_panels(gitems)
+                pre = self.tr("{0} ({1}/{2}) — ").format(label, g_no + 1, len(groups))
+
+                def g_tick(value=None, text=None, _pre=pre):
+                    return _tick(value, None if text is None else _pre + text)
+            else:
+                gitems, g_tick = wcs_items, _tick
+            res = self._build_filter_mosaic(gitems, mosaic_wcs, mosaic_height, mosaic_width,
+                                            blend_sharp, progress, g_tick, _finish)
+            if res is None:            # cancelled (it has closed the progress already)
+                return
+            res.update(name=gname, n_panels=len(gitems), wcs=geo_header.copy())
+            results.append(res)
+        self._mosaic_results = results
+        wcs_only = results[0]["wcs_only"]
+
+        # ------------------------------------------------------------
+        # 9) Re-solve the finished canvas against Gaia
+        # ------------------------------------------------------------
+        # Runs before the preview opens so the pushed/saved mosaic carries the
+        # catalogue-tied solution, not the geometric one it was built from.
+        # Once, on the mosaic that covers the most sky: the filters share the
+        # canvas, so one solution fits every one of them.
+        gaia_ok = False
+        if getattr(self, "gaiaSolveCheckBox", None) and self.gaiaSolveCheckBox.isChecked():
+            best = max(range(len(results)),
+                       key=lambda k: int(np.count_nonzero(np.asarray(results[k]["weight"]) > 0)))
+            self._use_result(best)
+            _tick(text=self.tr("Plate solving the finished mosaic…"))
+            gaia_ok = self._gaia_solve_final_mosaic(
+                say=lambda m: _tick(text=m))
+            if gaia_ok:
+                for r in results:
+                    r["wcs"] = self.wcs_metadata.copy()
+
+        for r in results:
+            r["title"] = (self.tr("Final Mosaic (WCS-only)") if wcs_only else self.tr("Final Mosaic"))
+            if multi:
+                r["title"] += " — " + (r["name"] or self.tr("No filter"))
+
+        self.status_label.setText(self.tr("Final Mosaic Ready."))
+        QApplication.processEvents()
+
+        self._use_result(0)
+        display_image = self._result_display_image(0)
+
+        _tick(text=self.tr("Final Mosaic Ready."))
+        _finish()
+
+        self._sync_result_combo()
+        self._show_result(display_image, results[0]["title"])
+
+        if multi:
+            self.status_label.setText(
+                self.tr("{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one "
+                        "canvas").format(len(results), ", ".join(r["name"] or self.tr("No filter")
+                                                                for r in results),
+                                         mosaic_width, mosaic_height)
+                + (self.tr(", plate solved against Gaia.") if gaia_ok else "."))
+        else:
+            self.status_label.setText(
+                self.tr("Final mosaic ready — {0} panels, "
+                        "{1}×{2}").format(results[0]["n_panels"], mosaic_width, mosaic_height)
+                + (self.tr(", plate solved against Gaia.") if gaia_ok else "."))
+
+    def _build_filter_mosaic(self, wcs_items, mosaic_wcs, mosaic_height, mosaic_width,
+                             blend_sharp, progress, _tick, _finish):
+        """Steps 4-8 of align_images for one filter's panels (wcs_items,
+        reference first) on the shared canvas. Leaves the mosaic in
+        self.final_mosaic / self.weight_mosaic and returns
+        {"final", "weight", "report", "wcs_only"}; None when the build stops
+        (cancelled, or mixed panel scales), after closing the progress."""
         # ------------------------------------------------------------
         # 4) Allocate accumulators
         # ------------------------------------------------------------
@@ -6235,39 +6731,14 @@ class MosaicMasterDialog(QDialog):
             getattr(self, "stretch_original_mins", None) and len(self.stretch_original_mins) > 0):
             self.final_mosaic = self.unstretch_image(self.final_mosaic)
 
-        # ------------------------------------------------------------
-        # 9) Re-solve the finished canvas against Gaia DR3
-        # ------------------------------------------------------------
-        # Runs before the preview opens so the pushed/saved mosaic carries the
-        # catalogue-tied solution, not the geometric one it was built from.
-        gaia_ok = False
-        if getattr(self, "gaiaSolveCheckBox", None) and self.gaiaSolveCheckBox.isChecked():
-            _tick(n_panels * SUBSTEPS + 1, self.tr("Plate solving the finished mosaic…"))
-            gaia_ok = self._gaia_solve_final_mosaic(
-                say=lambda m: _tick(text=m))
-
-        self.status_label.setText(self.tr("Final Mosaic Ready."))
-        QApplication.processEvents()
-
-        display_image = (np.stack([self.final_mosaic] * 3, axis=-1)
-                        if self.final_mosaic.ndim == 2 else self.final_mosaic)
-        display_image = self._autostretch_if_requested(display_image)
-
-        _tick(n_panels * SUBSTEPS + 1, self.tr("Final Mosaic Ready."))
-        _finish()
-
-        self._show_result(display_image,
-                          self.tr("Final Mosaic (WCS-only)") if wcs_only else self.tr("Final Mosaic"))
-
-        self.status_label.setText(
-            self.tr("Final mosaic ready — {0} panels, "
-                    "{1}×{2}").format(n_panels, mosaic_width, mosaic_height)
-            + (self.tr(", plate solved against Gaia DR3.") if gaia_ok else "."))
+        _tick(n_panels * SUBSTEPS + 1)
+        return {"final": self.final_mosaic, "weight": self.weight_mosaic,
+                "report": report, "wcs_only": wcs_only}
 
       
-    # ---------- Final plate solve (in-house Gaia DR3) ----------
+    # ---------- Final plate solve (in-house Gaia) ----------
     def _gaia_solve_final_mosaic(self, say=None):
-        """Re-solve the finished canvas against the local Gaia DR3 catalogue
+        """Re-solve the finished canvas against the local Gaia catalogue
         and adopt that solution as the mosaic's WCS.
 
         Why bother, when the mosaic WCS is already exact? Because "exact" here
@@ -6325,7 +6796,7 @@ class MosaicMasterDialog(QDialog):
 
         img = np.ascontiguousarray(self.final_mosaic.astype(np.float32, copy=False))
         h, w = img.shape[:2]
-        _say(f"Plate solving the finished mosaic ({w}×{h}) against Gaia DR3…")
+        _say(f"Plate solving the finished mosaic ({w}×{h}) against Gaia…")
 
         # The mosaic WCS is the best seed this solver will ever be handed, so
         # do not let a stale "force blind" checkbox or a "none" seed mode from
@@ -6418,7 +6889,7 @@ class MosaicMasterDialog(QDialog):
                                 else f"{label}={int(v)}")
             except Exception:
                 pass
-        _say("Mosaic plate solved against Gaia DR3"
+        _say("Mosaic plate solved against Gaia"
              + (f" — {', '.join(bits)}" if bits else "") + ".")
         return True
 
@@ -7778,7 +8249,8 @@ class MosaicMasterDialog(QDialog):
             QMessageBox.critical(self, "Mosaic Master", f"Failed to create new view:\n{e}")
 
     def _proposed_mosaic_title(self) -> str:
-        return "Mosaic"
+        name = str(getattr(self, "_result_filter_name", "") or "").strip()
+        return f"Mosaic {name}" if name else "Mosaic"
 
     def finalize_mosaic(self):
         """
@@ -7809,6 +8281,15 @@ class MosaicMasterDialog(QDialog):
             if hdr is None:
                 print("WCS metadata present but unparseable; falling back to minimal header.")
                 hdr = self.create_minimal_fits_header(self.final_mosaic, is_mono)
+
+        # The panels' filter, so the tools that read FILTER (palettes, NBExtract,
+        # continuum subtraction) know what this mosaic is.
+        fname = str(getattr(self, "_result_filter_name", "") or "").strip()
+        if fname and isinstance(hdr, Header):
+            try:
+                hdr["FILTER"] = (fname, "filter of the panels in this mosaic")
+            except Exception as e:
+                print(f"[Mosaic] could not write FILTER '{fname}': {e}")
 
         meta = {
             "original_header": hdr,        # ← where SASpro reads WCS from

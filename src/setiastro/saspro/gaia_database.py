@@ -238,6 +238,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QColor, QFont, QFontMetrics
 from PyQt6 import sip
 
+from setiastro.saspro.file_utils import sqlite_uri
+
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("GaiaDatabase", text)
@@ -1353,7 +1355,7 @@ class BundledBrightXP(GaiaBulkLibrary):
                   "have no XP spectrum")
             return
         try:
-            conn = sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1",
+            conn = sqlite3.connect(sqlite_uri(path, "mode=ro&immutable=1"),
                                    uri=True, check_same_thread=False)
             self._connections[path.name] = conn
             self._note_release(path.name, conn)
@@ -2853,9 +2855,11 @@ def _verify_sqlite_download(tmp, done: int, total: int) -> None:
     # freshly downloaded .tmp and fails with "unable to open database file"
     # even though the bytes are fine. immutable=1 reads the file as a frozen
     # snapshot and needs no sidecars — which is exactly what a download
-    # check wants. Path.as_uri() also percent-encodes spaces in AppData paths.
+    # check wants. sqlite_uri keeps a mapped drive's letter: Path.resolve()
+    # turned H:\ into \\192.168.x.x\share, which SQLite rejected as a URI
+    # host ("invalid uri authority") and every network-drive download failed.
     try:
-        _uri = Path(tmp).resolve().as_uri() + "?immutable=1"
+        _uri = sqlite_uri(tmp, "immutable=1")
         _cn = sqlite3.connect(_uri, uri=True)
         try:
             _cn.execute("PRAGMA schema_version").fetchone()
@@ -2937,7 +2941,7 @@ def _apply_pending_updates(lib_dir: Path, pattern: str, quiet: bool = False) -> 
 def _file_release(path: Path) -> Optional[str]:
     """Gaia release of a library file, read from its metadata; None if unreadable."""
     try:
-        conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+        conn = sqlite3.connect(sqlite_uri(path, "mode=ro&immutable=1"), uri=True)
         try:
             return release_of_connection(conn)
         finally:
@@ -5474,7 +5478,7 @@ class StellarNeighborhoodTab(QWidget):
             self._spec_rgb, self._spec_found = rgb, found
             n_bright = int(np.count_nonzero(is_bright)) if is_bright is not None else 0
             self._status.setText(
-                self.tr("True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~220 MB).").format(n_bright)
+                self.tr("True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).").format(n_bright)
             )
             self._recolor()
             return
@@ -6521,6 +6525,17 @@ class SpectrumPopupDialog(QDialog):
 #  Main dialog
 # ══════════════════════════════════════════════════════════════════════════════
 
+def _stop_workers(worker_dicts) -> None:
+    """Cancel and wait for a Gaia dialog's downloads (its destroyed hook)."""
+    for d in worker_dicts:
+        for worker in list(d.values()):
+            try:
+                worker.cancel()
+                worker.wait()
+            except Exception:
+                pass
+
+
 class GaiaDatabaseDialog(QDialog):
     library_changed = _Signal()
 
@@ -6540,6 +6555,15 @@ class GaiaDatabaseDialog(QDialog):
         self._rows:          Dict[str, _GroupRowWidget]      = {}
         self._astro_workers: Dict[str, _GroupDownloadWorker] = {}
         self._astro_rows:    Dict[str, _GroupRowWidget]      = {}
+        # Last progress per running download, so a row rebuilt mid-download
+        # (_refresh_groups) shows it again at once.
+        self._last_progress: Dict[Tuple[str, str], Dict[str, tuple]] = {}
+        # Deleted without a close -- its parent window went first, which sends
+        # no closeEvent and no reject, so _shutdown never ran: stop the
+        # downloads the same way. Their finish handlers then only tidy up
+        # (sip.isdeleted(self)). Nothing in here may touch self.
+        _ws = (self._workers, self._astro_workers)
+        self.destroyed.connect(lambda _=None, ws=_ws: _stop_workers(ws))
         self._neighborhood_tab = None
         self._quad_tab = None
         self._spectrum_popups: List[SpectrumPopupDialog] = []
@@ -6667,7 +6691,7 @@ class GaiaDatabaseDialog(QDialog):
             # install/remove/relocate on the Astrometry tab can invalidate it.
             refresh_neighborhood_library()
             tab = getattr(self, "_neighborhood_tab", None)
-            if tab is not None:
+            if tab is not None and not sip.isdeleted(tab):
                 try:
                     tab.library_changed()
                 except Exception:
@@ -6677,7 +6701,7 @@ class GaiaDatabaseDialog(QDialog):
         # astrometric tiers are the preferred source, the XP tiers the
         # fallback. Re-evaluate on any change to either.
         qt = getattr(self, "_quad_tab", None)
-        if qt is not None:
+        if qt is not None and not sip.isdeleted(qt):
             try:
                 qt.refresh()
             except Exception:
@@ -7181,6 +7205,21 @@ class GaiaDatabaseDialog(QDialog):
             group_layout.insertWidget(group_layout.count() - 1, row)
             rows[status.group.key] = row
 
+        # One download finishing rebuilds every row. Rows of downloads still
+        # running stay in their downloading state, with their last progress:
+        # they used to come back showing Install/Update with no progress bar,
+        # and a click started a second download of the same group.
+        for key, worker in self._workers_dict(kind).items():
+            row = rows.get(key)
+            if row is None:
+                continue
+            row.set_downloading(True, cancel_cb=worker.cancel)
+            last = self._last_progress.get((kind, key), {})
+            if "file" in last:
+                row.update_file_progress(*last["file"])
+            if "group" in last:
+                row.update_group_progress(*last["group"])
+
         self._update_total_label(kind)
 
     def _update_total_label(self, kind: str):
@@ -7261,20 +7300,24 @@ class GaiaDatabaseDialog(QDialog):
 
         rows = self._rows_dict(kind)
         row = rows.get(key)
-        if row is None:
+        if row is None or key in self._workers_dict(kind):
+            # (already downloading: a second worker would orphan the first)
             return
 
         worker = _GroupDownloadWorker(
             group_def, missing, lib_dir,
             download_base=self._download_base(kind), parent=None)
         self._workers_dict(kind)[key] = worker
+        self._last_progress.pop((kind, key), None)
 
         row.set_downloading(True, cancel_cb=worker.cancel)
 
+        # Progress goes to the row shown now, looked up by key: rows are
+        # rebuilt whenever another download finishes.
         worker.file_progress.connect(
-            lambda d, t, m, r=row: r.update_file_progress(d, t, m) if not sip.isdeleted(r) else None)
+            lambda d, t, m, key=key, k=kind: self._on_download_progress(k, key, "file", d, t, m))
         worker.group_progress.connect(
-            lambda d, t, r=row: r.update_group_progress(d, t) if not sip.isdeleted(r) else None)
+            lambda d, t, key=key, k=kind: self._on_download_progress(k, key, "group", d, t))
         worker.file_done.connect(
             lambda fname, ok, k=kind: self._on_file_done(fname, ok, k))
         worker.group_finished.connect(
@@ -7288,15 +7331,44 @@ class GaiaDatabaseDialog(QDialog):
             self._swap_in_update(fname, kind)
             self._refresh_library_obj(kind)
 
-    def _on_group_finished(self, key: str, ok: bool, msg: str, kind: str = "spectral"):
-        rows = self._rows_dict(kind)
-        row = rows.get(key)
-        if row:
-            row.set_downloading(False)
+    def _on_download_progress(self, kind: str, key: str, which: str, *args):
+        if sip.isdeleted(self):
+            return
+        self._last_progress.setdefault((kind, key), {})[which] = args
+        row = self._rows_dict(kind).get(key)
+        if row is None or sip.isdeleted(row):
+            return
+        if which == "file":
+            row.update_file_progress(*args)
+        else:
+            row.update_group_progress(*args)
 
+    def _end_download(self, key: str, kind: str) -> bool:
+        """
+        A download's last signal (finished or cancelled): reset its row, drop
+        its worker. False when this window is already gone -- deleted with
+        its parent mid-download (see __init__) -- and the caller must not
+        touch it any further.
+        """
+        self._last_progress.pop((kind, key), None)
+        alive = not sip.isdeleted(self)
+        row = self._rows_dict(kind).get(key) if alive else None
+        if row is not None and not sip.isdeleted(row):
+            row.set_downloading(False)
+        # parent=None (a child thread of this WA_DeleteOnClose dialog was deleted
+        # with it while still downloading): let run() return -- it does right
+        # after emitting its last signal -- before dropping the last reference.
         worker = self._workers_dict(kind).pop(key, None)
         if worker:
             worker.wait()
+        if not alive:
+            # Files already swapped in stay; other tools see them.
+            self._refresh_library_obj(kind)
+        return alive
+
+    def _on_group_finished(self, key: str, ok: bool, msg: str, kind: str = "spectral"):
+        if not self._end_download(key, kind):
+            return
 
         self._refresh_library_obj(kind)
         self._refresh_groups(kind)
@@ -7371,16 +7443,8 @@ class GaiaDatabaseDialog(QDialog):
         return True
 
     def _on_cancelled(self, key: str, kind: str = "spectral"):
-        rows = self._rows_dict(kind)
-        row = rows.get(key)
-        if row:
-            row.set_downloading(False)
-        # parent=None (a child thread of this WA_DeleteOnClose dialog was deleted
-        # with it while still downloading): let run() return -- it does right
-        # after emitting cancelled -- before dropping the last reference.
-        worker = self._workers_dict(kind).pop(key, None)
-        if worker:
-            worker.wait()
+        if not self._end_download(key, kind):
+            return
         self._refresh_library_obj(kind)
         self._refresh_groups(kind)
 

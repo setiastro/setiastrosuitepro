@@ -55,7 +55,6 @@ _DOC_ACTIONS: dict[str, str] = {
     "nb_rgb_stars": "act_nbtorgb",
     "perfect_palette_picker": "act_ppp",
     "planetary_batch": "act_planetary_stacker",
-    "planetary_viewer": "act_planetary_stacker",
     "plate_solver": "act_plate_solve",
     "rgb_combination": "act_rgb_combine",
     "selective_luma": "act_selective_lum",

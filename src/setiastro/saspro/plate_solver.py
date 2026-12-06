@@ -682,7 +682,7 @@ def _strip_wcs_keys(h: Header) -> Header:
     95th percentile, its star count -- and only the in-house Gaia solver
     writes them. Leaving them on the acquisition base meant a later solve by
     a different solver inherited them wholesale: ASTAP or astrometry.net
-    produces no "RMS vs Gaia DR3", so the success dialog went on reporting
+    produces no "RMS vs Gaia", so the success dialog went on reporting
     the PREVIOUS solver's residual and star count beside the new solution's
     centre and scale. Two solves of one file then read as agreeing on
     quality when they had never been measured the same way, and a bad solve
@@ -2170,7 +2170,7 @@ _SCALE_HINT_KEYS = ("FOCALLEN", "PIXSCALE", "SCALE", "PLTSCALE", "SECPIX",
 def _gaia_blind_resolve(parent, settings, image, seed_header):
     """
     Re-solve an image whose current solution is known to be wrong, from the
-    star pattern alone: the in-house Gaia DR3 solver, forced blind.
+    star pattern alone: the in-house Gaia solver, forced blind.
 
     The current WCS goes, and with it the scale it implies -- when the
     solution is what's in doubt, so is its scale, and _estimate_scale_arcsec
@@ -2187,7 +2187,7 @@ def _gaia_blind_resolve(parent, settings, image, seed_header):
         except Exception:
             have_index = False
         if not have_index:
-            return False, ("Gaia DR3 blind solve needs a Blind Solve Index. Build one "
+            return False, ("Gaia blind solve needs a Blind Solve Index. Build one "
                            "on the Gaia Local Library → Blind Solve Index tab.")
         base = _strip_wcs_keys(seed_header) if isinstance(seed_header, Header) else None
 
@@ -2225,7 +2225,7 @@ def _solve_numpy_with_fallback_impl(
     """
     Four-pass solve strategy:
 
-    Pass 1 — In-House Gaia DR3 (Hough/triangle matching against the local
+    Pass 1 — In-House Gaia (Hough/triangle matching against the local
               Gaia catalog). Fast, no external process, handles rotation/scale
               variants. When the header carries no usable RA/Dec this pass now
               recovers one blind from the local quad index first, so a missing
@@ -2251,33 +2251,33 @@ def _solve_numpy_with_fallback_impl(
             "Status: Solver preference = Astrometry.net only…"))
         return _solve_numpy_with_astrometry(parent, settings, image, seed_header)
 
-    # ── Gaia DR3 only ────────────────────────────────────────────────────────
+    # ── Gaia only ────────────────────────────────────────────────────────
     if pref in ("gaia_only", "vizier_only"):
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-            "Status: Solver preference = In-House Gaia DR3 only…"))
+            "Status: Solver preference = In-House Gaia only…"))
         ok, res = _gaia_pass(parent, settings, image, seed_header)
         if ok:
             _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-                "Status: Solved via in-house Gaia DR3."))
+                "Status: Solved via in-house Gaia."))
         else:
             _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-                "Status: In-house Gaia DR3 failed: {0}").format(str(res)))
+                "Status: In-house Gaia failed: {0}").format(str(res)))
         return ok, res
 
-    # ── Pass 1: In-House Gaia DR3 ────────────────────────────────────────────
+    # ── Pass 1: In-House Gaia ────────────────────────────────────────────
     if pref not in ("astap_only",):
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-            "Status: Trying in-house Gaia DR3 solver…"))
+            "Status: Trying in-house Gaia solver…"))
         QApplication.processEvents()
 
         ok1, res1 = _gaia_pass(parent, settings, image, seed_header)
         if ok1:
             _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-                "Status: Solved via in-house Gaia DR3."))
+                "Status: Solved via in-house Gaia."))
             return True, res1
 
         err1 = str(res1)
-        print(f"[PlateSolver] Pass 1 (Gaia DR3) failed: {err1}")
+        print(f"[PlateSolver] Pass 1 (Gaia) failed: {err1}")
     else:
         err1 = "skipped (ASTAP only)"
         print(f"[PlateSolver] Pass 1 skipped — {err1}")
@@ -2453,9 +2453,9 @@ def _solve_numpy_with_fallback_impl(
 
     if pref == "gaia_only":
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-            "Status: Gaia DR3 solve failed and solver is set to Gaia only."))
+            "Status: Gaia solve failed and solver is set to Gaia only."))
         return False, QCoreApplication.translate("PlateSolver",
-            "In-house Gaia DR3 solve failed. ASTAP and Astrometry.net fallback are disabled.")
+            "In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.")
 
     # Astrometry.net needs either a local solve-field or a web API key. With
     # neither, the web path would only report "key not configured" -- report
@@ -2473,7 +2473,7 @@ def _solve_numpy_with_fallback_impl(
                 "ASTAP failed: {0}").format(err3)
         else:
             last = QCoreApplication.translate("PlateSolver",
-                "In-house Gaia DR3 failed: {0}").format(err1)
+                "In-house Gaia failed: {0}").format(err1)
         msg = _failure_with_notes(last)
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
             "Status: Plate solve failed. {0}").format(msg))
@@ -2484,7 +2484,7 @@ def _solve_numpy_with_fallback_impl(
             "Status: ASTAP failed ({0}). Falling back to Astrometry.net…").format(err3))
     else:
         _set_status_ui(parent, QCoreApplication.translate("PlateSolver",
-            "Status: In-house Gaia DR3 failed. Trying Astrometry.net…"))
+            "Status: In-house Gaia failed. Trying Astrometry.net…"))
     QApplication.processEvents()
 
     ok4, res4 = _solve_numpy_with_astrometry(parent, settings, image, seed_header)
@@ -3206,7 +3206,7 @@ class SolveCancelled(BaseException):
 
 
 class _GaiaSolveWorker(QThread):
-    """Runs the in-house Gaia DR3 solve off the GUI thread."""
+    """Runs the in-house Gaia solve off the GUI thread."""
     status = pyqtSignal(str)
     done = pyqtSignal(bool, object)   # (ok, Header|error_str)
 
@@ -3259,7 +3259,7 @@ class _GaiaSolveWorker(QThread):
             ok, res = False, "cancelled"
         except Exception as e:
             import traceback; traceback.print_exc()
-            ok, res = False, f"Gaia DR3 solver: worker exception: {e}"
+            ok, res = False, f"Gaia solver: worker exception: {e}"
         self.done.emit(ok, res)
 
 def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
@@ -3315,7 +3315,7 @@ def _solve_with_GAIA_threaded(parent, settings, image, seed_header,
     loop.exec()
     worker.wait(10_000)
     worker.deleteLater()
-    return result.get("ok", False), result.get("res", "Gaia DR3 solver: worker did not return")
+    return result.get("ok", False), result.get("res", "Gaia solver: worker did not return")
 
 # ---------- Blind solving via the local quad index ----------
 
@@ -3827,11 +3827,11 @@ def _solve_with_GAIA(image: np.ndarray,
     # exactly as it does for a header-seeded solve.
     if ra is None or dec is None:
         if not (_get_blind_enabled(settings) or _force_blind):
-            return False, ("Gaia DR3 solver: no RA/Dec seed in header, and blind "
+            return False, ("Gaia solver: no RA/Dec seed in header, and blind "
                            "solving via the quad index is disabled in settings.")
         ok_b, blind = _blind_seed_header(image, scale, _say)
         if not ok_b:
-            return False, f"Gaia DR3 solver: {blind}"
+            return False, f"Gaia solver: {blind}"
         _from_blind = True
         ra = _parse_ra_deg(blind)
         dec = _parse_dec_deg(blind)
@@ -3846,9 +3846,9 @@ def _solve_with_GAIA(image: np.ndarray,
              + " — handing to the Gaia solver to refine…")
 
     if ra is None or dec is None:
-        return False, "Gaia DR3 solver: no RA/Dec seed in header"
+        return False, "Gaia solver: no RA/Dec seed in header"
     if scale is None:
-        return False, "Gaia DR3 solver: no pixel scale in header (need FOCALLEN+XPIXSZ or CD matrix)"
+        return False, "Gaia solver: no pixel scale in header (need FOCALLEN+XPIXSZ or CD matrix)"
 
     img_h, img_w = int(image.shape[0]), int(image.shape[1])
     fov_deg = (max(img_h, img_w) * scale) / 3600.0
@@ -3881,7 +3881,7 @@ def _solve_with_GAIA(image: np.ndarray,
 
     print(f"[GAIA] seed RA={ra:.4f}° Dec={dec:.4f}° scale={scale:.3f}\"/px "
           f"FOV={fov_deg:.3f}° — {len(search_centers)} centers × {len(scale_variants)} scales")
-    _status("Status: Querying local Gaia DR3 library…")
+    _status("Status: Querying local Gaia library…")
 
     # ── 3) Load Gaia library (astrometric preferred, falls back to spectral) ─
     use_astro = False
@@ -3895,11 +3895,11 @@ def _solve_with_GAIA(image: np.ndarray,
         else:
             lib = get_library()
             if not lib.installed_bands():
-                return False, ("Gaia DR3 solver: no Gaia library installed — install the "
+                return False, ("Gaia solver: no Gaia library installed — install the "
                               "Astrometry tiers (recommended, denser) or XP Spectral bands "
                               "via Settings → Gaia Local Library")
     except Exception as e:
-        return False, f"Gaia DR3 solver: could not load Gaia library: {e}"
+        return False, f"Gaia solver: could not load Gaia library: {e}"
 
     print(f"[GAIA] using {'astrometric' if use_astro else 'spectral'} library")
 
@@ -3915,7 +3915,7 @@ def _solve_with_GAIA(image: np.ndarray,
             gray = ((gray - mn) / (mx - mn)).astype(np.float32)
         gray = np.clip(gray, 0.0, 1.0).astype(np.float32)
     except Exception as e:
-        return False, f"Gaia DR3 solver: image normalization failed: {e}"
+        return False, f"Gaia solver: image normalization failed: {e}"
 
     try:
         import sep
@@ -3951,7 +3951,7 @@ def _solve_with_GAIA(image: np.ndarray,
                 grid=(5, 5), max_per_cell=_cap_cell, max_total=_cap_total,
             )
             n = len(_candidates)
-            print(f"[GAIA] star detection σ={_sigma}: {n} stars")
+            print(f"[GAIA] star detection sigma={_sigma}: {n} stars")
             if n >= _target_min:
                 if n > _target_max:
                     _grid_rows, _grid_cols = 3, 3
@@ -3984,15 +3984,15 @@ def _solve_with_GAIA(image: np.ndarray,
                 used_sigma = _sigma
 
         if img_stars is None or len(img_stars) == 0:
-            return False, "Gaia DR3 solver: no stars detected in image at any sigma level"
+            return False, "Gaia solver: no stars detected in image at any sigma level"
 
-        print(f"[GAIA] using {len(img_stars)} stars at σ={used_sigma}")
+        print(f"[GAIA] using {len(img_stars)} stars at sigma={used_sigma}")
 
     except Exception as e:
-        return False, f"Gaia DR3 solver: star detection failed: {e}"
+        return False, f"Gaia solver: star detection failed: {e}"
 
     if len(img_stars) < 10:
-        return False, f"Gaia DR3 solver: only {len(img_stars)} stars detected — too few"
+        return False, f"Gaia solver: only {len(img_stars)} stars detected — too few"
 
     # ── 4b) Collapse the search grid with the quad index ────────────────────
     # PREPENDED, never substituted: the quad answer becomes attempt 0, and the
@@ -4277,7 +4277,7 @@ def _solve_with_GAIA(image: np.ndarray,
         _say("Status: No refined match. Returning the quad index placement "
              "— approximate WCS, SOLVSRC='quad-seed'.")
         return True, _fb
-    return False, "Gaia DR3 solver: no match found across all search attempts"
+    return False, "Gaia solver: no match found across all search attempts"
 
 def _quad_index_status_html() -> str:
     """
@@ -4456,7 +4456,7 @@ def _gaia_build_final_header(wcs_solution: WCS, seed_header: "Header | None") ->
         p95  = getattr(wcs_solution, "_sas_solve_p95", None)
         nst  = getattr(wcs_solution, "_sas_solve_nstars", None)
         if rms is not None:
-            out["SOLVRMS"] = (round(float(rms), 3), "Astrometric fit RMS vs Gaia DR3 [arcsec]")
+            out["SOLVRMS"] = (round(float(rms), 3), "Astrometric fit RMS vs Gaia [arcsec]")
         if p95 is not None:
             out["SOLVP95"] = (round(float(p95), 3), "95th percentile fit residual [arcsec]")
         if nst is not None:
@@ -4517,7 +4517,7 @@ def _gaia_fit_and_validate(
         matched_cat_py = cat_matched_xy[:, 1]
         matched_sky = seed_wcs.pixel_to_world(matched_cat_px, matched_cat_py)
     except Exception as e:
-        return False, f"Gaia DR3 solver: sky coordinate recovery failed: {e}"
+        return False, f"Gaia solver: sky coordinate recovery failed: {e}"
 
     # ── Fit initial TAN WCS ────────────────────────────────────────────────
     try:
@@ -4531,7 +4531,7 @@ def _gaia_fit_and_validate(
         wcs_tan.array_shape = (img_h, img_w)
         wcs_solution = wcs_tan
     except Exception as e:
-        return False, f"Gaia DR3 solver: WCS fit failed: {e}"
+        return False, f"Gaia solver: WCS fit failed: {e}"
 
     # ── Iterative refinement via fitted-WCS reprojection ──────────────────────
     try:
@@ -5149,7 +5149,7 @@ def _gaia_fit_and_validate(
                 f"need RMS<={QUALITY_RMS_LIMIT:.2f}\" and n>={QUALITY_MIN_PAIRS})"
             )
     except Exception as e:
-        return False, f"Gaia DR3 solver: refinement exception: {e}"
+        return False, f"Gaia solver: refinement exception: {e}"
 
     # ── SIP fit ────────────────────────────────────────────────────────────
     # SIP fit now runs BEFORE the quality gate (see above); nothing to do here.
@@ -5166,9 +5166,9 @@ def _gaia_fit_and_validate(
         pass
 
     if status_cb is not None:
-        status_cb(f"Status: Gaia DR3 solve — RMS={rms:.2f}\" ({n_matched} stars)")
+        status_cb(f"Status: Gaia solve — RMS={rms:.2f}\" ({n_matched} stars)")
     else:
-        _set_status_ui(parent, f"Status: Gaia DR3 solve — RMS={rms:.2f}\" ({n_matched} stars)")
+        _set_status_ui(parent, f"Status: Gaia solve — RMS={rms:.2f}\" ({n_matched} stars)")
     print("Plate Solve Completed Successfully")
     return True, wcs_solution
 
@@ -6359,8 +6359,8 @@ class PlateSolverPresetDialog(QDialog):
         form.addRow(self.tr("FOV:"), fov_w)
 
         self.cb_solver_pref = QComboBox(self)
-        self.cb_solver_pref.addItem(self.tr("Gaia DR3 → ASTAP → Astrometry.net (all)"), "both")
-        self.cb_solver_pref.addItem(self.tr("In-House Gaia DR3 only"), "gaia_only")
+        self.cb_solver_pref.addItem(self.tr("Gaia → ASTAP → Astrometry.net (all)"), "both")
+        self.cb_solver_pref.addItem(self.tr("In-House Gaia only"), "gaia_only")
         self.cb_solver_pref.addItem(self.tr("ASTAP only"), "astap_only")
         self.cb_solver_pref.addItem(self.tr("Astrometry.net only"), "astrometry_only")
         self.cb_solver_pref.setCurrentIndex(max(0, self.cb_solver_pref.findData(spec["solver"])))
@@ -6532,8 +6532,8 @@ class PlateSolverDialog(QDialog):
 
         # Solver preference
         self.cb_solver_pref = QComboBox(seed_box)
-        self.cb_solver_pref.addItem(self.tr("Gaia DR3 → ASTAP → Astrometry.net (all)"), "both")
-        self.cb_solver_pref.addItem(self.tr("In-House Gaia DR3 only"),                   "gaia_only")
+        self.cb_solver_pref.addItem(self.tr("Gaia → ASTAP → Astrometry.net (all)"), "both")
+        self.cb_solver_pref.addItem(self.tr("In-House Gaia only"),                   "gaia_only")
         self.cb_solver_pref.addItem(self.tr("ASTAP only"),                               "astap_only")
         self.cb_solver_pref.addItem(self.tr("Astrometry.net only"),                      "astrometry_only") 
         seed_form.addRow(self.tr("Solver:"), self.cb_solver_pref)
@@ -6745,31 +6745,50 @@ class PlateSolverDialog(QDialog):
             print(f"[PlateSolver] quad status refresh failed: {e}")
 
     def _open_gaia_database(self):
-        from setiastro.saspro.gaia_database import GaiaDatabaseDialog
-        if getattr(self, "_gaia_db_window", None) and self._gaia_db_window.isVisible():
-            self._gaia_db_window.raise_()
-            self._gaia_db_window.activateWindow()
-            return
-        self._gaia_db_window = GaiaDatabaseDialog(parent=self)
-        try:
-            from setiastro.saspro.resources import gaia_path
-            self._gaia_db_window.setWindowIcon(QIcon(gaia_path))
-        except Exception:
-            pass
-
-        def _gone(*_):
-            # Layers are usually built from inside that dialog, so the count
-            # on this one is stale the moment it closes. Clear the handle and
-            # repaint together.
-            self._gaia_db_window = None
-            self._refresh_quad_status()
-
-        for _sig in ("destroyed", "finished"):
+        # The main window's Gaia Library, not a child of this dialog: this one
+        # is WA_DeleteOnClose, and deleting it took a child Gaia window with it
+        # -- no close event, so its downloads ran on into a dead window and
+        # crashed when they finished.
+        dlg = None
+        w = self.parentWidget()
+        while w is not None:
+            if callable(getattr(w, "_open_gaia_database", None)):
+                w._open_gaia_database()
+                dlg = getattr(w, "_gaia_db_window", None)
+                break
+            w = w.parentWidget()
+        if dlg is None:
+            # No main window above this one: a window of its own, as before.
+            if getattr(self, "_gaia_db_window", None) and self._gaia_db_window.isVisible():
+                self._gaia_db_window.raise_()
+                self._gaia_db_window.activateWindow()
+                return
+            from setiastro.saspro.gaia_database import GaiaDatabaseDialog
+            dlg = GaiaDatabaseDialog(parent=self)
             try:
-                getattr(self._gaia_db_window, _sig).connect(_gone)
+                from setiastro.saspro.resources import gaia_path
+                dlg.setWindowIcon(QIcon(gaia_path))
             except Exception:
                 pass
-        self._gaia_db_window.show()
+            dlg.show()
+        if dlg is getattr(self, "_gaia_db_window", None):
+            return                                    # hooked already
+        self._gaia_db_window = dlg
+        for _sig in ("destroyed", "finished"):
+            try:
+                getattr(dlg, _sig).connect(self._on_gaia_window_gone)
+            except Exception:
+                pass
+
+    def _on_gaia_window_gone(self, *_):
+        # Layers are usually built from inside that window, so the count on
+        # this one is stale the moment it closes. Clear the handle and repaint
+        # together. (The Gaia window can outlive this dialog now.)
+        from PyQt6 import sip
+        if sip.isdeleted(self):
+            return
+        self._gaia_db_window = None
+        self._refresh_quad_status()
 
     def current_preset(self) -> dict:
         idx = self.cb_seed_mode.currentIndex()
@@ -7087,7 +7106,7 @@ class PlateSolverDialog(QDialog):
         from setiastro.saspro.widgets.action_prompt import Action, ask_action
         use_all = Action(
             "all", self.tr("Use All Solvers"), "neutral",
-            self.tr("Switches Solver to Gaia DR3 → ASTAP → Astrometry.net and "
+            self.tr("Switches Solver to Gaia → ASTAP → Astrometry.net and "
                     "starts the solve. Solvers that are not set up are skipped."))
         if pref == "astap_only":
             self.status.setText(self.tr("ASTAP path missing. Set Preferences → ASTAP executable."))
@@ -7109,7 +7128,7 @@ class PlateSolverDialog(QDialog):
         else:
             self.status.setText(self.tr("No Gaia catalog installed."))
             title = self.tr("No Gaia Catalog")
-            text = self.tr("In-House Gaia DR3 only is selected, but no Gaia "
+            text = self.tr("In-House Gaia only is selected, but no Gaia "
                            "catalog is installed.")
             fix = Action("gaia", self.tr("Open the Gaia Library"), "recommended",
                          self.tr("Download Gaia catalog tiers for the in-house "

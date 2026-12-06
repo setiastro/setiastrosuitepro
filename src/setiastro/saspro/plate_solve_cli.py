@@ -843,6 +843,8 @@ def _print_index_status() -> int:
 # ── entry point ─────────────────────────────────────────────────────────────
 
 def main(argv: list[str] | None = None) -> int:
+    from setiastro.saspro.cli import tolerant_console
+    tolerant_console()          # a redirected cp1252 console can't print σ
     ap = build_parser()
     args = ap.parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.json:

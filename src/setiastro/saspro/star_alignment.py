@@ -338,7 +338,7 @@ from setiastro.saspro.memory_utils import smart_zeros, should_use_memmap
 
 # I/O & stretch (same stack we used for Plate Solver)
 from setiastro.saspro.legacy.image_manager import (
-    load_image, save_image, _normalize_format,
+    load_image, save_image, _normalize_format, _apply_roworder_flip,
 )
 try:
     from setiastro.saspro.imageops.stretch import stretch_mono_image, stretch_color_image
@@ -736,9 +736,14 @@ def _wcs_pix_chain(ref_pix2world, tgt_wcs, xp, yp, tol_deg):
     pixel (astropy's iterative SIP inverse), then a forward round trip on the
     target WCS to catch diverged inverse solves. Returns (sx, sy, bad); bad
     marks non-finite results and round-trip errors above tol_deg.
+
+    quiet=True: astropy otherwise RAISES NoConvergence (not a warning) when
+    any point diverges, e.g. a high-order SIP from another solver in the
+    corners of a canvas box, which killed the whole build. Quiet, diverged
+    points come back finite but wrong, and the round trip flags them.
     """
     ra, dec = ref_pix2world(xp, yp, 0)
-    sx, sy = tgt_wcs.all_world2pix(ra, dec, 0)
+    sx, sy = tgt_wcs.all_world2pix(ra, dec, 0, quiet=True)
     fin = np.isfinite(sx) & np.isfinite(sy)
     ra2, dec2 = tgt_wcs.all_pix2world(np.where(fin, sx, 0.0),
                                       np.where(fin, sy, 0.0), 0)
@@ -1430,11 +1435,127 @@ def _write_view_to_fits(doc, img, out_path: str) -> None:
         hdr = _coerce_to_fits_header(raw_hdr)
     except Exception:
         hdr = None
+    hdr = _top_down_header_for_spill(hdr)
 
     hdu = fits.PrimaryHDU(data=arr, header=hdr)
     # overwrite=True so a stale spill from a crashed previous run can't
     # block this write.
     hdu.writeto(out_path, overwrite=True)
+
+
+# ---------------------------------------------------------------------------
+# Row order of the files the Star Registration window hands its threads
+# ---------------------------------------------------------------------------
+# load_image turns a BOTTOM-UP FITS top-down (image_manager._apply_roworder_flip:
+# ROWORDER='BOTTOM-UP', or no ROWORDER and a Siril/IRIS writer stamp). The
+# Stellar thread loads its REFERENCE that way, but its workers read every
+# TARGET raw (see _hwc_from_fits_data), so a bottom-up target was matched
+# upside down against a top-down reference. The workers are shared with the
+# Stacking Suite and Dither Analysis, whose inputs are SASpro's own top-down
+# intermediates, so the window fixes this on its side: a bottom-up FITS target
+# goes to the workers as a top-down temp copy (_write_top_down_copy), and a
+# temp FITS of pixels already top-down in memory never carries a header that
+# would make load_image flip it again (_top_down_header_for_spill).
+
+_ROWORDER_PROBE = np.array([[0.0], [1.0]], dtype=np.float32)
+
+
+def _header_loads_flipped(hdr) -> bool:
+    """Would load_image flip a FITS with this header? Asked, not reimplemented.
+
+    Runs the real _apply_roworder_flip over a two-row sentinel (the same probe
+    as blink_fast_read._needs_vertical_flip), so the ROWORDER rule and the
+    Siril/IRIS writer-stamp inference stay in image_manager alone.
+    """
+    if not isinstance(hdr, Header):
+        return False
+    try:
+        probe, _ = _apply_roworder_flip(_ROWORDER_PROBE.copy(), hdr.copy())
+        return bool(probe[0, 0] == 1.0)
+    except Exception:
+        return False
+
+
+def _top_down_header_for_spill(hdr):
+    """The header to write beside pixels that are already top-down.
+
+    A document's image is top-down in memory whatever its file was. If its
+    header still says BOTTOM-UP -- or has no ROWORDER and a Siril stamp --
+    load_image would flip the temp file on the way back in: the WCS methods
+    read targets that way, the Stellar method reads its reference that way,
+    and aligned results are read back that way. Retag those as TOP-DOWN.
+    Every other header is returned unchanged (same object).
+    """
+    if not _header_loads_flipped(hdr):
+        return hdr
+    out = hdr.copy()
+    out["ROWORDER"] = ("TOP-DOWN", "Row order of the pixels in this file")
+    return out
+
+
+def _fits_loads_flipped(path: str) -> bool:
+    """True when load_image would flip this FITS file and the registration
+    workers, which read hdul[0] raw, would not."""
+    try:
+        with fits.open(path, memmap=True) as hdul:
+            hdr = hdul[0].header
+            if int(hdr.get("NAXIS", 0) or 0) < 2:
+                return False        # no image in the primary HDU: workers can't read it anyway
+            return _header_loads_flipped(hdr)
+    except Exception:
+        return False
+
+
+def _write_top_down_copy(src_path: str, out_path: str) -> bool:
+    """Write a BOTTOM-UP FITS as the top-down file load_image would make of it.
+
+    The pixels keep the dtype and values the workers would have read from the
+    source (raw, with only astropy's BZERO/BSCALE scaling), in the same
+    channel layout, with the rows reversed along the axis load_image reverses.
+    The header gets exactly load_image's treatment: WCS flipped and ROWORDER
+    set to TOP-DOWN with the comment that lets a later document save write it
+    back BOTTOM-UP. So the workers, the reference loader and anything reading
+    the aligned output all see the same orientation as SASpro's own viewer.
+
+    Returns False when the source has no image the workers could use.
+    """
+    with _open_frame_fits(src_path) as hdul:
+        raw = hdul[0].data
+        if raw is None:
+            return False
+        data = np.array(raw, copy=True)
+        hdr = hdul[0].header.copy()
+
+    # Same layout rule as _hwc_from_fits_data / load_image: squeeze, then a
+    # leading 3 with both other axes > 1 is channels-first.
+    a = np.squeeze(data) if data.ndim > 2 else data
+    if a.ndim == 2:
+        h_axis = 0
+    elif a.ndim == 3 and a.shape[0] == 3 and a.shape[1] > 1 and a.shape[2] > 1:
+        h_axis = 1
+    elif a.ndim == 3:
+        h_axis = 0
+    else:
+        return False
+
+    # load_image's own retag, on a stand-in of the right height (CRPIX2 is
+    # reflected about it). The stand-in also confirms it really flipped.
+    rows = np.zeros((a.shape[h_axis], 1), dtype=np.float32)
+    rows[-1, 0] = 1.0
+    rows, hdr = _apply_roworder_flip(rows, hdr)
+    if rows[0, 0] != 1.0:
+        return False
+    flipped = np.ascontiguousarray(np.flip(a, axis=h_axis))
+
+    # The values are already scaled; astropy adds its own BZERO back for
+    # unsigned integers on write. Checksums no longer match the pixels.
+    for k in ("BZERO", "BSCALE", "CHECKSUM", "DATASUM"):
+        hdr.remove(k, ignore_missing=True, remove_all=True)
+    if flipped.dtype.kind == "f":
+        hdr.remove("BLANK", ignore_missing=True, remove_all=True)
+
+    fits.PrimaryHDU(data=flipped, header=hdr).writeto(out_path, overwrite=True)
+    return True
 
 
 def _active_doc_from_parent(parent) -> object | None:
@@ -1931,6 +2052,26 @@ class StellarAlignmentDialog(QDialog):
 
         # populate combos initially
         self._populate_view_combos()
+
+        # A view's ⧉ tab dropped on either list picks that image there. A view
+        # opened after the lists were filled refills both first; the refill
+        # keeps the other list's pick, which a plain Refresh would reset.
+        from setiastro.saspro.view_drop import install_combo_view_drop
+
+        def _refill_keeping_picks():
+            picks = [(c, c.currentData()) for c in (self.source_view_combo, self.target_view_combo)]
+            self._populate_view_combos()
+            for c, d in picks:
+                for i in range(c.count()):
+                    if d is not None and c.itemData(i) is d:
+                        c.setCurrentIndex(i)
+                        break
+
+        # dropping a view means use it, as choosing a file ticks From File
+        for _cmb, _radio in ((self.source_view_combo, self.source_from_view_radio),
+                             (self.target_view_combo, self.target_from_view_radio)):
+            install_combo_view_drop(_cmb, repopulate=_refill_keeping_picks,
+                                    on_selected=lambda _i, _dv, r=_radio: r.setChecked(True))
 
     def _collect_preset_for_grip(self) -> dict:
         """
@@ -7816,12 +7957,21 @@ class StarRegistrationWindow(QWidget):
         # their own format out: {spill_path_normcased: {"src_path", "stem",
         # "fmt", "bit_depth", "is_mono", "image_meta", "spill_path"}}.
         self._file_spill_by_input: dict[str, dict] = {}
+        # BOTTOM-UP FITS targets of a Stellar run and their top-down temp
+        # copies in the same scratch dir: {source_normcased: copy_path}.
+        # Nothing is routed back -- the aligned output is already the file
+        # the user wants -- but a reference that is one of them has to be
+        # handed over as its copy too (start_registration).
+        self._bottom_up_spill_for: dict[str, str] = {}
         # True while the current run's output_directory is the view-spill
         # scratch dir (no file targets at all). Lets registration_finished
         # drop the whole dir without worrying about user files.
         self._output_dir_is_scratch: bool = False
         self.output_directory = None
         self.thread = None
+        # registration_finished has run for the current thread; its run() may
+        # still be tidying up (see _registration_busy).
+        self._run_reported = True
         self.parent_window = parent
         self.setWindowFlag(Qt.WindowType.Window, True)
         import platform
@@ -7907,6 +8057,17 @@ class StarRegistrationWindow(QWidget):
             self.tree_widget.setColumnWidth(1, 60)
         except Exception:
             pass
+
+        # A view's ⧉ tab dropped on the reference row does what From View…
+        # does with that pick; dropped on the target list or From Views…, it
+        # adds that view as From Views… would (a view already listed is
+        # refused, as the chooser greys it out).
+        from setiastro.saspro.view_drop import install_view_drop
+        for _w in (self.ref_path_label, self.select_ref_view_button):
+            install_view_drop(_w, lambda dv: self._use_reference_view(dv.proxy))
+        for _w in (self.tree_widget, self.add_views_button):
+            install_view_drop(_w, lambda dv: self._add_view_target(dv.proxy),
+                              accept=lambda dv: not self._view_target_listed(dv.proxy))
 
         tree_buttons_layout = QHBoxLayout()
         self.remove_selected_button = QPushButton(self.tr("Remove Selected"))
@@ -8418,7 +8579,11 @@ class StarRegistrationWindow(QWidget):
         doc = it.data(Qt.ItemDataRole.UserRole)
         if doc is None:
             return
+        self._use_reference_view(doc)
 
+    def _use_reference_view(self, doc):
+        """Make an open view the reference: what From View… does with the
+        pick, and what a view's ⧉ tab dropped on the reference row does."""
         title = _fmt_doc_title(doc)
         self.reference_image_path = "__VIEW__"
         self._reference_doc = doc
@@ -8828,19 +8993,34 @@ class StarRegistrationWindow(QWidget):
             doc = item.data(Qt.ItemDataRole.UserRole)
             if doc is None or id(doc) in already:
                 continue
-            title = _fmt_doc_title(doc)
-            self.files_to_align.append({
-                "kind": "view",
-                "doc": doc,
-                "title": title,
-            })
-            # Row label shows the view name, column 1 is a "View" badge so
-            # mixed lists (files + views) stay unambiguous at a glance.
-            tree_item = QTreeWidgetItem([title, self.tr("View")])
-            tree_item.setToolTip(0, self.tr("Open view: {0} "
-                                            "(pixels taken from the live doc at run time)").format(title))
-            self.tree_widget.addTopLevelItem(tree_item)
+            self._add_view_target(doc)
         self._refresh_view_output_group()
+
+    def _view_target_listed(self, doc) -> bool:
+        """True if this doc is already a view target (matched by identity)."""
+        return any(isinstance(e, dict) and e.get("kind") == "view" and e.get("doc") is doc
+                   for e in self.files_to_align)
+
+    def _add_view_target(self, doc) -> bool:
+        """Append an open view as a target: what From Views… does with each
+        pick, and what a view's ⧉ tab dropped on the target list does.
+        Returns True if a new row was added."""
+        if doc is None or self._view_target_listed(doc):
+            return False
+        title = _fmt_doc_title(doc)
+        self.files_to_align.append({
+            "kind": "view",
+            "doc": doc,
+            "title": title,
+        })
+        # Row label shows the view name, column 1 is a "View" badge so
+        # mixed lists (files + views) stay unambiguous at a glance.
+        tree_item = QTreeWidgetItem([title, self.tr("View")])
+        tree_item.setToolTip(0, self.tr("Open view: {0} "
+                                        "(pixels taken from the live doc at run time)").format(title))
+        self.tree_widget.addTopLevelItem(tree_item)
+        self._refresh_view_output_group()
+        return True
 
     def _enumerate_open_docs(self) -> list[tuple[str, object]]:
         """
@@ -8903,7 +9083,39 @@ class StarRegistrationWindow(QWidget):
             "for images open in SASpro."))
 
     # Start/finish
+    def _registration_busy(self) -> bool:
+        """True while this window's registration thread is running.
+
+        Once registration_finished has run, the thread only has its own
+        cleanup left (closing its worker pool, removing a temp folder), so
+        wait for that rather than turn the user away.
+        """
+        t = getattr(self, "thread", None)
+        try:
+            if t is None or not t.isRunning():
+                return False
+            if self._run_reported:
+                t.wait(10000)
+                return t.isRunning()
+        except RuntimeError:
+            return False
+        return True
+
+    def closeEvent(self, event):
+        # The thread reports back to this window and the window owns the temp
+        # files it reads; closing mid-run deleted both under it.
+        if self._registration_busy():
+            event.ignore()
+            QMessageBox.information(
+                self, self.tr("Star Registration"),
+                self.tr("Registration is still running. You can close this window "
+                        "when it finishes."))
+            return
+        super().closeEvent(event)
+
     def start_registration(self):
+        if self._registration_busy():
+            return
         if not self.reference_image_path:
             self._point_at_reference_buttons()
             return
@@ -8964,6 +9176,14 @@ class StarRegistrationWindow(QWidget):
                 )
                 self._cleanup_view_spill()
                 return
+        elif isinstance(effective_reference, str) and self._bottom_up_spill_for:
+            # A reference that is also a BOTTOM-UP target goes over as the
+            # same top-down copy (load_image reads both alike), so the thread
+            # still recognises it among its targets and marks its output
+            # SAS_REF.
+            effective_reference = self._bottom_up_spill_for.get(
+                os.path.normcase(os.path.normpath(effective_reference)),
+                effective_reference)
 
         # Pick the output directory the thread will use. For a view-only
         # run we hand it the scratch dir — the aligned FITS land there,
@@ -9018,12 +9238,65 @@ class StarRegistrationWindow(QWidget):
             )
         self.thread.progress_update.connect(self._enqueue_progress)
         self.thread.registration_complete.connect(self.registration_finished)
+        # Backstop: a run that ends without reporting must not leave Start dead.
+        self.thread.finished.connect(self._on_thread_finished)
+        self._run_reported = False
+        self.start_button.setEnabled(False)
         self.thread.start()
 
     def update_progress(self, message):
         self.progress_label.setText(self.tr("Status: {0}").format(message))
 
+    def _on_thread_finished(self):
+        t = self.thread
+        try:
+            if t is not None and t.isRunning():
+                return          # an older run's signal; a newer run is going
+        except RuntimeError:
+            pass
+        self.start_button.setEnabled(True)
+
+    def _aligned_target_count(self) -> tuple[int, int]:
+        """(targets with an aligned output, targets) for the run that just
+        reported. Same test as the Stellar thread's own summary: a target
+        counts once its entry points at a file other than itself that exists.
+        Both threads keep file_key_to_current_path that way."""
+        t = self.thread
+        files = list(getattr(t, "original_files", None) or [])
+        mapping = dict(getattr(t, "file_key_to_current_path", None) or {})
+        ok = 0
+        for f in files:
+            k = os.path.normpath(f)
+            cur = mapping.get(k, k)
+            if os.path.normpath(cur) != k and os.path.exists(cur):
+                ok += 1
+        return ok, len(files)
+
     def registration_finished(self, success, message):
+        self._run_reported = True
+        self.start_button.setEnabled(True)
+
+        # The threads report a run as complete however many frames made it,
+        # "Valid frames: 0/12" included. With nothing written that is a
+        # failure, and saying so beats a green "complete" over an empty folder.
+        if success:
+            try:
+                n_ok, n_all = self._aligned_target_count()
+            except Exception:
+                n_ok, n_all = 1, 1
+            if n_all and n_ok == 0:
+                success = False
+                if isinstance(self.thread, WCSRegistrationThread):
+                    message = self.tr(
+                        "None of the {0} target(s) could be aligned to the reference, so "
+                        "nothing was written. The WCS methods place each target by its "
+                        "plate solution and skip targets that have none.").format(n_all)
+                else:
+                    message = self.tr(
+                        "None of the {0} target(s) could be aligned to the reference, so "
+                        "nothing was written. Check that the reference shows the same part "
+                        "of the sky as the targets.").format(n_all)
+
         # On success, route any view-sourced aligned outputs back into
         # SASpro documents BEFORE cleaning the spill scratch. The user
         # explicitly asked for no "final files" to be left behind for
@@ -9156,7 +9429,10 @@ class StarRegistrationWindow(QWidget):
                              as alignment failures, even though the Add
                              Files dialog offers those extensions
 
-        FITS file entries pass through untouched.
+        FITS file entries pass through untouched, except for the Stellar
+        method a FITS that load_image would flip (BOTTOM-UP): its workers
+        read targets raw, so it gets a top-down temp copy, recorded in
+        self._bottom_up_spill_for (source -> copy). See _write_top_down_copy.
 
         Also populates self._view_spill_by_input (spill path -> source doc)
         and self._file_spill_by_input (spill path -> what to convert the
@@ -9168,6 +9444,7 @@ class StarRegistrationWindow(QWidget):
         resolved: list[str] = []
         self._view_spill_by_input = {}
         self._file_spill_by_input = {}
+        self._bottom_up_spill_for = {}
         view_entries = [e for e in self.files_to_align
                         if isinstance(e, dict) and e.get("kind") == "view"]
         convert_entries = [e for e in self.files_to_align
@@ -9177,10 +9454,19 @@ class StarRegistrationWindow(QWidget):
             # One scratch dir per run so cleanup is a single rmtree.
             self._view_spill_dir = tempfile.mkdtemp(prefix="sas_reg_views_")
 
+        # The WCS methods read targets with load_image, which already turns
+        # them top-down; only the Stellar workers read them raw.
+        stellar = self._current_method() == "stellar"
+
         for entry in self.files_to_align:
             if isinstance(entry, str):
                 if _is_worker_readable_fits(entry):
-                    resolved.append(entry)
+                    if stellar and _fits_loads_flipped(entry):
+                        spilled = self._spill_bottom_up_fits(entry)
+                        if spilled:
+                            resolved.append(spilled)
+                    else:
+                        resolved.append(entry)
                 else:
                     spilled = self._spill_file_to_fits(entry)
                     if spilled:
@@ -9234,6 +9520,34 @@ class StarRegistrationWindow(QWidget):
 
         return resolved
 
+    def _spill_bottom_up_fits(self, src_path: str) -> str | None:
+        """Top-down temp copy of one BOTTOM-UP FITS target, for the Stellar
+        workers. Returns its path, or None (with a note) to skip the target:
+        registering it raw would match it upside down.
+
+        Each copy gets its own subfolder and keeps the source's file name, so
+        the aligned output is named exactly as it would have been.
+        """
+        base = os.path.basename(src_path)
+        if self._view_spill_dir is None:
+            self._view_spill_dir = tempfile.mkdtemp(prefix="sas_reg_views_")
+        sub = os.path.join(self._view_spill_dir, f"bottom_up_{len(self._bottom_up_spill_for)}")
+        candidate = os.path.join(sub, base)
+        self.progress_label.setText(
+            self.tr("Status: Preparing {0} (BOTTOM-UP FITS)…").format(base))
+        self.progress_label.repaint()
+        try:
+            os.makedirs(sub, exist_ok=True)
+            if not _write_top_down_copy(src_path, candidate):
+                raise RuntimeError(self.tr("no image in the primary HDU"))
+        except Exception as e:
+            self._enqueue_progress(
+                self.tr("Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: "
+                        "{1}; skipping.").format(base, e))
+            return None
+        self._bottom_up_spill_for[os.path.normcase(os.path.normpath(src_path))] = candidate
+        return candidate
+
     def _spill_file_to_fits(self, src_path: str) -> str | None:
         """
         Convert one non-FITS target to a temp float32 FITS the workers can
@@ -9282,7 +9596,9 @@ class StarRegistrationWindow(QWidget):
                 filename=candidate,
                 original_format="fits",
                 bit_depth="32-bit floating point",
-                original_header=hdr,
+                # TIFF/XISF load as they are; a ROWORDER card copied in from
+                # an earlier FITS must not flip the temp copy on reading.
+                original_header=_top_down_header_for_spill(hdr),
                 is_mono=bool(is_mono),
             )
         except Exception as e:
@@ -9566,6 +9882,7 @@ class StarRegistrationWindow(QWidget):
         self._view_spill_dir = None
         self._view_spill_by_input = {}
         self._file_spill_by_input = {}
+        self._bottom_up_spill_for = {}
         self._output_dir_is_scratch = False
         if not d:
             return

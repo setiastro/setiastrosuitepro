@@ -48,7 +48,7 @@ p { margin: 6px 0; }
 <p>Two paths in:</p>
 <ul>
 <li><b>Load Image File</b> — standard file dialog. FITS, XISF, TIFF, PNG, JPG all supported.</li>
-<li><b>Load from View ▾</b> — pick any image already open elsewhere in SASpro. The dropdown lists every active document by title; selecting one brings its pixels and metadata into WIMI without a disk round-trip.</li>
+<li><b>Load from View ▾</b> — pick any image already open elsewhere in SASpro. The dropdown lists every active document by title; selecting one brings its pixels and metadata into WIMI without a disk round-trip. You can also drag an image's &#x29C9; tab onto Load from View or onto the main preview.</li>
 </ul>
 <p>WIMI looks for a WCS solution in this order: (1) <code>wcs_header</code> in the document metadata if a solver has already written one; (2) <code>original_header</code> if it contains valid WCS keywords; (3) for XISF files, a reconstructed FITS header built from the <code>FITSKeywords</code> and <code>LinearTransformationMatrix</code> blocks; (4) finally — auto-solve via the shared plate solver (ASTAP first with any seed data, then Astrometry.net blind). The Force Blind Solve button in Settings always does step 4 regardless.</p>
 

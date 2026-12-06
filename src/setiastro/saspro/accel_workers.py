@@ -44,3 +44,34 @@ class AccelInstallWorker(QObject):
         else:
             _LOG.info("Hardware Acceleration install result: %s", msg)
             self.finished.emit(False, msg or "Installation failed.")
+
+
+class RuntimeMoveWorker(QObject):
+    """Copy step of moving the GPU runtime (Settings, Hardware Acceleration,
+    Change Folder…): copies and checks; the old runtime stays in use until
+    SASpro restarts, and is deleted on the start after that."""
+    progress = pyqtSignal(str)
+    finished = pyqtSignal(bool, str)
+
+    def __init__(self, old_base: str, new_base: str):
+        super().__init__()
+        self.old_base = old_base
+        self.new_base = new_base
+
+    def _log(self, msg):
+        _LOG.info("%s", msg)
+        self.progress.emit(msg)
+
+    def run(self):
+        from setiastro.saspro.data_locations import copy_runtime
+        try:
+            nbytes = copy_runtime(
+                self.old_base, self.new_base, progress_cb=self._log,
+                should_cancel=lambda: QThread.currentThread().isInterruptionRequested(),
+            )
+        except Exception as e:
+            _LOG.info("Runtime move from %s to %s failed: %s", self.old_base, self.new_base, e)
+            self.finished.emit(False, str(e) or "The copy failed.")
+            return
+        _LOG.info("Runtime copied from %s to %s (%d bytes)", self.old_base, self.new_base, nbytes)
+        self.finished.emit(True, "")

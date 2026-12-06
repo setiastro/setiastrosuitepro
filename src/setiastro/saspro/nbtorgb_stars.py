@@ -25,6 +25,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.thread_keeper import start_owned_thread
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_view_drop
 
 # Optional: your stretch helpers (only used if you’d like to pre-stretch inputs)
 # from imageops.stretch import stretch_mono_image, stretch_color_image
@@ -297,6 +298,14 @@ class NBtoRGBStars(QWidget):
                          (self.btn_osc, self.lbl_osc)):
             left.addWidget(btn); left.addWidget(lab)
 
+        # A view's ⧉ tab dropped on a slot's button or label loads it there, as From View does
+        for which, btn, lab in (("Ha", self.btn_ha, self.lbl_ha),
+                                ("OIII", self.btn_oiii, self.lbl_oiii),
+                                ("SII", self.btn_sii, self.lbl_sii),
+                                ("OSC", self.btn_osc, self.lbl_osc)):
+            for w in (btn, lab):
+                install_view_drop(w, lambda dv, which=which: self._on_view_dropped(which, dv))
+
         # Ratio (Ha to OIII)
         row = QHBoxLayout()
         self.lbl_ratio = QLabel(self.tr("Ha:OIII ratio = {0:.2f}").format(0.30))
@@ -507,6 +516,11 @@ class NBtoRGBStars(QWidget):
         # getItem returns the item's text: match it by position in the list.
         out = self._load_from_file(which) if src == sources[1] else self._load_from_view(which)
         if out is None: return
+        self._store_channel(which, out)
+
+    def _store_channel(self, which: str, out):
+        """Keep a loaded image as input `which`: the part of a Load after the source
+        was chosen, shared by the Load buttons and a dropped view."""
         img, header, bit_depth, is_mono, path, label = out
 
         # Normalize to floats in [0,1]; collapse mono to 2D; ensure OSC is RGB
@@ -549,7 +563,10 @@ class NBtoRGBStars(QWidget):
         sub = dict(views)[choice]          # QMdiSubWindow
         view = sub.widget()                # ImageSubWindow
         doc = getattr(view, "document", None)
+        return self._read_view(doc, choice)
 
+    def _read_view(self, doc, choice):
+        """From View's load tuple for a view's document; `choice` is its name in the list."""
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected view has no image."))
             return None
@@ -570,6 +587,21 @@ class NBtoRGBStars(QWidget):
         if img is None:
             QMessageBox.critical(self, self.tr("Load Error"), self.tr("Could not load {0}").format(os.path.basename(path))); return None
         return img, header, bit_depth, is_mono, path, self.tr("From File: {0}").format(os.path.basename(path))
+
+    def _on_view_dropped(self, which: str, dv):
+        """A view's ⧉ tab dropped on a slot: load it as picking it under From View would,
+        named as the view list names it."""
+        choice = dv.title
+        for title, sub in self._list_open_views():
+            try:
+                if dv.view is not None and sub.widget() is dv.view:
+                    choice = title
+                    break
+            except Exception:
+                continue
+        out = self._read_view(dv.proxy, choice)
+        if out is not None:
+            self._store_channel(which, out)
 
     # ---------- combine / preview ----------
     def _preview_combine(self):

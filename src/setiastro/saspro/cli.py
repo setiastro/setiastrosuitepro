@@ -98,7 +98,7 @@ USAGE
   setiastrosuitepro --run-script SCRIPT.py   run a script in the SASpro that is open
 
 COMMANDS
-  solve        Plate-solve images. In-house Gaia DR3 solver (blind or seeded),
+  solve        Plate-solve images. In-house Gaia solver (blind or seeded),
                falling back to ASTAP and Astrometry.net. Blind solving needs no
                coordinates at all \u2014 it identifies the field from the star
                pattern using a quad index built from your local Gaia data.
@@ -574,8 +574,25 @@ def _help_for(rest: list[str]) -> int:
     return 2
 
 
+def tolerant_console() -> None:
+    """Never let a print fail on an encoding.
+
+    Redirected to a file or a pipe on Windows, stdout encodes in the ANSI code
+    page (cp1252), which has no σ, → or ✓: printing one raised
+    UnicodeEncodeError, and inside the Gaia solver's try block that came back
+    as "star detection failed". Keep the encoding; escape what it can't hold.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if stream is not None and hasattr(stream, "reconfigure"):
+                stream.reconfigure(errors="backslashreplace")
+        except Exception:
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    tolerant_console()
 
     # Same trust-store bootstrap the GUI entry does, because the headless
     # paths reach the network too (plate solving, catalogue pulls). Cheap,

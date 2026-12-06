@@ -5283,6 +5283,14 @@ Zana ulizoongeza zitaondolewa, ulizoondoa zitarudi, na mpangilio utakuwa wa chag
       <source>Loading project: image {0} of {1}</source>
       <translation>Inapakia mradi: picha {0} kati ya {1}</translation>
     </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Picha ambayo kidirisha hiki kilikuwa kinatumia imefungwa. Endesha 'Unganisha Tena Luminance' tena.</translation>
+    </message>
+    <message>
+      <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
+      <translation>Chanzo A ni onyesho la awali la picha ya mono na Chanzo B ni ya rangi, kwa hivyo matokeo ni ya rangi na hayawezi kurudi kwenye onyesho la awali. Dondosha preset kwenye picha kamili badala yake.</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11211,6 +11219,14 @@ yaliyopunguzwa ukubwa, kwa hivyo unachokiona ndicho Apply itahifadhi.</translati
       <source>Drag a toolbar button onto a view</source>
       <translation>Buruta kitufe cha upau wa zana hadi kwenye mwonekano</translation>
     </message>
+    <message>
+      <source>Drag the ⧉ tab onto a tool's image field</source>
+      <translation>Buruta kichupo cha ⧉ kwenye sehemu ya picha ya zana</translation>
+    </message>
+    <message>
+      <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
+      <translation>Tumia picha hii hapo (chaneli, nafasi, picha ya marejeleo au orodha ya paneli)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -12326,6 +12342,14 @@ Chochote kinachobaki angavu baada ya hili ni line emission, si continuum.</trans
     <message>
       <source>Open what is shown here as a new image window.</source>
       <translation>Fungua kinachoonyeshwa hapa kama dirisha jipya la picha.</translation>
+    </message>
+    <message>
+      <source>No HaO3 (starless)</source>
+      <translation>Hakuna HaO3 (isiyo na nyota)</translation>
+    </message>
+    <message>
+      <source>No S2O3 (starless)</source>
+      <translation>Hakuna S2O3 (isiyo na nyota)</translation>
     </message>
   </context>
   <context>
@@ -17151,6 +17175,158 @@ spana na upime tena.</translation>
       <source>Not transformed: {0}</source>
       <translation>Haijabadilishwa: {0}</translation>
     </message>
+    <message>
+      <source>{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.</source>
+      <translation>{0} imeachwa kama {1}: kwenye nyota {2} za ulinganisho zilizo karibu zaidi na lengo kwa mwangaza na rangi, zilizoachwa nje ya ufaaji, ubadilishaji ulitoa {3:.3f} mag RMS kwa kila fremu dhidi ya {4:.3f} bila kubadilisha.</translation>
+    </message>
+    <message>
+      <source>{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.</source>
+      <translation>{0} imekaguliwa kwenye nyota {1} za ulinganisho zilizo karibu zaidi na lengo kwa mwangaza na rangi, zilizoachwa nje ya ufaaji: {2:.3f} mag RMS kwa kila fremu ikibadilishwa, {3:.3f} bila kubadilisha.</translation>
+    </message>
+    <message>
+      <source>{0}: too few comparison stars ({1}) to check the transformation on held-out stars.</source>
+      <translation>{0}: nyota za ulinganisho ni chache mno ({1}) kukagua ubadilishaji kwenye nyota zilizoachwa nje ya ufaaji.</translation>
+    </message>
+    <message>
+      <source>The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.</source>
+      <translation>Rangi za kamera zimebanwa ({0} = {1:.1f}; mfumo unaolingana vizuri uko karibu na 1), kwa hivyo kipengele cha rangi huzidisha kelele ya kila fremu. Kwenye kihisi cha rangi mara nyingi hii ni mwanga wa karibu na infraredi unaofika kila chaneli; kichujio cha UV/IR-cut kwa kawaida husaidia.</translation>
+    </message>
+    <message>
+      <source>Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.</source>
+      <translation>Haijabadilishwa: kwenye nyota za ulinganisho zilizoachwa nje ya ufaaji, kubadilisha kulikuwa kubaya zaidi kuliko kuacha bendi kama zilivyopimwa kwenye lengo hili.</translation>
+    </message>
+    <message>
+      <source>tri-color green (DSLR / OSC)</source>
+      <translation>kijani cha rangi tatu (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color blue (DSLR / OSC)</source>
+      <translation>bluu ya rangi tatu (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color red (DSLR / OSC)</source>
+      <translation>nyekundu ya rangi tatu (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), V comparison magnitudes</source>
+      <translation>wazi (bila kichujio), magnitude za ulinganisho za V</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), R comparison magnitudes</source>
+      <translation>wazi (bila kichujio), magnitude za ulinganisho za R</translation>
+    </message>
+    <message>
+      <source>clear with a blue-blocking filter</source>
+      <translation>wazi na kichujio kinachozuia bluu</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta wide</source>
+      <translation>Strömgren H-beta pana</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta narrow</source>
+      <translation>Strömgren H-beta nyembamba</translation>
+    </message>
+    <message>
+      <source>near-infrared {0} µm</source>
+      <translation>karibu na infraredi {0} µm</translation>
+    </message>
+    <message>
+      <source>H-alpha continuum</source>
+      <translation>mwendelezo wa H-alpha</translation>
+    </message>
+    <message>
+      <source>other</source>
+      <translation>nyingine</translation>
+    </message>
+    <message>
+      <source>AAVSO filter code for this dataset (R and I are Cousins):</source>
+      <translation>Msimbo wa kichujio wa AAVSO kwa data hii (R na I ni Cousins):</translation>
+    </message>
+    <message>
+      <source>Bayer (OSC) frames:</source>
+      <translation>Fremu za Bayer (OSC):</translation>
+    </message>
+    <message>
+      <source>Bayer Frames</source>
+      <translation>Fremu za Bayer</translation>
+    </message>
+    <message>
+      <source>Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.</source>
+      <translation>Fremu za Bayer hufanyiwa calibration kabla ya kufanyiwa debayer, kwa hivyo masters lazima ziwe masters ghafi (Bayer) za ukubwa kamili kutoka kamera ileile.</translation>
+    </message>
+    <message>
+      <source>Calibrating the Bayer frames before debayering: loading them again…</source>
+      <translation>Inafanya calibration ya fremu za Bayer kabla ya debayer: inazipakia tena…</translation>
+    </message>
+    <message>
+      <source>Debayer method:</source>
+      <translation>Mbinu ya debayer:</translation>
+    </message>
+    <message>
+      <source>Debayer on load (color)</source>
+      <translation>Debayer wakati wa kupakia (rangi)</translation>
+    </message>
+    <message>
+      <source>Debayering {0} ({1}).</source>
+      <translation>Inafanya debayer {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Measure as mono</source>
+      <translation>Pima kama mono</translation>
+    </message>
+    <message>
+      <source>Raw frames from a color camera (OSC or DSLR), one color per pixel.
+
+Debayer on load: each frame is debayered as it loads, so R, G and B
+are measured separately. The multi-band and transformed B, V, R AAVSO
+exports need this. The frames take three times the memory and disk.
+
+Measure as mono: the mosaic is binned by an even factor and measured
+as one band, with no color.
+
+Frames that are already RGB are measured in color either way.
+Fujifilm X-Trans RAW files are measured as mono.  Applies when
+frames are next loaded.</source>
+      <translation>Fremu ghafi kutoka kamera ya rangi (OSC au DSLR), rangi moja kwa kila pikseli.
+
+Debayer wakati wa kupakia: kila fremu hufanyiwa debayer inapopakiwa, kwa hivyo R, G na B
+hupimwa kando. Uhamishaji wa AAVSO wa bendi nyingi na wa B, V, R uliobadilishwa
+unahitaji hili. Fremu huchukua kumbukumbu na diski mara tatu zaidi.
+
+Pima kama mono: mosaic hufanyiwa binning kwa kizidishi shufwa na hupimwa
+kama bendi moja, bila rangi.
+
+Fremu ambazo tayari ni RGB hupimwa kwa rangi kwa vyovyote vile.
+Faili za RAW za Fujifilm X-Trans hupimwa kama mono. Inatumika
+fremu zitakapopakiwa tena.</translation>
+    </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load. RCD is
+the default, as in the Debayer tool; Bilinear is the fastest.
+The frames are then binned like any other, so the method matters
+less here than for an image you will look at.</source>
+      <translation>Mbinu ya demosaic inayotumika fremu za Bayer zinapofanyiwa debayer wakati wa kupakia.
+RCD ni chaguo-msingi, kama kwenye zana ya Debayer; Bilinear ndiyo ya haraka zaidi.
+Kisha fremu hufanyiwa binning kama nyingine zote, kwa hivyo mbinu ina umuhimu
+mdogo hapa kuliko kwa picha utakayoitazama.</translation>
+    </message>
+    <message>
+      <source>The master dark is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Master dark haina ukubwa wa fremu {0} kati ya {1}, kwa hivyo haikutumika kwazo.</translation>
+    </message>
+    <message>
+      <source>The master flat is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Master flat haina ukubwa wa fremu {0} kati ya {1}, kwa hivyo haikutumika kwazo.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.</source>
+      <translation>Hakuna nafasi ya kutosha ya diski kwenye folda ya muda ili kuhifadhi fremu hizi {0} kwa rangi, kwa hivyo safari hii zinapimwa kama mono: hakuna photometry ya kila chaneli wala uhamishaji wa AAVSO wa bendi nyingi. Pakia fremu chache zaidi au ondoa faili ili kupata nafasi ya rangi.</translation>
+    </message>
+    <message>
+      <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
+      <translation>Fremu hizi za Bayer (OSC) zilipimwa kama mono. Kwa B, V na R, weka Fremu za Bayer (OSC) kuwa Debayer wakati wa kupakia kwenye mipangilio (kitufe cha spana) kisha uzipakie tena.</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21900,6 +22076,38 @@ Idondoshe moja kwa moja kwenye picha ili kuitumia bila dirisha.</translation>
       <source>Sky size of one pixel in arcseconds: 206.265 × pixel size in µm (× binning) ÷ focal length in mm. 3.76 µm at 530 mm gives 1.46. Used in Manual seed mode.</source>
       <translation>Ukubwa angani wa pixel moja katika arcseconds: 206.265 × ukubwa wa pixel katika µm (× binning) ÷ urefu wa focal katika mm. 3.76 µm kwa 530 mm hutoa 1.46. Hutumika katika hali ya seed ya Mwongozo.</translation>
     </message>
+    <message>
+      <source>In-house Gaia failed: {0}</source>
+      <translation>Gaia ya ndani imeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.</source>
+      <translation>Solve ya Gaia ya ndani imeshindwa. Mbadala wa ASTAP na Astrometry.net umezimwa.</translation>
+    </message>
+    <message>
+      <source>Status: Gaia solve failed and solver is set to Gaia only.</source>
+      <translation>Hali: Solve ya Gaia imeshindwa na solver imewekwa kuwa Gaia pekee.</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed. Trying Astrometry.net…</source>
+      <translation>Hali: Gaia ya ndani imeshindwa. Inajaribu Astrometry.net…</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed: {0}</source>
+      <translation>Hali: Gaia ya ndani imeshindwa: {0}</translation>
+    </message>
+    <message>
+      <source>Status: Solved via in-house Gaia.</source>
+      <translation>Hali: Imetatuliwa kupitia Gaia ya ndani.</translation>
+    </message>
+    <message>
+      <source>Status: Solver preference = In-House Gaia only…</source>
+      <translation>Hali: Upendeleo wa solver = Gaia ya Ndani pekee…</translation>
+    </message>
+    <message>
+      <source>Status: Trying in-house Gaia solver…</source>
+      <translation>Hali: Inajaribu solver ya ndani ya Gaia…</translation>
+    </message>
   </context>
   <context>
     <name>PlateSolverDialog</name>
@@ -22510,6 +22718,22 @@ Zima hili ili kurudi kwa blind solve ya ASTAP badala yake.</translation>
 blind-solve quad index from the data you already have.</source>
       <translation>Fungua Maktaba ya Ndani ya Gaia: pakua bendi za katalogi, na ujenge
 quad index ya blind-solve kutoka kwa data uliyonayo tayari.</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (zote)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Gaia ya Ndani pekee</translation>
+    </message>
+    <message>
+      <source>Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.</source>
+      <translation>Hubadilisha Solver kuwa Gaia → ASTAP → Astrometry.net na huanza solve. Solver ambazo hazijawekwa hurukwa.</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
+      <translation>Gaia ya Ndani pekee imechaguliwa, lakini hakuna katalogi ya Gaia iliyosakinishwa.</translation>
     </message>
   </context>
   <context>
@@ -25255,6 +25479,250 @@ Kwenye mifumo mingi ya Linux /tmp ni tmpfs (RAM). Miradi mikubwa basi itatumia R
     <message>
       <source>Installing again often fixes this. If it doesn't, update your graphics driver first.</source>
       <translation>Kusakinisha tena mara nyingi hurekebisha hili. Isiporekebisha, sasisha driver ya kadi yako ya michoro kwanza.</translation>
+    </message>
+    <message>
+      <source>AI Models Folder</source>
+      <translation>Folda ya Modeli za AI</translation>
+    </message>
+    <message>
+      <source>Hardware Acceleration Runtime</source>
+      <translation>Runtime ya Uharakishaji wa Vifaa</translation>
+    </message>
+    <message>
+      <source>Change Folder…</source>
+      <translation>Badilisha Folda…</translation>
+    </message>
+    <message>
+      <source>Use Default Folder</source>
+      <translation>Tumia Folda ya Chaguo-msingi</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime back to SASpro's own data folder.</source>
+      <translation>Rudisha runtime ya uharakishaji wa vifaa kwenye folda ya data ya SASpro yenyewe.</translation>
+    </message>
+    <message>
+      <source>Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.</source>
+      <translation>Weka modeli za AI kwenye folda nyingine, kwa mfano kwenye diski yenye nafasi zaidi, au tumia folda ambayo tayari inazo. Modeli zilizosakinishwa tayari zinaweza kuhamishiwa huko pia.</translation>
+    </message>
+    <message>
+      <source>Go back to keeping the AI models in SASpro's own data folder.</source>
+      <translation>Rudi kuweka modeli za AI kwenye folda ya data ya SASpro yenyewe.</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the AI Models</source>
+      <translation>Chagua Folda ya Modeli za AI</translation>
+    </message>
+    <message>
+      <source>The models already installed can move to the new folder too, so they are not kept twice.</source>
+      <translation>Modeli zilizosakinishwa tayari zinaweza kuhamishiwa kwenye folda mpya pia, ili zisihifadhiwe mara mbili.</translation>
+    </message>
+    <message>
+      <source>Moving AI Models</source>
+      <translation>Inahamisha Modeli za AI</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the Hardware Acceleration Runtime</source>
+      <translation>Chagua Folda ya Runtime ya Uharakishaji wa Vifaa</translation>
+    </message>
+    <message>
+      <source>Moving the Runtime</source>
+      <translation>Inahamisha Runtime</translation>
+    </message>
+    <message>
+      <source>SASpro now keeps the AI models in {0}.</source>
+      <translation>SASpro sasa inahifadhi modeli za AI katika {0}.</translation>
+    </message>
+    <message>
+      <source>That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.</source>
+      <translation>Folda hiyo bado haina modeli zote za Cosmic Clarity. Bofya Pakua/Sasisha Modeli… ili kuzisakinisha huko.</translation>
+    </message>
+    <message>
+      <source>SASpro already keeps the AI models in this folder.</source>
+      <translation>SASpro tayari inahifadhi modeli za AI katika folda hii.</translation>
+    </message>
+    <message>
+      <source>Switch Without Moving</source>
+      <translation>Tumia Bila Kuhamisha</translation>
+    </message>
+    <message>
+      <source>Switches to the new folder without copying anything. The models in the old folder stay where they are.</source>
+      <translation>Huhamia kwenye folda mpya bila kunakili chochote. Modeli zilizo kwenye folda ya zamani hubaki zilipo.</translation>
+    </message>
+    <message>
+      <source>The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.</source>
+      <translation>Kigezo cha mazingira SASPRO_RUNTIME_DIR huweka folda ya runtime. Kiondoe ili kuchagua folda hapa.</translation>
+    </message>
+    <message>
+      <source>The runtime is already in this folder.</source>
+      <translation>Runtime tayari iko kwenye folda hii.</translation>
+    </message>
+    <message>
+      <source>The AI models are kept in the runtime folder and move with it.</source>
+      <translation>Modeli za AI huhifadhiwa kwenye folda ya runtime na huhamia pamoja nayo.</translation>
+    </message>
+    <message>
+      <source>The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.</source>
+      <translation>Runtime sasa iko katika {0}. SASpro itaitumia kuanzia itakapoanza tena, na itafuta nakala ya zamani wakati huo.</translation>
+    </message>
+    <message>
+      <source>Location: {0} (your folder)</source>
+      <translation>Mahali: {0} (folda yako)</translation>
+    </message>
+    <message>
+      <source>From: {0}</source>
+      <translation>Kutoka: {0}</translation>
+    </message>
+    <message>
+      <source>To: {0}</source>
+      <translation>Kwenda: {0}</translation>
+    </message>
+    <message>
+      <source>Files to copy: {0} ({1})</source>
+      <translation>Faili za kunakili: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Move the Models There</source>
+      <translation>Hamisha Modeli Huko</translation>
+    </message>
+    <message>
+      <source>Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.</source>
+      <translation>Hunakili modeli kwenye folda mpya, huhamia humo, kisha huzifuta kutoka folda ya zamani. Hakuna kinachofutwa isipokuwa kila faili imenakiliwa.</translation>
+    </message>
+    <message>
+      <source>Moved the AI models to {0}.</source>
+      <translation>Modeli za AI zimehamishwa hadi {0}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (moved: restart SASpro to use it)</source>
+      <translation>Folda ya runtime: {0} (imehamishwa: anzisha upya SASpro ili kuitumia)</translation>
+    </message>
+    <message>
+      <source>The runtime was moved. Restart SASpro before moving it again.</source>
+      <translation>Runtime imehamishwa. Anzisha upya SASpro kabla ya kuihamisha tena.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.</source>
+      <translation>Hamisha runtime ya uharakishaji wa vifaa (PyTorch, GB kadhaa) kwenda folda nyingine, kwa mfano kwenye diski yenye nafasi zaidi. Itatumika kuanzia SASpro itakapoanza tena.</translation>
+    </message>
+    <message>
+      <source>Files: {0} ({1})</source>
+      <translation>Faili: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Status: folder not found (is its drive connected?)</source>
+      <translation>Hali: folda haikupatikana (je, diski yake imeunganishwa?)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current models folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>Chagua folda ambayo haiko ndani ya folda ya sasa ya modeli na ambayo haina folda hiyo ndani yake.
+
+Folda ya sasa: {0}</translation>
+    </message>
+    <message>
+      <source>SASpro cannot write to {0}. Choose another folder, or check its permissions.</source>
+      <translation>SASpro haiwezi kuandika kwenye {0}. Chagua folda nyingine, au kagua ruhusa zake.</translation>
+    </message>
+    <message>
+      <source>Files the new folder already has (they will be deleted from the old folder, not copied): {0}</source>
+      <translation>Faili ambazo folda mpya tayari inazo (hufutwa kutoka folda ya zamani, hazinakiliwi): {0}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}</source>
+      <translation>Faili zinazotofautiana na nakala zilizo kwenye folda mpya (nakala za folda mpya ndizo hutumika, za zamani hubaki zilipo): {0}</translation>
+    </message>
+    <message>
+      <source>Free space in the new folder: {0}, not enough to copy {1}</source>
+      <translation>Nafasi iliyo wazi kwenye folda mpya: {0}, haitoshi kunakili {1}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.</source>
+      <translation>Faili zinazotofautiana na nakala zilizokuwa tayari kwenye folda mpya: {0}. SASpro hutumia nakala za folda mpya; za zamani bado ziko katika {1}.</translation>
+    </message>
+    <message>
+      <source>Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.</source>
+      <translation>Faili ambazo hazikuweza kufutwa kutoka folda ya zamani, labda kwa sababu zinatumika: {0}. Unaweza kuzifuta mwenyewe kutoka {1}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)</source>
+      <translation>Folda ya runtime: {0} (imewekwa na SASPRO_RUNTIME_DIR)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current runtime folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>Chagua folda ambayo haiko ndani ya folda ya sasa ya runtime na ambayo haina folda hiyo ndani yake.
+
+Folda ya sasa: {0}</translation>
+    </message>
+    <message>
+      <source>{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.</source>
+      <translation>{0} tayari ina runtime ya SASpro. Chagua folda tupu, au futa kwanza runtime iliyopo huko.</translation>
+    </message>
+    <message>
+      <source>Hardware acceleration will be installed in {0}.</source>
+      <translation>Uharakishaji wa vifaa utasakinishwa katika {0}.</translation>
+    </message>
+    <message>
+      <source>There is not enough free space in {0}: the runtime needs {1}, and {2} is free.</source>
+      <translation>Hakuna nafasi ya kutosha katika {0}: runtime inahitaji {1}, na nafasi iliyo wazi ni {2}.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime ({0}) to {1}?
+
+SASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.</source>
+      <translation>Hamisha runtime ya uharakishaji wa vifaa ({0}) kwenda {1}?
+
+SASpro huinakili, hukagua kwamba inafanya kazi kutoka huko, na huitumia kuanzia itakapoanza tena. Nakala ya zamani hufutwa SASpro itakapoanza tena.</translation>
+    </message>
+    <message>
+      <source>Move the Runtime</source>
+      <translation>Hamisha Runtime</translation>
+    </message>
+    <message>
+      <source>Copies and checks the runtime. If the copy fails or you cancel, nothing changes.</source>
+      <translation>Hunakili na kukagua runtime. Ikiwa kunakili kutashindwa au ukighairi, hakuna kinachobadilika.</translation>
+    </message>
+    <message>
+      <source>The runtime was moved to {0}. Restart SASpro before installing or repairing it.</source>
+      <translation>Runtime imehamishwa hadi {0}. Anzisha upya SASpro kabla ya kuisakinisha au kuirekebisha.</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the models are still in {0}.</source>
+      <translation>Uhamishaji umeghairiwa. Hakuna kilichobadilika: modeli bado ziko katika {0}.</translation>
+    </message>
+    <message>
+      <source>The models could not be copied: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>Modeli hazikuweza kunakiliwa: {0}
+
+Hakuna kilichobadilika: SASpro bado inatumia {1}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (your folder)</source>
+      <translation>Folda ya runtime: {0} (folda yako)</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0}</source>
+      <translation>Folda ya runtime: {0}</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the runtime is still in {0}.</source>
+      <translation>Uhamishaji umeghairiwa. Hakuna kilichobadilika: runtime bado iko katika {0}.</translation>
+    </message>
+    <message>
+      <source>The runtime could not be moved: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>Runtime haikuweza kuhamishwa: {0}
+
+Hakuna kilichobadilika: SASpro bado inatumia {1}.</translation>
+    </message>
+    <message>
+      <source>Status: incomplete ({0} of {1} core model files)</source>
+      <translation>Hali: haijakamilika (faili {0} kati ya {1} za modeli za msingi)</translation>
     </message>
   </context>
   <context>
@@ -37359,6 +37827,14 @@ Vitu vingine kwenye uga bado vinaweza kuwa navyo.</translation>
       <translation>Haikuweza kupata suluhisho la astrometric kwa fremu ya marejeo.
 
 {0}</translation>
+    </message>
+    <message>
+      <source>Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)</source>
+      <translation>Fanya plate solve kwenye reference sasa  (Gaia ya ndani → ASTAP → Astrometry.net)</translation>
+    </message>
+    <message>
+      <source>Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…</source>
+      <translation>Inafanya plate solve kwenye reference frame (Gaia → ASTAP → Astrometry.net)…</translation>
     </message>
   </context>
   <context>
@@ -61448,6 +61924,106 @@ Kwa kawaida kila paneli inapaswa kuwa ama zote linear, au zote zimefanyiwa stret
       <source>Skip This Panel</source>
       <translation>Ruka Paneli Hii</translation>
     </message>
+    <message>
+      <source>, plate solved against Gaia.</source>
+      <translation>, imefanyiwa plate solve dhidi ya Gaia.</translation>
+    </message>
+    <message>
+      <source>Plate solve the finished mosaic (in-house Gaia)</source>
+      <translation>Fanya plate solve ya mosaic iliyokamilika (Gaia ya ndani)</translation>
+    </message>
+    <message>
+      <source>Re-solve the finished mosaic against the local Gaia catalogue and
+attach that solution, tied to stars from every panel, instead of the
+reference panel's. Falls back to the geometric solution if it fails.</source>
+      <translation>Fanya solve upya ya mosaic iliyokamilika dhidi ya katalogi ya ndani ya Gaia na
+uambatishe suluhisho hilo, lililofungwa kwa nyota kutoka kila paneli, badala ya
+lile la paneli ya marejeo. Hurudi kwa suluhisho la kijiometri ikishindwa.</translation>
+    </message>
+    <message>
+      <source>Which filter's mosaic is shown. The mosaics share one canvas, so they line up
+pixel for pixel. Push to New View opens all of them.</source>
+      <translation>Mosaic ya kichujio kipi inaonyeshwa. Mosaic zote zinashiriki turubai moja, kwa hivyo zinalingana
+pikseli kwa pikseli. Tuma kwa Mwonekano Mpya hufungua zote.</translation>
+    </message>
+    <message>
+      <source>Push {0} Mosaics to New Views  ⇪</source>
+      <translation>Tuma Mosaic {0} kwa Mionekano Mipya  ⇪</translation>
+    </message>
+    <message>
+      <source>From the panel's FILTER keyword.</source>
+      <translation>Kutoka neno msingi la FILTER la paneli.</translation>
+    </message>
+    <message>
+      <source>Read from the file name: the panel has no FILTER keyword.</source>
+      <translation>Imesomwa kutoka jina la faili: paneli haina neno msingi la FILTER.</translation>
+    </message>
+    <message>
+      <source>Set by you.</source>
+      <translation>Imewekwa na wewe.</translation>
+    </message>
+    <message>
+      <source>No filter in the header or the file name.</source>
+      <translation>Hakuna kichujio kwenye kichwa wala jina la faili.</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic. Right-click to set the filter.</source>
+      <translation>Paneli zenye kichujio sawa huunda mosaic moja. Bofya-kulia kuweka kichujio.</translation>
+    </message>
+    <message>
+      <source>Each filter's mosaic has its own reference panel.</source>
+      <translation>Mosaic ya kila kichujio ina paneli yake ya marejeo.</translation>
+    </message>
+    <message>
+      <source>{0} filters: {1}. One mosaic per filter, all on one canvas.</source>
+      <translation>Vichujio {0}: {1}. Mosaic moja kwa kila kichujio, zote kwenye turubai moja.</translation>
+    </message>
+    <message>
+      <source>no filter</source>
+      <translation>hakuna kichujio</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Kichujio: {0}</translation>
+    </message>
+    <message>
+      <source>Set Filter…</source>
+      <translation>Weka Kichujio…</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic.</source>
+      <translation>Paneli zenye kichujio sawa huunda mosaic moja.</translation>
+    </message>
+    <message>
+      <source>Use the Filter From the File</source>
+      <translation>Tumia Kichujio Kutoka Faili</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>Weka Kichujio</translation>
+    </message>
+    <message>
+      <source>Filter of the selected panels. Panels with the same filter make one mosaic.
+Leave it empty for no filter.</source>
+      <translation>Kichujio cha paneli zilizochaguliwa. Paneli zenye kichujio sawa huunda mosaic moja.
+Acha tupu ili kusiwe na kichujio.</translation>
+    </message>
+    <message>
+      <source>No filter</source>
+      <translation>Hakuna kichujio</translation>
+    </message>
+    <message>
+      <source>Opened {0} mosaics as new views, one per filter.</source>
+      <translation>Mosaic {0} zimefunguliwa kama mionekano mipya, moja kwa kila kichujio.</translation>
+    </message>
+    <message>
+      <source>{0} ({1}/{2}) — </source>
+      <translation>{0} ({1}/{2}) — </translation>
+    </message>
+    <message>
+      <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
+      <translation>Mosaic {0} ziko tayari, moja kwa kila kichujio ({1}) — {2}×{3}, zote kwenye turubai moja</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -65358,6 +65934,10 @@ Paneli za linear zilizofanyiwa plate-solve hufanya kazi vizuri zaidi.</translati
       <source>Scale</source>
       <translation>Scale</translation>
     </message>
+    <message>
+      <source>Filter</source>
+      <translation>Kichujio</translation>
+    </message>
   </context>
   <context>
     <name>Pedestal</name>
@@ -66650,6 +67230,14 @@ Weka ukubwa wake kwa vidhibiti vya Radius; vitufe vya ▲ ◀ ▶ ▼ hulisogeza
       <source>Could not detect a disk automatically. Place it yourself: hold Ctrl and drag the circle here (Cmd+drag on a Mac), and set its size with the Radius controls.</source>
       <translation>Haikuweza kugundua diski kiotomatiki. Iweke mwenyewe: shikilia Ctrl na uvute duara hapa (Cmd+vuta kwenye Mac), na uweke ukubwa wake kwa vidhibiti vya Radius.</translation>
     </message>
+    <message>
+      <source>Equator tilt (b/a):</source>
+      <translation>Mwinamo wa ikweta (b/a):</translation>
+    </message>
+    <message>
+      <source>How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.</source>
+      <translation>Jinsi ikweta ya sayari inavyoonekana wazi: sine ya mwinamo wa ncha yake kuelekea kwako au mbali nawe. 0 = ikweta inayoonekana kwa ukingo, kama mstari ulionyooka kuvuka diski. Jupiter iko karibu na 0.05; Mirihi na Zohali hufikia takriban 0.4. Si ubapa wa diski, ambao Gundua Diski Kiotomatiki haiubadilishi hapa.</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionDialog</name>
@@ -67934,6 +68522,14 @@ zinafunika (kazi ya diski nzima hutumia seti ya 35 MB pekee).</translation>
     <message>
       <source>Value (deg)</source>
       <translation>Thamani (deg)</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (zote)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Gaia ya Ndani pekee</translation>
     </message>
   </context>
   <context>
@@ -81949,6 +82545,30 @@ Fungua picha kwanza (Faili &gt; Fungua, au buruta faili kwenye SASpro), kisha bo
       <source>No document manager is available.</source>
       <translation>Hakuna kidhibiti cha hati kinachopatikana.</translation>
     </message>
+    <message>
+      <source>Registration is still running. You can close this window when it finishes.</source>
+      <translation>Usajili bado unaendelea. Unaweza kufunga dirisha hili ukimalizika.</translation>
+    </message>
+    <message>
+      <source>Status: Preparing {0} (BOTTOM-UP FITS)…</source>
+      <translation>Hali: Inaandaa {0} (BOTTOM-UP FITS)…</translation>
+    </message>
+    <message>
+      <source>no image in the primary HDU</source>
+      <translation>hakuna picha katika HDU ya msingi</translation>
+    </message>
+    <message>
+      <source>Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.</source>
+      <translation>Haikuweza kuandaa '{0}' (BOTTOM-UP FITS) kwa usajili: {1}; inaruka.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.</source>
+      <translation>Hakuna hata kimoja kati ya malengo {0} kilichoweza kupangwa na rejeleo, kwa hivyo hakuna kilichoandikwa. Mbinu za WCS huweka kila lengo kwa suluhisho lake la plate solve na kuruka malengo yasiyo na suluhisho.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
+      <translation>Hakuna hata kimoja kati ya malengo {0} kilichoweza kupangwa na rejeleo, kwa hivyo hakuna kilichoandikwa. Hakikisha rejeleo linaonyesha sehemu ileile ya anga kama malengo.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -83473,6 +84093,10 @@ XYZ ya galaksi  ({8:.3f}, {9:.3f}, {10:.3f}) pc</translation>
     <message>
       <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
       <translation>Rangi halisi: nyota {0:,}/{1:,} za Gaia zina spectra za XP ({2:.0%}). Kijivu = hakuna spectrum (maktaba ya Gaia DR4 XP hufunika G≈4–17).{3}</translation>
+    </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).</source>
+      <translation>Rangi halisi: nyota {0} zinazoonekana kwa macho zimepakwa rangi kutoka B–V. Nyota za Gaia zinahitaji spectra za XP — sakinisha daraja kwenye kichupo cha Maktaba ya Spectrum (Angavu Zaidi ni takriban MB 47 pekee).</translation>
     </message>
   </context>
   <context>
@@ -100856,6 +101480,1218 @@ Maktaba ina nyota hadi takriban G 17 (G 15 katika maktaba ya Gaia DR3).</transla
     <message>
       <source>Cancel</source>
       <translation>Ghairi</translation>
+    </message>
+  </context>
+  <context>
+    <name>ViewDrop</name>
+    <message>
+      <source>You can also drag an image's ⧉ tab here.</source>
+      <translation>Unaweza pia kuburuta kichupo cha ⧉ cha picha hapa.</translation>
+    </message>
+    <message>
+      <source>{0} is not one of the choices here.</source>
+      <translation>{0} si mojawapo ya chaguo hapa.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetaryStacker</name>
+    <message>
+      <source>Open Clip…</source>
+      <translation>Fungua Klipu…</translation>
+    </message>
+    <message>
+      <source>Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.</source>
+      <translation>Fungua faili moja la SER au video (AVI, MP4, MOV, MKV), au chagua faili kadhaa za picha ili kuzipakia kama mfuatano wa fremu, zilizopangwa kwa jina la faili. Unaweza pia kudondosha faili kwenye dirisha hili.</translation>
+    </message>
+    <message>
+      <source>No clip open.</source>
+      <translation>Hakuna klipu iliyofunguliwa.</translation>
+    </message>
+    <message>
+      <source>Debayer (color camera)</source>
+      <translation>Debayer (kamera ya rangi)</translation>
+    </message>
+    <message>
+      <source>Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.</source>
+      <translation>Badilisha fremu ghafi za one-shot-color (Bayer) kuwa RGB, kwa mwonekano, uchambuzi na stack. Ikiwa imezimwa, fremu huchukuliwa kama mono. Hakuna athari kwenye data ya mono.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.</source>
+      <translation>Mpangilio wa vichujio vya rangi wa sensor ya kamera. Moja kwa moja huusoma kutoka kichwa cha SER; video hukaguliwa inapofunguliwa. Ikiwa rangi zinaonekana si sahihi, jaribu mchoro mwingine.</translation>
+    </message>
+    <message>
+      <source>Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.</source>
+      <translation>Andika fremu kutoka Mwanzo hadi Mwisho kwenye faili jipya la SER. Chanzo cha SER hunakiliwa kama kilivyo; video au mfuatano wa picha huhifadhiwa kama Bayer ghafi wakati mchoro wa Bayer usio Moja kwa moja umechaguliwa, vinginevyo kama RGB ya biti 8.</translation>
+    </message>
+    <message>
+      <source>Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.</source>
+      <translation>Gawanya kila fremu kwa master flat ili kuondoa vignetting, vivuli vya vumbi na pete za Newton kabla ya kuchambua na kufanya stack. Kuchagua faili huweka alama kwenye kisanduku hiki.</translation>
+    </message>
+    <message>
+      <source>(no flat chosen)</source>
+      <translation>(hakuna flat iliyochaguliwa)</translation>
+    </message>
+    <message>
+      <source>The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.</source>
+      <translation>Master flat. Video ya flat ya .ser huunganishwa kwa njia iliyo hapa chini; faili la .tif au .fit hutumika kama lilivyo. Lazima ilingane na ukubwa wa sensor na binning ya klipu.</translation>
+    </message>
+    <message>
+      <source>Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.</source>
+      <translation>Chagua master flat (.ser, .tif au .fit). Kuchagua moja huweka alama kwenye Tumia master flat.</translation>
+    </message>
+    <message>
+      <source>Combine (SER flat)</source>
+      <translation>Unganisha (flat ya SER)</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Median</translation>
+    </message>
+    <message>
+      <source>Mean</source>
+      <translation>Wastani</translation>
+    </message>
+    <message>
+      <source>How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.</source>
+      <translation>Jinsi fremu za video ya flat ya .ser zinavyounganishwa. Median hupuuza thamani zisizo za kawaida kama mipigo ya miale ya cosmic; Wastani ni laini kidogo zaidi kwa flats safi. Haitumiki kwa flat moja ya .tif au .fit.</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>Onyesho</translation>
+    </message>
+    <message>
+      <source>Linear</source>
+      <translation>Linear</translation>
+    </message>
+    <message>
+      <source>Levels (1–99.5 %)</source>
+      <translation>Viwango (1–99.5 %)</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>Autostretch</translation>
+    </message>
+    <message>
+      <source>How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.</source>
+      <translation>Jinsi mwonekano unavyoonyesha data. Linear: kama ilivyopigwa. Viwango: stretch kati ya alama za mwangaza za 1 % na 99.5 %. Autostretch: stretch kali kwa undani hafifu. Ni ya kuonyesha tu: uchambuzi na stack haviathiriwi.</translation>
+    </message>
+    <message>
+      <source>Brighten (right) or darken (left) the view. Display only.</source>
+      <translation>Angaza (kulia) au fanya giza (kushoto) mwonekano. Ni ya kuonyesha tu.</translation>
+    </message>
+    <message>
+      <source>View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.</source>
+      <translation>Gamma ya mwonekano, 0.3 hadi 3.0 (1.0 = hakuna mabadiliko). Kulia hufanya midtones kuwa nyeusi zaidi, kushoto huziangaza. Ni ya kuonyesha tu.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Stretch</translation>
+    </message>
+    <message>
+      <source>Stack several video files one after another with the settings in this window. The clip open here is added to the list.</source>
+      <translation>Fanya stack ya faili kadhaa za video moja baada ya nyingine kwa mipangilio ya dirisha hili. Klipu iliyo wazi hapa huongezwa kwenye orodha.</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Fremu</translation>
+    </message>
+    <message>
+      <source>The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.</source>
+      <translation>Klipu, fremu kwa fremu, ikiwa na ROI, nanga ya uso na katikati ya sayari vilivyochorwa juu yake.</translation>
+    </message>
+    <message>
+      <source>Alignment Points</source>
+      <translation>Alignment Points</translation>
+    </message>
+    <message>
+      <source>The reference image with its alignment points, after Analyze. Add and remove points with the mouse.</source>
+      <translation>Picha ya marejeo pamoja na alignment points zake, baada ya Chambua. Ongeza na uondoe pointi kwa kipanya.</translation>
+    </message>
+    <message>
+      <source>Blink</source>
+      <translation>Blink</translation>
+    </message>
+    <message>
+      <source>The frames that will be stacked, aligned, best first. Reject bad ones one by one.</source>
+      <translation>Fremu zitakazofanyiwa stack, zikiwa zimepangiliwa, bora kwanza. Kataa mbaya moja baada ya nyingine.</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Matokeo</translation>
+    </message>
+    <message>
+      <source>The last stack.</source>
+      <translation>Stack ya mwisho.</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view</source>
+      <translation>Toshea picha nzima kwenye mwonekano</translation>
+    </message>
+    <message>
+      <source>Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.</source>
+      <translation>Ubora wa fremu, bora zaidi (kushoto) hadi mbaya zaidi (kulia), baada ya Chambua. Bofya au buruta ili kusogeza mstari wa njano wa Hifadhi; bofya mara mbili ili kuonyesha fremu hiyo. Mstari wa samawati ni fremu iliyo kwenye skrini; alama nyekundu ni fremu zilizokataliwa katika Blink.</translation>
+    </message>
+    <message>
+      <source>Play the clip in a loop, about 30 frames per second (Space). Click again to pause.</source>
+      <translation>Cheza klipu kwa mzunguko, takriban fremu 30 kwa sekunde (Space). Bofya tena ili kusitisha.</translation>
+    </message>
+    <message>
+      <source>Show any frame of the clip (← and → step one frame when the view has the keys).</source>
+      <translation>Onyesha fremu yoyote ya klipu (← na → husogeza fremu moja wakati mwonekano unapokea kibodi).</translation>
+    </message>
+    <message>
+      <source>Zoom to ROI</source>
+      <translation>Kuza hadi ROI</translation>
+    </message>
+    <message>
+      <source>Zoom the view onto the green ROI box.</source>
+      <translation>Kuza mwonekano hadi kisanduku cha kijani cha ROI.</translation>
+    </message>
+    <message>
+      <source>Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.</source>
+      <translation>Buruta ili kusogeza, sogeza gurudumu ili kukuza. Shift+vuta huchora ROI na {0} huchora nanga ya uso; vitufe vya Chora upande wa kulia hufanya vivyo hivyo kwa kuvuta kwa kawaida.</translation>
+    </message>
+    <message>
+      <source>Auto-Place</source>
+      <translation>Weka Kiotomatiki</translation>
+    </message>
+    <message>
+      <source>Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.</source>
+      <translation>Badilisha pointi zote kwa gridi ya kiotomatiki juu ya eneo angavu, kutokana na Ukubwa, Nafasi na Wastani wa chini.</translation>
+    </message>
+    <message>
+      <source>Remove every point, to place them by hand.</source>
+      <translation>Ondoa kila pointi, ili uziweke kwa mkono.</translation>
+    </message>
+    <message>
+      <source>Re-align</source>
+      <translation>Pangilia upya</translation>
+    </message>
+    <message>
+      <source>Measure every frame's alignment again with these points. Stack does this for you when the points changed.</source>
+      <translation>Pima upangiliaji wa kila fremu tena kwa pointi hizi. Stack hufanya hivi kwa niaba yako pointi zinapobadilika.</translation>
+    </message>
+    <message>
+      <source>Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.</source>
+      <translation>Bofya-kushoto huongeza pointi, bofya-kulia huondoa iliyo karibu zaidi, kuburuta husogeza mwonekano. Kubadilisha Ukubwa, Nafasi au Wastani wa chini huweka pointi zote upya.</translation>
+    </message>
+    <message>
+      <source>Previous frame (←)</source>
+      <translation>Fremu iliyotangulia (←)</translation>
+    </message>
+    <message>
+      <source>Move through the frames that will be stacked, best first.</source>
+      <translation>Pitia fremu zitakazofanyiwa stack, bora kwanza.</translation>
+    </message>
+    <message>
+      <source>Next frame (→)</source>
+      <translation>Fremu inayofuata (→)</translation>
+    </message>
+    <message>
+      <source>Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.</source>
+      <translation>Acha fremu hii nje ya stack (au irudishe) na uende kwenye inayofuata. Kibodi: R au Space.</translation>
+    </message>
+    <message>
+      <source>Keep All</source>
+      <translation>Hifadhi Zote</translation>
+    </message>
+    <message>
+      <source>Put every rejected frame back.</source>
+      <translation>Rudisha kila fremu iliyokataliwa.</translation>
+    </message>
+    <message>
+      <source>R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.</source>
+      <translation>R au Space hukataa fremu (au huibakiza tena) na kuendelea; Backspace hufanya hivyo na kurudi nyuma; ← na → husogeza hatua moja. Bofya mwonekano kwanza ili upokee kibodi.</translation>
+    </message>
+    <message>
+      <source>Open as New Image</source>
+      <translation>Fungua kama Picha Mpya</translation>
+    </message>
+    <message>
+      <source>Open this stack as a new image window in SASpro.</source>
+      <translation>Fungua stack hii kama dirisha jipya la picha katika SASpro.</translation>
+    </message>
+    <message>
+      <source>Open each stack as a new image</source>
+      <translation>Fungua kila stack kama picha mpya</translation>
+    </message>
+    <message>
+      <source>Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.</source>
+      <translation>Fungua kila stack iliyokamilika kama dirisha jipya la picha. Ondoa alama ili kulinganisha stacks hapa kwanza na kufungua ile tu unayoibakiza.</translation>
+    </message>
+    <message>
+      <source>Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.</source>
+      <translation>Pima ukali wa kila fremu, jenga marejeo, weka alignment points na upime msogeo wa kila fremu. Hiari: Stack huiendesha inapohitajika. Iendeshe mwenyewe ili kukagua grafu ya ubora, pointi au fremu kabla ya kufanya stack.</translation>
+    </message>
+    <message>
+      <source>Stack</source>
+      <translation>Stack</translation>
+    </message>
+    <message>
+      <source>Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.</source>
+      <translation>Fanya stack ya fremu zilizobakizwa, zikipimwa uzito kwa ubora, kwa mipangilio iliyo hapo juu. Huendesha Chambua kwanza wakati hakuna uchambuzi au mpangilio unaoutumia umebadilika.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Pangilia</translation>
+    </message>
+    <message>
+      <source>Planetary</source>
+      <translation>Sayari</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>Uso</translation>
+    </message>
+    <message>
+      <source>Off (already aligned)</source>
+      <translation>Imezimwa (tayari imepangiliwa)</translation>
+    </message>
+    <message>
+      <source>How the frames are aligned.
+Planetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.
+Surface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.
+Off: no alignment, for a clip that is already aligned (an exported aligned SER).</source>
+      <translation>Jinsi fremu zinavyopangiliwa.
+Sayari: hufuata kitovu cha mwangaza wa sayari (msalaba wa njano). Kwa Jupiter, Zohali, Mirihi, Zuhura.
+Uso: hufuata kiraka unachoweka alama kwenye mwonekano. Kwa Mwezi, Jua, au lengo linalojaza fremu.
+Imezimwa: hakuna upangiliaji, kwa klipu ambayo tayari imepangiliwa (SER iliyopangiliwa iliyohamishwa).</translation>
+    </message>
+    <message>
+      <source>Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.</source>
+      <translation>Pixel angavu zaidi kuliko hii (0–1) hutumika kupata katikati ya sayari, inayoonyeshwa kama msalaba wa njano kwenye mwonekano. Chini huchukua limb hafifu; juu, kiini pekee. Chaguo-msingi 0.05.</translation>
+    </message>
+    <message>
+      <source>Draw Anchor</source>
+      <translation>Chora Nanga</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.</source>
+      <translation>Kisha buruta kisanduku kwenye mwonekano kuzunguka kipengele cha kipekee chenye utofautishaji mkubwa (ukingo wa kreta au kundi la madoa ya jua) mbali na ukingo wa fremu. Ufuatiliaji wa Uso hukifuata katika kila fremu; fremu ambazo hakionekani huondolewa.</translation>
+    </message>
+    <message>
+      <source>Crop to ROI</source>
+      <translation>Kata hadi ROI</translation>
+    </message>
+    <message>
+      <source>Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.</source>
+      <translation>Chambua na fanya stack ya eneo lililo ndani ya kisanduku cha kijani pekee (haraka zaidi, na huzuia vitu vingine angavu visiingie kwenye ufuatiliaji). Kichore kwenye mwonekano au acha Toshea Sayari kikiweke; kisanduku hiki cha alama hujiwekea alama chenyewe.</translation>
+    </message>
+    <message>
+      <source>Draw</source>
+      <translation>Chora</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view to set the ROI.</source>
+      <translation>Kisha buruta kisanduku kwenye mwonekano ili kuweka ROI.</translation>
+    </message>
+    <message>
+      <source>Fit to Planet</source>
+      <translation>Toshea Sayari</translation>
+    </message>
+    <message>
+      <source>Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.</source>
+      <translation>Weka ROI kuzunguka sayari, ikiwa na nafasi ya ziada kwa drift yake, kutokana na fremu chache zilizotawanyika katika klipu.</translation>
+    </message>
+    <message>
+      <source>Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).</source>
+      <translation>Ukingo wa kushoto wa ROI, kwa pixel za fremu kamili (shufwa kila wakati, jambo linalohifadhi mchoro wa Bayer).</translation>
+    </message>
+    <message>
+      <source>Top edge of the ROI, in pixels of the full frame (always even).</source>
+      <translation>Ukingo wa juu wa ROI, kwa pixel za fremu kamili (shufwa kila wakati).</translation>
+    </message>
+    <message>
+      <source>Corrections</source>
+      <translation>Marekebisho</translation>
+    </message>
+    <message>
+      <source>Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).</source>
+      <translation>Pia sahihisha mzunguko mdogo wa kila fremu, kama kwenye mount ya alt-az isiyo na field rotator. Huzunguka kuzunguka katikati ya sayari (Sayari) au nanga ya uso (Uso).</translation>
+    </message>
+    <message>
+      <source>Largest rotation</source>
+      <translation>Mzunguko mkubwa zaidi</translation>
+    </message>
+    <message>
+      <source>Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.</source>
+      <translation>Mzunguko mkubwa zaidi unaotafutwa (chaguo-msingi 10°). Uongeze kwa klipu ndefu au field rotation ya haraka; utafutaji mpana zaidi ni polepole zaidi.</translation>
+    </message>
+    <message>
+      <source>Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.</source>
+      <translation>Pangilia chaneli nyekundu na bluu juu ya kijani, ukiondoa pindo za rangi ambazo angahewa huongeza kwa sayari iliyo chini (inafaa zaidi chini ya takriban 30° ya urefu). Ufuatiliaji wa Sayari ukiwa na Debayer imewashwa pekee.</translation>
+    </message>
+    <message>
+      <source>Center the planet in the output</source>
+      <translation>Weka sayari katikati ya matokeo</translation>
+    </message>
+    <message>
+      <source>Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.</source>
+      <translation>Weka katikati ya sayari kwenye katikati ya stack badala ya mahali ilipo kwenye fremu ya marejeo. Ufuatiliaji wa Sayari pekee.</translation>
+    </message>
+    <message>
+      <source>Best frame</source>
+      <translation>Fremu bora zaidi</translation>
+    </message>
+    <message>
+      <source>Best N frames</source>
+      <translation>Fremu N bora zaidi</translation>
+    </message>
+    <message>
+      <source>The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.</source>
+      <translation>Picha ambayo fremu hupangiliwa nayo. Fremu bora zaidi: fremu kali zaidi (haraka). Fremu N bora zaidi: wastani wa N kali zaidi, laini zaidi kwenye data yenye kelele. Ufuatiliaji wa Uso hutumia fremu ya kwanza kila wakati.</translation>
+    </message>
+    <message>
+      <source>How many of the sharpest frames are averaged into the reference.</source>
+      <translation>Ni fremu ngapi kali zaidi huchukuliwa wastani kuwa marejeo.</translation>
+    </message>
+    <message>
+      <source>Alignment points</source>
+      <translation>Alignment points</translation>
+    </message>
+    <message>
+      <source>Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.</source>
+      <translation>Upande wa kila kisanduku cha alignment point (chaguo-msingi 64 px). Kubwa zaidi ni thabiti zaidi; ndogo zaidi hufuata upotoshaji mdogo zaidi wa seeing. Kuibadilisha huweka pointi upya.</translation>
+    </message>
+    <message>
+      <source>Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.</source>
+      <translation>Umbali kati ya vitovu vya pointi (chaguo-msingi 48 px). Chini ya ukubwa wa kisanduku, visanduku huingiliana. Kuibadilisha huweka pointi upya.</translation>
+    </message>
+    <message>
+      <source>Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.</source>
+      <translation>Pointi huwekwa tu mahali ambapo mwangaza wa wastani wa marejeo (0–1) uko juu ya hii. Uongeze ili kuziweka kwenye diski angavu; upunguze kwa limb hafifu au terminator. Chaguo-msingi 0.03.</translation>
+    </message>
+    <message>
+      <source>Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.</source>
+      <translation>Moja: pima kila pointi kwa ukubwa wake uliowekwa. Scale nyingi: kwa 2×, 1× na ½× ya ukubwa, zikiunganishwa; polepole zaidi, lakini thabiti zaidi wakati mandhari ina undani mdogo na mkubwa.</translation>
+    </message>
+    <message>
+      <source>Brute-force fine alignment</source>
+      <translation>Upangiliaji wa kina wa brute force</translation>
+    </message>
+    <message>
+      <source>Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.</source>
+      <translation>Upangiliaji wa kina hujaribu kila mkengeuko ndani ya pixel 5 badala ya kushuka hatua kwa hatua kutoka makisio ya kwanza. Polepole zaidi; ujaribu ikiwa fremu bado zinaonekana hazijapangiliwa vizuri.</translation>
+    </message>
+    <message>
+      <source>Select frames</source>
+      <translation>Chagua fremu</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Hifadhi</translation>
+    </message>
+    <message>
+      <source>Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.</source>
+      <translation>Sehemu ya fremu, kali zaidi kwanza, zinazoingia kwenye stack. Chini = kali zaidi lakini yenye kelele zaidi. 20–30 % ni kawaida; iongeze katika usiku tulivu.</translation>
+    </message>
+    <message>
+      <source>Or drag the yellow line on the quality graph; double-click the graph to see a frame.</source>
+      <translation>Au buruta mstari wa njano kwenye grafu ya ubora; bofya grafu mara mbili ili kuona fremu.</translation>
+    </message>
+    <message>
+      <source>Review in Blink</source>
+      <translation>Kagua kwa Blink</translation>
+    </message>
+    <message>
+      <source>Step through the frames that will be stacked and reject bad ones by hand.</source>
+      <translation>Pitia fremu zitakazofanyiwa stack na ukatae mbaya kwa mkono.</translation>
+    </message>
+    <message>
+      <source>Edit Points</source>
+      <translation>Hariri Pointi</translation>
+    </message>
+    <message>
+      <source>Show the alignment points on the reference, to add or remove them with the mouse.</source>
+      <translation>Onyesha alignment points kwenye marejeo, ili kuziongeza au kuziondoa kwa kipanya.</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).</source>
+      <translation>Kata stack hadi eneo ambalo kila fremu iliyobakizwa hufunika, ukiondoa mpaka unaoachwa na drift, field rotation na warp ya ndani. Iache imezimwa wakati stacks lazima zilingane kwa ukubwa (R, G na B zilizofanyiwa stack kando, kwa mfano).</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Imezimwa</translation>
+    </message>
+    <message>
+      <source>Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.</source>
+      <translation>Scale ya matokeo. Drizzle inaweza kurejesha undani kamera inapofanya undersampling na kuna fremu nyingi nzuri. Muda hukua kwa mraba: 2× huchukua takriban mara 4 zaidi ya muda.</translation>
+    </message>
+    <message>
+      <source>Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.</source>
+      <translation>Ukubwa wa tone (pixfrac): kiasi cha kila pixel ya ingizo kinachotua kwenye gridi nzuri zaidi ya matokeo. Chini ni kali zaidi lakini inaweza kuacha mapengo na kelele. Takriban 0.8 kwa 1.5×, 0.7 kwa 2×.</translation>
+    </message>
+    <message>
+      <source>Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.</source>
+      <translation>Upana wa kila tone la Gaussian, kwa pixel za matokeo. Moja kwa moja = nusu ya ukubwa wa tone. Juu ni ufunikaji laini zaidi, chini ni kali kidogo zaidi.</translation>
+    </message>
+    <message>
+      <source>Drop size</source>
+      <translation>Ukubwa wa tone</translation>
+    </message>
+    <message>
+      <source>Drop width</source>
+      <translation>Upana wa tone</translation>
+    </message>
+    <message>
+      <source>Planet rotation</source>
+      <translation>Mzunguko wa sayari</translation>
+    </message>
+    <message>
+      <source>Undo the planet's rotation</source>
+      <translation>Tendua mzunguko wa sayari</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.</source>
+      <translation>Rudisha kila fremu kwenye wakati wa fremu ya marejeo juu ya tufe, ili upigaji mrefu wa sayari inayozunguka kwa kasi (Jupiter, Zohali, Mirihi) ufanyiwe stack bila utapakaji. Diski, mhimili na mwelekeo wa mzunguko hupimwa kutoka klipu. Ufuatiliaji wa Sayari pekee.</translation>
+    </message>
+    <message>
+      <source>Jupiter (System III)</source>
+      <translation>Jupiter (Mfumo III)</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>Zohali</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>Mirihi</translation>
+    </message>
+    <message>
+      <source>Venus (retrograde)</source>
+      <translation>Zuhura (kinyume)</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>Utaridi</translation>
+    </message>
+    <message>
+      <source>Uranus (retrograde)</source>
+      <translation>Uranus (kinyume)</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>Neptuni</translation>
+    </message>
+    <message>
+      <source>Moon</source>
+      <translation>Mwezi</translation>
+    </message>
+    <message>
+      <source>Custom rate</source>
+      <translation>Kasi maalum</translation>
+    </message>
+    <message>
+      <source>The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.</source>
+      <translation>Sayari, kwa ajili ya kasi yake ya mzunguko (na, kwa Zohali, ili kupima ukubwa wa tufe ndani ya pete). Kasi maalum: ingiza kasi mwenyewe.</translation>
+    </message>
+    <message>
+      <source>Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.</source>
+      <translation>Kasi ya mzunguko kwa digrii kwa dakika; huwekwa na sayari, inaharirika kwa Kasi maalum. Mwelekeo hupimwa kutoka klipu, kwa hiyo ishara mara chache huwa na umuhimu.</translation>
+    </message>
+    <message>
+      <source>From the clip</source>
+      <translation>Kutoka klipu</translation>
+    </message>
+    <message>
+      <source>Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.</source>
+      <translation>Kwa klipu isiyo na nyakati za fremu pekee (hakuna mihuri ya muda ya SER, hakuna kiwango cha fremu cha video): kiwango cha fremu cha upigaji, ili wakati wa kila fremu ujulikane.</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>Sayari</translation>
+    </message>
+    <message>
+      <source>Rate</source>
+      <translation>Kasi</translation>
+    </message>
+    <message>
+      <source>Frame rate</source>
+      <translation>Kiwango cha fremu</translation>
+    </message>
+    <message>
+      <source>Set Disk…</source>
+      <translation>Weka Diski…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).</source>
+      <translation>Hiari, baada ya Chambua: weka alama ya diski na mhimili wa sayari kwenye marejeo mwenyewe, ikiwa ulinganisho wa kiotomatiki si sahihi (log inaeleza kilichotumika).</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Moja kwa moja</translation>
+    </message>
+    <message>
+      <source>Forget the disk set by hand and measure it from the clip again.</source>
+      <translation>Sahau diski iliyowekwa kwa mkono na uipime tena kutoka klipu.</translation>
+    </message>
+    <message>
+      <source>Use the axis from Set Disk</source>
+      <translation>Tumia mhimili kutoka Weka Diski</translation>
+    </message>
+    <message>
+      <source>Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.</source>
+      <translation>Tumia pembe ya mhimili iliyowekwa kwa mkono. Ondoa alama ili kupima mhimili kutoka klipu badala yake, jambo bora zaidi kwa diski ya duara kama Mirihi, ambapo mhimili hauwezi kuonekana kwenye umbo la nje.</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER…</source>
+      <translation>Hamisha SER Iliyopangiliwa…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.</source>
+      <translation>Hiari, baada ya Chambua: hifadhi fremu, zikiwa tayari zimepangiliwa, kama SER mpya, kwa kufanya stack upya haraka Ufuatiliaji ukiwa umewekwa Imezimwa au kwa matumizi katika programu nyingine.</translation>
+    </message>
+    <message>
+      <source>Anchor needed</source>
+      <translation>Nanga inahitajika</translation>
+    </message>
+    <message>
+      <source>Not run yet</source>
+      <translation>Bado haijaendeshwa</translation>
+    </message>
+    <message>
+      <source>Settings changed: run again</source>
+      <translation>Mipangilio imebadilika: endesha tena</translation>
+    </message>
+    <message>
+      <source>Points changed: re-align</source>
+      <translation>Pointi zimebadilika: pangilia upya</translation>
+    </message>
+    <message>
+      <source>✓ {0} frames</source>
+      <translation>✓ Fremu {0}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames, {2} rejected by hand</source>
+      <translation>Fremu {0} kati ya {1}, zilizokataliwa kwa mkono: {2}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames</source>
+      <translation>Fremu {0} kati ya {1}</translation>
+    </message>
+    <message>
+      <source>{0} frames</source>
+      <translation>Fremu {0}</translation>
+    </message>
+    <message>
+      <source>✓ Stacked</source>
+      <translation>✓ Imefanyiwa stack</translation>
+    </message>
+    <message>
+      <source>Frames {0}–{1}</source>
+      <translation>Fremu {0}–{1}</translation>
+    </message>
+    <message>
+      <source>All frames</source>
+      <translation>Fremu zote</translation>
+    </message>
+    <message>
+      <source>{0}, adjusted</source>
+      <translation>{0}, imerekebishwa</translation>
+    </message>
+    <message>
+      <source>field rotation</source>
+      <translation>field rotation</translation>
+    </message>
+    <message>
+      <source>dispersion</source>
+      <translation>mtawanyiko</translation>
+    </message>
+    <message>
+      <source>centered</source>
+      <translation>katikati</translation>
+    </message>
+    <message>
+      <source>{0} px, every {1} px</source>
+      <translation>{0} px, kila {1} px</translation>
+    </message>
+    <message>
+      <source>{0}× · drop {1:.2f}</source>
+      <translation>{0}× · tone {1:.2f}</translation>
+    </message>
+    <message>
+      <source>Planetary tracking only</source>
+      <translation>Ufuatiliaji wa Sayari pekee</translation>
+    </message>
+    <message>
+      <source>{0} · {1:.3f}°/min</source>
+      <translation>{0} · {1:.3f}°/dakika</translation>
+    </message>
+    <message>
+      <source>Anchor: not set</source>
+      <translation>Nanga: haijawekwa</translation>
+    </message>
+    <message>
+      <source>Anchor: outside the ROI</source>
+      <translation>Nanga: nje ya ROI</translation>
+    </message>
+    <message>
+      <source>Anchor: {0}×{1} at ({2}, {3})</source>
+      <translation>Nanga: {0}×{1} kwenye ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Disk and axis: measured from the clip.</source>
+      <translation>Diski na mhimili: hupimwa kutoka klipu.</translation>
+    </message>
+    <message>
+      <source>The disk was set for another ROI; it is measured from the clip.</source>
+      <translation>Diski iliwekwa kwa ROI nyingine; inapimwa kutoka klipu.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.</source>
+      <translation>Diski iliyowekwa kwa mkono: nusukipenyo {0:.0f} px, mhimili {1:.0f}°.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px; axis measured from the clip.</source>
+      <translation>Diski iliyowekwa kwa mkono: nusukipenyo {0:.0f} px; mhimili hupimwa kutoka klipu.</translation>
+    </message>
+    <message>
+      <source>No flat chosen yet: click Browse…</source>
+      <translation>Bado hakuna flat iliyochaguliwa: bofya Vinjari…</translation>
+    </message>
+    <message>
+      <source>{0} ({1:.1f} MB)</source>
+      <translation>{0} ({1:.1f} MB)</translation>
+    </message>
+    <message>
+      <source>Fit ({0:.0f} %)</source>
+      <translation>Toshea ({0:.0f} %)</translation>
+    </message>
+    <message>
+      <source>Open Planetary Clip</source>
+      <translation>Fungua Klipu ya Sayari</translation>
+    </message>
+    <message>
+      <source>Planetary clips</source>
+      <translation>Klipu za sayari</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Picha</translation>
+    </message>
+    <message>
+      <source>RAW camera</source>
+      <translation>RAW za kamera</translation>
+    </message>
+    <message>
+      <source>All files</source>
+      <translation>Faili zote</translation>
+    </message>
+    <message>
+      <source>Could not open the clip:
+{0}</source>
+      <translation>Haikuweza kufungua klipu:
+{0}</translation>
+    </message>
+    <message>
+      <source>frame times known</source>
+      <translation>nyakati za fremu zinajulikana</translation>
+    </message>
+    <message>
+      <source>no frame times</source>
+      <translation>hakuna nyakati za fremu</translation>
+    </message>
+    <message>
+      <source>image sequence</source>
+      <translation>mfuatano wa picha</translation>
+    </message>
+    <message>
+      <source>video</source>
+      <translation>video</translation>
+    </message>
+    <message>
+      <source>{0}×{1} · {2} frames · {3}-bit · {4}</source>
+      <translation>{0}×{1} · fremu {2} · biti {3} · {4}</translation>
+    </message>
+    <message>
+      <source>The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.</source>
+      <translation>Fremu zinaonekana kama mosaic ghafi ya Bayer: mchoro umewekwa kuwa RGGB. Ikiwa rangi zinaonekana si sahihi, chagua mchoro wa sensor yako chini ya Mchoro wa Bayer.</translation>
+    </message>
+    <message>
+      <source>Open a clip to start: a SER or video file, or a set of images. You can also drop files here.</source>
+      <translation>Fungua klipu ili kuanza: faili la SER au video, au seti ya picha. Unaweza pia kudondosha faili hapa.</translation>
+    </message>
+    <message>
+      <source>rejected by hand</source>
+      <translation>imekataliwa kwa mkono</translation>
+    </message>
+    <message>
+      <source>kept</source>
+      <translation>imebakizwa</translation>
+    </message>
+    <message>
+      <source>not kept</source>
+      <translation>haijabakizwa</translation>
+    </message>
+    <message>
+      <source>quality rank {0} of {1} · {2}</source>
+      <translation>nafasi ya ubora {0} kati ya {1} · {2}</translation>
+    </message>
+    <message>
+      <source>{0} points</source>
+      <translation>Pointi {0}</translation>
+    </message>
+    <message>
+      <source>Kept {0} of {1} frames</source>
+      <translation>Fremu zilizobakizwa: {0} kati ya {1}</translation>
+    </message>
+    <message>
+      <source>drizzle {0}×</source>
+      <translation>drizzle {0}×</translation>
+    </message>
+    <message>
+      <source>derotated</source>
+      <translation>imefanyiwa derotation</translation>
+    </message>
+    <message>
+      <source>auto-cropped</source>
+      <translation>imepunguzwa kiotomatiki</translation>
+    </message>
+    <message>
+      <source>Rejected</source>
+      <translation>Imekataliwa</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.</source>
+      <translation>Nanga lazima iwe ndani ya kisanduku cha kijani cha ROI. Ichore tena ndani ya kisanduku, au ondoa alama kwenye Kata hadi ROI.</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.</source>
+      <translation>Hakuna sayari iliyopatikana juu ya kikomo. Punguza Kikomo, au chora ROI mwenyewe kwa Chora.</translation>
+    </message>
+    <message>
+      <source>Choose Master Flat</source>
+      <translation>Chagua Master Flat</translation>
+    </message>
+    <message>
+      <source>Flat files</source>
+      <translation>Faili za flat</translation>
+    </message>
+    <message>
+      <source>Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.
+
+Time grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.
+
+Drop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.</source>
+      <translation>Drizzle hufanya stack kwenye gridi nzuri zaidi ya matokeo, yenye pixel mara 1.5 hadi 4 zaidi kwa upana. Inaweza kurejesha undani kamera inapofanya undersampling ya sayari (focal ratio fupi) na kuna fremu nyingi nzuri. Picha inapokuwa tayari imefanyiwa sampling vizuri, au seeing ni mbaya, mara nyingi hukuza ukungu na kelele tu.
+
+Muda hukua kwa mraba wa scale: 1.5× huchukua takriban mara 2.25 zaidi ya muda, 2× takriban mara 4, 3× takriban mara 9.
+
+Ukubwa wa tone (pixfrac) ni kiasi cha kila pixel ya ingizo kinachotua kwenye gridi ya matokeo. Ndogo zaidi ni kali zaidi lakini inaweza kuacha mapengo na kelele. Anza kwa 1.5× na 0.8; ongeza ukubwa wa tone ikiwa matokeo yanaonekana na madoadoa.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} · frame {2} · quality {3:.4g}</source>
+      <translation>{0} kati ya {1} · fremu {2} · ubora {3:.4g}</translation>
+    </message>
+    <message>
+      <source>{0} rejected</source>
+      <translation>Zilizokataliwa: {0}</translation>
+    </message>
+    <message>
+      <source>Open a clip first: a SER or video file, or a set of images.</source>
+      <translation>Fungua klipu kwanza: faili la SER au video, au seti ya picha.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.</source>
+      <translation>Ufuatiliaji wa Uso hufuata kiraka unachoweka alama. Buruta kisanduku kwenye mwonekano kuzunguka kipengele cha kipekee, ukingo wa kreta au kundi la madoa ya jua, mbali na ukingo wa fremu.</translation>
+    </message>
+    <message>
+      <source>Apply master flat is ticked but no flat is chosen. Choose one, or untick it.</source>
+      <translation>Tumia master flat imewekewa alama lakini hakuna flat iliyochaguliwa. Chagua moja, au ondoa alama.</translation>
+    </message>
+    <message>
+      <source>The run stopped with an error; the log has the details.</source>
+      <translation>Uendeshaji ulisimama kwa hitilafu; log ina maelezo.</translation>
+    </message>
+    <message>
+      <source>Re-aligning…</source>
+      <translation>Inapangilia upya…</translation>
+    </message>
+    <message>
+      <source>Every frame inside Keep % is rejected. Put some back, or raise Keep %.</source>
+      <translation>Kila fremu ndani ya Hifadhi % imekataliwa. Rudisha baadhi, au ongeza Hifadhi %.</translation>
+    </message>
+    <message>
+      <source>Stacking…</source>
+      <translation>Inafanya stack…</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the export uses the alignment it measures.</source>
+      <translation>Endesha Chambua kwanza: uhamishaji hutumia upangiliaji unaoupima.</translation>
+    </message>
+    <message>
+      <source>Kept frames only ({0})</source>
+      <translation>Fremu zilizobakizwa pekee ({0})</translation>
+    </message>
+    <message>
+      <source>Only the frames inside Keep %, minus those rejected in Blink.</source>
+      <translation>Fremu zilizo ndani ya Hifadhi % pekee, ukiondoa zilizokataliwa katika Blink.</translation>
+    </message>
+    <message>
+      <source>Apply the field rotation correction</source>
+      <translation>Tumia usahihishaji wa field rotation</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference instant, with the Planet rotation settings.</source>
+      <translation>Rudisha kila fremu kwenye wakati wa marejeo, kwa mipangilio ya Mzunguko wa sayari.</translation>
+    </message>
+    <message>
+      <source>Apply the local warp</source>
+      <translation>Tumia warp ya ndani</translation>
+    </message>
+    <message>
+      <source>Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.</source>
+      <translation>Pia tumia warp ya ndani ya kila fremu iliyopimwa kwenye alignment points (upotoshaji wa seeing wa ndani), si msogeo wa jumla pekee.</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>Hamisha…</translation>
+    </message>
+    <message>
+      <source>Saved the aligned SER:
+{0}
+
+To restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.</source>
+      <translation>SER iliyopangiliwa imehifadhiwa:
+{0}
+
+Ili kuifanyia stack upya haraka, ifungue hapa kwa Fungua Klipu…, weka Ufuatiliaji kuwa Imezimwa, kisha bofya Stack. Upangiliaji tayari uko ndani ya fremu; Chambua huzipima tu na kuweka pointi kwa ajili ya warp ya ndani.</translation>
+    </message>
+    <message>
+      <source>Canceling… (finishing the current frame)</source>
+      <translation>Inaghairi… (inakamilisha fremu ya sasa)</translation>
+    </message>
+    <message>
+      <source>Trimmed SER Saved</source>
+      <translation>SER Iliyopunguzwa Imehifadhiwa</translation>
+    </message>
+    <message>
+      <source>Saved frames {0} to {1} ({2} frames) to:
+{3}</source>
+      <translation>Fremu {0} hadi {1} (fremu {2}) zimehifadhiwa kwenye:
+{3}</translation>
+    </message>
+    <message>
+      <source>Open It Here</source>
+      <translation>Ifungue Hapa</translation>
+    </message>
+    <message>
+      <source>Replaces the clip open now with the trimmed one.</source>
+      <translation>Hubadilisha klipu iliyo wazi sasa kwa ile iliyopunguzwa.</translation>
+    </message>
+    <message>
+      <source>Not Now</source>
+      <translation>Si Sasa</translation>
+    </message>
+    <message>
+      <source>Could not save the trimmed SER:
+{0}</source>
+      <translation>Haikuweza kuhifadhi SER iliyopunguzwa:
+{0}</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the disk is marked on its reference image.</source>
+      <translation>Endesha Chambua kwanza: diski huwekwa alama kwenye picha yake ya marejeo.</translation>
+    </message>
+    <message>
+      <source>A Run Is Still Going</source>
+      <translation>Uendeshaji Bado Unaendelea</translation>
+    </message>
+    <message>
+      <source>If you close now, the run keeps going in the background until it ends, and its result is dropped.</source>
+      <translation>Ukifunga sasa, uendeshaji utaendelea chinichini hadi umalizike, na matokeo yake yatatupwa.</translation>
+    </message>
+    <message>
+      <source>Close Anyway</source>
+      <translation>Funga Hata Hivyo</translation>
+    </message>
+    <message>
+      <source>The run ends on its own; nothing is opened or saved from it.</source>
+      <translation>Uendeshaji huisha wenyewe; hakuna kinachofunguliwa au kuhifadhiwa kutoka kwake.</translation>
+    </message>
+    <message>
+      <source>Keep Working</source>
+      <translation>Endelea Kufanya Kazi</translation>
+    </message>
+    <message>
+      <source>⌃⇧-drag</source>
+      <translation>⌃⇧-vuta</translation>
+    </message>
+    <message>
+      <source>Ctrl+Shift+drag</source>
+      <translation>Ctrl+Shift+vuta</translation>
+    </message>
+    <message>
+      <source>Planetary Stacker</source>
+      <translation>Stacker ya Sayari</translation>
+    </message>
+    <message>
+      <source>Bayer pattern</source>
+      <translation>Mchoro wa Bayer</translation>
+    </message>
+    <message>
+      <source>Trim</source>
+      <translation>Punguza</translation>
+    </message>
+    <message>
+      <source>First frame to keep in the trimmed SER (frame numbers start at 0).</source>
+      <translation>Fremu ya kwanza ya kubakiza kwenye SER iliyopunguzwa (namba za fremu huanzia 0).</translation>
+    </message>
+    <message>
+      <source>Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.</source>
+      <translation>Fremu ya mwisho ya kubakiza kwenye SER iliyopunguzwa, ikiwemo. Haiwezi kuwa kabla ya fremu ya mwanzo.</translation>
+    </message>
+    <message>
+      <source>Start frame</source>
+      <translation>Fremu ya mwanzo</translation>
+    </message>
+    <message>
+      <source>End frame</source>
+      <translation>Fremu ya mwisho</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER…</source>
+      <translation>Hifadhi SER Iliyopunguzwa…</translation>
+    </message>
+    <message>
+      <source>Calibration</source>
+      <translation>Calibration</translation>
+    </message>
+    <message>
+      <source>Apply master flat</source>
+      <translation>Tumia master flat</translation>
+    </message>
+    <message>
+      <source>Browse…</source>
+      <translation>Vinjari…</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Mwangaza</translation>
+    </message>
+    <message>
+      <source>Gamma</source>
+      <translation>Gamma</translation>
+    </message>
+    <message>
+      <source>Batch Stack…</source>
+      <translation>Stack ya Kundi…</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Punguza</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Kuza</translation>
+    </message>
+    <message>
+      <source>Show the image at 100 % (one screen pixel per image pixel)</source>
+      <translation>Onyesha picha kwa 100 % (pixel moja ya skrini kwa kila pixel ya picha)</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Toshea</translation>
+    </message>
+    <message>
+      <source>Log</source>
+      <translation>Log</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Futa</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Ukubwa</translation>
+    </message>
+    <message>
+      <source>Spacing</source>
+      <translation>Nafasi</translation>
+    </message>
+    <message>
+      <source>Min mean</source>
+      <translation>Wastani wa chini</translation>
+    </message>
+    <message>
+      <source>Reject</source>
+      <translation>Kataa</translation>
+    </message>
+    <message>
+      <source>Analyze</source>
+      <translation>Chambua</translation>
+    </message>
+    <message>
+      <source>Tracking</source>
+      <translation>Ufuatiliaji</translation>
+    </message>
+    <message>
+      <source>Threshold</source>
+      <translation>Kikomo</translation>
+    </message>
+    <message>
+      <source>Width of the ROI in pixels (always even).</source>
+      <translation>Upana wa ROI kwa pixel (shufwa kila wakati).</translation>
+    </message>
+    <message>
+      <source>Height of the ROI in pixels (always even).</source>
+      <translation>Urefu wa ROI kwa pixel (shufwa kila wakati).</translation>
+    </message>
+    <message>
+      <source>Correct field rotation</source>
+      <translation>Sahihisha field rotation</translation>
+    </message>
+    <message>
+      <source>Correct atmospheric dispersion</source>
+      <translation>Sahihisha mtawanyiko wa angahewa</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Marejeo</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>Moja</translation>
+    </message>
+    <message>
+      <source>Multi-scale (2× / 1× / ½×)</source>
+      <translation>Scale nyingi (2× / 1× / ½×)</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Scale</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Punguza kingo kiotomatiki</translation>
+    </message>
+    <message>
+      <source>Drizzle</source>
+      <translation>Drizzle</translation>
+    </message>
+    <message>
+      <source>What drizzle does, what it costs, and when it helps</source>
+      <translation>Drizzle hufanya nini, inagharimu nini, na inasaidia lini</translation>
+    </message>
+    <message>
+      <source>Loading frames…</source>
+      <translation>Inapakia fremu…</translation>
+    </message>
+    <message>
+      <source>Opening</source>
+      <translation>Inafungua</translation>
+    </message>
+    <message>
+      <source>Loading frames… {0}/{1}</source>
+      <translation>Inapakia fremu… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>unknown error</source>
+      <translation>hitilafu isiyojulikana</translation>
+    </message>
+    <message>
+      <source>Analyzing…</source>
+      <translation>Inachambua…</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER</source>
+      <translation>Hamisha SER Iliyopangiliwa</translation>
+    </message>
+    <message>
+      <source>All frames ({0})</source>
+      <translation>Fremu zote ({0})</translation>
+    </message>
+    <message>
+      <source>Write each frame with its measured field rotation undone.</source>
+      <translation>Andika kila fremu huku mzunguko wake wa uwanja uliopimwa ukiwa umetenduliwa.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Ghairi</translation>
+    </message>
+    <message>
+      <source>Save Aligned SER</source>
+      <translation>Hifadhi SER Iliyopangiliwa</translation>
+    </message>
+    <message>
+      <source>Exporting aligned SER…</source>
+      <translation>Inahamisha SER iliyopangiliwa…</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER</source>
+      <translation>Hifadhi SER Iliyopunguzwa</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER…</source>
+      <translation>Inahamisha SER iliyopunguzwa…</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER… {0}/{1}</source>
+      <translation>Inahamisha SER iliyopunguzwa… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Draw ROI</source>
+      <translation>Chora ROI</translation>
+    </message>
+    <message>
+      <source>Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.</source>
+      <translation>Bofya, kisha buruta kisanduku kwenye mwonekano kuzunguka lengo. Eneo hilo pekee ndilo huchambuliwa na kufanyiwa stack: haraka zaidi, na vitu vingine angavu hubaki nje ya ufuatiliaji. Esc hughairi.</translation>
+    </message>
+    <message>
+      <source>Remove the ROI: the whole frame is used again.</source>
+      <translation>Ondoa ROI: fremu nzima itatumika tena.</translation>
+    </message>
+    <message>
+      <source>Remove the surface anchor.</source>
+      <translation>Ondoa nanga ya uso.</translation>
+    </message>
+    <message>
+      <source>ROI: whole frame</source>
+      <translation>ROI: fremu nzima</translation>
+    </message>
+    <message>
+      <source>ROI: {0}×{1} at ({2}, {3})</source>
+      <translation>ROI: {0}×{1} kwenye ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Drag a box on the view to set the ROI. Esc cancels.</source>
+      <translation>Buruta kisanduku kwenye mwonekano ili kuweka ROI. Esc hughairi.</translation>
+    </message>
+    <message>
+      <source>Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.</source>
+      <translation>Buruta kisanduku kuzunguka kipengele kilicho wazi chenye utofautishaji mkubwa kwa ajili ya nanga ya uso. Esc hughairi.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.</source>
+      <translation>Ufuatiliaji wa Uso hufuata kiraka unachoweka alama: bofya Chora Nanga, kisha buruta kisanduku kwenye mwonekano kuzunguka ukingo wa kreta au kipengele kingine kilicho wazi.</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.</source>
+      <translation>Nanga lazima iwe ndani ya kisanduku cha kijani cha ROI. Ichore tena ndani ya kisanduku, au futa ROI.</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.</source>
+      <translation>Hakuna sayari iliyopatikana juu ya kikomo. Punguza Kikomo, au chora ROI mwenyewe kwa Chora ROI.</translation>
+    </message>
+    <message>
+      <source>A run is going: this opens once it has finished.</source>
+      <translation>Uendeshaji unaendelea: hii itafunguka utakapomalizika.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: it places the alignment points on its reference image.</source>
+      <translation>Endesha Chambua kwanza: huweka pointi za upangiliaji kwenye picha yake ya marejeo.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: Blink shows the frames it ranked, best first.</source>
+      <translation>Endesha Chambua kwanza: Blink huonyesha fremu ilizozipanga, bora kwanza.</translation>
+    </message>
+    <message>
+      <source>Run Stack first: Result shows the stack.</source>
+      <translation>Endesha Stack kwanza: Matokeo huonyesha stack.</translation>
     </message>
   </context>
 </TS>

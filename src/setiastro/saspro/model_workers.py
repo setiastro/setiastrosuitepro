@@ -83,6 +83,31 @@ class ModelsInstallZipWorker(QObject):
         except Exception as e:
             self.finished.emit(False, str(e))
 
+class ModelsMoveWorker(QObject):
+    """Copy step of moving the models to another folder (Settings, AI
+    Models, Change Folder…). Only copies; the switch and the delete of the
+    old files happen on the GUI thread once this reports success."""
+    progress = pyqtSignal(str)
+    finished = pyqtSignal(bool, str)
+
+    def __init__(self, plan: dict):
+        super().__init__()
+        self.plan = plan
+
+    def run(self):
+        from PyQt6.QtCore import QThread
+        from setiastro.saspro.model_manager import copy_planned_models
+        try:
+            copy_planned_models(
+                self.plan,
+                progress_cb=self.progress.emit,
+                should_cancel=lambda: QThread.currentThread().isInterruptionRequested(),
+            )
+            self.finished.emit(True, "")
+        except Exception as e:
+            self.finished.emit(False, str(e))
+
+
 class ModelsDownloadWorker(QObject):
     progress = pyqtSignal(str)
     finished = pyqtSignal(bool, str)

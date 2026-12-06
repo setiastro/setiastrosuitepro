@@ -34,6 +34,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_view_drop
 
 # Real SCNR core (green / colour channel suppression)
 from setiastro.saspro.remove_green import _apply_scnr_rgb
@@ -449,6 +450,21 @@ class NarrowbandNormalization(QWidget):
         for lab in (self.lbl_ha, self.lbl_oiii, self.lbl_sii, self.lbl_osc1, self.lbl_osc2):
             lab.setWordWrap(False)
             lab.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+
+        # A view's ⧉ tab dropped on a loader does what picking that view there does.
+        # A label takes it only while its button is enabled (_set_busy), and keeps
+        # its own tooltip (the full source name, _set_status_label).
+        for scen, btn in (("SHO", self.btn_imp_sho), ("HSO", self.btn_imp_hso),
+                          ("HOS", self.btn_imp_hos), ("HOO", self.btn_imp_hoo)):
+            install_view_drop(btn, lambda dv, s=scen: self._on_mapped_view_dropped(s, dv))
+        for which, btn, lab in (("Ha", self.btn_ha, self.lbl_ha),
+                                ("OIII", self.btn_oiii, self.lbl_oiii),
+                                ("SII", self.btn_sii, self.lbl_sii),
+                                ("OSC1", self.btn_osc1, self.lbl_osc1),
+                                ("OSC2", self.btn_osc2, self.lbl_osc2)):
+            drop = (lambda dv, w=which: self._on_view_dropped(w, dv))
+            install_view_drop(btn, drop)
+            install_view_drop(lab, drop, accept=lambda _dv, b=btn: b.isEnabled(), hint=False)
 
     def _ui_alive(self) -> bool:
         if sip is None:
@@ -1303,7 +1319,11 @@ class NarrowbandNormalization(QWidget):
         out = self._load_from_file(which) if from_file else self._load_from_view(which)
         if out is None:
             return
+        self._store_channel(which, out)
 
+    def _store_channel(self, which: str, out):
+        """Keep a loaded image as channel `which`: the part of a Load after the
+        source was chosen, shared by the Load buttons and a dropped view."""
         img, header, bit_depth, is_mono, path, label, src_doc = out
 
         # A hand-loaded channel ends a mapped-view import: Apply writes to the
@@ -1355,6 +1375,11 @@ class NarrowbandNormalization(QWidget):
             return
 
         sw = dict(views)[choice]
+        self._import_mapped_from(sw, scenario)
+
+    def _import_mapped_from(self, sw, scenario: str):
+        """Split the image view `sw` as a mapped `scenario` composite: the part of
+        an import after the view was chosen, shared by the buttons and a drop."""
         doc = getattr(sw, "document", None)
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected view has no image."))
@@ -1507,6 +1532,10 @@ class NarrowbandNormalization(QWidget):
 
         sw = dict(views)[choice]
         doc = getattr(sw, "document", None)
+        return self._read_view(doc, choice)
+
+    def _read_view(self, doc, choice):
+        """From View's load tuple for a view's document; `choice` is its name in the list."""
         if doc is None or getattr(doc, "image", None) is None:
             QMessageBox.warning(self, self.tr("Empty View"), self.tr("Selected view has no image."))
             return None
@@ -1530,6 +1559,29 @@ class NarrowbandNormalization(QWidget):
             return None
         label = self.tr("From File: {0}").format(os.path.basename(path))
         return img, header, bit_depth, is_mono, path, label, None
+
+    def _view_choice(self, dv) -> str:
+        """The dropped view's name as the view list names it."""
+        for title, sw in self._list_open_views():
+            if dv.view is not None and sw is dv.view:
+                return title
+        return dv.title
+
+    def _on_view_dropped(self, which: str, dv):
+        """A view's ⧉ tab dropped on a channel loader: load it as picking it under
+        From View would."""
+        out = self._read_view(dv.proxy, self._view_choice(dv))
+        if out is not None:
+            self._store_channel(which, out)
+
+    def _on_mapped_view_dropped(self, scenario: str, dv):
+        """A view's ⧉ tab dropped on a Load <scenario> View button: import it as
+        picking it there would (scenario first, then the import's own checks)."""
+        idx = self.cmb_scenario.findText(scenario)
+        if idx >= 0:
+            self.cmb_scenario.setCurrentIndex(idx)
+        if dv.view is not None:
+            self._import_mapped_from(dv.view, scenario)
 
     # ---------------- channel prep ----------------
     def _as_float01(self, arr):

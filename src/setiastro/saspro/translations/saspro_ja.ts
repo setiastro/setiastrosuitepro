@@ -5283,6 +5283,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Loading project: image {0} of {1}</source>
       <translation>プロジェクトを読み込み中: 画像 {0} / {1}</translation>
     </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>このダイアログで使用していた画像が閉じられました。「輝度を再結合」をもう一度実行してください。</translation>
+    </message>
+    <message>
+      <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
+      <translation>ソース A はモノクロ画像のプレビューで、ソース B はカラーです。結果はカラーになるため、プレビューには戻せません。プリセットは画像全体にドロップしてください。</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11067,6 +11075,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag a toolbar button onto a view</source>
       <translation>ツールバーボタンをビューにドラッグ</translation>
     </message>
+    <message>
+      <source>Drag the ⧉ tab onto a tool's image field</source>
+      <translation>⧉ タブをツールの画像フィールドにドラッグ</translation>
+    </message>
+    <message>
+      <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
+      <translation>その場所でこの画像を使用 (チャンネル、スロット、参照画像、パネルリスト)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -12182,6 +12198,14 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Open what is shown here as a new image window.</source>
       <translation>ここに表示されている内容を新しい画像ウィンドウとして開きます。</translation>
+    </message>
+    <message>
+      <source>No HaO3 (starless)</source>
+      <translation>HaO3 なし (星なし)</translation>
+    </message>
+    <message>
+      <source>No S2O3 (starless)</source>
+      <translation>S2O3 なし (星なし)</translation>
     </message>
   </context>
   <context>
@@ -17003,6 +17027,158 @@ the wrench and measure again.</source>
       <source>Not transformed: {0}</source>
       <translation>未変換: {0}</translation>
     </message>
+    <message>
+      <source>{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.</source>
+      <translation>{0} は {1} のまま: 明るさと色がターゲットに最も近く、フィットから除外した {2} 個の比較星で、フレームごとの RMS は変換後 {3:.3f} mag、未変換 {4:.3f} でした。</translation>
+    </message>
+    <message>
+      <source>{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.</source>
+      <translation>{0} は明るさと色がターゲットに最も近く、フィットから除外した {1} 個の比較星で検証済み: フレームごとの RMS は変換後 {2:.3f} mag、未変換 {3:.3f}。</translation>
+    </message>
+    <message>
+      <source>{0}: too few comparison stars ({1}) to check the transformation on held-out stars.</source>
+      <translation>{0}: 比較星が少なすぎるため ({1} 個)、フィットから除外した星で変換を検証できません。</translation>
+    </message>
+    <message>
+      <source>The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.</source>
+      <translation>カメラの色が圧縮されています ({0} = {1:.1f}。よく合ったシステムでは 1 に近い値)。そのため色の項が各フレームのノイズを増幅します。カラーセンサーでは、近赤外光がすべてのチャネルに届いていることが多く、UV/IR カットフィルターが通常有効です。</translation>
+    </message>
+    <message>
+      <source>Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.</source>
+      <translation>未変換: フィットから除外した比較星では、変換したほうが、このターゲットで測定したままのバンドより悪い結果になりました。</translation>
+    </message>
+    <message>
+      <source>tri-color green (DSLR / OSC)</source>
+      <translation>3 色の緑 (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color blue (DSLR / OSC)</source>
+      <translation>3 色の青 (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color red (DSLR / OSC)</source>
+      <translation>3 色の赤 (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), V comparison magnitudes</source>
+      <translation>クリア (フィルターなし)、V 比較等級</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), R comparison magnitudes</source>
+      <translation>クリア (フィルターなし)、R 比較等級</translation>
+    </message>
+    <message>
+      <source>clear with a blue-blocking filter</source>
+      <translation>クリア + 青色カットフィルター</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta wide</source>
+      <translation>Strömgren H-beta ワイド</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta narrow</source>
+      <translation>Strömgren H-beta ナロー</translation>
+    </message>
+    <message>
+      <source>near-infrared {0} µm</source>
+      <translation>近赤外 {0} µm</translation>
+    </message>
+    <message>
+      <source>H-alpha continuum</source>
+      <translation>H-alpha 連続光</translation>
+    </message>
+    <message>
+      <source>other</source>
+      <translation>その他</translation>
+    </message>
+    <message>
+      <source>AAVSO filter code for this dataset (R and I are Cousins):</source>
+      <translation>このデータセットの AAVSO フィルターコード (R と I は Cousins):</translation>
+    </message>
+    <message>
+      <source>Bayer (OSC) frames:</source>
+      <translation>Bayer (OSC) フレーム:</translation>
+    </message>
+    <message>
+      <source>Bayer Frames</source>
+      <translation>Bayer フレーム</translation>
+    </message>
+    <message>
+      <source>Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.</source>
+      <translation>Bayer フレームはデベイヤーの前にキャリブレーションされるため、マスターは同じカメラのフルサイズの RAW (Bayer) マスターである必要があります。</translation>
+    </message>
+    <message>
+      <source>Calibrating the Bayer frames before debayering: loading them again…</source>
+      <translation>デベイヤーの前に Bayer フレームをキャリブレーション中: 再読み込みしています…</translation>
+    </message>
+    <message>
+      <source>Debayer method:</source>
+      <translation>デベイヤー方法:</translation>
+    </message>
+    <message>
+      <source>Debayer on load (color)</source>
+      <translation>読み込み時にデベイヤー (カラー)</translation>
+    </message>
+    <message>
+      <source>Debayering {0} ({1}).</source>
+      <translation>デベイヤー {0} ({1})。</translation>
+    </message>
+    <message>
+      <source>Measure as mono</source>
+      <translation>モノクロとして測定</translation>
+    </message>
+    <message>
+      <source>Raw frames from a color camera (OSC or DSLR), one color per pixel.
+
+Debayer on load: each frame is debayered as it loads, so R, G and B
+are measured separately. The multi-band and transformed B, V, R AAVSO
+exports need this. The frames take three times the memory and disk.
+
+Measure as mono: the mosaic is binned by an even factor and measured
+as one band, with no color.
+
+Frames that are already RGB are measured in color either way.
+Fujifilm X-Trans RAW files are measured as mono.  Applies when
+frames are next loaded.</source>
+      <translation>カラーカメラ (OSC または DSLR) の RAW フレーム。1 ピクセルにつき 1 色です。
+
+読み込み時にデベイヤー: 各フレームを読み込み時にデベイヤーし、R、G、B を
+個別に測定します。マルチバンドおよび変換済み B、V、R の AAVSO エクスポートに
+必要です。フレームはメモリとディスクを 3 倍使用します。
+
+モノクロとして測定: モザイクを偶数の係数でビニングし、
+色なしの 1 つのバンドとして測定します。
+
+すでに RGB のフレームは、どちらの場合もカラーで測定されます。
+Fujifilm X-Trans の RAW ファイルはモノクロとして測定されます。
+次にフレームを読み込むときに適用されます。</translation>
+    </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load. RCD is
+the default, as in the Debayer tool; Bilinear is the fastest.
+The frames are then binned like any other, so the method matters
+less here than for an image you will look at.</source>
+      <translation>読み込み時に Bayer フレームをデベイヤーするときのアルゴリズムです。RCD は
+デベイヤー ツールと同じく既定値で、Bilinear が最速です。
+その後フレームは他と同様にビニングされるため、ここでは鑑賞用の画像ほど
+方法の影響は大きくありません。</translation>
+    </message>
+    <message>
+      <source>The master dark is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>マスター ダークは {1} フレーム中 {0} フレームとサイズが一致しないため、それらには適用されませんでした。</translation>
+    </message>
+    <message>
+      <source>The master flat is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>マスター フラットは {1} フレーム中 {0} フレームとサイズが一致しないため、それらには適用されませんでした。</translation>
+    </message>
+    <message>
+      <source>There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.</source>
+      <translation>一時フォルダーの空きディスク容量が不足しているため、この {0} フレームをカラーで保持できません。今回はモノクロとして測定します: チャネルごとの測光とマルチバンド AAVSO エクスポートはありません。読み込むフレームを減らすか、カラー用に空き容量を確保してください。</translation>
+    </message>
+    <message>
+      <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
+      <translation>これらの Bayer (OSC) フレームはモノクロとして測定されました。B、V、R を得るには、設定 (レンチ ボタン) で「Bayer (OSC) フレーム」を「読み込み時にデベイヤー」に設定し、もう一度読み込んでください。</translation>
+    </message>
   </context>
   <context>
     <name>FITSModifier</name>
@@ -21752,6 +21928,38 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Sky size of one pixel in arcseconds: 206.265 × pixel size in µm (× binning) ÷ focal length in mm. 3.76 µm at 530 mm gives 1.46. Used in Manual seed mode.</source>
       <translation>1 ピクセルの天球上の大きさ (秒角): 206.265 × ピクセルサイズ (µm) (× ビニング) ÷ 焦点距離 (mm)。3.76 µm、530 mm なら 1.46 になります。手動シードモードで使用します。</translation>
     </message>
+    <message>
+      <source>In-house Gaia failed: {0}</source>
+      <translation>内蔵 Gaia が失敗しました: {0}</translation>
+    </message>
+    <message>
+      <source>In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.</source>
+      <translation>内蔵 Gaia によるソルブに失敗しました。ASTAP と Astrometry.net へのフォールバックは無効です。</translation>
+    </message>
+    <message>
+      <source>Status: Gaia solve failed and solver is set to Gaia only.</source>
+      <translation>ステータス: Gaia によるソルブに失敗しました。ソルバーは Gaia のみに設定されています。</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed. Trying Astrometry.net…</source>
+      <translation>ステータス: 内蔵 Gaia が失敗しました。Astrometry.net を試行中…</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed: {0}</source>
+      <translation>ステータス: 内蔵 Gaia が失敗しました: {0}</translation>
+    </message>
+    <message>
+      <source>Status: Solved via in-house Gaia.</source>
+      <translation>ステータス: 内蔵 Gaia でソルブしました。</translation>
+    </message>
+    <message>
+      <source>Status: Solver preference = In-House Gaia only…</source>
+      <translation>ステータス: ソルバーの優先設定 = 内蔵 Gaia のみ…</translation>
+    </message>
+    <message>
+      <source>Status: Trying in-house Gaia solver…</source>
+      <translation>ステータス: 内蔵 Gaia ソルバーを試行中…</translation>
+    </message>
   </context>
   <context>
     <name>PlateSolverDialog</name>
@@ -22362,6 +22570,22 @@ Turn this off to fall back to ASTAP's blind solve instead.</source>
 blind-solve quad index from the data you already have.</source>
       <translation>Gaia ローカルライブラリを開きます: カタログバンドをダウンロードし、
 既に持っているデータからブラインドソルブ用のクアッドインデックスを構築します。</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (すべて)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>内蔵 Gaia のみ</translation>
+    </message>
+    <message>
+      <source>Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.</source>
+      <translation>ソルバーを Gaia → ASTAP → Astrometry.net に切り替えて、ソルブを開始します。設定されていないソルバーはスキップされます。</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
+      <translation>「内蔵 Gaia のみ」が選択されていますが、Gaia カタログがインストールされていません。</translation>
     </message>
   </context>
   <context>
@@ -25107,6 +25331,250 @@ On many Linux systems /tmp is a tmpfs (RAM). Large projects will then consume RA
     <message>
       <source>Installing again often fixes this. If it doesn't, update your graphics driver first.</source>
       <translation>再インストールで解決することがよくあります。解決しない場合は、先にグラフィックドライバーを更新してください。</translation>
+    </message>
+    <message>
+      <source>AI Models Folder</source>
+      <translation>AI モデルのフォルダー</translation>
+    </message>
+    <message>
+      <source>Hardware Acceleration Runtime</source>
+      <translation>ハードウェアアクセラレーションのランタイム</translation>
+    </message>
+    <message>
+      <source>Change Folder…</source>
+      <translation>フォルダーを変更…</translation>
+    </message>
+    <message>
+      <source>Use Default Folder</source>
+      <translation>既定のフォルダーを使用</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime back to SASpro's own data folder.</source>
+      <translation>ハードウェアアクセラレーションのランタイムを SASpro 自身のデータフォルダーに戻します。</translation>
+    </message>
+    <message>
+      <source>Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.</source>
+      <translation>AI モデルを別のフォルダー (空き容量の多いドライブ上など) に保存するか、既にモデルが入っているフォルダーを使用します。インストール済みのモデルも一緒にそこへ移動できます。</translation>
+    </message>
+    <message>
+      <source>Go back to keeping the AI models in SASpro's own data folder.</source>
+      <translation>AI モデルの保存先を SASpro 自身のデータフォルダーに戻します。</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the AI Models</source>
+      <translation>AI モデルのフォルダーを選択</translation>
+    </message>
+    <message>
+      <source>The models already installed can move to the new folder too, so they are not kept twice.</source>
+      <translation>インストール済みのモデルを新しいフォルダーへ一緒に移動できるため、二重に保存されることはありません。</translation>
+    </message>
+    <message>
+      <source>Moving AI Models</source>
+      <translation>AI モデルを移動中</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the Hardware Acceleration Runtime</source>
+      <translation>ハードウェアアクセラレーションのランタイム用フォルダーを選択</translation>
+    </message>
+    <message>
+      <source>Moving the Runtime</source>
+      <translation>ランタイムを移動中</translation>
+    </message>
+    <message>
+      <source>SASpro now keeps the AI models in {0}.</source>
+      <translation>SASpro は AI モデルを {0} に保存するようになりました。</translation>
+    </message>
+    <message>
+      <source>That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.</source>
+      <translation>そのフォルダーには、まだ Cosmic Clarity のモデルがすべて揃っていません。「モデルをダウンロード/更新…」をクリックして、そこにインストールしてください。</translation>
+    </message>
+    <message>
+      <source>SASpro already keeps the AI models in this folder.</source>
+      <translation>SASpro は既にこのフォルダーに AI モデルを保存しています。</translation>
+    </message>
+    <message>
+      <source>Switch Without Moving</source>
+      <translation>移動せずに使用</translation>
+    </message>
+    <message>
+      <source>Switches to the new folder without copying anything. The models in the old folder stay where they are.</source>
+      <translation>何もコピーせずに新しいフォルダーに切り替えます。古いフォルダーのモデルはそのまま残ります。</translation>
+    </message>
+    <message>
+      <source>The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.</source>
+      <translation>ランタイムフォルダーは環境変数 SASPRO_RUNTIME_DIR で設定されています。ここでフォルダーを選択するには、この変数を削除してください。</translation>
+    </message>
+    <message>
+      <source>The runtime is already in this folder.</source>
+      <translation>ランタイムは既にこのフォルダーにあります。</translation>
+    </message>
+    <message>
+      <source>The AI models are kept in the runtime folder and move with it.</source>
+      <translation>AI モデルはランタイムフォルダー内に保存されており、ランタイムと一緒に移動します。</translation>
+    </message>
+    <message>
+      <source>The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.</source>
+      <translation>ランタイムは現在 {0} にあります。SASpro は次回の起動時からこれを使用し、その際に古いコピーを削除します。</translation>
+    </message>
+    <message>
+      <source>Location: {0} (your folder)</source>
+      <translation>場所: {0} (指定したフォルダー)</translation>
+    </message>
+    <message>
+      <source>From: {0}</source>
+      <translation>移動元: {0}</translation>
+    </message>
+    <message>
+      <source>To: {0}</source>
+      <translation>移動先: {0}</translation>
+    </message>
+    <message>
+      <source>Files to copy: {0} ({1})</source>
+      <translation>コピーするファイル: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Move the Models There</source>
+      <translation>モデルを移動</translation>
+    </message>
+    <message>
+      <source>Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.</source>
+      <translation>モデルを新しいフォルダーにコピーして切り替えた後、古いフォルダーから削除します。すべてのファイルのコピーに成功しない限り、何も削除されません。</translation>
+    </message>
+    <message>
+      <source>Moved the AI models to {0}.</source>
+      <translation>AI モデルを {0} に移動しました。</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (moved: restart SASpro to use it)</source>
+      <translation>ランタイムフォルダー: {0} (移動済み: 使用するには SASpro を再起動してください)</translation>
+    </message>
+    <message>
+      <source>The runtime was moved. Restart SASpro before moving it again.</source>
+      <translation>ランタイムは移動済みです。再度移動する前に SASpro を再起動してください。</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.</source>
+      <translation>ハードウェアアクセラレーションのランタイム (PyTorch、数 GB) を別のフォルダー (空き容量の多いドライブ上など) に移動します。次回の起動時から使用されます。</translation>
+    </message>
+    <message>
+      <source>Files: {0} ({1})</source>
+      <translation>ファイル: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Status: folder not found (is its drive connected?)</source>
+      <translation>ステータス: フォルダーが見つかりません (ドライブは接続されていますか？)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current models folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>現在のモデルフォルダーの中になく、それを含んでもいないフォルダーを選択してください。
+
+現在のフォルダー: {0}</translation>
+    </message>
+    <message>
+      <source>SASpro cannot write to {0}. Choose another folder, or check its permissions.</source>
+      <translation>SASpro は {0} に書き込めません。別のフォルダーを選択するか、アクセス権を確認してください。</translation>
+    </message>
+    <message>
+      <source>Files the new folder already has (they will be deleted from the old folder, not copied): {0}</source>
+      <translation>新しいフォルダーに既にあるファイル (コピーせず、古いフォルダーから削除): {0}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}</source>
+      <translation>新しいフォルダーのコピーと内容が異なるファイル (新しいフォルダーのものを使用し、古いものはそのまま残します): {0}</translation>
+    </message>
+    <message>
+      <source>Free space in the new folder: {0}, not enough to copy {1}</source>
+      <translation>新しいフォルダーの空き容量: {0}、{1} をコピーするには不足しています</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.</source>
+      <translation>新しいフォルダーに既にあるコピーと内容が異なるファイル: {0}。SASpro は新しいフォルダーのものを使用します。古いものは {1} に残っています。</translation>
+    </message>
+    <message>
+      <source>Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.</source>
+      <translation>古いフォルダーから削除できなかったファイル (使用中の可能性があります): {0}。{1} から手動で削除できます。</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)</source>
+      <translation>ランタイムフォルダー: {0} (SASPRO_RUNTIME_DIR で設定)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current runtime folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>現在のランタイムフォルダーの中になく、それを含んでもいないフォルダーを選択してください。
+
+現在のフォルダー: {0}</translation>
+    </message>
+    <message>
+      <source>{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.</source>
+      <translation>{0} には既に SASpro のランタイムがあります。空のフォルダーを選択するか、先にそこにあるランタイムを削除してください。</translation>
+    </message>
+    <message>
+      <source>Hardware acceleration will be installed in {0}.</source>
+      <translation>ハードウェアアクセラレーションは {0} にインストールされます。</translation>
+    </message>
+    <message>
+      <source>There is not enough free space in {0}: the runtime needs {1}, and {2} is free.</source>
+      <translation>{0} の空き容量が不足しています: ランタイムには {1} が必要ですが、空き容量は {2} です。</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime ({0}) to {1}?
+
+SASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.</source>
+      <translation>ハードウェアアクセラレーションのランタイム ({0}) を {1} に移動しますか？
+
+SASpro はランタイムをコピーし、移動先で動作することを確認して、次回の起動時から使用します。古いコピーは SASpro の次回起動時に削除されます。</translation>
+    </message>
+    <message>
+      <source>Move the Runtime</source>
+      <translation>ランタイムを移動</translation>
+    </message>
+    <message>
+      <source>Copies and checks the runtime. If the copy fails or you cancel, nothing changes.</source>
+      <translation>ランタイムをコピーして確認します。コピーに失敗した場合やキャンセルした場合は、何も変更されません。</translation>
+    </message>
+    <message>
+      <source>The runtime was moved to {0}. Restart SASpro before installing or repairing it.</source>
+      <translation>ランタイムは {0} に移動されました。インストールまたは修復の前に SASpro を再起動してください。</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the models are still in {0}.</source>
+      <translation>移動をキャンセルしました。何も変更されていません: モデルは引き続き {0} にあります。</translation>
+    </message>
+    <message>
+      <source>The models could not be copied: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>モデルをコピーできませんでした: {0}
+
+何も変更されていません: SASpro は引き続き {1} を使用します。</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (your folder)</source>
+      <translation>ランタイムフォルダー: {0} (指定したフォルダー)</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0}</source>
+      <translation>ランタイムフォルダー: {0}</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the runtime is still in {0}.</source>
+      <translation>移動をキャンセルしました。何も変更されていません: ランタイムは引き続き {0} にあります。</translation>
+    </message>
+    <message>
+      <source>The runtime could not be moved: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>ランタイムを移動できませんでした: {0}
+
+何も変更されていません: SASpro は引き続き {1} を使用します。</translation>
+    </message>
+    <message>
+      <source>Status: incomplete ({0} of {1} core model files)</source>
+      <translation>ステータス: 不完全 (コアモデルファイル {0}/{1})</translation>
     </message>
   </context>
   <context>
@@ -37110,6 +37578,14 @@ Other bodies in the field may still have them.</source>
       <translation>参照フレームのアストロメトリ解を取得できませんでした。
 
 {0}</translation>
+    </message>
+    <message>
+      <source>Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)</source>
+      <translation>今すぐ参照をプレートソルブ  (内蔵 Gaia → ASTAP → Astrometry.net)</translation>
+    </message>
+    <message>
+      <source>Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…</source>
+      <translation>参照フレームをプレートソルブ中 (Gaia → ASTAP → Astrometry.net)…</translation>
     </message>
   </context>
   <context>
@@ -61160,6 +61636,106 @@ Normally every panel should be either all linear, or all stretched the same way.
       <source>Skip This Panel</source>
       <translation>このパネルをスキップ</translation>
     </message>
+    <message>
+      <source>, plate solved against Gaia.</source>
+      <translation>、Gaia でプレートソルブ済み。</translation>
+    </message>
+    <message>
+      <source>Plate solve the finished mosaic (in-house Gaia)</source>
+      <translation>完成したモザイクをプレートソルブ (内蔵 Gaia)</translation>
+    </message>
+    <message>
+      <source>Re-solve the finished mosaic against the local Gaia catalogue and
+attach that solution, tied to stars from every panel, instead of the
+reference panel's. Falls back to the geometric solution if it fails.</source>
+      <translation>完成したモザイクをローカルの Gaia カタログで再ソルブし、参照パネルの解の
+代わりに、すべてのパネルの星に基づくその解を付加します。
+失敗した場合は幾何学的な解にフォールバックします。</translation>
+    </message>
+    <message>
+      <source>Which filter's mosaic is shown. The mosaics share one canvas, so they line up
+pixel for pixel. Push to New View opens all of them.</source>
+      <translation>表示するモザイクのフィルター。モザイクは同じキャンバスを共有するため、
+ピクセル単位で一致します。「新しいビューに送る」ですべて開きます。</translation>
+    </message>
+    <message>
+      <source>Push {0} Mosaics to New Views  ⇪</source>
+      <translation>{0} 個のモザイクを新しいビューに送る  ⇪</translation>
+    </message>
+    <message>
+      <source>From the panel's FILTER keyword.</source>
+      <translation>パネルの FILTER キーワードから。</translation>
+    </message>
+    <message>
+      <source>Read from the file name: the panel has no FILTER keyword.</source>
+      <translation>ファイル名から読み取り: パネルに FILTER キーワードがありません。</translation>
+    </message>
+    <message>
+      <source>Set by you.</source>
+      <translation>ユーザーが設定。</translation>
+    </message>
+    <message>
+      <source>No filter in the header or the file name.</source>
+      <translation>ヘッダーにもファイル名にもフィルターがありません。</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic. Right-click to set the filter.</source>
+      <translation>同じフィルターのパネルで 1 つのモザイクになります。右クリックでフィルターを設定します。</translation>
+    </message>
+    <message>
+      <source>Each filter's mosaic has its own reference panel.</source>
+      <translation>各フィルターのモザイクにはそれぞれ参照パネルがあります。</translation>
+    </message>
+    <message>
+      <source>{0} filters: {1}. One mosaic per filter, all on one canvas.</source>
+      <translation>{0} 種類のフィルター: {1}。フィルターごとに 1 つのモザイク、すべて同じキャンバス上。</translation>
+    </message>
+    <message>
+      <source>no filter</source>
+      <translation>フィルターなし</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>フィルター: {0}</translation>
+    </message>
+    <message>
+      <source>Set Filter…</source>
+      <translation>フィルターを設定…</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic.</source>
+      <translation>同じフィルターのパネルで 1 つのモザイクになります。</translation>
+    </message>
+    <message>
+      <source>Use the Filter From the File</source>
+      <translation>ファイルのフィルターを使用</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>フィルターを設定</translation>
+    </message>
+    <message>
+      <source>Filter of the selected panels. Panels with the same filter make one mosaic.
+Leave it empty for no filter.</source>
+      <translation>選択したパネルのフィルター。同じフィルターのパネルで 1 つのモザイクになります。
+空欄にするとフィルターなしになります。</translation>
+    </message>
+    <message>
+      <source>No filter</source>
+      <translation>フィルターなし</translation>
+    </message>
+    <message>
+      <source>Opened {0} mosaics as new views, one per filter.</source>
+      <translation>{0} 個のモザイクを新しいビューとして開きました (フィルターごとに 1 つ)。</translation>
+    </message>
+    <message>
+      <source>{0} ({1}/{2}) — </source>
+      <translation>{0} ({1}/{2}) — </translation>
+    </message>
+    <message>
+      <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
+      <translation>{0} 個のモザイクの準備完了、フィルターごとに 1 つ ({1}) — {2}×{3}、すべて同じキャンバス上</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -65070,6 +65646,10 @@ Linear, plate-solved panels work best.</source>
       <source>Scale</source>
       <translation>スケール</translation>
     </message>
+    <message>
+      <source>Filter</source>
+      <translation>フィルター</translation>
+    </message>
   </context>
   <context>
     <name>Pedestal</name>
@@ -66362,6 +66942,14 @@ Set its size with the Radius controls; the ▲ ◀ ▶ ▼ buttons nudge it by t
       <source>Could not detect a disk automatically. Place it yourself: hold Ctrl and drag the circle here (Cmd+drag on a Mac), and set its size with the Radius controls.</source>
       <translation>ディスクを自動検出できませんでした。自分で配置してください: ここで Ctrl を押しながら円をドラッグし (Mac では Cmd+ドラッグ)、半径のコントロールでサイズを設定します。</translation>
     </message>
+    <message>
+      <source>Equator tilt (b/a):</source>
+      <translation>赤道の傾き (b/a):</translation>
+    </message>
+    <message>
+      <source>How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.</source>
+      <translation>惑星の赤道がどれだけ開いて見えるか: 極がこちらに向かって、または向こうへ傾いている角度の正弦。0 = 赤道を真横から見た状態で、ディスクを横切る直線に見えます。木星は約 0.05、火星と土星は約 0.4 に達します。ディスクの扁平率ではありません。扁平率は、ここでは「ディスクを自動検出」でも変更されません。</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionDialog</name>
@@ -67646,6 +68234,14 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Value (deg)</source>
       <translation>値 (度)</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (すべて)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>内蔵 Gaia のみ</translation>
     </message>
   </context>
   <context>
@@ -81543,6 +82139,30 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>No document manager is available.</source>
       <translation>ドキュメントマネージャーを使用できません。</translation>
     </message>
+    <message>
+      <source>Registration is still running. You can close this window when it finishes.</source>
+      <translation>レジストレーションはまだ実行中です。終了したらこのウィンドウを閉じられます。</translation>
+    </message>
+    <message>
+      <source>Status: Preparing {0} (BOTTOM-UP FITS)…</source>
+      <translation>ステータス: {0} を準備中 (BOTTOM-UP FITS)…</translation>
+    </message>
+    <message>
+      <source>no image in the primary HDU</source>
+      <translation>プライマリ HDU に画像がありません</translation>
+    </message>
+    <message>
+      <source>Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.</source>
+      <translation>'{0}' (BOTTOM-UP FITS) をレジストレーション用に準備できませんでした: {1}。スキップします。</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.</source>
+      <translation>{0} 個のターゲットのいずれもリファレンスに位置合わせできなかったため、何も書き出されませんでした。WCS 方式は各ターゲットをプレートソルブの結果で配置し、結果のないターゲットはスキップします。</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
+      <translation>{0} 個のターゲットのいずれもリファレンスに位置合わせできなかったため、何も書き出されませんでした。リファレンスがターゲットと同じ空の領域を写しているか確認してください。</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -83067,6 +83687,10 @@ RA {6:.6f}°   Dec {7:.6f}°
     <message>
       <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
       <translation>トゥルーカラー: {1:,} 個中 {0:,} 個の Gaia 星に XP スペクトルがあります ({2:.0%})。灰色 = スペクトルなし (Gaia DR4 XP ライブラリの範囲は G≈4–17)。{3}</translation>
+    </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).</source>
+      <translation>トゥルーカラー: B–V で着色した肉眼星 {0} 個。Gaia 星には XP スペクトルが必要です — 「スペクトルライブラリ」タブで層をインストールしてください (超明るい層は約 47 MB のみ)。</translation>
     </message>
   </context>
   <context>
@@ -100275,6 +100899,1218 @@ The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source
     <message>
       <source>Cancel</source>
       <translation>キャンセル</translation>
+    </message>
+  </context>
+  <context>
+    <name>ViewDrop</name>
+    <message>
+      <source>You can also drag an image's ⧉ tab here.</source>
+      <translation>画像の ⧉ タブをここにドラッグすることもできます。</translation>
+    </message>
+    <message>
+      <source>{0} is not one of the choices here.</source>
+      <translation>{0} はここでは選択肢にありません。</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetaryStacker</name>
+    <message>
+      <source>Open Clip…</source>
+      <translation>クリップを開く…</translation>
+    </message>
+    <message>
+      <source>Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.</source>
+      <translation>SER または動画ファイル (AVI、MP4、MOV、MKV) を 1 つ開くか、複数の画像ファイルを選択して、ファイル名順のフレームシーケンスとしてロードします。このウィンドウにファイルをドロップすることもできます。</translation>
+    </message>
+    <message>
+      <source>No clip open.</source>
+      <translation>クリップが開かれていません。</translation>
+    </message>
+    <message>
+      <source>Debayer (color camera)</source>
+      <translation>デベイヤー (カラーカメラ)</translation>
+    </message>
+    <message>
+      <source>Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.</source>
+      <translation>ワンショットカラー (ベイヤー) の RAW フレームを RGB に変換し、ビュー、分析、スタックに使用します。オフにするとフレームをモノクロとして扱います。モノクロデータには影響しません。</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.</source>
+      <translation>カメラセンサーのカラーフィルター配列。「自動」は SER ヘッダーから読み取ります。動画は開いたときに確認されます。色がおかしく見える場合は、別のパターンを試してください。</translation>
+    </message>
+    <message>
+      <source>Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.</source>
+      <translation>開始から終了までのフレームを新しい SER ファイルに書き出します。SER のソースはそのままコピーされます。動画や画像シーケンスは、「自動」以外のベイヤーパターンを選んだ場合は RAW のベイヤーとして、それ以外は 8 ビット RGB として保存されます。</translation>
+    </message>
+    <message>
+      <source>Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.</source>
+      <translation>分析とスタックの前に各フレームをマスターフラットで除算し、周辺減光、ゴミの影、ニュートンリングを除去します。ファイルを選択すると、このボックスにチェックが入ります。</translation>
+    </message>
+    <message>
+      <source>(no flat chosen)</source>
+      <translation>(フラット未選択)</translation>
+    </message>
+    <message>
+      <source>The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.</source>
+      <translation>マスターフラット。.ser のフラット動画は下の方法で結合され、.tif または .fit ファイルはそのまま使用されます。クリップと同じセンサーサイズとビニングである必要があります。</translation>
+    </message>
+    <message>
+      <source>Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.</source>
+      <translation>マスターフラット (.ser、.tif、.fit) を選択します。選択すると「マスターフラットを適用」にチェックが入ります。</translation>
+    </message>
+    <message>
+      <source>Combine (SER flat)</source>
+      <translation>結合 (SER フラット)</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>中間値</translation>
+    </message>
+    <message>
+      <source>Mean</source>
+      <translation>平均</translation>
+    </message>
+    <message>
+      <source>How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.</source>
+      <translation>.ser のフラット動画のフレームを結合する方法。「中間値」は宇宙線の当たりなどの外れ値を無視します。「平均」はきれいなフラットでわずかに滑らかになります。単一の .tif または .fit のフラットには使用されません。</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>表示</translation>
+    </message>
+    <message>
+      <source>Linear</source>
+      <translation>リニア</translation>
+    </message>
+    <message>
+      <source>Levels (1–99.5 %)</source>
+      <translation>レベル (1–99.5 %)</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>自動ストレッチ</translation>
+    </message>
+    <message>
+      <source>How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.</source>
+      <translation>ビューでのデータの表示方法。リニア: 撮影したまま。レベル: 明るさの 1 % と 99.5 % の点の間でストレッチします。自動ストレッチ: 淡いディテール向けの強いストレッチ。表示のみ: 分析とスタックには影響しません。</translation>
+    </message>
+    <message>
+      <source>Brighten (right) or darken (left) the view. Display only.</source>
+      <translation>ビューを明るく (右) または暗く (左) します。表示のみ。</translation>
+    </message>
+    <message>
+      <source>View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.</source>
+      <translation>ビューのガンマ (0.3 から 3.0、1.0 = 変化なし)。右で中間調が暗くなり、左で明るくなります。表示のみ。</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>ストレッチ</translation>
+    </message>
+    <message>
+      <source>Stack several video files one after another with the settings in this window. The clip open here is added to the list.</source>
+      <translation>このウィンドウの設定で、複数の動画ファイルを順にスタックします。ここで開いているクリップはリストに追加されます。</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>フレーム</translation>
+    </message>
+    <message>
+      <source>The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.</source>
+      <translation>クリップをフレームごとに表示し、ROI、サーフェスアンカー、惑星の中心を重ねて描画します。</translation>
+    </message>
+    <message>
+      <source>Alignment Points</source>
+      <translation>アライメントポイント</translation>
+    </message>
+    <message>
+      <source>The reference image with its alignment points, after Analyze. Add and remove points with the mouse.</source>
+      <translation>「分析」後の参照画像とそのアライメントポイント。マウスでポイントを追加・削除します。</translation>
+    </message>
+    <message>
+      <source>Blink</source>
+      <translation>ブリンク</translation>
+    </message>
+    <message>
+      <source>The frames that will be stacked, aligned, best first. Reject bad ones one by one.</source>
+      <translation>スタックするフレーム (位置合わせ済み、良いものから順)。悪いものを 1 枚ずつ除外します。</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>結果</translation>
+    </message>
+    <message>
+      <source>The last stack.</source>
+      <translation>最後のスタック結果。</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view</source>
+      <translation>画像全体をビューに合わせる</translation>
+    </message>
+    <message>
+      <source>Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.</source>
+      <translation>フレームの品質 (左が最良、右が最悪。「分析」後に表示)。クリックまたはドラッグで黄色の「保持」ラインを移動し、ダブルクリックでそのフレームを表示します。シアンの線は画面に表示中のフレーム、赤い目盛りは「ブリンク」で除外したフレームです。</translation>
+    </message>
+    <message>
+      <source>Play the clip in a loop, about 30 frames per second (Space). Click again to pause.</source>
+      <translation>約 30 フレーム/秒でクリップをループ再生します (Space)。もう一度クリックすると一時停止します。</translation>
+    </message>
+    <message>
+      <source>Show any frame of the clip (← and → step one frame when the view has the keys).</source>
+      <translation>クリップの任意のフレームを表示します (ビューがキー入力を受け付けているときは、← と → で 1 フレームずつ移動)。</translation>
+    </message>
+    <message>
+      <source>Zoom to ROI</source>
+      <translation>ROI にズーム</translation>
+    </message>
+    <message>
+      <source>Zoom the view onto the green ROI box.</source>
+      <translation>ビューを緑の ROI ボックスにズームします。</translation>
+    </message>
+    <message>
+      <source>Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.</source>
+      <translation>ドラッグでパン、スクロールでズーム。Shift+ドラッグで ROI を、{0} でサーフェスアンカーを描きます。右側の「描画」ボタンでは、通常のドラッグで同じことができます。</translation>
+    </message>
+    <message>
+      <source>Auto-Place</source>
+      <translation>自動配置</translation>
+    </message>
+    <message>
+      <source>Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.</source>
+      <translation>「サイズ」「間隔」「最小平均」に基づいて、すべてのポイントを明るい領域上の自動グリッドに置き換えます。</translation>
+    </message>
+    <message>
+      <source>Remove every point, to place them by hand.</source>
+      <translation>すべてのポイントを削除して、手動で配置できるようにします。</translation>
+    </message>
+    <message>
+      <source>Re-align</source>
+      <translation>再位置合わせ</translation>
+    </message>
+    <message>
+      <source>Measure every frame's alignment again with these points. Stack does this for you when the points changed.</source>
+      <translation>これらのポイントで各フレームの位置合わせを再測定します。ポイントを変更した場合は、「スタック」が自動的にこれを行います。</translation>
+    </message>
+    <message>
+      <source>Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.</source>
+      <translation>左クリックでポイントを追加、右クリックで最も近いポイントを削除、ドラッグでパンします。「サイズ」「間隔」「最小平均」を変更すると、すべてのポイントが再配置されます。</translation>
+    </message>
+    <message>
+      <source>Previous frame (←)</source>
+      <translation>前のフレーム (←)</translation>
+    </message>
+    <message>
+      <source>Move through the frames that will be stacked, best first.</source>
+      <translation>スタックするフレームを良いものから順に移動します。</translation>
+    </message>
+    <message>
+      <source>Next frame (→)</source>
+      <translation>次のフレーム (→)</translation>
+    </message>
+    <message>
+      <source>Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.</source>
+      <translation>このフレームをスタックから外して (または戻して)、次のフレームに進みます。キーボード: R または Space。</translation>
+    </message>
+    <message>
+      <source>Keep All</source>
+      <translation>すべて保持</translation>
+    </message>
+    <message>
+      <source>Put every rejected frame back.</source>
+      <translation>除外したすべてのフレームを戻します。</translation>
+    </message>
+    <message>
+      <source>R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.</source>
+      <translation>R または Space でフレームを除外 (または再び採用) して次へ進みます。Backspace では同じ操作をして前に戻ります。← と → で移動します。キー入力を受け付けるよう、先にビューをクリックしてください。</translation>
+    </message>
+    <message>
+      <source>Open as New Image</source>
+      <translation>新しい画像として開く</translation>
+    </message>
+    <message>
+      <source>Open this stack as a new image window in SASpro.</source>
+      <translation>このスタックを SASpro の新しい画像ウィンドウとして開きます。</translation>
+    </message>
+    <message>
+      <source>Open each stack as a new image</source>
+      <translation>各スタックを新しい画像として開く</translation>
+    </message>
+    <message>
+      <source>Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.</source>
+      <translation>完成した各スタックを新しい画像ウィンドウとして開きます。チェックを外すと、ここでスタックを比較してから、残すものだけを開けます。</translation>
+    </message>
+    <message>
+      <source>Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.</source>
+      <translation>各フレームのシャープさを採点し、参照を作成し、アライメントポイントを配置して、各フレームのシフトを測定します。オプション: 必要に応じて「スタック」が実行します。スタック前に品質グラフ、ポイント、フレームを確認するには、自分で実行してください。</translation>
+    </message>
+    <message>
+      <source>Stack</source>
+      <translation>スタック</translation>
+    </message>
+    <message>
+      <source>Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.</source>
+      <translation>上の設定で、採用したフレームを品質で重み付けしてスタックします。分析がない場合や、分析で使う設定が変更された場合は、先に「分析」を実行します。</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>位置合わせ</translation>
+    </message>
+    <message>
+      <source>Planetary</source>
+      <translation>惑星</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>サーフェス</translation>
+    </message>
+    <message>
+      <source>Off (already aligned)</source>
+      <translation>オフ (位置合わせ済み)</translation>
+    </message>
+    <message>
+      <source>How the frames are aligned.
+Planetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.
+Surface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.
+Off: no alignment, for a clip that is already aligned (an exported aligned SER).</source>
+      <translation>フレームの位置合わせ方法。
+惑星: 惑星の明るさの中心 (黄色の十字) を追跡します。木星、土星、火星、金星向け。
+サーフェス: ビュー上で指定した領域を追跡します。月、太陽、またはフレームいっぱいの対象向け。
+オフ: 位置合わせなし。既に位置合わせ済みのクリップ (エクスポートした整列済み SER) 用。</translation>
+    </message>
+    <message>
+      <source>Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.</source>
+      <translation>これより明るいピクセル (0–1) を使って惑星の中心を求め、ビュー上に黄色の十字で表示します。低いと暗い周縁部も含み、高いと中心部のみになります。既定値 0.05。</translation>
+    </message>
+    <message>
+      <source>Draw Anchor</source>
+      <translation>アンカーを描画</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.</source>
+      <translation>次に、ビュー上で、フレームの端から離れた特徴的でコントラストの高い地形 (クレーターの縁や黒点群) の周りにボックスをドラッグします。サーフェス追尾はそれをすべてのフレームで追跡し、それが視野外にあるフレームは除外されます。</translation>
+    </message>
+    <message>
+      <source>Crop to ROI</source>
+      <translation>ROI で切り抜き</translation>
+    </message>
+    <message>
+      <source>Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.</source>
+      <translation>緑のボックス内の領域だけを分析・スタックします (高速になり、他の明るい天体が追尾に入り込みません)。ビュー上で描くか、「惑星に合わせる」で配置します。このボックスには自動でチェックが入ります。</translation>
+    </message>
+    <message>
+      <source>Draw</source>
+      <translation>描画</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view to set the ROI.</source>
+      <translation>次に、ビュー上でボックスをドラッグして ROI を設定します。</translation>
+    </message>
+    <message>
+      <source>Fit to Planet</source>
+      <translation>惑星に合わせる</translation>
+    </message>
+    <message>
+      <source>Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.</source>
+      <translation>クリップ全体から選んだ数フレームをもとに、ドリフト分の余白を取って ROI を惑星の周りに配置します。</translation>
+    </message>
+    <message>
+      <source>Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).</source>
+      <translation>ROI の左端 (フルフレームのピクセル単位。常に偶数で、ベイヤーパターンを崩しません)。</translation>
+    </message>
+    <message>
+      <source>Top edge of the ROI, in pixels of the full frame (always even).</source>
+      <translation>ROI の上端 (フルフレームのピクセル単位、常に偶数)。</translation>
+    </message>
+    <message>
+      <source>Corrections</source>
+      <translation>補正</translation>
+    </message>
+    <message>
+      <source>Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).</source>
+      <translation>視野回転装置のない経緯台の場合のように、各フレームの小さな回転も補正します。回転の中心は惑星の中心 (惑星) またはサーフェスアンカー (サーフェス) です。</translation>
+    </message>
+    <message>
+      <source>Largest rotation</source>
+      <translation>最大回転</translation>
+    </message>
+    <message>
+      <source>Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.</source>
+      <translation>探索する回転の最大値 (既定値 10°)。長いクリップや視野回転が速い場合は上げてください。探索範囲が広いほど遅くなります。</translation>
+    </message>
+    <message>
+      <source>Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.</source>
+      <translation>赤と青のチャネルを緑に合わせ、低空の惑星に大気が加える色のにじみを除去します (高度約 30° 以下で特に有効)。惑星追尾で「デベイヤー」がオンの場合のみ。</translation>
+    </message>
+    <message>
+      <source>Center the planet in the output</source>
+      <translation>出力で惑星を中央に配置</translation>
+    </message>
+    <message>
+      <source>Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.</source>
+      <translation>参照フレームでの位置ではなく、スタックの中心に惑星の中心を配置します。惑星追尾のみ。</translation>
+    </message>
+    <message>
+      <source>Best frame</source>
+      <translation>最良フレーム</translation>
+    </message>
+    <message>
+      <source>Best N frames</source>
+      <translation>最良 N フレーム</translation>
+    </message>
+    <message>
+      <source>The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.</source>
+      <translation>フレームの位置合わせの基準となる画像。最良フレーム: 最もシャープなフレーム (高速)。最良 N フレーム: 最もシャープな N 枚の平均で、ノイズの多いデータでより滑らかです。サーフェス追尾では常に最初のフレームを使用します。</translation>
+    </message>
+    <message>
+      <source>How many of the sharpest frames are averaged into the reference.</source>
+      <translation>参照に平均する、最もシャープなフレームの枚数。</translation>
+    </message>
+    <message>
+      <source>Alignment points</source>
+      <translation>アライメントポイント</translation>
+    </message>
+    <message>
+      <source>Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.</source>
+      <translation>各アライメントポイントのボックスの一辺 (既定値 64 px)。大きいほど安定し、小さいほど細かなシーイングの歪みに追従します。変更するとポイントが再配置されます。</translation>
+    </message>
+    <message>
+      <source>Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.</source>
+      <translation>ポイントの中心間の距離 (既定値 48 px)。ボックスサイズより小さいとボックスが重なります。変更するとポイントが再配置されます。</translation>
+    </message>
+    <message>
+      <source>Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.</source>
+      <translation>参照の平均の明るさ (0–1) がこの値を超える場所にのみポイントを配置します。明るいディスク上に限定するには上げ、暗い周縁部や明暗境界線には下げてください。既定値 0.03。</translation>
+    </message>
+    <message>
+      <source>Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.</source>
+      <translation>単一: 各ポイントを設定したサイズで測定します。マルチスケール: サイズの 2×、1×、½× で測定して組み合わせます。遅くなりますが、細かいディテールと粗いディテールの両方がある場合により安定します。</translation>
+    </message>
+    <message>
+      <source>Brute-force fine alignment</source>
+      <translation>総当たりの精密位置合わせ</translation>
+    </message>
+    <message>
+      <source>Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.</source>
+      <translation>精密な位置合わせで、最初の推定値から勾配を下るのではなく、5 ピクセル以内のすべてのオフセットを試します。低速です。フレームがまだずれて見える場合に試してください。</translation>
+    </message>
+    <message>
+      <source>Select frames</source>
+      <translation>フレーム選択</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>保持</translation>
+    </message>
+    <message>
+      <source>Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.</source>
+      <translation>スタックに使用するフレームの割合 (シャープなものから順に)。低いほどシャープになりますが、ノイズが増えます。20–30 % が一般的です。シーイングの安定した夜は上げてください。</translation>
+    </message>
+    <message>
+      <source>Or drag the yellow line on the quality graph; double-click the graph to see a frame.</source>
+      <translation>または品質グラフ上の黄色のラインをドラッグします。グラフをダブルクリックするとフレームを表示します。</translation>
+    </message>
+    <message>
+      <source>Review in Blink</source>
+      <translation>ブリンクで確認</translation>
+    </message>
+    <message>
+      <source>Step through the frames that will be stacked and reject bad ones by hand.</source>
+      <translation>スタックするフレームを順に確認し、悪いものを手動で除外します。</translation>
+    </message>
+    <message>
+      <source>Edit Points</source>
+      <translation>ポイントを編集</translation>
+    </message>
+    <message>
+      <source>Show the alignment points on the reference, to add or remove them with the mouse.</source>
+      <translation>参照上にアライメントポイントを表示し、マウスで追加・削除できるようにします。</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).</source>
+      <translation>スタックを、採用したすべてのフレームがカバーする領域に切り抜き、ドリフト、視野回転、ローカルワープによって生じる縁を取り除きます。スタックのサイズを揃える必要がある場合 (R、G、B を別々にスタックする場合など) はオフにしてください。</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.</source>
+      <translation>出力倍率。カメラがアンダーサンプリングで良質なフレームが多い場合、ドリズルでディテールを復元できます。処理時間は倍率の 2 乗で増えます: 2× では約 4 倍の時間がかかります。</translation>
+    </message>
+    <message>
+      <source>Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.</source>
+      <translation>ドロップサイズ (pixfrac): 各入力ピクセルのうち、より細かい出力グリッドに落とす割合。低いほどシャープになりますが、隙間やノイズが残ることがあります。1.5× では約 0.8、2× では約 0.7。</translation>
+    </message>
+    <message>
+      <source>Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.</source>
+      <translation>各ガウスドロップの幅 (出力ピクセル単位)。自動 = ドロップサイズの半分。高いほど均一に覆われ、低いほどわずかにシャープになります。</translation>
+    </message>
+    <message>
+      <source>Drop size</source>
+      <translation>ドロップサイズ</translation>
+    </message>
+    <message>
+      <source>Drop width</source>
+      <translation>ドロップ幅</translation>
+    </message>
+    <message>
+      <source>Planet rotation</source>
+      <translation>惑星の自転</translation>
+    </message>
+    <message>
+      <source>Undo the planet's rotation</source>
+      <translation>惑星の自転を打ち消す</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.</source>
+      <translation>各フレームを球面上で参照フレームの時刻まで回転させて戻し、自転の速い惑星 (木星、土星、火星) を長時間撮影しても流れずにスタックできるようにします。ディスク、軸、自転方向はクリップから測定されます。惑星追尾のみ。</translation>
+    </message>
+    <message>
+      <source>Jupiter (System III)</source>
+      <translation>木星 (体系 III)</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>土星</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>火星</translation>
+    </message>
+    <message>
+      <source>Venus (retrograde)</source>
+      <translation>金星 (逆行自転)</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>水星</translation>
+    </message>
+    <message>
+      <source>Uranus (retrograde)</source>
+      <translation>天王星 (逆行自転)</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>海王星</translation>
+    </message>
+    <message>
+      <source>Moon</source>
+      <translation>月</translation>
+    </message>
+    <message>
+      <source>Custom rate</source>
+      <translation>カスタム速度</translation>
+    </message>
+    <message>
+      <source>The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.</source>
+      <translation>惑星 (自転速度のため。土星の場合は、環の内側の本体の大きさを決めるためにも使用)。カスタム速度: 速度を自分で入力します。</translation>
+    </message>
+    <message>
+      <source>Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.</source>
+      <translation>自転速度 (度/分)。惑星によって設定され、「カスタム速度」では編集できます。方向はクリップから測定されるため、符号はほとんど問題になりません。</translation>
+    </message>
+    <message>
+      <source>From the clip</source>
+      <translation>クリップから</translation>
+    </message>
+    <message>
+      <source>Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.</source>
+      <translation>フレーム時刻を持たないクリップ (SER のタイムスタンプも動画のフレームレートもない) の場合のみ: 撮影時のフレームレート。これにより各フレームの時刻がわかります。</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>惑星</translation>
+    </message>
+    <message>
+      <source>Rate</source>
+      <translation>速度</translation>
+    </message>
+    <message>
+      <source>Frame rate</source>
+      <translation>フレームレート</translation>
+    </message>
+    <message>
+      <source>Set Disk…</source>
+      <translation>ディスクを設定…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).</source>
+      <translation>オプション (「分析」後): 自動フィットがずれている場合に、参照上で惑星のディスクと軸を自分で指定します (何が使われたかはログに表示されます)。</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Forget the disk set by hand and measure it from the clip again.</source>
+      <translation>手動で設定したディスクを破棄し、クリップから再度測定します。</translation>
+    </message>
+    <message>
+      <source>Use the axis from Set Disk</source>
+      <translation>「ディスクを設定」の軸を使用</translation>
+    </message>
+    <message>
+      <source>Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.</source>
+      <translation>手動で設定した軸の角度を使用します。チェックを外すと、代わりにクリップから軸を測定します。火星のような丸いディスクでは輪郭から軸がわからないため、その方が適しています。</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER…</source>
+      <translation>整列済み SER をエクスポート…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.</source>
+      <translation>オプション (「分析」後): 位置合わせ済みのフレームを新しい SER として保存します。「追尾」を「オフ」にしてすばやく再スタックしたり、他のソフトウェアで使用したりできます。</translation>
+    </message>
+    <message>
+      <source>Anchor needed</source>
+      <translation>アンカーが必要</translation>
+    </message>
+    <message>
+      <source>Not run yet</source>
+      <translation>未実行</translation>
+    </message>
+    <message>
+      <source>Settings changed: run again</source>
+      <translation>設定変更: 再実行</translation>
+    </message>
+    <message>
+      <source>Points changed: re-align</source>
+      <translation>ポイント変更: 再位置合わせ</translation>
+    </message>
+    <message>
+      <source>✓ {0} frames</source>
+      <translation>✓ {0} フレーム</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames, {2} rejected by hand</source>
+      <translation>{0} / {1} フレーム、手動で {2} フレーム除外</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames</source>
+      <translation>{0} / {1} フレーム</translation>
+    </message>
+    <message>
+      <source>{0} frames</source>
+      <translation>{0} フレーム</translation>
+    </message>
+    <message>
+      <source>✓ Stacked</source>
+      <translation>✓ スタック済み</translation>
+    </message>
+    <message>
+      <source>Frames {0}–{1}</source>
+      <translation>フレーム {0}–{1}</translation>
+    </message>
+    <message>
+      <source>All frames</source>
+      <translation>すべてのフレーム</translation>
+    </message>
+    <message>
+      <source>{0}, adjusted</source>
+      <translation>{0}、調整済み</translation>
+    </message>
+    <message>
+      <source>field rotation</source>
+      <translation>視野回転</translation>
+    </message>
+    <message>
+      <source>dispersion</source>
+      <translation>大気分散</translation>
+    </message>
+    <message>
+      <source>centered</source>
+      <translation>中央配置</translation>
+    </message>
+    <message>
+      <source>{0} px, every {1} px</source>
+      <translation>{0} px、間隔 {1} px</translation>
+    </message>
+    <message>
+      <source>{0}× · drop {1:.2f}</source>
+      <translation>{0}× · ドロップ {1:.2f}</translation>
+    </message>
+    <message>
+      <source>Planetary tracking only</source>
+      <translation>惑星追尾のみ</translation>
+    </message>
+    <message>
+      <source>{0} · {1:.3f}°/min</source>
+      <translation>{0} · {1:.3f}°/分</translation>
+    </message>
+    <message>
+      <source>Anchor: not set</source>
+      <translation>アンカー: 未設定</translation>
+    </message>
+    <message>
+      <source>Anchor: outside the ROI</source>
+      <translation>アンカー: ROI の外</translation>
+    </message>
+    <message>
+      <source>Anchor: {0}×{1} at ({2}, {3})</source>
+      <translation>アンカー: {0}×{1}、位置 ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Disk and axis: measured from the clip.</source>
+      <translation>ディスクと軸: クリップから測定。</translation>
+    </message>
+    <message>
+      <source>The disk was set for another ROI; it is measured from the clip.</source>
+      <translation>ディスクは別の ROI 用に設定されたため、クリップから測定します。</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.</source>
+      <translation>手動設定のディスク: 半径 {0:.0f} px、軸 {1:.0f}°。</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px; axis measured from the clip.</source>
+      <translation>手動設定のディスク: 半径 {0:.0f} px。軸はクリップから測定。</translation>
+    </message>
+    <message>
+      <source>No flat chosen yet: click Browse…</source>
+      <translation>フラットが未選択です。選択するには「参照…」</translation>
+    </message>
+    <message>
+      <source>{0} ({1:.1f} MB)</source>
+      <translation>{0} ({1:.1f} MB)</translation>
+    </message>
+    <message>
+      <source>Fit ({0:.0f} %)</source>
+      <translation>フィット ({0:.0f} %)</translation>
+    </message>
+    <message>
+      <source>Open Planetary Clip</source>
+      <translation>惑星クリップを開く</translation>
+    </message>
+    <message>
+      <source>Planetary clips</source>
+      <translation>惑星クリップ</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>画像</translation>
+    </message>
+    <message>
+      <source>RAW camera</source>
+      <translation>カメラ RAW</translation>
+    </message>
+    <message>
+      <source>All files</source>
+      <translation>すべてのファイル</translation>
+    </message>
+    <message>
+      <source>Could not open the clip:
+{0}</source>
+      <translation>クリップを開けませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>frame times known</source>
+      <translation>フレーム時刻あり</translation>
+    </message>
+    <message>
+      <source>no frame times</source>
+      <translation>フレーム時刻なし</translation>
+    </message>
+    <message>
+      <source>image sequence</source>
+      <translation>画像シーケンス</translation>
+    </message>
+    <message>
+      <source>video</source>
+      <translation>動画</translation>
+    </message>
+    <message>
+      <source>{0}×{1} · {2} frames · {3}-bit · {4}</source>
+      <translation>{0}×{1} · {2} フレーム · {3} ビット · {4}</translation>
+    </message>
+    <message>
+      <source>The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.</source>
+      <translation>フレームは RAW のベイヤーモザイクのようです。パターンを RGGB に設定しました。色がおかしく見える場合は、「ベイヤー パターン」でセンサーのパターンを選んでください。</translation>
+    </message>
+    <message>
+      <source>Open a clip to start: a SER or video file, or a set of images. You can also drop files here.</source>
+      <translation>クリップを開いて始めましょう: SER または動画ファイル、あるいは画像のセット。ここにファイルをドロップすることもできます。</translation>
+    </message>
+    <message>
+      <source>rejected by hand</source>
+      <translation>手動で除外</translation>
+    </message>
+    <message>
+      <source>kept</source>
+      <translation>採用</translation>
+    </message>
+    <message>
+      <source>not kept</source>
+      <translation>不採用</translation>
+    </message>
+    <message>
+      <source>quality rank {0} of {1} · {2}</source>
+      <translation>品質順位 {0} / {1} · {2}</translation>
+    </message>
+    <message>
+      <source>{0} points</source>
+      <translation>{0} ポイント</translation>
+    </message>
+    <message>
+      <source>Kept {0} of {1} frames</source>
+      <translation>{0} / {1} フレームを採用</translation>
+    </message>
+    <message>
+      <source>drizzle {0}×</source>
+      <translation>ドリズル {0}×</translation>
+    </message>
+    <message>
+      <source>derotated</source>
+      <translation>逆回転済み</translation>
+    </message>
+    <message>
+      <source>auto-cropped</source>
+      <translation>自動切り抜き済み</translation>
+    </message>
+    <message>
+      <source>Rejected</source>
+      <translation>除外</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.</source>
+      <translation>アンカーは緑の ROI ボックス内にある必要があります。ボックス内に描き直すか、「ROI で切り抜き」のチェックを外してください。</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.</source>
+      <translation>しきい値を超える惑星が見つかりませんでした。「しきい値」を下げるか、「描画」で ROI を自分で描いてください。</translation>
+    </message>
+    <message>
+      <source>Choose Master Flat</source>
+      <translation>マスターフラットを選択</translation>
+    </message>
+    <message>
+      <source>Flat files</source>
+      <translation>フラットファイル</translation>
+    </message>
+    <message>
+      <source>Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.
+
+Time grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.
+
+Drop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.</source>
+      <translation>ドリズルは、縦横それぞれ 1.5 から 4 倍のピクセル数を持つ、より細かい出力グリッドにスタックします。カメラが惑星をアンダーサンプリングしていて (短い F 値)、良質なフレームが多い場合、ディテールを復元できます。画像が既に十分にサンプリングされている場合やシーイングが悪い場合は、主にぼけとノイズを拡大するだけです。
+
+処理時間は倍率の 2 乗で増えます: 1.5× では約 2.25 倍、2× では約 4 倍、3× では約 9 倍の時間がかかります。
+
+ドロップサイズ (pixfrac) は、各入力ピクセルのうち出力グリッドに落とす割合です。小さいほどシャープになりますが、隙間やノイズが残ることがあります。まず 1.5× と 0.8 から始め、結果がざらついて見える場合はドロップサイズを上げてください。</translation>
+    </message>
+    <message>
+      <source>{0} of {1} · frame {2} · quality {3:.4g}</source>
+      <translation>{0} / {1} · フレーム {2} · 品質 {3:.4g}</translation>
+    </message>
+    <message>
+      <source>{0} rejected</source>
+      <translation>{0} フレーム除外</translation>
+    </message>
+    <message>
+      <source>Open a clip first: a SER or video file, or a set of images.</source>
+      <translation>まずクリップを開いてください: SER または動画ファイル、あるいは画像のセット。</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.</source>
+      <translation>サーフェス追尾は、指定した領域を追跡します。ビュー上で、フレームの端から離れた特徴的な地形 (クレーターの縁や黒点群など) の周りにボックスをドラッグしてください。</translation>
+    </message>
+    <message>
+      <source>Apply master flat is ticked but no flat is chosen. Choose one, or untick it.</source>
+      <translation>「マスターフラットを適用」にチェックが入っていますが、フラットが選択されていません。フラットを選択するか、チェックを外してください。</translation>
+    </message>
+    <message>
+      <source>The run stopped with an error; the log has the details.</source>
+      <translation>エラーで実行が停止しました。詳細はログを参照してください。</translation>
+    </message>
+    <message>
+      <source>Re-aligning…</source>
+      <translation>再位置合わせ中…</translation>
+    </message>
+    <message>
+      <source>Every frame inside Keep % is rejected. Put some back, or raise Keep %.</source>
+      <translation>「保持 %」内のフレームがすべて除外されています。いくつか戻す (「すべて保持」) か、「保持 %」を上げてください。</translation>
+    </message>
+    <message>
+      <source>Stacking…</source>
+      <translation>スタック中…</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the export uses the alignment it measures.</source>
+      <translation>先に「分析」を実行してください: エクスポートは、分析で測定した位置合わせを使用します。</translation>
+    </message>
+    <message>
+      <source>Kept frames only ({0})</source>
+      <translation>採用フレームのみ ({0})</translation>
+    </message>
+    <message>
+      <source>Only the frames inside Keep %, minus those rejected in Blink.</source>
+      <translation>「保持 %」内のフレームのみ (「ブリンク」で除外したものを除く)。</translation>
+    </message>
+    <message>
+      <source>Apply the field rotation correction</source>
+      <translation>視野回転補正を適用</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference instant, with the Planet rotation settings.</source>
+      <translation>「惑星の自転」の設定で、各フレームを参照時刻まで回転させて戻します。</translation>
+    </message>
+    <message>
+      <source>Apply the local warp</source>
+      <translation>ローカルワープを適用</translation>
+    </message>
+    <message>
+      <source>Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.</source>
+      <translation>全体のシフトだけでなく、アライメントポイントで測定した各フレームのローカルワープ (局所的なシーイングの歪み) も適用します。</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>エクスポート…</translation>
+    </message>
+    <message>
+      <source>Saved the aligned SER:
+{0}
+
+To restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.</source>
+      <translation>整列済み SER を保存しました:
+{0}
+
+すばやく再スタックするには、ここで「クリップを開く…」で開き、「追尾」を「オフ」にしてから「スタック」をクリックします。位置合わせは既にフレームに含まれています。「分析」はフレームを採点し、ローカルワープ用のポイントを配置するだけです。</translation>
+    </message>
+    <message>
+      <source>Canceling… (finishing the current frame)</source>
+      <translation>キャンセル中… (現在のフレームを完了しています)</translation>
+    </message>
+    <message>
+      <source>Trimmed SER Saved</source>
+      <translation>トリミングした SER を保存しました</translation>
+    </message>
+    <message>
+      <source>Saved frames {0} to {1} ({2} frames) to:
+{3}</source>
+      <translation>フレーム {0} から {1} まで ({2} フレーム) を保存しました:
+{3}</translation>
+    </message>
+    <message>
+      <source>Open It Here</source>
+      <translation>ここで開く</translation>
+    </message>
+    <message>
+      <source>Replaces the clip open now with the trimmed one.</source>
+      <translation>現在開いているクリップを、トリミングしたクリップに置き換えます。</translation>
+    </message>
+    <message>
+      <source>Not Now</source>
+      <translation>後で</translation>
+    </message>
+    <message>
+      <source>Could not save the trimmed SER:
+{0}</source>
+      <translation>トリミングした SER を保存できませんでした:
+{0}</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the disk is marked on its reference image.</source>
+      <translation>先に「分析」を実行してください: ディスクはその参照画像上で指定します。</translation>
+    </message>
+    <message>
+      <source>A Run Is Still Going</source>
+      <translation>まだ実行中です</translation>
+    </message>
+    <message>
+      <source>If you close now, the run keeps going in the background until it ends, and its result is dropped.</source>
+      <translation>今閉じると、実行はバックグラウンドで最後まで続き、その結果は破棄されます。</translation>
+    </message>
+    <message>
+      <source>Close Anyway</source>
+      <translation>それでも閉じる</translation>
+    </message>
+    <message>
+      <source>The run ends on its own; nothing is opened or saved from it.</source>
+      <translation>実行はそのまま終了し、その結果は何も開かれず、保存もされません。</translation>
+    </message>
+    <message>
+      <source>Keep Working</source>
+      <translation>作業を続ける</translation>
+    </message>
+    <message>
+      <source>⌃⇧-drag</source>
+      <translation>⌃⇧-ドラッグ</translation>
+    </message>
+    <message>
+      <source>Ctrl+Shift+drag</source>
+      <translation>Ctrl+Shift+ドラッグ</translation>
+    </message>
+    <message>
+      <source>Planetary Stacker</source>
+      <translation>惑星スタッカー</translation>
+    </message>
+    <message>
+      <source>Bayer pattern</source>
+      <translation>ベイヤー パターン</translation>
+    </message>
+    <message>
+      <source>Trim</source>
+      <translation>トリミング</translation>
+    </message>
+    <message>
+      <source>First frame to keep in the trimmed SER (frame numbers start at 0).</source>
+      <translation>トリミングした SER に残す最初のフレーム (フレーム番号は 0 から始まります)。</translation>
+    </message>
+    <message>
+      <source>Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.</source>
+      <translation>トリミングした SER に残す最後のフレーム (このフレームを含む)。開始フレームより前にはできません。</translation>
+    </message>
+    <message>
+      <source>Start frame</source>
+      <translation>開始フレーム</translation>
+    </message>
+    <message>
+      <source>End frame</source>
+      <translation>終了フレーム</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER…</source>
+      <translation>トリミングした SER を保存…</translation>
+    </message>
+    <message>
+      <source>Calibration</source>
+      <translation>キャリブレーション</translation>
+    </message>
+    <message>
+      <source>Apply master flat</source>
+      <translation>マスターフラットを適用</translation>
+    </message>
+    <message>
+      <source>Browse…</source>
+      <translation>参照…</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>明るさ</translation>
+    </message>
+    <message>
+      <source>Gamma</source>
+      <translation>ガンマ</translation>
+    </message>
+    <message>
+      <source>Batch Stack…</source>
+      <translation>バッチスタック…</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Show the image at 100 % (one screen pixel per image pixel)</source>
+      <translation>画像を 100 % で表示 (画像の 1 ピクセルを画面の 1 ピクセルで表示)</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>フィット</translation>
+    </message>
+    <message>
+      <source>Log</source>
+      <translation>ログ</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>クリア</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>サイズ</translation>
+    </message>
+    <message>
+      <source>Spacing</source>
+      <translation>間隔</translation>
+    </message>
+    <message>
+      <source>Min mean</source>
+      <translation>最小平均</translation>
+    </message>
+    <message>
+      <source>Reject</source>
+      <translation>除外</translation>
+    </message>
+    <message>
+      <source>Analyze</source>
+      <translation>分析</translation>
+    </message>
+    <message>
+      <source>Tracking</source>
+      <translation>追尾</translation>
+    </message>
+    <message>
+      <source>Threshold</source>
+      <translation>しきい値</translation>
+    </message>
+    <message>
+      <source>Width of the ROI in pixels (always even).</source>
+      <translation>ROI の幅 (ピクセル、常に偶数)。</translation>
+    </message>
+    <message>
+      <source>Height of the ROI in pixels (always even).</source>
+      <translation>ROI の高さ (ピクセル、常に偶数)。</translation>
+    </message>
+    <message>
+      <source>Correct field rotation</source>
+      <translation>視野回転を補正</translation>
+    </message>
+    <message>
+      <source>Correct atmospheric dispersion</source>
+      <translation>大気分散を補正</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>参照</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>単一</translation>
+    </message>
+    <message>
+      <source>Multi-scale (2× / 1× / ½×)</source>
+      <translation>マルチスケール (2× / 1× / ½×)</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>スケール</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>縁を自動切り抜き</translation>
+    </message>
+    <message>
+      <source>Drizzle</source>
+      <translation>ドリズル</translation>
+    </message>
+    <message>
+      <source>What drizzle does, what it costs, and when it helps</source>
+      <translation>ドリズルの仕組み、コスト、効果がある場面</translation>
+    </message>
+    <message>
+      <source>Loading frames…</source>
+      <translation>フレームをロード中…</translation>
+    </message>
+    <message>
+      <source>Opening</source>
+      <translation>開いています</translation>
+    </message>
+    <message>
+      <source>Loading frames… {0}/{1}</source>
+      <translation>フレームをロード中… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>unknown error</source>
+      <translation>不明なエラー</translation>
+    </message>
+    <message>
+      <source>Analyzing…</source>
+      <translation>解析中…</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER</source>
+      <translation>整列済み SER をエクスポート</translation>
+    </message>
+    <message>
+      <source>All frames ({0})</source>
+      <translation>すべてのフレーム ({0})</translation>
+    </message>
+    <message>
+      <source>Write each frame with its measured field rotation undone.</source>
+      <translation>測定した視野回転を戻した状態で、各フレームを書き出します。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Save Aligned SER</source>
+      <translation>整列済み SER を保存</translation>
+    </message>
+    <message>
+      <source>Exporting aligned SER…</source>
+      <translation>整列済み SER をエクスポート中…</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER</source>
+      <translation>トリミングした SER を保存</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER…</source>
+      <translation>トリミングした SER をエクスポート中…</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER… {0}/{1}</source>
+      <translation>トリミングした SER をエクスポート中… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Draw ROI</source>
+      <translation>ROI を描画</translation>
+    </message>
+    <message>
+      <source>Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.</source>
+      <translation>クリックしてから、ビュー上で対象の周りにボックスをドラッグします。その領域だけを分析・スタックします。高速になり、他の明るい天体が追尾に入り込みません。Esc でキャンセルします。</translation>
+    </message>
+    <message>
+      <source>Remove the ROI: the whole frame is used again.</source>
+      <translation>ROI を削除します。フレーム全体が再び使われます。</translation>
+    </message>
+    <message>
+      <source>Remove the surface anchor.</source>
+      <translation>サーフェスアンカーを削除します。</translation>
+    </message>
+    <message>
+      <source>ROI: whole frame</source>
+      <translation>ROI: フレーム全体</translation>
+    </message>
+    <message>
+      <source>ROI: {0}×{1} at ({2}, {3})</source>
+      <translation>ROI: {0}×{1}、位置 ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Drag a box on the view to set the ROI. Esc cancels.</source>
+      <translation>ビュー上でボックスをドラッグして ROI を設定します。Esc でキャンセルします。</translation>
+    </message>
+    <message>
+      <source>Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.</source>
+      <translation>サーフェスアンカーにする、くっきりとしたコントラストの高い地形の周りにボックスをドラッグします。Esc でキャンセルします。</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.</source>
+      <translation>サーフェス追尾は、指定した領域を追跡します。「アンカーを描画」をクリックしてから、ビュー上でクレーターの縁などのくっきりした地形の周りにボックスをドラッグしてください。</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.</source>
+      <translation>アンカーは緑の ROI ボックス内にある必要があります。ボックス内に描き直すか、ROI をクリアしてください。</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.</source>
+      <translation>しきい値を超える惑星が見つかりませんでした。「しきい値」を下げるか、「ROI を描画」で ROI を自分で描いてください。</translation>
+    </message>
+    <message>
+      <source>A run is going: this opens once it has finished.</source>
+      <translation>実行中です。終了すると開けるようになります。</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: it places the alignment points on its reference image.</source>
+      <translation>先に「分析」を実行してください: 分析が参照画像上にアライメントポイントを配置します。</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: Blink shows the frames it ranked, best first.</source>
+      <translation>先に「分析」を実行してください: 「ブリンク」は分析で順位付けしたフレームを、良い順に表示します。</translation>
+    </message>
+    <message>
+      <source>Run Stack first: Result shows the stack.</source>
+      <translation>先に「スタック」を実行してください: 「結果」にはスタック結果が表示されます。</translation>
     </message>
   </context>
 </TS>

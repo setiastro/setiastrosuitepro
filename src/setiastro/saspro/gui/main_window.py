@@ -574,6 +574,9 @@ class AstroSuiteProMainWindow(
         self._settings_dlg_cache = None
         # Pre-load settings dialog after 2.5 seconds (background)
         QTimer.singleShot(1000, self._preload_settings)
+        # A GPU runtime moved in Settings: delete the old copy, late enough
+        # that a restarting SASpro has let go of its DLLs.
+        QTimer.singleShot(10000, self._cleanup_moved_runtime)
         self._last_active_view = None
         self._current_active_sw = None
         self._last_active_sw = None
@@ -2607,6 +2610,21 @@ class AstroSuiteProMainWindow(
                 # Log error but don't crash if preload fails
                 print(f"Error preloading settings: {e}")
 
+    def _cleanup_moved_runtime(self):
+        """Settings moved the GPU runtime last session: delete the old copy,
+        off the GUI thread (it is several GB)."""
+        try:
+            from setiastro.saspro.data_locations import (
+                get_location, PENDING_RUNTIME_DELETE, cleanup_pending_runtime,
+            )
+            if not get_location(PENDING_RUNTIME_DELETE):
+                return
+        except Exception:
+            return
+        import threading
+        threading.Thread(target=cleanup_pending_runtime, name="saspro-runtime-cleanup",
+                         daemon=True).start()
+
     def _open_benchmark(self):
         from setiastro.saspro.ops.benchmark import BenchmarkDialog  # new file below
 
@@ -4309,14 +4327,18 @@ class AstroSuiteProMainWindow(
         # Source selector
         lay.addWidget(QLabel(self.tr("Luminance source:")))
         src_combo = QComboBox()
-        for title, _ in candidates:
-            src_combo.addItem(title)
+        for title, d in candidates:
+            src_combo.addItem(title, d)     # item i is candidates[i]
         for i, (title, d) in enumerate(candidates):
             img = getattr(d, "image", None)
             if img is not None and img.ndim == 2:
                 src_combo.setCurrentIndex(i)
                 break
         lay.addWidget(src_combo)
+        # an image's ⧉ tab dropped on the list picks it (the dialog is
+        # non-modal for this, see dlg.show() below)
+        from setiastro.saspro.view_drop import install_combo_view_drop
+        install_combo_view_drop(src_combo)
 
         lay.addSpacing(8)
 
@@ -4549,62 +4571,84 @@ class AstroSuiteProMainWindow(
         btn_row.addWidget(btns)
         lay.addLayout(btn_row)
 
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return
-
-        # Persist the chosen profile as the new global default
-        _chosen_key = profile_combo.currentData()
-        if _chosen_key:
-            self.luma_method = _chosen_key
-
-        idx               = src_combo.currentIndex()
-        sel_title, src_doc = candidates[idx]
-        blend             = float(blend_spin.value())
-        pedestal          = float(ped_spin.value())
-        soft_knee         = float(knee_spin.value())
-        saturation_boost  = float(sat_spin.value())
-        chrominance_nr    = float(cnr_spin.value())
-
-        # ── Apply ─────────────────────────────────────────────────────────────
-        try:
-            from setiastro.saspro.luminancerecombine import (
-                apply_recombine_to_doc,
-                _to_float01_strict,
-            )
-
-            src_img = _to_float01_strict(np.asarray(src_doc.image))
-
-            # Dropdown selection is authoritative. apply_recombine_to_doc
-            # calls resolve_luma_profile_weights internally, which handles
-            # sensor:xxx keys → per-sensor weight vectors automatically.
-            method        = profile_combo.currentData() or "rec709"
-            profile_label = profile_combo.currentText()
-
-            apply_recombine_to_doc(
-                target_doc,
-                luminance_source_img=src_img,
-                method=method,
-                weights=None,
-                noise_sigma=None,
-                blend=blend,
-                soft_knee=soft_knee,
-                pedestal=pedestal,
-                saturation_boost=saturation_boost,
-                chrominance_nr_sigma=chrominance_nr,
-            )
-
+        def _still_open(d) -> bool:
+            # non-modal: either image may have been closed meanwhile
+            if getattr(d, "image", None) is None:
+                return False
             try:
-                self._log(
-                    f"Recombine Luminance: '{sel_title}' → '{target_doc.display_name()}'"
-                    f" [{profile_label}] blend={blend:.2f}  pedestal={pedestal:.3f}"
-                    f"  knee={soft_knee:.2f}  sat={saturation_boost:.2f}"
-                    f"  cnr={chrominance_nr:.1f}px"
-                )
+                from setiastro.saspro.headless_utils import unwrap_docproxy
+                dm = getattr(self, "docman", None) or getattr(self, "doc_manager", None)
+                return dm is None or bool(dm.is_doc_valid(unwrap_docproxy(d)))
             except Exception:
-                pass
+                return True
 
-        except Exception as e:
-            QMessageBox.critical(self, self.tr("Recombine Luminance"), self.tr("Failed: {0}").format(e))
+        def _apply():
+            # Persist the chosen profile as the new global default
+            _chosen_key = profile_combo.currentData()
+            if _chosen_key:
+                self.luma_method = _chosen_key
+
+            idx               = src_combo.currentIndex()
+            sel_title, src_doc = candidates[idx]
+            blend             = float(blend_spin.value())
+            pedestal          = float(ped_spin.value())
+            soft_knee         = float(knee_spin.value())
+            saturation_boost  = float(sat_spin.value())
+            chrominance_nr    = float(cnr_spin.value())
+
+            if not (_still_open(target_doc) and _still_open(src_doc)):
+                QMessageBox.information(
+                    self, self.tr("Recombine Luminance"),
+                    self.tr("An image this dialog was using has been closed. "
+                            "Run Recombine Luminance again."))
+                return
+
+            # ── Apply ─────────────────────────────────────────────────────────
+            try:
+                from setiastro.saspro.luminancerecombine import (
+                    apply_recombine_to_doc,
+                    _to_float01_strict,
+                )
+
+                src_img = _to_float01_strict(np.asarray(src_doc.image))
+
+                # Dropdown selection is authoritative. apply_recombine_to_doc
+                # calls resolve_luma_profile_weights internally, which handles
+                # sensor:xxx keys → per-sensor weight vectors automatically.
+                method        = profile_combo.currentData() or "rec709"
+                profile_label = profile_combo.currentText()
+
+                apply_recombine_to_doc(
+                    target_doc,
+                    luminance_source_img=src_img,
+                    method=method,
+                    weights=None,
+                    noise_sigma=None,
+                    blend=blend,
+                    soft_knee=soft_knee,
+                    pedestal=pedestal,
+                    saturation_boost=saturation_boost,
+                    chrominance_nr_sigma=chrominance_nr,
+                )
+
+                try:
+                    self._log(
+                        f"Recombine Luminance: '{sel_title}' → '{target_doc.display_name()}'"
+                        f" [{profile_label}] blend={blend:.2f}  pedestal={pedestal:.3f}"
+                        f"  knee={soft_knee:.2f}  sat={saturation_boost:.2f}"
+                        f"  cnr={chrominance_nr:.1f}px"
+                    )
+                except Exception:
+                    pass
+
+            except Exception as e:
+                QMessageBox.critical(self, self.tr("Recombine Luminance"), self.tr("Failed: {0}").format(e))
+
+        # Non-modal, so an image's ⧉ tab can be dragged onto the source list
+        # while the dialog is open. OK applies; Cancel or closing does nothing.
+        dlg.accepted.connect(_apply)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        dlg.show()
 
     def _rgb_extract_active(self):
         sw = self.mdi.activeSubWindow()
@@ -5633,28 +5677,27 @@ class AstroSuiteProMainWindow(
         if imgA.shape[:2] != imgB.shape[:2]:
             QMessageBox.warning(self, self.tr("Image Combine"), self.tr("Image sizes must match.")); return
 
-        from setiastro.saspro.image_combine import _blend_dispatch, _rgb_to_luma, _recombine_luma_into_rgb, _to_float01
+        from setiastro.saspro.image_combine import _channels, _combine_full_job, _is_preview_doc
         try:
             if lonly:
                 if imgA.ndim != 3 or (imgA.shape[2] != 3):
                     QMessageBox.warning(self, self.tr("Luminance Blend"), self.tr("Source A must be RGB.")); return
-                YA = _rgb_to_luma(imgA)
-                YB = _rgb_to_luma(imgB)
-                Ymix = _blend_dispatch(YA[..., None], YB[..., None], mode, alpha)[..., 0]
-                result = _recombine_luma_into_rgb(Ymix, imgA)
-                step = f"Luminance {mode}"
-            else:
-                A3 = imgA if imgA.ndim == 3 else imgA[..., None]
-                B3 = imgB if imgB.ndim == 3 else imgB[..., None]
-                result = _blend_dispatch(A3, B3, mode, alpha)
-                if imgA.ndim == 2: result = result[..., 0]
-                step = f"{mode} Combine"
-
-            result = _to_float01(result)
+            # Mono A with colour B gives a colour result, which a Preview of
+            # a mono image can't hold.
+            to_colour = (not lonly) and _channels(imgA) == 1 and _channels(imgB) > 1
+            if to_colour and output == "replace" and _is_preview_doc(A):
+                QMessageBox.warning(self, self.tr("Image Combine"), self.tr(
+                    "Source A is a Preview of a mono image and Source B is color, so the "
+                    "result is color and can't go back into the Preview. Drop the preset "
+                    "on the full image instead."))
+                return
+            res = _combine_full_job(imgA, imgB, mode, alpha, lonly, None, False)
+            result, step = res["result"], res["step"]
 
             if output == "replace":
                 if hasattr(A, "set_image"):
-                    A.set_image(result, step_name=f"Image Combine: {step}")
+                    A.set_image(result, metadata=({"is_mono": False} if to_colour else None),
+                                step_name=f"Image Combine: {step}")
                 else:
                     A.image = result; A.changed.emit()
                 self._log(f"Image Combine -> replaced '{_display_name(A)}' ({step})")
@@ -6010,10 +6053,11 @@ class AstroSuiteProMainWindow(
 
     def _open_planetary_stacker(self):
         # import locally to avoid startup cost / circular imports
-        from setiastro.saspro.serviewer import SERViewer
-        dlg = SERViewer(self)
+        from setiastro.saspro.planetary_stacker import PlanetaryStacker
+        dlg = PlanetaryStacker(self)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         dlg.setWindowFlag(Qt.WindowType.Window, True)
-        dlg.setWindowIcon(QIcon(planetarystacker_path))        
+        dlg.setWindowIcon(QIcon(planetarystacker_path))
         dlg.show()
 
     def _open_planet_projection(self):
@@ -9041,8 +9085,8 @@ class AstroSuiteProMainWindow(
             return
 
         if cid == "recombine_luminance":
-            self._recombine_luminance_ui(target_doc=doc)
-            self._log(f"Recombined Luminance -> doc '{target_sw.windowTitle()}'")
+            self._recombine_luminance_ui(target_doc=doc)     # non-modal; OK applies
+            self._log(f"Recombine Luminance: opened for '{target_sw.windowTitle()}'")
             return
 
         if cid == "rgb_extract":

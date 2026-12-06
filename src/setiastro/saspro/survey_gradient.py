@@ -101,6 +101,7 @@ from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.theme_colors import soft_text
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.view_drop import install_combo_view_drop
 
 
 def _tr(text: str) -> str:
@@ -4800,6 +4801,8 @@ class SurveyGradientDialog(QDialog):
             _l = form.labelForField(_w)
             if _l is not None:
                 _l.setToolTip(_w.toolTip())
+        # Dropping an image's ⧉ tab on the open-image list picks that image.
+        install_combo_view_drop(self.cmb_refdoc, repopulate=self._refresh_reference_docs)
 
         self.lbl_note = QLabel("")
         self.lbl_note.setWordWrap(True)
@@ -5495,8 +5498,12 @@ class SurveyGradientDialog(QDialog):
                     break
                 except Exception:
                     continue
+        # self.doc is often the view's _DocProxy: compare the full images, or
+        # the image being corrected is offered as its own reference
+        from setiastro.saspro.headless_utils import unwrap_docproxy
+        target = unwrap_docproxy(self.doc)
         for d in docs:
-            if d is self.doc or getattr(d, "image", None) is None:
+            if d is self.doc or d is target or getattr(d, "image", None) is None:
                 continue
             try:
                 nm = d.display_name()

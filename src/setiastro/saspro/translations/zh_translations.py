@@ -25148,3 +25148,574 @@ _ADDITIONS_2026_12_05_SNR_TITLE = {
 for _ctx, _msgs in _ADDITIONS_2026_12_05_SNR_TITLE.items():
     TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
 del _ctx, _msgs
+
+# 2026-12-05: the in-house plate solver is 'Gaia', not 'Gaia DR3' (the local library may be DR3 or DR4); Ultra-Bright is ~47 MB in DR4.
+_ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS = {
+    'PlateSolver': {
+        'In-house Gaia failed: {0}': '内置 Gaia 失败：{0}',
+        'In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.': '内置 Gaia 解析失败。ASTAP 和 Astrometry.net 回退已禁用。',
+        'Status: Gaia solve failed and solver is set to Gaia only.': '状态：Gaia 解析失败，且解析器设置为仅 Gaia。',
+        'Status: In-house Gaia failed. Trying Astrometry.net…': '状态：内置 Gaia 失败。正在尝试 Astrometry.net…',
+        'Status: In-house Gaia failed: {0}': '状态：内置 Gaia 失败：{0}',
+        'Status: Solved via in-house Gaia.': '状态：已通过内置 Gaia 解析。',
+        'Status: Solver preference = In-House Gaia only…': '状态：解析器偏好 = 仅内置 Gaia…',
+        'Status: Trying in-house Gaia solver…': '状态：正在尝试内置 Gaia 解析器…',
+    },
+    'PlateSolverDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net（全部）',
+        'In-House Gaia only': '仅内置 Gaia',
+        'Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.': '将解析器切换为 Gaia → ASTAP → Astrometry.net 并开始解析。未设置的解析器会被跳过。',
+        'In-House Gaia only is selected, but no Gaia catalog is installed.': '已选择 仅内置 Gaia，但未安装 Gaia 星表。',
+    },
+    'SupernovaAsteroidHunterDialog': {
+        'Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)': '立即对参考图像进行天体测量解析（内置 Gaia → ASTAP → Astrometry.net）',
+        'Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…': '正在对参考帧进行天体测量解析（Gaia → ASTAP → Astrometry.net）…',
+    },
+    'GaiaDatabaseDialog': {
+        'Enter Gaia source_id…': '输入 Gaia source_id…',
+    },
+    'MosaicMasterDialog': {
+        ', plate solved against Gaia.': '，已基于 Gaia 解析。',
+        'Plate solve the finished mosaic (in-house Gaia)': '解析完成的马赛克（内置 Gaia）',
+        "Re-solve the finished mosaic against the local Gaia catalogue and\nattach that solution, tied to stars from every panel, instead of the\nreference panel's. Falls back to the geometric solution if it fails.": '基于本地 Gaia 星表重新解析完成的马赛克，\n并附加该解（与每个面板的恒星关联），而不是\n参考面板的解。如果失败，则回退到几何解。',
+    },
+    'PlateSolverPresetDialog': {
+        'Gaia → ASTAP → Astrometry.net (all)': 'Gaia → ASTAP → Astrometry.net（全部）',
+        'In-House Gaia only': '仅内置 Gaia',
+    },
+    'StellarNeighborhoodTab': {
+        'True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).': '真实颜色：{0} 颗按 B–V 着色的肉眼可见恒星。Gaia 恒星需要 XP 光谱——请在“光谱库”选项卡中安装一个层级（“超亮”仅约 47 MB）。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_GAIA_SOLVER_LABELS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Mosaic Master builds one mosaic per filter (Filter column, Set Filter, result list, Push all).
+_ADDITIONS_2026_12_05_MOSAIC_FILTERS = {
+    'MosaicMasterDialog': {
+        "Which filter's mosaic is shown. The mosaics share one canvas, so they line up\npixel for pixel. Push to New View opens all of them.": '当前显示哪个滤镜的马赛克。各马赛克共用同一画布，因此逐像素\n对齐。“推送到新视图”会打开全部马赛克。',
+        'Push {0} Mosaics to New Views  ⇪': '将 {0} 个马赛克推送到新视图  ⇪',
+        "From the panel's FILTER keyword.": '来自面板的 FILTER 关键字。',
+        'Read from the file name: the panel has no FILTER keyword.': '从文件名读取：该面板没有 FILTER 关键字。',
+        'Set by you.': '由您设置。',
+        'No filter in the header or the file name.': '头信息和文件名中均无滤镜。',
+        'Panels with the same filter make one mosaic. Right-click to set the filter.': '相同滤镜的面板组成一个马赛克。右键单击可设置滤镜。',
+        "Each filter's mosaic has its own reference panel.": '每个滤镜的马赛克都有自己的参考面板。',
+        '{0} filters: {1}. One mosaic per filter, all on one canvas.': '{0} 个滤镜：{1}。每个滤镜一个马赛克，全部位于同一画布。',
+        'no filter': '无滤镜',
+        'Filter: {0}': '滤镜：{0}',
+        'Set Filter…': '设置滤镜…',
+        'Panels with the same filter make one mosaic.': '相同滤镜的面板组成一个马赛克。',
+        'Use the Filter From the File': '使用文件中的滤镜',
+        'Set Filter': '设置滤镜',
+        'Filter of the selected panels. Panels with the same filter make one mosaic.\nLeave it empty for no filter.': '所选面板的滤镜。相同滤镜的面板组成一个马赛克。\n留空表示无滤镜。',
+        'No filter': '无滤镜',
+        'Opened {0} mosaics as new views, one per filter.': '已将 {0} 个马赛克作为新视图打开，每个滤镜一个。',
+        '{0} ({1}/{2}) — ': '{0} ({1}/{2}) — ',
+        '{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas': '{0} 个马赛克已就绪，每个滤镜一个（{1}）— {2}×{3}，全部位于同一画布',
+    },
+    'PanelTable': {
+        'Filter': '滤镜',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_MOSAIC_FILTERS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Settings, AI Models / Hardware Acceleration: Change Folder… / Use Default Folder (move the models and the GPU runtime to another folder).
+_ADDITIONS_2026_12_05_DATA_LOCATIONS = {
+    'SettingsDialog': {
+        'AI Models Folder': 'AI 模型文件夹',
+        'Hardware Acceleration Runtime': '硬件加速运行时',
+        'Change Folder…': '更改文件夹…',
+        'Use Default Folder': '使用默认文件夹',
+        "Move the hardware acceleration runtime back to SASpro's own data folder.": '将硬件加速运行时移回 SASpro 自己的数据文件夹。',
+        'Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.': '将 AI 模型保存在其他文件夹中，例如空间更大的磁盘上，或使用已存有这些模型的文件夹。已安装的模型可以一并移到那里。',
+        "Go back to keeping the AI models in SASpro's own data folder.": '改回将 AI 模型保存在 SASpro 自己的数据文件夹中。',
+        'Choose a Folder for the AI Models': '选择 AI 模型文件夹',
+        'The models already installed can move to the new folder too, so they are not kept twice.': '已安装的模型可以一并移到新文件夹，这样就不会保存两份。',
+        'Moving AI Models': '正在移动 AI 模型',
+        'Choose a Folder for the Hardware Acceleration Runtime': '选择硬件加速运行时文件夹',
+        'Moving the Runtime': '正在移动运行时',
+        'SASpro now keeps the AI models in {0}.': 'SASpro 现在将 AI 模型保存在 {0}。',
+        'That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.': '该文件夹中尚未包含全部 Cosmic Clarity 模型。请单击“下载/更新模型…”将它们安装到该文件夹。',
+        'SASpro already keeps the AI models in this folder.': 'SASpro 已经将 AI 模型保存在此文件夹中。',
+        'Switch Without Moving': '使用但不移动',
+        'Switches to the new folder without copying anything. The models in the old folder stay where they are.': '切换到新文件夹，不复制任何内容。旧文件夹中的模型保留在原处。',
+        'The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.': '运行时文件夹由 SASPRO_RUNTIME_DIR 环境变量设置。删除该变量后才能在此处选择文件夹。',
+        'The runtime is already in this folder.': '运行时已在此文件夹中。',
+        'The AI models are kept in the runtime folder and move with it.': 'AI 模型保存在运行时文件夹中，会随其一起移动。',
+        'The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.': '运行时现在位于 {0}。SASpro 将从下次启动时开始使用它，届时会删除旧副本。',
+        'Location: {0} (your folder)': '位置：{0}（您选择的文件夹）',
+        'From: {0}': '从：{0}',
+        'To: {0}': '到：{0}',
+        'Files to copy: {0} ({1})': '要复制的文件：{0}（{1}）',
+        'Move the Models There': '移动模型',
+        'Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.': '将模型复制到新文件夹并切换过去，然后从旧文件夹中删除它们。只有所有文件都复制成功后才会删除。',
+        'Moved the AI models to {0}.': '已将 AI 模型移动到 {0}。',
+        'Runtime folder: {0} (moved: restart SASpro to use it)': '运行时文件夹：{0}（已移动：重启 SASpro 后使用）',
+        'The runtime was moved. Restart SASpro before moving it again.': '运行时已移动。请先重启 SASpro，然后再移动它。',
+        'Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.': '将硬件加速运行时（PyTorch，数 GB）移到其他文件夹，例如空间更大的磁盘上。下次启动时开始使用。',
+        'Files: {0} ({1})': '文件：{0}（{1}）',
+        'Status: folder not found (is its drive connected?)': '状态：未找到文件夹（其所在磁盘是否已连接？）',
+        'Choose a folder that is not inside the current models folder and does not contain it.\n\nCurrent folder: {0}': '请选择一个既不在当前模型文件夹内、也不包含当前模型文件夹的文件夹。\n\n当前文件夹：{0}',
+        'SASpro cannot write to {0}. Choose another folder, or check its permissions.': 'SASpro 无法写入 {0}。请选择其他文件夹，或检查其权限。',
+        'Files the new folder already has (they will be deleted from the old folder, not copied): {0}': '新文件夹中已有的文件（将从旧文件夹删除，不复制）：{0}',
+        "Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}": '与新文件夹中副本不同的文件（使用新文件夹中的副本，旧文件保留在原处）：{0}',
+        'Free space in the new folder: {0}, not enough to copy {1}': '新文件夹的可用空间：{0}，不足以复制 {1}',
+        "Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.": '与新文件夹中已有副本不同的文件：{0}。SASpro 使用新文件夹中的副本；旧文件仍在 {1} 中。',
+        'Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.': '无法从旧文件夹中删除的文件（可能正在使用中）：{0}。您可以自行从 {1} 中删除它们。',
+        'Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)': '运行时文件夹：{0}（由 SASPRO_RUNTIME_DIR 设置）',
+        'Choose a folder that is not inside the current runtime folder and does not contain it.\n\nCurrent folder: {0}': '请选择一个既不在当前运行时文件夹内、也不包含当前运行时文件夹的文件夹。\n\n当前文件夹：{0}',
+        '{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.': '{0} 中已有一个 SASpro 运行时。请选择一个空文件夹，或先删除其中的运行时。',
+        'Hardware acceleration will be installed in {0}.': '硬件加速将安装到 {0}。',
+        'There is not enough free space in {0}: the runtime needs {1}, and {2} is free.': '{0} 中的可用空间不足：运行时需要 {1}，可用空间为 {2}。',
+        'Move the hardware acceleration runtime ({0}) to {1}?\n\nSASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.': '要将硬件加速运行时（{0}）移动到 {1} 吗？\n\nSASpro 会复制它，检查它能否从新位置运行，并从下次启动时开始使用它。旧副本将在 SASpro 下次启动时删除。',
+        'Move the Runtime': '移动运行时',
+        'Copies and checks the runtime. If the copy fails or you cancel, nothing changes.': '复制并检查运行时。如果复制失败或您取消操作，则不会做任何更改。',
+        'The runtime was moved to {0}. Restart SASpro before installing or repairing it.': '运行时已移动到 {0}。请先重启 SASpro，然后再安装或修复它。',
+        'Move cancelled. Nothing changed: the models are still in {0}.': '已取消移动。未做任何更改：模型仍在 {0} 中。',
+        'The models could not be copied: {0}\n\nNothing changed: SASpro still uses {1}.': '无法复制模型：{0}\n\n未做任何更改：SASpro 仍在使用 {1}。',
+        'Runtime folder: {0} (your folder)': '运行时文件夹：{0}（您选择的文件夹）',
+        'Runtime folder: {0}': '运行时文件夹：{0}',
+        'Move cancelled. Nothing changed: the runtime is still in {0}.': '已取消移动。未做任何更改：运行时仍在 {0} 中。',
+        'The runtime could not be moved: {0}\n\nNothing changed: SASpro still uses {1}.': '无法移动运行时：{0}\n\n未做任何更改：SASpro 仍在使用 {1}。',
+        'Status: incomplete ({0} of {1} core model files)': '状态：不完整（核心模型文件 {0}/{1}）',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_DATA_LOCATIONS.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: drag an image's ⧉ tab onto a tool's image field (view_drop.py), Recombine Luminance non-modal, Continuum Subtraction Clear Images labels.
+_ADDITIONS_2026_12_05_VIEW_DROP = {
+    'ViewDrop': {
+        "You can also drag an image's ⧉ tab here.": '也可以将图像的 ⧉ 标签拖到这里。',
+        '{0} is not one of the choices here.': '{0} 不在此处的可选项中。',
+    },
+    'CheatSheet': {
+        "Drag the ⧉ tab onto a tool's image field": '将 ⧉ 标签拖到工具的图像字段上',
+        'Use this image there (a channel, a slot, a reference image or a panel list)': '在该处使用此图像（通道、槽位、参考图像或面板列表）',
+    },
+    'ContinuumSubtractTab': {
+        'No HaO3 (starless)': '无 HaO3（无星）',
+        'No S2O3 (starless)': '无 S2O3（无星）',
+    },
+    'AstroSuiteProMainWindow': {
+        'An image this dialog was using has been closed. Run Recombine Luminance again.': '此对话框使用的某个图像已关闭。请重新运行“重新合成亮度”。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_VIEW_DROP.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: AAVSO transformed export checks each band on held-out comparison stars (keeps TB/TG/TR when transforming hurts); single-band filter list with descriptions.
+_ADDITIONS_2026_12_05_AAVSO_CHECK = {
+    'ExoPlanetWindow': {
+        '{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.': '{0} 保留为 {1}：在亮度和颜色上最接近目标、且未参与拟合的 {2} 颗比较星上，转换后每帧 RMS 为 {3:.3f} mag，未转换为 {4:.3f}。',
+        '{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.': '{0} 已在亮度和颜色上最接近目标、且未参与拟合的 {1} 颗比较星上检验：转换后每帧 RMS {2:.3f} mag，未转换 {3:.3f}。',
+        '{0}: too few comparison stars ({1}) to check the transformation on held-out stars.': '{0}：比较星太少（{1} 颗），无法在未参与拟合的星上检验转换。',
+        "The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.": '相机的颜色被压缩（{0} = {1:.1f}；匹配良好的系统接近 1），因此颜色项会放大每帧的噪声。在彩色传感器上，这通常是近红外光进入了所有通道；UV/IR 截止滤镜通常有帮助。',
+        'Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.': '未转换：在未参与拟合的比较星上，转换的结果比按此目标的测量值保留各波段更差。',
+        'tri-color green (DSLR / OSC)': '三色绿（单反 / OSC）',
+        'tri-color blue (DSLR / OSC)': '三色蓝（单反 / OSC）',
+        'tri-color red (DSLR / OSC)': '三色红（单反 / OSC）',
+        'clear (unfiltered), V comparison magnitudes': '透明（无滤镜），V 比较星等',
+        'clear (unfiltered), R comparison magnitudes': '透明（无滤镜），R 比较星等',
+        'clear with a blue-blocking filter': '透明加蓝光阻挡滤镜',
+        'Strömgren H-beta wide': 'Strömgren H-beta 宽带',
+        'Strömgren H-beta narrow': 'Strömgren H-beta 窄带',
+        'near-infrared {0} µm': '近红外 {0} µm',
+        'H-alpha continuum': 'H-alpha 连续谱',
+        'other': '其他',
+        'AAVSO filter code for this dataset (R and I are Cousins):': '此数据集的 AAVSO 滤镜代码（R 和 I 为 Cousins）：',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_AAVSO_CHECK.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-05: Planetary Stacker in one window (PlanetaryStacker replaces SERViewer, SERStackerDialog, APEditorDialog and BlinkKeepersDialog);
+# plus the planet-mode equator tilt of PlanetDiskAdjustDialog (Set Disk).
+_ADDITIONS_2026_12_05_PLANETARY_STACKER = {
+    'PlanetaryStacker': {
+        'Open Clip…': '打开片段…',
+        'Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.': '打开一个 SER 或视频文件（AVI、MP4、MOV、MKV），或选择多个图像文件，按文件名排序作为帧序列加载。也可以将文件拖放到此窗口上。',
+        'No clip open.': '未打开片段。',
+        'Debayer (color camera)': '去马赛克（彩色相机）',
+        'Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.': '将原始单次拍摄彩色（拜耳）帧转换为 RGB，用于视图、分析和叠加。关闭则将帧视为单色。对单色数据无效。',
+        'Auto': '自动',
+        'Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.': '相机传感器的滤色镜排列。“自动”从 SER 头信息中读取；视频在打开时进行检测。如果颜色看起来不对，请尝试其他排列。',
+        'Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.': '将从起始帧到结束帧的帧写入新的 SER 文件。SER 源按原样复制；视频或图像序列在选择了“自动”以外的拜耳模式时保存为原始拜耳数据，否则保存为 8 位 RGB。',
+        "Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.": '在分析和叠加前将每一帧除以主平场，以去除暗角、灰尘阴影和牛顿环。选择文件后会自动勾选此框。',
+        '(no flat chosen)': '（未选择平场）',
+        "The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.": '主平场。.ser 平场视频会按下方的方法合并；.tif 或 .fit 文件按原样使用。它必须与片段的传感器尺寸和像素合并方式一致。',
+        'Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.': '选择主平场（.ser、.tif 或 .fit）。选择后会勾选“应用主平场”。',
+        'Combine (SER flat)': '合并（SER 平场）',
+        'Median': '中值',
+        'Mean': '均值',
+        'How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.': '.ser 平场视频各帧的合并方式。“中值”会忽略宇宙射线等离群值；“均值”对干净的平场略为平滑。不用于单个 .tif 或 .fit 平场。',
+        'Display': '显示',
+        'Linear': '线性',
+        'Levels (1–99.5 %)': '色阶 (1–99.5 %)',
+        'Autostretch': '自动拉伸',
+        'How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.': '视图显示数据的方式。线性：按拍摄原样。色阶：在 1 % 和 99.5 % 亮度点之间拉伸。自动拉伸：针对暗弱细节的强力拉伸。仅用于显示：不影响分析和叠加结果。',
+        'Brighten (right) or darken (left) the view. Display only.': '使视图变亮（向右）或变暗（向左）。仅用于显示。',
+        'View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.': '视图伽马，0.3 到 3.0（1.0 = 不变）。向右使中间调变暗，向左使其变亮。仅用于显示。',
+        'Stretch': '拉伸',
+        'Stack several video files one after another with the settings in this window. The clip open here is added to the list.': '使用此窗口中的设置依次叠加多个视频文件。此处打开的片段会被添加到列表中。',
+        'Frames': '帧',
+        'The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.': '逐帧显示片段，并在其上绘制 ROI、表面锚点和行星中心。',
+        'Alignment Points': '对齐点',
+        'The reference image with its alignment points, after Analyze. Add and remove points with the mouse.': '“分析”之后的参考图像及其对齐点。可用鼠标添加和移除点。',
+        'Blink': '闪烁',
+        'The frames that will be stacked, aligned, best first. Reject bad ones one by one.': '将要叠加的帧，已对齐，最佳帧在前。可逐一剔除坏帧。',
+        'Result': '结果',
+        'The last stack.': '最近一次的叠加结果。',
+        'Fit the whole image in the view': '使整幅图像适合视图',
+        'Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.': '帧质量，从最佳（左）到最差（右），在“分析”之后显示。单击或拖动可移动黄色的“保留”线；双击可显示该帧。青色线是屏幕上显示的帧；红色刻度是在“闪烁”中剔除的帧。',
+        'Play the clip in a loop, about 30 frames per second (Space). Click again to pause.': '以约每秒 30 帧的速度循环播放片段（空格）。再次单击可暂停。',
+        'Show any frame of the clip (← and → step one frame when the view has the keys).': '显示片段中的任意一帧（视图接收按键时，← 和 → 可逐帧步进）。',
+        'Zoom to ROI': '缩放到 ROI',
+        'Zoom the view onto the green ROI box.': '将视图缩放到绿色 ROI 框。',
+        'Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.': '拖动可平移，滚动可缩放。Shift+拖动可绘制 ROI，{0} 可绘制表面锚点；右侧的“绘制”按钮用普通拖动即可完成同样的操作。',
+        'Auto-Place': '自动放置',
+        'Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.': '根据“大小”、“间距”和“最小均值”，在明亮区域上用自动网格替换所有点。',
+        'Remove every point, to place them by hand.': '移除所有点，以便手动放置。',
+        'Re-align': '重新对齐',
+        "Measure every frame's alignment again with these points. Stack does this for you when the points changed.": '用这些点重新测量每一帧的对齐。点更改后，“叠加”会自动执行此操作。',
+        'Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.': '左键单击添加点，右键单击删除最近的点，拖动可平移。更改“大小”、“间距”或“最小均值”会重新放置所有点。',
+        'Previous frame (←)': '上一帧（←）',
+        'Move through the frames that will be stacked, best first.': '浏览将要叠加的帧，最佳帧在前。',
+        'Next frame (→)': '下一帧（→）',
+        'Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.': '将此帧排除在叠加之外（或重新放回），并转到下一帧。键盘：R 或 空格。',
+        'Keep All': '全部保留',
+        'Put every rejected frame back.': '放回所有已剔除的帧。',
+        'R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.': 'R 或 空格 剔除该帧（或重新保留）并前进；Backspace 执行同样操作并后退；← 和 → 逐帧步进。请先单击视图，使其接收按键。',
+        'Open as New Image': '作为新图像打开',
+        'Open this stack as a new image window in SASpro.': '在 SASpro 中将此叠加结果作为新的图像窗口打开。',
+        'Open each stack as a new image': '将每个叠加结果作为新图像打开',
+        'Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.': '将每个完成的叠加结果作为新的图像窗口打开。取消勾选可先在此比较叠加结果，只打开您保留的那个。',
+        "Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.": '为每一帧的锐度评分，构建参考，放置对齐点并测量每一帧的偏移。可选：“叠加”会在需要时运行它。自行运行可在叠加前检查质量图表、对齐点或帧。',
+        'Stack': '叠加',
+        'Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.': '使用上方的设置，按质量加权叠加保留的帧。如果尚未分析，或分析所用的设置已更改，会先运行“分析”。',
+        'Align': '对齐',
+        'Planetary': '行星',
+        'Surface': '表面',
+        'Off (already aligned)': '关闭（已对齐）',
+        "How the frames are aligned.\nPlanetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.\nSurface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.\nOff: no alignment, for a clip that is already aligned (an exported aligned SER).": '帧的对齐方式。\n行星：跟随行星的亮度中心（黄色十字）。适用于木星、土星、火星、金星。\n表面：跟随您在视图上标记的区块。适用于月球、太阳或充满画面的目标。\n关闭：不对齐，用于已经对齐的片段（导出的已对齐 SER）。',
+        "Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.": '亮于此值 (0–1) 的像素用于确定行星中心，在视图上显示为黄色十字。越低越能包含暗淡的边缘；越高则只用核心。默认 0.05。',
+        'Draw Anchor': '绘制锚点',
+        'Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.': '然后在视图上拖出一个方框，框住远离画面边缘、特征鲜明且对比度高的细节（环形山边缘或太阳黑子群）。表面跟踪会在每一帧中跟随它；它不在视野内的帧会被丢弃。',
+        'Crop to ROI': '裁剪到 ROI',
+        'Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.': '只分析和叠加绿色框内的区域（更快，并可避免其他明亮天体干扰跟踪）。可在视图上绘制，或让“贴合行星”自动放置；此框会自动勾选。',
+        'Draw': '绘制',
+        'Then drag a box on the view to set the ROI.': '然后在视图上拖出一个方框以设置 ROI。',
+        'Fit to Planet': '贴合行星',
+        'Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.': '根据分布在整个片段中的几帧，将 ROI 放在行星周围，并为其漂移留出余量。',
+        'Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).': 'ROI 的左边缘，以全画幅像素为单位（始终为偶数，以保持拜耳排列完整）。',
+        'Top edge of the ROI, in pixels of the full frame (always even).': 'ROI 的上边缘，以全画幅像素为单位（始终为偶数）。',
+        'Corrections': '校正',
+        "Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).": '还校正每一帧的小幅旋转，例如在没有消旋器的地平式支架上。旋转中心为行星中心（行星）或表面锚点（表面）。',
+        'Largest rotation': '最大旋转',
+        'Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.': '搜索的最大旋转角度（默认 10°）。对于较长的片段或较快的视场旋转请调高；搜索范围越大越慢。',
+        'Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.': '将红色和蓝色通道对齐到绿色，去除大气给低空行星带来的色边（在高度约 30° 以下最有用）。仅限行星跟踪且开启“去马赛克”时。',
+        'Center the planet in the output': '在输出中居中行星',
+        "Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.": '将行星中心放在叠加结果的中心，而不是它在参考帧中的位置。仅限行星跟踪。',
+        'Best frame': '最佳帧',
+        'Best N frames': '最佳 N 帧',
+        'The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.': '各帧要对齐到的图像。最佳帧：最锐利的帧（快速）。最佳 N 帧：N 个最锐利帧的平均，在噪声较大的数据上更平滑。表面跟踪始终使用第一帧。',
+        'How many of the sharpest frames are averaged into the reference.': '平均到参考中的最锐利帧数量。',
+        'Alignment points': '对齐点',
+        'Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.': '每个对齐点方框的边长（默认 64 px）。越大越稳定；越小越能跟随更细微的视宁度畸变。更改后会重新放置所有点。',
+        "Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.": '点中心之间的距离（默认 48 px）。小于方框大小时方框会重叠。更改后会重新放置所有点。',
+        "Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.": '只在参考帧平均亮度 (0–1) 高于此值的位置放置点。调高可使其保持在明亮的圆面上；调低可覆盖暗淡的边缘或晨昏线。默认 0.03。',
+        'Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.': '单一：以设定大小测量每个点。多尺度：分别以 2×、1× 和 ½× 大小测量并合并；较慢，但当场景同时有细微和粗大细节时更稳定。',
+        'Brute-force fine alignment': '暴力搜索精细对齐',
+        'Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.': '精细对齐会尝试 5 像素范围内的每个偏移，而不是从初始估计逐步下降搜索。较慢；如果帧看起来仍未对齐，请尝试此项。',
+        'Select frames': '选择帧',
+        'Keep': '保留',
+        'Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.': '按锐度从高到低进入叠加的帧所占比例。越低 = 越锐利但噪声越大。通常为 20–30 %；在视宁度稳定的夜晚可调高。',
+        'Or drag the yellow line on the quality graph; double-click the graph to see a frame.': '或在质量图表上拖动黄色线；双击图表可查看某一帧。',
+        'Review in Blink': '在闪烁中检查',
+        'Step through the frames that will be stacked and reject bad ones by hand.': '逐帧查看将要叠加的帧，并手动剔除坏帧。',
+        'Edit Points': '编辑对齐点',
+        'Show the alignment points on the reference, to add or remove them with the mouse.': '在参考上显示对齐点，以便用鼠标添加或移除。',
+        'Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).': '将叠加结果裁剪到所有保留帧都覆盖的区域，去除漂移、视场旋转和局部变形留下的边框。当叠加结果必须尺寸一致时（例如分别叠加的 R、G 和 B），请保持关闭。',
+        'Off': '关闭',
+        'Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.': '输出缩放。当相机欠采样且有大量良好帧时，Drizzle 可以恢复细节。耗时按平方增长：2× 耗时约为 4 倍。',
+        'Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.': '液滴大小 (pixfrac)：每个输入像素落到更精细输出网格上的比例。越低越锐利，但可能留下空隙和噪声。1.5× 时约 0.8，2× 时约 0.7。',
+        'Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.': '每个高斯液滴的宽度，以输出像素为单位。自动 = 液滴大小的一半。越高覆盖越平滑，越低略微更锐利。',
+        'Drop size': '液滴大小',
+        'Drop width': '液滴宽度',
+        'Planet rotation': '行星自转',
+        "Undo the planet's rotation": '消除行星自转',
+        "Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.": '将每一帧在球面上转回参考帧的时刻，使快速自转行星（木星、土星、火星）的长时间拍摄在叠加时不会产生拖影。圆面、自转轴和自转方向均从片段中测量。仅限行星跟踪。',
+        'Jupiter (System III)': '木星（系统 III）',
+        'Saturn': '土星',
+        'Mars': '火星',
+        'Venus (retrograde)': '金星（逆向自转）',
+        'Mercury': '水星',
+        'Uranus (retrograde)': '天王星（逆向自转）',
+        'Neptune': '海王星',
+        'Moon': '月球',
+        'Custom rate': '自定义速率',
+        'The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.': '行星，用于确定其自转速率（对于土星，还用于确定环内球体的大小）。自定义速率：自行输入速率。',
+        'Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.': '自转速率，单位为度/分钟；由行星决定，选择“自定义速率”时可编辑。方向从片段中测量，因此符号几乎无关紧要。',
+        'From the clip': '取自片段',
+        "Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.": '仅用于不带帧时间的片段（没有 SER 时间戳，也没有视频帧率）：拍摄帧率，以便得知每一帧的时间。',
+        'Planet': '行星',
+        'Rate': '速率',
+        'Frame rate': '帧率',
+        'Set Disk…': '设置圆面…',
+        "Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).": '可选，在“分析”之后：如果自动拟合有偏差，可自行在参考上标记行星的圆面和轴（日志会说明使用了哪个）。',
+        'Automatic': '自动',
+        'Forget the disk set by hand and measure it from the clip again.': '放弃手动设置的圆面，重新从片段中测量。',
+        'Use the axis from Set Disk': '使用“设置圆面”中的轴',
+        "Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.": '使用手动设置的轴角度。取消勾选则改为从片段中测量轴，这对于火星这样的圆形圆面更好，因为从轮廓上看不出轴。',
+        'Export Aligned SER…': '导出已对齐 SER…',
+        'Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.': '可选，在“分析”之后：将已对齐的帧保存为新的 SER，便于在“跟踪”设为“关闭”时快速重新叠加，或在其他软件中使用。',
+        'Anchor needed': '需要锚点',
+        'Not run yet': '尚未运行',
+        'Settings changed: run again': '设置已更改：请重新运行',
+        'Points changed: re-align': '点已更改：请重新对齐',
+        '✓ {0} frames': '✓ {0} 帧',
+        '{0} of {1} frames, {2} rejected by hand': '{0} / {1} 帧，已手动剔除 {2} 帧',
+        '{0} of {1} frames': '{0} / {1} 帧',
+        '{0} frames': '{0} 帧',
+        '✓ Stacked': '✓ 已叠加',
+        'Frames {0}–{1}': '帧 {0}–{1}',
+        'All frames': '所有帧',
+        '{0}, adjusted': '{0}，已调整',
+        'field rotation': '视场旋转',
+        'dispersion': '色散',
+        'centered': '居中',
+        '{0} px, every {1} px': '{0} px，间距 {1} px',
+        '{0}× · drop {1:.2f}': '{0}× · 液滴 {1:.2f}',
+        'Planetary tracking only': '仅限行星跟踪',
+        '{0} · {1:.3f}°/min': '{0} · {1:.3f}°/分钟',
+        'Anchor: not set': '锚点：未设置',
+        'Anchor: outside the ROI': '锚点：在 ROI 之外',
+        'Anchor: {0}×{1} at ({2}, {3})': '锚点：{0}×{1}，位于 ({2}, {3})',
+        'Disk and axis: measured from the clip.': '圆面和轴：从片段中测量。',
+        'The disk was set for another ROI; it is measured from the clip.': '圆面是为另一个 ROI 设置的；改为从片段中测量。',
+        'Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.': '手动设置的圆面：半径 {0:.0f} px，轴 {1:.0f}°。',
+        'Disk set by hand: radius {0:.0f} px; axis measured from the clip.': '手动设置的圆面：半径 {0:.0f} px；轴从片段中测量。',
+        'No flat chosen yet: click Browse…': '尚未选择平场：请单击“浏览…”',
+        '{0} ({1:.1f} MB)': '{0}（{1:.1f} MB）',
+        'Fit ({0:.0f} %)': '适应 ({0:.0f} %)',
+        'Open Planetary Clip': '打开行星片段',
+        'Planetary clips': '行星片段',
+        'Images': '图像',
+        'RAW camera': '相机 RAW',
+        'All files': '所有文件',
+        'Could not open the clip:\n{0}': '无法打开片段：\n{0}',
+        'frame times known': '已知帧时间',
+        'no frame times': '无帧时间',
+        'image sequence': '图像序列',
+        'video': '视频',
+        '{0}×{1} · {2} frames · {3}-bit · {4}': '{0}×{1} · {2} 帧 · {3} 位 · {4}',
+        "The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.": '这些帧看起来像原始拜耳马赛克：排列已设为 RGGB。如果颜色看起来不对，请在“拜耳模式”中选择您传感器的排列。',
+        'Open a clip to start: a SER or video file, or a set of images. You can also drop files here.': '打开一个片段即可开始：SER 或视频文件，或一组图像。也可以将文件拖放到这里。',
+        'rejected by hand': '已手动剔除',
+        'kept': '已保留',
+        'not kept': '未保留',
+        'quality rank {0} of {1} · {2}': '质量排名 {0} / {1} · {2}',
+        '{0} points': '{0} 个点',
+        'Kept {0} of {1} frames': '保留了 {0} / {1} 帧',
+        'drizzle {0}×': 'Drizzle {0}×',
+        'derotated': '已消旋',
+        'auto-cropped': '已自动裁剪',
+        'Rejected': '已剔除',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.': '锚点必须位于绿色 ROI 框内。请在框内重新绘制，或取消勾选“裁剪到 ROI”。',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.': '未找到高于阈值的行星。请降低“阈值”，或用“绘制”自行绘制 ROI。',
+        'Choose Master Flat': '选择主平场',
+        'Flat files': '平场文件',
+        'Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.\n\nTime grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.\n\nDrop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.': 'Drizzle 将叠加到更精细的输出网格上，每个方向的像素数为原来的 1.5 到 4 倍。当相机对行星欠采样（焦比较短）且有大量良好帧时，它可以恢复细节。如果图像已经充分采样，或视宁度较差，它主要只会放大模糊和噪声。\n\n耗时随缩放比例的平方增长：1.5× 耗时约为 2.25 倍，2× 约为 4 倍，3× 约为 9 倍。\n\n液滴大小 (pixfrac) 是每个输入像素落到输出网格上的比例。越小越锐利，但可能留下空隙和噪声。从 1.5× 和 0.8 开始；如果结果看起来有斑点，请调高液滴大小。',
+        '{0} of {1} · frame {2} · quality {3:.4g}': '{0} / {1} · 帧 {2} · 质量 {3:.4g}',
+        '{0} rejected': '已剔除 {0} 帧',
+        'Open a clip first: a SER or video file, or a set of images.': '请先打开一个片段：SER 或视频文件，或一组图像。',
+        'Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.': '表面跟踪会跟随您标记的区块。请在视图上拖出一个方框，框住远离画面边缘、特征鲜明的细节，例如环形山边缘或太阳黑子群。',
+        'Apply master flat is ticked but no flat is chosen. Choose one, or untick it.': '已勾选“应用主平场”，但尚未选择平场。请选择一个，或取消勾选。',
+        'The run stopped with an error; the log has the details.': '运行因错误而停止；详情请查看日志。',
+        'Re-aligning…': '正在重新对齐…',
+        'Every frame inside Keep % is rejected. Put some back, or raise Keep %.': '“保留 %”以内的帧已全部被剔除。请恢复一些帧（“全部保留”），或调高“保留 %”。',
+        'Stacking…': '正在叠加…',
+        'Run Analyze first: the export uses the alignment it measures.': '请先运行“分析”：导出会使用它测得的对齐数据。',
+        'Kept frames only ({0})': '仅保留的帧 ({0})',
+        'Only the frames inside Keep %, minus those rejected in Blink.': '仅“保留 %”以内的帧，再减去在“闪烁”中剔除的帧。',
+        'Apply the field rotation correction': '应用视场旋转校正',
+        'Turn every frame back to the reference instant, with the Planet rotation settings.': '按“行星自转”设置，将每一帧转回参考时刻。',
+        'Apply the local warp': '应用局部变形',
+        "Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.": '同时应用在对齐点处测得的每帧局部变形（局部视宁度畸变），而不仅仅是整体偏移。',
+        'Export…': '导出…',
+        'Saved the aligned SER:\n{0}\n\nTo restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.': '已保存已对齐 SER：\n{0}\n\n要快速重新叠加，请在此处用“打开片段…”打开它，将“跟踪”设为“关闭”，然后单击“叠加”。对齐已包含在帧中；“分析”只会为帧评分，并为局部变形放置对齐点。',
+        'Canceling… (finishing the current frame)': '正在取消…（正在完成当前帧）',
+        'Trimmed SER Saved': '已保存修剪后的 SER',
+        'Saved frames {0} to {1} ({2} frames) to:\n{3}': '已将第 {0} 至 {1} 帧（共 {2} 帧）保存到：\n{3}',
+        'Open It Here': '在此打开',
+        'Replaces the clip open now with the trimmed one.': '用修剪后的片段替换当前打开的片段。',
+        'Not Now': '以后再说',
+        'Could not save the trimmed SER:\n{0}': '无法保存修剪后的 SER：\n{0}',
+        'Run Analyze first: the disk is marked on its reference image.': '请先运行“分析”：圆面是在其参考图像上标记的。',
+        'A Run Is Still Going': '仍有任务在运行',
+        'If you close now, the run keeps going in the background until it ends, and its result is dropped.': '如果现在关闭，运行会在后台继续直到结束，其结果将被丢弃。',
+        'Close Anyway': '仍然关闭',
+        'The run ends on its own; nothing is opened or saved from it.': '运行会自行结束；不会打开或保存其任何结果。',
+        'Keep Working': '继续工作',
+        '⌃⇧-drag': '⌃⇧-拖动',
+        'Ctrl+Shift+drag': 'Ctrl+Shift+拖动',
+        'Planetary Stacker': '行星叠加器',
+        'Bayer pattern': '拜耳模式',
+        'Trim': '修剪',
+        'First frame to keep in the trimmed SER (frame numbers start at 0).': '修剪后的 SER 中保留的第一帧（帧编号从 0 开始）。',
+        "Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.": '修剪后的 SER 中保留的最后一帧（包含在内）。不能早于起始帧。',
+        'Start frame': '起始帧',
+        'End frame': '结束帧',
+        'Save Trimmed SER…': '保存修剪后的 SER…',
+        'Calibration': '校准',
+        'Apply master flat': '应用主平场',
+        'Browse…': '浏览…',
+        'Brightness': '亮度',
+        'Gamma': '伽马',
+        'Batch Stack…': '批量叠加…',
+        'Zoom Out': '缩小',
+        'Zoom In': '放大',
+        'Show the image at 100 % (one screen pixel per image pixel)': '以 100 % 显示图像（一个屏幕像素对应一个图像像素）',
+        'Fit': '适应',
+        'Log': '日志',
+        'Clear': '清除',
+        'Size': '大小',
+        'Spacing': '间距',
+        'Min mean': '最小均值',
+        'Reject': '剔除',
+        'Analyze': '分析',
+        'Tracking': '跟踪',
+        'Threshold': '阈值',
+        'Width of the ROI in pixels (always even).': 'ROI 的宽度（像素，始终为偶数）。',
+        'Height of the ROI in pixels (always even).': 'ROI 的高度（像素，始终为偶数）。',
+        'Correct field rotation': '校正视场旋转',
+        'Correct atmospheric dispersion': '校正大气色散',
+        'Reference': '参考',
+        'Single': '单一',
+        'Multi-scale (2× / 1× / ½×)': '多尺度 (2× / 1× / ½×)',
+        'Scale': '缩放',
+        'Auto-crop edges': '自动裁剪边缘',
+        'Drizzle': 'Drizzle',
+        'What drizzle does, what it costs, and when it helps': 'Drizzle 的作用、代价以及何时有帮助',
+        'Loading frames…': '正在加载帧…',
+        'Opening': '正在打开',
+        'Loading frames… {0}/{1}': '正在加载帧… {0}/{1}',
+        'unknown error': '未知错误',
+        'Analyzing…': '正在分析…',
+        'Export Aligned SER': '导出已对齐 SER',
+        'All frames ({0})': '所有帧 ({0})',
+        'Write each frame with its measured field rotation undone.': '写入每一帧时撤销其测得的视场旋转。',
+        'Cancel': '取消',
+        'Save Aligned SER': '保存已对齐 SER',
+        'Exporting aligned SER…': '正在导出已对齐 SER…',
+        'Save Trimmed SER': '保存修剪后的 SER',
+        'Exporting trimmed SER…': '正在导出修剪后的 SER…',
+        'Exporting trimmed SER… {0}/{1}': '正在导出修剪后的 SER… {0}/{1}',
+    },
+    'PlanetDiskAdjustDialog': {
+        'Equator tilt (b/a):': '赤道倾斜 (b/a)：',
+        "How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.": '行星赤道看起来张开的程度：其极点朝向或背离您的倾斜角的正弦值。0 = 从侧面看赤道，呈一条横贯圆面的直线。木星接近 0.05；火星和土星可达约 0.4。这不是圆面的扁率，“自动检测圆面”在此不会改变它。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_05_PLANETARY_STACKER.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Image Combine preset dropped on a mono image's Preview with a color Source B (mono/color pairs now combine).
+_ADDITIONS_2026_12_06_IMAGE_COMBINE = {
+    'AstroSuiteProMainWindow': {
+        "Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.": '源 A 是单色图像的预览，而源 B 是彩色的，因此结果为彩色，无法写回预览。请将预设拖放到完整图像上。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_IMAGE_COMBINE.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker ROI / surface-anchor buttons (Draw ROI, Clear, on-view banners); the view hint re-names the Draw buttons (de, ru).
+_ADDITIONS_2026_12_06_PLANETARY_ROI = {
+    'PlanetaryStacker': {
+        'Draw ROI': '绘制 ROI',
+        'Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.': '点击后，在视图上围绕目标拖出一个方框。只分析和叠加该区域：速度更快，其他明亮天体也不会干扰跟踪。按 Esc 取消。',
+        'Remove the ROI: the whole frame is used again.': '移除 ROI：重新使用整帧。',
+        'Remove the surface anchor.': '移除表面锚点。',
+        'ROI: whole frame': 'ROI：整帧',
+        'ROI: {0}×{1} at ({2}, {3})': 'ROI：{0}×{1}，位于 ({2}, {3})',
+        'Drag a box on the view to set the ROI. Esc cancels.': '在视图上拖出一个方框以设置 ROI。按 Esc 取消。',
+        'Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.': '围绕一个清晰、高对比度的细节拖出方框，作为表面锚点。按 Esc 取消。',
+        'Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.': '表面跟踪会跟随您标记的区块：点击“绘制锚点”，然后在视图上围绕环形山边缘或其他清晰的细节拖出一个方框。',
+        'The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.': '锚点必须位于绿色 ROI 框内。请在框内重新绘制，或清除 ROI。',
+        'No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.': '未找到高于阈值的行星。请降低“阈值”，或用“绘制 ROI”自行绘制 ROI。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_ROI.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Star Registration - BOTTOM-UP FITS copies, no closing or second Start mid-run, a run that aligned nothing is a failure.
+_ADDITIONS_2026_12_06_STAR_REGISTRATION = {
+    'StarRegistrationWindow': {
+        'Registration is still running. You can close this window when it finishes.': '配准仍在进行。完成后即可关闭此窗口。',
+        'Status: Preparing {0} (BOTTOM-UP FITS)…': '状态：正在准备 {0}（BOTTOM-UP FITS）…',
+        'no image in the primary HDU': '主 HDU 中没有图像',
+        "Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.": '无法为配准准备“{0}”（BOTTOM-UP FITS）：{1}；跳过。',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.': '{0} 个目标都无法与参考图像对齐，因此未写入任何内容。WCS 方法按每个目标的解析结果放置目标，没有解析结果的目标会被跳过。',
+        'None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.': '{0} 个目标都无法与参考图像对齐，因此未写入任何内容。请检查参考图像与目标是否拍摄的是同一片天区。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_STAR_REGISTRATION.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Variable Stars & Exoplanets debayers Bayer (OSC) frames on load (settings: Bayer (OSC) frames + Debayer method); masters go on the mosaic first.
+_ADDITIONS_2026_12_06_DEBAYER_ON_LOAD = {
+    'ExoPlanetWindow': {
+        'Bayer (OSC) frames:': '拜耳（OSC）帧：',
+        'Bayer Frames': '拜耳帧',
+        'Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.': '拜耳帧在去马赛克之前校准，因此主校准帧必须是来自同一相机的全尺寸原始（拜耳）主帧。',
+        'Calibrating the Bayer frames before debayering: loading them again…': '正在去马赛克前校准拜耳帧：重新加载…',
+        'Debayer method:': '去马赛克方法：',
+        'Debayer on load (color)': '加载时去马赛克（彩色）',
+        'Debayering {0} ({1}).': '去马赛克 {0}（{1}）。',
+        'Measure as mono': '按单色测量',
+        'Raw frames from a color camera (OSC or DSLR), one color per pixel.\n\nDebayer on load: each frame is debayered as it loads, so R, G and B\nare measured separately. The multi-band and transformed B, V, R AAVSO\nexports need this. The frames take three times the memory and disk.\n\nMeasure as mono: the mosaic is binned by an even factor and measured\nas one band, with no color.\n\nFrames that are already RGB are measured in color either way.\nFujifilm X-Trans RAW files are measured as mono.  Applies when\nframes are next loaded.': '彩色相机（OSC 或单反 DSLR）的原始帧，每个像素一种颜色。\n\n加载时去马赛克：每帧在加载时去马赛克，从而分别测量 R、G 和 B。\n多波段和转换后的 B、V、R AAVSO 导出需要此项。\n帧会占用三倍的内存和磁盘空间。\n\n按单色测量：马赛克按偶数因子合并，并作为单一波段测量，\n不含颜色。\n\n已经是 RGB 的帧在任何情况下都按彩色测量。\n富士 X-Trans RAW 文件按单色测量。\n下次加载帧时生效。',
+        'The demosaic used when Bayer frames are debayered on load. RCD is\nthe default, as in the Debayer tool; Bilinear is the fastest.\nThe frames are then binned like any other, so the method matters\nless here than for an image you will look at.': '加载时对拜耳帧去马赛克所用的算法。RCD 为默认，\n与去马赛克工具相同；Bilinear 最快。\n之后这些帧会像其他帧一样合并，因此这里的方法\n不如在要观看的图像中那么重要。',
+        'The master dark is not the size of {0} of the {1} frames, so it was not applied to them.': '主暗场与 {1} 帧中的 {0} 帧尺寸不符，因此未应用于这些帧。',
+        'The master flat is not the size of {0} of the {1} frames, so it was not applied to them.': '主平场与 {1} 帧中的 {0} 帧尺寸不符，因此未应用于这些帧。',
+        "There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.": '临时文件夹所在磁盘的可用空间不足，无法以彩色保存这 {0} 帧，因此本次按单色测量：没有逐通道测光，也没有多波段 AAVSO 导出。请加载更少的帧，或为彩色腾出空间。',
+        'These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.': '这些拜耳（OSC）帧是按单色测量的。若要得到 B、V 和 R，请在设置（扳手按钮）中将“拜耳（OSC）帧”设为“加载时去马赛克”，然后重新加载。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_DEBAYER_ON_LOAD.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs
+
+# 2026-12-06: Planetary Stacker modes clicked before they have anything to show say what to run first (Alignment Points, Blink, Result).
+_ADDITIONS_2026_12_06_PLANETARY_MODES = {
+    'PlanetaryStacker': {
+        'A run is going: this opens once it has finished.': '正在运行：完成后即可打开此视图。',
+        'Run Analyze first: it places the alignment points on its reference image.': '请先运行“分析”：它会在其参考图像上放置对齐点。',
+        'Run Analyze first: Blink shows the frames it ranked, best first.': '请先运行“分析”：“闪烁”显示它排好序的帧，最好的在前。',
+        'Run Stack first: Result shows the stack.': '请先运行“叠加”：“结果”显示叠加结果。',
+    },
+}
+
+for _ctx, _msgs in _ADDITIONS_2026_12_06_PLANETARY_MODES.items():
+    TRANSLATIONS_ZH.setdefault(_ctx, {}).update(_msgs)
+del _ctx, _msgs

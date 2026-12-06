@@ -246,7 +246,7 @@ p { margin: 6px 0; }
 <h2>9. Workflow recipes</h2>
 
 <div class="workflow">
-<b>Minimum useful install (color calibration + the explorer).</b> Spectrum Library → install <b>Ultra-Bright</b> (220 MB) and <b>Bright</b> (1.5 GB). Astrometry → install <b>Bright (G &lt; 17)</b> (22.7 GB). Total: ~24 GB. You now have offline color calibration for every reasonably bright reference star and the full 3D explorer with true-color mode. Good starting point before you commit to the big tiers.
+<b>Minimum useful install (color calibration + the explorer).</b> Spectrum Library → install <b>Ultra-Bright</b> (47 MB) and <b>Bright</b> (321 MB). Astrometry → install <b>Bright (G &lt; 17)</b> (22.7 GB). Total: ~23 GB. You now have offline color calibration for every reasonably bright reference star and the full 3D explorer with true-color mode. Good starting point before you commit to the big tiers.
 </div>
 
 <div class="workflow">
@@ -309,7 +309,7 @@ Written by Franklin Marek as part of <a href="https://setiastro.com">SetiAstro S
 <p>where h<sub>z</sub> is the zone height in degrees (stored in the file's metadata, typically 1°), and builds a composite index on <code>(dec_zone, ra)</code>. Bounding-box queries then scan only the relevant zone-slabs and the relevant RA range inside each. The exact dec filter is applied in Python at the end to tighten the coarse zone bounds. RA wraparound at 0/360° is handled by splitting the query into two ranges when ra_lo &gt; ra_hi.</p>
 
 <h3>10.4. Row-count hardcoding</h3>
-<p>Every <code>GroupDef</code> carries an exact <code>n_items</code> known from the build (54,735 for Ultra-Bright; 930,953,031 for Maximum Depth). The UI reads this directly instead of running <code>COUNT(*)</code> on multi-GB <code>WITHOUT ROWID</code> tables, which is minutes of pointless disk churn to rediscover a known number. The library objects still expose <code>get_group_status()</code> for external callers — but with a header warning that it's slow on the deep tiers.</p>
+<p>Every <code>GroupDef</code> carries an exact <code>n_items</code> known from the build (60,708 for Ultra-Bright; 930,953,031 for Maximum Depth). The UI reads this directly instead of running <code>COUNT(*)</code> on multi-GB <code>WITHOUT ROWID</code> tables, which is minutes of pointless disk churn to rediscover a known number. The library objects still expose <code>get_group_status()</code> for external callers — but with a header warning that it's slow on the deep tiers.</p>
 
 <h3>10.5. Sphere vs cube with the dist_pc index (DR3 extract)</h3>
 <p>This and §10.6 are the old DR3 neighborhood extract's query path; DR4 tiers are in §10.19. The extract has a <code>dist_pc</code> index. The sphere query is a trivial range scan on it:</p>

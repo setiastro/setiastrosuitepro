@@ -22,6 +22,8 @@ from typing import Optional, Iterable, Dict, Any, Tuple
 
 import numpy as np
 
+from setiastro.saspro.file_utils import sqlite_uri   # Qt-free
+
 # Astropy imports for local Kepler propagation
 from astropy.time import Time
 from astropy.coordinates import (
@@ -407,8 +409,7 @@ def install_local_db_file(
 
     # ---- Validate: readable SQLite with expected tables ----
     try:
-        uri = f"file:{src.as_posix()}?mode=ro"
-        conn = sqlite3.connect(uri, uri=True)
+        conn = sqlite3.connect(sqlite_uri(src, "mode=ro"), uri=True)
         try:
             cur = conn.cursor()
             cur.execute(
@@ -506,8 +507,7 @@ class MinorBodyCatalog:
     def _get_conn(self) -> sqlite3.Connection:
         if self._conn is None:
             # Use read-only URI mode when possible
-            uri = f"file:{self.db_path.as_posix()}?mode=ro"
-            self._conn = sqlite3.connect(uri, uri=True)
+            self._conn = sqlite3.connect(sqlite_uri(self.db_path, "mode=ro"), uri=True)
         return self._conn
 
     def close(self) -> None:

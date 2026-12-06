@@ -29,6 +29,7 @@ except Exception:
 from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.guide_hint import point_at
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
+from setiastro.saspro.view_drop import install_combo_view_drop
 
 # ---------------------------------------------------------------------------
 # Wavelength → approximate HSV hue (degrees)
@@ -421,13 +422,17 @@ class DynamicFilterRow(QWidget):
     removeRequested = pyqtSignal(object)  # passes self
 
     def __init__(self, doc_items: list[tuple], default_name: str = "Custom",
-                 default_hue: float = 0.0, parent=None):
+                 default_hue: float = 0.0, parent=None, doc_items_provider=None):
         """
         doc_items: list of (display_name, doc_object) for populating the dropdown.
                    First entry should be ("— None —", None).
+        doc_items_provider: callable returning a fresh doc_items list; used by
+                   refresh_docs() (the dialog's Refresh, and a dropped image
+                   that opened after this row was added).
         """
         super().__init__(parent)
         self._doc_items = doc_items
+        self._doc_items_provider = doc_items_provider
         self._build(default_name, default_hue)
 
     def _build(self, default_name: str, default_hue: float):
@@ -454,6 +459,9 @@ class DynamicFilterRow(QWidget):
         for name, doc in self._doc_items:
             self.cmb_doc.addItem(name, doc)
         self.cmb_doc.currentIndexChanged.connect(self.changed)
+        # Dropping an image's ⧉ tab here picks it; one opened since the last
+        # refresh is found after refresh_docs().
+        install_combo_view_drop(self.cmb_doc, repopulate=self.refresh_docs)
         row0.addWidget(self.cmb_doc, 1)
 
         # Preset snap button
@@ -620,6 +628,32 @@ class DynamicFilterRow(QWidget):
     def current_doc(self):
         return self.cmb_doc.currentData()
 
+    def set_doc_items(self, doc_items: list[tuple]):
+        """Refill the image list, keeping the current pick while that image
+        is still listed (else — None —). Emits changed() if the pick changed."""
+        prev = self.cmb_doc.currentData()
+        self._doc_items = doc_items
+        self.cmb_doc.blockSignals(True)
+        try:
+            self.cmb_doc.clear()
+            for name, doc in doc_items:
+                self.cmb_doc.addItem(name, doc)
+            idx = 0
+            if prev is not None:
+                for i in range(self.cmb_doc.count()):
+                    if self.cmb_doc.itemData(i) is prev:
+                        idx = i
+                        break
+            self.cmb_doc.setCurrentIndex(idx)
+        finally:
+            self.cmb_doc.blockSignals(False)
+        if self.cmb_doc.currentData() is not prev:
+            self.changed.emit()
+
+    def refresh_docs(self):
+        if self._doc_items_provider is not None:
+            self.set_doc_items(self._doc_items_provider())
+
     def hue(self) -> float:
         return self.hue_slider.hue()
 
@@ -731,6 +765,8 @@ class NarrowbandIntegrationDialog(QDialog):
             "The broadband color image the narrowband signal is screened into. "
             "Narrowband images of another size are resized to match it."))
         self.cmb_rgb.currentIndexChanged.connect(self._schedule_preview)
+        # Dropping an image's ⧉ tab on this list or a channel's list picks it.
+        install_combo_view_drop(self.cmb_rgb, repopulate=self._refresh_views)
         rgb_row.addWidget(self.cmb_rgb, 1)
         btn_refresh = QPushButton(self.tr("↺ Refresh"))
         btn_refresh.setToolTip(self.tr("Refresh dropdowns from currently open images"))
@@ -777,6 +813,7 @@ class NarrowbandIntegrationDialog(QDialog):
                 "The open mono image holding the {0} data. A color image is converted to "
                 "grayscale first.").format(label))
             cmb.currentIndexChanged.connect(self._schedule_preview)
+            install_combo_view_drop(cmb, repopulate=self._refresh_views)
             self._nb_combos[label] = cmb
             row0.addWidget(cmb, 1)
             g.addLayout(row0)
@@ -1012,6 +1049,12 @@ class NarrowbandIntegrationDialog(QDialog):
                         cmb.setCurrentIndex(i)
                         break
 
+        # Added filter rows: same list, each keeping its pick while that
+        # image is still open.
+        items = self._build_doc_items()
+        for row in self._dynamic_rows:
+            row.set_doc_items(list(items))
+
     def _build_doc_items(self) -> list[tuple]:
         items = [(self.tr("— None —"), None)]
         if self.docman is None:
@@ -1028,7 +1071,8 @@ class NarrowbandIntegrationDialog(QDialog):
     def _add_dynamic_filter(self):
         doc_items = self._build_doc_items()
         row = DynamicFilterRow(doc_items=doc_items, default_name="Custom",
-                            default_hue=0.0, parent=None)
+                            default_hue=0.0, parent=None,
+                            doc_items_provider=self._build_doc_items)
         row.changed.connect(self._schedule_preview)
         row.removeRequested.connect(self._remove_dynamic_filter)
         self._dynamic_rows.append(row)

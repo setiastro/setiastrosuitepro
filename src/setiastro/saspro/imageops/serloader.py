@@ -987,7 +987,7 @@ class SERReader:
 @dataclass
 class PlanetaryMeta:
     """
-    Common metadata shape used by SERViewer / stacker.
+    Common metadata shape used by the Planetary Stacker.
     """
     path: str
     width: int
@@ -1519,7 +1519,7 @@ class ImageSequenceReader(PlanetaryFrameSource):
 
 # Still-image extensions routed to ImageSequenceReader (loaded via the global
 # image_manager.load_image). Must stay in step with the planetary open/batch
-# dialog filters in serviewer.py and with what load_image actually supports:
+# dialog filters in planetary_stacker.py and with what load_image actually supports:
 #   - ordinary rasters:  png / tiff / jpg / bmp / webp
 #   - FITS + variants:   fit / fits / fts / fz (Rice) / .fits.gz,.fit.gz
 #   - XISF

@@ -222,6 +222,165 @@ def adc_shift(img: np.ndarray) -> int | None:
     return (low & -low).bit_length() - 1
 
 
+# ═══════════════════════════════ Bayer frames ═════════════════════════════
+
+# Demosaics offered for Bayer frames debayered on load (no strict_cfa: its
+# zero-filled channels would read as missing data to the photometry).
+BAYER_METHODS = ("rcd", "ahd", "vng", "edge", "bilinear")
+RAW_EXTS = (".cr2", ".cr3", ".nef", ".arw", ".dng", ".raf", ".orf", ".rw2", ".pef")
+# Cards that describe a mosaic; dropped once the frame is RGB, so a frame
+# saved from the window (Save Aligned Frames) doesn't claim to be one.
+_BAYER_CARDS = ("BAYERPAT", "BAYERPATN", "BAYER_PATTERN", "BAYERPATTERN",
+                "CFA_PATTERN", "CFAPATTERN", "CFA-PAT", "COLORTYP", "CFA",
+                "XBAYROFF", "YBAYROFF")
+
+
+def bayer_pattern(img, hdr):
+    """
+    RGGB / BGGR / GRBG / GBRG of a one-plane Bayer mosaic, from its header
+    (XBAYROFF / YBAYROFF applied), or None.  Camera RAW headers carry no
+    usable pattern; the window reads those from the file (live_stack_worker.raw_cfa).
+    """
+    if img is None or getattr(img, "ndim", 0) != 2 or hdr is None:
+        return None
+    try:
+        from setiastro.saspro.bayer_utils import detect_bayer_pattern
+        return detect_bayer_pattern(hdr, None, image_shape=img.shape)
+    except Exception:
+        return None
+
+
+_NUMBA_THREADS = None
+
+
+def _numba_threads(n):
+    """numba threads for this worker process: the pool's share of the cores
+    (set_num_threads applies to the calling thread, and a pool child runs
+    its tasks on its main thread).  Never changed in the GUI process."""
+    global _NUMBA_THREADS
+    try:
+        n = int(n or 0)
+    except Exception:
+        n = 0
+    if n <= 0 or _NUMBA_THREADS == n:
+        return
+    try:
+        import multiprocessing as _mp
+        if _mp.current_process().name == "MainProcess":
+            return
+        import numba
+        numba.set_num_threads(max(1, min(n, int(numba.config.NUMBA_NUM_THREADS))))
+        _NUMBA_THREADS = n
+    except Exception:
+        pass
+
+
+def debayer_on_load(img, hdr, path, spec):
+    """
+    (H, W, 3) float32 from a one-plane Bayer mosaic, or None when this frame
+    isn't one.  spec = {"pattern", "method", "threads"} from the window: a FITS
+    frame is debayered with its own header's pattern; a camera RAW (no
+    pattern in its header) with the one the window read from the first file.
+    Orientation as debayer.debayer_array: a mosaic still stored bottom-up is
+    flipped in for the pattern and the RGB flipped back.  CPU (numba).
+    """
+    if img is None or getattr(img, "ndim", 0) != 2 or not spec:
+        return None
+    pat = bayer_pattern(img, hdr)
+    if pat is None and str(path).lower().endswith(RAW_EXTS):
+        pat = spec.get("pattern")
+    if not pat:
+        return None
+    from setiastro.saspro.bayer_utils import roworder_is_bottom_up
+    from setiastro.saspro.legacy.numba_utils import debayer_fits_fast
+    meth = str(spec.get("method") or "rcd").lower()
+    if meth not in BAYER_METHODS:
+        meth = "rcd"
+    _numba_threads(spec.get("threads"))
+    try:
+        ro = str(hdr.get("ROWORDER", "") or "") if hdr is not None else ""
+    except Exception:
+        ro = ""
+    m = np.ascontiguousarray(img, dtype=np.float32)
+    flipped = roworder_is_bottom_up(ro)
+    if flipped:
+        m = np.ascontiguousarray(np.flipud(m))
+    rgb = debayer_fits_fast(m, pat, cfa_drizzle=False, method=meth)
+    if flipped:
+        rgb = np.flipud(rgb)
+    return np.ascontiguousarray(rgb, dtype=np.float32)
+
+
+_MASTERS: dict = {}
+
+
+def save_master(arr, directory: str | None = None) -> dict:
+    """
+    A full-size master dark / flat in a temp file for the workers:
+    {'path', 'shape'}.  Named like a frame store, so sweep_stale() removes a
+    crashed session's copy.  The caller deletes it once the load is done.
+    """
+    a = np.ascontiguousarray(arr, dtype=np.float32)
+    path = os.path.join(directory or tempfile.gettempdir(),
+                        f"{STORE_PREFIX}{os.getpid()}_{uuid.uuid4().hex[:10]}.f32")
+    a.tofile(path)
+    return {"path": path, "shape": tuple(int(s) for s in a.shape)}
+
+
+def _master(desc):
+    """A save_master() file, read once per worker.  A copy, not a mapping, so
+    the parent can delete the file as soon as the load is done."""
+    if not desc:
+        return None
+    m = _MASTERS.get(desc["path"])
+    if m is None:
+        if len(_MASTERS) >= 4:
+            _MASTERS.clear()
+        m = np.fromfile(desc["path"], dtype=np.float32).reshape(tuple(desc["shape"]))
+        _MASTERS[desc["path"]] = m
+    return m
+
+
+def calibrate_mosaic(img, calib):
+    """
+    Master dark subtraction and flat division on the full-size frame, before
+    it is debayered (a demosaic isn't linear, so calibrating its RGB is not
+    the same).  calib = {'dark': save_master desc, 'flat': ...}.  Returns
+    (frame, skipped): skipped lists the masters whose size didn't match.
+    """
+    skipped = []
+    dark = _master(calib.get("dark"))
+    flat = _master(calib.get("flat"))
+    out = np.asarray(img, dtype=np.float32)
+    if dark is not None:
+        if dark.shape == out.shape:
+            out = out - dark
+        else:
+            skipped.append("dark")
+    if flat is not None:
+        if flat.shape == out.shape:
+            from setiastro.saspro.legacy.numba_utils import apply_flat_division_numba
+            out = apply_flat_division_numba(np.array(out, dtype=np.float32), flat)
+        else:
+            skipped.append("flat")
+    return out, skipped
+
+
+def _drop_bayer_cards(hdr, how: str):
+    """The frame is RGB now: drop the mosaic cards from an astropy header."""
+    if hdr is None or not hasattr(hdr, "remove"):
+        return
+    for k in _BAYER_CARDS:
+        try:
+            hdr.remove(k, ignore_missing=True, remove_all=True)
+        except Exception:
+            pass
+    try:
+        hdr.add_history(f"SASpro Variable Stars: debayered on load ({how})")
+    except Exception:
+        pass
+
+
 def frame_time(path: str, hdr):
     """(jd_mid_utc, exptime_s, how) from a frame's header, or None."""
     from setiastro.saspro.exoplanet_transit import frame_mid_time_utc
@@ -269,16 +428,20 @@ def _worker_threads():
 
 # ═══════════════════════════════ tasks ════════════════════════════════════
 
-def load_task(i: int, path: str, bin_factor: int, store, catalog_sigma) -> dict:
+def load_task(i: int, path: str, bin_factor: int, store, catalog_sigma,
+              debayer=None) -> dict:
     """
     Load one frame, find its saturated pixels on the UNBINNED data (binning
-    averages a clipped core away), bin it, write it to store slot i.
+    averages a clipped core away), debayer a Bayer mosaic when `debayer` (a
+    debayer_on_load spec) is given, bin it, write it to store slot i.
 
     Returns i, ok, err, shape, hdr, bit_depth, sat, time, mean, cat (SEP
     catalogue when catalog_sigma is given), adc_shift (16-bit integer frames
-    only, see adc_shift()), and arr -- the binned frame
-    itself, only when it couldn't go to the store (no store, or a frame of a
-    different size).
+    only, see adc_shift()), debayered (True / False when a spec was given,
+    debayer_err if it failed and the frame stayed mono), calib_skipped (the
+    spec's masters that didn't fit this frame), and arr -- the binned frame
+    itself, only when it couldn't go to the store (no store, or
+    a frame of a different size).
     """
     out = {"i": int(i), "ok": False, "err": "", "path": path}
     _worker_threads()
@@ -300,6 +463,26 @@ def load_task(i: int, path: str, bin_factor: int, store, catalog_sigma) -> dict:
             sat = xphot.saturated_coords_binned(img, sl, bin_factor=bin_factor)
         except Exception:
             sat = np.zeros((0, 2), np.float32)
+        if debayer and debayer.get("calib"):
+            # Raw mode: the masters go on the mosaic, before the demosaic.
+            _numba_threads(debayer.get("threads"))
+            img, skipped = calibrate_mosaic(img, debayer["calib"])
+            if skipped:
+                out["calib_skipped"] = skipped
+        if debayer:
+            # After the saturation map and the ADC check: both read the raw
+            # mosaic, whose pixels are what clips.  Same geometry, so the
+            # saturated coordinates still apply.
+            out["debayered"] = False
+            try:
+                rgb = debayer_on_load(img, hdr, path, debayer)
+            except Exception as e:
+                rgb = None
+                out["debayer_err"] = f"{type(e).__name__}: {e}"
+            if rgb is not None:
+                img = rgb
+                out["debayered"] = True
+                _drop_bayer_cards(hdr, str(debayer.get("method") or "rcd").upper())
         binned = bin_frame(img, bin_factor)
         del img
         plane = binned.mean(axis=2) if binned.ndim == 3 else binned

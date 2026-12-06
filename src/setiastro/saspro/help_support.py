@@ -95,7 +95,6 @@ _DOC_TITLES: dict[str, str] = {
     "quick_stack": QT_TRANSLATE_NOOP("HelpSupport", "Quick Stack"),
     "psf_viewer": QT_TRANSLATE_NOOP("HelpSupport", "PSF Viewer"),
     "planet_projection": QT_TRANSLATE_NOOP("HelpSupport", "3D Projection"),
-    "planetary_viewer": QT_TRANSLATE_NOOP("HelpSupport", "Planetary Stacker Viewer"),
     "planetary_stacker": QT_TRANSLATE_NOOP("HelpSupport", "Planetary Stacker"),
     "planetary_batch": QT_TRANSLATE_NOOP("HelpSupport", "Batch Planetary Stacker"),
     "flythrough": QT_TRANSLATE_NOOP("HelpSupport", "Nebula Flythrough"),

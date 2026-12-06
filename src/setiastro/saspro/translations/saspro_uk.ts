@@ -5574,6 +5574,14 @@ Tools you added are taken off, the ones you removed come back, and the order is 
       <source>Loading project: image {0} of {1}</source>
       <translation>Завантаження проєкту: зображення {0} з {1}</translation>
     </message>
+    <message>
+      <source>An image this dialog was using has been closed. Run Recombine Luminance again.</source>
+      <translation>Зображення, яке використовував цей діалог, закрито. Запустіть «Рекомбінувати яскравість» ще раз.</translation>
+    </message>
+    <message>
+      <source>Source A is a Preview of a mono image and Source B is color, so the result is color and can't go back into the Preview. Drop the preset on the full image instead.</source>
+      <translation>Джерело A — попередній перегляд монохромного зображення, а джерело B кольорове, тому результат кольоровий і не може повернутися в попередній перегляд. Перетягніть пресет на повне зображення.</translation>
+    </message>
   </context>
   <context>
     <name>AstrobinExportTab</name>
@@ -11578,6 +11586,14 @@ approximation, so what you see is what Apply will commit.</source>
       <source>Drag a toolbar button onto a view</source>
       <translation>Перетягніть кнопку панелі інструментів на вікно</translation>
     </message>
+    <message>
+      <source>Drag the ⧉ tab onto a tool's image field</source>
+      <translation>Перетягніть вкладку ⧉ на поле зображення інструмента</translation>
+    </message>
+    <message>
+      <source>Use this image there (a channel, a slot, a reference image or a panel list)</source>
+      <translation>Використати це зображення там (канал, слот, опорне зображення або список панелей)</translation>
+    </message>
   </context>
   <context>
     <name>CheatSheetDialog</name>
@@ -12800,6 +12816,14 @@ Whatever is still bright after this is line emission, not continuum.</source>
     <message>
       <source>Open what is shown here as a new image window.</source>
       <translation>Відкрити показане тут як нове вікно зображення.</translation>
+    </message>
+    <message>
+      <source>No HaO3 (starless)</source>
+      <translation>Немає HaO3 (без зірок)</translation>
+    </message>
+    <message>
+      <source>No S2O3 (starless)</source>
+      <translation>Немає S2O3 (без зірок)</translation>
     </message>
   </context>
   <context>
@@ -18209,6 +18233,158 @@ the wrench and measure again.</source>
     <message>
       <source>Not transformed: {0}</source>
       <translation>Не перетворено: {0}</translation>
+    </message>
+    <message>
+      <source>{0} left as {1}: on the {2} comparison stars nearest the target in brightness and color, held out of the fit, transforming gave {3:.3f} mag RMS per frame against {4:.3f} untransformed.</source>
+      <translation>{0} залишено як {1}: на найближчих до цілі за яскравістю й кольором зірках порівняння (N = {2}), виключених з підгонки, перетворення дало {3:.3f} mag RMS на кадр проти {4:.3f} без перетворення.</translation>
+    </message>
+    <message>
+      <source>{0} checked on the {1} comparison stars nearest the target in brightness and color, held out of the fit: {2:.3f} mag RMS per frame transformed, {3:.3f} untransformed.</source>
+      <translation>{0} перевірено на найближчих до цілі за яскравістю й кольором зірках порівняння (N = {1}), виключених з підгонки: {2:.3f} mag RMS на кадр з перетворенням, {3:.3f} без нього.</translation>
+    </message>
+    <message>
+      <source>{0}: too few comparison stars ({1}) to check the transformation on held-out stars.</source>
+      <translation>{0}: замало зірок порівняння ({1}), щоб перевірити перетворення на виключених з підгонки зірках.</translation>
+    </message>
+    <message>
+      <source>The camera's colors are compressed ({0} = {1:.1f}; a well-matched system is near 1), so the color term multiplies each frame's noise. On a color sensor this is often near-infrared light reaching every channel; a UV/IR-cut filter usually helps.</source>
+      <translation>Кольори камери стиснуті ({0} = {1:.1f}; у добре узгодженої системи близько 1), тому колірна складова множить шум кожного кадру. На кольоровому сенсорі причина часто в ближньому інфрачервоному світлі, що потрапляє в усі канали; зазвичай допомагає фільтр UV/IR-cut.</translation>
+    </message>
+    <message>
+      <source>Not transformed: on held-out comparison stars, transforming was worse than leaving the bands as measured at this target.</source>
+      <translation>Не перетворено: на виключених з підгонки зірках порівняння перетворення дало гірший результат, ніж смуги в тому вигляді, як їх виміряно для цієї цілі.</translation>
+    </message>
+    <message>
+      <source>tri-color green (DSLR / OSC)</source>
+      <translation>триколірний зелений (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color blue (DSLR / OSC)</source>
+      <translation>триколірний синій (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>tri-color red (DSLR / OSC)</source>
+      <translation>триколірний червоний (DSLR / OSC)</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), V comparison magnitudes</source>
+      <translation>прозорий (без фільтра), величини зірок порівняння V</translation>
+    </message>
+    <message>
+      <source>clear (unfiltered), R comparison magnitudes</source>
+      <translation>прозорий (без фільтра), величини зірок порівняння R</translation>
+    </message>
+    <message>
+      <source>clear with a blue-blocking filter</source>
+      <translation>прозорий з фільтром, що блокує синій</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta wide</source>
+      <translation>Strömgren H-beta широкий</translation>
+    </message>
+    <message>
+      <source>Strömgren H-beta narrow</source>
+      <translation>Strömgren H-beta вузький</translation>
+    </message>
+    <message>
+      <source>near-infrared {0} µm</source>
+      <translation>ближній інфрачервоний {0} µm</translation>
+    </message>
+    <message>
+      <source>H-alpha continuum</source>
+      <translation>континуум H-alpha</translation>
+    </message>
+    <message>
+      <source>other</source>
+      <translation>інше</translation>
+    </message>
+    <message>
+      <source>AAVSO filter code for this dataset (R and I are Cousins):</source>
+      <translation>Код фільтра AAVSO для цього набору даних (R та I — Cousins):</translation>
+    </message>
+    <message>
+      <source>Bayer (OSC) frames:</source>
+      <translation>Кадри Bayer (OSC):</translation>
+    </message>
+    <message>
+      <source>Bayer Frames</source>
+      <translation>Кадри Bayer</translation>
+    </message>
+    <message>
+      <source>Bayer frames are calibrated before they are debayered, so the masters must be full-size raw (Bayer) masters from the same camera.</source>
+      <translation>Кадри Bayer калібруються до дебаєризації, тож мастери мають бути повнорозмірними сирими (Bayer) мастерами з тієї ж камери.</translation>
+    </message>
+    <message>
+      <source>Calibrating the Bayer frames before debayering: loading them again…</source>
+      <translation>Калібрування кадрів Bayer перед дебаєризацією: повторне завантаження…</translation>
+    </message>
+    <message>
+      <source>Debayer method:</source>
+      <translation>Метод дебаєризації:</translation>
+    </message>
+    <message>
+      <source>Debayer on load (color)</source>
+      <translation>Дебаєризація під час завантаження (колір)</translation>
+    </message>
+    <message>
+      <source>Debayering {0} ({1}).</source>
+      <translation>Дебаєризація {0} ({1}).</translation>
+    </message>
+    <message>
+      <source>Measure as mono</source>
+      <translation>Вимірювати як моно</translation>
+    </message>
+    <message>
+      <source>Raw frames from a color camera (OSC or DSLR), one color per pixel.
+
+Debayer on load: each frame is debayered as it loads, so R, G and B
+are measured separately. The multi-band and transformed B, V, R AAVSO
+exports need this. The frames take three times the memory and disk.
+
+Measure as mono: the mosaic is binned by an even factor and measured
+as one band, with no color.
+
+Frames that are already RGB are measured in color either way.
+Fujifilm X-Trans RAW files are measured as mono.  Applies when
+frames are next loaded.</source>
+      <translation>Сирі кадри з кольорової камери (OSC або DSLR), один колір на піксель.
+
+Дебаєризація під час завантаження: кожен кадр дебаєризується під час завантаження,
+тож R, G і B вимірюються окремо. Це потрібно для багатосмугового та трансформованого
+B, V, R експорту AAVSO. Кадри займають утричі більше пам'яті й місця на диску.
+
+Вимірювати як моно: до мозаїки застосовується бінінг із парним коефіцієнтом,
+і вона вимірюється як одна смуга, без кольору.
+
+Кадри, які вже є RGB, у будь-якому разі вимірюються в кольорі.
+Файли RAW Fujifilm X-Trans вимірюються як моно. Застосовується
+під час наступного завантаження кадрів.</translation>
+    </message>
+    <message>
+      <source>The demosaic used when Bayer frames are debayered on load. RCD is
+the default, as in the Debayer tool; Bilinear is the fastest.
+The frames are then binned like any other, so the method matters
+less here than for an image you will look at.</source>
+      <translation>Метод демозаїки, що використовується, коли кадри Bayer дебаєризуються під час завантаження.
+RCD — типовий, як в інструменті Дебаєризація; Bilinear — найшвидший.
+Потім до кадрів застосовується бінінг, як і до будь-яких інших, тож метод тут важить
+менше, ніж для зображення, яке ви розглядатимете.</translation>
+    </message>
+    <message>
+      <source>The master dark is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Master dark не збігається за розміром із кадрами ({0} з {1}), тому до них його не застосовано.</translation>
+    </message>
+    <message>
+      <source>The master flat is not the size of {0} of the {1} frames, so it was not applied to them.</source>
+      <translation>Master flat не збігається за розміром із кадрами ({0} з {1}), тому до них його не застосовано.</translation>
+    </message>
+    <message>
+      <source>There isn't enough free disk space in the temp folder to keep these {0} frames in color, so they are measured as mono this time: no per-channel photometry and no multi-band AAVSO export. Load fewer frames or free some space for color.</source>
+      <translation>У тимчасовій папці недостатньо вільного місця на диску, щоб зберегти ці кадри в кольорі (кадрів: {0}), тому цього разу вони вимірюються як моно: без поканальної фотометрії та без багатосмугового експорту AAVSO. Завантажте менше кадрів або звільніть місце для кольору.</translation>
+    </message>
+    <message>
+      <source>These Bayer (OSC) frames were measured as mono. For B, V and R, set Bayer (OSC) frames to Debayer on load in the settings (wrench button) and load them again.</source>
+      <translation>Ці кадри Bayer (OSC) виміряно як моно. Для B, V і R встановіть «Кадри Bayer (OSC)» на «Дебаєризація під час завантаження» в налаштуваннях (кнопка з гайковим ключем) і завантажте їх знову.</translation>
     </message>
   </context>
   <context>
@@ -24022,6 +24198,38 @@ Drop directly on an image to apply them headlessly.</source>
       <source>Sky size of one pixel in arcseconds: 206.265 × pixel size in µm (× binning) ÷ focal length in mm. 3.76 µm at 530 mm gives 1.46. Used in Manual seed mode.</source>
       <translation>Розмір одного пікселя на небі в кутових секундах: 206.265 × розмір пікселя в мкм (× бінінг) ÷ фокусна відстань у мм. 3.76 мкм при 530 мм дає 1.46. Використовується в режимі ініціалізації «Вручну».</translation>
     </message>
+    <message>
+      <source>In-house Gaia failed: {0}</source>
+      <translation>Вбудований Gaia не вдався: {0}</translation>
+    </message>
+    <message>
+      <source>In-house Gaia solve failed. ASTAP and Astrometry.net fallback are disabled.</source>
+      <translation>Вирішення вбудованим Gaia не вдалося. Резервні ASTAP і Astrometry.net вимкнено.</translation>
+    </message>
+    <message>
+      <source>Status: Gaia solve failed and solver is set to Gaia only.</source>
+      <translation>Статус: вирішення Gaia не вдалося, а розв'язувач налаштовано лише на Gaia.</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed. Trying Astrometry.net…</source>
+      <translation>Статус: вбудований Gaia не вдався. Спроба Astrometry.net…</translation>
+    </message>
+    <message>
+      <source>Status: In-house Gaia failed: {0}</source>
+      <translation>Статус: вбудований Gaia не вдався: {0}</translation>
+    </message>
+    <message>
+      <source>Status: Solved via in-house Gaia.</source>
+      <translation>Статус: вирішено вбудованим Gaia.</translation>
+    </message>
+    <message>
+      <source>Status: Solver preference = In-House Gaia only…</source>
+      <translation>Статус: пріоритет розв'язувача = лише вбудований Gaia…</translation>
+    </message>
+    <message>
+      <source>Status: Trying in-house Gaia solver…</source>
+      <translation>Статус: спроба вбудованого розв'язувача Gaia…</translation>
+    </message>
   </context>
   <context>
     <name>PlateSolverDialog</name>
@@ -24728,6 +24936,22 @@ Turn this off to fall back to ASTAP's blind solve instead.</source>
 blind-solve quad index from the data you already have.</source>
       <translation>Відкрити локальну бібліотеку Gaia: завантажити смуги каталогу та побудувати
 індекс квадів для сліпого вирішення з даних, які у вас уже є.</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (усі)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Лише вбудований Gaia</translation>
+    </message>
+    <message>
+      <source>Switches Solver to Gaia → ASTAP → Astrometry.net and starts the solve. Solvers that are not set up are skipped.</source>
+      <translation>Перемикає «Розв'язувач» на Gaia → ASTAP → Astrometry.net і запускає вирішення. Неналаштовані розв'язувачі пропускаються.</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only is selected, but no Gaia catalog is installed.</source>
+      <translation>Вибрано «Лише вбудований Gaia», але каталог Gaia не встановлено.</translation>
     </message>
   </context>
   <context>
@@ -28078,6 +28302,250 @@ On many Linux systems /tmp is a tmpfs (RAM). Large projects will then consume RA
     <message>
       <source>Installing again often fixes this. If it doesn't, update your graphics driver first.</source>
       <translation>Повторне встановлення часто це виправляє. Якщо ні, спочатку оновіть драйвер відеокарти.</translation>
+    </message>
+    <message>
+      <source>AI Models Folder</source>
+      <translation>Папка AI-моделей</translation>
+    </message>
+    <message>
+      <source>Hardware Acceleration Runtime</source>
+      <translation>Середовище апаратного прискорення</translation>
+    </message>
+    <message>
+      <source>Change Folder…</source>
+      <translation>Змінити папку…</translation>
+    </message>
+    <message>
+      <source>Use Default Folder</source>
+      <translation>Стандартна папка</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime back to SASpro's own data folder.</source>
+      <translation>Повернути середовище апаратного прискорення до власної папки даних SASpro.</translation>
+    </message>
+    <message>
+      <source>Keep the AI models in another folder, for example on a drive with more space, or use a folder that already holds them. Models already installed can move there too.</source>
+      <translation>Зберігати AI-моделі в іншій папці, наприклад на диску, де більше місця, або використати папку, у якій вони вже є. Уже встановлені моделі можна перенести туди.</translation>
+    </message>
+    <message>
+      <source>Go back to keeping the AI models in SASpro's own data folder.</source>
+      <translation>Знову зберігати AI-моделі у власній папці даних SASpro.</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the AI Models</source>
+      <translation>Вибрати папку для AI-моделей</translation>
+    </message>
+    <message>
+      <source>The models already installed can move to the new folder too, so they are not kept twice.</source>
+      <translation>Уже встановлені моделі можна перенести до нової папки, щоб вони не зберігалися двічі.</translation>
+    </message>
+    <message>
+      <source>Moving AI Models</source>
+      <translation>Перенесення AI-моделей</translation>
+    </message>
+    <message>
+      <source>Choose a Folder for the Hardware Acceleration Runtime</source>
+      <translation>Вибрати папку для середовища апаратного прискорення</translation>
+    </message>
+    <message>
+      <source>Moving the Runtime</source>
+      <translation>Перенесення середовища виконання</translation>
+    </message>
+    <message>
+      <source>SASpro now keeps the AI models in {0}.</source>
+      <translation>Тепер SASpro зберігає AI-моделі в {0}.</translation>
+    </message>
+    <message>
+      <source>That folder does not hold all the Cosmic Clarity models yet. Click Download/Update Models… to install them there.</source>
+      <translation>У цій папці поки що є не всі моделі Cosmic Clarity. Натисніть «Завантажити/оновити моделі…», щоб встановити їх туди.</translation>
+    </message>
+    <message>
+      <source>SASpro already keeps the AI models in this folder.</source>
+      <translation>SASpro вже зберігає AI-моделі в цій папці.</translation>
+    </message>
+    <message>
+      <source>Switch Without Moving</source>
+      <translation>Використати без перенесення</translation>
+    </message>
+    <message>
+      <source>Switches to the new folder without copying anything. The models in the old folder stay where they are.</source>
+      <translation>Перемикається на нову папку, нічого не копіюючи. Моделі в старій папці залишаються на місці.</translation>
+    </message>
+    <message>
+      <source>The SASPRO_RUNTIME_DIR environment variable sets the runtime folder. Remove it to choose a folder here.</source>
+      <translation>Папку середовища виконання задає змінна оточення SASPRO_RUNTIME_DIR. Видаліть її, щоб вибрати папку тут.</translation>
+    </message>
+    <message>
+      <source>The runtime is already in this folder.</source>
+      <translation>Середовище виконання вже розташоване в цій папці.</translation>
+    </message>
+    <message>
+      <source>The AI models are kept in the runtime folder and move with it.</source>
+      <translation>AI-моделі зберігаються в папці середовища виконання й переносяться разом із нею.</translation>
+    </message>
+    <message>
+      <source>The runtime is now in {0}. SASpro uses it from the next start, and deletes the old copy then.</source>
+      <translation>Тепер середовище виконання розташоване в {0}. SASpro використовуватиме його з наступного запуску й тоді ж видалить стару копію.</translation>
+    </message>
+    <message>
+      <source>Location: {0} (your folder)</source>
+      <translation>Розташування: {0} (ваша папка)</translation>
+    </message>
+    <message>
+      <source>From: {0}</source>
+      <translation>Звідки: {0}</translation>
+    </message>
+    <message>
+      <source>To: {0}</source>
+      <translation>Куди: {0}</translation>
+    </message>
+    <message>
+      <source>Files to copy: {0} ({1})</source>
+      <translation>Файлів для копіювання: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Move the Models There</source>
+      <translation>Перенести моделі туди</translation>
+    </message>
+    <message>
+      <source>Copies the models to the new folder, switches to it, then deletes them from the old one. Nothing is deleted unless every file copies.</source>
+      <translation>Копіює моделі до нової папки, перемикається на неї, потім видаляє їх зі старої. Видалення відбувається, лише якщо скопійовано всі файли.</translation>
+    </message>
+    <message>
+      <source>Moved the AI models to {0}.</source>
+      <translation>AI-моделі перенесено до {0}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (moved: restart SASpro to use it)</source>
+      <translation>Папка середовища виконання: {0} (перенесено: перезапустіть SASpro, щоб використовувати її)</translation>
+    </message>
+    <message>
+      <source>The runtime was moved. Restart SASpro before moving it again.</source>
+      <translation>Середовище виконання перенесено. Перезапустіть SASpro, перш ніж переносити його знову.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime (PyTorch, several GB) to another folder, for example on a drive with more space. It is used from the next start.</source>
+      <translation>Перенести середовище апаратного прискорення (PyTorch, кілька GB) до іншої папки, наприклад на диск, де більше місця. Воно використовуватиметься з наступного запуску.</translation>
+    </message>
+    <message>
+      <source>Files: {0} ({1})</source>
+      <translation>Файлів: {0} ({1})</translation>
+    </message>
+    <message>
+      <source>Status: folder not found (is its drive connected?)</source>
+      <translation>Статус: папку не знайдено (чи підключено її диск?)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current models folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>Виберіть папку, яка не розташована всередині поточної папки моделей і не містить її.
+
+Поточна папка: {0}</translation>
+    </message>
+    <message>
+      <source>SASpro cannot write to {0}. Choose another folder, or check its permissions.</source>
+      <translation>SASpro не може записувати в {0}. Виберіть іншу папку або перевірте права доступу до неї.</translation>
+    </message>
+    <message>
+      <source>Files the new folder already has (they will be deleted from the old folder, not copied): {0}</source>
+      <translation>Файлів, які вже є в новій папці (видаляються зі старої папки без копіювання): {0}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies in the new folder (the new folder's copies are used, the old ones stay where they are): {0}</source>
+      <translation>Файлів, що відрізняються від копій у новій папці (використовуються копії з нової папки, старі залишаються на місці): {0}</translation>
+    </message>
+    <message>
+      <source>Free space in the new folder: {0}, not enough to copy {1}</source>
+      <translation>Вільне місце в новій папці: {0}, недостатньо для копіювання {1}</translation>
+    </message>
+    <message>
+      <source>Files that differ from the copies already in the new folder: {0}. SASpro uses the new folder's copies; the old ones are still in {1}.</source>
+      <translation>Файлів, що відрізняються від копій, які вже є в новій папці: {0}. SASpro використовує копії з нової папки; старі досі розташовані в {1}.</translation>
+    </message>
+    <message>
+      <source>Files that could not be deleted from the old folder, perhaps because they are in use: {0}. You can delete them yourself from {1}.</source>
+      <translation>Файлів, які не вдалося видалити зі старої папки (можливо, вони використовуються): {0}. Ви можете видалити їх самі з {1}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (set by SASPRO_RUNTIME_DIR)</source>
+      <translation>Папка середовища виконання: {0} (задано через SASPRO_RUNTIME_DIR)</translation>
+    </message>
+    <message>
+      <source>Choose a folder that is not inside the current runtime folder and does not contain it.
+
+Current folder: {0}</source>
+      <translation>Виберіть папку, яка не розташована всередині поточної папки середовища виконання і не містить її.
+
+Поточна папка: {0}</translation>
+    </message>
+    <message>
+      <source>{0} already holds a SASpro runtime. Choose an empty folder, or delete the runtime there first.</source>
+      <translation>Папка {0} вже містить середовище виконання SASpro. Виберіть порожню папку або спочатку видаліть це середовище.</translation>
+    </message>
+    <message>
+      <source>Hardware acceleration will be installed in {0}.</source>
+      <translation>Апаратне прискорення буде встановлено в {0}.</translation>
+    </message>
+    <message>
+      <source>There is not enough free space in {0}: the runtime needs {1}, and {2} is free.</source>
+      <translation>Недостатньо вільного місця в {0}: середовищу виконання потрібно {1}, а вільно {2}.</translation>
+    </message>
+    <message>
+      <source>Move the hardware acceleration runtime ({0}) to {1}?
+
+SASpro copies it, checks that it runs from there, and uses it from the next start. The old copy is deleted when SASpro next starts.</source>
+      <translation>Перенести середовище апаратного прискорення ({0}) до {1}?
+
+SASpro скопіює його, перевірить, що воно запускається звідти, і використовуватиме його з наступного запуску. Стару копію буде видалено під час наступного запуску SASpro.</translation>
+    </message>
+    <message>
+      <source>Move the Runtime</source>
+      <translation>Перенести середовище</translation>
+    </message>
+    <message>
+      <source>Copies and checks the runtime. If the copy fails or you cancel, nothing changes.</source>
+      <translation>Копіює та перевіряє середовище виконання. Якщо копіювання не вдасться або ви його скасуєте, нічого не зміниться.</translation>
+    </message>
+    <message>
+      <source>The runtime was moved to {0}. Restart SASpro before installing or repairing it.</source>
+      <translation>Середовище виконання перенесено до {0}. Перезапустіть SASpro, перш ніж встановлювати або відновлювати його.</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the models are still in {0}.</source>
+      <translation>Перенесення скасовано. Нічого не змінилося: моделі досі в {0}.</translation>
+    </message>
+    <message>
+      <source>The models could not be copied: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>Не вдалося скопіювати моделі: {0}
+
+Нічого не змінилося: SASpro досі використовує {1}.</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0} (your folder)</source>
+      <translation>Папка середовища виконання: {0} (ваша папка)</translation>
+    </message>
+    <message>
+      <source>Runtime folder: {0}</source>
+      <translation>Папка середовища виконання: {0}</translation>
+    </message>
+    <message>
+      <source>Move cancelled. Nothing changed: the runtime is still in {0}.</source>
+      <translation>Перенесення скасовано. Нічого не змінилося: середовище виконання досі в {0}.</translation>
+    </message>
+    <message>
+      <source>The runtime could not be moved: {0}
+
+Nothing changed: SASpro still uses {1}.</source>
+      <translation>Не вдалося перенести середовище виконання: {0}
+
+Нічого не змінилося: SASpro досі використовує {1}.</translation>
+    </message>
+    <message>
+      <source>Status: incomplete ({0} of {1} core model files)</source>
+      <translation>Статус: встановлено не повністю (основних файлів моделей: {0} з {1})</translation>
     </message>
   </context>
   <context>
@@ -38584,6 +39052,14 @@ Other bodies in the field may still have them.</source>
       <translation>Не вдалося отримати астрометричний розв'язок для еталонного кадру.
 
 {0}</translation>
+    </message>
+    <message>
+      <source>Plate solve the reference now  (in-house Gaia → ASTAP → Astrometry.net)</source>
+      <translation>Вирішити координати еталона зараз  (власний Gaia → ASTAP → Astrometry.net)</translation>
+    </message>
+    <message>
+      <source>Plate solving the reference frame (Gaia → ASTAP → Astrometry.net)…</source>
+      <translation>Вирішення координат еталонного кадру (Gaia → ASTAP → Astrometry.net)…</translation>
     </message>
   </context>
   <context>
@@ -62181,6 +62657,106 @@ Normally every panel should be either all linear, or all stretched the same way.
       <source>Skip This Panel</source>
       <translation>Пропустити цю панель</translation>
     </message>
+    <message>
+      <source>, plate solved against Gaia.</source>
+      <translation>, координати вирішено за Gaia.</translation>
+    </message>
+    <message>
+      <source>Plate solve the finished mosaic (in-house Gaia)</source>
+      <translation>Вирішити координати готової мозаїки (вбудований Gaia)</translation>
+    </message>
+    <message>
+      <source>Re-solve the finished mosaic against the local Gaia catalogue and
+attach that solution, tied to stars from every panel, instead of the
+reference panel's. Falls back to the geometric solution if it fails.</source>
+      <translation>Повторно вирішити координати готової мозаїки за локальним каталогом Gaia і
+додати це рішення, прив'язане до зірок усіх панелей, замість рішення
+еталонної панелі. У разі невдачі використовується геометричне рішення.</translation>
+    </message>
+    <message>
+      <source>Which filter's mosaic is shown. The mosaics share one canvas, so they line up
+pixel for pixel. Push to New View opens all of them.</source>
+      <translation>Мозаїку якого фільтра показано. Мозаїки мають спільне полотно, тож збігаються
+піксель у піксель. «Передати в нове вікно» відкриває всі.</translation>
+    </message>
+    <message>
+      <source>Push {0} Mosaics to New Views  ⇪</source>
+      <translation>Передати мозаїки в нові вікна ({0})  ⇪</translation>
+    </message>
+    <message>
+      <source>From the panel's FILTER keyword.</source>
+      <translation>З ключового слова FILTER панелі.</translation>
+    </message>
+    <message>
+      <source>Read from the file name: the panel has no FILTER keyword.</source>
+      <translation>Прочитано з назви файлу: панель не має ключового слова FILTER.</translation>
+    </message>
+    <message>
+      <source>Set by you.</source>
+      <translation>Задано вами.</translation>
+    </message>
+    <message>
+      <source>No filter in the header or the file name.</source>
+      <translation>Фільтра немає ні в заголовку, ні в назві файлу.</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic. Right-click to set the filter.</source>
+      <translation>Панелі з однаковим фільтром утворюють одну мозаїку. Правий клік — задати фільтр.</translation>
+    </message>
+    <message>
+      <source>Each filter's mosaic has its own reference panel.</source>
+      <translation>Мозаїка кожного фільтра має власну еталонну панель.</translation>
+    </message>
+    <message>
+      <source>{0} filters: {1}. One mosaic per filter, all on one canvas.</source>
+      <translation>Фільтрів: {0} ({1}). Одна мозаїка на фільтр, усі на одному полотні.</translation>
+    </message>
+    <message>
+      <source>no filter</source>
+      <translation>без фільтра</translation>
+    </message>
+    <message>
+      <source>Filter: {0}</source>
+      <translation>Фільтр: {0}</translation>
+    </message>
+    <message>
+      <source>Set Filter…</source>
+      <translation>Задати фільтр…</translation>
+    </message>
+    <message>
+      <source>Panels with the same filter make one mosaic.</source>
+      <translation>Панелі з однаковим фільтром утворюють одну мозаїку.</translation>
+    </message>
+    <message>
+      <source>Use the Filter From the File</source>
+      <translation>Використати фільтр із файлу</translation>
+    </message>
+    <message>
+      <source>Set Filter</source>
+      <translation>Задати фільтр</translation>
+    </message>
+    <message>
+      <source>Filter of the selected panels. Panels with the same filter make one mosaic.
+Leave it empty for no filter.</source>
+      <translation>Фільтр вибраних панелей. Панелі з однаковим фільтром утворюють одну мозаїку.
+Залиште порожнім, щоб не задавати фільтр.</translation>
+    </message>
+    <message>
+      <source>No filter</source>
+      <translation>Без фільтра</translation>
+    </message>
+    <message>
+      <source>Opened {0} mosaics as new views, one per filter.</source>
+      <translation>Відкрито мозаїк у нових вікнах: {0}, по одній на фільтр.</translation>
+    </message>
+    <message>
+      <source>{0} ({1}/{2}) — </source>
+      <translation>{0} ({1}/{2}) — </translation>
+    </message>
+    <message>
+      <source>{0} mosaics ready, one per filter ({1}) — {2}×{3}, all on one canvas</source>
+      <translation>Мозаїки готові ({0}), по одній на фільтр ({1}) — {2}×{3}, усі на одному полотні</translation>
+    </message>
   </context>
   <context>
     <name>MosaicPreviewWindow</name>
@@ -66091,6 +66667,10 @@ Linear, plate-solved panels work best.</source>
       <source>Scale</source>
       <translation>Масштаб</translation>
     </message>
+    <message>
+      <source>Filter</source>
+      <translation>Фільтр</translation>
+    </message>
   </context>
   <context>
     <name>Pedestal</name>
@@ -67383,6 +67963,14 @@ Set its size with the Radius controls; the ▲ ◀ ▶ ▼ buttons nudge it by t
       <source>Could not detect a disk automatically. Place it yourself: hold Ctrl and drag the circle here (Cmd+drag on a Mac), and set its size with the Radius controls.</source>
       <translation>Не вдалося автоматично виявити диск. Розмістіть його самі: утримуйте Ctrl і перетягуйте коло тут (Cmd+перетягування на Mac) та задайте його розмір елементами «Радіус».</translation>
     </message>
+    <message>
+      <source>Equator tilt (b/a):</source>
+      <translation>Нахил екватора (b/a):</translation>
+    </message>
+    <message>
+      <source>How open the planet's equator looks: the sine of the tilt of its pole toward or away from you. 0 = the equator seen edge-on, as a straight line across the disk. Jupiter is near 0.05; Mars and Saturn reach about 0.4. Not the disk's flattening, which Auto-detect leaves alone here.</source>
+      <translation>Наскільки відкритим виглядає екватор планети: синус нахилу її полюса до вас або від вас. 0 = екватор видно ребром, як пряму лінію через диск. У Юпітера близько 0.05; Марс і Сатурн сягають приблизно 0.4. Це не сплюснутість диска, яку «Автовиявлення диска» тут не змінює.</translation>
+    </message>
   </context>
   <context>
     <name>PlanetProjectionDialog</name>
@@ -68667,6 +69255,14 @@ cover (whole-disc work uses the 35 MB set only).</source>
     <message>
       <source>Value (deg)</source>
       <translation>Значення (град)</translation>
+    </message>
+    <message>
+      <source>Gaia → ASTAP → Astrometry.net (all)</source>
+      <translation>Gaia → ASTAP → Astrometry.net (усі)</translation>
+    </message>
+    <message>
+      <source>In-House Gaia only</source>
+      <translation>Лише вбудований Gaia</translation>
     </message>
   </context>
   <context>
@@ -82682,6 +83278,30 @@ Open the images first (File &gt; Open, or drag files onto SASpro), then click Fr
       <source>No document manager is available.</source>
       <translation>Менеджер документів недоступний.</translation>
     </message>
+    <message>
+      <source>Registration is still running. You can close this window when it finishes.</source>
+      <translation>Реєстрація ще триває. Це вікно можна буде закрити, коли вона завершиться.</translation>
+    </message>
+    <message>
+      <source>Status: Preparing {0} (BOTTOM-UP FITS)…</source>
+      <translation>Статус: підготовка {0} (BOTTOM-UP FITS)…</translation>
+    </message>
+    <message>
+      <source>no image in the primary HDU</source>
+      <translation>немає зображення в первинному HDU</translation>
+    </message>
+    <message>
+      <source>Could not prepare '{0}' (a BOTTOM-UP FITS) for registration: {1}; skipping.</source>
+      <translation>Не вдалося підготувати '{0}' (BOTTOM-UP FITS) до реєстрації: {1}; пропускається.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. The WCS methods place each target by its plate solution and skip targets that have none.</source>
+      <translation>Жодну з цілей ({0}) не вдалося вирівняти за опорним кадром, тому нічого не записано. Методи WCS розміщують кожну ціль за її астрометричним розв'язком і пропускають цілі без нього.</translation>
+    </message>
+    <message>
+      <source>None of the {0} target(s) could be aligned to the reference, so nothing was written. Check that the reference shows the same part of the sky as the targets.</source>
+      <translation>Жодну з цілей ({0}) не вдалося вирівняти за опорним кадром, тому нічого не записано. Перевірте, що опорний кадр показує ту саму ділянку неба, що й цілі.</translation>
+    </message>
   </context>
   <context>
     <name>StarSpikes</name>
@@ -84241,6 +84861,10 @@ RA {6:.6f}°   Dec {7:.6f}°
     <message>
       <source>True colour: {0:,}/{1:,} Gaia stars have XP spectra ({2:.0%}). Grey = no spectrum (the Gaia DR4 XP library covers G≈4–17).{3}</source>
       <translation>Справжній колір: {0:,}/{1:,} зірок Gaia мають спектри XP ({2:.0%}). Сірий = немає спектра (бібліотека Gaia DR4 XP охоплює G≈4–17).{3}</translation>
+    </message>
+    <message>
+      <source>True colour: {0} naked-eye stars coloured from B–V. Gaia stars need XP spectra — install a tier on the Spectrum Library tab (Ultra-Bright is only ~47 MB).</source>
+      <translation>Справжній колір: {0} зірок, видимих неозброєним оком, розфарбовано за B–V. Для зірок Gaia потрібні спектри XP — встановіть рівень на вкладці «Спектральна бібліотека» («Надяскраві» — лише ~47 MB).</translation>
     </message>
   </context>
   <context>
@@ -101624,6 +102248,1218 @@ The library holds stars down to about G 17 (G 15 in a Gaia DR3 library).</source
     <message>
       <source>Cancel</source>
       <translation>Скасувати</translation>
+    </message>
+  </context>
+  <context>
+    <name>ViewDrop</name>
+    <message>
+      <source>You can also drag an image's ⧉ tab here.</source>
+      <translation>Сюди також можна перетягнути вкладку ⧉ зображення.</translation>
+    </message>
+    <message>
+      <source>{0} is not one of the choices here.</source>
+      <translation>{0} немає серед доступних варіантів.</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanetaryStacker</name>
+    <message>
+      <source>Open Clip…</source>
+      <translation>Відкрити кліп…</translation>
+    </message>
+    <message>
+      <source>Open one SER or video file (AVI, MP4, MOV, MKV), or select several image files to load them as a frame sequence, sorted by file name. You can also drop files on this window.</source>
+      <translation>Відкрити один файл SER або відео (AVI, MP4, MOV, MKV) чи вибрати кілька файлів зображень, щоб завантажити їх як послідовність кадрів, відсортовану за назвою файлу. Файли також можна перетягнути на це вікно.</translation>
+    </message>
+    <message>
+      <source>No clip open.</source>
+      <translation>Кліп не відкрито.</translation>
+    </message>
+    <message>
+      <source>Debayer (color camera)</source>
+      <translation>Дебаєризація (кольорова камера)</translation>
+    </message>
+    <message>
+      <source>Convert raw one-shot-color (Bayer) frames to RGB, for the view, the analysis and the stack. Off treats the frames as mono. No effect on mono data.</source>
+      <translation>Перетворювати сирі кадри кольорової камери (Bayer) на RGB для перегляду, аналізу та стеку. Вимкнено: кадри обробляються як моно. На моно-дані не впливає.</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Авто</translation>
+    </message>
+    <message>
+      <source>Color filter layout of the camera sensor. Auto reads it from the SER header; a video is checked when it opens. If the colors look wrong, try another pattern.</source>
+      <translation>Розташування колірних фільтрів сенсора камери. «Авто» читає його із заголовка SER; відео перевіряється під час відкриття. Якщо кольори виглядають неправильно, спробуйте інший шаблон.</translation>
+    </message>
+    <message>
+      <source>Write the frames from Start to End to a new SER file. A SER source is copied as is; a video or image sequence is saved as raw Bayer when a Bayer pattern other than Auto is picked, otherwise as 8-bit RGB.</source>
+      <translation>Записати кадри від початкового до кінцевого в новий файл SER. Джерело SER копіюється як є; відео чи послідовність зображень зберігається як сирий Bayer, якщо вибрано шаблон Байєра, відмінний від «Авто», інакше — як 8-бітний RGB.</translation>
+    </message>
+    <message>
+      <source>Divide every frame by a master flat to remove vignetting, dust shadows and Newton's rings before analyzing and stacking. Choosing a file ticks this box.</source>
+      <translation>Ділити кожен кадр на Master Flat, щоб прибрати віньєтування, тіні від пилу й кільця Ньютона перед аналізом і складанням. Вибір файлу позначає цей прапорець.</translation>
+    </message>
+    <message>
+      <source>(no flat chosen)</source>
+      <translation>(флет не вибрано)</translation>
+    </message>
+    <message>
+      <source>The master flat. A .ser flat video is combined with the method below; a .tif or .fit file is used as is. It must match the clip's sensor size and binning.</source>
+      <translation>Master Flat. Флет-відео .ser об'єднується методом нижче; файл .tif або .fit використовується як є. Він має відповідати розміру сенсора та бінінгу кліпу.</translation>
+    </message>
+    <message>
+      <source>Choose a master flat (.ser, .tif or .fit). Choosing one ticks Apply master flat.</source>
+      <translation>Виберіть Master Flat (.ser, .tif або .fit). Вибір файлу позначає «Застосувати Master Flat».</translation>
+    </message>
+    <message>
+      <source>Combine (SER flat)</source>
+      <translation>Об'єднання (флет SER)</translation>
+    </message>
+    <message>
+      <source>Median</source>
+      <translation>Медіана</translation>
+    </message>
+    <message>
+      <source>Mean</source>
+      <translation>Середнє</translation>
+    </message>
+    <message>
+      <source>How the frames of a .ser flat video are combined. Median ignores outliers such as cosmic-ray hits; Mean is a little smoother on clean flats. Not used for a single .tif or .fit flat.</source>
+      <translation>Як об'єднуються кадри флет-відео .ser. «Медіана» ігнорує викиди, як-от сліди космічних променів; «Середнє» трохи гладше на чистих флетах. Не використовується для одиночного флета .tif або .fit.</translation>
+    </message>
+    <message>
+      <source>Display</source>
+      <translation>Відображення</translation>
+    </message>
+    <message>
+      <source>Linear</source>
+      <translation>Лінійний</translation>
+    </message>
+    <message>
+      <source>Levels (1–99.5 %)</source>
+      <translation>Рівні (1–99.5 %)</translation>
+    </message>
+    <message>
+      <source>Autostretch</source>
+      <translation>Авто-стретч</translation>
+    </message>
+    <message>
+      <source>How the view shows the data. Linear: as captured. Levels: stretched between the 1 % and 99.5 % brightness points. Autostretch: a strong stretch for faint detail. Display only: the analysis and the stack are not affected.</source>
+      <translation>Як перегляд показує дані. «Лінійний»: як знято. «Рівні»: розтягнення між точками яскравості 1 % і 99.5 %. «Авто-стретч»: сильне розтягнення для слабких деталей. Лише для відображення: на аналіз і стек не впливає.</translation>
+    </message>
+    <message>
+      <source>Brighten (right) or darken (left) the view. Display only.</source>
+      <translation>Освітлити (праворуч) або затемнити (ліворуч) перегляд. Лише для відображення.</translation>
+    </message>
+    <message>
+      <source>View gamma, 0.3 to 3.0 (1.0 = no change). Right darkens the midtones, left brightens them. Display only.</source>
+      <translation>Гамма перегляду, від 0.3 до 3.0 (1.0 = без змін). Праворуч затемнює середні тони, ліворуч — освітлює. Лише для відображення.</translation>
+    </message>
+    <message>
+      <source>Stretch</source>
+      <translation>Розтягнення</translation>
+    </message>
+    <message>
+      <source>Stack several video files one after another with the settings in this window. The clip open here is added to the list.</source>
+      <translation>Скласти кілька відеофайлів один за одним із налаштуваннями цього вікна. Кліп, відкритий тут, додається до списку.</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>Кадри</translation>
+    </message>
+    <message>
+      <source>The clip, frame by frame, with the ROI, the surface anchor and the planet center drawn on it.</source>
+      <translation>Кліп, кадр за кадром, з намальованими на ньому ROI, якорем поверхні та центром планети.</translation>
+    </message>
+    <message>
+      <source>Alignment Points</source>
+      <translation>Точки вирівнювання</translation>
+    </message>
+    <message>
+      <source>The reference image with its alignment points, after Analyze. Add and remove points with the mouse.</source>
+      <translation>Еталонне зображення з його точками вирівнювання, після «Аналізувати». Додавайте й видаляйте точки мишею.</translation>
+    </message>
+    <message>
+      <source>Blink</source>
+      <translation>Миготіння</translation>
+    </message>
+    <message>
+      <source>The frames that will be stacked, aligned, best first. Reject bad ones one by one.</source>
+      <translation>Кадри, які буде складено, вирівняні, найкращі першими. Відкидайте погані по одному.</translation>
+    </message>
+    <message>
+      <source>Result</source>
+      <translation>Результат</translation>
+    </message>
+    <message>
+      <source>The last stack.</source>
+      <translation>Останній стек.</translation>
+    </message>
+    <message>
+      <source>Fit the whole image in the view</source>
+      <translation>Вписати все зображення в перегляд</translation>
+    </message>
+    <message>
+      <source>Frame quality, best (left) to worst (right), after Analyze. Click or drag to move the yellow Keep line; double-click to show that frame. The cyan line is the frame on screen; red ticks are frames rejected in Blink.</source>
+      <translation>Якість кадрів, від найкращих (ліворуч) до найгірших (праворуч), після «Аналізувати». Клацніть або тягніть, щоб пересунути жовту лінію «Залишити»; подвійне клацання показує цей кадр. Блакитна лінія — кадр на екрані; червоні позначки — кадри, відкинуті в «Миготінні».</translation>
+    </message>
+    <message>
+      <source>Play the clip in a loop, about 30 frames per second (Space). Click again to pause.</source>
+      <translation>Відтворювати кліп по колу, близько 30 кадрів за секунду (Пробіл). Клацніть ще раз, щоб призупинити.</translation>
+    </message>
+    <message>
+      <source>Show any frame of the clip (← and → step one frame when the view has the keys).</source>
+      <translation>Показати будь-який кадр кліпу (← і → переходять на один кадр, коли перегляд має фокус клавіатури).</translation>
+    </message>
+    <message>
+      <source>Zoom to ROI</source>
+      <translation>Масштаб до ROI</translation>
+    </message>
+    <message>
+      <source>Zoom the view onto the green ROI box.</source>
+      <translation>Наблизити перегляд до зеленої рамки ROI.</translation>
+    </message>
+    <message>
+      <source>Drag to pan, scroll to zoom. Shift+drag draws the ROI and {0} the surface anchor; the Draw buttons on the right do the same with a plain drag.</source>
+      <translation>Тягніть для панорамування, прокручуйте для масштабу. Shift+перетягування малює ROI, а {0} — якір поверхні; кнопки «Намалювати» праворуч роблять те саме звичайним перетягуванням.</translation>
+    </message>
+    <message>
+      <source>Auto-Place</source>
+      <translation>Авторозміщення</translation>
+    </message>
+    <message>
+      <source>Replace all points with an automatic grid over the bright area, from Size, Spacing and Min mean.</source>
+      <translation>Замінити всі точки автоматичною сіткою над яскравою областю за параметрами «Розмір», «Інтервал» і «Мін. середнє».</translation>
+    </message>
+    <message>
+      <source>Remove every point, to place them by hand.</source>
+      <translation>Видалити всі точки, щоб розмістити їх вручну.</translation>
+    </message>
+    <message>
+      <source>Re-align</source>
+      <translation>Перевирівняти</translation>
+    </message>
+    <message>
+      <source>Measure every frame's alignment again with these points. Stack does this for you when the points changed.</source>
+      <translation>Знову виміряти вирівнювання кожного кадру за цими точками. «Скласти» робить це за вас, якщо точки змінилися.</translation>
+    </message>
+    <message>
+      <source>Left-click adds a point, right-click removes the nearest one, drag pans. Changing Size, Spacing or Min mean places all the points again.</source>
+      <translation>Лівий клік додає точку, правий клік видаляє найближчу, перетягування панорамує. Зміна «Розмір», «Інтервал» або «Мін. середнє» заново розміщує всі точки.</translation>
+    </message>
+    <message>
+      <source>Previous frame (←)</source>
+      <translation>Попередній кадр (←)</translation>
+    </message>
+    <message>
+      <source>Move through the frames that will be stacked, best first.</source>
+      <translation>Переходити між кадрами, які буде складено, починаючи з найкращих.</translation>
+    </message>
+    <message>
+      <source>Next frame (→)</source>
+      <translation>Наступний кадр (→)</translation>
+    </message>
+    <message>
+      <source>Leave this frame out of the stack (or put it back) and go to the next one. Keyboard: R or Space.</source>
+      <translation>Вилучити цей кадр зі стеку (або повернути) і перейти до наступного. Клавіші: R або Пробіл.</translation>
+    </message>
+    <message>
+      <source>Keep All</source>
+      <translation>Залишити всі</translation>
+    </message>
+    <message>
+      <source>Put every rejected frame back.</source>
+      <translation>Повернути всі відкинуті кадри.</translation>
+    </message>
+    <message>
+      <source>R or Space rejects the frame (or keeps it again) and moves on; Backspace does it and goes back; ← and → step. Click the view first so it has the keys.</source>
+      <translation>R або Пробіл відкидає кадр (або знову залишає) і переходить далі; Backspace робить те саме й повертається назад; ← і → переходять між кадрами. Спершу клацніть на перегляді, щоб він мав фокус клавіатури.</translation>
+    </message>
+    <message>
+      <source>Open as New Image</source>
+      <translation>Відкрити як нове зображення</translation>
+    </message>
+    <message>
+      <source>Open this stack as a new image window in SASpro.</source>
+      <translation>Відкрити цей стек у новому вікні зображення в SASpro.</translation>
+    </message>
+    <message>
+      <source>Open each stack as a new image</source>
+      <translation>Відкривати кожен стек як нове зображення</translation>
+    </message>
+    <message>
+      <source>Open every finished stack as a new image window. Untick it to compare stacks here first and open only the one you keep.</source>
+      <translation>Відкривати кожен готовий стек у новому вікні зображення. Зніміть позначку, щоб спершу порівняти стеки тут і відкрити лише той, який залишаєте.</translation>
+    </message>
+    <message>
+      <source>Score every frame's sharpness, build the reference, place the alignment points and measure each frame's shift. Optional: Stack runs it when needed. Run it yourself to check the quality graph, the points or the frames before stacking.</source>
+      <translation>Оцінити різкість кожного кадру, побудувати еталон, розмістити точки вирівнювання й виміряти зсув кожного кадру. Необов'язково: «Скласти» запускає це за потреби. Запустіть самі, щоб перевірити графік якості, точки чи кадри перед складанням.</translation>
+    </message>
+    <message>
+      <source>Stack</source>
+      <translation>Скласти</translation>
+    </message>
+    <message>
+      <source>Stack the kept frames, weighted by quality, with the settings above. Runs Analyze first when there is no analysis or a setting it uses has changed.</source>
+      <translation>Скласти залишені кадри, зважені за якістю, з налаштуваннями вище. Спершу запускає «Аналізувати», якщо аналізу немає або змінилося налаштування, яке він використовує.</translation>
+    </message>
+    <message>
+      <source>Align</source>
+      <translation>Вирівняти</translation>
+    </message>
+    <message>
+      <source>Planetary</source>
+      <translation>Планетарне</translation>
+    </message>
+    <message>
+      <source>Surface</source>
+      <translation>За поверхнею</translation>
+    </message>
+    <message>
+      <source>Off (already aligned)</source>
+      <translation>Вимк. (уже вирівняно)</translation>
+    </message>
+    <message>
+      <source>How the frames are aligned.
+Planetary: follows the planet's brightness center (the yellow cross). For Jupiter, Saturn, Mars, Venus.
+Surface: follows a patch you mark on the view. For the Moon, the Sun, or a target that fills the frame.
+Off: no alignment, for a clip that is already aligned (an exported aligned SER).</source>
+      <translation>Як вирівнюються кадри.
+Планетарне: стежить за центром яскравості планети (жовте перехрестя). Для Юпітера, Сатурна, Марса, Венери.
+За поверхнею: стежить за ділянкою, яку ви позначаєте на перегляді. Для Місяця, Сонця або цілі, що заповнює кадр.
+Вимк.: без вирівнювання, для вже вирівняного кліпу (експортований вирівняний SER).</translation>
+    </message>
+    <message>
+      <source>Pixels brighter than this (0–1) are used to find the planet's center, shown as the yellow cross on the view. Lower takes in the dim limb; higher, the core only. Default 0.05.</source>
+      <translation>Пікселі, яскравіші за це значення (0–1), використовуються для пошуку центру планети, показаного жовтим перехрестям на перегляді. Менше — охоплює тьмяний лімб; більше — лише ядро. За замовчуванням 0.05.</translation>
+    </message>
+    <message>
+      <source>Draw Anchor</source>
+      <translation>Намалювати якір</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view around a distinctive, high-contrast feature (a crater rim or a sunspot group) away from the frame edge. Surface tracking follows it through every frame; frames where it is out of view are dropped.</source>
+      <translation>Потім виділіть на перегляді рамку навколо характерної контрастної деталі (краю кратера чи групи сонячних плям) подалі від краю кадру. Стеження за поверхнею відстежує її в кожному кадрі; кадри, де вона поза полем зору, відкидаються.</translation>
+    </message>
+    <message>
+      <source>Crop to ROI</source>
+      <translation>Обрізати до ROI</translation>
+    </message>
+    <message>
+      <source>Analyze and stack only the region inside the green box (faster, and keeps other bright objects out of the tracking). Draw it on the view or let Fit to Planet place it; this box ticks itself.</source>
+      <translation>Аналізувати й складати лише область усередині зеленої рамки (швидше, і інші яскраві об'єкти не потрапляють у стеження). Намалюйте її на перегляді або дайте «Вписати планету» розмістити її; цей прапорець позначається сам.</translation>
+    </message>
+    <message>
+      <source>Draw</source>
+      <translation>Намалювати</translation>
+    </message>
+    <message>
+      <source>Then drag a box on the view to set the ROI.</source>
+      <translation>Потім виділіть на перегляді рамку, щоб задати ROI.</translation>
+    </message>
+    <message>
+      <source>Fit to Planet</source>
+      <translation>Вписати планету</translation>
+    </message>
+    <message>
+      <source>Place the ROI around the planet, with a margin for its drift, from a few frames spread over the clip.</source>
+      <translation>Розмістити ROI навколо планети із запасом на її дрейф, за кількома кадрами, розподіленими по кліпу.</translation>
+    </message>
+    <message>
+      <source>Left edge of the ROI, in pixels of the full frame (always even, which keeps the Bayer pattern intact).</source>
+      <translation>Лівий край ROI у пікселях повного кадру (завжди парний, що зберігає шаблон Байєра).</translation>
+    </message>
+    <message>
+      <source>Top edge of the ROI, in pixels of the full frame (always even).</source>
+      <translation>Верхній край ROI у пікселях повного кадру (завжди парний).</translation>
+    </message>
+    <message>
+      <source>Corrections</source>
+      <translation>Корекції</translation>
+    </message>
+    <message>
+      <source>Also correct each frame's small rotation, as on an alt-az mount without a field rotator. Turns about the planet center (Planetary) or the surface anchor (Surface).</source>
+      <translation>Також виправляти невеликий поворот кожного кадру, як на азимутальному монтуванні без деротатора поля. Обертання відбувається навколо центру планети («Планетарне») або якоря поверхні («За поверхнею»).</translation>
+    </message>
+    <message>
+      <source>Largest rotation</source>
+      <translation>Найбільший поворот</translation>
+    </message>
+    <message>
+      <source>Largest rotation searched (default 10°). Raise it for long clips or fast field rotation; a wider search is slower.</source>
+      <translation>Найбільший поворот, який шукається (за замовчуванням 10°). Збільште для довгих кліпів або швидкого обертання поля; ширший пошук повільніший.</translation>
+    </message>
+    <message>
+      <source>Line up the red and blue channels on green, removing the color fringes the atmosphere adds to a low planet (most useful below about 30° altitude). Planetary tracking with Debayer on only.</source>
+      <translation>Вирівняти червоний і синій канали по зеленому, прибираючи кольорові облямівки, які атмосфера додає низькій планеті (найкорисніше на висоті нижче приблизно 30°). Лише для планетарного стеження з увімкненою дебаєризацією.</translation>
+    </message>
+    <message>
+      <source>Center the planet in the output</source>
+      <translation>Центрувати планету в результаті</translation>
+    </message>
+    <message>
+      <source>Put the planet's center at the center of the stack instead of where it sits in the reference frame. Planetary tracking only.</source>
+      <translation>Розмістити центр планети в центрі стеку, а не там, де він є на еталонному кадрі. Лише для планетарного стеження.</translation>
+    </message>
+    <message>
+      <source>Best frame</source>
+      <translation>Найкращий кадр</translation>
+    </message>
+    <message>
+      <source>Best N frames</source>
+      <translation>N найкращих кадрів</translation>
+    </message>
+    <message>
+      <source>The image the frames are aligned to. Best frame: the sharpest frame (fast). Best N frames: the average of the N sharpest, smoother on noisy data. Surface tracking always uses the first frame.</source>
+      <translation>Зображення, до якого вирівнюються кадри. «Найкращий кадр»: найрізкіший кадр (швидко). «N найкращих кадрів»: середнє N найрізкіших, гладше на шумних даних. Стеження за поверхнею завжди використовує перший кадр.</translation>
+    </message>
+    <message>
+      <source>How many of the sharpest frames are averaged into the reference.</source>
+      <translation>Скільки найрізкіших кадрів усереднюється в еталон.</translation>
+    </message>
+    <message>
+      <source>Alignment points</source>
+      <translation>Точки вирівнювання</translation>
+    </message>
+    <message>
+      <source>Side of each alignment point box (default 64 px). Larger is steadier; smaller follows finer seeing distortion. Changing it places the points again.</source>
+      <translation>Сторона рамки кожної точки вирівнювання (за замовчуванням 64 px). Більше — стабільніше; менше — точніше стежить за дрібними спотвореннями від сіїнгу. Зміна значення заново розміщує точки.</translation>
+    </message>
+    <message>
+      <source>Distance between the points' centers (default 48 px). Below the box size the boxes overlap. Changing it places the points again.</source>
+      <translation>Відстань між центрами точок (за замовчуванням 48 px). Коли вона менша за розмір рамки, рамки перекриваються. Зміна значення заново розміщує точки.</translation>
+    </message>
+    <message>
+      <source>Points are only placed where the reference's mean brightness (0–1) is above this. Raise it to keep them on the bright disk; lower it for a dim limb or terminator. Default 0.03.</source>
+      <translation>Точки розміщуються лише там, де середня яскравість еталона (0–1) вища за це значення. Збільште, щоб тримати їх на яскравому диску; зменште для тьмяного лімба або термінатора. За замовчуванням 0.03.</translation>
+    </message>
+    <message>
+      <source>Single: measure each point at its set size. Multi-scale: at 2×, 1× and ½× the size, combined; slower, but steadier when the scene has both fine and coarse detail.</source>
+      <translation>«Одинарний»: вимірювати кожну точку в заданому розмірі. «Багатомасштабний»: при 2×, 1× і ½× розміру, разом; повільніше, але стабільніше, коли сцена має і дрібні, і великі деталі.</translation>
+    </message>
+    <message>
+      <source>Brute-force fine alignment</source>
+      <translation>Точне вирівнювання перебором</translation>
+    </message>
+    <message>
+      <source>Fine alignment tries every offset within 5 pixels instead of stepping downhill from the first guess. Slower; try it if frames still look misaligned.</source>
+      <translation>Точне вирівнювання перебирає всі зсуви в межах 5 пікселів замість спуску від першого наближення. Повільніше; спробуйте, якщо кадри все ще виглядають невирівняними.</translation>
+    </message>
+    <message>
+      <source>Select frames</source>
+      <translation>Вибрати кадри</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>Залишити</translation>
+    </message>
+    <message>
+      <source>Share of the frames, sharpest first, that go into the stack. Lower = sharper but noisier. 20–30 % is typical; raise it on steady nights.</source>
+      <translation>Частка кадрів (найрізкіші першими), що потрапляють у стек. Менше = різкіше, але шумніше. Типово 20–30 %; збільште в ночі зі стабільною атмосферою.</translation>
+    </message>
+    <message>
+      <source>Or drag the yellow line on the quality graph; double-click the graph to see a frame.</source>
+      <translation>Або тягніть жовту лінію на графіку якості; подвійне клацання на графіку показує кадр.</translation>
+    </message>
+    <message>
+      <source>Review in Blink</source>
+      <translation>Перегляд у Миготінні</translation>
+    </message>
+    <message>
+      <source>Step through the frames that will be stacked and reject bad ones by hand.</source>
+      <translation>Переглянути по черзі кадри, які буде складено, і вручну відкинути погані.</translation>
+    </message>
+    <message>
+      <source>Edit Points</source>
+      <translation>Редагувати точки</translation>
+    </message>
+    <message>
+      <source>Show the alignment points on the reference, to add or remove them with the mouse.</source>
+      <translation>Показати точки вирівнювання на еталоні, щоб додавати чи видаляти їх мишею.</translation>
+    </message>
+    <message>
+      <source>Crop the stack to the area every kept frame covers, removing the border that drift, field rotation and the local warp leave. Leave it off when stacks must match in size (R, G and B stacked separately, for example).</source>
+      <translation>Обрізати стек до області, яку покриває кожен залишений кадр, прибираючи рамку, що лишається від дрейфу, обертання поля та локальної деформації. Залиште вимкненим, коли стеки мають збігатися за розміром (наприклад, R, G і B, складені окремо).</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Вимк.</translation>
+    </message>
+    <message>
+      <source>Output scale. Drizzle can recover detail when the camera undersamples and there are many good frames. Time grows with the square: 2× takes about 4 times as long.</source>
+      <translation>Вихідний масштаб. Drizzle може відновити деталі, коли камера недодискретизує і є багато добрих кадрів. Час зростає квадратично: 2× триває приблизно в 4 рази довше.</translation>
+    </message>
+    <message>
+      <source>Drop size (pixfrac): how much of each input pixel lands on the finer output grid. Lower is sharper but can leave gaps and noise. About 0.8 at 1.5×, 0.7 at 2×.</source>
+      <translation>Розмір краплі (pixfrac): яка частка кожного вхідного пікселя потрапляє на дрібнішу вихідну сітку. Менше — різкіше, але можуть лишитися прогалини й шум. Приблизно 0.8 при 1.5×, 0.7 при 2×.</translation>
+    </message>
+    <message>
+      <source>Width of each Gaussian drop, in output pixels. Auto = half the drop size. Higher is smoother coverage, lower slightly sharper.</source>
+      <translation>Ширина кожної гауссової краплі у вихідних пікселях. «Авто» = половина розміру краплі. Більше — рівномірніше покриття, менше — трохи різкіше.</translation>
+    </message>
+    <message>
+      <source>Drop size</source>
+      <translation>Розмір краплі</translation>
+    </message>
+    <message>
+      <source>Drop width</source>
+      <translation>Ширина краплі</translation>
+    </message>
+    <message>
+      <source>Planet rotation</source>
+      <translation>Обертання планети</translation>
+    </message>
+    <message>
+      <source>Undo the planet's rotation</source>
+      <translation>Компенсувати обертання планети</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference frame's instant on a sphere, so a long capture of a fast-spinning planet (Jupiter, Saturn, Mars) stacks without smearing. The disk, the axis and the spin direction are measured from the clip. Planetary tracking only.</source>
+      <translation>Повернути кожен кадр до моменту еталонного кадру на сфері, щоб довгий запис планети, що швидко обертається (Юпітер, Сатурн, Марс), складався без змазування. Диск, вісь і напрямок обертання вимірюються з кліпу. Лише для планетарного стеження.</translation>
+    </message>
+    <message>
+      <source>Jupiter (System III)</source>
+      <translation>Юпітер (Система III)</translation>
+    </message>
+    <message>
+      <source>Saturn</source>
+      <translation>Сатурн</translation>
+    </message>
+    <message>
+      <source>Mars</source>
+      <translation>Марс</translation>
+    </message>
+    <message>
+      <source>Venus (retrograde)</source>
+      <translation>Венера (ретроградне)</translation>
+    </message>
+    <message>
+      <source>Mercury</source>
+      <translation>Меркурій</translation>
+    </message>
+    <message>
+      <source>Uranus (retrograde)</source>
+      <translation>Уран (ретроградне)</translation>
+    </message>
+    <message>
+      <source>Neptune</source>
+      <translation>Нептун</translation>
+    </message>
+    <message>
+      <source>Moon</source>
+      <translation>Місяць</translation>
+    </message>
+    <message>
+      <source>Custom rate</source>
+      <translation>Власна швидкість</translation>
+    </message>
+    <message>
+      <source>The planet, for its rotation rate (and, for Saturn, to size the globe inside the rings). Custom rate: enter the rate yourself.</source>
+      <translation>Планета — для її швидкості обертання (а для Сатурна — щоб визначити розмір кулі всередині кілець). «Власна швидкість»: введіть швидкість самі.</translation>
+    </message>
+    <message>
+      <source>Rotation rate in degrees per minute; set by the planet, editable for Custom rate. The direction is measured from the clip, so the sign rarely matters.</source>
+      <translation>Швидкість обертання в градусах за хвилину; задається планетою, редагується для «Власна швидкість». Напрямок вимірюється з кліпу, тож знак рідко має значення.</translation>
+    </message>
+    <message>
+      <source>From the clip</source>
+      <translation>З кліпу</translation>
+    </message>
+    <message>
+      <source>Only for a clip that carries no frame times (no SER timestamps, no video frame rate): the capture frame rate, so each frame's time is known.</source>
+      <translation>Лише для кліпу без часу кадрів (без міток часу SER, без частоти кадрів відео): частота кадрів зйомки, щоб був відомий час кожного кадру.</translation>
+    </message>
+    <message>
+      <source>Planet</source>
+      <translation>Планета</translation>
+    </message>
+    <message>
+      <source>Rate</source>
+      <translation>Швидкість</translation>
+    </message>
+    <message>
+      <source>Frame rate</source>
+      <translation>Частота кадрів</translation>
+    </message>
+    <message>
+      <source>Set Disk…</source>
+      <translation>Задати диск…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: mark the planet's disk and axis on the reference yourself, if the automatic fit is wrong (the log says what was used).</source>
+      <translation>Необов'язково, після «Аналізувати»: самостійно позначте диск і вісь планети на еталоні, якщо автоматичне припасування неточне (у лозі вказано, що було використано).</translation>
+    </message>
+    <message>
+      <source>Automatic</source>
+      <translation>Автоматично</translation>
+    </message>
+    <message>
+      <source>Forget the disk set by hand and measure it from the clip again.</source>
+      <translation>Забути заданий вручну диск і знову виміряти його з кліпу.</translation>
+    </message>
+    <message>
+      <source>Use the axis from Set Disk</source>
+      <translation>Використовувати вісь із «Задати диск»</translation>
+    </message>
+    <message>
+      <source>Use the axis angle set by hand. Untick it to measure the axis from the clip instead, which is better for a round disk such as Mars, where the axis can't be seen in the outline.</source>
+      <translation>Використовувати кут осі, заданий вручну. Зніміть позначку, щоб натомість вимірювати вісь із кліпу: це краще для круглого диска, як-от Марс, де вісь не видно за контуром.</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER…</source>
+      <translation>Експортувати вирівняний SER…</translation>
+    </message>
+    <message>
+      <source>Optional, after Analyze: save the frames, already aligned, as a new SER, for fast restacking with Tracking set to Off or for use in other software.</source>
+      <translation>Необов'язково, після «Аналізувати»: зберегти вже вирівняні кадри як новий SER для швидкого перескладання, коли «Стеження» встановлено на «Вимк.», або для використання в іншому ПЗ.</translation>
+    </message>
+    <message>
+      <source>Anchor needed</source>
+      <translation>Потрібен якір</translation>
+    </message>
+    <message>
+      <source>Not run yet</source>
+      <translation>Ще не запускалося</translation>
+    </message>
+    <message>
+      <source>Settings changed: run again</source>
+      <translation>Налаштування змінено: запустіть знову</translation>
+    </message>
+    <message>
+      <source>Points changed: re-align</source>
+      <translation>Точки змінено: перевирівняйте</translation>
+    </message>
+    <message>
+      <source>✓ {0} frames</source>
+      <translation>✓ Кадрів: {0}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames, {2} rejected by hand</source>
+      <translation>Кадрів: {0} з {1}, відкинуто вручну: {2}</translation>
+    </message>
+    <message>
+      <source>{0} of {1} frames</source>
+      <translation>Кадрів: {0} з {1}</translation>
+    </message>
+    <message>
+      <source>{0} frames</source>
+      <translation>Кадрів: {0}</translation>
+    </message>
+    <message>
+      <source>✓ Stacked</source>
+      <translation>✓ Складено</translation>
+    </message>
+    <message>
+      <source>Frames {0}–{1}</source>
+      <translation>Кадри {0}–{1}</translation>
+    </message>
+    <message>
+      <source>All frames</source>
+      <translation>Усі кадри</translation>
+    </message>
+    <message>
+      <source>{0}, adjusted</source>
+      <translation>{0}, налаштовано</translation>
+    </message>
+    <message>
+      <source>field rotation</source>
+      <translation>обертання поля</translation>
+    </message>
+    <message>
+      <source>dispersion</source>
+      <translation>дисперсія</translation>
+    </message>
+    <message>
+      <source>centered</source>
+      <translation>центровано</translation>
+    </message>
+    <message>
+      <source>{0} px, every {1} px</source>
+      <translation>{0} px, крок {1} px</translation>
+    </message>
+    <message>
+      <source>{0}× · drop {1:.2f}</source>
+      <translation>{0}× · крапля {1:.2f}</translation>
+    </message>
+    <message>
+      <source>Planetary tracking only</source>
+      <translation>Лише планетарне стеження</translation>
+    </message>
+    <message>
+      <source>{0} · {1:.3f}°/min</source>
+      <translation>{0} · {1:.3f}°/хв</translation>
+    </message>
+    <message>
+      <source>Anchor: not set</source>
+      <translation>Якір: не задано</translation>
+    </message>
+    <message>
+      <source>Anchor: outside the ROI</source>
+      <translation>Якір: поза ROI</translation>
+    </message>
+    <message>
+      <source>Anchor: {0}×{1} at ({2}, {3})</source>
+      <translation>Якір: {0}×{1} у ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Disk and axis: measured from the clip.</source>
+      <translation>Диск і вісь: вимірюються з кліпу.</translation>
+    </message>
+    <message>
+      <source>The disk was set for another ROI; it is measured from the clip.</source>
+      <translation>Диск було задано для іншої ROI; він вимірюється з кліпу.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px, axis {1:.0f}°.</source>
+      <translation>Диск задано вручну: радіус {0:.0f} px, вісь {1:.0f}°.</translation>
+    </message>
+    <message>
+      <source>Disk set by hand: radius {0:.0f} px; axis measured from the clip.</source>
+      <translation>Диск задано вручну: радіус {0:.0f} px; вісь вимірюється з кліпу.</translation>
+    </message>
+    <message>
+      <source>No flat chosen yet: click Browse…</source>
+      <translation>Флет ще не вибрано: натисніть «Огляд…»</translation>
+    </message>
+    <message>
+      <source>{0} ({1:.1f} MB)</source>
+      <translation>{0} ({1:.1f} МБ)</translation>
+    </message>
+    <message>
+      <source>Fit ({0:.0f} %)</source>
+      <translation>Вписати ({0:.0f} %)</translation>
+    </message>
+    <message>
+      <source>Open Planetary Clip</source>
+      <translation>Відкрити планетарний кліп</translation>
+    </message>
+    <message>
+      <source>Planetary clips</source>
+      <translation>Планетарні кліпи</translation>
+    </message>
+    <message>
+      <source>Images</source>
+      <translation>Зображення</translation>
+    </message>
+    <message>
+      <source>RAW camera</source>
+      <translation>RAW-файли камер</translation>
+    </message>
+    <message>
+      <source>All files</source>
+      <translation>Усі файли</translation>
+    </message>
+    <message>
+      <source>Could not open the clip:
+{0}</source>
+      <translation>Не вдалося відкрити кліп:
+{0}</translation>
+    </message>
+    <message>
+      <source>frame times known</source>
+      <translation>час кадрів відомий</translation>
+    </message>
+    <message>
+      <source>no frame times</source>
+      <translation>без часу кадрів</translation>
+    </message>
+    <message>
+      <source>image sequence</source>
+      <translation>послідовність зображень</translation>
+    </message>
+    <message>
+      <source>video</source>
+      <translation>відео</translation>
+    </message>
+    <message>
+      <source>{0}×{1} · {2} frames · {3}-bit · {4}</source>
+      <translation>{0}×{1} · кадрів: {2} · {3}-біт · {4}</translation>
+    </message>
+    <message>
+      <source>The frames look like a raw Bayer mosaic: the pattern is set to RGGB. If the colors look wrong, pick your sensor's pattern under Bayer pattern.</source>
+      <translation>Кадри схожі на сиру мозаїку Байєра: встановлено шаблон RGGB. Якщо кольори виглядають неправильно, виберіть шаблон свого сенсора в «Шаблон Байєра».</translation>
+    </message>
+    <message>
+      <source>Open a clip to start: a SER or video file, or a set of images. You can also drop files here.</source>
+      <translation>Щоб почати, відкрийте кліп: файл SER або відео чи набір зображень. Файли також можна перетягнути сюди.</translation>
+    </message>
+    <message>
+      <source>rejected by hand</source>
+      <translation>відкинуто вручну</translation>
+    </message>
+    <message>
+      <source>kept</source>
+      <translation>залишено</translation>
+    </message>
+    <message>
+      <source>not kept</source>
+      <translation>не залишено</translation>
+    </message>
+    <message>
+      <source>quality rank {0} of {1} · {2}</source>
+      <translation>місце за якістю {0} з {1} · {2}</translation>
+    </message>
+    <message>
+      <source>{0} points</source>
+      <translation>Точок: {0}</translation>
+    </message>
+    <message>
+      <source>Kept {0} of {1} frames</source>
+      <translation>Залишено кадрів: {0} з {1}</translation>
+    </message>
+    <message>
+      <source>drizzle {0}×</source>
+      <translation>drizzle {0}×</translation>
+    </message>
+    <message>
+      <source>derotated</source>
+      <translation>деротовано</translation>
+    </message>
+    <message>
+      <source>auto-cropped</source>
+      <translation>автообрізано</translation>
+    </message>
+    <message>
+      <source>Rejected</source>
+      <translation>Відкинуто</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or untick Crop to ROI.</source>
+      <translation>Якір має бути всередині зеленої рамки ROI. Намалюйте його знову всередині рамки або зніміть позначку «Обрізати до ROI».</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw.</source>
+      <translation>Не знайдено планети вище порогу. Зменште «Поріг» або намалюйте ROI самі кнопкою «Намалювати».</translation>
+    </message>
+    <message>
+      <source>Choose Master Flat</source>
+      <translation>Вибрати Master Flat</translation>
+    </message>
+    <message>
+      <source>Flat files</source>
+      <translation>Файли флетів</translation>
+    </message>
+    <message>
+      <source>Drizzle stacks onto a finer output grid, 1.5 to 4 times as many pixels across. It can recover detail when the camera undersamples the planet (short focal ratios) and there are many good frames. When the image is already well sampled, or the seeing is poor, it mostly enlarges blur and noise.
+
+Time grows with the square of the scale: 1.5× takes about 2.25 times as long, 2× about 4 times, 3× about 9 times.
+
+Drop size (pixfrac) is how much of each input pixel lands on the output grid. Smaller is sharper but can leave gaps and noise. Start at 1.5× with 0.8; raise the drop size if the result looks speckled.</source>
+      <translation>Drizzle складає на дрібнішу вихідну сітку, що має від 1.5 до 4 разів більше пікселів по ширині. Він може відновити деталі, коли камера недодискретизує планету (короткі фокусні відношення) і є багато добрих кадрів. Коли зображення вже добре дискретизоване або сіїнг поганий, він здебільшого лише збільшує розмиття й шум.
+
+Час зростає квадратично з масштабом: 1.5× триває приблизно в 2.25 раза довше, 2× — приблизно в 4 рази, 3× — приблизно в 9 разів.
+
+Розмір краплі (pixfrac) — це частка кожного вхідного пікселя, що потрапляє на вихідну сітку. Менше — різкіше, але можуть лишитися прогалини й шум. Почніть із 1.5× і 0.8; збільште розмір краплі, якщо результат виглядає плямистим.</translation>
+    </message>
+    <message>
+      <source>{0} of {1} · frame {2} · quality {3:.4g}</source>
+      <translation>{0} з {1} · кадр {2} · якість {3:.4g}</translation>
+    </message>
+    <message>
+      <source>{0} rejected</source>
+      <translation>Відкинуто: {0}</translation>
+    </message>
+    <message>
+      <source>Open a clip first: a SER or video file, or a set of images.</source>
+      <translation>Спершу відкрийте кліп: файл SER або відео чи набір зображень.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark. Drag a box on the view around a distinctive feature, a crater rim or a sunspot group, away from the frame edge.</source>
+      <translation>Стеження за поверхнею відстежує ділянку, яку ви позначаєте. Виділіть на перегляді рамку навколо характерної деталі (краю кратера чи групи сонячних плям) подалі від краю кадру.</translation>
+    </message>
+    <message>
+      <source>Apply master flat is ticked but no flat is chosen. Choose one, or untick it.</source>
+      <translation>Позначено «Застосувати Master Flat», але флет не вибрано. Виберіть його або зніміть позначку.</translation>
+    </message>
+    <message>
+      <source>The run stopped with an error; the log has the details.</source>
+      <translation>Запуск зупинився з помилкою; подробиці в лозі.</translation>
+    </message>
+    <message>
+      <source>Re-aligning…</source>
+      <translation>Перевирівнювання…</translation>
+    </message>
+    <message>
+      <source>Every frame inside Keep % is rejected. Put some back, or raise Keep %.</source>
+      <translation>Усі кадри в межах «Залишити %» відкинуто. Поверніть деякі або збільште «Залишити %».</translation>
+    </message>
+    <message>
+      <source>Stacking…</source>
+      <translation>Складання…</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the export uses the alignment it measures.</source>
+      <translation>Спершу запустіть «Аналізувати»: експорт використовує виміряне ним вирівнювання.</translation>
+    </message>
+    <message>
+      <source>Kept frames only ({0})</source>
+      <translation>Лише залишені кадри ({0})</translation>
+    </message>
+    <message>
+      <source>Only the frames inside Keep %, minus those rejected in Blink.</source>
+      <translation>Лише кадри в межах «Залишити %», без відкинутих у «Миготінні».</translation>
+    </message>
+    <message>
+      <source>Apply the field rotation correction</source>
+      <translation>Застосувати корекцію обертання поля</translation>
+    </message>
+    <message>
+      <source>Turn every frame back to the reference instant, with the Planet rotation settings.</source>
+      <translation>Повернути кожен кадр до еталонного моменту з налаштуваннями «Обертання планети».</translation>
+    </message>
+    <message>
+      <source>Apply the local warp</source>
+      <translation>Застосувати локальну деформацію</translation>
+    </message>
+    <message>
+      <source>Also apply each frame's local warp measured at the alignment points (local seeing distortion), not only the overall shift.</source>
+      <translation>Також застосовувати локальну деформацію кожного кадру, виміряну в точках вирівнювання (локальне спотворення від сіїнгу), а не лише загальний зсув.</translation>
+    </message>
+    <message>
+      <source>Export…</source>
+      <translation>Експорт…</translation>
+    </message>
+    <message>
+      <source>Saved the aligned SER:
+{0}
+
+To restack it quickly, open it here with Open Clip…, set Tracking to Off, then click Stack. The alignment is already in the frames; Analyze only scores them and places the points for the local warp.</source>
+      <translation>Вирівняний SER збережено:
+{0}
+
+Щоб швидко перескласти його, відкрийте його тут через «Відкрити кліп…», встановіть «Стеження» на «Вимк.», потім натисніть «Скласти». Вирівнювання вже є в кадрах; «Аналізувати» лише оцінює їх і розміщує точки для локальної деформації.</translation>
+    </message>
+    <message>
+      <source>Canceling… (finishing the current frame)</source>
+      <translation>Скасування… (завершення поточного кадру)</translation>
+    </message>
+    <message>
+      <source>Trimmed SER Saved</source>
+      <translation>Обрізаний SER збережено</translation>
+    </message>
+    <message>
+      <source>Saved frames {0} to {1} ({2} frames) to:
+{3}</source>
+      <translation>Кадри з {0} по {1} (кадрів: {2}) збережено в:
+{3}</translation>
+    </message>
+    <message>
+      <source>Open It Here</source>
+      <translation>Відкрити тут</translation>
+    </message>
+    <message>
+      <source>Replaces the clip open now with the trimmed one.</source>
+      <translation>Замінює відкритий зараз кліп обрізаним.</translation>
+    </message>
+    <message>
+      <source>Not Now</source>
+      <translation>Не зараз</translation>
+    </message>
+    <message>
+      <source>Could not save the trimmed SER:
+{0}</source>
+      <translation>Не вдалося зберегти обрізаний SER:
+{0}</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: the disk is marked on its reference image.</source>
+      <translation>Спершу запустіть «Аналізувати»: диск позначається на його еталонному зображенні.</translation>
+    </message>
+    <message>
+      <source>A Run Is Still Going</source>
+      <translation>Запуск ще триває</translation>
+    </message>
+    <message>
+      <source>If you close now, the run keeps going in the background until it ends, and its result is dropped.</source>
+      <translation>Якщо закрити зараз, запуск триватиме у фоні до завершення, а його результат буде відкинуто.</translation>
+    </message>
+    <message>
+      <source>Close Anyway</source>
+      <translation>Усе одно закрити</translation>
+    </message>
+    <message>
+      <source>The run ends on its own; nothing is opened or saved from it.</source>
+      <translation>Запуск завершиться сам; з нього нічого не буде відкрито чи збережено.</translation>
+    </message>
+    <message>
+      <source>Keep Working</source>
+      <translation>Продовжити роботу</translation>
+    </message>
+    <message>
+      <source>⌃⇧-drag</source>
+      <translation>⌃⇧-перетягування</translation>
+    </message>
+    <message>
+      <source>Ctrl+Shift+drag</source>
+      <translation>Ctrl+Shift+перетягування</translation>
+    </message>
+    <message>
+      <source>Planetary Stacker</source>
+      <translation>Планетарний стекер</translation>
+    </message>
+    <message>
+      <source>Bayer pattern</source>
+      <translation>Шаблон Байєра</translation>
+    </message>
+    <message>
+      <source>Trim</source>
+      <translation>Обрізка</translation>
+    </message>
+    <message>
+      <source>First frame to keep in the trimmed SER (frame numbers start at 0).</source>
+      <translation>Перший кадр, що лишається в обрізаному SER (нумерація кадрів починається з 0).</translation>
+    </message>
+    <message>
+      <source>Last frame to keep in the trimmed SER, included. It can't be earlier than the start frame.</source>
+      <translation>Останній кадр, що лишається в обрізаному SER, включно. Він не може бути раніше за початковий кадр.</translation>
+    </message>
+    <message>
+      <source>Start frame</source>
+      <translation>Початковий кадр</translation>
+    </message>
+    <message>
+      <source>End frame</source>
+      <translation>Кінцевий кадр</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER…</source>
+      <translation>Зберегти обрізаний SER…</translation>
+    </message>
+    <message>
+      <source>Calibration</source>
+      <translation>Калібрування</translation>
+    </message>
+    <message>
+      <source>Apply master flat</source>
+      <translation>Застосувати Master Flat</translation>
+    </message>
+    <message>
+      <source>Browse…</source>
+      <translation>Огляд…</translation>
+    </message>
+    <message>
+      <source>Brightness</source>
+      <translation>Яскравість</translation>
+    </message>
+    <message>
+      <source>Gamma</source>
+      <translation>Гамма</translation>
+    </message>
+    <message>
+      <source>Batch Stack…</source>
+      <translation>Пакетне складання…</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Зменшити</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Збільшити</translation>
+    </message>
+    <message>
+      <source>Show the image at 100 % (one screen pixel per image pixel)</source>
+      <translation>Показати зображення в масштабі 100 % (один піксель екрана на піксель зображення)</translation>
+    </message>
+    <message>
+      <source>Fit</source>
+      <translation>Вписати</translation>
+    </message>
+    <message>
+      <source>Log</source>
+      <translation>Лог</translation>
+    </message>
+    <message>
+      <source>Clear</source>
+      <translation>Очистити</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>Розмір</translation>
+    </message>
+    <message>
+      <source>Spacing</source>
+      <translation>Інтервал</translation>
+    </message>
+    <message>
+      <source>Min mean</source>
+      <translation>Мін. середнє</translation>
+    </message>
+    <message>
+      <source>Reject</source>
+      <translation>Відкинути</translation>
+    </message>
+    <message>
+      <source>Analyze</source>
+      <translation>Аналізувати</translation>
+    </message>
+    <message>
+      <source>Tracking</source>
+      <translation>Стеження</translation>
+    </message>
+    <message>
+      <source>Threshold</source>
+      <translation>Поріг</translation>
+    </message>
+    <message>
+      <source>Width of the ROI in pixels (always even).</source>
+      <translation>Ширина ROI у пікселях (завжди парна).</translation>
+    </message>
+    <message>
+      <source>Height of the ROI in pixels (always even).</source>
+      <translation>Висота ROI у пікселях (завжди парна).</translation>
+    </message>
+    <message>
+      <source>Correct field rotation</source>
+      <translation>Коригувати обертання поля</translation>
+    </message>
+    <message>
+      <source>Correct atmospheric dispersion</source>
+      <translation>Коригувати атмосферну дисперсію</translation>
+    </message>
+    <message>
+      <source>Reference</source>
+      <translation>Еталон</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>Одинарний</translation>
+    </message>
+    <message>
+      <source>Multi-scale (2× / 1× / ½×)</source>
+      <translation>Багатомасштабний (2× / 1× / ½×)</translation>
+    </message>
+    <message>
+      <source>Scale</source>
+      <translation>Масштаб</translation>
+    </message>
+    <message>
+      <source>Auto-crop edges</source>
+      <translation>Автообрізка країв</translation>
+    </message>
+    <message>
+      <source>Drizzle</source>
+      <translation>Drizzle</translation>
+    </message>
+    <message>
+      <source>What drizzle does, what it costs, and when it helps</source>
+      <translation>Що робить Drizzle, чого він вартує і коли допомагає</translation>
+    </message>
+    <message>
+      <source>Loading frames…</source>
+      <translation>Завантаження кадрів…</translation>
+    </message>
+    <message>
+      <source>Opening</source>
+      <translation>Відкриття (Opening)</translation>
+    </message>
+    <message>
+      <source>Loading frames… {0}/{1}</source>
+      <translation>Завантаження кадрів… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>unknown error</source>
+      <translation>невідома помилка</translation>
+    </message>
+    <message>
+      <source>Analyzing…</source>
+      <translation>Аналіз…</translation>
+    </message>
+    <message>
+      <source>Export Aligned SER</source>
+      <translation>Експортувати вирівняний SER</translation>
+    </message>
+    <message>
+      <source>All frames ({0})</source>
+      <translation>Усі кадри ({0})</translation>
+    </message>
+    <message>
+      <source>Write each frame with its measured field rotation undone.</source>
+      <translation>Записувати кожен кадр зі скасованим виміряним обертанням поля.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Скасувати</translation>
+    </message>
+    <message>
+      <source>Save Aligned SER</source>
+      <translation>Зберегти вирівняний SER</translation>
+    </message>
+    <message>
+      <source>Exporting aligned SER…</source>
+      <translation>Експорт вирівняного SER…</translation>
+    </message>
+    <message>
+      <source>Save Trimmed SER</source>
+      <translation>Зберегти обрізаний SER</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER…</source>
+      <translation>Експорт обрізаного SER…</translation>
+    </message>
+    <message>
+      <source>Exporting trimmed SER… {0}/{1}</source>
+      <translation>Експорт обрізаного SER… {0}/{1}</translation>
+    </message>
+    <message>
+      <source>Draw ROI</source>
+      <translation>Намалювати ROI</translation>
+    </message>
+    <message>
+      <source>Click, then drag a box on the view around the target. Only that region is analyzed and stacked: faster, and other bright objects stay out of the tracking. Esc cancels.</source>
+      <translation>Клацніть, потім виділіть на перегляді рамку навколо об'єкта. Аналізується й складається лише ця область: швидше, і інші яскраві об'єкти не потрапляють у стеження. Esc скасовує.</translation>
+    </message>
+    <message>
+      <source>Remove the ROI: the whole frame is used again.</source>
+      <translation>Прибрати ROI: знову використовується весь кадр.</translation>
+    </message>
+    <message>
+      <source>Remove the surface anchor.</source>
+      <translation>Прибрати якір поверхні.</translation>
+    </message>
+    <message>
+      <source>ROI: whole frame</source>
+      <translation>ROI: весь кадр</translation>
+    </message>
+    <message>
+      <source>ROI: {0}×{1} at ({2}, {3})</source>
+      <translation>ROI: {0}×{1} у ({2}, {3})</translation>
+    </message>
+    <message>
+      <source>Drag a box on the view to set the ROI. Esc cancels.</source>
+      <translation>Виділіть на перегляді рамку, щоб задати ROI. Esc скасовує.</translation>
+    </message>
+    <message>
+      <source>Drag a box around a sharp, high-contrast feature for the surface anchor. Esc cancels.</source>
+      <translation>Виділіть рамку навколо чіткої контрастної деталі для якоря поверхні. Esc скасовує.</translation>
+    </message>
+    <message>
+      <source>Surface tracking follows a patch you mark: click Draw Anchor, then drag a box on the view around a crater rim or another sharp feature.</source>
+      <translation>Стеження за поверхнею відстежує ділянку, яку ви позначаєте: натисніть «Намалювати якір», потім виділіть на перегляді рамку навколо краю кратера чи іншої чіткої деталі.</translation>
+    </message>
+    <message>
+      <source>The anchor must lie inside the green ROI box. Draw it again inside the box, or clear the ROI.</source>
+      <translation>Якір має бути всередині зеленої рамки ROI. Намалюйте його знову всередині рамки або приберіть ROI.</translation>
+    </message>
+    <message>
+      <source>No planet was found above the threshold. Lower the Threshold, or draw the ROI yourself with Draw ROI.</source>
+      <translation>Не знайдено планети вище порогу. Зменште «Поріг» або намалюйте ROI самі кнопкою «Намалювати ROI».</translation>
+    </message>
+    <message>
+      <source>A run is going: this opens once it has finished.</source>
+      <translation>Триває запуск: це відкриється, щойно він завершиться.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: it places the alignment points on its reference image.</source>
+      <translation>Спершу запустіть «Аналізувати»: він розміщує точки вирівнювання на своєму еталонному зображенні.</translation>
+    </message>
+    <message>
+      <source>Run Analyze first: Blink shows the frames it ranked, best first.</source>
+      <translation>Спершу запустіть «Аналізувати»: «Миготіння» показує впорядковані ним кадри, найкращі першими.</translation>
+    </message>
+    <message>
+      <source>Run Stack first: Result shows the stack.</source>
+      <translation>Спершу запустіть «Скласти»: «Результат» показує стек.</translation>
     </message>
   </context>
 </TS>

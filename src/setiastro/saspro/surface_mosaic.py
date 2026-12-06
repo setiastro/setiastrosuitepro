@@ -629,8 +629,13 @@ def _refine_pair(ti: Tile, tj: Tile, coarse: PairMatch, cfg: SurfaceMosaicConfig
     bi = _bandpass(ci)
     bj = _bandpass(cj)
 
-    # subpixel translation residual: shift cj by (sdx,sdy) to match ci
-    sdx, sdy, resp = _phase_corr_shift(bi, bj)
+    # subpixel translation residual: shift cj by (sdx,sdy) to match ci.
+    # phaseCorrelate gives how far cj's content MOVED relative to ci, so the
+    # aligning shift is its negation (until 2026-12-06 the raw value was used:
+    # the SSD polish below had to undo a doubled error, and without it the
+    # refine made the offset worse).
+    pdx, pdy, resp = _phase_corr_shift(bi, bj)
+    sdx, sdy = -float(pdx), -float(pdy)
 
     # polish with gradient-SSD
     try:
@@ -649,9 +654,11 @@ def _refine_pair(ti: Tile, tj: Tile, coarse: PairMatch, cfg: SurfaceMosaicConfig
         except Exception:
             pass
 
-    # residual adds to the coarse relative translation (j relative to i)
-    dx = float(coarse.dx + sdx)
-    dy = float(coarse.dy + sdy)
+    # The residual is measured on the overlap cut at the WHOLE-pixel offset
+    # (rdx, rdy), so it adds to that, not to the unrounded coarse estimate
+    # (which cost up to 0.5 px per axis until 2026-12-06).
+    dx = float(rdx + sdx)
+    dy = float(rdy + sdy)
     conf = float(np.clip(0.5 * resp + 0.5 * sconf, 0.0, 1.0))
     # weight blends inlier count with overlap area and correlation confidence
     weight = float(coarse.weight * (0.5 + 0.5 * conf) * (1.0 + math.log1p(ow * oh) / 20.0))
@@ -753,8 +760,9 @@ def _match_pair_corrsearch(ti: Tile, tj: Tile, cfg: SurfaceMosaicConfig) -> Opti
 
     cands: List[Tuple[float, float]] = []
     try:
+        # content move of j relative to i; j sits at minus that (i = j + d)
         dx, dy, _resp = _phase_corr_shift(bi, bj)
-        cands.append((float(dx), float(dy)))
+        cands.append((-float(dx), -float(dy)))
     except Exception:
         pass
 
@@ -2402,6 +2410,9 @@ if _HAVE_QT:
                 "Tick the box beside each panel to include. The first ticked row is the "
                 "anchor the others are placed against. Drop files or a folder anywhere on "
                 "this window to add them."))
+            # a view dragged by its ⧉ tab onto the list ticks that view's row
+            from setiastro.saspro.view_drop import install_view_drop
+            install_view_drop(self.view_list, self._add_dropped_view)
             left.addWidget(self.view_list, 1)
 
             btn_row = QHBoxLayout()
@@ -2600,6 +2611,37 @@ if _HAVE_QT:
             self.view_list.blockSignals(False)
             self._update_count_status()
             self._update_selectall_label()
+
+        def _view_row_for(self, dv):
+            """The list row of the subwindow a dropped view belongs to, or None."""
+            from setiastro.saspro.headless_utils import unwrap_docproxy
+            for it, src in self._rows():
+                if not src or src[0] != "view":
+                    continue
+                try:
+                    view = src[1].widget()
+                except Exception:                  # the subwindow was closed
+                    continue
+                if dv.view is not None:
+                    if view is dv.view:
+                        return it
+                elif unwrap_docproxy(getattr(view, "document", None)) is dv.base:
+                    return it
+            return None
+
+        def _add_dropped_view(self, dv):
+            """A view dragged by its ⧉ tab onto the tile list: its row is ticked,
+            as a click on its box would (after Refresh views if it isn't listed)."""
+            it = self._view_row_for(dv)
+            if it is None:
+                self.refresh_views()
+                it = self._view_row_for(dv)
+            if it is None:
+                point_at(self.view_list, QCoreApplication.translate(
+                    "ViewDrop", "{0} is not one of the choices here.").format(dv.display_name()))
+                return
+            it.setCheckState(Qt.CheckState.Checked)
+            self.view_list.scrollToItem(it)
 
         # ---- files ----
         def _pick_files(self):

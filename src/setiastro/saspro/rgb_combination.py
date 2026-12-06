@@ -19,6 +19,7 @@ from setiastro.saspro.help_support import make_help_button
 from setiastro.saspro.widgets.factory_reset import (
     make_reset_button, snapshot_controls, restore_controls)
 from setiastro.saspro.widgets.guide_hint import point_at
+from setiastro.saspro.view_drop import install_combo_view_drop
 from setiastro.saspro.widgets.action_prompt import Action, ask_action
 
 # Luminance machinery is shared with the standalone Recombine Luminance tool,
@@ -334,6 +335,9 @@ class RGBCombinationDialogPro(QDialog):
             lab = vf.labelForField(cmb)
             if lab is not None:
                 lab.setToolTip(tip)
+        # an image's ⧉ tab dropped on a list picks that image there
+        for cmb in (self.cmb_l, self.cmb_r, self.cmb_g, self.cmb_b):
+            install_combo_view_drop(cmb, repopulate=self._refresh_views)
 
         # ── luminance section
         lum_box = self._build_luminance_box()

@@ -68,7 +68,7 @@
 
 <ol>
   <li><b>Plate solve first.</b> The image must have a WCS with SIP terms. Run the SASpro Plate Solver: there is no SIP switch to set, because the built-in Gaia solver fits SIP terms by itself whenever it matches enough stars (20 or more), and Astrometry.net solutions carry them too. The info readout (step 3) says whether this image got them. Without a WCS, there's nothing to invert; without SIP, there's nothing to remove.</li>
-  <li><b>Open the Unwarp dialog.</b> The active image is selected automatically. If you have multiple images open, pick the right one from the Source dropdown. The list and the readout follow images you open, close or plate solve while the dialog is open.</li>
+  <li><b>Open the Unwarp dialog.</b> The active image is selected automatically. If you have multiple images open, pick the right one from the Source dropdown, or drag an image's &#x29C9; tab onto the dropdown to choose it. The list and the readout follow images you open, close or plate solve while the dialog is open.</li>
   <li><b>Check the detected solution</b> in the info readout — SIP order, pixel scale, input and output dimensions, and growth factor.</li>
   <li><b>Choose interpolation</b> — Bicubic (default, best quality), Bilinear (faster), or Nearest (for mask-like data where interpolation would be wrong).</li>
   <li><b>Decide on canvas expansion</b> — leave on by default. Turn off only if you absolutely need the output to be the same size as the input and accept that distortion-corrected corners may fall outside the frame.</li>

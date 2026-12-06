@@ -996,23 +996,24 @@ def _coarse_surface_anchor_track(
     return dx, dy, conf, ok
 
 
-def _shift_image(img01: np.ndarray, dx: float, dy: float) -> np.ndarray:
+def _shift_image(img01: np.ndarray, dx: float, dy: float, *, fill: Optional[float] = None) -> np.ndarray:
     """
     Shift image by (dx,dy) in pixel units. Positive dx shifts right, positive dy shifts down.
     Uses cv2.warpAffine if available; else nearest-ish roll (wrap) fallback.
+    ``fill=None`` repeats the edge pixels into the uncovered border (what the
+    alignment measurements want); a number fills it with that value instead.
     """
     if abs(dx) < 1e-6 and abs(dy) < 1e-6:
         return img01
 
     if cv2 is not None:
-        # border replicate is usually better than constant black for planetary
         h, w = img01.shape[:2]
         M = np.array([[1.0, 0.0, dx],
                       [0.0, 1.0, dy]], dtype=np.float32)
-        if img01.ndim == 2:
+        if fill is None:
             return cv2.warpAffine(img01, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        else:
-            return cv2.warpAffine(img01, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        return cv2.warpAffine(img01, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT,
+                              borderValue=float(fill))
     # very rough fallback (wraps!)
     rx = int(round(dx))
     ry = int(round(dy))
@@ -1096,8 +1097,10 @@ def _downsample_mono01(img01: np.ndarray, max_dim: int = 512) -> np.ndarray:
 
 def _phase_corr_shift(ref_m: np.ndarray, cur_m: np.ndarray) -> tuple[float, float, float]:
     """
-    Returns (dx, dy, response) such that shifting cur by (dx,dy) aligns to ref.
-    Uses cv2.phaseCorrelate if available.
+    Returns (dx, dy, response) as cv2.phaseCorrelate gives them: how far cur's
+    content MOVED relative to ref (cur = ref shifted right by dx gives +dx), so
+    shifting cur by (-dx, -dy) aligns it. Unwindowed; for AP patches use
+    _ap_patch_shift, which returns the aligning shift without the bias.
     """
     if cv2 is None:
         return 0.0, 0.0, 1.0
@@ -1587,6 +1590,419 @@ def auto_crop_log_line(diag) -> str:
     return str(diag.get("auto_crop_note") or "")
 
 
+# ---------------------------------------------------------------------------
+# Planetary derotation: undo the planet's own spin during the capture
+# ---------------------------------------------------------------------------
+# Saturn's outer A-ring radius over its equatorial radius. The disk auto-fit
+# measures a ringed Saturn's rings; the globe is this much smaller.
+_SATURN_RING_TO_GLOBE = 136775.0 / 60268.0
+
+
+@dataclass
+class DerotationPlan:
+    """
+    How each frame is turned back to one instant before it is stacked.
+
+    ``cx, cy, r`` is the disk in the ALIGNED frame (ROI pixels, after the global
+    shift). ``axis_pa_deg`` / ``axis_tilt`` follow the Set disk dialog's
+    ellipse: its long axis lies along the equator (PA, clockwise from +x on
+    screen), and its b/a is sin|sub-observer latitude| (0 = equator seen edge
+    on). ``dlon_rad[i]`` is frame i's longitude turn back to the reference
+    instant: a positive rate moves features along the ellipse's long axis
+    toward +x at PA 0 (north up, east left, as Jupiter crosses the sky).
+    """
+    cx: float
+    cy: float
+    r: float
+    axis_pa_deg: float
+    axis_tilt: float
+    dlon_rad: np.ndarray
+    epoch_frame: int
+    epoch_time: Optional[float]
+    notes: list
+
+    @property
+    def pole_angle_rad(self) -> float:
+        # derotate.py turns image coordinates by +angle into its axis-up frame;
+        # the dialog draws its ellipse turned by +PA, so the two meet at -PA.
+        return float(np.deg2rad(-float(self.axis_pa_deg)))
+
+    @property
+    def subobs_lat_rad(self) -> float:
+        # The end of the axis that is UP at PA 0 leans toward the viewer
+        # (derotate.py counts latitude downward, hence the minus).
+        return -float(np.arcsin(np.clip(float(self.axis_tilt), 0.0, 1.0)))
+
+    def precompute(self, h: int, w: int):
+        return _build_lonlat_grids(int(h), int(w), self.cx, self.cy, self.r,
+                                   self.pole_angle_rad, self.subobs_lat_rad)
+
+    def apply(self, img: np.ndarray, i: int, precomp) -> np.ndarray:
+        d = float(self.dlon_rad[int(i)])
+        if abs(d) < 1e-9:
+            return img
+        return derotate_stack_lonshift(
+            img, cx=self.cx, cy=self.cy, r=self.r, dlon_rad=d,
+            pole_angle_rad=self.pole_angle_rad, subobs_lat_rad=self.subobs_lat_rad,
+            precomp=precomp, keep_outside=True,
+        )
+
+
+def auto_derotation_disk(ref_img: np.ndarray, *, planet: str = ""):
+    """
+    Disk of the planet in a reference image, for derotation when the user has
+    not set one: ``(cx, cy, r, axis_pa_deg, how)`` or None.
+
+    The limb ellipse gives the centre and radius; its long axis is the equator
+    on an oblate planet (Jupiter, Saturn), so the axis PA is taken from it only
+    when the disk is measurably flattened. For Saturn the fit spans the rings,
+    so the globe radius is the fitted one over the A-ring ratio.
+    """
+    try:
+        from setiastro.saspro.planetprojection import _auto_fit_planet_ellipse
+    except Exception:
+        return None
+    a = np.asarray(ref_img, dtype=np.float32)
+    rgb = np.dstack([a, a, a]) if a.ndim == 2 else a[..., :3]
+    try:
+        fit = _auto_fit_planet_ellipse(rgb)
+    except Exception:
+        fit = None
+    if fit is None:
+        return None
+    cx, cy, r, pa, ba = (float(v) for v in fit)
+    how = "fitted to the reference"
+    if "saturn" in str(planet).lower():
+        r /= _SATURN_RING_TO_GLOBE
+        how += ", globe = rings / %.2f" % _SATURN_RING_TO_GLOBE
+        axis_pa = pa                        # the rings lie in the equator plane
+    else:
+        axis_pa = pa if ba < 0.97 else 0.0  # a round limb says nothing about the axis
+    return cx, cy, r, axis_pa, how
+
+
+def measure_spin_direction(
+    src,
+    analysis: AnalyzeResult,
+    times: np.ndarray,
+    *,
+    rate_deg_per_min: float,
+    cx: float,
+    cy: float,
+    r: float,
+    user_pa: Optional[float] = None,
+    roi=None,
+    debayer: bool = True,
+    to_rgb: bool = False,
+    bayer_pattern: Optional[str] = None,
+    per_group: int = 8,
+):
+    """
+    Find the planet's spin axis and direction from the clip itself.
+
+    The best frames of the first and of the last third of the capture are
+    averaged (after the global alignment) into an early and a late image. The
+    early image is derotated forward by the known rate over the time between
+    them, for every candidate axis PA (0-360: the PA also carries the
+    direction), and the PA whose result matches the late image best wins.
+    With ``user_pa`` (Set disk) only PA and PA + 180 are tried: the axis is
+    the user's, the direction is measured.
+
+    Returns ``(pa_deg, ncc_without, ncc_with, drift_px)`` or None, where
+    ``drift_px`` is the drift at the disk centre between the two images; the
+    match scores are of fine detail on the inner disk.
+    """
+    if cv2 is None:
+        return None
+    n = int(analysis.frames_total)
+    order = np.asarray(analysis.order, dtype=np.int64)
+    failed = getattr(analysis, "align_failed", None)
+    if failed is not None and np.asarray(failed).shape == (n,):
+        order = order[~np.asarray(failed, dtype=bool)[order]]
+    if order.size < 4:
+        return None
+    # The best frames of the first and last third of the capture: the time
+    # spread is what makes the drift visible (the best frames overall can
+    # all sit in one stretch of good seeing).
+    lo, hi = np.quantile(times[order], [1.0 / 3.0, 2.0 / 3.0])
+    early = [int(i) for i in order if times[i] <= lo][:per_group]
+    late = [int(i) for i in order if times[i] >= hi][:per_group]
+    if not early or not late:
+        return None
+
+    shape = analysis.ref_image.shape
+    planet_c = (float(getattr(analysis, "ref_cx", cx)), float(getattr(analysis, "ref_cy", cy)))
+
+    def _mean_of(frames):
+        acc = None
+        for i in frames:
+            img = _get_frame(src, i, roi=roi, debayer=debayer, to_float01=True,
+                             force_rgb=bool(to_rgb), bayer_pattern=bayer_pattern).astype(np.float32, copy=False)
+            img = _conform_to_ref_shape(img, shape)
+            img = _shift_image(img, float(analysis.dx[i]), float(analysis.dy[i]))
+            ang = float(analysis.ang[i]) if getattr(analysis, "ang", None) is not None else 0.0
+            if abs(ang) > 1e-6:
+                img = _rotate_about(img, planet_c[0], planet_c[1], ang)
+            m = _to_mono01(img).astype(np.float32, copy=False)
+            acc = m.copy() if acc is None else acc + m
+        return acc / float(len(frames)), float(np.mean(times[frames]))
+
+    E, te = _mean_of(early)
+    L, tl = _mean_of(late)
+    rate = abs(float(rate_deg_per_min))
+    dlon = float(np.deg2rad(rate * (te - tl) / 60.0))        # E forward to L's instant
+    drift = abs(dlon) * float(r)
+
+    # Work at a scale where the disk is ~120 px across its radius: plenty for
+    # an axis, and the search stays quick on big ROIs.
+    s = min(1.0, 120.0 / max(1.0, float(r)))
+    if s < 1.0:
+        E = cv2.resize(E, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+        L = cv2.resize(L, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    scx, scy, sr = cx * s, cy * s, r * s
+    h, w = E.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    core = ((xx - scx) ** 2 + (yy - scy) ** 2) < (0.85 * sr) ** 2
+    if int(core.sum()) < 200:
+        return None
+
+    def _detail(m):
+        return cv2.GaussianBlur(m, (0, 0), 0.8) - cv2.GaussianBlur(m, (0, 0), 4.0)
+
+    dL = _detail(L)[core].astype(np.float64)
+    dL -= dL.mean()
+    nL = float(np.sqrt(np.sum(dL * dL))) + 1e-12
+
+    def _ncc(img):
+        d = _detail(img)[core].astype(np.float64)
+        d -= d.mean()
+        return float(np.sum(d * dL) / ((float(np.sqrt(np.sum(d * d))) + 1e-12) * nL))
+
+    def _score(pa):
+        plan = DerotationPlan(cx=scx, cy=scy, r=sr, axis_pa_deg=float(pa), axis_tilt=0.0,
+                              dlon_rad=np.array([dlon]), epoch_frame=0, epoch_time=None, notes=[])
+        return _ncc(plan.apply(E, 0, plan.precompute(h, w)))
+
+    ncc0 = _ncc(E)
+    if user_pa is not None:
+        cands = [float(user_pa), float(user_pa) + 180.0]
+        scores = [_score(p) for p in cands]
+        k = int(np.argmax(scores))
+        return cands[k] % 360.0, ncc0, scores[k], drift
+    best_pa, best = 0.0, -2.0
+    for step, span in ((15.0, None), (3.0, 15.0), (1.0, 3.0)):
+        if span is None:
+            grid = np.arange(0.0, 360.0, step)
+        else:
+            grid = np.arange(best_pa - span, best_pa + span + 1e-9, step)
+        for pa in grid:
+            sc = _score(pa)
+            if sc > best:
+                best, best_pa = sc, float(pa)
+    return best_pa % 360.0, ncc0, best, drift
+
+
+def plan_derotation(
+    src,
+    source_obj,
+    analysis: AnalyzeResult,
+    *,
+    deg_per_min: float,
+    center=None,
+    radius: Optional[float] = None,
+    axis_pa_deg: Optional[float] = None,
+    axis_tilt: Optional[float] = None,
+    center_planet: bool = False,
+    fallback_fps: float = 0.0,
+    planet: str = "",
+    roi=None,
+    debayer: bool = True,
+    to_rgb: bool = False,
+    bayer_pattern: Optional[str] = None,
+) -> tuple[Optional[DerotationPlan], list]:
+    """
+    Build the DerotationPlan for one clip, reading frame times from ``src``
+    (open). Returns ``(plan, notes)``; ``plan`` is None when derotation cannot
+    or need not run, and ``notes`` says why (English log lines).
+
+    ``center``/``radius``/``axis_*`` come from Set disk, in the REFERENCE
+    image's coordinates; missing ones are fitted to the reference. With
+    ``center_planet`` the stack puts the planet at the image centre, so the
+    disk moves there too.
+
+    The spin direction is measured from the clip (measure_spin_direction)
+    whenever the features drift far enough to see: it sets the axis when Set
+    disk did not, and always picks the direction (the rate's sign and the
+    camera's orientation and mirroring all fold into it). Too little drift to
+    measure means too little to matter; then the rate's own sign is used.
+    """
+    notes: list = []
+    rate = float(deg_per_min or 0.0)
+    if abs(rate) < 1e-12:
+        return None, ["Derotation skipped: the rotation rate is 0. Pick the planet or enter a rate."]
+    if str(getattr(analysis, "track_mode", "planetary")) != "planetary":
+        return None, ["Derotation skipped: it works with Planetary tracking only."]
+
+    from setiastro.saspro.planetary_metadata import frame_times
+    times, how_t, absolute = frame_times(src, source_obj, fallback_fps=float(fallback_fps or 0.0))
+    n = int(analysis.frames_total)
+    if times is None or len(times) != n:
+        return None, ["Derotation skipped: the clip has no frame times (no SER timestamps, no "
+                      "video frame rate). Enter the capture frame rate under Planet rotation."]
+
+    # The reference instant: the reference image is the best frame, or the
+    # mean of the N best ("Best stack (N)").
+    order = np.asarray(analysis.order, dtype=np.int64)
+    n_ref = 1 if str(getattr(analysis, "ref_mode", "best_frame")) == "best_frame" else \
+        max(1, int(getattr(analysis, "ref_count", 1) or 1))
+    ref_frames = order[:min(n_ref, order.size)]
+    t_ref = float(np.mean(times[ref_frames]))
+    epoch_frame = int(ref_frames[int(np.argmin(np.abs(times[ref_frames] - t_ref)))])
+
+    ref_img = np.asarray(analysis.ref_image)
+    H, W = ref_img.shape[:2]
+    how_d = "set by hand"
+    user_pa = axis_pa_deg
+    auto = None
+    if center is None or radius is None or axis_pa_deg is None:
+        auto = auto_derotation_disk(ref_img, planet=planet)
+    if center is None:
+        if auto is not None:
+            cx, cy = auto[0], auto[1]
+        elif float(getattr(analysis, "ref_cx", 0.0)) > 0.0:
+            cx, cy = float(analysis.ref_cx), float(analysis.ref_cy)
+        else:
+            cx, cy = W * 0.5, H * 0.5
+    else:
+        cx, cy = float(center[0]), float(center[1])
+    if radius is None:
+        r = auto[2] if auto is not None else 0.45 * min(H, W)
+        how_d = auto[4] if auto is not None else "a guess: no disk found in the reference; use Set disk…"
+    else:
+        r = float(radius)
+    if axis_pa_deg is None:
+        axis_pa_deg = auto[3] if auto is not None else 0.0
+    tilt = 0.0 if axis_tilt is None else float(np.clip(float(axis_tilt), 0.0, 1.0))
+
+    if center_planet and float(getattr(analysis, "ref_cx", 0.0)) > 0.0:
+        cx += W * 0.5 - float(analysis.ref_cx)
+        cy += H * 0.5 - float(analysis.ref_cy)
+    r = max(4.0, float(r))
+
+    notes.append(f"Derotation: {rate:+.5f}°/min, frame times from {how_t}; reference instant "
+                 f"near frame {epoch_frame}.")
+
+    # Which way do the features drift? Measured from the clip when it can be.
+    meas = None
+    try:
+        meas = measure_spin_direction(src, analysis, times, rate_deg_per_min=rate, cx=cx, cy=cy, r=r,
+                                      user_pa=user_pa, roi=roi, debayer=debayer, to_rgb=to_rgb,
+                                      bayer_pattern=bayer_pattern)
+    except Exception as e:
+        notes.append(f"Spin direction not measured: {e}")
+    if meas is not None and meas[3] >= 1.0 and meas[2] - meas[1] > 0.005:
+        pa_m, ncc0, ncc1, drift = meas
+        if user_pa is not None:
+            axis_pa_deg = pa_m
+            notes.append(f"Spin direction measured from the clip (axis as set by hand): match of the "
+                         f"early and late frames {ncc0:.3f} -> {ncc1:.3f} over {drift:.1f} px of drift.")
+        else:
+            axis_pa_deg = pa_m
+            how_d += "; axis measured from the clip"
+            notes.append(f"Spin axis and direction measured from the clip: features drift toward PA "
+                         f"{pa_m:.0f}°; match of the early and late frames {ncc0:.3f} -> {ncc1:.3f} over "
+                         f"{drift:.1f} px of drift.")
+            if drift < 6.0:
+                # synthetic sphere: ~12° off at 3 px of drift, tens of degrees
+                # with seeing; 1-8° from 8 px (2026-12-06)
+                notes.append(f"With only {drift:.1f} px of drift the measured axis is rough. If you know "
+                             f"the planet's axis, Set Disk… sets it by hand.")
+        rate = abs(rate)
+    elif meas is not None and meas[3] < 1.0:
+        notes.append(f"Spin direction: {meas[3]:.1f} px of drift between the early and late frames, "
+                     f"too little to measure (and to matter); using the axis below and the rate's sign.")
+    elif meas is not None:
+        notes.append(f"Spin direction: derotating did not improve the match of the early and late "
+                     f"frames ({meas[1]:.3f} -> {meas[2]:.3f}); using the axis below and the rate's "
+                     f"sign. Check the rate, or set the disk by hand.")
+    else:
+        notes.append("Spin direction not measured (too few good frames); using the axis below and "
+                     "the rate's sign.")
+
+    dlon = np.deg2rad(rate * (times - t_ref) / 60.0).astype(np.float64)
+    plan = DerotationPlan(cx=float(cx), cy=float(cy), r=r,
+                          axis_pa_deg=float(axis_pa_deg), axis_tilt=tilt, dlon_rad=dlon,
+                          epoch_frame=epoch_frame, epoch_time=(t_ref if absolute else None),
+                          notes=notes)
+    notes.append(f"Derotation disk: centre ({cx:.1f}, {cy:.1f}), radius {r:.1f} px ({how_d}); "
+                 f"axis PA {float(axis_pa_deg):.1f}°, tilt b/a {tilt:.2f}.")
+    return plan, notes
+
+
+def derotated_reference_mono(source_obj, analysis: AnalyzeResult, plan: Optional[DerotationPlan],
+                             precomp, *, roi=None, debayer: bool = True, to_rgb: bool = False,
+                             bayer_pattern: Optional[str] = None, planet_c=None) -> Optional[np.ndarray]:
+    """
+    A Best-N reference averaged again with each of its frames turned to the
+    reference instant first (mono, for the local AP measurements); None for a
+    one-frame reference or without a plan.
+
+    The N best frames can lie anywhere in the capture, and Jupiter turns 0.6°
+    of longitude a minute: frames three minutes apart differ by several px at
+    the disk centre, which blurs the plain mean the frames are then warped to.
+    Each frame gets the stack's own steps up to derotation: its measured
+    shift, its field rotation about the planet, then the turn. The frames are
+    plan_derotation's own reference frames, so their mean time is its instant.
+    """
+    if plan is None or str(getattr(analysis, "ref_mode", "")) != "best_stack":
+        return None
+    n_ref = int(getattr(analysis, "ref_count", 1) or 1)
+    if n_ref <= 1 or analysis.dx is None or analysis.dy is None:
+        return None
+    frames = np.asarray(analysis.order, dtype=np.int64)[:n_ref].tolist()
+    shape = analysis.ref_image.shape
+    if planet_c is None:
+        planet_c = (float(getattr(analysis, "ref_cx", shape[1] * 0.5)),
+                    float(getattr(analysis, "ref_cy", shape[0] * 0.5)))
+    ang = getattr(analysis, "ang", None)
+    src, owns = _ensure_source(source_obj, cache_items=0, flat=getattr(analysis, "flat", None))
+    acc = None
+    try:
+        for i in frames:
+            img = _get_frame(src, int(i), roi=roi, debayer=debayer, to_float01=True,
+                             force_rgb=bool(to_rgb), bayer_pattern=bayer_pattern).astype(np.float32, copy=False)
+            img = _conform_to_ref_shape(img, shape)
+            img = _shift_image(img, float(analysis.dx[int(i)]), float(analysis.dy[int(i)]))
+            a = float(ang[int(i)]) if ang is not None else 0.0
+            if abs(a) > 1e-6:
+                img = _rotate_about(img, float(planet_c[0]), float(planet_c[1]), a)
+            img = plan.apply(img, int(i), precomp)
+            m = _to_mono01(img).astype(np.float32, copy=False)
+            acc = m.copy() if acc is None else acc + m
+    finally:
+        if owns:
+            try:
+                src.close()
+            except Exception:
+                pass
+    return None if acc is None else (acc / float(len(frames))).astype(np.float32, copy=False)
+
+
+def derotation_kwargs(cfg) -> dict:
+    """stack_ser / export_aligned_ser keyword arguments for a SERStackConfig's
+    planet-rotation settings (the dialog and Batch Stack share this)."""
+    return dict(
+        derotate=bool(getattr(cfg, "derotate_enabled", False)),
+        derotate_deg_per_min=float(getattr(cfg, "derotate_deg_per_min", 0.0) or 0.0),
+        derotate_center=getattr(cfg, "derotate_center", None),
+        derotate_radius=getattr(cfg, "derotate_radius", None),
+        derotate_axis_pa_deg=getattr(cfg, "derotate_axis_pa_deg", None),
+        derotate_axis_tilt=getattr(cfg, "derotate_axis_tilt", None),
+        derotate_fps=float(getattr(cfg, "derotate_fps", 0.0) or 0.0),
+        derotate_planet=str(getattr(cfg, "derotate_planet", "") or ""),
+    )
+
+
 @_restores_cv2_threads
 def stack_ser(
     source: str | list[str] | PlanetaryFrameSource,
@@ -1609,15 +2025,27 @@ def stack_ser(
     drizzle_kernel: str = "gaussian",
     drizzle_sigma: float = 0.0,
     keep_mask=None,
-    planet_pole_pa_deg: float | None = None,
-    planet_axis_tilt_ba: float | None = None,
-    planet_rot_deg_per_frame: float | None = None,
     planet_cx: float | None = None,
     planet_cy: float | None = None,
-    planet_r: float | None = None,
     center_planet: bool = False,
     auto_crop: bool = False,
+    derotate: bool = False,
+    derotate_deg_per_min: float = 0.0,
+    derotate_center=None,
+    derotate_radius: float | None = None,
+    derotate_axis_pa_deg: float | None = None,
+    derotate_axis_tilt: float | None = None,
+    derotate_fps: float = 0.0,
+    derotate_planet: str = "",
 ) -> tuple[np.ndarray, dict]:
+    """
+    Stack the kept frames of an analysed clip.
+
+    Planet rotation (``derotate=True``, Planetary tracking): every frame is
+    turned back to the reference image's instant on a sphere before the local
+    AP warp; see plan_derotation for the disk and the frame times. The plan's
+    log lines come back in ``diag["derotation_notes"]``.
+    """
     source_obj = source
 
     # ---- Worker count ----
@@ -1639,27 +2067,12 @@ def stack_ser(
         analysis.ang = np.zeros((int(analysis.frames_total),), dtype=np.float32)
 
     ref_img = analysis.ref_image.astype(np.float32, copy=False)
-    planet_derotate = bool(getattr(analysis, "planet_derotate", False))
     flat = getattr(analysis, "flat", None)
-
-    # ---- Planetary derotation params ----
-    if planet_pole_pa_deg is None:
-        planet_pole_pa_deg = float(getattr(analysis, "planet_pole_pa_deg", 0.0))
-    if planet_axis_tilt_ba is None:
-        planet_axis_tilt_ba = float(getattr(analysis, "planet_axis_tilt_ba", 1.0))
-    if planet_rot_deg_per_frame is None:
-        planet_rot_deg_per_frame = float(getattr(analysis, "planet_rot_deg_per_frame", 0.0))
 
     if planet_cx is None:
         planet_cx = float(getattr(analysis, "ref_cx", ref_img.shape[1] * 0.5))
     if planet_cy is None:
         planet_cy = float(getattr(analysis, "ref_cy", ref_img.shape[0] * 0.5))
-    if planet_r is None:
-        planet_r = float(min(ref_img.shape[0], ref_img.shape[1]) * 0.45)
-
-    ba = float(np.clip(float(planet_axis_tilt_ba), 0.0, 1.0))
-    subobs_lat_rad = float(np.arccos(ba)) if ba > 1e-8 else float(np.pi * 0.5)
-    pole_angle_rad = float(np.deg2rad(float(planet_pole_pa_deg)))
 
     drizzle_scale = float(drizzle_scale)
     drizzle_on = drizzle_scale > 1.0001
@@ -1706,7 +2119,6 @@ def stack_ser(
         ap_centers_all = np.asarray(analysis.ap_centers, np.int32)
         ap_size = int(getattr(analysis, "ap_size", 64) or 64)
         use_multiscale = bool(getattr(analysis, "ap_multiscale", False))
-        derot_ref_i = int(keep_idx[0])
         first = _get_frame(
             src0, int(keep_idx[0]),
             roi=roi, debayer=debayer, to_float01=True,
@@ -1715,18 +2127,39 @@ def stack_ser(
         )
         acc_shape = first.shape
 
+        # Planet rotation: the plan reads the frame times while the source is open.
+        derot_plan: Optional[DerotationPlan] = None
+        derot_notes: list = []
+        if derotate:
+            try:
+                derot_plan, derot_notes = plan_derotation(
+                    src0, source_obj, analysis,
+                    deg_per_min=derotate_deg_per_min,
+                    center=derotate_center, radius=derotate_radius,
+                    axis_pa_deg=derotate_axis_pa_deg, axis_tilt=derotate_axis_tilt,
+                    center_planet=center_planet, fallback_fps=derotate_fps,
+                    planet=derotate_planet,
+                    roi=roi, debayer=debayer, to_rgb=bool(to_rgb), bayer_pattern=bayer_pattern,
+                )
+            except Exception as e:
+                derot_plan, derot_notes = None, [f"Derotation skipped: {e}"]
+            if derot_plan is not None:
+                turn = np.rad2deg(np.abs(derot_plan.dlon_rad[keep_idx]))
+                derot_notes.append(
+                    f"Derotation over the {int(keep_idx.size)} kept frames: up to {float(turn.max()):.2f}° "
+                    f"of longitude, {float(turn.max()) * np.pi / 180.0 * derot_plan.r:.1f} px at the "
+                    f"disk centre.")
+
         # Capture metadata (times, observer, target) for the result's header
-        # and WinJUPOS name, read while the source is open. Derotation warps
-        # every frame to derot_ref_i's instant, so that is the stack's epoch;
-        # the condition mirrors the derotation branch in _warp_chunk.
-        _derotated = bool(track_mode == "planetary" and planet_derotate
-                          and abs(float(planet_rot_deg_per_frame)) > 1e-12)
+        # and WinJUPOS name, read while the source is open. Derotation turns
+        # every frame to the reference instant, so that is the stack's epoch.
         try:
             from setiastro.saspro.planetary_metadata import collect_observation
             observation = collect_observation(
                 src0, source_obj, keep_idx,
                 weights=_weight_for,
-                epoch_frame=(derot_ref_i if _derotated else None),
+                epoch_frame=(derot_plan.epoch_frame if derot_plan is not None else None),
+                epoch_time=(derot_plan.epoch_time if derot_plan is not None else None),
             )
         except Exception as e:
             observation = {"notes": [f"Capture metadata unavailable: {e}"]}
@@ -1832,7 +2265,29 @@ def stack_ser(
         _crop_pre = _auto_crop_rect(_crop_H, _crop_W, *_crop_g, *_crop_rc,
                                     disp_dx=_crop_disp[0], disp_dy=_crop_disp[1])
 
+    # Derotation's longitude/latitude grids depend only on the frame size: once.
+    derot_pre = derot_plan.precompute(ref_img.shape[0], ref_img.shape[1]) if derot_plan is not None else None
+
+    # A Best-N reference is the mean of frames from different instants: turn
+    # them to the reference instant too before the frames are warped to it.
+    if derot_plan is not None:
+        try:
+            ref_rot = derotated_reference_mono(
+                source_obj, analysis, derot_plan, derot_pre, roi=roi, debayer=debayer,
+                to_rgb=bool(to_rgb), bayer_pattern=bayer_pattern, planet_c=(planet_cx, planet_cy))
+            if ref_rot is not None:
+                ref_m = ref_rot
+                derot_notes.append(f"Reference: its {int(analysis.ref_count)} best frames averaged again, "
+                                   f"each turned to the reference instant first.")
+        except Exception as e:
+            derot_notes.append(f"Reference not re-averaged with derotation: {e}")
+
     # ---- Worker: aligns + warps, returns list of (warped, frac_dx, frac_dy) ----
+    # Drizzle: the global shift is applied in whole pixels only and its
+    # sub-pixel part (frac) goes into the drop position, so each frame's real
+    # sampling phase is kept instead of being interpolated away. The local AP
+    # field then corrects only what is left beyond that frac. Without drizzle
+    # the full shift is resampled and frac is unused.
     def _warp_chunk(chunk: list[int]) -> list[tuple[np.ndarray, float, float]]:
         src, owns = _ensure_source(source_obj, cache_items=0, flat=flat)
         results: list[tuple[np.ndarray, float, float]] = []
@@ -1844,12 +2299,23 @@ def stack_ser(
                     bayer_pattern=bayer_pattern
                 ).astype(np.float32, copy=False)
                 img = _conform_to_ref_shape(img, ref_img.shape)
+                cov = _Coverage(img.shape[0], img.shape[1])
 
                 gdx = float(analysis.dx[int(i)]) if analysis.dx is not None else 0.0
                 gdy = float(analysis.dy[int(i)]) if analysis.dy is not None else 0.0
 
-                # Global translation first
-                warped_g = _shift_image(img, gdx, gdy)
+                # Global translation first (whole pixels when drizzling, see above)
+                if drizzle_on:
+                    idx_ = float(round(gdx))
+                    idy_ = float(round(gdy))
+                    frac_dx = gdx - idx_
+                    frac_dy = gdy - idy_
+                    warped_g = _shift_image(img, idx_, idy_)
+                    cov.shift(idx_, idy_)
+                else:
+                    frac_dx = frac_dy = 0.0
+                    warped_g = _shift_image(img, gdx, gdy)
+                    cov.shift(gdx, gdy)
                 # Field rotation correction (about centroid for planetary,
                 # surface anchor center for surface)
                 ang_i = float(analysis.ang[int(i)]) if (
@@ -1871,28 +2337,14 @@ def stack_ser(
                             rot_cx = _surface_rot_cx
                             rot_cy = _surface_rot_cy
                     warped_g = _rotate_about(warped_g, rot_cx, rot_cy, ang_i)
-                # Planetary derotation (before local warp)
-                if track_mode == "planetary" and planet_derotate and abs(planet_rot_deg_per_frame) > 1e-12:
-                    dframes = float(int(i) - int(derot_ref_i))
-                    dlon_rad = float(np.deg2rad(planet_rot_deg_per_frame * dframes))
-
-                    if not hasattr(_warp_chunk, "_derot_precomp"):
-                        _warp_chunk._derot_precomp = None
-                    if _warp_chunk._derot_precomp is None:
-                        Hh, Ww = warped_g.shape[:2]
-                        _warp_chunk._derot_precomp = _build_lonlat_grids(
-                            Hh, Ww, planet_cx, planet_cy, planet_r,
-                            pole_angle_rad, subobs_lat_rad,
-                        )
-                    warped_g = derotate_stack_lonshift(
-                        warped_g,
-                        cx=planet_cx, cy=planet_cy, r=planet_r,
-                        dlon_rad=dlon_rad,
-                        pole_angle_rad=pole_angle_rad,
-                        subobs_lat_rad=subobs_lat_rad,
-                        border_value=0.0,
-                        precomp=_warp_chunk._derot_precomp,
-                    )
+                    cov.rotate(rot_cx, rot_cy, ang_i)
+                # Planet rotation: turn the frame back to the reference instant
+                # (before the local warp, which then sees only seeing). When
+                # drizzling the frame is still frac off; at most 0.5 px of
+                # centre error moves the turn by ~dlon * 0.5 px: nothing.
+                if derot_plan is not None:
+                    warped_g = derot_plan.apply(warped_g, int(i), derot_pre)
+                    cov.derotate(derot_plan, int(i), derot_pre)
 
                 # ── Atmospheric dispersion correction ─────────────────────
                 # Apply per-channel (R/G/B) prismatic shift so all channels
@@ -1914,6 +2366,7 @@ def stack_ser(
                                 float(cdy[c_idx]),
                             )
                     warped_g = corrected
+                    cov.disperse(cdx, cdy)
 
                 # ---- Local AP warp — always, for both planetary and surface ----
                 # After global translation (and derotation if planetary), compute
@@ -1921,6 +2374,11 @@ def stack_ser(
                 # This corrects differential seeing across the disc/surface.
                 if cv2 is not None and ap_centers_all is not None and len(ap_centers_all) > 0:
                     cur_m_g = _to_mono01(warped_g).astype(np.float32, copy=False)
+                    if drizzle_on and (frac_dx or frac_dy):
+                        # Measure the local residuals on a copy moved by the frac
+                        # (measuring only): the field must hold seeing alone, the
+                        # drop position adds the frac.
+                        cur_m_g = _shift_image(cur_m_g, frac_dx, frac_dy)
 
                     if use_multiscale:
                         # Compute per-AP shifts at multiple scales and combine
@@ -1965,7 +2423,9 @@ def stack_ser(
                             grid=32, power=2.0, conf_floor=0.15,
                             radius=float(ap_size) * 3.0,
                         )
-                        warped = _warp_by_dense_field(warped_g, dx_field, dy_field)
+                        maps = _dense_field_maps(dx_field, dy_field)
+                        warped = _warp_by_dense_field(warped_g, dx_field, dy_field, maps=maps)
+                        cov.remap(*maps)
                         if _crop_pre is not None:
                             # How far inward each side samples (left, right, top, bottom)
                             ex0, ey0, ex1, ey1 = _crop_pre
@@ -1980,16 +2440,12 @@ def stack_ser(
                 else:
                     warped = warped_g
 
-                frac_dx = float(gdx) - round(float(gdx))
-                frac_dy = float(gdy) - round(float(gdy))
-
-                if track_mode == "surface" or (drizzle_on and center_planet):
-                    rng = np.random.default_rng(seed=int(i))
-                    dither = rng.uniform(-0.45, 0.45, size=2)
-                    frac_dx += float(dither[0])
-                    frac_dy += float(dither[1])
-
-                results.append((warped, frac_dx, frac_dy, int(i)))
+                valid = cov.valid()
+                if track_mode == "off":
+                    nz = _nonzero_mask(img)
+                    if nz is not None:
+                        valid = nz if valid is None else (valid & nz)
+                results.append((warped, float(frac_dx), float(frac_dy), int(i), valid))
 
         finally:
             if owns:
@@ -2011,8 +2467,13 @@ def stack_ser(
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futs = [ex.submit(_warp_chunk, c) for c in chunks if c]
             for fut in as_completed(futs):
-                for warped, frac_dx, frac_dy, frame_idx in fut.result():
+                for warped, frac_dx, frac_dy, frame_idx, valid in fut.result():
                     w = _weight_for.get(int(frame_idx), 1.0)
+                    if valid is not None:
+                        # 0.0 = no data: the deposit skips it, so the
+                        # uncovered edge gets no drops and stays black
+                        warped = np.where(valid if warped.ndim == 2 else valid[..., None],
+                                          warped, np.float32(0.0))
  
                     T_frame = np.zeros((2, 3), dtype=np.float32)
                     T_frame[0, 0] = 1.0
@@ -2056,19 +2517,28 @@ def stack_ser(
         out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
     else:
-        # Non-drizzle: parallel warp + quality-weighted serial accumulate
+        # Non-drizzle: parallel warp + quality-weighted serial accumulate.
+        # Each pixel is divided by the weight of the frames that cover it
+        # (_Coverage); a pixel no frame covers stays 0.0, black.
         acc_total  = np.zeros(acc_shape, dtype=np.float32)
-        wacc_total = 0.0
- 
+        wpix_total = np.zeros(tuple(acc_shape[:2]), dtype=np.float32)
+
         with ThreadPoolExecutor(max_workers=workers) as ex:
             futs = [ex.submit(_warp_chunk, c) for c in chunks if c]
             for fut in as_completed(futs):
-                for warped, _fdx, _fdy, frame_idx in fut.result():
-                    w = _weight_for.get(int(frame_idx), 1.0)
-                    acc_total  += warped * w
-                    wacc_total += w
- 
-        out = np.clip(acc_total / max(1e-6, wacc_total), 0.0, 1.0).astype(np.float32, copy=False)
+                for warped, _fdx, _fdy, frame_idx, valid in fut.result():
+                    w = float(_weight_for.get(int(frame_idx), 1.0))
+                    if valid is None:
+                        acc_total  += warped * w
+                        wpix_total += w
+                    else:
+                        wv = valid.astype(np.float32) * np.float32(w)
+                        acc_total  += warped * (wv if warped.ndim == 2 else wv[..., None])
+                        wpix_total += wv
+
+        den = wpix_total if len(acc_shape) == 2 else wpix_total[..., None]
+        out = np.divide(acc_total, den, out=np.zeros_like(acc_total), where=den > 1e-12)
+        out = np.clip(out, 0.0, 1.0).astype(np.float32, copy=False)
 
     # ---- Auto-crop ----
     auto_crop_box = None
@@ -2082,9 +2552,9 @@ def stack_ser(
                                    disp_dx=_crop_disp[0], disp_dy=_crop_disp[1], margins=_edges)
         if rect is not None and drizzle_on:
             # Input column x drops at (x + t) * scale, |t| <= the sub-pixel
-            # part of its shift (+ the dither), and the drop reaches r output
-            # pixels: keep only output pixels no fill-border column reaches.
-            t = 0.5 + (0.45 if (track_mode == "surface" or center_planet) else 0.0)
+            # part of its shift, and the drop reaches r output pixels: keep
+            # only output pixels no fill-border column reaches.
+            t = 0.5
             r = int(np.ceil(3.0 * max(drizzle_sigma_eff * drizzle_scale, 1e-6)))
             s = float(drizzle_scale)
             x0, y0, x1, y1 = rect
@@ -2119,6 +2589,8 @@ def stack_ser(
         "observation": observation,
         "auto_crop": auto_crop_box,
         "auto_crop_note": auto_crop_note,
+        "derotated": derot_plan is not None,
+        "derotation_notes": list(derot_notes),
     }
     return out, diag
 
@@ -2132,11 +2604,16 @@ def _build_reference(
     ref_mode: str,
     ref_count: int,
     bayer_pattern=None,
+    align=None,
 ) -> np.ndarray:
     """
     ref_mode:
       - "best_frame": return best single frame
-      - "best_stack": return mean of best ref_count frames
+      - "best_stack": return mean of best ref_count frames, each first aligned
+        to the best one by ``align(frame, best) -> frame`` when given
+        (Planetary tracking). Without it they are averaged as they are, which
+        only suits a clip that is already aligned (Tracking Off); until
+        2026-12-06 a planetary Best-N reference was such an unaligned mean.
     """
     best_idx = int(order[0])
     f0 = _get_frame(src, best_idx, roi=roi, debayer=debayer, to_float01=True, force_rgb=bool(to_rgb), bayer_pattern=bayer_pattern)
@@ -2149,6 +2626,8 @@ def _build_reference(
         idx = int(order[j])
         fr = _get_frame(src, idx, roi=roi, debayer=debayer, to_float01=True, force_rgb=bool(to_rgb), bayer_pattern=bayer_pattern)
         fr = _conform_to_ref_shape(fr, f0.shape)
+        if align is not None and j > 0:
+            fr = align(fr, f0)
         acc += fr.astype(np.float32, copy=False)
     ref = acc / float(k)
     return np.clip(ref, 0.0, 1.0).astype(np.float32, copy=False)
@@ -2317,9 +2796,9 @@ def analyze_ser(
     to_rgb: bool = False,
     smooth_sigma: float = 1.5,
     thresh_pct: float = 92.0,
-    ref_mode: str = "best_frame",
+    ref_mode: str = "best_stack",
     bayer_pattern: Optional[str] = None,
-    ref_count: int = 5,
+    ref_count: int = 10,
     max_dim: int = 512,
     progress_cb=None,
     workers: Optional[int] = None,
@@ -2449,6 +2928,32 @@ def analyze_ser(
     ref_count = int(max(1, min(int(ref_count), n)))
     ref_mode = "best_stack" if ref_mode == "best_stack" else "best_frame"
 
+    # Planetary: the tracker that aligns the frames also aligns the Best-N
+    # reference's frames to the best one (centroid, then the SSD polish, as
+    # the shift pass below does for every frame).
+    tracker = None
+    align_ref = None
+    if cfg.track_mode == "planetary":
+        tracker = PlanetaryTracker(
+            smooth_sigma=float(getattr(cfg, "planet_smooth_sigma", 1.5)),
+            simple_thresh=float(getattr(cfg, "planet_simple_thresh", 0.5)),
+        )
+        _best = {}
+
+        def _align_ref(fr, f0):
+            if _best.get("id") != id(f0):
+                bcx, bcy, _bc = tracker.compute_center(f0)
+                _best.update(id=id(f0), c=(bcx, bcy), m=_to_mono01(f0).astype(np.float32, copy=False))
+            adx, ady, _acf = tracker.shift_to_ref(fr, _best["c"])
+            rdx_, rdy_, _c = _refine_shift_ssd(
+                _best["m"], _to_mono01(fr).astype(np.float32, copy=False), adx, ady,
+                radius=5, crop=0.80, bruteforce=bool(getattr(cfg, "ssd_refine_bruteforce", False)))
+            adx += rdx_
+            ady += rdy_
+            return _shift_image(fr, float(adx), float(ady))
+
+        align_ref = _align_ref
+
     src_ref, owns_ref = _ensure_source(source_obj, cache_items=2, flat=flat)
     if progress_cb:
         progress_cb(0, n, f"Building reference ({ref_mode}, N={ref_count})…")
@@ -2463,13 +2968,34 @@ def analyze_ser(
             ref_img = _build_reference(src_ref, order=order, roi=roi_used,
                                        debayer=debayer, to_rgb=to_rgb,
                                        ref_mode=ref_mode, ref_count=ref_count,
-                                       bayer_pattern=bpat).astype(np.float32, copy=False)
+                                       bayer_pattern=bpat, align=align_ref).astype(np.float32, copy=False)
     finally:
         if owns_ref:
             try:
                 src_ref.close()
             except Exception:
                 pass
+
+    # Planetary: the planet's centre on the reference. With "Center the planet
+    # in the output" every frame's planet goes to the image centre, so the
+    # reference goes there too, BEFORE the alignment points are placed on it:
+    # the SSD polish, field rotation, dispersion, the local AP warp and the
+    # derotation disk all measure against it. (Until 2026-12-06 it stayed
+    # where it was, and those pulled the centred frames back toward it.)
+    ref_cx = ref_cy = 0.0
+    if tracker is not None:
+        ref_cx, ref_cy, ref_cc = tracker.compute_center(ref_img)
+        if ref_cc <= 0.0:
+            ref_cx = float(ref_img.shape[1] * 0.5)
+            ref_cy = float(ref_img.shape[0] * 0.5)
+        if bool(getattr(cfg, "center_on_planet", False)):
+            mx_ = float(ref_img.shape[1] * 0.5) - float(ref_cx)
+            my_ = float(ref_img.shape[0] * 0.5) - float(ref_cy)
+            ref_img = _shift_image(ref_img, mx_, my_).astype(np.float32, copy=False)
+            ref_cx = float(ref_img.shape[1] * 0.5)
+            ref_cy = float(ref_img.shape[0] * 0.5)
+            if log_cb is not None:
+                log_cb(f"Reference centred: planet moved by ({mx_:+.1f}, {my_:+.1f}) px to the image centre.")
 
     # ---- Autoplace APs ----
     if progress_cb:
@@ -2656,27 +3182,21 @@ def analyze_ser(
                     np.asarray(out_ang, np.float32), np.asarray(out_acf, np.float32))
 
     else:
-        # planetary tracking
-        tracker = PlanetaryTracker(
-            smooth_sigma=float(getattr(cfg, "planet_smooth_sigma", 1.5)),
-            simple_thresh=float(getattr(cfg, "planet_simple_thresh", 0.5)),
-        )
-
-        ref_cx, ref_cy, ref_cc = tracker.compute_center(ref_img)
-        if ref_cc <= 0.0:
-            mref = _to_mono01(ref_img)
-            ref_cx = float(mref.shape[1] * 0.5)
-            ref_cy = float(mref.shape[0] * 0.5)
+        # planetary tracking (tracker, ref_cx/ref_cy: set up with the
+        # reference above; already at the image centre in centre mode)
+        if tracker is None:
+            tracker = PlanetaryTracker(
+                smooth_sigma=float(getattr(cfg, "planet_smooth_sigma", 1.5)),
+                simple_thresh=float(getattr(cfg, "planet_simple_thresh", 0.5)),
+            )
+            ref_cx, ref_cy, _rc = tracker.compute_center(ref_img)
 
         ref_m_full = _to_mono01(ref_img).astype(np.float32, copy=False)
+        ref_center = (float(ref_cx), float(ref_cy))
 
-        center_on_planet = bool(getattr(cfg, "center_on_planet", False))
-        if center_on_planet:
-            ref_center = (float(ref_m_full.shape[1] * 0.5), float(ref_m_full.shape[0] * 0.5))
-        else:
-            ref_center = (float(ref_cx), float(ref_cy))
-
-        planet_derotate = bool(getattr(cfg, "planet_derotate", False))
+        # The planet's own spin is undone at stack time on a sphere
+        # (plan_derotation), never measured here as a flat image rotation.
+        planet_derotate = False
 
         def _shift_chunk(chunk: np.ndarray):
             out_i = []
@@ -2702,14 +3222,17 @@ def analyze_ser(
                     # Always compute cur_m — needed for both SSD refine and rotation search
                     cur_m = _to_mono01(img).astype(np.float32, copy=False)
 
-                    # SSD refine gated on centroid confidence
-                    if float(cf_i) >= 0.25:
-                        dxr, dyr, c_ssd = _refine_shift_ssd(
-                            ref_m_full, cur_m, dx_i, dy_i, radius=5, crop=0.80,
-                            bruteforce=bool(getattr(cfg, "ssd_refine_bruteforce", False)))
-                        dx_i += dxr
-                        dy_i += dyr
-                        cf_i = float(np.clip(0.85 * float(cf_i) + 0.15 * c_ssd, 0.05, 1.0))
+                    # SSD polish on every frame. The tracker's cf is the
+                    # FRACTION of the ROI above the threshold, not a confidence:
+                    # gating the polish on cf >= 0.25 (until 2026-12-06)
+                    # skipped it whenever the planet filled less than a quarter
+                    # of the ROI, which on a full frame is nearly always.
+                    dxr, dyr, c_ssd = _refine_shift_ssd(
+                        ref_m_full, cur_m, dx_i, dy_i, radius=5, crop=0.80,
+                        bruteforce=bool(getattr(cfg, "ssd_refine_bruteforce", False)))
+                    dx_i += dxr
+                    dy_i += dyr
+                    cf_i = float(np.clip(0.85 * float(cf_i) + 0.15 * c_ssd, 0.05, 1.0))
 
                     # ── Atmospheric dispersion correction ─────────────────
                     # Split into R/G/B, find each channel's centroid relative
@@ -2732,12 +3255,6 @@ def analyze_ser(
                             max_deg=rot_max, step_deg=rot_step, crop=0.80,
                             frame_idx=int(i),
                             log_cb=log_cb,)
-                    elif planet_derotate:
-                        if float(cf_i) >= 0.25:
-                            a_i, a_cf = _estimate_rotation_fm(ref_m_full, cur_m, max_dim=max_dim)
-                            if float(a_cf) > 0.15:
-                                ang_i = float(a_i)
-                                ang_cf_i = float(a_cf)
 
                     out_i.append(int(i))
                     out_dx.append(float(dx_i))
@@ -3254,22 +3771,161 @@ def _dense_field_from_ap_shifts(
     dy_field = cv2.resize(dyg, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32, copy=False)
     return dx_field, dy_field
 
-def _warp_by_dense_field(img01: np.ndarray, dx_field: np.ndarray, dy_field: np.ndarray) -> np.ndarray:
+def _dense_field_maps(dx_field: np.ndarray, dy_field: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """remap's source coordinates for a dense field: output aligned to ref
+    samples cur at (x - dx, y - dy)."""
+    H, W = dx_field.shape
+    xs, ys = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
+    return xs - dx_field, ys - dy_field
+
+
+def _warp_by_dense_field(img01: np.ndarray, dx_field: np.ndarray, dy_field: np.ndarray,
+                         maps: Optional[tuple[np.ndarray, np.ndarray]] = None) -> np.ndarray:
     """
     img01 (H,W) or (H,W,3)
     dx_field/dy_field are (H,W) in pixels: shifting cur by (dx,dy) aligns to ref.
+    ``maps``: the fields' ``_dense_field_maps``, when the caller has them already.
     """
-    H, W = dx_field.shape
-    # remap wants map_x/map_y = source sampling coordinates
-    # If we want output aligned-to-ref, we sample from cur at (x - dx, y - dy)
-    xs, ys = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
-    map_x = xs - dx_field
-    map_y = ys - dy_field
+    map_x, map_y = maps if maps is not None else _dense_field_maps(dx_field, dy_field)
 
     if img01.ndim == 2:
         return cv2.remap(img01, map_x, map_y, interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     else:
         return cv2.remap(img01, map_x, map_y, interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+class _Coverage:
+    """
+    Where a frame still has its own data after the stack's warps, followed
+    through the same steps as the frame: a mono mask, 1 = data, 0 = filled in.
+    The frame's warps keep their replicate fill (the AP correlation sees the
+    same patches as before); the mask decides what is stacked. A pixel that no
+    kept frame covers comes out 0.0 (no data: black) instead of a smear of
+    repeated edge pixels, and one that some frames cover is the mean of those.
+    A pixel whose bilinear footprint touches fill counts as fill. Lazy: the
+    mask is made only when a step uncovers something.
+    """
+    __slots__ = ("h", "w", "m")
+
+    def __init__(self, h: int, w: int):
+        self.h, self.w, self.m = int(h), int(w), None
+
+    def _mask(self) -> np.ndarray:
+        if self.m is None:
+            self.m = np.ones((self.h, self.w), np.float32)
+        return self.m
+
+    def shift(self, dx: float, dy: float) -> None:
+        if abs(dx) >= 1e-6 or abs(dy) >= 1e-6:
+            self.m = _shift_image(self._mask(), float(dx), float(dy), fill=0.0)
+
+    def rotate(self, cx: float, cy: float, ang_deg: float) -> None:
+        if abs(float(ang_deg)) >= 1e-8:
+            self.m = _rotate_about(self._mask(), cx, cy, ang_deg)   # constant 0 fill
+
+    def derotate(self, plan, i: int, precomp) -> None:
+        # Moves pixels within the disk only, with replicate at the frame edge:
+        # an untouched mask stays all ones.
+        if self.m is not None:
+            self.m = plan.apply(self.m, int(i), precomp)
+
+    def disperse(self, cdx, cdy) -> None:
+        # R and B were moved by their own offsets: a pixel is data only where
+        # every channel is.
+        moved = [(float(cdx[c]), float(cdy[c])) for c in (0, 2)
+                 if abs(cdx[c]) > 1e-6 or abs(cdy[c]) > 1e-6]
+        if moved:
+            base = self._mask()
+            out = base
+            for ddx, ddy in moved:
+                out = np.minimum(out, _shift_image(base, ddx, ddy, fill=0.0))
+            self.m = out
+
+    def remap(self, map_x: np.ndarray, map_y: np.ndarray) -> None:
+        self.m = cv2.remap(self._mask(), map_x, map_y, interpolation=cv2.INTER_LINEAR,
+                           borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
+
+    def valid(self) -> Optional[np.ndarray]:
+        """bool (H, W), or None when the frame covers everything."""
+        if self.m is None:
+            return None
+        v = self.m >= 0.999
+        return None if bool(v.all()) else v
+
+
+def _nonzero_mask(img: np.ndarray) -> Optional[np.ndarray]:
+    """Tracking Off: pixels that are exactly 0.0 in every channel are no data
+    (the black edge of an exported aligned SER), not signal."""
+    nz = (img != 0.0) if img.ndim == 2 else np.any(img != 0.0, axis=2)
+    return None if bool(nz.all()) else nz
+
+
+_AP_WINDOWS: dict = {}
+
+
+def _ap_window(h: int, w: int) -> np.ndarray:
+    """Hanning window for an h x w patch (cached; read-only)."""
+    key = (int(h), int(w))
+    win = _AP_WINDOWS.get(key)
+    if win is None:
+        win = cv2.createHanningWindow((int(w), int(h)), cv2.CV_32F)
+        _AP_WINDOWS[key] = win
+    return win
+
+
+def _ap_patch_shift(ref_m: np.ndarray, cur_m: np.ndarray, cx: int, cy: int, s: int,
+                    max_dim: int) -> Optional[tuple[float, float, float]]:
+    """
+    One alignment point: ``(dx, dy, response)`` in ROI pixels, where shifting
+    cur by (dx, dy) aligns it to ref there (SASpro's convention, as
+    _shift_image and _warp_by_dense_field take it), or None when the s x s
+    patch around (cx, cy) leaves the image.
+
+    cv2.phaseCorrelate reports how far cur's content MOVED, so the aligning
+    shift is its negative; until 2026-12-06 it was used as is, which made the
+    local AP warp push every patch further off instead of back.
+
+    A plain correlation of the two same-place patches is biased toward zero
+    (their cut edges and pedestal match at zero shift: about 2/3 of the true
+    shift on a planet-like texture), so it only gives the first estimate and
+    the response. The current patch is then cut again, sub-pixel, where the
+    content now is, and the remainder is measured with each patch's mean
+    removed under a Hanning window (synthetic check: slope 0.66 -> 1.00,
+    RMS error 0.68 -> 0.05 px). The response is the first correlation's, so
+    confidence weights and gates keep their scale.
+    """
+    H, W = ref_m.shape[:2]
+    half = s // 2
+    x0 = int(cx) - half
+    y0 = int(cy) - half
+    if x0 < 0 or y0 < 0 or x0 + s > W or y0 + s > H:
+        return None
+    rp = _downsample_mono01(ref_m[y0:y0 + s, x0:x0 + s], max_dim=max_dim)
+    cp = _downsample_mono01(cur_m[y0:y0 + s, x0:x0 + s], max_dim=max_dim)
+    if rp.shape != cp.shape:
+        cp = cv2.resize(cp, (rp.shape[1], rp.shape[0]), interpolation=cv2.INTER_AREA)
+    rp = rp.astype(np.float32, copy=False)
+    (mx, my), resp = cv2.phaseCorrelate(rp, cp.astype(np.float32, copy=False))   # content move
+    fx = float(s) / float(rp.shape[1])           # patch px -> ROI px (1 unless downsampled)
+    fy = float(s) / float(rp.shape[0])
+    if abs(mx) < 0.5 * rp.shape[1] and abs(my) < 0.5 * rp.shape[0]:
+        cur32 = cur_m if cur_m.dtype == np.float32 else cur_m.astype(np.float32)
+        # getRectSubPix centre of the original cut is (x0 + (s-1)/2, y0 + (s-1)/2)
+        cp2 = cv2.getRectSubPix(cur32, (s, s), (x0 + (s - 1) * 0.5 + mx * fx,
+                                                 y0 + (s - 1) * 0.5 + my * fy))
+        cp2 = _downsample_mono01(cp2, max_dim=max_dim)
+        if cp2.shape != rp.shape:
+            cp2 = cv2.resize(cp2, (rp.shape[1], rp.shape[0]), interpolation=cv2.INTER_AREA)
+        win = _ap_window(rp.shape[0], rp.shape[1])
+        wsum = float(win.sum()) or 1.0
+        a = rp - float((rp * win).sum() / wsum)
+        b = cp2.astype(np.float32, copy=False)
+        b = b - float((b * win).sum() / wsum)
+        (ex, ey), _r2 = cv2.phaseCorrelate(a, b, win)
+        if abs(ex) < 0.25 * rp.shape[1] and abs(ey) < 0.25 * rp.shape[0]:
+            mx += ex
+            my += ey
+    return -float(mx) * fx, -float(my) * fy, float(resp)
+
 
 def _ap_phase_shift(
     ref_m: np.ndarray,
@@ -3280,44 +3936,22 @@ def _ap_phase_shift(
 ) -> tuple[float, float, float]:
     """
     Compute a robust global shift from multiple local AP shifts.
-    Returns (dx, dy, conf) in ROI pixel units.
+    Returns (dx, dy, conf) in ROI pixel units (shifting cur by it aligns it).
     conf is median of per-AP phase correlation responses.
     """
     s = int(max(16, ap_size))
-    half = s // 2
 
-    H, W = ref_m.shape[:2]
     dxs = []
     dys = []
     resps = []
 
-    # downsample reference patches once per AP? (fast enough as-is; M is usually modest)
     for (cx, cy) in ap_centers.tolist():
-        x0 = cx - half
-        y0 = cy - half
-        x1 = x0 + s
-        y1 = y0 + s
-        if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+        one = _ap_patch_shift(ref_m, cur_m, int(cx), int(cy), s, max_dim)
+        if one is None:
             continue
-
-        ref_patch = ref_m[y0:y1, x0:x1]
-        cur_patch = cur_m[y0:y1, x0:x1]
-
-        rp = _downsample_mono01(ref_patch, max_dim=max_dim)
-        cp = _downsample_mono01(cur_patch, max_dim=max_dim)
-
-        if rp.shape != cp.shape:
-            cp = cv2.resize(cp, (rp.shape[1], rp.shape[0]), interpolation=cv2.INTER_AREA)
-
-        sdx, sdy, resp = _phase_corr_shift(rp, cp)
-
-        # scale back to ROI pixels (patch pixels -> ROI pixels)
-        sx = float(s) / float(rp.shape[1])
-        sy = float(s) / float(rp.shape[0])
-
-        dxs.append(float(sdx * sx))
-        dys.append(float(sdy * sy))
-        resps.append(float(resp))
+        dxs.append(one[0])
+        dys.append(one[1])
+        resps.append(one[2])
 
     if not dxs:
         return 0.0, 0.0, 0.5
@@ -3336,14 +3970,11 @@ def _ap_phase_shifts_per_ap(
     max_dim: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
-    Per-AP phase correlation shifts (NO SEARCH).
+    Per-AP phase correlation shifts (NO SEARCH; see _ap_patch_shift).
     Returns arrays (ap_dx, ap_dy, ap_resp) in ROI pixels, where shifting cur by (dx,dy)
     aligns it to ref for each AP.
     """
     s = int(max(16, ap_size))
-    half = s // 2
-
-    H, W = ref_m.shape[:2]
     M = int(ap_centers.shape[0])
 
     ap_dx = np.zeros((M,), np.float32)
@@ -3355,32 +3986,11 @@ def _ap_phase_shifts_per_ap(
         return ap_dx, ap_dy, ap_resp
 
     for j, (cx, cy) in enumerate(ap_centers.tolist()):
-        x0 = int(cx - half)
-        y0 = int(cy - half)
-        x1 = x0 + s
-        y1 = y0 + s
-        if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+        one = _ap_patch_shift(ref_m, cur_m, int(cx), int(cy), s, max_dim)
+        if one is None:
             ap_resp[j] = 0.0
             continue
-
-        ref_patch = ref_m[y0:y1, x0:x1]
-        cur_patch = cur_m[y0:y1, x0:x1]
-
-        rp = _downsample_mono01(ref_patch, max_dim=max_dim)
-        cp = _downsample_mono01(cur_patch, max_dim=max_dim)
-
-        if rp.shape != cp.shape and cv2 is not None:
-            cp = cv2.resize(cp, (rp.shape[1], rp.shape[0]), interpolation=cv2.INTER_AREA)
-
-        sdx, sdy, resp = _phase_corr_shift(rp, cp)
-
-        # scale to ROI pixels
-        sx = float(s) / float(rp.shape[1])
-        sy = float(s) / float(rp.shape[0])
-
-        ap_dx[j] = float(sdx * sx)
-        ap_dy[j] = float(sdy * sy)
-        ap_resp[j] = float(resp)
+        ap_dx[j], ap_dy[j], ap_resp[j] = one
 
     return ap_dx, ap_dy, ap_resp
 
@@ -3454,20 +4064,28 @@ def export_aligned_ser(
     apply_local_warp: bool = True,
     planet_cx: float | None = None,
     planet_cy: float | None = None,
-    planet_r: float | None = None,
-    planet_pole_pa_deg: float | None = None,
-    planet_axis_tilt_ba: float | None = None,
-    planet_rot_deg_per_frame: float | None = None,
+    center_planet: bool = False,
+    derotate: bool = False,
+    derotate_deg_per_min: float = 0.0,
+    derotate_center=None,
+    derotate_radius: float | None = None,
+    derotate_axis_pa_deg: float | None = None,
+    derotate_axis_tilt: float | None = None,
+    derotate_fps: float = 0.0,
+    derotate_planet: str = "",
     max_dim: int = 512,
     progress_cb=None,
     workers: int | None = None,
+    log_cb=None,
 ) -> None:
     """
     Apply all analysis transforms (translation, field rotation, planet derotation,
     optional local AP warp) to every selected frame and write a uint16 SER file.
 
     The output SER can be loaded back into the planetary stacker and stacked
-    with track_mode='off' for fast restacking without re-analysis.
+    with track_mode='off' for fast restacking without re-analysis. Planet
+    rotation runs when ``derotate`` and ``apply_planet_derotation`` are both
+    set (see plan_derotation); its log lines go to ``log_cb``.
     """
     source_obj = source
 
@@ -3492,24 +4110,10 @@ def export_aligned_ser(
     ref_img = analysis.ref_image.astype(np.float32, copy=False)
     track_mode = str(getattr(analysis, "track_mode", "planetary"))
 
-    # ---- Planet derotation params ----
-    planet_derotate = bool(getattr(analysis, "planet_derotate", False)) and apply_planet_derotation
-    if planet_pole_pa_deg is None:
-        planet_pole_pa_deg = float(getattr(analysis, "planet_pole_pa_deg", 0.0))
-    if planet_axis_tilt_ba is None:
-        planet_axis_tilt_ba = float(getattr(analysis, "planet_axis_tilt_ba", 1.0))
-    if planet_rot_deg_per_frame is None:
-        planet_rot_deg_per_frame = float(getattr(analysis, "planet_rot_deg_per_frame", 0.0))
     if planet_cx is None:
         planet_cx = float(getattr(analysis, "ref_cx", ref_img.shape[1] * 0.5))
     if planet_cy is None:
         planet_cy = float(getattr(analysis, "ref_cy", ref_img.shape[0] * 0.5))
-    if planet_r is None:
-        planet_r = float(min(ref_img.shape[0], ref_img.shape[1]) * 0.45)
-
-    ba = float(np.clip(float(planet_axis_tilt_ba), 0.0, 1.0))
-    subobs_lat_rad = float(np.arccos(ba)) if ba > 1e-8 else float(np.pi * 0.5)
-    pole_angle_rad = float(np.deg2rad(float(planet_pole_pa_deg)))
 
     # Surface rotation center
     _surface_rot_cx: float | None = None
@@ -3543,6 +4147,23 @@ def export_aligned_ser(
             force_rgb=bool(to_rgb), bayer_pattern=bayer_pattern
         )
         frame_shape = first.shape
+        derot_plan: Optional[DerotationPlan] = None
+        if derotate and apply_planet_derotation:
+            try:
+                derot_plan, notes = plan_derotation(
+                    src0, source_obj, analysis,
+                    deg_per_min=derotate_deg_per_min,
+                    center=derotate_center, radius=derotate_radius,
+                    axis_pa_deg=derotate_axis_pa_deg, axis_tilt=derotate_axis_tilt,
+                    center_planet=center_planet, fallback_fps=derotate_fps,
+                    planet=derotate_planet,
+                    roi=roi, debayer=debayer, to_rgb=bool(to_rgb), bayer_pattern=bayer_pattern,
+                )
+            except Exception as e:
+                derot_plan, notes = None, [f"Derotation skipped: {e}"]
+            if log_cb is not None:
+                for line in notes:
+                    log_cb(line)
     finally:
         if owns0:
             try:
@@ -3559,18 +4180,22 @@ def export_aligned_ser(
     ap_centers_all = np.asarray(analysis.ap_centers, np.int32) if analysis.ap_centers is not None else None
     ap_size = int(getattr(analysis, "ap_size", 64) or 64)
     use_multiscale = bool(getattr(analysis, "ap_multiscale", False))
-    derot_ref_i = int(indices[0])
 
-    # Planet derotation precompute
-    _derot_precomp = None
-    if planet_derotate and abs(planet_rot_deg_per_frame) > 1e-12:
+    # Planet derotation precompute (the grids depend only on the frame size)
+    _derot_precomp = derot_plan.precompute(H, W) if derot_plan is not None else None
+    if derot_plan is not None and apply_local_warp:
         try:
-            _derot_precomp = _build_lonlat_grids(
-                H, W, planet_cx, planet_cy, planet_r,
-                pole_angle_rad, subobs_lat_rad,
-            )
-        except Exception:
-            _derot_precomp = None
+            ref_rot = derotated_reference_mono(
+                source_obj, analysis, derot_plan, _derot_precomp, roi=roi, debayer=debayer,
+                to_rgb=bool(to_rgb), bayer_pattern=bayer_pattern, planet_c=(planet_cx, planet_cy))
+            if ref_rot is not None:
+                ref_m = ref_rot
+                if log_cb is not None:
+                    log_cb(f"Reference: its {int(analysis.ref_count)} best frames averaged again, "
+                           f"each turned to the reference instant first.")
+        except Exception as e:
+            if log_cb is not None:
+                log_cb(f"Reference not re-averaged with derotation: {e}")
 
     # ---- Progress ----
     done_lock = threading.Lock()
@@ -3596,9 +4221,11 @@ def export_aligned_ser(
             bayer_pattern=bayer_pattern
         ).astype(np.float32, copy=False)
 
+        cov = _Coverage(img.shape[0], img.shape[1])
         gdx = float(analysis.dx[int(i)]) if analysis.dx is not None else 0.0
         gdy = float(analysis.dy[int(i)]) if analysis.dy is not None else 0.0
         warped = _shift_image(img, gdx, gdy)
+        cov.shift(gdx, gdy)
 
         # Field rotation
         if apply_field_rotation:
@@ -3612,23 +4239,12 @@ def export_aligned_ser(
                     else:
                         rot_cx, rot_cy = float(W * 0.5), float(H * 0.5)
                 warped = _rotate_about(warped, rot_cx, rot_cy, ang_i)
+                cov.rotate(rot_cx, rot_cy, ang_i)
 
-        # Planet axial derotation
-        if planet_derotate and abs(planet_rot_deg_per_frame) > 1e-12:
-            dframes = float(int(i) - int(derot_ref_i))
-            dlon_rad = float(np.deg2rad(planet_rot_deg_per_frame * dframes))
-            try:
-                warped = derotate_stack_lonshift(
-                    warped,
-                    cx=planet_cx, cy=planet_cy, r=planet_r,
-                    dlon_rad=dlon_rad,
-                    pole_angle_rad=pole_angle_rad,
-                    subobs_lat_rad=subobs_lat_rad,
-                    border_value=0.0,
-                    precomp=_derot_precomp,
-                )
-            except Exception:
-                pass
+        # Planet axial derotation (to the reference instant)
+        if derot_plan is not None:
+            warped = derot_plan.apply(warped, int(i), _derot_precomp)
+            cov.derotate(derot_plan, int(i), _derot_precomp)
 
         # Local AP warp
         if apply_local_warp and cv2 is not None and ap_centers_all is not None and len(ap_centers_all) > 0:
@@ -3661,13 +4277,25 @@ def export_aligned_ser(
                     grid=32, power=2.0, conf_floor=0.15,
                     radius=float(ap_size) * 3.0,
                 )
-                warped = _warp_by_dense_field(warped, dx_field, dy_field)
+                maps = _dense_field_maps(dx_field, dy_field)
+                warped = _warp_by_dense_field(warped, dx_field, dy_field, maps=maps)
+                cov.remap(*maps)
 
+        # Edges the frame does not cover are written black (0 = no data; a
+        # Tracking Off restack of this SER leaves them out) instead of a smear
+        # of repeated edge pixels.
+        valid = cov.valid()
+        if valid is not None:
+            warped = np.where(valid if warped.ndim == 2 else valid[..., None], warped, np.float32(0.0))
         return warped
 
     def _frame_to_uint16(warped: np.ndarray) -> bytes:
-        """Convert float32 [0..1] frame to uint16 little-endian bytes."""
-        clipped = np.clip(warped, 0.0, 1.0)
+        """Convert float32 [0..1] frame to uint16 little-endian bytes, stored the
+        way SER files are read: the reader turns every frame 180 degrees
+        (serloader's global orientation fix), so it is turned here too. Until
+        2026-12-06 it was not, and an exported SER opened upside down.
+        """
+        clipped = np.clip(warped[::-1, ::-1], 0.0, 1.0)
         u16 = (clipped * 65535.0).astype(np.uint16)
         if not u16.flags["C_CONTIGUOUS"]:
             u16 = np.ascontiguousarray(u16)
